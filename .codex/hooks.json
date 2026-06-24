@@ -1,0 +1,16 @@
+{
+  "Stop": [
+    {
+      "type": "command",
+      "command": "/home/miika/.local/bin/mempalace hook run --hook stop --harness codex",
+      "timeout": 30
+    }
+  ],
+  "PreCompact": [
+    {
+      "type": "command",
+      "command": "/home/miika/.local/bin/mempalace hook run --hook precompact --harness codex",
+      "timeout": 30
+    }
+  ]
+}

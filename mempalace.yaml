@@ -1,0 +1,15 @@
+wing: video_creator
+rooms:
+- name: planning
+  description: Files from planning/
+  keywords:
+  - planning
+  - planning
+- name: openspec
+  description: Files from openspec/
+  keywords:
+  - openspec
+  - openspec
+- name: general
+  description: Files that don't fit other rooms
+  keywords: []
