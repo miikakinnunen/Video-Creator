@@ -283,3 +283,28 @@ Date: 2026-06-18 · Goal: Discover and capture requirements for a local-first sy
 - Flags: None.
 
 ## Open flags (pending input)
+
+## Tech Scout - Solution Decisions
+Date: 2026-06-25
+
+### Source discovery and research providers
+- Problem: Source discovery had a direction but no concrete provider choices for search and research.
+- Chosen: Brave Search API as the default research/source-discovery provider, with an OpenRouter Perplexity/Sonar option available in a frontend dropdown.
+- Rationale: The user has a Brave Search API key with monthly free usage, and an OpenRouter API key that can access Perplexity/Sonar for research-style synthesis. The default should stay deterministic and cost-conscious with Brave Search, while the frontend lets the user switch to OpenRouter/Perplexity/Sonar when deeper research behavior is useful.
+- Cost: Brave Search API includes $5 monthly credits and is priced at $5 per 1,000 requests after that; OpenRouter Perplexity/Sonar is usage-based.
+- Flagged for PRD: yes
+
+### Video rendering
+- Problem: Rendering had been described as ffmpeg or a wrapper, but the concrete rendering framework was not chosen.
+- Chosen: HyperFrames by HeyGen.
+- Rationale: The user chose HyperFrames because it is agent-oriented, supports AI skills, and lets agents compose videos with HTML, CSS, and JavaScript while still fitting the local render/storyboard workflow.
+- Cost: Free/open-source Apache 2.0 for the framework; local rendering requires Node.js 22+ and FFmpeg.
+- Implementation note: HyperFrames implementation should start by making Node.js 22+ available for this repo, such as adding a project-local `.nvmrc` and ensuring Codex/tooling commands use the Node 22 runtime rather than the current Node 20 PATH.
+- Flagged for PRD: yes
+
+### Local frontend and orchestration backend
+- Problem: The frontend decision locked a local browser UI but did not specify the backend framework for file I/O, TTS jobs, render jobs, uploads, validation, and skill handoff.
+- Chosen: Vite + React + TypeScript frontend with a Fastify + TypeScript local orchestration backend.
+- Rationale: Fastify fits the local orchestration backend better than a bare/generic Node backend because its plugin model, typed route handling, schema validation, and multipart ecosystem map well to project files, upload handling, task status APIs, TTS jobs, and HyperFrames/FFmpeg render orchestration.
+- Cost: Free/open-source.
+- Flagged for PRD: yes
