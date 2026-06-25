@@ -1,0 +1,21 @@
+{
+  "name": "video-creator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first news-to-video project workspace and manifest tooling.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.29",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.4"
+  }
+}
