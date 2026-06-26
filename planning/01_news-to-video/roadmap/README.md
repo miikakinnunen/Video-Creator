@@ -25,7 +25,7 @@ Update this table as slices are archived:
 | # | Slice | Status |
 |---|-------|--------|
 | 01 | project-workspace-manifest | archived |
-| 02 | provider-configuration | not started |
+| 02 | provider-configuration | archived |
 | 03 | source-discovery-capture | not started |
 | 04 | asset-rights-registry | not started |
 | 05 | agent-skill-handoff | not started |
