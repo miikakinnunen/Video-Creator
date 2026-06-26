@@ -8,14 +8,49 @@
 export const workspaceModuleName = "project-workspace-manifest";
 
 export { workspaceManifestFileName } from "./filesystem/workspace-files.js";
+export { runProviderCommand } from "./entrypoint/provider-command.js";
 export { runWorkspaceCommand } from "./entrypoint/workspace-command.js";
+export { createProviderConfigurationService } from "./providers/provider-configuration-service.js";
+export { createProviderRegistry } from "./providers/provider-registry.js";
+export { validateNodeRuntime } from "./providers/runtime-validation.js";
 export { loadProjectManifest } from "./workspace/project-loader.js";
 export { hashManifest, serializeManifest } from "./schemas/manifest-serialization.js";
 export { manifestSchemaVersion, validateProjectManifest } from "./schemas/manifest.js";
 export { createWorkspaceService } from "./workspace/workspace-service.js";
 export type { WorkspaceCommandResult } from "./entrypoint/workspace-command.js";
+export type { ProviderCommandResult } from "./entrypoint/provider-command.js";
 export type { LoadProjectManifestResult, LoadedManifestVersion } from "./workspace/project-loader.js";
 export type { ProjectManifest, ProjectStage, ArtifactReference, ApprovalReference } from "./schemas/manifest.js";
+export type {
+  InvalidProviderSelectionResult,
+  ProviderConfigurationService,
+  ProviderConfigurationServiceOptions,
+  ProviderConfigurationValidationResult,
+  ProviderSelections,
+  ProviderSelectionIssue,
+  ProviderSettingValidationStatus,
+  ProviderValidationIssue,
+  ProviderValidationStatus,
+  SelectedProviderResult,
+  SelectProviderInput
+} from "./providers/provider-configuration-service.js";
+export type {
+  ListProvidersInput,
+  ProviderCostProfile,
+  ProviderId,
+  ProviderRecord,
+  ProviderRegistry,
+  ProviderRegistryOptions,
+  ProviderSettingSource,
+  ProviderStage,
+  RequiredProviderSetting
+} from "./providers/provider-registry.js";
+export type {
+  NodeRuntimeIssue,
+  NodeRuntimeMetadata,
+  NodeRuntimeValidationResult,
+  ValidateNodeRuntimeInput
+} from "./providers/runtime-validation.js";
 export type {
   CreatedProject,
   CreateProjectInput,
