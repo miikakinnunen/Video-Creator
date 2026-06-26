@@ -9,9 +9,12 @@ export const workspaceModuleName = "project-workspace-manifest";
 
 export { workspaceManifestFileName } from "./filesystem/workspace-files.js";
 export { runProviderCommand } from "./entrypoint/provider-command.js";
+export { runSourceCommand } from "./entrypoint/source-command.js";
 export { runWorkspaceCommand } from "./entrypoint/workspace-command.js";
 export { createProviderConfigurationService } from "./providers/provider-configuration-service.js";
 export { createProviderRegistry } from "./providers/provider-registry.js";
+export { createSourceDiscoveryCaptureService } from "./sources/source-discovery-capture-service.js";
+export { sourceArtifactKinds, sourceCaptureStatuses, sourceCollectionSchemaVersion, sourceRecoveryActions } from "./sources/index.js";
 export { validateNodeRuntime } from "./providers/runtime-validation.js";
 export { loadProjectManifest } from "./workspace/project-loader.js";
 export { hashManifest, serializeManifest } from "./schemas/manifest-serialization.js";
@@ -19,6 +22,7 @@ export { manifestSchemaVersion, validateProjectManifest } from "./schemas/manife
 export { createWorkspaceService } from "./workspace/workspace-service.js";
 export type { WorkspaceCommandResult } from "./entrypoint/workspace-command.js";
 export type { ProviderCommandResult } from "./entrypoint/provider-command.js";
+export type { SourceCommandResult } from "./entrypoint/source-command.js";
 export type { LoadProjectManifestResult, LoadedManifestVersion } from "./workspace/project-loader.js";
 export type { ProjectManifest, ProjectStage, ArtifactReference, ApprovalReference } from "./schemas/manifest.js";
 export type {
@@ -51,6 +55,51 @@ export type {
   NodeRuntimeValidationResult,
   ValidateNodeRuntimeInput
 } from "./providers/runtime-validation.js";
+export type {
+  AddManualUrlInput,
+  AddManualUrlResult,
+  ApproveSourceReadinessInput,
+  ApproveSourceReadinessResult,
+  AttachSourceFallbackInput,
+  CaptureSourcesInput,
+  CaptureSourcesResult,
+  DiscoverSourcesInput,
+  DiscoverSourcesResult,
+  EnsureSourceCollectionResult,
+  MarkSourceIssueInput,
+  ReadSourceReadinessResult,
+  RetrySourceInput,
+  RetrySourceResult,
+  SourceDiscoveryCaptureDependencies,
+  SourceDiscoveryCaptureService,
+  SourceDiscoveryCandidate,
+  SourceDiscoveryInput,
+  SourceDiscoveryProvider,
+  SourceExtractor,
+  SourceFetcher,
+  SourceFetchInput,
+  SourceFetchResult,
+  SourceOperationNotImplementedResult,
+  SourceProjectInput,
+  SourceScreenshotInput,
+  SourceScreenshotResult,
+  SourceScreenshotter,
+  SourceUpdateResult
+} from "./sources/source-discovery-capture-service.js";
+export type {
+  SourceArtifactKind,
+  SourceArtifactReference,
+  SourceAttribution,
+  SourceCaptureAttempt,
+  SourceCaptureStatus,
+  SourceCollection,
+  SourceIssue,
+  SourceOrigin,
+  SourceReadinessApproval,
+  SourceReadinessResult,
+  SourceRecord,
+  SourceRecoveryAction
+} from "./sources/index.js";
 export type {
   CreatedProject,
   CreateProjectInput,
