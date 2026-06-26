@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { hashManifest, serializeManifest } from "../src/schemas/manifest-serialization.js";
+import { hashManifest, serializeManifest } from "../../src/schemas/manifest-serialization.js";
 import { createValidManifestFixture } from "./fixtures/manifest-fixtures.js";
 
 describe("manifest serialization", () => {

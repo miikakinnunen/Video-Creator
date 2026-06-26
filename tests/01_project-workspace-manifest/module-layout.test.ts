@@ -5,10 +5,10 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { manifestSchemaVersion } from "../src/schemas/manifest.js";
-import { workspaceManifestFileName } from "../src/filesystem/workspace-files.js";
-import { createWorkspaceService } from "../src/workspace/workspace-service.js";
-import { runWorkspaceCommand } from "../src/entrypoint/workspace-command.js";
+import { manifestSchemaVersion } from "../../src/schemas/manifest.js";
+import { workspaceManifestFileName } from "../../src/filesystem/workspace-files.js";
+import { createWorkspaceService } from "../../src/workspace/workspace-service.js";
+import { runWorkspaceCommand } from "../../src/entrypoint/workspace-command.js";
 
 describe("workspace module layout", () => {
   it("exposes schema, filesystem, service, and command entry modules", () => {

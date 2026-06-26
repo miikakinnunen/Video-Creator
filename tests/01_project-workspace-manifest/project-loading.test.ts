@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { createWorkspaceService } from "../src/workspace/workspace-service.js";
+import { createWorkspaceService } from "../../src/workspace/workspace-service.js";
 import { createTempWorkspace } from "./helpers/temp-workspace.js";
 
 describe("project loading", () => {

@@ -8,9 +8,9 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { workspaceManifestFileName } from "../src/filesystem/workspace-files.js";
-import { serializeManifest } from "../src/schemas/manifest-serialization.js";
-import { createWorkspaceService } from "../src/workspace/workspace-service.js";
+import { workspaceManifestFileName } from "../../src/filesystem/workspace-files.js";
+import { serializeManifest } from "../../src/schemas/manifest-serialization.js";
+import { createWorkspaceService } from "../../src/workspace/workspace-service.js";
 import { createTempWorkspace } from "./helpers/temp-workspace.js";
 
 describe("external conflict detection", () => {

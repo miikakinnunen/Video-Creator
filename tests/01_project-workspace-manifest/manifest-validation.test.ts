@@ -9,8 +9,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { workspaceManifestFileName } from "../src/filesystem/workspace-files.js";
-import { loadProjectManifest } from "../src/workspace/project-loader.js";
+import { workspaceManifestFileName } from "../../src/filesystem/workspace-files.js";
+import { loadProjectManifest } from "../../src/workspace/project-loader.js";
 import { createValidManifestFixture } from "./fixtures/manifest-fixtures.js";
 import { createTempWorkspace } from "./helpers/temp-workspace.js";
 

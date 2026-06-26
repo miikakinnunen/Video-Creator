@@ -8,7 +8,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { createProviderConfigurationService } from "../../src/providers/provider-configuration-service.js";
-import { createTempWorkspace } from "../helpers/temp-workspace.js";
+import { createTempWorkspace } from "../01_project-workspace-manifest/helpers/temp-workspace.js";
 
 describe("provider validation", () => {
   it("reports Brave Search as configured when its required credential is present", async () => {

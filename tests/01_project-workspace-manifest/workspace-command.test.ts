@@ -8,10 +8,10 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { workspaceManifestFileName } from "../src/filesystem/workspace-files.js";
-import { serializeManifest } from "../src/schemas/manifest-serialization.js";
-import { runWorkspaceCommand } from "../src/entrypoint/workspace-command.js";
-import type { ProjectSnapshot } from "../src/workspace/workspace-service.js";
+import { workspaceManifestFileName } from "../../src/filesystem/workspace-files.js";
+import { serializeManifest } from "../../src/schemas/manifest-serialization.js";
+import { runWorkspaceCommand } from "../../src/entrypoint/workspace-command.js";
+import type { ProjectSnapshot } from "../../src/workspace/workspace-service.js";
 import { createValidManifestFixture } from "./fixtures/manifest-fixtures.js";
 import { createTempWorkspace } from "./helpers/temp-workspace.js";
 

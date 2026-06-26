@@ -8,8 +8,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { workspaceManifestFileName } from "../src/filesystem/workspace-files.js";
-import { createWorkspaceService } from "../src/workspace/workspace-service.js";
+import { workspaceManifestFileName } from "../../src/filesystem/workspace-files.js";
+import { createWorkspaceService } from "../../src/workspace/workspace-service.js";
 import { createTempWorkspace } from "./helpers/temp-workspace.js";
 
 describe("project discovery", () => {

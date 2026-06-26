@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { workspaceModuleName } from "../src/index.js";
+import { workspaceModuleName } from "../../src/index.js";
 
 describe("project workspace module setup", () => {
   it("exposes the workspace module through the public entry point", () => {

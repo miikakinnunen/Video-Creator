@@ -3,7 +3,7 @@
  * manifests; production schema code remains the source of truth.
  */
 
-import type { ProjectManifest } from "../../src/schemas/manifest.js";
+import type { ProjectManifest } from "../../../src/schemas/manifest.js";
 
 /** Minimal valid manifest-like fixture used before production builders exist. */
 export interface ManifestFixture {

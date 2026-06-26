@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { workspaceManifestFileName } from "../../src/filesystem/workspace-files.js";
 import { createProviderConfigurationService } from "../../src/providers/provider-configuration-service.js";
 import { createWorkspaceService } from "../../src/workspace/workspace-service.js";
-import { createTempWorkspace } from "../helpers/temp-workspace.js";
+import { createTempWorkspace } from "../01_project-workspace-manifest/helpers/temp-workspace.js";
 
 describe("provider selection", () => {
   it("uses Brave Search for discovery and local TTS when no saved selection exists", async () => {

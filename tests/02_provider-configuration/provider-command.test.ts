@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { join } from "node:path";
 
 import { runProviderCommand } from "../../src/entrypoint/provider-command.js";
-import { createTempWorkspace } from "../helpers/temp-workspace.js";
+import { createTempWorkspace } from "../01_project-workspace-manifest/helpers/temp-workspace.js";
 
 describe("provider command entry point", () => {
   it("lists providers, reads selections, selects providers, and validates configuration", async () => {
