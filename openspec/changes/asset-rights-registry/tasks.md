@@ -29,15 +29,46 @@ Why not an even split:
 
 ## 1. Asset Data Contract
 
-- [ ] 1.1 Add asset record, asset registry, asset reference, asset type, rights status, approval status, warning, and usage check result types under a new `src/assets` module
-- [ ] 1.2 Add runtime validation, deterministic serialization, and hashing helpers for the project-local asset registry artifact
-- [ ] 1.3 Add asset registry fixtures and temp workspace helpers for deterministic tests
+- [x] 1.1 Add asset record, asset registry, asset reference, asset type, rights status, approval status, warning, and usage check result types under a new `src/assets` module
+- [x] 1.2 Add runtime validation, deterministic serialization, and hashing helpers for the project-local asset registry artifact
+- [x] 1.3 Add asset registry fixtures and temp workspace helpers for deterministic tests
 
 ## 2. Registry Service Foundation
 
-- [ ] 2.1 Create an `AssetRightsRegistryService` factory with injectable ID, clock, workspace, and file-reference dependencies
-- [ ] 2.2 Persist and load a project-local `assets/asset-registry.json` artifact and register it through the workspace manifest
-- [ ] 2.3 Preserve existing registry state when registration, update, validation, or file-reference checks fail
+- [x] 2.1 Create an `AssetRightsRegistryService` factory with injectable ID, clock, workspace, and file-reference dependencies
+- [x] 2.2 Persist and load a project-local `assets/asset-registry.json` artifact and register it through the workspace manifest
+- [x] 2.3 Preserve existing registry state when registration, update, validation, or file-reference checks fail
+<!-- PHASE-HANDOFF:1 -->
+### ↳ Phase 1 Handoff — Sections 1–2 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 84 tests passing · build clean · branch: 04-asset-rights-registry
+**Build check:** npm run build
+**Test directory:** tests/04_asset-rights-registry/
+
+**Decisions carried forward:**
+- src/assets/index.ts: `AssetType` values are exactly `"screenshot"`, `"uploaded-asset"`, `"source-page-capture"`, `"generated-visual"`, `"stock-open-license-media"`, `"user-provided-clip"`, and `"official-source-clip"` — src/assets/index.ts:11.
+- src/assets/index.ts: `RightsStatus` values are exactly `"unknown"`, `"unclear"`, `"licensed"`, `"user-provided"`, and `"rights-sensitive"` — src/assets/index.ts:22.
+- src/assets/index.ts: `ApprovalStatus` values are exactly `"needs-review"`, `"approved"`, and `"manual-fair-use-candidate"` — src/assets/index.ts:25.
+- src/assets/index.ts: `WarningCode` values are exactly `"rights-unclear"`, `"rights-sensitive"`, `"unapproved"`, and `"missing-reference"`; `BlockingIssueCode` is exactly `"missing-asset"` — src/assets/index.ts:28 and src/assets/index.ts:31.
+- src/assets/index.ts: registry schema field names include `schemaVersion`, `projectId`, `assets`, `createdAt`, and `updatedAt`; asset record field names include `assetId`, `type`, `reference`, `sourceReference`, `attribution`, `rightsStatus`, `rightsNotes`, `approvalStatus`, `clipLengthSeconds`, `warnings`, `createdAt`, and `updatedAt` — src/assets/index.ts:102 and src/assets/index.ts:130.
+- src/assets/asset-rights-registry-service.ts: registry artifact literals are path `"assets/asset-registry.json"`, artifact ID `"asset-registry"`, stage ID `"assets"`, and artifact type `"asset-registry"` — src/assets/asset-rights-registry-service.ts:212.
+- src/assets/asset-rights-registry-service.ts: `EnsureAssetRegistryResult.status` values are `"ready"`, `"not-found"`, `"invalid"`, `"dependency-missing"`, and `"dependency-failed"` — src/assets/asset-rights-registry-service.ts:60.
+- tests/04_asset-rights-registry/fixtures/asset-fixtures.ts: default fixture asset is a `"screenshot"` at `"assets/screenshots/asset-1.png"` with `rightsStatus: "unknown"` and `approvalStatus: "needs-review"` — tests/04_asset-rights-registry/fixtures/asset-fixtures.ts:20.
+
+**Patterns established:**
+- Public asset operations return structured result objects instead of throwing for expected workspace, validation, or dependency failures.
+- Keep dependencies injected at the service boundary: `createId`, `now`, `workspace`, and `fileReferences`.
+- Registry serialization is deterministic key-sorted JSON with a trailing newline, and hashes use the shared `hashText` helper.
+- Registry creation is transactional around workspace manifest registration: create the file so the workspace can hash it, then remove the newly created file again if registration fails.
+- Later tests should reuse `tests/04_asset-rights-registry/` plus `createAssetRegistryFixture` and `createTempAssetProject` instead of creating a new test directory.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 3–4 — Asset Registration; Metadata and Rights Updates
+**Resume:** Clear context → `/opsx:apply asset-rights-registry`
+<!-- END-PHASE-HANDOFF:1 -->
 
 ## 3. Asset Registration
 
