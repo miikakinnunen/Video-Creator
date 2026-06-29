@@ -27,7 +27,7 @@ Update this table as slices are archived:
 | 01 | project-workspace-manifest | archived |
 | 02 | provider-configuration | archived |
 | 03 | source-discovery-capture | archived |
-| 04 | asset-rights-registry | not started |
+| 04 | asset-rights-registry | archived |
 | 05 | agent-skill-handoff | not started |
 | 06 | research-script-storyboard-artifacts | not started |
 | 07 | approval-workflow | not started |
