@@ -72,17 +72,46 @@ Why not an even split:
 
 ## 3. Asset Registration
 
-- [ ] 3.1 Write failing tests for registering screenshots, uploaded assets, source-page captures, generated visuals, stock/open-license media, user-provided clips, and official-source clips
-- [ ] 3.2 Implement supported asset registration with stable IDs, project-local references, type-specific metadata, timestamps, rights status, approval status, and attribution fields
-- [ ] 3.3 Write failing tests for unsupported asset types, missing required references, and source-page capture source references
-- [ ] 3.4 Implement registration validation and source-reference preservation without mutating the previous registry on failure
+- [x] 3.1 Write failing tests for registering screenshots, uploaded assets, source-page captures, generated visuals, stock/open-license media, user-provided clips, and official-source clips
+- [x] 3.2 Implement supported asset registration with stable IDs, project-local references, type-specific metadata, timestamps, rights status, approval status, and attribution fields
+- [x] 3.3 Write failing tests for unsupported asset types, missing required references, and source-page capture source references
+- [x] 3.4 Implement registration validation and source-reference preservation without mutating the previous registry on failure
 
 ## 4. Metadata and Rights Updates
 
-- [ ] 4.1 Write failing tests for rights status, rights notes, attribution, clip length, and approval status updates preserving unrelated fields
-- [ ] 4.2 Implement asset metadata and rights update operations with updated timestamps and stable persisted output
-- [ ] 4.3 Write failing tests for invalid rights status, invalid approval status, invalid clip length, and unknown asset IDs
-- [ ] 4.4 Implement structured update validation issues that preserve existing asset records
+- [x] 4.1 Write failing tests for rights status, rights notes, attribution, clip length, and approval status updates preserving unrelated fields
+- [x] 4.2 Implement asset metadata and rights update operations with updated timestamps and stable persisted output
+- [x] 4.3 Write failing tests for invalid rights status, invalid approval status, invalid clip length, and unknown asset IDs
+- [x] 4.4 Implement structured update validation issues that preserve existing asset records
+<!-- PHASE-HANDOFF:2 -->
+### ↳ Phase 2 Handoff — Sections 3–4 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 88 tests passing · build clean · branch: 04-asset-rights-registry
+**Build check:** npm run build
+**Test directory:** tests/04_asset-rights-registry/
+
+**Decisions carried forward:**
+- src/assets/asset-rights-registry-service.ts: `AssetValidationIssue.code` values are exactly `"unsupported-asset-type"`, `"invalid-reference"`, `"missing-reference"`, `"missing-source-reference"`, `"invalid-rights-status"`, `"invalid-approval-status"`, `"invalid-clip-length"`, and `"unknown-asset"` — src/assets/asset-rights-registry-service.ts:111.
+- src/assets/asset-rights-registry-service.ts: `RegisterAssetResult.status` values are `"registered"` plus inherited ensure-registry statuses `"ready"`, `"not-found"`, `"invalid"`, `"dependency-missing"`, and `"dependency-failed"`; registration validation failures also use `"invalid"` with `AssetValidationIssue[]` — src/assets/asset-rights-registry-service.ts:125 and src/assets/asset-rights-registry-service.ts:169.
+- src/assets/asset-rights-registry-service.ts: `UpdateAssetResult.status` values are `"updated"` plus inherited ensure-registry statuses `"ready"`, `"not-found"`, `"invalid"`, `"dependency-missing"`, and `"dependency-failed"`; update validation failures also use `"invalid"` with `AssetValidationIssue[]` — src/assets/asset-rights-registry-service.ts:143 and src/assets/asset-rights-registry-service.ts:169.
+- src/assets/asset-rights-registry-service.ts: registration defaults omitted `rightsStatus` to `"unknown"`, omitted `approvalStatus` to `"needs-review"`, and new asset `warnings` to `[]` — src/assets/asset-rights-registry-service.ts:428, src/assets/asset-rights-registry-service.ts:430, and src/assets/asset-rights-registry-service.ts:432.
+- src/assets/asset-rights-registry-service.ts: `source-page-capture` registration requires `sourceReference` presence and returns `missing-source-reference` when absent — src/assets/asset-rights-registry-service.ts:483.
+- src/assets/asset-rights-registry-service.ts: `registerAsset` validates project-local reference existence through injected `fileReferences.exists({ projectPath, path })` before writing the registry — src/assets/asset-rights-registry-service.ts:475.
+- src/assets/asset-rights-registry-service.ts: `updateAssetMetadata` owns `clipLengthSeconds`; `updateRights` owns `rightsStatus`, `rightsNotes`, `attribution`, and `approvalStatus` — src/assets/asset-rights-registry-service.ts:521 and src/assets/asset-rights-registry-service.ts:546.
+
+**Patterns established:**
+- Registration and update operations call `ensureAssetRegistry` first, then validate, then clone the registry/asset into a new persisted value only after validation succeeds.
+- Invalid registration and update operations return structured `AssetValidationIssue[]` and preserve the previous registry file.
+- Updates preserve unrelated asset fields by spreading the existing asset and replacing only fields supplied to the operation.
+- Tests continue to live under `tests/04_asset-rights-registry/`; Phase 2 added `asset-registration.test.ts` and `asset-metadata-updates.test.ts`.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 5–6 — Official-Source Sensitivity and Warnings; Usage Checks and Attribution Reads
+**Resume:** Clear context → `/opsx:apply asset-rights-registry`
+<!-- END-PHASE-HANDOFF:2 -->
 
 ## 5. Official-Source Sensitivity and Warnings
 

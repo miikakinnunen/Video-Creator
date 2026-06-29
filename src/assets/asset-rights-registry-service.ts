@@ -10,7 +10,17 @@ import { dirname, join } from "node:path";
 import type { ProjectManifest } from "../schemas/manifest.js";
 import type { WorkspaceService } from "../workspace/workspace-service.js";
 import { serializeAssetRegistry, validateAssetRegistry } from "./asset-registry.js";
-import type { AssetRegistry } from "./index.js";
+import { approvalStatuses, assetTypes, rightsStatuses } from "./index.js";
+import type {
+  ApprovalStatus,
+  AssetAttribution,
+  AssetRecord,
+  AssetReference,
+  AssetRegistry,
+  AssetSourceReference,
+  AssetType,
+  RightsStatus
+} from "./index.js";
 
 /** Dependency that checks project-local asset references at the filesystem boundary. */
 export interface AssetFileReferenceChecker {
@@ -48,6 +58,104 @@ export interface AssetProjectInput {
   /** Stable project identifier to operate on. */
   readonly projectId: string;
 }
+
+/** Input accepted when registering a supported project asset. */
+export interface RegisterAssetInput extends AssetProjectInput {
+  /** Supported media category for the asset being registered. */
+  readonly type: AssetType;
+  /** Project-local file reference that future renderers and reviewers can resolve. */
+  readonly reference: AssetReference;
+  /** Optional source capture context preserved for source-page and official-source assets. */
+  readonly sourceReference?: AssetSourceReference;
+  /** Optional attribution and license metadata supplied by the caller. */
+  readonly attribution?: AssetAttribution;
+  /** Rights state to record; defaults to unknown when omitted. */
+  readonly rightsStatus?: RightsStatus;
+  /** Caller-supplied rights review notes to preserve. */
+  readonly rightsNotes?: string;
+  /** Operator approval state; defaults to needs-review when omitted. */
+  readonly approvalStatus?: ApprovalStatus;
+  /** Optional stable clip length for video asset categories. */
+  readonly clipLengthSeconds?: number;
+}
+
+/** Input accepted by asset operations that update one existing asset. */
+export interface AssetMutationInput extends AssetProjectInput {
+  /** Stable asset identifier to update. */
+  readonly assetId: string;
+}
+
+/** Input accepted when updating mutable non-rights asset metadata. */
+export interface UpdateAssetMetadataInput extends AssetMutationInput {
+  /** Optional stable clip length for video asset categories. */
+  readonly clipLengthSeconds?: number;
+}
+
+/** Input accepted when updating rights, attribution, and review state. */
+export interface UpdateRightsInput extends AssetMutationInput {
+  /** Rights state to record when supplied. */
+  readonly rightsStatus?: RightsStatus;
+  /** Caller-supplied rights review notes to preserve when supplied. */
+  readonly rightsNotes?: string;
+  /** Attribution and license metadata to replace when supplied. */
+  readonly attribution?: AssetAttribution;
+  /** Operator approval state to record when supplied. */
+  readonly approvalStatus?: ApprovalStatus;
+}
+
+/** Field-level issue returned when a registration or mutation request is invalid. */
+export interface AssetValidationIssue {
+  /** Input field path that failed validation. */
+  readonly field: string;
+  /** Machine-readable reason for downstream callers and tests. */
+  readonly code:
+    | "unsupported-asset-type"
+    | "invalid-reference"
+    | "missing-reference"
+    | "missing-source-reference"
+    | "invalid-rights-status"
+    | "invalid-approval-status"
+    | "invalid-clip-length"
+    | "unknown-asset";
+  /** Human-readable diagnostic detail. */
+  readonly message: string;
+}
+
+/** Result returned when registering a project asset. */
+export type RegisterAssetResult =
+  | {
+      /** Discriminant indicating the asset was persisted. */
+      readonly status: "registered";
+      /** Newly registered asset record. */
+      readonly asset: AssetRecord;
+      /** Updated registry after persistence. */
+      readonly registry: AssetRegistry;
+    }
+  | {
+      /** Discriminant indicating registration input failed validation. */
+      readonly status: "invalid";
+      /** Structured validation issues. */
+      readonly issues: readonly AssetValidationIssue[];
+    }
+  | EnsureAssetRegistryResult;
+
+/** Result returned when updating an existing asset record. */
+export type UpdateAssetResult =
+  | {
+      /** Discriminant indicating the asset update was persisted. */
+      readonly status: "updated";
+      /** Updated asset record. */
+      readonly asset: AssetRecord;
+      /** Updated registry after persistence. */
+      readonly registry: AssetRegistry;
+    }
+  | {
+      /** Discriminant indicating mutation input failed validation. */
+      readonly status: "invalid";
+      /** Structured validation issues. */
+      readonly issues: readonly AssetValidationIssue[];
+    }
+  | EnsureAssetRegistryResult;
 
 /** Placeholder result returned before behavior-specific tasks implement operations. */
 export interface AssetOperationNotImplementedResult {
@@ -114,24 +222,24 @@ export interface AssetRightsRegistryService {
   /**
    * Registers a supported asset in the project-local registry.
    *
-   * @param input - Registration input defined by the registration phase.
-   * @returns Registered asset or structured validation result once implemented.
+   * @param input - Project identity, asset type, reference, and optional metadata.
+   * @returns Registered asset, updated registry, or structured failure.
    */
-  registerAsset(input: unknown): Promise<AssetOperationNotImplementedResult>;
+  registerAsset(input: RegisterAssetInput): Promise<RegisterAssetResult>;
   /**
    * Updates mutable asset metadata without losing rights or attribution context.
    *
-   * @param input - Metadata mutation input defined by the update phase.
-   * @returns Updated asset or structured validation result once implemented.
+   * @param input - Project, asset ID, and mutable metadata fields.
+   * @returns Updated asset, updated registry, or structured failure.
    */
-  updateAssetMetadata(input: unknown): Promise<AssetOperationNotImplementedResult>;
+  updateAssetMetadata(input: UpdateAssetMetadataInput): Promise<UpdateAssetResult>;
   /**
    * Updates rights status, rights notes, attribution, and review state.
    *
-   * @param input - Rights mutation input defined by the update phase.
-   * @returns Updated rights state or structured validation result once implemented.
+   * @param input - Project, asset ID, and rights metadata fields.
+   * @returns Updated asset, updated registry, or structured failure.
    */
-  updateRights(input: unknown): Promise<AssetOperationNotImplementedResult>;
+  updateRights(input: UpdateRightsInput): Promise<UpdateAssetResult>;
   /**
    * Reads attribution data for a registered asset.
    *
@@ -170,23 +278,14 @@ export function createAssetRightsRegistryService(
     async ensureAssetRegistry(input) {
       return ensureAssetRegistry(dependencies, input);
     },
-    async registerAsset() {
-      return {
-        status: "not-implemented",
-        operation: "registerAsset"
-      };
+    async registerAsset(input) {
+      return registerAsset(dependencies, input);
     },
-    async updateAssetMetadata() {
-      return {
-        status: "not-implemented",
-        operation: "updateAssetMetadata"
-      };
+    async updateAssetMetadata(input) {
+      return updateAssetMetadata(dependencies, input);
     },
-    async updateRights() {
-      return {
-        status: "not-implemented",
-        operation: "updateRights"
-      };
+    async updateRights(input) {
+      return updateRights(dependencies, input);
     },
     async readAttribution() {
       return {
@@ -300,6 +399,261 @@ async function ensureAssetRegistry(
     registry,
     manifest: registered.manifest
   };
+}
+
+async function registerAsset(
+  dependencies: AssetRightsRegistryDependencies,
+  input: RegisterAssetInput
+): Promise<RegisterAssetResult> {
+  const ensureResult = await ensureAssetRegistry(dependencies, input);
+  if (ensureResult.status !== "ready") {
+    return ensureResult;
+  }
+
+  const validationIssues = await validateRegisterAssetInput(dependencies, ensureResult.projectPath, input);
+  if (validationIssues.length > 0) {
+    return {
+      status: "invalid",
+      issues: validationIssues
+    };
+  }
+
+  const timestamp = dependencies.now();
+  const asset: AssetRecord = {
+    assetId: dependencies.createId(),
+    type: input.type,
+    reference: input.reference,
+    ...(input.sourceReference === undefined ? {} : { sourceReference: input.sourceReference }),
+    ...(input.attribution === undefined ? {} : { attribution: input.attribution }),
+    rightsStatus: input.rightsStatus ?? "unknown",
+    ...(input.rightsNotes === undefined ? {} : { rightsNotes: input.rightsNotes }),
+    approvalStatus: input.approvalStatus ?? "needs-review",
+    ...(input.clipLengthSeconds === undefined ? {} : { clipLengthSeconds: input.clipLengthSeconds }),
+    warnings: [],
+    createdAt: timestamp,
+    updatedAt: timestamp
+  };
+  const registry: AssetRegistry = {
+    ...ensureResult.registry,
+    assets: {
+      ...ensureResult.registry.assets,
+      [asset.assetId]: asset
+    },
+    updatedAt: timestamp
+  };
+
+  await writeFile(join(ensureResult.projectPath, assetRegistryPath), serializeAssetRegistry(registry), "utf8");
+
+  return {
+    status: "registered",
+    asset,
+    registry
+  };
+}
+
+async function validateRegisterAssetInput(
+  dependencies: AssetRightsRegistryDependencies,
+  projectPath: string,
+  input: RegisterAssetInput
+): Promise<readonly AssetValidationIssue[]> {
+  const issues: AssetValidationIssue[] = [];
+
+  if (!assetTypes.includes(input.type as AssetType)) {
+    issues.push({
+      field: "type",
+      code: "unsupported-asset-type",
+      message: "type must be a supported asset type"
+    });
+  }
+
+  if (input.reference.kind !== "project-file" || input.reference.path.length === 0) {
+    issues.push({
+      field: "reference",
+      code: "invalid-reference",
+      message: "reference must point to a project file"
+    });
+  } else if (!(await dependencies.fileReferences.exists({ projectPath, path: input.reference.path }))) {
+    issues.push({
+      field: "reference.path",
+      code: "missing-reference",
+      message: "reference path must exist in the project"
+    });
+  }
+
+  if (input.type === "source-page-capture" && input.sourceReference === undefined) {
+    issues.push({
+      field: "sourceReference",
+      code: "missing-source-reference",
+      message: "source-page-capture assets must include a source reference"
+    });
+  }
+
+  if (input.rightsStatus !== undefined && !rightsStatuses.includes(input.rightsStatus as RightsStatus)) {
+    issues.push({
+      field: "rightsStatus",
+      code: "invalid-rights-status",
+      message: "rightsStatus must be a supported rights status"
+    });
+  }
+
+  if (input.approvalStatus !== undefined && !approvalStatuses.includes(input.approvalStatus as ApprovalStatus)) {
+    issues.push({
+      field: "approvalStatus",
+      code: "invalid-approval-status",
+      message: "approvalStatus must be a supported approval status"
+    });
+  }
+
+  if (
+    input.clipLengthSeconds !== undefined &&
+    (!Number.isFinite(input.clipLengthSeconds) || input.clipLengthSeconds < 0)
+  ) {
+    issues.push({
+      field: "clipLengthSeconds",
+      code: "invalid-clip-length",
+      message: "clipLengthSeconds must be a non-negative finite number"
+    });
+  }
+
+  return issues;
+}
+
+async function updateAssetMetadata(
+  dependencies: AssetRightsRegistryDependencies,
+  input: UpdateAssetMetadataInput
+): Promise<UpdateAssetResult> {
+  const ensureResult = await ensureAssetRegistry(dependencies, input);
+  if (ensureResult.status !== "ready") {
+    return ensureResult;
+  }
+
+  const existing = ensureResult.registry.assets[input.assetId];
+  const issues = validateExistingAssetMutation(existing, validateClipLength(input.clipLengthSeconds));
+  if (issues.length > 0 || existing === undefined) {
+    return {
+      status: "invalid",
+      issues
+    };
+  }
+
+  return persistAssetUpdate(dependencies, ensureResult, {
+    ...existing,
+    ...(input.clipLengthSeconds === undefined ? {} : { clipLengthSeconds: input.clipLengthSeconds }),
+    updatedAt: dependencies.now()
+  });
+}
+
+async function updateRights(
+  dependencies: AssetRightsRegistryDependencies,
+  input: UpdateRightsInput
+): Promise<UpdateAssetResult> {
+  const ensureResult = await ensureAssetRegistry(dependencies, input);
+  if (ensureResult.status !== "ready") {
+    return ensureResult;
+  }
+
+  const existing = ensureResult.registry.assets[input.assetId];
+  const issues = validateExistingAssetMutation(existing, [
+    ...validateRightsStatus(input.rightsStatus),
+    ...validateApprovalStatus(input.approvalStatus)
+  ]);
+  if (issues.length > 0 || existing === undefined) {
+    return {
+      status: "invalid",
+      issues
+    };
+  }
+
+  return persistAssetUpdate(dependencies, ensureResult, {
+    ...existing,
+    ...(input.rightsStatus === undefined ? {} : { rightsStatus: input.rightsStatus }),
+    ...(input.rightsNotes === undefined ? {} : { rightsNotes: input.rightsNotes }),
+    ...(input.attribution === undefined ? {} : { attribution: input.attribution }),
+    ...(input.approvalStatus === undefined ? {} : { approvalStatus: input.approvalStatus }),
+    updatedAt: dependencies.now()
+  });
+}
+
+async function persistAssetUpdate(
+  dependencies: AssetRightsRegistryDependencies,
+  ensureResult: Extract<EnsureAssetRegistryResult, { readonly status: "ready" }>,
+  asset: AssetRecord
+): Promise<UpdateAssetResult> {
+  const registry: AssetRegistry = {
+    ...ensureResult.registry,
+    assets: {
+      ...ensureResult.registry.assets,
+      [asset.assetId]: asset
+    },
+    updatedAt: asset.updatedAt
+  };
+
+  await writeFile(join(ensureResult.projectPath, assetRegistryPath), serializeAssetRegistry(registry), "utf8");
+
+  return {
+    status: "updated",
+    asset,
+    registry
+  };
+}
+
+function validateExistingAssetMutation(
+  existing: AssetRecord | undefined,
+  fieldIssues: readonly AssetValidationIssue[]
+): readonly AssetValidationIssue[] {
+  if (existing === undefined) {
+    return [
+      {
+        field: "assetId",
+        code: "unknown-asset",
+        message: "assetId must identify an existing asset"
+      }
+    ];
+  }
+
+  return fieldIssues;
+}
+
+function validateRightsStatus(value: RightsStatus | undefined): readonly AssetValidationIssue[] {
+  if (value === undefined || rightsStatuses.includes(value as RightsStatus)) {
+    return [];
+  }
+
+  return [
+    {
+      field: "rightsStatus",
+      code: "invalid-rights-status",
+      message: "rightsStatus must be a supported rights status"
+    }
+  ];
+}
+
+function validateApprovalStatus(value: ApprovalStatus | undefined): readonly AssetValidationIssue[] {
+  if (value === undefined || approvalStatuses.includes(value as ApprovalStatus)) {
+    return [];
+  }
+
+  return [
+    {
+      field: "approvalStatus",
+      code: "invalid-approval-status",
+      message: "approvalStatus must be a supported approval status"
+    }
+  ];
+}
+
+function validateClipLength(value: number | undefined): readonly AssetValidationIssue[] {
+  if (value === undefined || (Number.isFinite(value) && value >= 0)) {
+    return [];
+  }
+
+  return [
+    {
+      field: "clipLengthSeconds",
+      code: "invalid-clip-length",
+      message: "clipLengthSeconds must be a non-negative finite number"
+    }
+  ];
 }
 
 async function runWorkspaceDependency<Result>(
