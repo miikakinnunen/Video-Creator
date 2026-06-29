@@ -19,7 +19,9 @@ import type {
   AssetRegistry,
   AssetSourceReference,
   AssetType,
-  RightsStatus
+  AssetWarning,
+  RightsStatus,
+  UsageCheckResult
 } from "./index.js";
 
 /** Dependency that checks project-local asset references at the filesystem boundary. */
@@ -102,6 +104,68 @@ export interface UpdateRightsInput extends AssetMutationInput {
   /** Operator approval state to record when supplied. */
   readonly approvalStatus?: ApprovalStatus;
 }
+
+/** Public attribution read model for renderer and frontend callers. */
+export interface AssetAttributionRead {
+  /** Stable asset identifier the attribution belongs to. */
+  readonly assetId: string;
+  /** Asset category associated with the attribution payload. */
+  readonly assetType: AssetType;
+  /** Optional source capture context retained for review and rendering. */
+  readonly sourceReference?: AssetSourceReference;
+  /** Optional attribution and license metadata supplied by callers. */
+  readonly attribution?: AssetAttribution;
+  /** Optional rights notes that must remain visible to later review stages. */
+  readonly rightsNotes?: string;
+}
+
+/** Input accepted when reading attribution for one asset. */
+export interface ReadAssetAttributionInput extends AssetMutationInput {}
+
+/** Result returned when reading attribution for one asset. */
+export type ReadAssetAttributionResult =
+  | {
+      /** Discriminant indicating attribution was read successfully. */
+      readonly status: "read";
+      /** Stable attribution payload for the requested asset. */
+      readonly attribution: AssetAttributionRead;
+    }
+  | {
+      /** Discriminant indicating the requested asset does not exist. */
+      readonly status: "invalid";
+      /** Structured validation issues. */
+      readonly issues: readonly AssetValidationIssue[];
+    }
+  | EnsureAssetRegistryResult;
+
+/** Input accepted when reading project-level render-readiness warnings. */
+export interface ReadAssetWarningsInput extends AssetProjectInput {}
+
+/** Result returned when reading generated render-readiness warnings. */
+export type ReadAssetWarningsResult =
+  | {
+      /** Discriminant indicating warnings were read successfully. */
+      readonly status: "read";
+      /** Generated non-blocking warnings for the project registry. */
+      readonly warnings: readonly AssetWarning[];
+    }
+  | EnsureAssetRegistryResult;
+
+/** Input accepted when checking whether required assets can be used. */
+export interface CheckAssetUsageInput extends AssetProjectInput {
+  /** Asset IDs the caller requires for the current operation. */
+  readonly requiredAssetIds: readonly string[];
+}
+
+/** Result returned when checking required asset usage. */
+export type CheckAssetUsageResult =
+  | {
+      /** Discriminant indicating the usage check completed. */
+      readonly status: "checked";
+      /** Blocking issues and non-blocking warnings for the requested assets. */
+      readonly result: UsageCheckResult;
+    }
+  | EnsureAssetRegistryResult;
 
 /** Field-level issue returned when a registration or mutation request is invalid. */
 export interface AssetValidationIssue {
@@ -243,24 +307,24 @@ export interface AssetRightsRegistryService {
   /**
    * Reads attribution data for a registered asset.
    *
-   * @param input - Attribution read input defined by the read phase.
-   * @returns Attribution data once implemented.
+   * @param input - Project identity and asset ID to read.
+   * @returns Attribution payload, unknown-asset issue, or registry preparation failure.
    */
-  readAttribution(input: unknown): Promise<AssetOperationNotImplementedResult>;
+  readAttribution(input: ReadAssetAttributionInput): Promise<ReadAssetAttributionResult>;
   /**
    * Checks required asset IDs for blocking issues and non-blocking warnings.
    *
-   * @param input - Usage check input defined by the read phase.
-   * @returns Usage check result once implemented.
+   * @param input - Project identity and required asset IDs to inspect.
+   * @returns Blocking missing-asset issues and non-blocking warnings.
    */
-  checkUsage(input: unknown): Promise<AssetOperationNotImplementedResult>;
+  checkUsage(input: CheckAssetUsageInput): Promise<CheckAssetUsageResult>;
   /**
    * Reads render-readiness warnings for the project registry.
    *
-   * @param input - Warning read input defined by the warning phase.
-   * @returns Warning list once implemented.
+   * @param input - Project identity to inspect for render-readiness warnings.
+   * @returns Generated warning list or structured registry preparation failure.
    */
-  readWarnings(input: unknown): Promise<AssetOperationNotImplementedResult>;
+  readWarnings(input: ReadAssetWarningsInput): Promise<ReadAssetWarningsResult>;
 }
 
 /**
@@ -287,23 +351,14 @@ export function createAssetRightsRegistryService(
     async updateRights(input) {
       return updateRights(dependencies, input);
     },
-    async readAttribution() {
-      return {
-        status: "not-implemented",
-        operation: "readAttribution"
-      };
+    async readAttribution(input) {
+      return readAttribution(dependencies, input);
     },
-    async checkUsage() {
-      return {
-        status: "not-implemented",
-        operation: "checkUsage"
-      };
+    async checkUsage(input) {
+      return checkUsage(dependencies, input);
     },
-    async readWarnings() {
-      return {
-        status: "not-implemented",
-        operation: "readWarnings"
-      };
+    async readWarnings(input) {
+      return readWarnings(dependencies, input);
     }
   };
 }
@@ -572,6 +627,176 @@ async function updateRights(
     ...(input.approvalStatus === undefined ? {} : { approvalStatus: input.approvalStatus }),
     updatedAt: dependencies.now()
   });
+}
+
+async function readWarnings(
+  dependencies: AssetRightsRegistryDependencies,
+  input: ReadAssetWarningsInput
+): Promise<ReadAssetWarningsResult> {
+  const ensureResult = await ensureAssetRegistry(dependencies, input);
+  if (ensureResult.status !== "ready") {
+    return ensureResult;
+  }
+
+  return {
+    status: "read",
+    warnings: await generateAssetWarnings(dependencies, ensureResult.projectPath, ensureResult.registry)
+  };
+}
+
+async function checkUsage(
+  dependencies: AssetRightsRegistryDependencies,
+  input: CheckAssetUsageInput
+): Promise<CheckAssetUsageResult> {
+  const ensureResult = await ensureAssetRegistry(dependencies, input);
+  if (ensureResult.status !== "ready") {
+    return ensureResult;
+  }
+
+  const uniqueRequiredAssetIds = uniqueStrings(input.requiredAssetIds);
+  const requiredAssetIds = new Set(uniqueRequiredAssetIds);
+  const warnings = (await generateAssetWarnings(dependencies, ensureResult.projectPath, ensureResult.registry)).filter(
+    (warning) => requiredAssetIds.has(warning.assetId)
+  );
+
+  return {
+    status: "checked",
+    result: {
+      blockingIssues: uniqueRequiredAssetIds.flatMap((assetId) =>
+        ensureResult.registry.assets[assetId] === undefined
+          ? [
+              {
+                code: "missing-asset" as const,
+                assetId,
+                message: `required asset is missing from the registry: ${assetId}`
+              }
+            ]
+          : []
+      ),
+      warnings
+    }
+  };
+}
+
+async function readAttribution(
+  dependencies: AssetRightsRegistryDependencies,
+  input: ReadAssetAttributionInput
+): Promise<ReadAssetAttributionResult> {
+  const ensureResult = await ensureAssetRegistry(dependencies, input);
+  if (ensureResult.status !== "ready") {
+    return ensureResult;
+  }
+
+  const asset = ensureResult.registry.assets[input.assetId];
+  if (asset === undefined) {
+    return {
+      status: "invalid",
+      issues: [
+        {
+          field: "assetId",
+          code: "unknown-asset",
+          message: "assetId must identify an existing asset"
+        }
+      ]
+    };
+  }
+
+  return {
+    status: "read",
+    attribution: {
+      assetId: asset.assetId,
+      assetType: asset.type,
+      ...(asset.sourceReference === undefined ? {} : { sourceReference: asset.sourceReference }),
+      ...(asset.attribution === undefined ? {} : { attribution: asset.attribution }),
+      ...(asset.rightsNotes === undefined ? {} : { rightsNotes: asset.rightsNotes })
+    }
+  };
+}
+
+function uniqueStrings(values: readonly string[]): readonly string[] {
+  return [...new Set(values)];
+}
+
+async function generateAssetWarnings(
+  dependencies: AssetRightsRegistryDependencies,
+  projectPath: string,
+  registry: AssetRegistry
+): Promise<readonly AssetWarning[]> {
+  const warnings: AssetWarning[] = [];
+
+  for (const asset of Object.values(registry.assets)) {
+    warnings.push(...asset.warnings);
+
+    if (isRightsSensitiveOfficialSourceClip(asset)) {
+      warnings.push({
+        code: "rights-sensitive",
+        assetId: asset.assetId,
+        message:
+          "official-source-clip assets require explicit license, user-provided origin, or manual fair-use candidate review",
+        severity: "warning"
+      });
+    } else if (shouldWarnRightsUnclear(asset)) {
+      warnings.push({
+        code: "rights-unclear",
+        assetId: asset.assetId,
+        message: withRightsNotes("asset rights status is unclear", asset),
+        severity: "warning"
+      });
+    } else if (shouldWarnRightsSensitive(asset)) {
+      warnings.push({
+        code: "rights-sensitive",
+        assetId: asset.assetId,
+        message: withRightsNotes("asset is marked rights-sensitive", asset),
+        severity: "warning"
+      });
+    }
+
+    if (asset.approvalStatus === "needs-review") {
+      warnings.push({
+        code: "unapproved",
+        assetId: asset.assetId,
+        message: "asset still needs review before rendering",
+        severity: "warning"
+      });
+    }
+
+    if (!(await dependencies.fileReferences.exists({ projectPath, path: asset.reference.path }))) {
+      warnings.push({
+        code: "missing-reference",
+        assetId: asset.assetId,
+        message: `asset reference does not exist in the project: ${asset.reference.path}`,
+        severity: "warning"
+      });
+    }
+  }
+
+  return warnings;
+}
+
+function isRightsSensitiveOfficialSourceClip(asset: AssetRecord): boolean {
+  return (
+    asset.type === "official-source-clip" &&
+    asset.rightsStatus !== "licensed" &&
+    asset.rightsStatus !== "user-provided" &&
+    asset.approvalStatus !== "manual-fair-use-candidate" &&
+    !hasClearLicenseMetadata(asset)
+  );
+}
+
+function shouldWarnRightsUnclear(asset: AssetRecord): boolean {
+  return asset.rightsStatus === "unclear" && asset.approvalStatus !== "manual-fair-use-candidate";
+}
+
+function shouldWarnRightsSensitive(asset: AssetRecord): boolean {
+  return asset.rightsStatus === "rights-sensitive" && asset.approvalStatus !== "manual-fair-use-candidate";
+}
+
+function withRightsNotes(prefix: string, asset: AssetRecord): string {
+  return asset.rightsNotes === undefined ? prefix : `${prefix}: ${asset.rightsNotes}`;
+}
+
+function hasClearLicenseMetadata(asset: AssetRecord): boolean {
+  return asset.attribution?.license !== undefined || asset.attribution?.licenseUrl !== undefined;
 }
 
 async function persistAssetUpdate(

@@ -115,17 +115,48 @@ Why not an even split:
 
 ## 5. Official-Source Sensitivity and Warnings
 
-- [ ] 5.1 Write failing tests for unlicensed official-source clips producing rights-sensitive warnings by default
-- [ ] 5.2 Implement official-source clip sensitivity rules for clear license metadata, user-provided origin, and manual fair-use candidate approval
-- [ ] 5.3 Write failing tests proving manual fair-use candidate approval records review state without clearing rights notes or implying legal judgment
-- [ ] 5.4 Implement render-readiness warning generation for unclear rights, sensitive rights, unapproved assets, and missing references
+- [x] 5.1 Write failing tests for unlicensed official-source clips producing rights-sensitive warnings by default
+- [x] 5.2 Implement official-source clip sensitivity rules for clear license metadata, user-provided origin, and manual fair-use candidate approval
+- [x] 5.3 Write failing tests proving manual fair-use candidate approval records review state without clearing rights notes or implying legal judgment
+- [x] 5.4 Implement render-readiness warning generation for unclear rights, sensitive rights, unapproved assets, and missing references
 
 ## 6. Usage Checks and Attribution Reads
 
-- [ ] 6.1 Write failing tests for usage checks that distinguish blocking missing assets from non-blocking rights warnings
-- [ ] 6.2 Implement usage check results with blocking issue and warning arrays keyed by asset ID and warning code
-- [ ] 6.3 Write failing tests for attribution reads returning source references, attribution text, URLs, license fields, and rights notes
-- [ ] 6.4 Implement stable attribution and render-readiness read operations for later frontend and renderer callers
+- [x] 6.1 Write failing tests for usage checks that distinguish blocking missing assets from non-blocking rights warnings
+- [x] 6.2 Implement usage check results with blocking issue and warning arrays keyed by asset ID and warning code
+- [x] 6.3 Write failing tests for attribution reads returning source references, attribution text, URLs, license fields, and rights notes
+- [x] 6.4 Implement stable attribution and render-readiness read operations for later frontend and renderer callers
+<!-- PHASE-HANDOFF:3 -->
+### ↳ Phase 3 Handoff — Sections 5–6 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 96 tests passing · build clean · branch: 04-asset-rights-registry
+**Build check:** npm run build
+**Test directory:** tests/04_asset-rights-registry/
+
+**Decisions carried forward:**
+- src/assets/asset-rights-registry-service.ts: `ReadAssetWarningsResult.status` values are `"read"` plus inherited ensure-registry statuses `"ready"`, `"not-found"`, `"invalid"`, `"dependency-missing"`, and `"dependency-failed"` — src/assets/asset-rights-registry-service.ts:145 and src/assets/asset-rights-registry-service.ts:233.
+- src/assets/asset-rights-registry-service.ts: `CheckAssetUsageResult.status` values are `"checked"` plus inherited ensure-registry statuses `"ready"`, `"not-found"`, `"invalid"`, `"dependency-missing"`, and `"dependency-failed"` — src/assets/asset-rights-registry-service.ts:160 and src/assets/asset-rights-registry-service.ts:233.
+- src/assets/asset-rights-registry-service.ts: `ReadAssetAttributionResult.status` values are `"read"`, `"invalid"`, plus inherited ensure-registry statuses `"ready"`, `"not-found"`, `"dependency-missing"`, and `"dependency-failed"`; the `"invalid"` case can carry `AssetValidationIssue[]` for unknown assets or registry parse issue strings from ensure — src/assets/asset-rights-registry-service.ts:126 and src/assets/asset-rights-registry-service.ts:233.
+- src/assets/asset-rights-registry-service.ts: `AssetAttributionRead` field names are exactly `assetId`, `assetType`, `sourceReference`, `attribution`, and `rightsNotes` — src/assets/asset-rights-registry-service.ts:108.
+- src/assets/asset-rights-registry-service.ts: `CheckAssetUsageInput` field names are exactly `projectId` and `requiredAssetIds`; duplicate `requiredAssetIds` are deduplicated before creating blocking issues or filtering warnings — src/assets/asset-rights-registry-service.ts:154 and src/assets/asset-rights-registry-service.ts:656.
+- src/assets/asset-rights-registry-service.ts: `readWarnings` success returns `{ status: "read", warnings }`; `checkUsage` success returns `{ status: "checked", result: { blockingIssues, warnings } }`; `readAttribution` success returns `{ status: "read", attribution }` — src/assets/asset-rights-registry-service.ts:641, src/assets/asset-rights-registry-service.ts:662, and src/assets/asset-rights-registry-service.ts:704.
+- src/assets/asset-rights-registry-service.ts: official-source clips produce the default `"rights-sensitive"` warning unless `rightsStatus` is `"licensed"` or `"user-provided"`, `approvalStatus` is `"manual-fair-use-candidate"`, or attribution has `license`/`licenseUrl` — src/assets/asset-rights-registry-service.ts:776 and src/assets/asset-rights-registry-service.ts:798.
+- src/assets/asset-rights-registry-service.ts: render-readiness warning generation emits persisted `asset.warnings` first, then generated warnings for `"rights-unclear"`, `"rights-sensitive"`, `"unapproved"`, and `"missing-reference"` conditions; missing-reference checks call injected `fileReferences.exists({ projectPath, path })` — src/assets/asset-rights-registry-service.ts:727, src/assets/asset-rights-registry-service.ts:738, src/assets/asset-rights-registry-service.ts:745, src/assets/asset-rights-registry-service.ts:754, and src/assets/asset-rights-registry-service.ts:763.
+- src/assets/asset-rights-registry-service.ts: `checkUsage` reports absent required asset IDs as blocking issues with code `"missing-asset"` and filters non-blocking warnings to requested registered asset IDs — src/assets/asset-rights-registry-service.ts:658 and src/assets/asset-rights-registry-service.ts:665.
+
+**Patterns established:**
+- Read operations call `ensureAssetRegistry` first and return structured result objects instead of throwing for expected registry, workspace, or unknown-asset conditions.
+- Phase 3 read operations are non-mutating: they do not persist generated warnings back into `assets/asset-registry.json`.
+- Manual fair-use candidate approval suppresses rights-unclear/rights-sensitive warnings without changing `rightsStatus` or clearing `rightsNotes`; it records review state, not a legal decision.
+- Later tests should continue using `tests/04_asset-rights-registry/`; Phase 3 added `asset-warnings.test.ts`, `asset-usage.test.ts`, and `asset-attribution.test.ts`.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 7–7 — Entrypoint, Exports, and Verification
+**Resume:** Clear context → `/opsx:apply asset-rights-registry`
+<!-- END-PHASE-HANDOFF:3 -->
 
 ## 7. Entrypoint, Exports, and Verification
 
