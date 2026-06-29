@@ -30,17 +30,62 @@ Why not an even split:
 
 ## 1. Handoff Data Contract
 
-- [ ] 1.1 Add task kind, target skill, expected input, expected output, task status, result version, validation issue, rerun instruction, and recovery choice types under a new `src/agent-handoff` module
-- [ ] 1.2 Add runtime validation for request, status, result, imported output, validation state, and recovery choice records
-- [ ] 1.3 Add deterministic serialization and hashing helpers for agent handoff JSON artifacts
-- [ ] 1.4 Add handoff fixtures and temp workspace helpers for deterministic tests
+- [x] 1.1 Add task kind, target skill, expected input, expected output, task status, result version, validation issue, rerun instruction, and recovery choice types under a new `src/agent-handoff` module
+- [x] 1.2 Add runtime validation for request, status, result, imported output, validation state, and recovery choice records
+- [x] 1.3 Add deterministic serialization and hashing helpers for agent handoff JSON artifacts
+- [x] 1.4 Add handoff fixtures and temp workspace helpers for deterministic tests
 
 ## 2. Persistence and Service Foundation
 
-- [ ] 2.1 Create an `AgentSkillHandoffService` factory with injectable ID, clock, workspace, file-reference, and optional schema-validator dependencies
-- [ ] 2.2 Persist project-local task files under a stable `agent-handoff/tasks/<taskId>/` layout
-- [ ] 2.3 Register request, status, result, and companion artifacts through the workspace manifest where applicable
-- [ ] 2.4 Preserve existing handoff files when validation, parsing, manifest registration, or file-reference checks fail
+- [x] 2.1 Create an `AgentSkillHandoffService` factory with injectable ID, clock, workspace, file-reference, and optional schema-validator dependencies
+- [x] 2.2 Persist project-local task files under a stable `agent-handoff/tasks/<taskId>/` layout
+- [x] 2.3 Register request, status, result, and companion artifacts through the workspace manifest where applicable
+- [x] 2.4 Preserve existing handoff files when validation, parsing, manifest registration, or file-reference checks fail
+<!-- PHASE-HANDOFF:1 -->
+### ↳ Phase 1 Handoff — Sections 1–2 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 108 tests passing · build clean · branch: 05-agent-skill-handoff
+**Build check:** npm run build
+**Test directory:** tests/05_agent-skill-handoff/
+
+**Decisions carried forward:**
+- src/agent-handoff/index.ts:8: `agentHandoffSchemaVersion` is `1`.
+- src/agent-handoff/index.ts:11: `agentHandoffTaskKinds` full value set is `research-brief`, `script`, `storyboard`, `source-claims-map`.
+- src/agent-handoff/index.ts:14: `agentHandoffTargetSkills` full value set is `codex`, `claude`.
+- src/agent-handoff/index.ts:17: `agentHandoffTaskStatuses` full value set is `pending`, `running`, `failed`, `recovery-required`, `imported`.
+- src/agent-handoff/index.ts:20: `agentHandoffOutputTypes` full value set is `structured-json`, `markdown-companion`.
+- src/agent-handoff/index.ts:23: `agentHandoffValidationIssueCodes` full value set is `unsupported-task-kind`, `unsupported-target-skill`, `invalid-project-artifact-reference`, `unsupported-output-type`, `missing-output`, `invalid-json`, `unsupported-output`, `output-mismatch`, `companion-missing`, `schema-validation-error`.
+- src/agent-handoff/index.ts:37: `agentHandoffRecoveryChoiceKinds` full value set is `reimport`, `retry-rerun`, `manual-edit`, `continue-with-warning`.
+- src/agent-handoff/index.ts:140: `AgentHandoffValidationState.status` full value set is `valid`, `invalid`, `warning`.
+- src/agent-handoff/index.ts:221: `AgentHandoffResult.status` full value set is `missing`, `failed`, `recovery-required`, `imported`.
+- src/agent-handoff/agent-skill-handoff-service.ts:267: service capability string is `agent-skill-handoff`.
+- src/agent-handoff/agent-skill-handoff-service.ts:293: handoff stage/root key is `agent-handoff`.
+- src/agent-handoff/agent-skill-handoff-service.ts:297: task collection path root is `agent-handoff/tasks`.
+- src/agent-handoff/agent-skill-handoff-service.ts:340: request path pattern is `agent-handoff/tasks/<taskId>/request.json`.
+- src/agent-handoff/agent-skill-handoff-service.ts:341: status path pattern is `agent-handoff/tasks/<taskId>/status.json`.
+- src/agent-handoff/agent-skill-handoff-service.ts:342: active result path pattern is `agent-handoff/tasks/<taskId>/result.json`.
+- src/agent-handoff/agent-skill-handoff-service.ts:343: Markdown companion directory pattern is `agent-handoff/tasks/<taskId>/companions`.
+- src/agent-handoff/agent-skill-handoff-service.ts:344: structured output directory pattern is `agent-handoff/tasks/<taskId>/outputs`.
+- src/agent-handoff/agent-skill-handoff-service.ts:345: failed attempt directory pattern is `agent-handoff/tasks/<taskId>/attempts`.
+- src/agent-handoff/agent-skill-handoff-service.ts:346: versioned result directory pattern is `agent-handoff/tasks/<taskId>/results`.
+- src/agent-handoff/agent-skill-handoff-service.ts:361: manifest artifact IDs for base task files are `agent-handoff-<taskId>-request`, `agent-handoff-<taskId>-status`, and `agent-handoff-<taskId>-result`.
+- src/agent-handoff/agent-skill-handoff-service.ts:365: manifest artifact type for request files is `agent-handoff-request`.
+- src/agent-handoff/agent-skill-handoff-service.ts:370: manifest artifact type for status files is `agent-handoff-status`.
+- src/agent-handoff/agent-skill-handoff-service.ts:375: manifest artifact type for result files is `agent-handoff-result`.
+
+**Patterns established:**
+- Public handoff operations return structured result objects rather than throwing for workspace, manifest-registration, or file-reference boundary failures.
+- Boundary dependencies are injected through `AgentSkillHandoffDependencies`; do not construct workspace services, clocks, IDs, file checks, or schema validators inside the handoff service.
+- `ensureTaskWorkspace` registers base task artifacts only when `fileReferences.exists` returns true for that path; later phases should write files before relying on manifest registration.
+- Handoff JSON serialization uses deterministic recursive object-key sorting and a trailing newline through `serializeAgentHandoffArtifact`.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 3–4 — Task Request Creation; Status and Result Reads
+**Resume:** Clear context → `/opsx:apply agent-skill-handoff`
+<!-- END-PHASE-HANDOFF:1 -->
 
 ## 3. Task Request Creation
 
