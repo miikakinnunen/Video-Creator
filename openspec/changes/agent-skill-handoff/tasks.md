@@ -89,17 +89,46 @@ Why not an even split:
 
 ## 3. Task Request Creation
 
-- [ ] 3.1 Write failing tests for creating research brief, script, storyboard, and source-claims-map task requests
-- [ ] 3.2 Implement request creation with stable task IDs, task kind, target skill, expected inputs, expected outputs, project artifact references, timestamps, and pending status
-- [ ] 3.3 Write failing tests for unsupported task kinds, unsupported target skills, invalid project artifact references, and unsupported expected output types
-- [ ] 3.4 Implement request validation issues without mutating existing handoff task files on failure
+- [x] 3.1 Write failing tests for creating research brief, script, storyboard, and source-claims-map task requests
+- [x] 3.2 Implement request creation with stable task IDs, task kind, target skill, expected inputs, expected outputs, project artifact references, timestamps, and pending status
+- [x] 3.3 Write failing tests for unsupported task kinds, unsupported target skills, invalid project artifact references, and unsupported expected output types
+- [x] 3.4 Implement request validation issues without mutating existing handoff task files on failure
 
 ## 4. Status and Result Reads
 
-- [ ] 4.1 Write failing tests for reading pending, running, failed, recovery-required, and imported task status files independently
-- [ ] 4.2 Implement status reads that return task ID, task kind, target skill, timestamps, validation state, recovery state, and latest result reference when present
-- [ ] 4.3 Write failing tests for reading valid result files and unknown task IDs
-- [ ] 4.4 Implement result reads for structured JSON references, Markdown companion references, result version metadata, validation state, and not-found states
+- [x] 4.1 Write failing tests for reading pending, running, failed, recovery-required, and imported task status files independently
+- [x] 4.2 Implement status reads that return task ID, task kind, target skill, timestamps, validation state, recovery state, and latest result reference when present
+- [x] 4.3 Write failing tests for reading valid result files and unknown task IDs
+- [x] 4.4 Implement result reads for structured JSON references, Markdown companion references, result version metadata, validation state, and not-found states
+<!-- PHASE-HANDOFF:2 -->
+### ↳ Phase 2 Handoff — Sections 3–4 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 112 tests passing · build clean · branch: 05-agent-skill-handoff
+**Build check:** npm run build
+**Test directory:** tests/05_agent-skill-handoff/
+
+**Decisions carried forward:**
+- src/agent-handoff/agent-skill-handoff-service.ts:171: `CreateAgentHandoffTaskResult.status` full value set is `created`, `invalid`, `not-found`, `dependency-missing`, `dependency-failed`.
+- src/agent-handoff/agent-skill-handoff-service.ts:191: `ReadAgentHandoffStatusResult.status` full value set is `read`, `not-found`, `invalid`, `dependency-missing`, `dependency-failed`.
+- src/agent-handoff/agent-skill-handoff-service.ts:213: `ReadAgentHandoffResult.status` full value set is `read`, `not-found`, `invalid`, `dependency-missing`, `dependency-failed`.
+- src/agent-handoff/agent-skill-handoff-service.ts:408: `createTaskRequest` ignores caller-supplied task IDs/timestamps/status refs and creates them from injected `createId`, injected `now`, and `agent-handoff/tasks/<taskId>/status.json`.
+- src/agent-handoff/agent-skill-handoff-service.ts:430: newly created task status files start with `status: "pending"` and no `latestResultRef`.
+- src/agent-handoff/agent-skill-handoff-service.ts:439: newly created result files start with `status: "missing"`, empty `structuredOutputs`, empty `markdownCompanions`, empty `versionHistory`, and valid empty validation state.
+- src/agent-handoff/agent-skill-handoff-service.ts:548: project artifact validation checks the union of `request.projectArtifacts` and `request.expectedInputs[].artifactId` against the loaded workspace manifest artifact map.
+- src/agent-handoff/agent-skill-handoff-service.ts:606: status/result reads return task-level `not-found` with `taskId` for missing files and do not create task directories.
+
+**Patterns established:**
+- Create operations validate request shape and project artifact references before writing request/status/result files.
+- Read operations load the project, derive the established task path, parse JSON, run runtime validators, and return structured result objects instead of throwing for missing or invalid handoff artifacts.
+- Phase 2 tests use `tests/05_agent-skill-handoff/` and public service calls only; later phases should keep extending that directory.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 5–7 — Output Import Validation; Previous Valid Preservation; Rerun Instructions and Recovery Choices
+**Resume:** Clear context → `/opsx:apply agent-skill-handoff`
+<!-- END-PHASE-HANDOFF:2 -->
 
 ## 5. Output Import Validation
 

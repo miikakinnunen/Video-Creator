@@ -3,18 +3,27 @@
  * workspace services, invoke AI tools, validate full task-family schemas, or
  * expose callers to the internal task file layout; callers inject boundaries.
  */
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
+import type { ArtifactReference } from "../schemas/manifest.js";
 import type { WorkspaceService } from "../workspace/workspace-service.js";
+import {
+  serializeAgentHandoffArtifact,
+  validateAgentHandoffRequest,
+  validateAgentHandoffResult,
+  validateAgentHandoffStatus
+} from "./agent-handoff-artifact.js";
 import type {
   AgentHandoffRecoveryChoice,
   AgentHandoffRequest,
   AgentHandoffResult,
   AgentHandoffRerunInstruction,
   AgentHandoffStatus,
+  AgentHandoffValidationIssue,
   AgentHandoffValidationState
 } from "./index.js";
+import { agentHandoffSchemaVersion } from "./index.js";
 
 /** Dependency that checks project-local handoff and artifact references. */
 export interface AgentHandoffFileReferenceChecker {
@@ -159,7 +168,24 @@ export type EnsureAgentHandoffTaskWorkspaceResult =
     };
 
 /** Result returned when creating a handoff task request. */
-export type CreateAgentHandoffTaskResult = AgentHandoffOperationNotImplementedResult;
+export type CreateAgentHandoffTaskResult =
+  | {
+      /** Discriminant indicating the request, status, and initial result were persisted. */
+      readonly status: "created";
+      /** Persisted request file content. */
+      readonly request: AgentHandoffRequest;
+      /** Persisted independent pending task status. */
+      readonly taskStatus: AgentHandoffStatus;
+      /** Persisted initial missing result record. */
+      readonly result: AgentHandoffResult;
+    }
+  | {
+      /** Discriminant indicating request validation failed before persistence. */
+      readonly status: "invalid";
+      /** Machine-readable validation issues explaining why creation was rejected. */
+      readonly issues: readonly AgentHandoffValidationIssue[];
+    }
+  | Extract<EnsureAgentHandoffTaskWorkspaceResult, { readonly status: "not-found" | "dependency-missing" | "dependency-failed" }>;
 
 /** Result returned when reading an independent handoff status. */
 export type ReadAgentHandoffStatusResult =
@@ -169,7 +195,19 @@ export type ReadAgentHandoffStatusResult =
       /** Persisted task status. */
       readonly taskStatus: AgentHandoffStatus;
     }
-  | AgentHandoffOperationNotImplementedResult;
+  | {
+      /** Discriminant indicating no task status file exists for the task ID. */
+      readonly status: "not-found";
+      /** Requested task ID. */
+      readonly taskId: string;
+    }
+  | {
+      /** Discriminant indicating the status file exists but is malformed or invalid. */
+      readonly status: "invalid";
+      /** Machine-readable validation issues or parse diagnostics. */
+      readonly issues: readonly AgentHandoffValidationIssue[];
+    }
+  | Extract<EnsureAgentHandoffTaskWorkspaceResult, { readonly status: "not-found" | "dependency-missing" | "dependency-failed" }>;
 
 /** Result returned when reading an imported handoff result. */
 export type ReadAgentHandoffResult =
@@ -179,7 +217,19 @@ export type ReadAgentHandoffResult =
       /** Persisted task result. */
       readonly result: AgentHandoffResult;
     }
-  | AgentHandoffOperationNotImplementedResult;
+  | {
+      /** Discriminant indicating no task result file exists for the task ID. */
+      readonly status: "not-found";
+      /** Requested task ID. */
+      readonly taskId: string;
+    }
+  | {
+      /** Discriminant indicating the result file exists but is malformed or invalid. */
+      readonly status: "invalid";
+      /** Machine-readable validation issues or parse diagnostics. */
+      readonly issues: readonly AgentHandoffValidationIssue[];
+    }
+  | Extract<EnsureAgentHandoffTaskWorkspaceResult, { readonly status: "not-found" | "dependency-missing" | "dependency-failed" }>;
 
 /** Result returned when importing explicit skill outputs. */
 export type ImportAgentHandoffOutputResult = AgentHandoffOperationNotImplementedResult;
@@ -269,14 +319,14 @@ export function createAgentSkillHandoffService(
     async ensureTaskWorkspace(input) {
       return ensureTaskWorkspace(dependencies, input);
     },
-    async createTaskRequest() {
-      return notImplemented("createTaskRequest");
+    async createTaskRequest(input) {
+      return createTaskRequest(dependencies, input);
     },
-    async readTaskStatus() {
-      return notImplemented("readTaskStatus");
+    async readTaskStatus(input) {
+      return readTaskStatus(dependencies, input);
     },
-    async readTaskResult() {
-      return notImplemented("readTaskResult");
+    async readTaskResult(input) {
+      return readTaskResult(dependencies, input);
     },
     async importTaskOutput() {
       return notImplemented("importTaskOutput");
@@ -329,6 +379,154 @@ async function ensureTaskWorkspace(
   return workspace;
 }
 
+async function createTaskRequest(
+  dependencies: AgentSkillHandoffDependencies,
+  input: CreateAgentHandoffTaskInput
+): Promise<CreateAgentHandoffTaskResult> {
+  if (dependencies.workspace.loadProject === undefined) {
+    return {
+      status: "dependency-missing",
+      dependency: "workspace.loadProject"
+    };
+  }
+
+  const loaded = await runWorkspaceDependency("workspace.loadProject", () => dependencies.workspace.loadProject!(input));
+  if (loaded.status === "dependency-failed") {
+    return loaded;
+  }
+
+  if (loaded.status !== "loaded") {
+    return {
+      status: "not-found",
+      projectId: input.projectId
+    };
+  }
+
+  const timestamp = dependencies.now();
+  const taskId = dependencies.createId();
+  const workspace = createTaskWorkspace(loaded.snapshot.projectPath, taskId);
+  const request: AgentHandoffRequest = {
+    schemaVersion: agentHandoffSchemaVersion,
+    taskId,
+    taskKind: input.request.taskKind,
+    targetSkill: input.request.targetSkill,
+    expectedInputs: input.request.expectedInputs,
+    expectedOutputs: input.request.expectedOutputs,
+    projectArtifacts: input.request.projectArtifacts,
+    ...(input.request.instructions === undefined ? {} : { instructions: input.request.instructions }),
+    createdAt: timestamp,
+    updatedAt: timestamp,
+    statusRef: workspace.statusPath
+  };
+  const requestValidation = validateAgentHandoffRequest(request);
+  const projectArtifactIssues = validateProjectArtifactReferences(loaded.snapshot.manifest.artifacts, request);
+  if (!requestValidation.valid || projectArtifactIssues.length > 0) {
+    return {
+      status: "invalid",
+      issues: [...(requestValidation.valid ? [] : requestValidation.issues), ...projectArtifactIssues]
+    };
+  }
+
+  const taskStatus: AgentHandoffStatus = {
+    schemaVersion: agentHandoffSchemaVersion,
+    taskId,
+    taskKind: request.taskKind,
+    targetSkill: request.targetSkill,
+    status: "pending",
+    createdAt: timestamp,
+    updatedAt: timestamp
+  };
+  const result: AgentHandoffResult = {
+    schemaVersion: agentHandoffSchemaVersion,
+    taskId,
+    taskKind: request.taskKind,
+    targetSkill: request.targetSkill,
+    status: "missing",
+    structuredOutputs: [],
+    markdownCompanions: [],
+    versionHistory: [],
+    validation: {
+      status: "valid",
+      issues: []
+    }
+  };
+
+  await mkdir(join(workspace.projectPath, workspace.taskDirectory), { recursive: true });
+  await writeFile(join(workspace.projectPath, workspace.requestPath), serializeAgentHandoffArtifact(request), "utf8");
+  await writeFile(join(workspace.projectPath, workspace.statusPath), serializeAgentHandoffArtifact(taskStatus), "utf8");
+  await writeFile(join(workspace.projectPath, workspace.resultPath), serializeAgentHandoffArtifact(result), "utf8");
+
+  const registered = await registerExistingTaskArtifacts(dependencies, input.projectId, workspace);
+  if (registered.status === "dependency-failed") {
+    return registered;
+  }
+
+  return {
+    status: "created",
+    request,
+    taskStatus,
+    result
+  };
+}
+
+async function readTaskStatus(
+  dependencies: AgentSkillHandoffDependencies,
+  input: AgentHandoffTaskInput
+): Promise<ReadAgentHandoffStatusResult> {
+  const loaded = await loadHandoffProject(dependencies, input.projectId);
+  if (loaded.status !== "loaded") {
+    return loaded;
+  }
+
+  const workspace = createTaskWorkspace(loaded.projectPath, input.taskId);
+  const parsed = await readJsonArtifact(join(workspace.projectPath, workspace.statusPath), input.taskId);
+  if (parsed.status !== "read") {
+    return parsed;
+  }
+
+  const validation = validateAgentHandoffStatus(parsed.value);
+  if (!validation.valid) {
+    return {
+      status: "invalid",
+      issues: validation.issues
+    };
+  }
+
+  return {
+    status: "read",
+    taskStatus: validation.artifact
+  };
+}
+
+async function readTaskResult(
+  dependencies: AgentSkillHandoffDependencies,
+  input: AgentHandoffTaskInput
+): Promise<ReadAgentHandoffResult> {
+  const loaded = await loadHandoffProject(dependencies, input.projectId);
+  if (loaded.status !== "loaded") {
+    return loaded;
+  }
+
+  const workspace = createTaskWorkspace(loaded.projectPath, input.taskId);
+  const parsed = await readJsonArtifact(join(workspace.projectPath, workspace.resultPath), input.taskId);
+  if (parsed.status !== "read") {
+    return parsed;
+  }
+
+  const validation = validateAgentHandoffResult(parsed.value);
+  if (!validation.valid) {
+    return {
+      status: "invalid",
+      issues: validation.issues
+    };
+  }
+
+  return {
+    status: "read",
+    result: validation.artifact
+  };
+}
+
 function createTaskWorkspace(projectPath: string, taskId: string): AgentHandoffTaskWorkspace {
   const taskDirectory = `${agentHandoffTasksDirectory}/${taskId}`;
 
@@ -345,6 +543,112 @@ function createTaskWorkspace(projectPath: string, taskId: string): AgentHandoffT
     attemptsDirectory: `${taskDirectory}/attempts`,
     versionsDirectory: `${taskDirectory}/results`
   };
+}
+
+function validateProjectArtifactReferences(
+  artifacts: Readonly<Record<string, ArtifactReference>>,
+  request: AgentHandoffRequest
+): readonly AgentHandoffValidationIssue[] {
+  const issues: AgentHandoffValidationIssue[] = [];
+  const referencedArtifactIds = new Set([
+    ...request.projectArtifacts,
+    ...request.expectedInputs.map((expectedInput) => expectedInput.artifactId)
+  ]);
+
+  for (const artifactId of referencedArtifactIds) {
+    if (artifacts[artifactId] === undefined) {
+      issues.push({
+        code: "invalid-project-artifact-reference",
+        field: "projectArtifacts",
+        message: `project artifact reference ${artifactId} was not found in the workspace manifest`
+      });
+    }
+  }
+
+  return issues;
+}
+
+async function loadHandoffProject(
+  dependencies: AgentSkillHandoffDependencies,
+  projectId: string
+): Promise<
+  | {
+      readonly status: "loaded";
+      readonly projectPath: string;
+    }
+  | Extract<EnsureAgentHandoffTaskWorkspaceResult, { readonly status: "not-found" | "dependency-missing" | "dependency-failed" }>
+> {
+  if (dependencies.workspace.loadProject === undefined) {
+    return {
+      status: "dependency-missing",
+      dependency: "workspace.loadProject"
+    };
+  }
+
+  const loaded = await runWorkspaceDependency("workspace.loadProject", () => dependencies.workspace.loadProject!({ projectId }));
+  if (loaded.status === "dependency-failed") {
+    return loaded;
+  }
+
+  if (loaded.status !== "loaded") {
+    return {
+      status: "not-found",
+      projectId
+    };
+  }
+
+  return {
+    status: "loaded",
+    projectPath: loaded.snapshot.projectPath
+  };
+}
+
+async function readJsonArtifact(
+  path: string,
+  taskId: string
+): Promise<
+  | {
+      readonly status: "read";
+      readonly value: unknown;
+    }
+  | {
+      readonly status: "not-found";
+      readonly taskId: string;
+    }
+  | {
+      readonly status: "invalid";
+      readonly issues: readonly AgentHandoffValidationIssue[];
+    }
+> {
+  let raw: string;
+  try {
+    raw = await readFile(path, "utf8");
+  } catch (error) {
+    if (isNodeError(error) && error.code === "ENOENT") {
+      return {
+        status: "not-found",
+        taskId
+      };
+    }
+    throw error;
+  }
+
+  try {
+    return {
+      status: "read",
+      value: JSON.parse(raw)
+    };
+  } catch {
+    return {
+      status: "invalid",
+      issues: [
+        {
+          code: "schema-validation-error",
+          message: "handoff artifact must contain valid JSON"
+        }
+      ]
+    };
+  }
 }
 
 async function registerExistingTaskArtifacts(
@@ -452,4 +756,8 @@ function notImplemented(operation: string): AgentHandoffOperationNotImplementedR
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+function isNodeError(error: unknown): error is NodeJS.ErrnoException {
+  return error instanceof Error && "code" in error;
 }
