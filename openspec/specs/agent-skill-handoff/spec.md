@@ -1,0 +1,113 @@
+## ADDED Requirements
+
+### Requirement: Task requests declare expected handoff contract
+The system SHALL allow callers to create project-local AI task request files that declare expected inputs, expected outputs, timestamps, project artifact references, task kind, target skill, and task instructions.
+
+#### Scenario: Create task request
+- **WHEN** a caller creates an agent handoff task request for a supported task kind and target skill
+- **THEN** the system stores a request file with a stable task ID, task kind, target skill, expected inputs, expected outputs, project artifact references, created timestamp, updated timestamp, and pending status reference
+
+#### Scenario: Reject unsupported task kind
+- **WHEN** a caller creates a task request with an unsupported task kind
+- **THEN** the system rejects the request with a structured validation issue and preserves existing handoff task files
+
+#### Scenario: Reject unsupported expected output type
+- **WHEN** a caller creates a task request with an expected output type outside structured JSON or Markdown companion artifacts
+- **THEN** the system rejects the request with a structured validation issue and preserves existing handoff task files
+
+### Requirement: Task status and result files are independently readable
+The system SHALL store and read per-task status and result files without requiring callers to parse arbitrary skill directories.
+
+#### Scenario: Read task status
+- **WHEN** a caller reads the status for an existing handoff task
+- **THEN** the system returns the task ID, task kind, target skill, current status, timestamps, validation state when present, and latest result reference when present
+
+#### Scenario: Read imported result
+- **WHEN** a caller reads the result for a task with a successful import
+- **THEN** the system returns structured JSON output references, Markdown companion references, result version metadata, validation state, and imported timestamp
+
+#### Scenario: Read missing task
+- **WHEN** a caller reads status or result for an unknown task ID
+- **THEN** the system returns a structured not-found state without creating new task files
+
+### Requirement: Skill output import validates declared outputs
+The system SHALL import explicit skill output references and validate them against the task request's expected output contract before marking a result valid.
+
+#### Scenario: Import structured JSON and Markdown companions
+- **WHEN** a caller imports a structured JSON result and declared Markdown companion artifacts for a matching task
+- **THEN** the system stores the imported result, records the companion artifact references, marks validation valid, updates task status, and registers the active result artifacts
+
+#### Scenario: Missing output produces validation state
+- **WHEN** a caller imports outputs and one expected output is missing
+- **THEN** the system records a missing-output validation state and does not replace the previous valid imported result
+
+#### Scenario: Invalid JSON produces validation state
+- **WHEN** a caller imports a structured JSON output that cannot be parsed
+- **THEN** the system records an invalid-json validation state with the affected output ID and does not replace the previous valid imported result
+
+#### Scenario: Unsupported output produces validation state
+- **WHEN** a caller imports an output whose type is not supported by the handoff contract
+- **THEN** the system records an unsupported-output validation state and does not replace the previous valid imported result
+
+#### Scenario: Schema validation errors are recorded
+- **WHEN** a caller imports parseable structured JSON that fails the declared schema validation
+- **THEN** the system records schema-validation-error issues with the affected output ID and does not replace the previous valid imported result
+
+### Requirement: Previous valid imported artifacts are preserved on failed import
+The system SHALL preserve the latest valid imported result and its companion artifacts when a later import attempt fails validation.
+
+#### Scenario: Failed reimport keeps previous valid result
+- **WHEN** a task already has a valid imported result and a later import attempt fails validation
+- **THEN** the system keeps the previous valid result readable, records the failed import attempt separately, and marks the task status as requiring recovery
+
+#### Scenario: Successful reimport advances active result
+- **WHEN** a task already has a valid imported result and a later import attempt succeeds
+- **THEN** the system records a new result version as active while preserving previous version metadata for recovery and inspection
+
+### Requirement: Rerun instructions identify skill and expected outputs
+The system SHALL generate rerun instructions that identify the target skill, task request file, expected outputs, and project artifact references needed to retry AI work.
+
+#### Scenario: Generate rerun instructions
+- **WHEN** a caller requests rerun instructions for an existing task
+- **THEN** the system returns the target skill, task kind, request file reference, expected structured JSON outputs, expected Markdown companions, project artifact references, and a concise instruction text
+
+#### Scenario: Rerun instructions include validation failure context
+- **WHEN** a task has a failed import attempt
+- **THEN** the system includes the latest validation state and affected output IDs in the rerun instructions
+
+### Requirement: Recovery choices are represented for failed or warning states
+The system SHALL represent reimport, retry or rerun, manual edit, and continue-with-warning recovery choices for handoff tasks.
+
+#### Scenario: Recovery choices after failed import
+- **WHEN** a task import fails because outputs are missing, invalid, unsupported, or schema-invalid
+- **THEN** the system returns recovery choices for reimport, retry-rerun, manual-edit, and continue-with-warning where applicable
+
+#### Scenario: Select manual edit recovery
+- **WHEN** a caller records a manual-edit recovery choice for a failed task
+- **THEN** the system stores the recovery choice with timestamp, operator note when supplied, and affected output IDs without replacing the previous valid result
+
+#### Scenario: Continue with warning records risk state
+- **WHEN** a caller records a continue-with-warning recovery choice
+- **THEN** the system stores the warning state and keeps the task readable for downstream callers without marking failed validation as a valid import
+
+### Requirement: Handoff supports core downstream task families
+The system SHALL support stable task request and result contracts for research brief, script, storyboard, and source-claims-map task kinds.
+
+#### Scenario: Create core task family requests
+- **WHEN** a caller creates requests for research brief, script, storyboard, or source-claims-map tasks
+- **THEN** the system accepts the task kinds and stores expected input and output declarations for each request
+
+#### Scenario: Import core task family result
+- **WHEN** a caller imports declared outputs for a research brief, script, storyboard, or source-claims-map task
+- **THEN** the system validates the handoff contract and stores the result without requiring task-family-specific implementation logic
+
+### Requirement: Minimal entrypoint exposes handoff operations
+The system SHALL expose a minimal scriptable entrypoint for task request creation, status reads, result reads, result import, rerun instruction generation, and recovery choice recording.
+
+#### Scenario: Use entrypoint in automated tests
+- **WHEN** automated tests call the handoff entrypoint
+- **THEN** they can create task requests, read status and results, import structured JSON and Markdown companions, inspect validation states, generate rerun instructions, and record recovery choices without browser UI, network, or external AI service dependencies
+
+#### Scenario: Entrypoint hides handoff file layout
+- **WHEN** callers use the handoff entrypoint
+- **THEN** callers receive structured task, status, result, validation, rerun, and recovery objects without needing to know internal handoff filenames beyond stable project and task identifiers
