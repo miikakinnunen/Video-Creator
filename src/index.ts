@@ -9,9 +9,30 @@ export const workspaceModuleName = "project-workspace-manifest";
 
 export { workspaceManifestFileName } from "./filesystem/workspace-files.js";
 export { runAssetCommand } from "./entrypoint/asset-command.js";
+export { runAgentHandoffCommand } from "./entrypoint/agent-handoff-command.js";
 export { runProviderCommand } from "./entrypoint/provider-command.js";
 export { runSourceCommand } from "./entrypoint/source-command.js";
 export { runWorkspaceCommand } from "./entrypoint/workspace-command.js";
+export {
+  hashAgentHandoffArtifact,
+  serializeAgentHandoffArtifact,
+  validateAgentHandoffImportedOutput,
+  validateAgentHandoffRecoveryChoice,
+  validateAgentHandoffRequest,
+  validateAgentHandoffResult,
+  validateAgentHandoffStatus,
+  validateAgentHandoffValidationState
+} from "./agent-handoff/agent-handoff-artifact.js";
+export { createAgentSkillHandoffService } from "./agent-handoff/agent-skill-handoff-service.js";
+export {
+  agentHandoffOutputTypes,
+  agentHandoffRecoveryChoiceKinds,
+  agentHandoffSchemaVersion,
+  agentHandoffTargetSkills,
+  agentHandoffTaskKinds,
+  agentHandoffTaskStatuses,
+  agentHandoffValidationIssueCodes
+} from "./agent-handoff/index.js";
 export { hashAssetRegistry, serializeAssetRegistry, validateAssetRegistry } from "./assets/asset-registry.js";
 export { createAssetRightsRegistryService } from "./assets/asset-rights-registry-service.js";
 export {
@@ -32,9 +53,59 @@ export { hashManifest, serializeManifest } from "./schemas/manifest-serializatio
 export { manifestSchemaVersion, validateProjectManifest } from "./schemas/manifest.js";
 export { createWorkspaceService } from "./workspace/workspace-service.js";
 export type { AssetCommandInput, AssetCommandResult } from "./entrypoint/asset-command.js";
+export type { AgentHandoffCommandInput, AgentHandoffCommandResult } from "./entrypoint/agent-handoff-command.js";
 export type { WorkspaceCommandResult } from "./entrypoint/workspace-command.js";
 export type { ProviderCommandResult } from "./entrypoint/provider-command.js";
 export type { SourceCommandResult } from "./entrypoint/source-command.js";
+export type {
+  AgentHandoffJsonValue,
+  AgentHandoffValidationFailure,
+  AgentHandoffValidationResult,
+  AgentHandoffValidationSuccess
+} from "./agent-handoff/agent-handoff-artifact.js";
+export type {
+  AgentHandoffExpectedInput,
+  AgentHandoffExpectedOutput,
+  AgentHandoffImportedOutput,
+  AgentHandoffMarkdownCompanionOutput,
+  AgentHandoffOutputType,
+  AgentHandoffRecoveryChoice,
+  AgentHandoffRecoveryChoiceKind,
+  AgentHandoffRequest,
+  AgentHandoffResult,
+  AgentHandoffResultVersion,
+  AgentHandoffRerunInstruction,
+  AgentHandoffStatus,
+  AgentHandoffStructuredJsonOutput,
+  AgentHandoffTargetSkill,
+  AgentHandoffTaskKind,
+  AgentHandoffTaskStatusValue,
+  AgentHandoffValidationIssue,
+  AgentHandoffValidationIssueCode,
+  AgentHandoffValidationState
+} from "./agent-handoff/index.js";
+export type {
+  AgentHandoffFileReferenceChecker,
+  AgentHandoffFileReferenceCheckInput,
+  AgentHandoffOperationNotImplementedResult,
+  AgentHandoffProjectInput,
+  AgentHandoffSchemaValidationInput,
+  AgentHandoffSchemaValidator,
+  AgentHandoffTaskInput,
+  AgentHandoffTaskWorkspace,
+  AgentSkillHandoffDependencies,
+  AgentSkillHandoffService,
+  CreateAgentHandoffTaskInput,
+  CreateAgentHandoffTaskResult,
+  EnsureAgentHandoffTaskWorkspaceResult,
+  GenerateAgentHandoffRerunInstructionResult,
+  ImportAgentHandoffOutputInput,
+  ImportAgentHandoffOutputResult,
+  ReadAgentHandoffResult,
+  ReadAgentHandoffStatusResult,
+  RecordAgentHandoffRecoveryChoiceInput,
+  RecordAgentHandoffRecoveryChoiceResult
+} from "./agent-handoff/agent-skill-handoff-service.js";
 export type {
   AssetRegistryValidationFailure,
   AssetRegistryValidationResult,

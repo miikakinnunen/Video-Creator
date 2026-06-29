@@ -191,7 +191,7 @@ Why not an even split:
 
 ## 8. Entrypoint, Exports, and Verification
 
-- [ ] 8.1 Add a minimal agent handoff command entrypoint covering request creation, status reads, result reads, output import, rerun instructions, and recovery choice recording
-- [ ] 8.2 Export handoff service, handoff command, serialization helpers, and public handoff types from `src/index.ts`
-- [ ] 8.3 Add integration-style entrypoint tests proving handoff operations work without browser UI, network, or external AI service dependencies
-- [ ] 8.4 Run the handoff test suite, full project test suite, and TypeScript build checks
+- [x] 8.1 Add a minimal agent handoff command entrypoint covering request creation, status reads, result reads, output import, rerun instructions, and recovery choice recording
+- [x] 8.2 Export handoff service, handoff command, serialization helpers, and public handoff types from `src/index.ts`
+- [x] 8.3 Add integration-style entrypoint tests proving handoff operations work without browser UI, network, or external AI service dependencies
+- [x] 8.4 Run the handoff test suite, full project test suite, and TypeScript build checks
