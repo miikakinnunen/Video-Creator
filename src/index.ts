@@ -8,9 +8,20 @@
 export const workspaceModuleName = "project-workspace-manifest";
 
 export { workspaceManifestFileName } from "./filesystem/workspace-files.js";
+export { runAssetCommand } from "./entrypoint/asset-command.js";
 export { runProviderCommand } from "./entrypoint/provider-command.js";
 export { runSourceCommand } from "./entrypoint/source-command.js";
 export { runWorkspaceCommand } from "./entrypoint/workspace-command.js";
+export { hashAssetRegistry, serializeAssetRegistry, validateAssetRegistry } from "./assets/asset-registry.js";
+export { createAssetRightsRegistryService } from "./assets/asset-rights-registry-service.js";
+export {
+  approvalStatuses,
+  assetRegistrySchemaVersion,
+  assetTypes,
+  blockingIssueCodes,
+  rightsStatuses,
+  warningCodes
+} from "./assets/index.js";
 export { createProviderConfigurationService } from "./providers/provider-configuration-service.js";
 export { createProviderRegistry } from "./providers/provider-registry.js";
 export { createSourceDiscoveryCaptureService } from "./sources/source-discovery-capture-service.js";
@@ -20,9 +31,53 @@ export { loadProjectManifest } from "./workspace/project-loader.js";
 export { hashManifest, serializeManifest } from "./schemas/manifest-serialization.js";
 export { manifestSchemaVersion, validateProjectManifest } from "./schemas/manifest.js";
 export { createWorkspaceService } from "./workspace/workspace-service.js";
+export type { AssetCommandInput, AssetCommandResult } from "./entrypoint/asset-command.js";
 export type { WorkspaceCommandResult } from "./entrypoint/workspace-command.js";
 export type { ProviderCommandResult } from "./entrypoint/provider-command.js";
 export type { SourceCommandResult } from "./entrypoint/source-command.js";
+export type {
+  AssetRegistryValidationFailure,
+  AssetRegistryValidationResult,
+  AssetRegistryValidationSuccess
+} from "./assets/asset-registry.js";
+export type {
+  AssetAttributionRead,
+  AssetFileReferenceChecker,
+  AssetFileReferenceCheckInput,
+  AssetMutationInput,
+  AssetOperationNotImplementedResult,
+  AssetProjectInput,
+  AssetRightsRegistryDependencies,
+  AssetRightsRegistryService,
+  AssetValidationIssue,
+  CheckAssetUsageInput,
+  CheckAssetUsageResult,
+  EnsureAssetRegistryResult,
+  ReadAssetAttributionInput,
+  ReadAssetAttributionResult,
+  ReadAssetWarningsInput,
+  ReadAssetWarningsResult,
+  RegisterAssetInput,
+  RegisterAssetResult,
+  UpdateAssetMetadataInput,
+  UpdateAssetResult,
+  UpdateRightsInput
+} from "./assets/asset-rights-registry-service.js";
+export type {
+  ApprovalStatus,
+  AssetAttribution,
+  AssetRecord,
+  AssetReference,
+  AssetRegistry,
+  AssetSourceReference,
+  AssetType,
+  AssetUsageBlockingIssue,
+  AssetWarning,
+  BlockingIssueCode,
+  RightsStatus,
+  UsageCheckResult,
+  WarningCode
+} from "./assets/index.js";
 export type { LoadProjectManifestResult, LoadedManifestVersion } from "./workspace/project-loader.js";
 export type { ProjectManifest, ProjectStage, ArtifactReference, ApprovalReference } from "./schemas/manifest.js";
 export type {

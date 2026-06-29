@@ -160,9 +160,9 @@ Why not an even split:
 
 ## 7. Entrypoint, Exports, and Verification
 
-- [ ] 7.1 Add a minimal asset command entrypoint covering register, update metadata, update rights, read attribution, check usage, and read warnings operations
-- [ ] 7.2 Export asset service, asset command, registry serialization helpers, and public asset types from `src/index.ts`
-- [ ] 7.3 Add integration-style entrypoint tests proving registry operations work without browser UI, network, or external media dependencies
-- [ ] 7.4 Run the asset registry test suite
-- [ ] 7.5 Run the full project test suite
-- [ ] 7.6 Run TypeScript build checks
+- [x] 7.1 Add a minimal asset command entrypoint covering register, update metadata, update rights, read attribution, check usage, and read warnings operations
+- [x] 7.2 Export asset service, asset command, registry serialization helpers, and public asset types from `src/index.ts`
+- [x] 7.3 Add integration-style entrypoint tests proving registry operations work without browser UI, network, or external media dependencies
+- [x] 7.4 Run the asset registry test suite
+- [x] 7.5 Run the full project test suite
+- [x] 7.6 Run TypeScript build checks
