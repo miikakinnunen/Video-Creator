@@ -132,24 +132,62 @@ Why not an even split:
 
 ## 5. Output Import Validation
 
-- [ ] 5.1 Write failing tests for importing structured JSON plus declared Markdown companion artifacts for a matching task
-- [ ] 5.2 Implement successful imports with parsed JSON metadata, companion references, valid validation state, status updates, result version metadata, and artifact registration
-- [ ] 5.3 Write failing tests for missing output, invalid JSON, unsupported output type, mismatched output ID, and missing companion artifacts
-- [ ] 5.4 Implement structured import validation states for missing-output, invalid-json, unsupported-output, output-mismatch, and companion-missing failures
+- [x] 5.1 Write failing tests for importing structured JSON plus declared Markdown companion artifacts for a matching task
+- [x] 5.2 Implement successful imports with parsed JSON metadata, companion references, valid validation state, status updates, result version metadata, and artifact registration
+- [x] 5.3 Write failing tests for missing output, invalid JSON, unsupported output type, mismatched output ID, and missing companion artifacts
+- [x] 5.4 Implement structured import validation states for missing-output, invalid-json, unsupported-output, output-mismatch, and companion-missing failures
 
 ## 6. Previous Valid Preservation
 
-- [ ] 6.1 Write failing tests proving failed imports do not replace a previous valid structured JSON result or Markdown companions
-- [ ] 6.2 Implement transactional import persistence that writes active results only after validation succeeds and records failed attempts separately
-- [ ] 6.3 Write failing tests for successful reimport advancing the active result version while preserving previous version metadata
-- [ ] 6.4 Implement result version history and previous-valid result reads for inspection and recovery
+- [x] 6.1 Write failing tests proving failed imports do not replace a previous valid structured JSON result or Markdown companions
+- [x] 6.2 Implement transactional import persistence that writes active results only after validation succeeds and records failed attempts separately
+- [x] 6.3 Write failing tests for successful reimport advancing the active result version while preserving previous version metadata
+- [x] 6.4 Implement result version history and previous-valid result reads for inspection and recovery
 
 ## 7. Rerun Instructions and Recovery Choices
 
-- [ ] 7.1 Write failing tests for rerun instructions including target skill, request reference, expected outputs, project artifact references, and validation failure context
-- [ ] 7.2 Implement rerun-instruction generation for pending, failed, and recovery-required tasks
-- [ ] 7.3 Write failing tests for reimport, retry-rerun, manual-edit, and continue-with-warning recovery choices
-- [ ] 7.4 Implement recovery choice recording with timestamps, operator notes, affected output IDs, warning state, and previous-valid preservation
+- [x] 7.1 Write failing tests for rerun instructions including target skill, request reference, expected outputs, project artifact references, and validation failure context
+- [x] 7.2 Implement rerun-instruction generation for pending, failed, and recovery-required tasks
+- [x] 7.3 Write failing tests for reimport, retry-rerun, manual-edit, and continue-with-warning recovery choices
+- [x] 7.4 Implement recovery choice recording with timestamps, operator notes, affected output IDs, warning state, and previous-valid preservation
+<!-- PHASE-HANDOFF:3 -->
+### ↳ Phase 3 Handoff — Sections 5–7 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 118 tests passing · build clean · branch: 05-agent-skill-handoff
+**Build check:** npm run build
+**Test directory:** tests/05_agent-skill-handoff/
+
+**Decisions carried forward:**
+- src/agent-handoff/agent-skill-handoff-service.ts:240: `ImportAgentHandoffOutputResult.status` full value set is `imported`, `invalid`, `not-found`, `dependency-missing`, `dependency-failed`.
+- src/agent-handoff/agent-skill-handoff-service.ts:262: `GenerateAgentHandoffRerunInstructionResult.status` full value set is `generated`, `not-found`, `invalid`, `dependency-missing`, `dependency-failed`.
+- src/agent-handoff/agent-skill-handoff-service.ts:284: `RecordAgentHandoffRecoveryChoiceResult.status` full value set is `recorded`, `not-found`, `invalid`, `dependency-missing`, `dependency-failed`.
+- src/agent-handoff/index.ts:23: `agentHandoffValidationIssueCodes` used by import validation are `missing-output`, `invalid-json`, `unsupported-output`, `output-mismatch`, `companion-missing`, and `schema-validation-error`.
+- src/agent-handoff/agent-skill-handoff-service.ts:625: versioned active result path pattern is `agent-handoff/tasks/<taskId>/results/<version>/result.json`.
+- src/agent-handoff/agent-skill-handoff-service.ts:632: successful reimport sets `previousValidResultRef` from the prior active result version ref when one exists.
+- src/agent-handoff/agent-skill-handoff-service.ts:705: rerun instruction text format is `Run <targetSkill> for <taskKind> task <taskId> using <requestRef>; produce structured JSON outputs <ids> and Markdown companions <ids>.`
+- src/agent-handoff/agent-skill-handoff-service.ts:730: recovery recording ignores caller-supplied `recordedAt` and replaces it with injected `dependencies.now()`.
+- src/agent-handoff/agent-skill-handoff-service.ts:750: `continue-with-warning` recovery choices store `warningState` as task status validation; other choices preserve the existing validation state.
+- src/agent-handoff/agent-skill-handoff-service.ts:793: failed import attempt path pattern is `agent-handoff/tasks/<taskId>/attempts/<attemptVersion>/result.json`.
+- src/agent-handoff/agent-skill-handoff-service.ts:1107: manifest artifact ID for versioned result files is `agent-handoff-<taskId>-result-v<version>`.
+- src/agent-handoff/agent-skill-handoff-service.ts:1109: manifest artifact type for versioned result files is `agent-handoff-result-version`.
+- src/agent-handoff/agent-skill-handoff-service.ts:1112: manifest artifact ID for imported structured JSON and Markdown companion files is `agent-handoff-<taskId>-<outputId>`.
+- src/agent-handoff/agent-skill-handoff-service.ts:1114: manifest artifact type for imported structured JSON files is `agent-handoff-structured-json`.
+- src/agent-handoff/agent-skill-handoff-service.ts:1119: manifest artifact type for imported Markdown companion files is `agent-handoff-markdown-companion`.
+
+**Patterns established:**
+- Import operations validate request, status, and current result files before reading supplied outputs; malformed or missing handoff files return structured `not-found`/`invalid` results.
+- Successful imports write the active `result.json`, a versioned result copy, imported status, and then register imported artifacts; failed imports do not replace active `result.json`.
+- Failed imports record an invalid attempt separately, set task status to `recovery-required`, and keep `latestResultRef` pointing at the previous active result when one exists.
+- Structured JSON may declare an `outputId`; if present, it must match the expected output declaration or import returns `output-mismatch`.
+- Rerun and recovery behavior remains service-only in this phase; Phase 4 command wiring should call the public service methods rather than duplicating file layout logic.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 8–8 — Entrypoint, Exports, and Verification
+**Resume:** Clear context → `/opsx:apply agent-skill-handoff`
+<!-- END-PHASE-HANDOFF:3 -->
 
 ## 8. Entrypoint, Exports, and Verification
 
