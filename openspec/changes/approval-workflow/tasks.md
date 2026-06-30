@@ -70,19 +70,54 @@ Why not an even split:
 
 ## 3. Approval Persistence And Creation
 
-- [ ] 3.1 Add `approval-workflow-service` with injected clock, ID generation, workspace service, artifact metadata reader, and artifact readiness reader dependencies.
-- [ ] 3.2 Implement project-local approval workspace preparation for active approval state, approval history, invalidation diagnostics, and generated project-relative references.
-- [ ] 3.3 Implement approval creation for research brief, script, and storyboard stages that validates required fields and persists active approval records.
-- [ ] 3.4 Ensure approval creation rejects unsupported stages, blocked/stale artifact readiness, stale artifact versions, and mismatched artifact hashes without mutating existing approval state.
-- [ ] 3.5 Register successful approval references with the workspace manifest using the approved artifact ID, version, hash, approver, timestamp, and optional notes.
+- [x] 3.1 Add `approval-workflow-service` with injected clock, ID generation, workspace service, artifact metadata reader, and artifact readiness reader dependencies.
+- [x] 3.2 Implement project-local approval workspace preparation for active approval state, approval history, invalidation diagnostics, and generated project-relative references.
+- [x] 3.3 Implement approval creation for research brief, script, and storyboard stages that validates required fields and persists active approval records.
+- [x] 3.4 Ensure approval creation rejects unsupported stages, blocked/stale artifact readiness, stale artifact versions, and mismatched artifact hashes without mutating existing approval state.
+- [x] 3.5 Register successful approval references with the workspace manifest using the approved artifact ID, version, hash, approver, timestamp, and optional notes.
 
 ## 4. Freshness, Invalidation, And Unlocks
 
-- [ ] 4.1 Implement approval reads that distinguish current, missing, stale, invalidated, and superseded approvals by recomputing freshness against current artifact metadata.
-- [ ] 4.2 Implement stale approval warning results that include approved metadata, current metadata, affected stage, and human-readable recovery detail.
-- [ ] 4.3 Implement explicit approval invalidation for accepted artifact changes, preserving history and routing downstream stale-stage updates through the workspace dependency map.
-- [ ] 4.4 Implement request-regenerate supersession for research, script, and storyboard stages with the correct dependent approval and unlock consequences.
-- [ ] 4.5 Implement stage unlock decision reads for script generation, storyboard planning/review, narration/subtitles, and render preparation.
+- [x] 4.1 Implement approval reads that distinguish current, missing, stale, invalidated, and superseded approvals by recomputing freshness against current artifact metadata.
+- [x] 4.2 Implement stale approval warning results that include approved metadata, current metadata, affected stage, and human-readable recovery detail.
+- [x] 4.3 Implement explicit approval invalidation for accepted artifact changes, preserving history and routing downstream stale-stage updates through the workspace dependency map.
+- [x] 4.4 Implement request-regenerate supersession for research, script, and storyboard stages with the correct dependent approval and unlock consequences.
+- [x] 4.5 Implement stage unlock decision reads for script generation, storyboard planning/review, narration/subtitles, and render preparation.
+<!-- PHASE-HANDOFF:2 -->
+### ↳ Phase 2 Handoff — Sections 3–4 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 168 tests passing · build clean · branch: 07-approval-workflow
+**Build check:** npm run build
+**Test directory:** tests/07_approval-workflow/
+
+**Decisions carried forward:**
+- src/approvals/approval-workflow-service.ts:49: service dependencies are `createId`, `now`, `workspace`, `artifactMetadataReader`, and `artifactReadinessReader`.
+- src/approvals/approval-workflow-service.ts:88: `EnsureApprovalWorkspaceResult.status` values are `ready`, `not-found`, `dependency-missing`, `dependency-failed`.
+- src/approvals/approval-workflow-service.ts:126: `ApproveArtifactResult.status` values are `approved`, `invalid`, `not-found`, `dependency-missing`, `dependency-failed`.
+- src/approvals/approval-workflow-service.ts:164: `ReadApprovalResult.status` values are `current`, `missing`, `stale`, `invalidated`, `superseded`, `not-found`, `dependency-missing`, `dependency-failed`.
+- src/approvals/approval-workflow-service.ts:209: `ReadStaleApprovalWarningsResult` returns either a readonly `StaleApprovalWarning[]` or `not-found`, `dependency-missing`, `dependency-failed`.
+- src/approvals/approval-workflow-service.ts:214: `InvalidateApprovalResult.status` values are `invalidated`, `invalid`, `not-found`, `dependency-missing`, `dependency-failed`.
+- src/approvals/approval-workflow-service.ts:248: `RequestRegenerateResult.status` values are `superseded`, `invalid`, `not-found`, `dependency-missing`, `dependency-failed`.
+- src/approvals/approval-workflow-service.ts:800: approval state is stored at project-relative `approvals/approval-workflow/state.json`; diagnostics directory is `approvals/approval-workflow/invalidation-diagnostics`.
+- src/approvals/approval-workflow-service.ts:974: downstream workspace stale stages are `research_brief -> script, storyboard, narration, render`; `script -> storyboard, narration, subtitle, render`; `storyboard -> render`.
+- src/approvals/approval-workflow-service.ts:984: regenerate affects approval stages `research_brief -> research_brief, script, storyboard`; `script -> script, storyboard`; `storyboard -> storyboard`.
+- src/approvals/approval-workflow-service.ts:994: unlock requirements are `script_generation -> research_brief`; `storyboard_planning`, `storyboard_review`, `narration_generation`, `subtitle_generation -> script`; `render_preparation -> research_brief, script, storyboard`.
+- src/workspace/workspace-service.ts:191: `RegisterApprovalInput.artifactVersion` is optional and lets approval-stage metadata register manifest approval references even when the approved artifact ID is not a standalone manifest artifact.
+
+**Patterns established:**
+- Approval service callers inject artifact metadata/readiness readers and workspace methods; the service never constructs those dependencies internally.
+- Approval state changes return structured result objects instead of throwing for validation, missing project, or missing dependency conditions.
+- Approval reads recompute freshness from `artifactMetadataReader.readApprovalMetadata(input)` every time instead of trusting persisted active approval records.
+- Invalidation and regenerate flows preserve the prior active record in append-only history, then remove the affected active approval and route downstream locks via `workspace.updateStageStatus`.
+- Command code in Phase 3 should call `createApprovalWorkflowService(...)` operations instead of reading or writing `approvals/approval-workflow/state.json` directly.
+
+**Design divergence (if any):**
+- design.md said manifest approval references should register approved artifact IDs, versions, and hashes; implemented `RegisterApprovalInput.artifactVersion` as optional at src/workspace/workspace-service.ts:201 because approval-stage hashes are stage-specific metadata and may not correspond to a standalone manifest artifact entry.
+
+**Next phase covers:** Sections 5–6 — Command Surface And Exports; Integration Verification
+**Resume:** Clear context → `/opsx:apply approval-workflow`
+<!-- END-PHASE-HANDOFF:2 -->
 
 ## 5. Command Surface And Exports
 

@@ -198,6 +198,8 @@ export interface RegisterApprovalInput {
   readonly stageId: string;
   /** Artifact being approved. */
   readonly artifactId: string;
+  /** Approved artifact version when the artifact is tracked outside manifest artifacts. */
+  readonly artifactVersion?: number;
   /** Hash the caller believes is being approved. */
   readonly artifactHash: string;
   /** Human or agent approving the artifact reference. */
@@ -597,13 +599,13 @@ export function createWorkspaceService(options: WorkspaceServiceOptions = { work
       }
 
       const artifact = found.manifest.artifacts[input.artifactId];
-      if (artifact === undefined) {
+      if (artifact === undefined && input.artifactVersion === undefined) {
         return {
           status: "invalid",
           reason: "artifact-not-found"
         };
       }
-      if (artifact.hash !== input.artifactHash) {
+      if (artifact !== undefined && artifact.hash !== input.artifactHash) {
         return {
           status: "invalid",
           reason: "artifact-hash-mismatch"
@@ -615,8 +617,8 @@ export function createWorkspaceService(options: WorkspaceServiceOptions = { work
         approvalId: input.approvalId,
         stageId: input.stageId,
         artifactId: input.artifactId,
-        artifactVersion: artifact.version,
-        artifactHash: artifact.hash,
+        artifactVersion: artifact?.version ?? input.artifactVersion!,
+        artifactHash: artifact?.hash ?? input.artifactHash,
         approver: input.approver,
         approvedAt: timestamp,
         ...(input.notes === undefined ? {} : { notes: input.notes })
