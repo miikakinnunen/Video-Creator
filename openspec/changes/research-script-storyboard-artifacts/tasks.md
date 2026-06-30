@@ -1,0 +1,68 @@
+<!-- PHASE-PLAN sections=6 tasks=26 -->
+### Phase Plan
+> Generated at proposal time. Confirm before starting apply.
+> Re-run propose to regenerate if tasks change significantly.
+
+Phase 1 — Artifact Contracts And Validation (Sections 1–2 · heavy · 10 tasks)
+  · Section 1: Artifact Model Foundation (5 tasks, medium)
+  · Section 2: Runtime Validation And Hashing (5 tasks, heavy)
+
+Phase 2 — Persistence, Imports, And Edits (Sections 3–4 · heavy · 10 tasks)
+  · Section 3: Artifact Service Persistence (5 tasks, heavy)
+  · Section 4: Edits, Claim Mapping, And Readiness (5 tasks, heavy)
+
+Phase 3 — Entrypoint And Verification (Sections 5–6 · medium · 6 tasks)
+  · Section 5: Command Surface And Exports (3 tasks, medium)
+  · Section 6: Integration Verification (3 tasks, light)
+
+Boundary reasoning:
+- Phase 1 → Phase 2: Strong cohesion, but validation creates the contract that persistence and edit behavior can consume through a clean handoff.
+- Phase 2 → Phase 3: Weak cohesion because command wiring and final verification exercise the completed service surface without changing the model decisions.
+
+Why not an even split:
+- Validation and service behavior are the risky centers of the slice, so the phases keep those decisions together instead of dividing by task count alone.
+<!-- END-PHASE-PLAN -->
+
+## 1. Artifact Model Foundation
+
+- [ ] 1.1 Add `src/artifacts` module with exported schema version, artifact kind constants, review flag constants, editable field identifiers, and readiness status constants.
+- [ ] 1.2 Define TypeScript contracts for research brief, factual explainer script, storyboard, source-claims-map, review flags, artifact metadata, version history, validation issues, edit operations, and readiness results.
+- [ ] 1.3 Add deterministic fixture builders under `tests/06_research-script-storyboard-artifacts/fixtures` for complete valid artifact sets, malformed artifact sets, and source-grounded claim maps.
+- [ ] 1.4 Add foundation tests that assert public artifact constants, type-facing helpers, and fixture builders match the required artifact set.
+- [ ] 1.5 Export the artifact model through `src/artifacts/index.ts` without leaking internal file layout details.
+
+## 2. Runtime Validation And Hashing
+
+- [ ] 2.1 Implement deterministic artifact serialization and content hashing that excludes transient timestamps from meaningful content hashes.
+- [ ] 2.2 Implement artifact-set validation for required artifact kinds, supported schema version, unknown artifact kinds, malformed fields, and previous-valid preservation result shapes.
+- [ ] 2.3 Implement script validation for hook, context, timeline, why-it-matters, competing-interpretations handling, and grounded conclusion requirements.
+- [ ] 2.4 Implement source-claims-map validation for important claim coverage, source ID references, evidence references, and ungrounded-claim issues.
+- [ ] 2.5 Implement review flag validation for unsupported claims, hype, sensational phrasing, political dunking, fake certainty, resolution state, and affected artifact paths.
+
+## 3. Artifact Service Persistence
+
+- [ ] 3.1 Add `research-script-storyboard-artifact-service` with injected clock, ID generation, workspace service, source collection reader, and handoff result reader dependencies.
+- [ ] 3.2 Implement project-local artifact workspace preparation for active artifact bundle, previous valid versions, failed attempts, and generated project-relative references.
+- [ ] 3.3 Implement import/save behavior that validates a complete artifact set before writing active state and registers the artifact bundle with the workspace manifest.
+- [ ] 3.4 Implement failed import/save handling that records structured validation issues while keeping the latest valid artifact set readable.
+- [ ] 3.5 Implement active artifact load behavior that rejects malformed persisted active files and falls back to previous valid metadata when available.
+
+## 4. Edits, Claim Mapping, And Readiness
+
+- [ ] 4.1 Implement supported inline edit operations for research summaries, script section text, storyboard scene fields, claim text or notes, and review flag resolution notes.
+- [ ] 4.2 Ensure accepted edits revalidate the artifact set, advance version/hash metadata, persist updated active state, and register the changed artifact reference.
+- [ ] 4.3 Ensure rejected edits return structured issues and leave active artifact files, version metadata, manifest registration, and downstream stage state unchanged.
+- [ ] 4.4 Implement claim-source lookup results that resolve important claims to source records and captured evidence references.
+- [ ] 4.5 Implement readiness computation and downstream stale-stage triggering for accepted artifact changes that invalidate configured later stages.
+
+## 5. Command Surface And Exports
+
+- [ ] 5.1 Add `src/entrypoint/artifact-command.ts` with scriptable commands for import, load, edit, validate, claim-source lookup, readiness, and review-flag updates.
+- [ ] 5.2 Add public exports from `src/index.ts` and module-level export tests for the artifact service, validators, types, and command entrypoint.
+- [ ] 5.3 Add command tests covering recognized operations, missing command handling, invalid input handling, and structured command result codes.
+
+## 6. Integration Verification
+
+- [ ] 6.1 Add integration tests that import handoff-style artifact outputs, validate source grounding against source fixtures, and compute ready or blocked readiness states.
+- [ ] 6.2 Add integration tests that accepted artifact edits mark configured downstream stages stale while rejected edits do not.
+- [ ] 6.3 Run `npm run build` and the focused `tests/06_research-script-storyboard-artifacts` test suite, then run the full test suite if focused tests pass.
