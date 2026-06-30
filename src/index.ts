@@ -10,6 +10,7 @@ export const workspaceModuleName = "project-workspace-manifest";
 export { workspaceManifestFileName } from "./filesystem/workspace-files.js";
 export { runAssetCommand } from "./entrypoint/asset-command.js";
 export { runAgentHandoffCommand } from "./entrypoint/agent-handoff-command.js";
+export { runApprovalCommand } from "./entrypoint/approval-command.js";
 export { runArtifactCommand } from "./entrypoint/artifact-command.js";
 export { runProviderCommand } from "./entrypoint/provider-command.js";
 export { runSourceCommand } from "./entrypoint/source-command.js";
@@ -25,6 +26,7 @@ export {
   validateAgentHandoffValidationState
 } from "./agent-handoff/agent-handoff-artifact.js";
 export { createAgentSkillHandoffService } from "./agent-handoff/agent-skill-handoff-service.js";
+export { createApprovalWorkflowService } from "./approvals/approval-workflow-service.js";
 export { hashArtifactSet, serializeArtifactSet, validateArtifactSet } from "./artifacts/artifact-set.js";
 export { createResearchScriptStoryboardArtifactService } from "./artifacts/research-script-storyboard-artifact-service.js";
 export {
@@ -36,6 +38,13 @@ export {
   agentHandoffTaskStatuses,
   agentHandoffValidationIssueCodes
 } from "./agent-handoff/index.js";
+export {
+  approvalInvalidationReasons,
+  approvalReadStatuses,
+  approvalStages,
+  approvalValidationIssueCodes,
+  unlockTargets
+} from "./approvals/index.js";
 export {
   artifactKinds,
   artifactReadinessStatuses,
@@ -68,6 +77,7 @@ export { manifestSchemaVersion, validateProjectManifest } from "./schemas/manife
 export { createWorkspaceService } from "./workspace/workspace-service.js";
 export type { AssetCommandInput, AssetCommandResult } from "./entrypoint/asset-command.js";
 export type { AgentHandoffCommandInput, AgentHandoffCommandResult } from "./entrypoint/agent-handoff-command.js";
+export type { ApprovalCommandInput, ApprovalCommandResult } from "./entrypoint/approval-command.js";
 export type { ArtifactCommandInput, ArtifactCommandResult } from "./entrypoint/artifact-command.js";
 export type { WorkspaceCommandResult } from "./entrypoint/workspace-command.js";
 export type { ProviderCommandResult } from "./entrypoint/provider-command.js";
@@ -121,6 +131,42 @@ export type {
   RecordAgentHandoffRecoveryChoiceInput,
   RecordAgentHandoffRecoveryChoiceResult
 } from "./agent-handoff/agent-skill-handoff-service.js";
+export type {
+  ApprovalArtifactMetadataReader,
+  ApprovalArtifactReadinessReader,
+  ApprovalOperationNotImplementedResult,
+  ApprovalProjectInput,
+  ApprovalWorkflowService,
+  ApprovalWorkflowServiceDependencies,
+  ApprovalWorkspace,
+  ApproveArtifactInput,
+  ApproveArtifactResult,
+  EnsureApprovalWorkspaceInput,
+  EnsureApprovalWorkspaceResult,
+  InvalidateApprovalResult,
+  ReadApprovalInput,
+  ReadApprovalResult,
+  ReadStaleApprovalWarningsInput,
+  ReadStaleApprovalWarningsResult,
+  ReadUnlockDecisionInput,
+  RequestRegenerateResult
+} from "./approvals/approval-workflow-service.js";
+export type {
+  ApprovalArtifactMetadata,
+  ApprovalHistoryEntry,
+  ApprovalInvalidationReason,
+  ApprovalReadStatus,
+  ApprovalRecord,
+  ApprovalStage,
+  ApprovalStateFile,
+  ApprovalValidationIssue,
+  ApprovalValidationIssueCode,
+  InvalidateApprovalInput,
+  RegenerateApprovalRequest,
+  StageUnlockDecision,
+  StaleApprovalWarning,
+  UnlockTarget
+} from "./approvals/index.js";
 export type {
   ArtifactKind,
   ArtifactMetadata,

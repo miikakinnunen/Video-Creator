@@ -121,12 +121,12 @@ Why not an even split:
 
 ## 5. Command Surface And Exports
 
-- [ ] 5.1 Add `src/entrypoint/approval-command.ts` with scriptable commands for approve, read, invalidate, request-regenerate, stale-warnings, and unlock-decision operations.
-- [ ] 5.2 Add public exports from `src/index.ts` for approval constants, types, service factory, and command entrypoint.
-- [ ] 5.3 Add command tests covering recognized operations, missing command handling, invalid input handling, and structured command result codes.
+- [x] 5.1 Add `src/entrypoint/approval-command.ts` with scriptable commands for approve, read, invalidate, request-regenerate, stale-warnings, and unlock-decision operations.
+- [x] 5.2 Add public exports from `src/index.ts` for approval constants, types, service factory, and command entrypoint.
+- [x] 5.3 Add command tests covering recognized operations, missing command handling, invalid input handling, and structured command result codes.
 
 ## 6. Integration Verification
 
-- [ ] 6.1 Add integration tests that approve current artifact metadata, then detect stale approvals after accepted artifact edits while rejected edits preserve approval state.
-- [ ] 6.2 Add integration tests that request-regenerate flows supersede affected approvals and lock downstream stages until new current approvals are recorded.
-- [ ] 6.3 Run `npm run build` and the focused `tests/07_approval-workflow` test suite, then run the full test suite if focused tests pass.
+- [x] 6.1 Add integration tests that approve current artifact metadata, then detect stale approvals after accepted artifact edits while rejected edits preserve approval state.
+- [x] 6.2 Add integration tests that request-regenerate flows supersede affected approvals and lock downstream stages until new current approvals are recorded.
+- [x] 6.3 Run `npm run build` and the focused `tests/07_approval-workflow` test suite, then run the full test suite if focused tests pass.
