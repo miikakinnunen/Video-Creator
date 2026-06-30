@@ -10,6 +10,7 @@ export const workspaceModuleName = "project-workspace-manifest";
 export { workspaceManifestFileName } from "./filesystem/workspace-files.js";
 export { runAssetCommand } from "./entrypoint/asset-command.js";
 export { runAgentHandoffCommand } from "./entrypoint/agent-handoff-command.js";
+export { runArtifactCommand } from "./entrypoint/artifact-command.js";
 export { runProviderCommand } from "./entrypoint/provider-command.js";
 export { runSourceCommand } from "./entrypoint/source-command.js";
 export { runWorkspaceCommand } from "./entrypoint/workspace-command.js";
@@ -24,6 +25,8 @@ export {
   validateAgentHandoffValidationState
 } from "./agent-handoff/agent-handoff-artifact.js";
 export { createAgentSkillHandoffService } from "./agent-handoff/agent-skill-handoff-service.js";
+export { hashArtifactSet, serializeArtifactSet, validateArtifactSet } from "./artifacts/artifact-set.js";
+export { createResearchScriptStoryboardArtifactService } from "./artifacts/research-script-storyboard-artifact-service.js";
 export {
   agentHandoffOutputTypes,
   agentHandoffRecoveryChoiceKinds,
@@ -33,6 +36,17 @@ export {
   agentHandoffTaskStatuses,
   agentHandoffValidationIssueCodes
 } from "./agent-handoff/index.js";
+export {
+  artifactKinds,
+  artifactReadinessStatuses,
+  artifactSetSchemaVersion,
+  artifactValidationIssueCodes,
+  editableFieldKinds,
+  editableStoryboardSceneFields,
+  reviewFlagKinds,
+  reviewFlagResolutionStatuses,
+  scriptSectionKinds
+} from "./artifacts/index.js";
 export { hashAssetRegistry, serializeAssetRegistry, validateAssetRegistry } from "./assets/asset-registry.js";
 export { createAssetRightsRegistryService } from "./assets/asset-rights-registry-service.js";
 export {
@@ -54,6 +68,7 @@ export { manifestSchemaVersion, validateProjectManifest } from "./schemas/manife
 export { createWorkspaceService } from "./workspace/workspace-service.js";
 export type { AssetCommandInput, AssetCommandResult } from "./entrypoint/asset-command.js";
 export type { AgentHandoffCommandInput, AgentHandoffCommandResult } from "./entrypoint/agent-handoff-command.js";
+export type { ArtifactCommandInput, ArtifactCommandResult } from "./entrypoint/artifact-command.js";
 export type { WorkspaceCommandResult } from "./entrypoint/workspace-command.js";
 export type { ProviderCommandResult } from "./entrypoint/provider-command.js";
 export type { SourceCommandResult } from "./entrypoint/source-command.js";
@@ -106,6 +121,56 @@ export type {
   RecordAgentHandoffRecoveryChoiceInput,
   RecordAgentHandoffRecoveryChoiceResult
 } from "./agent-handoff/agent-skill-handoff-service.js";
+export type {
+  ArtifactKind,
+  ArtifactMetadata,
+  ArtifactReadinessResult,
+  ArtifactReadinessStatus,
+  ArtifactSetValidationFailure,
+  ArtifactSetValidationResult,
+  ArtifactSetValidationSuccess,
+  ArtifactSetVersion,
+  ArtifactSourceReference,
+  ArtifactValidationIssue,
+  ArtifactValidationIssueCode,
+  ClaimSourceLookupResult,
+  EditableFieldKind,
+  EditableStoryboardSceneField,
+  ResearchBriefArtifact,
+  ResearchBriefSummary,
+  ResearchScriptStoryboardArtifactSet,
+  ReviewFlag,
+  ReviewFlagKind,
+  ReviewFlagResolution,
+  ReviewFlagResolutionStatus,
+  ScriptArtifact,
+  ScriptSection,
+  ScriptSectionKind,
+  SourceClaim,
+  SourceClaimsMapArtifact,
+  StoryboardArtifact,
+  StoryboardScene
+} from "./artifacts/index.js";
+export type {
+  ArtifactHandoffResultReader,
+  ArtifactProjectInput,
+  ArtifactSourceCollectionReader,
+  ArtifactWorkspace,
+  EditArtifactInput,
+  EditArtifactResult,
+  EnsureArtifactWorkspaceResult,
+  ImportArtifactSetFromHandoffInput,
+  ImportArtifactSetInput,
+  ImportArtifactSetResult,
+  LoadActiveArtifactSetResult,
+  LookupClaimSourcesInput,
+  LookupClaimSourcesResult,
+  ReadArtifactHandoffResult,
+  ReadArtifactReadinessResult,
+  ReadArtifactSourceCollectionResult,
+  ResearchScriptStoryboardArtifactDependencies,
+  ResearchScriptStoryboardArtifactService
+} from "./artifacts/research-script-storyboard-artifact-service.js";
 export type {
   AssetRegistryValidationFailure,
   AssetRegistryValidationResult,

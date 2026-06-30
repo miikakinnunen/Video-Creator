@@ -126,12 +126,12 @@ Why not an even split:
 
 ## 5. Command Surface And Exports
 
-- [ ] 5.1 Add `src/entrypoint/artifact-command.ts` with scriptable commands for import, load, edit, validate, claim-source lookup, readiness, and review-flag updates.
-- [ ] 5.2 Add public exports from `src/index.ts` and module-level export tests for the artifact service, validators, types, and command entrypoint.
-- [ ] 5.3 Add command tests covering recognized operations, missing command handling, invalid input handling, and structured command result codes.
+- [x] 5.1 Add `src/entrypoint/artifact-command.ts` with scriptable commands for import, load, edit, validate, claim-source lookup, readiness, and review-flag updates.
+- [x] 5.2 Add public exports from `src/index.ts` and module-level export tests for the artifact service, validators, types, and command entrypoint.
+- [x] 5.3 Add command tests covering recognized operations, missing command handling, invalid input handling, and structured command result codes.
 
 ## 6. Integration Verification
 
-- [ ] 6.1 Add integration tests that import handoff-style artifact outputs, validate source grounding against source fixtures, and compute ready or blocked readiness states.
-- [ ] 6.2 Add integration tests that accepted artifact edits mark configured downstream stages stale while rejected edits do not.
-- [ ] 6.3 Run `npm run build` and the focused `tests/06_research-script-storyboard-artifacts` test suite, then run the full test suite if focused tests pass.
+- [x] 6.1 Add integration tests that import handoff-style artifact outputs, validate source grounding against source fixtures, and compute ready or blocked readiness states.
+- [x] 6.2 Add integration tests that accepted artifact edits mark configured downstream stages stale while rejected edits do not.
+- [x] 6.3 Run `npm run build` and the focused `tests/06_research-script-storyboard-artifacts` test suite, then run the full test suite if focused tests pass.
