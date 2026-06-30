@@ -98,6 +98,7 @@ describe("artifact model foundation", () => {
       claimId: "claim-1",
       claimText: artifactSet.sourceClaimsMap.claims[0].text,
       sourceRefs: artifactSet.sourceClaimsMap.claims[0].sourceRefs,
+      sourceRecords: [],
       issues: []
     };
     const readiness: ArtifactReadinessResult = {

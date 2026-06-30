@@ -75,19 +75,54 @@ Why not an even split:
 
 ## 3. Artifact Service Persistence
 
-- [ ] 3.1 Add `research-script-storyboard-artifact-service` with injected clock, ID generation, workspace service, source collection reader, and handoff result reader dependencies.
-- [ ] 3.2 Implement project-local artifact workspace preparation for active artifact bundle, previous valid versions, failed attempts, and generated project-relative references.
-- [ ] 3.3 Implement import/save behavior that validates a complete artifact set before writing active state and registers the artifact bundle with the workspace manifest.
-- [ ] 3.4 Implement failed import/save handling that records structured validation issues while keeping the latest valid artifact set readable.
-- [ ] 3.5 Implement active artifact load behavior that rejects malformed persisted active files and falls back to previous valid metadata when available.
+- [x] 3.1 Add `research-script-storyboard-artifact-service` with injected clock, ID generation, workspace service, source collection reader, and handoff result reader dependencies.
+- [x] 3.2 Implement project-local artifact workspace preparation for active artifact bundle, previous valid versions, failed attempts, and generated project-relative references.
+- [x] 3.3 Implement import/save behavior that validates a complete artifact set before writing active state and registers the artifact bundle with the workspace manifest.
+- [x] 3.4 Implement failed import/save handling that records structured validation issues while keeping the latest valid artifact set readable.
+- [x] 3.5 Implement active artifact load behavior that rejects malformed persisted active files and falls back to previous valid metadata when available.
 
 ## 4. Edits, Claim Mapping, And Readiness
 
-- [ ] 4.1 Implement supported inline edit operations for research summaries, script section text, storyboard scene fields, claim text or notes, and review flag resolution notes.
-- [ ] 4.2 Ensure accepted edits revalidate the artifact set, advance version/hash metadata, persist updated active state, and register the changed artifact reference.
-- [ ] 4.3 Ensure rejected edits return structured issues and leave active artifact files, version metadata, manifest registration, and downstream stage state unchanged.
-- [ ] 4.4 Implement claim-source lookup results that resolve important claims to source records and captured evidence references.
-- [ ] 4.5 Implement readiness computation and downstream stale-stage triggering for accepted artifact changes that invalidate configured later stages.
+- [x] 4.1 Implement supported inline edit operations for research summaries, script section text, storyboard scene fields, claim text or notes, and review flag resolution notes.
+- [x] 4.2 Ensure accepted edits revalidate the artifact set, advance version/hash metadata, persist updated active state, and register the changed artifact reference.
+- [x] 4.3 Ensure rejected edits return structured issues and leave active artifact files, version metadata, manifest registration, and downstream stage state unchanged.
+- [x] 4.4 Implement claim-source lookup results that resolve important claims to source records and captured evidence references.
+- [x] 4.5 Implement readiness computation and downstream stale-stage triggering for accepted artifact changes that invalidate configured later stages.
+<!-- PHASE-HANDOFF:2 -->
+### ↳ Phase 2 Handoff — Sections 3–4 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 137 tests passing · build clean · branch: 06-research-script-storyboard-artifacts
+**Build check:** npm run build
+**Test directory:** tests/06_research-script-storyboard-artifacts/
+
+**Decisions carried forward:**
+- src/artifacts/research-script-storyboard-artifact-service.ts: service capability is `"research-script-storyboard-artifacts"` and public methods are `ensureArtifactWorkspace`, `importArtifactSet`, `importFromHandoff`, `loadActiveArtifactSet`, `editArtifact`, `lookupClaimSources`, and `readReadiness` — lines 372–393.
+- src/artifacts/research-script-storyboard-artifact-service.ts: `ReadArtifactSourceCollectionResult.status` full value set is `"read"`, `"not-found"`, `"invalid"` — lines 90–116.
+- src/artifacts/research-script-storyboard-artifact-service.ts: `ReadArtifactHandoffResult.status` full value set is `"read"`, `"not-found"`, `"invalid"` — lines 119–137.
+- src/artifacts/research-script-storyboard-artifact-service.ts: `EnsureArtifactWorkspaceResult.status` full value set is `"ready"`, `"not-found"`, `"dependency-missing"`, `"dependency-failed"` — lines 147–169.
+- src/artifacts/research-script-storyboard-artifact-service.ts: `ImportArtifactSetResult.status` full value set is `"imported"`, `"invalid"`, `"not-found"`, `"dependency-missing"`, `"dependency-failed"` — lines 207–239.
+- src/artifacts/research-script-storyboard-artifact-service.ts: `LoadActiveArtifactSetResult.status` full value set is `"loaded"`, `"not-found"`, `"invalid"`, `"dependency-missing"`, `"dependency-failed"` — lines 241–263.
+- src/artifacts/research-script-storyboard-artifact-service.ts: `EditArtifactResult.status` full value set is `"edited"`, `"invalid"`, `"not-found"`, `"dependency-missing"`, `"dependency-failed"` — lines 265–284.
+- src/artifacts/research-script-storyboard-artifact-service.ts: `LookupClaimSourcesResult.status` full value set is `"resolved"`, `"invalid"`, `"not-found"`, `"dependency-missing"`, `"dependency-failed"` — lines 286–300.
+- src/artifacts/research-script-storyboard-artifact-service.ts: artifact workspace literals are root `"artifacts/research-script-storyboard"`, active path `"artifacts/research-script-storyboard/active.json"`, versions directory `"artifacts/research-script-storyboard/versions"`, failed-attempts directory `"artifacts/research-script-storyboard/failed-attempts"`, artifact ID `"research-script-storyboard-artifacts"`, stage ID `"artifacts"`, artifact type `"research-script-storyboard-artifact-set"` — lines 398–417.
+- src/artifacts/research-script-storyboard-artifact-service.ts: imports validate with `knownSourceIds`, write active JSON plus `versions/v<N>.json`, then call `workspace.registerArtifact` with stage/artifact/path/type from the workspace literals — lines 488–540.
+- src/artifacts/research-script-storyboard-artifact-service.ts: supported edit path conventions are summary ID for `research_summary`, script section kind for `script_section_text`, `sceneId.fieldName` for `storyboard_scene_field`, claim ID for `claim_text` and `claim_notes`, and flag ID for `review_flag_resolution_notes`; review flag note edits set resolution status to `"resolved"` — lines 827–870.
+- src/artifacts/research-script-storyboard-artifact-service.ts: readiness returns `"stale"` for source hash/readability issues, `"blocked"` for unresolved blocking review flags or missing/invalid active artifacts, and `"ready"` only when no issues remain — lines 743–804.
+- src/artifacts/index.ts: `ClaimSourceLookupResult` includes `sourceRecords` alongside `claimId`, `claimText`, `sourceRefs`, and `issues` — lines 344–355.
+
+**Patterns established:**
+- Artifact service operations use injected workspace/source/handoff boundaries and return structured result objects instead of throwing for schema, dependency, missing-project, unsupported-edit, or readiness failures.
+- Active artifact content is persisted atomically as one JSON bundle; previous valid metadata is preserved inline in `versionHistory` and versioned bundle copies are stored under `versions/v<N>.json`.
+- Accepted edits clone before mutation, revalidate through `importArtifactSet`, and rely on `workspace.registerArtifact` to advance manifest artifact versions and trigger configured downstream stale stages.
+- Rejected imports/edits do not overwrite active state; rejected imports write diagnostics under `failed-attempts/<attemptId>.json`.
+
+**Design divergence (if any):**
+- design.md left previous-valid storage open as inline metadata or a history directory; implemented both inline `versionHistory` and versioned files under `artifacts/research-script-storyboard/versions` so loaders can recover metadata even when active JSON is malformed.
+
+**Next phase covers:** Sections 5–6 — Command Surface And Exports; Integration Verification
+**Resume:** Clear context → `/opsx:apply research-script-storyboard-artifacts`
+<!-- END-PHASE-HANDOFF:2 -->
 
 ## 5. Command Surface And Exports
 

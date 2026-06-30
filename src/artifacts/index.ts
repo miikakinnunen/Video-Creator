@@ -3,6 +3,7 @@
  * not validate, persist, edit, resolve sources, or mutate workspace manifests;
  * artifact runtime and service modules own those behaviors.
  */
+import type { SourceRecord } from "../sources/index.js";
 
 /** Current schema version for the project-local artifact set bundle. */
 export const artifactSetSchemaVersion = 1;
@@ -348,6 +349,8 @@ export interface ClaimSourceLookupResult {
   readonly claimText: string;
   /** Source and evidence references currently mapped to the claim. */
   readonly sourceRefs: readonly ArtifactSourceReference[];
+  /** Project source records resolved from sourceRefs. */
+  readonly sourceRecords: readonly SourceRecord[];
   /** Validation issues that make the mapping incomplete or unusable. */
   readonly issues: readonly ArtifactValidationIssue[];
 }
