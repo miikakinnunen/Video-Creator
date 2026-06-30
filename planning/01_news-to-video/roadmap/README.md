@@ -30,7 +30,7 @@ Update this table as slices are archived:
 | 04 | asset-rights-registry | archived |
 | 05 | agent-skill-handoff | archived |
 | 06 | research-script-storyboard-artifacts | archived |
-| 07 | approval-workflow | not started |
+| 07 | approval-workflow | archived |
 | 08 | local-frontend-backend-shell | not started |
 | 09 | narration-subtitle-pipeline | not started |
 | 10 | storyboard-renderer-output | not started |
