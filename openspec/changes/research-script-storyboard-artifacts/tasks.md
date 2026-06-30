@@ -25,19 +25,53 @@ Why not an even split:
 
 ## 1. Artifact Model Foundation
 
-- [ ] 1.1 Add `src/artifacts` module with exported schema version, artifact kind constants, review flag constants, editable field identifiers, and readiness status constants.
-- [ ] 1.2 Define TypeScript contracts for research brief, factual explainer script, storyboard, source-claims-map, review flags, artifact metadata, version history, validation issues, edit operations, and readiness results.
-- [ ] 1.3 Add deterministic fixture builders under `tests/06_research-script-storyboard-artifacts/fixtures` for complete valid artifact sets, malformed artifact sets, and source-grounded claim maps.
-- [ ] 1.4 Add foundation tests that assert public artifact constants, type-facing helpers, and fixture builders match the required artifact set.
-- [ ] 1.5 Export the artifact model through `src/artifacts/index.ts` without leaking internal file layout details.
+- [x] 1.1 Add `src/artifacts` module with exported schema version, artifact kind constants, review flag constants, editable field identifiers, and readiness status constants.
+- [x] 1.2 Define TypeScript contracts for research brief, factual explainer script, storyboard, source-claims-map, review flags, artifact metadata, version history, validation issues, edit operations, and readiness results.
+- [x] 1.3 Add deterministic fixture builders under `tests/06_research-script-storyboard-artifacts/fixtures` for complete valid artifact sets, malformed artifact sets, and source-grounded claim maps.
+- [x] 1.4 Add foundation tests that assert public artifact constants, type-facing helpers, and fixture builders match the required artifact set.
+- [x] 1.5 Export the artifact model through `src/artifacts/index.ts` without leaking internal file layout details.
 
 ## 2. Runtime Validation And Hashing
 
-- [ ] 2.1 Implement deterministic artifact serialization and content hashing that excludes transient timestamps from meaningful content hashes.
-- [ ] 2.2 Implement artifact-set validation for required artifact kinds, supported schema version, unknown artifact kinds, malformed fields, and previous-valid preservation result shapes.
-- [ ] 2.3 Implement script validation for hook, context, timeline, why-it-matters, competing-interpretations handling, and grounded conclusion requirements.
-- [ ] 2.4 Implement source-claims-map validation for important claim coverage, source ID references, evidence references, and ungrounded-claim issues.
-- [ ] 2.5 Implement review flag validation for unsupported claims, hype, sensational phrasing, political dunking, fake certainty, resolution state, and affected artifact paths.
+- [x] 2.1 Implement deterministic artifact serialization and content hashing that excludes transient timestamps from meaningful content hashes.
+- [x] 2.2 Implement artifact-set validation for required artifact kinds, supported schema version, unknown artifact kinds, malformed fields, and previous-valid preservation result shapes.
+- [x] 2.3 Implement script validation for hook, context, timeline, why-it-matters, competing-interpretations handling, and grounded conclusion requirements.
+- [x] 2.4 Implement source-claims-map validation for important claim coverage, source ID references, evidence references, and ungrounded-claim issues.
+- [x] 2.5 Implement review flag validation for unsupported claims, hype, sensational phrasing, political dunking, fake certainty, resolution state, and affected artifact paths.
+<!-- PHASE-HANDOFF:1 -->
+### ↳ Phase 1 Handoff — Sections 1–2 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 127 tests passing · build clean · branch: 06-research-script-storyboard-artifacts
+**Build check:** npm run build
+**Test directory:** tests/06_research-script-storyboard-artifacts/
+
+**Decisions carried forward:**
+- src/artifacts/index.ts: `artifactSetSchemaVersion` is `1` — line 8.
+- src/artifacts/index.ts: `artifactKinds` full value set is `"research_brief"`, `"script"`, `"storyboard"`, `"source_claims_map"` — line 11.
+- src/artifacts/index.ts: `scriptSectionKinds` full value set is `"hook"`, `"context"`, `"timeline"`, `"why_it_matters"`, `"competing_interpretations"`, `"grounded_conclusion"` — lines 14–21.
+- src/artifacts/index.ts: `reviewFlagKinds` full value set is `"unsupported_claim"`, `"hype"`, `"sensational_phrasing"`, `"political_dunking"`, `"fake_certainty"`, `"ungrounded_claim"`, `"tone_concern"` — lines 24–32.
+- src/artifacts/index.ts: `reviewFlagResolutionStatuses` full value set is `"unresolved"`, `"resolved"`, `"accepted_risk"` — line 35.
+- src/artifacts/index.ts: `editableFieldKinds` full value set is `"research_summary"`, `"script_section_text"`, `"storyboard_scene_field"`, `"claim_text"`, `"claim_notes"`, `"review_flag_resolution_notes"` — lines 38–45.
+- src/artifacts/index.ts: `editableStoryboardSceneFields` full value set is `"visualDescription"`, `"narration"`, `"onScreenText"`, `"notes"` — line 48.
+- src/artifacts/index.ts: `artifactReadinessStatuses` full value set is `"ready"`, `"blocked"`, `"stale"` — line 51.
+- src/artifacts/index.ts: `artifactValidationIssueCodes` full value set is `"missing-artifact"`, `"unsupported-artifact-kind"`, `"unsupported-schema-version"`, `"malformed-field"`, `"missing-script-section"`, `"unknown-source"`, `"missing-evidence"`, `"ungrounded-claim"`, `"invalid-review-flag"`, `"unsupported-edit-path"`, `"stale-source-readiness"` — lines 54–66.
+- src/artifacts/artifact-set.ts: `ValidateArtifactSetOptions` accepts `previousValidVersion` and `knownSourceIds` — lines 24–30.
+- src/artifacts/artifact-set.ts: meaningful hashes exclude `version`, `versionHistory`, and every key ending in `At` — lines 167–169.
+- tests/06_research-script-storyboard-artifacts/fixtures/artifact-fixtures.ts: shared fixture source IDs are `"source-1"`, `"source-2"`, and `"source-3"` — lines 56–58, 183–185, and 195–197.
+
+**Patterns established:**
+- Public domain constants and TypeScript contracts live in `src/artifacts/index.ts`; runtime serialization, hashing, and validation live in `src/artifacts/artifact-set.ts`.
+- Runtime validation returns structured result objects with `valid: true` or `valid: false`; it does not throw for schema failures.
+- Callers that want unknown-source validation must inject `knownSourceIds` into `validateArtifactSet`; Phase 1 does not read source collections directly.
+- Meaningful content hashing is deterministic and excludes transient timestamp/version metadata; later versioning should update metadata around this hash rather than include persisted version fields inside it.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 3–4 — Artifact Service Persistence; Edits, Claim Mapping, And Readiness
+**Resume:** Clear context → `/opsx:apply research-script-storyboard-artifacts`
+<!-- END-PHASE-HANDOFF:1 -->
 
 ## 3. Artifact Service Persistence
 
