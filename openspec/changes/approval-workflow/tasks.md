@@ -25,18 +25,48 @@ Why not an even split:
 
 ## 1. Approval Model Foundation
 
-- [ ] 1.1 Add `src/approvals` module with exported approval stage constants, approval status constants, unlock target constants, invalidation reason constants, and validation issue codes.
-- [ ] 1.2 Define TypeScript contracts for approval records, approval state files, approval history entries, stale approval warnings, invalidation operations, regenerate requests, unlock decisions, and approval validation issues.
-- [ ] 1.3 Add deterministic fixture builders under `tests/07_approval-workflow/fixtures` for current artifact metadata, active approvals, stale approvals, invalidated approvals, and locked/unlocked stage decisions.
-- [ ] 1.4 Add foundation tests that assert public approval constants, types-facing helpers, and fixture builders match the supported approval stages and PRD record shape.
-- [ ] 1.5 Export the approval model through `src/approvals/index.ts` without exposing approval file layout details.
+- [x] 1.1 Add `src/approvals` module with exported approval stage constants, approval status constants, unlock target constants, invalidation reason constants, and validation issue codes.
+- [x] 1.2 Define TypeScript contracts for approval records, approval state files, approval history entries, stale approval warnings, invalidation operations, regenerate requests, unlock decisions, and approval validation issues.
+- [x] 1.3 Add deterministic fixture builders under `tests/07_approval-workflow/fixtures` for current artifact metadata, active approvals, stale approvals, invalidated approvals, and locked/unlocked stage decisions.
+- [x] 1.4 Add foundation tests that assert public approval constants, types-facing helpers, and fixture builders match the supported approval stages and PRD record shape.
+- [x] 1.5 Export the approval model through `src/approvals/index.ts` without exposing approval file layout details.
 
 ## 2. Artifact Metadata Bridge
 
-- [ ] 2.1 Extend the artifact public contract with approval-stage metadata read types for `research_brief`, `script`, and `storyboard` current version/hash lookup.
-- [ ] 2.2 Implement artifact service behavior that returns current approval metadata when an active valid artifact exists and a structured unavailable result when it does not.
-- [ ] 2.3 Implement artifact change result data for accepted imports/edits that identifies approval stage, previous metadata when known, and current metadata.
-- [ ] 2.4 Add tests proving rejected artifact imports/edits do not emit approval-affecting metadata changes.
+- [x] 2.1 Extend the artifact public contract with approval-stage metadata read types for `research_brief`, `script`, and `storyboard` current version/hash lookup.
+- [x] 2.2 Implement artifact service behavior that returns current approval metadata when an active valid artifact exists and a structured unavailable result when it does not.
+- [x] 2.3 Implement artifact change result data for accepted imports/edits that identifies approval stage, previous metadata when known, and current metadata.
+- [x] 2.4 Add tests proving rejected artifact imports/edits do not emit approval-affecting metadata changes.
+<!-- PHASE-HANDOFF:1 -->
+### ↳ Phase 1 Handoff — Sections 1–2 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 147 tests passing · build clean · branch: 07-approval-workflow
+**Build check:** npm run build
+**Test directory:** tests/07_approval-workflow/
+
+**Decisions carried forward:**
+- src/approvals/index.ts:8: `approvalStages` full value set is `research_brief`, `script`, `storyboard`.
+- src/approvals/index.ts:11: `approvalReadStatuses` full value set is `current`, `missing`, `stale`, `invalidated`, `superseded`.
+- src/approvals/index.ts:14: `unlockTargets` full value set is `script_generation`, `storyboard_planning`, `storyboard_review`, `narration_generation`, `subtitle_generation`, `render_preparation`.
+- src/approvals/index.ts:24: `approvalInvalidationReasons` full value set is `artifact-edited`, `upstream-artifact-edited`, `regenerate-requested`, `manual-invalidation`.
+- src/approvals/index.ts:32: `approvalValidationIssueCodes` full value set is `unsupported-approval-stage`, `missing-required-field`, `metadata-unavailable`, `blocked-artifact-readiness`, `stale-artifact-readiness`, `stale-artifact-version`, `mismatched-artifact-hash`, `missing-approval`, `stale-approval`, `invalidated-approval`, `superseded-approval`.
+- src/artifacts/index.ts:73: `ArtifactApprovalStage` is exactly `research_brief`, `script`, `storyboard`.
+- src/artifacts/index.ts:141: `ArtifactApprovalMetadataReadResult.status` full value set is `available`, `unavailable`; unavailable reasons at src/artifacts/index.ts:154 are `not-found`, `invalid`, `missing-version`.
+- src/artifacts/research-script-storyboard-artifact-service.ts:386: Phase 2 should consume current artifact metadata through `readApprovalMetadata(input)` instead of reading artifact files directly.
+- tests/07_approval-workflow/fixtures/approval-fixtures.ts:18: approval fixtures use `approvalFixtureNow = "2026-06-30T09:00:00.000Z"` and `approvalFixtureProjectId = "project-test"`.
+
+**Patterns established:**
+- Approval model exports live in `src/approvals/index.ts` and intentionally expose no approval file layout constants.
+- Artifact accepted-change results use `approvalChanges` only on successful `imported`/`edited` results; invalid import/edit results do not expose `approvalChanges`.
+- `ArtifactApprovalChange` records are emitted only when the stage-specific artifact hash changes; an artifact-set version bump alone does not emit an approval change for unchanged stages.
+
+**Design divergence (if any):**
+- design.md said approval callers need artifact version/hash metadata; implemented `artifactHash` as a stage-specific content hash while `artifactVersion` remains the active artifact-set version because the existing artifact model versions the bundle, not each individual artifact.
+
+**Next phase covers:** Sections 3–4 — Approval Persistence And Creation; Freshness, Invalidation, And Unlocks
+**Resume:** Clear context → `/opsx:apply approval-workflow`
+<!-- END-PHASE-HANDOFF:1 -->
 
 ## 3. Approval Persistence And Creation
 

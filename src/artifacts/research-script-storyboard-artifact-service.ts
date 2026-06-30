@@ -8,10 +8,15 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import type { ProjectManifest } from "../schemas/manifest.js";
+import { hashText } from "../schemas/manifest-serialization.js";
 import type { SourceRecord, SourceReadinessResult } from "../sources/index.js";
 import type { WorkspaceService } from "../workspace/workspace-service.js";
 import { hashArtifactSet, serializeArtifactSet, validateArtifactSet } from "./artifact-set.js";
 import type {
+  ArtifactApprovalChange,
+  ArtifactApprovalMetadata,
+  ArtifactApprovalMetadataReadResult,
+  ArtifactApprovalStage,
   ArtifactEditOperation,
   ArtifactReadinessResult,
   ArtifactSetVersion,
@@ -84,6 +89,12 @@ export interface EditArtifactInput extends ArtifactProjectInput {
 export interface LookupClaimSourcesInput extends ArtifactProjectInput {
   /** Stable claim identifier in the active source claims map. */
   readonly claimId: string;
+}
+
+/** Input accepted when reading current approval metadata for one artifact stage. */
+export interface ReadArtifactApprovalMetadataInput extends ArtifactProjectInput {
+  /** Approval-stage artifact whose current version/hash metadata should be returned. */
+  readonly stage: ArtifactApprovalStage;
 }
 
 /** Source collection state returned by the injected source reader. */
@@ -211,6 +222,8 @@ export type ImportArtifactSetResult =
       readonly status: "imported";
       /** Active validated artifact set with version metadata. */
       readonly artifactSet: ResearchScriptStoryboardArtifactSet;
+      /** Approval-stage metadata changes created by this accepted import. */
+      readonly approvalChanges: readonly ArtifactApprovalChange[];
       /** Updated manifest after active bundle registration. */
       readonly manifest: ProjectManifest;
     }
@@ -269,6 +282,8 @@ export type EditArtifactResult =
       readonly status: "edited";
       /** Updated active artifact set after the edit. */
       readonly artifactSet: ResearchScriptStoryboardArtifactSet;
+      /** Approval-stage metadata changes created by this accepted edit. */
+      readonly approvalChanges: readonly ArtifactApprovalChange[];
       /** Updated manifest after active artifact registration. */
       readonly manifest: ProjectManifest;
     }
@@ -301,6 +316,11 @@ export type LookupClaimSourcesResult =
 
 /** Result returned when computing artifact readiness. */
 export type ReadArtifactReadinessResult = ArtifactReadinessResult;
+
+/** Result returned when reading current approval metadata for one artifact stage. */
+export type ReadArtifactApprovalMetadataResult =
+  | ArtifactApprovalMetadataReadResult
+  | Extract<LoadActiveArtifactSetResult, { readonly status: "dependency-missing" | "dependency-failed" }>;
 
 /** Public research/script/storyboard artifact service surface. */
 export interface ResearchScriptStoryboardArtifactService {
@@ -357,6 +377,13 @@ export interface ResearchScriptStoryboardArtifactService {
    * @returns Artifact readiness or structured failure once implemented.
    */
   readReadiness(input: ArtifactProjectInput): Promise<ReadArtifactReadinessResult>;
+  /**
+   * Reads current version/hash metadata for one approval-stage artifact.
+   *
+   * @param input - Project identity and approval-stage artifact to inspect.
+   * @returns Current approval metadata, unavailable state, or structured dependency failure.
+   */
+  readApprovalMetadata(input: ReadArtifactApprovalMetadataInput): Promise<ReadArtifactApprovalMetadataResult>;
 }
 
 /**
@@ -391,6 +418,9 @@ export function createResearchScriptStoryboardArtifactService(
     },
     async readReadiness(input) {
       return readReadiness(dependencies, input);
+    },
+    async readApprovalMetadata(input) {
+      return readApprovalMetadata(dependencies, input);
     }
   };
 }
@@ -486,6 +516,7 @@ async function importArtifactSet(
   }
 
   const previousValidVersion = (await readActiveVersion(workspace)) ?? input.artifactSet.versionHistory.find((version) => version.active);
+  const previousActiveArtifactSet = await readActiveArtifactSetForApprovalChanges(workspace);
   const validation = validateArtifactSet(input.artifactSet, {
     knownSourceIds: sourceState.sourceIds,
     ...(previousValidVersion === undefined ? {} : { previousValidVersion })
@@ -553,6 +584,7 @@ async function importArtifactSet(
   return {
     status: "imported",
     artifactSet: activeArtifactSet,
+    approvalChanges: createApprovalChanges(previousActiveArtifactSet, activeArtifactSet),
     manifest: registered.manifest
   };
 }
@@ -676,6 +708,7 @@ async function editArtifact(
     return {
       status: "edited",
       artifactSet: imported.artifactSet,
+      approvalChanges: imported.approvalChanges,
       manifest: imported.manifest
     };
   }
@@ -804,6 +837,45 @@ async function readReadiness(
   };
 }
 
+async function readApprovalMetadata(
+  dependencies: ResearchScriptStoryboardArtifactDependencies,
+  input: ReadArtifactApprovalMetadataInput
+): Promise<ReadArtifactApprovalMetadataResult> {
+  const loaded = await loadActiveArtifactSet(dependencies, input);
+  if (loaded.status === "dependency-missing" || loaded.status === "dependency-failed") {
+    return loaded;
+  }
+  if (loaded.status === "not-found") {
+    return {
+      status: "unavailable",
+      stage: input.stage,
+      reason: "not-found"
+    };
+  }
+  if (loaded.status === "invalid") {
+    return {
+      status: "unavailable",
+      stage: input.stage,
+      reason: "invalid",
+      issues: loaded.issues
+    };
+  }
+
+  const metadata = createApprovalMetadata(loaded.artifactSet, input.stage);
+  if (metadata === undefined) {
+    return {
+      status: "unavailable",
+      stage: input.stage,
+      reason: "missing-version"
+    };
+  }
+
+  return {
+    status: "available",
+    metadata
+  };
+}
+
 function applyArtifactEdit(
   artifactSet: ResearchScriptStoryboardArtifactSet,
   edit: ArtifactEditOperation,
@@ -894,6 +966,95 @@ async function readActiveVersion(workspace: ArtifactWorkspace): Promise<Artifact
     }
     throw error;
   }
+}
+
+async function readActiveArtifactSetForApprovalChanges(
+  workspace: ArtifactWorkspace
+): Promise<ResearchScriptStoryboardArtifactSet | undefined> {
+  try {
+    return JSON.parse(await readFile(join(workspace.projectPath, workspace.activePath), "utf8")) as ResearchScriptStoryboardArtifactSet;
+  } catch (error) {
+    if (error instanceof SyntaxError || (isNodeError(error) && error.code === "ENOENT")) {
+      return undefined;
+    }
+    throw error;
+  }
+}
+
+function createApprovalChanges(
+  previous: ResearchScriptStoryboardArtifactSet | undefined,
+  current: ResearchScriptStoryboardArtifactSet
+): readonly ArtifactApprovalChange[] {
+  return (["research_brief", "script", "storyboard"] as const).flatMap((stage): ArtifactApprovalChange[] => {
+    const currentMetadata = createApprovalMetadata(current, stage);
+    if (currentMetadata === undefined) {
+      return [];
+    }
+
+    const previousMetadata = previous === undefined ? undefined : createApprovalMetadata(previous, stage);
+    if (
+      previousMetadata !== undefined &&
+      previousMetadata.artifactHash === currentMetadata.artifactHash
+    ) {
+      return [];
+    }
+
+    return [
+      {
+        stage,
+        ...(previousMetadata === undefined ? {} : { previous: previousMetadata }),
+        current: currentMetadata
+      }
+    ];
+  });
+}
+
+function createApprovalMetadata(
+  artifactSet: ResearchScriptStoryboardArtifactSet,
+  stage: ArtifactApprovalStage
+): ArtifactApprovalMetadata | undefined {
+  if (artifactSet.version === undefined) {
+    return undefined;
+  }
+
+  return {
+    stage,
+    artifactId: artifactForApprovalStage(artifactSet, stage).metadata.artifactId,
+    artifactVersion: artifactSet.version.version,
+    artifactHash: hashApprovalStageArtifact(artifactSet, stage)
+  };
+}
+
+function artifactForApprovalStage(
+  artifactSet: ResearchScriptStoryboardArtifactSet,
+  stage: ArtifactApprovalStage
+): ResearchScriptStoryboardArtifactSet["researchBrief" | "script" | "storyboard"] {
+  if (stage === "research_brief") {
+    return artifactSet.researchBrief;
+  }
+  if (stage === "script") {
+    return artifactSet.script;
+  }
+  return artifactSet.storyboard;
+}
+
+function hashApprovalStageArtifact(artifactSet: ResearchScriptStoryboardArtifactSet, stage: ArtifactApprovalStage): string {
+  return hashText(JSON.stringify(stripApprovalHashTransientFields(artifactForApprovalStage(artifactSet, stage))));
+}
+
+function stripApprovalHashTransientFields(value: unknown): unknown {
+  if (value === null || typeof value !== "object") {
+    return value;
+  }
+
+  if (Array.isArray(value)) {
+    return value.map((item) => stripApprovalHashTransientFields(item));
+  }
+
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(([key]) => !key.endsWith("At"))
+    .sort(([left], [right]) => left.localeCompare(right));
+  return Object.fromEntries(entries.map(([key, nested]) => [key, stripApprovalHashTransientFields(nested)]));
 }
 
 async function readLatestVersionMetadata(workspace: ArtifactWorkspace): Promise<ArtifactSetVersion | undefined> {

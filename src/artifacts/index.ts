@@ -69,6 +69,9 @@ export const artifactValidationIssueCodes = [
 /** Supported artifact kind in a complete research/script/storyboard bundle. */
 export type ArtifactKind = (typeof artifactKinds)[number];
 
+/** Artifact kinds that correspond to explicit approval workflow stages. */
+export type ArtifactApprovalStage = Extract<ArtifactKind, "research_brief" | "script" | "storyboard">;
+
 /** Required factual explainer script section identity. */
 export type ScriptSectionKind = (typeof scriptSectionKinds)[number];
 
@@ -120,6 +123,47 @@ export interface ArtifactSetVersion {
   readonly artifactRef: string;
   /** Whether this version is the currently active readable version. */
   readonly active: boolean;
+}
+
+/** Current artifact metadata exposed for approval freshness checks. */
+export interface ArtifactApprovalMetadata {
+  /** Approval stage that maps to this artifact metadata. */
+  readonly stage: ArtifactApprovalStage;
+  /** Stable artifact identifier from the active artifact. */
+  readonly artifactId: string;
+  /** Active artifact-set version that contains this artifact. */
+  readonly artifactVersion: number;
+  /** Deterministic active artifact-set hash that approval records bind to. */
+  readonly artifactHash: string;
+}
+
+/** Result returned when reading approval metadata for one artifact stage. */
+export type ArtifactApprovalMetadataReadResult =
+  | {
+      /** Discriminant indicating current approval metadata is available. */
+      readonly status: "available";
+      /** Current version/hash metadata for the requested approval stage. */
+      readonly metadata: ArtifactApprovalMetadata;
+    }
+  | {
+      /** Discriminant indicating no current valid metadata can be supplied. */
+      readonly status: "unavailable";
+      /** Requested approval stage. */
+      readonly stage: ArtifactApprovalStage;
+      /** Machine-readable reason metadata cannot be supplied. */
+      readonly reason: "not-found" | "invalid" | "missing-version";
+      /** Validation issues that explain invalid active artifact state, when available. */
+      readonly issues?: readonly ArtifactValidationIssue[];
+    };
+
+/** Approval-affecting artifact version/hash change from an accepted import or edit. */
+export interface ArtifactApprovalChange {
+  /** Approval stage affected by the accepted artifact change. */
+  readonly stage: ArtifactApprovalStage;
+  /** Prior active metadata, absent for the first accepted import. */
+  readonly previous?: ArtifactApprovalMetadata;
+  /** Current active metadata after the accepted import or edit. */
+  readonly current: ArtifactApprovalMetadata;
 }
 
 /** Field-level validation issue returned before an artifact set can become active. */
