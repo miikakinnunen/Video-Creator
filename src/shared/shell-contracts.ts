@@ -1,0 +1,451 @@
+/**
+ * Shared route contracts for the local frontend/backend shell.
+ * This module owns stable DTO and request-body shapes used across backend
+ * routes, frontend client code, and smoke tests; it does not read project
+ * files, validate persisted artifacts, or call domain services directly.
+ */
+import type { AgentHandoffTaskStatusValue } from "../agent-handoff/index.js";
+import type { ApprovalReadStatus, ApprovalStage, UnlockTarget } from "../approvals/index.js";
+import type { ArtifactKind, ArtifactReadinessStatus, EditableFieldKind } from "../artifacts/index.js";
+import type { ApprovalStatus, AssetType, RightsStatus } from "../assets/index.js";
+import type { ProviderId, ProviderStage } from "../providers/provider-registry.js";
+import type { ManifestInvalidReason, ManifestRecoveryOption, ProjectSource, StageStatus } from "../schemas/manifest.js";
+import type { SourceCaptureStatus, SourceRecoveryAction } from "../sources/index.js";
+
+/** Workflow stages rendered as dashboard tabs and addressed by shell routes. */
+export const shellStageIds = [
+  "sources",
+  "research_brief",
+  "script",
+  "storyboard",
+  "narration_subtitles",
+  "render",
+  "outputs"
+] as const;
+
+/** Stages whose active artifacts are managed by the artifact service. */
+export const reviewableArtifactStageIds = ["research_brief", "script", "storyboard"] as const;
+
+/** Future media stages represented by explicit unavailable/readiness placeholders. */
+export const placeholderStageIds = ["narration_subtitles", "render", "outputs"] as const;
+
+/** Readiness state for shell-only placeholders that reserve future route shapes. */
+export const placeholderReadinessStatuses = [
+  "not-implemented",
+  "waiting-on-approved-artifact",
+  "preflight-unavailable",
+  "no-outputs-yet"
+] as const;
+
+/** Typed recovery categories surfaced by backend routes instead of raw errors. */
+export const shellRecoveryKinds = [
+  "external-change",
+  "stale-stage",
+  "validation-failure",
+  "corrupted-metadata",
+  "not-found"
+] as const;
+
+/** Recovery choices supported by local shell recovery routes. */
+export const shellRecoveryChoiceKinds = [
+  "reload-project",
+  "use-latest",
+  "discard-local-state",
+  "import-backup",
+  "create-repaired-copy",
+  "continue-with-warning"
+] as const;
+
+/** Stable dashboard stage identifier used by backend routes and frontend tabs. */
+export type ShellStageId = (typeof shellStageIds)[number];
+
+/** Artifact-backed dashboard stage identifier. */
+export type ReviewableArtifactStageId = (typeof reviewableArtifactStageIds)[number];
+
+/** Placeholder dashboard stage identifier for future media pipeline surfaces. */
+export type PlaceholderStageId = (typeof placeholderStageIds)[number];
+
+/** Placeholder readiness state returned when a media pipeline is out of scope. */
+export type PlaceholderReadinessStatus = (typeof placeholderReadinessStatuses)[number];
+
+/** Shell recovery response category. */
+export type ShellRecoveryKind = (typeof shellRecoveryKinds)[number];
+
+/** Recovery choice accepted by shell recovery routes. */
+export type ShellRecoveryChoiceKind = (typeof shellRecoveryChoiceKinds)[number];
+
+/** Project browser row returned by the local backend. */
+export interface ShellProjectSummaryDto {
+  /** Stable project ID from the workspace manifest. */
+  readonly projectId: string;
+  /** Folder name under the configured workspace root. */
+  readonly folderName: string;
+  /** Human-facing title shown in the project browser. */
+  readonly title: string;
+  /** Source intent that created the project. */
+  readonly source: ProjectSource;
+  /** Last manifest update timestamp for sorting and freshness display. */
+  readonly updatedAt: string;
+  /** Last stage the backend considers safe to resume, if any. */
+  readonly lastValidStage: ShellStageId | null;
+  /** Compact status map for dashboard stage badges. */
+  readonly stages: readonly ShellStageBadgeDto[];
+}
+
+/** Invalid project row with guided recovery options. */
+export interface ShellInvalidProjectDto {
+  /** Folder name under the workspace root. */
+  readonly folderName: string;
+  /** Machine-readable reason the project could not load. */
+  readonly reason: ManifestInvalidReason;
+  /** Workspace-level recovery options safe to show to the operator. */
+  readonly recoveryOptions: readonly ManifestRecoveryOption[];
+}
+
+/** Project list response for the first-screen project browser. */
+export interface ShellProjectListDto {
+  /** Loadable projects discovered by the workspace service. */
+  readonly projects: readonly ShellProjectSummaryDto[];
+  /** Invalid project folders that should be shown as recoverable rows. */
+  readonly invalidProjects: readonly ShellInvalidProjectDto[];
+}
+
+/** Minimal per-stage status used by project rows and tab badges. */
+export interface ShellStageBadgeDto {
+  /** Dashboard stage represented by the badge. */
+  readonly stageId: ShellStageId;
+  /** Persisted workspace stage status, or ready when no state exists yet. */
+  readonly status: StageStatus | "unavailable";
+  /** Optional issue text from the workspace manifest or shell placeholder. */
+  readonly issueMessage?: string;
+}
+
+/** Provider configuration summary safe for frontend display. */
+export interface ShellProviderSummaryDto {
+  /** Provider selection keyed by provider workflow stage. */
+  readonly selections: Partial<Record<ProviderStage, ProviderId>>;
+  /** Per-provider configuration health without secret values. */
+  readonly providers: readonly ShellProviderStatusDto[];
+}
+
+/** One selected provider and its configuration health. */
+export interface ShellProviderStatusDto {
+  /** Provider workflow stage such as discovery or tts. */
+  readonly stage: ProviderStage;
+  /** Selected provider ID. */
+  readonly providerId: ProviderId;
+  /** Whether every required setting is present. */
+  readonly configured: boolean;
+  /** Required setting names and whether they are present. */
+  readonly requiredSettings: readonly ShellProviderSettingDto[];
+  /** Safe validation messages for missing configuration. */
+  readonly issues: readonly ShellValidationIssueDto[];
+}
+
+/** One provider setting status with secret values intentionally omitted. */
+export interface ShellProviderSettingDto {
+  /** Required setting name. */
+  readonly settingName: string;
+  /** Whether the setting exists in a supported source. */
+  readonly present: boolean;
+  /** Whether the setting value is secret and must not be returned. */
+  readonly secret: boolean;
+}
+
+/** Source card rendered in the Sources tab. */
+export interface ShellSourceSummaryDto {
+  /** Stable source identity from the source collection. */
+  readonly sourceId: string;
+  /** Original source URL. */
+  readonly url: string;
+  /** Best available source title. */
+  readonly title?: string;
+  /** Current capture/recovery lifecycle status. */
+  readonly status: SourceCaptureStatus;
+  /** Available issue cards for the source. */
+  readonly issues: readonly ShellSourceIssueDto[];
+}
+
+/** Source issue card with route-backed operator actions. */
+export interface ShellSourceIssueDto {
+  /** Machine-readable issue code. */
+  readonly code: SourceCaptureStatus;
+  /** Human-readable issue detail. */
+  readonly message: string;
+  /** Actions allowed by the source state. */
+  readonly actions: readonly SourceRecoveryAction[];
+  /** Timestamp when the issue was recorded. */
+  readonly recordedAt: string;
+}
+
+/** Asset summary for read/upload route responses. */
+export interface ShellAssetSummaryDto {
+  /** Stable asset identity in the asset registry. */
+  readonly assetId: string;
+  /** Asset kind such as image, audio, video, or document. */
+  readonly type: AssetType;
+  /** Human-facing asset label. */
+  readonly title: string;
+  /** Rights status that controls downstream usage. */
+  readonly rightsStatus: RightsStatus;
+  /** Approval status for asset usage. */
+  readonly approvalStatus: ApprovalStatus;
+  /** Project-local or external asset reference. */
+  readonly reference: string;
+}
+
+/** Artifact summary for research/script/storyboard tabs. */
+export interface ShellArtifactSummaryDto {
+  /** Artifact-backed dashboard stage. */
+  readonly stageId: ReviewableArtifactStageId;
+  /** Domain artifact kind represented by the stage. */
+  readonly artifactKind: Extract<ArtifactKind, "research_brief" | "script" | "storyboard">;
+  /** Stable artifact identifier when active content exists. */
+  readonly artifactId?: string;
+  /** Current artifact readiness state from the artifact service. */
+  readonly readiness: ArtifactReadinessStatus;
+  /** Editable field summaries exposed for inline edit controls. */
+  readonly editableFields: readonly ShellEditableFieldDto[];
+  /** Validation issues that block or qualify active content. */
+  readonly validationIssues: readonly ShellValidationIssueDto[];
+}
+
+/** Editable artifact field exposed to the frontend without leaking file structure. */
+export interface ShellEditableFieldDto {
+  /** Stable field path accepted by artifact edit routes. */
+  readonly path: string;
+  /** Editable domain field kind. */
+  readonly kind: EditableFieldKind;
+  /** Current field value rendered in inline editors. */
+  readonly value: string;
+  /** Human-facing label for the editor. */
+  readonly label: string;
+}
+
+/** Approval summary used by review and regeneration controls. */
+export interface ShellApprovalSummaryDto {
+  /** Approval stage represented by the summary. */
+  readonly stage: ApprovalStage;
+  /** Current approval freshness state. */
+  readonly status: ApprovalReadStatus;
+  /** Whether approval can be submitted for the current artifact state. */
+  readonly canApprove: boolean;
+  /** Whether regeneration can be requested for this stage. */
+  readonly canRequestRegeneration: boolean;
+  /** Downstream unlock target affected by this approval, when known. */
+  readonly unlockTarget?: UnlockTarget;
+  /** Blocking issues safe to show near approval controls. */
+  readonly issues: readonly ShellValidationIssueDto[];
+}
+
+/** Handoff summary shown when regeneration or import work is pending. */
+export interface ShellHandoffSummaryDto {
+  /** Agent handoff task ID, when one exists. */
+  readonly taskId?: string;
+  /** Current handoff task status. */
+  readonly status: AgentHandoffTaskStatusValue | "missing";
+  /** Operator-facing next step for pending or failed handoff work. */
+  readonly nextAction?: string;
+}
+
+/** Stage readiness summary for tabs and dashboard refreshes. */
+export interface ShellStageReadinessDto {
+  /** Dashboard stage represented by this readiness response. */
+  readonly stageId: ShellStageId;
+  /** Workspace stage status or unavailable for placeholder-only stages. */
+  readonly status: StageStatus | "unavailable";
+  /** Whether the frontend should enable primary actions for this stage. */
+  readonly actionable: boolean;
+  /** Human-readable readiness summary. */
+  readonly summary: string;
+  /** Blocking or warning issues that explain the state. */
+  readonly issues: readonly ShellValidationIssueDto[];
+}
+
+/** Placeholder state for narration/subtitles, render, and outputs. */
+export interface ShellPlaceholderDto {
+  /** Placeholder stage whose route shape is reserved. */
+  readonly stageId: PlaceholderStageId;
+  /** Explicit unavailable/readiness state for this future pipeline. */
+  readonly readiness: PlaceholderReadinessStatus;
+  /** Human-readable state summary for the tab. */
+  readonly summary: string;
+  /** Upstream stage that must be approved before this placeholder changes, if any. */
+  readonly waitingOnStage?: ReviewableArtifactStageId;
+}
+
+/** Typed recovery response returned instead of failing silently. */
+export interface ShellRecoveryDto {
+  /** Recovery category. */
+  readonly kind: ShellRecoveryKind;
+  /** Human-readable detail safe for the operator. */
+  readonly message: string;
+  /** Recovery choices supported for the current state. */
+  readonly choices: readonly ShellRecoveryChoiceKind[];
+  /** Stage affected by the recovery condition, when known. */
+  readonly stageId?: ShellStageId;
+}
+
+/** Generic validation or readiness issue used across route responses. */
+export interface ShellValidationIssueDto {
+  /** Machine-readable issue code from a domain service or shell adapter. */
+  readonly code: string;
+  /** Human-readable detail safe for frontend display. */
+  readonly message: string;
+  /** Optional field path affected by the issue. */
+  readonly field?: string;
+}
+
+/** Selected project dashboard response returned after opening a project. */
+export interface ShellDashboardDto {
+  /** Project browser summary for the selected project. */
+  readonly project: ShellProjectSummaryDto;
+  /** Stage the frontend should open first. */
+  readonly selectedStage: ShellStageId;
+  /** Provider status rendered in the dashboard header. */
+  readonly providers: ShellProviderSummaryDto;
+  /** Stage readiness summaries keyed by tab stage. */
+  readonly readiness: readonly ShellStageReadinessDto[];
+  /** Optional recovery banner state. */
+  readonly recovery?: ShellRecoveryDto;
+}
+
+/** Combined workflow summaries consumed by dashboard routes. */
+export interface ShellWorkflowSummariesDto {
+  /** Provider status rendered in dashboard and tab headers. */
+  readonly providers: ShellProviderSummaryDto;
+  /** Stage readiness cards for currently implemented route-backed tabs. */
+  readonly readiness: readonly ShellStageReadinessDto[];
+  /** Approval control state for reviewable artifact stages. */
+  readonly approvals: readonly ShellApprovalSummaryDto[];
+  /** Agent handoff state for regeneration/import work. */
+  readonly handoffs: readonly ShellHandoffSummaryDto[];
+}
+
+/** Request body for creating a new local project from the browser. */
+export interface CreateShellProjectRequestBody {
+  /** Source intent used by the workspace service to create the project. */
+  readonly source: ProjectSource;
+}
+
+/** Request body for selecting an already discovered project. */
+export interface SelectShellProjectRequestBody {
+  /** Stable project identity selected by the operator. */
+  readonly projectId: string;
+}
+
+/** Request body for stage resume requests. */
+export interface ResumeShellStageRequestBody {
+  /** Stage the operator wants to resume, or omitted to use last valid stage. */
+  readonly stageId?: ShellStageId;
+}
+
+/** Request body for a source retry or remove action. */
+export interface SourceActionRequestBody {
+  /** Stable source identity to mutate. */
+  readonly sourceId: string;
+}
+
+/** Request body for pasted source text recovery. */
+export interface PasteSourceTextRequestBody extends SourceActionRequestBody {
+  /** Replacement readable text supplied by the operator. */
+  readonly text: string;
+}
+
+/** Request body for manually supplied screenshot metadata. */
+export interface UploadSourceScreenshotRequestBody extends SourceActionRequestBody {
+  /** Browser-uploaded filename for diagnostics and later display. */
+  readonly filename: string;
+  /** MIME type supplied for the uploaded screenshot. */
+  readonly contentType: string;
+  /** Byte length declared by the frontend upload control. */
+  readonly sizeBytes: number;
+}
+
+/** Request body for continue-with-warning source recovery choices. */
+export interface ContinueSourceWithWarningRequestBody extends SourceActionRequestBody {
+  /** Recovery action recorded for the issue. */
+  readonly action: Extract<SourceRecoveryAction, "continue-without-source">;
+  /** Optional operator note explaining why the warning was accepted. */
+  readonly note?: string;
+}
+
+/** Request body for asset upload metadata before file storage is implemented. */
+export interface UploadAssetMetadataRequestBody {
+  /** Asset kind being registered. */
+  readonly type: AssetType;
+  /** Human-facing asset label. */
+  readonly title: string;
+  /** Original filename or external asset reference. */
+  readonly reference: string;
+  /** Rights status asserted by the operator. */
+  readonly rightsStatus: RightsStatus;
+  /** Optional attribution text retained for review surfaces. */
+  readonly attribution?: string;
+}
+
+/** Request body for importing a complete artifact bundle. */
+export interface ImportArtifactRequestBody {
+  /** Import source shown to validation and diagnostics. */
+  readonly source: "handoff" | "manual-json";
+  /** Raw JSON-compatible artifact payload supplied by the caller. */
+  readonly artifactSet: unknown;
+  /** Optional handoff task ID associated with the import. */
+  readonly taskId?: string;
+}
+
+/** Request body for inline artifact field edits. */
+export interface EditArtifactRequestBody {
+  /** Artifact-backed stage being edited. */
+  readonly stageId: ReviewableArtifactStageId;
+  /** Editable field path accepted by the artifact service. */
+  readonly path: string;
+  /** Editable field kind. */
+  readonly kind: EditableFieldKind;
+  /** Replacement field value. */
+  readonly value: string;
+}
+
+/** Request body for editing a review note attached to a stage. */
+export interface EditStageNoteRequestBody {
+  /** Artifact-backed stage whose note is edited. */
+  readonly stageId: ReviewableArtifactStageId;
+  /** Replacement note text. */
+  readonly note: string;
+}
+
+/** Request body for approving a reviewable artifact stage. */
+export interface ApproveStageRequestBody {
+  /** Approval stage to record. */
+  readonly stage: ApprovalStage;
+  /** Active artifact-set version being approved. */
+  readonly artifactVersion: number;
+  /** Active artifact-set hash being approved. */
+  readonly artifactHash: string;
+  /** Human or local actor approving the current artifact. */
+  readonly approver: string;
+  /** Optional approval note retained for auditability. */
+  readonly notes?: string;
+}
+
+/** Request body for asking an agent handoff to regenerate a stage. */
+export interface RequestRegenerationBody {
+  /** Stage whose artifact should be regenerated. */
+  readonly stage: ApprovalStage;
+  /** Human or local actor requesting regeneration. */
+  readonly requestedBy: string;
+  /** Optional request note sent to the handoff workflow. */
+  readonly notes?: string;
+}
+
+/** Request body for guided recovery routes. */
+export interface ChooseRecoveryRequestBody {
+  /** Recovery category the operator is resolving. */
+  readonly kind: ShellRecoveryKind;
+  /** Explicit recovery choice selected by the operator. */
+  readonly choice: ShellRecoveryChoiceKind;
+  /** Stage affected by the recovery choice, when applicable. */
+  readonly stageId?: ShellStageId;
+  /** Optional backup path used when importing workspace metadata. */
+  readonly backupPath?: string;
+}

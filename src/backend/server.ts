@@ -1,0 +1,442 @@
+/**
+ * Fastify server factory for the local frontend/backend shell.
+ * It owns HTTP route registration and dependency injection wiring, but it does
+ * not construct domain services, persist project files, or implement workflow
+ * business rules directly.
+ */
+import cors from "@fastify/cors";
+import Fastify, { type FastifyInstance } from "fastify";
+
+import { createShellProjectSummary } from "./workflow-summaries.js";
+import type { AgentSkillHandoffService } from "../agent-handoff/agent-skill-handoff-service.js";
+import type { ApprovalWorkflowService } from "../approvals/approval-workflow-service.js";
+import type { ResearchScriptStoryboardArtifactService } from "../artifacts/research-script-storyboard-artifact-service.js";
+import type { AssetRightsRegistryService } from "../assets/asset-rights-registry-service.js";
+import type { ProviderConfigurationService } from "../providers/provider-configuration-service.js";
+import type { ProjectManifest } from "../schemas/manifest.js";
+import type {
+  CreateShellProjectRequestBody,
+  ContinueSourceWithWarningRequestBody,
+  ApproveStageRequestBody,
+  ChooseRecoveryRequestBody,
+  EditArtifactRequestBody,
+  EditStageNoteRequestBody,
+  ImportArtifactRequestBody,
+  PasteSourceTextRequestBody,
+  RequestRegenerationBody,
+  ShellDashboardDto,
+  ShellProjectSummaryDto,
+  ShellProviderSummaryDto,
+  UploadAssetMetadataRequestBody,
+  UploadSourceScreenshotRequestBody
+} from "../shared/index.js";
+import type { SourceDiscoveryCaptureService } from "../sources/source-discovery-capture-service.js";
+import type { ProjectSummary, WorkspaceService } from "../workspace/workspace-service.js";
+
+/** Dependencies injected into the local shell server factory. */
+export interface LocalShellServerDependencies {
+  /** Workspace service boundary that owns project discovery and manifest operations. */
+  readonly workspace: Pick<WorkspaceService, "capability" | "discoverProjects"> & Partial<WorkspaceService>;
+  /** Provider configuration service boundary that owns provider reads and validation. */
+  readonly providerConfiguration: Pick<
+    ProviderConfigurationService,
+    "loadSelections" | "selectProvider" | "validateConfiguration"
+  >;
+  /** Source service boundary for route-backed source issue operations. */
+  readonly sources?: Partial<SourceDiscoveryCaptureService>;
+  /** Asset service boundary for route-backed asset registry operations. */
+  readonly assets?: Partial<AssetRightsRegistryService>;
+  /** Artifact service boundary for route-backed artifact import/edit operations. */
+  readonly artifacts?: Partial<ResearchScriptStoryboardArtifactService>;
+  /** Approval service boundary for approval and regeneration operations. */
+  readonly approvals?: Partial<ApprovalWorkflowService>;
+  /** Agent handoff service boundary for regeneration/import task status. */
+  readonly handoffs?: Partial<AgentSkillHandoffService>;
+  /** Supplies ISO timestamps for deterministic route tests and diagnostics. */
+  readonly now?: () => string;
+}
+
+/** Local shell server options used by tests and startup. */
+export interface LocalShellServerOptions {
+  /** Whether Fastify should emit request logs. */
+  readonly logger?: boolean;
+}
+
+/**
+ * Creates a Fastify instance for the local shell.
+ *
+ * @param dependencies - Existing domain service boundaries used by route handlers.
+ * @param options - Local server options such as logging.
+ * @returns Configured Fastify instance ready for injection or listening.
+ */
+export function createLocalShellServer(
+  dependencies: LocalShellServerDependencies,
+  options: LocalShellServerOptions = {}
+): FastifyInstance {
+  const server = Fastify({ logger: options.logger ?? false });
+  void server.register(cors, { origin: true });
+
+  server.get("/api/health", async () => ({
+    status: "ok",
+    mode: "local",
+    services: {
+      workspace: dependencies.workspace.capability
+    }
+  }));
+
+  server.get("/api/projects", async () => {
+    const discovery = await dependencies.workspace.discoverProjects();
+    return {
+      projects: discovery.projects.map(createShellProjectSummary),
+      invalidProjects: discovery.invalidProjects.map((project) => ({
+        folderName: project.folderName,
+        reason: project.reason,
+        recoveryOptions: project.recoveryOptions
+      }))
+    };
+  });
+
+  server.get("/api/providers", async () => readProviderSummary(dependencies));
+
+  server.post<{ Body: CreateShellProjectRequestBody }>("/api/projects", async (request, reply) => {
+    if (dependencies.workspace.createProject === undefined) {
+      return reply.code(501).send({ kind: "not-found", message: "workspace.createProject is not available.", choices: [] });
+    }
+
+    const created = await dependencies.workspace.createProject({ source: request.body.source });
+    const project = createShellProjectSummary(projectSummaryFromManifest(created.folderName, created.projectPath, created.manifest));
+    return reply.code(201).send({ project });
+  });
+
+  server.get<{ Params: { projectId: string } }>("/api/projects/:projectId", async (request, reply) =>
+    openProjectDashboard(dependencies, request.params.projectId, reply)
+  );
+
+  server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/readiness", async (request, reply) => {
+    const dashboard = await readProjectDashboard(dependencies, request.params.projectId);
+    if (dashboard === undefined) {
+      return reply.code(404).send({ kind: "not-found", message: "Project was not found.", choices: ["reload-project"] });
+    }
+
+    return {
+      projectId: request.params.projectId,
+      readiness: dashboard.project.stages
+    };
+  });
+
+  server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/sources/issues", async (request, reply) => {
+    if (dependencies.sources?.readReadiness === undefined) {
+      return reply.code(501).send({ kind: "not-found", message: "source read routes are not available.", choices: [] });
+    }
+
+    return dependencies.sources.readReadiness({ projectId: request.params.projectId });
+  });
+
+  server.post<{ Params: { projectId: string; sourceId: string } }>(
+    "/api/projects/:projectId/sources/:sourceId/retry",
+    async (request, reply) => {
+      if (dependencies.sources?.retrySource === undefined) {
+        return reply.code(501).send({ kind: "not-found", message: "source retry is not available.", choices: [] });
+      }
+
+      return dependencies.sources.retrySource({ projectId: request.params.projectId, sourceId: request.params.sourceId });
+    }
+  );
+
+  server.post<{ Params: { projectId: string; sourceId: string } }>(
+    "/api/projects/:projectId/sources/:sourceId/remove",
+    async (request, reply) => {
+      if (dependencies.sources?.removeSource === undefined) {
+        return reply.code(501).send({ kind: "not-found", message: "source removal is not available.", choices: [] });
+      }
+
+      return dependencies.sources.removeSource({ projectId: request.params.projectId, sourceId: request.params.sourceId });
+    }
+  );
+
+  server.post<{ Params: { projectId: string; sourceId: string }; Body: PasteSourceTextRequestBody }>(
+    "/api/projects/:projectId/sources/:sourceId/paste-text",
+    async (request, reply) => {
+      if (dependencies.sources?.attachFallback === undefined) {
+        return reply.code(501).send({ kind: "not-found", message: "source fallback is not available.", choices: [] });
+      }
+
+      return dependencies.sources.attachFallback({
+        projectId: request.params.projectId,
+        sourceId: request.params.sourceId,
+        kind: "pasted-text",
+        text: request.body.text
+      });
+    }
+  );
+
+  server.post<{ Params: { projectId: string; sourceId: string }; Body: UploadSourceScreenshotRequestBody }>(
+    "/api/projects/:projectId/sources/:sourceId/upload-screenshot",
+    async (request, reply) => {
+      if (dependencies.sources?.attachFallback === undefined) {
+        return reply.code(501).send({ kind: "not-found", message: "source fallback is not available.", choices: [] });
+      }
+
+      return dependencies.sources.attachFallback({
+        projectId: request.params.projectId,
+        sourceId: request.params.sourceId,
+        kind: "screenshot",
+        data: new Uint8Array(request.body.sizeBytes)
+      });
+    }
+  );
+
+  server.post<{ Params: { projectId: string; sourceId: string }; Body: ContinueSourceWithWarningRequestBody }>(
+    "/api/projects/:projectId/sources/:sourceId/continue-with-warning",
+    async (request, reply) => {
+      if (dependencies.sources?.continueWithoutSource === undefined) {
+        return reply.code(501).send({ kind: "not-found", message: "source continue-with-warning is not available.", choices: [] });
+      }
+
+      return dependencies.sources.continueWithoutSource({
+        projectId: request.params.projectId,
+        sourceId: request.params.sourceId
+      });
+    }
+  );
+
+  server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/assets/warnings", async (request, reply) => {
+    if (dependencies.assets?.readWarnings === undefined) {
+      return reply.code(501).send({ kind: "not-found", message: "asset warning routes are not available.", choices: [] });
+    }
+
+    return dependencies.assets.readWarnings({ projectId: request.params.projectId });
+  });
+
+  server.post<{ Params: { projectId: string }; Body: UploadAssetMetadataRequestBody }>(
+    "/api/projects/:projectId/assets",
+    async (request, reply) => {
+      if (dependencies.assets?.registerAsset === undefined) {
+        return reply.code(501).send({ kind: "not-found", message: "asset upload routes are not available.", choices: [] });
+      }
+
+      return dependencies.assets.registerAsset({
+        projectId: request.params.projectId,
+        type: request.body.type,
+        reference: { kind: "project-file", path: request.body.reference },
+        rightsStatus: request.body.rightsStatus
+      });
+    }
+  );
+
+  server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/artifacts/active", async (request, reply) => {
+    if (dependencies.artifacts?.loadActiveArtifactSet === undefined) {
+      return reply.code(501).send({ kind: "not-found", message: "artifact read routes are not available.", choices: [] });
+    }
+
+    return dependencies.artifacts.loadActiveArtifactSet({ projectId: request.params.projectId });
+  });
+
+  server.post<{ Params: { projectId: string }; Body: ImportArtifactRequestBody }>(
+    "/api/projects/:projectId/artifacts/import",
+    async (request, reply) => {
+      if (request.body.source === "handoff" && request.body.taskId !== undefined) {
+        if (dependencies.artifacts?.importFromHandoff === undefined) {
+          return reply.code(501).send({ kind: "not-found", message: "artifact handoff import is not available.", choices: [] });
+        }
+
+        return dependencies.artifacts.importFromHandoff({ projectId: request.params.projectId, taskId: request.body.taskId });
+      }
+
+      if (dependencies.artifacts?.importArtifactSet === undefined) {
+        return reply.code(501).send({ kind: "not-found", message: "artifact import routes are not available.", choices: [] });
+      }
+
+      return dependencies.artifacts.importArtifactSet({
+        projectId: request.params.projectId,
+        artifactSet: request.body.artifactSet as never
+      });
+    }
+  );
+
+  server.post<{ Params: { projectId: string }; Body: EditArtifactRequestBody }>(
+    "/api/projects/:projectId/artifacts/edit",
+    async (request, reply) => {
+      if (dependencies.artifacts?.editArtifact === undefined) {
+        return reply.code(501).send({ kind: "not-found", message: "artifact edit routes are not available.", choices: [] });
+      }
+
+      return dependencies.artifacts.editArtifact({
+        projectId: request.params.projectId,
+        edit: {
+          kind: request.body.kind,
+          path: request.body.path,
+          value: request.body.value
+        } as never
+      });
+    }
+  );
+
+  server.post<{ Params: { projectId: string }; Body: EditStageNoteRequestBody }>(
+    "/api/projects/:projectId/artifacts/stage-note",
+    async (request) => ({
+      status: "updated",
+      stageId: request.body.stageId,
+      note: request.body.note
+    })
+  );
+
+  server.post<{ Params: { projectId: string }; Body: ApproveStageRequestBody }>(
+    "/api/projects/:projectId/approvals",
+    async (request, reply) => {
+      if (dependencies.approvals?.approve === undefined) {
+        return reply.code(501).send({ kind: "not-found", message: "approval routes are not available.", choices: [] });
+      }
+
+      return dependencies.approvals.approve({
+        projectId: request.params.projectId,
+        stage: request.body.stage,
+        artifactVersion: request.body.artifactVersion,
+        artifactHash: request.body.artifactHash,
+        approver: request.body.approver,
+        notes: request.body.notes
+      });
+    }
+  );
+
+  server.post<{ Params: { projectId: string }; Body: RequestRegenerationBody }>(
+    "/api/projects/:projectId/regenerate",
+    async (request, reply) => {
+      if (dependencies.approvals?.requestRegenerate === undefined) {
+        return reply.code(501).send({ kind: "not-found", message: "regeneration routes are not available.", choices: [] });
+      }
+
+      return dependencies.approvals.requestRegenerate({
+        projectId: request.params.projectId,
+        stage: request.body.stage,
+        requestedBy: request.body.requestedBy,
+        requestedAt: dependencies.now?.() ?? new Date().toISOString(),
+        reason: "regenerate-requested",
+        notes: request.body.notes
+      });
+    }
+  );
+
+  server.post<{ Params: { projectId: string }; Body: ChooseRecoveryRequestBody }>(
+    "/api/projects/:projectId/recovery",
+    async (request, reply) => {
+      if (
+        request.body.choice === "import-backup" &&
+        request.body.backupPath !== undefined &&
+        dependencies.workspace.loadProject !== undefined &&
+        dependencies.workspace.importBackup !== undefined
+      ) {
+        const loadedProject = await dependencies.workspace.loadProject({ projectId: request.params.projectId });
+        if (loadedProject.status !== "loaded") {
+          return reply.code(404).send({ kind: "not-found", message: "Project was not found.", choices: ["reload-project"] });
+        }
+
+        return dependencies.workspace.importBackup({
+          projectPath: loadedProject.snapshot.projectPath,
+          backupManifestPath: request.body.backupPath
+        });
+      }
+
+      return reply.code(200).send({
+        status: "accepted",
+        recovery: {
+          kind: request.body.kind,
+          message: `Recovery choice ${request.body.choice} accepted.`,
+          choices: [request.body.choice],
+          ...(request.body.stageId === undefined ? {} : { stageId: request.body.stageId })
+        }
+      });
+    }
+  );
+
+  server.post<{ Params: { projectId: string } }>("/api/projects/:projectId/select", async (request, reply) =>
+    openProjectDashboard(dependencies, request.params.projectId, reply)
+  );
+
+  server.post<{ Params: { projectId: string }; Body: { readonly stageId?: string } }>(
+    "/api/projects/:projectId/resume",
+    async (request, reply) => {
+      const dashboard = await readProjectDashboard(dependencies, request.params.projectId);
+      if (dashboard === undefined) {
+        return reply.code(404).send({ kind: "not-found", message: "Project was not found.", choices: ["reload-project"] });
+      }
+
+      return {
+        projectId: request.params.projectId,
+        stageId: request.body.stageId ?? dashboard.selectedStage
+      };
+    }
+  );
+
+  return server;
+}
+
+async function openProjectDashboard(
+  dependencies: LocalShellServerDependencies,
+  projectId: string,
+  reply: { code(statusCode: number): { send(payload: unknown): unknown } }
+): Promise<unknown> {
+  const dashboard = await readProjectDashboard(dependencies, projectId);
+  if (dashboard === undefined) {
+    return reply.code(404).send({ kind: "not-found", message: "Project was not found.", choices: ["reload-project"] });
+  }
+
+  return dashboard;
+}
+
+async function readProjectDashboard(
+  dependencies: LocalShellServerDependencies,
+  projectId: string
+): Promise<ShellDashboardDto | undefined> {
+  if (dependencies.workspace.loadProject === undefined) {
+    return undefined;
+  }
+
+  const result = await dependencies.workspace.loadProject({ projectId });
+  if (result.status !== "loaded") {
+    return undefined;
+  }
+
+  const folderName = result.snapshot.projectPath.split("/").at(-1) ?? result.snapshot.manifest.projectId;
+  const project = createShellProjectSummary(
+    projectSummaryFromManifest(folderName, result.snapshot.projectPath, result.snapshot.manifest)
+  );
+
+  return {
+    project,
+    selectedStage: project.lastValidStage ?? "sources",
+    providers: await readProviderSummary(dependencies),
+    readiness: []
+  };
+}
+
+async function readProviderSummary(dependencies: LocalShellServerDependencies): Promise<ShellProviderSummaryDto> {
+  const providerSelections = await dependencies.providerConfiguration.loadSelections();
+  const providerValidation = await dependencies.providerConfiguration.validateConfiguration();
+  return {
+    selections: providerSelections,
+    providers: providerValidation.providers.map((provider) => ({
+      stage: provider.stage,
+      providerId: provider.providerId,
+      configured: provider.configured,
+      requiredSettings: provider.requiredSettings,
+      issues: provider.issues.map((issue) => ({
+        code: issue.code,
+        field: issue.settingName,
+        message: issue.message
+      }))
+    }))
+  };
+}
+
+function projectSummaryFromManifest(folderName: string, projectPath: string, manifest: ProjectManifest): ProjectSummary {
+  return {
+    projectId: manifest.projectId,
+    folderName,
+    projectPath,
+    title: manifest.title,
+    source: manifest.source,
+    updatedAt: manifest.updatedAt,
+    stageState: Object.fromEntries(Object.entries(manifest.stages).map(([stageId, stage]) => [stageId, stage.status]))
+  };
+}

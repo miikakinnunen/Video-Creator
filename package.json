@@ -9,13 +9,29 @@
   },
   "scripts": {
     "build": "tsc --noEmit",
+    "dev:backend": "tsx watch src/backend/start.ts",
+    "dev:frontend": "vite --config vite.config.ts",
+    "build:shell": "npm run build && vite build --config vite.config.ts",
+    "test:shell": "vitest run tests/08_local-frontend-backend-shell",
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run build && npm test"
   },
   "devDependencies": {
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
     "@types/node": "^22.15.29",
+    "@vitejs/plugin-react": "^5.2.0",
+    "jsdom": "^29.1.1",
+    "tsx": "^4.22.4",
     "typescript": "^5.8.3",
+    "vite": "^7.3.6",
     "vitest": "^3.1.4"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.2.0",
+    "fastify": "^5.9.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7"
   }
 }

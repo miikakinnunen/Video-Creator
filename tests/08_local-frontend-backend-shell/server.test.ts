@@ -1,0 +1,348 @@
+/**
+ * Backend route smoke tests for the local shell Fastify factory.
+ * They exercise public HTTP routes through Fastify injection and do not inspect
+ * handler internals or mutate real project workspaces.
+ */
+import { describe, expect, it } from "vitest";
+
+import { createLocalShellServer } from "../../src/backend/server.js";
+import type { LocalShellServerDependencies } from "../../src/backend/server.js";
+import type { ProjectManifest } from "../../src/index.js";
+
+function createDependencies(): LocalShellServerDependencies {
+  const manifest: ProjectManifest = {
+    schemaVersion: 1,
+    projectId: "project-1",
+    title: "Project One",
+    source: { kind: "topic", value: "climate funding" },
+    manifestVersion: 1,
+    createdAt: "2026-06-30T12:00:00.000Z",
+    updatedAt: "2026-06-30T12:01:00.000Z",
+    stages: {
+      sources: { status: "completed", updatedAt: "2026-06-30T12:01:00.000Z" },
+      research_brief: { status: "in-progress", updatedAt: "2026-06-30T12:02:00.000Z" }
+    },
+    artifacts: {},
+    approvals: {}
+  };
+
+  const sourceResult = {
+    status: "updated" as const,
+    source: {
+      sourceId: "source-1",
+      url: "https://example.com",
+      normalizedUrl: "https://example.com/",
+      origin: { kind: "manual" as const },
+      status: "ready" as const,
+      issues: [],
+      artifacts: [],
+      createdAt: "2026-06-30T12:00:00.000Z",
+      updatedAt: "2026-06-30T12:00:00.000Z"
+    },
+    collection: {
+      schemaVersion: 1 as const,
+      projectId: "project-1",
+      sources: {},
+      createdAt: "2026-06-30T12:00:00.000Z",
+      updatedAt: "2026-06-30T12:00:00.000Z"
+    }
+  };
+
+  return {
+    workspace: {
+      capability: "project-workspace-manifest",
+      async discoverProjects() {
+        return {
+          projects: [
+            {
+              projectId: "project-1",
+              folderName: "project-one",
+              projectPath: "/workspace/project-one",
+              title: "Project One",
+              source: { kind: "topic", value: "climate funding" },
+              updatedAt: "2026-06-30T12:01:00.000Z",
+              stageState: { sources: "completed", research_brief: "in-progress" }
+            }
+          ],
+          invalidProjects: []
+        };
+      },
+      async createProject(input) {
+        return {
+          projectId: "project-2",
+          folderName: "project-two",
+          projectPath: "/workspace/project-two",
+          manifest: {
+            ...manifest,
+            projectId: "project-2",
+            title: input.source.value,
+            source: input.source,
+            stages: {}
+          }
+        };
+      },
+      async loadProject(input) {
+        if (input.projectId !== "project-1") {
+          return { status: "not-found", projectId: input.projectId };
+        }
+
+        return {
+          status: "loaded",
+          snapshot: {
+            projectPath: "/workspace/project-one",
+            manifest,
+            loadedVersion: {
+              schemaVersion: 1,
+              manifestHash: "hash-1"
+            },
+            lastValidManifest: manifest
+          }
+        };
+      }
+    },
+    providerConfiguration: {
+      async loadSelections() {
+        return { discovery: "brave-search", tts: "local-tts" };
+      },
+      async selectProvider() {
+        return { status: "selected", selections: { discovery: "brave-search", tts: "local-tts" } };
+      },
+      async validateConfiguration() {
+        return { providers: [] };
+      }
+    },
+    sources: {
+      async readReadiness() {
+        return {
+          status: "ready",
+          readiness: {
+            ready: ["source-1"],
+            partial: [],
+            failed: ["source-2"],
+            skipped: [],
+            removed: [],
+            duplicate: [],
+            lowQuality: [],
+            paywalled: [],
+            blocked: [],
+            activeSourceIds: ["source-1", "source-2"],
+            issueBuckets: { failed: ["source-2"] },
+            approval: { status: "missing" }
+          }
+        };
+      },
+      async retrySource() {
+        return { ...sourceResult, status: "retried" as const };
+      },
+      async removeSource() {
+        return sourceResult;
+      },
+      async attachFallback() {
+        return sourceResult;
+      },
+      async continueWithoutSource() {
+        return sourceResult;
+      }
+    },
+    assets: {
+      async readWarnings() {
+        return { status: "read", warnings: [] } as never;
+      },
+      async registerAsset() {
+        return { status: "registered", assetId: "asset-1" } as never;
+      }
+    },
+    artifacts: {
+      async loadActiveArtifactSet() {
+        return { status: "not-found", projectId: "project-1" };
+      },
+      async importArtifactSet() {
+        return { status: "imported", version: { version: 1, hash: "hash-1" } } as never;
+      },
+      async editArtifact() {
+        return { status: "edited", version: { version: 2, hash: "hash-2" } } as never;
+      }
+    },
+    approvals: {
+      async approve() {
+        return { status: "approved", approval: { approvalId: "approval-1" } } as never;
+      },
+      async requestRegenerate() {
+        return { status: "superseded", state: { projectId: "project-1" } } as never;
+      }
+    }
+  };
+}
+
+describe("createLocalShellServer", () => {
+  it("creates a local shell Fastify instance with injected dependencies", async () => {
+    const server = createLocalShellServer(createDependencies());
+
+    const response = await server.inject({ method: "GET", url: "/api/health" });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({
+      status: "ok",
+      mode: "local",
+      services: {
+        workspace: "project-workspace-manifest"
+      }
+    });
+  });
+
+  it("serves project list, create, open, select, and resume routes", async () => {
+    const server = createLocalShellServer(createDependencies());
+
+    const list = await server.inject({ method: "GET", url: "/api/projects" });
+    const create = await server.inject({
+      method: "POST",
+      url: "/api/projects",
+      payload: { source: { kind: "topic", value: "New Project" } }
+    });
+    const open = await server.inject({ method: "GET", url: "/api/projects/project-1" });
+    const select = await server.inject({ method: "POST", url: "/api/projects/project-1/select" });
+    const resume = await server.inject({ method: "POST", url: "/api/projects/project-1/resume", payload: {} });
+
+    expect(list.statusCode).toBe(200);
+    expect(list.json().projects[0].lastValidStage).toBe("research_brief");
+    expect(create.statusCode).toBe(201);
+    expect(create.json().project.projectId).toBe("project-2");
+    expect(open.statusCode).toBe(200);
+    expect(open.json().selectedStage).toBe("research_brief");
+    expect(select.statusCode).toBe(200);
+    expect(select.json().project.projectId).toBe("project-1");
+    expect(resume.statusCode).toBe(200);
+    expect(resume.json()).toEqual({ projectId: "project-1", stageId: "research_brief" });
+  });
+
+  it("serves provider and stage-readiness read routes", async () => {
+    const server = createLocalShellServer(createDependencies());
+
+    const providers = await server.inject({ method: "GET", url: "/api/providers" });
+    const readiness = await server.inject({ method: "GET", url: "/api/projects/project-1/readiness" });
+
+    expect(providers.statusCode).toBe(200);
+    expect(providers.json()).toEqual({
+      selections: { discovery: "brave-search", tts: "local-tts" },
+      providers: []
+    });
+    expect(readiness.statusCode).toBe(200);
+    expect(readiness.json()).toEqual({
+      projectId: "project-1",
+      readiness: [
+        { stageId: "sources", status: "completed" },
+        { stageId: "research_brief", status: "in-progress" },
+        { stageId: "script", status: "ready" },
+        { stageId: "storyboard", status: "ready" },
+        { stageId: "narration_subtitles", status: "ready" },
+        { stageId: "render", status: "ready" },
+        { stageId: "outputs", status: "ready" }
+      ]
+    });
+  });
+
+  it("serves source issue and recovery action routes", async () => {
+    const server = createLocalShellServer(createDependencies());
+
+    const issues = await server.inject({ method: "GET", url: "/api/projects/project-1/sources/issues" });
+    const retry = await server.inject({ method: "POST", url: "/api/projects/project-1/sources/source-1/retry" });
+    const remove = await server.inject({ method: "POST", url: "/api/projects/project-1/sources/source-1/remove" });
+    const paste = await server.inject({
+      method: "POST",
+      url: "/api/projects/project-1/sources/source-1/paste-text",
+      payload: { text: "Replacement source text." }
+    });
+    const screenshot = await server.inject({
+      method: "POST",
+      url: "/api/projects/project-1/sources/source-1/upload-screenshot",
+      payload: { filename: "capture.png", contentType: "image/png", sizeBytes: 42 }
+    });
+    const warning = await server.inject({
+      method: "POST",
+      url: "/api/projects/project-1/sources/source-1/continue-with-warning",
+      payload: { action: "continue-without-source" }
+    });
+
+    expect(issues.statusCode).toBe(200);
+    expect(issues.json().readiness.issueBuckets).toEqual({ failed: ["source-2"] });
+    expect(retry.json().status).toBe("retried");
+    expect(remove.json().status).toBe("updated");
+    expect(paste.json().status).toBe("updated");
+    expect(screenshot.json().status).toBe("updated");
+    expect(warning.json().status).toBe("updated");
+  });
+
+  it("serves asset, artifact, approval, and regeneration routes", async () => {
+    const server = createLocalShellServer(createDependencies());
+
+    const assetWarnings = await server.inject({ method: "GET", url: "/api/projects/project-1/assets/warnings" });
+    const assetUpload = await server.inject({
+      method: "POST",
+      url: "/api/projects/project-1/assets",
+      payload: { type: "image", title: "Photo", reference: "photo.png", rightsStatus: "licensed" }
+    });
+    const activeArtifacts = await server.inject({ method: "GET", url: "/api/projects/project-1/artifacts/active" });
+    const importArtifacts = await server.inject({
+      method: "POST",
+      url: "/api/projects/project-1/artifacts/import",
+      payload: { source: "manual-json", artifactSet: { schemaVersion: 1 } }
+    });
+    const editArtifact = await server.inject({
+      method: "POST",
+      url: "/api/projects/project-1/artifacts/edit",
+      payload: { stageId: "script", path: "script.sections.0.text", kind: "script_section_text", value: "Updated." }
+    });
+    const stageNote = await server.inject({
+      method: "POST",
+      url: "/api/projects/project-1/artifacts/stage-note",
+      payload: { stageId: "script", note: "Needs a sharper hook." }
+    });
+    const approve = await server.inject({
+      method: "POST",
+      url: "/api/projects/project-1/approvals",
+      payload: { stage: "script", artifactVersion: 1, artifactHash: "hash-1", approver: "operator" }
+    });
+    const regenerate = await server.inject({
+      method: "POST",
+      url: "/api/projects/project-1/regenerate",
+      payload: { stage: "script", requestedBy: "operator" }
+    });
+
+    expect(assetWarnings.json().status).toBe("read");
+    expect(assetUpload.json().status).toBe("registered");
+    expect(activeArtifacts.json().status).toBe("not-found");
+    expect(importArtifacts.json().status).toBe("imported");
+    expect(editArtifact.json().status).toBe("edited");
+    expect(stageNote.json()).toEqual({ status: "updated", stageId: "script", note: "Needs a sharper hook." });
+    expect(approve.json().status).toBe("approved");
+    expect(regenerate.json().status).toBe("superseded");
+  });
+
+  it("serves recovery choices and typed not-found responses", async () => {
+    const server = createLocalShellServer(createDependencies());
+
+    const missing = await server.inject({ method: "GET", url: "/api/projects/missing-project" });
+    const recovery = await server.inject({
+      method: "POST",
+      url: "/api/projects/project-1/recovery",
+      payload: { kind: "external-change", choice: "reload-project", stageId: "script" }
+    });
+
+    expect(missing.statusCode).toBe(404);
+    expect(missing.json()).toEqual({
+      kind: "not-found",
+      message: "Project was not found.",
+      choices: ["reload-project"]
+    });
+    expect(recovery.statusCode).toBe(200);
+    expect(recovery.json()).toEqual({
+      status: "accepted",
+      recovery: {
+        kind: "external-change",
+        message: "Recovery choice reload-project accepted.",
+        choices: ["reload-project"],
+        stageId: "script"
+      }
+    });
+  });
+});
