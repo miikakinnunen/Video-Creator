@@ -21,6 +21,31 @@ import type {
 /** Transport function injected for tests or supplied by the browser runtime. */
 export type ShellFetch = (input: string, init?: RequestInit) => Promise<Response>;
 
+/** Error thrown when the backend returns a non-2xx shell response. */
+export class ShellApiError extends Error {
+  /** Route literal that produced the failed response. */
+  readonly route: string;
+  /** HTTP status returned by the local backend. */
+  readonly statusCode: number;
+  /** Parsed JSON response body returned by the local backend. */
+  readonly payload: unknown;
+
+  /**
+   * Creates an API error that preserves the typed backend payload.
+   *
+   * @param route - Backend route that failed.
+   * @param statusCode - HTTP status returned by the backend.
+   * @param payload - Parsed JSON body returned by the backend.
+   */
+  constructor(route: string, statusCode: number, payload: unknown) {
+    super(`Shell API ${route} failed with ${statusCode}: ${JSON.stringify(payload)}`);
+    this.name = "ShellApiError";
+    this.route = route;
+    this.statusCode = statusCode;
+    this.payload = payload;
+  }
+}
+
 /** Source issue/readiness payload returned by the current source route. */
 export type ShellSourceIssuesResponse = unknown;
 
@@ -157,7 +182,7 @@ async function request<T>(fetchImpl: ShellFetch, baseUrl: string, route: string,
 
   const payload = (await response.json()) as T;
   if (!response.ok) {
-    throw new Error(`Shell API ${route} failed with ${response.status}: ${JSON.stringify(payload)}`);
+    throw new ShellApiError(route, response.status, payload);
   }
 
   return payload;

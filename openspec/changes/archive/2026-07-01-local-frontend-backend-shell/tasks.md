@@ -137,14 +137,14 @@ Why not an even split:
 
 ## 6. Recovery and Integration Polish
 
-- [ ] 6.1 Surface external change and stale-stage warnings before affected actions and require explicit recovery choices.
-- [ ] 6.2 Surface corrupted metadata and validation failure states with guided choices returned by backend routes.
-- [ ] 6.3 Ensure artifact edits, source recovery actions, approvals, and regeneration requests refresh all affected stage summaries.
-- [ ] 6.4 Verify the shell does not perform real TTS, subtitle generation, rendering, FFmpeg execution, output publishing, thumbnails, analytics, or timeline editing.
+- [x] 6.1 Surface external change and stale-stage warnings before affected actions and require explicit recovery choices.
+- [x] 6.2 Surface corrupted metadata and validation failure states with guided choices returned by backend routes.
+- [x] 6.3 Ensure artifact edits, source recovery actions, approvals, and regeneration requests refresh all affected stage summaries.
+- [x] 6.4 Verify the shell does not perform real TTS, subtitle generation, rendering, FFmpeg execution, output publishing, thumbnails, analytics, or timeline editing.
 
 ## 7. Smoke Tests and Verification
 
-- [ ] 7.1 Add backend route smoke tests for project list/create/open/switch/resume, provider reads, and stage readiness.
-- [ ] 7.2 Add backend route smoke tests for source issue actions, artifact import/edit validation, approval/regeneration, and recovery responses.
-- [ ] 7.3 Add frontend workflow smoke tests for project browser selection, project switching, stage tab navigation, provider display, source issue cards, artifact editing/import validation, approval state, regeneration state, and recovery display.
-- [ ] 7.4 Run build and smoke test commands, then fix failures without weakening existing service coverage.
+- [x] 7.1 Add backend route smoke tests for project list/create/open/switch/resume, provider reads, and stage readiness.
+- [x] 7.2 Add backend route smoke tests for source issue actions, artifact import/edit validation, approval/regeneration, and recovery responses.
+- [x] 7.3 Add frontend workflow smoke tests for project browser selection, project switching, stage tab navigation, provider display, source issue cards, artifact editing/import validation, approval state, regeneration state, and recovery display.
+- [x] 7.4 Run build and smoke test commands, then fix failures without weakening existing service coverage.

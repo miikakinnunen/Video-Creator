@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { App } from "../../src/frontend/App.js";
 import type { ShellApiClient } from "../../src/frontend/api-client.js";
+import { ShellApiError } from "../../src/frontend/api-client.js";
 
 function createApiClient(overrides: Partial<ShellApiClient> = {}): ShellApiClient {
   return {
@@ -401,6 +402,227 @@ describe("App", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Retry source" }));
     await waitFor(() => expect(retrySource).toHaveBeenCalledWith("project-1", "source-1"));
+  });
+
+  it("requires an explicit recovery choice before source actions run", async () => {
+    const chooseRecovery = vi.fn(async () => ({ status: "accepted" }));
+    const retrySource = vi.fn(async () => ({ status: "retried" }));
+
+    render(
+      <App
+        apiClient={createApiClient({
+          async openProject() {
+            return {
+              project: {
+                projectId: "project-1",
+                folderName: "project-one",
+                title: "Project One",
+                source: { kind: "topic", value: "climate funding" },
+                updatedAt: "2026-06-30T12:01:00.000Z",
+                lastValidStage: "sources",
+                stages: []
+              },
+              selectedStage: "sources",
+              providers: { selections: {}, providers: [] },
+              readiness: [],
+              recovery: {
+                kind: "external-change",
+                message: "Project metadata changed on disk.",
+                choices: ["reload-project"],
+                stageId: "sources"
+              }
+            };
+          },
+          async readSourceIssues() {
+            return {
+              sources: [
+                {
+                  sourceId: "source-1",
+                  url: "https://example.com/story",
+                  title: "Example Story",
+                  status: "failed",
+                  issues: [
+                    {
+                      code: "failed",
+                      message: "Readable text could not be captured.",
+                      actions: ["retry"],
+                      recordedAt: "2026-06-30T12:00:00.000Z"
+                    }
+                  ]
+                }
+              ]
+            };
+          },
+          chooseRecovery,
+          retrySource
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    const retryButton = (await screen.findByRole("button", { name: "Retry source" })) as HTMLButtonElement;
+
+    expect(screen.getByRole("alert").textContent).toContain("Project metadata changed on disk.");
+    expect(retryButton.disabled).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Reload project" }));
+    await waitFor(() =>
+      expect(chooseRecovery).toHaveBeenCalledWith("project-1", {
+        kind: "external-change",
+        choice: "reload-project",
+        stageId: "sources"
+      })
+    );
+
+    await waitFor(() => expect(retryButton.disabled).toBe(false));
+    fireEvent.click(retryButton);
+    await waitFor(() => expect(retrySource).toHaveBeenCalledWith("project-1", "source-1"));
+  });
+
+  it("surfaces corrupted metadata and validation recovery choices from backend responses", async () => {
+    const retrySource = vi.fn(async () => {
+      throw new ShellApiError("/api/projects/project-1/sources/source-1/retry", 409, {
+        kind: "validation-failure",
+        message: "Source state changed before retry.",
+        choices: ["reload-project", "use-latest"],
+        stageId: "sources"
+      });
+    });
+
+    render(
+      <App
+        apiClient={createApiClient({
+          async listProjects() {
+            return {
+              projects: [
+                {
+                  projectId: "project-1",
+                  folderName: "project-one",
+                  title: "Project One",
+                  source: { kind: "topic", value: "climate funding" },
+                  updatedAt: "2026-06-30T12:01:00.000Z",
+                  lastValidStage: "sources",
+                  stages: []
+                }
+              ],
+              invalidProjects: [
+                {
+                  folderName: "broken-project",
+                  reason: "invalid-schema",
+                  recoveryOptions: ["repair", "import-backup", "create-repaired-copy"]
+                }
+              ]
+            };
+          },
+          async openProject() {
+            return {
+              project: {
+                projectId: "project-1",
+                folderName: "project-one",
+                title: "Project One",
+                source: { kind: "topic", value: "climate funding" },
+                updatedAt: "2026-06-30T12:01:00.000Z",
+                lastValidStage: "sources",
+                stages: []
+              },
+              selectedStage: "sources",
+              providers: { selections: {}, providers: [] },
+              readiness: []
+            };
+          },
+          async readSourceIssues() {
+            return {
+              sources: [
+                {
+                  sourceId: "source-1",
+                  url: "https://example.com/story",
+                  title: "Example Story",
+                  status: "failed",
+                  issues: [
+                    {
+                      code: "failed",
+                      message: "Readable text could not be captured.",
+                      actions: ["retry"],
+                      recordedAt: "2026-06-30T12:00:00.000Z"
+                    }
+                  ]
+                }
+              ]
+            };
+          },
+          retrySource
+        })}
+      />
+    );
+
+    expect(await screen.findByRole("region", { name: "Invalid project broken-project" })).toBeTruthy();
+    expect(screen.getByText("invalid-schema")).toBeTruthy();
+    expect(screen.getByText("Repair")).toBeTruthy();
+    expect(screen.getByText("Import backup")).toBeTruthy();
+    expect(screen.getByText("Create repaired copy")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Project One" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Retry source" }));
+
+    expect(await screen.findByRole("button", { name: "Use latest" })).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toContain("Source state changed before retry.");
+  });
+
+  it("refreshes selected stage summaries after a route-backed action succeeds", async () => {
+    const retrySource = vi.fn(async () => ({ status: "retried" }));
+    const readSourceIssues = vi
+      .fn()
+      .mockResolvedValueOnce({
+        sources: [
+          {
+            sourceId: "source-1",
+            url: "https://example.com/story",
+            title: "Example Story",
+            status: "failed",
+            issues: [
+              {
+                code: "failed",
+                message: "Readable text could not be captured.",
+                actions: ["retry"],
+                recordedAt: "2026-06-30T12:00:00.000Z"
+              }
+            ]
+          }
+        ]
+      })
+      .mockResolvedValueOnce({ sources: [] });
+
+    render(
+      <App
+        apiClient={createApiClient({
+          async openProject() {
+            return {
+              project: {
+                projectId: "project-1",
+                folderName: "project-one",
+                title: "Project One",
+                source: { kind: "topic", value: "climate funding" },
+                updatedAt: "2026-06-30T12:01:00.000Z",
+                lastValidStage: "sources",
+                stages: []
+              },
+              selectedStage: "sources",
+              providers: { selections: {}, providers: [] },
+              readiness: []
+            };
+          },
+          readSourceIssues,
+          retrySource
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Retry source" }));
+
+    await waitFor(() => expect(retrySource).toHaveBeenCalledWith("project-1", "source-1"));
+    await waitFor(() => expect(readSourceIssues).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText("No source issues")).toBeTruthy();
   });
 
   it("renders artifact fields validation import and stage note controls", async () => {

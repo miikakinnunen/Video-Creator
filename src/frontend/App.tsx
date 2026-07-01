@@ -8,6 +8,7 @@ import type { FormEvent } from "react";
 import type { ReactElement } from "react";
 
 import { initialShellAppState, shellAppReducer } from "./app-state.js";
+import { ShellApiError } from "./api-client.js";
 import type { ShellApiClient } from "./api-client.js";
 import {
   reviewableArtifactStageIds,
@@ -15,7 +16,10 @@ import {
   shellStageIds,
   type ShellDashboardDto,
   type ShellEditableFieldDto,
+  type ShellInvalidProjectDto,
   type ShellProjectSummaryDto,
+  type ShellRecoveryChoiceKind,
+  type ShellRecoveryDto,
   type ReviewableArtifactStageId,
   type PlaceholderStageId,
   type ShellStageId
@@ -117,10 +121,39 @@ export function App({ apiClient }: AppProps): ReactElement {
     }
   }
 
+  async function handleRecoveryChoice(recovery: ShellRecoveryDto, choice: ShellRecoveryChoiceKind): Promise<void> {
+    if (selectedProjectId === undefined) {
+      return;
+    }
+
+    dispatch({ type: "stage-action-start" });
+    try {
+      await apiClient.chooseRecovery(selectedProjectId, {
+        kind: recovery.kind,
+        choice,
+        ...(recovery.stageId === undefined ? {} : { stageId: recovery.stageId })
+      });
+      dispatch({ type: "set-recovery", recovery: undefined });
+      dispatch({ type: "stage-action-complete" });
+    } catch (error) {
+      dispatch({ type: "route-error", message: error instanceof Error ? error.message : String(error) });
+    }
+  }
+
+  async function refreshStageData(projectId: string, stageId: ShellStageId): Promise<void> {
+    dispatch({ type: "stage-action-start" });
+    try {
+      dispatch({ type: "stage-load-success", stageData: await loadStageData(apiClient, projectId, stageId) });
+    } catch (error) {
+      dispatch({ type: "route-error", message: error instanceof Error ? error.message : String(error) });
+    }
+  }
+
   if (state.dashboard !== undefined) {
     const dashboard = state.dashboard;
     const stageLabel = formatStageLabel(state.selectedStage);
     const stageLoading = state.pendingActions.has("stage-action");
+    const recoveryActive = state.recovery !== undefined;
 
     return (
       <main>
@@ -131,7 +164,13 @@ export function App({ apiClient }: AppProps): ReactElement {
           <h1 id="dashboard-heading">{state.dashboard.project.title}</h1>
           <p>{dashboard.project.folderName}</p>
           <ProviderSummary dashboard={dashboard} />
-          {state.recovery === undefined ? null : <p role="alert">{state.recovery.message}</p>}
+          {state.recovery === undefined ? null : (
+            <RecoveryControls
+              recovery={state.recovery}
+              disabled={stageLoading}
+              onChoose={(choice) => void handleRecoveryChoice(state.recovery as ShellRecoveryDto, choice)}
+            />
+          )}
           {state.routeError === undefined ? null : <p role="alert">{state.routeError}</p>}
           <nav aria-label="Workflow stages">
             <div role="tablist">
@@ -153,15 +192,8 @@ export function App({ apiClient }: AppProps): ReactElement {
             {stageLoading ? <p role="status">Loading {stageLabel}</p> : null}
             <button
               type="button"
-              disabled={stageLoading}
-              onClick={() => {
-                dispatch({ type: "stage-action-start" });
-                void loadStageData(apiClient, dashboard.project.projectId, state.selectedStage)
-                  .then((stageData) => dispatch({ type: "stage-load-success", stageData }))
-                  .catch((error: unknown) =>
-                    dispatch({ type: "route-error", message: error instanceof Error ? error.message : String(error) })
-                  );
-              }}
+              disabled={stageLoading || recoveryActive}
+              onClick={() => void refreshStageData(dashboard.project.projectId, state.selectedStage)}
             >
               Refresh {stageLabel}
             </button>
@@ -170,9 +202,14 @@ export function App({ apiClient }: AppProps): ReactElement {
               projectId={dashboard.project.projectId}
               stageId={state.selectedStage}
               stageData={state.stageData}
+              actionDisabled={recoveryActive}
               onActionStart={() => dispatch({ type: "stage-action-start" })}
-              onActionComplete={() => dispatch({ type: "stage-action-complete" })}
+              onActionComplete={() => void refreshStageData(dashboard.project.projectId, state.selectedStage)}
               onActionError={(message) => dispatch({ type: "route-error", message })}
+              onRecovery={(recovery) => {
+                dispatch({ type: "set-recovery", recovery });
+                dispatch({ type: "stage-action-complete" });
+              }}
             />
           </section>
         </section>
@@ -220,6 +257,7 @@ export function App({ apiClient }: AppProps): ReactElement {
             </button>
           ))}
         </div>
+        <InvalidProjectList invalidProjects={state.projectList?.invalidProjects ?? []} />
       </section>
     </main>
   );
@@ -238,14 +276,40 @@ interface DashboardChildProps {
   readonly dashboard: ShellDashboardDto;
 }
 
+interface InvalidProjectListProps {
+  readonly invalidProjects: readonly ShellInvalidProjectDto[];
+}
+
 interface StageContentProps {
   readonly apiClient: ShellApiClient;
   readonly projectId: string;
   readonly stageId: ShellStageId;
   readonly stageData: unknown;
+  readonly actionDisabled: boolean;
   readonly onActionStart: () => void;
   readonly onActionComplete: () => void;
   readonly onActionError: (message: string) => void;
+  readonly onRecovery: (recovery: ShellRecoveryDto) => void;
+}
+
+function InvalidProjectList({ invalidProjects }: InvalidProjectListProps): ReactElement | null {
+  if (invalidProjects.length === 0) {
+    return null;
+  }
+
+  return (
+    <section aria-label="Invalid projects">
+      {invalidProjects.map((project) => (
+        <section key={project.folderName} aria-label={`Invalid project ${project.folderName}`}>
+          <h2>{project.folderName}</h2>
+          <p>{project.reason}</p>
+          {project.recoveryOptions.map((choice) => (
+            <span key={choice}>{formatRecoveryChoiceLabel(choice)}</span>
+          ))}
+        </section>
+      ))}
+    </section>
+  );
 }
 
 function ProviderSummary({ dashboard }: DashboardChildProps): ReactElement {
@@ -262,6 +326,30 @@ function ProviderSummary({ dashboard }: DashboardChildProps): ReactElement {
       ))}
     </section>
   );
+}
+
+interface RecoveryControlsProps {
+  readonly recovery: ShellRecoveryDto;
+  readonly disabled: boolean;
+  readonly onChoose: (choice: ShellRecoveryChoiceKind) => void;
+}
+
+function RecoveryControls({ recovery, disabled, onChoose }: RecoveryControlsProps): ReactElement {
+  return (
+    <section aria-label="Recovery choices">
+      <p role="alert">{recovery.message}</p>
+      {recovery.choices.map((choice) => (
+        <button key={choice} type="button" disabled={disabled} onClick={() => onChoose(choice)}>
+          {formatRecoveryChoiceLabel(choice)}
+        </button>
+      ))}
+    </section>
+  );
+}
+
+function formatRecoveryChoiceLabel(choice: string): string {
+  const words = choice.split("-");
+  return words.map((part, index) => (index === 0 ? `${part.charAt(0).toUpperCase()}${part.slice(1)}` : part)).join(" ");
 }
 
 function formatStageLabel(stageId: ShellStageId): string {
@@ -291,9 +379,11 @@ function SourcesTab({
   apiClient,
   projectId,
   stageData,
+  actionDisabled,
   onActionStart,
   onActionComplete,
-  onActionError
+  onActionError,
+  onRecovery
 }: StageContentProps): ReactElement {
   const sources = readSourceSummaries(stageData);
   const [pastedSourceText, setPastedSourceText] = useState("");
@@ -314,12 +404,20 @@ function SourcesTab({
             <section key={`${source.sourceId}-${issue.code}-${issue.recordedAt}`} aria-label={`${source.sourceId} issue`}>
               <p>{issue.message}</p>
               {issue.actions.includes("retry") ? (
-                <button type="button" onClick={() => void runSourceAction(() => apiClient.retrySource(projectId, source.sourceId))}>
+                <button
+                  type="button"
+                  disabled={actionDisabled}
+                  onClick={() => void runSourceAction(() => apiClient.retrySource(projectId, source.sourceId))}
+                >
                   Retry source
                 </button>
               ) : null}
               {issue.actions.includes("remove") ? (
-                <button type="button" onClick={() => void runSourceAction(() => apiClient.removeSource(projectId, source.sourceId))}>
+                <button
+                  type="button"
+                  disabled={actionDisabled}
+                  onClick={() => void runSourceAction(() => apiClient.removeSource(projectId, source.sourceId))}
+                >
                   Remove source
                 </button>
               ) : null}
@@ -333,6 +431,7 @@ function SourcesTab({
                   />
                   <button
                     type="button"
+                    disabled={actionDisabled}
                     onClick={() => void runSourceAction(() => apiClient.pasteSourceText(projectId, source.sourceId, pastedSourceText))}
                   >
                     Paste text
@@ -363,6 +462,7 @@ function SourcesTab({
                   />
                   <button
                     type="button"
+                    disabled={actionDisabled}
                     onClick={() =>
                       void runSourceAction(() =>
                         apiClient.uploadSourceScreenshot(projectId, source.sourceId, {
@@ -381,6 +481,7 @@ function SourcesTab({
               {issue.actions.includes("continue-without-source") ? (
                 <button
                   type="button"
+                  disabled={actionDisabled}
                   onClick={() => void runSourceAction(() => apiClient.continueSourceWithWarning(projectId, source.sourceId))}
                 >
                   Continue with warning
@@ -399,7 +500,7 @@ function SourcesTab({
       await action();
       onActionComplete();
     } catch (error) {
-      onActionError(error instanceof Error ? error.message : String(error));
+      handleStageActionError(error, onActionError, onRecovery);
     }
   }
 }
@@ -435,9 +536,11 @@ function ArtifactTab({
   projectId,
   stageId,
   stageData,
+  actionDisabled,
   onActionStart,
   onActionComplete,
-  onActionError
+  onActionError,
+  onRecovery
 }: ArtifactTabProps): ReactElement {
   const artifact = readArtifactSummaries(stageData).find((candidate) => candidate.stageId === stageId);
   const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
@@ -453,8 +556,14 @@ function ArtifactTab({
           importIssues={importIssues}
           onPayloadChange={setImportPayload}
           onImport={() => void runImport()}
+          disabled={actionDisabled}
         />
-        <StageNoteControls stageNote={stageNote} onStageNoteChange={setStageNote} onSave={() => void runStageNoteSave()} />
+        <StageNoteControls
+          stageNote={stageNote}
+          onStageNoteChange={setStageNote}
+          onSave={() => void runStageNoteSave()}
+          disabled={actionDisabled}
+        />
       </div>
     );
   }
@@ -475,7 +584,7 @@ function ArtifactTab({
               value={currentValue}
               onChange={(event) => setFieldValues({ ...fieldValues, [field.path]: event.currentTarget.value })}
             />
-            <button type="button" onClick={() => void runFieldSave(field, currentValue)}>
+            <button type="button" disabled={actionDisabled} onClick={() => void runFieldSave(field, currentValue)}>
               Save {field.label}
             </button>
           </div>
@@ -486,8 +595,14 @@ function ArtifactTab({
         importIssues={importIssues}
         onPayloadChange={setImportPayload}
         onImport={() => void runImport()}
+        disabled={actionDisabled}
       />
-      <StageNoteControls stageNote={stageNote} onStageNoteChange={setStageNote} onSave={() => void runStageNoteSave()} />
+      <StageNoteControls
+        stageNote={stageNote}
+        onStageNoteChange={setStageNote}
+        onSave={() => void runStageNoteSave()}
+        disabled={actionDisabled}
+      />
       <ApprovalControls
         approval={readApprovalSummaries(stageData).find((candidate) => candidate.stage === stageId)}
         handoffs={readHandoffSummaries(stageData)}
@@ -495,6 +610,7 @@ function ArtifactTab({
         stageId={stageId}
         onApprove={() => void runApproval()}
         onRegenerate={() => void runRegeneration()}
+        disabled={actionDisabled}
       />
     </div>
   );
@@ -505,7 +621,7 @@ function ArtifactTab({
       await apiClient.editArtifact(projectId, { stageId, path: field.path, kind: field.kind, value });
       onActionComplete();
     } catch (error) {
-      onActionError(error instanceof Error ? error.message : String(error));
+      handleStageActionError(error, onActionError, onRecovery);
     }
   }
 
@@ -516,7 +632,7 @@ function ArtifactTab({
       setImportIssues(readValidationIssues(result));
       onActionComplete();
     } catch (error) {
-      onActionError(error instanceof Error ? error.message : String(error));
+      handleStageActionError(error, onActionError, onRecovery);
     }
   }
 
@@ -526,7 +642,7 @@ function ArtifactTab({
       await apiClient.editStageNote(projectId, { stageId, note: stageNote });
       onActionComplete();
     } catch (error) {
-      onActionError(error instanceof Error ? error.message : String(error));
+      handleStageActionError(error, onActionError, onRecovery);
     }
   }
 
@@ -541,7 +657,7 @@ function ArtifactTab({
       });
       onActionComplete();
     } catch (error) {
-      onActionError(error instanceof Error ? error.message : String(error));
+      handleStageActionError(error, onActionError, onRecovery);
     }
   }
 
@@ -551,7 +667,7 @@ function ArtifactTab({
       await apiClient.requestRegeneration(projectId, { stage: stageId, requestedBy: "local-operator" });
       onActionComplete();
     } catch (error) {
-      onActionError(error instanceof Error ? error.message : String(error));
+      handleStageActionError(error, onActionError, onRecovery);
     }
   }
 }
@@ -561,14 +677,15 @@ interface ArtifactImportControlsProps {
   readonly importIssues: readonly ValidationIssueView[];
   readonly onPayloadChange: (value: string) => void;
   readonly onImport: () => void;
+  readonly disabled: boolean;
 }
 
-function ArtifactImportControls({ importPayload, importIssues, onPayloadChange, onImport }: ArtifactImportControlsProps): ReactElement {
+function ArtifactImportControls({ importPayload, importIssues, onPayloadChange, onImport, disabled }: ArtifactImportControlsProps): ReactElement {
   return (
     <section aria-label="Artifact import">
       <label htmlFor="artifact-import-json">Import artifact JSON</label>
       <textarea id="artifact-import-json" value={importPayload} onChange={(event) => onPayloadChange(event.currentTarget.value)} />
-      <button type="button" onClick={onImport}>
+      <button type="button" disabled={disabled} onClick={onImport}>
         Import artifacts
       </button>
       {importIssues.map((issue) => (
@@ -582,14 +699,15 @@ interface StageNoteControlsProps {
   readonly stageNote: string;
   readonly onStageNoteChange: (value: string) => void;
   readonly onSave: () => void;
+  readonly disabled: boolean;
 }
 
-function StageNoteControls({ stageNote, onStageNoteChange, onSave }: StageNoteControlsProps): ReactElement {
+function StageNoteControls({ stageNote, onStageNoteChange, onSave, disabled }: StageNoteControlsProps): ReactElement {
   return (
     <section aria-label="Stage notes">
       <label htmlFor="stage-note">Stage note</label>
       <textarea id="stage-note" value={stageNote} onChange={(event) => onStageNoteChange(event.currentTarget.value)} />
-      <button type="button" onClick={onSave}>
+      <button type="button" disabled={disabled} onClick={onSave}>
         Save stage note
       </button>
     </section>
@@ -603,17 +721,18 @@ interface ApprovalControlsProps {
   readonly stageId: ReviewableArtifactStageId;
   readonly onApprove: () => void;
   readonly onRegenerate: () => void;
+  readonly disabled: boolean;
 }
 
-function ApprovalControls({ approval, handoffs, artifact, stageId, onApprove, onRegenerate }: ApprovalControlsProps): ReactElement {
+function ApprovalControls({ approval, handoffs, artifact, stageId, onApprove, onRegenerate, disabled }: ApprovalControlsProps): ReactElement {
   const stageLabel = formatStageLabel(stageId);
   return (
     <section aria-label="Approval controls">
       {handoffs.map((handoff) => (handoff.nextAction === undefined ? null : <p key={handoff.taskId ?? handoff.status}>{handoff.nextAction}</p>))}
-      <button type="button" disabled={approval?.canApprove !== true || artifact.readiness !== "ready"} onClick={onApprove}>
+      <button type="button" disabled={disabled || approval?.canApprove !== true || artifact.readiness !== "ready"} onClick={onApprove}>
         Approve {stageLabel}
       </button>
-      <button type="button" disabled={approval?.canRequestRegeneration !== true} onClick={onRegenerate}>
+      <button type="button" disabled={disabled || approval?.canRequestRegeneration !== true} onClick={onRegenerate}>
         Request regenerate {stageLabel}
       </button>
     </section>
@@ -808,6 +927,41 @@ function isSourceIssueView(value: unknown): value is SourceIssueView {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
+}
+
+function handleStageActionError(
+  error: unknown,
+  onActionError: (message: string) => void,
+  onRecovery: (recovery: ShellRecoveryDto) => void
+): void {
+  const recovery = readRecoveryFromError(error);
+  if (recovery === undefined) {
+    onActionError(error instanceof Error ? error.message : String(error));
+    return;
+  }
+
+  onRecovery(recovery);
+}
+
+function readRecoveryFromError(error: unknown): ShellRecoveryDto | undefined {
+  const payload = error instanceof ShellApiError ? error.payload : error;
+  if (
+    !isRecord(payload) ||
+    typeof payload.kind !== "string" ||
+    typeof payload.message !== "string" ||
+    !Array.isArray(payload.choices) ||
+    !payload.choices.every((choice) => typeof choice === "string") ||
+    (payload.stageId !== undefined && typeof payload.stageId !== "string")
+  ) {
+    return undefined;
+  }
+
+  return {
+    kind: payload.kind as ShellRecoveryDto["kind"],
+    message: payload.message,
+    choices: payload.choices as ShellRecoveryDto["choices"],
+    ...(payload.stageId === undefined ? {} : { stageId: payload.stageId as ShellRecoveryDto["stageId"] })
+  };
 }
 
 async function loadStageData(apiClient: ShellApiClient, projectId: string, stageId: ShellStageId): Promise<unknown> {
