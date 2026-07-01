@@ -86,19 +86,54 @@ Why not an even split:
 
 ## 4. Frontend App Shell
 
-- [ ] 4.1 Create the Vite/React entry point, API client, and application state model for project selection and stage state.
-- [ ] 4.2 Build the first-screen project browser with create, select, reopen, loading, empty, and validation states.
-- [ ] 4.3 Build the project dashboard frame with project identity, provider summary, recovery banner area, and stage tab navigation.
-- [ ] 4.4 Implement last-valid-stage resume and project switching behavior so stale state from the previous project is cleared.
-- [ ] 4.5 Implement stage data loading, refresh, optimistic-disabled action states, and route error display for all tabs.
+- [x] 4.1 Create the Vite/React entry point, API client, and application state model for project selection and stage state.
+- [x] 4.2 Build the first-screen project browser with create, select, reopen, loading, empty, and validation states.
+- [x] 4.3 Build the project dashboard frame with project identity, provider summary, recovery banner area, and stage tab navigation.
+- [x] 4.4 Implement last-valid-stage resume and project switching behavior so stale state from the previous project is cleared.
+- [x] 4.5 Implement stage data loading, refresh, optimistic-disabled action states, and route error display for all tabs.
 
 ## 5. Frontend Workflow Tabs and Actions
 
-- [ ] 5.1 Build the Sources tab with source cards, issue cards, and retry/remove/paste-text/upload-screenshot/continue-with-warning actions.
-- [ ] 5.2 Build Research Brief, Script, and Storyboard tabs with artifact import validation display, active artifact rendering, inline editable fields, and stage notes.
-- [ ] 5.3 Build approval controls and request-regenerate controls that reflect approval readiness and handoff state.
-- [ ] 5.4 Build Narration/Subtitles, Render, and Outputs tabs as readiness placeholders backed by backend state.
-- [ ] 5.5 Add accessible labels, keyboard-reachable controls, and responsive layouts for project browser, tabs, issue cards, editors, and recovery choices.
+- [x] 5.1 Build the Sources tab with source cards, issue cards, and retry/remove/paste-text/upload-screenshot/continue-with-warning actions.
+- [x] 5.2 Build Research Brief, Script, and Storyboard tabs with artifact import validation display, active artifact rendering, inline editable fields, and stage notes.
+- [x] 5.3 Build approval controls and request-regenerate controls that reflect approval readiness and handoff state.
+- [x] 5.4 Build Narration/Subtitles, Render, and Outputs tabs as readiness placeholders backed by backend state.
+- [x] 5.5 Add accessible labels, keyboard-reachable controls, and responsive layouts for project browser, tabs, issue cards, editors, and recovery choices.
+<!-- PHASE-HANDOFF:2 -->
+### ↳ Phase 2 Handoff — Sections 4–5 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 197 tests passing · build clean · branch: 08-local-frontend-backend-shell
+**Build check:** npm run build
+**Test directory:** tests/08_local-frontend-backend-shell/
+
+**Decisions carried forward:**
+- src/frontend/app-state.ts: `ShellActionKey` full value set is `"project-list"`, `"project-create"`, `"project-open"`, `"stage-action"` — line 9.
+- src/frontend/app-state.ts: `ShellAppAction` full value set is `"load-projects-start"`, `"load-projects-success"`, `"route-error"`, `"create-project-start"`, `"open-project-start"`, `"open-project-success"`, `"project-created"`, `"return-to-browser"`, `"select-stage"`, `"set-recovery"`, `"stage-action-start"`, `"stage-load-success"`, `"stage-action-complete"` — lines 30–43.
+- src/frontend/api-client.ts: public API client is `ShellApiClient`; route methods and literals are defined in `createShellApiClient`, including `/api/projects`, `/api/projects/:projectId`, `/api/projects/:projectId/readiness`, `/api/projects/:projectId/sources/issues`, source action routes, `/api/projects/:projectId/artifacts/active`, artifact import/edit/stage-note routes, approvals, regenerate, and recovery — lines 33–74 and 95–142.
+- src/frontend/App.tsx: stage content is selected by `stageId`: `"sources"` renders `SourcesTab`, `reviewableArtifactStageIds` render `ArtifactTab`, and `placeholderStageIds` render `PlaceholderTab` — lines 274–285.
+- src/frontend/App.tsx: selected-stage data loads through `loadStageData`; `"sources"` calls `readSourceIssues`, reviewable artifact stages call `readActiveArtifacts`, and every other stage calls `readReadiness` — lines 813–823.
+- src/frontend/App.tsx: stage route payloads are accepted as `unknown` and narrowed by local guards for `sources`, `artifacts`, `approvals`, `handoffs`, and `placeholders`; Phase 3 should extend those guards rather than assuming raw service shapes in components — lines 421–427, 656–718, and 765–806.
+- src/frontend/App.tsx: approval UI sends `approver: "local-operator"` and regeneration UI sends `requestedBy: "local-operator"` — lines 533–551.
+- src/frontend/main.tsx: browser mount expects DOM id `"root"` and wires `App` with `createShellApiClient()` plus `styles.css` — lines 8–20.
+- src/frontend/index.ts: frontend public module exports `api-client`, `app-state`, and `App` — lines 6–8.
+- package.json: React type packages are now dev dependencies `@types/react` and `@types/react-dom` — lines 20–31.
+- tsconfig.json: frontend compilation depends on DOM libs `"DOM"` and `"DOM.Iterable"` — line 4.
+
+**Patterns established:**
+- Frontend tests inject `ShellApiClient` into `App` and assert through visible roles/labels; continue this seam for Phase 3 recovery and verification tests.
+- Frontend state uses reducer events and `pendingActions` for optimistic-disabled controls; route failures are surfaced through `routeError` alerts instead of throwing from components.
+- Source and artifact tab actions call backend routes through `ShellApiClient`; components do not read project files or call domain services directly.
+- Responsive/accessibility styling is centralized in `src/frontend/styles.css`; controls should remain native buttons/inputs/textareas with visible labels.
+
+**Design divergence (if any):**
+- design.md said shared route contracts over ad hoc fetch shapes; implemented stage payload rendering with guarded `unknown` payloads because Phase 1 backend routes still return a mix of shell DTOs and existing service payloads. Phase 3 should either tighten backend DTOs or keep extending the guards in `App.tsx`.
+- design.md said stage-note routes go through existing services; UI calls `/api/projects/:projectId/artifacts/stage-note`, but Phase 1 already documented that this route is typed shell state and not durable artifact-service persistence yet.
+- design.md said creating a project opens the dashboard; because `POST /api/projects` returns only `{ project }`, `App.tsx` constructs a lightweight dashboard with empty providers/readiness for newly created projects until later route refresh work is added.
+
+**Next phase covers:** Sections 6–7 — Recovery and Integration Polish; Smoke Tests and Verification
+**Resume:** Clear context → `/opsx:apply local-frontend-backend-shell`
+<!-- END-PHASE-HANDOFF:2 -->
 
 ## 6. Recovery and Integration Polish
 

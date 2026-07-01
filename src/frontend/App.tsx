@@ -1,0 +1,823 @@
+/**
+ * React application composition for the local operator shell.
+ * This module owns browser-visible workflow rendering and action wiring, but it
+ * delegates backend communication to an injected API client.
+ */
+import { useEffect, useReducer, useState } from "react";
+import type { FormEvent } from "react";
+import type { ReactElement } from "react";
+
+import { initialShellAppState, shellAppReducer } from "./app-state.js";
+import type { ShellApiClient } from "./api-client.js";
+import {
+  reviewableArtifactStageIds,
+  placeholderStageIds,
+  shellStageIds,
+  type ShellDashboardDto,
+  type ShellEditableFieldDto,
+  type ShellProjectSummaryDto,
+  type ReviewableArtifactStageId,
+  type PlaceholderStageId,
+  type ShellStageId
+} from "../shared/index.js";
+
+/** Props required to render the local shell app. */
+export interface AppProps {
+  /** API client dependency used for all backend route calls. */
+  readonly apiClient: ShellApiClient;
+}
+
+/**
+ * Renders the local operator shell.
+ *
+ * @param props - App dependencies, including the injected shell API client.
+ * @returns Browser workflow UI rooted at the project browser.
+ */
+export function App({ apiClient }: AppProps): ReactElement {
+  const [state, dispatch] = useReducer(shellAppReducer, initialShellAppState);
+  const [projectQuery, setProjectQuery] = useState("");
+  const [browserValidation, setBrowserValidation] = useState<string | undefined>();
+
+  useEffect(() => {
+    let active = true;
+    dispatch({ type: "load-projects-start" });
+    void apiClient
+      .listProjects()
+      .then((projectList) => {
+        if (active) {
+          dispatch({ type: "load-projects-success", projectList });
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          dispatch({ type: "route-error", message: error instanceof Error ? error.message : String(error) });
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [apiClient]);
+
+  const selectedProjectId = state.dashboard?.project.projectId;
+
+  useEffect(() => {
+    if (selectedProjectId === undefined) {
+      return;
+    }
+
+    let active = true;
+    dispatch({ type: "stage-action-start" });
+    void loadStageData(apiClient, selectedProjectId, state.selectedStage)
+      .then((stageData) => {
+        if (active) {
+          dispatch({ type: "stage-load-success", stageData });
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          dispatch({ type: "route-error", message: error instanceof Error ? error.message : String(error) });
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [apiClient, selectedProjectId, state.selectedStage]);
+
+  const projects = state.projectList?.projects ?? [];
+  const loading = state.pendingActions.has("project-list");
+  const creating = state.pendingActions.has("project-create");
+
+  async function handleCreateProject(event: FormEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    const value = projectQuery.trim();
+    if (value.length === 0) {
+      setBrowserValidation("Enter a topic or query.");
+      return;
+    }
+
+    setBrowserValidation(undefined);
+    dispatch({ type: "create-project-start" });
+    try {
+      const created = await apiClient.createProject({ source: { kind: "topic", value } });
+      dispatch({ type: "project-created", dashboard: createDashboardFromProject(created.project) });
+      setProjectQuery("");
+    } catch (error) {
+      dispatch({ type: "route-error", message: error instanceof Error ? error.message : String(error) });
+    }
+  }
+
+  async function handleOpenProject(projectId: string): Promise<void> {
+    dispatch({ type: "open-project-start" });
+    try {
+      dispatch({ type: "open-project-success", dashboard: await apiClient.openProject(projectId) });
+    } catch (error) {
+      dispatch({ type: "route-error", message: error instanceof Error ? error.message : String(error) });
+    }
+  }
+
+  if (state.dashboard !== undefined) {
+    const dashboard = state.dashboard;
+    const stageLabel = formatStageLabel(state.selectedStage);
+    const stageLoading = state.pendingActions.has("stage-action");
+
+    return (
+      <main>
+        <button type="button" onClick={() => dispatch({ type: "return-to-browser" })}>
+          Projects
+        </button>
+        <section aria-labelledby="dashboard-heading">
+          <h1 id="dashboard-heading">{state.dashboard.project.title}</h1>
+          <p>{dashboard.project.folderName}</p>
+          <ProviderSummary dashboard={dashboard} />
+          {state.recovery === undefined ? null : <p role="alert">{state.recovery.message}</p>}
+          {state.routeError === undefined ? null : <p role="alert">{state.routeError}</p>}
+          <nav aria-label="Workflow stages">
+            <div role="tablist">
+              {shellStageIds.map((stageId) => (
+                <button
+                  key={stageId}
+                  type="button"
+                  role="tab"
+                  aria-selected={state.selectedStage === stageId}
+                  onClick={() => dispatch({ type: "select-stage", stageId })}
+                >
+                  {formatStageLabel(stageId)}
+                </button>
+              ))}
+            </div>
+          </nav>
+          <section aria-label={`${stageLabel} stage`}>
+            <p>{state.selectedStage}</p>
+            {stageLoading ? <p role="status">Loading {stageLabel}</p> : null}
+            <button
+              type="button"
+              disabled={stageLoading}
+              onClick={() => {
+                dispatch({ type: "stage-action-start" });
+                void loadStageData(apiClient, dashboard.project.projectId, state.selectedStage)
+                  .then((stageData) => dispatch({ type: "stage-load-success", stageData }))
+                  .catch((error: unknown) =>
+                    dispatch({ type: "route-error", message: error instanceof Error ? error.message : String(error) })
+                  );
+              }}
+            >
+              Refresh {stageLabel}
+            </button>
+            <StageContent
+              apiClient={apiClient}
+              projectId={dashboard.project.projectId}
+              stageId={state.selectedStage}
+              stageData={state.stageData}
+              onActionStart={() => dispatch({ type: "stage-action-start" })}
+              onActionComplete={() => dispatch({ type: "stage-action-complete" })}
+              onActionError={(message) => dispatch({ type: "route-error", message })}
+            />
+          </section>
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <main>
+      <section aria-labelledby="projects-heading">
+        <h1 id="projects-heading">Projects</h1>
+        {loading ? <p role="status">Loading projects</p> : null}
+        {browserValidation === undefined && state.routeError === undefined ? null : (
+          <p role="alert">{browserValidation ?? state.routeError}</p>
+        )}
+        <form onSubmit={(event) => void handleCreateProject(event)}>
+          <label htmlFor="project-query">Project topic or recent-news query</label>
+          <input
+            id="project-query"
+            value={projectQuery}
+            onChange={(event) => setProjectQuery(event.currentTarget.value)}
+            disabled={creating}
+          />
+          <button type="submit" disabled={creating}>
+            Create project
+          </button>
+        </form>
+        {state.projectList !== undefined && projects.length === 0 ? <p>No projects yet</p> : null}
+        <div>
+          {projects.map((project) => (
+            <button
+              key={project.projectId}
+              type="button"
+              aria-label={project.title}
+              onClick={() => void handleOpenProject(project.projectId)}
+            >
+              <span>{project.title}</span>
+              <span>{project.lastValidStage ?? "sources"}</span>
+              <span>Resume {formatStageLabel(project.lastValidStage ?? "sources")}</span>
+            </button>
+          ))}
+          {projects.map((project) => (
+            <button key={`${project.projectId}-reopen`} type="button" onClick={() => void handleOpenProject(project.projectId)}>
+              Reopen {project.title}
+            </button>
+          ))}
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function createDashboardFromProject(project: ShellProjectSummaryDto): ShellDashboardDto {
+  return {
+    project,
+    selectedStage: project.lastValidStage ?? "sources",
+    providers: { selections: {}, providers: [] },
+    readiness: []
+  };
+}
+
+interface DashboardChildProps {
+  readonly dashboard: ShellDashboardDto;
+}
+
+interface StageContentProps {
+  readonly apiClient: ShellApiClient;
+  readonly projectId: string;
+  readonly stageId: ShellStageId;
+  readonly stageData: unknown;
+  readonly onActionStart: () => void;
+  readonly onActionComplete: () => void;
+  readonly onActionError: (message: string) => void;
+}
+
+function ProviderSummary({ dashboard }: DashboardChildProps): ReactElement {
+  const providers = dashboard.providers.providers;
+  return (
+    <section aria-label="Provider summary">
+      {providers.length === 0 ? <p>No provider issues</p> : null}
+      {providers.map((provider) => (
+        <article key={`${provider.stage}-${provider.providerId}`}>
+          <h2>{provider.stage}</h2>
+          <p>{provider.providerId}</p>
+          {provider.configured ? <p>Configured</p> : <p>Needs configuration</p>}
+        </article>
+      ))}
+    </section>
+  );
+}
+
+function formatStageLabel(stageId: ShellStageId): string {
+  return stageId
+    .split("_")
+    .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`)
+    .join(" ");
+}
+
+function StageContent(props: StageContentProps): ReactElement {
+  if (props.stageId === "sources") {
+    return <SourcesTab {...props} />;
+  }
+
+  if (isReviewableStageId(props.stageId)) {
+    return <ArtifactTab {...props} stageId={props.stageId} />;
+  }
+
+  if (isPlaceholderStageId(props.stageId)) {
+    return <PlaceholderTab stageId={props.stageId} stageData={props.stageData} />;
+  }
+
+  return <p>Stage data loaded</p>;
+}
+
+function SourcesTab({
+  apiClient,
+  projectId,
+  stageData,
+  onActionStart,
+  onActionComplete,
+  onActionError
+}: StageContentProps): ReactElement {
+  const sources = readSourceSummaries(stageData);
+  const [pastedSourceText, setPastedSourceText] = useState("");
+  const [screenshotFilename, setScreenshotFilename] = useState("");
+  const [screenshotContentType, setScreenshotContentType] = useState("image/png");
+  const [screenshotSizeBytes, setScreenshotSizeBytes] = useState(0);
+  if (sources.length === 0) {
+    return <p>No source issues</p>;
+  }
+
+  return (
+    <div>
+      {sources.map((source) => (
+        <article key={source.sourceId}>
+          <h2>{source.title ?? source.url}</h2>
+          <p>{source.url}</p>
+          {source.issues.map((issue) => (
+            <section key={`${source.sourceId}-${issue.code}-${issue.recordedAt}`} aria-label={`${source.sourceId} issue`}>
+              <p>{issue.message}</p>
+              {issue.actions.includes("retry") ? (
+                <button type="button" onClick={() => void runSourceAction(() => apiClient.retrySource(projectId, source.sourceId))}>
+                  Retry source
+                </button>
+              ) : null}
+              {issue.actions.includes("remove") ? (
+                <button type="button" onClick={() => void runSourceAction(() => apiClient.removeSource(projectId, source.sourceId))}>
+                  Remove source
+                </button>
+              ) : null}
+              {issue.actions.includes("paste-text") ? (
+                <div>
+                  <label htmlFor={`paste-text-${source.sourceId}`}>Pasted source text</label>
+                  <textarea
+                    id={`paste-text-${source.sourceId}`}
+                    value={pastedSourceText}
+                    onChange={(event) => setPastedSourceText(event.currentTarget.value)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void runSourceAction(() => apiClient.pasteSourceText(projectId, source.sourceId, pastedSourceText))}
+                  >
+                    Paste text
+                  </button>
+                </div>
+              ) : null}
+              {issue.actions.includes("attach-screenshot") ? (
+                <div>
+                  <label htmlFor={`screenshot-filename-${source.sourceId}`}>Screenshot filename</label>
+                  <input
+                    id={`screenshot-filename-${source.sourceId}`}
+                    value={screenshotFilename}
+                    onChange={(event) => setScreenshotFilename(event.currentTarget.value)}
+                  />
+                  <label htmlFor={`screenshot-content-type-${source.sourceId}`}>Screenshot content type</label>
+                  <input
+                    id={`screenshot-content-type-${source.sourceId}`}
+                    value={screenshotContentType}
+                    onChange={(event) => setScreenshotContentType(event.currentTarget.value)}
+                  />
+                  <label htmlFor={`screenshot-size-${source.sourceId}`}>Screenshot size bytes</label>
+                  <input
+                    id={`screenshot-size-${source.sourceId}`}
+                    type="number"
+                    min="0"
+                    value={screenshotSizeBytes}
+                    onChange={(event) => setScreenshotSizeBytes(Number(event.currentTarget.value))}
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void runSourceAction(() =>
+                        apiClient.uploadSourceScreenshot(projectId, source.sourceId, {
+                          sourceId: source.sourceId,
+                          filename: screenshotFilename,
+                          contentType: screenshotContentType,
+                          sizeBytes: screenshotSizeBytes
+                        })
+                      )
+                    }
+                  >
+                    Upload screenshot
+                  </button>
+                </div>
+              ) : null}
+              {issue.actions.includes("continue-without-source") ? (
+                <button
+                  type="button"
+                  onClick={() => void runSourceAction(() => apiClient.continueSourceWithWarning(projectId, source.sourceId))}
+                >
+                  Continue with warning
+                </button>
+              ) : null}
+            </section>
+          ))}
+        </article>
+      ))}
+    </div>
+  );
+
+  async function runSourceAction(action: () => Promise<unknown>): Promise<void> {
+    onActionStart();
+    try {
+      await action();
+      onActionComplete();
+    } catch (error) {
+      onActionError(error instanceof Error ? error.message : String(error));
+    }
+  }
+}
+
+interface SourceSummaryView {
+  readonly sourceId: string;
+  readonly url: string;
+  readonly title?: string;
+  readonly issues: readonly SourceIssueView[];
+}
+
+interface SourceIssueView {
+  readonly code: string;
+  readonly message: string;
+  readonly actions: readonly string[];
+  readonly recordedAt: string;
+}
+
+function readSourceSummaries(value: unknown): readonly SourceSummaryView[] {
+  if (!isRecord(value) || !Array.isArray(value.sources)) {
+    return [];
+  }
+
+  return value.sources.filter(isSourceSummaryView);
+}
+
+interface ArtifactTabProps extends StageContentProps {
+  readonly stageId: ReviewableArtifactStageId;
+}
+
+function ArtifactTab({
+  apiClient,
+  projectId,
+  stageId,
+  stageData,
+  onActionStart,
+  onActionComplete,
+  onActionError
+}: ArtifactTabProps): ReactElement {
+  const artifact = readArtifactSummaries(stageData).find((candidate) => candidate.stageId === stageId);
+  const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
+  const [importPayload, setImportPayload] = useState("");
+  const [stageNote, setStageNote] = useState("");
+  const [importIssues, setImportIssues] = useState<readonly ValidationIssueView[]>([]);
+
+  if (artifact === undefined) {
+    return (
+      <div>
+        <ArtifactImportControls
+          importPayload={importPayload}
+          importIssues={importIssues}
+          onPayloadChange={setImportPayload}
+          onImport={() => void runImport()}
+        />
+        <StageNoteControls stageNote={stageNote} onStageNoteChange={setStageNote} onSave={() => void runStageNoteSave()} />
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <p>{artifact.readiness}</p>
+      {artifact.validationIssues.map((issue) => (
+        <p key={`${issue.code}-${issue.message}`}>{issue.message}</p>
+      ))}
+      {artifact.editableFields.map((field) => {
+        const currentValue = fieldValues[field.path] ?? field.value;
+        return (
+          <div key={field.path}>
+            <label htmlFor={`field-${field.path}`}>{field.label}</label>
+            <textarea
+              id={`field-${field.path}`}
+              value={currentValue}
+              onChange={(event) => setFieldValues({ ...fieldValues, [field.path]: event.currentTarget.value })}
+            />
+            <button type="button" onClick={() => void runFieldSave(field, currentValue)}>
+              Save {field.label}
+            </button>
+          </div>
+        );
+      })}
+      <ArtifactImportControls
+        importPayload={importPayload}
+        importIssues={importIssues}
+        onPayloadChange={setImportPayload}
+        onImport={() => void runImport()}
+      />
+      <StageNoteControls stageNote={stageNote} onStageNoteChange={setStageNote} onSave={() => void runStageNoteSave()} />
+      <ApprovalControls
+        approval={readApprovalSummaries(stageData).find((candidate) => candidate.stage === stageId)}
+        handoffs={readHandoffSummaries(stageData)}
+        artifact={artifact}
+        stageId={stageId}
+        onApprove={() => void runApproval()}
+        onRegenerate={() => void runRegeneration()}
+      />
+    </div>
+  );
+
+  async function runFieldSave(field: EditableFieldView, value: string): Promise<void> {
+    onActionStart();
+    try {
+      await apiClient.editArtifact(projectId, { stageId, path: field.path, kind: field.kind, value });
+      onActionComplete();
+    } catch (error) {
+      onActionError(error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  async function runImport(): Promise<void> {
+    onActionStart();
+    try {
+      const result = await apiClient.importArtifacts(projectId, { source: "manual-json", artifactSet: importPayload });
+      setImportIssues(readValidationIssues(result));
+      onActionComplete();
+    } catch (error) {
+      onActionError(error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  async function runStageNoteSave(): Promise<void> {
+    onActionStart();
+    try {
+      await apiClient.editStageNote(projectId, { stageId, note: stageNote });
+      onActionComplete();
+    } catch (error) {
+      onActionError(error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  async function runApproval(): Promise<void> {
+    onActionStart();
+    try {
+      await apiClient.approveStage(projectId, {
+        stage: stageId,
+        artifactVersion: artifact?.artifactVersion ?? 1,
+        artifactHash: artifact?.artifactHash ?? "unknown",
+        approver: "local-operator"
+      });
+      onActionComplete();
+    } catch (error) {
+      onActionError(error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  async function runRegeneration(): Promise<void> {
+    onActionStart();
+    try {
+      await apiClient.requestRegeneration(projectId, { stage: stageId, requestedBy: "local-operator" });
+      onActionComplete();
+    } catch (error) {
+      onActionError(error instanceof Error ? error.message : String(error));
+    }
+  }
+}
+
+interface ArtifactImportControlsProps {
+  readonly importPayload: string;
+  readonly importIssues: readonly ValidationIssueView[];
+  readonly onPayloadChange: (value: string) => void;
+  readonly onImport: () => void;
+}
+
+function ArtifactImportControls({ importPayload, importIssues, onPayloadChange, onImport }: ArtifactImportControlsProps): ReactElement {
+  return (
+    <section aria-label="Artifact import">
+      <label htmlFor="artifact-import-json">Import artifact JSON</label>
+      <textarea id="artifact-import-json" value={importPayload} onChange={(event) => onPayloadChange(event.currentTarget.value)} />
+      <button type="button" onClick={onImport}>
+        Import artifacts
+      </button>
+      {importIssues.map((issue) => (
+        <p key={`${issue.code}-${issue.message}`}>{issue.message}</p>
+      ))}
+    </section>
+  );
+}
+
+interface StageNoteControlsProps {
+  readonly stageNote: string;
+  readonly onStageNoteChange: (value: string) => void;
+  readonly onSave: () => void;
+}
+
+function StageNoteControls({ stageNote, onStageNoteChange, onSave }: StageNoteControlsProps): ReactElement {
+  return (
+    <section aria-label="Stage notes">
+      <label htmlFor="stage-note">Stage note</label>
+      <textarea id="stage-note" value={stageNote} onChange={(event) => onStageNoteChange(event.currentTarget.value)} />
+      <button type="button" onClick={onSave}>
+        Save stage note
+      </button>
+    </section>
+  );
+}
+
+interface ApprovalControlsProps {
+  readonly approval?: ApprovalSummaryView;
+  readonly handoffs: readonly HandoffSummaryView[];
+  readonly artifact: ArtifactSummaryView;
+  readonly stageId: ReviewableArtifactStageId;
+  readonly onApprove: () => void;
+  readonly onRegenerate: () => void;
+}
+
+function ApprovalControls({ approval, handoffs, artifact, stageId, onApprove, onRegenerate }: ApprovalControlsProps): ReactElement {
+  const stageLabel = formatStageLabel(stageId);
+  return (
+    <section aria-label="Approval controls">
+      {handoffs.map((handoff) => (handoff.nextAction === undefined ? null : <p key={handoff.taskId ?? handoff.status}>{handoff.nextAction}</p>))}
+      <button type="button" disabled={approval?.canApprove !== true || artifact.readiness !== "ready"} onClick={onApprove}>
+        Approve {stageLabel}
+      </button>
+      <button type="button" disabled={approval?.canRequestRegeneration !== true} onClick={onRegenerate}>
+        Request regenerate {stageLabel}
+      </button>
+    </section>
+  );
+}
+
+interface ArtifactSummaryView {
+  readonly stageId: ReviewableArtifactStageId;
+  readonly readiness: string;
+  readonly artifactVersion?: number;
+  readonly artifactHash?: string;
+  readonly editableFields: readonly EditableFieldView[];
+  readonly validationIssues: readonly ValidationIssueView[];
+}
+
+interface EditableFieldView {
+  readonly path: string;
+  readonly kind: ShellEditableFieldDto["kind"];
+  readonly value: string;
+  readonly label: string;
+}
+
+interface ValidationIssueView {
+  readonly code: string;
+  readonly message: string;
+}
+
+interface ApprovalSummaryView {
+  readonly stage: ReviewableArtifactStageId;
+  readonly canApprove: boolean;
+  readonly canRequestRegeneration: boolean;
+}
+
+interface HandoffSummaryView {
+  readonly taskId?: string;
+  readonly status: string;
+  readonly nextAction?: string;
+}
+
+function readArtifactSummaries(value: unknown): readonly ArtifactSummaryView[] {
+  if (!isRecord(value) || !Array.isArray(value.artifacts)) {
+    return [];
+  }
+
+  return value.artifacts.filter(isArtifactSummaryView);
+}
+
+function isArtifactSummaryView(value: unknown): value is ArtifactSummaryView {
+  return (
+    isRecord(value) &&
+    isReviewableStageId(value.stageId) &&
+    typeof value.readiness === "string" &&
+    (value.artifactVersion === undefined || typeof value.artifactVersion === "number") &&
+    (value.artifactHash === undefined || typeof value.artifactHash === "string") &&
+    Array.isArray(value.editableFields) &&
+    value.editableFields.every(isEditableFieldView) &&
+    Array.isArray(value.validationIssues) &&
+    value.validationIssues.every(isValidationIssueView)
+  );
+}
+
+function isEditableFieldView(value: unknown): value is EditableFieldView {
+  return (
+    isRecord(value) &&
+    typeof value.path === "string" &&
+    typeof value.kind === "string" &&
+    typeof value.value === "string" &&
+    typeof value.label === "string"
+  );
+}
+
+function readValidationIssues(value: unknown): readonly ValidationIssueView[] {
+  if (!isRecord(value) || !Array.isArray(value.issues)) {
+    return [];
+  }
+
+  return value.issues.filter(isValidationIssueView);
+}
+
+function readApprovalSummaries(value: unknown): readonly ApprovalSummaryView[] {
+  if (!isRecord(value) || !Array.isArray(value.approvals)) {
+    return [];
+  }
+
+  return value.approvals.filter(isApprovalSummaryView);
+}
+
+function isApprovalSummaryView(value: unknown): value is ApprovalSummaryView {
+  return (
+    isRecord(value) &&
+    isReviewableStageId(value.stage) &&
+    typeof value.canApprove === "boolean" &&
+    typeof value.canRequestRegeneration === "boolean"
+  );
+}
+
+function readHandoffSummaries(value: unknown): readonly HandoffSummaryView[] {
+  if (!isRecord(value) || !Array.isArray(value.handoffs)) {
+    return [];
+  }
+
+  return value.handoffs.filter(isHandoffSummaryView);
+}
+
+function isHandoffSummaryView(value: unknown): value is HandoffSummaryView {
+  return (
+    isRecord(value) &&
+    (value.taskId === undefined || typeof value.taskId === "string") &&
+    typeof value.status === "string" &&
+    (value.nextAction === undefined || typeof value.nextAction === "string")
+  );
+}
+
+function isValidationIssueView(value: unknown): value is ValidationIssueView {
+  return isRecord(value) && typeof value.code === "string" && typeof value.message === "string";
+}
+
+function isReviewableStageId(value: unknown): value is ReviewableArtifactStageId {
+  return reviewableArtifactStageIds.includes(value as ReviewableArtifactStageId);
+}
+
+interface PlaceholderTabProps {
+  readonly stageId: PlaceholderStageId;
+  readonly stageData: unknown;
+}
+
+function PlaceholderTab({ stageId, stageData }: PlaceholderTabProps): ReactElement {
+  const placeholder = readPlaceholderSummaries(stageData).find((candidate) => candidate.stageId === stageId);
+  if (placeholder === undefined) {
+    return <p>Placeholder readiness unavailable</p>;
+  }
+
+  return (
+    <section aria-label={`${formatStageLabel(stageId)} readiness`}>
+      <p>{placeholder.readiness}</p>
+      <p>{placeholder.summary}</p>
+      {placeholder.waitingOnStage === undefined ? null : <p>Waiting on {placeholder.waitingOnStage}</p>}
+    </section>
+  );
+}
+
+interface PlaceholderSummaryView {
+  readonly stageId: PlaceholderStageId;
+  readonly readiness: string;
+  readonly summary: string;
+  readonly waitingOnStage?: ReviewableArtifactStageId;
+}
+
+function readPlaceholderSummaries(value: unknown): readonly PlaceholderSummaryView[] {
+  if (!isRecord(value) || !Array.isArray(value.placeholders)) {
+    return [];
+  }
+
+  return value.placeholders.filter(isPlaceholderSummaryView);
+}
+
+function isPlaceholderSummaryView(value: unknown): value is PlaceholderSummaryView {
+  return (
+    isRecord(value) &&
+    isPlaceholderStageId(value.stageId) &&
+    typeof value.readiness === "string" &&
+    typeof value.summary === "string" &&
+    (value.waitingOnStage === undefined || isReviewableStageId(value.waitingOnStage))
+  );
+}
+
+function isPlaceholderStageId(value: unknown): value is PlaceholderStageId {
+  return placeholderStageIds.includes(value as PlaceholderStageId);
+}
+
+function isSourceSummaryView(value: unknown): value is SourceSummaryView {
+  return (
+    isRecord(value) &&
+    typeof value.sourceId === "string" &&
+    typeof value.url === "string" &&
+    (value.title === undefined || typeof value.title === "string") &&
+    Array.isArray(value.issues) &&
+    value.issues.every(isSourceIssueView)
+  );
+}
+
+function isSourceIssueView(value: unknown): value is SourceIssueView {
+  return (
+    isRecord(value) &&
+    typeof value.code === "string" &&
+    typeof value.message === "string" &&
+    Array.isArray(value.actions) &&
+    value.actions.every((action) => typeof action === "string") &&
+    typeof value.recordedAt === "string"
+  );
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+async function loadStageData(apiClient: ShellApiClient, projectId: string, stageId: ShellStageId): Promise<unknown> {
+  if (stageId === "sources") {
+    return apiClient.readSourceIssues(projectId);
+  }
+
+  if (reviewableArtifactStageIds.includes(stageId as (typeof reviewableArtifactStageIds)[number])) {
+    return apiClient.readActiveArtifacts(projectId);
+  }
+
+  return apiClient.readReadiness(projectId);
+}

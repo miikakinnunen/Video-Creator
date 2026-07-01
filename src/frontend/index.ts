@@ -3,4 +3,6 @@
  * It will own browser application composition and API client wiring, but it
  * does not mutate project files or reimplement backend workflow decisions.
  */
-export {};
+export * from "./api-client.js";
+export * from "./app-state.js";
+export * from "./App.js";

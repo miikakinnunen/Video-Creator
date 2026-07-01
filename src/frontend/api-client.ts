@@ -1,0 +1,164 @@
+/**
+ * Typed API client for the local React operator shell.
+ * This module owns browser-to-backend route calls and JSON body construction,
+ * but it does not read project files or implement workflow domain decisions.
+ */
+import type {
+  ApproveStageRequestBody,
+  ChooseRecoveryRequestBody,
+  CreateShellProjectRequestBody,
+  EditArtifactRequestBody,
+  EditStageNoteRequestBody,
+  ImportArtifactRequestBody,
+  RequestRegenerationBody,
+  ResumeShellStageRequestBody,
+  ShellDashboardDto,
+  ShellProjectListDto,
+  ShellProviderSummaryDto,
+  UploadSourceScreenshotRequestBody
+} from "../shared/index.js";
+
+/** Transport function injected for tests or supplied by the browser runtime. */
+export type ShellFetch = (input: string, init?: RequestInit) => Promise<Response>;
+
+/** Source issue/readiness payload returned by the current source route. */
+export type ShellSourceIssuesResponse = unknown;
+
+/** Active artifact payload returned by the current artifact route. */
+export type ShellActiveArtifactsResponse = unknown;
+
+/** Generic mutation response for route-backed workflow actions. */
+export type ShellActionResponse = unknown;
+
+/** Public client contract consumed by the React app and frontend smoke tests. */
+export interface ShellApiClient {
+  /** Lists valid and invalid projects for the first-screen browser. */
+  listProjects(): Promise<ShellProjectListDto>;
+  /** Creates a project and returns the backend creation response. */
+  createProject(body: CreateShellProjectRequestBody): Promise<{ readonly project: ShellProjectListDto["projects"][number] }>;
+  /** Opens a project dashboard by project ID. */
+  openProject(projectId: string): Promise<ShellDashboardDto>;
+  /** Selects a project and returns its dashboard state. */
+  selectProject(projectId: string): Promise<ShellDashboardDto>;
+  /** Resumes a project stage, defaulting to the backend's last valid stage. */
+  resumeProject(projectId: string, body: ResumeShellStageRequestBody): Promise<{ readonly projectId: string; readonly stageId: string }>;
+  /** Reads provider configuration state for dashboard display. */
+  readProviders(): Promise<ShellProviderSummaryDto>;
+  /** Reads stage readiness badges for the selected project. */
+  readReadiness(projectId: string): Promise<unknown>;
+  /** Reads source issue cards for the Sources tab. */
+  readSourceIssues(projectId: string): Promise<ShellSourceIssuesResponse>;
+  /** Retries one source issue. */
+  retrySource(projectId: string, sourceId: string): Promise<ShellActionResponse>;
+  /** Removes one source from active workflow state. */
+  removeSource(projectId: string, sourceId: string): Promise<ShellActionResponse>;
+  /** Attaches pasted source text as a fallback. */
+  pasteSourceText(projectId: string, sourceId: string, text: string): Promise<ShellActionResponse>;
+  /** Attaches screenshot metadata as a fallback. */
+  uploadSourceScreenshot(projectId: string, sourceId: string, body: UploadSourceScreenshotRequestBody): Promise<ShellActionResponse>;
+  /** Continues after accepting a source warning. */
+  continueSourceWithWarning(projectId: string, sourceId: string, note?: string): Promise<ShellActionResponse>;
+  /** Reads the active artifact set for artifact-backed tabs. */
+  readActiveArtifacts(projectId: string): Promise<ShellActiveArtifactsResponse>;
+  /** Imports a handoff or manual JSON artifact set. */
+  importArtifacts(projectId: string, body: ImportArtifactRequestBody): Promise<ShellActionResponse>;
+  /** Edits one artifact field through the backend route. */
+  editArtifact(projectId: string, body: EditArtifactRequestBody): Promise<ShellActionResponse>;
+  /** Edits a stage note through the shell route. */
+  editStageNote(projectId: string, body: EditStageNoteRequestBody): Promise<ShellActionResponse>;
+  /** Approves a reviewable stage. */
+  approveStage(projectId: string, body: ApproveStageRequestBody): Promise<ShellActionResponse>;
+  /** Requests regeneration for a reviewable stage. */
+  requestRegeneration(projectId: string, body: RequestRegenerationBody): Promise<ShellActionResponse>;
+  /** Sends one guided recovery choice to the backend. */
+  chooseRecovery(projectId: string, body: ChooseRecoveryRequestBody): Promise<ShellActionResponse>;
+}
+
+/** Options for constructing the browser API client. */
+export interface ShellApiClientOptions {
+  /** Backend origin or relative prefix used before every `/api/*` route. */
+  readonly baseUrl?: string;
+  /** Fetch implementation, injected in tests and defaulting to `globalThis.fetch`. */
+  readonly fetch?: ShellFetch;
+}
+
+/**
+ * Creates a typed local-shell API client.
+ *
+ * @param options - Optional base URL and fetch dependency.
+ * @returns Client methods for every route consumed by the frontend shell.
+ */
+export function createShellApiClient(options: ShellApiClientOptions = {}): ShellApiClient {
+  const baseUrl = options.baseUrl ?? "";
+  const fetchImpl = options.fetch ?? globalThis.fetch.bind(globalThis);
+
+  return {
+    listProjects: () => request(fetchImpl, baseUrl, "/api/projects"),
+    createProject: (body) => request(fetchImpl, baseUrl, "/api/projects", { method: "POST", body }),
+    openProject: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}`),
+    selectProject: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/select`, { method: "POST" }),
+    resumeProject: (projectId, body) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/resume`, { method: "POST", body }),
+    readProviders: () => request(fetchImpl, baseUrl, "/api/providers"),
+    readReadiness: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/readiness`),
+    readSourceIssues: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/sources/issues`),
+    retrySource: (projectId, sourceId) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/sources/${encodeURIComponent(sourceId)}/retry`, {
+        method: "POST"
+      }),
+    removeSource: (projectId, sourceId) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/sources/${encodeURIComponent(sourceId)}/remove`, {
+        method: "POST"
+      }),
+    pasteSourceText: (projectId, sourceId, text) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/sources/${encodeURIComponent(sourceId)}/paste-text`, {
+        method: "POST",
+        body: { sourceId, text }
+      }),
+    uploadSourceScreenshot: (projectId, sourceId, body) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/sources/${encodeURIComponent(sourceId)}/upload-screenshot`, {
+        method: "POST",
+        body
+      }),
+    continueSourceWithWarning: (projectId, sourceId, note) =>
+      request(
+        fetchImpl,
+        baseUrl,
+        `/api/projects/${encodeURIComponent(projectId)}/sources/${encodeURIComponent(sourceId)}/continue-with-warning`,
+        { method: "POST", body: { sourceId, action: "continue-without-source", note } }
+      ),
+    readActiveArtifacts: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/artifacts/active`),
+    importArtifacts: (projectId, body) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/artifacts/import`, { method: "POST", body }),
+    editArtifact: (projectId, body) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/artifacts/edit`, { method: "POST", body }),
+    editStageNote: (projectId, body) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/artifacts/stage-note`, { method: "POST", body }),
+    approveStage: (projectId, body) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/approvals`, { method: "POST", body }),
+    requestRegeneration: (projectId, body) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/regenerate`, { method: "POST", body }),
+    chooseRecovery: (projectId, body) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/recovery`, { method: "POST", body })
+  };
+}
+
+interface RequestOptions {
+  readonly method?: "GET" | "POST";
+  readonly body?: unknown;
+}
+
+async function request<T>(fetchImpl: ShellFetch, baseUrl: string, route: string, options: RequestOptions = {}): Promise<T> {
+  const response = await fetchImpl(`${baseUrl}${route}`, {
+    method: options.method ?? "GET",
+    headers: options.body === undefined ? undefined : { "content-type": "application/json" },
+    body: options.body === undefined ? undefined : JSON.stringify(options.body)
+  });
+
+  const payload = (await response.json()) as T;
+  if (!response.ok) {
+    throw new Error(`Shell API ${route} failed with ${response.status}: ${JSON.stringify(payload)}`);
+  }
+
+  return payload;
+}

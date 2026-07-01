@@ -1,0 +1,585 @@
+/**
+ * Frontend workflow smoke tests for the local operator shell.
+ * These tests exercise the React app through user-visible behavior with an
+ * injected API client; they do not inspect component internals or project files.
+ */
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { App } from "../../src/frontend/App.js";
+import type { ShellApiClient } from "../../src/frontend/api-client.js";
+
+function createApiClient(overrides: Partial<ShellApiClient> = {}): ShellApiClient {
+  return {
+    async listProjects() {
+      return {
+        projects: [
+          {
+            projectId: "project-1",
+            folderName: "project-one",
+            title: "Project One",
+            source: { kind: "topic", value: "climate funding" },
+            updatedAt: "2026-06-30T12:01:00.000Z",
+            lastValidStage: "research_brief",
+            stages: [
+              { stageId: "sources", status: "completed" },
+              { stageId: "research_brief", status: "in-progress" },
+              { stageId: "script", status: "ready" },
+              { stageId: "storyboard", status: "ready" },
+              { stageId: "narration_subtitles", status: "ready" },
+              { stageId: "render", status: "ready" },
+              { stageId: "outputs", status: "ready" }
+            ]
+          }
+        ],
+        invalidProjects: []
+      };
+    },
+    async createProject() {
+      throw new Error("createProject was not expected.");
+    },
+    async openProject() {
+      throw new Error("openProject was not expected.");
+    },
+    async selectProject() {
+      throw new Error("selectProject was not expected.");
+    },
+    async resumeProject() {
+      throw new Error("resumeProject was not expected.");
+    },
+    async readProviders() {
+      throw new Error("readProviders was not expected.");
+    },
+    async readReadiness() {
+      return { readiness: [] };
+    },
+    async readSourceIssues() {
+      return { status: "ready", readiness: { ready: [], failed: [] } };
+    },
+    async retrySource() {
+      throw new Error("retrySource was not expected.");
+    },
+    async removeSource() {
+      throw new Error("removeSource was not expected.");
+    },
+    async pasteSourceText() {
+      throw new Error("pasteSourceText was not expected.");
+    },
+    async uploadSourceScreenshot() {
+      throw new Error("uploadSourceScreenshot was not expected.");
+    },
+    async continueSourceWithWarning() {
+      throw new Error("continueSourceWithWarning was not expected.");
+    },
+    async readActiveArtifacts() {
+      return { status: "not-found" };
+    },
+    async importArtifacts() {
+      throw new Error("importArtifacts was not expected.");
+    },
+    async editArtifact() {
+      throw new Error("editArtifact was not expected.");
+    },
+    async editStageNote() {
+      throw new Error("editStageNote was not expected.");
+    },
+    async approveStage() {
+      throw new Error("approveStage was not expected.");
+    },
+    async requestRegeneration() {
+      throw new Error("requestRegeneration was not expected.");
+    },
+    async chooseRecovery() {
+      throw new Error("chooseRecovery was not expected.");
+    },
+    ...overrides
+  };
+}
+
+describe("App", () => {
+  it("opens to a project browser populated from the injected API client", async () => {
+    render(<App apiClient={createApiClient()} />);
+
+    expect(await screen.findByRole("heading", { name: "Projects" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Project One" })).toBeTruthy();
+    expect(screen.getByText("research_brief")).toBeTruthy();
+  });
+
+  it("supports empty, validation, create, select, and reopen project browser states", async () => {
+    const createProject = vi.fn(async () => ({
+      project: {
+        projectId: "project-2",
+        folderName: "project-two",
+        title: "New Project",
+        source: { kind: "topic" as const, value: "New Project" },
+        updatedAt: "2026-06-30T12:03:00.000Z",
+        lastValidStage: null,
+        stages: []
+      }
+    }));
+    const openProject = vi.fn(async () => ({
+      project: {
+        projectId: "project-2",
+        folderName: "project-two",
+        title: "New Project",
+        source: { kind: "topic" as const, value: "New Project" },
+        updatedAt: "2026-06-30T12:03:00.000Z",
+        lastValidStage: null,
+        stages: []
+      },
+      selectedStage: "sources" as const,
+      providers: { selections: {}, providers: [] },
+      readiness: []
+    }));
+
+    render(
+      <App
+        apiClient={createApiClient({
+          async listProjects() {
+            return { projects: [], invalidProjects: [] };
+          },
+          createProject,
+          openProject,
+          selectProject: openProject
+        })}
+      />
+    );
+
+    expect(await screen.findByText("No projects yet")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Create project" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Enter a topic or query.");
+
+    fireEvent.change(screen.getByLabelText("Project topic or recent-news query"), { target: { value: "New Project" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create project" }));
+    expect(createProject).toHaveBeenCalledWith({ source: { kind: "topic", value: "New Project" } });
+    expect(await screen.findByRole("heading", { name: "New Project" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Projects" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reopen New Project" }));
+    await waitFor(() => expect(openProject).toHaveBeenCalledWith("project-2"));
+  });
+
+  it("renders a dashboard frame with project identity providers recovery and stage tabs", async () => {
+    render(
+      <App
+        apiClient={createApiClient({
+          async openProject() {
+            return {
+              project: {
+                projectId: "project-1",
+                folderName: "project-one",
+                title: "Project One",
+                source: { kind: "topic", value: "climate funding" },
+                updatedAt: "2026-06-30T12:01:00.000Z",
+                lastValidStage: "script",
+                stages: [
+                  { stageId: "sources", status: "completed" },
+                  { stageId: "research_brief", status: "completed" },
+                  { stageId: "script", status: "in-progress" },
+                  { stageId: "storyboard", status: "ready" },
+                  { stageId: "narration_subtitles", status: "ready" },
+                  { stageId: "render", status: "ready" },
+                  { stageId: "outputs", status: "ready" }
+                ]
+              },
+              selectedStage: "script",
+              providers: {
+                selections: { discovery: "brave-search" },
+                providers: [
+                  {
+                    stage: "discovery",
+                    providerId: "brave-search",
+                    configured: false,
+                    requiredSettings: [{ settingName: "BRAVE_API_KEY", present: false, secret: true }],
+                    issues: [{ code: "missing-configuration", field: "BRAVE_API_KEY", message: "Missing Brave key." }]
+                  }
+                ]
+              },
+              readiness: [],
+              recovery: {
+                kind: "external-change",
+                message: "Project metadata changed on disk.",
+                choices: ["reload-project"],
+                stageId: "script"
+              }
+            };
+          }
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+
+    expect(await screen.findByRole("heading", { name: "Project One" })).toBeTruthy();
+    expect(screen.getByText("brave-search")).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toContain("Project metadata changed on disk.");
+    expect(screen.getByRole("tab", { name: "Script" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("tab", { name: "Sources" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Outputs" })).toBeTruthy();
+  });
+
+  it("opens the backend resume stage and clears stale dashboard state when switching projects", async () => {
+    const openProject = vi.fn(async (projectId: string) =>
+      projectId === "project-1"
+        ? {
+            project: {
+              projectId: "project-1",
+              folderName: "project-one",
+              title: "Project One",
+              source: { kind: "topic" as const, value: "climate funding" },
+              updatedAt: "2026-06-30T12:01:00.000Z",
+              lastValidStage: "storyboard" as const,
+              stages: []
+            },
+            selectedStage: "storyboard" as const,
+            providers: { selections: {}, providers: [] },
+            readiness: [],
+            recovery: { kind: "stale-stage" as const, message: "Script changed.", choices: ["reload-project" as const], stageId: "storyboard" as const }
+          }
+        : {
+            project: {
+              projectId: "project-2",
+              folderName: "project-two",
+              title: "Project Two",
+              source: { kind: "topic" as const, value: "housing" },
+              updatedAt: "2026-06-30T12:04:00.000Z",
+              lastValidStage: "sources" as const,
+              stages: []
+            },
+            selectedStage: "sources" as const,
+            providers: { selections: {}, providers: [] },
+            readiness: []
+          }
+    );
+
+    render(
+      <App
+        apiClient={createApiClient({
+          async listProjects() {
+            return {
+              projects: [
+                {
+                  projectId: "project-1",
+                  folderName: "project-one",
+                  title: "Project One",
+                  source: { kind: "topic", value: "climate funding" },
+                  updatedAt: "2026-06-30T12:01:00.000Z",
+                  lastValidStage: "storyboard",
+                  stages: []
+                },
+                {
+                  projectId: "project-2",
+                  folderName: "project-two",
+                  title: "Project Two",
+                  source: { kind: "topic", value: "housing" },
+                  updatedAt: "2026-06-30T12:04:00.000Z",
+                  lastValidStage: "sources",
+                  stages: []
+                }
+              ],
+              invalidProjects: []
+            };
+          },
+          openProject
+        })}
+      />
+    );
+
+    expect(await screen.findByText("Resume Storyboard")).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    expect(await screen.findByRole("heading", { name: "Project One" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Storyboard" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("alert").textContent).toContain("Script changed.");
+
+    fireEvent.click(screen.getByRole("button", { name: "Projects" }));
+    fireEvent.click(screen.getByRole("button", { name: "Project Two" }));
+    expect(await screen.findByRole("heading", { name: "Project Two" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Sources" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.queryByText("Script changed.")).toBeNull();
+  });
+
+  it("loads selected stage data, disables refresh while pending, and shows route errors", async () => {
+    let rejectSourceRead: ((error: Error) => void) | undefined;
+    const readSourceIssues = vi.fn(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectSourceRead = reject;
+        })
+    );
+
+    render(
+      <App
+        apiClient={createApiClient({
+          async openProject() {
+            return {
+              project: {
+                projectId: "project-1",
+                folderName: "project-one",
+                title: "Project One",
+                source: { kind: "topic", value: "climate funding" },
+                updatedAt: "2026-06-30T12:01:00.000Z",
+                lastValidStage: "sources",
+                stages: []
+              },
+              selectedStage: "sources",
+              providers: { selections: {}, providers: [] },
+              readiness: []
+            };
+          },
+          readSourceIssues
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    const refreshButton = (await screen.findByRole("button", { name: "Refresh Sources" })) as HTMLButtonElement;
+    await waitFor(() => expect(refreshButton.disabled).toBe(true));
+    expect(screen.getByRole("status").textContent).toBe("Loading Sources");
+
+    rejectSourceRead?.(new Error("source route failed"));
+
+    expect((await screen.findByRole("alert")).textContent).toContain("source route failed");
+    expect(readSourceIssues).toHaveBeenCalledWith("project-1");
+  });
+
+  it("renders source issue cards and calls route-backed recovery actions", async () => {
+    const retrySource = vi.fn(async () => ({ status: "retried" }));
+
+    render(
+      <App
+        apiClient={createApiClient({
+          async openProject() {
+            return {
+              project: {
+                projectId: "project-1",
+                folderName: "project-one",
+                title: "Project One",
+                source: { kind: "topic", value: "climate funding" },
+                updatedAt: "2026-06-30T12:01:00.000Z",
+                lastValidStage: "sources",
+                stages: []
+              },
+              selectedStage: "sources",
+              providers: { selections: {}, providers: [] },
+              readiness: []
+            };
+          },
+          async readSourceIssues() {
+            return {
+              sources: [
+                {
+                  sourceId: "source-1",
+                  url: "https://example.com/story",
+                  title: "Example Story",
+                  status: "failed",
+                  issues: [
+                    {
+                      code: "failed",
+                      message: "Readable text could not be captured.",
+                      actions: ["retry", "remove", "paste-text", "attach-screenshot", "continue-without-source"],
+                      recordedAt: "2026-06-30T12:00:00.000Z"
+                    }
+                  ]
+                }
+              ]
+            };
+          },
+          retrySource
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    expect(await screen.findByRole("heading", { name: "Example Story" })).toBeTruthy();
+    expect(screen.getByText("Readable text could not be captured.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Retry source" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Remove source" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Paste text" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Upload screenshot" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Continue with warning" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry source" }));
+    await waitFor(() => expect(retrySource).toHaveBeenCalledWith("project-1", "source-1"));
+  });
+
+  it("renders artifact fields validation import and stage note controls", async () => {
+    const editArtifact = vi.fn(async () => ({ status: "edited" }));
+    const importArtifacts = vi.fn(async () => ({
+      status: "invalid",
+      issues: [{ code: "invalid-json", message: "Artifact JSON is invalid." }]
+    }));
+    const editStageNote = vi.fn(async () => ({ status: "updated" }));
+
+    render(
+      <App
+        apiClient={createApiClient({
+          async openProject() {
+            return {
+              project: {
+                projectId: "project-1",
+                folderName: "project-one",
+                title: "Project One",
+                source: { kind: "topic", value: "climate funding" },
+                updatedAt: "2026-06-30T12:01:00.000Z",
+                lastValidStage: "script",
+                stages: []
+              },
+              selectedStage: "script",
+              providers: { selections: {}, providers: [] },
+              readiness: []
+            };
+          },
+          async readActiveArtifacts() {
+            return {
+              artifacts: [
+                {
+                  stageId: "script",
+                  artifactKind: "script",
+                  artifactId: "artifact-1",
+                  readiness: "ready",
+                  editableFields: [{ path: "script.hook", kind: "script_section_text", value: "Original hook", label: "Hook" }],
+                  validationIssues: [{ code: "needs-citation", message: "Add citation to the hook." }]
+                }
+              ]
+            };
+          },
+          editArtifact,
+          importArtifacts,
+          editStageNote
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    expect(await screen.findByDisplayValue("Original hook")).toBeTruthy();
+    expect(screen.getByText("Add citation to the hook.")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Hook"), { target: { value: "Updated hook" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save Hook" }));
+    await waitFor(() =>
+      expect(editArtifact).toHaveBeenCalledWith("project-1", {
+        stageId: "script",
+        path: "script.hook",
+        kind: "script_section_text",
+        value: "Updated hook"
+      })
+    );
+
+    fireEvent.change(screen.getByLabelText("Import artifact JSON"), { target: { value: "{bad json" } });
+    fireEvent.click(screen.getByRole("button", { name: "Import artifacts" }));
+    await waitFor(() => expect(importArtifacts).toHaveBeenCalled());
+    expect(await screen.findByText("Artifact JSON is invalid.")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Stage note"), { target: { value: "Needs a tighter ending." } });
+    fireEvent.click(screen.getByRole("button", { name: "Save stage note" }));
+    await waitFor(() => expect(editStageNote).toHaveBeenCalledWith("project-1", { stageId: "script", note: "Needs a tighter ending." }));
+  });
+
+  it("renders approval and regeneration controls from artifact workflow state", async () => {
+    const approveStage = vi.fn(async () => ({ status: "approved" }));
+    const requestRegeneration = vi.fn(async () => ({ status: "requested" }));
+
+    render(
+      <App
+        apiClient={createApiClient({
+          async openProject() {
+            return {
+              project: {
+                projectId: "project-1",
+                folderName: "project-one",
+                title: "Project One",
+                source: { kind: "topic", value: "climate funding" },
+                updatedAt: "2026-06-30T12:01:00.000Z",
+                lastValidStage: "script",
+                stages: []
+              },
+              selectedStage: "script",
+              providers: { selections: {}, providers: [] },
+              readiness: []
+            };
+          },
+          async readActiveArtifacts() {
+            return {
+              artifacts: [
+                {
+                  stageId: "script",
+                  artifactKind: "script",
+                  artifactId: "artifact-1",
+                  artifactVersion: 3,
+                  artifactHash: "hash-3",
+                  readiness: "ready",
+                  editableFields: [],
+                  validationIssues: []
+                }
+              ],
+              approvals: [{ stage: "script", status: "missing", canApprove: true, canRequestRegeneration: true, issues: [] }],
+              handoffs: [{ taskId: "task-1", status: "pending", nextAction: "Wait for agent output." }]
+            };
+          },
+          approveStage,
+          requestRegeneration
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    expect(await screen.findByText("Wait for agent output.")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Approve Script" }));
+    await waitFor(() =>
+      expect(approveStage).toHaveBeenCalledWith("project-1", {
+        stage: "script",
+        artifactVersion: 3,
+        artifactHash: "hash-3",
+        approver: "local-operator"
+      })
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Request regenerate Script" }));
+    await waitFor(() => expect(requestRegeneration).toHaveBeenCalledWith("project-1", { stage: "script", requestedBy: "local-operator" }));
+  });
+
+  it("renders media pipeline tabs as backend-backed readiness placeholders", async () => {
+    render(
+      <App
+        apiClient={createApiClient({
+          async openProject() {
+            return {
+              project: {
+                projectId: "project-1",
+                folderName: "project-one",
+                title: "Project One",
+                source: { kind: "topic", value: "climate funding" },
+                updatedAt: "2026-06-30T12:01:00.000Z",
+                lastValidStage: "render",
+                stages: []
+              },
+              selectedStage: "render",
+              providers: { selections: {}, providers: [] },
+              readiness: []
+            };
+          },
+          async readReadiness() {
+            return {
+              placeholders: [
+                {
+                  stageId: "render",
+                  readiness: "preflight-unavailable",
+                  summary: "Rendering is unavailable in the local shell slice.",
+                  waitingOnStage: "storyboard"
+                }
+              ]
+            };
+          }
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+
+    expect(await screen.findByText("preflight-unavailable")).toBeTruthy();
+    expect(screen.getByText("Rendering is unavailable in the local shell slice.")).toBeTruthy();
+    expect(screen.getByText("Waiting on storyboard")).toBeTruthy();
+  });
+});
