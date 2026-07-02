@@ -57,6 +57,13 @@ export {
   scriptSectionKinds
 } from "./artifacts/index.js";
 export { hashAssetRegistry, serializeAssetRegistry, validateAssetRegistry } from "./assets/asset-registry.js";
+export { hashNarrationState, serializeNarrationState, validateNarrationState } from "./narration/narration-state.js";
+export { createLocalTtsProvider } from "./narration/local-tts-provider.js";
+export {
+  createDefaultNarrationProviderFactory,
+  createNarrationSubtitleService
+} from "./narration/narration-subtitle-service.js";
+export { generateSubtitleCues, serializeSrt, serializeVtt } from "./narration/subtitle-export.js";
 export { createAssetRightsRegistryService } from "./assets/asset-rights-registry-service.js";
 export {
   approvalStatuses,
@@ -66,6 +73,14 @@ export {
   rightsStatuses,
   warningCodes
 } from "./assets/index.js";
+export {
+  narrationGenerationStatuses,
+  narrationReadinessStatuses,
+  narrationSchemaVersion,
+  narrationTimingQualities,
+  narrationValidationIssueCodes,
+  subtitleExportFormats
+} from "./narration/index.js";
 export { createProviderConfigurationService } from "./providers/provider-configuration-service.js";
 export { createProviderRegistry } from "./providers/provider-registry.js";
 export { createSourceDiscoveryCaptureService } from "./sources/source-discovery-capture-service.js";
@@ -223,6 +238,18 @@ export type {
   AssetRegistryValidationSuccess
 } from "./assets/asset-registry.js";
 export type {
+  NarrationStateValidationFailure,
+  NarrationStateValidationResult,
+  NarrationStateValidationSuccess
+} from "./narration/index.js";
+export type {
+  TtsFailedSegmentResult,
+  TtsGeneratedSegmentResult,
+  TtsProviderAdapter,
+  TtsProviderSegmentInput,
+  TtsProviderSegmentResult
+} from "./narration/local-tts-provider.js";
+export type {
   AssetAttributionRead,
   AssetFileReferenceChecker,
   AssetFileReferenceCheckInput,
@@ -260,6 +287,46 @@ export type {
   UsageCheckResult,
   WarningCode
 } from "./assets/index.js";
+export type {
+  NarrationGenerationStatus,
+  NarrationReadinessResult,
+  NarrationReadinessStatus,
+  NarrationRenderPreflightIssue,
+  NarrationScriptApprovalMetadata,
+  NarrationSegmentPreview,
+  NarrationSegmentState,
+  NarrationStateFile,
+  NarrationStateVersion,
+  NarrationTimingQuality,
+  NarrationValidationIssue,
+  NarrationValidationIssueCode,
+  NarrationWarning,
+  SubtitleCue,
+  SubtitleExportFormat,
+  SubtitleExportRecord
+} from "./narration/index.js";
+export type {
+  ExportSubtitlesResult,
+  GenerateNarrationInput,
+  GenerateNarrationResult,
+  GenerateNarrationSegmentInput,
+  GenerateSubtitleTimingResult,
+  NarrationApprovalReader,
+  NarrationProjectInput,
+  NarrationProviderFactory,
+  NarrationProviderSelection,
+  NarrationRenderPreflightResult,
+  NarrationScriptReader,
+  NarrationSubtitleService,
+  NarrationSubtitleServiceDependencies,
+  ProviderUnavailableResult,
+  ReadApprovedScriptResult,
+  ReadApprovedScriptSuccess,
+  ReadApprovedScriptUnavailable,
+  ReadCurrentScriptApprovalResult,
+  ReadNarrationPreviewResult,
+  ReadScriptApprovalResult
+} from "./narration/narration-subtitle-service.js";
 export type { LoadProjectManifestResult, LoadedManifestVersion } from "./workspace/project-loader.js";
 export type { ProjectManifest, ProjectStage, ArtifactReference, ApprovalReference } from "./schemas/manifest.js";
 export type {

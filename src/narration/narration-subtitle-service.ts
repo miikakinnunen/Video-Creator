@@ -1,0 +1,1040 @@
+/**
+ * Owns the public narration/subtitle service boundary. It coordinates script
+ * approval reads, provider execution, project-local narration persistence,
+ * artifact registration, and readiness reads, but it does not own approval
+ * workflow state, script artifact persistence, or provider selection storage.
+ */
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+
+import type { ApprovalRecord } from "../approvals/index.js";
+import type { ArtifactApprovalMetadata, ScriptArtifact, ScriptSection } from "../artifacts/index.js";
+import type { ProviderId } from "../providers/provider-registry.js";
+import type { WorkspaceService } from "../workspace/workspace-service.js";
+import { createLocalTtsProvider, type TtsProviderAdapter, type TtsProviderSegmentResult } from "./local-tts-provider.js";
+import { hashNarrationState, serializeNarrationState, validateNarrationState } from "./narration-state.js";
+import { generateSubtitleCues, serializeSrt, serializeVtt } from "./subtitle-export.js";
+import type {
+  NarrationReadinessResult,
+  NarrationScriptApprovalMetadata,
+  NarrationSegmentPreview,
+  NarrationSegmentState,
+  NarrationStateFile,
+  NarrationValidationIssue,
+  NarrationWarning,
+  SubtitleCue,
+  SubtitleExportRecord
+} from "./index.js";
+
+/** Stable capability name exposed by the narration service. */
+export const narrationCapability = "narration-subtitle-pipeline";
+
+/** Project-relative path for the active persisted narration state bundle. */
+export const narrationActivePath = "artifacts/narration/active.json";
+
+/** Project-relative directory for generated narration audio artifacts. */
+export const narrationAudioDirectory = "artifacts/narration/audio";
+
+/** Project-relative path for SRT subtitle exports. */
+export const narrationSrtExportPath = "artifacts/narration/subtitles.srt";
+
+/** Project-relative path for VTT subtitle exports. */
+export const narrationVttExportPath = "artifacts/narration/subtitles.vtt";
+
+/** Project-relative directory for previous valid narration state versions. */
+export const narrationVersionsDirectory = "artifacts/narration/versions";
+
+/** Stable workspace artifact ID used for the active narration state bundle. */
+export const narrationStateArtifactId = "narration-state";
+
+/** Stable workflow stage ID owned by narration/subtitle preparation. */
+export const narrationStageId = "narration_subtitles";
+
+/** Boundary that reads the active approved script without exposing artifact file layout. */
+export interface NarrationScriptReader {
+  /**
+   * Reads the active script artifact and current metadata for narration generation.
+   *
+   * @param input - Project identity to inspect.
+   * @returns Script and metadata, unavailable state, or invalid script state.
+   */
+  readApprovedScript(input: NarrationProjectInput): Promise<ReadApprovedScriptResult>;
+}
+
+/** Boundary that reads script approval state without coupling to approval file layout. */
+export interface NarrationApprovalReader {
+  /**
+   * Reads current script approval freshness for narration generation.
+   *
+   * @param input - Project identity to inspect.
+   * @returns Current or recovery-oriented script approval state.
+   */
+  readScriptApproval(input: NarrationProjectInput): Promise<ReadScriptApprovalResult>;
+}
+
+/** Boundary that resolves the selected TTS provider ID. */
+export interface NarrationProviderSelection {
+  /**
+   * Loads the selected TTS provider for narration generation.
+   *
+   * @returns Provider ID selected for the tts stage.
+   */
+  loadTtsProviderId(): Promise<ProviderId>;
+}
+
+/** Boundary that constructs TTS provider adapters. */
+export interface NarrationProviderFactory {
+  /**
+   * Creates a provider adapter for the selected provider.
+   *
+   * @param providerId - Selected TTS provider identifier.
+   * @returns Provider adapter or unavailable result.
+   */
+  create(providerId: ProviderId): Promise<TtsProviderAdapter | ProviderUnavailableResult>;
+}
+
+/** Dependencies injected into the narration service for deterministic operation. */
+export interface NarrationSubtitleServiceDependencies {
+  /** Supplies stable version identifiers. */
+  readonly createId: () => string;
+  /** Supplies ISO timestamps for persisted narration state. */
+  readonly now: () => string;
+  /** Workspace boundary that owns project loading, artifact registration, and stage updates. */
+  readonly workspace: Pick<WorkspaceService, "capability"> & Partial<WorkspaceService>;
+  /** Script boundary used to read approved script sections and metadata. */
+  readonly scriptReader: NarrationScriptReader;
+  /** Approval boundary used to ensure narration is generated only from current script approval. */
+  readonly approvalReader: NarrationApprovalReader;
+  /** Provider selection boundary for the tts stage. */
+  readonly providerSelection: NarrationProviderSelection;
+  /** Provider adapter factory for selected TTS provider IDs. */
+  readonly providerFactory: NarrationProviderFactory;
+}
+
+/** Input used by narration operations that target one project. */
+export interface NarrationProjectInput {
+  /** Stable project identifier to operate on. */
+  readonly projectId: string;
+}
+
+/** Input accepted for full-project narration generation. */
+export type GenerateNarrationInput = NarrationProjectInput;
+
+/** Input accepted for single-segment generation or regeneration. */
+export interface GenerateNarrationSegmentInput extends NarrationProjectInput {
+  /** Stable script segment identifier to generate. */
+  readonly segmentId: string;
+}
+
+/** Current script read successfully for narration generation. */
+export interface ReadApprovedScriptSuccess {
+  /** Discriminant indicating script state was read. */
+  readonly status: "read";
+  /** Active script artifact containing ordered script sections. */
+  readonly script: ScriptArtifact;
+  /** Current script artifact version/hash metadata. */
+  readonly metadata: ArtifactApprovalMetadata;
+}
+
+/** Script state could not be supplied to narration. */
+export interface ReadApprovedScriptUnavailable {
+  /** Discriminant indicating the script cannot currently be read. */
+  readonly status: "unavailable";
+  /** Safe diagnostic reason. */
+  readonly reason: "not-found" | "invalid";
+  /** Structured issues explaining invalid script state, when available. */
+  readonly issues?: readonly NarrationValidationIssue[];
+}
+
+/** Result returned by the injected script reader. */
+export type ReadApprovedScriptResult = ReadApprovedScriptSuccess | ReadApprovedScriptUnavailable;
+
+/** Current script approval read successfully. */
+export interface ReadCurrentScriptApprovalResult {
+  /** Discriminant indicating current approval is available. */
+  readonly status: "current";
+  /** Current script approval record. */
+  readonly approval: ApprovalRecord;
+}
+
+/** Non-current script approval states that block narration generation. */
+export type ReadScriptApprovalResult =
+  | ReadCurrentScriptApprovalResult
+  | {
+      /** Discriminant indicating no approval has been recorded. */
+      readonly status: "missing";
+      /** Approval stage that is missing. */
+      readonly stage: "script";
+    }
+  | {
+      /** Discriminant indicating approval no longer matches current script metadata. */
+      readonly status: "stale" | "invalidated" | "superseded";
+      /** Approval stage that is non-current. */
+      readonly stage: "script";
+      /** Existing approval record, when available. */
+      readonly approval?: ApprovalRecord;
+    };
+
+/** Provider unavailable result returned by the provider factory boundary. */
+export interface ProviderUnavailableResult {
+  /** Discriminant indicating provider adapter construction failed. */
+  readonly status: "unavailable";
+  /** Selected provider that could not be constructed. */
+  readonly providerId: ProviderId;
+  /** Safe remediation message for callers. */
+  readonly message: string;
+}
+
+/** Result returned after full-project narration generation. */
+export type GenerateNarrationResult =
+  | {
+      /** Discriminant indicating narration state was generated and persisted. */
+      readonly status: "generated";
+      /** Persisted active narration state. */
+      readonly state: NarrationStateFile;
+    }
+  | {
+      /** Discriminant indicating generation was blocked before mutation. */
+      readonly status: "blocked";
+      /** Structured recovery issues. */
+      readonly issues: readonly NarrationValidationIssue[];
+    };
+
+/** Result returned when reading segment preview state. */
+export type ReadNarrationPreviewResult =
+  | {
+      /** Discriminant indicating preview state is available. */
+      readonly status: "ready";
+      /** Segment preview rows in approved script order. */
+      readonly segments: readonly NarrationSegmentPreview[];
+      /** State-level warnings. */
+      readonly warnings: readonly NarrationWarning[];
+    }
+  | {
+      /** Discriminant indicating preview state is not available. */
+      readonly status: "blocked";
+      /** Structured recovery issues. */
+      readonly issues: readonly NarrationValidationIssue[];
+    };
+
+/** Result returned after subtitle timing generation. */
+export type GenerateSubtitleTimingResult =
+  | {
+      /** Discriminant indicating cues were generated and persisted. */
+      readonly status: "generated";
+      /** Generated subtitle cues. */
+      readonly cues: readonly SubtitleCue[];
+    }
+  | {
+      /** Discriminant indicating timing generation was blocked. */
+      readonly status: "blocked";
+      /** Structured recovery issues. */
+      readonly issues: readonly NarrationValidationIssue[];
+    };
+
+/** Result returned after subtitle export. */
+export type ExportSubtitlesResult =
+  | {
+      /** Discriminant indicating subtitle files were written and registered. */
+      readonly status: "exported";
+      /** Export records for written subtitle files. */
+      readonly exports: readonly SubtitleExportRecord[];
+    }
+  | {
+      /** Discriminant indicating export was blocked. */
+      readonly status: "blocked";
+      /** Structured recovery issues. */
+      readonly issues: readonly NarrationValidationIssue[];
+    };
+
+/** Result returned by render preflight checks. */
+export interface NarrationRenderPreflightResult {
+  /** Whether narration/subtitle inputs are ready for future render composition. */
+  readonly status: "ready" | "blocked";
+  /** Blocking narration/subtitle preflight issues. */
+  readonly issues: readonly NarrationValidationIssue[];
+}
+
+/** Public narration/subtitle service interface. */
+export interface NarrationSubtitleService {
+  /** Capability name exposed for diagnostics and integration smoke tests. */
+  readonly capability: typeof narrationCapability;
+  /** Injected dependency bundle retained for deterministic tests and adapters. */
+  readonly dependencies: NarrationSubtitleServiceDependencies;
+  /**
+   * Generates narration for every approved script segment.
+   *
+   * @param input - Project identity to generate narration for.
+   * @returns Generated state or structured recovery issues.
+   */
+  generateNarration(input: GenerateNarrationInput): Promise<GenerateNarrationResult>;
+  /**
+   * Generates or regenerates one approved script segment.
+   *
+   * @param input - Project and segment identity to generate.
+   * @returns Generated state or structured recovery issues.
+   */
+  generateSegment(input: GenerateNarrationSegmentInput): Promise<GenerateNarrationResult>;
+  /**
+   * Reads segment preview rows without exposing narration file layout.
+   *
+   * @param input - Project identity to inspect.
+   * @returns Preview rows or structured recovery issues.
+   */
+  readPreview(input: NarrationProjectInput): Promise<ReadNarrationPreviewResult>;
+  /**
+   * Reads narration/subtitle readiness for downstream stages.
+   *
+   * @param input - Project identity to inspect.
+   * @returns Ready, blocked, stale, or warning readiness state.
+   */
+  readReadiness(input: NarrationProjectInput): Promise<NarrationReadinessResult>;
+  /**
+   * Generates subtitle timing from current narration durations.
+   *
+   * @param input - Project identity to generate timing for.
+   * @returns Generated cues or structured recovery issues.
+   */
+  generateSubtitleTiming(input: NarrationProjectInput): Promise<GenerateSubtitleTimingResult>;
+  /**
+   * Exports generated subtitle cues to SRT and VTT artifacts.
+   *
+   * @param input - Project identity to export subtitles for.
+   * @returns Export records or structured recovery issues.
+   */
+  exportSubtitles(input: NarrationProjectInput): Promise<ExportSubtitlesResult>;
+  /**
+   * Reads narration/subtitle render preflight blockers.
+   *
+   * @param input - Project identity to inspect.
+   * @returns Ready result or blocking preflight issues.
+   */
+  readRenderPreflight(input: NarrationProjectInput): Promise<NarrationRenderPreflightResult>;
+}
+
+/** Creates a narration/subtitle service with injected boundaries. */
+export function createNarrationSubtitleService(
+  dependencies: NarrationSubtitleServiceDependencies
+): NarrationSubtitleService {
+  return {
+    capability: narrationCapability,
+    dependencies,
+    async generateNarration(input) {
+      return generateNarration(dependencies, input);
+    },
+    async generateSegment(input) {
+      return generateNarration(dependencies, input, input.segmentId);
+    },
+    async readPreview(input) {
+      return readPreview(dependencies, input);
+    },
+    async readReadiness(input) {
+      return readReadiness(dependencies, input);
+    },
+    async generateSubtitleTiming(input) {
+      return generateSubtitleTiming(dependencies, input);
+    },
+    async exportSubtitles(input) {
+      return exportSubtitles(dependencies, input);
+    },
+    async readRenderPreflight(input) {
+      const readiness = await readReadiness(dependencies, input);
+      return {
+        status: readiness.status === "ready" || readiness.status === "warning" ? "ready" : "blocked",
+        issues: readiness.issues
+      };
+    }
+  };
+}
+
+/**
+ * Creates the default provider factory for built-in provider adapters.
+ *
+ * @returns Factory that supports the deterministic local TTS provider.
+ */
+export function createDefaultNarrationProviderFactory(): NarrationProviderFactory {
+  return {
+    async create(providerId) {
+      if (providerId === "local-tts") {
+        return createLocalTtsProvider();
+      }
+      return {
+        status: "unavailable",
+        providerId,
+        message: `Provider ${providerId} is not available for local narration generation.`
+      };
+    }
+  };
+}
+
+async function generateNarration(
+  dependencies: NarrationSubtitleServiceDependencies,
+  input: GenerateNarrationInput,
+  onlySegmentId?: string
+): Promise<GenerateNarrationResult> {
+  const workspace = await ensureNarrationWorkspace(dependencies, input);
+  if (workspace.status !== "ready") {
+    return {
+      status: "blocked",
+      issues: [workspace.issue]
+    };
+  }
+
+  const approval = await dependencies.approvalReader.readScriptApproval(input);
+  if (approval.status !== "current") {
+    return {
+      status: "blocked",
+      issues: [approvalToIssue(approval)]
+    };
+  }
+
+  const script = await dependencies.scriptReader.readApprovedScript(input);
+  if (script.status !== "read") {
+    return {
+      status: "blocked",
+      issues: script.issues ?? [
+        {
+          code: "missing-script-approval",
+          message: "Current script artifact is required before narration generation."
+        }
+      ]
+    };
+  }
+
+  const providerId = await dependencies.providerSelection.loadTtsProviderId();
+  const providerCandidate = await dependencies.providerFactory.create(providerId);
+  if ("status" in providerCandidate && providerCandidate.status === "unavailable") {
+    return {
+      status: "blocked",
+      issues: [
+        {
+          code: "provider-not-configured",
+          providerId,
+          message: providerCandidate.message
+        }
+      ]
+    };
+  }
+  const provider = providerCandidate as TtsProviderAdapter;
+
+  const existing = await readActiveState(workspace.projectPath);
+  const requestedSegments = script.script.sections.map(scriptSectionToNarrationSegment);
+  const selectedSegments =
+    onlySegmentId === undefined
+      ? requestedSegments
+      : requestedSegments.filter((segment) => segment.segmentId === onlySegmentId);
+  if (onlySegmentId !== undefined && selectedSegments.length === 0) {
+    return {
+      status: "blocked",
+      issues: [
+        {
+          code: "unknown-segment",
+          segmentId: onlySegmentId,
+          message: `Segment ${onlySegmentId} is not part of the current approved script.`
+        }
+      ]
+    };
+  }
+
+  const generatedSegments = new Map(existing?.segments.map((segment) => [segment.segmentId, segment]));
+  for (const segment of selectedSegments) {
+    let providerResult: TtsProviderSegmentResult;
+    try {
+      providerResult = await provider.generateSegment({
+        projectPath: workspace.projectPath,
+        segmentId: segment.segmentId,
+        order: segment.order,
+        text: segment.text
+      });
+    } catch (error) {
+      return {
+        status: "blocked",
+        issues: [
+          {
+            code: "provider-generation-failed",
+            providerId,
+            segmentId: segment.segmentId,
+            message: error instanceof Error ? error.message : "TTS provider failed during narration generation."
+          }
+        ]
+      };
+    }
+    if (providerResult.status === "failed") {
+      return {
+        status: "blocked",
+        issues: [
+          {
+            code: "provider-generation-failed",
+            providerId: providerResult.providerId,
+            segmentId: segment.segmentId,
+            message: providerResult.message
+          }
+        ]
+      };
+    }
+
+    await persistAudioMetadataIfMissing(workspace.projectPath, segment, providerResult);
+    generatedSegments.set(segment.segmentId, {
+      ...segment,
+      status: "generated",
+      providerId: providerResult.providerId,
+      audioArtifactRef: providerResult.audioArtifactRef,
+      durationSeconds: providerResult.durationSeconds,
+      timingQuality: providerResult.timingQuality,
+      generatedAt: dependencies.now(),
+      warnings: providerResult.warnings
+    });
+  }
+
+  const state = buildState({
+    dependencies,
+    input,
+    approval: approval.approval,
+    scriptMetadata: script.metadata,
+    segments: requestedSegments.map((segment) => generatedSegments.get(segment.segmentId) ?? segment),
+    previous: existing
+  });
+  const validation = validateNarrationState(state, {
+    previousValidVersion: existing?.version
+  });
+  if (!validation.valid) {
+    return {
+      status: "blocked",
+      issues: validation.issues
+    };
+  }
+
+  const persisted = await persistStateAndManifest(dependencies, workspace.projectPath, validation.state, existing);
+  if (persisted.status === "blocked") {
+    return persisted;
+  }
+  return {
+    status: "generated",
+    state: validation.state
+  };
+}
+
+async function generateSubtitleTiming(
+  dependencies: NarrationSubtitleServiceDependencies,
+  input: NarrationProjectInput
+): Promise<GenerateSubtitleTimingResult> {
+  const workspace = await ensureNarrationWorkspace(dependencies, input);
+  if (workspace.status !== "ready") {
+    return {
+      status: "blocked",
+      issues: [workspace.issue]
+    };
+  }
+  const state = await readActiveState(workspace.projectPath);
+  if (state === undefined) {
+    return {
+      status: "blocked",
+      issues: [
+        {
+          code: "missing-audio",
+          message: "Subtitle timing requires generated audio for every required segment."
+        }
+      ]
+    };
+  }
+  const missingAudio = state.segments.filter(
+    (segment) => segment.audioArtifactRef === undefined || segment.durationSeconds === undefined
+  );
+  if (missingAudio.length > 0) {
+    return {
+      status: "blocked",
+      issues: [
+        {
+          code: "missing-audio",
+          message: "Subtitle timing requires generated audio for every required segment.",
+          segmentIds: missingAudio.map((segment) => segment.segmentId)
+        }
+      ]
+    };
+  }
+
+  const cues = generateSubtitleCues(state.segments);
+  const updated = buildStateFromExisting(dependencies, state, {
+    cues,
+    exports: []
+  });
+  const persisted = await persistStateAndManifest(dependencies, workspace.projectPath, updated, state);
+  if (persisted.status === "blocked") {
+    return persisted;
+  }
+  return {
+    status: "generated",
+    cues
+  };
+}
+
+async function exportSubtitles(
+  dependencies: NarrationSubtitleServiceDependencies,
+  input: NarrationProjectInput
+): Promise<ExportSubtitlesResult> {
+  const workspace = await ensureNarrationWorkspace(dependencies, input);
+  if (workspace.status !== "ready") {
+    return {
+      status: "blocked",
+      issues: [workspace.issue]
+    };
+  }
+  const state = await readActiveState(workspace.projectPath);
+  if (state === undefined || state.cues.length === 0) {
+    return {
+      status: "blocked",
+      issues: [
+        {
+          code: "missing-timing",
+          message: "Subtitle export requires generated subtitle timing."
+        }
+      ]
+    };
+  }
+
+  await writeFile(join(workspace.projectPath, narrationSrtExportPath), serializeSrt(state.cues), "utf8");
+  await writeFile(join(workspace.projectPath, narrationVttExportPath), serializeVtt(state.cues), "utf8");
+  const exports: readonly SubtitleExportRecord[] = [
+    {
+      format: "srt",
+      artifactId: "narration-subtitles-srt",
+      artifactRef: narrationSrtExportPath,
+      generatedAt: dependencies.now(),
+      cueCount: state.cues.length
+    },
+    {
+      format: "vtt",
+      artifactId: "narration-subtitles-vtt",
+      artifactRef: narrationVttExportPath,
+      generatedAt: dependencies.now(),
+      cueCount: state.cues.length
+    }
+  ];
+  const updated = buildStateFromExisting(dependencies, state, {
+    exports
+  });
+  const persisted = await persistStateAndManifest(dependencies, workspace.projectPath, updated, state);
+  if (persisted.status === "blocked") {
+    return persisted;
+  }
+
+  if (dependencies.workspace.registerArtifact !== undefined) {
+    for (const exportRecord of exports) {
+      await dependencies.workspace.registerArtifact({
+        projectId: input.projectId,
+        stageId: narrationStageId,
+        artifactId: exportRecord.artifactId,
+        path: exportRecord.artifactRef,
+        type: `subtitle-${exportRecord.format}`
+      });
+    }
+  }
+  return {
+    status: "exported",
+    exports
+  };
+}
+
+async function readPreview(
+  dependencies: NarrationSubtitleServiceDependencies,
+  input: NarrationProjectInput
+): Promise<ReadNarrationPreviewResult> {
+  const workspace = await ensureNarrationWorkspace(dependencies, input, false);
+  if (workspace.status !== "ready") {
+    return {
+      status: "blocked",
+      issues: [workspace.issue]
+    };
+  }
+  const state = await readActiveState(workspace.projectPath);
+  if (state === undefined) {
+    return {
+      status: "blocked",
+      issues: [
+        {
+          code: "missing-audio",
+          message: "Narration has not been generated for this project."
+        }
+      ]
+    };
+  }
+
+  return {
+    status: "ready",
+    segments: state.segments.map(segmentToPreview),
+    warnings: state.warnings
+  };
+}
+
+async function readReadiness(
+  dependencies: NarrationSubtitleServiceDependencies,
+  input: NarrationProjectInput
+): Promise<NarrationReadinessResult> {
+  const workspace = await ensureNarrationWorkspace(dependencies, input, false);
+  if (workspace.status !== "ready") {
+    return blockedReadiness([workspace.issue]);
+  }
+  const state = await readActiveState(workspace.projectPath);
+  if (state === undefined) {
+    return blockedReadiness([
+      {
+        code: "missing-audio",
+        message: "Narration has not been generated for this project."
+      }
+    ]);
+  }
+
+  const script = await dependencies.scriptReader.readApprovedScript(input);
+  if (script.status === "read" && isStateStaleForScript(state, script.metadata)) {
+    return {
+      status: "stale",
+      issues: [
+        {
+          code: "stale-script-approval",
+          message: "Narration was generated for a different script approval.",
+          segmentIds: state.segments.map((segment) => segment.segmentId)
+        }
+      ],
+      warnings: state.warnings,
+      audioArtifactRefs: state.segments.flatMap((segment) => (segment.audioArtifactRef === undefined ? [] : [segment.audioArtifactRef])),
+      subtitleExportRefs: state.exports.map((exportRecord) => exportRecord.artifactRef)
+    };
+  }
+
+  const missingAudio = state.segments.filter((segment) => segment.audioArtifactRef === undefined);
+  if (missingAudio.length > 0) {
+    return blockedReadiness(
+      [
+        {
+          code: "missing-audio",
+          message: "Narration audio is missing for required script segments.",
+          segmentIds: missingAudio.map((segment) => segment.segmentId)
+        }
+      ],
+      state
+    );
+  }
+
+  const missingTiming = state.cues.length === 0;
+  if (missingTiming) {
+    return blockedReadiness(
+      [
+        {
+          code: "missing-timing",
+          message: "Subtitle timing is missing for required narration segments.",
+          segmentIds: state.segments.map((segment) => segment.segmentId)
+        }
+      ],
+      state
+    );
+  }
+
+  const exportedFormats = new Set(state.exports.map((exportRecord) => exportRecord.format));
+  if (!exportedFormats.has("srt") || !exportedFormats.has("vtt")) {
+    return blockedReadiness(
+      [
+        {
+          code: "missing-export",
+          message: "Subtitle exports are missing for burned-in subtitle readiness."
+        }
+      ],
+      state
+    );
+  }
+
+  return {
+    status: state.warnings.length > 0 ? "warning" : "ready",
+    issues: [],
+    warnings: state.warnings,
+    audioArtifactRefs: state.segments.flatMap((segment) => (segment.audioArtifactRef === undefined ? [] : [segment.audioArtifactRef])),
+    subtitleExportRefs: state.exports.map((exportRecord) => exportRecord.artifactRef)
+  };
+}
+
+function buildStateFromExisting(
+  dependencies: NarrationSubtitleServiceDependencies,
+  previous: NarrationStateFile,
+  overrides: Partial<Pick<NarrationStateFile, "cues" | "exports">>
+): NarrationStateFile {
+  const timestamp = dependencies.now();
+  const draft: NarrationStateFile = {
+    ...previous,
+    ...overrides,
+    version: undefined,
+    versionHistory: previous.version === undefined ? previous.versionHistory : [previous.version, ...previous.versionHistory],
+    updatedAt: timestamp
+  };
+  return {
+    ...draft,
+    version: {
+      version: (previous.version?.version ?? 0) + 1,
+      hash: hashNarrationState(draft),
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      artifactRef: narrationActivePath,
+      active: true
+    }
+  };
+}
+
+function buildState(input: {
+  readonly dependencies: NarrationSubtitleServiceDependencies;
+  readonly input: NarrationProjectInput;
+  readonly approval: ApprovalRecord;
+  readonly scriptMetadata: ArtifactApprovalMetadata;
+  readonly segments: readonly NarrationSegmentState[];
+  readonly previous?: NarrationStateFile;
+}): NarrationStateFile {
+  const timestamp = input.dependencies.now();
+  const draft: NarrationStateFile = {
+    schemaVersion: 1,
+    projectId: input.input.projectId,
+    scriptApproval: {
+      stage: "script",
+      artifactId: input.scriptMetadata.artifactId,
+      artifactVersion: input.scriptMetadata.artifactVersion,
+      artifactHash: input.scriptMetadata.artifactHash,
+      approvalId: input.approval.approvalId,
+      approvedAt: input.approval.approvedAt
+    },
+    segments: input.segments,
+    cues: input.previous?.cues ?? [],
+    exports: input.previous?.exports ?? [],
+    warnings: input.segments.flatMap((segment) => segment.warnings),
+    versionHistory: input.previous?.version === undefined ? [] : [input.previous.version, ...input.previous.versionHistory],
+    createdAt: input.previous?.createdAt ?? timestamp,
+    updatedAt: timestamp
+  };
+  const versionNumber = (input.previous?.version?.version ?? 0) + 1;
+  return {
+    ...draft,
+    version: {
+      version: versionNumber,
+      hash: hashNarrationState(draft),
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      artifactRef: narrationActivePath,
+      active: true
+    }
+  };
+}
+
+async function ensureNarrationWorkspace(
+  dependencies: NarrationSubtitleServiceDependencies,
+  input: NarrationProjectInput,
+  createDirectories = true
+): Promise<
+  | {
+      readonly status: "ready";
+      readonly projectPath: string;
+    }
+  | {
+      readonly status: "blocked";
+      readonly issue: NarrationValidationIssue;
+    }
+> {
+  if (dependencies.workspace.loadProject === undefined) {
+    return {
+      status: "blocked",
+      issue: {
+        code: "malformed-field",
+        message: "workspace.loadProject dependency is required for narration operations."
+      }
+    };
+  }
+
+  const loaded = await dependencies.workspace.loadProject(input);
+  if (loaded.status !== "loaded") {
+    return {
+      status: "blocked",
+      issue: {
+        code: "malformed-field",
+        message: `Project ${input.projectId} was not found.`
+      }
+    };
+  }
+
+  if (createDirectories) {
+    await mkdir(join(loaded.snapshot.projectPath, narrationVersionsDirectory), { recursive: true });
+    await mkdir(join(loaded.snapshot.projectPath, narrationAudioDirectory), { recursive: true });
+  }
+
+  return {
+    status: "ready",
+    projectPath: loaded.snapshot.projectPath
+  };
+}
+
+function scriptSectionToNarrationSegment(section: ScriptSection, index: number): NarrationSegmentState {
+  return {
+    segmentId: `script-${section.kind.replaceAll("_", "-")}`,
+    sourceKind: section.kind,
+    order: index + 1,
+    text: section.text.length > 0 ? section.text : section.absenceReason ?? "",
+    status: "pending",
+    warnings: []
+  };
+}
+
+function segmentToPreview(segment: NarrationSegmentState): NarrationSegmentPreview {
+  return {
+    segmentId: segment.segmentId,
+    sourceLabel: segment.sourceKind,
+    textPreview: segment.text.slice(0, 120),
+    status: segment.status,
+    providerId: segment.providerId,
+    audioArtifactRef: segment.audioArtifactRef,
+    durationSeconds: segment.durationSeconds,
+    timingQuality: segment.timingQuality,
+    warnings: segment.warnings,
+    ...(segment.audioArtifactRef === undefined
+      ? {
+          issues: [
+            {
+              code: "missing-audio",
+              segmentId: segment.segmentId,
+              message: "Narration audio is missing for this segment."
+            }
+          ]
+        }
+      : {})
+  };
+}
+
+async function persistAudioMetadataIfMissing(
+  projectPath: string,
+  segment: NarrationSegmentState,
+  result: Extract<TtsProviderSegmentResult, { readonly status: "generated" }>
+): Promise<void> {
+  const absolutePath = join(projectPath, result.audioArtifactRef);
+  const payload = {
+    providerId: result.providerId,
+    segmentId: segment.segmentId,
+    order: segment.order,
+    text: segment.text,
+    durationSeconds: result.durationSeconds,
+    timingQuality: result.timingQuality
+  };
+  await mkdir(dirname(absolutePath), { recursive: true });
+  await writeFile(absolutePath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
+}
+
+async function persistStateAndManifest(
+  dependencies: NarrationSubtitleServiceDependencies,
+  projectPath: string,
+  state: NarrationStateFile,
+  previous?: NarrationStateFile
+): Promise<{ readonly status: "persisted" } | { readonly status: "blocked"; readonly issues: readonly NarrationValidationIssue[] }> {
+  const activePath = join(projectPath, narrationActivePath);
+  try {
+    await mkdir(dirname(activePath), { recursive: true });
+    await writeFile(activePath, serializeNarrationState(state), "utf8");
+
+    if (dependencies.workspace.registerArtifact !== undefined) {
+      await dependencies.workspace.registerArtifact({
+        projectId: state.projectId,
+        stageId: narrationStageId,
+        artifactId: narrationStateArtifactId,
+        path: narrationActivePath,
+        type: "narration-state"
+      });
+      for (const segment of state.segments) {
+        if (segment.audioArtifactRef !== undefined) {
+          await dependencies.workspace.registerArtifact({
+            projectId: state.projectId,
+            stageId: narrationStageId,
+            artifactId: `narration-audio-${segment.segmentId}`,
+            path: segment.audioArtifactRef,
+            type: "narration-audio"
+          });
+        }
+      }
+    }
+
+    if (dependencies.workspace.updateStageStatus !== undefined) {
+      await dependencies.workspace.updateStageStatus({
+        projectId: state.projectId,
+        stageId: narrationStageId,
+        status: "completed"
+      });
+    }
+    return { status: "persisted" };
+  } catch (error) {
+    if (previous !== undefined) {
+      await writeFile(activePath, serializeNarrationState(previous), "utf8");
+    }
+    return {
+      status: "blocked",
+      issues: [
+        {
+          code: "malformed-field",
+          message: error instanceof Error ? error.message : "Narration workspace registration failed."
+        }
+      ]
+    };
+  }
+}
+
+async function readActiveState(projectPath: string): Promise<NarrationStateFile | undefined> {
+  try {
+    const raw = await readFile(join(projectPath, narrationActivePath), "utf8");
+    const parsed = JSON.parse(raw) as unknown;
+    const validation = validateNarrationState(parsed);
+    return validation.valid ? validation.state : undefined;
+  } catch (error) {
+    if (isNodeError(error) && error.code === "ENOENT") {
+      return undefined;
+    }
+    throw error;
+  }
+}
+
+function approvalToIssue(approval: Exclude<ReadScriptApprovalResult, ReadCurrentScriptApprovalResult>): NarrationValidationIssue {
+  if (approval.status === "missing") {
+    return {
+      code: "missing-script-approval",
+      message: "Current script approval is required before narration generation."
+    };
+  }
+  if (approval.status === "stale") {
+    return {
+      code: "stale-script-approval",
+      message: "Current script approval is required before narration generation."
+    };
+  }
+  if (approval.status === "invalidated") {
+    return {
+      code: "invalid-script-approval",
+      message: "Script approval was invalidated before narration generation."
+    };
+  }
+  return {
+    code: "superseded-script-approval",
+    message: "Script approval was superseded before narration generation."
+  };
+}
+
+function isStateStaleForScript(state: NarrationStateFile, metadata: ArtifactApprovalMetadata): boolean {
+  return (
+    state.scriptApproval.artifactId !== metadata.artifactId ||
+    state.scriptApproval.artifactVersion !== metadata.artifactVersion ||
+    state.scriptApproval.artifactHash !== metadata.artifactHash
+  );
+}
+
+function blockedReadiness(
+  issues: readonly NarrationValidationIssue[],
+  state?: NarrationStateFile
+): NarrationReadinessResult {
+  return {
+    status: "blocked",
+    issues,
+    warnings: state?.warnings ?? [],
+    audioArtifactRefs: state?.segments.flatMap((segment) => (segment.audioArtifactRef === undefined ? [] : [segment.audioArtifactRef])) ?? [],
+    subtitleExportRefs: state?.exports.map((exportRecord) => exportRecord.artifactRef) ?? []
+  };
+}
+
+function isNodeError(error: unknown): error is NodeJS.ErrnoException {
+  return error instanceof Error && "code" in error;
+}

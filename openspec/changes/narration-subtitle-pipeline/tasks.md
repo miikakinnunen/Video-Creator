@@ -22,30 +22,67 @@ Why not an even split:
 
 ## 1. Data Contracts, Fixtures, And Exports
 
-- [ ] 1.1 Add failing tests for narration state contracts, segment preview DTOs, validation issue codes, subtitle cue/export references, and render preflight issue shapes.
-- [ ] 1.2 Create `src/narration/` public types for narration segments, generation status, provider results, subtitle cues, export records, readiness results, and service inputs/outputs.
-- [ ] 1.3 Add serialization/runtime validation helpers for persisted narration state, including schema version, project ID, approved script metadata, generated segments, warnings, cues, and export references.
-- [ ] 1.4 Add deterministic test fixtures/helpers under `tests/09_narration-subtitle-pipeline/` for approved script projects, provider selections, local TTS output, and stale script metadata.
-- [ ] 1.5 Export narration contracts from `src/narration/index.ts` and the package public surface without leaking project-local file layout.
+- [x] 1.1 Add failing tests for narration state contracts, segment preview DTOs, validation issue codes, subtitle cue/export references, and render preflight issue shapes.
+- [x] 1.2 Create `src/narration/` public types for narration segments, generation status, provider results, subtitle cues, export records, readiness results, and service inputs/outputs.
+- [x] 1.3 Add serialization/runtime validation helpers for persisted narration state, including schema version, project ID, approved script metadata, generated segments, warnings, cues, and export references.
+- [x] 1.4 Add deterministic test fixtures/helpers under `tests/09_narration-subtitle-pipeline/` for approved script projects, provider selections, local TTS output, and stale script metadata.
+- [x] 1.5 Export narration contracts from `src/narration/index.ts` and the package public surface without leaking project-local file layout.
 
 ## 2. Narration Generation Service
 
-- [ ] 2.1 Add failing service tests for blocking generation without current script approval, accepting current script approval, and marking existing narration stale after script metadata changes.
-- [ ] 2.2 Define the TTS provider adapter interface and implement a deterministic `local-tts` adapter that returns generated audio references, durations, timing quality, and provider warnings without network access.
-- [ ] 2.3 Implement narration workspace preparation that loads projects, reads active script/approval metadata through injected artifact and approval boundaries, and creates the project-local narration directory.
-- [ ] 2.4 Implement full-project segment generation that derives stable segment IDs from the approved script, calls the selected TTS provider, persists active narration state, registers generated audio artifacts, and updates the `narration_subtitles` stage.
-- [ ] 2.5 Implement single-segment generation and regeneration that updates only the requested segment while preserving unaffected segment metadata.
-- [ ] 2.6 Preserve previous valid narration state when provider construction, provider execution, workspace registration, or validation fails.
-- [ ] 2.7 Return guided provider and approval recovery messages for missing script approval, stale script approval, unsupported segment IDs, unavailable provider configuration, and provider generation errors.
-- [ ] 2.8 Add service read operations for segment preview metadata and narration warnings that do not require callers to know narration file paths.
+- [x] 2.1 Add failing service tests for blocking generation without current script approval, accepting current script approval, and marking existing narration stale after script metadata changes.
+- [x] 2.2 Define the TTS provider adapter interface and implement a deterministic `local-tts` adapter that returns generated audio references, durations, timing quality, and provider warnings without network access.
+- [x] 2.3 Implement narration workspace preparation that loads projects, reads active script/approval metadata through injected artifact and approval boundaries, and creates the project-local narration directory.
+- [x] 2.4 Implement full-project segment generation that derives stable segment IDs from the approved script, calls the selected TTS provider, persists active narration state, registers generated audio artifacts, and updates the `narration_subtitles` stage.
+- [x] 2.5 Implement single-segment generation and regeneration that updates only the requested segment while preserving unaffected segment metadata.
+- [x] 2.6 Preserve previous valid narration state when provider construction, provider execution, workspace registration, or validation fails.
+- [x] 2.7 Return guided provider and approval recovery messages for missing script approval, stale script approval, unsupported segment IDs, unavailable provider configuration, and provider generation errors.
+- [x] 2.8 Add service read operations for segment preview metadata and narration warnings that do not require callers to know narration file paths.
 
 ## 3. Subtitle Timing, Exports, And Readiness
 
-- [ ] 3.1 Add failing tests for subtitle timing generation from narration durations, missing-audio blocking, and cue recalculation after one segment is regenerated.
-- [ ] 3.2 Implement subtitle cue generation from current narration segment timing with deterministic contiguous start/end times and segment-linked cue metadata.
-- [ ] 3.3 Implement `.srt` and `.vtt` serializers plus export persistence and workspace artifact registration for both subtitle files.
-- [ ] 3.4 Implement narration/subtitle readiness and burned-in subtitle readiness reads that distinguish ready, blocked, stale, missing audio, missing timing, missing export, and provider-warning states.
-- [ ] 3.5 Implement render preflight issue reads that block only for current required narration audio, subtitle timing, or stale script metadata problems.
+- [x] 3.1 Add failing tests for subtitle timing generation from narration durations, missing-audio blocking, and cue recalculation after one segment is regenerated.
+- [x] 3.2 Implement subtitle cue generation from current narration segment timing with deterministic contiguous start/end times and segment-linked cue metadata.
+- [x] 3.3 Implement `.srt` and `.vtt` serializers plus export persistence and workspace artifact registration for both subtitle files.
+- [x] 3.4 Implement narration/subtitle readiness and burned-in subtitle readiness reads that distinguish ready, blocked, stale, missing audio, missing timing, missing export, and provider-warning states.
+- [x] 3.5 Implement render preflight issue reads that block only for current required narration audio, subtitle timing, or stale script metadata problems.
+<!-- PHASE-HANDOFF:1 -->
+### ↳ Phase 1 Handoff — Sections 1–3 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 216 tests passing · build clean · branch: 09-narration-subtitle-pipeline
+**Build check:** npm run build
+**Test directory:** tests/09_narration-subtitle-pipeline/
+
+**Decisions carried forward:**
+- src/narration/index.ts:10: `narrationSchemaVersion` is `1`.
+- src/narration/index.ts:13: `NarrationGenerationStatus` values are exactly `pending`, `generated`, `failed`, `stale`.
+- src/narration/index.ts:16: `NarrationTimingQuality` values are exactly `exact`, `estimated`.
+- src/narration/index.ts:19: `SubtitleExportFormat` values are exactly `srt`, `vtt`.
+- src/narration/index.ts:22: `NarrationReadinessStatus` values are exactly `ready`, `blocked`, `stale`, `warning`.
+- src/narration/index.ts:25: `NarrationValidationIssueCode` values are exactly `missing-script-approval`, `stale-script-approval`, `invalid-script-approval`, `superseded-script-approval`, `provider-not-configured`, `provider-generation-failed`, `unknown-segment`, `missing-audio`, `missing-timing`, `missing-export`, `unsupported-schema-version`, `malformed-field`.
+- src/narration/narration-subtitle-service.ts:30: service `capability` is `narration-subtitle-pipeline`.
+- src/narration/narration-subtitle-service.ts:33: active persisted state path is `artifacts/narration/active.json`.
+- src/narration/narration-subtitle-service.ts:36: generated audio directory is `artifacts/narration/audio`.
+- src/narration/narration-subtitle-service.ts:39 and src/narration/narration-subtitle-service.ts:42: subtitle export paths are `artifacts/narration/subtitles.srt` and `artifacts/narration/subtitles.vtt`.
+- src/narration/narration-subtitle-service.ts:48: active state workspace artifact ID is `narration-state`.
+- src/narration/narration-subtitle-service.ts:51: workflow stage ID is `narration_subtitles`.
+- src/index.ts:60 and src/index.ts:66: package public surface exports narration state validators, service factory/default provider factory, local TTS provider, subtitle cue generation, and SRT/VTT serializers.
+
+**Patterns established:**
+- Service operations return structured result unions with `status` discriminants and `issues` arrays instead of throwing for approval, provider, unknown-segment, timing, export, readiness, and preflight recovery.
+- The narration service takes injected `scriptReader`, `approvalReader`, `providerSelection`, `providerFactory`, and workspace methods; Phase 2 route/entrypoint code should construct or inject these boundaries rather than reaching into artifact, approval, provider, or filesystem internals.
+- Segment IDs are derived as `script-${section.kind.replaceAll("_", "-")}`; empty script section text uses `absenceReason` when present for generation text.
+- Failed provider construction, provider execution, workspace registration, or candidate validation preserves the previous active narration state.
+- Subtitle timing uses one cue per narration segment with contiguous start/end seconds from segment duration metadata.
+
+**Design divergence (if any):**
+- design.md left the local audio format open; implemented `local-tts` as deterministic JSON pseudo-audio metadata at `artifacts/narration/audio/<segmentId>.local-tts.json` because it is inspectable and stable in tests.
+- design.md left cue granularity open; implemented one subtitle cue per generated script segment because Phase 1 has no finer approved text timing source.
+
+**Next phase covers:** Sections 4–6 — Backend Routes And Scriptable Entrypoint; Frontend Narration/Subtitles Tab; Integration, Regression, And Documentation Checks
+**Resume:** Clear context → `/opsx:apply narration-subtitle-pipeline`
+<!-- END-PHASE-HANDOFF:1 -->
 
 ## 4. Backend Routes And Scriptable Entrypoint
 
