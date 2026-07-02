@@ -86,23 +86,23 @@ Why not an even split:
 
 ## 4. Backend Routes And Scriptable Entrypoint
 
-- [ ] 4.1 Add failing backend route tests for narration preview reads, generate-all, generate-segment/regenerate, subtitle timing, subtitle export, readiness reads, and provider/approval recovery responses.
-- [ ] 4.2 Extend shared shell contracts with narration DTOs and request bodies while removing `narration_subtitles` from placeholder-only typing and leaving `render` and `outputs` placeholders intact.
-- [ ] 4.3 Inject the narration service into the local shell server and add `/api/projects/:projectId/narration/*` routes that delegate to the service and return typed success or recovery payloads.
-- [ ] 4.4 Update workflow summary adapters so the Narration/Subtitles stage uses narration readiness while Render and Outputs continue to show route-backed placeholders.
-- [ ] 4.5 Add a minimal scriptable narration entrypoint for generate, regenerate, preview, timing, export, readiness, and render-preflight operations.
+- [x] 4.1 Add failing backend route tests for narration preview reads, generate-all, generate-segment/regenerate, subtitle timing, subtitle export, readiness reads, and provider/approval recovery responses.
+- [x] 4.2 Extend shared shell contracts with narration DTOs and request bodies while removing `narration_subtitles` from placeholder-only typing and leaving `render` and `outputs` placeholders intact.
+- [x] 4.3 Inject the narration service into the local shell server and add `/api/projects/:projectId/narration/*` routes that delegate to the service and return typed success or recovery payloads.
+- [x] 4.4 Update workflow summary adapters so the Narration/Subtitles stage uses narration readiness while Render and Outputs continue to show route-backed placeholders.
+- [x] 4.5 Add a minimal scriptable narration entrypoint for generate, regenerate, preview, timing, export, readiness, and render-preflight operations.
 
 ## 5. Frontend Narration/Subtitles Tab
 
-- [ ] 5.1 Add failing frontend smoke tests for opening the Narration/Subtitles tab, viewing provider/readiness issues, generating narration, regenerating one segment, exporting subtitles, and refreshing readiness.
-- [ ] 5.2 Extend the shell API client with narration preview, generation, regeneration, timing, export, readiness, and render-preflight methods.
-- [ ] 5.3 Replace the Narration/Subtitles placeholder UI with route-backed segment preview rows, status/warning display, generation controls, regeneration controls, export controls, and burned-in subtitle readiness.
-- [ ] 5.4 Keep disabled/loading/recovery states consistent with existing stage actions so unavailable providers or missing approval guide the operator without stale UI state.
-- [ ] 5.5 Verify Render and Outputs tabs still display placeholder readiness and do not attempt narration, rendering, or publishing actions.
+- [x] 5.1 Add failing frontend smoke tests for opening the Narration/Subtitles tab, viewing provider/readiness issues, generating narration, regenerating one segment, exporting subtitles, and refreshing readiness.
+- [x] 5.2 Extend the shell API client with narration preview, generation, regeneration, timing, export, readiness, and render-preflight methods.
+- [x] 5.3 Replace the Narration/Subtitles placeholder UI with route-backed segment preview rows, status/warning display, generation controls, regeneration controls, export controls, and burned-in subtitle readiness.
+- [x] 5.4 Keep disabled/loading/recovery states consistent with existing stage actions so unavailable providers or missing approval guide the operator without stale UI state.
+- [x] 5.5 Verify Render and Outputs tabs still display placeholder readiness and do not attempt narration, rendering, or publishing actions.
 
 ## 6. Integration, Regression, And Documentation Checks
 
-- [ ] 6.1 Add integration tests that cover an approved-script project from narration generation through subtitle export and readiness passing.
-- [ ] 6.2 Add regression tests for stale script approval, missing segment audio, missing subtitle timing, and provider failure preserving previous valid state.
-- [ ] 6.3 Run targeted narration, backend shell, frontend shell, provider, artifact, approval, and workspace tests.
-- [ ] 6.4 Run full typecheck/build verification and update any public README or roadmap status notes that are required by the repo conventions.
+- [x] 6.1 Add integration tests that cover an approved-script project from narration generation through subtitle export and readiness passing.
+- [x] 6.2 Add regression tests for stale script approval, missing segment audio, missing subtitle timing, and provider failure preserving previous valid state.
+- [x] 6.3 Run targeted narration, backend shell, frontend shell, provider, artifact, approval, and workspace tests.
+- [x] 6.4 Run full typecheck/build verification and update any public README or roadmap status notes that are required by the repo conventions.

@@ -90,6 +90,27 @@ function createApiClient(overrides: Partial<ShellApiClient> = {}): ShellApiClien
     async requestRegeneration() {
       throw new Error("requestRegeneration was not expected.");
     },
+    async readNarrationPreview() {
+      return { status: "blocked", issues: [] };
+    },
+    async generateNarration() {
+      throw new Error("generateNarration was not expected.");
+    },
+    async regenerateNarrationSegment() {
+      throw new Error("regenerateNarrationSegment was not expected.");
+    },
+    async generateSubtitleTiming() {
+      throw new Error("generateSubtitleTiming was not expected.");
+    },
+    async exportSubtitles() {
+      throw new Error("exportSubtitles was not expected.");
+    },
+    async readNarrationReadiness() {
+      return { status: "blocked", issues: [], warnings: [], audioArtifactRefs: [], subtitleExportRefs: [] };
+    },
+    async readNarrationRenderPreflight() {
+      return { status: "blocked", issues: [] };
+    },
     async chooseRecovery() {
       throw new Error("chooseRecovery was not expected.");
     },
@@ -218,6 +239,137 @@ describe("App", () => {
     expect(screen.getByRole("tab", { name: "Script" }).getAttribute("aria-selected")).toBe("true");
     expect(screen.getByRole("tab", { name: "Sources" })).toBeTruthy();
     expect(screen.getByRole("tab", { name: "Outputs" })).toBeTruthy();
+  });
+
+  it("opens narration subtitles tab and runs narration generation regeneration export and refresh actions", async () => {
+    const readNarrationPreview = vi.fn(async () => ({
+      status: "ready" as const,
+      segments: [
+        {
+          segmentId: "script-hook",
+          sourceLabel: "hook",
+          textPreview: "A city budget vote could change how often buses arrive.",
+          status: "pending" as const,
+          warnings: [],
+          issues: [{ code: "missing-audio", message: "Narration audio is missing for this segment." }]
+        }
+      ],
+      warnings: [{ code: "provider-generation-failed", message: "Local timing is estimated.", providerId: "local-tts" }]
+    }));
+    const generateNarration = vi.fn(async () => ({ status: "generated" as const, state: {} as never }));
+    const regenerateNarrationSegment = vi.fn(async () => ({ status: "generated" as const, state: {} as never }));
+    const generateSubtitleTiming = vi.fn(async () => ({ status: "generated" as const, cues: [] }));
+    const exportSubtitles = vi.fn(async () => ({ status: "exported" as const, exports: [] }));
+    const readNarrationReadiness = vi.fn(async () => ({
+      status: "blocked" as const,
+      issues: [{ code: "missing-audio", message: "Narration audio is missing for required script segments." }],
+      warnings: [],
+      audioArtifactRefs: [],
+      subtitleExportRefs: []
+    }));
+    render(
+      <App
+        apiClient={createApiClient({
+          async openProject() {
+            return {
+              project: {
+                projectId: "project-1",
+                folderName: "project-one",
+                title: "Project One",
+                source: { kind: "topic", value: "climate funding" },
+                updatedAt: "2026-06-30T12:01:00.000Z",
+                lastValidStage: "narration_subtitles",
+                stages: []
+              },
+              selectedStage: "narration_subtitles",
+              providers: { selections: { tts: "local-tts" }, providers: [] },
+              readiness: []
+            };
+          },
+          readNarrationPreview,
+          generateNarration,
+          regenerateNarrationSegment,
+          generateSubtitleTiming,
+          exportSubtitles,
+          readNarrationReadiness
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+
+    expect(await screen.findByRole("heading", { name: "Project One" })).toBeTruthy();
+    expect(await screen.findByText("A city budget vote could change how often buses arrive.")).toBeTruthy();
+    expect(screen.getByText("Narration audio is missing for this segment.")).toBeTruthy();
+    expect(screen.getByText("Local timing is estimated.")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Generate narration" }));
+    await waitFor(() => expect(generateNarration).toHaveBeenCalledWith("project-1"));
+
+    fireEvent.click(screen.getByRole("button", { name: "Regenerate script-hook" }));
+    await waitFor(() => expect(regenerateNarrationSegment).toHaveBeenCalledWith("project-1", "script-hook"));
+
+    fireEvent.click(screen.getByRole("button", { name: "Generate subtitle timing" }));
+    await waitFor(() => expect(generateSubtitleTiming).toHaveBeenCalledWith("project-1"));
+
+    fireEvent.click(screen.getByRole("button", { name: "Export subtitles" }));
+    await waitFor(() => expect(exportSubtitles).toHaveBeenCalledWith("project-1"));
+
+    fireEvent.click(screen.getByRole("button", { name: "Refresh readiness" }));
+    await waitFor(() => expect(readNarrationReadiness).toHaveBeenCalledWith("project-1"));
+    expect(await screen.findByText("Narration audio is missing for required script segments.")).toBeTruthy();
+  });
+
+  it("shows narration recovery issues without leaving controls stale", async () => {
+    render(
+      <App
+        apiClient={createApiClient({
+          async openProject() {
+            return {
+              project: {
+                projectId: "project-1",
+                folderName: "project-one",
+                title: "Project One",
+                source: { kind: "topic", value: "climate funding" },
+                updatedAt: "2026-06-30T12:01:00.000Z",
+                lastValidStage: "narration_subtitles",
+                stages: []
+              },
+              selectedStage: "narration_subtitles",
+              providers: { selections: { tts: "local-tts" }, providers: [] },
+              readiness: []
+            };
+          },
+          async readNarrationPreview() {
+            return {
+              status: "ready",
+              segments: [
+                {
+                  segmentId: "script-hook",
+                  sourceLabel: "hook",
+                  textPreview: "Hook text.",
+                  status: "pending",
+                  warnings: []
+                }
+              ],
+              warnings: []
+            };
+          },
+          async generateNarration() {
+            throw new ShellApiError("/api/projects/project-1/narration/generate", 409, {
+              status: "blocked",
+              issues: [{ code: "provider-not-configured", message: "Select an available TTS provider before generation." }]
+            });
+          }
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Generate narration" }));
+
+    expect(await screen.findByText("Select an available TTS provider before generation.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Generate narration" }).hasAttribute("disabled")).toBe(false);
   });
 
   it("opens the backend resume stage and clears stale dashboard state when switching projects", async () => {

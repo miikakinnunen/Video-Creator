@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { createLocalShellServer } from "../../src/backend/server.js";
 import type { LocalShellServerDependencies } from "../../src/backend/server.js";
 import type { ProjectManifest } from "../../src/index.js";
+import type { NarrationSubtitleService } from "../../src/narration/narration-subtitle-service.js";
 
 function createDependencies(): LocalShellServerDependencies {
   const manifest: ProjectManifest = {
@@ -45,6 +46,112 @@ function createDependencies(): LocalShellServerDependencies {
       sources: {},
       createdAt: "2026-06-30T12:00:00.000Z",
       updatedAt: "2026-06-30T12:00:00.000Z"
+    }
+  };
+  const narrationService: Partial<NarrationSubtitleService> = {
+    async readPreview() {
+      return {
+        status: "ready",
+        segments: [
+          {
+            segmentId: "script-hook",
+            sourceLabel: "hook",
+            textPreview: "A city budget vote could change how often buses arrive.",
+            status: "generated",
+            providerId: "local-tts",
+            audioArtifactRef: "artifacts/narration/audio/script-hook.local-tts.json",
+            durationSeconds: 3.2,
+            timingQuality: "estimated",
+            warnings: []
+          }
+        ],
+        warnings: []
+      };
+    },
+    async generateNarration() {
+      return {
+        status: "generated",
+        state: {
+          projectId: "project-1",
+          segments: [{ segmentId: "script-hook", status: "generated" }],
+          cues: [],
+          exports: []
+        }
+      } as never;
+    },
+    async generateSegment(input) {
+      return {
+        status: input.segmentId === "script-hook" ? "generated" : "blocked",
+        ...(input.segmentId === "script-hook"
+          ? {
+              state: {
+                projectId: "project-1",
+                segments: [{ segmentId: "script-hook", status: "generated" }],
+                cues: [],
+                exports: []
+              }
+            }
+          : {
+              issues: [
+                {
+                  code: "unknown-segment",
+                  segmentId: input.segmentId,
+                  message: `Segment ${input.segmentId} is not part of the current approved script.`
+                }
+              ]
+            })
+      } as never;
+    },
+    async generateSubtitleTiming() {
+      return {
+        status: "generated",
+        cues: [
+          {
+            cueId: "cue-script-hook",
+            segmentId: "script-hook",
+            index: 1,
+            startSeconds: 0,
+            endSeconds: 3.2,
+            text: "A city budget vote could change how often buses arrive."
+          }
+        ]
+      };
+    },
+    async exportSubtitles() {
+      return {
+        status: "exported",
+        exports: [
+          {
+            format: "srt",
+            artifactId: "narration-subtitles-srt",
+            artifactRef: "artifacts/narration/subtitles.srt",
+            generatedAt: "2026-07-01T09:00:00.000Z",
+            cueCount: 1
+          },
+          {
+            format: "vtt",
+            artifactId: "narration-subtitles-vtt",
+            artifactRef: "artifacts/narration/subtitles.vtt",
+            generatedAt: "2026-07-01T09:00:00.000Z",
+            cueCount: 1
+          }
+        ]
+      };
+    },
+    async readReadiness() {
+      return {
+        status: "ready",
+        issues: [],
+        warnings: [],
+        audioArtifactRefs: ["artifacts/narration/audio/script-hook.local-tts.json"],
+        subtitleExportRefs: ["artifacts/narration/subtitles.srt", "artifacts/narration/subtitles.vtt"]
+      };
+    },
+    async readRenderPreflight() {
+      return {
+        status: "ready",
+        issues: []
+      };
     }
   };
 
@@ -170,7 +277,8 @@ function createDependencies(): LocalShellServerDependencies {
       async requestRegenerate() {
         return { status: "superseded", state: { projectId: "project-1" } } as never;
       }
-    }
+    },
+    narration: narrationService
   };
 }
 
@@ -316,6 +424,51 @@ describe("createLocalShellServer", () => {
     expect(stageNote.json()).toEqual({ status: "updated", stageId: "script", note: "Needs a sharper hook." });
     expect(approve.json().status).toBe("approved");
     expect(regenerate.json().status).toBe("superseded");
+  });
+
+  it("serves narration preview generation timing export readiness and recovery routes", async () => {
+    const server = createLocalShellServer(createDependencies());
+
+    const preview = await server.inject({ method: "GET", url: "/api/projects/project-1/narration/preview" });
+    const generateAll = await server.inject({ method: "POST", url: "/api/projects/project-1/narration/generate" });
+    const regenerateSegment = await server.inject({
+      method: "POST",
+      url: "/api/projects/project-1/narration/segments/script-hook/generate"
+    });
+    const unknownSegment = await server.inject({
+      method: "POST",
+      url: "/api/projects/project-1/narration/segments/script-missing/generate"
+    });
+    const timing = await server.inject({ method: "POST", url: "/api/projects/project-1/narration/timing" });
+    const exportSubtitles = await server.inject({ method: "POST", url: "/api/projects/project-1/narration/export" });
+    const readiness = await server.inject({ method: "GET", url: "/api/projects/project-1/narration/readiness" });
+    const preflight = await server.inject({ method: "GET", url: "/api/projects/project-1/narration/render-preflight" });
+
+    expect(preview.statusCode).toBe(200);
+    expect(preview.json().segments[0]).toEqual(
+      expect.objectContaining({
+        segmentId: "script-hook",
+        status: "generated",
+        providerId: "local-tts"
+      })
+    );
+    expect(generateAll.json().status).toBe("generated");
+    expect(regenerateSegment.json().status).toBe("generated");
+    expect(unknownSegment.statusCode).toBe(409);
+    expect(unknownSegment.json()).toEqual({
+      status: "blocked",
+      issues: [
+        {
+          code: "unknown-segment",
+          segmentId: "script-missing",
+          message: "Segment script-missing is not part of the current approved script."
+        }
+      ]
+    });
+    expect(timing.json().cues[0].segmentId).toBe("script-hook");
+    expect(exportSubtitles.json().exports.map((record: { format: string }) => record.format)).toEqual(["srt", "vtt"]);
+    expect(readiness.json().status).toBe("ready");
+    expect(preflight.json()).toEqual({ status: "ready", issues: [] });
   });
 
   it("serves recovery choices and typed not-found responses", async () => {

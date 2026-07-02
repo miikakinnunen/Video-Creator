@@ -16,16 +16,16 @@ The frontend/backend shell should be wired so the operator can generate, preview
 
 ## Acceptance Criteria
 
-- [ ] Narration generation requires an approved current script.
-- [ ] Script segments can be generated independently through the selected TTS provider.
-- [ ] The provider interface supports a free/local default and future paid/high-quality providers.
-- [ ] Segment preview metadata can be read by the frontend.
-- [ ] A single segment can be regenerated without regenerating all narration.
-- [ ] Subtitle timing is generated from narration timing.
-- [ ] `.srt` and `.vtt` subtitle exports are written and registered as project artifacts.
-- [ ] Burned-in subtitle readiness can be queried by the renderer.
-- [ ] Final render is blocked only when required narration or subtitle timing is missing.
-- [ ] Provider errors and missing configuration produce guided recovery messages.
+- [x] Narration generation requires an approved current script.
+- [x] Script segments can be generated independently through the selected TTS provider.
+- [x] The provider interface supports a free/local default and future paid/high-quality providers.
+- [x] Segment preview metadata can be read by the frontend.
+- [x] A single segment can be regenerated without regenerating all narration.
+- [x] Subtitle timing is generated from narration timing.
+- [x] `.srt` and `.vtt` subtitle exports are written and registered as project artifacts.
+- [x] Burned-in subtitle readiness can be queried by the renderer.
+- [x] Final render is blocked only when required narration or subtitle timing is missing.
+- [x] Provider errors and missing configuration produce guided recovery messages.
 
 ## Module Design Notes
 

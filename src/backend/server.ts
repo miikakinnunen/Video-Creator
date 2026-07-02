@@ -12,6 +12,7 @@ import type { AgentSkillHandoffService } from "../agent-handoff/agent-skill-hand
 import type { ApprovalWorkflowService } from "../approvals/approval-workflow-service.js";
 import type { ResearchScriptStoryboardArtifactService } from "../artifacts/research-script-storyboard-artifact-service.js";
 import type { AssetRightsRegistryService } from "../assets/asset-rights-registry-service.js";
+import type { NarrationSubtitleService } from "../narration/narration-subtitle-service.js";
 import type { ProviderConfigurationService } from "../providers/provider-configuration-service.js";
 import type { ProjectManifest } from "../schemas/manifest.js";
 import type {
@@ -52,6 +53,8 @@ export interface LocalShellServerDependencies {
   readonly approvals?: Partial<ApprovalWorkflowService>;
   /** Agent handoff service boundary for regeneration/import task status. */
   readonly handoffs?: Partial<AgentSkillHandoffService>;
+  /** Narration/subtitle service boundary for route-backed media preparation operations. */
+  readonly narration?: Partial<NarrationSubtitleService>;
   /** Supplies ISO timestamps for deterministic route tests and diagnostics. */
   readonly now?: () => string;
 }
@@ -317,6 +320,80 @@ export function createLocalShellServer(
     }
   );
 
+  server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/narration/preview", async (request, reply) => {
+    if (dependencies.narration?.readPreview === undefined) {
+      return reply.code(501).send({ kind: "not-found", message: "narration preview route is not available.", choices: [] });
+    }
+
+    return sendNarrationResult(reply, await dependencies.narration.readPreview({ projectId: request.params.projectId }));
+  });
+
+  server.post<{ Params: { projectId: string } }>("/api/projects/:projectId/narration/generate", async (request, reply) => {
+    if (dependencies.narration?.generateNarration === undefined) {
+      return reply.code(501).send({ kind: "not-found", message: "narration generation route is not available.", choices: [] });
+    }
+
+    return sendNarrationResult(reply, await dependencies.narration.generateNarration({ projectId: request.params.projectId }));
+  });
+
+  server.post<{ Params: { projectId: string; segmentId: string } }>(
+    "/api/projects/:projectId/narration/segments/:segmentId/generate",
+    async (request, reply) => {
+      if (dependencies.narration?.generateSegment === undefined) {
+        return reply.code(501).send({ kind: "not-found", message: "narration segment generation route is not available.", choices: [] });
+      }
+
+      return sendNarrationResult(
+        reply,
+        await dependencies.narration.generateSegment({
+          projectId: request.params.projectId,
+          segmentId: request.params.segmentId
+        })
+      );
+    }
+  );
+
+  server.post<{ Params: { projectId: string } }>("/api/projects/:projectId/narration/timing", async (request, reply) => {
+    if (dependencies.narration?.generateSubtitleTiming === undefined) {
+      return reply.code(501).send({ kind: "not-found", message: "subtitle timing route is not available.", choices: [] });
+    }
+
+    return sendNarrationResult(reply, await dependencies.narration.generateSubtitleTiming({ projectId: request.params.projectId }));
+  });
+
+  server.post<{ Params: { projectId: string } }>("/api/projects/:projectId/narration/export", async (request, reply) => {
+    if (dependencies.narration?.exportSubtitles === undefined) {
+      return reply.code(501).send({ kind: "not-found", message: "subtitle export route is not available.", choices: [] });
+    }
+
+    return sendNarrationResult(reply, await dependencies.narration.exportSubtitles({ projectId: request.params.projectId }));
+  });
+
+  server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/narration/readiness", async (request) => {
+    if (dependencies.narration?.readReadiness === undefined) {
+      return {
+        status: "blocked",
+        issues: [{ code: "not-found", message: "narration readiness route is not available." }],
+        warnings: [],
+        audioArtifactRefs: [],
+        subtitleExportRefs: []
+      };
+    }
+
+    return dependencies.narration.readReadiness({ projectId: request.params.projectId });
+  });
+
+  server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/narration/render-preflight", async (request) => {
+    if (dependencies.narration?.readRenderPreflight === undefined) {
+      return {
+        status: "blocked",
+        issues: [{ code: "not-found", message: "narration render preflight route is not available." }]
+      };
+    }
+
+    return dependencies.narration.readRenderPreflight({ projectId: request.params.projectId });
+  });
+
   server.post<{ Params: { projectId: string }; Body: ChooseRecoveryRequestBody }>(
     "/api/projects/:projectId/recovery",
     async (request, reply) => {
@@ -369,6 +446,17 @@ export function createLocalShellServer(
   );
 
   return server;
+}
+
+function sendNarrationResult(
+  reply: { code(statusCode: number): { send(payload: unknown): unknown } },
+  result: { readonly status: string; readonly issues?: readonly unknown[] }
+): unknown {
+  if (result.status === "blocked") {
+    return reply.code(409).send(result);
+  }
+
+  return result;
 }
 
 async function openProjectDashboard(

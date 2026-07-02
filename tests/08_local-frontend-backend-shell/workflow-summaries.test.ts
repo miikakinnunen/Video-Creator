@@ -94,6 +94,13 @@ describe("createShellWorkflowSummaries", () => {
           issues: [{ code: "missing-evidence", message: "A claim needs evidence." }],
           unresolvedBlockingFlags: []
         },
+        narrationReadiness: {
+          status: "warning",
+          issues: [],
+          warnings: [{ code: "provider-generation-failed", message: "Local timing is estimated.", providerId: "local-tts" }],
+          audioArtifactRefs: ["artifacts/narration/audio/script-hook.local-tts.json"],
+          subtitleExportRefs: ["artifacts/narration/subtitles.srt", "artifacts/narration/subtitles.vtt"]
+        },
         approvals: [
           {
             status: "missing",
@@ -156,6 +163,13 @@ describe("createShellWorkflowSummaries", () => {
           actionable: false,
           summary: "Artifact set is blocked.",
           issues: [{ code: "missing-evidence", message: "A claim needs evidence." }]
+        },
+        {
+          stageId: "narration_subtitles",
+          status: "completed",
+          actionable: true,
+          summary: "Narration/subtitles are warning.",
+          issues: [{ code: "provider-generation-failed", message: "Local timing is estimated." }]
         }
       ],
       approvals: [
@@ -179,14 +193,8 @@ describe("createShellWorkflowSummaries", () => {
 });
 
 describe("createShellPlaceholderSummaries", () => {
-  it("returns explicit unavailable states for future media pipeline stages", () => {
+  it("returns explicit unavailable states for future render and output stages", () => {
     expect(createShellPlaceholderSummaries()).toEqual([
-      {
-        stageId: "narration_subtitles",
-        readiness: "waiting-on-approved-artifact",
-        summary: "Narration and subtitles are reserved for a later pipeline.",
-        waitingOnStage: "storyboard"
-      },
       {
         stageId: "render",
         readiness: "preflight-unavailable",

@@ -13,8 +13,14 @@ import type {
   RequestRegenerationBody,
   ResumeShellStageRequestBody,
   ShellDashboardDto,
+  ShellGenerateNarrationResponseDto,
+  ShellNarrationPreviewDto,
+  ShellNarrationReadinessDto,
+  ShellNarrationRenderPreflightDto,
   ShellProjectListDto,
   ShellProviderSummaryDto,
+  ShellSubtitleExportResponseDto,
+  ShellSubtitleTimingResponseDto,
   UploadSourceScreenshotRequestBody
 } from "../shared/index.js";
 
@@ -95,6 +101,20 @@ export interface ShellApiClient {
   approveStage(projectId: string, body: ApproveStageRequestBody): Promise<ShellActionResponse>;
   /** Requests regeneration for a reviewable stage. */
   requestRegeneration(projectId: string, body: RequestRegenerationBody): Promise<ShellActionResponse>;
+  /** Reads route-backed narration segment preview rows. */
+  readNarrationPreview(projectId: string): Promise<ShellNarrationPreviewDto>;
+  /** Generates narration for every approved script segment. */
+  generateNarration(projectId: string): Promise<ShellGenerateNarrationResponseDto>;
+  /** Regenerates one approved script segment. */
+  regenerateNarrationSegment(projectId: string, segmentId: string): Promise<ShellGenerateNarrationResponseDto>;
+  /** Generates subtitle timing from current narration audio durations. */
+  generateSubtitleTiming(projectId: string): Promise<ShellSubtitleTimingResponseDto>;
+  /** Exports generated subtitle timing to subtitle files. */
+  exportSubtitles(projectId: string): Promise<ShellSubtitleExportResponseDto>;
+  /** Reads burned-in subtitle readiness. */
+  readNarrationReadiness(projectId: string): Promise<ShellNarrationReadinessDto>;
+  /** Reads narration/subtitle preflight state for future render. */
+  readNarrationRenderPreflight(projectId: string): Promise<ShellNarrationRenderPreflightDto>;
   /** Sends one guided recovery choice to the backend. */
   chooseRecovery(projectId: string, body: ChooseRecoveryRequestBody): Promise<ShellActionResponse>;
 }
@@ -163,6 +183,25 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/approvals`, { method: "POST", body }),
     requestRegeneration: (projectId, body) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/regenerate`, { method: "POST", body }),
+    readNarrationPreview: (projectId) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/preview`),
+    generateNarration: (projectId) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/generate`, { method: "POST" }),
+    regenerateNarrationSegment: (projectId, segmentId) =>
+      request(
+        fetchImpl,
+        baseUrl,
+        `/api/projects/${encodeURIComponent(projectId)}/narration/segments/${encodeURIComponent(segmentId)}/generate`,
+        { method: "POST" }
+      ),
+    generateSubtitleTiming: (projectId) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/timing`, { method: "POST" }),
+    exportSubtitles: (projectId) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/export`, { method: "POST" }),
+    readNarrationReadiness: (projectId) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/readiness`),
+    readNarrationRenderPreflight: (projectId) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/render-preflight`),
     chooseRecovery: (projectId, body) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/recovery`, { method: "POST", body })
   };

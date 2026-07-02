@@ -13,6 +13,7 @@ export { runAgentHandoffCommand } from "./entrypoint/agent-handoff-command.js";
 export { runApprovalCommand } from "./entrypoint/approval-command.js";
 export { runArtifactCommand } from "./entrypoint/artifact-command.js";
 export { runProviderCommand } from "./entrypoint/provider-command.js";
+export { runNarrationCommand } from "./entrypoint/narration-command.js";
 export { runSourceCommand } from "./entrypoint/source-command.js";
 export { runWorkspaceCommand } from "./entrypoint/workspace-command.js";
 export {
@@ -96,6 +97,7 @@ export type { ApprovalCommandInput, ApprovalCommandResult } from "./entrypoint/a
 export type { ArtifactCommandInput, ArtifactCommandResult } from "./entrypoint/artifact-command.js";
 export type { WorkspaceCommandResult } from "./entrypoint/workspace-command.js";
 export type { ProviderCommandResult } from "./entrypoint/provider-command.js";
+export type { NarrationCommandInput, NarrationCommandResult } from "./entrypoint/narration-command.js";
 export type { SourceCommandResult } from "./entrypoint/source-command.js";
 export type {
   AgentHandoffJsonValue,

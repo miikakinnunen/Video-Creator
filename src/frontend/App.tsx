@@ -14,6 +14,8 @@ import {
   reviewableArtifactStageIds,
   placeholderStageIds,
   shellStageIds,
+  type ShellNarrationReadinessDto,
+  type ShellNarrationSegmentPreviewDto,
   type ShellDashboardDto,
   type ShellEditableFieldDto,
   type ShellInvalidProjectDto,
@@ -366,6 +368,10 @@ function StageContent(props: StageContentProps): ReactElement {
 
   if (isReviewableStageId(props.stageId)) {
     return <ArtifactTab {...props} stageId={props.stageId} />;
+  }
+
+  if (props.stageId === "narration_subtitles") {
+    return <NarrationTab {...props} />;
   }
 
   if (isPlaceholderStageId(props.stageId)) {
@@ -850,6 +856,219 @@ function isValidationIssueView(value: unknown): value is ValidationIssueView {
   return isRecord(value) && typeof value.code === "string" && typeof value.message === "string";
 }
 
+function NarrationTab({
+  apiClient,
+  projectId,
+  stageData,
+  actionDisabled,
+  onActionStart,
+  onActionComplete,
+  onActionError,
+  onRecovery
+}: StageContentProps): ReactElement {
+  const preview = readNarrationPreview(stageData);
+  const [readiness, setReadiness] = useState<ShellNarrationReadinessDto | undefined>();
+  const [actionIssues, setActionIssues] = useState<readonly ValidationIssueView[]>([]);
+
+  if (preview.status === "blocked") {
+    return (
+      <section aria-label="Narration preview">
+        {preview.issues.map((issue) => (
+          <p key={`${issue.code}-${issue.message}`}>{issue.message}</p>
+        ))}
+        {actionIssues.map((issue) => (
+          <p key={`action-${issue.code}-${issue.message}`}>{issue.message}</p>
+        ))}
+        <NarrationActions
+          disabled={actionDisabled}
+          onGenerate={() => void runNarrationAction(() => apiClient.generateNarration(projectId))}
+          onTiming={() => void runNarrationAction(() => apiClient.generateSubtitleTiming(projectId))}
+          onExport={() => void runNarrationAction(() => apiClient.exportSubtitles(projectId))}
+          onReadiness={() => void refreshReadiness()}
+        />
+        <NarrationReadiness readiness={readiness} />
+      </section>
+    );
+  }
+
+  return (
+    <section aria-label="Narration preview">
+      {preview.warnings.map((warning) => (
+        <p key={`${warning.code}-${warning.message}`}>{warning.message}</p>
+      ))}
+      {actionIssues.map((issue) => (
+        <p key={`action-${issue.code}-${issue.message}`}>{issue.message}</p>
+      ))}
+      <NarrationActions
+        disabled={actionDisabled}
+        onGenerate={() => void runNarrationAction(() => apiClient.generateNarration(projectId))}
+        onTiming={() => void runNarrationAction(() => apiClient.generateSubtitleTiming(projectId))}
+        onExport={() => void runNarrationAction(() => apiClient.exportSubtitles(projectId))}
+        onReadiness={() => void refreshReadiness()}
+      />
+      {preview.segments.map((segment) => (
+        <article key={segment.segmentId} aria-label={`${segment.segmentId} narration`}>
+          <h2>{segment.segmentId}</h2>
+          <p>{segment.textPreview}</p>
+          <p>{segment.status}</p>
+          {segment.providerId === undefined ? null : <p>{segment.providerId}</p>}
+          {segment.issues?.map((issue) => <p key={`${segment.segmentId}-${issue.code}`}>{issue.message}</p>)}
+          {segment.warnings.map((warning) => (
+            <p key={`${segment.segmentId}-${warning.code}-${warning.message}`}>{warning.message}</p>
+          ))}
+          <button
+            type="button"
+            disabled={actionDisabled}
+            onClick={() => void runNarrationAction(() => apiClient.regenerateNarrationSegment(projectId, segment.segmentId))}
+          >
+            Regenerate {segment.segmentId}
+          </button>
+        </article>
+      ))}
+      <NarrationReadiness readiness={readiness} />
+    </section>
+  );
+
+  async function runNarrationAction(action: () => Promise<unknown>): Promise<void> {
+    onActionStart();
+    try {
+      setActionIssues([]);
+      await action();
+      onActionComplete();
+    } catch (error) {
+      const issues = readNarrationIssuesFromError(error);
+      if (issues.length > 0) {
+        setActionIssues(issues);
+        onActionComplete();
+        return;
+      }
+      handleStageActionError(error, onActionError, onRecovery);
+    }
+  }
+
+  async function refreshReadiness(): Promise<void> {
+    onActionStart();
+    try {
+      setReadiness(await apiClient.readNarrationReadiness(projectId));
+      onActionComplete();
+    } catch (error) {
+      handleStageActionError(error, onActionError, onRecovery);
+    }
+  }
+}
+
+interface NarrationActionsProps {
+  readonly disabled: boolean;
+  readonly onGenerate: () => void;
+  readonly onTiming: () => void;
+  readonly onExport: () => void;
+  readonly onReadiness: () => void;
+}
+
+function NarrationActions({ disabled, onGenerate, onTiming, onExport, onReadiness }: NarrationActionsProps): ReactElement {
+  return (
+    <div>
+      <button type="button" disabled={disabled} onClick={onGenerate}>
+        Generate narration
+      </button>
+      <button type="button" disabled={disabled} onClick={onTiming}>
+        Generate subtitle timing
+      </button>
+      <button type="button" disabled={disabled} onClick={onExport}>
+        Export subtitles
+      </button>
+      <button type="button" disabled={disabled} onClick={onReadiness}>
+        Refresh readiness
+      </button>
+    </div>
+  );
+}
+
+interface NarrationReadinessProps {
+  readonly readiness?: ShellNarrationReadinessDto;
+}
+
+function NarrationReadiness({ readiness }: NarrationReadinessProps): ReactElement | null {
+  if (readiness === undefined) {
+    return null;
+  }
+
+  return (
+    <section aria-label="Burned-in subtitle readiness">
+      <p>{readiness.status}</p>
+      {readiness.issues.map((issue) => (
+        <p key={`${issue.code}-${issue.message}`}>{issue.message}</p>
+      ))}
+      {readiness.warnings.map((warning) => (
+        <p key={`${warning.code}-${warning.message}`}>{warning.message}</p>
+      ))}
+    </section>
+  );
+}
+
+type NarrationPreviewView =
+  | {
+      readonly status: "ready";
+      readonly segments: readonly ShellNarrationSegmentPreviewDto[];
+      readonly warnings: readonly ValidationIssueView[];
+    }
+  | {
+      readonly status: "blocked";
+      readonly issues: readonly ValidationIssueView[];
+    };
+
+function readNarrationPreview(value: unknown): NarrationPreviewView {
+  if (!isRecord(value)) {
+    return {
+      status: "blocked",
+      issues: []
+    };
+  }
+  if (value.status === "ready" && Array.isArray(value.segments)) {
+    return {
+      status: "ready",
+      segments: value.segments.filter(isNarrationSegmentPreview),
+      warnings: Array.isArray(value.warnings) ? value.warnings.filter(isValidationIssueView) : []
+    };
+  }
+  if (value.status === "blocked" && Array.isArray(value.issues)) {
+    return {
+      status: "blocked",
+      issues: value.issues.filter(isValidationIssueView)
+    };
+  }
+  return {
+    status: "blocked",
+    issues: []
+  };
+}
+
+function isNarrationSegmentPreview(value: unknown): value is ShellNarrationSegmentPreviewDto {
+  return (
+    isRecord(value) &&
+    typeof value.segmentId === "string" &&
+    typeof value.sourceLabel === "string" &&
+    typeof value.textPreview === "string" &&
+    typeof value.status === "string" &&
+    (value.providerId === undefined || typeof value.providerId === "string") &&
+    (value.audioArtifactRef === undefined || typeof value.audioArtifactRef === "string") &&
+    (value.durationSeconds === undefined || typeof value.durationSeconds === "number") &&
+    (value.timingQuality === undefined || typeof value.timingQuality === "string") &&
+    (value.issues === undefined || (Array.isArray(value.issues) && value.issues.every(isValidationIssueView))) &&
+    Array.isArray(value.warnings) &&
+    value.warnings.every(isValidationIssueView)
+  );
+}
+
+function readNarrationIssuesFromError(error: unknown): readonly ValidationIssueView[] {
+  const payload = error instanceof ShellApiError ? error.payload : error;
+  if (!isRecord(payload) || payload.status !== "blocked" || !Array.isArray(payload.issues)) {
+    return [];
+  }
+
+  return payload.issues.filter(isValidationIssueView);
+}
+
 function isReviewableStageId(value: unknown): value is ReviewableArtifactStageId {
   return reviewableArtifactStageIds.includes(value as ReviewableArtifactStageId);
 }
@@ -971,6 +1190,10 @@ async function loadStageData(apiClient: ShellApiClient, projectId: string, stage
 
   if (reviewableArtifactStageIds.includes(stageId as (typeof reviewableArtifactStageIds)[number])) {
     return apiClient.readActiveArtifacts(projectId);
+  }
+
+  if (stageId === "narration_subtitles") {
+    return apiClient.readNarrationPreview(projectId);
   }
 
   return apiClient.readReadiness(projectId);

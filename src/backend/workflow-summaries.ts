@@ -8,6 +8,7 @@ import type { ProjectSummary } from "../workspace/workspace-service.js";
 import type { ProviderConfigurationValidationResult, ProviderSelections } from "../providers/provider-configuration-service.js";
 import type { ReadSourceReadinessResult } from "../sources/source-discovery-capture-service.js";
 import type { ArtifactReadinessResult } from "../artifacts/index.js";
+import type { NarrationReadinessResult } from "../narration/index.js";
 import type { ReadApprovalResult } from "../approvals/approval-workflow-service.js";
 import type { ReadAgentHandoffStatusResult } from "../agent-handoff/agent-skill-handoff-service.js";
 import {
@@ -38,6 +39,8 @@ export interface ShellWorkflowSummaryInput {
   readonly sourceReadiness: ReadSourceReadinessResult;
   /** Artifact readiness output returned by the artifact service. */
   readonly artifactReadiness: ArtifactReadinessResult;
+  /** Narration/subtitle readiness output returned by the narration service. */
+  readonly narrationReadiness: NarrationReadinessResult;
   /** Approval read outputs returned by the approval service. */
   readonly approvals: readonly ReadApprovalResult[];
   /** Handoff status outputs returned by the agent handoff service. */
@@ -74,7 +77,11 @@ export function createShellProjectSummary(project: ProjectSummary): ShellProject
 export function createShellWorkflowSummaries(input: ShellWorkflowSummaryInput): ShellWorkflowSummariesDto {
   return {
     providers: createShellProviderSummary(input.providerSelections, input.providerValidation),
-    readiness: [createSourceStageReadiness(input.sourceReadiness), ...createArtifactStageReadiness(input.artifactReadiness)],
+    readiness: [
+      createSourceStageReadiness(input.sourceReadiness),
+      ...createArtifactStageReadiness(input.artifactReadiness),
+      createNarrationStageReadiness(input.narrationReadiness)
+    ],
     approvals: input.approvals.map(createApprovalSummary),
     handoffs: input.handoffs.map(createHandoffSummary)
   };
@@ -83,16 +90,10 @@ export function createShellWorkflowSummaries(input: ShellWorkflowSummaryInput): 
 /**
  * Creates explicit placeholder states for media pipeline stages not implemented in this slice.
  *
- * @returns Placeholder DTOs for Narration/Subtitles, Render, and Outputs tabs.
+ * @returns Placeholder DTOs for Render and Outputs tabs.
  */
 export function createShellPlaceholderSummaries(): readonly ShellPlaceholderDto[] {
   return [
-    {
-      stageId: "narration_subtitles",
-      readiness: "waiting-on-approved-artifact",
-      summary: "Narration and subtitles are reserved for a later pipeline.",
-      waitingOnStage: "storyboard"
-    },
     {
       stageId: "render",
       readiness: "preflight-unavailable",
@@ -164,6 +165,16 @@ function createArtifactStageReadiness(readiness: ArtifactReadinessResult): reado
     summary: `Artifact set is ${readiness.status}.`,
     issues: readiness.issues.map(createValidationIssue)
   }));
+}
+
+function createNarrationStageReadiness(readiness: NarrationReadinessResult): ShellStageReadinessDto {
+  return {
+    stageId: "narration_subtitles",
+    status: readiness.status === "ready" || readiness.status === "warning" ? "completed" : readiness.status,
+    actionable: readiness.status === "ready" || readiness.status === "warning",
+    summary: `Narration/subtitles are ${readiness.status}.`,
+    issues: [...readiness.issues, ...readiness.warnings].map(createValidationIssue)
+  };
 }
 
 function createApprovalSummary(result: ReadApprovalResult): ShellApprovalSummaryDto {

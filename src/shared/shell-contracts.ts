@@ -8,6 +8,14 @@ import type { AgentHandoffTaskStatusValue } from "../agent-handoff/index.js";
 import type { ApprovalReadStatus, ApprovalStage, UnlockTarget } from "../approvals/index.js";
 import type { ArtifactKind, ArtifactReadinessStatus, EditableFieldKind } from "../artifacts/index.js";
 import type { ApprovalStatus, AssetType, RightsStatus } from "../assets/index.js";
+import type {
+  NarrationGenerationStatus,
+  NarrationReadinessStatus,
+  NarrationTimingQuality,
+  SubtitleCue,
+  SubtitleExportRecord
+} from "../narration/index.js";
+import type { GenerateNarrationResult, NarrationRenderPreflightResult } from "../narration/narration-subtitle-service.js";
 import type { ProviderId, ProviderStage } from "../providers/provider-registry.js";
 import type { ManifestInvalidReason, ManifestRecoveryOption, ProjectSource, StageStatus } from "../schemas/manifest.js";
 import type { SourceCaptureStatus, SourceRecoveryAction } from "../sources/index.js";
@@ -26,8 +34,11 @@ export const shellStageIds = [
 /** Stages whose active artifacts are managed by the artifact service. */
 export const reviewableArtifactStageIds = ["research_brief", "script", "storyboard"] as const;
 
+/** Implemented media stage backed by narration/subtitle routes. */
+export const narrationStageIds = ["narration_subtitles"] as const;
+
 /** Future media stages represented by explicit unavailable/readiness placeholders. */
-export const placeholderStageIds = ["narration_subtitles", "render", "outputs"] as const;
+export const placeholderStageIds = ["render", "outputs"] as const;
 
 /** Readiness state for shell-only placeholders that reserve future route shapes. */
 export const placeholderReadinessStatuses = [
@@ -61,6 +72,9 @@ export type ShellStageId = (typeof shellStageIds)[number];
 
 /** Artifact-backed dashboard stage identifier. */
 export type ReviewableArtifactStageId = (typeof reviewableArtifactStageIds)[number];
+
+/** Route-backed narration/subtitle dashboard stage identifier. */
+export type NarrationStageId = (typeof narrationStageIds)[number];
 
 /** Placeholder dashboard stage identifier for future media pipeline surfaces. */
 export type PlaceholderStageId = (typeof placeholderStageIds)[number];
@@ -262,7 +276,7 @@ export interface ShellStageReadinessDto {
   readonly issues: readonly ShellValidationIssueDto[];
 }
 
-/** Placeholder state for narration/subtitles, render, and outputs. */
+/** Placeholder state for future render and output stages. */
 export interface ShellPlaceholderDto {
   /** Placeholder stage whose route shape is reserved. */
   readonly stageId: PlaceholderStageId;
@@ -273,6 +287,131 @@ export interface ShellPlaceholderDto {
   /** Upstream stage that must be approved before this placeholder changes, if any. */
   readonly waitingOnStage?: ReviewableArtifactStageId;
 }
+
+/** Narration/subtitle issue DTO safe for backend, frontend, and CLI display. */
+export interface ShellNarrationIssueDto {
+  /** Machine-readable narration/subtitle issue code. */
+  readonly code: string;
+  /** Human-readable recovery or diagnostic detail. */
+  readonly message: string;
+  /** Dot-delimited field path affected by malformed persisted state, when applicable. */
+  readonly field?: string;
+  /** Segment affected by a single-segment issue, when applicable. */
+  readonly segmentId?: string;
+  /** Segments affected by readiness, timing, or preflight issues. */
+  readonly segmentIds?: readonly string[];
+  /** Provider affected by a generation issue or warning. */
+  readonly providerId?: ProviderId;
+}
+
+/** Narration/subtitle warning DTO surfaced without blocking readiness by itself. */
+export interface ShellNarrationWarningDto {
+  /** Machine-readable warning category. */
+  readonly code: string;
+  /** Human-readable warning detail. */
+  readonly message: string;
+  /** Segment affected by this warning, when applicable. */
+  readonly segmentId?: string;
+  /** Provider that produced this warning, when applicable. */
+  readonly providerId?: ProviderId;
+}
+
+/** One narration segment preview row rendered by the shell UI. */
+export interface ShellNarrationSegmentPreviewDto {
+  /** Stable script segment identifier. */
+  readonly segmentId: string;
+  /** Human-readable source label such as a script section kind. */
+  readonly sourceLabel: string;
+  /** Short script text preview for operator inspection. */
+  readonly textPreview: string;
+  /** Current generation lifecycle state. */
+  readonly status: NarrationGenerationStatus;
+  /** Provider selected for generated or attempted audio. */
+  readonly providerId?: ProviderId;
+  /** Project-relative generated audio reference, when present. */
+  readonly audioArtifactRef?: string;
+  /** Duration in seconds used for subtitle timing, when present. */
+  readonly durationSeconds?: number;
+  /** Timing confidence for duration metadata, when present. */
+  readonly timingQuality?: NarrationTimingQuality;
+  /** Segment-level blocking issues. */
+  readonly issues?: readonly ShellNarrationIssueDto[];
+  /** Segment-level warnings. */
+  readonly warnings: readonly ShellNarrationWarningDto[];
+}
+
+/** Preview response for the route-backed Narration/Subtitles tab. */
+export type ShellNarrationPreviewDto =
+  | {
+      /** Discriminant indicating preview rows are available. */
+      readonly status: "ready";
+      /** Segment preview rows in approved script order. */
+      readonly segments: readonly ShellNarrationSegmentPreviewDto[];
+      /** State-level non-blocking warnings. */
+      readonly warnings: readonly ShellNarrationWarningDto[];
+    }
+  | {
+      /** Discriminant indicating preview is blocked before rows can be shown. */
+      readonly status: "blocked";
+      /** Recovery issues safe for operator display. */
+      readonly issues: readonly ShellNarrationIssueDto[];
+    };
+
+/** Request body for single-segment narration generation and regeneration. */
+export interface GenerateNarrationSegmentRequestBody {
+  /** Stable script segment identifier to generate. */
+  readonly segmentId: string;
+}
+
+/** Route response for full-project or single-segment narration generation. */
+export type ShellGenerateNarrationResponseDto = GenerateNarrationResult;
+
+/** Route response for subtitle timing generation. */
+export type ShellSubtitleTimingResponseDto =
+  | {
+      /** Discriminant indicating subtitle timing was generated. */
+      readonly status: "generated";
+      /** Generated subtitle cues in playback order. */
+      readonly cues: readonly SubtitleCue[];
+    }
+  | {
+      /** Discriminant indicating timing generation was blocked. */
+      readonly status: "blocked";
+      /** Recovery issues safe for operator display. */
+      readonly issues: readonly ShellNarrationIssueDto[];
+    };
+
+/** Route response for subtitle export generation. */
+export type ShellSubtitleExportResponseDto =
+  | {
+      /** Discriminant indicating subtitle files were written. */
+      readonly status: "exported";
+      /** Registered subtitle export records. */
+      readonly exports: readonly SubtitleExportRecord[];
+    }
+  | {
+      /** Discriminant indicating export was blocked. */
+      readonly status: "blocked";
+      /** Recovery issues safe for operator display. */
+      readonly issues: readonly ShellNarrationIssueDto[];
+    };
+
+/** Route response for burned-in subtitle readiness reads. */
+export interface ShellNarrationReadinessDto {
+  /** Overall readiness state for narration/subtitle consumers. */
+  readonly status: NarrationReadinessStatus;
+  /** Blocking, stale, or warning issues. */
+  readonly issues: readonly ShellNarrationIssueDto[];
+  /** Non-blocking provider or timing warnings. */
+  readonly warnings: readonly ShellNarrationWarningDto[];
+  /** Current audio artifact references available to future render stages. */
+  readonly audioArtifactRefs: readonly string[];
+  /** Current subtitle export references available to future render stages. */
+  readonly subtitleExportRefs: readonly string[];
+}
+
+/** Route response for final-render narration/subtitle preflight reads. */
+export type ShellNarrationRenderPreflightDto = NarrationRenderPreflightResult;
 
 /** Typed recovery response returned instead of failing silently. */
 export interface ShellRecoveryDto {
