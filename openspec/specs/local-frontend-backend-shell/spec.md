@@ -50,10 +50,15 @@ The system SHALL provide dashboard tabs for Sources, Research Brief, Script, Sto
 - **WHEN** an operator changes stage tabs
 - **THEN** the app displays state and available actions for the selected stage using backend responses
 
-#### Scenario: Later media stages show readiness placeholders
+#### Scenario: Narration and subtitles use route-backed controls
 
-- **WHEN** Narration/Subtitles, Render, or Outputs pipelines are not implemented yet
-- **THEN** the corresponding tabs show readiness or unavailable states backed by backend route responses without attempting generation, rendering, or publishing
+- **WHEN** the operator opens the Narration/Subtitles tab for a project
+- **THEN** the app displays backend narration preview, provider/readiness issues, segment generation controls, segment regeneration controls, subtitle export controls, and burned-in subtitle readiness for the selected project
+
+#### Scenario: Later render and output stages show readiness placeholders
+
+- **WHEN** Render or Outputs pipelines are not implemented yet
+- **THEN** the corresponding tabs show readiness or unavailable states backed by backend route responses without attempting rendering or publishing
 
 ### Requirement: Source issues are actionable from the UI
 
@@ -124,4 +129,3 @@ The system SHALL include focused backend route and frontend workflow smoke tests
 
 - **WHEN** the frontend workflow tests run
 - **THEN** they cover project browser selection, stage tab navigation, source issue cards, provider display, inline artifact editing, approval/regeneration state, artifact import validation, and recovery display
-

@@ -32,5 +32,5 @@ Update this table as slices are archived:
 | 06 | research-script-storyboard-artifacts | archived |
 | 07 | approval-workflow | archived |
 | 08 | local-frontend-backend-shell | archived |
-| 09 | narration-subtitle-pipeline | not started |
+| 09 | narration-subtitle-pipeline | archived |
 | 10 | storyboard-renderer-output | not started |
