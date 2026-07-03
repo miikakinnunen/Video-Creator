@@ -7,21 +7,30 @@
 import type { WorkspaceService } from "../workspace/workspace-service.js";
 import {
   storyboardRendererCapability,
+  renderOutputStageId,
+  renderStageId,
+  renderSrtSubtitleArtifactId,
+  renderVideoArtifactId,
+  renderVttSubtitleArtifactId,
   type ReadRenderStoryboardResult,
   type RenderIssue,
+  type RenderLogEntry,
   type ReadRenderAssetUsageResult,
   type ReadRenderAssetWarningsResult,
   type ReadRenderNarrationReadinessResult,
   type ReadStoryboardApprovalResult,
   type RenderLogsResult,
+  type RenderAttemptSummary,
   type RenderCompositionPlanResult,
   type RenderPlanItem,
+  type RenderOutputSummary,
   type RenderOutputDiscoveryResult,
   type RenderPreflightResult,
   type RenderProjectInput,
   type RenderStatusResult,
   type RenderTimelineValidationResult,
   type RenderToolCheckResult,
+  type RenderCompositionPlan,
   type StartRenderResult
 } from "./index.js";
 
@@ -91,6 +100,152 @@ export interface RenderToolChecker {
   check(input: RenderProjectInput): Promise<RenderToolCheckResult>;
 }
 
+/** Renderer-owned isolated workspace paths for one render attempt. */
+export interface RenderAttemptWorkspace {
+  /** Project-relative directory containing all temporary files for this attempt. */
+  readonly attemptDirectory: string;
+  /** Project-relative HyperFrames composition directory for this attempt. */
+  readonly compositionDirectory: string;
+  /** Project-relative temporary video path that must pass checks before promotion. */
+  readonly temporaryVideoPath: string;
+}
+
+/** Boundary that creates isolated project-local directories for render attempts. */
+export interface RenderAttemptWorkspaceManager {
+  /**
+   * Creates or prepares isolated temporary paths for one render attempt.
+   *
+   * @param input - Project identity and attempt identifier to isolate.
+   * @returns Project-relative paths reserved for this attempt.
+   */
+  createAttemptWorkspace(input: RenderProjectInput & { readonly attemptId: string }): Promise<RenderAttemptWorkspace>;
+}
+
+/** Input provided to the HyperFrames composition workspace writer. */
+export interface RenderCompositionWorkspaceWrite {
+  /** Stable project identifier being rendered. */
+  readonly projectId: string;
+  /** Stable render attempt identifier being materialized. */
+  readonly attemptId: string;
+  /** Isolated attempt workspace paths reserved for this render. */
+  readonly workspace: RenderAttemptWorkspace;
+  /** Deterministic composition plan produced from the approved storyboard. */
+  readonly plan: RenderCompositionPlan;
+}
+
+/** Result returned after deterministic HyperFrames composition files are written. */
+export interface RenderCompositionWorkspaceWriteResult {
+  /** Project-relative path to the HyperFrames HTML entrypoint. */
+  readonly entrypointPath: string;
+  /** Project-relative files written for diagnostics and deterministic tests. */
+  readonly files: readonly string[];
+}
+
+/** Boundary that materializes deterministic HyperFrames project files. */
+export interface RenderCompositionWorkspaceWriter {
+  /**
+   * Writes HyperFrames project files for an isolated render attempt.
+   *
+   * @param input - Project, attempt, workspace, and deterministic plan data.
+   * @returns Written entrypoint and file references.
+   */
+  writeCompositionWorkspace(input: RenderCompositionWorkspaceWrite): Promise<RenderCompositionWorkspaceWriteResult>;
+}
+
+/** Command execution request for local renderer tools. */
+export interface RenderCommandExecution {
+  /** Executable command name. */
+  readonly command: string;
+  /** Command arguments in deterministic order. */
+  readonly args: readonly string[];
+  /** Project-relative or absolute working directory. */
+  readonly cwd: string;
+}
+
+/** Result returned by a local renderer command execution. */
+export interface RenderCommandExecutionResult {
+  /** Process exit code where zero indicates success. */
+  readonly exitCode: number;
+  /** Captured standard output. */
+  readonly stdout: string;
+  /** Captured standard error. */
+  readonly stderr: string;
+}
+
+/** Boundary that executes local renderer commands such as HyperFrames. */
+export interface RenderCommandExecutor {
+  /**
+   * Executes a local render command.
+   *
+   * @param input - Command, args, and working directory to execute.
+   * @returns Captured process result.
+   */
+  run(input: RenderCommandExecution): Promise<RenderCommandExecutionResult>;
+}
+
+/** Input used to inspect a temporary rendered video before promotion. */
+export interface RenderOutputInspectionInput {
+  /** Stable project identifier being rendered. */
+  readonly projectId: string;
+  /** Stable render attempt identifier that produced the temporary video. */
+  readonly attemptId: string;
+  /** Project-relative temporary video path to inspect. */
+  readonly temporaryVideoPath: string;
+}
+
+/** Result returned after FFmpeg/FFprobe-backed temporary output inspection. */
+export type RenderOutputInspectionResult =
+  | {
+      /** Discriminant indicating the temporary output passed integrity checks. */
+      readonly status: "passed";
+      /** Non-empty temporary output size in bytes. */
+      readonly sizeBytes: number;
+      /** Detected duration in seconds when available. */
+      readonly durationSeconds?: number;
+    }
+  | {
+      /** Discriminant indicating the temporary output failed integrity checks. */
+      readonly status: "failed";
+      /** Structured render issues that explain the failure. */
+      readonly issues: readonly RenderIssue[];
+    };
+
+/** Boundary that inspects temporary video outputs before promotion. */
+export interface RenderOutputInspector {
+  /**
+   * Checks the temporary video output using local media inspection semantics.
+   *
+   * @param input - Project, attempt, and temporary output path.
+   * @returns Passing integrity metadata or structured failure issues.
+   */
+  inspect(input: RenderOutputInspectionInput): Promise<RenderOutputInspectionResult>;
+}
+
+/** Input used to promote a checked temporary video to discoverable output state. */
+export interface RenderOutputPromotionInput {
+  /** Stable project identifier being rendered. */
+  readonly projectId: string;
+  /** Stable render attempt identifier whose output is being promoted. */
+  readonly attemptId: string;
+  /** Isolated attempt workspace that contains the temporary output. */
+  readonly workspace: RenderAttemptWorkspace;
+  /** Timestamp used for promoted output metadata. */
+  readonly completedAt: string;
+  /** Subtitle artifacts associated with the rendered video. */
+  readonly subtitleArtifactRefs: readonly string[];
+}
+
+/** Boundary that promotes checked temporary outputs without exposing file layout to callers. */
+export interface RenderOutputPromoter {
+  /**
+   * Promotes a checked temporary output to the current successful render output.
+   *
+   * @param input - Project, attempt, workspace, timestamp, and subtitle metadata.
+   * @returns Discoverable output summary safe for service callers.
+   */
+  promote(input: RenderOutputPromotionInput): Promise<RenderOutputSummary>;
+}
+
 /** Dependencies injected into the storyboard renderer service. */
 export interface StoryboardRendererServiceDependencies {
   /** Supplies stable attempt identifiers. */
@@ -119,6 +274,16 @@ export interface StoryboardRendererServiceDependencies {
   readonly ffprobe: RenderToolChecker;
   /** Project-local disk space availability checker. */
   readonly disk: RenderToolChecker;
+  /** Attempt workspace boundary used to isolate temporary render outputs. */
+  readonly attemptWorkspace: RenderAttemptWorkspaceManager;
+  /** Composition writer boundary used to materialize deterministic HyperFrames files. */
+  readonly compositionWorkspace: RenderCompositionWorkspaceWriter;
+  /** Command executor boundary used to run HyperFrames without coupling tests to the real CLI. */
+  readonly commandExecutor: RenderCommandExecutor;
+  /** Output inspector boundary used to validate temporary render results before promotion. */
+  readonly outputInspector: RenderOutputInspector;
+  /** Output promoter boundary used to publish successful temporary outputs. */
+  readonly outputPromoter: RenderOutputPromoter;
 }
 
 /** Public storyboard renderer service interface. */
@@ -187,6 +352,12 @@ export interface StoryboardRendererService {
 export function createStoryboardRendererService(
   dependencies: StoryboardRendererServiceDependencies
 ): StoryboardRendererService {
+  const latestAttempts = new Map<string, RenderAttemptSummary>();
+  const latestLogs = new Map<string, { readonly attemptId: string; readonly entries: RenderLogEntry[] }>();
+  const latestOutputs = new Map<string, readonly RenderOutputSummary[]>();
+  const latestBlockingIssues = new Map<string, readonly RenderIssue[]>();
+  const latestWarnings = new Map<string, readonly RenderIssue[]>();
+
   return {
     capability: storyboardRendererCapability,
     dependencies,
@@ -245,10 +416,208 @@ export function createStoryboardRendererService(
         tools: toolResults.map((result) => result.availability)
       };
     },
-    async startRender() {
-      return { status: "blocked", issues: [], warnings: [] };
+    async startRender(input) {
+      const preflight = await this.readPreflight(input);
+      if (preflight.status === "blocked") {
+        return {
+          status: "blocked",
+          issues: preflight.blockingIssues,
+          warnings: preflight.warnings
+        };
+      }
+
+      const attempt: RenderAttemptSummary = {
+        attemptId: dependencies.createId(),
+        status: "preparing",
+        stage: "preflight",
+        startedAt: dependencies.now()
+      };
+      const workspace = await dependencies.attemptWorkspace.createAttemptWorkspace({
+        projectId: input.projectId,
+        attemptId: attempt.attemptId
+      });
+      latestAttempts.set(input.projectId, attempt);
+      latestBlockingIssues.delete(input.projectId);
+      latestWarnings.set(input.projectId, preflight.warnings);
+      await dependencies.workspace.updateStageStatus?.({
+        projectId: input.projectId,
+        stageId: renderStageId,
+        status: "in-progress"
+      });
+      const composition = await planComposition(dependencies, input);
+      if (composition.status === "blocked") {
+        const blockedAttempt: RenderAttemptSummary = {
+          ...attempt,
+          status: "blocked",
+          completedAt: dependencies.now()
+        };
+        latestAttempts.set(input.projectId, blockedAttempt);
+        return {
+          status: "blocked",
+          issues: composition.issues,
+          warnings: preflight.warnings
+        };
+      }
+      const logEntries: RenderLogEntry[] = [];
+      let written: RenderCompositionWorkspaceWriteResult;
+      try {
+        written = await dependencies.compositionWorkspace.writeCompositionWorkspace({
+          projectId: input.projectId,
+          attemptId: attempt.attemptId,
+          workspace,
+          plan: composition.plan
+        });
+      } catch (error) {
+        return failStartedAttempt({
+          projectId: input.projectId,
+          attempt,
+          failedStage: "composition",
+          issue: {
+            code: "composition-failed",
+            severity: "blocking",
+            message: errorMessage(error)
+          },
+          logEntries,
+          latestAttempts,
+          latestLogs,
+          latestBlockingIssues,
+          warnings: preflight.warnings,
+          now: dependencies.now
+        });
+      }
+      logEntries.push({
+        timestamp: dependencies.now(),
+        stage: "composition",
+        level: "info",
+        message: `Wrote HyperFrames workspace with ${written.files.length} files.`
+      });
+
+      const renderingAttempt: RenderAttemptSummary = {
+        ...attempt,
+        status: "rendering",
+        stage: "hyperframes"
+      };
+      latestAttempts.set(input.projectId, renderingAttempt);
+      const execution = await dependencies.commandExecutor.run({
+        command: "hyperframes",
+        args: ["render", "--output", workspace.temporaryVideoPath],
+        cwd: workspace.compositionDirectory
+      });
+      appendCommandLogs(logEntries, dependencies.now(), execution);
+      if (execution.exitCode !== 0) {
+        return failStartedAttempt({
+          projectId: input.projectId,
+          attempt: renderingAttempt,
+          failedStage: "hyperframes",
+          issue: {
+            code: "hyperframes-render-failed",
+            severity: "blocking",
+            message: execution.stderr || execution.stdout || `HyperFrames render exited with code ${execution.exitCode}.`
+          },
+          logEntries,
+          latestAttempts,
+          latestLogs,
+          latestBlockingIssues,
+          warnings: preflight.warnings,
+          now: dependencies.now
+        });
+      }
+
+      const ffmpegAttempt: RenderAttemptSummary = {
+        ...renderingAttempt,
+        stage: "ffmpeg"
+      };
+      latestAttempts.set(input.projectId, ffmpegAttempt);
+      const inspection = await dependencies.outputInspector.inspect({
+        projectId: input.projectId,
+        attemptId: attempt.attemptId,
+        temporaryVideoPath: workspace.temporaryVideoPath
+      });
+      if (inspection.status === "passed") {
+        logEntries.push({
+          timestamp: dependencies.now(),
+          stage: "ffmpeg",
+          level: "info",
+          message: `Temporary output passed integrity checks (${inspection.sizeBytes} bytes${
+            inspection.durationSeconds === undefined ? "" : `, ${inspection.durationSeconds}s`
+          }).`
+        });
+      }
+      if (inspection.status === "failed" || inspection.sizeBytes <= 0) {
+        return failStartedAttempt({
+          projectId: input.projectId,
+          attempt: ffmpegAttempt,
+          failedStage: "ffmpeg",
+          issue:
+            inspection.status === "failed"
+              ? (inspection.issues[0] ?? {
+                  code: "output-integrity-failed",
+                  severity: "blocking",
+                  message: "Temporary output failed integrity checks."
+                })
+              : {
+                  code: "output-integrity-failed",
+                  severity: "blocking",
+                  message: "Temporary output was empty after render."
+                },
+          logEntries,
+          latestAttempts,
+          latestLogs,
+          latestBlockingIssues,
+          warnings: preflight.warnings,
+          now: dependencies.now
+        });
+      }
+      const completedAt = dependencies.now();
+      const output =
+        inspection.status === "passed" && inspection.sizeBytes > 0
+          ? await dependencies.outputPromoter.promote({
+              projectId: input.projectId,
+              attemptId: attempt.attemptId,
+              workspace,
+              completedAt,
+              subtitleArtifactRefs: preflight.subtitleArtifactRefs
+            })
+          : undefined;
+      const finalAttempt: RenderAttemptSummary =
+        output === undefined
+          ? ffmpegAttempt
+          : {
+              ...ffmpegAttempt,
+              status: "succeeded",
+              stage: "promotion",
+              completedAt
+            };
+      latestAttempts.set(input.projectId, finalAttempt);
+      latestBlockingIssues.delete(input.projectId);
+      if (output !== undefined) {
+        await registerSuccessfulOutputArtifacts(dependencies, input.projectId, output);
+        await dependencies.workspace.updateStageStatus?.({
+          projectId: input.projectId,
+          stageId: renderStageId,
+          status: "completed"
+        });
+        latestOutputs.set(input.projectId, [output]);
+      }
+      latestLogs.set(input.projectId, { attemptId: attempt.attemptId, entries: logEntries });
+
+      return {
+        status: "started",
+        attempt: finalAttempt,
+        warnings: preflight.warnings
+      };
     },
-    async readStatus() {
+    async readStatus(input) {
+      const attempt = latestAttempts.get(input.projectId);
+      if (attempt !== undefined) {
+        return {
+          status: attempt.status,
+          attempt,
+          blockingIssues: latestBlockingIssues.get(input.projectId) ?? [],
+          warnings: latestWarnings.get(input.projectId) ?? [],
+          outputs: latestOutputs.get(input.projectId) ?? []
+        };
+      }
       return {
         status: "none",
         blockingIssues: [],
@@ -256,16 +625,135 @@ export function createStoryboardRendererService(
         outputs: []
       };
     },
-    async readLogs() {
+    async readLogs(input) {
+      const logs = latestLogs.get(input.projectId);
+      if (logs !== undefined) {
+        return {
+          status: "available",
+          attemptId: logs.attemptId,
+          entries: logs.entries
+        };
+      }
       return { status: "no-render-attempt", entries: [] };
     },
-    async discoverOutputs() {
+    async discoverOutputs(input) {
+      const outputs = latestOutputs.get(input.projectId) ?? [];
+      if (outputs.length > 0) {
+        const latestAttempt = latestAttempts.get(input.projectId);
+        return {
+          status: "available",
+          outputs,
+          ...(latestAttempt !== undefined && latestAttempt.status !== "succeeded" ? { latestAttempt } : {})
+        };
+      }
       return {
         status: "no-outputs-yet",
-        outputs: []
+        outputs: [],
+        ...(latestAttempts.get(input.projectId) === undefined ? {} : { latestAttempt: latestAttempts.get(input.projectId) })
       };
     }
   };
+}
+
+function appendCommandLogs(entries: RenderLogEntry[], timestamp: string, execution: RenderCommandExecutionResult): void {
+  if (execution.stdout.length > 0) {
+    entries.push({
+      timestamp,
+      stage: "hyperframes",
+      level: "info",
+      message: execution.stdout
+    });
+  }
+  if (execution.stderr.length > 0) {
+    entries.push({
+      timestamp,
+      stage: "hyperframes",
+      level: execution.exitCode === 0 ? "warning" : "error",
+      message: execution.stderr
+    });
+  }
+}
+
+function failStartedAttempt(input: {
+  readonly projectId: string;
+  readonly attempt: RenderAttemptSummary;
+  readonly failedStage: NonNullable<RenderAttemptSummary["stage"]>;
+  readonly issue: RenderIssue;
+  readonly logEntries: RenderLogEntry[];
+  readonly latestAttempts: Map<string, RenderAttemptSummary>;
+  readonly latestLogs: Map<string, { readonly attemptId: string; readonly entries: RenderLogEntry[] }>;
+  readonly latestBlockingIssues: Map<string, readonly RenderIssue[]>;
+  readonly warnings: readonly RenderIssue[];
+  readonly now: () => string;
+}): StartRenderResult {
+  const timestamp = input.now();
+  const failedAttempt: RenderAttemptSummary = {
+    ...input.attempt,
+    status: "failed",
+    stage: input.failedStage,
+    completedAt: timestamp
+  };
+  input.logEntries.push({
+    timestamp,
+    stage: input.failedStage,
+    level: "error",
+    message: input.issue.message
+  });
+  input.latestAttempts.set(input.projectId, failedAttempt);
+  input.latestBlockingIssues.set(input.projectId, [input.issue]);
+  input.latestLogs.set(input.projectId, {
+    attemptId: failedAttempt.attemptId,
+    entries: input.logEntries
+  });
+  return {
+    status: "started",
+    attempt: failedAttempt,
+    warnings: input.warnings
+  };
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : "Render attempt failed.";
+}
+
+async function registerSuccessfulOutputArtifacts(
+  dependencies: StoryboardRendererServiceDependencies,
+  projectId: string,
+  output: RenderOutputSummary
+): Promise<void> {
+  await dependencies.workspace.registerArtifact?.({
+    projectId,
+    stageId: renderOutputStageId,
+    artifactId: renderVideoArtifactId,
+    path: output.artifactRef,
+    type: "render-video"
+  });
+
+  for (const subtitleRef of output.subtitleArtifactRefs) {
+    const subtitleRegistration = subtitleArtifactRegistration(subtitleRef);
+    if (subtitleRegistration === undefined) {
+      continue;
+    }
+    await dependencies.workspace.registerArtifact?.({
+      projectId,
+      stageId: renderOutputStageId,
+      artifactId: subtitleRegistration.artifactId,
+      path: subtitleRef,
+      type: subtitleRegistration.type
+    });
+  }
+}
+
+function subtitleArtifactRegistration(
+  subtitleRef: string
+): { readonly artifactId: typeof renderSrtSubtitleArtifactId | typeof renderVttSubtitleArtifactId; readonly type: string } | undefined {
+  if (subtitleRef.endsWith(".srt")) {
+    return { artifactId: renderSrtSubtitleArtifactId, type: "subtitle-srt" };
+  }
+  if (subtitleRef.endsWith(".vtt")) {
+    return { artifactId: renderVttSubtitleArtifactId, type: "subtitle-vtt" };
+  }
+  return undefined;
 }
 
 async function planComposition(

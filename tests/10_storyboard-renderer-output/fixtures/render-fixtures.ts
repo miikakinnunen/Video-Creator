@@ -20,7 +20,12 @@ import type {
 import type {
   RenderAssetUsageReader,
   RenderAssetWarningReader,
+  RenderAttemptWorkspaceManager,
+  RenderCommandExecutor,
+  RenderCompositionWorkspaceWriter,
   RenderNarrationReadinessReader,
+  RenderOutputInspector,
+  RenderOutputPromoter,
   RenderStoryboardApprovalReader,
   RenderStoryboardReader,
   RenderToolChecker,
@@ -287,6 +292,76 @@ export function createFakeRenderToolChecker(result: RenderToolCheckResult): Rend
   };
 }
 
+/** Creates a fake isolated attempt workspace manager for renderer service tests. */
+export function createFakeRenderAttemptWorkspaceManager(): RenderAttemptWorkspaceManager {
+  return {
+    async createAttemptWorkspace(input) {
+      return {
+        attemptDirectory: `artifacts/render/attempts/${input.attemptId}`,
+        compositionDirectory: `artifacts/render/attempts/${input.attemptId}/composition`,
+        temporaryVideoPath: `artifacts/render/attempts/${input.attemptId}/output.tmp.mp4`
+      };
+    }
+  };
+}
+
+/** Creates a fake composition writer for renderer service tests. */
+export function createFakeRenderCompositionWorkspaceWriter(): RenderCompositionWorkspaceWriter {
+  return {
+    async writeCompositionWorkspace(input) {
+      return {
+        entrypointPath: `${input.workspace.compositionDirectory}/index.html`,
+        files: [
+          `${input.workspace.compositionDirectory}/meta.json`,
+          `${input.workspace.compositionDirectory}/index.html`
+        ]
+      };
+    }
+  };
+}
+
+/** Creates a fake command executor for renderer service tests. */
+export function createFakeRenderCommandExecutor(): RenderCommandExecutor {
+  return {
+    async run() {
+      return {
+        exitCode: 0,
+        stdout: "render ok",
+        stderr: ""
+      };
+    }
+  };
+}
+
+/** Creates a fake output inspector for renderer service tests. */
+export function createFakeRenderOutputInspector(): RenderOutputInspector {
+  return {
+    async inspect() {
+      return {
+        status: "passed",
+        sizeBytes: 4096,
+        durationSeconds: 6.4
+      };
+    }
+  };
+}
+
+/** Creates a fake output promoter for renderer service tests. */
+export function createFakeRenderOutputPromoter(): RenderOutputPromoter {
+  return {
+    async promote(input) {
+      return {
+        artifactId: "render-video-current",
+        artifactRef: "artifacts/render/outputs/current.mp4",
+        renderedAt: input.completedAt,
+        sourceStoryboardVersion: renderStoryboardMetadataFixture.artifactVersion,
+        sourceStoryboardHash: renderStoryboardMetadataFixture.artifactHash,
+        subtitleArtifactRefs: input.subtitleArtifactRefs
+      };
+    }
+  };
+}
+
 /** Creates a full ready dependency bundle for storyboard renderer tests. */
 export function createStoryboardRendererDependenciesFixture(
   overrides: Partial<StoryboardRendererServiceDependencies> = {}
@@ -305,6 +380,11 @@ export function createStoryboardRendererDependenciesFixture(
     ffmpeg: createFakeRenderToolChecker(createRenderToolCheckResultFixture("ffmpeg")),
     ffprobe: createFakeRenderToolChecker(createRenderToolCheckResultFixture("ffprobe")),
     disk: createFakeRenderToolChecker(createRenderToolCheckResultFixture("disk")),
+    attemptWorkspace: createFakeRenderAttemptWorkspaceManager(),
+    compositionWorkspace: createFakeRenderCompositionWorkspaceWriter(),
+    commandExecutor: createFakeRenderCommandExecutor(),
+    outputInspector: createFakeRenderOutputInspector(),
+    outputPromoter: createFakeRenderOutputPromoter(),
     ...overrides
   };
 }

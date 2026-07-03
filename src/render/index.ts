@@ -11,6 +11,21 @@ import type { NarrationReadinessResult } from "../narration/index.js";
 /** Stable capability name exposed by the renderer service and diagnostics. */
 export const storyboardRendererCapability = "storyboard-renderer-output";
 
+/** Workflow stage updated while local render attempts are running and completed. */
+export const renderStageId = "render";
+
+/** Workflow stage that owns discoverable publish-candidate output artifacts. */
+export const renderOutputStageId = "outputs";
+
+/** Stable artifact ID for the current promoted render video. */
+export const renderVideoArtifactId = "render-video-current";
+
+/** Stable artifact ID for the SRT subtitle output associated with a render. */
+export const renderSrtSubtitleArtifactId = "render-subtitles-srt";
+
+/** Stable artifact ID for the VTT subtitle output associated with a render. */
+export const renderVttSubtitleArtifactId = "render-subtitles-vtt";
+
 /** Current schema version for renderer-owned persisted attempt metadata. */
 export const renderSchemaVersion = 1;
 
@@ -43,7 +58,10 @@ export const renderIssueCodes = [
   "browser-unavailable",
   "ffmpeg-unavailable",
   "ffprobe-unavailable",
-  "insufficient-disk-space"
+  "insufficient-disk-space",
+  "composition-failed",
+  "hyperframes-render-failed",
+  "output-integrity-failed"
 ] as const;
 
 /** Tool availability states surfaced in render preflight metadata. */

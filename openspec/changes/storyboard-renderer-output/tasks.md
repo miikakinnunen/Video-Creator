@@ -92,19 +92,66 @@ Why not an even split:
 
 ## 4. Local Render Execution and Attempt Preservation
 
-- [ ] 4.1 Add failing render-start tests that block when preflight has blocking issues and allow start when only non-critical warnings are present.
-- [ ] 4.2 Implement render attempt creation with unique attempt IDs, isolated temporary directories, attempt metadata, and in-progress stage status updates.
-- [ ] 4.3 Add workspace-generation and executor-boundary tests for writing deterministic HyperFrames project files and invoking `hyperframes render --output <tmp-video>` with fake command execution.
-- [ ] 4.4 Implement HyperFrames composition workspace generation, HyperFrames CLI execution, FFmpeg/FFprobe output checks, and captured stdout/stderr log events.
-- [ ] 4.5 Add failing tests for successful render promotion only after non-empty output and integrity checks pass.
-- [ ] 4.6 Add failing tests and implementation for failed composition generation, failed HyperFrames CLI render, failed FFmpeg-backed encoding, and failed integrity checks preserving logs and leaving previous successful outputs untouched.
+- [x] 4.1 Add failing render-start tests that block when preflight has blocking issues and allow start when only non-critical warnings are present.
+- [x] 4.2 Implement render attempt creation with unique attempt IDs, isolated temporary directories, attempt metadata, and in-progress stage status updates.
+- [x] 4.3 Add workspace-generation and executor-boundary tests for writing deterministic HyperFrames project files and invoking `hyperframes render --output <tmp-video>` with fake command execution.
+- [x] 4.4 Implement HyperFrames composition workspace generation, HyperFrames CLI execution, FFmpeg/FFprobe output checks, and captured stdout/stderr log events.
+- [x] 4.5 Add failing tests for successful render promotion only after non-empty output and integrity checks pass.
+- [x] 4.6 Add failing tests and implementation for failed composition generation, failed HyperFrames CLI render, failed FFmpeg-backed encoding, and failed integrity checks preserving logs and leaving previous successful outputs untouched.
 
 ## 5. Output Registration and Discovery
 
-- [ ] 5.1 Add failing tests that successful renders register video, `.srt`, and `.vtt` artifacts in the project manifest with render metadata and source storyboard version/hash.
-- [ ] 5.2 Implement successful output promotion, manifest artifact registration, subtitle artifact registration, and render stage completion.
-- [ ] 5.3 Add failing tests that output discovery returns current successful output, previous successful output after failed retry, and no-outputs-yet state.
-- [ ] 5.4 Implement output discovery and render status reads that hide internal file layout while returning stable output, attempt, warning, and log summaries.
+- [x] 5.1 Add failing tests that successful renders register video, `.srt`, and `.vtt` artifacts in the project manifest with render metadata and source storyboard version/hash.
+- [x] 5.2 Implement successful output promotion, manifest artifact registration, subtitle artifact registration, and render stage completion.
+- [x] 5.3 Add failing tests that output discovery returns current successful output, previous successful output after failed retry, and no-outputs-yet state.
+- [x] 5.4 Implement output discovery and render status reads that hide internal file layout while returning stable output, attempt, warning, and log summaries.
+<!-- PHASE-HANDOFF:2 -->
+### ↳ Phase 2 Handoff — Sections 4–5 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 256 tests passing · build clean · branch: 10-storyboard-renderer-output
+**Build check:** npm run build
+**Test directory:** tests/10_storyboard-renderer-output/
+
+**Decisions carried forward:**
+- src/render/index.ts:15: Render workflow stage key is `render`.
+- src/render/index.ts:18: Output artifact workflow stage key is `outputs`.
+- src/render/index.ts:21: Current video artifact ID is `render-video-current`.
+- src/render/index.ts:24: SRT subtitle artifact ID is `render-subtitles-srt`.
+- src/render/index.ts:27: VTT subtitle artifact ID is `render-subtitles-vtt`.
+- src/render/index.ts:33: `RenderAttemptStatus` values are `none`, `preparing`, `rendering`, `succeeded`, `failed`, `blocked`.
+- src/render/index.ts:36: `RenderStageName` values are `preflight`, `composition`, `hyperframes`, `ffmpeg`, `promotion`.
+- src/render/index.ts:39: `RenderIssueSeverity` values are `blocking`, `warning`.
+- src/render/index.ts:42: `RenderIssueCode` values are `malformed-storyboard`, `missing-timing`, `overlapping-timing`, `unsupported-visual`, `missing-media-reference`, `missing-storyboard-approval`, `stale-storyboard-approval`, `invalid-storyboard-approval`, `superseded-storyboard-approval`, `missing-asset`, `invalid-asset-reference`, `rights-warning`, `missing-narration`, `missing-subtitle`, `tool-unavailable`, `browser-unavailable`, `ffmpeg-unavailable`, `ffprobe-unavailable`, `insufficient-disk-space`, `composition-failed`, `hyperframes-render-failed`, `output-integrity-failed`.
+- src/render/index.ts:71: `RenderOutputDiscoveryStatus` values are `available`, `no-outputs-yet`.
+- src/render/storyboard-renderer-service.ts:121: Attempt workspace creation uses `RenderAttemptWorkspaceManager.createAttemptWorkspace({ projectId, attemptId })`.
+- src/render/storyboard-renderer-service.ts:124: Attempt workspace fields are `attemptDirectory`, `compositionDirectory`, and `temporaryVideoPath`.
+- src/render/storyboard-renderer-service.ts:152: Composition materialization uses `RenderCompositionWorkspaceWriter.writeCompositionWorkspace(input)`.
+- src/render/storyboard-renderer-service.ts:183: Local command execution uses `RenderCommandExecutor.run(input)`.
+- src/render/storyboard-renderer-service.ts:197: `RenderOutputInspectionResult.status` values are `passed`, `failed`.
+- src/render/storyboard-renderer-service.ts:221: Temporary video inspection uses `RenderOutputInspector.inspect(input)`.
+- src/render/storyboard-renderer-service.ts:246: Output promotion uses `RenderOutputPromoter.promote(input)`.
+- src/render/storyboard-renderer-service.ts:499: HyperFrames is invoked as command `hyperframes` with args `render`, `--output`, and the attempt `temporaryVideoPath`; cwd is `compositionDirectory`.
+- src/render/storyboard-renderer-service.ts:724: Successful video artifacts register with type `render-video`.
+- src/render/storyboard-renderer-service.ts:751: `.srt` subtitle artifacts register with type `subtitle-srt`.
+- src/render/storyboard-renderer-service.ts:754: `.vtt` subtitle artifacts register with type `subtitle-vtt`.
+- src/entrypoint/render-command.ts:30: Scriptable renderer command values remain `validate`, `preflight`, `start`, `status`, `logs`, `outputs`.
+- src/index.ts:87: Package barrel exports renderer constants from `./render/index.js`.
+- src/index.ts:384: Package barrel exports renderer dependency boundary types from `./render/storyboard-renderer-service.js`.
+
+**Patterns established:**
+- `startRender` returns `status: "blocked"` only for preflight or composition-planning blockers before execution; after an attempt starts, execution failures return `status: "started"` with `attempt.status: "failed"`.
+- Attempt internals stay behind injected boundaries; backend/UI callers should consume `attempt`, `blockingIssues`, `warnings`, `outputs`, and `logs` rather than attempt workspace paths.
+- Failed retries must preserve `latestOutputs`; `discoverOutputs` returns previous successful outputs and includes `latestAttempt` only when relevant retry history is failed or in progress.
+- Successful renders register artifacts under stage `outputs`, then mark stage `render` as `completed`.
+- Render logs are chronological `RenderLogEntry` objects keyed by public stages; stdout is `info`, successful stderr is `warning`, and failed stderr/error conditions are `error`.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 6–7 — Backend and Frontend Shell Integration; End-to-End Verification and Documentation
+**Resume:** Clear context → `/opsx:apply storyboard-renderer-output`
+<!-- END-PHASE-HANDOFF:2 -->
 
 ## 6. Backend and Frontend Shell Integration
 
