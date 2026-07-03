@@ -24,6 +24,7 @@
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.2.0",
+    "hyperframes": "^0.7.26",
     "jsdom": "^29.1.1",
     "tsx": "^4.22.4",
     "typescript": "^5.8.3",
