@@ -1,0 +1,413 @@
+/**
+ * Owns the public storyboard renderer data contract. It does not validate
+ * storyboard artifacts, inspect project files, execute HyperFrames, or mutate
+ * workspace manifests; service and runtime modules own those behaviors.
+ */
+import type { ApprovalRecord } from "../approvals/index.js";
+import type { ArtifactApprovalMetadata, StoryboardScene } from "../artifacts/index.js";
+import type { AssetWarning, UsageCheckResult } from "../assets/index.js";
+import type { NarrationReadinessResult } from "../narration/index.js";
+
+/** Stable capability name exposed by the renderer service and diagnostics. */
+export const storyboardRendererCapability = "storyboard-renderer-output";
+
+/** Current schema version for renderer-owned persisted attempt metadata. */
+export const renderSchemaVersion = 1;
+
+/** Render attempt lifecycle states returned to command, backend, and UI callers. */
+export const renderAttemptStatuses = ["none", "preparing", "rendering", "succeeded", "failed", "blocked"] as const;
+
+/** Render stage names used in status reads and later attempt logs. */
+export const renderStageNames = ["preflight", "composition", "hyperframes", "ffmpeg", "promotion"] as const;
+
+/** Preflight issue severities used to decide whether render start is allowed. */
+export const renderIssueSeverities = ["blocking", "warning"] as const;
+
+/** Machine-readable render issue codes shared by service, command, backend, and UI callers. */
+export const renderIssueCodes = [
+  "malformed-storyboard",
+  "missing-timing",
+  "overlapping-timing",
+  "unsupported-visual",
+  "missing-media-reference",
+  "missing-storyboard-approval",
+  "stale-storyboard-approval",
+  "invalid-storyboard-approval",
+  "superseded-storyboard-approval",
+  "missing-asset",
+  "invalid-asset-reference",
+  "rights-warning",
+  "missing-narration",
+  "missing-subtitle",
+  "tool-unavailable",
+  "browser-unavailable",
+  "ffmpeg-unavailable",
+  "ffprobe-unavailable",
+  "insufficient-disk-space"
+] as const;
+
+/** Tool availability states surfaced in render preflight metadata. */
+export const renderToolAvailabilityStatuses = ["available", "unavailable", "unknown"] as const;
+
+/** Output discovery states returned without exposing internal renderer layout. */
+export const renderOutputDiscoveryStatuses = ["available", "no-outputs-yet"] as const;
+
+/** Render attempt lifecycle state. */
+export type RenderAttemptStatus = (typeof renderAttemptStatuses)[number];
+
+/** Render stage name attached to status and log entries. */
+export type RenderStageName = (typeof renderStageNames)[number];
+
+/** Severity for render preflight and attempt issues. */
+export type RenderIssueSeverity = (typeof renderIssueSeverities)[number];
+
+/** Machine-readable render issue category. */
+export type RenderIssueCode = (typeof renderIssueCodes)[number];
+
+/** Availability state for local tools required by renderer preflight. */
+export type RenderToolAvailabilityStatus = (typeof renderToolAvailabilityStatuses)[number];
+
+/** Output discovery state. */
+export type RenderOutputDiscoveryStatus = (typeof renderOutputDiscoveryStatuses)[number];
+
+/** Input used by renderer operations that target one project. */
+export interface RenderProjectInput {
+  /** Stable project identifier to operate on. */
+  readonly projectId: string;
+}
+
+/** Current storyboard artifact data and approval metadata for render validation. */
+export interface RenderStoryboardRead {
+  /** Ordered storyboard scenes from the active artifact bundle. */
+  readonly scenes: readonly StoryboardScene[];
+  /** Current storyboard artifact version and hash metadata. */
+  readonly metadata: ArtifactApprovalMetadata;
+}
+
+/** Result returned by the injected storyboard artifact reader. */
+export type ReadRenderStoryboardResult =
+  | {
+      /** Discriminant indicating the active storyboard was read. */
+      readonly status: "read";
+      /** Active storyboard scenes and current metadata. */
+      readonly storyboard: RenderStoryboardRead;
+    }
+  | {
+      /** Discriminant indicating no usable active storyboard is available. */
+      readonly status: "unavailable";
+      /** Safe reason that storyboard state cannot be consumed. */
+      readonly reason: "not-found" | "invalid" | "missing-version";
+      /** Structured renderer issues explaining the unavailable storyboard, when known. */
+      readonly issues?: readonly RenderIssue[];
+    };
+
+/** Result returned by the injected storyboard approval reader. */
+export type ReadStoryboardApprovalResult =
+  | {
+      /** Discriminant indicating current storyboard approval is available. */
+      readonly status: "current";
+      /** Approval record bound to the current storyboard artifact metadata. */
+      readonly approval: ApprovalRecord;
+    }
+  | {
+      /** Discriminant indicating no storyboard approval has been recorded. */
+      readonly status: "missing";
+      /** Approval stage that is missing. */
+      readonly stage: "storyboard";
+    }
+  | {
+      /** Discriminant indicating approval exists but cannot unlock rendering. */
+      readonly status: "stale" | "invalidated" | "superseded";
+      /** Approval stage that is non-current. */
+      readonly stage: "storyboard";
+      /** Existing approval record, when available. */
+      readonly approval?: ApprovalRecord;
+    };
+
+/** Result returned by the injected asset usage reader. */
+export type ReadRenderAssetUsageResult =
+  | {
+      /** Discriminant indicating required asset usage was checked. */
+      readonly status: "checked";
+      /** Blocking issues and warning metadata from the asset boundary. */
+      readonly result: UsageCheckResult;
+    }
+  | {
+      /** Discriminant indicating asset state cannot currently be consumed. */
+      readonly status: "unavailable";
+      /** Safe reason that asset usage state is unavailable. */
+      readonly reason: "not-found" | "invalid";
+      /** Structured renderer issues explaining unavailable asset state, when known. */
+      readonly issues?: readonly RenderIssue[];
+    };
+
+/** Result returned by the injected project-level asset warning reader. */
+export type ReadRenderAssetWarningsResult =
+  | {
+      /** Discriminant indicating warnings were read. */
+      readonly status: "read";
+      /** Non-blocking warning records from the asset boundary. */
+      readonly warnings: readonly AssetWarning[];
+    }
+  | {
+      /** Discriminant indicating warnings could not be read. */
+      readonly status: "unavailable";
+      /** Safe reason that warning state is unavailable. */
+      readonly reason: "not-found" | "invalid";
+    };
+
+/** Result returned by the injected narration/subtitle readiness reader. */
+export type ReadRenderNarrationReadinessResult =
+  | {
+      /** Discriminant indicating narration/subtitle readiness was read. */
+      readonly status: "read";
+      /** Readiness result owned by the narration/subtitle boundary. */
+      readonly readiness: NarrationReadinessResult;
+    }
+  | {
+      /** Discriminant indicating narration/subtitle readiness is unavailable. */
+      readonly status: "unavailable";
+      /** Safe reason that readiness could not be consumed. */
+      readonly reason: "not-found" | "invalid";
+      /** Structured renderer issues explaining unavailable narration state, when known. */
+      readonly issues?: readonly RenderIssue[];
+    };
+
+/** Availability metadata for one local renderer tool or subsystem. */
+export interface RenderToolAvailability {
+  /** Stable tool identifier used by preflight and remediation displays. */
+  readonly tool: "hyperframes" | "hyperframes-browser" | "ffmpeg" | "ffprobe" | "disk";
+  /** Availability state detected by the injected checker. */
+  readonly status: RenderToolAvailabilityStatus;
+  /** Optional detected version or provider detail. */
+  readonly version?: string;
+  /** Human-readable remediation or diagnostic detail. */
+  readonly message?: string;
+}
+
+/** Result returned by an injected tool availability checker. */
+export type RenderToolCheckResult =
+  | {
+      /** Discriminant indicating the tool or subsystem is available. */
+      readonly status: "available";
+      /** Availability metadata to include in preflight. */
+      readonly availability: RenderToolAvailability;
+    }
+  | {
+      /** Discriminant indicating the tool or subsystem blocks rendering. */
+      readonly status: "unavailable";
+      /** Availability metadata to include in preflight. */
+      readonly availability: RenderToolAvailability;
+      /** Blocking renderer issue to surface to callers. */
+      readonly issue: RenderIssue;
+    };
+
+/** Structured render issue returned by validation, preflight, and attempts. */
+export interface RenderIssue {
+  /** Machine-readable issue category for caller branching and UI grouping. */
+  readonly code: RenderIssueCode;
+  /** Whether this issue blocks render start or is only advisory. */
+  readonly severity: RenderIssueSeverity;
+  /** Human-readable diagnostic or recovery detail. */
+  readonly message: string;
+  /** Storyboard scene affected by this issue, when applicable. */
+  readonly sceneId?: string;
+  /** Narration/script segments affected by this issue, when applicable. */
+  readonly segmentIds?: readonly string[];
+  /** Asset affected by this issue, when applicable. */
+  readonly assetId?: string;
+  /** Dot-delimited field path affected by malformed input, when applicable. */
+  readonly field?: string;
+  /** Tool or subsystem affected by an environment issue, when applicable. */
+  readonly tool?: RenderToolAvailability["tool"];
+}
+
+/** Summary of a valid storyboard timeline used by preflight and status reads. */
+export interface RenderTimelineSummary {
+  /** Number of storyboard scenes accepted into the timeline. */
+  readonly sceneCount: number;
+  /** Total timeline duration in seconds. */
+  readonly durationSeconds: number;
+  /** Required asset IDs referenced by accepted scenes. */
+  readonly requiredAssetIds: readonly string[];
+}
+
+/** Successful timeline validation result. */
+export interface RenderTimelineValidResult {
+  /** Discriminant indicating the storyboard timeline is render-ready. */
+  readonly status: "valid";
+  /** Timeline summary safe for callers that should not inspect artifact files. */
+  readonly summary: RenderTimelineSummary;
+  /** Ordered scenes accepted for later composition planning. */
+  readonly scenes: readonly StoryboardScene[];
+}
+
+/** Failed timeline validation result. */
+export interface RenderTimelineInvalidResult {
+  /** Discriminant indicating the storyboard timeline cannot be rendered. */
+  readonly status: "invalid";
+  /** Structured validation issues. */
+  readonly issues: readonly RenderIssue[];
+}
+
+/** Result returned by storyboard timeline validation. */
+export type RenderTimelineValidationResult = RenderTimelineValidResult | RenderTimelineInvalidResult;
+
+/** Prepared composition item kind used by deterministic HyperFrames generation. */
+export type RenderPlanItemKind = "intro" | "segment" | "media" | "generated-visual" | "subtitle" | "outro";
+
+/** One deterministic item in the future HyperFrames composition plan. */
+export interface RenderPlanItem {
+  /** Stable plan item category. */
+  readonly kind: RenderPlanItemKind;
+  /** Stable storyboard scene ID associated with the item, when applicable. */
+  readonly sceneId?: string;
+  /** Item start time in seconds from the beginning of the video. */
+  readonly startSeconds: number;
+  /** Item end time in seconds from the beginning of the video. */
+  readonly endSeconds: number;
+  /** Optional source or attribution label used for lower thirds. */
+  readonly sourceLabel?: string;
+  /** Required asset ID used by a media item. */
+  readonly assetId?: string;
+  /** Local generated visual identifier used by a generated-visual item. */
+  readonly generatedVisualId?: string;
+  /** Text rendered by title cards, segment cards, subtitles, or outro cards. */
+  readonly text?: string;
+}
+
+/** Deterministic render plan consumed by later workspace-generation tasks. */
+export interface RenderCompositionPlan {
+  /** Timeline summary the plan was built from. */
+  readonly summary: RenderTimelineSummary;
+  /** Ordered plan items to materialize as HyperFrames composition files. */
+  readonly items: readonly RenderPlanItem[];
+}
+
+/** Result returned when preparing a deterministic composition plan. */
+export type RenderCompositionPlanResult =
+  | {
+      /** Discriminant indicating a composition plan was created. */
+      readonly status: "planned";
+      /** Deterministic plan for later HyperFrames workspace generation. */
+      readonly plan: RenderCompositionPlan;
+    }
+  | {
+      /** Discriminant indicating planning was blocked by timeline validation. */
+      readonly status: "blocked";
+      /** Blocking validation issues that prevented planning. */
+      readonly issues: readonly RenderIssue[];
+    };
+
+/** Render preflight result returned before render start mutates attempt state. */
+export interface RenderPreflightResult {
+  /** Whether rendering may start. */
+  readonly status: "ready" | "blocked";
+  /** Valid timeline summary, when timeline validation succeeds. */
+  readonly timeline?: RenderTimelineSummary;
+  /** Required asset IDs resolved from the accepted timeline. */
+  readonly requiredAssetIds: readonly string[];
+  /** Subtitle artifact references required by burned-in subtitle rendering. */
+  readonly subtitleArtifactRefs: readonly string[];
+  /** Blocking issues that prevent render start. */
+  readonly blockingIssues: readonly RenderIssue[];
+  /** Non-blocking warnings that should be displayed without legal judgment language. */
+  readonly warnings: readonly RenderIssue[];
+  /** Local tool and environment availability metadata. */
+  readonly tools: readonly RenderToolAvailability[];
+}
+
+/** Metadata for a render attempt without exposing internal file layout. */
+export interface RenderAttemptSummary {
+  /** Stable attempt identifier. */
+  readonly attemptId: string;
+  /** Current attempt lifecycle state. */
+  readonly status: RenderAttemptStatus;
+  /** Current stage, when an attempt has started. */
+  readonly stage?: RenderStageName;
+  /** ISO timestamp when the attempt started, when known. */
+  readonly startedAt?: string;
+  /** ISO timestamp when the attempt completed, when known. */
+  readonly completedAt?: string;
+}
+
+/** Result returned when starting a render attempt. */
+export type StartRenderResult =
+  | {
+      /** Discriminant indicating a new attempt was created or execution began. */
+      readonly status: "started";
+      /** Attempt metadata safe for callers. */
+      readonly attempt: RenderAttemptSummary;
+      /** Warnings carried forward from preflight. */
+      readonly warnings: readonly RenderIssue[];
+    }
+  | {
+      /** Discriminant indicating render start was blocked before mutation. */
+      readonly status: "blocked";
+      /** Blocking preflight issues. */
+      readonly issues: readonly RenderIssue[];
+      /** Non-blocking warnings present alongside blocking issues. */
+      readonly warnings: readonly RenderIssue[];
+    };
+
+/** Result returned when reading render status. */
+export interface RenderStatusResult {
+  /** Explicit no-attempt state or current/last attempt status. */
+  readonly status: RenderAttemptStatus;
+  /** Current or last attempt metadata, absent before any attempt exists. */
+  readonly attempt?: RenderAttemptSummary;
+  /** Blocking issues associated with current preflight or failed attempt. */
+  readonly blockingIssues: readonly RenderIssue[];
+  /** Non-blocking warnings associated with current preflight or attempt. */
+  readonly warnings: readonly RenderIssue[];
+  /** Current successful output references, when available. */
+  readonly outputs: readonly RenderOutputSummary[];
+}
+
+/** One renderer log line safe for callers without internal path knowledge. */
+export interface RenderLogEntry {
+  /** ISO timestamp when the log entry was recorded. */
+  readonly timestamp: string;
+  /** Render stage that produced the log entry. */
+  readonly stage: RenderStageName;
+  /** Log stream or severity. */
+  readonly level: "info" | "warning" | "error";
+  /** Human-readable log message. */
+  readonly message: string;
+}
+
+/** Result returned when reading render logs. */
+export interface RenderLogsResult {
+  /** Explicit log read state for missing-attempt and attempt-backed logs. */
+  readonly status: "no-render-attempt" | "available";
+  /** Attempt whose logs were read, when available. */
+  readonly attemptId?: string;
+  /** Preserved log entries in chronological order. */
+  readonly entries: readonly RenderLogEntry[];
+}
+
+/** Discoverable successful render output without internal layout details. */
+export interface RenderOutputSummary {
+  /** Stable workspace artifact ID for the video output. */
+  readonly artifactId: string;
+  /** Project-relative artifact reference safe for workspace callers. */
+  readonly artifactRef: string;
+  /** ISO timestamp when the output was rendered. */
+  readonly renderedAt: string;
+  /** Source storyboard version used for this output. */
+  readonly sourceStoryboardVersion: number;
+  /** Source storyboard content hash used for this output. */
+  readonly sourceStoryboardHash: string;
+  /** Subtitle artifacts registered with this output. */
+  readonly subtitleArtifactRefs: readonly string[];
+}
+
+/** Result returned when discovering successful outputs. */
+export interface RenderOutputDiscoveryResult {
+  /** Discovery state for frontend no-output and output-present displays. */
+  readonly status: RenderOutputDiscoveryStatus;
+  /** Successful outputs in current-first order. */
+  readonly outputs: readonly RenderOutputSummary[];
+  /** Last failed or in-progress attempt summary, when relevant to retry history. */
+  readonly latestAttempt?: RenderAttemptSummary;
+}

@@ -26,28 +26,69 @@ Why not an even split:
 
 ## 1. Renderer Module Foundation
 
-- [ ] 1.1 Add `src/render` module structure with public exports, render model types, service skeleton, and injectable clock/filesystem/tool dependencies.
-- [ ] 1.2 Add renderer test fixtures and helpers under `tests/10_storyboard-renderer-output` for approved storyboard, assets, narration/subtitle readiness, approvals, fake HyperFrames CLI execution, fake browser/Chrome checks, fake FFmpeg/FFprobe checks, and temp projects.
-- [ ] 1.3 Add failing public-export and service-foundation tests for the renderer entrypoint, service constructor, and no-render-attempt read state.
-- [ ] 1.4 Implement renderer service construction and no-op read methods that return typed empty status, empty logs, and no-outputs-yet discovery.
-- [ ] 1.5 Add `src/entrypoint/render-command.ts` with scriptable operations for validate, preflight, start, status, logs, and outputs, plus command tests for argument/result wiring.
+- [x] 1.1 Add `src/render` module structure with public exports, render model types, service skeleton, and injectable clock/filesystem/tool dependencies.
+- [x] 1.2 Add renderer test fixtures and helpers under `tests/10_storyboard-renderer-output` for approved storyboard, assets, narration/subtitle readiness, approvals, fake HyperFrames CLI execution, fake browser/Chrome checks, fake FFmpeg/FFprobe checks, and temp projects.
+- [x] 1.3 Add failing public-export and service-foundation tests for the renderer entrypoint, service constructor, and no-render-attempt read state.
+- [x] 1.4 Implement renderer service construction and no-op read methods that return typed empty status, empty logs, and no-outputs-yet discovery.
+- [x] 1.5 Add `src/entrypoint/render-command.ts` with scriptable operations for validate, preflight, start, status, logs, and outputs, plus command tests for argument/result wiring.
 
 ## 2. Timeline Validation and Composition Planning
 
-- [ ] 2.1 Add failing tests for accepting valid storyboard timelines and rejecting malformed scenes, missing timing, overlapping timing, unsupported visuals, and missing required media references.
-- [ ] 2.2 Implement storyboard timeline validation against the current active storyboard artifact shape without exposing artifact file paths to callers.
-- [ ] 2.3 Add failing tests that stale, missing, invalidated, or mismatched storyboard approvals block render preparation.
-- [ ] 2.4 Implement storyboard approval freshness checks through the approval/artifact service boundary and return structured blocking issues.
-- [ ] 2.5 Add and implement composition-plan tests for intro card, segment cards, media layers, generated visual requests, lower-third source labels, burned-in subtitle cue placement, and outro card ordering.
+- [x] 2.1 Add failing tests for accepting valid storyboard timelines and rejecting malformed scenes, missing timing, overlapping timing, unsupported visuals, and missing required media references.
+- [x] 2.2 Implement storyboard timeline validation against the current active storyboard artifact shape without exposing artifact file paths to callers.
+- [x] 2.3 Add failing tests that stale, missing, invalidated, or mismatched storyboard approvals block render preparation.
+- [x] 2.4 Implement storyboard approval freshness checks through the approval/artifact service boundary and return structured blocking issues.
+- [x] 2.5 Add and implement composition-plan tests for intro card, segment cards, media layers, generated visual requests, lower-third source labels, burned-in subtitle cue placement, and outro card ordering.
 
 ## 3. Render Preflight Integration
 
-- [ ] 3.1 Add failing preflight tests for ready state with timeline summary, required asset IDs, subtitle references, and HyperFrames CLI, browser/Chrome, plus FFmpeg/FFprobe availability metadata.
-- [ ] 3.2 Add failing preflight tests for missing required assets, invalid asset references, and scene-linked blocking issue reporting.
-- [ ] 3.3 Add failing preflight tests for rights-unclear, rights-sensitive, and unapproved assets producing non-blocking warnings without legal-judgment language.
-- [ ] 3.4 Add failing preflight tests for missing, stale, or failed narration audio, subtitle cues, `.srt`, and `.vtt` outputs blocking render start.
-- [ ] 3.5 Add failing preflight tests for HyperFrames CLI unavailable, `hyperframes doctor` failure, browser/Chrome unavailable, FFmpeg unavailable, FFprobe unavailable, and insufficient disk space environment failures.
-- [ ] 3.6 Implement preflight aggregation across timeline validation, asset usage checks, asset warnings, narration render readiness, disk checks, and tool availability.
+- [x] 3.1 Add failing preflight tests for ready state with timeline summary, required asset IDs, subtitle references, and HyperFrames CLI, browser/Chrome, plus FFmpeg/FFprobe availability metadata.
+- [x] 3.2 Add failing preflight tests for missing required assets, invalid asset references, and scene-linked blocking issue reporting.
+- [x] 3.3 Add failing preflight tests for rights-unclear, rights-sensitive, and unapproved assets producing non-blocking warnings without legal-judgment language.
+- [x] 3.4 Add failing preflight tests for missing, stale, or failed narration audio, subtitle cues, `.srt`, and `.vtt` outputs blocking render start.
+- [x] 3.5 Add failing preflight tests for HyperFrames CLI unavailable, `hyperframes doctor` failure, browser/Chrome unavailable, FFmpeg unavailable, FFprobe unavailable, and insufficient disk space environment failures.
+- [x] 3.6 Implement preflight aggregation across timeline validation, asset usage checks, asset warnings, narration render readiness, disk checks, and tool availability.
+<!-- PHASE-HANDOFF:1 -->
+### ↳ Phase 1 Handoff — Sections 1–3 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 242 tests passing · build clean · branch: 10-storyboard-renderer-output
+**Build check:** npm run build
+**Test directory:** tests/10_storyboard-renderer-output/
+
+**Decisions carried forward:**
+- src/render/index.ts:12: Capability key is `storyboard-renderer-output`.
+- src/render/index.ts:18: `RenderAttemptStatus` values are `none`, `preparing`, `rendering`, `succeeded`, `failed`, `blocked`.
+- src/render/index.ts:21: `RenderStageName` values are `preflight`, `composition`, `hyperframes`, `ffmpeg`, `promotion`.
+- src/render/index.ts:24: `RenderIssueSeverity` values are `blocking`, `warning`.
+- src/render/index.ts:27: `RenderIssueCode` values are `malformed-storyboard`, `missing-timing`, `overlapping-timing`, `unsupported-visual`, `missing-media-reference`, `missing-storyboard-approval`, `stale-storyboard-approval`, `invalid-storyboard-approval`, `superseded-storyboard-approval`, `missing-asset`, `invalid-asset-reference`, `rights-warning`, `missing-narration`, `missing-subtitle`, `tool-unavailable`, `browser-unavailable`, `ffmpeg-unavailable`, `ffprobe-unavailable`, `insufficient-disk-space`.
+- src/render/index.ts:50: `RenderToolAvailabilityStatus` values are `available`, `unavailable`, `unknown`.
+- src/render/index.ts:53: `RenderOutputDiscoveryStatus` values are `available`, `no-outputs-yet`.
+- src/render/index.ts:257: `RenderPlanItemKind` values are `intro`, `segment`, `media`, `generated-visual`, `subtitle`, `outro`.
+- src/render/index.ts:288: `RenderCompositionPlanResult.status` values are `planned`, `blocked`.
+- src/render/index.ts:305: `RenderPreflightResult.status` values are `ready`, `blocked`.
+- src/render/index.ts:382: `RenderLogsResult.status` values are `no-render-attempt`, `available`.
+- src/render/storyboard-renderer-service.ts:136: Public service method `validateTimeline(input)` validates current storyboard timing and media references.
+- src/render/storyboard-renderer-service.ts:143: Public service method `planComposition(input)` returns deterministic plan items Phase 2 should materialize.
+- src/render/storyboard-renderer-service.ts:150: Public service method `readPreflight(input)` aggregates timeline, approval, asset, narration, disk, and tool readiness.
+- src/entrypoint/render-command.ts:30: Scriptable renderer command values are `validate`, `preflight`, `start`, `status`, `logs`, `outputs`.
+- src/index.ts:16: Package barrel exports `runRenderCommand`.
+- src/index.ts:68: Package barrel exports `createStoryboardRendererService`.
+- src/index.ts:87: Package barrel exports renderer constants from `./render/index.js`.
+- src/index.ts:350: Package barrel exports renderer DTO and service types from `./render/index.js` and `./render/storyboard-renderer-service.js`.
+
+**Patterns established:**
+- Renderer service dependencies are injected through `StoryboardRendererServiceDependencies`; Phase 2 should add executor/filesystem/attempt-store seams there rather than constructing tools inside the service.
+- Public methods return structured result objects with discriminated `status` fields and never expose internal render attempt file paths.
+- `readPreflight` uses `blockingIssues` for render-start blockers and `warnings` for advisory rights/review concerns; rights warnings normalize to `rights-warning` without legal-judgment wording.
+- Composition planning currently derives media items from storyboard `sourceRefs[].evidenceRef` values beginning with `asset-`, generated visuals from `generated:` evidence refs, and source labels from `sourceRefs[].sourceId`.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 4–5 — Local Render Execution and Attempt Preservation; Output Registration and Discovery
+**Resume:** Clear context → `/opsx:apply storyboard-renderer-output`
+<!-- END-PHASE-HANDOFF:1 -->
 
 ## 4. Local Render Execution and Attempt Preservation
 

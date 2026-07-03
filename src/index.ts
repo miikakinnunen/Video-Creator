@@ -13,6 +13,7 @@ export { runAgentHandoffCommand } from "./entrypoint/agent-handoff-command.js";
 export { runApprovalCommand } from "./entrypoint/approval-command.js";
 export { runArtifactCommand } from "./entrypoint/artifact-command.js";
 export { runProviderCommand } from "./entrypoint/provider-command.js";
+export { runRenderCommand } from "./entrypoint/render-command.js";
 export { runNarrationCommand } from "./entrypoint/narration-command.js";
 export { runSourceCommand } from "./entrypoint/source-command.js";
 export { runWorkspaceCommand } from "./entrypoint/workspace-command.js";
@@ -64,6 +65,7 @@ export {
   createDefaultNarrationProviderFactory,
   createNarrationSubtitleService
 } from "./narration/narration-subtitle-service.js";
+export { createStoryboardRendererService } from "./render/storyboard-renderer-service.js";
 export { generateSubtitleCues, serializeSrt, serializeVtt } from "./narration/subtitle-export.js";
 export { createAssetRightsRegistryService } from "./assets/asset-rights-registry-service.js";
 export {
@@ -82,6 +84,16 @@ export {
   narrationValidationIssueCodes,
   subtitleExportFormats
 } from "./narration/index.js";
+export {
+  renderAttemptStatuses,
+  renderIssueCodes,
+  renderIssueSeverities,
+  renderOutputDiscoveryStatuses,
+  renderSchemaVersion,
+  renderStageNames,
+  renderToolAvailabilityStatuses,
+  storyboardRendererCapability
+} from "./render/index.js";
 export { createProviderConfigurationService } from "./providers/provider-configuration-service.js";
 export { createProviderRegistry } from "./providers/provider-registry.js";
 export { createSourceDiscoveryCaptureService } from "./sources/source-discovery-capture-service.js";
@@ -97,6 +109,7 @@ export type { ApprovalCommandInput, ApprovalCommandResult } from "./entrypoint/a
 export type { ArtifactCommandInput, ArtifactCommandResult } from "./entrypoint/artifact-command.js";
 export type { WorkspaceCommandResult } from "./entrypoint/workspace-command.js";
 export type { ProviderCommandResult } from "./entrypoint/provider-command.js";
+export type { RenderCommandInput, RenderCommandResult } from "./entrypoint/render-command.js";
 export type { NarrationCommandInput, NarrationCommandResult } from "./entrypoint/narration-command.js";
 export type { SourceCommandResult } from "./entrypoint/source-command.js";
 export type {
@@ -329,6 +342,50 @@ export type {
   ReadNarrationPreviewResult,
   ReadScriptApprovalResult
 } from "./narration/narration-subtitle-service.js";
+export type {
+  ReadRenderAssetUsageResult,
+  ReadRenderAssetWarningsResult,
+  ReadRenderNarrationReadinessResult,
+  ReadRenderStoryboardResult,
+  ReadStoryboardApprovalResult,
+  RenderAttemptStatus,
+  RenderAttemptSummary,
+  RenderCompositionPlan,
+  RenderCompositionPlanResult,
+  RenderIssue,
+  RenderIssueCode,
+  RenderIssueSeverity,
+  RenderLogEntry,
+  RenderLogsResult,
+  RenderOutputDiscoveryResult,
+  RenderOutputDiscoveryStatus,
+  RenderOutputSummary,
+  RenderPlanItem,
+  RenderPlanItemKind,
+  RenderPreflightResult,
+  RenderProjectInput,
+  RenderStageName,
+  RenderStatusResult,
+  RenderStoryboardRead,
+  RenderTimelineInvalidResult,
+  RenderTimelineSummary,
+  RenderTimelineValidResult,
+  RenderTimelineValidationResult,
+  RenderToolAvailability,
+  RenderToolAvailabilityStatus,
+  RenderToolCheckResult,
+  StartRenderResult
+} from "./render/index.js";
+export type {
+  RenderAssetUsageReader,
+  RenderAssetWarningReader,
+  RenderNarrationReadinessReader,
+  RenderStoryboardApprovalReader,
+  RenderStoryboardReader,
+  RenderToolChecker,
+  StoryboardRendererService,
+  StoryboardRendererServiceDependencies
+} from "./render/storyboard-renderer-service.js";
 export type { LoadProjectManifestResult, LoadedManifestVersion } from "./workspace/project-loader.js";
 export type { ProjectManifest, ProjectStage, ArtifactReference, ApprovalReference } from "./schemas/manifest.js";
 export type {

@@ -1,0 +1,310 @@
+/**
+ * Owns deterministic storyboard renderer fixture builders for tests. It does
+ * not validate renderer behavior, execute tools, or persist project state;
+ * production renderer modules remain the source of truth.
+ */
+import type { ApprovalRecord } from "../../../src/approvals/index.js";
+import type { ArtifactApprovalMetadata, StoryboardScene } from "../../../src/artifacts/index.js";
+import type { AssetWarning, UsageCheckResult } from "../../../src/assets/index.js";
+import type { NarrationReadinessResult } from "../../../src/narration/index.js";
+import type {
+  ReadRenderAssetUsageResult,
+  ReadRenderAssetWarningsResult,
+  ReadRenderNarrationReadinessResult,
+  ReadRenderStoryboardResult,
+  ReadStoryboardApprovalResult,
+  RenderIssue,
+  RenderToolAvailability,
+  RenderToolCheckResult
+} from "../../../src/render/index.js";
+import type {
+  RenderAssetUsageReader,
+  RenderAssetWarningReader,
+  RenderNarrationReadinessReader,
+  RenderStoryboardApprovalReader,
+  RenderStoryboardReader,
+  RenderToolChecker,
+  StoryboardRendererServiceDependencies
+} from "../../../src/render/storyboard-renderer-service.js";
+
+/** Stable timestamp used by renderer fixtures for deterministic assertions. */
+export const renderFixtureNow = "2026-07-01T10:00:00.000Z";
+
+/** Stable project ID used by renderer fixtures. */
+export const renderFixtureProjectId = "project-render-test";
+
+/** Current storyboard approval metadata used by ready renderer fixtures. */
+export const renderStoryboardMetadataFixture: ArtifactApprovalMetadata = {
+  stage: "storyboard",
+  artifactId: "storyboard",
+  artifactVersion: 3,
+  artifactHash: "sha256:storyboard-v3"
+};
+
+/** Current storyboard approval record used by ready renderer fixtures. */
+export const renderStoryboardApprovalFixture: ApprovalRecord = {
+  ...renderStoryboardMetadataFixture,
+  approvalId: "storyboard-approval-1",
+  approver: "editor",
+  approvedAt: renderFixtureNow
+};
+
+/** Creates one render-ready storyboard scene fixture. */
+export function createRenderStoryboardSceneFixture(overrides: Partial<StoryboardScene> = {}): StoryboardScene {
+  return {
+    sceneId: "scene-1",
+    order: 1,
+    startSeconds: 0,
+    endSeconds: 3.2,
+    visualDescription: "Show approved city bus source screenshot asset asset-bus-1.",
+    narration: "A city budget vote could change how often buses arrive.",
+    onScreenText: "Budget vote: bus frequency",
+    sourceRefs: [
+      {
+        sourceId: "source-1",
+        evidenceRef: "asset-bus-1",
+        excerpt: "Transit agency budget packet."
+      }
+    ],
+    notes: "Use asset:asset-bus-1",
+    ...overrides
+  };
+}
+
+/** Creates multiple ordered render-ready storyboard scenes. */
+export function createRenderStoryboardScenesFixture(): readonly StoryboardScene[] {
+  return [
+    createRenderStoryboardSceneFixture(),
+    createRenderStoryboardSceneFixture({
+      sceneId: "scene-2",
+      order: 2,
+      startSeconds: 3.2,
+      endSeconds: 6.4,
+      visualDescription: "Show generated timeline visual for the vote sequence.",
+      narration: "The proposal would phase in the change over two budget cycles.",
+      onScreenText: "Two budget cycles",
+      sourceRefs: [
+        {
+          sourceId: "source-2",
+          evidenceRef: "generated:timeline-1",
+          excerpt: "Council meeting agenda."
+        }
+      ],
+      notes: "generated-visual:timeline-1"
+    })
+  ];
+}
+
+/** Creates a successful active storyboard read fixture. */
+export function createReadRenderStoryboardResultFixture(
+  scenes: readonly StoryboardScene[] = createRenderStoryboardScenesFixture()
+): ReadRenderStoryboardResult {
+  return {
+    status: "read",
+    storyboard: {
+      scenes,
+      metadata: renderStoryboardMetadataFixture
+    }
+  };
+}
+
+/** Creates a current storyboard approval read fixture. */
+export function createReadStoryboardApprovalResultFixture(): ReadStoryboardApprovalResult {
+  return {
+    status: "current",
+    approval: renderStoryboardApprovalFixture
+  };
+}
+
+/** Creates a ready asset usage result for required storyboard assets. */
+export function createRenderAssetUsageResultFixture(
+  overrides: Partial<UsageCheckResult> = {}
+): ReadRenderAssetUsageResult {
+  return {
+    status: "checked",
+    result: {
+      blockingIssues: [],
+      warnings: [],
+      ...overrides
+    }
+  };
+}
+
+/** Creates a non-blocking asset warning fixture. */
+export function createRenderAssetWarningFixture(overrides: Partial<AssetWarning> = {}): AssetWarning {
+  return {
+    code: "rights-unclear",
+    assetId: "asset-bus-1",
+    message: "Asset rights need operator review.",
+    severity: "warning",
+    ...overrides
+  };
+}
+
+/** Creates a project-level asset warnings fixture. */
+export function createRenderAssetWarningsResultFixture(
+  warnings: readonly AssetWarning[] = []
+): ReadRenderAssetWarningsResult {
+  return {
+    status: "read",
+    warnings
+  };
+}
+
+/** Creates ready narration/subtitle readiness for renderer preflight. */
+export function createRenderNarrationReadinessResultFixture(
+  overrides: Partial<NarrationReadinessResult> = {}
+): ReadRenderNarrationReadinessResult {
+  return {
+    status: "read",
+    readiness: {
+      status: "ready",
+      issues: [],
+      warnings: [],
+      audioArtifactRefs: ["artifacts/narration/audio/script-hook.local-tts.json"],
+      subtitleExportRefs: ["artifacts/narration/subtitles.srt", "artifacts/narration/subtitles.vtt"],
+      ...overrides
+    }
+  };
+}
+
+/** Creates local tool availability metadata for renderer preflight checks. */
+export function createRenderToolAvailabilityFixture(
+  tool: RenderToolAvailability["tool"],
+  overrides: Partial<RenderToolAvailability> = {}
+): RenderToolAvailability {
+  return {
+    tool,
+    status: "available",
+    version: tool === "disk" ? undefined : "test-version",
+    message: "Available in fixture environment.",
+    ...overrides
+  };
+}
+
+/** Creates an available tool check result fixture. */
+export function createRenderToolCheckResultFixture(
+  tool: RenderToolAvailability["tool"],
+  overrides: Partial<RenderToolAvailability> = {}
+): RenderToolCheckResult {
+  return {
+    status: "available",
+    availability: createRenderToolAvailabilityFixture(tool, overrides)
+  };
+}
+
+/** Creates an unavailable tool check result fixture with a blocking issue. */
+export function createUnavailableRenderToolCheckResultFixture(
+  tool: RenderToolAvailability["tool"],
+  issue: Partial<RenderIssue> = {}
+): RenderToolCheckResult {
+  return {
+    status: "unavailable",
+    availability: createRenderToolAvailabilityFixture(tool, {
+      status: "unavailable",
+      message: "Unavailable in fixture environment."
+    }),
+    issue: {
+      code:
+        tool === "ffmpeg"
+          ? "ffmpeg-unavailable"
+          : tool === "ffprobe"
+            ? "ffprobe-unavailable"
+            : tool === "hyperframes-browser"
+              ? "browser-unavailable"
+              : tool === "disk"
+                ? "insufficient-disk-space"
+                : "tool-unavailable",
+      severity: "blocking",
+      tool,
+      message: `${tool} is unavailable.`,
+      ...issue
+    }
+  };
+}
+
+/** Creates a fake storyboard reader for renderer service tests. */
+export function createFakeRenderStoryboardReader(
+  result: ReadRenderStoryboardResult = createReadRenderStoryboardResultFixture()
+): RenderStoryboardReader {
+  return {
+    async readStoryboard() {
+      return result;
+    }
+  };
+}
+
+/** Creates a fake approval reader for renderer service tests. */
+export function createFakeRenderApprovalReader(
+  result: ReadStoryboardApprovalResult = createReadStoryboardApprovalResultFixture()
+): RenderStoryboardApprovalReader {
+  return {
+    async readStoryboardApproval() {
+      return result;
+    }
+  };
+}
+
+/** Creates a fake asset usage reader for renderer service tests. */
+export function createFakeRenderAssetUsageReader(
+  result: ReadRenderAssetUsageResult = createRenderAssetUsageResultFixture()
+): RenderAssetUsageReader {
+  return {
+    async checkUsage() {
+      return result;
+    }
+  };
+}
+
+/** Creates a fake asset warning reader for renderer service tests. */
+export function createFakeRenderAssetWarningReader(
+  result: ReadRenderAssetWarningsResult = createRenderAssetWarningsResultFixture()
+): RenderAssetWarningReader {
+  return {
+    async readWarnings() {
+      return result;
+    }
+  };
+}
+
+/** Creates a fake narration readiness reader for renderer service tests. */
+export function createFakeRenderNarrationReader(
+  result: ReadRenderNarrationReadinessResult = createRenderNarrationReadinessResultFixture()
+): RenderNarrationReadinessReader {
+  return {
+    async readReadiness() {
+      return result;
+    }
+  };
+}
+
+/** Creates a fake local tool checker for renderer service tests. */
+export function createFakeRenderToolChecker(result: RenderToolCheckResult): RenderToolChecker {
+  return {
+    async check() {
+      return result;
+    }
+  };
+}
+
+/** Creates a full ready dependency bundle for storyboard renderer tests. */
+export function createStoryboardRendererDependenciesFixture(
+  overrides: Partial<StoryboardRendererServiceDependencies> = {}
+): StoryboardRendererServiceDependencies {
+  return {
+    createId: () => "render-attempt-1",
+    now: () => renderFixtureNow,
+    workspace: { capability: "project-workspace-manifest" },
+    storyboardReader: createFakeRenderStoryboardReader(),
+    approvalReader: createFakeRenderApprovalReader(),
+    assetUsageReader: createFakeRenderAssetUsageReader(),
+    assetWarningReader: createFakeRenderAssetWarningReader(),
+    narrationReader: createFakeRenderNarrationReader(),
+    hyperframes: createFakeRenderToolChecker(createRenderToolCheckResultFixture("hyperframes")),
+    browser: createFakeRenderToolChecker(createRenderToolCheckResultFixture("hyperframes-browser")),
+    ffmpeg: createFakeRenderToolChecker(createRenderToolCheckResultFixture("ffmpeg")),
+    ffprobe: createFakeRenderToolChecker(createRenderToolCheckResultFixture("ffprobe")),
+    disk: createFakeRenderToolChecker(createRenderToolCheckResultFixture("disk")),
+    ...overrides
+  };
+}
