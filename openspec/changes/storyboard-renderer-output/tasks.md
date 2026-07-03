@@ -155,14 +155,16 @@ Why not an even split:
 
 ## 6. Backend and Frontend Shell Integration
 
-- [ ] 6.1 Extend shared shell contracts with render preflight, render status, render log, output discovery DTOs, request bodies, stage-data union updates, and unavailable responses.
-- [ ] 6.2 Add backend route tests for render preflight, render start, render status, render logs, output discovery, and missing renderer dependency responses.
-- [ ] 6.3 Wire renderer dependency into `LocalShellServerDependencies` and implement route handlers that delegate to the renderer service.
-- [ ] 6.4 Extend the frontend API client and app state reducer to load Render and Outputs stage data from the new backend routes.
-- [ ] 6.5 Add frontend workflow tests for Render tab preflight issues, warnings, start/status/log display, and disabled states during recovery or blocking preflight.
-- [ ] 6.6 Add frontend workflow tests and implementation for Outputs tab successful output display, subtitle artifact display, retry history status, and no-outputs-yet state.
+- [x] 6.1 Extend shared shell contracts with render preflight, render status, render log, output discovery DTOs, request bodies, stage-data union updates, and unavailable responses.
+- [x] 6.2 Add backend route tests for render preflight, render start, render status, render logs, output discovery, and missing renderer dependency responses.
+- [x] 6.3 Wire renderer dependency into `LocalShellServerDependencies` and implement route handlers that delegate to the renderer service.
+- [x] 6.4 Extend the frontend API client and app state reducer to load Render and Outputs stage data from the new backend routes.
+- [x] 6.5 Add frontend workflow tests for Render tab preflight issues, warnings, start/status/log display, and disabled states during recovery or blocking preflight.
+- [x] 6.6 Add frontend workflow tests and implementation for Outputs tab successful output display, subtitle artifact display, retry history status, and no-outputs-yet state.
 
 ## 7. End-to-End Verification and Documentation
 
-- [ ] 7.1 Run focused renderer, shell, and command tests plus `npm run build`; fix failures within the slice scope.
-- [ ] 7.2 Run `npm test` and `openspec status --change storyboard-renderer-output`; record any residual environment-only render tool limitations in the implementation handoff.
+- [x] 7.1 Run focused renderer, shell, and command tests plus `npm run build`; fix failures within the slice scope.
+- [x] 7.2 Run `npm test` and `openspec status --change storyboard-renderer-output`; record any residual environment-only render tool limitations in the implementation handoff.
+
+Implementation handoff: `npm test` passed with fake renderer/tool boundaries, and `openspec status --change storyboard-renderer-output` reported all planning artifacts complete. No residual environment-only render tool limitations were observed in this slice; actual HyperFrames/FFmpeg availability remains a runtime preflight concern rather than a test-suite requirement.

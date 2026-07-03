@@ -14,6 +14,7 @@ import type { ResearchScriptStoryboardArtifactService } from "../artifacts/resea
 import type { AssetRightsRegistryService } from "../assets/asset-rights-registry-service.js";
 import type { NarrationSubtitleService } from "../narration/narration-subtitle-service.js";
 import type { ProviderConfigurationService } from "../providers/provider-configuration-service.js";
+import type { StoryboardRendererService } from "../render/storyboard-renderer-service.js";
 import type { ProjectManifest } from "../schemas/manifest.js";
 import type {
   CreateShellProjectRequestBody,
@@ -28,6 +29,7 @@ import type {
   ShellDashboardDto,
   ShellProjectSummaryDto,
   ShellProviderSummaryDto,
+  ShellRendererUnavailableDto,
   UploadAssetMetadataRequestBody,
   UploadSourceScreenshotRequestBody
 } from "../shared/index.js";
@@ -55,6 +57,8 @@ export interface LocalShellServerDependencies {
   readonly handoffs?: Partial<AgentSkillHandoffService>;
   /** Narration/subtitle service boundary for route-backed media preparation operations. */
   readonly narration?: Partial<NarrationSubtitleService>;
+  /** Storyboard renderer service boundary for route-backed render and output operations. */
+  readonly renderer?: Partial<StoryboardRendererService>;
   /** Supplies ISO timestamps for deterministic route tests and diagnostics. */
   readonly now?: () => string;
 }
@@ -394,6 +398,46 @@ export function createLocalShellServer(
     return dependencies.narration.readRenderPreflight({ projectId: request.params.projectId });
   });
 
+  server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/render/preflight", async (request, reply) => {
+    if (dependencies.renderer?.readPreflight === undefined) {
+      return reply.code(503).send(createRendererUnavailableResponse());
+    }
+
+    return dependencies.renderer.readPreflight({ projectId: request.params.projectId });
+  });
+
+  server.post<{ Params: { projectId: string } }>("/api/projects/:projectId/render/start", async (request, reply) => {
+    if (dependencies.renderer?.startRender === undefined) {
+      return reply.code(503).send(createRendererUnavailableResponse());
+    }
+
+    return dependencies.renderer.startRender({ projectId: request.params.projectId });
+  });
+
+  server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/render/status", async (request, reply) => {
+    if (dependencies.renderer?.readStatus === undefined) {
+      return reply.code(503).send(createRendererUnavailableResponse());
+    }
+
+    return dependencies.renderer.readStatus({ projectId: request.params.projectId });
+  });
+
+  server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/render/logs", async (request, reply) => {
+    if (dependencies.renderer?.readLogs === undefined) {
+      return reply.code(503).send(createRendererUnavailableResponse());
+    }
+
+    return dependencies.renderer.readLogs({ projectId: request.params.projectId });
+  });
+
+  server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/outputs", async (request, reply) => {
+    if (dependencies.renderer?.discoverOutputs === undefined) {
+      return reply.code(503).send(createRendererUnavailableResponse());
+    }
+
+    return dependencies.renderer.discoverOutputs({ projectId: request.params.projectId });
+  });
+
   server.post<{ Params: { projectId: string }; Body: ChooseRecoveryRequestBody }>(
     "/api/projects/:projectId/recovery",
     async (request, reply) => {
@@ -457,6 +501,14 @@ function sendNarrationResult(
   }
 
   return result;
+}
+
+function createRendererUnavailableResponse(): ShellRendererUnavailableDto {
+  return {
+    status: "unavailable",
+    code: "renderer-unavailable",
+    message: "Renderer service is not configured for the local shell."
+  };
 }
 
 async function openProjectDashboard(

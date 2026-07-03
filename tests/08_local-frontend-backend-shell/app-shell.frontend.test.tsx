@@ -111,6 +111,28 @@ function createApiClient(overrides: Partial<ShellApiClient> = {}): ShellApiClien
     async readNarrationRenderPreflight() {
       return { status: "blocked", issues: [] };
     },
+    async readRenderPreflight() {
+      return {
+        status: "ready",
+        requiredAssetIds: [],
+        subtitleArtifactRefs: [],
+        blockingIssues: [],
+        warnings: [],
+        tools: []
+      };
+    },
+    async startRender() {
+      throw new Error("startRender was not expected.");
+    },
+    async readRenderStatus() {
+      return { status: "none", blockingIssues: [], warnings: [], outputs: [] };
+    },
+    async readRenderLogs() {
+      return { status: "no-render-attempt", entries: [] };
+    },
+    async discoverRenderOutputs() {
+      return { status: "no-outputs-yet", outputs: [] };
+    },
     async chooseRecovery() {
       throw new Error("chooseRecovery was not expected.");
     },
@@ -914,7 +936,8 @@ describe("App", () => {
     await waitFor(() => expect(requestRegeneration).toHaveBeenCalledWith("project-1", { stage: "script", requestedBy: "local-operator" }));
   });
 
-  it("renders media pipeline tabs as backend-backed readiness placeholders", async () => {
+  it("loads Render and Outputs stage data from renderer backend routes", async () => {
+    const calls: string[] = [];
     render(
       <App
         apiClient={createApiClient({
@@ -934,16 +957,176 @@ describe("App", () => {
               readiness: []
             };
           },
-          async readReadiness() {
+          async readRenderPreflight(projectId) {
+            calls.push(`preflight:${projectId}`);
             return {
-              placeholders: [
+              status: "ready",
+              requiredAssetIds: ["asset-bus-1"],
+              subtitleArtifactRefs: ["artifacts/narration/subtitles.srt"],
+              blockingIssues: [],
+              warnings: [],
+              tools: []
+            };
+          },
+          async readRenderStatus(projectId) {
+            calls.push(`status:${projectId}`);
+            return { status: "none", blockingIssues: [], warnings: [], outputs: [] };
+          },
+          async readRenderLogs(projectId) {
+            calls.push(`logs:${projectId}`);
+            return { status: "no-render-attempt", entries: [] };
+          },
+          async discoverRenderOutputs(projectId) {
+            calls.push(`outputs:${projectId}`);
+            return { status: "no-outputs-yet", outputs: [] };
+          }
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    await waitFor(() => expect(calls).toEqual(["preflight:project-1", "status:project-1", "logs:project-1"]));
+
+    fireEvent.click(screen.getByRole("tab", { name: "Outputs" }));
+    await waitFor(() => expect(calls).toEqual(["preflight:project-1", "status:project-1", "logs:project-1", "outputs:project-1"]));
+  });
+
+  it("renders Render tab preflight issues warnings start status logs and disabled states", async () => {
+    const startRender = vi.fn(async () => ({
+      status: "started" as const,
+      attempt: { attemptId: "render-attempt-2", status: "rendering" as const, stage: "hyperframes" as const },
+      warnings: []
+    }));
+    render(
+      <App
+        apiClient={createApiClient({
+          async openProject() {
+            return {
+              project: {
+                projectId: "project-1",
+                folderName: "project-one",
+                title: "Project One",
+                source: { kind: "topic", value: "climate funding" },
+                updatedAt: "2026-06-30T12:01:00.000Z",
+                lastValidStage: "render",
+                stages: []
+              },
+              selectedStage: "render",
+              providers: { selections: {}, providers: [] },
+              readiness: []
+            };
+          },
+          async readRenderPreflight() {
+            return {
+              status: "blocked",
+              requiredAssetIds: ["asset-bus-1"],
+              subtitleArtifactRefs: ["artifacts/narration/subtitles.srt"],
+              blockingIssues: [{ code: "missing-asset", severity: "blocking", assetId: "asset-bus-1", message: "Asset asset-bus-1 is missing." }],
+              warnings: [{ code: "rights-warning", severity: "warning", assetId: "asset-bus-2", message: "Review rights before rendering." }],
+              tools: [{ tool: "hyperframes", status: "available", version: "0.7.26" }]
+            };
+          },
+          async readRenderStatus() {
+            return {
+              status: "failed",
+              attempt: { attemptId: "render-attempt-1", status: "failed", stage: "hyperframes" },
+              blockingIssues: [{ code: "hyperframes-render-failed", severity: "blocking", message: "HyperFrames exited 1." }],
+              warnings: [],
+              outputs: []
+            };
+          },
+          async readRenderLogs() {
+            return {
+              status: "available",
+              attemptId: "render-attempt-1",
+              entries: [{ timestamp: "2026-07-01T10:00:00.000Z", stage: "hyperframes", level: "error", message: "CLI render failed." }]
+            };
+          },
+          startRender
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+
+    expect(await screen.findByText("Asset asset-bus-1 is missing.")).toBeTruthy();
+    expect(screen.getByText("Review rights before rendering.")).toBeTruthy();
+    expect(screen.getByText("failed")).toBeTruthy();
+    expect(screen.getByText("CLI render failed.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Start render" }).hasAttribute("disabled")).toBe(true);
+    expect(startRender).not.toHaveBeenCalled();
+  });
+
+  it("starts rendering from the Render tab when preflight is ready", async () => {
+    const startRender = vi.fn(async () => ({
+      status: "started" as const,
+      attempt: { attemptId: "render-attempt-1", status: "rendering" as const, stage: "hyperframes" as const },
+      warnings: []
+    }));
+    render(
+      <App
+        apiClient={createApiClient({
+          async openProject() {
+            return {
+              project: {
+                projectId: "project-1",
+                folderName: "project-one",
+                title: "Project One",
+                source: { kind: "topic", value: "climate funding" },
+                updatedAt: "2026-06-30T12:01:00.000Z",
+                lastValidStage: "render",
+                stages: []
+              },
+              selectedStage: "render",
+              providers: { selections: {}, providers: [] },
+              readiness: []
+            };
+          },
+          startRender
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Start render" }));
+
+    await waitFor(() => expect(startRender).toHaveBeenCalledWith("project-1"));
+  });
+
+  it("renders Outputs tab successful output subtitles retry history and no-outputs-yet state", async () => {
+    render(
+      <App
+        apiClient={createApiClient({
+          async openProject() {
+            return {
+              project: {
+                projectId: "project-1",
+                folderName: "project-one",
+                title: "Project One",
+                source: { kind: "topic", value: "climate funding" },
+                updatedAt: "2026-06-30T12:01:00.000Z",
+                lastValidStage: "outputs",
+                stages: []
+              },
+              selectedStage: "outputs",
+              providers: { selections: {}, providers: [] },
+              readiness: []
+            };
+          },
+          async discoverRenderOutputs() {
+            return {
+              status: "available",
+              outputs: [
                 {
-                  stageId: "render",
-                  readiness: "preflight-unavailable",
-                  summary: "Rendering is unavailable in the local shell slice.",
-                  waitingOnStage: "storyboard"
+                  artifactId: "render-video-current",
+                  artifactRef: "artifacts/render/outputs/current.mp4",
+                  renderedAt: "2026-07-01T10:01:00.000Z",
+                  sourceStoryboardVersion: 3,
+                  sourceStoryboardHash: "storyboard-hash-3",
+                  subtitleArtifactRefs: ["artifacts/narration/subtitles.srt", "artifacts/narration/subtitles.vtt"]
                 }
-              ]
+              ],
+              latestAttempt: { attemptId: "render-attempt-2", status: "failed", stage: "hyperframes" }
             };
           }
         })}
@@ -952,8 +1135,42 @@ describe("App", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
 
-    expect(await screen.findByText("preflight-unavailable")).toBeTruthy();
-    expect(screen.getByText("Rendering is unavailable in the local shell slice.")).toBeTruthy();
-    expect(screen.getByText("Waiting on storyboard")).toBeTruthy();
+    expect(await screen.findByText("artifacts/render/outputs/current.mp4")).toBeTruthy();
+    expect(screen.getByText("artifacts/narration/subtitles.srt")).toBeTruthy();
+    expect(screen.getByText("artifacts/narration/subtitles.vtt")).toBeTruthy();
+    expect(screen.getByText("render-attempt-2")).toBeTruthy();
+    expect(screen.getByText("failed")).toBeTruthy();
+  });
+
+  it("renders Outputs tab no-outputs-yet state", async () => {
+    render(
+      <App
+        apiClient={createApiClient({
+          async openProject() {
+            return {
+              project: {
+                projectId: "project-1",
+                folderName: "project-one",
+                title: "Project One",
+                source: { kind: "topic", value: "climate funding" },
+                updatedAt: "2026-06-30T12:01:00.000Z",
+                lastValidStage: "outputs",
+                stages: []
+              },
+              selectedStage: "outputs",
+              providers: { selections: {}, providers: [] },
+              readiness: []
+            };
+          },
+          async discoverRenderOutputs() {
+            return { status: "no-outputs-yet", outputs: [] };
+          }
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+
+    expect(await screen.findByText("no-outputs-yet")).toBeTruthy();
   });
 });

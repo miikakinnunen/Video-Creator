@@ -9,8 +9,9 @@ import { createLocalShellServer } from "../../src/backend/server.js";
 import type { LocalShellServerDependencies } from "../../src/backend/server.js";
 import type { ProjectManifest } from "../../src/index.js";
 import type { NarrationSubtitleService } from "../../src/narration/narration-subtitle-service.js";
+import type { StoryboardRendererService } from "../../src/render/storyboard-renderer-service.js";
 
-function createDependencies(): LocalShellServerDependencies {
+function createDependencies(overrides: Partial<LocalShellServerDependencies> = {}): LocalShellServerDependencies {
   const manifest: ProjectManifest = {
     schemaVersion: 1,
     projectId: "project-1",
@@ -278,7 +279,8 @@ function createDependencies(): LocalShellServerDependencies {
         return { status: "superseded", state: { projectId: "project-1" } } as never;
       }
     },
-    narration: narrationService
+    narration: narrationService,
+    ...overrides
   };
 }
 
@@ -469,6 +471,109 @@ describe("createLocalShellServer", () => {
     expect(exportSubtitles.json().exports.map((record: { format: string }) => record.format)).toEqual(["srt", "vtt"]);
     expect(readiness.json().status).toBe("ready");
     expect(preflight.json()).toEqual({ status: "ready", issues: [] });
+  });
+
+  it("serves renderer preflight start status logs outputs and unavailable responses", async () => {
+    const calls: string[] = [];
+    const renderer: Partial<StoryboardRendererService> = {
+      async readPreflight(input) {
+        calls.push(`preflight:${input.projectId}`);
+        return {
+          status: "ready",
+          timeline: { sceneCount: 1, durationSeconds: 6, requiredAssetIds: ["asset-bus-1"] },
+          requiredAssetIds: ["asset-bus-1"],
+          subtitleArtifactRefs: ["artifacts/narration/subtitles.srt", "artifacts/narration/subtitles.vtt"],
+          blockingIssues: [],
+          warnings: [{ code: "rights-warning", severity: "warning", assetId: "asset-bus-1", message: "Review media rights." }],
+          tools: [{ tool: "hyperframes", status: "available", version: "0.7.26" }]
+        };
+      },
+      async startRender(input) {
+        calls.push(`start:${input.projectId}`);
+        return {
+          status: "started",
+          attempt: {
+            attemptId: "render-attempt-1",
+            status: "succeeded",
+            stage: "promotion",
+            startedAt: "2026-07-01T10:00:00.000Z",
+            completedAt: "2026-07-01T10:01:00.000Z"
+          },
+          warnings: []
+        };
+      },
+      async readStatus(input) {
+        calls.push(`status:${input.projectId}`);
+        return {
+          status: "succeeded",
+          attempt: { attemptId: "render-attempt-1", status: "succeeded", stage: "promotion" },
+          blockingIssues: [],
+          warnings: [],
+          outputs: [
+            {
+              artifactId: "render-video-current",
+              artifactRef: "artifacts/render/outputs/current.mp4",
+              renderedAt: "2026-07-01T10:01:00.000Z",
+              sourceStoryboardVersion: 3,
+              sourceStoryboardHash: "storyboard-hash-3",
+              subtitleArtifactRefs: ["artifacts/narration/subtitles.srt", "artifacts/narration/subtitles.vtt"]
+            }
+          ]
+        };
+      },
+      async readLogs(input) {
+        calls.push(`logs:${input.projectId}`);
+        return {
+          status: "available",
+          attemptId: "render-attempt-1",
+          entries: [{ timestamp: "2026-07-01T10:01:00.000Z", stage: "promotion", level: "info", message: "Promoted output." }]
+        };
+      },
+      async discoverOutputs(input) {
+        calls.push(`outputs:${input.projectId}`);
+        return {
+          status: "available",
+          outputs: [
+            {
+              artifactId: "render-video-current",
+              artifactRef: "artifacts/render/outputs/current.mp4",
+              renderedAt: "2026-07-01T10:01:00.000Z",
+              sourceStoryboardVersion: 3,
+              sourceStoryboardHash: "storyboard-hash-3",
+              subtitleArtifactRefs: ["artifacts/narration/subtitles.srt", "artifacts/narration/subtitles.vtt"]
+            }
+          ]
+        };
+      }
+    };
+    const server = createLocalShellServer(createDependencies({ renderer }));
+
+    const preflight = await server.inject({ method: "GET", url: "/api/projects/project-1/render/preflight" });
+    const start = await server.inject({ method: "POST", url: "/api/projects/project-1/render/start" });
+    const status = await server.inject({ method: "GET", url: "/api/projects/project-1/render/status" });
+    const logs = await server.inject({ method: "GET", url: "/api/projects/project-1/render/logs" });
+    const outputs = await server.inject({ method: "GET", url: "/api/projects/project-1/outputs" });
+    const unavailable = await createLocalShellServer(createDependencies({ renderer: undefined })).inject({
+      method: "GET",
+      url: "/api/projects/project-1/render/preflight"
+    });
+
+    expect(preflight.json().status).toBe("ready");
+    expect(preflight.json().warnings[0].code).toBe("rights-warning");
+    expect(start.json().attempt.attemptId).toBe("render-attempt-1");
+    expect(status.json().outputs[0].artifactRef).toBe("artifacts/render/outputs/current.mp4");
+    expect(logs.json().entries[0].message).toBe("Promoted output.");
+    expect(outputs.json().outputs[0].subtitleArtifactRefs).toEqual([
+      "artifacts/narration/subtitles.srt",
+      "artifacts/narration/subtitles.vtt"
+    ]);
+    expect(unavailable.statusCode).toBe(503);
+    expect(unavailable.json()).toEqual({
+      status: "unavailable",
+      code: "renderer-unavailable",
+      message: "Renderer service is not configured for the local shell."
+    });
+    expect(calls).toEqual(["preflight:project-1", "start:project-1", "status:project-1", "logs:project-1", "outputs:project-1"]);
   });
 
   it("serves recovery choices and typed not-found responses", async () => {

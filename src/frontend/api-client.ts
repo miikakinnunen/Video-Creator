@@ -19,6 +19,11 @@ import type {
   ShellNarrationRenderPreflightDto,
   ShellProjectListDto,
   ShellProviderSummaryDto,
+  ShellRenderLogsDto,
+  ShellRenderOutputDiscoveryDto,
+  ShellRenderPreflightDto,
+  ShellRenderStatusDto,
+  ShellStartRenderResponseDto,
   ShellSubtitleExportResponseDto,
   ShellSubtitleTimingResponseDto,
   UploadSourceScreenshotRequestBody
@@ -115,6 +120,16 @@ export interface ShellApiClient {
   readNarrationReadiness(projectId: string): Promise<ShellNarrationReadinessDto>;
   /** Reads narration/subtitle preflight state for future render. */
   readNarrationRenderPreflight(projectId: string): Promise<ShellNarrationRenderPreflightDto>;
+  /** Reads storyboard renderer preflight state for the Render tab. */
+  readRenderPreflight(projectId: string): Promise<ShellRenderPreflightDto>;
+  /** Starts a storyboard render attempt. */
+  startRender(projectId: string): Promise<ShellStartRenderResponseDto>;
+  /** Reads current or latest storyboard render status. */
+  readRenderStatus(projectId: string): Promise<ShellRenderStatusDto>;
+  /** Reads preserved storyboard render logs. */
+  readRenderLogs(projectId: string): Promise<ShellRenderLogsDto>;
+  /** Discovers current storyboard render outputs for the Outputs tab. */
+  discoverRenderOutputs(projectId: string): Promise<ShellRenderOutputDiscoveryDto>;
   /** Sends one guided recovery choice to the backend. */
   chooseRecovery(projectId: string, body: ChooseRecoveryRequestBody): Promise<ShellActionResponse>;
 }
@@ -202,6 +217,11 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/readiness`),
     readNarrationRenderPreflight: (projectId) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/render-preflight`),
+    readRenderPreflight: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/preflight`),
+    startRender: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/start`, { method: "POST" }),
+    readRenderStatus: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/status`),
+    readRenderLogs: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/logs`),
+    discoverRenderOutputs: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/outputs`),
     chooseRecovery: (projectId, body) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/recovery`, { method: "POST", body })
   };

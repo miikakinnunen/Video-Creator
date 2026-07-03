@@ -374,6 +374,14 @@ function StageContent(props: StageContentProps): ReactElement {
     return <NarrationTab {...props} />;
   }
 
+  if (props.stageId === "render") {
+    return <RenderTab {...props} />;
+  }
+
+  if (props.stageId === "outputs") {
+    return <OutputsTab stageData={props.stageData} />;
+  }
+
   if (isPlaceholderStageId(props.stageId)) {
     return <PlaceholderTab stageId={props.stageId} stageData={props.stageData} />;
   }
@@ -1060,6 +1068,220 @@ function isNarrationSegmentPreview(value: unknown): value is ShellNarrationSegme
   );
 }
 
+function RenderTab({
+  apiClient,
+  projectId,
+  stageData,
+  actionDisabled,
+  onActionStart,
+  onActionComplete,
+  onActionError,
+  onRecovery
+}: StageContentProps): ReactElement {
+  const data = readRenderStageData(stageData);
+  const blockingIssues = data.preflight.status === "unavailable" ? [] : data.preflight.blockingIssues;
+  const warnings = data.preflight.status === "unavailable" ? [] : data.preflight.warnings;
+  const canStart = data.preflight.status === "ready" && !actionDisabled;
+
+  return (
+    <section aria-label="Render controls">
+      {data.preflight.status === "unavailable" ? <p>{data.preflight.message}</p> : <p>{data.preflight.status}</p>}
+      {blockingIssues.map((issue) => (
+        <p key={`blocking-${issue.code}-${issue.message}`}>{issue.message}</p>
+      ))}
+      {warnings.map((issue) => (
+        <p key={`warning-${issue.code}-${issue.message}`}>{issue.message}</p>
+      ))}
+      {data.status === undefined ? null : (
+        <section aria-label="Render status">
+          <p>{data.status.status}</p>
+          {data.status.attempt === undefined ? null : <p>{data.status.attempt.attemptId}</p>}
+          {data.status.blockingIssues.map((issue) => (
+            <p key={`status-${issue.code}-${issue.message}`}>{issue.message}</p>
+          ))}
+        </section>
+      )}
+      {data.logs === undefined ? null : (
+        <section aria-label="Render logs">
+          {data.logs.entries.map((entry) => (
+            <p key={`${entry.timestamp}-${entry.stage}-${entry.message}`}>{entry.message}</p>
+          ))}
+        </section>
+      )}
+      <button type="button" disabled={!canStart} onClick={() => void runRenderAction()}>
+        Start render
+      </button>
+    </section>
+  );
+
+  async function runRenderAction(): Promise<void> {
+    onActionStart();
+    try {
+      await apiClient.startRender(projectId);
+      onActionComplete();
+    } catch (error) {
+      handleStageActionError(error, onActionError, onRecovery);
+    }
+  }
+}
+
+interface RenderStageDataView {
+  readonly preflight:
+    | {
+        readonly status: "ready" | "blocked";
+        readonly blockingIssues: readonly ValidationIssueView[];
+        readonly warnings: readonly ValidationIssueView[];
+      }
+    | {
+        readonly status: "unavailable";
+        readonly message: string;
+      };
+  readonly status?: {
+    readonly status: string;
+    readonly attempt?: { readonly attemptId: string };
+    readonly blockingIssues: readonly ValidationIssueView[];
+  };
+  readonly logs?: {
+    readonly entries: readonly { readonly timestamp: string; readonly stage: string; readonly message: string }[];
+  };
+}
+
+function readRenderStageData(value: unknown): RenderStageDataView {
+  if (!isRecord(value) || !isRecord(value.preflight)) {
+    return {
+      preflight: {
+        status: "unavailable",
+        message: "Renderer stage data is unavailable."
+      }
+    };
+  }
+
+  const preflight =
+    value.preflight.status === "ready" || value.preflight.status === "blocked"
+      ? {
+          status: value.preflight.status as "ready" | "blocked",
+          blockingIssues: Array.isArray(value.preflight.blockingIssues) ? value.preflight.blockingIssues.filter(isValidationIssueView) : [],
+          warnings: Array.isArray(value.preflight.warnings) ? value.preflight.warnings.filter(isValidationIssueView) : []
+        }
+      : {
+          status: "unavailable" as const,
+          message: typeof value.preflight.message === "string" ? value.preflight.message : "Renderer service is unavailable."
+        };
+
+  return {
+    preflight,
+    ...(isRecord(value.status)
+      ? {
+          status: {
+            status: typeof value.status.status === "string" ? value.status.status : "none",
+            ...(isRecord(value.status.attempt) && typeof value.status.attempt.attemptId === "string"
+              ? { attempt: { attemptId: value.status.attempt.attemptId } }
+              : {}),
+            blockingIssues: Array.isArray(value.status.blockingIssues) ? value.status.blockingIssues.filter(isValidationIssueView) : []
+          }
+        }
+      : {}),
+    ...(isRecord(value.logs) && Array.isArray(value.logs.entries)
+      ? {
+          logs: {
+            entries: value.logs.entries.filter(isRenderLogView)
+          }
+        }
+      : {})
+  };
+}
+
+function isRenderLogView(value: unknown): value is { readonly timestamp: string; readonly stage: string; readonly message: string } {
+  return isRecord(value) && typeof value.timestamp === "string" && typeof value.stage === "string" && typeof value.message === "string";
+}
+
+interface OutputsTabProps {
+  readonly stageData: unknown;
+}
+
+function OutputsTab({ stageData }: OutputsTabProps): ReactElement {
+  const discovery = readOutputsStageData(stageData);
+  if (discovery.status === "unavailable") {
+    return (
+      <section aria-label="Render outputs">
+        <p>{discovery.message}</p>
+      </section>
+    );
+  }
+
+  return (
+    <section aria-label="Render outputs">
+      <p>{discovery.status}</p>
+      {discovery.outputs.map((output) => (
+        <article key={output.artifactId} aria-label={`${output.artifactId} output`}>
+          <p>{output.artifactRef}</p>
+          <p>{output.renderedAt}</p>
+          <p>{String(output.sourceStoryboardVersion)}</p>
+          {output.subtitleArtifactRefs.map((subtitleRef) => (
+            <p key={subtitleRef}>{subtitleRef}</p>
+          ))}
+        </article>
+      ))}
+      {discovery.latestAttempt === undefined ? null : (
+        <section aria-label="Retry history">
+          <p>{discovery.latestAttempt.attemptId}</p>
+          <p>{discovery.latestAttempt.status}</p>
+        </section>
+      )}
+    </section>
+  );
+}
+
+interface OutputsStageDataView {
+  readonly status: "available" | "no-outputs-yet" | "unavailable";
+  readonly message?: string;
+  readonly outputs: readonly OutputSummaryView[];
+  readonly latestAttempt?: { readonly attemptId: string; readonly status: string };
+}
+
+interface OutputSummaryView {
+  readonly artifactId: string;
+  readonly artifactRef: string;
+  readonly renderedAt: string;
+  readonly sourceStoryboardVersion: number;
+  readonly subtitleArtifactRefs: readonly string[];
+}
+
+function readOutputsStageData(value: unknown): OutputsStageDataView {
+  const discovery = isRecord(value) ? value.discovery : undefined;
+  if (!isRecord(discovery)) {
+    return { status: "unavailable", message: "Output discovery is unavailable.", outputs: [] };
+  }
+  if (discovery.status === "unavailable") {
+    return {
+      status: "unavailable",
+      message: typeof discovery.message === "string" ? discovery.message : "Renderer output discovery is unavailable.",
+      outputs: []
+    };
+  }
+  return {
+    status: discovery.status === "available" ? "available" : "no-outputs-yet",
+    outputs: Array.isArray(discovery.outputs) ? discovery.outputs.filter(isOutputSummaryView) : [],
+    ...(isRecord(discovery.latestAttempt) &&
+    typeof discovery.latestAttempt.attemptId === "string" &&
+    typeof discovery.latestAttempt.status === "string"
+      ? { latestAttempt: { attemptId: discovery.latestAttempt.attemptId, status: discovery.latestAttempt.status } }
+      : {})
+  };
+}
+
+function isOutputSummaryView(value: unknown): value is OutputSummaryView {
+  return (
+    isRecord(value) &&
+    typeof value.artifactId === "string" &&
+    typeof value.artifactRef === "string" &&
+    typeof value.renderedAt === "string" &&
+    typeof value.sourceStoryboardVersion === "number" &&
+    Array.isArray(value.subtitleArtifactRefs) &&
+    value.subtitleArtifactRefs.every((subtitleRef) => typeof subtitleRef === "string")
+  );
+}
+
 function readNarrationIssuesFromError(error: unknown): readonly ValidationIssueView[] {
   const payload = error instanceof ShellApiError ? error.payload : error;
   if (!isRecord(payload) || payload.status !== "blocked" || !Array.isArray(payload.issues)) {
@@ -1194,6 +1416,19 @@ async function loadStageData(apiClient: ShellApiClient, projectId: string, stage
 
   if (stageId === "narration_subtitles") {
     return apiClient.readNarrationPreview(projectId);
+  }
+
+  if (stageId === "render") {
+    const [preflight, status, logs] = await Promise.all([
+      apiClient.readRenderPreflight(projectId),
+      apiClient.readRenderStatus(projectId),
+      apiClient.readRenderLogs(projectId)
+    ]);
+    return { preflight, status, logs };
+  }
+
+  if (stageId === "outputs") {
+    return { discovery: await apiClient.discoverRenderOutputs(projectId) };
   }
 
   return apiClient.readReadiness(projectId);

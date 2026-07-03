@@ -17,6 +17,13 @@ import type {
 } from "../narration/index.js";
 import type { GenerateNarrationResult, NarrationRenderPreflightResult } from "../narration/narration-subtitle-service.js";
 import type { ProviderId, ProviderStage } from "../providers/provider-registry.js";
+import type {
+  RenderLogsResult,
+  RenderOutputDiscoveryResult,
+  RenderPreflightResult,
+  RenderStatusResult,
+  StartRenderResult
+} from "../render/index.js";
 import type { ManifestInvalidReason, ManifestRecoveryOption, ProjectSource, StageStatus } from "../schemas/manifest.js";
 import type { SourceCaptureStatus, SourceRecoveryAction } from "../sources/index.js";
 
@@ -36,6 +43,12 @@ export const reviewableArtifactStageIds = ["research_brief", "script", "storyboa
 
 /** Implemented media stage backed by narration/subtitle routes. */
 export const narrationStageIds = ["narration_subtitles"] as const;
+
+/** Render stage backed by renderer preflight, start, status, and log routes. */
+export const renderStageIds = ["render"] as const;
+
+/** Outputs stage backed by renderer output discovery routes. */
+export const outputStageIds = ["outputs"] as const;
 
 /** Future media stages represented by explicit unavailable/readiness placeholders. */
 export const placeholderStageIds = ["render", "outputs"] as const;
@@ -75,6 +88,12 @@ export type ReviewableArtifactStageId = (typeof reviewableArtifactStageIds)[numb
 
 /** Route-backed narration/subtitle dashboard stage identifier. */
 export type NarrationStageId = (typeof narrationStageIds)[number];
+
+/** Route-backed render dashboard stage identifier. */
+export type RenderStageId = (typeof renderStageIds)[number];
+
+/** Route-backed outputs dashboard stage identifier. */
+export type OutputStageId = (typeof outputStageIds)[number];
 
 /** Placeholder dashboard stage identifier for future media pipeline surfaces. */
 export type PlaceholderStageId = (typeof placeholderStageIds)[number];
@@ -412,6 +431,55 @@ export interface ShellNarrationReadinessDto {
 
 /** Route response for final-render narration/subtitle preflight reads. */
 export type ShellNarrationRenderPreflightDto = NarrationRenderPreflightResult;
+
+/** Route response for renderer preflight reads. */
+export type ShellRenderPreflightDto = RenderPreflightResult;
+
+/** Route response for render start mutations. */
+export type ShellStartRenderResponseDto = StartRenderResult;
+
+/** Route response for renderer status reads. */
+export type ShellRenderStatusDto = RenderStatusResult;
+
+/** Route response for renderer log reads. */
+export type ShellRenderLogsDto = RenderLogsResult;
+
+/** Route response for renderer output discovery reads. */
+export type ShellRenderOutputDiscoveryDto = RenderOutputDiscoveryResult;
+
+/** Typed unavailable response returned when renderer routes are not configured. */
+export interface ShellRendererUnavailableDto {
+  /** Discriminant indicating the renderer dependency or method is unavailable. */
+  readonly status: "unavailable";
+  /** Machine-readable unavailable category for frontend branching. */
+  readonly code: "renderer-unavailable";
+  /** Human-readable recovery detail safe for the operator. */
+  readonly message: string;
+}
+
+/** Stage-data payload loaded by the Render tab. */
+export interface ShellRenderStageDataDto {
+  /** Render preflight state or typed unavailable response. */
+  readonly preflight: ShellRenderPreflightDto | ShellRendererUnavailableDto;
+  /** Current or latest render attempt status, when the renderer is available. */
+  readonly status?: ShellRenderStatusDto;
+  /** Preserved render logs, when the renderer is available. */
+  readonly logs?: ShellRenderLogsDto;
+}
+
+/** Stage-data payload loaded by the Outputs tab. */
+export interface ShellOutputsStageDataDto {
+  /** Discoverable render outputs or typed unavailable response. */
+  readonly discovery: ShellRenderOutputDiscoveryDto | ShellRendererUnavailableDto;
+}
+
+/** Route-backed stage-data payloads consumed by the frontend shell. */
+export type ShellStageDataDto =
+  | ShellRenderStageDataDto
+  | ShellOutputsStageDataDto
+  | ShellNarrationPreviewDto
+  | ShellWorkflowSummariesDto
+  | unknown;
 
 /** Typed recovery response returned instead of failing silently. */
 export interface ShellRecoveryDto {
