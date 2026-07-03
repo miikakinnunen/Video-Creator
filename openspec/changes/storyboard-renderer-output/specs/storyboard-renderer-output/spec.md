@@ -16,11 +16,11 @@ The system SHALL validate approved storyboard timeline JSON before preparing or 
 - **THEN** the system returns a blocking approval issue and does not prepare a render attempt
 
 ### Requirement: Render preflight reports blocking issues and warnings
-The system SHALL compute render preflight from timeline validity, required assets, narration/subtitle readiness, rights warnings, disk space, FFmpeg availability, and HyperFrames availability.
+The system SHALL compute render preflight from timeline validity, required assets, narration/subtitle readiness, rights warnings, disk space, FFmpeg/FFprobe availability, and HyperFrames CLI availability.
 
 #### Scenario: Ready preflight includes render inputs
-- **WHEN** the storyboard timeline is valid, required assets exist, narration and subtitle timing are current, disk space is sufficient, FFmpeg is available, and HyperFrames composition is available
-- **THEN** the system reports render preflight as ready with the resolved timeline summary, required asset IDs, subtitle artifact references, and tool availability metadata
+- **WHEN** the storyboard timeline is valid, required assets exist, narration and subtitle timing are current, disk space is sufficient, FFmpeg/FFprobe are available, and the HyperFrames CLI is available
+- **THEN** the system reports render preflight as ready with the resolved timeline summary, required asset IDs, subtitle artifact references, and tool availability metadata including the detected HyperFrames CLI status
 
 #### Scenario: Missing required asset blocks render
 - **WHEN** a storyboard scene references a required asset that is not present in the project asset registry
@@ -35,15 +35,15 @@ The system SHALL compute render preflight from timeline validity, required asset
 - **THEN** the system reports blocking narration/subtitle issues and does not allow render start
 
 #### Scenario: Tool or disk preflight failure blocks render
-- **WHEN** FFmpeg, HyperFrames composition support, or required local disk space is unavailable
+- **WHEN** FFmpeg, FFprobe, the HyperFrames CLI, or required local disk space is unavailable
 - **THEN** the system reports blocking environment issues with remediation text and does not start rendering
 
-### Requirement: HyperFrames timeline composition is deterministic
-The system SHALL compose approved storyboard content into a deterministic HyperFrames timeline plan before invoking local rendering.
+### Requirement: HyperFrames composition workspace generation is deterministic
+The system SHALL generate deterministic project-local HyperFrames composition files from approved storyboard content before invoking local rendering.
 
 #### Scenario: Compose storyboard scenes into render plan
 - **WHEN** a caller prepares a render from a valid approved storyboard timeline
-- **THEN** the system creates a timeline plan containing intro title card, chapter or segment cards, scene media layers, generated simple visuals when requested, lower-third source labels, burned-in subtitle cues, and outro or summary card
+- **THEN** the system creates a timeline plan and HyperFrames composition workspace containing intro title card, chapter or segment cards, scene media layers, generated simple visuals when requested, lower-third source labels, burned-in subtitle cues, and outro or summary card
 
 #### Scenario: Preserve source labeling and attribution context
 - **WHEN** storyboard scenes reference source screenshots, source-page captures, approved clips, or generated visuals derived from sources
@@ -54,14 +54,14 @@ The system SHALL compose approved storyboard content into a deterministic HyperF
 - **THEN** the system creates or reuses a project-local generated visual artifact and includes it in the timeline plan without requiring a paid provider
 
 ### Requirement: Local renders use temporary outputs before promotion
-The system SHALL render locally through FFmpeg into a temporary attempt output and promote outputs only after a successful render integrity check.
+The system SHALL render locally through the HyperFrames CLI into a temporary attempt output and promote outputs only after a successful render integrity check.
 
 #### Scenario: Successful render promotes final artifacts
 - **WHEN** FFmpeg completes successfully and the temporary video passes output integrity checks
 - **THEN** the system promotes the video to a successful render output, registers the video artifact, registers current `.srt` and `.vtt` subtitle artifacts, and marks the render stage completed
 
 #### Scenario: Failed render preserves logs and previous success
-- **WHEN** FFmpeg fails, composition fails, or the temporary video fails integrity checks
+- **WHEN** HyperFrames CLI rendering fails, composition generation fails, FFmpeg-backed encoding fails, or the temporary video fails integrity checks
 - **THEN** the system preserves attempt logs and failure metadata, leaves the previous successful render discoverable, and does not overwrite the previous successful video artifact
 
 #### Scenario: Retry creates separate attempt
@@ -77,7 +77,7 @@ The system SHALL expose render status, preflight state, attempt metadata, and lo
 
 #### Scenario: Read render logs after failure
 - **WHEN** a caller reads logs for a failed render attempt
-- **THEN** the system returns preserved composition and FFmpeg log entries without requiring the caller to inspect project file paths directly
+- **THEN** the system returns preserved composition-generation, HyperFrames CLI, and FFmpeg log entries without requiring the caller to inspect project file paths directly
 
 #### Scenario: Report missing render state
 - **WHEN** a caller reads render status for a project with no render attempts

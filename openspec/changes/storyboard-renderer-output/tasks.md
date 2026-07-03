@@ -17,7 +17,7 @@ Phase 3 — Shell Integration and Verification (Sections 6–7 · medium · 8 ta
   · Section 7: End-to-End Verification and Documentation (2 tasks, light)
 
 Boundary reasoning:
-- Phase 1 -> Phase 2: Moderate cohesion; Phase 2 consumes the validated timeline and preflight contracts, and a handoff can capture the exact DTOs/adapters before implementing attempt mutation and file promotion.
+- Phase 1 -> Phase 2: Moderate cohesion; Phase 2 consumes the validated timeline and preflight contracts, and a handoff can capture the exact DTOs, generated composition workspace shape, and CLI executor boundary before implementing attempt mutation and file promotion.
 - Phase 2 -> Phase 3: Weak cohesion; the shell only needs stable renderer service methods and can be integrated after render persistence and discovery are working.
 
 Why not an even split:
@@ -27,7 +27,7 @@ Why not an even split:
 ## 1. Renderer Module Foundation
 
 - [ ] 1.1 Add `src/render` module structure with public exports, render model types, service skeleton, and injectable clock/filesystem/tool dependencies.
-- [ ] 1.2 Add renderer test fixtures and helpers under `tests/10_storyboard-renderer-output` for approved storyboard, assets, narration/subtitle readiness, approvals, fake tool adapters, and temp projects.
+- [ ] 1.2 Add renderer test fixtures and helpers under `tests/10_storyboard-renderer-output` for approved storyboard, assets, narration/subtitle readiness, approvals, fake HyperFrames CLI execution, fake FFmpeg/FFprobe checks, and temp projects.
 - [ ] 1.3 Add failing public-export and service-foundation tests for the renderer entrypoint, service constructor, and no-render-attempt read state.
 - [ ] 1.4 Implement renderer service construction and no-op read methods that return typed empty status, empty logs, and no-outputs-yet discovery.
 - [ ] 1.5 Add `src/entrypoint/render-command.ts` with scriptable operations for validate, preflight, start, status, logs, and outputs, plus command tests for argument/result wiring.
@@ -42,21 +42,21 @@ Why not an even split:
 
 ## 3. Render Preflight Integration
 
-- [ ] 3.1 Add failing preflight tests for ready state with timeline summary, required asset IDs, subtitle references, and FFmpeg/HyperFrames availability metadata.
+- [ ] 3.1 Add failing preflight tests for ready state with timeline summary, required asset IDs, subtitle references, and HyperFrames CLI plus FFmpeg/FFprobe availability metadata.
 - [ ] 3.2 Add failing preflight tests for missing required assets, invalid asset references, and scene-linked blocking issue reporting.
 - [ ] 3.3 Add failing preflight tests for rights-unclear, rights-sensitive, and unapproved assets producing non-blocking warnings without legal-judgment language.
 - [ ] 3.4 Add failing preflight tests for missing, stale, or failed narration audio, subtitle cues, `.srt`, and `.vtt` outputs blocking render start.
-- [ ] 3.5 Add failing preflight tests for FFmpeg unavailable, HyperFrames unavailable, and insufficient disk space environment failures.
+- [ ] 3.5 Add failing preflight tests for HyperFrames CLI unavailable, `hyperframes doctor` failure, FFmpeg unavailable, FFprobe unavailable, and insufficient disk space environment failures.
 - [ ] 3.6 Implement preflight aggregation across timeline validation, asset usage checks, asset warnings, narration render readiness, disk checks, and tool availability.
 
 ## 4. Local Render Execution and Attempt Preservation
 
 - [ ] 4.1 Add failing render-start tests that block when preflight has blocking issues and allow start when only non-critical warnings are present.
 - [ ] 4.2 Implement render attempt creation with unique attempt IDs, isolated temporary directories, attempt metadata, and in-progress stage status updates.
-- [ ] 4.3 Add adapter-level tests for HyperFrames composition invocation and FFmpeg executor invocation using deterministic fake adapters.
-- [ ] 4.4 Implement HyperFrames composer and FFmpeg executor boundaries with production availability checks and captured stdout/stderr log events.
+- [ ] 4.3 Add workspace-generation and executor-boundary tests for writing deterministic HyperFrames project files and invoking `hyperframes render --output <tmp-video>` with fake command execution.
+- [ ] 4.4 Implement HyperFrames composition workspace generation, HyperFrames CLI execution, FFmpeg/FFprobe output checks, and captured stdout/stderr log events.
 - [ ] 4.5 Add failing tests for successful render promotion only after non-empty output and integrity checks pass.
-- [ ] 4.6 Add failing tests and implementation for failed composition, failed FFmpeg, and failed integrity checks preserving logs and leaving previous successful outputs untouched.
+- [ ] 4.6 Add failing tests and implementation for failed composition generation, failed HyperFrames CLI render, failed FFmpeg-backed encoding, and failed integrity checks preserving logs and leaving previous successful outputs untouched.
 
 ## 5. Output Registration and Discovery
 
