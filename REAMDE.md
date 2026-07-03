@@ -113,13 +113,9 @@ Example:
 VIDEO_CREATOR_WORKSPACE_ROOT="$PWD/.video-projects" npm run dev:backend
 ```
 
-### Dev Wiring Note
+### Dev API Proxy
 
-The browser API client currently calls same-origin `/api/*` routes by default, while the backend and Vite dev server run on different ports. If API calls from the frontend do not reach the backend, add or use one of these wiring options:
-
-- configure a Vite dev proxy from `/api` to `http://127.0.0.1:5174`
-- serve the built frontend from the backend
-- construct the frontend API client with a backend base URL
+The frontend calls same-origin `/api/*` routes. In development, Vite proxies those requests to the backend at `http://127.0.0.1:5174`, so keep the backend running while using the frontend dev server.
 
 ## Project Structure
 
