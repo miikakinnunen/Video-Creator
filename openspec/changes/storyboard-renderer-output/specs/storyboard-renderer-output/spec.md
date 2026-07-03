@@ -16,11 +16,11 @@ The system SHALL validate approved storyboard timeline JSON before preparing or 
 - **THEN** the system returns a blocking approval issue and does not prepare a render attempt
 
 ### Requirement: Render preflight reports blocking issues and warnings
-The system SHALL compute render preflight from timeline validity, required assets, narration/subtitle readiness, rights warnings, disk space, FFmpeg/FFprobe availability, and HyperFrames CLI availability.
+The system SHALL compute render preflight from timeline validity, required assets, narration/subtitle readiness, rights warnings, disk space, FFmpeg/FFprobe availability, HyperFrames CLI availability, and HyperFrames browser/Chrome availability.
 
 #### Scenario: Ready preflight includes render inputs
-- **WHEN** the storyboard timeline is valid, required assets exist, narration and subtitle timing are current, disk space is sufficient, FFmpeg/FFprobe are available, and the HyperFrames CLI is available
-- **THEN** the system reports render preflight as ready with the resolved timeline summary, required asset IDs, subtitle artifact references, and tool availability metadata including the detected HyperFrames CLI status
+- **WHEN** the storyboard timeline is valid, required assets exist, narration and subtitle timing are current, disk space is sufficient, FFmpeg/FFprobe are available, the HyperFrames CLI is available, and the HyperFrames browser/Chrome requirement is satisfied
+- **THEN** the system reports render preflight as ready with the resolved timeline summary, required asset IDs, subtitle artifact references, and tool availability metadata including detected HyperFrames CLI and browser status
 
 #### Scenario: Missing required asset blocks render
 - **WHEN** a storyboard scene references a required asset that is not present in the project asset registry
@@ -35,7 +35,7 @@ The system SHALL compute render preflight from timeline validity, required asset
 - **THEN** the system reports blocking narration/subtitle issues and does not allow render start
 
 #### Scenario: Tool or disk preflight failure blocks render
-- **WHEN** FFmpeg, FFprobe, the HyperFrames CLI, or required local disk space is unavailable
+- **WHEN** FFmpeg, FFprobe, the HyperFrames CLI, HyperFrames browser/Chrome support, or required local disk space is unavailable
 - **THEN** the system reports blocking environment issues with remediation text and does not start rendering
 
 ### Requirement: HyperFrames composition workspace generation is deterministic

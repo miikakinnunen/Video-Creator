@@ -27,7 +27,7 @@ Why not an even split:
 ## 1. Renderer Module Foundation
 
 - [ ] 1.1 Add `src/render` module structure with public exports, render model types, service skeleton, and injectable clock/filesystem/tool dependencies.
-- [ ] 1.2 Add renderer test fixtures and helpers under `tests/10_storyboard-renderer-output` for approved storyboard, assets, narration/subtitle readiness, approvals, fake HyperFrames CLI execution, fake FFmpeg/FFprobe checks, and temp projects.
+- [ ] 1.2 Add renderer test fixtures and helpers under `tests/10_storyboard-renderer-output` for approved storyboard, assets, narration/subtitle readiness, approvals, fake HyperFrames CLI execution, fake browser/Chrome checks, fake FFmpeg/FFprobe checks, and temp projects.
 - [ ] 1.3 Add failing public-export and service-foundation tests for the renderer entrypoint, service constructor, and no-render-attempt read state.
 - [ ] 1.4 Implement renderer service construction and no-op read methods that return typed empty status, empty logs, and no-outputs-yet discovery.
 - [ ] 1.5 Add `src/entrypoint/render-command.ts` with scriptable operations for validate, preflight, start, status, logs, and outputs, plus command tests for argument/result wiring.
@@ -42,11 +42,11 @@ Why not an even split:
 
 ## 3. Render Preflight Integration
 
-- [ ] 3.1 Add failing preflight tests for ready state with timeline summary, required asset IDs, subtitle references, and HyperFrames CLI plus FFmpeg/FFprobe availability metadata.
+- [ ] 3.1 Add failing preflight tests for ready state with timeline summary, required asset IDs, subtitle references, and HyperFrames CLI, browser/Chrome, plus FFmpeg/FFprobe availability metadata.
 - [ ] 3.2 Add failing preflight tests for missing required assets, invalid asset references, and scene-linked blocking issue reporting.
 - [ ] 3.3 Add failing preflight tests for rights-unclear, rights-sensitive, and unapproved assets producing non-blocking warnings without legal-judgment language.
 - [ ] 3.4 Add failing preflight tests for missing, stale, or failed narration audio, subtitle cues, `.srt`, and `.vtt` outputs blocking render start.
-- [ ] 3.5 Add failing preflight tests for HyperFrames CLI unavailable, `hyperframes doctor` failure, FFmpeg unavailable, FFprobe unavailable, and insufficient disk space environment failures.
+- [ ] 3.5 Add failing preflight tests for HyperFrames CLI unavailable, `hyperframes doctor` failure, browser/Chrome unavailable, FFmpeg unavailable, FFprobe unavailable, and insufficient disk space environment failures.
 - [ ] 3.6 Implement preflight aggregation across timeline validation, asset usage checks, asset warnings, narration render readiness, disk checks, and tool availability.
 
 ## 4. Local Render Execution and Attempt Preservation

@@ -9,7 +9,7 @@ This change adds the `Storyboard Timeline & HyperFrames Renderer` as a new domai
 **Goals:**
 
 - Validate storyboard/timeline JSON and timing before render attempts.
-- Compute render preflight from storyboard approval freshness, asset availability, rights warnings, narration/subtitle readiness, disk space, and local tool availability.
+- Compute render preflight from storyboard approval freshness, asset availability, rights warnings, narration/subtitle readiness, disk space, local tool availability, and HyperFrames browser/Chrome availability.
 - Generate deterministic HyperFrames project files from approved storyboard scenes, approved media assets, generated simple visuals, lower-third source labels, burned-in subtitles, intro cards, segment cards, and an outro card.
 - Execute HyperFrames CLI renders into temporary attempt directories, then promote only successful outputs after FFmpeg-backed output checks pass.
 - Preserve logs, failed attempt metadata, and previous successful renders across retries.
@@ -32,7 +32,7 @@ This change adds the `Storyboard Timeline & HyperFrames Renderer` as a new domai
 
 2. Treat render preflight as a structured issue report with blocking and warning severities.
 
-   Missing required assets, invalid timing, missing or stale narration/subtitle inputs, stale storyboard approval, unavailable FFmpeg/FFprobe, unavailable HyperFrames CLI, and insufficient disk space block rendering. Rights-unclear, rights-sensitive, or unapproved media are warnings that can be surfaced with a continue-with-warning decision where upstream policy allows it.
+   Missing required assets, invalid timing, missing or stale narration/subtitle inputs, stale storyboard approval, unavailable FFmpeg/FFprobe, unavailable HyperFrames CLI, unavailable browser/Chrome support, and insufficient disk space block rendering. Rights-unclear, rights-sensitive, or unapproved media are warnings that can be surfaced with a continue-with-warning decision where upstream policy allows it.
 
    Alternatives considered: a boolean ready flag would be simpler, but the frontend and tests need exact issue causes and remediation paths. Blocking rights warnings would overstate what the system can decide legally.
 
@@ -44,7 +44,7 @@ This change adds the `Storyboard Timeline & HyperFrames Renderer` as a new domai
 
 4. Generate a deterministic HyperFrames CLI workspace and invoke the CLI through an executor boundary.
 
-   The service should build an internal timeline plan, materialize project-local HyperFrames files such as `meta.json`, `index.html`, composition fragments, and asset references in an isolated attempt workspace, then invoke `hyperframes render --output <tmp-video>` through a command executor. Tests can use deterministic fakes for workspace generation and CLI execution while production code checks `hyperframes doctor`, FFmpeg/FFprobe availability, and captured stdout/stderr logs.
+   The service should build an internal timeline plan, materialize project-local HyperFrames files such as `meta.json`, `index.html`, composition fragments, and asset references in an isolated attempt workspace, then invoke `hyperframes render --output <tmp-video>` through a command executor. Tests can use deterministic fakes for workspace generation and CLI execution while production code checks `hyperframes doctor`, browser/Chrome availability, FFmpeg/FFprobe availability, and captured stdout/stderr logs.
 
    Alternatives considered: using HyperFrames agent skills as the product runtime could produce more creative first drafts, but it would be harder to make deterministic, testable, and approval-bound. Hand-building FFmpeg filter graphs would avoid a composition dependency, but it conflicts with the slice requirement to use HyperFrames for video composition and would make rich cards, labels, subtitles, and generated visuals harder to evolve.
 
