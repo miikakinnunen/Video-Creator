@@ -1,0 +1,110 @@
+## ADDED Requirements
+
+### Requirement: Storyboard timeline validation gates render preparation
+The system SHALL validate approved storyboard timeline JSON before preparing or starting a render.
+
+#### Scenario: Accept render-ready storyboard timeline
+- **WHEN** a caller validates a storyboard timeline whose scenes have stable IDs, ordered non-overlapping timing, visual instructions, and required asset or generated-visual references
+- **THEN** the system returns a valid timeline result that can be used by render preflight
+
+#### Scenario: Reject malformed storyboard timeline
+- **WHEN** a caller validates a storyboard timeline with malformed scene structure, missing required scene timing, overlapping scenes, or unsupported visual instructions
+- **THEN** the system returns structured validation issues and does not prepare a render attempt
+
+#### Scenario: Reject stale or unapproved storyboard for render
+- **WHEN** a caller validates render preparation for a storyboard whose approval is missing, stale, invalidated, or not bound to the current storyboard artifact version and hash
+- **THEN** the system returns a blocking approval issue and does not prepare a render attempt
+
+### Requirement: Render preflight reports blocking issues and warnings
+The system SHALL compute render preflight from timeline validity, required assets, narration/subtitle readiness, rights warnings, disk space, FFmpeg availability, and HyperFrames availability.
+
+#### Scenario: Ready preflight includes render inputs
+- **WHEN** the storyboard timeline is valid, required assets exist, narration and subtitle timing are current, disk space is sufficient, FFmpeg is available, and HyperFrames composition is available
+- **THEN** the system reports render preflight as ready with the resolved timeline summary, required asset IDs, subtitle artifact references, and tool availability metadata
+
+#### Scenario: Missing required asset blocks render
+- **WHEN** a storyboard scene references a required asset that is not present in the project asset registry
+- **THEN** the system reports a blocking missing-asset issue identifying the scene and asset reference
+
+#### Scenario: Rights-unclear media produces warning
+- **WHEN** a storyboard scene references a registered asset whose rights status is unclear, rights-sensitive, unapproved, or otherwise warning-worthy
+- **THEN** the system reports a non-blocking rights warning with asset ID, scene ID, rights status, and rights notes without representing the warning as a legal judgment
+
+#### Scenario: Missing required narration or subtitle timing blocks render
+- **WHEN** narration audio, subtitle cues, `.srt`, or `.vtt` outputs required for the current approved script are missing, stale, or failed
+- **THEN** the system reports blocking narration/subtitle issues and does not allow render start
+
+#### Scenario: Tool or disk preflight failure blocks render
+- **WHEN** FFmpeg, HyperFrames composition support, or required local disk space is unavailable
+- **THEN** the system reports blocking environment issues with remediation text and does not start rendering
+
+### Requirement: HyperFrames timeline composition is deterministic
+The system SHALL compose approved storyboard content into a deterministic HyperFrames timeline plan before invoking local rendering.
+
+#### Scenario: Compose storyboard scenes into render plan
+- **WHEN** a caller prepares a render from a valid approved storyboard timeline
+- **THEN** the system creates a timeline plan containing intro title card, chapter or segment cards, scene media layers, generated simple visuals when requested, lower-third source labels, burned-in subtitle cues, and outro or summary card
+
+#### Scenario: Preserve source labeling and attribution context
+- **WHEN** storyboard scenes reference source screenshots, source-page captures, approved clips, or generated visuals derived from sources
+- **THEN** the timeline plan includes source labels and attribution metadata needed by the rendered lower thirds and output discovery
+
+#### Scenario: Generated simple visuals remain local and reproducible
+- **WHEN** a scene requests a simple chart, timeline, or map visual that can be generated from approved storyboard data
+- **THEN** the system creates or reuses a project-local generated visual artifact and includes it in the timeline plan without requiring a paid provider
+
+### Requirement: Local renders use temporary outputs before promotion
+The system SHALL render locally through FFmpeg into a temporary attempt output and promote outputs only after a successful render integrity check.
+
+#### Scenario: Successful render promotes final artifacts
+- **WHEN** FFmpeg completes successfully and the temporary video passes output integrity checks
+- **THEN** the system promotes the video to a successful render output, registers the video artifact, registers current `.srt` and `.vtt` subtitle artifacts, and marks the render stage completed
+
+#### Scenario: Failed render preserves logs and previous success
+- **WHEN** FFmpeg fails, composition fails, or the temporary video fails integrity checks
+- **THEN** the system preserves attempt logs and failure metadata, leaves the previous successful render discoverable, and does not overwrite the previous successful video artifact
+
+#### Scenario: Retry creates separate attempt
+- **WHEN** a caller starts a new render after a prior success or failure
+- **THEN** the system creates a distinct render attempt with its own temporary output path, logs, status, and attempt metadata
+
+### Requirement: Render status and logs are queryable
+The system SHALL expose render status, preflight state, attempt metadata, and logs through a stable scriptable interface.
+
+#### Scenario: Read render status during or after attempt
+- **WHEN** a caller reads render status for a project with a current render attempt
+- **THEN** the system returns attempt ID, status, started timestamp when known, completed timestamp when known, blocking issues, warnings, and successful output references when available
+
+#### Scenario: Read render logs after failure
+- **WHEN** a caller reads logs for a failed render attempt
+- **THEN** the system returns preserved composition and FFmpeg log entries without requiring the caller to inspect project file paths directly
+
+#### Scenario: Report missing render state
+- **WHEN** a caller reads render status for a project with no render attempts
+- **THEN** the system returns an explicit no-render-attempt state rather than failing with an unstructured error
+
+### Requirement: Previous successful outputs remain discoverable
+The system SHALL discover successful render outputs and subtitle artifacts across retries without exposing internal file layout.
+
+#### Scenario: Discover current successful output
+- **WHEN** a project has a successful render output registered in the manifest
+- **THEN** the system returns the current video artifact, subtitle artifact references, render timestamp, source storyboard metadata, and output status
+
+#### Scenario: Discover previous successful output after failed retry
+- **WHEN** a render retry fails after an earlier successful render
+- **THEN** the system still returns the earlier successful video and subtitle artifacts as discoverable outputs while also reporting the failed attempt status
+
+#### Scenario: Report no outputs yet
+- **WHEN** a project has no successful render outputs
+- **THEN** the system returns an empty output list with a no-outputs-yet status that the frontend can display
+
+### Requirement: Renderer operations are scriptable
+The system SHALL expose a minimal scriptable entrypoint for timeline validation, render preflight, render start, render status reads, log reads, and output discovery.
+
+#### Scenario: Use renderer entrypoint in automated tests
+- **WHEN** automated tests call the renderer entrypoint
+- **THEN** they can exercise timeline validation, preflight issue classification, rights warning propagation, temporary output handling, log preservation, previous-success preservation, and output registration without a browser UI
+
+#### Scenario: Entrypoint hides render file layout
+- **WHEN** callers use the renderer entrypoint
+- **THEN** callers receive structured validation, preflight, status, log, and output discovery results without needing to know project-local render filenames
