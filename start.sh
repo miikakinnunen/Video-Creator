@@ -7,6 +7,8 @@ BACKEND_PID_FILE="$STATE_DIR/backend.pid"
 FRONTEND_PID_FILE="$STATE_DIR/frontend.pid"
 BACKEND_LOG="$STATE_DIR/backend.log"
 FRONTEND_LOG="$STATE_DIR/frontend.log"
+#VIDEO_CREATOR_WORKSPACE_ROOT="${VIDEO_CREATOR_WORKSPACE_ROOT:-/mnt/f/video_creator}"
+export VIDEO_CREATOR_WORKSPACE_ROOT="/mnt/f/Video_Projects"
 
 mkdir -p "$STATE_DIR"
 
