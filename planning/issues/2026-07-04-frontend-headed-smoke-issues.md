@@ -76,16 +76,69 @@ After creating or reopening a project, the Sources tab attempts to call `/api/pr
 
 The UI then shows a raw `Shell API ... failed with 501` alert while also rendering `No source issues`, which is contradictory.
 
+Follow-up code inspection showed that project creation and source collection are separate concepts. `workspace.createProject` records the user's topic/query in the project manifest as `manifest.source`, but it does not discover, add, or capture any actual source records. Real source records live in `sources/source-list.json` and can originate either from a provider (`origin.kind: "provider"`) or from a user/operator URL (`origin.kind: "manual"`). The source service already exposes the domain operations needed for this workflow:
+
+- `discoverSources`: automatic/provider-backed source discovery, defaulting to the project `manifest.source.value` when no query override is supplied.
+- `addManualUrl`: operator-supplied URL intake.
+- `captureSources`: fetch/extract pending sources into local content and metadata artifacts.
+- `readReadiness` / `approveReadiness`: source readiness and approval for downstream research/script/storyboard work.
+- per-source recovery actions: retry, remove, paste text fallback, attach screenshot fallback, and continue without source.
+
 Impact:
-The Sources tab cannot show real source readiness/issues in the local app. The UI tells the user both that the route failed and that there are no source issues.
+The Sources tab cannot show real source readiness/issues in the local app. It also cannot currently drive the intended source workflow: discover sources from the project topic, add manual URLs, capture pending sources, or approve readiness. The UI tells the user both that the route failed and that there are no source issues.
 
 Evidence:
 - Browser network log recorded `501` for `/api/projects/618367bd-ce7e-43a6-b6c4-fe913f5bb199/sources/issues`.
 - Backend route returns `501` when `dependencies.sources?.readReadiness` is undefined.
 - Local startup in `src/backend/start.ts` does not wire the source discovery/capture service into `createLocalShellServer`.
+- `src/workspace/workspace-service.ts` creates a project manifest from the topic/query but does not call source discovery.
+- `src/sources/source-discovery-capture-service.ts` has implemented operations for `discoverSources`, `addManualUrl`, `captureSources`, recovery actions, readiness, and readiness approval.
+- `src/backend/server.ts` exposes only existing source issue/recovery routes. It does not expose routes for discovery, manual URL intake, capture, or readiness approval.
+- The current codebase defines provider metadata for Brave Search and OpenRouter discovery providers, but does not appear to include real source discovery, fetch, readable extraction, or screenshot adapter implementations in `src/`.
 
 Solution proposal:
-Wire `createSourceDiscoveryCaptureService` into `src/backend/start.ts` and pass it as `sources` to `createLocalShellServer`, using the same workspace dependency and appropriate local provider configuration. If the source service cannot be fully configured in local mode, return an explicit unavailable payload that the frontend can render without claiming `No source issues`. On the frontend, avoid rendering `No source issues` when stage loading failed.
+Implement the full source workflow with real adapters, not placeholder adapters.
+
+Backend work:
+
+1. Add real source adapter implementations and wire them into `src/backend/start.ts`:
+   - `SourceDiscoveryProvider` for `brave-search`, using `BRAVE_SEARCH_API_KEY` and returning candidate URLs/titles.
+   - Optionally route `openrouter-perplexity-sonar` later, but Brave Search should be enough for the default provider path.
+   - `SourceFetcher` using the runtime `fetch` API to fetch page HTML/text and final URL metadata.
+   - `SourceExtractor` that turns fetched HTML into readable text and metadata. A conservative first pass can use built-in/simple HTML cleanup if no readability library is already present, but it should be encapsulated behind the adapter so a stronger extractor can replace it.
+   - Optional `SourceScreenshotter` can be deferred if screenshot capture requires Playwright/Chrome setup, because `captureSources` already supports ready sources without screenshots.
+2. Create the source service in `src/backend/start.ts`:
+   - `createSourceDiscoveryCaptureService({ createId, now, workspace, providerConfiguration, discovery, fetcher, extractor, screenshotter? })`
+   - pass it as `sources` to `createLocalShellServer`.
+3. Add backend routes in `src/backend/server.ts` for the missing workflow actions:
+   - `POST /api/projects/:projectId/sources/discover`
+   - `POST /api/projects/:projectId/sources/manual-url`
+   - `POST /api/projects/:projectId/sources/capture`
+   - `POST /api/projects/:projectId/sources/approve-readiness`
+4. Return structured provider/configuration issues when automatic discovery cannot run, especially missing `BRAVE_SEARCH_API_KEY`. Do not collapse this into a generic 500.
+
+Frontend work:
+
+1. Extend `src/frontend/api-client.ts` with methods for source discovery, manual URL intake, capture, and readiness approval.
+2. Extend `SourcesTab` in `src/frontend/App.tsx` with controls:
+   - `Discover sources` button, using the project topic/query by default.
+   - optional query override input.
+   - manual URL input plus `Add source URL`.
+   - `Capture pending sources`.
+   - `Approve sources`.
+3. Render the broader source readiness model, not just issue cards:
+   - ready, pending/partial, failed, skipped/removed counts.
+   - provider-origin versus manual-origin source rows.
+   - approval status (`missing`, `approved`, `stale`).
+4. Keep existing per-source recovery controls for retry/remove/paste/screenshot/continue.
+5. Avoid rendering `No source issues` when the stage load failed.
+
+Tests and validation:
+
+- Add backend route tests for discover, add manual URL, capture, and approve readiness.
+- Add frontend tests for the new Sources tab controls and disabled/error states.
+- Add adapter-level tests for Brave response parsing, fetch failure, extraction failure, and missing provider configuration.
+- Re-run the headed frontend smoke test after wiring to confirm the Sources tab no longer returns `501`.
 
 ## Issue 4: Artifact Import Crashes With 500 For Empty Or Malformed JSON
 
@@ -227,4 +280,3 @@ Evidence:
 
 Solution proposal:
 Add a minimal favicon asset and reference it from `src/frontend/index.html`, or configure Vite/static assets so `/favicon.ico` resolves successfully. Add no complex branding work unless a project icon already exists.
-

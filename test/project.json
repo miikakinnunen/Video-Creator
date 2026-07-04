@@ -1,0 +1,20 @@
+{
+  "approvals": {},
+  "artifacts": {},
+  "createdAt": "2026-07-04T09:44:46.144Z",
+  "manifestVersion": 1,
+  "projectId": "eda530f4-afdf-4060-83b6-4b00cefe259c",
+  "schemaVersion": 1,
+  "source": {
+    "kind": "topic",
+    "value": "Test"
+  },
+  "stages": {
+    "source": {
+      "status": "ready",
+      "updatedAt": "2026-07-04T09:44:46.144Z"
+    }
+  },
+  "title": "Test",
+  "updatedAt": "2026-07-04T09:44:46.144Z"
+}
