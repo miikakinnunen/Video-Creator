@@ -9,7 +9,7 @@ Smoke project created during testing:
 
 ## Issue 1: Playwright MCP Headed Mode Cannot Launch
 
-Status: Unsolved
+Status: Should be solved - Chrome is now installed and the binary should be found at /opt/google/chrome/chrome 
 
 Description:
 The Playwright MCP headed browser could not start because it expects a system Chrome binary at `/opt/google/chrome/chrome`. The MCP returned:
