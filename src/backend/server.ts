@@ -19,8 +19,12 @@ import type { ProjectManifest } from "../schemas/manifest.js";
 import type {
   CreateShellProjectRequestBody,
   ContinueSourceWithWarningRequestBody,
+  AddManualSourceUrlRequestBody,
   ApproveStageRequestBody,
+  ApproveSourceReadinessRequestBody,
+  CaptureSourcesRequestBody,
   ChooseRecoveryRequestBody,
+  DiscoverSourcesRequestBody,
   EditArtifactRequestBody,
   EditStageNoteRequestBody,
   ImportArtifactRequestBody,
@@ -30,9 +34,12 @@ import type {
   ShellProjectSummaryDto,
   ShellProviderSummaryDto,
   ShellRendererUnavailableDto,
+  ShellSourceWorkflowRowDto,
+  ShellSourceWorkflowReadModelDto,
   UploadAssetMetadataRequestBody,
   UploadSourceScreenshotRequestBody
 } from "../shared/index.js";
+import type { SourceCollection, SourceReadinessResult, SourceRecord } from "../sources/index.js";
 import type { SourceDiscoveryCaptureService } from "../sources/source-discovery-capture-service.js";
 import type { ProjectSummary, WorkspaceService } from "../workspace/workspace-service.js";
 
@@ -132,12 +139,84 @@ export function createLocalShellServer(
   });
 
   server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/sources/issues", async (request, reply) => {
-    if (dependencies.sources?.readReadiness === undefined) {
-      return reply.code(501).send({ kind: "not-found", message: "source read routes are not available.", choices: [] });
+    if (dependencies.sources?.readReadiness === undefined || dependencies.sources.ensureSourceCollection === undefined) {
+      return reply.code(501).send(createSourceWorkflowUnavailableResponse());
     }
 
-    return dependencies.sources.readReadiness({ projectId: request.params.projectId });
+    return readSourceWorkflow(dependencies, request.params.projectId);
   });
+
+  server.post<{ Params: { projectId: string }; Body: DiscoverSourcesRequestBody }>(
+    "/api/projects/:projectId/sources/discover",
+    async (request, reply) => {
+      if (dependencies.sources?.discoverSources === undefined) {
+        return reply.code(501).send(createSourceWorkflowUnavailableResponse());
+      }
+
+      return sourceOperationResponse(
+        dependencies,
+        request.params.projectId,
+        await dependencies.sources.discoverSources({
+          projectId: request.params.projectId,
+          query: request.body.query
+        })
+      );
+    }
+  );
+
+  server.post<{ Params: { projectId: string }; Body: AddManualSourceUrlRequestBody }>(
+    "/api/projects/:projectId/sources/manual-url",
+    async (request, reply) => {
+      if (dependencies.sources?.addManualUrl === undefined) {
+        return reply.code(501).send(createSourceWorkflowUnavailableResponse());
+      }
+
+      return sourceOperationResponse(
+        dependencies,
+        request.params.projectId,
+        await dependencies.sources.addManualUrl({
+          projectId: request.params.projectId,
+          url: request.body.url
+        })
+      );
+    }
+  );
+
+  server.post<{ Params: { projectId: string }; Body: CaptureSourcesRequestBody }>(
+    "/api/projects/:projectId/sources/capture",
+    async (request, reply) => {
+      if (dependencies.sources?.captureSources === undefined) {
+        return reply.code(501).send(createSourceWorkflowUnavailableResponse());
+      }
+
+      return sourceOperationResponse(
+        dependencies,
+        request.params.projectId,
+        await dependencies.sources.captureSources({
+          projectId: request.params.projectId,
+          sourceIds: request.body.sourceIds
+        })
+      );
+    }
+  );
+
+  server.post<{ Params: { projectId: string }; Body: ApproveSourceReadinessRequestBody }>(
+    "/api/projects/:projectId/sources/approve-readiness",
+    async (request, reply) => {
+      if (dependencies.sources?.approveReadiness === undefined) {
+        return reply.code(501).send(createSourceWorkflowUnavailableResponse());
+      }
+
+      return sourceOperationResponse(
+        dependencies,
+        request.params.projectId,
+        await dependencies.sources.approveReadiness({
+          projectId: request.params.projectId,
+          approver: request.body.approver
+        })
+      );
+    }
+  );
 
   server.post<{ Params: { projectId: string; sourceId: string } }>(
     "/api/projects/:projectId/sources/:sourceId/retry",
@@ -509,6 +588,97 @@ function createRendererUnavailableResponse(): ShellRendererUnavailableDto {
     code: "renderer-unavailable",
     message: "Renderer service is not configured for the local shell."
   };
+}
+
+function createSourceWorkflowUnavailableResponse(): ShellSourceWorkflowReadModelDto {
+  return {
+    status: "unavailable",
+    code: "source-workflow-unavailable",
+    message: "Source workflow service is not configured for the local shell."
+  };
+}
+
+async function readSourceWorkflow(
+  dependencies: LocalShellServerDependencies,
+  projectId: string
+): Promise<ShellSourceWorkflowReadModelDto | unknown> {
+  const [collectionResult, readinessResult] = await Promise.all([
+    dependencies.sources!.ensureSourceCollection!({ projectId }),
+    dependencies.sources!.readReadiness!({ projectId })
+  ]);
+  if (collectionResult.status !== "ready" || readinessResult.status !== "ready") {
+    return readinessResult.status === "ready" ? collectionResult : readinessResult;
+  }
+
+  return createSourceWorkflowReadModel(projectId, collectionResult.collection, readinessResult.readiness);
+}
+
+async function sourceOperationResponse(
+  dependencies: LocalShellServerDependencies,
+  projectId: string,
+  result: unknown
+): Promise<{ readonly result: unknown; readonly workflow: ShellSourceWorkflowReadModelDto | unknown }> {
+  return {
+    result,
+    workflow: await readSourceWorkflow(dependencies, projectId)
+  };
+}
+
+function createSourceWorkflowReadModel(
+  projectId: string,
+  collection: SourceCollection,
+  readiness: SourceReadinessResult
+): ShellSourceWorkflowReadModelDto {
+  return {
+    status: "ready",
+    projectId,
+    readiness: {
+      readyCount: readiness.ready.length,
+      pendingCount: readiness.partial.length,
+      issueCount: countIssueSources(readiness),
+      readySourceIds: readiness.ready,
+      activeSourceIds: readiness.activeSourceIds,
+      issueBuckets: readiness.issueBuckets
+    },
+    approval: readiness.approval,
+    sources: Object.values(collection.sources).map(createSourceWorkflowRow),
+    issues: []
+  };
+}
+
+function createSourceWorkflowRow(source: SourceRecord): ShellSourceWorkflowRowDto {
+  return {
+    sourceId: source.sourceId,
+    url: source.url,
+    ...(source.title === undefined ? {} : { title: source.title }),
+    status: source.status,
+    origin: source.origin,
+    ...(source.attribution?.resolvedUrl === undefined ? {} : { resolvedUrl: source.attribution.resolvedUrl }),
+    ...(source.attribution?.publisher === undefined ? {} : { publisher: source.attribution.publisher }),
+    ...(source.attribution?.fetchedAt === undefined ? {} : { fetchedAt: source.attribution.fetchedAt }),
+    artifacts: source.artifacts.map((artifact) => ({
+      kind: artifact.kind,
+      path: artifact.path,
+      hash: artifact.hash,
+      createdAt: artifact.createdAt
+    })),
+    issues: source.issues.map((issue) => ({
+      code: issue.code,
+      message: issue.message,
+      actions: issue.actions,
+      recordedAt: issue.recordedAt
+    }))
+  };
+}
+
+function countIssueSources(readiness: SourceReadinessResult): number {
+  return new Set([
+    ...readiness.failed,
+    ...readiness.duplicate,
+    ...readiness.lowQuality,
+    ...readiness.paywalled,
+    ...readiness.blocked
+  ]).size;
 }
 
 async function openProjectDashboard(

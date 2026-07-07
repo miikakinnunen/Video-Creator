@@ -13,8 +13,15 @@ import {
   type NarrationScriptReader
 } from "../narration/narration-subtitle-service.js";
 import { createProviderConfigurationService } from "../providers/provider-configuration-service.js";
+import { createSourceDiscoveryCaptureService } from "../sources/source-discovery-capture-service.js";
+import {
+  createBraveSearchDiscoveryProvider,
+  createReadableSourceExtractor,
+  createRuntimeSourceFetcher
+} from "../sources/runtime-adapters.js";
 import { createWorkspaceService } from "../workspace/workspace-service.js";
 import { createLocalShellServer } from "./server.js";
+import type { LocalShellServerDependencies } from "./server.js";
 
 /** Default local backend host for browser-only development. */
 const defaultHost = "127.0.0.1";
@@ -22,20 +29,52 @@ const defaultHost = "127.0.0.1";
 /** Default local backend port used by package scripts. */
 const defaultPort = 5174;
 
+/** Options used to build local shell dependencies for startup or tests. */
+export interface LocalShellServerDependencyOptions {
+  /** Workspace root used by the local project workspace service. */
+  readonly workspaceRoot?: string;
+  /** Stable ID generator used by local services. */
+  readonly createId?: () => string;
+  /** Timestamp provider used by local services. */
+  readonly now?: () => string;
+  /** Environment values used for runtime adapter credentials. */
+  readonly environment?: Readonly<Record<string, string | undefined>>;
+  /** Fetch implementation used by runtime source adapters. */
+  readonly fetch?: typeof globalThis.fetch;
+}
+
 /**
- * Starts the local shell backend with default workspace/provider services.
+ * Builds the production local shell dependency graph without opening a server.
  *
- * @returns The listening URL for diagnostics and tests that spawn the entry point.
+ * @param options - Optional overrides for deterministic tests and alternate workspaces.
+ * @returns Local shell dependencies wired to real local runtime services.
  */
-export async function startLocalShellServer(): Promise<string> {
-  const workspaceRoot = process.env.VIDEO_CREATOR_WORKSPACE_ROOT ?? process.cwd();
-  const port = Number(process.env.VIDEO_CREATOR_BACKEND_PORT ?? defaultPort);
-  const host = process.env.VIDEO_CREATOR_BACKEND_HOST ?? defaultHost;
+export function createLocalShellServerDependencies(
+  options: LocalShellServerDependencyOptions = {}
+): LocalShellServerDependencies {
+  const workspaceRoot = options.workspaceRoot ?? process.env.VIDEO_CREATOR_WORKSPACE_ROOT ?? process.cwd();
   let idCounter = 0;
-  const createId = () => `local-shell-${++idCounter}`;
-  const now = () => new Date().toISOString();
+  const createId = options.createId ?? (() => `local-shell-${++idCounter}`);
+  const now = options.now ?? (() => new Date().toISOString());
+  const environment = options.environment ?? process.env;
+  const fetch = options.fetch ?? globalThis.fetch.bind(globalThis);
   const workspace = createWorkspaceService({ workspaceRoot });
   const providerConfiguration = createProviderConfigurationService();
+  const sources = createSourceDiscoveryCaptureService({
+    createId,
+    now,
+    workspace,
+    providerConfiguration,
+    discovery: createBraveSearchDiscoveryProvider({
+      apiKey: environment.BRAVE_SEARCH_API_KEY ?? "",
+      fetch
+    }),
+    fetcher: createRuntimeSourceFetcher({
+      fetch,
+      now
+    }),
+    extractor: createReadableSourceExtractor()
+  });
   const artifacts = createResearchScriptStoryboardArtifactService({
     createId,
     now,
@@ -130,13 +169,27 @@ export async function startLocalShellServer(): Promise<string> {
     providerSelection,
     providerFactory: createDefaultNarrationProviderFactory()
   });
-  const server = createLocalShellServer({
+  return {
     workspace,
     providerConfiguration,
+    sources,
     artifacts,
     approvals,
     narration,
     now
+  };
+}
+
+/**
+ * Starts the local shell backend with default workspace/provider services.
+ *
+ * @returns The listening URL for diagnostics and tests that spawn the entry point.
+ */
+export async function startLocalShellServer(): Promise<string> {
+  const port = Number(process.env.VIDEO_CREATOR_BACKEND_PORT ?? defaultPort);
+  const host = process.env.VIDEO_CREATOR_BACKEND_HOST ?? defaultHost;
+  const server = createLocalShellServer({
+    ...createLocalShellServerDependencies()
   });
 
   return server.listen({ host, port });

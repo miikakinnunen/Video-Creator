@@ -25,7 +25,12 @@ import type {
   StartRenderResult
 } from "../render/index.js";
 import type { ManifestInvalidReason, ManifestRecoveryOption, ProjectSource, StageStatus } from "../schemas/manifest.js";
-import type { SourceCaptureStatus, SourceRecoveryAction } from "../sources/index.js";
+import type {
+  SourceArtifactKind,
+  SourceCaptureStatus,
+  SourceReadinessApproval,
+  SourceRecoveryAction
+} from "../sources/index.js";
 
 /** Workflow stages rendered as dashboard tabs and addressed by shell routes. */
 export const shellStageIds = [
@@ -199,6 +204,47 @@ export interface ShellSourceSummaryDto {
   readonly issues: readonly ShellSourceIssueDto[];
 }
 
+/** Source origin rendered by the Sources tab without inspecting persisted files. */
+export type ShellSourceOriginDto =
+  | {
+      /** Source was supplied manually by an operator or trusted caller. */
+      readonly kind: "manual";
+    }
+  | {
+      /** Source was discovered by a configured provider. */
+      readonly kind: "provider";
+      /** Provider that produced the candidate source. */
+      readonly providerId: string;
+      /** Query sent to the provider when this source was found. */
+      readonly query: string;
+    };
+
+/** Source artifact summary rendered in a source row. */
+export interface ShellSourceArtifactDto {
+  /** Artifact category associated with this source. */
+  readonly kind: SourceArtifactKind;
+  /** Project-relative artifact path. */
+  readonly path: string;
+  /** Content hash recorded when the source artifact was created. */
+  readonly hash: string;
+  /** Timestamp when the artifact reference was created. */
+  readonly createdAt: string;
+}
+
+/** Source row returned by the route-backed source workflow read model. */
+export interface ShellSourceWorkflowRowDto extends ShellSourceSummaryDto {
+  /** Manual or provider origin retained for operator display. */
+  readonly origin: ShellSourceOriginDto;
+  /** Resolved URL after fetch redirects, when known. */
+  readonly resolvedUrl?: string;
+  /** Publisher or site name, when known. */
+  readonly publisher?: string;
+  /** Timestamp when the page was fetched, when known. */
+  readonly fetchedAt?: string;
+  /** Artifacts captured or manually attached for this source. */
+  readonly artifacts: readonly ShellSourceArtifactDto[];
+}
+
 /** Source issue card with route-backed operator actions. */
 export interface ShellSourceIssueDto {
   /** Machine-readable issue code. */
@@ -210,6 +256,47 @@ export interface ShellSourceIssueDto {
   /** Timestamp when the issue was recorded. */
   readonly recordedAt: string;
 }
+
+/** Readiness counts and IDs needed by the Sources tab controls. */
+export interface ShellSourceReadinessDto {
+  /** Number of sources ready for downstream use. */
+  readonly readyCount: number;
+  /** Number of active sources still needing capture or review. */
+  readonly pendingCount: number;
+  /** Number of failed or warning source states needing operator action. */
+  readonly issueCount: number;
+  /** Source IDs ready for downstream use. */
+  readonly readySourceIds: readonly string[];
+  /** Source IDs that still count as active source inputs. */
+  readonly activeSourceIds: readonly string[];
+  /** Issue buckets keyed by source lifecycle or issue code. */
+  readonly issueBuckets: Partial<Record<SourceCaptureStatus, readonly string[]>>;
+}
+
+/** Complete source workflow state rendered by the local shell Sources tab. */
+export type ShellSourceWorkflowReadModelDto =
+  | {
+      /** Discriminant indicating source workflow state is available. */
+      readonly status: "ready";
+      /** Project whose source workflow was read. */
+      readonly projectId: string;
+      /** Readiness counts, IDs, and issue buckets. */
+      readonly readiness: ShellSourceReadinessDto;
+      /** Approval freshness for the current source collection. */
+      readonly approval: SourceReadinessApproval;
+      /** Source rows in stable display order. */
+      readonly sources: readonly ShellSourceWorkflowRowDto[];
+      /** Provider, collection, or workflow issues not tied to one row. */
+      readonly issues: readonly ShellSourceIssueDto[];
+    }
+  | {
+      /** Discriminant indicating the source workflow dependency is unavailable. */
+      readonly status: "unavailable";
+      /** Machine-readable unavailable category for frontend branching. */
+      readonly code: "source-workflow-unavailable";
+      /** Human-readable recovery detail safe for the operator. */
+      readonly message: string;
+    };
 
 /** Asset summary for read/upload route responses. */
 export interface ShellAssetSummaryDto {
@@ -551,6 +638,62 @@ export interface ResumeShellStageRequestBody {
 export interface SourceActionRequestBody {
   /** Stable source identity to mutate. */
   readonly sourceId: string;
+}
+
+/** Request body for automatic source discovery. */
+export interface DiscoverSourcesRequestBody {
+  /** Optional query override; omitted means use the project source value. */
+  readonly query?: string;
+}
+
+/** Request body for manual source URL intake. */
+export interface AddManualSourceUrlRequestBody {
+  /** Manual URL supplied by the operator. */
+  readonly url: string;
+}
+
+/** Request body for pending source capture. */
+export interface CaptureSourcesRequestBody {
+  /** Optional source IDs to capture; omitted means capture every pending source. */
+  readonly sourceIds?: readonly string[];
+}
+
+/** Request body for approving the current source set. */
+export interface ApproveSourceReadinessRequestBody {
+  /** Human or local actor approving the source set. */
+  readonly approver: string;
+}
+
+/** Operation response for source discovery. */
+export interface DiscoverSourcesResponseDto {
+  /** Domain operation result returned by the source service. */
+  readonly result: unknown;
+  /** Fresh source workflow state after the operation attempt. */
+  readonly workflow: ShellSourceWorkflowReadModelDto;
+}
+
+/** Operation response for manual URL intake. */
+export interface AddManualSourceUrlResponseDto {
+  /** Domain operation result returned by the source service. */
+  readonly result: unknown;
+  /** Fresh source workflow state after the operation attempt. */
+  readonly workflow: ShellSourceWorkflowReadModelDto;
+}
+
+/** Operation response for pending source capture. */
+export interface CaptureSourcesResponseDto {
+  /** Domain operation result returned by the source service. */
+  readonly result: unknown;
+  /** Fresh source workflow state after the operation attempt. */
+  readonly workflow: ShellSourceWorkflowReadModelDto;
+}
+
+/** Operation response for source readiness approval. */
+export interface ApproveSourceReadinessResponseDto {
+  /** Domain operation result returned by the source service. */
+  readonly result: unknown;
+  /** Fresh source workflow state after the operation attempt. */
+  readonly workflow: ShellSourceWorkflowReadModelDto;
 }
 
 /** Request body for pasted source text recovery. */

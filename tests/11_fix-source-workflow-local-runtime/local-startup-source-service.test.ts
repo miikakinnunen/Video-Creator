@@ -1,0 +1,98 @@
+/**
+ * Verifies local backend startup wiring for the source workflow. These tests
+ * exercise the production dependency factory without opening a listening HTTP
+ * server.
+ */
+import { describe, expect, it } from "vitest";
+
+import { createLocalShellServerDependencies } from "../../src/backend/start.js";
+import { createTempWorkspace } from "../01_project-workspace-manifest/helpers/temp-workspace.js";
+
+describe("local source workflow startup", () => {
+  it("constructs a real source service that can read readiness for a local project", async () => {
+    const workspace = await createTempWorkspace();
+    try {
+      const dependencies = createLocalShellServerDependencies({
+        workspaceRoot: workspace.rootPath,
+        createId: () => "local-source-project",
+        now: () => "2026-07-07T16:45:00.000Z"
+      });
+      const project = await dependencies.workspace.createProject?.({
+        source: {
+          kind: "topic",
+          value: "local runtime source workflow"
+        }
+      });
+      if (project === undefined) {
+        throw new Error("expected startup workspace dependency to support project creation");
+      }
+
+      await expect(dependencies.sources?.readReadiness?.({ projectId: project.projectId })).resolves.toEqual({
+        status: "ready",
+        readiness: expect.objectContaining({
+          activeSourceIds: [],
+          approval: {
+            status: "missing"
+          }
+        })
+      });
+    } finally {
+      await workspace.cleanup();
+    }
+  });
+
+  it("captures a manually added source through startup runtime adapters without a screenshotter", async () => {
+    const workspace = await createTempWorkspace();
+    try {
+      const dependencies = createLocalShellServerDependencies({
+        workspaceRoot: workspace.rootPath,
+        createId: (() => {
+          const ids = ["local-source-project", "source-startup-capture"];
+          return () => ids.shift() ?? "artifact-startup-capture";
+        })(),
+        now: () => "2026-07-07T16:45:00.000Z",
+        fetch: async () => new Response(`
+          <html>
+            <head><title>Startup Capture</title></head>
+            <body><article>Readable startup capture text with enough detail for downstream use.</article></body>
+          </html>
+        `, {
+          headers: {
+            "content-type": "text/html"
+          }
+        })
+      });
+      const project = await dependencies.workspace.createProject?.({
+        source: {
+          kind: "topic",
+          value: "startup capture"
+        }
+      });
+      if (project === undefined) {
+        throw new Error("expected startup workspace dependency to support project creation");
+      }
+
+      await dependencies.sources?.addManualUrl?.({
+        projectId: project.projectId,
+        url: "https://example.com/startup-capture"
+      });
+
+      await expect(dependencies.sources?.captureSources?.({ projectId: project.projectId })).resolves.toEqual(
+        expect.objectContaining({
+          status: "captured",
+          sources: [
+            expect.objectContaining({
+              status: "ready",
+              artifacts: expect.arrayContaining([
+                expect.objectContaining({ kind: "content" }),
+                expect.objectContaining({ kind: "metadata" })
+              ])
+            })
+          ]
+        })
+      );
+    } finally {
+      await workspace.cleanup();
+    }
+  });
+});

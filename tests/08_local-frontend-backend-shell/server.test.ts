@@ -49,6 +49,25 @@ function createDependencies(overrides: Partial<LocalShellServerDependencies> = {
       updatedAt: "2026-06-30T12:00:00.000Z"
     }
   };
+  const failedSource = {
+    sourceId: "source-2",
+    url: "https://example.com/failed",
+    normalizedUrl: "https://example.com/failed",
+    title: "Failed Source",
+    origin: { kind: "provider" as const, providerId: "brave-search", query: "climate funding" },
+    status: "failed" as const,
+    issues: [
+      {
+        code: "failed" as const,
+        message: "capture failed",
+        actions: ["retry", "remove"] as const,
+        recordedAt: "2026-06-30T12:00:00.000Z"
+      }
+    ],
+    artifacts: [],
+    createdAt: "2026-06-30T12:00:00.000Z",
+    updatedAt: "2026-06-30T12:00:00.000Z"
+  };
   const narrationService: Partial<NarrationSubtitleService> = {
     async readPreview() {
       return {
@@ -220,6 +239,24 @@ function createDependencies(overrides: Partial<LocalShellServerDependencies> = {
       }
     },
     sources: {
+      async ensureSourceCollection() {
+        return {
+          status: "ready",
+          projectPath: "/workspace/project-one",
+          path: "sources/source-list.json",
+          manifest,
+          collection: {
+            schemaVersion: 1 as const,
+            projectId: "project-1",
+            sources: {
+              "source-1": sourceResult.source,
+              "source-2": failedSource
+            },
+            createdAt: "2026-06-30T12:00:00.000Z",
+            updatedAt: "2026-06-30T12:00:00.000Z"
+          }
+        };
+      },
       async readReadiness() {
         return {
           status: "ready",
@@ -238,6 +275,38 @@ function createDependencies(overrides: Partial<LocalShellServerDependencies> = {
             approval: { status: "missing" }
           }
         };
+      },
+      async discoverSources() {
+        return {
+          status: "provider-invalid",
+          providerId: "brave-search",
+          issues: [
+            {
+              code: "failed",
+              message: "Missing required provider setting BRAVE_SEARCH_API_KEY.",
+              actions: ["retry"],
+              recordedAt: "2026-06-30T12:00:00.000Z"
+            }
+          ]
+        } as never;
+      },
+      async addManualUrl() {
+        return { status: "added", source: sourceResult.source, collection: sourceResult.collection } as never;
+      },
+      async captureSources() {
+        return { status: "captured", sources: [sourceResult.source], collection: sourceResult.collection } as never;
+      },
+      async approveReadiness() {
+        return {
+          status: "approved",
+          approval: {
+            status: "approved",
+            collectionHash: "hash-sources",
+            approver: "local-operator",
+            approvedAt: "2026-06-30T12:00:00.000Z"
+          },
+          collection: sourceResult.collection
+        } as never;
       },
       async retrySource() {
         return { ...sourceResult, status: "retried" as const };
@@ -355,6 +424,26 @@ describe("createLocalShellServer", () => {
     const server = createLocalShellServer(createDependencies());
 
     const issues = await server.inject({ method: "GET", url: "/api/projects/project-1/sources/issues" });
+    const discover = await server.inject({
+      method: "POST",
+      url: "/api/projects/project-1/sources/discover",
+      payload: { query: "climate funding" }
+    });
+    const manualUrl = await server.inject({
+      method: "POST",
+      url: "/api/projects/project-1/sources/manual-url",
+      payload: { url: "https://example.com/manual" }
+    });
+    const capture = await server.inject({
+      method: "POST",
+      url: "/api/projects/project-1/sources/capture",
+      payload: { sourceIds: ["source-1"] }
+    });
+    const approval = await server.inject({
+      method: "POST",
+      url: "/api/projects/project-1/sources/approve-readiness",
+      payload: { approver: "local-operator" }
+    });
     const retry = await server.inject({ method: "POST", url: "/api/projects/project-1/sources/source-1/retry" });
     const remove = await server.inject({ method: "POST", url: "/api/projects/project-1/sources/source-1/remove" });
     const paste = await server.inject({
@@ -374,12 +463,155 @@ describe("createLocalShellServer", () => {
     });
 
     expect(issues.statusCode).toBe(200);
-    expect(issues.json().readiness.issueBuckets).toEqual({ failed: ["source-2"] });
+    expect(issues.json()).toEqual({
+      status: "ready",
+      projectId: "project-1",
+      readiness: {
+        readyCount: 1,
+        pendingCount: 0,
+        issueCount: 1,
+        readySourceIds: ["source-1"],
+        activeSourceIds: ["source-1", "source-2"],
+        issueBuckets: { failed: ["source-2"] }
+      },
+      approval: { status: "missing" },
+      sources: [
+        expect.objectContaining({
+          sourceId: "source-1",
+          url: "https://example.com",
+          status: "ready",
+          origin: { kind: "manual" },
+          issues: [],
+          artifacts: []
+        }),
+        expect.objectContaining({
+          sourceId: "source-2",
+          url: "https://example.com/failed",
+          title: "Failed Source",
+          status: "failed",
+          origin: { kind: "provider", providerId: "brave-search", query: "climate funding" },
+          issues: [
+            {
+              code: "failed",
+              message: "capture failed",
+              actions: ["retry", "remove"],
+              recordedAt: "2026-06-30T12:00:00.000Z"
+            }
+          ],
+          artifacts: []
+        })
+      ],
+      issues: []
+    });
     expect(retry.json().status).toBe("retried");
+    expect(discover.statusCode).toBe(200);
+    expect(discover.json().result).toEqual(
+      expect.objectContaining({
+        status: "provider-invalid",
+        providerId: "brave-search"
+      })
+    );
+    expect(discover.json().workflow.status).toBe("ready");
+    expect(manualUrl.statusCode).toBe(200);
+    expect(manualUrl.json().result.status).toBe("added");
+    expect(capture.statusCode).toBe(200);
+    expect(capture.json().result.status).toBe("captured");
+    expect(approval.statusCode).toBe(200);
+    expect(approval.json().result.status).toBe("approved");
     expect(remove.json().status).toBe("updated");
     expect(paste.json().status).toBe("updated");
     expect(screenshot.json().status).toBe("updated");
     expect(warning.json().status).toBe("updated");
+  });
+
+  it("returns a typed source workflow unavailable response only when source dependencies are absent", async () => {
+    const server = createLocalShellServer(createDependencies({ sources: undefined }));
+
+    const response = await server.inject({ method: "GET", url: "/api/projects/project-1/sources/issues" });
+    const discover = await server.inject({ method: "POST", url: "/api/projects/project-1/sources/discover", payload: {} });
+    const manualUrl = await server.inject({
+      method: "POST",
+      url: "/api/projects/project-1/sources/manual-url",
+      payload: { url: "https://example.com" }
+    });
+    const capture = await server.inject({ method: "POST", url: "/api/projects/project-1/sources/capture", payload: {} });
+    const approval = await server.inject({
+      method: "POST",
+      url: "/api/projects/project-1/sources/approve-readiness",
+      payload: { approver: "local-operator" }
+    });
+
+    expect(response.statusCode).toBe(501);
+    expect(response.json()).toEqual({
+      status: "unavailable",
+      code: "source-workflow-unavailable",
+      message: "Source workflow service is not configured for the local shell."
+    });
+    expect(discover.statusCode).toBe(501);
+    expect(manualUrl.statusCode).toBe(501);
+    expect(capture.statusCode).toBe(501);
+    expect(approval.statusCode).toBe(501);
+  });
+
+  it("preserves manual source URL validation and duplicate route results", async () => {
+    const dependencies = createDependencies();
+    const server = createLocalShellServer({
+      ...dependencies,
+      sources: {
+        ...dependencies.sources,
+        async addManualUrl(input) {
+          if (input.url === "not-a-url") {
+            return {
+              status: "invalid-url",
+              issue: {
+                code: "failed",
+                message: "Manual URL not-a-url is malformed or unsupported.",
+                actions: ["retry"],
+                recordedAt: "2026-06-30T12:00:00.000Z"
+              }
+            } as never;
+          }
+
+          return {
+            status: "duplicate",
+            existingSourceId: "source-1",
+            issue: {
+              code: "duplicate",
+              message: "Manual URL already exists as source source-1.",
+              actions: ["remove"],
+              recordedAt: "2026-06-30T12:00:00.000Z"
+            }
+          } as never;
+        }
+      }
+    });
+
+    const invalid = await server.inject({
+      method: "POST",
+      url: "/api/projects/project-1/sources/manual-url",
+      payload: { url: "not-a-url" }
+    });
+    const duplicate = await server.inject({
+      method: "POST",
+      url: "/api/projects/project-1/sources/manual-url",
+      payload: { url: "https://example.com" }
+    });
+
+    expect(invalid.statusCode).toBe(200);
+    expect(invalid.json().result).toEqual(
+      expect.objectContaining({
+        status: "invalid-url",
+        issue: expect.objectContaining({ code: "failed" })
+      })
+    );
+    expect(duplicate.statusCode).toBe(200);
+    expect(duplicate.json().result).toEqual(
+      expect.objectContaining({
+        status: "duplicate",
+        existingSourceId: "source-1",
+        issue: expect.objectContaining({ code: "duplicate" })
+      })
+    );
   });
 
   it("serves asset, artifact, approval, and regeneration routes", async () => {

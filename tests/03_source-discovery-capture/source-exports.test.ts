@@ -6,6 +6,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  createBraveSearchDiscoveryProvider,
+  createReadableSourceExtractor,
+  createRuntimeSourceFetcher,
   createSourceDiscoveryCaptureService,
   runSourceCommand,
   sourceCaptureStatuses,
@@ -40,6 +43,9 @@ describe("source package exports", () => {
 
     expect(sourceCollectionSchemaVersion).toBe(1);
     expect(sourceCaptureStatuses).toContain("blocked");
+    expect(typeof createBraveSearchDiscoveryProvider).toBe("function");
+    expect(typeof createReadableSourceExtractor).toBe("function");
+    expect(typeof createRuntimeSourceFetcher).toBe("function");
     expect(typeof createSourceDiscoveryCaptureService).toBe("function");
     expect(typeof runSourceCommand).toBe("function");
     expect(collection.sources["source-export"]).toEqual(record);

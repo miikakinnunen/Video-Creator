@@ -101,6 +101,11 @@ export {
 } from "./render/index.js";
 export { createProviderConfigurationService } from "./providers/provider-configuration-service.js";
 export { createProviderRegistry } from "./providers/provider-registry.js";
+export {
+  createBraveSearchDiscoveryProvider,
+  createReadableSourceExtractor,
+  createRuntimeSourceFetcher
+} from "./sources/runtime-adapters.js";
 export { createSourceDiscoveryCaptureService } from "./sources/source-discovery-capture-service.js";
 export { sourceArtifactKinds, sourceCaptureStatuses, sourceCollectionSchemaVersion, sourceRecoveryActions } from "./sources/index.js";
 export { validateNodeRuntime } from "./providers/runtime-validation.js";
