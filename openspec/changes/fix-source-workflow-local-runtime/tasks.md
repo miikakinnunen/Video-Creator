@@ -22,13 +22,45 @@ Why not an even split:
 ### Integration Closure Ledger
 > Maintained by apply runs. Project ledger: `planning/integration-ledger.md`.
 > Track this change's runtime wiring, external dependencies, configuration
-> obligations, and links to project-level PIL rows.
+> obligations, and links to project-level PIL records.
 
-| ID | Project ID | Obligation | Source | Needed by | Required closure | Verification | Status |
-|---|---|---|---|---|---|---|---|
-| ICL-1 | PIL-1 | Implement and wire real local source discovery/fetch/extraction adapters | proposal.md, design.md, source-discovery-capture spec | — | Adapter modules are constructed by `startLocalShellServer` and source capture can run without test doubles | `npm test -- tests/11_fix-source-workflow-local-runtime/source-runtime-adapters.test.ts tests/11_fix-source-workflow-local-runtime/local-startup-source-service.test.ts`; `npm test` | Closed |
-| ICL-2 | PIL-2 | Expose complete source workflow through backend routes and frontend controls instead of `501` | issue 3, local-frontend-backend-shell spec | — | Source read, discover, manual URL, capture, approve, and recovery controls are route-backed and refresh workflow state | `npm test` (280 tests); `npm run build`; runtime smoke via equivalent package scripts: `GET /sources/issues` returned 200, browser network showed source read/discover 200 and Sources tab controls rendered | Closed |
-| ICL-3 | PIL-3 | Handle and document the `BRAVE_SEARCH_API_KEY` dependency for local automatic discovery | provider-configuration spec, external dependency audit | — | Missing key produces actionable provider-invalid UI guidance and setup docs explain how to configure it | `npm test` (280 tests); `npm run build`; `.env.example`/`REAMDE.md` document `BRAVE_SEARCH_API_KEY`; browser smoke showed inline missing-key issue with blank `.env` | Closed |
+#### ICL-1: Implement and wire real local source discovery/fetch/extraction adapters
+
+Status: Closed
+Project row: PIL-1
+Source: proposal.md, design.md, source-discovery-capture spec
+Needed by: —
+Required closure:
+- Adapter modules are constructed by `startLocalShellServer` and source capture can run without test doubles.
+Verification:
+- `npm test -- tests/11_fix-source-workflow-local-runtime/source-runtime-adapters.test.ts tests/11_fix-source-workflow-local-runtime/local-startup-source-service.test.ts`
+- `npm test`
+
+#### ICL-2: Expose complete source workflow through backend routes and frontend controls instead of `501`
+
+Status: Closed
+Project row: PIL-2
+Source: issue 3, local-frontend-backend-shell spec
+Needed by: —
+Required closure:
+- Source read, discover, manual URL, capture, approve, and recovery controls are route-backed and refresh workflow state.
+Verification:
+- `npm test` (280 tests)
+- `npm run build`
+- Runtime smoke via equivalent package scripts: `GET /sources/issues` returned 200, browser network showed source read/discover 200 and Sources tab controls rendered.
+
+#### ICL-3: Handle and document the `BRAVE_SEARCH_API_KEY` dependency for local automatic discovery
+
+Status: Closed
+Project row: PIL-3
+Source: provider-configuration spec, external dependency audit
+Needed by: —
+Required closure:
+- Missing key produces actionable provider-invalid UI guidance and setup docs explain how to configure it.
+Verification:
+- `npm test` (280 tests)
+- `npm run build`
+- `.env.example`/`REAMDE.md` document `BRAVE_SEARCH_API_KEY`; browser smoke showed inline missing-key issue with blank `.env`.
 
 <!-- END-INTEGRATION-CLOSURE-LEDGER -->
 
