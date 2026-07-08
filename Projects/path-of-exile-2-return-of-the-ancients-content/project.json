@@ -1,0 +1,31 @@
+{
+  "approvals": {},
+  "artifacts": {
+    "source-list": {
+      "artifactId": "source-list",
+      "createdAt": "2026-07-08T16:55:27.261Z",
+      "hash": "sha256:ae6ec41979d63d7c1302bfda33382f5e764fccb7e934980b9b6c893fc477117d",
+      "path": "sources/source-list.json",
+      "stageId": "source",
+      "type": "source-collection",
+      "updatedAt": "2026-07-08T17:27:59.491Z",
+      "version": 51
+    }
+  },
+  "createdAt": "2026-07-08T16:55:27.244Z",
+  "manifestVersion": 52,
+  "projectId": "6c366483-1251-446e-be40-80c7788c9978",
+  "schemaVersion": 1,
+  "source": {
+    "kind": "topic",
+    "value": "Path of Exile 2 - Return of the Ancients content"
+  },
+  "stages": {
+    "source": {
+      "status": "ready",
+      "updatedAt": "2026-07-08T16:55:27.244Z"
+    }
+  },
+  "title": "Path of Exile 2 - Return of the Ancients content",
+  "updatedAt": "2026-07-08T17:27:59.491Z"
+}

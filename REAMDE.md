@@ -38,6 +38,162 @@ The main workflow stages are:
 6. Render
 7. Outputs
 
+## Intended Workflow After Sources
+
+After sources are discovered, captured, and approved in the Sources tab, the next intended step is AI-assisted content generation. The project was designed so Codex or Claude-style agent skills can read the approved source material and produce the core editorial artifacts, while the app validates and stores those artifacts as inspectable project files.
+
+The intended flow is:
+
+1. Use the Sources tab to discover or add URLs, capture readable source content, resolve source issues, and approve the current source set.
+2. Generate a research/script/storyboard artifact set from those source materials. This may be done by Codex, Claude, or a manual JSON-producing workflow.
+3. Import the generated artifact set into the project.
+4. Review and approve the Research Brief, Script, and Storyboard stages.
+5. Generate narration and subtitles from the approved script.
+6. Run render preflight and render the approved storyboard locally.
+
+The handoff layer has task kinds for `research-brief`, `script`, `storyboard`, and `source-claims-map`, but the artifact service ultimately expects one complete JSON bundle containing all four logical artifacts together. The local shell currently validates/imports that bundle; it does not yet provide a fully automated in-app "run Codex/Claude now" flow.
+
+The imported bundle is persisted as:
+
+```text
+artifacts/research-script-storyboard/active.json
+```
+
+The frontend import route accepts:
+
+```json
+{
+  "source": "manual-json",
+  "artifactSet": {}
+}
+```
+
+The `artifactSet` must use this top-level shape:
+
+```json
+{
+  "schemaVersion": 1,
+  "projectId": "path-of-exile-2-return-of-the-ancients-content",
+  "researchBrief": {
+    "metadata": {
+      "artifactId": "research-brief",
+      "kind": "research_brief",
+      "schemaVersion": 1,
+      "title": "Research Brief",
+      "createdAt": "2026-07-08T00:00:00.000Z",
+      "updatedAt": "2026-07-08T00:00:00.000Z"
+    },
+    "topic": "Topic or angle being explained",
+    "thesis": "Source-grounded framing statement",
+    "summaries": [
+      {
+        "summaryId": "summary-1",
+        "text": "A key fact or finding from the sources.",
+        "sourceRefs": [
+          {
+            "sourceId": "source-1",
+            "evidenceRef": "sources/content/local-shell-1.md",
+            "excerpt": "Short supporting excerpt or note."
+          }
+        ]
+      }
+    ],
+    "openQuestions": []
+  },
+  "script": {
+    "metadata": {
+      "artifactId": "script",
+      "kind": "script",
+      "schemaVersion": 1,
+      "title": "Explainer Script",
+      "createdAt": "2026-07-08T00:00:00.000Z",
+      "updatedAt": "2026-07-08T00:00:00.000Z"
+    },
+    "sections": [
+      { "kind": "hook", "text": "Opening narration.", "claimIds": ["claim-1"] },
+      { "kind": "context", "text": "Background and setup.", "claimIds": ["claim-1"] },
+      { "kind": "timeline", "text": "What happened and when.", "claimIds": ["claim-2"] },
+      { "kind": "why_it_matters", "text": "Why the story matters.", "claimIds": ["claim-3"] },
+      {
+        "kind": "competing_interpretations",
+        "text": "",
+        "claimIds": [],
+        "absenceReason": "Available sources did not identify a material competing interpretation."
+      },
+      { "kind": "grounded_conclusion", "text": "Careful source-grounded conclusion.", "claimIds": ["claim-2", "claim-3"] }
+    ],
+    "notes": []
+  },
+  "storyboard": {
+    "metadata": {
+      "artifactId": "storyboard",
+      "kind": "storyboard",
+      "schemaVersion": 1,
+      "title": "Storyboard",
+      "createdAt": "2026-07-08T00:00:00.000Z",
+      "updatedAt": "2026-07-08T00:00:00.000Z"
+    },
+    "scenes": [
+      {
+        "sceneId": "scene-1",
+        "order": 1,
+        "startSeconds": 0,
+        "endSeconds": 8,
+        "visualDescription": "Visual direction for this moment.",
+        "narration": "Narration aligned to this scene.",
+        "onScreenText": "Optional title or label",
+        "sourceRefs": [
+          {
+            "sourceId": "source-1",
+            "evidenceRef": "sources/content/local-shell-1.md",
+            "excerpt": "Short supporting excerpt or note."
+          }
+        ],
+        "notes": "Optional reviewer or production note."
+      }
+    ]
+  },
+  "sourceClaimsMap": {
+    "metadata": {
+      "artifactId": "source-claims-map",
+      "kind": "source_claims_map",
+      "schemaVersion": 1,
+      "title": "Source Claims Map",
+      "createdAt": "2026-07-08T00:00:00.000Z",
+      "updatedAt": "2026-07-08T00:00:00.000Z"
+    },
+    "claims": [
+      {
+        "claimId": "claim-1",
+        "text": "Important claim made in the script.",
+        "important": true,
+        "sourceRefs": [
+          {
+            "sourceId": "source-1",
+            "evidenceRef": "sources/content/local-shell-1.md",
+            "excerpt": "Short supporting excerpt or note."
+          }
+        ],
+        "notes": "Optional grounding note."
+      }
+    ]
+  },
+  "reviewFlags": [],
+  "versionHistory": [],
+  "createdAt": "2026-07-08T00:00:00.000Z",
+  "updatedAt": "2026-07-08T00:00:00.000Z"
+}
+```
+
+Validation rules that matter most:
+
+- `script.sections` must contain all six required section kinds: `hook`, `context`, `timeline`, `why_it_matters`, `competing_interpretations`, and `grounded_conclusion`.
+- Every `claimId` referenced by script sections must exist in `sourceClaimsMap.claims`.
+- Important claims must have at least one `sourceRefs` entry.
+- Each `sourceRef.sourceId` must match an existing source ID in the project source collection.
+- Each source reference must include either `evidenceRef` or `excerpt`.
+- `version` is optional on import; the artifact service adds version and hash metadata when the bundle is accepted.
+
 ## Requirements
 
 - Node.js 22 or newer

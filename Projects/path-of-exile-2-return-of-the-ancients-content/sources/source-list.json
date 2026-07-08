@@ -1,0 +1,687 @@
+{
+  "approval": {
+    "approvedAt": "2026-07-08T16:57:05.329Z",
+    "approver": "local-operator",
+    "collectionHash": "sha256:05d53dc020e00080e8ff892beba404e8b50df5bfdd3b81c483898f886de01f65",
+    "status": "approved"
+  },
+  "createdAt": "2026-07-08T16:55:27.259Z",
+  "projectId": "6c366483-1251-446e-be40-80c7788c9978",
+  "schemaVersion": 1,
+  "sources": {
+    "local-shell-1": {
+      "artifacts": [
+        {
+          "artifactId": "local-shell-1-content",
+          "createdAt": "2026-07-08T16:55:44.550Z",
+          "hash": "sha256:d5448e14ad7b4d8c688dadf45fa6d70082f9e45c1b8991c46d232ccd2f18ed1f",
+          "kind": "content",
+          "path": "sources/content/local-shell-1.md"
+        },
+        {
+          "artifactId": "local-shell-1-metadata",
+          "createdAt": "2026-07-08T16:55:44.550Z",
+          "hash": "sha256:fd73da885cae6098201c8a4d0c4123433bbee7e6a999ddeace6ff321b15694d2",
+          "kind": "metadata",
+          "path": "sources/metadata/local-shell-1.json"
+        }
+      ],
+      "attribution": {
+        "fetchedAt": "2026-07-08T16:55:44.961Z",
+        "origin": {
+          "kind": "provider",
+          "providerId": "brave-search",
+          "query": "Path of Exile 2 - Return of the Ancients content"
+        },
+        "originalUrl": "https://pathofexile2.wiki.fextralife.com/Return+of+the+Ancients",
+        "publisher": "Path of Exile 2 Wiki",
+        "resolvedUrl": "https://pathofexile2.wiki.fextralife.com/Return+of+the+Ancients",
+        "title": "Return of the Ancients Expansion Guide | Path of Exile 2 Wiki"
+      },
+      "createdAt": "2026-07-08T16:55:32.580Z",
+      "issues": [],
+      "normalizedUrl": "https://pathofexile2.wiki.fextralife.com/Return+of+the+Ancients",
+      "origin": {
+        "kind": "provider",
+        "providerId": "brave-search",
+        "query": "Path of Exile 2 - Return of the Ancients content"
+      },
+      "sourceId": "local-shell-1",
+      "status": "ready",
+      "title": "Return of the Ancients Expansion Guide | Path of Exile 2 Wiki",
+      "updatedAt": "2026-07-08T16:55:44.550Z",
+      "url": "https://pathofexile2.wiki.fextralife.com/Return+of+the+Ancients"
+    },
+    "local-shell-10": {
+      "artifacts": [],
+      "createdAt": "2026-07-08T16:55:32.580Z",
+      "issues": [
+        {
+          "actions": [],
+          "code": "removed",
+          "message": "Source removed from active readiness.",
+          "recordedAt": "2026-07-08T16:56:03.651Z"
+        }
+      ],
+      "normalizedUrl": "https://www.rpgstash.com/blog/poe2-return-of-the-ancients",
+      "origin": {
+        "kind": "provider",
+        "providerId": "brave-search",
+        "query": "Path of Exile 2 - Return of the Ancients content"
+      },
+      "sourceId": "local-shell-10",
+      "status": "removed",
+      "title": "PoE 2 Return of the Ancients: Release Date, New Features & League Guide",
+      "updatedAt": "2026-07-08T16:56:03.651Z",
+      "url": "https://www.rpgstash.com/blog/poe2-return-of-the-ancients"
+    },
+    "local-shell-11": {
+      "artifacts": [],
+      "attribution": {
+        "fetchedAt": "2026-07-08T16:55:45.924Z",
+        "origin": {
+          "kind": "provider",
+          "providerId": "brave-search",
+          "query": "Path of Exile 2 - Return of the Ancients content"
+        },
+        "originalUrl": "https://pathofexile2.com/ancients",
+        "resolvedUrl": "https://pathofexile2.com/ancients",
+        "title": "Path of Exile 2"
+      },
+      "createdAt": "2026-07-08T16:55:32.580Z",
+      "issues": [
+        {
+          "actions": [],
+          "code": "removed",
+          "message": "Source removed from active readiness.",
+          "recordedAt": "2026-07-08T16:56:15.575Z"
+        }
+      ],
+      "normalizedUrl": "https://pathofexile2.com/ancients",
+      "origin": {
+        "kind": "provider",
+        "providerId": "brave-search",
+        "query": "Path of Exile 2 - Return of the Ancients content"
+      },
+      "sourceId": "local-shell-11",
+      "status": "removed",
+      "title": "Path of Exile 2",
+      "updatedAt": "2026-07-08T16:56:15.575Z",
+      "url": "https://pathofexile2.com/ancients"
+    },
+    "local-shell-12": {
+      "artifacts": [
+        {
+          "artifactId": "local-shell-12-content",
+          "createdAt": "2026-07-08T16:55:44.550Z",
+          "hash": "sha256:4d13c785a6a281c72e71b285ef073b1d3597ecf708c632bd599977a468f7b687",
+          "kind": "content",
+          "path": "sources/content/local-shell-12.md"
+        },
+        {
+          "artifactId": "local-shell-12-metadata",
+          "createdAt": "2026-07-08T16:55:44.550Z",
+          "hash": "sha256:92f50705ffc18dac80186e1ef6898f580007aaf8310c7c228f722ac70d7d52c8",
+          "kind": "metadata",
+          "path": "sources/metadata/local-shell-12.json"
+        }
+      ],
+      "attribution": {
+        "fetchedAt": "2026-07-08T16:55:46.236Z",
+        "origin": {
+          "kind": "provider",
+          "providerId": "brave-search",
+          "query": "Path of Exile 2 - Return of the Ancients content"
+        },
+        "originalUrl": "https://maxroll.gg/poe2/news/patch-0-5-return-of-the-ancients-reveal-summary",
+        "publisher": "Maxroll",
+        "resolvedUrl": "https://maxroll.gg/poe2/news/patch-0-5-return-of-the-ancients-reveal-summary",
+        "title": "Patch 0.5 Return of the Ancients Reveal Summary"
+      },
+      "createdAt": "2026-07-08T16:55:32.580Z",
+      "issues": [],
+      "normalizedUrl": "https://maxroll.gg/poe2/news/patch-0-5-return-of-the-ancients-reveal-summary",
+      "origin": {
+        "kind": "provider",
+        "providerId": "brave-search",
+        "query": "Path of Exile 2 - Return of the Ancients content"
+      },
+      "sourceId": "local-shell-12",
+      "status": "ready",
+      "title": "Patch 0.5 Return of the Ancients Reveal Summary",
+      "updatedAt": "2026-07-08T16:55:44.550Z",
+      "url": "https://maxroll.gg/poe2/news/patch-0-5-return-of-the-ancients-reveal-summary"
+    },
+    "local-shell-13": {
+      "artifacts": [
+        {
+          "artifactId": "local-shell-13-content",
+          "createdAt": "2026-07-08T16:55:44.550Z",
+          "hash": "sha256:2d30128d77d7928b18211da74b79260862f30d78f3911f71261f323023b2594c",
+          "kind": "content",
+          "path": "sources/content/local-shell-13.md"
+        },
+        {
+          "artifactId": "local-shell-13-metadata",
+          "createdAt": "2026-07-08T16:55:44.550Z",
+          "hash": "sha256:4b009a539f3dd42c05d69687b596a4aa9690e860494864c32bc5f7130665ca6a",
+          "kind": "metadata",
+          "path": "sources/metadata/local-shell-13.json"
+        }
+      ],
+      "attribution": {
+        "fetchedAt": "2026-07-08T16:55:46.605Z",
+        "origin": {
+          "kind": "provider",
+          "providerId": "brave-search",
+          "query": "Path of Exile 2 - Return of the Ancients content"
+        },
+        "originalUrl": "https://game8.co/games/Path-of-Exile-2/archives/598661",
+        "publisher": "Game8｜The Top Gaming and App Walkthroughs Straight from Japan!",
+        "resolvedUrl": "https://game8.co/games/Path-of-Exile-2/archives/598661",
+        "title": "Return of the Ancients Release Date and Latest Information | Path of Exile 2 (PoE 2)｜Game8"
+      },
+      "createdAt": "2026-07-08T16:55:32.580Z",
+      "issues": [],
+      "normalizedUrl": "https://game8.co/games/Path-of-Exile-2/archives/598661",
+      "origin": {
+        "kind": "provider",
+        "providerId": "brave-search",
+        "query": "Path of Exile 2 - Return of the Ancients content"
+      },
+      "sourceId": "local-shell-13",
+      "status": "ready",
+      "title": "Return of the Ancients Release Date and Latest Information | Path of Exile 2 (PoE 2)｜Game8",
+      "updatedAt": "2026-07-08T16:55:44.550Z",
+      "url": "https://game8.co/games/Path-of-Exile-2/archives/598661"
+    },
+    "local-shell-14": {
+      "artifacts": [],
+      "createdAt": "2026-07-08T16:55:32.580Z",
+      "issues": [
+        {
+          "actions": [],
+          "code": "removed",
+          "message": "Source removed from active readiness.",
+          "recordedAt": "2026-07-08T16:56:35.314Z"
+        }
+      ],
+      "normalizedUrl": "https://www.rpgstash.com/blog/path-of-exile-2-return-of-the-ancients-everything-you-should-know",
+      "origin": {
+        "kind": "provider",
+        "providerId": "brave-search",
+        "query": "Path of Exile 2 - Return of the Ancients content"
+      },
+      "sourceId": "local-shell-14",
+      "status": "removed",
+      "title": "Path of Exile 2: Return of the Ancients - Everything You Should Know",
+      "updatedAt": "2026-07-08T16:56:35.314Z",
+      "url": "https://www.rpgstash.com/blog/path-of-exile-2-return-of-the-ancients-everything-you-should-know"
+    },
+    "local-shell-15": {
+      "artifacts": [
+        {
+          "artifactId": "local-shell-15-content",
+          "createdAt": "2026-07-08T16:55:44.550Z",
+          "hash": "sha256:ec2a2049d1033668bf17e88d04a32861afaae05b61e5dcb87f5cd8d256d577c6",
+          "kind": "content",
+          "path": "sources/content/local-shell-15.md"
+        },
+        {
+          "artifactId": "local-shell-15-metadata",
+          "createdAt": "2026-07-08T16:55:44.550Z",
+          "hash": "sha256:4f0524c18390011f59b034ddf2e08ff720abbdd57fdc52e99a48d64a12998943",
+          "kind": "metadata",
+          "path": "sources/metadata/local-shell-15.json"
+        }
+      ],
+      "attribution": {
+        "fetchedAt": "2026-07-08T16:55:47.380Z",
+        "origin": {
+          "kind": "provider",
+          "providerId": "brave-search",
+          "query": "Path of Exile 2 - Return of the Ancients content"
+        },
+        "originalUrl": "https://www.poe2wiki.net/wiki/Path_of_Exile_2:_Return_of_the_Ancients",
+        "publisher": "www.poe2wiki.net",
+        "resolvedUrl": "https://www.poe2wiki.net/wiki/Path_of_Exile_2:_Return_of_the_Ancients",
+        "title": "Path of Exile 2: Return of the Ancients - Path of Exile 2 Wiki - poe2"
+      },
+      "createdAt": "2026-07-08T16:55:32.580Z",
+      "issues": [],
+      "normalizedUrl": "https://www.poe2wiki.net/wiki/Path_of_Exile_2:_Return_of_the_Ancients",
+      "origin": {
+        "kind": "provider",
+        "providerId": "brave-search",
+        "query": "Path of Exile 2 - Return of the Ancients content"
+      },
+      "sourceId": "local-shell-15",
+      "status": "ready",
+      "title": "Path of Exile 2: Return of the Ancients - Path of Exile 2 Wiki - poe2",
+      "updatedAt": "2026-07-08T16:55:44.550Z",
+      "url": "https://www.poe2wiki.net/wiki/Path_of_Exile_2:_Return_of_the_Ancients"
+    },
+    "local-shell-16": {
+      "artifacts": [
+        {
+          "artifactId": "local-shell-16-content",
+          "createdAt": "2026-07-08T16:55:44.550Z",
+          "hash": "sha256:0d3f0d4921b0f10b6314b0dee33617f02696f19f275771e691dbe5242de79f01",
+          "kind": "content",
+          "path": "sources/content/local-shell-16.md"
+        },
+        {
+          "artifactId": "local-shell-16-metadata",
+          "createdAt": "2026-07-08T16:55:44.550Z",
+          "hash": "sha256:d7f16e9e27a791225f5fed28a672c7e4e1cb18323bfd6c171c6c61b94be68562",
+          "kind": "metadata",
+          "path": "sources/metadata/local-shell-16.json"
+        }
+      ],
+      "attribution": {
+        "fetchedAt": "2026-07-08T16:55:48.248Z",
+        "origin": {
+          "kind": "provider",
+          "providerId": "brave-search",
+          "query": "Path of Exile 2 - Return of the Ancients content"
+        },
+        "originalUrl": "https://www.cbr.com/poe2-return-of-the-ancients-what-to-know/",
+        "publisher": "CBR",
+        "resolvedUrl": "https://www.cbr.com/poe2-return-of-the-ancients-what-to-know/",
+        "title": "PoE2 Return of the Ancients: This Is Everything You Need to Know"
+      },
+      "createdAt": "2026-07-08T16:55:32.580Z",
+      "issues": [],
+      "normalizedUrl": "https://www.cbr.com/poe2-return-of-the-ancients-what-to-know/",
+      "origin": {
+        "kind": "provider",
+        "providerId": "brave-search",
+        "query": "Path of Exile 2 - Return of the Ancients content"
+      },
+      "sourceId": "local-shell-16",
+      "status": "ready",
+      "title": "PoE2 Return of the Ancients: This Is Everything You Need to Know",
+      "updatedAt": "2026-07-08T16:55:44.550Z",
+      "url": "https://www.cbr.com/poe2-return-of-the-ancients-what-to-know/"
+    },
+    "local-shell-17": {
+      "artifacts": [
+        {
+          "artifactId": "local-shell-17-content",
+          "createdAt": "2026-07-08T16:55:44.550Z",
+          "hash": "sha256:25292705cd7ff2dcebd6a47622a50557bf8ee5bdf8164649ead1ca6a01a3962a",
+          "kind": "content",
+          "path": "sources/content/local-shell-17.md"
+        },
+        {
+          "artifactId": "local-shell-17-metadata",
+          "createdAt": "2026-07-08T16:55:44.550Z",
+          "hash": "sha256:317f7c0ab6e522367ced12237a966cb958f9b7a97ae05fdae15163a7228e7b53",
+          "kind": "metadata",
+          "path": "sources/metadata/local-shell-17.json"
+        }
+      ],
+      "attribution": {
+        "fetchedAt": "2026-07-08T16:55:48.357Z",
+        "origin": {
+          "kind": "provider",
+          "providerId": "brave-search",
+          "query": "Path of Exile 2 - Return of the Ancients content"
+        },
+        "originalUrl": "https://maxroll.gg/poe2/news/0-5-0-patch-notes-return-of-the-ancients",
+        "publisher": "Maxroll",
+        "resolvedUrl": "https://maxroll.gg/poe2/news/0-5-0-patch-notes-return-of-the-ancients",
+        "title": "0.5.0 Patch Notes - Return of the Ancients"
+      },
+      "createdAt": "2026-07-08T16:55:32.580Z",
+      "issues": [],
+      "normalizedUrl": "https://maxroll.gg/poe2/news/0-5-0-patch-notes-return-of-the-ancients",
+      "origin": {
+        "kind": "provider",
+        "providerId": "brave-search",
+        "query": "Path of Exile 2 - Return of the Ancients content"
+      },
+      "sourceId": "local-shell-17",
+      "status": "ready",
+      "title": "0.5.0 Patch Notes - Return of the Ancients",
+      "updatedAt": "2026-07-08T16:55:44.550Z",
+      "url": "https://maxroll.gg/poe2/news/0-5-0-patch-notes-return-of-the-ancients"
+    },
+    "local-shell-18": {
+      "artifacts": [],
+      "createdAt": "2026-07-08T16:55:32.580Z",
+      "issues": [
+        {
+          "actions": [],
+          "code": "removed",
+          "message": "Source removed from active readiness.",
+          "recordedAt": "2026-07-08T16:56:45.871Z"
+        }
+      ],
+      "normalizedUrl": "https://www.ign.com/wikis/path-of-exile-2/Path_Of_Exile_2:Return_of_the_Ancients_0.5.0_Patch_Notes",
+      "origin": {
+        "kind": "provider",
+        "providerId": "brave-search",
+        "query": "Path of Exile 2 - Return of the Ancients content"
+      },
+      "sourceId": "local-shell-18",
+      "status": "removed",
+      "title": "Path Of Exile 2:Return of the Ancients 0.5.0 Patch Notes - Path of Exile 2 Guide - IGN",
+      "updatedAt": "2026-07-08T16:56:45.871Z",
+      "url": "https://www.ign.com/wikis/path-of-exile-2/Path_Of_Exile_2:Return_of_the_Ancients_0.5.0_Patch_Notes"
+    },
+    "local-shell-19": {
+      "artifacts": [],
+      "createdAt": "2026-07-08T16:55:32.580Z",
+      "issues": [
+        {
+          "actions": [],
+          "code": "removed",
+          "message": "Source removed from active readiness.",
+          "recordedAt": "2026-07-08T16:56:47.802Z"
+        }
+      ],
+      "normalizedUrl": "https://www.mmorpg.com/news/path-of-exile-ii-return-of-the-ancients-will-launch-with-a-free-weekend-free-cosmetics-and-a-50-off-sale-2000138145",
+      "origin": {
+        "kind": "provider",
+        "providerId": "brave-search",
+        "query": "Path of Exile 2 - Return of the Ancients content"
+      },
+      "sourceId": "local-shell-19",
+      "status": "removed",
+      "title": "Path of Exile II Return of the Ancients Will Launch With a Free Weekend, Free Cosmetics, and a 50% Off Sale | MMORPG.com",
+      "updatedAt": "2026-07-08T16:56:47.802Z",
+      "url": "https://www.mmorpg.com/news/path-of-exile-ii-return-of-the-ancients-will-launch-with-a-free-weekend-free-cosmetics-and-a-50-off-sale-2000138145"
+    },
+    "local-shell-2": {
+      "artifacts": [],
+      "attribution": {
+        "fetchedAt": "2026-07-08T16:55:48.819Z",
+        "origin": {
+          "kind": "provider",
+          "providerId": "brave-search",
+          "query": "Path of Exile 2 - Return of the Ancients content"
+        },
+        "originalUrl": "https://www.reddit.com/r/PathOfExile2/comments/1tk1mu7/the_path_of_exile_2_return_of_the_ancients_patch/",
+        "resolvedUrl": "https://www.reddit.com/r/PathOfExile2/comments/1tk1mu7/the_path_of_exile_2_return_of_the_ancients_patch/",
+        "title": "r/PathOfExile2 on Reddit: The Path of Exile 2: Return of the Ancients patch notes are here!"
+      },
+      "createdAt": "2026-07-08T16:55:32.580Z",
+      "issues": [
+        {
+          "actions": [],
+          "code": "removed",
+          "message": "Source removed from active readiness.",
+          "recordedAt": "2026-07-08T16:56:49.120Z"
+        }
+      ],
+      "normalizedUrl": "https://www.reddit.com/r/PathOfExile2/comments/1tk1mu7/the_path_of_exile_2_return_of_the_ancients_patch/",
+      "origin": {
+        "kind": "provider",
+        "providerId": "brave-search",
+        "query": "Path of Exile 2 - Return of the Ancients content"
+      },
+      "sourceId": "local-shell-2",
+      "status": "removed",
+      "title": "r/PathOfExile2 on Reddit: The Path of Exile 2: Return of the Ancients patch notes are here!",
+      "updatedAt": "2026-07-08T16:56:49.120Z",
+      "url": "https://www.reddit.com/r/PathOfExile2/comments/1tk1mu7/the_path_of_exile_2_return_of_the_ancients_patch/"
+    },
+    "local-shell-20": {
+      "artifacts": [],
+      "createdAt": "2026-07-08T16:55:32.580Z",
+      "issues": [
+        {
+          "actions": [],
+          "code": "removed",
+          "message": "Source removed from active readiness.",
+          "recordedAt": "2026-07-08T16:56:50.312Z"
+        }
+      ],
+      "normalizedUrl": "https://games.gg/path-of-exile-2/guides/poe-2-patch-05-return-of-the-ancients-rundown/",
+      "origin": {
+        "kind": "provider",
+        "providerId": "brave-search",
+        "query": "Path of Exile 2 - Return of the Ancients content"
+      },
+      "sourceId": "local-shell-20",
+      "status": "removed",
+      "title": "PoE 2 Return of the Ancients 0.5 Guide: Endgame, Ascendancies [Guide] | GAMES.GG",
+      "updatedAt": "2026-07-08T16:56:50.312Z",
+      "url": "https://games.gg/path-of-exile-2/guides/poe-2-patch-05-return-of-the-ancients-rundown/"
+    },
+    "local-shell-3": {
+      "artifacts": [],
+      "createdAt": "2026-07-08T16:55:32.580Z",
+      "issues": [
+        {
+          "actions": [],
+          "code": "removed",
+          "message": "Source removed from active readiness.",
+          "recordedAt": "2026-07-08T16:56:51.418Z"
+        }
+      ],
+      "normalizedUrl": "https://mobalytics.gg/poe-2/guides/0-5-return-of-the-ancients-content-livestream-summary",
+      "origin": {
+        "kind": "provider",
+        "providerId": "brave-search",
+        "query": "Path of Exile 2 - Return of the Ancients content"
+      },
+      "sourceId": "local-shell-3",
+      "status": "removed",
+      "title": "PoE 2 0.5 Return of the Ancients: Content Livestream Summary",
+      "updatedAt": "2026-07-08T16:56:51.418Z",
+      "url": "https://mobalytics.gg/poe-2/guides/0-5-return-of-the-ancients-content-livestream-summary"
+    },
+    "local-shell-4": {
+      "artifacts": [
+        {
+          "artifactId": "local-shell-4-content",
+          "createdAt": "2026-07-08T16:55:44.550Z",
+          "hash": "sha256:c445f80c006af20196122349c2736c36d9fe97a6b24bc4ae88c81e8d36c7a454",
+          "kind": "content",
+          "path": "sources/content/local-shell-4.md"
+        },
+        {
+          "artifactId": "local-shell-4-metadata",
+          "createdAt": "2026-07-08T16:55:44.550Z",
+          "hash": "sha256:0fe614651e2abb177ed927f08986394b4ee0e75f101beda61a425161e8eac6c2",
+          "kind": "metadata",
+          "path": "sources/metadata/local-shell-4.json"
+        }
+      ],
+      "attribution": {
+        "fetchedAt": "2026-07-08T16:55:49.589Z",
+        "origin": {
+          "kind": "provider",
+          "providerId": "brave-search",
+          "query": "Path of Exile 2 - Return of the Ancients content"
+        },
+        "originalUrl": "https://nexttier.pro/guide/poe-2-return-of-the-ancients-guide",
+        "publisher": "NextTier",
+        "resolvedUrl": "https://nexttier.pro/guide/poe-2-return-of-the-ancients-guide",
+        "title": "PoE 2 Return of the Ancients Guide – League, Atlas & Crafting"
+      },
+      "createdAt": "2026-07-08T16:55:32.580Z",
+      "issues": [],
+      "normalizedUrl": "https://nexttier.pro/guide/poe-2-return-of-the-ancients-guide",
+      "origin": {
+        "kind": "provider",
+        "providerId": "brave-search",
+        "query": "Path of Exile 2 - Return of the Ancients content"
+      },
+      "sourceId": "local-shell-4",
+      "status": "ready",
+      "title": "PoE 2 Return of the Ancients Guide – League, Atlas & Crafting",
+      "updatedAt": "2026-07-08T16:55:44.550Z",
+      "url": "https://nexttier.pro/guide/poe-2-return-of-the-ancients-guide"
+    },
+    "local-shell-5": {
+      "artifacts": [],
+      "attribution": {
+        "fetchedAt": "2026-07-08T16:55:49.671Z",
+        "origin": {
+          "kind": "provider",
+          "providerId": "brave-search",
+          "query": "Path of Exile 2 - Return of the Ancients content"
+        },
+        "originalUrl": "https://www.reddit.com/r/PathOfExile2/comments/1t9prqh/return_of_the_ancients_faq/",
+        "resolvedUrl": "https://www.reddit.com/r/PathOfExile2/comments/1t9prqh/return_of_the_ancients_faq/",
+        "title": "r/PathOfExile2 on Reddit: Return of the Ancients FAQ"
+      },
+      "createdAt": "2026-07-08T16:55:32.580Z",
+      "issues": [
+        {
+          "actions": [],
+          "code": "removed",
+          "message": "Source removed from active readiness.",
+          "recordedAt": "2026-07-08T16:56:53.269Z"
+        }
+      ],
+      "normalizedUrl": "https://www.reddit.com/r/PathOfExile2/comments/1t9prqh/return_of_the_ancients_faq/",
+      "origin": {
+        "kind": "provider",
+        "providerId": "brave-search",
+        "query": "Path of Exile 2 - Return of the Ancients content"
+      },
+      "sourceId": "local-shell-5",
+      "status": "removed",
+      "title": "r/PathOfExile2 on Reddit: Return of the Ancients FAQ",
+      "updatedAt": "2026-07-08T16:56:53.269Z",
+      "url": "https://www.reddit.com/r/PathOfExile2/comments/1t9prqh/return_of_the_ancients_faq/"
+    },
+    "local-shell-6": {
+      "artifacts": [
+        {
+          "artifactId": "local-shell-6-content",
+          "createdAt": "2026-07-08T16:55:44.550Z",
+          "hash": "sha256:38dbc447ade2403325d95484c8326598d3dbcb86cf7bd49410555b900fd39125",
+          "kind": "content",
+          "path": "sources/content/local-shell-6.md"
+        },
+        {
+          "artifactId": "local-shell-6-metadata",
+          "createdAt": "2026-07-08T16:55:44.550Z",
+          "hash": "sha256:5e392ee19f162c1bf8f3a182aa0d86993c87f82ed17f1485c491f4b837824692",
+          "kind": "metadata",
+          "path": "sources/metadata/local-shell-6.json"
+        }
+      ],
+      "attribution": {
+        "fetchedAt": "2026-07-08T16:55:49.741Z",
+        "origin": {
+          "kind": "provider",
+          "providerId": "brave-search",
+          "query": "Path of Exile 2 - Return of the Ancients content"
+        },
+        "originalUrl": "https://maxroll.gg/poe2/news/path-of-exile-2-0-5-0-return-of-the-ancients-guide-updates-more",
+        "publisher": "Maxroll",
+        "resolvedUrl": "https://maxroll.gg/poe2/news/path-of-exile-2-0-5-0-return-of-the-ancients-guide-updates-more",
+        "title": "Path of Exile 2 0.5.0 Return of the Ancients Guide Updates & More"
+      },
+      "createdAt": "2026-07-08T16:55:32.580Z",
+      "issues": [],
+      "normalizedUrl": "https://maxroll.gg/poe2/news/path-of-exile-2-0-5-0-return-of-the-ancients-guide-updates-more",
+      "origin": {
+        "kind": "provider",
+        "providerId": "brave-search",
+        "query": "Path of Exile 2 - Return of the Ancients content"
+      },
+      "sourceId": "local-shell-6",
+      "status": "ready",
+      "title": "Path of Exile 2 0.5.0 Return of the Ancients Guide Updates & More",
+      "updatedAt": "2026-07-08T16:55:44.550Z",
+      "url": "https://maxroll.gg/poe2/news/path-of-exile-2-0-5-0-return-of-the-ancients-guide-updates-more"
+    },
+    "local-shell-7": {
+      "artifacts": [],
+      "createdAt": "2026-07-08T16:55:32.580Z",
+      "issues": [
+        {
+          "actions": [],
+          "code": "removed",
+          "message": "Source removed from active readiness.",
+          "recordedAt": "2026-07-08T16:56:55.118Z"
+        }
+      ],
+      "normalizedUrl": "https://www.ign.com/articles/path-of-exile-2-reveals-return-of-the-ancients-the-final-major-update-before-10-launch-later-in-2026",
+      "origin": {
+        "kind": "provider",
+        "providerId": "brave-search",
+        "query": "Path of Exile 2 - Return of the Ancients content"
+      },
+      "sourceId": "local-shell-7",
+      "status": "removed",
+      "title": "Path of Exile 2 Reveals Return of the Ancients, the Final Major Update Before 1.0 Launch Later in 2026",
+      "updatedAt": "2026-07-08T16:56:55.118Z",
+      "url": "https://www.ign.com/articles/path-of-exile-2-reveals-return-of-the-ancients-the-final-major-update-before-10-launch-later-in-2026"
+    },
+    "local-shell-8": {
+      "artifacts": [],
+      "createdAt": "2026-07-08T16:55:32.580Z",
+      "issues": [
+        {
+          "actions": [],
+          "code": "removed",
+          "message": "Source removed from active readiness.",
+          "recordedAt": "2026-07-08T16:56:56.499Z"
+        }
+      ],
+      "normalizedUrl": "https://www.mmorpg.com/news/path-of-exile-2s-return-of-the-ancients-the-final-planned-content-update-of-early-access-goes-live-today-2000138177",
+      "origin": {
+        "kind": "provider",
+        "providerId": "brave-search",
+        "query": "Path of Exile 2 - Return of the Ancients content"
+      },
+      "sourceId": "local-shell-8",
+      "status": "removed",
+      "title": "Path of Exile 2's 'Return of the Ancients', the Final Planned Content Update Of Early Access, Goes Live Today | MMORPG.com",
+      "updatedAt": "2026-07-08T16:56:56.499Z",
+      "url": "https://www.mmorpg.com/news/path-of-exile-2s-return-of-the-ancients-the-final-planned-content-update-of-early-access-goes-live-today-2000138177"
+    },
+    "local-shell-9": {
+      "artifacts": [
+        {
+          "artifactId": "local-shell-9-content",
+          "createdAt": "2026-07-08T16:55:44.550Z",
+          "hash": "sha256:cadcfcca481a7a8e19a20afad9cfdaec16e8d7ed92eabb50850700237e4744c6",
+          "kind": "content",
+          "path": "sources/content/local-shell-9.md"
+        },
+        {
+          "artifactId": "local-shell-9-metadata",
+          "createdAt": "2026-07-08T16:55:44.550Z",
+          "hash": "sha256:ff7e730eb98ced2f99e3e86dbe02f347a04ed93f1a9a0a7a0602edd09fbd18b1",
+          "kind": "metadata",
+          "path": "sources/metadata/local-shell-9.json"
+        }
+      ],
+      "attribution": {
+        "fetchedAt": "2026-07-08T16:55:50.635Z",
+        "origin": {
+          "kind": "provider",
+          "providerId": "brave-search",
+          "query": "Path of Exile 2 - Return of the Ancients content"
+        },
+        "originalUrl": "https://www.gamespress.com/Path-of-Exile-2-Return-of-the-Ancients-Redefines-The-Endgame-Experienc",
+        "publisher": "Games Press",
+        "resolvedUrl": "https://www.gamespress.com/Path-of-Exile-2-Return-of-the-Ancients-Redefines-The-Endgame-Experienc",
+        "title": "Path of Exile 2: Return of the Ancients Redefines The Endgame Experience on May 29"
+      },
+      "createdAt": "2026-07-08T16:55:32.580Z",
+      "issues": [],
+      "normalizedUrl": "https://www.gamespress.com/Path-of-Exile-2-Return-of-the-Ancients-Redefines-The-Endgame-Experienc",
+      "origin": {
+        "kind": "provider",
+        "providerId": "brave-search",
+        "query": "Path of Exile 2 - Return of the Ancients content"
+      },
+      "sourceId": "local-shell-9",
+      "status": "ready",
+      "title": "Path of Exile 2: Return of the Ancients Redefines The Endgame Experience on May 29",
+      "updatedAt": "2026-07-08T16:55:44.550Z",
+      "url": "https://www.gamespress.com/Path-of-Exile-2-Return-of-the-Ancients-Redefines-The-Endgame-Experienc"
+    }
+  },
+  "updatedAt": "2026-07-08T16:56:56.499Z"
+}
