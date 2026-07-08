@@ -102,10 +102,15 @@ http://127.0.0.1:5173
 Backend environment overrides:
 
 ```bash
+BRAVE_SEARCH_API_KEY=...
 VIDEO_CREATOR_WORKSPACE_ROOT=/path/to/workspaces
 VIDEO_CREATOR_BACKEND_HOST=127.0.0.1
 VIDEO_CREATOR_BACKEND_PORT=5174
 ```
+
+`BRAVE_SEARCH_API_KEY` is only required for automatic Brave Search source discovery. If it is missing or blank, the Sources tab still loads and discovery returns an actionable provider configuration issue instead of a route-level `501` or generic server error.
+
+For `start.sh`, put local values in `.env`; the script loads that file before starting the backend and frontend. Use `.env.example` as the template and keep real secrets out of commits.
 
 Example:
 

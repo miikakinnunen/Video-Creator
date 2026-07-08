@@ -204,6 +204,7 @@ export function App({ apiClient }: AppProps): ReactElement {
               projectId={dashboard.project.projectId}
               stageId={state.selectedStage}
               stageData={state.stageData}
+              stageLoadFailed={state.routeError !== undefined && state.stageData === undefined}
               actionDisabled={recoveryActive}
               onActionStart={() => dispatch({ type: "stage-action-start" })}
               onActionComplete={() => void refreshStageData(dashboard.project.projectId, state.selectedStage)}
@@ -287,6 +288,7 @@ interface StageContentProps {
   readonly projectId: string;
   readonly stageId: ShellStageId;
   readonly stageData: unknown;
+  readonly stageLoadFailed: boolean;
   readonly actionDisabled: boolean;
   readonly onActionStart: () => void;
   readonly onActionComplete: () => void;
@@ -393,27 +395,113 @@ function SourcesTab({
   apiClient,
   projectId,
   stageData,
+  stageLoadFailed,
   actionDisabled,
   onActionStart,
   onActionComplete,
   onActionError,
   onRecovery
 }: StageContentProps): ReactElement {
-  const sources = readSourceSummaries(stageData);
+  const workflow = readSourceWorkflow(stageData);
+  const sources = workflow.sources;
   const [pastedSourceText, setPastedSourceText] = useState("");
   const [screenshotFilename, setScreenshotFilename] = useState("");
   const [screenshotContentType, setScreenshotContentType] = useState("image/png");
   const [screenshotSizeBytes, setScreenshotSizeBytes] = useState(0);
+  const [discoveryQuery, setDiscoveryQuery] = useState("");
+  const [manualSourceUrl, setManualSourceUrl] = useState("");
+  const [sourceOperationPending, setSourceOperationPending] = useState(false);
+  const [sourceOperationIssues, setSourceOperationIssues] = useState<readonly SourceIssueView[]>([]);
+  const sourceControlsDisabled = actionDisabled || sourceOperationPending;
+  const inlineIssues = [...workflow.issues, ...sourceOperationIssues];
+  const workflowControls = (
+    <div>
+      {sourceOperationPending ? <p role="status">Updating sources</p> : null}
+      <label htmlFor="source-discovery-query">Discovery query override</label>
+      <input
+        id="source-discovery-query"
+        value={discoveryQuery}
+        onChange={(event) => setDiscoveryQuery(event.currentTarget.value)}
+        disabled={sourceControlsDisabled}
+      />
+      <button
+        type="button"
+        disabled={sourceControlsDisabled}
+        onClick={() =>
+          void runSourceAction(() => {
+            const query = discoveryQuery.trim();
+            return apiClient.discoverSources(projectId, query.length === 0 ? {} : { query });
+          })
+        }
+      >
+        Discover sources
+      </button>
+      <label htmlFor="manual-source-url">Manual source URL</label>
+      <input
+        id="manual-source-url"
+        value={manualSourceUrl}
+        onChange={(event) => setManualSourceUrl(event.currentTarget.value)}
+        disabled={sourceControlsDisabled}
+      />
+      <button
+        type="button"
+        disabled={sourceControlsDisabled || manualSourceUrl.trim().length === 0}
+        onClick={() => void runSourceAction(() => apiClient.addManualSourceUrl(projectId, { url: manualSourceUrl.trim() }))}
+      >
+        Add source URL
+      </button>
+      <button
+        type="button"
+        disabled={sourceControlsDisabled}
+        onClick={() => void runSourceAction(() => apiClient.captureSources(projectId, {}))}
+      >
+        Capture pending sources
+      </button>
+      <button
+        type="button"
+        disabled={sourceControlsDisabled || workflow.readiness?.activeSourceIds.length === 0}
+        onClick={() => void runSourceAction(() => apiClient.approveSourceReadiness(projectId, { approver: "local-operator" }))}
+      >
+        Approve sources
+      </button>
+    </div>
+  );
   if (sources.length === 0) {
-    return <p>No source issues</p>;
+    return (
+      <div>
+        {workflowControls}
+        <SourceInlineIssues issues={inlineIssues} />
+        {workflow.readiness === undefined ? null : <p>{formatSourceReadiness(workflow.readiness)}</p>}
+        {workflow.approval === undefined ? null : <p>{formatSourceApproval(workflow.approval)}</p>}
+        {stageLoadFailed || inlineIssues.length > 0 ? null : <p>No source issues</p>}
+      </div>
+    );
   }
 
   return (
     <div>
+      {workflowControls}
+      <SourceInlineIssues issues={inlineIssues} />
+      {workflow.readiness === undefined ? null : <p>{formatSourceReadiness(workflow.readiness)}</p>}
+      {workflow.approval === undefined ? null : <p>{formatSourceApproval(workflow.approval)}</p>}
       {sources.map((source) => (
         <article key={source.sourceId}>
           <h2>{source.title ?? source.url}</h2>
           <p>{source.url}</p>
+          {source.status === undefined ? null : <p>{source.status}</p>}
+          {source.origin === undefined ? null : <SourceOriginSummary origin={source.origin} />}
+          {source.publisher === undefined ? null : <p>Publisher: {source.publisher}</p>}
+          {source.resolvedUrl === undefined ? null : <p>Resolved URL: {source.resolvedUrl}</p>}
+          {source.fetchedAt === undefined ? null : <p>Fetched at: {source.fetchedAt}</p>}
+          {source.artifacts === undefined || source.artifacts.length === 0 ? null : (
+            <ul>
+              {source.artifacts.map((artifact) => (
+                <li key={`${source.sourceId}-${artifact.kind}-${artifact.path}`}>
+                  {artifact.kind}: {artifact.path}
+                </li>
+              ))}
+            </ul>
+          )}
           {source.issues.map((issue) => (
             <section key={`${source.sourceId}-${issue.code}-${issue.recordedAt}`} aria-label={`${source.sourceId} issue`}>
               <p>{issue.message}</p>
@@ -509,21 +597,74 @@ function SourcesTab({
   );
 
   async function runSourceAction(action: () => Promise<unknown>): Promise<void> {
+    setSourceOperationPending(true);
+    setSourceOperationIssues([]);
     onActionStart();
     try {
-      await action();
+      const result = await action();
+      setSourceOperationIssues(readSourceOperationIssues(result));
       onActionComplete();
     } catch (error) {
       handleStageActionError(error, onActionError, onRecovery);
+    } finally {
+      setSourceOperationPending(false);
     }
   }
+}
+
+function SourceInlineIssues({ issues }: { readonly issues: readonly SourceIssueView[] }): ReactElement | null {
+  if (issues.length === 0) {
+    return null;
+  }
+
+  return (
+    <section aria-label="Source workflow issues">
+      {issues.map((issue) => (
+        <p key={`${issue.code}-${issue.message}-${issue.recordedAt}`}>{issue.message}</p>
+      ))}
+    </section>
+  );
+}
+
+function SourceOriginSummary({ origin }: { readonly origin: SourceOriginView }): ReactElement {
+  if (origin.kind === "manual") {
+    return <p>manual</p>;
+  }
+
+  return (
+    <div>
+      <p>Provider: {origin.providerId}</p>
+      <p>Query: {origin.query}</p>
+    </div>
+  );
 }
 
 interface SourceSummaryView {
   readonly sourceId: string;
   readonly url: string;
   readonly title?: string;
+  readonly status?: string;
+  readonly origin?: SourceOriginView;
+  readonly resolvedUrl?: string;
+  readonly publisher?: string;
+  readonly fetchedAt?: string;
+  readonly artifacts?: readonly SourceArtifactView[];
   readonly issues: readonly SourceIssueView[];
+}
+
+type SourceOriginView =
+  | {
+      readonly kind: "manual";
+    }
+  | {
+      readonly kind: "provider";
+      readonly providerId: string;
+      readonly query: string;
+    };
+
+interface SourceArtifactView {
+  readonly kind: string;
+  readonly path: string;
 }
 
 interface SourceIssueView {
@@ -533,12 +674,76 @@ interface SourceIssueView {
   readonly recordedAt: string;
 }
 
-function readSourceSummaries(value: unknown): readonly SourceSummaryView[] {
-  if (!isRecord(value) || !Array.isArray(value.sources)) {
+interface SourceWorkflowView {
+  readonly readiness?: {
+    readonly readyCount: number;
+    readonly pendingCount: number;
+    readonly issueCount: number;
+    readonly activeSourceIds: readonly string[];
+  };
+  readonly approval?: {
+    readonly status: string;
+    readonly approver?: string;
+  };
+  readonly issues: readonly SourceIssueView[];
+  readonly sources: readonly SourceSummaryView[];
+}
+
+function readSourceWorkflow(value: unknown): SourceWorkflowView {
+  if (!isRecord(value)) {
+    return { issues: [], sources: [] };
+  }
+
+  return {
+    readiness: isSourceReadinessView(value.readiness) ? value.readiness : undefined,
+    approval: isSourceApprovalView(value.approval) ? value.approval : undefined,
+    issues: Array.isArray(value.issues) ? value.issues.filter(isSourceIssueView) : [],
+    sources: Array.isArray(value.sources) ? value.sources.filter(isSourceSummaryView) : []
+  };
+}
+
+function readSourceOperationIssues(value: unknown): readonly SourceIssueView[] {
+  if (!isRecord(value) || !isRecord(value.result)) {
     return [];
   }
 
-  return value.sources.filter(isSourceSummaryView);
+  if (Array.isArray(value.result.issues)) {
+    return value.result.issues.filter(isSourceIssueView);
+  }
+  if (isSourceIssueView(value.result.issue)) {
+    return [value.result.issue];
+  }
+  if (typeof value.result.message === "string") {
+    return [
+      {
+        code: typeof value.result.status === "string" ? value.result.status : "source-operation",
+        message: value.result.message,
+        actions: [],
+        recordedAt: "source-operation"
+      }
+    ];
+  }
+
+  return [];
+}
+
+function formatSourceReadiness(readiness: SourceWorkflowView["readiness"]): string {
+  if (readiness === undefined) {
+    return "";
+  }
+
+  return `${readiness.readyCount} ready, ${readiness.pendingCount} pending, ${readiness.issueCount} issue${readiness.issueCount === 1 ? "" : "s"}`;
+}
+
+function formatSourceApproval(approval: SourceWorkflowView["approval"]): string {
+  if (approval === undefined) {
+    return "";
+  }
+  if (approval.status === "approved" && approval.approver !== undefined) {
+    return `Approved by ${approval.approver}`;
+  }
+
+  return `Approval: ${approval.status}`;
 }
 
 interface ArtifactTabProps extends StageContentProps {
@@ -1350,9 +1555,27 @@ function isSourceSummaryView(value: unknown): value is SourceSummaryView {
     typeof value.sourceId === "string" &&
     typeof value.url === "string" &&
     (value.title === undefined || typeof value.title === "string") &&
+    (value.status === undefined || typeof value.status === "string") &&
+    (value.origin === undefined || isSourceOriginView(value.origin)) &&
+    (value.resolvedUrl === undefined || typeof value.resolvedUrl === "string") &&
+    (value.publisher === undefined || typeof value.publisher === "string") &&
+    (value.fetchedAt === undefined || typeof value.fetchedAt === "string") &&
+    (value.artifacts === undefined || (Array.isArray(value.artifacts) && value.artifacts.every(isSourceArtifactView))) &&
     Array.isArray(value.issues) &&
     value.issues.every(isSourceIssueView)
   );
+}
+
+function isSourceOriginView(value: unknown): value is SourceOriginView {
+  return (
+    isRecord(value) &&
+    ((value.kind === "manual") ||
+      (value.kind === "provider" && typeof value.providerId === "string" && typeof value.query === "string"))
+  );
+}
+
+function isSourceArtifactView(value: unknown): value is SourceArtifactView {
+  return isRecord(value) && typeof value.kind === "string" && typeof value.path === "string";
 }
 
 function isSourceIssueView(value: unknown): value is SourceIssueView {
@@ -1364,6 +1587,21 @@ function isSourceIssueView(value: unknown): value is SourceIssueView {
     value.actions.every((action) => typeof action === "string") &&
     typeof value.recordedAt === "string"
   );
+}
+
+function isSourceReadinessView(value: unknown): value is NonNullable<SourceWorkflowView["readiness"]> {
+  return (
+    isRecord(value) &&
+    typeof value.readyCount === "number" &&
+    typeof value.pendingCount === "number" &&
+    typeof value.issueCount === "number" &&
+    Array.isArray(value.activeSourceIds) &&
+    value.activeSourceIds.every((sourceId) => typeof sourceId === "string")
+  );
+}
+
+function isSourceApprovalView(value: unknown): value is NonNullable<SourceWorkflowView["approval"]> {
+  return isRecord(value) && typeof value.status === "string" && (value.approver === undefined || typeof value.approver === "string");
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

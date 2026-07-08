@@ -57,6 +57,18 @@ function createApiClient(overrides: Partial<ShellApiClient> = {}): ShellApiClien
     async readSourceIssues() {
       return { status: "ready", readiness: { ready: [], failed: [] } };
     },
+    async discoverSources() {
+      throw new Error("discoverSources was not expected.");
+    },
+    async addManualSourceUrl() {
+      throw new Error("addManualSourceUrl was not expected.");
+    },
+    async captureSources() {
+      throw new Error("captureSources was not expected.");
+    },
+    async approveSourceReadiness() {
+      throw new Error("approveSourceReadiness was not expected.");
+    },
     async retrySource() {
       throw new Error("retrySource was not expected.");
     },
@@ -515,6 +527,7 @@ describe("App", () => {
     rejectSourceRead?.(new Error("source route failed"));
 
     expect((await screen.findByRole("alert")).textContent).toContain("source route failed");
+    expect(screen.queryByText("No source issues")).toBeNull();
     expect(readSourceIssues).toHaveBeenCalledWith("project-1");
   });
 
@@ -576,6 +589,331 @@ describe("App", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Retry source" }));
     await waitFor(() => expect(retrySource).toHaveBeenCalledWith("project-1", "source-1"));
+  });
+
+  it("renders an empty but available source workflow with controls", async () => {
+    render(
+      <App
+        apiClient={createApiClient({
+          async openProject() {
+            return {
+              project: {
+                projectId: "project-1",
+                folderName: "project-one",
+                title: "Project One",
+                source: { kind: "topic", value: "climate funding" },
+                updatedAt: "2026-06-30T12:01:00.000Z",
+                lastValidStage: "sources",
+                stages: []
+              },
+              selectedStage: "sources",
+              providers: { selections: {}, providers: [] },
+              readiness: []
+            };
+          },
+          async readSourceIssues() {
+            return {
+              status: "ready",
+              projectId: "project-1",
+              readiness: {
+                readyCount: 0,
+                pendingCount: 0,
+                issueCount: 0,
+                readySourceIds: [],
+                activeSourceIds: [],
+                issueBuckets: {}
+              },
+              approval: { status: "missing" },
+              sources: [],
+              issues: []
+            };
+          }
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+
+    expect(await screen.findByRole("button", { name: "Discover sources" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Add source URL" })).toBeTruthy();
+    expect(screen.getByText("0 ready, 0 pending, 0 issues")).toBeTruthy();
+    expect(screen.getByText("No source issues")).toBeTruthy();
+  });
+
+  it("renders source workflow readiness, origins, statuses, artifacts, and approval state", async () => {
+    render(
+      <App
+        apiClient={createApiClient({
+          async openProject() {
+            return {
+              project: {
+                projectId: "project-1",
+                folderName: "project-one",
+                title: "Project One",
+                source: { kind: "topic", value: "climate funding" },
+                updatedAt: "2026-06-30T12:01:00.000Z",
+                lastValidStage: "sources",
+                stages: []
+              },
+              selectedStage: "sources",
+              providers: { selections: {}, providers: [] },
+              readiness: []
+            };
+          },
+          async readSourceIssues() {
+            return {
+              status: "ready",
+              projectId: "project-1",
+              readiness: {
+                readyCount: 1,
+                pendingCount: 1,
+                issueCount: 1,
+                readySourceIds: ["source-1"],
+                activeSourceIds: ["source-1", "source-2"],
+                issueBuckets: { failed: ["source-2"] }
+              },
+              approval: {
+                status: "approved",
+                collectionHash: "sha256:source-collection",
+                approver: "local-operator",
+                approvedAt: "2026-06-30T12:10:00.000Z"
+              },
+              sources: [
+                {
+                  sourceId: "source-1",
+                  url: "https://example.com/story",
+                  title: "Example Story",
+                  status: "ready",
+                  origin: { kind: "provider", providerId: "brave-search", query: "climate funding" },
+                  resolvedUrl: "https://example.com/story?ref=search",
+                  publisher: "Example News",
+                  fetchedAt: "2026-06-30T12:05:00.000Z",
+                  artifacts: [
+                    {
+                      kind: "content",
+                      path: "sources/source-1/content.txt",
+                      hash: "sha256:content",
+                      createdAt: "2026-06-30T12:06:00.000Z"
+                    }
+                  ],
+                  issues: []
+                },
+                {
+                  sourceId: "source-2",
+                  url: "https://manual.example/report",
+                  status: "failed",
+                  origin: { kind: "manual" },
+                  artifacts: [],
+                  issues: [
+                    {
+                      code: "failed",
+                      message: "Readable text could not be captured.",
+                      actions: ["retry"],
+                      recordedAt: "2026-06-30T12:00:00.000Z"
+                    }
+                  ]
+                }
+              ],
+              issues: []
+            };
+          }
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+
+    expect(await screen.findByText("1 ready, 1 pending, 1 issue")).toBeTruthy();
+    expect(screen.getByText("Approved by local-operator")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Example Story" })).toBeTruthy();
+    expect(screen.getByText("ready")).toBeTruthy();
+    expect(screen.getByText("Provider: brave-search")).toBeTruthy();
+    expect(screen.getByText("Query: climate funding")).toBeTruthy();
+    expect(screen.getByText("Publisher: Example News")).toBeTruthy();
+    expect(screen.getByText("Resolved URL: https://example.com/story?ref=search")).toBeTruthy();
+    expect(screen.getByText("content: sources/source-1/content.txt")).toBeTruthy();
+    expect(screen.getByText("manual")).toBeTruthy();
+    expect(screen.getByText("failed")).toBeTruthy();
+  });
+
+  it("runs source discovery, manual URL intake, capture, and approval controls", async () => {
+    const workflow = {
+      status: "ready" as const,
+      projectId: "project-1",
+      readiness: {
+        readyCount: 0,
+        pendingCount: 0,
+        issueCount: 0,
+        readySourceIds: [],
+        activeSourceIds: [],
+        issueBuckets: {}
+      },
+      approval: { status: "missing" as const },
+      sources: [],
+      issues: []
+    };
+    const discoverSources = vi.fn(async () => ({ result: { status: "discovered" }, workflow }));
+    const addManualSourceUrl = vi.fn(async () => ({ result: { status: "added" }, workflow }));
+    const captureSources = vi.fn(async () => ({ result: { status: "captured" }, workflow }));
+    const approveSourceReadiness = vi.fn(async () => ({ result: { status: "approved" }, workflow }));
+
+    render(
+      <App
+        apiClient={createApiClient({
+          async openProject() {
+            return {
+              project: {
+                projectId: "project-1",
+                folderName: "project-one",
+                title: "Project One",
+                source: { kind: "topic", value: "climate funding" },
+                updatedAt: "2026-06-30T12:01:00.000Z",
+                lastValidStage: "sources",
+                stages: []
+              },
+              selectedStage: "sources",
+              providers: { selections: {}, providers: [] },
+              readiness: []
+            };
+          },
+          async readSourceIssues() {
+            return {
+              status: "ready",
+              projectId: "project-1",
+              readiness: {
+                readyCount: 1,
+                pendingCount: 1,
+                issueCount: 0,
+                readySourceIds: ["source-1"],
+                activeSourceIds: ["source-1", "source-2"],
+                issueBuckets: {}
+              },
+              approval: { status: "missing" },
+              sources: [
+                {
+                  sourceId: "source-1",
+                  url: "https://example.com/story",
+                  title: "Example Story",
+                  status: "ready",
+                  origin: { kind: "manual" },
+                  artifacts: [],
+                  issues: []
+                }
+              ],
+              issues: []
+            };
+          },
+          discoverSources,
+          addManualSourceUrl,
+          captureSources,
+          approveSourceReadiness
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+
+    fireEvent.change(await screen.findByLabelText("Discovery query override"), { target: { value: "renewable funding" } });
+    fireEvent.click(screen.getByRole("button", { name: "Discover sources" }));
+    await waitFor(() => expect(discoverSources).toHaveBeenCalledWith("project-1", { query: "renewable funding" }));
+
+    fireEvent.change(screen.getByLabelText("Manual source URL"), { target: { value: "https://manual.example/report" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add source URL" }));
+    await waitFor(() => expect(addManualSourceUrl).toHaveBeenCalledWith("project-1", { url: "https://manual.example/report" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Capture pending sources" }));
+    await waitFor(() => expect(captureSources).toHaveBeenCalledWith("project-1", {}));
+
+    fireEvent.click(screen.getByRole("button", { name: "Approve sources" }));
+    await waitFor(() =>
+      expect(approveSourceReadiness).toHaveBeenCalledWith("project-1", {
+        approver: "local-operator"
+      })
+    );
+  });
+
+  it("renders provider and validation issues from source operations inline", async () => {
+    const workflow = {
+      status: "ready" as const,
+      projectId: "project-1",
+      readiness: {
+        readyCount: 0,
+        pendingCount: 0,
+        issueCount: 0,
+        readySourceIds: [],
+        activeSourceIds: [],
+        issueBuckets: {}
+      },
+      approval: { status: "missing" as const },
+      sources: [],
+      issues: []
+    };
+    const discoverSources = vi.fn(async () => ({
+      result: {
+        status: "provider-invalid",
+        providerId: "brave-search",
+        issues: [
+          {
+            code: "failed",
+            message: "Missing required provider setting BRAVE_SEARCH_API_KEY. Set BRAVE_SEARCH_API_KEY before discovery.",
+            actions: ["retry"],
+            recordedAt: "2026-06-30T12:00:00.000Z"
+          }
+        ]
+      },
+      workflow
+    }));
+    const addManualSourceUrl = vi.fn(async () => ({
+      result: {
+        status: "invalid-url",
+        issue: {
+          code: "failed",
+          message: "Manual URL not-a-url is malformed or unsupported.",
+          actions: ["retry"],
+          recordedAt: "2026-06-30T12:00:00.000Z"
+        }
+      },
+      workflow
+    }));
+
+    render(
+      <App
+        apiClient={createApiClient({
+          async openProject() {
+            return {
+              project: {
+                projectId: "project-1",
+                folderName: "project-one",
+                title: "Project One",
+                source: { kind: "topic", value: "climate funding" },
+                updatedAt: "2026-06-30T12:01:00.000Z",
+                lastValidStage: "sources",
+                stages: []
+              },
+              selectedStage: "sources",
+              providers: { selections: {}, providers: [] },
+              readiness: []
+            };
+          },
+          async readSourceIssues() {
+            return workflow;
+          },
+          discoverSources,
+          addManualSourceUrl
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Discover sources" }));
+
+    expect(await screen.findByText("Missing required provider setting BRAVE_SEARCH_API_KEY. Set BRAVE_SEARCH_API_KEY before discovery.")).toBeTruthy();
+    expect(screen.queryByText("No source issues")).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("Manual source URL"), { target: { value: "not-a-url" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add source URL" }));
+
+    expect(await screen.findByText("Manual URL not-a-url is malformed or unsupported.")).toBeTruthy();
   });
 
   it("requires an explicit recovery choice before source actions run", async () => {
@@ -1088,7 +1426,9 @@ describe("App", () => {
     );
 
     fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Start render" }));
+    const startRenderButton = (await screen.findByRole("button", { name: "Start render" })) as HTMLButtonElement;
+    await waitFor(() => expect(startRenderButton.disabled).toBe(false));
+    fireEvent.click(startRenderButton);
 
     await waitFor(() => expect(startRender).toHaveBeenCalledWith("project-1"));
   });

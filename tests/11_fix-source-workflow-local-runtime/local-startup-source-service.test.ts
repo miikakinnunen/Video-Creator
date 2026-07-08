@@ -41,6 +41,45 @@ describe("local source workflow startup", () => {
     }
   });
 
+  it("returns missing Brave Search configuration from local startup without calling discovery fetch", async () => {
+    const workspace = await createTempWorkspace();
+    try {
+      const dependencies = createLocalShellServerDependencies({
+        workspaceRoot: workspace.rootPath,
+        environment: {},
+        createId: () => "local-source-project",
+        now: () => "2026-07-07T16:45:00.000Z",
+        fetch: async () => {
+          throw new Error("Brave Search fetch should not run without BRAVE_SEARCH_API_KEY");
+        }
+      });
+      const project = await dependencies.workspace.createProject?.({
+        source: {
+          kind: "topic",
+          value: "local runtime source workflow"
+        }
+      });
+      if (project === undefined) {
+        throw new Error("expected startup workspace dependency to support project creation");
+      }
+
+      await expect(dependencies.sources?.discoverSources?.({ projectId: project.projectId })).resolves.toEqual({
+        status: "provider-invalid",
+        providerId: "brave-search",
+        issues: [
+          {
+            code: "failed",
+            message: "Missing required provider setting BRAVE_SEARCH_API_KEY.",
+            actions: ["retry"],
+            recordedAt: "2026-07-07T16:45:00.000Z"
+          }
+        ]
+      });
+    } finally {
+      await workspace.cleanup();
+    }
+  });
+
   it("captures a manually added source through startup runtime adapters without a screenshotter", async () => {
     const workspace = await createTempWorkspace();
     try {

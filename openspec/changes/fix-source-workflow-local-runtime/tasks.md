@@ -27,8 +27,8 @@ Why not an even split:
 | ID | Project ID | Obligation | Source | Needed by | Required closure | Verification | Status |
 |---|---|---|---|---|---|---|---|
 | ICL-1 | PIL-1 | Implement and wire real local source discovery/fetch/extraction adapters | proposal.md, design.md, source-discovery-capture spec | — | Adapter modules are constructed by `startLocalShellServer` and source capture can run without test doubles | `npm test -- tests/11_fix-source-workflow-local-runtime/source-runtime-adapters.test.ts tests/11_fix-source-workflow-local-runtime/local-startup-source-service.test.ts`; `npm test` | Closed |
-| ICL-2 | PIL-2 | Expose complete source workflow through backend routes and frontend controls instead of `501` | issue 3, local-frontend-backend-shell spec | — | Source read, discover, manual URL, capture, approve, and recovery controls are route-backed and refresh workflow state | Backend route tests passed in `npm test`; frontend workflow tests and headed/equivalent Sources tab smoke still pending | In progress |
-| ICL-3 | PIL-3 | Handle and document the `BRAVE_SEARCH_API_KEY` dependency for local automatic discovery | provider-configuration spec, external dependency audit | — | Missing key produces actionable provider-invalid UI guidance and setup docs explain how to configure it | Backend provider-invalid route coverage passed in `npm test`; frontend display and documentation review still pending | In progress |
+| ICL-2 | PIL-2 | Expose complete source workflow through backend routes and frontend controls instead of `501` | issue 3, local-frontend-backend-shell spec | — | Source read, discover, manual URL, capture, approve, and recovery controls are route-backed and refresh workflow state | `npm test` (280 tests); `npm run build`; runtime smoke via equivalent package scripts: `GET /sources/issues` returned 200, browser network showed source read/discover 200 and Sources tab controls rendered | Closed |
+| ICL-3 | PIL-3 | Handle and document the `BRAVE_SEARCH_API_KEY` dependency for local automatic discovery | provider-configuration spec, external dependency audit | — | Missing key produces actionable provider-invalid UI guidance and setup docs explain how to configure it | `npm test` (280 tests); `npm run build`; `.env.example`/`REAMDE.md` document `BRAVE_SEARCH_API_KEY`; browser smoke showed inline missing-key issue with blank `.env` | Closed |
 
 <!-- END-INTEGRATION-CLOSURE-LEDGER -->
 
@@ -76,16 +76,16 @@ Why not an even split:
 
 ## 3. Frontend Source Workflow
 
-- [ ] 3.1 Extend `src/frontend/api-client.ts` with typed methods for discover, manual URL intake, capture, and readiness approval.
-- [ ] 3.2 Replace `SourcesTab` issue-only parsing with source workflow state parsing for readiness counts, approval status, provider/manual origins, source statuses, artifacts, and issue actions.
-- [ ] 3.3 Add Sources tab controls for query override, Discover sources, manual URL input, Add source URL, Capture pending sources, and Approve sources with disabled/loading state that matches existing stage action patterns.
-- [ ] 3.4 Render provider/configuration issues and source operation validation issues inline, and ensure "No source issues" is not rendered when loading source state failed.
-- [ ] 3.5 Preserve existing retry, remove, paste-text, upload-screenshot, and continue-with-warning controls against the new source row model.
+- [x] 3.1 Extend `src/frontend/api-client.ts` with typed methods for discover, manual URL intake, capture, and readiness approval.
+- [x] 3.2 Replace `SourcesTab` issue-only parsing with source workflow state parsing for readiness counts, approval status, provider/manual origins, source statuses, artifacts, and issue actions.
+- [x] 3.3 Add Sources tab controls for query override, Discover sources, manual URL input, Add source URL, Capture pending sources, and Approve sources with disabled/loading state that matches existing stage action patterns.
+- [x] 3.4 Render provider/configuration issues and source operation validation issues inline, and ensure "No source issues" is not rendered when loading source state failed.
+- [x] 3.5 Preserve existing retry, remove, paste-text, upload-screenshot, and continue-with-warning controls against the new source row model.
 
 ## 4. Validation And Runtime Smoke
 
-- [ ] 4.1 Add adapter-level tests for Brave response parsing, missing provider configuration propagation, fetch failure, extraction failure, and successful extraction.
-- [ ] 4.2 Add frontend workflow tests for empty source state, provider-invalid discovery, manual URL add, capture, approval, and source load failure display.
-- [ ] 4.3 Add or update developer setup documentation or env example coverage for `BRAVE_SEARCH_API_KEY` and the expected missing-key behavior in local source discovery.
-- [ ] 4.4 Run focused backend/source/frontend tests and fix any contract drift.
-- [ ] 4.5 Run the local app through `start.sh` or the equivalent package script and verify the Sources tab no longer returns `501`; when `BRAVE_SEARCH_API_KEY` is absent, verify the UI shows an actionable provider configuration issue.
+- [x] 4.1 Add adapter-level tests for Brave response parsing, missing provider configuration propagation, fetch failure, extraction failure, and successful extraction.
+- [x] 4.2 Add frontend workflow tests for empty source state, provider-invalid discovery, manual URL add, capture, approval, and source load failure display.
+- [x] 4.3 Add or update developer setup documentation or env example coverage for `BRAVE_SEARCH_API_KEY` and the expected missing-key behavior in local source discovery.
+- [x] 4.4 Run focused backend/source/frontend tests and fix any contract drift.
+- [x] 4.5 Run the local app through `start.sh` or the equivalent package script and verify the Sources tab no longer returns `501`; when `BRAVE_SEARCH_API_KEY` is absent, verify the UI shows an actionable provider configuration issue.

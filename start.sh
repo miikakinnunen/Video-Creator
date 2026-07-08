@@ -12,6 +12,13 @@ FRONTEND_LOG="$STATE_DIR/frontend.log"
 
 mkdir -p "$STATE_DIR"
 
+if [[ -f "$ROOT_DIR/.env" ]]; then
+  set -a
+  # shellcheck source=/dev/null
+  source "$ROOT_DIR/.env"
+  set +a
+fi
+
 is_running() {
   local pid_file="$1"
   [[ -f "$pid_file" ]] && kill -0 "$(cat "$pid_file")" 2>/dev/null

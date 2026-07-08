@@ -4,9 +4,17 @@
  * but it does not read project files or implement workflow domain decisions.
  */
 import type {
+  AddManualSourceUrlRequestBody,
+  AddManualSourceUrlResponseDto,
   ApproveStageRequestBody,
+  ApproveSourceReadinessRequestBody,
+  ApproveSourceReadinessResponseDto,
+  CaptureSourcesRequestBody,
+  CaptureSourcesResponseDto,
   ChooseRecoveryRequestBody,
   CreateShellProjectRequestBody,
+  DiscoverSourcesRequestBody,
+  DiscoverSourcesResponseDto,
   EditArtifactRequestBody,
   EditStageNoteRequestBody,
   ImportArtifactRequestBody,
@@ -84,6 +92,17 @@ export interface ShellApiClient {
   readReadiness(projectId: string): Promise<unknown>;
   /** Reads source issue cards for the Sources tab. */
   readSourceIssues(projectId: string): Promise<ShellSourceIssuesResponse>;
+  /** Discovers candidate sources from the configured discovery provider. */
+  discoverSources(projectId: string, body: DiscoverSourcesRequestBody): Promise<DiscoverSourcesResponseDto>;
+  /** Adds one operator-supplied URL to the source workflow. */
+  addManualSourceUrl(projectId: string, body: AddManualSourceUrlRequestBody): Promise<AddManualSourceUrlResponseDto>;
+  /** Captures pending or selected source records. */
+  captureSources(projectId: string, body: CaptureSourcesRequestBody): Promise<CaptureSourcesResponseDto>;
+  /** Approves the current source set for downstream stages. */
+  approveSourceReadiness(
+    projectId: string,
+    body: ApproveSourceReadinessRequestBody
+  ): Promise<ApproveSourceReadinessResponseDto>;
   /** Retries one source issue. */
   retrySource(projectId: string, sourceId: string): Promise<ShellActionResponse>;
   /** Removes one source from active workflow state. */
@@ -162,6 +181,14 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
     readProviders: () => request(fetchImpl, baseUrl, "/api/providers"),
     readReadiness: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/readiness`),
     readSourceIssues: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/sources/issues`),
+    discoverSources: (projectId, body) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/sources/discover`, { method: "POST", body }),
+    addManualSourceUrl: (projectId, body) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/sources/manual-url`, { method: "POST", body }),
+    captureSources: (projectId, body) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/sources/capture`, { method: "POST", body }),
+    approveSourceReadiness: (projectId, body) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/sources/approve-readiness`, { method: "POST", body }),
     retrySource: (projectId, sourceId) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/sources/${encodeURIComponent(sourceId)}/retry`, {
         method: "POST"
