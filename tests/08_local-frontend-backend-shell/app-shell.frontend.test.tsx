@@ -636,7 +636,7 @@ describe("App", () => {
 
     expect(await screen.findByRole("button", { name: "Discover sources" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Add source URL" })).toBeTruthy();
-    expect(screen.getByText("0 ready, 0 pending, 0 issues")).toBeTruthy();
+    expect(await screen.findByText("0 ready, 0 pending, 0 issues")).toBeTruthy();
     expect(screen.getByText("No source issues")).toBeTruthy();
   });
 
@@ -1140,8 +1140,8 @@ describe("App", () => {
   it("renders artifact fields validation import and stage note controls", async () => {
     const editArtifact = vi.fn(async () => ({ status: "edited" }));
     const importArtifacts = vi.fn(async () => ({
-      status: "invalid",
-      issues: [{ code: "invalid-json", message: "Artifact JSON is invalid." }]
+      status: "imported",
+      version: { version: 7, hash: "hash-7" }
     }));
     const editStageNote = vi.fn(async () => ({ status: "updated" }));
 
@@ -1202,8 +1202,18 @@ describe("App", () => {
 
     fireEvent.change(screen.getByLabelText("Import artifact JSON"), { target: { value: "{bad json" } });
     fireEvent.click(screen.getByRole("button", { name: "Import artifacts" }));
-    await waitFor(() => expect(importArtifacts).toHaveBeenCalled());
+    expect(importArtifacts).not.toHaveBeenCalled();
     expect(await screen.findByText("Artifact JSON is invalid.")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Import artifact JSON"), { target: { value: "{\"schemaVersion\":1}" } });
+    fireEvent.click(screen.getByRole("button", { name: "Import artifacts" }));
+    await waitFor(() =>
+      expect(importArtifacts).toHaveBeenCalledWith("project-1", {
+        source: "manual-json",
+        artifactSet: { schemaVersion: 1 }
+      })
+    );
+    expect(await screen.findByText("Artifacts imported. Active version: 7.")).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText("Stage note"), { target: { value: "Needs a tighter ending." } });
     fireEvent.click(screen.getByRole("button", { name: "Save stage note" }));

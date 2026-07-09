@@ -65,7 +65,7 @@ Add CSS for the project list container and row layout in `src/frontend/styles.cs
 
 ## Issue 3: Sources Tab Returns 501 In Local Startup
 
-Status: Unsolved
+Status: Solved - Source are now wired and works correctly
 
 Description:
 After creating or reopening a project, the Sources tab attempts to call `/api/projects/:projectId/sources/issues`. The backend returns `501` with:

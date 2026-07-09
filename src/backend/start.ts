@@ -19,6 +19,7 @@ import {
   createReadableSourceExtractor,
   createRuntimeSourceFetcher
 } from "../sources/runtime-adapters.js";
+import { hashSourceCollection } from "../sources/source-collection.js";
 import { createWorkspaceService } from "../workspace/workspace-service.js";
 import { createLocalShellServer } from "./server.js";
 import type { LocalShellServerDependencies } from "./server.js";
@@ -81,12 +82,36 @@ export function createLocalShellServerDependencies(
     workspace,
     sourceCollectionReader: {
       async read(input) {
+        const sourceCollection = await sources.ensureSourceCollection(input);
+        if (sourceCollection.status === "not-found") {
+          return {
+            status: "not-found",
+            projectId: input.projectId
+          };
+        }
+        if (sourceCollection.status === "invalid") {
+          return {
+            status: "invalid",
+            issues: sourceCollection.issues
+          };
+        }
+        if (sourceCollection.status !== "ready") {
+          return {
+            status: "invalid",
+            issues: [`source collection could not be read: ${sourceCollection.status}`]
+          };
+        }
+
+        const collectionHash = hashSourceCollection(sourceCollection.collection);
+        const sourceRecords = Object.values(sourceCollection.collection.sources);
         return {
           status: "read",
-          sourceIds: [],
-          sourceRecords: [],
-          sourceCollectionHash: input.projectId,
-          approvedSourceCollectionHash: input.projectId
+          sourceIds: sourceRecords.map((source) => source.sourceId),
+          sourceRecords,
+          sourceCollectionHash: collectionHash,
+          ...(sourceCollection.collection.approval?.status === "approved"
+            ? { approvedSourceCollectionHash: sourceCollection.collection.approval.collectionHash }
+            : {})
         };
       }
     },

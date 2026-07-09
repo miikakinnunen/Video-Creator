@@ -766,6 +766,7 @@ function ArtifactTab({
   const [importPayload, setImportPayload] = useState("");
   const [stageNote, setStageNote] = useState("");
   const [importIssues, setImportIssues] = useState<readonly ValidationIssueView[]>([]);
+  const [importStatus, setImportStatus] = useState<string | undefined>();
 
   if (artifact === undefined) {
     return (
@@ -773,7 +774,8 @@ function ArtifactTab({
         <ArtifactImportControls
           importPayload={importPayload}
           importIssues={importIssues}
-          onPayloadChange={setImportPayload}
+          importStatus={importStatus}
+          onPayloadChange={handleImportPayloadChange}
           onImport={() => void runImport()}
           disabled={actionDisabled}
         />
@@ -812,7 +814,8 @@ function ArtifactTab({
       <ArtifactImportControls
         importPayload={importPayload}
         importIssues={importIssues}
-        onPayloadChange={setImportPayload}
+        importStatus={importStatus}
+        onPayloadChange={handleImportPayloadChange}
         onImport={() => void runImport()}
         disabled={actionDisabled}
       />
@@ -847,12 +850,28 @@ function ArtifactTab({
   async function runImport(): Promise<void> {
     onActionStart();
     try {
-      const result = await apiClient.importArtifacts(projectId, { source: "manual-json", artifactSet: importPayload });
-      setImportIssues(readValidationIssues(result));
+      setImportStatus(undefined);
+      const parsedArtifactSet = JSON.parse(importPayload) as unknown;
+      const result = await apiClient.importArtifacts(projectId, { source: "manual-json", artifactSet: parsedArtifactSet });
+      const validationIssues = readValidationIssues(result);
+      setImportIssues(validationIssues);
+      setImportStatus(validationIssues.length > 0 ? undefined : readImportStatusMessage(result));
       onActionComplete();
     } catch (error) {
+      if (error instanceof SyntaxError) {
+        setImportIssues([{ code: "invalid-json", message: "Artifact JSON is invalid." }]);
+        setImportStatus(undefined);
+        onActionComplete();
+        return;
+      }
       handleStageActionError(error, onActionError, onRecovery);
     }
+  }
+
+  function handleImportPayloadChange(value: string): void {
+    setImportPayload(value);
+    setImportIssues([]);
+    setImportStatus(undefined);
   }
 
   async function runStageNoteSave(): Promise<void> {
@@ -894,12 +913,20 @@ function ArtifactTab({
 interface ArtifactImportControlsProps {
   readonly importPayload: string;
   readonly importIssues: readonly ValidationIssueView[];
+  readonly importStatus?: string;
   readonly onPayloadChange: (value: string) => void;
   readonly onImport: () => void;
   readonly disabled: boolean;
 }
 
-function ArtifactImportControls({ importPayload, importIssues, onPayloadChange, onImport, disabled }: ArtifactImportControlsProps): ReactElement {
+function ArtifactImportControls({
+  importPayload,
+  importIssues,
+  importStatus,
+  onPayloadChange,
+  onImport,
+  disabled
+}: ArtifactImportControlsProps): ReactElement {
   return (
     <section aria-label="Artifact import">
       <label htmlFor="artifact-import-json">Import artifact JSON</label>
@@ -907,6 +934,7 @@ function ArtifactImportControls({ importPayload, importIssues, onPayloadChange, 
       <button type="button" disabled={disabled} onClick={onImport}>
         Import artifacts
       </button>
+      {importStatus === undefined ? null : <p>{importStatus}</p>}
       {importIssues.map((issue) => (
         <p key={`${issue.code}-${issue.message}`}>{issue.message}</p>
       ))}
@@ -1029,6 +1057,23 @@ function readValidationIssues(value: unknown): readonly ValidationIssueView[] {
   }
 
   return value.issues.filter(isValidationIssueView);
+}
+
+function readImportStatusMessage(value: unknown): string {
+  if (!isRecord(value) || value.status !== "imported") {
+    return "Import completed.";
+  }
+
+  const version = isRecord(value.version) && typeof value.version.version === "number" ? value.version.version : undefined;
+  if (version !== undefined) {
+    return `Artifacts imported. Active version: ${version}.`;
+  }
+
+  if (isRecord(value.artifactSet) && isRecord(value.artifactSet.version) && typeof value.artifactSet.version.version === "number") {
+    return `Artifacts imported. Active version: ${value.artifactSet.version.version}.`;
+  }
+
+  return "Artifacts imported.";
 }
 
 function readApprovalSummaries(value: unknown): readonly ApprovalSummaryView[] {

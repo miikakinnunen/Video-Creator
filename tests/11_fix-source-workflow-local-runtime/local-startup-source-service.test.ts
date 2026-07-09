@@ -80,6 +80,49 @@ describe("local source workflow startup", () => {
     }
   });
 
+  it("wires artifact source validation to the real startup source collection", async () => {
+    const workspace = await createTempWorkspace();
+    try {
+      const dependencies = createLocalShellServerDependencies({
+        workspaceRoot: workspace.rootPath,
+        createId: (() => {
+          const ids = ["local-source-project", "source-startup-artifact"];
+          return () => ids.shift() ?? "artifact-startup";
+        })(),
+        now: () => "2026-07-07T16:45:00.000Z"
+      });
+      const project = await dependencies.workspace.createProject?.({
+        source: {
+          kind: "topic",
+          value: "startup artifact source wiring"
+        }
+      });
+      if (project === undefined) {
+        throw new Error("expected startup workspace dependency to support project creation");
+      }
+
+      await dependencies.sources?.addManualUrl?.({
+        projectId: project.projectId,
+        url: "https://example.com/artifact-source"
+      });
+
+      if (dependencies.artifacts?.dependencies === undefined) {
+        throw new Error("expected startup artifacts dependency to expose source collection reader");
+      }
+      const sourceState = await dependencies.artifacts?.dependencies.sourceCollectionReader.read({ projectId: project.projectId });
+
+      expect(sourceState).toEqual(
+        expect.objectContaining({
+          status: "read",
+          sourceIds: ["local-source-project"],
+          sourceCollectionHash: expect.stringMatching(/^sha256:/)
+        })
+      );
+    } finally {
+      await workspace.cleanup();
+    }
+  });
+
   it("captures a manually added source through startup runtime adapters without a screenshotter", async () => {
     const workspace = await createTempWorkspace();
     try {

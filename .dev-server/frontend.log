@@ -3,6 +3,8 @@
 > vite --config vite.config.ts
 
 
-  VITE v7.3.6  ready in 112 ms
+  VITE v7.3.6  ready in 89 ms
 
   ➜  Local:   http://127.0.0.1:5173/
+11:10:52 AM [vite] (client) hmr update /App.tsx
+11:10:59 AM [vite] (client) hmr update /App.tsx

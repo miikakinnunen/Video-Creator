@@ -226,6 +226,44 @@ describe("research script storyboard artifact import", () => {
       await workspace.cleanup();
     }
   });
+
+  it("returns validation issues instead of throwing when a manual import supplies a non-object payload", async () => {
+    const workspace = await createTempWorkspace();
+    try {
+      const workspaceService = createWorkspaceService({
+        workspaceRoot: workspace.rootPath,
+        idGenerator: () => "project-artifact-invalid-payload",
+        now: () => "2026-06-30T11:00:00.000Z"
+      });
+      const project = await workspaceService.createProject({
+        source: {
+          kind: "topic",
+          value: "Invalid artifact import project"
+        }
+      });
+      const service = createResearchScriptStoryboardArtifactService(
+        createDependencies({
+          workspace: workspaceService
+        })
+      );
+
+      const result = await service.importArtifactSet({
+        projectId: project.projectId,
+        artifactSet: "{\"schemaVersion\":1}" as never
+      });
+
+      expect(result.status).toBe("invalid");
+      if (result.status !== "invalid") {
+        throw new Error("expected artifact import to be rejected");
+      }
+      expect(result.issues).toContainEqual({
+        code: "malformed-field",
+        message: "artifact set must be an object"
+      });
+    } finally {
+      await workspace.cleanup();
+    }
+  });
 });
 
 function createDependencies(

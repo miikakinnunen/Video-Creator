@@ -515,7 +515,7 @@ async function importArtifactSet(
     };
   }
 
-  const previousValidVersion = (await readActiveVersion(workspace)) ?? input.artifactSet.versionHistory.find((version) => version.active);
+  const previousValidVersion = (await readActiveVersion(workspace)) ?? readActiveVersionFromCandidate(input.artifactSet);
   const previousActiveArtifactSet = await readActiveArtifactSetForApprovalChanges(workspace);
   const validation = validateArtifactSet(input.artifactSet, {
     knownSourceIds: sourceState.sourceIds,
@@ -953,6 +953,35 @@ function applyArtifactEdit(
 
 function cloneArtifactSet(artifactSet: ResearchScriptStoryboardArtifactSet): ResearchScriptStoryboardArtifactSet {
   return JSON.parse(JSON.stringify(artifactSet)) as ResearchScriptStoryboardArtifactSet;
+}
+
+function readActiveVersionFromCandidate(value: unknown): ArtifactSetVersion | undefined {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    return undefined;
+  }
+
+  const versionHistory = (value as { readonly versionHistory?: unknown }).versionHistory;
+  if (!Array.isArray(versionHistory)) {
+    return undefined;
+  }
+
+  return versionHistory.find((version): version is ArtifactSetVersion => isArtifactSetVersion(version) && version.active);
+}
+
+function isArtifactSetVersion(value: unknown): value is ArtifactSetVersion {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    return false;
+  }
+
+  const candidate = value as Partial<ArtifactSetVersion>;
+  return (
+    typeof candidate.version === "number" &&
+    typeof candidate.hash === "string" &&
+    typeof candidate.createdAt === "string" &&
+    typeof candidate.updatedAt === "string" &&
+    typeof candidate.artifactRef === "string" &&
+    typeof candidate.active === "boolean"
+  );
 }
 
 async function readActiveVersion(workspace: ArtifactWorkspace): Promise<ArtifactSetVersion | undefined> {

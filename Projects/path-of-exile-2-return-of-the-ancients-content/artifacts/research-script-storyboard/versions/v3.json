@@ -1,0 +1,632 @@
+{
+  "createdAt": "2026-07-09T07:37:35.000Z",
+  "projectId": "6c366483-1251-446e-be40-80c7788c9978",
+  "researchBrief": {
+    "metadata": {
+      "artifactId": "research-brief",
+      "createdAt": "2026-07-09T07:37:35.000Z",
+      "kind": "research_brief",
+      "schemaVersion": 1,
+      "title": "Research Brief",
+      "updatedAt": "2026-07-09T07:37:35.000Z"
+    },
+    "openQuestions": [
+      "The official expansion page is present in source-list.json as local-shell-11 but is marked removed and has no local content artifact. A direct check of https://pathofexile2.com/ancients returned a JavaScript-required page in this environment, so it should be captured manually if the final video needs direct official-page sourcing.",
+      "source-list.json still marks local-shell-13 and local-shell-17 as ready with artifacts, but their content and metadata files are absent from the project folder. They were not used for evidence.",
+      "Some secondary/community sources give precise numeric details that are not all repeated by the stronger press-release source. The script avoids relying on those granular numbers unless corroborated by stronger local evidence."
+    ],
+    "summaries": [
+      {
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-9.md",
+            "excerpt": "launching May 29; five new storylines; 15 formidable new bosses",
+            "sourceId": "local-shell-9"
+          }
+        ],
+        "summaryId": "summary-1",
+        "text": "The captured press-release source says Return of the Ancients launches May 29, 2026 and introduces five new storylines, fifteen new bosses, four Pinnacle encounters, two new Ascendancy classes, expanded crafting, and a redesigned Atlas Tree."
+      },
+      {
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-9.md",
+            "excerpt": "Ezomyte Runesmithing; Runic Ward; powered by Runic Ward instead of mana",
+            "sourceId": "local-shell-9"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-12.md",
+            "excerpt": "Runeforging; Runic Ward; consume Runic Ward instead of Mana",
+            "sourceId": "local-shell-12"
+          }
+        ],
+        "summaryId": "summary-2",
+        "text": "The Runes of Aldur league centers on Ezomyte Remnants, rune choices, empowered undead encounters, Verisium, Runic Ward, and class-agnostic skills that spend Runic Ward instead of mana."
+      },
+      {
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-9.md",
+            "excerpt": "Atlas has been transformed into a fully explorable endgame world",
+            "sourceId": "local-shell-9"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-12.md",
+            "excerpt": "Completing the first Tower causes a gigantic Fortress to erupt",
+            "sourceId": "local-shell-12"
+          }
+        ],
+        "summaryId": "summary-3",
+        "text": "The endgame overhaul turns the Atlas into a more directed space: a Fortress appears after early tower progression, bosses and mechanics gain questlines, and first-time Pinnacle access is less dependent on random key drops."
+      },
+      {
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-12.md",
+            "excerpt": "Expedition, Abyss, Delirium, Breach and Ritual all have gotten changes",
+            "sourceId": "local-shell-12"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-15.md",
+            "excerpt": "Breach, Delirium, Expedition, and Ritual rework",
+            "sourceId": "local-shell-15"
+          }
+        ],
+        "summaryId": "summary-4",
+        "text": "The update reworks familiar endgame mechanics such as Delirium, Breach, Ritual, Expedition, and Abyss into more explicit questlines with new progression systems, bosses, and rewards."
+      },
+      {
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-9.md",
+            "excerpt": "Spirit Walker; Martial Artist; Stag, Owl, and Bear",
+            "sourceId": "local-shell-9"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-6.md",
+            "excerpt": "Spirit Walker and Martial Artist Ascendancies",
+            "sourceId": "local-shell-6"
+          }
+        ],
+        "summaryId": "summary-5",
+        "text": "Two new Ascendancies broaden build identity: Spirit Walker for the Huntress, built around animal spirits and beast taming, and Martial Artist for the Monk, built around illusions, bells, runic tattoos, and unarmed combat."
+      }
+    ],
+    "thesis": "Return of the Ancients is framed by the surviving sources as Path of Exile 2's endgame reset: a May 29, 2026 content update that adds the Runes of Aldur league while rebuilding Atlas progression, league questlines, crafting, and build options before the game's full one-point-oh release.",
+    "topic": "Path of Exile 2: Return of the Ancients"
+  },
+  "reviewFlags": [
+    {
+      "artifactKind": "research_brief",
+      "blocking": false,
+      "flagId": "flag-1",
+      "kind": "unsupported_claim",
+      "message": "Official expansion page local-shell-11 is in source-list.json but removed and uncaptured. Capture it manually if the final video needs direct official sourcing rather than press-release and secondary coverage.",
+      "path": "openQuestions.0",
+      "resolution": {
+        "status": "unresolved"
+      }
+    },
+    {
+      "artifactKind": "script",
+      "blocking": false,
+      "claimId": "claim-7",
+      "flagId": "flag-2",
+      "kind": "fake_certainty",
+      "message": "Granular mechanics should remain caveated until official patch notes or the official expansion page are captured locally.",
+      "path": "sections.4.text",
+      "resolution": {
+        "status": "unresolved"
+      }
+    },
+    {
+      "artifactKind": "source_claims_map",
+      "blocking": false,
+      "flagId": "flag-3",
+      "kind": "ungrounded_claim",
+      "message": "source-list.json references ready artifacts for local-shell-13 and local-shell-17, but their files are absent from content and metadata directories. They were intentionally not cited.",
+      "path": "claims",
+      "resolution": {
+        "status": "accepted_risk"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "script": {
+    "metadata": {
+      "artifactId": "script",
+      "createdAt": "2026-07-09T07:37:35.000Z",
+      "kind": "script",
+      "schemaVersion": 1,
+      "title": "Explainer Script",
+      "updatedAt": "2026-07-09T07:37:35.000Z"
+    },
+    "notes": [
+      "Default brief used: informed gaming audience, five-to-ten minute factual explainer, neutral analytical tone.",
+      "Do not use screenshots or excerpts from the commercial shop modules inside local-shell-4; only the article body is suitable."
+    ],
+    "sections": [
+      {
+        "claimIds": [
+          "claim-1",
+          "claim-2"
+        ],
+        "kind": "hook",
+        "text": "Path of Exile 2's Return of the Ancients is not just another pile of new monsters and loot. The surviving sources frame it as a reset of the game's early-access endgame: the Atlas gets rebuilt, old league mechanics get questlines, and the new Runes of Aldur league turns crafting into a risk-reward fight. The big question is simple: does this update make the endgame feel like a directed journey instead of a confusing sprawl?"
+      },
+      {
+        "claimIds": [
+          "claim-1",
+          "claim-8"
+        ],
+        "kind": "context",
+        "text": "The update is version zero-point-five-point-zero, called Return of the Ancients. The strongest local source, a Games Press release, says it launches on May twenty-ninth, twenty twenty-six, for PC, Steam, PlayStation, Xbox, and the Epic Games Store. It describes more than fifty hours of new endgame content, five new storylines, fifteen new bosses, four Pinnacle encounters, a redesigned Atlas Tree, two new Ascendancies, and a first Path of Exile 2 challenge system. Secondary sources repeat the same broad framing: this is one of the largest early-access updates and a bridge toward one-point-oh."
+      },
+      {
+        "claimIds": [
+          "claim-2",
+          "claim-3",
+          "claim-4"
+        ],
+        "kind": "timeline",
+        "text": "The sources put the reveal on May seventh, twenty twenty-six, followed by launch on May twenty-ninth. The update's new league is Runes of Aldur. Players meet Farrow, interact with Ezomyte Remnants, choose runes that shape rewards, and then fight undead empowered by those choices. Verisium and Runic Ward sit at the center of the new crafting and combat layer: armour can gain Runic Ward, and new Kalguuran skills can spend Runic Ward instead of mana. In the endgame, early Atlas progression leads to a Precursor Fortress, while familiar systems such as Delirium, Breach, Ritual, Expedition, and Abyss get more explicit questlines, bosses, progression trees, or crafting systems."
+      },
+      {
+        "claimIds": [
+          "claim-4",
+          "claim-5",
+          "claim-6"
+        ],
+        "kind": "why_it_matters",
+        "text": "For players, the concrete stake is direction and build agency. The captured sources say first-time boss access is less tied to random key drops, Atlas points come from clearer progression, and Masters of the Atlas let players customize maps before running them. On the build side, Runic Ward skills have no traditional class or weapon requirements, while Spirit Walker and Martial Artist add new identities for Huntress and Monk. That means the update is trying to solve two problems at once: where to go in the endgame, and how many new ways there are to build a character once you get there."
+      },
+      {
+        "claimIds": [
+          "claim-7"
+        ],
+        "kind": "competing_interpretations",
+        "text": "There is one important caveat. The strongest local evidence is a press-release-style source, and several supporting details come from Maxroll, wiki, CBR, and guide-style pages. Those sources agree on the broad shape of the update, but the more granular claims, like exact node counts, specific item behavior, or late-game boss routes, should be treated as guide coverage rather than direct official sourcing unless the official page or patch notes are captured. Also, one captured guide page contains obvious boosting-shop and affiliate modules; those commercial sections should not influence the edit."
+      },
+      {
+        "claimIds": [
+          "claim-1",
+          "claim-2",
+          "claim-3",
+          "claim-4",
+          "claim-5",
+          "claim-6",
+          "claim-7"
+        ],
+        "kind": "grounded_conclusion",
+        "text": "Based on the usable local sources, Return of the Ancients can be presented responsibly as a major early-access endgame overhaul for Path of Exile 2, not merely a seasonal content drop. The safe conclusion is that it adds the Runes of Aldur league, introduces new crafting and Runic Ward systems, restructures Atlas progression around questlines and the Fortress, reworks several league mechanics, and adds the Spirit Walker and Martial Artist Ascendancies. The final video should keep its confidence strongest on those repeated, well-supported points, while flagging exact mechanical numbers for official-source review."
+      }
+    ]
+  },
+  "sourceClaimsMap": {
+    "claims": [
+      {
+        "claimId": "claim-1",
+        "important": true,
+        "notes": "local-shell-9 is a Games Press release-style source and is treated as the strongest local evidence. local-shell-15 is a community wiki corroboration.",
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-9.md",
+            "excerpt": "launching May 29 PDT",
+            "sourceId": "local-shell-9"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-15.md",
+            "excerpt": "Release version 0.5.0 Release date 2026-05-29",
+            "sourceId": "local-shell-15"
+          }
+        ],
+        "text": "Return of the Ancients is version 0.5.0, launching May 29, 2026, and is framed as a major early-access update for Path of Exile 2."
+      },
+      {
+        "claimId": "claim-2",
+        "important": true,
+        "notes": "Supported by press-release-style source and Maxroll guide coverage.",
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-9.md",
+            "excerpt": "new league introduces Ezomyte Runesmithing",
+            "sourceId": "local-shell-9"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-12.md",
+            "excerpt": "players find Ezomyte Remnants guarded by monsters",
+            "sourceId": "local-shell-12"
+          }
+        ],
+        "text": "The update adds the Runes of Aldur league, based on Ezomyte Remnants, rune choices, empowered undead, and reward crafting."
+      },
+      {
+        "claimId": "claim-3",
+        "important": true,
+        "notes": "Mechanic details beyond this broad framing should be checked against official patch notes before final lock.",
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-9.md",
+            "excerpt": "Verisium; Runic Ward; powered by Runic Ward instead of mana",
+            "sourceId": "local-shell-9"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-6.md",
+            "excerpt": "Runeforging; Runic Ward; no Attribute or Weapon requirements",
+            "sourceId": "local-shell-6"
+          }
+        ],
+        "text": "Verisium, Runic Ward, Runeforging, and Kalguuran skills form a new defensive and build-crafting layer."
+      },
+      {
+        "claimId": "claim-4",
+        "important": true,
+        "notes": "Broad point is strongly corroborated. Exact routes and boss names vary in secondary coverage and should be reviewed if used in detail.",
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-9.md",
+            "excerpt": "fully explorable endgame world; every boss...reachable via a dedicated questline",
+            "sourceId": "local-shell-9"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-12.md",
+            "excerpt": "new Questlines; fix existing problems of feeling aimless",
+            "sourceId": "local-shell-12"
+          }
+        ],
+        "text": "The Atlas and endgame are being restructured around a Fortress, clearer objectives, questlines, passive point progression, and less random first-time boss access."
+      },
+      {
+        "claimId": "claim-5",
+        "important": true,
+        "notes": "Mostly secondary/community evidence; sufficient for high-level script framing, not for exhaustive mechanics.",
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-12.md",
+            "excerpt": "Expedition, Abyss, Delirium, Breach and Ritual all have gotten changes",
+            "sourceId": "local-shell-12"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-15.md",
+            "excerpt": "Breach, Delirium, Expedition, and Ritual rework",
+            "sourceId": "local-shell-15"
+          }
+        ],
+        "text": "Existing endgame mechanics such as Delirium, Breach, Ritual, Expedition, and Abyss are described as getting questlines, reworks, bosses, and new rewards or crafting systems."
+      },
+      {
+        "claimId": "claim-6",
+        "important": true,
+        "notes": "Strongly supported at the headline level.",
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-9.md",
+            "excerpt": "Spirit Walker; Martial Artist",
+            "sourceId": "local-shell-9"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-6.md",
+            "excerpt": "Spiritwalker Ascendancy for the Huntress; Monk's Martial Artist Ascendancy",
+            "sourceId": "local-shell-6"
+          }
+        ],
+        "text": "The update adds two Ascendancies: Spirit Walker for Huntress and Martial Artist for Monk."
+      },
+      {
+        "claimId": "claim-7",
+        "important": true,
+        "notes": "This is an editorial/source-quality claim based on inspecting local source types and commercial page content.",
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-12.md",
+            "excerpt": "reveal summary from Maxroll",
+            "sourceId": "local-shell-12"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-15.md",
+            "excerpt": "From Path of Exile 2 Wiki",
+            "sourceId": "local-shell-15"
+          }
+        ],
+        "text": "The strongest safe video should avoid overconfident granular mechanics because several details are backed by secondary guides, wikis, or pages containing commercial modules rather than directly captured official patch notes."
+      },
+      {
+        "claimId": "claim-8",
+        "important": true,
+        "notes": "Strongly supported locally, but phrased as positioning because future release plans can change.",
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-9.md",
+            "excerpt": "final major content update before the full 1.0 release",
+            "sourceId": "local-shell-9"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-15.md",
+            "excerpt": "fourth and final Early Access expansion",
+            "sourceId": "local-shell-15"
+          }
+        ],
+        "text": "The update is positioned as the final major Early Access expansion before Path of Exile 2's full one-point-oh release."
+      }
+    ],
+    "metadata": {
+      "artifactId": "source-claims-map",
+      "createdAt": "2026-07-09T07:37:35.000Z",
+      "kind": "source_claims_map",
+      "schemaVersion": 1,
+      "title": "Source Claims Map",
+      "updatedAt": "2026-07-09T07:37:35.000Z"
+    }
+  },
+  "sourceCollectionHash": "sha256:ae6ec41979d63d7c1302bfda33382f5e764fccb7e934980b9b6c893fc477117d",
+  "storyboard": {
+    "metadata": {
+      "artifactId": "storyboard",
+      "createdAt": "2026-07-09T07:37:35.000Z",
+      "kind": "storyboard",
+      "schemaVersion": 1,
+      "title": "Storyboard",
+      "updatedAt": "2026-07-09T07:37:35.000Z"
+    },
+    "scenes": [
+      {
+        "endSeconds": 26,
+        "narration": "Path of Exile 2's Return of the Ancients is not just another pile of monsters and loot. The surviving sources frame it as a reset of the early-access endgame.",
+        "notes": "Corresponds to script section: hook.",
+        "onScreenText": "Return of the Ancients: Endgame Reset",
+        "order": 1,
+        "sceneId": "scene-1",
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-9.md",
+            "excerpt": "transforms the endgame and reshapes its very foundations",
+            "sourceId": "local-shell-9"
+          }
+        ],
+        "startSeconds": 0,
+        "visualDescription": "Cold open title card over a locally generated dark stone fortress texture, with a simple Atlas-node line drawing animating outward from the center. Avoid official art unless separately cleared."
+      },
+      {
+        "endSeconds": 54,
+        "narration": "The update is version zero-point-five-point-zero. The local press-release source says it launches May twenty-ninth, twenty twenty-six, after a May seventh reveal.",
+        "notes": "Corresponds to script section: context.",
+        "onScreenText": "Reveal: May 7, 2026 | Launch: May 29, 2026",
+        "order": 2,
+        "sceneId": "scene-2",
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-9.md",
+            "excerpt": "7 May 2026; launching May 29 PDT",
+            "sourceId": "local-shell-9"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-15.md",
+            "excerpt": "announced by Grinding Gear Games on May 7, 2026",
+            "sourceId": "local-shell-15"
+          }
+        ],
+        "startSeconds": 26,
+        "visualDescription": "Timeline strip with May 7 reveal and May 29 launch markers. Add platform labels as small chips: PC, Steam, PlayStation, Xbox, Epic Games Store."
+      },
+      {
+        "endSeconds": 86,
+        "narration": "The headline scope is broad: five new storylines, fifteen bosses, four Pinnacle encounters, a redesigned Atlas Tree, two Ascendancies, and a first challenge system.",
+        "notes": "Corresponds to script section: context.",
+        "onScreenText": "The Scope: Storylines, Bosses, Atlas, Ascendancies",
+        "order": 3,
+        "sceneId": "scene-3",
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-9.md",
+            "excerpt": "five new storylines; 15 formidable new bosses; four towering Pinnacles",
+            "sourceId": "local-shell-9"
+          }
+        ],
+        "startSeconds": 54,
+        "visualDescription": "Information card stack: five storylines, fifteen bosses, four Pinnacles, redesigned Atlas Tree, two Ascendancies. Use neutral icons and cite the source page screenshot area if captured visually."
+      },
+      {
+        "endSeconds": 121,
+        "narration": "The new league is Runes of Aldur. Players choose rune combinations at Ezomyte Remnants, shape the reward, and then fight enemies empowered by those same choices.",
+        "notes": "Corresponds to script section: timeline.",
+        "onScreenText": "Runes of Aldur: Craft, Then Survive",
+        "order": 4,
+        "sceneId": "scene-4",
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-9.md",
+            "excerpt": "Remnant contains a combination of pre-existing and player-selected symbols",
+            "sourceId": "local-shell-9"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-12.md",
+            "excerpt": "resurrects them empowered with buffs tied to your choice",
+            "sourceId": "local-shell-12"
+          }
+        ],
+        "startSeconds": 86,
+        "visualDescription": "Diagram of an Ezomyte Remnant with rune slots. Show a reward icon on one side and empowered undead wave icons on the other to explain risk versus reward."
+      },
+      {
+        "endSeconds": 151,
+        "narration": "Verisium and Runic Ward add a new defensive and skill layer. Sources describe Runic Ward as an extra buffer, and Kalguuran skills can spend it instead of mana.",
+        "notes": "Corresponds to script section: timeline.",
+        "onScreenText": "Runic Ward: A New Resource Layer",
+        "order": 5,
+        "sceneId": "scene-5",
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-9.md",
+            "excerpt": "Runic Ward; secondary life pool",
+            "sourceId": "local-shell-9"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-6.md",
+            "excerpt": "consume Runic Ward instead of Mana",
+            "sourceId": "local-shell-6"
+          }
+        ],
+        "startSeconds": 121,
+        "visualDescription": "Simple layered health meter: Life, then Runic Ward. Animate a skill icon drawing from Runic Ward instead of mana."
+      },
+      {
+        "endSeconds": 186,
+        "narration": "The endgame change starts with structure. After early Atlas progression, sources describe a Precursor Fortress rising on the Atlas, with objectives, bosses, and passive points tied to exploration.",
+        "notes": "Corresponds to script section: timeline.",
+        "onScreenText": "Atlas Progression Becomes a Route",
+        "order": 6,
+        "sceneId": "scene-6",
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-9.md",
+            "excerpt": "Atlas has been transformed into a fully explorable endgame world",
+            "sourceId": "local-shell-9"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-12.md",
+            "excerpt": "first Tower causes a gigantic Fortress to erupt",
+            "sourceId": "local-shell-12"
+          }
+        ],
+        "startSeconds": 151,
+        "visualDescription": "Atlas map abstraction: a tower node triggers fortress walls rising around map nodes. Keep it schematic and source-grounded rather than using game footage by default."
+      },
+      {
+        "endSeconds": 219,
+        "narration": "Familiar mechanics are not just returning. Delirium, Breach, Ritual, Expedition, and Abyss are described as getting questlines, progression systems, bosses, or new crafting rewards.",
+        "notes": "Corresponds to script section: timeline.",
+        "onScreenText": "Old Mechanics, New Questlines",
+        "order": 7,
+        "sceneId": "scene-7",
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-12.md",
+            "excerpt": "first encounter each mechanic in a special Questline",
+            "sourceId": "local-shell-12"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-15.md",
+            "excerpt": "Breach, Delirium, Expedition, and Ritual rework",
+            "sourceId": "local-shell-15"
+          }
+        ],
+        "startSeconds": 186,
+        "visualDescription": "Split-screen grid of league mechanic labels: Delirium, Breach, Ritual, Expedition, Abyss. Each tile gets a questline arrow, boss icon, and reward/crafting icon."
+      },
+      {
+        "endSeconds": 249,
+        "narration": "Masters of the Atlas add another layer of endgame choice. The sources describe Doryani, Hilda, and Jado as map modifiers with progression trees and swappable bonuses.",
+        "notes": "Corresponds to script section: why_it_matters.",
+        "onScreenText": "Masters of the Atlas",
+        "order": 8,
+        "sceneId": "scene-8",
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-9.md",
+            "excerpt": "Masters of the Atlas introduces Ascendancy-style progression",
+            "sourceId": "local-shell-9"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-12.md",
+            "excerpt": "adds 3 new Atlas Masters",
+            "sourceId": "local-shell-12"
+          }
+        ],
+        "startSeconds": 219,
+        "visualDescription": "Atlas Masters interface mockup with three selectable columns: Doryani, Hilda, Jado. Show one active at a time and a map launch button."
+      },
+      {
+        "endSeconds": 282,
+        "narration": "For characters, the update adds Spirit Walker for Huntress and Martial Artist for Monk. One leans into animal spirits and beast taming; the other into illusions, bells, tattoos, and unarmed combat.",
+        "notes": "Corresponds to script section: why_it_matters.",
+        "onScreenText": "New Ascendancies: Spirit Walker and Martial Artist",
+        "order": 9,
+        "sceneId": "scene-9",
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-9.md",
+            "excerpt": "Spirit Walker; Martial Artist",
+            "sourceId": "local-shell-9"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-6.md",
+            "excerpt": "2 new ascendancies coming to Path of Exile 2",
+            "sourceId": "local-shell-6"
+          }
+        ],
+        "startSeconds": 249,
+        "visualDescription": "Two character silhouette cards. Spirit Walker card has stag, owl, and bear symbols. Martial Artist card has mirror image, bell, and stone fist symbols."
+      },
+      {
+        "endSeconds": 315,
+        "narration": "There is a sourcing caveat. Broad claims are well aligned, but exact mechanical details mostly come from guide and wiki coverage unless the official page or patch notes are captured locally.",
+        "notes": "Corresponds to script section: competing_interpretations.",
+        "onScreenText": "Caveat: Capture Official Sources Before Lock",
+        "order": 10,
+        "sceneId": "scene-10",
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-12.md",
+            "excerpt": "reveal summary, not primary patch notes",
+            "sourceId": "local-shell-12"
+          }
+        ],
+        "startSeconds": 282,
+        "visualDescription": "Reviewer caution overlay: source tier ladder from press release to editorial to community guide. Highlight missing official local capture and the skipped commercial sections."
+      },
+      {
+        "endSeconds": 352,
+        "narration": "So the responsible framing is this: Return of the Ancients is a major endgame overhaul, built around directed Atlas progression, Runes of Aldur crafting, reworked league mechanics, and two new Ascendancies.",
+        "notes": "Corresponds to script section: grounded_conclusion.",
+        "onScreenText": "Responsible Takeaway",
+        "order": 11,
+        "sceneId": "scene-11",
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-9.md",
+            "excerpt": "redesigned Atlas Tree; Runes of Aldur; two new Ascendancy classes",
+            "sourceId": "local-shell-9"
+          }
+        ],
+        "startSeconds": 315,
+        "visualDescription": "Three-column recap: Directed Endgame, Risk-Reward Crafting, New Build Identities. Use checkmarks only for strongly sourced categories."
+      },
+      {
+        "endSeconds": 372,
+        "narration": "The final edit should stay strongest on the repeated, source-backed points, and treat exact numbers and late-game routes as items for official-source review.",
+        "notes": "Corresponds to script section: grounded_conclusion.",
+        "onScreenText": "Next Review: Official Source Capture",
+        "order": 12,
+        "sceneId": "scene-12",
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-9.md",
+            "excerpt": "press-release source used as backbone",
+            "sourceId": "local-shell-9"
+          }
+        ],
+        "startSeconds": 352,
+        "visualDescription": "End card with source stack thumbnails represented as neutral document cards. Add a small note: official source capture recommended."
+      }
+    ]
+  },
+  "updatedAt": "2026-07-09T08:09:02.329Z",
+  "version": {
+    "active": true,
+    "artifactRef": "artifacts/research-script-storyboard/active.json",
+    "createdAt": "2026-07-09T08:09:02.329Z",
+    "hash": "sha256:964ab570e9b01767a0e94e0f828a786a6fde0b20cf4916c25bb5790d36b31560",
+    "updatedAt": "2026-07-09T08:09:02.329Z",
+    "version": 3
+  },
+  "versionHistory": [
+    {
+      "active": true,
+      "artifactRef": "artifacts/research-script-storyboard/active.json",
+      "createdAt": "2026-07-09T08:09:02.329Z",
+      "hash": "sha256:964ab570e9b01767a0e94e0f828a786a6fde0b20cf4916c25bb5790d36b31560",
+      "updatedAt": "2026-07-09T08:09:02.329Z",
+      "version": 3
+    }
+  ]
+}
