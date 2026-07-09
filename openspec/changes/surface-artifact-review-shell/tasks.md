@@ -1,0 +1,89 @@
+<!-- PHASE-PLAN sections=5 tasks=24 -->
+### Phase Plan
+> Generated at proposal time. Confirm before starting apply.
+> Re-run propose to regenerate if tasks change significantly.
+
+Phase 1 — Artifact Review Backend Read Model (Sections 1–2 · medium · 10 tasks)
+  · Section 1: Backend Artifact Review Read Model (6 tasks, medium)
+  · Section 2: Approval And Handoff Composition (4 tasks, medium)
+
+Phase 2 — Frontend Review And Narration UX (Sections 3–5 · medium · 14 tasks)
+  · Section 3: Frontend Artifact Review Visibility (6 tasks, medium)
+  · Section 4: Narration Preview Blocked-State UX (4 tasks, medium)
+  · Section 5: Verification (4 tasks, light)
+
+Boundary reasoning:
+- Phase 1 → Phase 2: Moderate cohesion. The frontend and narration work consume the backend shell read-model decisions, so the backend adapter and approval composition form the clean handoff point.
+
+Why not an even split:
+- Splitting after Section 2 keeps the domain-to-shell adapter coherent before the browser consumes it; moving narration earlier would mix two route families before the artifact review contract is stable.
+<!-- END-PHASE-PLAN -->
+
+<!-- INTEGRATION-CLOSURE-LEDGER -->
+### Integration Closure Ledger
+> Maintained by apply runs. Project ledger: `planning/integration-ledger.md`.
+> Track this change's runtime wiring, external dependencies, configuration
+> obligations, and links to project-level PIL records.
+
+#### ICL-1: Artifact review route adapts active artifact sets into shell-visible review state
+
+Status: Open
+Project row: PIL-4
+Source: Proposal/design/specs for `surface-artifact-review-shell`
+Needed by: Browser review and approval of imported Research Brief, Script, and Storyboard artifacts
+Required closure:
+- Implement and verify the active artifact shell read model containing artifact summaries, approval summaries, and handoff summaries.
+Verification:
+- Backend route tests and frontend workflow tests show imported artifact content visible and approvable from Research Brief, Script, and Storyboard tabs.
+
+#### ICL-2: Narration preview reads surface blocked workflow state without transport failure
+
+Status: Open
+Project row: PIL-5
+Source: Proposal/design/specs for `surface-artifact-review-shell`
+Needed by: Operator progression from approved Script to narration generation
+Required closure:
+- Implement and verify HTTP 200 blocked preview payloads for expected narration preview read states while preserving HTTP 409 for blocked mutating narration operations.
+Verification:
+- Backend route tests and frontend workflow tests show missing narration audio rendered inside the Narration/Subtitles tab without a Shell API failure.
+
+<!-- END-INTEGRATION-CLOSURE-LEDGER -->
+
+## 1. Backend Artifact Review Read Model
+
+- [ ] 1.1 Add backend route coverage proving `GET /api/projects/:projectId/artifacts/active` returns `artifacts`, `approvals`, and `handoffs` for a valid active artifact set.
+- [ ] 1.2 Create a shell artifact review adapter that converts `loadActiveArtifactSet` results into Research Brief, Script, and Storyboard `ShellArtifactSummaryDto` entries.
+- [ ] 1.3 Map research brief summaries to editable `research_summary` fields with stable labels and edit paths accepted by the artifact service.
+- [ ] 1.4 Map script sections to editable `script_section_text` fields for all required explainer sections.
+- [ ] 1.5 Map storyboard scenes to editable `storyboard_scene_field` fields for supported scene text fields.
+- [ ] 1.6 Include artifact version/hash metadata and stage-specific validation/review issues in each artifact summary.
+
+## 2. Approval And Handoff Composition
+
+- [ ] 2.1 Add backend route coverage proving ready imported artifacts expose approval summaries that allow Research Brief, Script, and Storyboard approval.
+- [ ] 2.2 Compose approval reads for `research_brief`, `script`, and `storyboard` into the active artifact read model.
+- [ ] 2.3 Compute `canApprove` from artifact readiness plus current approval state so missing/stale approvals can be recorded from review tabs.
+- [ ] 2.4 Preserve existing handoff summary behavior in the active artifact read model, including missing/pending states.
+
+## 3. Frontend Artifact Review Visibility
+
+- [ ] 3.1 Add frontend smoke coverage proving imported artifact content is visible on Research Brief, Script, and Storyboard tabs after active artifact state loads.
+- [ ] 3.2 Render research brief summary editors from backend `editableFields`.
+- [ ] 3.3 Render script section editors from backend `editableFields`.
+- [ ] 3.4 Render storyboard scene field editors from backend `editableFields`.
+- [ ] 3.5 Keep successful import feedback visible while refreshed artifact review state loads.
+- [ ] 3.6 Verify inline edits still call the existing artifact edit route with the stage, path, kind, and value supplied by the read model.
+
+## 4. Narration Preview Blocked-State UX
+
+- [ ] 4.1 Add backend route coverage proving `GET /api/projects/:projectId/narration/preview` returns HTTP 200 with a blocked payload for missing audio preview state.
+- [ ] 4.2 Keep mutating narration routes returning blocked operations as HTTP 409.
+- [ ] 4.3 Add frontend smoke coverage proving the Narration/Subtitles tab renders missing-audio preview guidance inside the tab instead of a shell API failure.
+- [ ] 4.4 Verify narration generation still remains blocked without current script approval and surfaces the existing missing-approval guidance.
+
+## 5. Verification
+
+- [ ] 5.1 Run focused backend shell route tests for artifact review and narration preview.
+- [ ] 5.2 Run focused frontend shell workflow tests for artifact review tabs and narration blocked preview.
+- [ ] 5.3 Run `npm run build`.
+- [ ] 5.4 Run the combined local shell test suite or document any unrelated failures.

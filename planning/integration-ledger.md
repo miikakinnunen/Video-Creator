@@ -38,3 +38,23 @@ Verification:
 - `npm test` (280 tests)
 - `npm run build`
 - `.env.example`/`REAMDE.md` document `BRAVE_SEARCH_API_KEY`; browser smoke showed inline missing-key issue with blank `.env`.
+
+## PIL-4: Artifact review route must adapt active artifact sets into shell-visible review state
+
+Status: Open
+Introduced by: surface-artifact-review-shell
+Needed by: Browser review and approval of imported Research Brief, Script, and Storyboard artifacts
+Required closure:
+- Convert `GET /api/projects/:projectId/artifacts/active` from raw artifact-service output into the shell read model containing artifact summaries, approval summaries, and handoff summaries.
+Verification:
+- Backend route tests and frontend workflow tests show imported artifact content visible and approvable from Research Brief, Script, and Storyboard tabs.
+
+## PIL-5: Narration preview reads must surface blocked workflow state without transport failure
+
+Status: Open
+Introduced by: surface-artifact-review-shell
+Needed by: Operator progression from approved Script to narration generation
+Required closure:
+- Return missing-audio or unavailable-script preview state as a readable narration preview payload while keeping mutating blocked narration operations guarded.
+Verification:
+- Backend route tests and frontend workflow tests show missing narration audio rendered inside the Narration/Subtitles tab without a Shell API failure.
