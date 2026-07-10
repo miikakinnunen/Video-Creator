@@ -1,0 +1,8 @@
+{
+  "providerId": "local-tts",
+  "segmentId": "script-competing-interpretations",
+  "order": 5,
+  "text": "There is one important caveat. The strongest local evidence is a press-release-style source, and several supporting details come from Maxroll, wiki, CBR, and guide-style pages. Those sources agree on the broad shape of the update, but the more granular claims, like exact node counts, specific item behavior, or late-game boss routes, should be treated as guide coverage rather than direct official sourcing unless the official page or patch notes are captured. Also, one captured guide page contains obvious boosting-shop and affiliate modules; those commercial sections should not influence the edit.",
+  "durationSeconds": 13.38,
+  "timingQuality": "estimated"
+}

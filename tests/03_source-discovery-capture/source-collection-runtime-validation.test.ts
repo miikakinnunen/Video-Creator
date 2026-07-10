@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   hashSourceCollection,
+  hashSourceCollectionContent,
   serializeSourceCollection,
   validateSourceCollection
 } from "../../src/sources/source-collection.js";
@@ -42,6 +43,17 @@ describe("source collection runtime validation", () => {
     });
     expect(serializeSourceCollection(collection)).toContain('"source-1"');
     expect(hashSourceCollection(collection)).toMatch(/^sha256:/);
+    expect(
+      hashSourceCollectionContent({
+        ...collection,
+        approval: {
+          status: "approved",
+          collectionHash: "sha256:approved-snapshot",
+          approver: "operator",
+          approvedAt: "2026-06-26T12:30:00.000Z"
+        }
+      })
+    ).toBe(hashSourceCollectionContent(collection));
     expect(
       validateSourceCollection({
         ...collection,

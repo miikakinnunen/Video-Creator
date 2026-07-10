@@ -87,6 +87,19 @@ export function hashSourceCollection(collection: SourceCollection): string {
   return hashText(serializeSourceCollection(collection));
 }
 
+/**
+ * Computes the stable content snapshot hash used by source approvals and
+ * downstream artifacts. Approval metadata is excluded so recording or
+ * refreshing an approval cannot change the content snapshot being approved.
+ *
+ * @param collection - Source collection whose content snapshot should be hashed.
+ * @returns Hash string prefixed with the hash algorithm.
+ */
+export function hashSourceCollectionContent(collection: SourceCollection): string {
+  const { approval, ...collectionWithoutApproval } = collection;
+  return hashSourceCollection(collectionWithoutApproval);
+}
+
 function invalid(
   reason: SourceCollectionValidationFailure["reason"],
   issues: readonly string[]

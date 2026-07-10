@@ -19,7 +19,7 @@ import {
   createReadableSourceExtractor,
   createRuntimeSourceFetcher
 } from "../sources/runtime-adapters.js";
-import { hashSourceCollection } from "../sources/source-collection.js";
+import { hashSourceCollectionContent } from "../sources/source-collection.js";
 import { createWorkspaceService } from "../workspace/workspace-service.js";
 import { createLocalShellServer } from "./server.js";
 import type { LocalShellServerDependencies } from "./server.js";
@@ -102,7 +102,7 @@ export function createLocalShellServerDependencies(
           };
         }
 
-        const collectionHash = hashSourceCollection(sourceCollection.collection);
+        const collectionHash = hashSourceCollectionContent(sourceCollection.collection);
         const sourceRecords = Object.values(sourceCollection.collection.sources);
         return {
           status: "read",

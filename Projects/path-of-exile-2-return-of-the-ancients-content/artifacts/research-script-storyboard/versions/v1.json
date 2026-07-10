@@ -610,22 +610,22 @@
       }
     ]
   },
-  "updatedAt": "2026-07-09T08:08:44.925Z",
+  "updatedAt": "2026-07-10T06:20:54.587Z",
   "version": {
     "active": true,
     "artifactRef": "artifacts/research-script-storyboard/active.json",
-    "createdAt": "2026-07-09T08:08:44.925Z",
+    "createdAt": "2026-07-10T06:20:54.587Z",
     "hash": "sha256:964ab570e9b01767a0e94e0f828a786a6fde0b20cf4916c25bb5790d36b31560",
-    "updatedAt": "2026-07-09T08:08:44.925Z",
+    "updatedAt": "2026-07-10T06:20:54.587Z",
     "version": 1
   },
   "versionHistory": [
     {
       "active": true,
       "artifactRef": "artifacts/research-script-storyboard/active.json",
-      "createdAt": "2026-07-09T08:08:44.925Z",
+      "createdAt": "2026-07-10T06:20:54.587Z",
       "hash": "sha256:964ab570e9b01767a0e94e0f828a786a6fde0b20cf4916c25bb5790d36b31560",
-      "updatedAt": "2026-07-09T08:08:44.925Z",
+      "updatedAt": "2026-07-10T06:20:54.587Z",
       "version": 1
     }
   ]

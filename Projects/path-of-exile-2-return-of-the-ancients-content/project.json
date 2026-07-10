@@ -1,15 +1,133 @@
 {
-  "approvals": {},
+  "approvals": {
+    "local-shell-1": {
+      "approvalId": "local-shell-1",
+      "approvedAt": "2026-07-10T07:03:10.935Z",
+      "approver": "local-operator",
+      "artifactHash": "sha256:8b634c0e945d1caf58239040abaf4a044db3fdf6b4461314185a81334a092baf",
+      "artifactId": "research-brief",
+      "artifactVersion": 2,
+      "stageId": "research_brief"
+    },
+    "local-shell-2": {
+      "approvalId": "local-shell-2",
+      "approvedAt": "2026-07-10T07:03:46.551Z",
+      "approver": "local-operator",
+      "artifactHash": "sha256:e6a866b4eeb08a3d5c57a6eea72f07fa0d539b199c28f02a32060f167a5be468",
+      "artifactId": "script",
+      "artifactVersion": 2,
+      "stageId": "script"
+    },
+    "local-shell-3": {
+      "approvalId": "local-shell-3",
+      "approvedAt": "2026-07-10T07:03:53.778Z",
+      "approver": "local-operator",
+      "artifactHash": "sha256:99e6097475685737b84ba7e1da7415763118066dd5e7c2ebb9c1a034433dfc59",
+      "artifactId": "storyboard",
+      "artifactVersion": 2,
+      "stageId": "storyboard"
+    }
+  },
   "artifacts": {
+    "narration-audio-script-competing-interpretations": {
+      "artifactId": "narration-audio-script-competing-interpretations",
+      "createdAt": "2026-07-10T07:04:03.067Z",
+      "hash": "sha256:c0dcdaffd21a4a53a0717e8cd7d436484855a263d126bde6f6419aad03e2c18a",
+      "path": "artifacts/narration/audio/script-competing-interpretations.local-tts.json",
+      "stageId": "narration_subtitles",
+      "type": "narration-audio",
+      "updatedAt": "2026-07-10T13:30:44.868Z",
+      "version": 6
+    },
+    "narration-audio-script-context": {
+      "artifactId": "narration-audio-script-context",
+      "createdAt": "2026-07-10T07:04:03.065Z",
+      "hash": "sha256:f07f3e0eea1b3b6dd43988534a9282cb1d2dacfa6ce359b7ab6a0cf6734d1b67",
+      "path": "artifacts/narration/audio/script-context.local-tts.json",
+      "stageId": "narration_subtitles",
+      "type": "narration-audio",
+      "updatedAt": "2026-07-10T13:30:44.865Z",
+      "version": 6
+    },
+    "narration-audio-script-grounded-conclusion": {
+      "artifactId": "narration-audio-script-grounded-conclusion",
+      "createdAt": "2026-07-10T07:04:03.068Z",
+      "hash": "sha256:39fd87bbb042a6dbc014010e203cd837d1e94e7fca5135fa8bfba4b69f1fb9e2",
+      "path": "artifacts/narration/audio/script-grounded-conclusion.local-tts.json",
+      "stageId": "narration_subtitles",
+      "type": "narration-audio",
+      "updatedAt": "2026-07-10T13:30:44.869Z",
+      "version": 6
+    },
+    "narration-audio-script-hook": {
+      "artifactId": "narration-audio-script-hook",
+      "createdAt": "2026-07-10T07:04:03.065Z",
+      "hash": "sha256:ddb5dc56f5942818d337ccd17e990678a53d11697902889c6e9a9eb67ad08cbd",
+      "path": "artifacts/narration/audio/script-hook.local-tts.json",
+      "stageId": "narration_subtitles",
+      "type": "narration-audio",
+      "updatedAt": "2026-07-10T13:30:44.864Z",
+      "version": 6
+    },
+    "narration-audio-script-timeline": {
+      "artifactId": "narration-audio-script-timeline",
+      "createdAt": "2026-07-10T07:04:03.066Z",
+      "hash": "sha256:de70f3e5766d4a1f83df94806c9fdee90f742657680bb2d6cebb1d5965a6086d",
+      "path": "artifacts/narration/audio/script-timeline.local-tts.json",
+      "stageId": "narration_subtitles",
+      "type": "narration-audio",
+      "updatedAt": "2026-07-10T13:30:44.866Z",
+      "version": 6
+    },
+    "narration-audio-script-why-it-matters": {
+      "artifactId": "narration-audio-script-why-it-matters",
+      "createdAt": "2026-07-10T07:04:03.067Z",
+      "hash": "sha256:002e17c818f3fd7fc0c059b5126a97c22a276c2f8435df10e0e5bfe9e310cfa2",
+      "path": "artifacts/narration/audio/script-why-it-matters.local-tts.json",
+      "stageId": "narration_subtitles",
+      "type": "narration-audio",
+      "updatedAt": "2026-07-10T13:30:44.867Z",
+      "version": 6
+    },
+    "narration-state": {
+      "artifactId": "narration-state",
+      "createdAt": "2026-07-10T07:04:03.064Z",
+      "hash": "sha256:d3358fc904c4c38020619b6921e16f0968ba8553fafa0b6190f08515f8bfec36",
+      "path": "artifacts/narration/active.json",
+      "stageId": "narration_subtitles",
+      "type": "narration-state",
+      "updatedAt": "2026-07-10T13:30:44.862Z",
+      "version": 6
+    },
+    "narration-subtitles-srt": {
+      "artifactId": "narration-subtitles-srt",
+      "createdAt": "2026-07-10T07:04:31.243Z",
+      "hash": "sha256:354f6bf4036c272b4c5679efd35ed399ea56d8c27ae0d9841ab6174f434d2aae",
+      "path": "artifacts/narration/subtitles.srt",
+      "stageId": "narration_subtitles",
+      "type": "subtitle-srt",
+      "updatedAt": "2026-07-10T07:04:31.243Z",
+      "version": 1
+    },
+    "narration-subtitles-vtt": {
+      "artifactId": "narration-subtitles-vtt",
+      "createdAt": "2026-07-10T07:04:31.244Z",
+      "hash": "sha256:da951e23466d9bb8310aace3e5c8b26ad1a6a2d66201c5d32bcfcb8838cfd295",
+      "path": "artifacts/narration/subtitles.vtt",
+      "stageId": "narration_subtitles",
+      "type": "subtitle-vtt",
+      "updatedAt": "2026-07-10T07:04:31.244Z",
+      "version": 1
+    },
     "research-script-storyboard-artifacts": {
       "artifactId": "research-script-storyboard-artifacts",
       "createdAt": "2026-07-09T08:08:44.928Z",
-      "hash": "sha256:5089280f3e3ba430b7d1968e6e767de51e3008eb0ce4e3d1b85486725756941f",
+      "hash": "sha256:3373e62d196fa0a0ac46238bd6072816692c0596185ef6e6e0bb688483cc6ca8",
       "path": "artifacts/research-script-storyboard/active.json",
       "stageId": "artifacts",
       "type": "research-script-storyboard-artifact-set",
-      "updatedAt": "2026-07-09T08:12:36.065Z",
-      "version": 5
+      "updatedAt": "2026-07-10T06:56:02.720Z",
+      "version": 8
     },
     "source-list": {
       "artifactId": "source-list",
@@ -18,12 +136,12 @@
       "path": "sources/source-list.json",
       "stageId": "source",
       "type": "source-collection",
-      "updatedAt": "2026-07-09T08:14:30.218Z",
-      "version": 97
+      "updatedAt": "2026-07-10T13:30:49.814Z",
+      "version": 439
     }
   },
   "createdAt": "2026-07-08T16:55:27.244Z",
-  "manifestVersion": 103,
+  "manifestVersion": 501,
   "projectId": "6c366483-1251-446e-be40-80c7788c9978",
   "schemaVersion": 1,
   "source": {
@@ -31,11 +149,15 @@
     "value": "Path of Exile 2 - Return of the Ancients content"
   },
   "stages": {
+    "narration_subtitles": {
+      "status": "completed",
+      "updatedAt": "2026-07-10T13:30:44.870Z"
+    },
     "source": {
       "status": "ready",
       "updatedAt": "2026-07-08T16:55:27.244Z"
     }
   },
   "title": "Path of Exile 2 - Return of the Ancients content",
-  "updatedAt": "2026-07-09T08:14:30.218Z"
+  "updatedAt": "2026-07-10T13:30:49.814Z"
 }

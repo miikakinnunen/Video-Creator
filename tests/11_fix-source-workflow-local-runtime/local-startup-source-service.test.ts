@@ -105,6 +105,10 @@ describe("local source workflow startup", () => {
         projectId: project.projectId,
         url: "https://example.com/artifact-source"
       });
+      await dependencies.sources?.approveReadiness?.({
+        projectId: project.projectId,
+        approver: "local-operator"
+      });
 
       if (dependencies.artifacts?.dependencies === undefined) {
         throw new Error("expected startup artifacts dependency to expose source collection reader");
@@ -115,9 +119,14 @@ describe("local source workflow startup", () => {
         expect.objectContaining({
           status: "read",
           sourceIds: ["local-source-project"],
-          sourceCollectionHash: expect.stringMatching(/^sha256:/)
+          sourceCollectionHash: expect.stringMatching(/^sha256:/),
+          approvedSourceCollectionHash: expect.stringMatching(/^sha256:/)
         })
       );
+      if (sourceState.status !== "read") {
+        throw new Error("expected startup artifact source state to be readable");
+      }
+      expect(sourceState.sourceCollectionHash).toBe(sourceState.approvedSourceCollectionHash);
     } finally {
       await workspace.cleanup();
     }

@@ -358,7 +358,7 @@
       "updatedAt": "2026-07-09T07:37:35.000Z"
     }
   },
-  "sourceCollectionHash": "sha256:ae6ec41979d63d7c1302bfda33382f5e764fccb7e934980b9b6c893fc477117d",
+  "sourceCollectionHash": "sha256:05d53dc020e00080e8ff892beba404e8b50df5bfdd3b81c483898f886de01f65",
   "storyboard": {
     "metadata": {
       "artifactId": "storyboard",
@@ -610,23 +610,23 @@
       }
     ]
   },
-  "updatedAt": "2026-07-09T08:12:36.063Z",
+  "updatedAt": "2026-07-10T06:56:02.717Z",
   "version": {
     "active": true,
     "artifactRef": "artifacts/research-script-storyboard/active.json",
-    "createdAt": "2026-07-09T08:12:36.063Z",
+    "createdAt": "2026-07-10T06:56:02.717Z",
     "hash": "sha256:964ab570e9b01767a0e94e0f828a786a6fde0b20cf4916c25bb5790d36b31560",
-    "updatedAt": "2026-07-09T08:12:36.063Z",
-    "version": 5
+    "updatedAt": "2026-07-10T06:56:02.717Z",
+    "version": 2
   },
   "versionHistory": [
     {
       "active": true,
       "artifactRef": "artifacts/research-script-storyboard/active.json",
-      "createdAt": "2026-07-09T08:12:36.063Z",
+      "createdAt": "2026-07-10T06:56:02.717Z",
       "hash": "sha256:964ab570e9b01767a0e94e0f828a786a6fde0b20cf4916c25bb5790d36b31560",
-      "updatedAt": "2026-07-09T08:12:36.063Z",
-      "version": 5
+      "updatedAt": "2026-07-10T06:56:02.717Z",
+      "version": 2
     }
   ]
 }

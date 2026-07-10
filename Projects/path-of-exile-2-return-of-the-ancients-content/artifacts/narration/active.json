@@ -1,0 +1,196 @@
+{
+  "createdAt": "2026-07-10T07:04:03.063Z",
+  "cues": [
+    {
+      "cueId": "cue-script-hook",
+      "endSeconds": 9.49,
+      "index": 1,
+      "segmentId": "script-hook",
+      "startSeconds": 0,
+      "text": "Path of Exile 2's Return of the Ancients is not just another pile of new monsters and loot. The surviving sources frame it as a reset of the game's early-access endgame: the Atlas gets rebuilt, old league mechanics get questlines, and the new Runes of Aldur league turns crafting into a risk-reward fight. The big question is simple: does this update make the endgame feel like a directed journey instead of a confusing sprawl?"
+    },
+    {
+      "cueId": "cue-script-context",
+      "endSeconds": 22.78,
+      "index": 2,
+      "segmentId": "script-context",
+      "startSeconds": 9.49,
+      "text": "The update is version zero-point-five-point-zero, called Return of the Ancients. The strongest local source, a Games Press release, says it launches on May twenty-ninth, twenty twenty-six, for PC, Steam, PlayStation, Xbox, and the Epic Games Store. It describes more than fifty hours of new endgame content, five new storylines, fifteen new bosses, four Pinnacle encounters, a redesigned Atlas Tree, two new Ascendancies, and a first Path of Exile 2 challenge system. Secondary sources repeat the same broad framing: this is one of the largest early-access updates and a bridge toward one-point-oh."
+    },
+    {
+      "cueId": "cue-script-timeline",
+      "endSeconds": 37.87,
+      "index": 3,
+      "segmentId": "script-timeline",
+      "startSeconds": 22.78,
+      "text": "The sources put the reveal on May seventh, twenty twenty-six, followed by launch on May twenty-ninth. The update's new league is Runes of Aldur. Players meet Farrow, interact with Ezomyte Remnants, choose runes that shape rewards, and then fight undead empowered by those choices. Verisium and Runic Ward sit at the center of the new crafting and combat layer: armour can gain Runic Ward, and new Kalguuran skills can spend Runic Ward instead of mana. In the endgame, early Atlas progression leads to a Precursor Fortress, while familiar systems such as Delirium, Breach, Ritual, Expedition, and Abyss get more explicit questlines, bosses, progression trees, or crafting systems."
+    },
+    {
+      "cueId": "cue-script-why-it-matters",
+      "endSeconds": 51.05,
+      "index": 4,
+      "segmentId": "script-why-it-matters",
+      "startSeconds": 37.87,
+      "text": "For players, the concrete stake is direction and build agency. The captured sources say first-time boss access is less tied to random key drops, Atlas points come from clearer progression, and Masters of the Atlas let players customize maps before running them. On the build side, Runic Ward skills have no traditional class or weapon requirements, while Spirit Walker and Martial Artist add new identities for Huntress and Monk. That means the update is trying to solve two problems at once: where to go in the endgame, and how many new ways there are to build a character once you get there."
+    },
+    {
+      "cueId": "cue-script-competing-interpretations",
+      "endSeconds": 64.43,
+      "index": 5,
+      "segmentId": "script-competing-interpretations",
+      "startSeconds": 51.05,
+      "text": "There is one important caveat. The strongest local evidence is a press-release-style source, and several supporting details come from Maxroll, wiki, CBR, and guide-style pages. Those sources agree on the broad shape of the update, but the more granular claims, like exact node counts, specific item behavior, or late-game boss routes, should be treated as guide coverage rather than direct official sourcing unless the official page or patch notes are captured. Also, one captured guide page contains obvious boosting-shop and affiliate modules; those commercial sections should not influence the edit."
+    },
+    {
+      "cueId": "cue-script-grounded-conclusion",
+      "endSeconds": 78.19,
+      "index": 6,
+      "segmentId": "script-grounded-conclusion",
+      "startSeconds": 64.43,
+      "text": "Based on the usable local sources, Return of the Ancients can be presented responsibly as a major early-access endgame overhaul for Path of Exile 2, not merely a seasonal content drop. The safe conclusion is that it adds the Runes of Aldur league, introduces new crafting and Runic Ward systems, restructures Atlas progression around questlines and the Fortress, reworks several league mechanics, and adds the Spirit Walker and Martial Artist Ascendancies. The final video should keep its confidence strongest on those repeated, well-supported points, while flagging exact mechanical numbers for official-source review."
+    }
+  ],
+  "exports": [],
+  "projectId": "6c366483-1251-446e-be40-80c7788c9978",
+  "schemaVersion": 1,
+  "scriptApproval": {
+    "approvalId": "local-shell-2",
+    "approvedAt": "2026-07-10T07:03:46.550Z",
+    "artifactHash": "sha256:e6a866b4eeb08a3d5c57a6eea72f07fa0d539b199c28f02a32060f167a5be468",
+    "artifactId": "script",
+    "artifactVersion": 2,
+    "stage": "script"
+  },
+  "segments": [
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-hook.local-tts.json",
+      "durationSeconds": 9.49,
+      "generatedAt": "2026-07-10T07:04:03.060Z",
+      "order": 1,
+      "providerId": "local-tts",
+      "segmentId": "script-hook",
+      "sourceKind": "hook",
+      "status": "generated",
+      "text": "Path of Exile 2's Return of the Ancients is not just another pile of new monsters and loot. The surviving sources frame it as a reset of the game's early-access endgame: the Atlas gets rebuilt, old league mechanics get questlines, and the new Runes of Aldur league turns crafting into a risk-reward fight. The big question is simple: does this update make the endgame feel like a directed journey instead of a confusing sprawl?",
+      "timingQuality": "estimated",
+      "warnings": []
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-context.local-tts.json",
+      "durationSeconds": 13.29,
+      "generatedAt": "2026-07-10T07:04:03.060Z",
+      "order": 2,
+      "providerId": "local-tts",
+      "segmentId": "script-context",
+      "sourceKind": "context",
+      "status": "generated",
+      "text": "The update is version zero-point-five-point-zero, called Return of the Ancients. The strongest local source, a Games Press release, says it launches on May twenty-ninth, twenty twenty-six, for PC, Steam, PlayStation, Xbox, and the Epic Games Store. It describes more than fifty hours of new endgame content, five new storylines, fifteen new bosses, four Pinnacle encounters, a redesigned Atlas Tree, two new Ascendancies, and a first Path of Exile 2 challenge system. Secondary sources repeat the same broad framing: this is one of the largest early-access updates and a bridge toward one-point-oh.",
+      "timingQuality": "estimated",
+      "warnings": []
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-timeline.local-tts.json",
+      "durationSeconds": 15.09,
+      "generatedAt": "2026-07-10T07:04:03.061Z",
+      "order": 3,
+      "providerId": "local-tts",
+      "segmentId": "script-timeline",
+      "sourceKind": "timeline",
+      "status": "generated",
+      "text": "The sources put the reveal on May seventh, twenty twenty-six, followed by launch on May twenty-ninth. The update's new league is Runes of Aldur. Players meet Farrow, interact with Ezomyte Remnants, choose runes that shape rewards, and then fight undead empowered by those choices. Verisium and Runic Ward sit at the center of the new crafting and combat layer: armour can gain Runic Ward, and new Kalguuran skills can spend Runic Ward instead of mana. In the endgame, early Atlas progression leads to a Precursor Fortress, while familiar systems such as Delirium, Breach, Ritual, Expedition, and Abyss get more explicit questlines, bosses, progression trees, or crafting systems.",
+      "timingQuality": "estimated",
+      "warnings": []
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-why-it-matters.local-tts.json",
+      "durationSeconds": 13.18,
+      "generatedAt": "2026-07-10T07:04:03.061Z",
+      "order": 4,
+      "providerId": "local-tts",
+      "segmentId": "script-why-it-matters",
+      "sourceKind": "why_it_matters",
+      "status": "generated",
+      "text": "For players, the concrete stake is direction and build agency. The captured sources say first-time boss access is less tied to random key drops, Atlas points come from clearer progression, and Masters of the Atlas let players customize maps before running them. On the build side, Runic Ward skills have no traditional class or weapon requirements, while Spirit Walker and Martial Artist add new identities for Huntress and Monk. That means the update is trying to solve two problems at once: where to go in the endgame, and how many new ways there are to build a character once you get there.",
+      "timingQuality": "estimated",
+      "warnings": []
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-competing-interpretations.local-tts.json",
+      "durationSeconds": 13.38,
+      "generatedAt": "2026-07-10T07:06:33.142Z",
+      "order": 5,
+      "providerId": "local-tts",
+      "segmentId": "script-competing-interpretations",
+      "sourceKind": "competing_interpretations",
+      "status": "generated",
+      "text": "There is one important caveat. The strongest local evidence is a press-release-style source, and several supporting details come from Maxroll, wiki, CBR, and guide-style pages. Those sources agree on the broad shape of the update, but the more granular claims, like exact node counts, specific item behavior, or late-game boss routes, should be treated as guide coverage rather than direct official sourcing unless the official page or patch notes are captured. Also, one captured guide page contains obvious boosting-shop and affiliate modules; those commercial sections should not influence the edit.",
+      "timingQuality": "estimated",
+      "warnings": []
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-grounded-conclusion.local-tts.json",
+      "durationSeconds": 13.76,
+      "generatedAt": "2026-07-10T07:04:03.063Z",
+      "order": 6,
+      "providerId": "local-tts",
+      "segmentId": "script-grounded-conclusion",
+      "sourceKind": "grounded_conclusion",
+      "status": "generated",
+      "text": "Based on the usable local sources, Return of the Ancients can be presented responsibly as a major early-access endgame overhaul for Path of Exile 2, not merely a seasonal content drop. The safe conclusion is that it adds the Runes of Aldur league, introduces new crafting and Runic Ward systems, restructures Atlas progression around questlines and the Fortress, reworks several league mechanics, and adds the Spirit Walker and Martial Artist Ascendancies. The final video should keep its confidence strongest on those repeated, well-supported points, while flagging exact mechanical numbers for official-source review.",
+      "timingQuality": "estimated",
+      "warnings": []
+    }
+  ],
+  "updatedAt": "2026-07-10T13:30:44.860Z",
+  "version": {
+    "active": true,
+    "artifactRef": "artifacts/narration/active.json",
+    "createdAt": "2026-07-10T13:30:44.860Z",
+    "hash": "sha256:04f206807c3d7cbc7a40056d2394be8e2225b8e18aa968e300dc60d4c6859194",
+    "updatedAt": "2026-07-10T13:30:44.860Z",
+    "version": 6
+  },
+  "versionHistory": [
+    {
+      "active": true,
+      "artifactRef": "artifacts/narration/active.json",
+      "createdAt": "2026-07-10T07:06:33.142Z",
+      "hash": "sha256:5bda29284ca6a2ab7b18d1a1bf52c8b087bc281c576a87c2214976bbbe4e8bf5",
+      "updatedAt": "2026-07-10T07:06:33.142Z",
+      "version": 5
+    },
+    {
+      "active": true,
+      "artifactRef": "artifacts/narration/active.json",
+      "createdAt": "2026-07-10T07:06:31.813Z",
+      "hash": "sha256:5bda29284ca6a2ab7b18d1a1bf52c8b087bc281c576a87c2214976bbbe4e8bf5",
+      "updatedAt": "2026-07-10T07:06:31.813Z",
+      "version": 4
+    },
+    {
+      "active": true,
+      "artifactRef": "artifacts/narration/active.json",
+      "createdAt": "2026-07-10T07:04:31.237Z",
+      "hash": "sha256:5bda29284ca6a2ab7b18d1a1bf52c8b087bc281c576a87c2214976bbbe4e8bf5",
+      "updatedAt": "2026-07-10T07:04:31.237Z",
+      "version": 3
+    },
+    {
+      "active": true,
+      "artifactRef": "artifacts/narration/active.json",
+      "createdAt": "2026-07-10T07:04:27.840Z",
+      "hash": "sha256:04f206807c3d7cbc7a40056d2394be8e2225b8e18aa968e300dc60d4c6859194",
+      "updatedAt": "2026-07-10T07:04:27.840Z",
+      "version": 2
+    },
+    {
+      "active": true,
+      "artifactRef": "artifacts/narration/active.json",
+      "createdAt": "2026-07-10T07:04:03.063Z",
+      "hash": "sha256:d6b327e7586fe0db088ec4fc65671854be30b9cf08d106ca009dedd382e885db",
+      "updatedAt": "2026-07-10T07:04:03.063Z",
+      "version": 1
+    }
+  ],
+  "warnings": []
+}

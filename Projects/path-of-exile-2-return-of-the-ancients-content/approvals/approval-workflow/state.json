@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "projectId": "6c366483-1251-446e-be40-80c7788c9978",
+  "activeApprovals": {
+    "research_brief": {
+      "approvalId": "local-shell-1",
+      "stage": "research_brief",
+      "artifactId": "research-brief",
+      "artifactVersion": 2,
+      "artifactHash": "sha256:8b634c0e945d1caf58239040abaf4a044db3fdf6b4461314185a81334a092baf",
+      "approver": "local-operator",
+      "approvedAt": "2026-07-10T07:03:10.934Z"
+    },
+    "script": {
+      "approvalId": "local-shell-2",
+      "stage": "script",
+      "artifactId": "script",
+      "artifactVersion": 2,
+      "artifactHash": "sha256:e6a866b4eeb08a3d5c57a6eea72f07fa0d539b199c28f02a32060f167a5be468",
+      "approver": "local-operator",
+      "approvedAt": "2026-07-10T07:03:46.550Z"
+    },
+    "storyboard": {
+      "approvalId": "local-shell-3",
+      "stage": "storyboard",
+      "artifactId": "storyboard",
+      "artifactVersion": 2,
+      "artifactHash": "sha256:99e6097475685737b84ba7e1da7415763118066dd5e7c2ebb9c1a034433dfc59",
+      "approver": "local-operator",
+      "approvedAt": "2026-07-10T07:03:53.777Z"
+    }
+  },
+  "history": [],
+  "createdAt": "2026-07-10T06:09:55.586Z",
+  "updatedAt": "2026-07-10T07:03:53.777Z"
+}

@@ -12,7 +12,7 @@ import type { ProviderId } from "../providers/provider-registry.js";
 import { hashText } from "../schemas/manifest-serialization.js";
 import type { ProjectManifest } from "../schemas/manifest.js";
 import type { WorkspaceService } from "../workspace/workspace-service.js";
-import { hashSourceCollection, serializeSourceCollection, validateSourceCollection } from "./source-collection.js";
+import { hashSourceCollectionContent, serializeSourceCollection, validateSourceCollection } from "./source-collection.js";
 import type {
   SourceArtifactReference,
   SourceCaptureStatus,
@@ -1089,8 +1089,7 @@ function resolveReadinessApproval(collection: SourceCollection): SourceReadiness
 }
 
 function hashCollectionForApproval(collection: SourceCollection): string {
-  const { approval, ...collectionWithoutApproval } = collection;
-  return hashSourceCollection(collectionWithoutApproval);
+  return hashSourceCollectionContent(collection);
 }
 
 function idsWithStatus(sources: readonly SourceRecord[], status: SourceCaptureStatus): readonly string[] {
