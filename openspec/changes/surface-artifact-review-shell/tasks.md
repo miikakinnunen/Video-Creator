@@ -27,7 +27,7 @@ Why not an even split:
 
 #### ICL-1: Artifact review route adapts active artifact sets into shell-visible review state
 
-Status: Open
+Status: In progress
 Project row: PIL-4
 Source: Proposal/design/specs for `surface-artifact-review-shell`
 Needed by: Browser review and approval of imported Research Brief, Script, and Storyboard artifacts
@@ -35,6 +35,7 @@ Required closure:
 - Implement and verify the active artifact shell read model containing artifact summaries, approval summaries, and handoff summaries.
 Verification:
 - Backend route tests and frontend workflow tests show imported artifact content visible and approvable from Research Brief, Script, and Storyboard tabs.
+- Phase 1 backend evidence: `npm test -- tests/12_surface-artifact-review-shell/active-artifact-route.test.ts` (7 tests passed), `npm test` (289 tests passed), and `npm run build` passed.
 
 #### ICL-2: Narration preview reads surface blocked workflow state without transport failure
 
@@ -47,23 +48,65 @@ Required closure:
 Verification:
 - Backend route tests and frontend workflow tests show missing narration audio rendered inside the Narration/Subtitles tab without a Shell API failure.
 
+#### ICL-3: Agent handoff task creation, discovery, status, and result import remain outside the manual artifact workflow
+
+Status: Deferred
+Project row: PIL-6
+Source: `planning/issues/2026-07-08-handoff-workflow-issues.md` and apply clarification for `surface-artifact-review-shell`
+Needed by: Future `wire-agent-handoff-local-shell` change described in `planning/issues/2026-07-08-handoff-workflow-issues.md`
+Required closure:
+- Construct and inject the agent handoff service, add task creation/discovery/status/import routes, and connect the source-to-artifact workflow to a canonical artifact-set handoff request.
+- Until that change, keep manual JSON import as the supported workflow and return an empty `handoffs` collection without implying that an agent task was created.
+Verification:
+- `npm test -- tests/12_surface-artifact-review-shell/active-artifact-route.test.ts` verifies the manual active-artifact read model returns `handoffs: []` as a readable no-handoff state.
+
 <!-- END-INTEGRATION-CLOSURE-LEDGER -->
 
 ## 1. Backend Artifact Review Read Model
 
-- [ ] 1.1 Add backend route coverage proving `GET /api/projects/:projectId/artifacts/active` returns `artifacts`, `approvals`, and `handoffs` for a valid active artifact set.
-- [ ] 1.2 Create a shell artifact review adapter that converts `loadActiveArtifactSet` results into Research Brief, Script, and Storyboard `ShellArtifactSummaryDto` entries.
-- [ ] 1.3 Map research brief summaries to editable `research_summary` fields with stable labels and edit paths accepted by the artifact service.
-- [ ] 1.4 Map script sections to editable `script_section_text` fields for all required explainer sections.
-- [ ] 1.5 Map storyboard scenes to editable `storyboard_scene_field` fields for supported scene text fields.
-- [ ] 1.6 Include artifact version/hash metadata and stage-specific validation/review issues in each artifact summary.
+- [x] 1.1 Add backend route coverage proving `GET /api/projects/:projectId/artifacts/active` returns `artifacts`, `approvals`, and `handoffs` for a valid active artifact set.
+- [x] 1.2 Create a shell artifact review adapter that converts `loadActiveArtifactSet` results into Research Brief, Script, and Storyboard `ShellArtifactSummaryDto` entries.
+- [x] 1.3 Map research brief summaries to editable `research_summary` fields with stable labels and edit paths accepted by the artifact service.
+- [x] 1.4 Map script sections to editable `script_section_text` fields for all required explainer sections.
+- [x] 1.5 Map storyboard scenes to editable `storyboard_scene_field` fields for supported scene text fields.
+- [x] 1.6 Include artifact version/hash metadata and stage-specific validation/review issues in each artifact summary.
 
 ## 2. Approval And Handoff Composition
 
-- [ ] 2.1 Add backend route coverage proving ready imported artifacts expose approval summaries that allow Research Brief, Script, and Storyboard approval.
-- [ ] 2.2 Compose approval reads for `research_brief`, `script`, and `storyboard` into the active artifact read model.
-- [ ] 2.3 Compute `canApprove` from artifact readiness plus current approval state so missing/stale approvals can be recorded from review tabs.
-- [ ] 2.4 Preserve existing handoff summary behavior in the active artifact read model, including missing/pending states.
+- [x] 2.1 Add backend route coverage proving ready imported artifacts expose approval summaries that allow Research Brief, Script, and Storyboard approval.
+- [x] 2.2 Compose approval reads for `research_brief`, `script`, and `storyboard` into the active artifact read model.
+- [x] 2.3 Compute `canApprove` from artifact readiness plus current approval state so missing/stale approvals can be recorded from review tabs.
+- [x] 2.4 Preserve the active artifact response contract with an empty `handoffs` collection for the supported manual-import workflow; defer task discovery and pending-status summaries to `wire-agent-handoff-local-shell`.
+
+<!-- PHASE-HANDOFF:1 -->
+### ↳ Phase 1 Handoff — Sections 1–2 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 289 tests passing · build clean · branch: surface-artifact-review-shell
+**Build check:** `npm run build`
+**Test directory:** tests/12_surface-artifact-review-shell/
+
+**Decisions carried forward:**
+- `src/shared/shell-contracts.ts` `ShellArtifactSummaryDto`: active summaries may carry `artifactVersion` and the stage-specific `artifactHash` used by approval requests.
+- `src/backend/workflow-summaries.ts` `createShellArtifactReviewSummaries`: editable paths are the backend contract—research uses `<summaryId>`, script uses `<section kind>`, and storyboard uses `<sceneId>.<visualDescription|narration|onScreenText|notes>`.
+- `src/backend/workflow-summaries.ts` `createShellApprovalSummaries`: `canApprove` is true only when artifact readiness is `ready` and approval status is not `current`.
+- `src/backend/server.ts` `GET /api/projects/:projectId/artifacts/active`: returns all three artifact and approval summaries; the supported manual-import workflow returns `handoffs: []`.
+- `planning/issues/2026-07-08-handoff-workflow-issues.md`: agent task creation/discovery/status/result import belongs to future `wire-agent-handoff-local-shell`, not this change.
+
+**Patterns established:**
+- Phase 2 frontend editors must submit the backend-supplied `stageId`, `path`, `kind`, and `value` verbatim instead of reconstructing edit paths.
+- Phase 2 must treat an empty `handoffs` collection as normal manual-workflow state and must not imply that regeneration started an agent task.
+
+**Design divergence (if any):**
+- Original design mentioned missing/pending handoff summaries; implementation returns an empty collection because the supported manual `video-script` skill workflow creates no handoff task. Pending-status support is explicitly Deferred to `wire-agent-handoff-local-shell` in PIL-6/ICL-3.
+
+**Next phase covers:** Sections 3–5 — Frontend Artifact Review Visibility, Narration Preview Blocked-State UX, and Verification
+**Integration closure status:** project 3 closed / 1 open / 1 in progress / 1 deferred; change 0 closed / 1 open / 1 in progress / 1 deferred. High-risk carried work: PIL-4/ICL-1 In progress for frontend reachability; PIL-5/ICL-2 Open for narration preview. PIL-6/ICL-3 Deferred to future `wire-agent-handoff-local-shell` with verified `handoffs: []` behavior.
+**Focused checks for next phase:**
+- `npm test -- tests/12_surface-artifact-review-shell/active-artifact-route.test.ts`
+- `npm test -- tests/08_local-frontend-backend-shell/app-shell.frontend.test.tsx`
+**Resume:** Clear context → `/opsx:apply surface-artifact-review-shell`
+<!-- END-PHASE-HANDOFF:1 -->
 
 ## 3. Frontend Artifact Review Visibility
 

@@ -41,13 +41,14 @@ Verification:
 
 ## PIL-4: Artifact review route must adapt active artifact sets into shell-visible review state
 
-Status: Open
+Status: In progress
 Introduced by: surface-artifact-review-shell
 Needed by: Browser review and approval of imported Research Brief, Script, and Storyboard artifacts
 Required closure:
 - Convert `GET /api/projects/:projectId/artifacts/active` from raw artifact-service output into the shell read model containing artifact summaries, approval summaries, and handoff summaries.
 Verification:
 - Backend route tests and frontend workflow tests show imported artifact content visible and approvable from Research Brief, Script, and Storyboard tabs.
+- Phase 1 backend evidence: `npm test -- tests/12_surface-artifact-review-shell/active-artifact-route.test.ts` (7 tests passed), `npm test` (289 tests passed), and `npm run build` passed.
 
 ## PIL-5: Narration preview reads must surface blocked workflow state without transport failure
 
@@ -58,3 +59,14 @@ Required closure:
 - Return missing-audio or unavailable-script preview state as a readable narration preview payload while keeping mutating blocked narration operations guarded.
 Verification:
 - Backend route tests and frontend workflow tests show missing narration audio rendered inside the Narration/Subtitles tab without a Shell API failure.
+
+## PIL-6: Agent handoff local-shell workflow remains intentionally unwired
+
+Status: Deferred
+Introduced by: surface-artifact-review-shell apply clarification
+Needed by: Future `wire-agent-handoff-local-shell` change described in `planning/issues/2026-07-08-handoff-workflow-issues.md`
+Required closure:
+- Construct and inject `AgentSkillHandoffService`, expose task creation/discovery/status/result-import operations, and connect them to the canonical research/script/storyboard artifact-set request.
+- Preserve manual JSON import and a readable empty handoff collection until that future change owns the end-to-end workflow.
+Verification:
+- `npm test -- tests/12_surface-artifact-review-shell/active-artifact-route.test.ts` verifies the current manual workflow returns `handoffs: []` without a transport failure or false pending state.

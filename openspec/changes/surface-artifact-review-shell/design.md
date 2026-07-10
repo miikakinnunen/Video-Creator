@@ -54,6 +54,8 @@ Alternatives considered:
 
 The artifact tab already expects `approvals` and `handoffs` in the same stage payload. The shell route or a nearby adapter should compose those summaries so approval controls reflect current approval state immediately after import, edit, approve, or regenerate actions.
 
+The supported workflow for this change imports the artifact set manually after an operator runs the `video-script` Codex skill. That path does not create an agent-handoff task. The route therefore returns `handoffs: []` as the explicit no-handoff state. Task creation, project task discovery, pending-status reads, and handoff-backed artifact import are deferred to the future `wire-agent-handoff-local-shell` change documented in `planning/issues/2026-07-08-handoff-workflow-issues.md`.
+
 Alternatives considered:
 
 - Require each tab to call approval and handoff routes separately. Rejected for this change because existing frontend tests and component contracts already assume a combined payload.

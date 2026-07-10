@@ -7,7 +7,11 @@
 import cors from "@fastify/cors";
 import Fastify, { type FastifyInstance } from "fastify";
 
-import { createShellProjectSummary } from "./workflow-summaries.js";
+import {
+  createShellApprovalSummaries,
+  createShellArtifactReviewSummaries,
+  createShellProjectSummary
+} from "./workflow-summaries.js";
 import type { AgentSkillHandoffService } from "../agent-handoff/agent-skill-handoff-service.js";
 import type { ApprovalWorkflowService } from "../approvals/approval-workflow-service.js";
 import type { ResearchScriptStoryboardArtifactService } from "../artifacts/research-script-storyboard-artifact-service.js";
@@ -16,6 +20,7 @@ import type { NarrationSubtitleService } from "../narration/narration-subtitle-s
 import type { ProviderConfigurationService } from "../providers/provider-configuration-service.js";
 import type { StoryboardRendererService } from "../render/storyboard-renderer-service.js";
 import type { ProjectManifest } from "../schemas/manifest.js";
+import { reviewableArtifactStageIds } from "../shared/index.js";
 import type {
   CreateShellProjectRequestBody,
   ContinueSourceWithWarningRequestBody,
@@ -315,7 +320,40 @@ export function createLocalShellServer(
       return reply.code(501).send({ kind: "not-found", message: "artifact read routes are not available.", choices: [] });
     }
 
-    return dependencies.artifacts.loadActiveArtifactSet({ projectId: request.params.projectId });
+    const loaded = await dependencies.artifacts.loadActiveArtifactSet({ projectId: request.params.projectId });
+    if (loaded.status !== "loaded") {
+      return loaded;
+    }
+
+    const readiness =
+      dependencies.artifacts.readReadiness === undefined
+        ? { status: "ready" as const, issues: [], unresolvedBlockingFlags: [] }
+        : await dependencies.artifacts.readReadiness({ projectId: request.params.projectId });
+    const metadataResults =
+      dependencies.artifacts.readApprovalMetadata === undefined
+        ? []
+        : await Promise.all(
+            reviewableArtifactStageIds.map((stage) =>
+              dependencies.artifacts!.readApprovalMetadata!({ projectId: request.params.projectId, stage })
+            )
+          );
+    const approvalMetadata = metadataResults.flatMap((result) =>
+      result.status === "available" ? [result.metadata] : []
+    );
+    const approvalResults =
+      dependencies.approvals?.readApproval === undefined
+        ? []
+        : await Promise.all(
+            reviewableArtifactStageIds.map((stage) =>
+              dependencies.approvals!.readApproval!({ projectId: request.params.projectId, stage })
+            )
+          );
+
+    return {
+      artifacts: createShellArtifactReviewSummaries(loaded.artifactSet, readiness, approvalMetadata),
+      approvals: createShellApprovalSummaries(approvalResults, readiness.status),
+      handoffs: []
+    };
   });
 
   server.post<{ Params: { projectId: string }; Body: ImportArtifactRequestBody }>(

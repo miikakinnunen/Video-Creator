@@ -7,7 +7,11 @@
 import type { ProjectSummary } from "../workspace/workspace-service.js";
 import type { ProviderConfigurationValidationResult, ProviderSelections } from "../providers/provider-configuration-service.js";
 import type { ReadSourceReadinessResult } from "../sources/source-discovery-capture-service.js";
-import type { ArtifactReadinessResult } from "../artifacts/index.js";
+import type {
+  ArtifactApprovalMetadata,
+  ArtifactReadinessResult,
+  ResearchScriptStoryboardArtifactSet
+} from "../artifacts/index.js";
 import type { NarrationReadinessResult } from "../narration/index.js";
 import type { ReadApprovalResult } from "../approvals/approval-workflow-service.js";
 import type { ReadAgentHandoffStatusResult } from "../agent-handoff/agent-skill-handoff-service.js";
@@ -15,6 +19,7 @@ import {
   reviewableArtifactStageIds,
   shellStageIds,
   type ShellApprovalSummaryDto,
+  type ShellArtifactSummaryDto,
   type ShellHandoffSummaryDto,
   type ShellPlaceholderDto,
   type ShellProjectSummaryDto,
@@ -82,9 +87,80 @@ export function createShellWorkflowSummaries(input: ShellWorkflowSummaryInput): 
       ...createArtifactStageReadiness(input.artifactReadiness),
       createNarrationStageReadiness(input.narrationReadiness)
     ],
-    approvals: input.approvals.map(createApprovalSummary),
+    approvals: createShellApprovalSummaries(input.approvals, input.artifactReadiness.status),
     handoffs: input.handoffs.map(createHandoffSummary)
   };
+}
+
+/**
+ * Converts a validated active artifact set into the three review-tab summaries.
+ *
+ * @param artifactSet - Valid active research, script, and storyboard bundle.
+ * @returns Stable Research Brief, Script, and Storyboard shell summaries.
+ */
+export function createShellArtifactReviewSummaries(
+  artifactSet: ResearchScriptStoryboardArtifactSet,
+  readiness: ArtifactReadinessResult = { status: "ready", issues: [], unresolvedBlockingFlags: [] },
+  approvalMetadata: readonly ArtifactApprovalMetadata[] = []
+): readonly ShellArtifactSummaryDto[] {
+  return [
+    {
+      ...createArtifactSummary(
+        "research_brief",
+        artifactSet.researchBrief.metadata.artifactId,
+        artifactSet,
+        readiness,
+        approvalMetadata
+      ),
+      editableFields: artifactSet.researchBrief.summaries.map((summary, index) => ({
+        path: summary.summaryId,
+        kind: "research_summary" as const,
+        value: summary.text,
+        label: `Research summary ${index + 1}`
+      }))
+    },
+    {
+      ...createArtifactSummary("script", artifactSet.script.metadata.artifactId, artifactSet, readiness, approvalMetadata),
+      editableFields: artifactSet.script.sections.map((section) => ({
+        path: section.kind,
+        kind: "script_section_text" as const,
+        value: section.text,
+        label: formatArtifactFieldLabel(section.kind)
+      }))
+    },
+    {
+      ...createArtifactSummary("storyboard", artifactSet.storyboard.metadata.artifactId, artifactSet, readiness, approvalMetadata),
+      editableFields: artifactSet.storyboard.scenes.flatMap((scene) =>
+        (["visualDescription", "narration", "onScreenText", "notes"] as const).flatMap((field) => {
+          const value = scene[field];
+          return value === undefined
+            ? []
+            : [
+                {
+                  path: `${scene.sceneId}.${field}`,
+                  kind: "storyboard_scene_field" as const,
+                  value,
+                  label: `Scene ${scene.order} ${formatArtifactFieldLabel(field)}`
+                }
+              ];
+        })
+      )
+    }
+  ];
+}
+
+/**
+ * Converts approval workflow reads into review-tab approval controls.
+ *
+ * @param approvals - Approval reads for the reviewable artifact stages.
+ * @param artifactReadiness - Current bundle readiness that gates human approval.
+ * @returns Shell summaries in the same stable order as the supplied reads.
+ */
+export function createShellApprovalSummaries(
+  approvals: readonly ReadApprovalResult[],
+  artifactReadiness: ArtifactReadinessResult["status"]
+): readonly ShellApprovalSummaryDto[] {
+  return approvals.map((approval) => createApprovalSummary(approval, artifactReadiness));
 }
 
 /**
@@ -132,6 +208,40 @@ function createShellProviderSummary(
   };
 }
 
+function createArtifactSummary(
+  stageId: "research_brief" | "script" | "storyboard",
+  artifactId: string,
+  artifactSet: ResearchScriptStoryboardArtifactSet,
+  readiness: ArtifactReadinessResult,
+  approvalMetadata: readonly ArtifactApprovalMetadata[]
+): ShellArtifactSummaryDto {
+  const stageMetadata = approvalMetadata.find((metadata) => metadata.stage === stageId);
+  const validationIssues = readiness.issues
+    .filter((issue) => issue.artifactKind === undefined || issue.artifactKind === stageId)
+    .map(createValidationIssue);
+
+  return {
+    stageId,
+    artifactKind: stageId,
+    artifactId,
+    ...(stageMetadata === undefined
+      ? artifactSet.version === undefined
+        ? {}
+        : { artifactVersion: artifactSet.version.version }
+      : { artifactVersion: stageMetadata.artifactVersion, artifactHash: stageMetadata.artifactHash }),
+    readiness: validationIssues.length === 0 ? "ready" : readiness.status,
+    editableFields: [],
+    validationIssues
+  };
+}
+
+function formatArtifactFieldLabel(value: string): string {
+  return value
+    .split("_")
+    .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`)
+    .join(" ");
+}
+
 function createSourceStageReadiness(result: ReadSourceReadinessResult): ShellStageReadinessDto {
   if (result.status !== "ready") {
     return {
@@ -177,7 +287,10 @@ function createNarrationStageReadiness(readiness: NarrationReadinessResult): She
   };
 }
 
-function createApprovalSummary(result: ReadApprovalResult): ShellApprovalSummaryDto {
+function createApprovalSummary(
+  result: ReadApprovalResult,
+  artifactReadiness: ArtifactReadinessResult["status"]
+): ShellApprovalSummaryDto {
   if (result.status === "not-found" || result.status === "dependency-missing" || result.status === "dependency-failed") {
     return {
       stage: "script",
@@ -192,7 +305,7 @@ function createApprovalSummary(result: ReadApprovalResult): ShellApprovalSummary
   return {
     stage,
     status: result.status,
-    canApprove: false,
+    canApprove: artifactReadiness === "ready" && result.status !== "current",
     canRequestRegeneration: result.status !== "current",
     issues: []
   };

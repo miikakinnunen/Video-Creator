@@ -322,6 +322,10 @@ export interface ShellArtifactSummaryDto {
   readonly artifactKind: Extract<ArtifactKind, "research_brief" | "script" | "storyboard">;
   /** Stable artifact identifier when active content exists. */
   readonly artifactId?: string;
+  /** Active artifact-set version used for approval freshness. */
+  readonly artifactVersion?: number;
+  /** Stage-specific artifact hash used for approval freshness. */
+  readonly artifactHash?: string;
   /** Current artifact readiness state from the artifact service. */
   readonly readiness: ArtifactReadinessStatus;
   /** Editable field summaries exposed for inline edit controls. */

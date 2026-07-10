@@ -2,6 +2,8 @@
 
 ## Issue 1: Agent Handoff Is Not Wired Into The Local Shell Source-To-Artifact Workflow
 
+**Change name:** wire-agent-handoff-local-shell
+
 Status: Unsolved
 
 Description:
