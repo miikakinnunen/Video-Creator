@@ -141,16 +141,32 @@
       "warnings": []
     }
   ],
-  "updatedAt": "2026-07-10T13:30:44.860Z",
+  "updatedAt": "2026-07-10T13:48:46.289Z",
   "version": {
     "active": true,
     "artifactRef": "artifacts/narration/active.json",
-    "createdAt": "2026-07-10T13:30:44.860Z",
+    "createdAt": "2026-07-10T13:48:46.289Z",
     "hash": "sha256:04f206807c3d7cbc7a40056d2394be8e2225b8e18aa968e300dc60d4c6859194",
-    "updatedAt": "2026-07-10T13:30:44.860Z",
-    "version": 6
+    "updatedAt": "2026-07-10T13:48:46.289Z",
+    "version": 8
   },
   "versionHistory": [
+    {
+      "active": true,
+      "artifactRef": "artifacts/narration/active.json",
+      "createdAt": "2026-07-10T13:39:16.576Z",
+      "hash": "sha256:04f206807c3d7cbc7a40056d2394be8e2225b8e18aa968e300dc60d4c6859194",
+      "updatedAt": "2026-07-10T13:39:16.576Z",
+      "version": 7
+    },
+    {
+      "active": true,
+      "artifactRef": "artifacts/narration/active.json",
+      "createdAt": "2026-07-10T13:30:44.860Z",
+      "hash": "sha256:04f206807c3d7cbc7a40056d2394be8e2225b8e18aa968e300dc60d4c6859194",
+      "updatedAt": "2026-07-10T13:30:44.860Z",
+      "version": 6
+    },
     {
       "active": true,
       "artifactRef": "artifacts/narration/active.json",
