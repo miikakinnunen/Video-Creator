@@ -446,7 +446,7 @@ export function createLocalShellServer(
       return reply.code(501).send({ kind: "not-found", message: "narration preview route is not available.", choices: [] });
     }
 
-    return sendNarrationResult(reply, await dependencies.narration.readPreview({ projectId: request.params.projectId }));
+    return dependencies.narration.readPreview({ projectId: request.params.projectId });
   });
 
   server.post<{ Params: { projectId: string } }>("/api/projects/:projectId/narration/generate", async (request, reply) => {

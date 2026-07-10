@@ -27,7 +27,7 @@ Why not an even split:
 
 #### ICL-1: Artifact review route adapts active artifact sets into shell-visible review state
 
-Status: In progress
+Status: Closed
 Project row: PIL-4
 Source: Proposal/design/specs for `surface-artifact-review-shell`
 Needed by: Browser review and approval of imported Research Brief, Script, and Storyboard artifacts
@@ -36,10 +36,12 @@ Required closure:
 Verification:
 - Backend route tests and frontend workflow tests show imported artifact content visible and approvable from Research Brief, Script, and Storyboard tabs.
 - Phase 1 backend evidence: `npm test -- tests/12_surface-artifact-review-shell/active-artifact-route.test.ts` (7 tests passed), `npm test` (289 tests passed), and `npm run build` passed.
+- Phase 2 frontend evidence: `npm test -- tests/12_surface-artifact-review-shell/artifact-review.frontend.test.tsx` (4 tests passed); the artifact scenarios verify all three review tabs, backend-supplied edit coordinates, and import feedback during refresh.
+- Final gate: `npm test` (112 files, 294 tests passed) and `npm run build` passed; startup audit confirmed `createLocalShellServerDependencies` injects the real artifact service, and disposable runtime smoke reached `GET /artifacts/active` with HTTP 200.
 
 #### ICL-2: Narration preview reads surface blocked workflow state without transport failure
 
-Status: Open
+Status: Closed
 Project row: PIL-5
 Source: Proposal/design/specs for `surface-artifact-review-shell`
 Needed by: Operator progression from approved Script to narration generation
@@ -47,6 +49,10 @@ Required closure:
 - Implement and verify HTTP 200 blocked preview payloads for expected narration preview read states while preserving HTTP 409 for blocked mutating narration operations.
 Verification:
 - Backend route tests and frontend workflow tests show missing narration audio rendered inside the Narration/Subtitles tab without a Shell API failure.
+- Phase 2 backend evidence: `npm test -- tests/12_surface-artifact-review-shell/narration-preview-route.test.ts` (1 test passed) verifies missing audio returns a blocked payload with HTTP 200.
+- Phase 2 frontend evidence: `npm test -- tests/12_surface-artifact-review-shell/artifact-review.frontend.test.tsx` (4 tests passed); the narration scenarios verify missing-audio guidance renders as tab content without a route alert and missing script approval remains visible after blocked generation.
+- Approval-guard evidence: `npm test -- tests/12_surface-artifact-review-shell/artifact-review.frontend.test.tsx tests/09_narration-subtitle-pipeline/narration-service-generation.test.ts` (7 tests passed).
+- Final gate: `npm test` (112 files, 294 tests passed) and `npm run build` passed; disposable runtime smoke through the real startup graph returned HTTP 200 with `status: blocked` and `code: missing-audio` from `GET /narration/preview`.
 
 #### ICL-3: Agent handoff task creation, discovery, status, and result import remain outside the manual artifact workflow
 
@@ -110,23 +116,23 @@ Verification:
 
 ## 3. Frontend Artifact Review Visibility
 
-- [ ] 3.1 Add frontend smoke coverage proving imported artifact content is visible on Research Brief, Script, and Storyboard tabs after active artifact state loads.
-- [ ] 3.2 Render research brief summary editors from backend `editableFields`.
-- [ ] 3.3 Render script section editors from backend `editableFields`.
-- [ ] 3.4 Render storyboard scene field editors from backend `editableFields`.
-- [ ] 3.5 Keep successful import feedback visible while refreshed artifact review state loads.
-- [ ] 3.6 Verify inline edits still call the existing artifact edit route with the stage, path, kind, and value supplied by the read model.
+- [x] 3.1 Add frontend smoke coverage proving imported artifact content is visible on Research Brief, Script, and Storyboard tabs after active artifact state loads.
+- [x] 3.2 Render research brief summary editors from backend `editableFields`.
+- [x] 3.3 Render script section editors from backend `editableFields`.
+- [x] 3.4 Render storyboard scene field editors from backend `editableFields`.
+- [x] 3.5 Keep successful import feedback visible while refreshed artifact review state loads.
+- [x] 3.6 Verify inline edits still call the existing artifact edit route with the stage, path, kind, and value supplied by the read model.
 
 ## 4. Narration Preview Blocked-State UX
 
-- [ ] 4.1 Add backend route coverage proving `GET /api/projects/:projectId/narration/preview` returns HTTP 200 with a blocked payload for missing audio preview state.
-- [ ] 4.2 Keep mutating narration routes returning blocked operations as HTTP 409.
-- [ ] 4.3 Add frontend smoke coverage proving the Narration/Subtitles tab renders missing-audio preview guidance inside the tab instead of a shell API failure.
-- [ ] 4.4 Verify narration generation still remains blocked without current script approval and surfaces the existing missing-approval guidance.
+- [x] 4.1 Add backend route coverage proving `GET /api/projects/:projectId/narration/preview` returns HTTP 200 with a blocked payload for missing audio preview state.
+- [x] 4.2 Keep mutating narration routes returning blocked operations as HTTP 409.
+- [x] 4.3 Add frontend smoke coverage proving the Narration/Subtitles tab renders missing-audio preview guidance inside the tab instead of a shell API failure.
+- [x] 4.4 Verify narration generation still remains blocked without current script approval and surfaces the existing missing-approval guidance.
 
 ## 5. Verification
 
-- [ ] 5.1 Run focused backend shell route tests for artifact review and narration preview.
-- [ ] 5.2 Run focused frontend shell workflow tests for artifact review tabs and narration blocked preview.
-- [ ] 5.3 Run `npm run build`.
-- [ ] 5.4 Run the combined local shell test suite or document any unrelated failures.
+- [x] 5.1 Run focused backend shell route tests for artifact review and narration preview.
+- [x] 5.2 Run focused frontend shell workflow tests for artifact review tabs and narration blocked preview.
+- [x] 5.3 Run `npm run build`.
+- [x] 5.4 Run the combined local shell test suite or document any unrelated failures.

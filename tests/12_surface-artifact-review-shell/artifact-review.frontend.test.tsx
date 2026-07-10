@@ -1,0 +1,231 @@
+// @vitest-environment jsdom
+
+/**
+ * Browser-facing regression coverage for the active artifact review workflow.
+ * This suite owns shell behavior at the injected API-client boundary; it does
+ * not inspect React component internals or backend persistence details.
+ */
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { App } from "../../src/frontend/App.js";
+import type { ShellApiClient } from "../../src/frontend/api-client.js";
+import { ShellApiError } from "../../src/frontend/api-client.js";
+
+const activeArtifactReviewState = {
+  artifacts: [
+    {
+      stageId: "research_brief",
+      artifactKind: "research_brief",
+      artifactId: "research-1",
+      artifactVersion: 4,
+      artifactHash: "research-hash-4",
+      readiness: "ready",
+      editableFields: [
+        { path: "summary-1", kind: "research_summary", value: "Research finding", label: "Research summary 1" }
+      ],
+      validationIssues: []
+    },
+    {
+      stageId: "script",
+      artifactKind: "script",
+      artifactId: "script-1",
+      artifactVersion: 4,
+      artifactHash: "script-hash-4",
+      readiness: "ready",
+      editableFields: [{ path: "hook", kind: "script_section_text", value: "Opening hook", label: "Hook" }],
+      validationIssues: []
+    },
+    {
+      stageId: "storyboard",
+      artifactKind: "storyboard",
+      artifactId: "storyboard-1",
+      artifactVersion: 4,
+      artifactHash: "storyboard-hash-4",
+      readiness: "ready",
+      editableFields: [
+        {
+          path: "scene-7.onScreenText",
+          kind: "storyboard_scene_field",
+          value: "On-screen claim",
+          label: "Scene 7 On Screen Text"
+        }
+      ],
+      validationIssues: []
+    }
+  ],
+  approvals: [],
+  handoffs: []
+} as const;
+
+describe("active artifact review tabs", () => {
+  it("shows imported content on every review tab and submits backend-supplied edit coordinates", async () => {
+    const editArtifact = vi.fn(async () => ({ status: "edited" }));
+    render(<App apiClient={createApiClient({ editArtifact })} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+
+    await editVisibleField("Research summary 1", "Updated research finding");
+    await waitFor(() =>
+      expect(editArtifact).toHaveBeenLastCalledWith("project-1", {
+        stageId: "research_brief",
+        path: "summary-1",
+        kind: "research_summary",
+        value: "Updated research finding"
+      })
+    );
+    await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
+
+    fireEvent.click(screen.getByRole("tab", { name: "Script" }));
+    await editVisibleField("Hook", "Updated opening hook");
+    await waitFor(() =>
+      expect(editArtifact).toHaveBeenLastCalledWith("project-1", {
+        stageId: "script",
+        path: "hook",
+        kind: "script_section_text",
+        value: "Updated opening hook"
+      })
+    );
+    await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
+
+    fireEvent.click(screen.getByRole("tab", { name: "Storyboard" }));
+    await editVisibleField("Scene 7 On Screen Text", "Updated on-screen claim");
+    await waitFor(() =>
+      expect(editArtifact).toHaveBeenLastCalledWith("project-1", {
+        stageId: "storyboard",
+        path: "scene-7.onScreenText",
+        kind: "storyboard_scene_field",
+        value: "Updated on-screen claim"
+      })
+    );
+    await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
+  });
+
+  it("keeps successful import feedback visible while refreshed artifact state is loading", async () => {
+    const pendingRefresh = new Promise<unknown>(() => undefined);
+    const readActiveArtifacts = vi
+      .fn()
+      .mockResolvedValueOnce(activeArtifactReviewState)
+      .mockReturnValue(pendingRefresh);
+    const importArtifacts = vi.fn(async () => ({ status: "imported", version: { version: 5, hash: "bundle-hash-5" } }));
+    render(<App apiClient={createApiClient({ readActiveArtifacts, importArtifacts })} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    await screen.findByDisplayValue("Research finding");
+    fireEvent.change(screen.getByLabelText("Import artifact JSON"), { target: { value: '{"schemaVersion":1}' } });
+    fireEvent.click(screen.getByRole("button", { name: "Import artifacts" }));
+
+    expect(await screen.findByText("Artifacts imported. Active version: 5.")).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toContain("Loading Research Brief");
+    expect(readActiveArtifacts).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("narration preview tab", () => {
+  it("renders missing-audio guidance as tab content instead of a shell API failure", async () => {
+    render(
+      <App
+        apiClient={createApiClient({
+          async readNarrationPreview() {
+            return {
+              status: "blocked",
+              issues: [{ code: "missing-audio", message: "Narration has not been generated for this project." }]
+            };
+          }
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await screen.findByRole("tab", { name: "Narration Subtitles" }));
+
+    expect(await screen.findByText("Narration has not been generated for this project.")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("keeps generation blocked and shows guidance when current script approval is missing", async () => {
+    render(
+      <App
+        apiClient={createApiClient({
+          async readNarrationPreview() {
+            return { status: "blocked", issues: [] };
+          },
+          async generateNarration() {
+            throw new ShellApiError("/api/projects/project-1/narration/generate", 409, {
+              status: "blocked",
+              issues: [
+                {
+                  code: "missing-approval",
+                  message: "Current script approval is required before narration generation."
+                }
+              ]
+            });
+          }
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await screen.findByRole("tab", { name: "Narration Subtitles" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Generate narration" }));
+
+    expect(await screen.findByText("Current script approval is required before narration generation.")).toBeTruthy();
+  });
+});
+
+async function editVisibleField(label: string, value: string): Promise<void> {
+  const editor = await screen.findByLabelText(label);
+  fireEvent.change(editor, { target: { value } });
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: `Save ${label}` }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+  expect((editor as HTMLTextAreaElement).value).toBe(value);
+}
+
+function createApiClient(overrides: Partial<ShellApiClient> = {}): ShellApiClient {
+  return {
+    async listProjects() {
+      return {
+        projects: [
+          {
+            projectId: "project-1",
+            folderName: "project-one",
+            title: "Project One",
+            source: { kind: "topic", value: "artifact review" },
+            updatedAt: "2026-07-10T08:00:00.000Z",
+            lastValidStage: "research_brief",
+            stages: []
+          }
+        ],
+        invalidProjects: []
+      };
+    },
+    async openProject() {
+      return {
+        project: {
+          projectId: "project-1",
+          folderName: "project-one",
+          title: "Project One",
+          source: { kind: "topic", value: "artifact review" },
+          updatedAt: "2026-07-10T08:00:00.000Z",
+          lastValidStage: "research_brief",
+          stages: []
+        },
+        selectedStage: "research_brief",
+        providers: { selections: {}, providers: [] },
+        readiness: []
+      };
+    },
+    async readActiveArtifacts() {
+      return activeArtifactReviewState;
+    },
+    async editArtifact() {
+      return { status: "edited" };
+    },
+    async importArtifacts() {
+      return { status: "imported", version: { version: 5, hash: "bundle-hash-5" } };
+    },
+    ...overrides
+  } as unknown as ShellApiClient;
+}
