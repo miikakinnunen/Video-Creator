@@ -76,3 +76,58 @@ Required closure:
 - Preserve manual JSON import and a readable empty handoff collection until that future change owns the end-to-end workflow.
 Verification:
 - `npm test -- tests/12_surface-artifact-review-shell/active-artifact-route.test.ts` verifies the current manual workflow returns `handoffs: []` without a transport failure or false pending state.
+
+## PIL-7: Local Kokoro and alignment prerequisites must be reproducible and fail actionably
+
+Status: Open
+Introduced by: production-narration-timeline
+Needed by: Production narration audio and speech timing on fresh local environments
+Required closure:
+- Pin and verify Python, Kokoro/alignment packages and models, voice, cache, language support, and FFprobe requirements.
+- Add startup/first-use validation and setup documentation with actionable remediation, no raw subprocess leakage, and no silent fallback to mock audio.
+Verification:
+- Offline verification command, provider-validation tests, optional real-runtime smoke test, and clean-environment documentation check
+
+## PIL-8: Production narration and timeline services must be reachable from local startup and operator surfaces
+
+Status: Open
+Introduced by: production-narration-timeline
+Needed by: Normal backend routes, scriptable commands, renderer preflight, and Narration/Subtitles tab workflow
+Required closure:
+- Construct and inject production TTS, media inspection, alignment, narration, production timeline, and renderer-reader dependencies through local startup.
+- Expose current state and operations through public entrypoints, Fastify contracts, API client, and React controls.
+Verification:
+- Startup dependency audit, command/route smoke tests, frontend workflow test, `npm run build`, and `npm test`
+
+## PIL-9: Active media registrations and stale state must remain coherent across pipeline capabilities
+
+Status: Open
+Introduced by: production-narration-timeline
+Needed by: Narration readiness, production timeline readiness, renderer preflight, and operator next-action state
+Required closure:
+- Supersede active export registrations and stale the production timeline after script, storyboard, audio, timing, or caption changes while preserving inspectable history.
+- Ensure the manifest, narration stage, timeline, and renderer expose one consistent active state.
+Verification:
+- Regeneration/retiming integration tests and Path of Exile sample end-to-end reconciliation
+
+## PIL-10: Video-script output must provide structured storyboard-to-script linkage
+
+Status: Open
+Introduced by: production-narration-timeline
+Needed by: Canonical production timeline generation from newly authored and migrated editorial bundles
+Required closure:
+- Update `video-script` output schema/guidance and project import examples to emit stable `scriptSectionIds`.
+- Validate a generated or migrated bundle through artifact validation and current storyboard approval.
+Verification:
+- Artifact schema tests plus successful Path of Exile sample migration/import/approval
+
+## PIL-11: Agent-authored render packages must consume the canonical production timeline
+
+Status: Deferred
+Introduced by: production-narration-timeline
+Needed by: Future `agent-render-package-handoff` change grouping issues 6 and 8–10 in `planning/issues/2026-07-10-production-video-pipeline-issues.md`
+Required closure:
+- Consume the canonical timeline, current narration/caption artifacts, and registered assets in a frozen versioned HyperFrames render package.
+- Keep typed renderer/package-unavailable behavior and the documented manual boundary until that change is implemented.
+Verification:
+- Existing renderer-unavailable shell smoke coverage; future render-package import/preflight integration test
