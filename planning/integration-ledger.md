@@ -101,6 +101,7 @@ Required closure:
 - Expose current state and operations through public entrypoints, Fastify contracts, API client, and React controls.
 Verification:
 - Startup dependency audit, command/route smoke tests, frontend workflow test, `npm run build`, and `npm test`
+- Phase 2 public timing boundary evidence: `npm test -- tests/13_production-narration-timeline/production-speech-timing-service.test.ts tests/13_production-narration-timeline/speech-alignment-adapter.test.ts` passed; normal startup/route/UI injection remains for later phases.
 
 ## PIL-9: Active media registrations and stale state must remain coherent across pipeline capabilities
 
@@ -112,6 +113,7 @@ Required closure:
 - Ensure the manifest, narration stage, timeline, and renderer expose one consistent active state.
 Verification:
 - Regeneration/retiming integration tests and Path of Exile sample end-to-end reconciliation
+- Phase 2 active-export evidence: `npm test -- tests/09_narration-subtitle-pipeline/subtitle-timing-export-readiness.test.ts` passed manifest unregistration with historical SRT/VTT files preserved; timeline/read-model reconciliation remains pending.
 
 ## PIL-10: Video-script output must provide structured storyboard-to-script linkage
 

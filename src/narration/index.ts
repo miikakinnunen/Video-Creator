@@ -18,6 +18,12 @@ export const narrationTimingQualities = ["exact", "estimated"] as const;
 /** Subtitle file formats exported from generated cue timing. */
 export const subtitleExportFormats = ["srt", "vtt"] as const;
 
+/** Current persisted production speech-timing schema version. */
+export const speechTimingSchemaVersion = 1;
+
+/** Evidence sources allowed for production speech phrase and word timing. */
+export const speechTimingProvenances = ["provider-native", "transcribed", "forced-aligned", "estimated"] as const;
+
 /** Readiness states consumed by shell UI and future render preflight callers. */
 export const narrationReadinessStatuses = ["ready", "blocked", "stale", "warning"] as const;
 
@@ -56,6 +62,130 @@ export type NarrationTimingQuality = (typeof narrationTimingQualities)[number];
 
 /** Supported subtitle export format. */
 export type SubtitleExportFormat = (typeof subtitleExportFormats)[number];
+
+/** Evidence source used to establish one speech time range. */
+export type SpeechTimingProvenance = (typeof speechTimingProvenances)[number];
+
+/** One word-level range within an aligned speech phrase. */
+export interface SpeechTimingWord {
+  /** Stable identity retained across serialization and caption formatting. */
+  readonly wordId: string;
+  /** Approved lexical content represented by this range. */
+  readonly text: string;
+  /** Inclusive word start in seconds relative to its segment audio. */
+  readonly startSeconds: number;
+  /** Exclusive word end in seconds relative to its segment audio. */
+  readonly endSeconds: number;
+  /** Normalized alignment confidence from zero through one. */
+  readonly confidence: number;
+  /** Evidence source used to establish this word range. */
+  readonly provenance: SpeechTimingProvenance;
+}
+
+/** One phrase-level range produced from verified narration audio. */
+export interface SpeechTimingPhrase {
+  /** Stable identity used by formatted cues and the production timeline. */
+  readonly phraseId: string;
+  /** Approved lexical content represented by this range. */
+  readonly text: string;
+  /** Inclusive phrase start in seconds relative to its segment audio. */
+  readonly startSeconds: number;
+  /** Exclusive phrase end in seconds relative to its segment audio. */
+  readonly endSeconds: number;
+  /** Normalized alignment confidence from zero through one. */
+  readonly confidence: number;
+  /** Evidence source used to establish this phrase range. */
+  readonly provenance: SpeechTimingProvenance;
+  /** Optional word detail retained independently from caption line layout. */
+  readonly words?: readonly SpeechTimingWord[];
+}
+
+/** Production speech timing bound to one independently verified audio file. */
+export interface SpeechTimingSegment {
+  /** Narration segment identity shared with approved script-derived state. */
+  readonly segmentId: string;
+  /** Portable verified-audio artifact reference used during alignment. */
+  readonly audioArtifactRef: string;
+  /** Content hash that makes superseded audio timing detectably stale. */
+  readonly inputAudioHash: string;
+  /** Independently measured audio duration that bounds every time range. */
+  readonly durationSeconds: number;
+  /** Ordered phrase timing produced for this segment. */
+  readonly phrases: readonly SpeechTimingPhrase[];
+}
+
+/** Presentational caption cue derived from, but not replacing, speech timing. */
+export interface FormattedCaptionCue {
+  /** Stable cue identity shared by rich JSON, SRT, VTT, and timeline links. */
+  readonly cueId: string;
+  /** Narration segment whose timing bounds this cue. */
+  readonly segmentId: string;
+  /** Ordered source phrase identities represented by this cue. */
+  readonly phraseIds: readonly string[];
+  /** One-based global cue order used by subtitle serializers. */
+  readonly index: number;
+  /** Inclusive cue start in seconds relative to its segment audio. */
+  readonly startSeconds: number;
+  /** Exclusive cue end in seconds relative to its segment audio. */
+  readonly endSeconds: number;
+  /** Formatter-produced display lines retained for rich output. */
+  readonly lines: readonly string[];
+  /** Plain cue text shared by SRT and VTT output. */
+  readonly text: string;
+}
+
+/** Portable alignment engine identity persisted without machine-local paths. */
+export interface SpeechTimingEngineProvenance {
+  /** Stable alignment or transcription engine identity. */
+  readonly engine: string;
+  /** Portable model identity. */
+  readonly model: string;
+  /** Pinned model revision used to make timing reproducible. */
+  readonly modelRevision: string;
+  /** Language code used by the alignment engine. */
+  readonly language: string;
+}
+
+/** Complete versioned production speech-timing document. */
+export interface SpeechTimingFile {
+  /** Explicit schema version for compatibility checks. */
+  readonly schemaVersion: typeof speechTimingSchemaVersion;
+  /** Project manifest identity owning this timing. */
+  readonly projectId: string;
+  /** Ordered timing records bound to current verified segment audio hashes. */
+  readonly segments: readonly SpeechTimingSegment[];
+  /** Portable engine and model identity used to produce timing. */
+  readonly provenance: SpeechTimingEngineProvenance;
+  /** ISO timestamp when this document was first created. */
+  readonly createdAt: string;
+  /** ISO timestamp when this document was last updated. */
+  readonly updatedAt: string;
+}
+
+/** Stable validation issue categories for persisted production timing. */
+export type SpeechTimingValidationIssueCode =
+  | "unsupported-schema-version"
+  | "malformed-field"
+  | "malformed-confidence"
+  | "invalid-time-range"
+  | "stale-audio";
+
+/** Structured issue returned when timing cannot satisfy its public contract. */
+export interface SpeechTimingValidationIssue {
+  /** Machine-readable failure category. */
+  readonly code: SpeechTimingValidationIssueCode;
+  /** Dot-delimited field location when one field caused the issue. */
+  readonly field?: string;
+  /** Segment identity affected by stale or malformed timing. */
+  readonly segmentId?: string;
+  /** Safe diagnostic suitable for API and operator surfaces. */
+  readonly message: string;
+}
+
+/** Runtime validation result for speech-timing-shaped input. */
+export type SpeechTimingValidationResult =
+  | { readonly valid: true; readonly timing: SpeechTimingFile; readonly issues: readonly [] }
+  | { readonly valid: false; readonly issues: readonly SpeechTimingValidationIssue[] };
 
 /** Overall narration/subtitle readiness value. */
 export type NarrationReadinessStatus = (typeof narrationReadinessStatuses)[number];

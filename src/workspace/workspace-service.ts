@@ -188,6 +188,19 @@ export type RegisterArtifactResult =
       readonly reason: "artifact-not-readable";
     };
 
+/** Input used to remove active artifact registrations without deleting files. */
+export interface UnregisterArtifactsInput {
+  /** Stable project identifier to update. */
+  readonly projectId: string;
+  /** Stable artifact identities that must no longer be advertised as active. */
+  readonly artifactIds: readonly string[];
+}
+
+/** Result returned after active artifact registrations are removed. */
+export type UnregisterArtifactsResult =
+  | { readonly status: "unregistered"; readonly artifactIds: readonly string[]; readonly manifest: ProjectManifest }
+  | { readonly status: "not-found"; readonly projectId: string };
+
 /** Input used to register an approval reference for an artifact. */
 export interface RegisterApprovalInput {
   /** Stable project identifier to update. */
@@ -351,6 +364,13 @@ export interface WorkspaceService {
    * @returns Persisted artifact reference or structured failure.
    */
   registerArtifact(input: RegisterArtifactInput): Promise<RegisterArtifactResult>;
+  /**
+   * Removes active manifest registrations while preserving historical files.
+   *
+   * @param input - Project and artifact identities to stop advertising.
+   * @returns Updated manifest or project-not-found state.
+   */
+  unregisterArtifacts(input: UnregisterArtifactsInput): Promise<UnregisterArtifactsResult>;
   /**
    * Registers an approval reference for the current artifact version/hash.
    *
@@ -588,6 +608,21 @@ export function createWorkspaceService(options: WorkspaceServiceOptions = { work
         artifact,
         manifest
       };
+    },
+    async unregisterArtifacts(input: UnregisterArtifactsInput): Promise<UnregisterArtifactsResult> {
+      const found = await findLoadedProjectById(options.workspaceRoot, input.projectId);
+      if (found === undefined) return { status: "not-found", projectId: input.projectId };
+      const removed = new Set(input.artifactIds);
+      const artifacts = Object.fromEntries(Object.entries(found.manifest.artifacts).filter(([artifactId]) => !removed.has(artifactId)));
+      const timestamp = now();
+      const manifest: ProjectManifest = {
+        ...found.manifest,
+        manifestVersion: found.manifest.manifestVersion + 1,
+        updatedAt: timestamp,
+        artifacts
+      };
+      await writeFile(join(found.projectPath, workspaceManifestFileName), serializeManifest(manifest), "utf8");
+      return { status: "unregistered", artifactIds: input.artifactIds, manifest };
     },
     async registerApproval(input: RegisterApprovalInput): Promise<RegisterApprovalResult> {
       const found = await findLoadedProjectById(options.workspaceRoot, input.projectId);

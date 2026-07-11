@@ -4,6 +4,8 @@
  * media inputs without owning backend routes or frontend UI.
  */
 import { describe, expect, it } from "vitest";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 
 import { createNarrationSubtitleService } from "../../src/narration/narration-subtitle-service.js";
 import type { NarrationSubtitleServiceDependencies } from "../../src/narration/narration-subtitle-service.js";
@@ -163,6 +165,13 @@ describe("subtitle timing export readiness", () => {
         status: "ready",
         issues: []
       });
+
+      await service.generateSubtitleTiming({ projectId: project.projectId });
+      const retimedProject = await workspaceService.loadProject({ projectId: project.projectId });
+      expect(retimedProject.status === "loaded" ? retimedProject.snapshot.manifest.artifacts : {}).not.toHaveProperty("narration-subtitles-srt");
+      expect(retimedProject.status === "loaded" ? retimedProject.snapshot.manifest.artifacts : {}).not.toHaveProperty("narration-subtitles-vtt");
+      await expect(readFile(join(project.projectPath, "artifacts/narration/subtitles.srt"), "utf8")).resolves.toContain("00:00:00,000");
+      await expect(readFile(join(project.projectPath, "artifacts/narration/subtitles.vtt"), "utf8")).resolves.toContain("WEBVTT");
     } finally {
       await workspace.cleanup();
     }

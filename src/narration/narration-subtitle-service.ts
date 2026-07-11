@@ -829,8 +829,10 @@ function buildState(input: {
       approvedAt: input.approval.approvedAt
     },
     segments: input.segments,
-    cues: input.previous?.cues ?? [],
-    exports: input.previous?.exports ?? [],
+    // Any audio generation changes the downstream timing authority. Historical
+    // files remain on disk, but no cue/export remains active across that hash boundary.
+    cues: [],
+    exports: [],
     warnings: input.segments.flatMap((segment) => segment.warnings),
     versionHistory: input.previous?.version === undefined ? [] : [input.previous.version, ...input.previous.versionHistory],
     createdAt: input.previous?.createdAt ?? timestamp,
@@ -962,6 +964,14 @@ async function persistStateAndManifest(
   try {
     await mkdir(dirname(activePath), { recursive: true });
     await writeFile(activePath, serializeNarrationState(state), "utf8");
+
+    const supersededExportIds = previous?.exports
+      .filter((record) => !state.exports.some((current) => current.artifactId === record.artifactId))
+      .map((record) => record.artifactId) ?? [];
+    if (supersededExportIds.length > 0 && dependencies.workspace.unregisterArtifacts !== undefined) {
+      const unregistered = await dependencies.workspace.unregisterArtifacts({ projectId: state.projectId, artifactIds: supersededExportIds });
+      if (unregistered.status !== "unregistered") throw new Error("Narration export registrations could not be superseded.");
+    }
 
     if (dependencies.workspace.registerArtifact !== undefined) {
       await dependencies.workspace.registerArtifact({

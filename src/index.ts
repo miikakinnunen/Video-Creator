@@ -60,6 +60,42 @@ export {
 } from "./artifacts/index.js";
 export { hashAssetRegistry, serializeAssetRegistry, validateAssetRegistry } from "./assets/asset-registry.js";
 export { hashNarrationState, serializeNarrationState, validateNarrationState } from "./narration/narration-state.js";
+export { hashSpeechTiming, serializeSpeechTiming, validateSpeechTiming } from "./narration/speech-timing.js";
+export type { ValidateSpeechTimingOptions } from "./narration/speech-timing.js";
+export { createSpeechAlignmentProcessAdapter } from "./narration/speech-alignment-adapter.js";
+export type {
+  SpeechAlignmentInput,
+  SpeechAlignmentIssue,
+  SpeechAlignmentIssueCode,
+  SpeechAlignmentProcessAdapterOptions,
+  SpeechAlignmentResult,
+  SpeechTimingAdapter
+} from "./narration/speech-alignment-adapter.js";
+export { createProductionSpeechTimingService } from "./narration/production-speech-timing-service.js";
+export type {
+  GenerateProductionSpeechTimingResult,
+  ProductionSpeechTimingInput,
+  ProductionSpeechTimingIssue,
+  ProductionSpeechTimingIssueCode,
+  ProductionSpeechTimingReadinessResult,
+  ProductionSpeechTimingService,
+  ProductionSpeechTimingServiceDependencies,
+  ProductionSpeechTimingStore,
+  ProductionTimingAudioHasher,
+  ProductionTimingNarrationReader
+} from "./narration/production-speech-timing-service.js";
+export { formatCaptionCues } from "./narration/caption-formatter.js";
+export type {
+  CaptionFormatterOptions,
+  CaptionFormattingIssue,
+  CaptionFormattingResult
+} from "./narration/caption-formatter.js";
+export { generateSubtitleExportBundle } from "./narration/subtitle-export-bundle.js";
+export type {
+  SubtitleExportBundleIssue,
+  SubtitleExportBundleOptions,
+  SubtitleExportBundleResult
+} from "./narration/subtitle-export-bundle.js";
 export { createMockTtsProvider } from "./narration/mock-tts-provider.js";
 export { createKokoroTtsProviderAdapter } from "./narration/kokoro-tts-provider.js";
 export {
@@ -91,6 +127,8 @@ export {
   narrationGenerationStatuses,
   narrationReadinessStatuses,
   narrationSchemaVersion,
+  speechTimingProvenances,
+  speechTimingSchemaVersion,
   narrationTimingQualities,
   narrationValidationIssueCodes,
   subtitleExportFormats
@@ -344,6 +382,7 @@ export type {
   WarningCode
 } from "./assets/index.js";
 export type {
+  FormattedCaptionCue,
   NarrationGenerationStatus,
   NarrationReadinessResult,
   NarrationReadinessStatus,
@@ -357,6 +396,15 @@ export type {
   NarrationValidationIssue,
   NarrationValidationIssueCode,
   NarrationWarning,
+  SpeechTimingEngineProvenance,
+  SpeechTimingFile,
+  SpeechTimingPhrase,
+  SpeechTimingProvenance,
+  SpeechTimingSegment,
+  SpeechTimingValidationIssue,
+  SpeechTimingValidationIssueCode,
+  SpeechTimingValidationResult,
+  SpeechTimingWord,
   SubtitleCue,
   SubtitleExportFormat,
   SubtitleExportRecord
@@ -538,6 +586,8 @@ export type {
   RegisterArtifactResult,
   UpdateStageStatusInput,
   UpdateStageStatusResult,
+  UnregisterArtifactsInput,
+  UnregisterArtifactsResult,
   WorkspaceDiscovery,
   WorkspaceService,
   WorkspaceServiceOptions

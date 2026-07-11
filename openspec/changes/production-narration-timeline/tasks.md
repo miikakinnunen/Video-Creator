@@ -58,6 +58,7 @@ Required closure:
 - Expose timeline and unified narration-stage operations through public entrypoints, Fastify contracts, API client, and operator UI.
 Verification:
 - Startup dependency audit, command/route smoke tests, frontend workflow test, `npm run build`, and `npm test`
+- Phase 2 public timing boundary tests passed; startup, routes, commands, and UI remain pending in later phases.
 
 #### ICL-3: Active media registrations and stale state must agree across narration, workspace, timeline, and renderer
 
@@ -70,6 +71,7 @@ Required closure:
 - Prove narration stage, manifest, timeline readiness, and renderer preflight report the same current state.
 Verification:
 - Regeneration/retiming integration tests and Path of Exile sample end-to-end reconciliation
+- Phase 2 retiming integration test passed active subtitle manifest cleanup while preserving historical files; timeline and sample reconciliation remain pending.
 
 #### ICL-4: Video-script output must provide structured storyboard-to-script linkage
 
@@ -150,12 +152,47 @@ Verification:
 
 ## 3. Speech Timing, Caption Formatting, and Export Supersession
 
-- [ ] 3.1 Define versioned speech phrase/word timing, confidence/provenance, formatted cue, input-audio-hash, validation, serialization, and hashing contracts with malformed/stale fixture coverage.
-- [ ] 3.2 Implement the injectable alignment/transcription process adapter using the pinned runtime and map divergence, confidence, subprocess, and model failures into typed recovery issues.
-- [ ] 3.3 Implement production timing generation from verified audio and prove missing, mock, legacy, or changed audio blocks or stales timing by segment identity.
-- [ ] 3.4 Implement the pure deterministic caption formatter with punctuation-aware line breaking, character/line limits, reading-speed bounds, cue-duration bounds, non-overlap, and safe-gap tests.
-- [ ] 3.5 Generate rich timing JSON, SRT, and VTT from the same cue identities and add cross-format equality and final-audio-bound tests.
-- [ ] 3.6 Implement active export supersession and manifest registration cleanup so retiming/regeneration preserves historical files but never advertises stale exports as current.
+- [x] 3.1 Define versioned speech phrase/word timing, confidence/provenance, formatted cue, input-audio-hash, validation, serialization, and hashing contracts with malformed/stale fixture coverage.
+- [x] 3.2 Implement the injectable alignment/transcription process adapter using the pinned runtime and map divergence, confidence, subprocess, and model failures into typed recovery issues.
+- [x] 3.3 Implement production timing generation from verified audio and prove missing, mock, legacy, or changed audio blocks or stales timing by segment identity.
+- [x] 3.4 Implement the pure deterministic caption formatter with punctuation-aware line breaking, character/line limits, reading-speed bounds, cue-duration bounds, non-overlap, and safe-gap tests.
+- [x] 3.5 Generate rich timing JSON, SRT, and VTT from the same cue identities and add cross-format equality and final-audio-bound tests.
+- [x] 3.6 Implement active export supersession and manifest registration cleanup so retiming/regeneration preserves historical files but never advertises stale exports as current.
+
+<!-- PHASE-HANDOFF:2 -->
+### ↳ Phase 2 Handoff — Section 3 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 333 tests passing · build clean · branch: production-narration-timeline
+**Build check:** `npm run build`
+**Test directory:** tests/13_production-narration-timeline/
+
+**Decisions carried forward:**
+- `src/narration/index.ts`: production speech timing schema is `1`; timing provenance values are `provider-native`, `transcribed`, `forced-aligned`, and `estimated`; `SpeechTimingFile` intentionally excludes formatted cues.
+- `src/narration/speech-timing.ts`: meaningful timing hashes exclude only `createdAt` and `updatedAt`; current segment audio hashes are supplied to validation for `stale-audio` detection.
+- `src/narration/speech-alignment-adapter.ts`: alignment dependencies are injected; confidence below the configured floor, normalized lexical divergence, subprocess failure, model failure, and malformed response return typed safe recovery.
+- `src/narration/production-speech-timing-service.ts`: generation accepts only `verified-audio`, hashes current audio through an injected boundary, and persists timing through an injected store; startup/store adapters remain carried by ICL-2.
+- `src/narration/caption-formatter.ts`: formatted cues derive from word timing under explicit line, reading-speed, duration, non-overlap, and safe-gap limits.
+- `src/narration/subtitle-export-bundle.ts`: rich JSON, SRT, and VTT serialize one cue list; WebVTT retains `cueId`, and final measured audio bounds every cue.
+- `src/workspace/workspace-service.ts`: `unregisterArtifacts` removes active manifest references without deleting historical files.
+
+**Patterns established:**
+- Machine-local audio/model paths cross only injected process/hash boundaries; persisted timing retains portable artifact, model, hash, confidence, and provenance identities.
+- Source speech timing and formatted presentation cues remain separate authorities.
+- Audio regeneration and retiming clear active cue/export authority and unregister superseded manifest records while preserving files for inspection.
+
+**Design divergence (if any):**
+- None. The phase-gate sweep removed an interim embedded-cue field so the final public contract matches the approved timing/caption separation.
+
+**Focused checks for next phase:**
+- `npm test -- tests/13_production-narration-timeline/speech-timing-contract.test.ts tests/13_production-narration-timeline/production-speech-timing-service.test.ts`
+- `npm test -- tests/13_production-narration-timeline/caption-formatter.test.ts tests/13_production-narration-timeline/subtitle-export-bundle.test.ts`
+- `npm test -- tests/09_narration-subtitle-pipeline/subtitle-timing-export-readiness.test.ts`
+
+**Next phase covers:** Sections 4–5 — Structured Storyboard-to-Script Linkage and Versioned Canonical Production Timeline
+**Integration closure status:** project ledger 6 Closed / 1 Open / 2 In progress / 2 Deferred; change ledger 1 Closed / 1 Open / 2 In progress / 1 Deferred. PIL-8/ICL-2 and PIL-9/ICL-3 remain In progress for startup/timeline/operator reconciliation. PIL-10/ICL-4 is Open and is directly owned by Phase 3 structured linkage. PIL-11/ICL-5 remains Deferred to `agent-render-package-handoff`.
+**Resume:** Clear context → `/opsx:apply production-narration-timeline`
+<!-- END-PHASE-HANDOFF:2 -->
 
 ## 4. Structured Storyboard-to-Script Linkage
 

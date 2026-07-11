@@ -40,6 +40,10 @@ export interface NarrationAlignmentPayload {
   readonly text: string;
   /** Alignment language identifier. */
   readonly language: string;
+  /** Machine-local pinned alignment model directory used only by the worker. */
+  readonly modelPath?: string;
+  /** Portable pinned model identity persisted in timing provenance. */
+  readonly modelIdentity?: string;
 }
 
 /** Request accepted by the TypeScript narration worker boundary. */
