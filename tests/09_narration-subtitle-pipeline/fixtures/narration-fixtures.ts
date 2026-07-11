@@ -10,6 +10,7 @@ import type {
   SubtitleCue,
   SubtitleExportRecord
 } from "../../../src/narration/index.js";
+import { narrationSchemaVersion } from "../../../src/narration/index.js";
 
 /** Stable timestamp used by narration fixtures for deterministic assertions. */
 export const narrationFixtureNow = "2026-07-01T09:00:00.000Z";
@@ -37,8 +38,8 @@ export function createNarrationSegmentFixture(
     order: 1,
     text: "A city budget vote could change how often buses arrive.",
     status: "generated",
-    providerId: "local-tts",
-    audioArtifactRef: "artifacts/narration/audio/script-hook.local-tts.json",
+    providerId: "mock-tts",
+    audioArtifactRef: "artifacts/narration/audio/script-hook.mock-tts.json",
     durationSeconds: 3.2,
     timingQuality: "estimated",
     generatedAt: narrationFixtureNow,
@@ -75,7 +76,7 @@ export function createSubtitleExportFixture(overrides: Partial<SubtitleExportRec
 /** Creates a complete valid persisted narration state fixture. */
 export function createNarrationStateFixture(overrides: Partial<NarrationStateFile> = {}): NarrationStateFile {
   return {
-    schemaVersion: 1,
+    schemaVersion: narrationSchemaVersion,
     projectId: narrationFixtureProjectId,
     scriptApproval: {
       stage: "script",

@@ -79,18 +79,21 @@ Verification:
 
 ## PIL-7: Local Kokoro and alignment prerequisites must be reproducible and fail actionably
 
-Status: Open
+Status: Closed
 Introduced by: production-narration-timeline
 Needed by: Production narration audio and speech timing on fresh local environments
 Required closure:
 - Pin and verify Python, Kokoro/alignment packages and models, voice, cache, language support, and FFprobe requirements.
 - Add startup/first-use validation and setup documentation with actionable remediation, no raw subprocess leakage, and no silent fallback to mock audio.
 Verification:
-- Offline verification command, provider-validation tests, optional real-runtime smoke test, and clean-environment documentation check
+- `npm run verify:narration-runtime` reported `usable` with pinned Python/packages/models/voice/FFprobe.
+- `npm test -- tests/13_production-narration-timeline/production-provider-startup.test.ts` passed actionable blocked/usable factory scenarios.
+- Default startup-graph smoke constructed `kokoro-local`; real worker and FFprobe smokes produced and verified disposable WAV audio.
+- `docs/narration-runtime.md` documents clean-machine setup, offline verification, and recovery.
 
 ## PIL-8: Production narration and timeline services must be reachable from local startup and operator surfaces
 
-Status: Open
+Status: In progress
 Introduced by: production-narration-timeline
 Needed by: Normal backend routes, scriptable commands, renderer preflight, and Narration/Subtitles tab workflow
 Required closure:
@@ -101,7 +104,7 @@ Verification:
 
 ## PIL-9: Active media registrations and stale state must remain coherent across pipeline capabilities
 
-Status: Open
+Status: In progress
 Introduced by: production-narration-timeline
 Needed by: Narration readiness, production timeline readiness, renderer preflight, and operator next-action state
 Required closure:

@@ -1,0 +1,16 @@
+[project]
+name = "video-creator-narration-runtime"
+version = "0.1.0"
+description = "Pinned local Kokoro and speech-alignment runtime for Video Creator"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "espeakng-loader==0.2.4",
+  "faster-whisper==1.2.1",
+  "kokoro-onnx==0.5.0",
+  "numpy==2.2.6",
+  "phonemizer-fork==3.3.2",
+  "soundfile==0.13.1",
+]
+
+[tool.uv]
+package = false

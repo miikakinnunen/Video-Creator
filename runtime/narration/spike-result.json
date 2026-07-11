@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "input": {
+    "text": "A reliable production timeline begins with measured narration audio.",
+    "language": "en-us",
+    "voice": "af_heart",
+    "speed": 1.0
+  },
+  "runtime": {
+    "python": "3.12.13",
+    "kokoroOnnx": "0.5.0",
+    "alignmentEngine": "faster-whisper",
+    "alignmentEngineVersion": "1.2.1",
+    "alignmentModel": "faster-whisper-tiny.en-0d3d19a",
+    "ffprobe": "4.4.2",
+    "platform": "linux-x86_64-cpu"
+  },
+  "artifacts": {
+    "audio": "narration-spike.wav",
+    "result": "result.json"
+  },
+  "observations": {
+    "coldStartSeconds": 6.006,
+    "synthesisSeconds": 5.133,
+    "alignmentSeconds": 0.673,
+    "peakMemoryMiB": 351.52,
+    "durationSeconds": 4.330667,
+    "byteSize": 207916,
+    "container": "wav",
+    "codec": "pcm_s16le",
+    "sampleRate": 24000,
+    "channels": 1,
+    "alignedTextMatchesInput": true,
+    "voiceSpeedResult": "af_heart at 1.0 produced readable audio and exact aligned text"
+  },
+  "supportedPlatformAssumptions": [
+    "CPython 3.12 on Linux x86_64",
+    "CPU ONNX Runtime and faster-whisper int8 execution",
+    "FFprobe 4.4.2 or a compatible newer version on PATH",
+    "English en-us synthesis with the pinned Kokoro v1.0 voice catalog"
+  ],
+  "issues": []
+}

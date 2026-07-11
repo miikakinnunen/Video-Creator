@@ -2,3 +2,7 @@ node_modules/
 coverage/
 dist/
 .env
+.venv/
+runtime/narration/.venv/
+__pycache__/
+*.pyc

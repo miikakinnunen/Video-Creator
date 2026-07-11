@@ -86,7 +86,7 @@ describe("narration state validation", () => {
       ]
     });
 
-    expect(serializeNarrationState(state)).toContain('"schemaVersion": 1');
+    expect(serializeNarrationState(state)).toContain('"schemaVersion": 2');
     expect(hashNarrationState(sameMeaningfulContent)).toBe(hashNarrationState(state));
     expect(hashNarrationState(changedMeaningfulContent)).not.toBe(hashNarrationState(state));
   });

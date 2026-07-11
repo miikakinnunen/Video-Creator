@@ -15,6 +15,7 @@
     "test:shell": "vitest run tests/08_local-frontend-backend-shell",
     "test": "vitest run",
     "test:watch": "vitest",
+    "verify:narration-runtime": "uv run --project runtime/narration python scripts/verify_narration_runtime.py --json",
     "check": "npm run build && npm test"
   },
   "devDependencies": {

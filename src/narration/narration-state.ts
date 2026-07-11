@@ -75,25 +75,27 @@ export function validateNarrationState(
     return invalid([{ code: "malformed-field", message: "narration state must be an object" }], options);
   }
 
+  const candidate = migrateLegacyNarrationState(value);
+
   const issues: NarrationValidationIssue[] = [];
 
-  if (value.schemaVersion !== narrationSchemaVersion) {
+  if (candidate.schemaVersion !== narrationSchemaVersion) {
     issues.push({
       code: "unsupported-schema-version",
       field: "schemaVersion",
-      message: "schemaVersion must be 1"
+      message: `schemaVersion must be ${narrationSchemaVersion}`
     });
   }
 
-  requireString(value, "projectId", issues);
-  requireIsoTimestamp(value, "createdAt", issues);
-  requireIsoTimestamp(value, "updatedAt", issues);
-  validateScriptApproval(value.scriptApproval, issues);
-  validateSegments(value.segments, issues);
-  validateCues(value.cues, issues);
-  validateExports(value.exports, issues);
-  validateArray(value.warnings, "warnings", issues);
-  validateArray(value.versionHistory, "versionHistory", issues);
+  requireString(candidate, "projectId", issues);
+  requireIsoTimestamp(candidate, "createdAt", issues);
+  requireIsoTimestamp(candidate, "updatedAt", issues);
+  validateScriptApproval(candidate.scriptApproval, issues);
+  validateSegments(candidate.segments, issues);
+  validateCues(candidate.cues, issues);
+  validateExports(candidate.exports, issues);
+  validateArray(candidate.warnings, "warnings", issues);
+  validateArray(candidate.versionHistory, "versionHistory", issues);
 
   if (issues.length > 0) {
     return invalid(issues, options);
@@ -101,8 +103,38 @@ export function validateNarrationState(
 
   return {
     valid: true,
-    state: value as unknown as NarrationStateFile,
+    state: candidate as unknown as NarrationStateFile,
     issues: []
+  };
+}
+
+function migrateLegacyNarrationState(value: Record<string, unknown>): Record<string, unknown> {
+  if (value.schemaVersion !== 1 || !Array.isArray(value.segments)) {
+    return value;
+  }
+  return {
+    ...value,
+    schemaVersion: narrationSchemaVersion,
+    segments: value.segments.map((segment) => {
+      if (!isRecord(segment) || segment.providerId !== "local-tts") {
+        return segment;
+      }
+      const artifactRef = typeof segment.audioArtifactRef === "string" ? segment.audioArtifactRef : undefined;
+      return {
+        ...segment,
+        providerMetadata: { schemaVersion: 1, id: "local-tts" },
+        ...(artifactRef === undefined
+          ? {}
+          : {
+              media: {
+                kind: "legacy-metadata-audio",
+                artifactRef,
+                ...(typeof segment.durationSeconds === "number" ? { durationSeconds: segment.durationSeconds } : {})
+              }
+            }),
+        recovery: { action: "regenerate-production-audio", issueCode: "legacy-metadata-audio" }
+      };
+    })
   };
 }
 

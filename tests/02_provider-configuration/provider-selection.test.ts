@@ -13,14 +13,14 @@ import { createWorkspaceService } from "../../src/workspace/workspace-service.js
 import { createTempWorkspace } from "../01_project-workspace-manifest/helpers/temp-workspace.js";
 
 describe("provider selection", () => {
-  it("uses Brave Search for discovery and local TTS when no saved selection exists", async () => {
+  it("uses Brave Search for discovery and production Kokoro when no saved selection exists", async () => {
     const service = createProviderConfigurationService();
 
     const selections = await service.loadSelections();
 
     expect(selections).toEqual({
       discovery: "brave-search",
-      tts: "local-tts"
+      tts: "kokoro-local"
     });
   });
 
@@ -40,13 +40,13 @@ describe("provider selection", () => {
         status: "selected",
         selections: {
           discovery: "openrouter-perplexity-sonar",
-          tts: "local-tts"
+          tts: "kokoro-local"
         }
       });
       await expect(readFile(join(projectPath, "operator-provider-config.json"), "utf8")).rejects.toThrow();
       await expect(service.loadSelections()).resolves.toEqual({
         discovery: "openrouter-perplexity-sonar",
-        tts: "local-tts"
+        tts: "kokoro-local"
       });
     } finally {
       await workspace.cleanup();
@@ -80,7 +80,7 @@ describe("provider selection", () => {
         }),
         selections: {
           discovery: "openrouter-perplexity-sonar",
-          tts: "local-tts"
+          tts: "kokoro-local"
         }
       });
       await expect(
@@ -99,12 +99,12 @@ describe("provider selection", () => {
         }),
         selections: {
           discovery: "openrouter-perplexity-sonar",
-          tts: "local-tts"
+          tts: "kokoro-local"
         }
       });
       await expect(service.loadSelections()).resolves.toEqual({
         discovery: "openrouter-perplexity-sonar",
-        tts: "local-tts"
+        tts: "kokoro-local"
       });
     } finally {
       await workspace.cleanup();

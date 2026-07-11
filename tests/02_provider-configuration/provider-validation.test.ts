@@ -106,7 +106,7 @@ describe("provider validation", () => {
     expect(JSON.stringify(result)).not.toContain(secretValue);
   });
 
-  it("reports the free local TTS default as usable without paid provider credentials", async () => {
+  it("reports missing machine-local settings for the production Kokoro default", async () => {
     const service = createProviderConfigurationService({ environment: {} });
 
     const result = await service.validateConfiguration();
@@ -114,11 +114,16 @@ describe("provider validation", () => {
     expect(result.providers).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          providerId: "local-tts",
+          providerId: "kokoro-local",
           stage: "tts",
-          configured: true,
-          requiredSettings: [],
-          issues: []
+          configured: false,
+          requiredSettings: expect.arrayContaining([
+            expect.objectContaining({ settingName: "NARRATION_PYTHON", present: false }),
+            expect.objectContaining({ settingName: "KOKORO_MODEL_PATH", present: false })
+          ]),
+          issues: expect.arrayContaining([
+            expect.objectContaining({ code: "missing-configuration", settingName: "NARRATION_PYTHON" })
+          ])
         })
       ])
     );

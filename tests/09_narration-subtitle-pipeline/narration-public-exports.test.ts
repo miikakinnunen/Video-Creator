@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   hashNarrationState,
   createDefaultNarrationProviderFactory,
-  createLocalTtsProvider,
+  createMockTtsProvider,
   createNarrationSubtitleService,
   generateSubtitleCues,
   narrationGenerationStatuses,
@@ -36,11 +36,11 @@ describe("narration public exports", () => {
     expect(readiness.status).toBe("ready");
     expect(serializeNarrationState(state)).toContain('"projectId": "project-test"');
     expect(hashNarrationState(state)).toMatch(/^sha256:/);
-    expect(narrationSchemaVersion).toBe(1);
+    expect(narrationSchemaVersion).toBe(2);
     expect(narrationGenerationStatuses).toEqual(["pending", "generated", "failed", "stale"]);
     expect(createNarrationSubtitleService).toBeTypeOf("function");
     expect(createDefaultNarrationProviderFactory).toBeTypeOf("function");
-    expect(createLocalTtsProvider().providerId).toBe("local-tts");
+    expect(createMockTtsProvider().providerId).toBe("mock-tts");
     expect(generateSubtitleCues(state.segments)).toHaveLength(1);
     expect(serializeSrt(state.cues)).toContain("00:00:00,000");
     expect(serializeVtt(state.cues)).toContain("WEBVTT");

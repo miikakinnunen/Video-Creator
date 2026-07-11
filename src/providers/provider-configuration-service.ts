@@ -40,7 +40,7 @@ export interface SelectedProviderResult {
 /** Machine-readable issue returned for invalid provider selection requests. */
 export interface ProviderSelectionIssue {
   /** Stable issue code for programmatic handling. */
-  readonly code: "unknown-provider" | "provider-stage-mismatch";
+  readonly code: "unknown-provider" | "provider-stage-mismatch" | "provider-not-selectable";
   /** Requested provider ID that failed validation. */
   readonly providerId: ProviderId;
   /** Requested stage for the failed selection. */
@@ -128,7 +128,7 @@ export interface ProviderConfigurationService {
 
 const defaultSelections: ProviderSelections = {
   discovery: "brave-search",
-  tts: "local-tts"
+  tts: "kokoro-local"
 };
 
 /**
@@ -199,6 +199,16 @@ function validateSelection(input: SelectProviderInput, registry: ProviderRegistr
     };
   }
 
+  if (!provider.selectable) {
+    return {
+      code: "provider-not-selectable",
+      providerId: input.providerId,
+      stage: input.stage,
+      message: `Provider ${input.providerId} is a read-only compatibility alias.`,
+      remediationHint: "Choose kokoro-local for production audio or mock-tts for deterministic development metadata."
+    };
+  }
+
   return undefined;
 }
 
@@ -213,12 +223,12 @@ function validateSelectedProviders(
       const requiredSettings =
         provider?.requiredSettings.map((setting) => ({
           settingName: setting.name,
-          present: setting.source === "environment" && !isMissing(environment[setting.name]),
+          present: !isMissing(environment[setting.name]),
           secret: setting.secret
         })) ?? [];
       const issues =
         provider?.requiredSettings
-          .filter((setting) => setting.source === "environment" && isMissing(environment[setting.name]))
+          .filter((setting) => isMissing(environment[setting.name]))
           .map((setting) => ({
             code: "missing-configuration" as const,
             settingName: setting.name,
@@ -248,10 +258,11 @@ async function loadSelectionsFromConfig(configPath: string | undefined): Promise
 
   try {
     const parsed = JSON.parse(await readFile(configPath, "utf8")) as { selections?: Partial<ProviderSelections> };
-    return {
+    const selections = {
       ...defaultSelections,
       ...parsed.selections
     };
+    return selections.tts === "local-tts" ? { ...selections, tts: "mock-tts" } : selections;
   } catch (error) {
     if (isFileNotFound(error)) {
       return defaultSelections;

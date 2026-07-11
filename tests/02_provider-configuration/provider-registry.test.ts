@@ -47,21 +47,12 @@ describe("provider registry", () => {
     );
   });
 
-  it("lists a free local TTS default provider through the shared registry interface", () => {
+  it("lists production, development, and legacy local TTS providers through the shared registry interface", () => {
     const registry = createProviderRegistry();
 
     const ttsProviders = registry.listProviders({ stage: "tts" });
 
-    expect(ttsProviders).toEqual([
-      expect.objectContaining({
-        id: "local-tts",
-        stage: "tts",
-        displayName: "Local TTS",
-        costProfile: "free-local",
-        selectable: true,
-        requiredSettings: []
-      })
-    ]);
+    expect(ttsProviders.map((provider) => provider.id)).toEqual(["kokoro-local", "mock-tts", "local-tts"]);
   });
 
   it("lists a future registered provider without requiring project workspace manifest changes", () => {
@@ -73,6 +64,7 @@ describe("provider registry", () => {
           displayName: "Future Discovery",
           costProfile: "free-local",
           selectable: true,
+          renderability: "not-applicable",
           requiredSettings: []
         }
       ]

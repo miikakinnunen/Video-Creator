@@ -31,7 +31,7 @@ describe("provider command entry point", () => {
           code: "selections-read",
           data: {
             discovery: "brave-search",
-            tts: "local-tts"
+            tts: "kokoro-local"
           }
         })
       );

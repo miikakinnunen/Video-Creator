@@ -87,15 +87,15 @@ function createDependencies(
       })
     },
     providerSelection: {
-      loadTtsProviderId: async () => "local-tts"
+      loadTtsProviderId: async () => "test-production-tts"
     },
     providerFactory: {
       create: async () => ({
-        providerId: "local-tts",
+        providerId: "test-production-tts",
         generateSegment: async (input) => ({
           status: "generated",
-          providerId: "local-tts",
-          audioArtifactRef: `artifacts/narration/audio/${input.segmentId}.local-tts.json`,
+          providerId: "test-production-tts",
+          audioArtifactRef: `artifacts/narration/audio/${input.segmentId}.wav`,
           durationSeconds: 1,
           timingQuality: "estimated",
           warnings: []

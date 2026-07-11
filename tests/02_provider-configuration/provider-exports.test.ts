@@ -24,7 +24,7 @@ describe("provider package exports", () => {
     );
     await expect(createProviderConfigurationService().loadSelections()).resolves.toEqual({
       discovery: "brave-search",
-      tts: "local-tts"
+      tts: "kokoro-local"
     });
     await expect(runProviderCommand({ command: "read-selections" })).resolves.toEqual(
       expect.objectContaining({

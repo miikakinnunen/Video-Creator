@@ -94,5 +94,12 @@ Rollback keeps version/history and generated media files intact, restores `mock-
 
 ## Open Questions
 
-- The spike must choose and record the exact Kokoro voice/model and alignment engine/model pins after listening to representative narration and measuring the supported local environment. These are bounded implementation inputs; changing the process boundary or readiness semantics requires a design amendment.
+- Resolved by Phase 1 spike: CPython 3.12.13, `kokoro-onnx` 0.5.0,
+  Kokoro v1.0 int8, `af_heart` at speed 1.0, and `faster-whisper` 1.2.1 with
+  pinned tiny.en revision `0d3d19a32d3338f10357c0889762bd8d64bbdeba` satisfy
+  the project-owned subprocess boundary on Linux x86_64 CPU. The fixed sample
+  produced a FFprobe-verified 4.331-second WAV and exact aligned text in 6.006
+  seconds cold-start with 351.52 MiB observed peak RSS. Portable evidence lives
+  in `runtime/narration/spike-result.json`; no readiness or process-boundary
+  design amendment is required.
 - The first timeline uses proportional scene allocation. A later render-package change may add an approved manual timing override artifact, but it must preserve the same input-hash, coverage, and explicit-pause invariants.

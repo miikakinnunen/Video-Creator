@@ -25,7 +25,7 @@ import { createNarrationStateFixture } from "./fixtures/narration-fixtures.js";
 
 describe("narration model foundation", () => {
   it("exports narration constants and status value sets", () => {
-    expect(narrationSchemaVersion).toBe(1);
+    expect(narrationSchemaVersion).toBe(2);
     expect(narrationGenerationStatuses).toEqual(["pending", "generated", "failed", "stale"]);
     expect(narrationTimingQualities).toEqual(["exact", "estimated"]);
     expect(subtitleExportFormats).toEqual(["srt", "vtt"]);
@@ -36,8 +36,19 @@ describe("narration model foundation", () => {
       "invalid-script-approval",
       "superseded-script-approval",
       "provider-not-configured",
+      "narration-python-missing",
+      "narration-package-missing",
+      "kokoro-model-missing",
+      "kokoro-voices-missing",
+      "kokoro-voice-missing",
+      "alignment-model-missing",
+      "language-tooling-missing",
+      "ffprobe-missing",
+      "runtime-verification-failed",
       "provider-generation-failed",
       "unknown-segment",
+      "mock-audio-not-renderable",
+      "legacy-metadata-audio",
       "missing-audio",
       "missing-timing",
       "missing-export",

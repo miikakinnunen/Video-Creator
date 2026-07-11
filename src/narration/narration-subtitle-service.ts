@@ -11,7 +11,7 @@ import type { ApprovalRecord } from "../approvals/index.js";
 import type { ArtifactApprovalMetadata, ScriptArtifact, ScriptSection } from "../artifacts/index.js";
 import type { ProviderId } from "../providers/provider-registry.js";
 import type { WorkspaceService } from "../workspace/workspace-service.js";
-import { createLocalTtsProvider, type TtsProviderAdapter, type TtsProviderSegmentResult } from "./local-tts-provider.js";
+import { createMockTtsProvider, type TtsProviderAdapter, type TtsProviderSegmentResult } from "./mock-tts-provider.js";
 import { hashNarrationState, serializeNarrationState, validateNarrationState } from "./narration-state.js";
 import { generateSubtitleCues, serializeSrt, serializeVtt } from "./subtitle-export.js";
 import type {
@@ -25,6 +25,8 @@ import type {
   SubtitleCue,
   SubtitleExportRecord
 } from "./index.js";
+import { narrationSchemaVersion } from "./index.js";
+import type { NarrationRuntimeIssue } from "./production-provider-factory.js";
 
 /** Stable capability name exposed by the narration service. */
 export const narrationCapability = "narration-subtitle-pipeline";
@@ -183,6 +185,8 @@ export interface ProviderUnavailableResult {
   readonly providerId: ProviderId;
   /** Safe remediation message for callers. */
   readonly message: string;
+  /** Actionable production runtime issues, when construction failed validation. */
+  readonly issues?: readonly NarrationRuntimeIssue[];
 }
 
 /** Result returned after full-project narration generation. */
@@ -350,13 +354,13 @@ export function createNarrationSubtitleService(
 /**
  * Creates the default provider factory for built-in provider adapters.
  *
- * @returns Factory that supports the deterministic local TTS provider.
+ * @returns Factory that supports deterministic development mock metadata.
  */
 export function createDefaultNarrationProviderFactory(): NarrationProviderFactory {
   return {
     async create(providerId) {
-      if (providerId === "local-tts") {
-        return createLocalTtsProvider();
+      if (providerId === "mock-tts") {
+        return createMockTtsProvider();
       }
       return {
         status: "unavailable",
@@ -406,13 +410,21 @@ async function generateNarration(
   if ("status" in providerCandidate && providerCandidate.status === "unavailable") {
     return {
       status: "blocked",
-      issues: [
-        {
-          code: "provider-not-configured",
+      issues:
+        providerCandidate.issues?.map((issue) => ({
+          code: issue.code,
           providerId,
-          message: providerCandidate.message
-        }
-      ]
+          message: issue.message,
+          remediation: issue.remediation,
+          setupDocument: issue.setupDocument
+        })) ??
+        [
+          {
+            code: "provider-not-configured",
+            providerId,
+            message: providerCandidate.message
+          }
+        ]
     };
   }
   const provider = providerCandidate as TtsProviderAdapter;
@@ -478,11 +490,16 @@ async function generateNarration(
       ...segment,
       status: "generated",
       providerId: providerResult.providerId,
+      providerMetadata: providerResult.providerMetadata,
       audioArtifactRef: providerResult.audioArtifactRef,
       durationSeconds: providerResult.durationSeconds,
       timingQuality: providerResult.timingQuality,
       generatedAt: dependencies.now(),
-      warnings: providerResult.warnings
+      warnings: providerResult.warnings,
+      media: providerResult.media,
+      ...(providerResult.media?.kind === "mock-metadata"
+        ? { recovery: { action: "regenerate-production-audio" as const, issueCode: "mock-audio-not-renderable" as const } }
+        : {})
     });
   }
 
@@ -550,6 +567,14 @@ async function generateSubtitleTiming(
           segmentIds: missingAudio.map((segment) => segment.segmentId)
         }
       ]
+    };
+  }
+
+  const metadataOnly = state.segments.filter(isMetadataOnlySegment);
+  if (metadataOnly.length > 0) {
+    return {
+      status: "blocked",
+      issues: metadataOnlyIssues(metadataOnly)
     };
   }
 
@@ -715,6 +740,12 @@ async function readReadiness(
     );
   }
 
+
+  const metadataOnly = state.segments.filter(isMetadataOnlySegment);
+  if (metadataOnly.length > 0) {
+    return blockedReadiness(metadataOnlyIssues(metadataOnly), state, false);
+  }
+
   const missingTiming = state.cues.length === 0;
   if (missingTiming) {
     return blockedReadiness(
@@ -787,7 +818,7 @@ function buildState(input: {
 }): NarrationStateFile {
   const timestamp = input.dependencies.now();
   const draft: NarrationStateFile = {
-    schemaVersion: 1,
+    schemaVersion: narrationSchemaVersion,
     projectId: input.input.projectId,
     scriptApproval: {
       stage: "script",
@@ -897,7 +928,9 @@ function segmentToPreview(segment: NarrationSegmentState): NarrationSegmentPrevi
             }
           ]
         }
-      : {})
+      : isMetadataOnlySegment(segment)
+        ? { issues: metadataOnlyIssues([segment]) }
+        : {})
   };
 }
 
@@ -1024,15 +1057,43 @@ function isStateStaleForScript(state: NarrationStateFile, metadata: ArtifactAppr
 
 function blockedReadiness(
   issues: readonly NarrationValidationIssue[],
-  state?: NarrationStateFile
+  state?: NarrationStateFile,
+  includeAudio = true
 ): NarrationReadinessResult {
   return {
     status: "blocked",
     issues,
     warnings: state?.warnings ?? [],
-    audioArtifactRefs: state?.segments.flatMap((segment) => (segment.audioArtifactRef === undefined ? [] : [segment.audioArtifactRef])) ?? [],
+    audioArtifactRefs:
+      includeAudio && state !== undefined
+        ? state.segments.flatMap((segment) => (segment.audioArtifactRef === undefined ? [] : [segment.audioArtifactRef]))
+        : [],
     subtitleExportRefs: state?.exports.map((exportRecord) => exportRecord.artifactRef) ?? []
   };
+}
+
+function isMetadataOnlySegment(segment: NarrationSegmentState): boolean {
+  return segment.providerId === "mock-tts" || segment.providerId === "local-tts";
+}
+
+function metadataOnlyIssues(segments: readonly NarrationSegmentState[]): readonly NarrationValidationIssue[] {
+  return ["mock-tts", "local-tts"].flatMap((providerId) => {
+    const affected = segments.filter((segment) => segment.providerId === providerId);
+    if (affected.length === 0) {
+      return [];
+    }
+    return [
+      {
+        code: providerId === "local-tts" ? "legacy-metadata-audio" as const : "mock-audio-not-renderable" as const,
+        providerId,
+        segmentIds: affected.map((segment) => segment.segmentId),
+        message:
+          providerId === "local-tts"
+            ? "Legacy narration metadata is inspectable but requires production audio regeneration."
+            : "Mock narration metadata is non-renderable and requires production audio generation."
+      }
+    ];
+  });
 }
 
 function isNodeError(error: unknown): error is NodeJS.ErrnoException {

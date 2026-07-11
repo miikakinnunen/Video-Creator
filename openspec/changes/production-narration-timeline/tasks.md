@@ -36,7 +36,7 @@ Why not an even split:
 
 #### ICL-1: Local Kokoro and alignment prerequisites must fail actionably and be reproducibly documented
 
-Status: Open
+Status: Closed
 Project row: PIL-7
 Source: External dependency and configuration audit
 Needed by: —
@@ -44,11 +44,12 @@ Required closure:
 - Pin and verify Python packages/models, voice, alignment engine, cache, and FFprobe requirements.
 - Add startup/first-use validation with actionable setup-document pointers and no raw subprocess leakage or silent mock fallback.
 Verification:
-- Offline verification command, provider-validation tests, optional real-runtime smoke test, and clean-environment documentation check
+- `npm run verify:narration-runtime` reported `usable`; startup factory tests and default startup smoke passed.
+- Real Kokoro worker plus concrete FFprobe adapter produced and verified disposable WAV audio; clean-machine setup/recovery is documented in `docs/narration-runtime.md`.
 
 #### ICL-2: Production narration, timing, timeline, renderer-reader, routes, and UI must be reachable from local startup
 
-Status: Open
+Status: In progress
 Project row: PIL-8
 Source: Runtime wiring audit
 Needed by: —
@@ -60,7 +61,7 @@ Verification:
 
 #### ICL-3: Active media registrations and stale state must agree across narration, workspace, timeline, and renderer
 
-Status: Open
+Status: In progress
 Project row: PIL-9
 Source: Cross-capability invalidation audit
 Needed by: —
@@ -98,21 +99,54 @@ Verification:
 
 ## 1. Verify and Document the Local Media Runtime
 
-- [ ] 1.1 Add a bounded Kokoro/alignment spike harness that emits a versioned JSON result and uses a disposable output directory.
-- [ ] 1.2 Install and pin a supported Python, `kokoro-onnx`, model, English voice, alignment/transcription engine, and model in the documented local environment; record cache paths without adding machine-absolute paths to project artifacts.
-- [ ] 1.3 Generate one fixed English WAV, inspect its audio stream and nonzero duration with FFprobe, and record cold-start time, peak-memory observation, voice/speed result, and supported-platform assumptions.
-- [ ] 1.4 Add an offline runtime verification command and setup documentation covering packages, models, cache, voice, FFprobe, optional language tooling, and clean-machine recovery.
-- [ ] 1.5 Gate production adapter work on the spike result; if Kokoro or alignment cannot satisfy the design boundary, amend the design and tasks before continuing.
+- [x] 1.1 Add a bounded Kokoro/alignment spike harness that emits a versioned JSON result and uses a disposable output directory.
+- [x] 1.2 Install and pin a supported Python, `kokoro-onnx`, model, English voice, alignment/transcription engine, and model in the documented local environment; record cache paths without adding machine-absolute paths to project artifacts.
+- [x] 1.3 Generate one fixed English WAV, inspect its audio stream and nonzero duration with FFprobe, and record cold-start time, peak-memory observation, voice/speed result, and supported-platform assumptions.
+- [x] 1.4 Add an offline runtime verification command and setup documentation covering packages, models, cache, voice, FFprobe, optional language tooling, and clean-machine recovery.
+- [x] 1.5 Gate production adapter work on the spike result; if Kokoro or alignment cannot satisfy the design boundary, amend the design and tasks before continuing.
 
 ## 2. Production TTS Provider and Playable Audio Contract
 
-- [ ] 2.1 Add failing provider registry/configuration tests for `kokoro-local`, development-only `mock-tts`, read-only `local-tts` alias migration, production default selection, and machine-local settings redaction.
-- [ ] 2.2 Rename the deterministic adapter and fixtures to `mock-tts`, preserve legacy metadata reads, and prove mock/legacy results never satisfy renderable narration readiness.
-- [ ] 2.3 Define the versioned TypeScript/Python JSON process protocol, injectable executor, cancellation/timeout behavior, safe stderr mapping, and temporary-output containment tests.
-- [ ] 2.4 Implement the project-owned Kokoro worker and `KokoroTtsProviderAdapter` using the pinned runtime, configured voice/speed/model, and atomic temporary output flow.
-- [ ] 2.5 Add the media inspector boundary and FFprobe adapter that verifies readable audio, path containment, container, codec, sample rate, channel count, byte size, and measured nonzero duration before promotion.
-- [ ] 2.6 Version narration segment/provider metadata and implement v1 `.local-tts.json` migration into preserved, inspectable `legacy-metadata-audio` recovery state.
-- [ ] 2.7 Wire production provider validation/factory/startup dependencies with actionable issue codes and setup-document pointers for every missing Python, package, model, voice, language, and FFprobe prerequisite.
+- [x] 2.1 Add failing provider registry/configuration tests for `kokoro-local`, development-only `mock-tts`, read-only `local-tts` alias migration, production default selection, and machine-local settings redaction.
+- [x] 2.2 Rename the deterministic adapter and fixtures to `mock-tts`, preserve legacy metadata reads, and prove mock/legacy results never satisfy renderable narration readiness.
+- [x] 2.3 Define the versioned TypeScript/Python JSON process protocol, injectable executor, cancellation/timeout behavior, safe stderr mapping, and temporary-output containment tests.
+- [x] 2.4 Implement the project-owned Kokoro worker and `KokoroTtsProviderAdapter` using the pinned runtime, configured voice/speed/model, and atomic temporary output flow.
+- [x] 2.5 Add the media inspector boundary and FFprobe adapter that verifies readable audio, path containment, container, codec, sample rate, channel count, byte size, and measured nonzero duration before promotion.
+- [x] 2.6 Version narration segment/provider metadata and implement v1 `.local-tts.json` migration into preserved, inspectable `legacy-metadata-audio` recovery state.
+- [x] 2.7 Wire production provider validation/factory/startup dependencies with actionable issue codes and setup-document pointers for every missing Python, package, model, voice, language, and FFprobe prerequisite.
+
+<!-- PHASE-HANDOFF:1 -->
+### ↳ Phase 1 Handoff — Sections 1–2 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 320 tests passing · build clean · branch: production-narration-timeline
+**Build check:** `npm run build`
+**Test directory:** tests/13_production-narration-timeline/
+
+**Decisions carried forward:**
+- `runtime/narration/runtime-manifest.json`: CPython 3.12.13, `kokoro-onnx` 0.5.0, Kokoro v1.0 int8, `af_heart` at speed 1.0, and `faster-whisper` 1.2.1 tiny.en revision `0d3d19a32d3338f10357c0889762bd8d64bbdeba` are the pinned baseline.
+- `src/providers/provider-registry.ts`: TTS registration order is `kokoro-local`, `mock-tts`, then read-only `local-tts`; renderability values are `production-audio`, `development-metadata`, `legacy-metadata`, and `not-applicable`.
+- `src/narration/narration-process.ts`: worker protocol schema 1 uses `synthesize` and `align`, requires request-ID echo, and accepts only output contained in its per-run disposable directory.
+- `src/narration/index.ts`: narration state schema is 2; media kinds are `verified-audio`, `mock-metadata`, and `legacy-metadata-audio`; mock/legacy media requires `regenerate-production-audio` recovery.
+- `src/backend/start.ts`: the normal local startup graph constructs the offline verifier, Kokoro adapter, concrete FFprobe inspector/promotion boundary, and production provider factory; it never falls back from `kokoro-local` to mock output.
+
+**Patterns established:**
+- External process lifecycle is injected behind typed JSON boundaries; raw worker/FFprobe stderr never crosses the public result contract.
+- Generated audio stays under a disposable directory until independent FFprobe validation, then promotion uses a same-filesystem partial file and atomic rename.
+- Machine paths remain in local configuration/startup only; persisted provenance uses provider/model/voice/version identities and portable cache templates.
+
+**Design divergence (if any):**
+- None. The bounded spike resolved the open model/voice/alignment pins without changing the approved subprocess or readiness design.
+
+**Focused checks for next phase:**
+- `npm test -- tests/13_production-narration-timeline/narration-process-protocol.test.ts`
+- `npm test -- tests/13_production-narration-timeline/mock-legacy-narration-readiness.test.ts tests/13_production-narration-timeline/narration-v1-migration.test.ts`
+- `npm test -- tests/09_narration-subtitle-pipeline`
+
+**Next phase covers:** Section 3 — Speech Timing, Caption Formatting, and Export Supersession
+**Integration closure status:** project ledger 6 Closed / 1 Open / 2 In progress / 2 Deferred; change ledger 1 Closed / 1 Open / 2 In progress / 1 Deferred. High-risk carried work: PIL-8/ICL-2 and PIL-9/ICL-3 remain In progress for timing/timeline/runtime surfaces. PIL-10/ICL-4 remains Open for Phase 3 structured linkage. PIL-11/ICL-5 remains Deferred to `agent-render-package-handoff`.
+**Resume:** Clear context → `/opsx:apply production-narration-timeline`
+<!-- END-PHASE-HANDOFF:1 -->
 
 ## 3. Speech Timing, Caption Formatting, and Export Supersession
 

@@ -8,10 +8,19 @@
 export type ProviderStage = "discovery" | "tts";
 
 /** Stable provider identifier used in selection and validation results. */
-export type ProviderId = "brave-search" | "openrouter-perplexity-sonar" | "local-tts" | (string & {});
+export type ProviderId =
+  | "brave-search"
+  | "openrouter-perplexity-sonar"
+  | "kokoro-local"
+  | "mock-tts"
+  | "local-tts"
+  | (string & {});
 
 /** Operator cost expectation for a provider before it is selected. */
 export type ProviderCostProfile = "free-local" | "paid-api";
+
+/** Whether provider output can satisfy production media readiness. */
+export type ProviderRenderability = "production-audio" | "development-metadata" | "legacy-metadata" | "not-applicable";
 
 /** Location where a required provider setting can be supplied. */
 export type ProviderSettingSource = "environment" | "config-file";
@@ -40,6 +49,8 @@ export interface ProviderRecord {
   readonly costProfile: ProviderCostProfile;
   /** Whether operators can select this provider directly. */
   readonly selectable: boolean;
+  /** Media-readiness class; non-media providers use `not-applicable`. */
+  readonly renderability: ProviderRenderability;
   /** Required settings needed before the provider can be considered configured. */
   readonly requiredSettings: readonly RequiredProviderSetting[];
 }
@@ -74,6 +85,7 @@ const defaultProviders: readonly ProviderRecord[] = [
     displayName: "Brave Search",
     costProfile: "paid-api",
     selectable: true,
+    renderability: "not-applicable",
     requiredSettings: [
       {
         name: "BRAVE_SEARCH_API_KEY",
@@ -89,6 +101,7 @@ const defaultProviders: readonly ProviderRecord[] = [
     displayName: "OpenRouter Perplexity/Sonar",
     costProfile: "paid-api",
     selectable: true,
+    renderability: "not-applicable",
     requiredSettings: [
       {
         name: "OPENROUTER_API_KEY",
@@ -99,11 +112,55 @@ const defaultProviders: readonly ProviderRecord[] = [
     ]
   },
   {
-    id: "local-tts",
+    id: "kokoro-local",
     stage: "tts",
-    displayName: "Local TTS",
+    displayName: "Kokoro Local",
     costProfile: "free-local",
     selectable: true,
+    renderability: "production-audio",
+    requiredSettings: [
+      {
+        name: "NARRATION_PYTHON",
+        source: "config-file",
+        secret: false,
+        remediationHint: "Set the pinned narration Python executable; see docs/narration-runtime.md."
+      },
+      {
+        name: "KOKORO_MODEL_PATH",
+        source: "config-file",
+        secret: false,
+        remediationHint: "Set the machine-local Kokoro model path; see docs/narration-runtime.md."
+      },
+      {
+        name: "KOKORO_VOICES_PATH",
+        source: "config-file",
+        secret: false,
+        remediationHint: "Set the machine-local Kokoro voices path; see docs/narration-runtime.md."
+      },
+      {
+        name: "KOKORO_VOICE",
+        source: "config-file",
+        secret: false,
+        remediationHint: "Select a voice from the pinned catalog; default af_heart is documented in docs/narration-runtime.md."
+      }
+    ]
+  },
+  {
+    id: "mock-tts",
+    stage: "tts",
+    displayName: "Mock TTS",
+    costProfile: "free-local",
+    selectable: true,
+    renderability: "development-metadata",
+    requiredSettings: []
+  },
+  {
+    id: "local-tts",
+    stage: "tts",
+    displayName: "Legacy Local TTS",
+    costProfile: "free-local",
+    selectable: false,
+    renderability: "legacy-metadata",
     requiredSettings: []
   }
 ];

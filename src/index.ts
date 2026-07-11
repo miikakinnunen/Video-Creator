@@ -60,7 +60,18 @@ export {
 } from "./artifacts/index.js";
 export { hashAssetRegistry, serializeAssetRegistry, validateAssetRegistry } from "./assets/asset-registry.js";
 export { hashNarrationState, serializeNarrationState, validateNarrationState } from "./narration/narration-state.js";
-export { createLocalTtsProvider } from "./narration/local-tts-provider.js";
+export { createMockTtsProvider } from "./narration/mock-tts-provider.js";
+export { createKokoroTtsProviderAdapter } from "./narration/kokoro-tts-provider.js";
+export {
+  createFfprobeMediaInspector,
+  createFfprobeMediaProbe,
+  createKokoroMediaPromotionBoundary
+} from "./narration/media-inspector.js";
+export {
+  createNodeNarrationProcessExecutor,
+  executeNarrationWorker,
+  narrationProcessSchemaVersion
+} from "./narration/narration-process.js";
 export {
   createDefaultNarrationProviderFactory,
   createNarrationSubtitleService
@@ -273,7 +284,27 @@ export type {
   TtsProviderAdapter,
   TtsProviderSegmentInput,
   TtsProviderSegmentResult
-} from "./narration/local-tts-provider.js";
+} from "./narration/mock-tts-provider.js";
+export type {
+  ExecuteNarrationWorkerInput,
+  ExecuteNarrationWorkerResult,
+  NarrationProcessExecutionInput,
+  NarrationProcessExecutionResult,
+  NarrationProcessExecutor,
+  NarrationWorkerDependencies,
+  NarrationWorkerIssue,
+  NarrationWorkerIssueCode,
+  NarrationWorkerRequest
+} from "./narration/narration-process.js";
+export type {
+  InspectNarrationMediaInput,
+  InspectNarrationMediaResult,
+  MediaProbe,
+  NarrationMediaInspector,
+  NarrationMediaIssue,
+  NarrationMediaIssueCode,
+  NarrationMediaProperties
+} from "./narration/media-inspector.js";
 export type {
   AssetAttributionRead,
   AssetFileReferenceChecker,

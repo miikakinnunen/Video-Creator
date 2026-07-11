@@ -7,7 +7,7 @@ import type { ApprovalStage } from "../approvals/index.js";
 import type { ProviderId } from "../providers/provider-registry.js";
 
 /** Current schema version for the project-local narration state bundle. */
-export const narrationSchemaVersion = 1;
+export const narrationSchemaVersion = 2;
 
 /** Segment generation states persisted for operator previews and readiness checks. */
 export const narrationGenerationStatuses = ["pending", "generated", "failed", "stale"] as const;
@@ -28,8 +28,19 @@ export const narrationValidationIssueCodes = [
   "invalid-script-approval",
   "superseded-script-approval",
   "provider-not-configured",
+  "narration-python-missing",
+  "narration-package-missing",
+  "kokoro-model-missing",
+  "kokoro-voices-missing",
+  "kokoro-voice-missing",
+  "alignment-model-missing",
+  "language-tooling-missing",
+  "ffprobe-missing",
+  "runtime-verification-failed",
   "provider-generation-failed",
   "unknown-segment",
+  "mock-audio-not-renderable",
+  "legacy-metadata-audio",
   "missing-audio",
   "missing-timing",
   "missing-export",
@@ -110,6 +121,10 @@ export interface NarrationValidationIssue {
   readonly providerId?: ProviderId;
   /** Human-readable diagnostic detail suitable for project inspection. */
   readonly message: string;
+  /** Concrete operator recovery step for runtime/configuration issues. */
+  readonly remediation?: string;
+  /** Repository-relative setup document for runtime/configuration issues. */
+  readonly setupDocument?: string;
 }
 
 /** Persisted narration state for one script segment. */
@@ -126,6 +141,8 @@ export interface NarrationSegmentState {
   readonly status: NarrationGenerationStatus;
   /** Provider selected for this segment generation attempt. */
   readonly providerId?: ProviderId;
+  /** Versioned portable provider provenance for generated segment state. */
+  readonly providerMetadata?: NarrationProviderMetadata;
   /** Project-relative artifact reference to generated audio metadata or media. */
   readonly audioArtifactRef?: string;
   /** Duration in seconds returned by the provider and consumed by subtitle timing. */
@@ -136,6 +153,63 @@ export interface NarrationSegmentState {
   readonly generatedAt?: string;
   /** Non-blocking warnings attached to this segment. */
   readonly warnings: readonly NarrationWarning[];
+  /** Explicit media class and properties used by production readiness. */
+  readonly media?: NarrationSegmentMedia;
+  /** Guided recovery retained for mock or legacy metadata-only state. */
+  readonly recovery?: NarrationSegmentRecovery;
+}
+
+/** Versioned portable provider provenance persisted without machine paths. */
+export interface NarrationProviderMetadata {
+  /** Provider metadata schema version. */
+  readonly schemaVersion: 1;
+  /** Stable provider identity. */
+  readonly id: ProviderId;
+  /** Installed provider version, when known. */
+  readonly version?: string;
+  /** Portable model identity, when applicable. */
+  readonly model?: string;
+  /** Voice identity, when applicable. */
+  readonly voice?: string;
+  /** Speech-rate multiplier, when applicable. */
+  readonly speed?: number;
+}
+
+/** Explicit persisted media class for a narration segment. */
+export type NarrationSegmentMedia =
+  | {
+      /** Verified playable media discriminant. */
+      readonly kind: "verified-audio";
+      /** Project-relative playable media reference. */
+      readonly artifactRef: string;
+      /** Independently measured duration. */
+      readonly durationSeconds: number;
+      /** Verified container name. */
+      readonly container: string;
+      /** Verified codec name. */
+      readonly codec: string;
+      /** Verified sample rate. */
+      readonly sampleRate: number;
+      /** Verified channel count. */
+      readonly channels: number;
+      /** Verified file byte size. */
+      readonly byteSize: number;
+    }
+  | {
+      /** Metadata-only media discriminant. */
+      readonly kind: "mock-metadata" | "legacy-metadata-audio";
+      /** Preserved project-relative metadata artifact reference. */
+      readonly artifactRef: string;
+      /** Historical estimated duration retained for inspection only. */
+      readonly durationSeconds?: number;
+    };
+
+/** Guided recovery for non-renderable narration media. */
+export interface NarrationSegmentRecovery {
+  /** Stable operator action required to restore production readiness. */
+  readonly action: "regenerate-production-audio";
+  /** Specific issue explaining why regeneration is required. */
+  readonly issueCode: Extract<NarrationValidationIssueCode, "mock-audio-not-renderable" | "legacy-metadata-audio">;
 }
 
 /** Preview row returned to callers without requiring project-local file paths. */

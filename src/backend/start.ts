@@ -6,12 +6,23 @@
 import { createApprovalWorkflowService } from "../approvals/approval-workflow-service.js";
 import { createResearchScriptStoryboardArtifactService } from "../artifacts/research-script-storyboard-artifact-service.js";
 import {
-  createDefaultNarrationProviderFactory,
   createNarrationSubtitleService,
   type NarrationApprovalReader,
   type NarrationProviderSelection,
   type NarrationScriptReader
 } from "../narration/narration-subtitle-service.js";
+import type { NarrationProviderFactory } from "../narration/narration-subtitle-service.js";
+import { createKokoroTtsProviderAdapter } from "../narration/kokoro-tts-provider.js";
+import {
+  createFfprobeMediaInspector,
+  createFfprobeMediaProbe,
+  createKokoroMediaPromotionBoundary
+} from "../narration/media-inspector.js";
+import { createNodeNarrationProcessExecutor } from "../narration/narration-process.js";
+import {
+  createOfflineNarrationRuntimeVerifier,
+  createProductionNarrationProviderFactory
+} from "../narration/production-provider-factory.js";
 import { createProviderConfigurationService } from "../providers/provider-configuration-service.js";
 import { createSourceDiscoveryCaptureService } from "../sources/source-discovery-capture-service.js";
 import {
@@ -23,6 +34,8 @@ import { hashSourceCollectionContent } from "../sources/source-collection.js";
 import { createWorkspaceService } from "../workspace/workspace-service.js";
 import { createLocalShellServer } from "./server.js";
 import type { LocalShellServerDependencies } from "./server.js";
+import { homedir, tmpdir } from "node:os";
+import { join } from "node:path";
 
 /** Default local backend host for browser-only development. */
 const defaultHost = "127.0.0.1";
@@ -42,6 +55,8 @@ export interface LocalShellServerDependencyOptions {
   readonly environment?: Readonly<Record<string, string | undefined>>;
   /** Fetch implementation used by runtime source adapters. */
   readonly fetch?: typeof globalThis.fetch;
+  /** Narration provider factory override used by tests or alternate local runtimes. */
+  readonly narrationProviderFactory?: NarrationProviderFactory;
 }
 
 /**
@@ -60,7 +75,20 @@ export function createLocalShellServerDependencies(
   const environment = options.environment ?? process.env;
   const fetch = options.fetch ?? globalThis.fetch.bind(globalThis);
   const workspace = createWorkspaceService({ workspaceRoot });
-  const providerConfiguration = createProviderConfigurationService();
+  const cacheRoot = join(environment.XDG_CACHE_HOME ?? join(homedir(), ".cache"), "video-creator", "narration");
+  const narrationPython = environment.NARRATION_PYTHON ?? join(process.cwd(), "runtime/narration/.venv/bin/python");
+  const kokoroModelPath = environment.KOKORO_MODEL_PATH ?? join(cacheRoot, "kokoro-v1.0/kokoro-v1.0.int8.onnx");
+  const kokoroVoicesPath = environment.KOKORO_VOICES_PATH ?? join(cacheRoot, "kokoro-v1.0/voices-v1.0.bin");
+  const kokoroVoice = environment.KOKORO_VOICE ?? "af_heart";
+  const providerConfiguration = createProviderConfigurationService({
+    environment: {
+      ...environment,
+      NARRATION_PYTHON: narrationPython,
+      KOKORO_MODEL_PATH: kokoroModelPath,
+      KOKORO_VOICES_PATH: kokoroVoicesPath,
+      KOKORO_VOICE: kokoroVoice
+    }
+  });
   const sources = createSourceDiscoveryCaptureService({
     createId,
     now,
@@ -182,9 +210,39 @@ export function createLocalShellServerDependencies(
   const providerSelection: NarrationProviderSelection = {
     async loadTtsProviderId() {
       const selections = await providerConfiguration.loadSelections();
-      return selections.tts ?? "local-tts";
+      return selections.tts ?? "kokoro-local";
     }
   };
+  const processExecutor = createNodeNarrationProcessExecutor();
+  const narrationProviderFactory =
+    options.narrationProviderFactory ??
+    createProductionNarrationProviderFactory({
+      runtimeVerifier: createOfflineNarrationRuntimeVerifier({
+        executable: narrationPython,
+        verifierPath: join(process.cwd(), "scripts/verify_narration_runtime.py"),
+        cacheRoot,
+        executor: processExecutor
+      }),
+      createKokoroAdapter: () =>
+        createKokoroTtsProviderAdapter({
+          executable: narrationPython,
+          workerPath: join(process.cwd(), "scripts/kokoro_worker.py"),
+          modelPath: kokoroModelPath,
+          voicesPath: kokoroVoicesPath,
+          modelIdentity: "kokoro-v1.0.int8",
+          voice: kokoroVoice,
+          speed: Number(environment.KOKORO_SPEED ?? 1),
+          language: environment.KOKORO_LANGUAGE ?? "en-us",
+          temporaryRoot: tmpdir(),
+          timeoutMs: Number(environment.KOKORO_TIMEOUT_MS ?? 120_000),
+          createRequestId: createId,
+          executor: processExecutor,
+          mediaPromotion: createKokoroMediaPromotionBoundary({
+            inspector: createFfprobeMediaInspector({ probe: createFfprobeMediaProbe() }),
+            createId
+          })
+        })
+    });
   const narration = createNarrationSubtitleService({
     createId,
     now,
@@ -192,7 +250,7 @@ export function createLocalShellServerDependencies(
     scriptReader,
     approvalReader,
     providerSelection,
-    providerFactory: createDefaultNarrationProviderFactory()
+    providerFactory: narrationProviderFactory
   });
   return {
     workspace,

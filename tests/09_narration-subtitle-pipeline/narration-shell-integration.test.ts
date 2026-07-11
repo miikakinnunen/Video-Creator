@@ -32,8 +32,8 @@ describe("narration shell integration", () => {
       const server = createLocalShellServer({
         workspace: workspaceService,
         providerConfiguration: {
-          loadSelections: async () => ({ discovery: "brave-search", tts: "local-tts" }),
-          selectProvider: async () => ({ status: "selected", selections: { discovery: "brave-search", tts: "local-tts" } }),
+          loadSelections: async () => ({ discovery: "brave-search", tts: "test-production-tts" }),
+          selectProvider: async () => ({ status: "selected", selections: { discovery: "brave-search", tts: "test-production-tts" } }),
           validateConfiguration: async () => ({ providers: [] })
         },
         narration: createNarrationSubtitleService(createDependencies({ workspace: workspaceService }))
@@ -88,15 +88,15 @@ function createDependencies(
       })
     },
     providerSelection: {
-      loadTtsProviderId: async () => "local-tts"
+      loadTtsProviderId: async () => "test-production-tts"
     },
     providerFactory: {
       create: async () => ({
-        providerId: "local-tts",
+        providerId: "test-production-tts",
         generateSegment: async (input) => ({
           status: "generated",
-          providerId: "local-tts",
-          audioArtifactRef: `artifacts/narration/audio/${input.segmentId}.local-tts.json`,
+          providerId: "test-production-tts",
+          audioArtifactRef: `artifacts/narration/audio/${input.segmentId}.wav`,
           durationSeconds: 1,
           timingQuality: "estimated",
           warnings: []
