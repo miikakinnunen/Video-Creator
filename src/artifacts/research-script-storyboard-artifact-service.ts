@@ -918,6 +918,10 @@ function applyArtifactEdit(
       return unsupported();
     }
     (scene as Record<typeof sceneField, string>)[sceneField] = edit.value;
+  } else if (edit.field === "storyboard_scene_script_sections") {
+    const scene = next.storyboard.scenes.find((candidate) => candidate.sceneId === edit.path);
+    if (scene === undefined) return unsupported();
+    (scene as { scriptSectionIds: typeof edit.value }).scriptSectionIds = [...edit.value];
   } else if (edit.field === "claim_text" && edit.artifactKind === "source_claims_map") {
     const claim = next.sourceClaimsMap.claims.find((candidate) => candidate.claimId === edit.path);
     if (claim === undefined) {

@@ -78,12 +78,27 @@ export function validateArtifactSet(
   }
 
   const issues: ArtifactValidationIssue[] = [];
+  const legacyStoryboardNeedsLinks =
+    value.schemaVersion === 1 &&
+    isRecord(value.storyboard) &&
+    Array.isArray(value.storyboard.scenes) &&
+    value.storyboard.scenes.some((scene) => isRecord(scene) && !Array.isArray(scene.scriptSectionIds));
 
   if (value.schemaVersion !== artifactSetSchemaVersion) {
     issues.push({
       code: "unsupported-schema-version",
       field: "schemaVersion",
-      message: "schemaVersion must be 1"
+      message: `schemaVersion must be ${artifactSetSchemaVersion}`
+    });
+  }
+  if (legacyStoryboardNeedsLinks) {
+    issues.push({
+      code: "legacy-storyboard-linkage-required",
+      artifactKind: "storyboard",
+      field: "storyboard.scenes",
+      recovery: "add-script-section-links-and-reapprove-storyboard",
+      message:
+        "Legacy storyboard preserved for review: add ordered scriptSectionIds, import as schema 2, then record a fresh storyboard approval before timeline generation."
     });
   }
 
@@ -112,6 +127,7 @@ export function validateArtifactSet(
   }
 
   validateScriptArtifact(value.script, issues);
+  if (!legacyStoryboardNeedsLinks) validateStoryboardScriptLinkage(value.script, value.storyboard, issues);
   validateSourceClaimsMap(value.script, value.sourceClaimsMap, options, issues);
   validateReviewFlags(value.reviewFlags, issues);
 
@@ -274,13 +290,163 @@ function validateArtifactMetadata(
       code: "unsupported-schema-version",
       artifactKind: expectedKind,
       field: `${artifactField}.metadata.schemaVersion`,
-      message: `${artifactField}.metadata.schemaVersion must be 1`
+      message: `${artifactField}.metadata.schemaVersion must be ${artifactSetSchemaVersion}`
     });
   }
 
   requireString(metadata, "artifactId", issues, `${artifactField}.metadata.`);
   requireIsoTimestamp(metadata, "createdAt", issues, `${artifactField}.metadata.`);
   requireIsoTimestamp(metadata, "updatedAt", issues, `${artifactField}.metadata.`);
+}
+
+function validateStoryboardScriptLinkage(
+  script: unknown,
+  storyboard: unknown,
+  issues: ArtifactValidationIssue[]
+): void {
+  if (!isRecord(script) || !Array.isArray(script.sections) || !isRecord(storyboard) || !Array.isArray(storyboard.scenes)) {
+    return;
+  }
+
+  const scriptTextBySection = new Map<ScriptSectionKind, string>();
+  for (const section of script.sections) {
+    if (isRecord(section) && scriptSectionKinds.includes(section.kind as ScriptSectionKind) && typeof section.text === "string") {
+      scriptTextBySection.set(section.kind as ScriptSectionKind, section.text);
+    }
+  }
+
+  const requiredSectionIds = script.sections.flatMap((section): ScriptSectionKind[] =>
+    isRecord(section) &&
+    scriptSectionKinds.includes(section.kind as ScriptSectionKind) &&
+    typeof section.text === "string" &&
+    normalizeNarration(section.text).length > 0
+      ? [section.kind as ScriptSectionKind]
+      : []
+  );
+  const coveredSectionIds: ScriptSectionKind[] = [];
+  const seenSectionIds = new Set<ScriptSectionKind>();
+  let previousSectionId: ScriptSectionKind | undefined;
+  let linkageStructureInvalid = false;
+
+  const narrationGroups = new Map<
+    string,
+    { readonly sectionIds: readonly ScriptSectionKind[]; readonly sceneIds: string[]; readonly narration: string[] }
+  >();
+  storyboard.scenes.forEach((scene, index) => {
+    if (!isRecord(scene)) return;
+    const sceneId = typeof scene.sceneId === "string" ? scene.sceneId : `scene-${index + 1}`;
+    if (!Array.isArray(scene.scriptSectionIds) || scene.scriptSectionIds.length === 0) {
+      linkageStructureInvalid = true;
+      issues.push({
+        code: "missing-storyboard-script-link",
+        artifactKind: "storyboard",
+        sceneId,
+        field: `storyboard.scenes.${index}.scriptSectionIds`,
+        message: "storyboard scene must link at least one approved script section"
+      });
+      return;
+    }
+    const sectionIds: ScriptSectionKind[] = [];
+    const localSectionIds = new Set<ScriptSectionKind>();
+    scene.scriptSectionIds.forEach((sectionId, sectionIndex) => {
+      if (typeof sectionId !== "string" || !scriptTextBySection.has(sectionId as ScriptSectionKind)) {
+        linkageStructureInvalid = true;
+        issues.push({
+          code: "unknown-script-section-link",
+          artifactKind: "storyboard",
+          sceneId,
+          field: `storyboard.scenes.${index}.scriptSectionIds.${sectionIndex}`,
+          message: "storyboard scriptSectionIds must identify approved script sections"
+        });
+        return;
+      }
+      const typedSectionId = sectionId as ScriptSectionKind;
+      if (localSectionIds.has(typedSectionId)) {
+        linkageStructureInvalid = true;
+        issues.push({
+          code: "duplicate-script-section-link",
+          artifactKind: "storyboard",
+          sceneId,
+          scriptSectionId: typedSectionId,
+          field: `storyboard.scenes.${index}.scriptSectionIds.${sectionIndex}`,
+          message: "a storyboard scene cannot repeat the same script section link"
+        });
+        return;
+      }
+      localSectionIds.add(typedSectionId);
+      sectionIds.push(typedSectionId);
+
+      if (typedSectionId === previousSectionId) return;
+      if (seenSectionIds.has(typedSectionId)) {
+        linkageStructureInvalid = true;
+        issues.push({
+          code: "duplicate-script-section-link",
+          artifactKind: "storyboard",
+          sceneId,
+          scriptSectionId: typedSectionId,
+          field: `storyboard.scenes.${index}.scriptSectionIds.${sectionIndex}`,
+          message: "a script section may span consecutive scenes but cannot recur after later coverage begins"
+        });
+        return;
+      }
+      seenSectionIds.add(typedSectionId);
+      coveredSectionIds.push(typedSectionId);
+      previousSectionId = typedSectionId;
+    });
+    if (sectionIds.length === 0) return;
+    const key = sectionIds.join("\u0000");
+    const group = narrationGroups.get(key) ?? { sectionIds, sceneIds: [], narration: [] };
+    group.sceneIds.push(sceneId);
+    if (typeof scene.narration === "string") group.narration.push(scene.narration);
+    narrationGroups.set(key, group);
+  });
+
+  for (const requiredSectionId of requiredSectionIds) {
+    if (seenSectionIds.has(requiredSectionId)) continue;
+    linkageStructureInvalid = true;
+    issues.push({
+      code: "missing-storyboard-script-link",
+      artifactKind: "storyboard",
+      scriptSectionId: requiredSectionId,
+      field: `script.sections.${requiredSectionId}`,
+      message: `spoken script section ${requiredSectionId} must be covered by the storyboard`
+    });
+  }
+
+  if (
+    coveredSectionIds.length === requiredSectionIds.length &&
+    coveredSectionIds.some((sectionId, index) => sectionId !== requiredSectionIds[index])
+  ) {
+    linkageStructureInvalid = true;
+    issues.push({
+      code: "out-of-order-script-section-link",
+      artifactKind: "storyboard",
+      sceneId: isRecord(storyboard.scenes[0]) && typeof storyboard.scenes[0].sceneId === "string" ? storyboard.scenes[0].sceneId : undefined,
+      field: "storyboard.scenes.0.scriptSectionIds",
+      message: "storyboard script-section coverage must follow approved script order"
+    });
+  }
+
+  if (linkageStructureInvalid) return;
+
+  for (const group of narrationGroups.values()) {
+    const expected = group.sectionIds.map((sectionId) => scriptTextBySection.get(sectionId) ?? "").join(" ");
+    const actual = group.narration.join(" ");
+    if (normalizeNarration(actual) !== normalizeNarration(expected)) {
+      issues.push({
+        code: "divergent-storyboard-narration",
+        artifactKind: "storyboard",
+        sceneId: group.sceneIds[0],
+        scriptSectionId: group.sectionIds[0],
+        field: "storyboard.scenes.narration",
+        message: `storyboard narration for ${group.sectionIds.join(", ")} must match the linked approved script text`
+      });
+    }
+  }
+}
+
+function normalizeNarration(value: string): string {
+  return value.normalize("NFKC").toLowerCase().replace(/[\p{P}\p{S}]+/gu, " ").replace(/\s+/g, " ").trim();
 }
 
 function validateScriptArtifact(value: unknown, issues: ArtifactValidationIssue[]): void {

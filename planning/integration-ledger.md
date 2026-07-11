@@ -102,6 +102,9 @@ Required closure:
 Verification:
 - Startup dependency audit, command/route smoke tests, frontend workflow test, `npm run build`, and `npm test`
 - Phase 2 public timing boundary evidence: `npm test -- tests/13_production-narration-timeline/production-speech-timing-service.test.ts tests/13_production-narration-timeline/speech-alignment-adapter.test.ts` passed; normal startup/route/UI injection remains for later phases.
+- Phase 3 timeline-boundary evidence: `src/timeline/index.ts` exports schema-1 input/span/readiness/version contracts through `src/index.ts`; the public export smoke and `npm run build` passed. Task 5.7 owns command reachability and Phase 4 owns startup/routes/UI.
+- Phase 3 input-reader evidence: injected editorial/narration/timing/caption readers compose exact identities and deterministic typed blockers without exposing upstream layouts; task 5.7 owns command construction.
+- Phase 3 command evidence: exported `runTimelineCommand` fake-driven integration tests passed generate/read/validate/readiness, including ready/missing/stale states. Phase 4 still owns local startup/routes/UI and renderer consumption.
 
 ## PIL-9: Active media registrations and stale state must remain coherent across pipeline capabilities
 
@@ -114,6 +117,12 @@ Required closure:
 Verification:
 - Regeneration/retiming integration tests and Path of Exile sample end-to-end reconciliation
 - Phase 2 active-export evidence: `npm test -- tests/09_narration-subtitle-pipeline/subtitle-timing-export-readiness.test.ts` passed manifest unregistration with historical SRT/VTT files preserved; timeline/read-model reconciliation remains pending.
+- Phase 3 timeline-state evidence: deterministic serialization, meaningful hashing, structural validation, and previous-valid metadata tests passed; task 5.6 still owns filesystem history, active registration, and invalidation.
+- Phase 3 input-reader evidence: one layout-free model now carries approved editorial and current media/timing/caption identities into generation and future freshness checks.
+- Phase 3 allocation evidence: measured section audio now deterministically owns spoken duration, storyboard seconds act only as positive relative weights, and pauses/transitions remain explicit spans; validation/persistence/downstream reconciliation remain pending.
+- Phase 3 validation evidence: exact identity, order/overlap/gap, scene-section, audio, timing-hash, cue, and duration-tolerance checks now share one public semantic validator; active persistence and downstream reconciliation remain pending.
+- Phase 3 persistence evidence: active/version writes are atomic, rejected candidates preserve prior active state with failed-attempt evidence, and bound-input invalidation unregisters active authority while retaining files/history and stale provenance; service/downstream reconciliation remain pending.
+- Phase 3 service evidence: generation/read/validation/readiness now reconcile current identities with persisted/stale state through the exported command; Phase 4 renderer/operator/sample agreement remains pending.
 
 ## PIL-10: Video-script output must provide structured storyboard-to-script linkage
 
@@ -125,6 +134,8 @@ Required closure:
 - Validate a generated or migrated bundle through artifact validation and current storyboard approval.
 Verification:
 - Artifact schema tests plus successful Path of Exile sample migration/import/approval
+- Phase 3 producer-contract evidence: `/home/miika/project-skills/.claude/skills/video-script/SKILL.md` and `REAMDE.md` now specify schema 2 structured links; the documented import example parsed and passed the public `validateArtifactSet` boundary.
+- Phase 3 migration evidence: legacy schema-1 candidates return actionable linkage/reapproval guidance, remain preserved in failed-attempt history, and corrected schema-2 imports emit a new storyboard approval identity (`artifact-service-import.test.ts`).
 
 ## PIL-11: Agent-authored render packages must consume the canonical production timeline
 

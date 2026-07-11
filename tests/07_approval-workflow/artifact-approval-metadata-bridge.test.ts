@@ -167,7 +167,7 @@ describe("artifact approval metadata bridge", () => {
           field: "script_section_text",
           artifactKind: "script",
           path: "hook",
-          value: "A script edit that affects only the script approval hash."
+          value: "A CITY budget vote could change how often buses arrive!"
         }
       });
 

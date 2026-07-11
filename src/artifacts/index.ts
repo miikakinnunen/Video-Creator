@@ -6,7 +6,7 @@
 import type { SourceRecord } from "../sources/index.js";
 
 /** Current schema version for the project-local artifact set bundle. */
-export const artifactSetSchemaVersion = 1;
+export const artifactSetSchemaVersion = 2;
 
 /** Required artifact kinds produced by research, script, storyboard, and claim-map handoff tasks. */
 export const artifactKinds = ["research_brief", "script", "storyboard", "source_claims_map"] as const;
@@ -40,6 +40,7 @@ export const editableFieldKinds = [
   "research_summary",
   "script_section_text",
   "storyboard_scene_field",
+  "storyboard_scene_script_sections",
   "claim_text",
   "claim_notes",
   "review_flag_resolution_notes"
@@ -62,6 +63,12 @@ export const artifactValidationIssueCodes = [
   "missing-evidence",
   "ungrounded-claim",
   "invalid-review-flag",
+  "missing-storyboard-script-link",
+  "unknown-script-section-link",
+  "duplicate-script-section-link",
+  "out-of-order-script-section-link",
+  "divergent-storyboard-narration",
+  "legacy-storyboard-linkage-required",
   "unsupported-edit-path",
   "stale-source-readiness"
 ] as const;
@@ -178,6 +185,12 @@ export interface ArtifactValidationIssue {
   readonly claimId?: string;
   /** Stable source identifier affected by the issue, when applicable. */
   readonly sourceId?: string;
+  /** Stable storyboard scene affected by structured-link validation. */
+  readonly sceneId?: string;
+  /** Stable approved script section affected by structured-link validation. */
+  readonly scriptSectionId?: ScriptSectionKind;
+  /** Machine-readable operator recovery for actionable migration issues. */
+  readonly recovery?: "add-script-section-links-and-reapprove-storyboard";
   /** Human-readable diagnostic detail suitable for project inspection. */
   readonly message: string;
 }
@@ -244,6 +257,8 @@ export interface StoryboardScene {
   readonly sceneId: string;
   /** One-based scene order used by rendering and review surfaces. */
   readonly order: number;
+  /** Ordered approved script sections whose spoken text this scene covers. */
+  readonly scriptSectionIds: readonly ScriptSectionKind[];
   /** Start time in seconds for the scene. */
   readonly startSeconds: number;
   /** End time in seconds for the scene. */
@@ -351,9 +366,9 @@ export interface ResearchScriptStoryboardArtifactSet {
 }
 
 /** Inline edit operation accepted by the artifact service. */
-export interface ArtifactEditOperation {
+interface TextArtifactEditOperation {
   /** Named editable field category being changed. */
-  readonly field: EditableFieldKind;
+  readonly field: Exclude<EditableFieldKind, "storyboard_scene_script_sections">;
   /** Artifact kind affected by the edit. */
   readonly artifactKind: ArtifactKind;
   /** Dot-delimited artifact path or stable entity identifier for the edit. */
@@ -361,6 +376,19 @@ export interface ArtifactEditOperation {
   /** Replacement text or value for the supported editable field. */
   readonly value: string;
 }
+
+/** Structured edit that replaces one scene's approved script-section links atomically. */
+export interface StoryboardScriptSectionEditOperation {
+  readonly field: "storyboard_scene_script_sections";
+  readonly artifactKind: "storyboard";
+  /** Stable scene identity whose links are replaced. */
+  readonly path: string;
+  /** Ordered approved script sections covered by the scene. */
+  readonly value: readonly ScriptSectionKind[];
+}
+
+/** Supported text or structured artifact edit operation. */
+export type ArtifactEditOperation = TextArtifactEditOperation | StoryboardScriptSectionEditOperation;
 
 /** Successful validation result for a complete artifact set. */
 export interface ArtifactSetValidationSuccess {

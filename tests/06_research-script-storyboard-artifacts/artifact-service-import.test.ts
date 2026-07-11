@@ -19,6 +19,65 @@ import { createTempWorkspace } from "../01_project-workspace-manifest/helpers/te
 import { createArtifactSetFixture } from "./fixtures/artifact-fixtures.js";
 
 describe("research script storyboard artifact import", () => {
+  it("preserves rejected legacy storyboards and requires a new storyboard approval identity after correction", async () => {
+    const workspace = await createTempWorkspace();
+    try {
+      const workspaceService = createWorkspaceService({
+        workspaceRoot: workspace.rootPath,
+        idGenerator: () => "project-legacy-linkage-recovery",
+        now: () => "2026-06-30T10:45:00.000Z"
+      });
+      const project = await workspaceService.createProject({ source: { kind: "topic", value: "Legacy linkage recovery" } });
+      const service = createResearchScriptStoryboardArtifactService(
+        createDependencies({ createId: () => "legacy-linkage-review", workspace: workspaceService })
+      );
+      const current = createArtifactSetFixture({ projectId: project.projectId, version: undefined, versionHistory: [] });
+      const previousValid = {
+        ...current,
+        storyboard: {
+          ...current.storyboard,
+          scenes: current.storyboard.scenes.map((scene) => ({ ...scene, visualDescription: "Previous valid visual direction." }))
+        }
+      };
+      const firstImport = await service.importArtifactSet({ projectId: project.projectId, artifactSet: previousValid });
+      expect(firstImport.status).toBe("imported");
+      if (firstImport.status !== "imported") throw new Error("expected current import to succeed");
+      const activePath = join(project.projectPath, "artifacts/research-script-storyboard/active.json");
+      const activeBeforeLegacy = await readFile(activePath, "utf8");
+
+      const legacy = createLegacyArtifactSet(current);
+      const rejected = await service.importArtifactSet({ projectId: project.projectId, artifactSet: legacy as never });
+      expect(rejected.status).toBe("invalid");
+      if (rejected.status !== "invalid") throw new Error("expected legacy import to require review");
+      expect(rejected.issues).toEqual(
+        expect.arrayContaining([expect.objectContaining({ code: "legacy-storyboard-linkage-required" })])
+      );
+      await expect(readFile(activePath, "utf8")).resolves.toBe(activeBeforeLegacy);
+      const failedAttempt = JSON.parse(
+        await readFile(
+          join(project.projectPath, "artifacts/research-script-storyboard/failed-attempts/legacy-linkage-review.json"),
+          "utf8"
+        )
+      ) as { readonly artifactSet: { readonly storyboard: { readonly scenes: readonly Record<string, unknown>[] } } };
+      expect(failedAttempt.artifactSet.storyboard.scenes[0]).not.toHaveProperty("scriptSectionIds");
+
+      const corrected = await service.importArtifactSet({ projectId: project.projectId, artifactSet: current });
+      expect(corrected.status).toBe("imported");
+      if (corrected.status !== "imported") throw new Error("expected corrected import to succeed");
+      expect(corrected.approvalChanges).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            stage: "storyboard",
+            previous: expect.objectContaining({ artifactVersion: 1 }),
+            current: expect.objectContaining({ artifactVersion: 2 })
+          })
+        ])
+      );
+    } finally {
+      await workspace.cleanup();
+    }
+  });
+
   it("validates and persists a complete artifact set as active with version metadata and manifest registration", async () => {
     const workspace = await createTempWorkspace();
     try {
@@ -265,6 +324,21 @@ describe("research script storyboard artifact import", () => {
     }
   });
 });
+
+function createLegacyArtifactSet(current: ReturnType<typeof createArtifactSetFixture>): unknown {
+  return {
+    ...current,
+    schemaVersion: 1,
+    researchBrief: { ...current.researchBrief, metadata: { ...current.researchBrief.metadata, schemaVersion: 1 } },
+    script: { ...current.script, metadata: { ...current.script.metadata, schemaVersion: 1 } },
+    storyboard: {
+      ...current.storyboard,
+      metadata: { ...current.storyboard.metadata, schemaVersion: 1 },
+      scenes: current.storyboard.scenes.map(({ scriptSectionIds: _links, ...scene }) => scene)
+    },
+    sourceClaimsMap: { ...current.sourceClaimsMap, metadata: { ...current.sourceClaimsMap.metadata, schemaVersion: 1 } }
+  };
+}
 
 function createDependencies(
   overrides: Partial<ResearchScriptStoryboardArtifactDependencies> = {}

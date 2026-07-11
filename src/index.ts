@@ -15,6 +15,7 @@ export { runArtifactCommand } from "./entrypoint/artifact-command.js";
 export { runProviderCommand } from "./entrypoint/provider-command.js";
 export { runRenderCommand } from "./entrypoint/render-command.js";
 export { runNarrationCommand } from "./entrypoint/narration-command.js";
+export { runTimelineCommand } from "./entrypoint/timeline-command.js";
 export { runSourceCommand } from "./entrypoint/source-command.js";
 export { runWorkspaceCommand } from "./entrypoint/workspace-command.js";
 export {
@@ -62,6 +63,55 @@ export { hashAssetRegistry, serializeAssetRegistry, validateAssetRegistry } from
 export { hashNarrationState, serializeNarrationState, validateNarrationState } from "./narration/narration-state.js";
 export { hashSpeechTiming, serializeSpeechTiming, validateSpeechTiming } from "./narration/speech-timing.js";
 export type { ValidateSpeechTimingOptions } from "./narration/speech-timing.js";
+export {
+  hashProductionTimeline,
+  serializeProductionTimeline,
+  validateProductionTimeline
+} from "./timeline/timeline-state.js";
+export type { ValidateProductionTimelineOptions } from "./timeline/timeline-state.js";
+export { createProductionTimelineInputReader } from "./timeline/timeline-input-reader.js";
+export type {
+  ProductionTimelineCaptionCueInput,
+  ProductionTimelineCaptionsInput,
+  ProductionTimelineCurrentInputs,
+  ProductionTimelineEditorialInput,
+  ProductionTimelineInputReader,
+  ProductionTimelineInputReaderDependencies,
+  ProductionTimelineNarrationInput,
+  ProductionTimelineNarrationSegmentInput,
+  ProductionTimelineProjectInput,
+  ProductionTimelineSpeechTimingInput,
+  ProductionTimelineTimingSegmentInput,
+  ProductionTimelineUpstreamReader,
+  ProductionTimelineUpstreamReadResult,
+  ReadProductionTimelineInputsResult
+} from "./timeline/timeline-input-reader.js";
+export { allocateProductionTimelineSpans } from "./timeline/timeline-allocation.js";
+export type {
+  AllocateProductionTimelineInput,
+  AllocateProductionTimelineResult,
+  ProductionTimelineNonSpeechInput
+} from "./timeline/timeline-allocation.js";
+export { validateProductionTimelineCoverage } from "./timeline/timeline-coverage.js";
+export { createProductionTimelineService } from "./timeline/production-timeline-service.js";
+export type {
+  GenerateProductionTimelineInput,
+  GenerateProductionTimelineResult,
+  ProductionTimelineService,
+  ProductionTimelineServiceDependencies
+} from "./timeline/production-timeline-service.js";
+export { createProductionTimelinePersistence } from "./timeline/timeline-persistence.js";
+export type {
+  InvalidateProductionTimelineResult,
+  ProductionTimelineChangedInput,
+  ProductionTimelinePersistence,
+  ProductionTimelinePersistenceDependencies,
+  ProductionTimelineProjectLocator,
+  ProductionTimelineRegistry,
+  ProductionTimelineStaleRecord,
+  ReadPersistedProductionTimelineResult,
+  SaveProductionTimelineResult
+} from "./timeline/timeline-persistence.js";
 export { createSpeechAlignmentProcessAdapter } from "./narration/speech-alignment-adapter.js";
 export type {
   SpeechAlignmentInput,
@@ -134,6 +184,19 @@ export {
   subtitleExportFormats
 } from "./narration/index.js";
 export {
+  productionTimelineActivePath,
+  productionTimelineArtifactId,
+  productionTimelineArtifactType,
+  productionTimelineCapability,
+  productionTimelineFailedAttemptsDirectory,
+  productionTimelineIssueCodes,
+  productionTimelineReadinessStatuses,
+  productionTimelineSchemaVersion,
+  productionTimelineSpanKinds,
+  productionTimelineStalePath,
+  productionTimelineVersionsDirectory
+} from "./timeline/index.js";
+export {
   renderAttemptStatuses,
   renderIssueCodes,
   renderIssueSeverities,
@@ -170,6 +233,7 @@ export type { WorkspaceCommandResult } from "./entrypoint/workspace-command.js";
 export type { ProviderCommandResult } from "./entrypoint/provider-command.js";
 export type { RenderCommandInput, RenderCommandResult } from "./entrypoint/render-command.js";
 export type { NarrationCommandInput, NarrationCommandResult } from "./entrypoint/narration-command.js";
+export type { TimelineCommandInput, TimelineCommandResult } from "./entrypoint/timeline-command.js";
 export type { SourceCommandResult } from "./entrypoint/source-command.js";
 export type {
   AgentHandoffJsonValue,
@@ -409,6 +473,26 @@ export type {
   SubtitleExportFormat,
   SubtitleExportRecord
 } from "./narration/index.js";
+export type {
+  ProductionTimelineApprovalIdentity,
+  ProductionTimelineArtifactIdentity,
+  ProductionTimelineCaptionIdentity,
+  ProductionTimelineCoverageSummary,
+  ProductionTimelineFile,
+  ProductionTimelineInputIdentities,
+  ProductionTimelineIssue,
+  ProductionTimelineIssueCode,
+  ProductionTimelinePauseSpan,
+  ProductionTimelineReadinessResult,
+  ProductionTimelineReadinessStatus,
+  ProductionTimelineSpan,
+  ProductionTimelineSpanBase,
+  ProductionTimelineSpanKind,
+  ProductionTimelineSpokenSpan,
+  ProductionTimelineTransitionSpan,
+  ProductionTimelineValidationResult,
+  ProductionTimelineVersion
+} from "./timeline/index.js";
 export type {
   ExportSubtitlesResult,
   GenerateNarrationInput,

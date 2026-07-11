@@ -59,6 +59,9 @@ Required closure:
 Verification:
 - Startup dependency audit, command/route smoke tests, frontend workflow test, `npm run build`, and `npm test`
 - Phase 2 public timing boundary tests passed; startup, routes, commands, and UI remain pending in later phases.
+- Phase 3 timeline-boundary export smoke and `npm run build` passed; task 5.7 owns command reachability and Phase 4 owns startup/routes/UI.
+- Phase 3 input-reader tests passed for exact identity composition and deterministic blockers without upstream layout exposure.
+- Phase 3 command integration tests passed generate/read/validate/readiness through the exported package entrypoint; Phase 4 still owns startup/routes/UI.
 
 #### ICL-3: Active media registrations and stale state must agree across narration, workspace, timeline, and renderer
 
@@ -72,6 +75,12 @@ Required closure:
 Verification:
 - Regeneration/retiming integration tests and Path of Exile sample end-to-end reconciliation
 - Phase 2 retiming integration test passed active subtitle manifest cleanup while preserving historical files; timeline and sample reconciliation remain pending.
+- Phase 3 timeline-state serialization/hash/validation tests passed; task 5.6 still owns filesystem history, registration, and invalidation.
+- Phase 3 input-reader tests passed for the shared editorial/media/timing/caption identity model used by generation and freshness checks.
+- Phase 3 allocation tests passed for measured-audio authority, positive relative weights, stable cumulative rounding, explicit non-speech spans, and typed blockers.
+- Phase 3 semantic validation tests passed for exact input identities, synchronized coverage, overlap/gap detection, and final duration tolerance.
+- Phase 3 persistence tests passed for atomic active/version writes, failed-candidate preservation, manifest unregistration, and retained stale provenance.
+- Phase 3 timeline service/command tests passed ready/missing/stale reconciliation; Phase 4 still owns renderer/operator/sample agreement.
 
 #### ICL-4: Video-script output must provide structured storyboard-to-script linkage
 
@@ -84,6 +93,8 @@ Required closure:
 - Validate a generated or migrated sample bundle through the normal artifact path and fresh storyboard approval.
 Verification:
 - Artifact schema tests plus successful Path of Exile sample migration/import/approval
+- Phase 3 producer-contract evidence: the canonical `video-script` skill and `REAMDE.md` specify schema 2 structured links; the documented import example parsed and passed the public `validateArtifactSet` boundary.
+- Phase 3 migration evidence: schema-1 candidates return actionable linkage/reapproval guidance, remain preserved in failed-attempt history, and corrected schema-2 imports emit a new storyboard approval identity.
 
 #### ICL-5: Agent-authored render package consumption remains owned by the later render-package change
 
@@ -196,20 +207,20 @@ Verification:
 
 ## 4. Structured Storyboard-to-Script Linkage
 
-- [ ] 4.1 Add `scriptSectionIds` and deterministic normalized narration comparison to storyboard models, validators, serialization, edit paths, fixtures, and public artifact contracts.
-- [ ] 4.2 Add validation tests for complete ordered coverage, unknown/duplicate/missing links, prose-only links, and narration that materially diverges from the linked approved script.
-- [ ] 4.3 Update the `video-script` artifact schema/guidance and sample import documentation to emit structured section links without recreating its editorial generation behavior in the application.
-- [ ] 4.4 Implement legacy storyboard migration guidance that preserves the artifact for review and requires explicit edits plus fresh storyboard approval before timeline generation.
+- [x] 4.1 Add `scriptSectionIds` and deterministic normalized narration comparison to storyboard models, validators, serialization, edit paths, fixtures, and public artifact contracts.
+- [x] 4.2 Add validation tests for complete ordered coverage, unknown/duplicate/missing links, prose-only links, and narration that materially diverges from the linked approved script.
+- [x] 4.3 Update the `video-script` artifact schema/guidance and sample import documentation to emit structured section links without recreating its editorial generation behavior in the application.
+- [x] 4.4 Implement legacy storyboard migration guidance that preserves the artifact for review and requires explicit edits plus fresh storyboard approval before timeline generation.
 
 ## 5. Versioned Canonical Production Timeline
 
-- [ ] 5.1 Add `src/timeline/` public contracts for input identities, spoken/pause/transition spans, scene/script/segment/audio/cue links, readiness summaries, issue codes, and artifact paths.
-- [ ] 5.2 Implement deterministic timeline serialization, meaningful-content hashing, schema validation, previous-valid preservation, version history, and malformed-input fixtures.
-- [ ] 5.3 Implement reader boundaries for current approved script/storyboard, verified narration audio, production speech timing, and formatted captions without exposing upstream file layouts.
-- [ ] 5.4 Implement deterministic scene-span allocation from measured section audio and positive storyboard timing weights, with explicit pause/transition spans and stable rounding behavior.
-- [ ] 5.5 Implement coverage and tolerance validation for ordering, overlaps, explained gaps, scene/script/audio/cue coverage, input hashes, and final duration agreement.
-- [ ] 5.6 Persist/register the active timeline and prior versions, preserve the previous valid timeline on failure, and stale it after any bound script, storyboard, audio, timing, or caption change.
-- [ ] 5.7 Expose generate/read/validate/readiness operations through timeline exports and a scriptable command entrypoint with fake-driven integration tests.
+- [x] 5.1 Add `src/timeline/` public contracts for input identities, spoken/pause/transition spans, scene/script/segment/audio/cue links, readiness summaries, issue codes, and artifact paths.
+- [x] 5.2 Implement deterministic timeline serialization, meaningful-content hashing, schema validation, previous-valid preservation, version history, and malformed-input fixtures.
+- [x] 5.3 Implement reader boundaries for current approved script/storyboard, verified narration audio, production speech timing, and formatted captions without exposing upstream file layouts.
+- [x] 5.4 Implement deterministic scene-span allocation from measured section audio and positive storyboard timing weights, with explicit pause/transition spans and stable rounding behavior.
+- [x] 5.5 Implement coverage and tolerance validation for ordering, overlaps, explained gaps, scene/script/audio/cue coverage, input hashes, and final duration agreement.
+- [x] 5.6 Persist/register the active timeline and prior versions, preserve the previous valid timeline on failure, and stale it after any bound script, storyboard, audio, timing, or caption change.
+- [x] 5.7 Expose generate/read/validate/readiness operations through timeline exports and a scriptable command entrypoint with fake-driven integration tests.
 
 ## 6. Renderer Consumption of the Canonical Timeline
 

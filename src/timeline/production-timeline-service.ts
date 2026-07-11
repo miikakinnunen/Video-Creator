@@ -1,0 +1,129 @@
+/**
+ * Orchestrates production timeline generation and reads over injected current
+ * input and persistence boundaries. It does not construct startup adapters,
+ * expose project layouts, register routes, or own renderer/UI integration.
+ */
+import { allocateProductionTimelineSpans, type ProductionTimelineNonSpeechInput } from "./timeline-allocation.js";
+import { validateProductionTimelineCoverage } from "./timeline-coverage.js";
+import type { ProductionTimelineInputReader, ProductionTimelineProjectInput } from "./timeline-input-reader.js";
+import type { ProductionTimelinePersistence, ReadPersistedProductionTimelineResult } from "./timeline-persistence.js";
+import {
+  productionTimelineActivePath,
+  productionTimelineSchemaVersion,
+  type ProductionTimelineFile,
+  type ProductionTimelineIssue,
+  type ProductionTimelineReadinessResult,
+  type ProductionTimelineValidationResult
+} from "./index.js";
+
+export interface ProductionTimelineServiceDependencies {
+  readonly now: () => string;
+  readonly precision: number;
+  readonly toleranceSeconds: number;
+  readonly inputReader: ProductionTimelineInputReader;
+  readonly persistence: ProductionTimelinePersistence;
+}
+
+export interface GenerateProductionTimelineInput extends ProductionTimelineProjectInput {
+  readonly nonSpeech: readonly ProductionTimelineNonSpeechInput[];
+}
+
+export type GenerateProductionTimelineResult =
+  | { readonly status: "generated"; readonly timeline: ProductionTimelineFile }
+  | { readonly status: "blocked"; readonly issues: readonly ProductionTimelineIssue[] };
+
+export interface ProductionTimelineService {
+  generate(input: GenerateProductionTimelineInput): Promise<GenerateProductionTimelineResult>;
+  read(input: ProductionTimelineProjectInput): Promise<ReadPersistedProductionTimelineResult>;
+  validate(input: ProductionTimelineProjectInput): Promise<ProductionTimelineValidationResult>;
+  readiness(input: ProductionTimelineProjectInput): Promise<ProductionTimelineReadinessResult>;
+}
+
+/** Creates timeline orchestration over injected current-input and persistence boundaries. */
+export function createProductionTimelineService(dependencies: ProductionTimelineServiceDependencies): ProductionTimelineService {
+  const validateCurrent = async (input: ProductionTimelineProjectInput): Promise<{
+    readonly persisted: ReadPersistedProductionTimelineResult;
+    readonly validation: ProductionTimelineValidationResult;
+  }> => {
+    const persisted = await dependencies.persistence.read(input);
+    if (persisted.status === "missing") {
+      return { persisted, validation: { valid: false, issues: [{ code: "missing-timeline", message: "Production timeline has not been generated." }] } };
+    }
+    if (persisted.status === "invalid") return { persisted, validation: { valid: false, issues: persisted.issues } };
+    const current = await dependencies.inputReader.read(input);
+    if (current.status === "blocked") return { persisted, validation: { valid: false, issues: current.issues } };
+    return { persisted, validation: validateProductionTimelineCoverage(persisted.timeline, current.value) };
+  };
+
+  return {
+    async generate(input) {
+      const current = await dependencies.inputReader.read(input);
+      if (current.status === "blocked") return current;
+      const allocation = allocateProductionTimelineSpans({ inputs: current.value, nonSpeech: input.nonSpeech, precision: dependencies.precision });
+      if (allocation.status === "blocked") return allocation;
+      const timestamp = dependencies.now();
+      const spokenSections = current.value.editorial.scriptSections.filter((section) => section.text.trim().length > 0);
+      const timeline: ProductionTimelineFile = {
+        schemaVersion: productionTimelineSchemaVersion,
+        projectId: input.projectId,
+        inputs: {
+          scriptApproval: current.value.editorial.scriptApproval,
+          storyboardApproval: current.value.editorial.storyboardApproval,
+          narration: current.value.narration.identity,
+          speechTiming: current.value.speechTiming.identity,
+          captions: current.value.captions.identity
+        },
+        spans: allocation.spans,
+        coverage: {
+          sceneCount: new Set(current.value.editorial.storyboardScenes.map((scene) => scene.sceneId)).size,
+          scriptSectionCount: spokenSections.length,
+          narrationSegmentCount: current.value.narration.segments.length,
+          audioArtifactCount: new Set(current.value.narration.segments.map((segment) => segment.audioArtifactRef)).size,
+          captionCueCount: current.value.captions.cues.length,
+          spokenDurationSeconds: allocation.spokenDurationSeconds,
+          nonSpeechDurationSeconds: allocation.nonSpeechDurationSeconds,
+          totalDurationSeconds: allocation.totalDurationSeconds,
+          toleranceSeconds: dependencies.toleranceSeconds
+        },
+        versionHistory: [],
+        createdAt: timestamp,
+        updatedAt: timestamp
+      };
+      const validation = validateProductionTimelineCoverage(timeline, current.value);
+      if (!validation.valid) return { status: "blocked", issues: validation.issues };
+      const saved = await dependencies.persistence.save({ projectId: input.projectId, timeline });
+      return saved.status === "saved"
+        ? { status: "generated", timeline: saved.timeline }
+        : { status: "blocked", issues: saved.status === "not-found" ? [{ code: "persistence-failed", message: "Timeline project was not found." }] : saved.issues };
+    },
+
+    read(input) {
+      return dependencies.persistence.read(input);
+    },
+
+    async validate(input) {
+      return (await validateCurrent(input)).validation;
+    },
+
+    async readiness(input) {
+      const { persisted, validation } = await validateCurrent(input);
+      if (persisted.status === "missing" || persisted.status === "invalid") return { status: "blocked", issues: validation.issues };
+      if (persisted.status === "stale") {
+        const staleIssue: ProductionTimelineIssue = {
+          code: "input-hash-mismatch",
+          field: `inputs.${persisted.stale.changedInput}`,
+          message: `Production timeline is stale after ${persisted.stale.changedInput} changed.`
+        };
+        return { status: "stale", timeline: persisted.timeline, issues: validation.valid ? [staleIssue] : [staleIssue, ...validation.issues] };
+      }
+      if (!validation.valid) return { status: "stale", timeline: persisted.timeline, issues: validation.issues };
+      return {
+        status: "ready",
+        timeline: persisted.timeline,
+        artifactRef: productionTimelineActivePath,
+        summary: persisted.timeline.coverage,
+        issues: []
+      };
+    }
+  };
+}

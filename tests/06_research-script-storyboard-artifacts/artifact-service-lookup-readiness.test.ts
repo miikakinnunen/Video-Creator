@@ -126,10 +126,10 @@ describe("research script storyboard artifact lookup and readiness", () => {
       const edited = await service.editArtifact({
         projectId: project.projectId,
         edit: {
-          field: "script_section_text",
-          artifactKind: "script",
-          path: "hook",
-          value: "Updated hook that invalidates approval."
+          field: "research_summary",
+          artifactKind: "research_brief",
+          path: "summary-1",
+          value: "Updated research summary that invalidates approval."
         }
       });
       expect(edited.status).toBe("edited");

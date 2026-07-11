@@ -153,10 +153,10 @@ describe("research script storyboard artifact command", () => {
           dependencies,
           projectId: project.projectId,
           edit: {
-            field: "script_section_text",
-            artifactKind: "script",
-            path: "hook",
-            value: "Updated command hook."
+            field: "research_summary",
+            artifactKind: "research_brief",
+            path: "summary-1",
+            value: "Updated command research summary."
           }
         })
       ).resolves.toMatchObject({

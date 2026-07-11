@@ -17,6 +17,50 @@ import { createTempWorkspace } from "../01_project-workspace-manifest/helpers/te
 import { createArtifactSetFixture, createReviewFlagFixture } from "./fixtures/artifact-fixtures.js";
 
 describe("research script storyboard artifact edits", () => {
+  it("persists structured storyboard script-section linkage edits as a new version", async () => {
+    const workspace = await createTempWorkspace();
+    try {
+      const workspaceService = createWorkspaceService({
+        workspaceRoot: workspace.rootPath,
+        idGenerator: () => "project-structured-link-edit",
+        now: () => "2026-06-30T11:45:00.000Z"
+      });
+      const project = await workspaceService.createProject({ source: { kind: "topic", value: "Structured linkage edit" } });
+      const service = createResearchScriptStoryboardArtifactService(createDependencies({ workspace: workspaceService }));
+      const fixture = createArtifactSetFixture({ projectId: project.projectId, version: undefined, versionHistory: [] });
+      const imported = await service.importArtifactSet({
+        projectId: project.projectId,
+        artifactSet: fixture
+      });
+      expect(imported.status).toBe("imported");
+      if (imported.status !== "imported") throw new Error("expected import to succeed");
+
+      const edited = await service.editArtifact({
+        projectId: project.projectId,
+        edit: {
+          field: "storyboard_scene_script_sections",
+          artifactKind: "storyboard",
+          path: "scene-1",
+          value: ["hook", "context", "timeline", "why_it_matters", "grounded_conclusion"]
+        }
+      });
+
+      expect(edited.status).toBe("edited");
+      if (edited.status !== "edited") throw new Error("expected structured linkage edit to succeed");
+      expect(edited.artifactSet.storyboard.scenes[0].scriptSectionIds).toEqual([
+        "hook",
+        "context",
+        "timeline",
+        "why_it_matters",
+        "grounded_conclusion"
+      ]);
+      expect(edited.artifactSet.version?.version).toBe(2);
+      expect(edited.artifactSet.versionHistory.map((version) => version.version)).toEqual([1, 2]);
+    } finally {
+      await workspace.cleanup();
+    }
+  });
+
   it("applies supported inline edits while preserving required artifact structure", async () => {
     const workspace = await createTempWorkspace();
     try {
@@ -58,12 +102,6 @@ describe("research script storyboard artifact edits", () => {
           value: "Updated research summary."
         },
         {
-          field: "script_section_text",
-          artifactKind: "script",
-          path: "hook",
-          value: "Updated hook narration."
-        },
-        {
           field: "storyboard_scene_field",
           artifactKind: "storyboard",
           path: "scene-1.visualDescription",
@@ -90,7 +128,9 @@ describe("research script storyboard artifact edits", () => {
       ]);
 
       expect(edited.researchBrief.summaries[0].text).toBe("Updated research summary.");
-      expect(edited.script.sections.find((section) => section.kind === "hook")?.text).toBe("Updated hook narration.");
+      expect(edited.script.sections.find((section) => section.kind === "hook")?.text).toBe(
+        "A city budget vote could change how often buses arrive."
+      );
       expect(edited.storyboard.scenes[0].visualDescription).toBe("Updated visual direction.");
       expect(edited.sourceClaimsMap.claims[0]).toMatchObject({
         text: "Updated claim text.",
@@ -140,10 +180,10 @@ describe("research script storyboard artifact edits", () => {
       const edited = await service.editArtifact({
         projectId: project.projectId,
         edit: {
-          field: "script_section_text",
-          artifactKind: "script",
-          path: "hook",
-          value: "A meaningful changed hook."
+          field: "research_summary",
+          artifactKind: "research_brief",
+          path: "summary-1",
+          value: "A meaningful changed research summary."
         }
       });
 
@@ -168,9 +208,7 @@ describe("research script storyboard artifact edits", () => {
         throw new Error("expected active artifact load to succeed");
       }
       expect(loaded.artifactSet.version).toEqual(edited.artifactSet.version);
-      expect(loaded.artifactSet.script.sections.find((section) => section.kind === "hook")?.text).toBe(
-        "A meaningful changed hook."
-      );
+      expect(loaded.artifactSet.researchBrief.summaries[0].text).toBe("A meaningful changed research summary.");
     } finally {
       await workspace.cleanup();
     }

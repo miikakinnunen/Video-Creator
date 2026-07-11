@@ -40,7 +40,7 @@ export function createResearchBriefArtifactFixture(
     metadata: {
       artifactId: "research-brief",
       kind: "research_brief",
-      schemaVersion: 1,
+      schemaVersion: 2,
       title: "Research Brief",
       createdAt: artifactFixtureNow,
       updatedAt: artifactFixtureNow
@@ -71,7 +71,7 @@ export function createScriptArtifactFixture(overrides: Partial<ScriptArtifact> =
     metadata: {
       artifactId: "script",
       kind: "script",
-      schemaVersion: 1,
+      schemaVersion: 2,
       title: "Explainer Script",
       createdAt: artifactFixtureNow,
       updatedAt: artifactFixtureNow
@@ -120,7 +120,7 @@ export function createStoryboardArtifactFixture(overrides: Partial<StoryboardArt
     metadata: {
       artifactId: "storyboard",
       kind: "storyboard",
-      schemaVersion: 1,
+      schemaVersion: 2,
       title: "Storyboard",
       createdAt: artifactFixtureNow,
       updatedAt: artifactFixtureNow
@@ -129,10 +129,12 @@ export function createStoryboardArtifactFixture(overrides: Partial<StoryboardArt
       {
         sceneId: "scene-1",
         order: 1,
+        scriptSectionIds: ["hook", "context", "timeline", "why_it_matters", "grounded_conclusion"],
         startSeconds: 0,
         endSeconds: 8,
         visualDescription: "Wide shot of buses arriving at a downtown stop.",
-        narration: "A city budget vote could change how often buses arrive.",
+        narration:
+          "A city budget vote could change how often buses arrive. The proposal shifts funding toward frequent service and maintenance. The change begins with the next fiscal year after council approval. More frequent buses can reduce wait times for riders on core routes. The concrete impact depends on route-level implementation after funding is allocated.",
         onScreenText: "Transit budget vote",
         sourceRefs: [
           {
@@ -155,7 +157,7 @@ export function createSourceClaimsMapArtifactFixture(
     metadata: {
       artifactId: "source-claims-map",
       kind: "source_claims_map",
-      schemaVersion: 1,
+      schemaVersion: 2,
       title: "Source Claims Map",
       createdAt: artifactFixtureNow,
       updatedAt: artifactFixtureNow
@@ -225,7 +227,7 @@ export function createArtifactSetFixture(
   overrides: Partial<ResearchScriptStoryboardArtifactSet> = {}
 ): ResearchScriptStoryboardArtifactSet {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     projectId: artifactFixtureProjectId,
     researchBrief: createResearchBriefArtifactFixture(),
     script: createScriptArtifactFixture(),

@@ -106,13 +106,13 @@ The `artifactSet` must use this top-level shape:
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "projectId": "path-of-exile-2-return-of-the-ancients-content",
   "researchBrief": {
     "metadata": {
       "artifactId": "research-brief",
       "kind": "research_brief",
-      "schemaVersion": 1,
+      "schemaVersion": 2,
       "title": "Research Brief",
       "createdAt": "2026-07-08T00:00:00.000Z",
       "updatedAt": "2026-07-08T00:00:00.000Z"
@@ -138,7 +138,7 @@ The `artifactSet` must use this top-level shape:
     "metadata": {
       "artifactId": "script",
       "kind": "script",
-      "schemaVersion": 1,
+      "schemaVersion": 2,
       "title": "Explainer Script",
       "createdAt": "2026-07-08T00:00:00.000Z",
       "updatedAt": "2026-07-08T00:00:00.000Z"
@@ -146,15 +146,15 @@ The `artifactSet` must use this top-level shape:
     "sections": [
       { "kind": "hook", "text": "Opening narration.", "claimIds": ["claim-1"] },
       { "kind": "context", "text": "Background and setup.", "claimIds": ["claim-1"] },
-      { "kind": "timeline", "text": "What happened and when.", "claimIds": ["claim-2"] },
-      { "kind": "why_it_matters", "text": "Why the story matters.", "claimIds": ["claim-3"] },
+      { "kind": "timeline", "text": "What happened and when.", "claimIds": ["claim-1"] },
+      { "kind": "why_it_matters", "text": "Why the story matters.", "claimIds": ["claim-1"] },
       {
         "kind": "competing_interpretations",
         "text": "",
         "claimIds": [],
         "absenceReason": "Available sources did not identify a material competing interpretation."
       },
-      { "kind": "grounded_conclusion", "text": "Careful source-grounded conclusion.", "claimIds": ["claim-2", "claim-3"] }
+      { "kind": "grounded_conclusion", "text": "Careful source-grounded conclusion.", "claimIds": ["claim-1"] }
     ],
     "notes": []
   },
@@ -162,7 +162,7 @@ The `artifactSet` must use this top-level shape:
     "metadata": {
       "artifactId": "storyboard",
       "kind": "storyboard",
-      "schemaVersion": 1,
+      "schemaVersion": 2,
       "title": "Storyboard",
       "createdAt": "2026-07-08T00:00:00.000Z",
       "updatedAt": "2026-07-08T00:00:00.000Z"
@@ -171,10 +171,11 @@ The `artifactSet` must use this top-level shape:
       {
         "sceneId": "scene-1",
         "order": 1,
+        "scriptSectionIds": ["hook", "context", "timeline", "why_it_matters", "grounded_conclusion"],
         "startSeconds": 0,
-        "endSeconds": 8,
+        "endSeconds": 20,
         "visualDescription": "Visual direction for this moment.",
-        "narration": "Narration aligned to this scene.",
+        "narration": "Opening narration. Background and setup. What happened and when. Why the story matters. Careful source-grounded conclusion.",
         "onScreenText": "Optional title or label",
         "sourceRefs": [
           {
@@ -191,7 +192,7 @@ The `artifactSet` must use this top-level shape:
     "metadata": {
       "artifactId": "source-claims-map",
       "kind": "source_claims_map",
-      "schemaVersion": 1,
+      "schemaVersion": 2,
       "title": "Source Claims Map",
       "createdAt": "2026-07-08T00:00:00.000Z",
       "updatedAt": "2026-07-08T00:00:00.000Z"
@@ -222,11 +223,20 @@ The `artifactSet` must use this top-level shape:
 Validation rules that matter most:
 
 - `script.sections` must contain all six required section kinds: `hook`, `context`, `timeline`, `why_it_matters`, `competing_interpretations`, and `grounded_conclusion`.
+- Every storyboard scene must include a non-empty ordered `scriptSectionIds` array. The links must cover every spoken script section in script order; a section may span consecutive scenes but cannot recur after later coverage begins.
+- Storyboard narration, concatenated for each contiguous linkage group, must match the linked approved script text after deterministic Unicode, case, punctuation, and whitespace normalization. Notes or visual prose do not count as linkage.
 - Every `claimId` referenced by script sections must exist in `sourceClaimsMap.claims`.
 - Important claims must have at least one `sourceRefs` entry.
 - Each `sourceRef.sourceId` must match an existing source ID in the project source collection.
 - Each source reference must include either `evidenceRef` or `excerpt`.
 - `version` is optional on import; the artifact service adds version and hash metadata when the bundle is accepted.
+
+Legacy schema-1 storyboards are retained for review but cannot be approved for production timeline generation. When import reports `legacy-storyboard-linkage-required`:
+
+1. Keep the rejected candidate in `artifacts/research-script-storyboard/failed-attempts/` for comparison.
+2. Add ordered `scriptSectionIds` to every scene and reconcile scene narration with the linked approved script text.
+3. Change the top-level and nested artifact metadata schema versions to `2`, then import the corrected bundle through the normal artifact path.
+4. Review and approve the new Storyboard version. An approval bound to the schema-1 or previous storyboard hash is not current for timeline generation.
 
 ## Narration, TTS, And Subtitle Workflow
 

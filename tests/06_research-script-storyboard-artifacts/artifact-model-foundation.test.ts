@@ -34,7 +34,7 @@ import {
 
 describe("artifact model foundation", () => {
   it("exports the required artifact constants and status value sets", () => {
-    expect(artifactSetSchemaVersion).toBe(1);
+    expect(artifactSetSchemaVersion).toBe(2);
     expect(artifactKinds).toEqual(["research_brief", "script", "storyboard", "source_claims_map"]);
     expect(scriptSectionKinds).toEqual([
       "hook",
@@ -58,6 +58,7 @@ describe("artifact model foundation", () => {
       "research_summary",
       "script_section_text",
       "storyboard_scene_field",
+      "storyboard_scene_script_sections",
       "claim_text",
       "claim_notes",
       "review_flag_resolution_notes"
@@ -74,6 +75,12 @@ describe("artifact model foundation", () => {
       "missing-evidence",
       "ungrounded-claim",
       "invalid-review-flag",
+      "missing-storyboard-script-link",
+      "unknown-script-section-link",
+      "duplicate-script-section-link",
+      "out-of-order-script-section-link",
+      "divergent-storyboard-narration",
+      "legacy-storyboard-linkage-required",
       "unsupported-edit-path",
       "stale-source-readiness"
     ]);

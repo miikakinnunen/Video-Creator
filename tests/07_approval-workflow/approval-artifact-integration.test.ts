@@ -97,12 +97,12 @@ describe("approval workflow artifact integration", () => {
           field: "script_section_text",
           artifactKind: "script",
           path: "hook",
-          value: "A materially revised opening line that changes the approved script hash."
+          value: "A CITY budget vote could change how often buses arrive!"
         }
       });
       expect(edited.status).toBe("edited");
       if (edited.status !== "edited") {
-        throw new Error("expected accepted script edit");
+        throw new Error("expected normalization-equivalent script edit");
       }
       expect(edited.approvalChanges).toHaveLength(1);
       expect(edited.approvalChanges[0].stage).toBe("script");

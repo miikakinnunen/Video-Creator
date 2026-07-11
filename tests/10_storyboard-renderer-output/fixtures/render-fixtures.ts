@@ -59,6 +59,7 @@ export function createRenderStoryboardSceneFixture(overrides: Partial<Storyboard
   return {
     sceneId: "scene-1",
     order: 1,
+    scriptSectionIds: ["hook"],
     startSeconds: 0,
     endSeconds: 3.2,
     visualDescription: "Show approved city bus source screenshot asset asset-bus-1.",

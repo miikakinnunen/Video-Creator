@@ -1,0 +1,122 @@
+/**
+ * Composes current production-timeline inputs from injected domain readers.
+ * It owns deterministic blocker aggregation, not upstream file layouts,
+ * approval persistence, media inspection, caption formatting, or startup DI.
+ */
+import type { ScriptSection, ScriptSectionKind, StoryboardScene } from "../artifacts/index.js";
+import type {
+  ProductionTimelineApprovalIdentity,
+  ProductionTimelineArtifactIdentity,
+  ProductionTimelineCaptionIdentity,
+  ProductionTimelineIssue
+} from "./index.js";
+
+export interface ProductionTimelineProjectInput {
+  readonly projectId: string;
+}
+
+export interface ProductionTimelineEditorialInput {
+  readonly scriptApproval: ProductionTimelineApprovalIdentity & { readonly stage: "script" };
+  readonly storyboardApproval: ProductionTimelineApprovalIdentity & { readonly stage: "storyboard" };
+  readonly scriptSections: readonly ScriptSection[];
+  readonly storyboardScenes: readonly StoryboardScene[];
+}
+
+export interface ProductionTimelineNarrationSegmentInput {
+  readonly segmentId: string;
+  /** Explicit approved script identity; callers must not infer it from segmentId formatting. */
+  readonly scriptSectionId: ScriptSectionKind;
+  readonly text: string;
+  readonly audioArtifactRef: string;
+  readonly inputAudioHash: string;
+  readonly durationSeconds: number;
+}
+
+export interface ProductionTimelineNarrationInput {
+  readonly identity: ProductionTimelineArtifactIdentity;
+  readonly segments: readonly ProductionTimelineNarrationSegmentInput[];
+}
+
+export interface ProductionTimelineTimingSegmentInput {
+  readonly segmentId: string;
+  readonly durationSeconds: number;
+  readonly inputAudioHash?: string;
+}
+
+export interface ProductionTimelineSpeechTimingInput {
+  readonly identity: ProductionTimelineArtifactIdentity;
+  readonly segments: readonly ProductionTimelineTimingSegmentInput[];
+}
+
+export interface ProductionTimelineCaptionCueInput {
+  readonly cueId: string;
+  readonly segmentId: string;
+  readonly startSeconds: number;
+  readonly endSeconds: number;
+}
+
+export interface ProductionTimelineCaptionsInput {
+  readonly identity: ProductionTimelineCaptionIdentity;
+  readonly cues: readonly ProductionTimelineCaptionCueInput[];
+}
+
+export interface ProductionTimelineCurrentInputs {
+  readonly editorial: ProductionTimelineEditorialInput;
+  readonly narration: ProductionTimelineNarrationInput;
+  readonly speechTiming: ProductionTimelineSpeechTimingInput;
+  readonly captions: ProductionTimelineCaptionsInput;
+}
+
+export type ProductionTimelineUpstreamReadResult<T> =
+  | { readonly status: "current"; readonly value: T }
+  | { readonly status: "blocked"; readonly issues: readonly ProductionTimelineIssue[] };
+
+export interface ProductionTimelineUpstreamReader<T> {
+  readCurrent(input: ProductionTimelineProjectInput): Promise<ProductionTimelineUpstreamReadResult<T>>;
+}
+
+export interface ProductionTimelineInputReaderDependencies {
+  readonly editorial: ProductionTimelineUpstreamReader<ProductionTimelineEditorialInput>;
+  readonly narration: ProductionTimelineUpstreamReader<ProductionTimelineNarrationInput>;
+  readonly speechTiming: ProductionTimelineUpstreamReader<ProductionTimelineSpeechTimingInput>;
+  readonly captions: ProductionTimelineUpstreamReader<ProductionTimelineCaptionsInput>;
+}
+
+export type ReadProductionTimelineInputsResult =
+  | { readonly status: "ready"; readonly value: ProductionTimelineCurrentInputs }
+  | { readonly status: "blocked"; readonly issues: readonly ProductionTimelineIssue[] };
+
+export interface ProductionTimelineInputReader {
+  read(input: ProductionTimelineProjectInput): Promise<ReadProductionTimelineInputsResult>;
+}
+
+/** Creates deterministic layout-free input composition over injected readers. */
+export function createProductionTimelineInputReader(
+  dependencies: ProductionTimelineInputReaderDependencies
+): ProductionTimelineInputReader {
+  return {
+    async read(input) {
+      const [editorial, narration, speechTiming, captions] = await Promise.all([
+        dependencies.editorial.readCurrent(input),
+        dependencies.narration.readCurrent(input),
+        dependencies.speechTiming.readCurrent(input),
+        dependencies.captions.readCurrent(input)
+      ]);
+      const results = [editorial, narration, speechTiming, captions] as const;
+      const issues = results.flatMap((result) => (result.status === "blocked" ? result.issues : []));
+      if (issues.length > 0) return { status: "blocked", issues };
+      if (editorial.status !== "current" || narration.status !== "current" || speechTiming.status !== "current" || captions.status !== "current") {
+        return { status: "blocked", issues: [] };
+      }
+      return {
+        status: "ready",
+        value: {
+          editorial: editorial.value,
+          narration: narration.value,
+          speechTiming: speechTiming.value,
+          captions: captions.value
+        }
+      };
+    }
+  };
+}
