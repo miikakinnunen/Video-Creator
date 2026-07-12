@@ -712,7 +712,21 @@ describe("createLocalShellServer", () => {
         calls.push(`preflight:${input.projectId}`);
         return {
           status: "ready",
-          timeline: { sceneCount: 1, durationSeconds: 6, requiredAssetIds: ["asset-bus-1"] },
+          timeline: {
+            artifactRef: "artifacts/production-timeline/active.json",
+            version: 1,
+            hash: "sha256:timeline-v1",
+            sceneCount: 1,
+            scriptSectionCount: 1,
+            narrationSegmentCount: 1,
+            audioArtifactCount: 1,
+            captionCueCount: 1,
+            spokenDurationSeconds: 6,
+            nonSpeechDurationSeconds: 0,
+            durationSeconds: 6,
+            toleranceSeconds: 0.001,
+            requiredAssetIds: ["asset-bus-1"]
+          },
           requiredAssetIds: ["asset-bus-1"],
           subtitleArtifactRefs: ["artifacts/narration/subtitles.srt", "artifacts/narration/subtitles.vtt"],
           blockingIssues: [],

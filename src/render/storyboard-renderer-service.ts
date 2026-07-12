@@ -6,6 +6,11 @@
  */
 import type { WorkspaceService } from "../workspace/workspace-service.js";
 import {
+  productionTimelineActivePath,
+  type ProductionTimelineIssue,
+  type ProductionTimelineReadinessResult
+} from "../timeline/index.js";
+import {
   storyboardRendererCapability,
   renderOutputStageId,
   renderStageId,
@@ -17,7 +22,6 @@ import {
   type RenderLogEntry,
   type ReadRenderAssetUsageResult,
   type ReadRenderAssetWarningsResult,
-  type ReadRenderNarrationReadinessResult,
   type ReadStoryboardApprovalResult,
   type RenderLogsResult,
   type RenderAttemptSummary,
@@ -43,6 +47,12 @@ export interface RenderStoryboardReader {
    * @returns Current storyboard state or structured unavailable state.
    */
   readStoryboard(input: RenderProjectInput): Promise<ReadRenderStoryboardResult>;
+}
+
+/** Boundary that reads current canonical production-timeline readiness. */
+export interface RenderProductionTimelineReader {
+  /** Reads the canonical clock without exposing timeline persistence layout. */
+  readTimeline(input: RenderProjectInput): Promise<ProductionTimelineReadinessResult>;
 }
 
 /** Boundary that reads storyboard approval state for render freshness checks. */
@@ -79,16 +89,6 @@ export interface RenderAssetWarningReader {
 }
 
 /** Boundary that reads narration and subtitle readiness for render preflight. */
-export interface RenderNarrationReadinessReader {
-  /**
-   * Reads narration audio and subtitle export readiness for rendering.
-   *
-   * @param input - Project identity to inspect.
-   * @returns Readiness result or structured unavailable state.
-   */
-  readReadiness(input: RenderProjectInput): Promise<ReadRenderNarrationReadinessResult>;
-}
-
 /** Boundary that checks one local renderer tool or subsystem. */
 export interface RenderToolChecker {
   /**
@@ -256,14 +256,14 @@ export interface StoryboardRendererServiceDependencies {
   readonly workspace: Pick<WorkspaceService, "capability"> & Partial<WorkspaceService>;
   /** Storyboard boundary used to read the active storyboard and metadata. */
   readonly storyboardReader: RenderStoryboardReader;
+  /** Canonical production timeline used as renderer clock and freshness authority. */
+  readonly timelineReader: RenderProductionTimelineReader;
   /** Approval boundary used to require current storyboard approval before rendering. */
   readonly approvalReader: RenderStoryboardApprovalReader;
   /** Asset boundary used to check required media references. */
   readonly assetUsageReader: RenderAssetUsageReader;
   /** Asset boundary used to surface non-blocking rights and review warnings. */
   readonly assetWarningReader: RenderAssetWarningReader;
-  /** Narration boundary used to require current audio and subtitle exports. */
-  readonly narrationReader: RenderNarrationReadinessReader;
   /** HyperFrames CLI availability checker. */
   readonly hyperframes: RenderToolChecker;
   /** HyperFrames browser or Chrome availability checker. */
@@ -370,7 +370,6 @@ export function createStoryboardRendererService(
     async readPreflight(input) {
       const timeline = await validateTimeline(dependencies, input);
       const approval = await dependencies.approvalReader.readStoryboardApproval(input);
-      const narration = await dependencies.narrationReader.readReadiness(input);
       const assetUsage =
         timeline.status === "valid"
           ? await dependencies.assetUsageReader.checkUsage({
@@ -398,16 +397,16 @@ export function createStoryboardRendererService(
               message: issue.message
             }))
           : []),
-        ...(narration.status === "read" && narration.readiness.status !== "ready" && narration.readiness.status !== "warning"
-          ? narration.readiness.issues.map(narrationIssueToRenderIssue)
-          : []),
         ...toolResults.flatMap((result) => (result.status === "unavailable" ? [result.issue] : []))
       ];
       return {
         status: blockingIssues.length === 0 ? "ready" : "blocked",
         ...(timeline.status === "valid" ? { timeline: timeline.summary } : {}),
         requiredAssetIds: timeline.status === "valid" ? timeline.summary.requiredAssetIds : [],
-        subtitleArtifactRefs: narration.status === "read" ? narration.readiness.subtitleExportRefs : [],
+        subtitleArtifactRefs:
+          timeline.status === "valid"
+            ? [timeline.timeline.inputs.captions.srtArtifactRef, timeline.timeline.inputs.captions.vttArtifactRef]
+            : [],
         blockingIssues,
         warnings: [
           ...(assetUsage?.status === "checked" ? assetUsage.result.warnings.map(assetWarningToRenderIssue) : []),
@@ -777,12 +776,19 @@ async function planComposition(
     }
   ];
 
-  for (const scene of timeline.scenes) {
+  const scenesById = new Map(timeline.scenes.map((scene) => [scene.sceneId, scene]));
+  const spokenSpans = timeline.timeline.spans
+    .filter((span) => span.kind === "spoken")
+    .sort((left, right) => left.startSeconds - right.startSeconds);
+
+  for (const span of spokenSpans) {
+    const scene = scenesById.get(span.sceneId);
+    if (scene === undefined) continue;
     items.push({
       kind: "segment",
       sceneId: scene.sceneId,
-      startSeconds: scene.startSeconds,
-      endSeconds: scene.endSeconds,
+      startSeconds: span.startSeconds,
+      endSeconds: span.endSeconds,
       text: scene.onScreenText
     });
     for (const sourceRef of scene.sourceRefs) {
@@ -790,8 +796,8 @@ async function planComposition(
         items.push({
           kind: "media",
           sceneId: scene.sceneId,
-          startSeconds: scene.startSeconds,
-          endSeconds: scene.endSeconds,
+          startSeconds: span.startSeconds,
+          endSeconds: span.endSeconds,
           assetId: sourceRef.evidenceRef,
           sourceLabel: sourceRef.sourceId
         });
@@ -800,8 +806,8 @@ async function planComposition(
         items.push({
           kind: "generated-visual",
           sceneId: scene.sceneId,
-          startSeconds: scene.startSeconds,
-          endSeconds: scene.endSeconds,
+          startSeconds: span.startSeconds,
+          endSeconds: span.endSeconds,
           generatedVisualId: sourceRef.evidenceRef.slice("generated:".length),
           sourceLabel: sourceRef.sourceId
         });
@@ -810,8 +816,9 @@ async function planComposition(
     items.push({
       kind: "subtitle",
       sceneId: scene.sceneId,
-      startSeconds: scene.startSeconds,
-      endSeconds: scene.endSeconds,
+      startSeconds: span.startSeconds,
+      endSeconds: span.endSeconds,
+      cueIds: span.cueIds,
       text: scene.narration
     });
   }
@@ -836,6 +843,14 @@ async function validateTimeline(
   dependencies: StoryboardRendererServiceDependencies,
   input: RenderProjectInput
 ): Promise<RenderTimelineValidationResult> {
+  const timelineResult = await dependencies.timelineReader.readTimeline(input);
+  if (timelineResult.status !== "ready") {
+    return {
+      status: "invalid",
+      issues: timelineResult.issues.map((issue) => productionTimelineIssueToRenderIssue(issue, timelineResult))
+    };
+  }
+
   const storyboardResult = await dependencies.storyboardReader.readStoryboard(input);
   if (storyboardResult.status !== "read") {
     return {
@@ -855,7 +870,6 @@ async function validateTimeline(
   const scenes = [...storyboardResult.storyboard.scenes].sort((left, right) => left.order - right.order);
   const issues: RenderIssue[] = [];
   const requiredAssetIds = new Set<string>();
-  let previousEnd: number | undefined;
 
   scenes.forEach((scene, index) => {
     if (scene.sceneId.length === 0) {
@@ -865,28 +879,6 @@ async function validateTimeline(
         field: `scenes[${index}].sceneId`,
         message: "Storyboard scene IDs must be non-empty."
       });
-    }
-
-    if (!Number.isFinite(scene.startSeconds) || !Number.isFinite(scene.endSeconds) || scene.endSeconds <= scene.startSeconds) {
-      issues.push({
-        code: "missing-timing",
-        severity: "blocking",
-        sceneId: scene.sceneId,
-        field: `scenes[${index}].startSeconds`,
-        message: "Storyboard scenes must have finite start and end timing."
-      });
-    }
-
-    if (previousEnd !== undefined && Number.isFinite(scene.startSeconds) && scene.startSeconds < previousEnd) {
-      issues.push({
-        code: "overlapping-timing",
-        severity: "blocking",
-        sceneId: scene.sceneId,
-        message: "Storyboard scene timing must be ordered and non-overlapping."
-      });
-    }
-    if (Number.isFinite(scene.endSeconds)) {
-      previousEnd = Math.max(previousEnd ?? 0, scene.endSeconds);
     }
 
     if (!isSupportedVisual(scene.visualDescription)) {
@@ -923,11 +915,51 @@ async function validateTimeline(
   return {
     status: "valid",
     summary: {
-      sceneCount: scenes.length,
-      durationSeconds: scenes.length === 0 ? 0 : scenes[scenes.length - 1].endSeconds,
+      artifactRef: timelineResult.artifactRef,
+      version: timelineResult.timeline.version?.version ?? 0,
+      hash: timelineResult.timeline.version?.hash ?? "",
+      sceneCount: timelineResult.summary.sceneCount,
+      scriptSectionCount: timelineResult.summary.scriptSectionCount,
+      narrationSegmentCount: timelineResult.summary.narrationSegmentCount,
+      audioArtifactCount: timelineResult.summary.audioArtifactCount,
+      captionCueCount: timelineResult.summary.captionCueCount,
+      spokenDurationSeconds: timelineResult.summary.spokenDurationSeconds,
+      nonSpeechDurationSeconds: timelineResult.summary.nonSpeechDurationSeconds,
+      durationSeconds: timelineResult.summary.totalDurationSeconds,
+      toleranceSeconds: timelineResult.summary.toleranceSeconds,
       requiredAssetIds: [...requiredAssetIds]
     },
+    timeline: timelineResult.timeline,
     scenes
+  };
+}
+
+function productionTimelineIssueToRenderIssue(
+  issue: ProductionTimelineIssue,
+  readiness: Exclude<ProductionTimelineReadinessResult, { readonly status: "ready" }>
+): RenderIssue {
+  const timeline = readiness.status === "stale" ? readiness.timeline : undefined;
+  return {
+    code:
+      readiness.status === "stale"
+        ? "stale-production-timeline"
+        : issue.code === "missing-timeline"
+          ? "missing-production-timeline"
+          : "malformed-production-timeline",
+    severity: "blocking",
+    message: issue.message,
+    field: issue.field,
+    sceneId: issue.sceneId,
+    segmentIds: issue.segmentId === undefined ? undefined : [issue.segmentId],
+    audioArtifactRef: issue.audioArtifactRef,
+    cueId: issue.cueId,
+    spanId: issue.spanId,
+    expectedDurationSeconds: issue.expectedDurationSeconds,
+    actualDurationSeconds: issue.actualDurationSeconds,
+    toleranceSeconds: issue.toleranceSeconds,
+    timelineArtifactRef: timeline?.version?.artifactRef ?? (timeline === undefined ? undefined : productionTimelineActivePath),
+    timelineVersion: timeline?.version?.version,
+    timelineHash: timeline?.version?.hash
   };
 }
 
@@ -1001,14 +1033,5 @@ function assetWarningToRenderIssue(warning: { readonly assetId: string; readonly
     severity: "warning",
     assetId: warning.assetId,
     message: warning.message
-  };
-}
-
-function narrationIssueToRenderIssue(issue: { readonly code: string; readonly message: string; readonly segmentIds?: readonly string[] }): RenderIssue {
-  return {
-    code: issue.code === "missing-export" || issue.code === "missing-timing" ? "missing-subtitle" : "missing-narration",
-    severity: "blocking",
-    segmentIds: issue.segmentIds,
-    message: issue.message
   };
 }

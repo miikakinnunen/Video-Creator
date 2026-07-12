@@ -11,6 +11,8 @@ import type { ApprovalRecord } from "../approvals/index.js";
 import type { ArtifactApprovalMetadata, ScriptArtifact, ScriptSection } from "../artifacts/index.js";
 import type { ProviderId } from "../providers/provider-registry.js";
 import type { WorkspaceService } from "../workspace/workspace-service.js";
+import type { ShellNarrationStageDto } from "../shared/shell-contracts.js";
+import { composeNarrationStage } from "./narration-stage.js";
 import { createMockTtsProvider, type TtsProviderAdapter, type TtsProviderSegmentResult } from "./mock-tts-provider.js";
 import { hashNarrationState, serializeNarrationState, validateNarrationState } from "./narration-state.js";
 import { generateSubtitleCues, serializeSrt, serializeVtt } from "./subtitle-export.js";
@@ -286,6 +288,8 @@ export interface NarrationSubtitleService {
    * @returns Preview rows or structured recovery issues.
    */
   readPreview(input: NarrationProjectInput): Promise<ReadNarrationPreviewResult>;
+  /** Reads the unified current narration workflow model. */
+  readStage(input: NarrationProjectInput): Promise<ShellNarrationStageDto>;
   /**
    * Reads narration/subtitle readiness for downstream stages.
    *
@@ -332,6 +336,9 @@ export function createNarrationSubtitleService(
     async readPreview(input) {
       return readPreview(dependencies, input);
     },
+    async readStage(input) {
+      return readStage(dependencies, input);
+    },
     async readReadiness(input) {
       return readReadiness(dependencies, input);
     },
@@ -349,6 +356,46 @@ export function createNarrationSubtitleService(
       };
     }
   };
+}
+
+async function readStage(
+  dependencies: NarrationSubtitleServiceDependencies,
+  input: NarrationProjectInput
+): Promise<ShellNarrationStageDto> {
+  const [preview, readiness] = await Promise.all([readPreview(dependencies, input), readReadiness(dependencies, input)]);
+  const workspace = await ensureNarrationWorkspace(dependencies, input, false);
+  const state = workspace.status === "ready" ? await readActiveState(workspace.projectPath) : undefined;
+  const segments = preview.status === "ready"
+    ? preview.segments.map((segment) => ({
+        ...segment,
+        audioValidity:
+          segment.audioArtifactRef === undefined
+            ? "missing" as const
+            : segment.issues?.some((issue) => issue.code === "legacy-metadata-audio") === true
+              ? "legacy" as const
+              : segment.issues?.some((issue) => issue.code === "mock-audio-not-renderable") === true
+                ? "mock" as const
+                : "verified" as const
+      }))
+    : [];
+  const exports = state?.exports ?? [];
+  const artifacts = [
+    { kind: "speech-timing" as const, current: (state?.cues.length ?? 0) > 0 },
+    { kind: "rich-captions" as const, current: (state?.cues.length ?? 0) > 0 },
+    ...(["srt", "vtt"] as const).map((format) => {
+      const record = exports.find((candidate) => candidate.format === format);
+      return { kind: `subtitle-${format}` as const, current: record !== undefined, ...(record === undefined ? {} : { artifactRef: record.artifactRef }) };
+    }),
+    { kind: "production-timeline" as const, current: false }
+  ];
+  return composeNarrationStage({
+    projectId: input.projectId,
+    segments,
+    timing: { status: (state?.cues.length ?? 0) > 0 ? "current" : "missing", cueCount: state?.cues.length ?? 0 },
+    artifacts,
+    issues: readiness.issues,
+    warnings: readiness.warnings
+  });
 }
 
 /**

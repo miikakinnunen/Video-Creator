@@ -446,7 +446,11 @@ export function createLocalShellServer(
       return reply.code(501).send({ kind: "not-found", message: "narration preview route is not available.", choices: [] });
     }
 
-    return dependencies.narration.readPreview({ projectId: request.params.projectId });
+    const input = { projectId: request.params.projectId };
+    const preview = await dependencies.narration.readPreview(input);
+    return dependencies.narration.readStage === undefined
+      ? preview
+      : { ...preview, stage: await dependencies.narration.readStage(input) };
   });
 
   server.post<{ Params: { projectId: string } }>("/api/projects/:projectId/narration/generate", async (request, reply) => {
@@ -454,7 +458,7 @@ export function createLocalShellServer(
       return reply.code(501).send({ kind: "not-found", message: "narration generation route is not available.", choices: [] });
     }
 
-    return sendNarrationResult(reply, await dependencies.narration.generateNarration({ projectId: request.params.projectId }));
+    return sendNarrationStageResult(dependencies, reply, request.params.projectId, "generate-audio", await dependencies.narration.generateNarration({ projectId: request.params.projectId }));
   });
 
   server.post<{ Params: { projectId: string; segmentId: string } }>(
@@ -464,8 +468,8 @@ export function createLocalShellServer(
         return reply.code(501).send({ kind: "not-found", message: "narration segment generation route is not available.", choices: [] });
       }
 
-      return sendNarrationResult(
-        reply,
+      return sendNarrationStageResult(
+        dependencies, reply, request.params.projectId, "regenerate-segment",
         await dependencies.narration.generateSegment({
           projectId: request.params.projectId,
           segmentId: request.params.segmentId
@@ -479,7 +483,7 @@ export function createLocalShellServer(
       return reply.code(501).send({ kind: "not-found", message: "subtitle timing route is not available.", choices: [] });
     }
 
-    return sendNarrationResult(reply, await dependencies.narration.generateSubtitleTiming({ projectId: request.params.projectId }));
+    return sendNarrationStageResult(dependencies, reply, request.params.projectId, "generate-timing", await dependencies.narration.generateSubtitleTiming({ projectId: request.params.projectId }));
   });
 
   server.post<{ Params: { projectId: string } }>("/api/projects/:projectId/narration/export", async (request, reply) => {
@@ -487,7 +491,7 @@ export function createLocalShellServer(
       return reply.code(501).send({ kind: "not-found", message: "subtitle export route is not available.", choices: [] });
     }
 
-    return sendNarrationResult(reply, await dependencies.narration.exportSubtitles({ projectId: request.params.projectId }));
+    return sendNarrationStageResult(dependencies, reply, request.params.projectId, "export-subtitles", await dependencies.narration.exportSubtitles({ projectId: request.params.projectId }));
   });
 
   server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/narration/readiness", async (request) => {
@@ -501,7 +505,9 @@ export function createLocalShellServer(
       };
     }
 
-    return dependencies.narration.readReadiness({ projectId: request.params.projectId });
+    const input = { projectId: request.params.projectId };
+    const readiness = await dependencies.narration.readReadiness(input);
+    return { ...readiness, ...(dependencies.narration.readStage === undefined ? {} : { stage: await dependencies.narration.readStage(input) }) };
   });
 
   server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/narration/render-preflight", async (request) => {
@@ -609,15 +615,37 @@ export function createLocalShellServer(
   return server;
 }
 
-function sendNarrationResult(
+async function sendNarrationStageResult(
+  dependencies: LocalShellServerDependencies,
   reply: { code(statusCode: number): { send(payload: unknown): unknown } },
+  projectId: string,
+  action: "generate-audio" | "regenerate-segment" | "generate-timing" | "export-subtitles",
   result: { readonly status: string; readonly issues?: readonly unknown[] }
-): unknown {
-  if (result.status === "blocked") {
-    return reply.code(409).send(result);
+): Promise<unknown> {
+  if (dependencies.narration?.readStage === undefined) {
+    return result.status === "blocked" ? reply.code(409).send(result) : result;
   }
-
-  return result;
+  const stage = await dependencies.narration.readStage({ projectId });
+  if (result.status === "blocked") {
+    return reply.code(409).send({ status: "blocked", issues: result.issues ?? [], stage });
+  }
+  const invalidatedKinds = action === "generate-timing"
+    ? ["subtitle-srt", "subtitle-vtt", "production-timeline"] as const
+    : action === "generate-audio" || action === "regenerate-segment"
+      ? ["speech-timing", "rich-captions", "subtitle-srt", "subtitle-vtt", "production-timeline"] as const
+      : ["production-timeline"] as const;
+  const completedAt = dependencies.now?.() ?? new Date().toISOString();
+  return {
+    status: "succeeded",
+    outcome: {
+      action,
+      status: "succeeded",
+      completedAt,
+      changedSegmentIds: [],
+      invalidated: invalidatedKinds.map((kind) => ({ kind, current: false, invalidatedAt: completedAt, reason: `${action}-completed` }))
+    },
+    stage
+  };
 }
 
 function createRendererUnavailableResponse(): ShellRendererUnavailableDto {

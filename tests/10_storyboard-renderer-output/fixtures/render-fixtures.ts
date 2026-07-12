@@ -6,11 +6,15 @@
 import type { ApprovalRecord } from "../../../src/approvals/index.js";
 import type { ArtifactApprovalMetadata, StoryboardScene } from "../../../src/artifacts/index.js";
 import type { AssetWarning, UsageCheckResult } from "../../../src/assets/index.js";
-import type { NarrationReadinessResult } from "../../../src/narration/index.js";
+import {
+  productionTimelineActivePath,
+  type ProductionTimelineFile,
+  type ProductionTimelineReadinessResult
+} from "../../../src/timeline/index.js";
+import { createProductionTimelineFixture } from "../../13_production-narration-timeline/fixtures/timeline-fixtures.js";
 import type {
   ReadRenderAssetUsageResult,
   ReadRenderAssetWarningsResult,
-  ReadRenderNarrationReadinessResult,
   ReadRenderStoryboardResult,
   ReadStoryboardApprovalResult,
   RenderIssue,
@@ -23,10 +27,10 @@ import type {
   RenderAttemptWorkspaceManager,
   RenderCommandExecutor,
   RenderCompositionWorkspaceWriter,
-  RenderNarrationReadinessReader,
   RenderOutputInspector,
   RenderOutputPromoter,
   RenderStoryboardApprovalReader,
+  RenderProductionTimelineReader,
   RenderStoryboardReader,
   RenderToolChecker,
   StoryboardRendererServiceDependencies
@@ -157,23 +161,6 @@ export function createRenderAssetWarningsResultFixture(
   };
 }
 
-/** Creates ready narration/subtitle readiness for renderer preflight. */
-export function createRenderNarrationReadinessResultFixture(
-  overrides: Partial<NarrationReadinessResult> = {}
-): ReadRenderNarrationReadinessResult {
-  return {
-    status: "read",
-    readiness: {
-      status: "ready",
-      issues: [],
-      warnings: [],
-      audioArtifactRefs: ["artifacts/narration/audio/script-hook.local-tts.json"],
-      subtitleExportRefs: ["artifacts/narration/subtitles.srt", "artifacts/narration/subtitles.vtt"],
-      ...overrides
-    }
-  };
-}
-
 /** Creates local tool availability metadata for renderer preflight checks. */
 export function createRenderToolAvailabilityFixture(
   tool: RenderToolAvailability["tool"],
@@ -273,12 +260,42 @@ export function createFakeRenderAssetWarningReader(
   };
 }
 
-/** Creates a fake narration readiness reader for renderer service tests. */
-export function createFakeRenderNarrationReader(
-  result: ReadRenderNarrationReadinessResult = createRenderNarrationReadinessResultFixture()
-): RenderNarrationReadinessReader {
+/** Creates a canonical timeline aligned with the renderer storyboard fixture. */
+export function createRenderProductionTimelineFixture(): ProductionTimelineFile {
+  return createProductionTimelineFixture({
+    projectId: renderFixtureProjectId,
+    spans: [
+      {
+        kind: "spoken", spanId: "spoken-scene-1", startSeconds: 0, endSeconds: 3.2,
+        sceneId: "scene-1", scriptSectionId: "hook", segmentId: "hook",
+        audioArtifactRef: "artifacts/narration/audio/hook.wav", inputAudioHash: "sha256:audio-hook", cueIds: ["cue-1"]
+      },
+      {
+        kind: "spoken", spanId: "spoken-scene-2", startSeconds: 3.2, endSeconds: 6.4,
+        sceneId: "scene-2", scriptSectionId: "hook", segmentId: "hook",
+        audioArtifactRef: "artifacts/narration/audio/hook.wav", inputAudioHash: "sha256:audio-hook", cueIds: ["cue-2"]
+      }
+    ],
+    coverage: {
+      sceneCount: 2, scriptSectionCount: 1, narrationSegmentCount: 1, audioArtifactCount: 1,
+      captionCueCount: 2, spokenDurationSeconds: 6.4, nonSpeechDurationSeconds: 0,
+      totalDurationSeconds: 6.4, toleranceSeconds: 0.001
+    }
+  });
+}
+
+/** Creates a fake canonical production-timeline reader for renderer tests. */
+export function createFakeRenderProductionTimelineReader(
+  result: ProductionTimelineReadinessResult = {
+    status: "ready",
+    timeline: createRenderProductionTimelineFixture(),
+    artifactRef: productionTimelineActivePath,
+    summary: createRenderProductionTimelineFixture().coverage,
+    issues: []
+  }
+): RenderProductionTimelineReader {
   return {
-    async readReadiness() {
+    async readTimeline() {
       return result;
     }
   };
@@ -372,10 +389,10 @@ export function createStoryboardRendererDependenciesFixture(
     now: () => renderFixtureNow,
     workspace: { capability: "project-workspace-manifest" },
     storyboardReader: createFakeRenderStoryboardReader(),
+    timelineReader: createFakeRenderProductionTimelineReader(),
     approvalReader: createFakeRenderApprovalReader(),
     assetUsageReader: createFakeRenderAssetUsageReader(),
     assetWarningReader: createFakeRenderAssetWarningReader(),
-    narrationReader: createFakeRenderNarrationReader(),
     hyperframes: createFakeRenderToolChecker(createRenderToolCheckResultFixture("hyperframes")),
     browser: createFakeRenderToolChecker(createRenderToolCheckResultFixture("hyperframes-browser")),
     ffmpeg: createFakeRenderToolChecker(createRenderToolCheckResultFixture("ffmpeg")),

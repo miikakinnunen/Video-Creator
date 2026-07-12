@@ -7,10 +7,12 @@ import { describe, expect, it } from "vitest";
 
 import { createStoryboardRendererService } from "../../src/render/storyboard-renderer-service.js";
 import {
+  createFakeRenderProductionTimelineReader,
   createFakeRenderStoryboardReader,
   createReadRenderStoryboardResultFixture,
   createRenderStoryboardSceneFixture,
   createRenderStoryboardScenesFixture,
+  createRenderProductionTimelineFixture,
   createStoryboardRendererDependenciesFixture,
   renderFixtureProjectId
 } from "./fixtures/render-fixtures.js";
@@ -22,15 +24,63 @@ describe("renderer timeline validation", () => {
     await expect(service.validateTimeline({ projectId: renderFixtureProjectId })).resolves.toEqual({
       status: "valid",
       summary: {
+        artifactRef: "artifacts/production-timeline/active.json",
+        version: 1,
+        hash: "sha256:timeline-v1",
         sceneCount: 2,
+        scriptSectionCount: 1,
+        narrationSegmentCount: 1,
+        audioArtifactCount: 1,
+        captionCueCount: 2,
+        spokenDurationSeconds: 6.4,
+        nonSpeechDurationSeconds: 0,
         durationSeconds: 6.4,
+        toleranceSeconds: 0.001,
         requiredAssetIds: ["asset-bus-1"]
       },
+      timeline: createRenderProductionTimelineFixture(),
       scenes: createRenderStoryboardScenesFixture()
     });
   });
 
-  it("rejects malformed scenes, missing timing, overlapping timing, unsupported visuals, and missing media references", async () => {
+  it("retains stale production-timeline input identities in blocking renderer diagnostics", async () => {
+    const timeline = createRenderProductionTimelineFixture();
+    const service = createStoryboardRendererService(
+      createStoryboardRendererDependenciesFixture({
+        timelineReader: createFakeRenderProductionTimelineReader({
+          status: "stale",
+          timeline,
+          issues: [
+            {
+              code: "input-hash-mismatch",
+              message: "Narration audio changed after timeline generation.",
+              field: "inputs.narration.hash",
+              segmentId: "hook",
+              audioArtifactRef: "artifacts/narration/audio/hook.wav"
+            }
+          ]
+        })
+      })
+    );
+
+    await expect(service.validateTimeline({ projectId: renderFixtureProjectId })).resolves.toEqual({
+      status: "invalid",
+      issues: [
+        expect.objectContaining({
+          code: "stale-production-timeline",
+          severity: "blocking",
+          field: "inputs.narration.hash",
+          segmentIds: ["hook"],
+          audioArtifactRef: "artifacts/narration/audio/hook.wav",
+          timelineArtifactRef: "artifacts/production-timeline/active.json",
+          timelineVersion: 1,
+          timelineHash: "sha256:timeline-v1"
+        })
+      ]
+    });
+  });
+
+  it("rejects malformed scenes, unsupported visuals, and missing media references", async () => {
     const scenes = [
       createRenderStoryboardSceneFixture({
         sceneId: "",
@@ -85,8 +135,6 @@ describe("renderer timeline validation", () => {
       expect.objectContaining({
         issues: expect.arrayContaining([
           expect.objectContaining({ code: "malformed-storyboard", severity: "blocking", field: "scenes[0].sceneId" }),
-          expect.objectContaining({ code: "missing-timing", severity: "blocking", sceneId: "scene-missing-timing" }),
-          expect.objectContaining({ code: "overlapping-timing", severity: "blocking", sceneId: "scene-overlap" }),
           expect.objectContaining({ code: "unsupported-visual", severity: "blocking", sceneId: "scene-unsupported" }),
           expect.objectContaining({ code: "missing-media-reference", severity: "blocking", sceneId: "scene-missing-media" })
         ])
@@ -94,8 +142,34 @@ describe("renderer timeline validation", () => {
     );
   });
 
+  it("does not treat storyboard absolute seconds as renderer timing authority", async () => {
+    const scenes = createRenderStoryboardScenesFixture().map((scene, index) => ({
+      ...scene,
+      startSeconds: index === 0 ? Number.NaN : -500,
+      endSeconds: index === 0 ? Number.NaN : -600
+    }));
+    const service = createStoryboardRendererService(
+      createStoryboardRendererDependenciesFixture({
+        storyboardReader: createFakeRenderStoryboardReader(createReadRenderStoryboardResultFixture(scenes))
+      })
+    );
+
+    await expect(service.validateTimeline({ projectId: renderFixtureProjectId })).resolves.toEqual(
+      expect.objectContaining({ status: "valid" })
+    );
+  });
+
   it("creates a deterministic composition plan with cards, media layers, labels, subtitles, generated visuals, and outro", async () => {
-    const service = createStoryboardRendererService(createStoryboardRendererDependenciesFixture());
+    const editorialScenes = createRenderStoryboardScenesFixture().map((scene, index) => ({
+      ...scene,
+      startSeconds: 100 + index * 100,
+      endSeconds: 199 + index * 100
+    }));
+    const service = createStoryboardRendererService(
+      createStoryboardRendererDependenciesFixture({
+        storyboardReader: createFakeRenderStoryboardReader(createReadRenderStoryboardResultFixture(editorialScenes))
+      })
+    );
 
     const plan = await service.planComposition({ projectId: renderFixtureProjectId });
 
@@ -103,8 +177,18 @@ describe("renderer timeline validation", () => {
       status: "planned",
       plan: {
         summary: {
+          artifactRef: "artifacts/production-timeline/active.json",
+          version: 1,
+          hash: "sha256:timeline-v1",
           sceneCount: 2,
+          scriptSectionCount: 1,
+          narrationSegmentCount: 1,
+          audioArtifactCount: 1,
+          captionCueCount: 2,
+          spokenDurationSeconds: 6.4,
+          nonSpeechDurationSeconds: 0,
           durationSeconds: 6.4,
+          toleranceSeconds: 0.001,
           requiredAssetIds: ["asset-bus-1"]
         },
         items: [
@@ -119,6 +203,9 @@ describe("renderer timeline validation", () => {
           expect.objectContaining({
             kind: "subtitle",
             sceneId: "scene-1",
+            startSeconds: 0,
+            endSeconds: 3.2,
+            cueIds: ["cue-1"],
             text: "A city budget vote could change how often buses arrive."
           }),
           expect.objectContaining({ kind: "segment", sceneId: "scene-2", startSeconds: 3.2, endSeconds: 6.4 }),
@@ -131,6 +218,9 @@ describe("renderer timeline validation", () => {
           expect.objectContaining({
             kind: "subtitle",
             sceneId: "scene-2",
+            startSeconds: 3.2,
+            endSeconds: 6.4,
+            cueIds: ["cue-2"],
             text: "The proposal would phase in the change over two budget cycles."
           }),
           expect.objectContaining({ kind: "outro", startSeconds: 6.4, endSeconds: 7.4, text: "Summary" })

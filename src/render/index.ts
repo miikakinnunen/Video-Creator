@@ -6,7 +6,11 @@
 import type { ApprovalRecord } from "../approvals/index.js";
 import type { ArtifactApprovalMetadata, StoryboardScene } from "../artifacts/index.js";
 import type { AssetWarning, UsageCheckResult } from "../assets/index.js";
-import type { NarrationReadinessResult } from "../narration/index.js";
+import type {
+  ProductionTimelineCoverageSummary,
+  ProductionTimelineFile,
+  ProductionTimelineIssue
+} from "../timeline/index.js";
 
 /** Stable capability name exposed by the renderer service and diagnostics. */
 export const storyboardRendererCapability = "storyboard-renderer-output";
@@ -43,6 +47,9 @@ export const renderIssueCodes = [
   "malformed-storyboard",
   "missing-timing",
   "overlapping-timing",
+  "missing-production-timeline",
+  "stale-production-timeline",
+  "malformed-production-timeline",
   "unsupported-visual",
   "missing-media-reference",
   "missing-storyboard-approval",
@@ -175,22 +182,6 @@ export type ReadRenderAssetWarningsResult =
     };
 
 /** Result returned by the injected narration/subtitle readiness reader. */
-export type ReadRenderNarrationReadinessResult =
-  | {
-      /** Discriminant indicating narration/subtitle readiness was read. */
-      readonly status: "read";
-      /** Readiness result owned by the narration/subtitle boundary. */
-      readonly readiness: NarrationReadinessResult;
-    }
-  | {
-      /** Discriminant indicating narration/subtitle readiness is unavailable. */
-      readonly status: "unavailable";
-      /** Safe reason that readiness could not be consumed. */
-      readonly reason: "not-found" | "invalid";
-      /** Structured renderer issues explaining unavailable narration state, when known. */
-      readonly issues?: readonly RenderIssue[];
-    };
-
 /** Availability metadata for one local renderer tool or subsystem. */
 export interface RenderToolAvailability {
   /** Stable tool identifier used by preflight and remediation displays. */
@@ -236,16 +227,47 @@ export interface RenderIssue {
   readonly assetId?: string;
   /** Dot-delimited field path affected by malformed input, when applicable. */
   readonly field?: string;
+  /** Canonical timeline artifact affected by this issue, when available. */
+  readonly timelineArtifactRef?: string;
+  /** Canonical timeline version affected by this issue, when available. */
+  readonly timelineVersion?: number;
+  /** Canonical timeline hash affected by this issue, when available. */
+  readonly timelineHash?: string;
+  /** Narration audio affected by this issue, when available. */
+  readonly audioArtifactRef?: string;
+  /** Caption cue affected by this issue, when available. */
+  readonly cueId?: string;
+  /** Canonical timeline span affected by this issue, when available. */
+  readonly spanId?: string;
+  /** Expected duration from timeline validation, when available. */
+  readonly expectedDurationSeconds?: number;
+  /** Actual duration from timeline validation, when available. */
+  readonly actualDurationSeconds?: number;
+  /** Allowed duration tolerance, when available. */
+  readonly toleranceSeconds?: number;
   /** Tool or subsystem affected by an environment issue, when applicable. */
   readonly tool?: RenderToolAvailability["tool"];
 }
 
 /** Summary of a valid storyboard timeline used by preflight and status reads. */
 export interface RenderTimelineSummary {
+  /** Active canonical timeline artifact reference. */
+  readonly artifactRef: string;
+  /** Active canonical timeline version. */
+  readonly version: number;
+  /** Active canonical timeline meaningful-content hash. */
+  readonly hash: string;
   /** Number of storyboard scenes accepted into the timeline. */
   readonly sceneCount: number;
+  readonly scriptSectionCount: number;
+  readonly narrationSegmentCount: number;
+  readonly audioArtifactCount: number;
+  readonly captionCueCount: number;
+  readonly spokenDurationSeconds: number;
+  readonly nonSpeechDurationSeconds: number;
   /** Total timeline duration in seconds. */
   readonly durationSeconds: number;
+  readonly toleranceSeconds: number;
   /** Required asset IDs referenced by accepted scenes. */
   readonly requiredAssetIds: readonly string[];
 }
@@ -256,6 +278,8 @@ export interface RenderTimelineValidResult {
   readonly status: "valid";
   /** Timeline summary safe for callers that should not inspect artifact files. */
   readonly summary: RenderTimelineSummary;
+  /** Canonical timeline accepted as the renderer clock authority. */
+  readonly timeline: ProductionTimelineFile;
   /** Ordered scenes accepted for later composition planning. */
   readonly scenes: readonly StoryboardScene[];
 }
@@ -270,6 +294,12 @@ export interface RenderTimelineInvalidResult {
 
 /** Result returned by storyboard timeline validation. */
 export type RenderTimelineValidationResult = RenderTimelineValidResult | RenderTimelineInvalidResult;
+
+/** Timeline issue shape accepted by renderer diagnostic mapping. */
+export type RenderProductionTimelineIssue = ProductionTimelineIssue;
+
+/** Coverage shape retained by renderer summaries. */
+export type RenderProductionTimelineCoverage = ProductionTimelineCoverageSummary;
 
 /** Prepared composition item kind used by deterministic HyperFrames generation. */
 export type RenderPlanItemKind = "intro" | "segment" | "media" | "generated-visual" | "subtitle" | "outro";
@@ -292,6 +322,8 @@ export interface RenderPlanItem {
   readonly generatedVisualId?: string;
   /** Text rendered by title cards, segment cards, subtitles, or outro cards. */
   readonly text?: string;
+  /** Canonical caption cue identities covered by a subtitle item. */
+  readonly cueIds?: readonly string[];
 }
 
 /** Deterministic render plan consumed by later workspace-generation tasks. */

@@ -49,6 +49,24 @@ export const reviewableArtifactStageIds = ["research_brief", "script", "storyboa
 /** Implemented media stage backed by narration/subtitle routes. */
 export const narrationStageIds = ["narration_subtitles"] as const;
 
+/** Ordered operator actions returned by the unified narration-stage model. */
+export const narrationRecommendedNextActions = [
+  "generate-audio",
+  "generate-timing",
+  "export-subtitles",
+  "generate-timeline",
+  "ready-for-render"
+] as const;
+
+/** Mutation kinds retained in narration action outcomes and success metadata. */
+export const narrationActionKinds = [
+  "generate-audio",
+  "regenerate-segment",
+  "generate-timing",
+  "export-subtitles",
+  "generate-timeline"
+] as const;
+
 /** Render stage backed by renderer preflight, start, status, and log routes. */
 export const renderStageIds = ["render"] as const;
 
@@ -93,6 +111,8 @@ export type ReviewableArtifactStageId = (typeof reviewableArtifactStageIds)[numb
 
 /** Route-backed narration/subtitle dashboard stage identifier. */
 export type NarrationStageId = (typeof narrationStageIds)[number];
+export type NarrationRecommendedNextAction = (typeof narrationRecommendedNextActions)[number];
+export type NarrationActionKind = (typeof narrationActionKinds)[number];
 
 /** Route-backed render dashboard stage identifier. */
 export type RenderStageId = (typeof renderStageIds)[number];
@@ -440,6 +460,8 @@ export interface ShellNarrationSegmentPreviewDto {
   readonly providerId?: ProviderId;
   /** Project-relative generated audio reference, when present. */
   readonly audioArtifactRef?: string;
+  /** Renderability classification for current segment media. */
+  readonly audioValidity?: "verified" | "mock" | "legacy" | "missing";
   /** Duration in seconds used for subtitle timing, when present. */
   readonly durationSeconds?: number;
   /** Timing confidence for duration metadata, when present. */
@@ -449,6 +471,55 @@ export interface ShellNarrationSegmentPreviewDto {
   /** Segment-level warnings. */
   readonly warnings: readonly ShellNarrationWarningDto[];
 }
+
+/** One active or invalidated narration-stage artifact reference. */
+export interface ShellNarrationStageArtifactDto {
+  readonly kind: "speech-timing" | "rich-captions" | "subtitle-srt" | "subtitle-vtt" | "production-timeline";
+  readonly artifactRef?: string;
+  readonly current: boolean;
+  readonly invalidatedAt?: string;
+  readonly reason?: string;
+}
+
+/** Last successful narration mutation retained across stage refreshes. */
+export interface ShellNarrationLastSuccessDto {
+  readonly action: NarrationActionKind;
+  readonly completedAt: string;
+  readonly segmentId?: string;
+  readonly measuredDurationSeconds?: number;
+}
+
+/** Complete current narration workflow state returned after reads and mutations. */
+export interface ShellNarrationStageDto {
+  readonly projectId: string;
+  readonly segments: readonly ShellNarrationSegmentPreviewDto[];
+  readonly totalMeasuredDurationSeconds: number;
+  readonly timing: {
+    readonly status: "missing" | "current" | "stale";
+    readonly quality?: NarrationTimingQuality;
+    readonly cueCount: number;
+  };
+  readonly artifacts: readonly ShellNarrationStageArtifactDto[];
+  readonly invalidations: readonly ShellNarrationStageArtifactDto[];
+  readonly issues: readonly ShellNarrationIssueDto[];
+  readonly warnings: readonly ShellNarrationWarningDto[];
+  readonly readiness: ShellNarrationReadinessDto;
+  readonly lastSuccess?: ShellNarrationLastSuccessDto;
+  readonly recommendedNextAction: NarrationRecommendedNextAction;
+}
+
+/** Successful narration mutation details paired with refreshed stage state. */
+export interface ShellNarrationActionOutcomeDto {
+  readonly action: NarrationActionKind;
+  readonly status: "succeeded";
+  readonly completedAt: string;
+  readonly changedSegmentIds: readonly string[];
+  readonly invalidated: readonly ShellNarrationStageArtifactDto[];
+}
+
+export type ShellNarrationMutationResponseDto =
+  | { readonly status: "succeeded"; readonly outcome: ShellNarrationActionOutcomeDto; readonly stage: ShellNarrationStageDto }
+  | { readonly status: "blocked"; readonly issues: readonly ShellNarrationIssueDto[]; readonly stage: ShellNarrationStageDto };
 
 /** Preview response for the route-backed Narration/Subtitles tab. */
 export type ShellNarrationPreviewDto =

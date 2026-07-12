@@ -162,6 +162,8 @@ export {
   createDefaultNarrationProviderFactory,
   createNarrationSubtitleService
 } from "./narration/narration-subtitle-service.js";
+export { composeNarrationStage } from "./narration/narration-stage.js";
+export type { ComposeNarrationStageInput } from "./narration/narration-stage.js";
 export { createStoryboardRendererService } from "./render/storyboard-renderer-service.js";
 export { generateSubtitleCues, serializeSrt, serializeVtt } from "./narration/subtitle-export.js";
 export { createAssetRightsRegistryService } from "./assets/asset-rights-registry-service.js";
@@ -518,7 +520,6 @@ export type {
 export type {
   ReadRenderAssetUsageResult,
   ReadRenderAssetWarningsResult,
-  ReadRenderNarrationReadinessResult,
   ReadRenderStoryboardResult,
   ReadStoryboardApprovalResult,
   RenderAttemptStatus,
@@ -560,12 +561,12 @@ export type {
   RenderCompositionWorkspaceWrite,
   RenderCompositionWorkspaceWriteResult,
   RenderCompositionWorkspaceWriter,
-  RenderNarrationReadinessReader,
   RenderOutputInspectionInput,
   RenderOutputInspectionResult,
   RenderOutputInspector,
   RenderOutputPromotionInput,
   RenderOutputPromoter,
+  RenderProductionTimelineReader,
   RenderStoryboardApprovalReader,
   RenderStoryboardReader,
   RenderToolChecker,

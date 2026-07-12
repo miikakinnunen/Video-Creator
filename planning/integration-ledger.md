@@ -105,6 +105,13 @@ Verification:
 - Phase 3 timeline-boundary evidence: `src/timeline/index.ts` exports schema-1 input/span/readiness/version contracts through `src/index.ts`; the public export smoke and `npm run build` passed. Task 5.7 owns command reachability and Phase 4 owns startup/routes/UI.
 - Phase 3 input-reader evidence: injected editorial/narration/timing/caption readers compose exact identities and deterministic typed blockers without exposing upstream layouts; task 5.7 owns command construction.
 - Phase 3 command evidence: exported `runTimelineCommand` fake-driven integration tests passed generate/read/validate/readiness, including ready/missing/stale states. Phase 4 still owns local startup/routes/UI and renderer consumption.
+- Phase 3 gate: `npm test` passed 133 files / 357 tests and `npm run build` passed; public-surface and dependency/config audits found no unowned Phase 3 runtime dependency. Phase 4 remains the exact startup/routes/UI/renderer owner.
+- Task 6.1 renderer boundary evidence: `npm test -- tests/10_storyboard-renderer-output` passed 11 files / 36 tests and `npm run build` passed; renderer summaries now expose canonical timeline identity/coverage while tasks 6.2–6.3 own full consumption.
+- Task 6.2 preflight evidence: `npm test -- tests/10_storyboard-renderer-output` passed 11 files / 39 tests and `npm run build` passed; missing/stale/malformed timelines block while existing checks remain observable.
+- Task 6.3 renderer evidence: canonical spoken spans now drive composition timing/cue identities, timeline caption bindings drive subtitle refs, and the renderer public/build checks passed; Section 7 still owns startup/operator surfaces.
+- Task 7.1 contract evidence: shared narration-stage/action discriminants type-check; intentional backend RED records the route composition gap owned by tasks 7.2–7.3.
+- Task 7.2 composition evidence: the exported pure stage composer passed 7 transition/invalidation/readiness scenarios and the build; task 7.3 owns route refresh wiring.
+- Task 7.3 route/startup evidence: narration-stage contract, backend route, production provider startup tests (3 files / 15 tests) and `npm run build` passed; frontend and timeline runtime integration remain tasks 7.4–8.3.
 
 ## PIL-9: Active media registrations and stale state must remain coherent across pipeline capabilities
 
@@ -123,6 +130,12 @@ Verification:
 - Phase 3 validation evidence: exact identity, order/overlap/gap, scene-section, audio, timing-hash, cue, and duration-tolerance checks now share one public semantic validator; active persistence and downstream reconciliation remain pending.
 - Phase 3 persistence evidence: active/version writes are atomic, rejected candidates preserve prior active state with failed-attempt evidence, and bound-input invalidation unregisters active authority while retaining files/history and stale provenance; service/downstream reconciliation remain pending.
 - Phase 3 service evidence: generation/read/validation/readiness now reconcile current identities with persisted/stale state through the exported command; Phase 4 renderer/operator/sample agreement remains pending.
+- Phase 3 gate: `npm test` passed 133 files / 357 tests and `npm run build` passed; timeline persistence/readiness agree at the command boundary, while Phase 4 still owns renderer/operator/sample reconciliation.
+- Task 6.1 renderer evidence: current timeline readiness supplies the renderer clock summary, and stale input diagnostics preserve timeline version/hash plus affected segment/audio identities.
+- Task 6.2 renderer evidence: preflight now has explicit coverage for missing, malformed, and stale timeline states while retaining active subtitle and environment metadata.
+- Task 6.3 reconciliation evidence: renderer validation/planning no longer treats storyboard absolute seconds or coarse narration readiness as separate clock/readiness authorities.
+- Task 7.2 reconciliation evidence: one composer now derives operator next action and readiness from current segment media, timing, exports, and timeline state; route/sample reconciliation remains pending.
+- Task 7.3 reconciliation evidence: preview/readiness and mutations now share refreshed stage state through the real narration service; frontend/sample timeline agreement remains pending.
 
 ## PIL-10: Video-script output must provide structured storyboard-to-script linkage
 
@@ -136,6 +149,7 @@ Verification:
 - Artifact schema tests plus successful Path of Exile sample migration/import/approval
 - Phase 3 producer-contract evidence: `/home/miika/project-skills/.claude/skills/video-script/SKILL.md` and `REAMDE.md` now specify schema 2 structured links; the documented import example parsed and passed the public `validateArtifactSet` boundary.
 - Phase 3 migration evidence: legacy schema-1 candidates return actionable linkage/reapproval guidance, remain preserved in failed-attempt history, and corrected schema-2 imports emit a new storyboard approval identity (`artifact-service-import.test.ts`).
+- Phase 3 gate: the documented schema-2 import example passed `validateArtifactSet`, the canonical `video-script` skill contains structured-link guidance with no stale schema-1/prose-link rule, and task 8.1 remains the exact sample migration/approval owner.
 
 ## PIL-11: Agent-authored render packages must consume the canonical production timeline
 

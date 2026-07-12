@@ -62,6 +62,13 @@ Verification:
 - Phase 3 timeline-boundary export smoke and `npm run build` passed; task 5.7 owns command reachability and Phase 4 owns startup/routes/UI.
 - Phase 3 input-reader tests passed for exact identity composition and deterministic blockers without upstream layout exposure.
 - Phase 3 command integration tests passed generate/read/validate/readiness through the exported package entrypoint; Phase 4 still owns startup/routes/UI.
+- Phase 3 gate passed `npm test` (133 files / 357 tests) and `npm run build`; public-surface and dependency/config audits found no unowned Phase 3 runtime dependency.
+- Task 6.1 renderer boundary tests passed canonical timeline identity/coverage summaries and stale-input diagnostics; tasks 6.2–6.3 still own complete preflight/planning consumption.
+- Task 6.2 renderer preflight tests passed missing/stale/malformed timeline blocking while retaining current asset, subtitle, warning, and tool behavior.
+- Task 6.3 composition tests passed canonical spoken-span/cue timing despite divergent storyboard seconds; preflight now derives subtitle bindings from the timeline instead of coarse narration readiness.
+- Task 7.1 shared narration-stage discriminants compile; backend preview/mutation contract tests are meaningfully RED for tasks 7.2–7.3 because legacy routes omit stage/outcome payloads.
+- Task 7.2 pure narration-stage composition tests passed audio/timing/export/timeline next-action transitions, measured duration, invalidation, readiness, legacy recovery, and last-success metadata.
+- Task 7.3 real narration service/startup exposes `readStage`; preview/readiness and successful/blocked mutation routes return refreshed stage state and typed outcomes, with legacy fallback for deliberately partial test adapters.
 
 #### ICL-3: Active media registrations and stale state must agree across narration, workspace, timeline, and renderer
 
@@ -81,6 +88,10 @@ Verification:
 - Phase 3 semantic validation tests passed for exact input identities, synchronized coverage, overlap/gap detection, and final duration tolerance.
 - Phase 3 persistence tests passed for atomic active/version writes, failed-candidate preservation, manifest unregistration, and retained stale provenance.
 - Phase 3 timeline service/command tests passed ready/missing/stale reconciliation; Phase 4 still owns renderer/operator/sample agreement.
+- Phase 3 gate passed `npm test` (133 files / 357 tests) and `npm run build`; command-level timeline state is verified while Phase 4 owns renderer/operator/sample reconciliation.
+- Task 6.1 renderer tests passed canonical timeline clock/readiness consumption with affected input identities preserved in blocking diagnostics.
+- Task 6.2 preflight tests passed consistent canonical timeline blocking without regressing active subtitle/tool reporting.
+- Task 6.3 renderer planning tests passed canonical scene/cue span consumption and removed storyboard seconds/coarse narration readiness as independent authorities.
 
 #### ICL-4: Video-script output must provide structured storyboard-to-script linkage
 
@@ -95,6 +106,7 @@ Verification:
 - Artifact schema tests plus successful Path of Exile sample migration/import/approval
 - Phase 3 producer-contract evidence: the canonical `video-script` skill and `REAMDE.md` specify schema 2 structured links; the documented import example parsed and passed the public `validateArtifactSet` boundary.
 - Phase 3 migration evidence: schema-1 candidates return actionable linkage/reapproval guidance, remain preserved in failed-attempt history, and corrected schema-2 imports emit a new storyboard approval identity.
+- Phase 3 gate revalidated the documented schema-2 import and canonical `video-script` structured-link guidance; task 8.1 remains the exact sample migration/approval owner.
 
 #### ICL-5: Agent-authored render package consumption remains owned by the later render-package change
 
@@ -222,17 +234,115 @@ Verification:
 - [x] 5.6 Persist/register the active timeline and prior versions, preserve the previous valid timeline on failure, and stale it after any bound script, storyboard, audio, timing, or caption change.
 - [x] 5.7 Expose generate/read/validate/readiness operations through timeline exports and a scriptable command entrypoint with fake-driven integration tests.
 
+<!-- PHASE-HANDOFF:3 -->
+### ↳ Phase 3 Handoff — Sections 4–5 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 357 tests passing · build clean · branch: production-narration-timeline
+**Build check:** `npm run build`
+**Test directory:** tests/13_production-narration-timeline/
+
+**Decisions carried forward:**
+- `src/artifacts/index.ts`: editorial artifact schema is `2`; every `StoryboardScene` has ordered `scriptSectionIds`, and legacy recovery is `add-script-section-links-and-reapprove-storyboard`.
+- `src/artifacts/artifact-set.ts`: structured coverage follows non-empty script-section order; repeated section links are allowed only across consecutive scenes; narration comparison uses deterministic Unicode/case/punctuation/whitespace normalization.
+- `src/timeline/index.ts`: production timeline schema is `1`; active/history/failure/stale paths are `artifacts/production-timeline/active.json`, `versions/`, `failed-attempts/`, and `stale.json`; span kinds are `spoken`, `pause`, and `transition`.
+- `src/timeline/timeline-input-reader.ts`: timeline inputs carry exact script/storyboard approvals plus narration/timing/caption identities; narration segments expose `scriptSectionId` explicitly rather than relying on `segmentId` formatting.
+- `src/timeline/timeline-allocation.ts`: measured narration duration is authoritative; storyboard `startSeconds`/`endSeconds` supply positive relative weights only; cumulative rounding preserves stable totals and pause/transition spans remain explicit.
+- `src/timeline/timeline-state.ts`: meaningful timeline hashes exclude `createdAt`, `updatedAt`, active version metadata, and version history while retaining all input identities, spans, links, and coverage.
+- `src/timeline/timeline-persistence.ts`: valid saves atomically version/register active timelines; rejected candidates preserve prior active state; invalidation unregisters active authority but retains history and typed stale provenance.
+- `src/entrypoint/timeline-command.ts`: exported commands are `generate`, `read`, `validate`, and `readiness`; Phase 4 owns backend startup/routes/UI and renderer consumption.
+
+**Patterns established:**
+- Cross-capability readers return layout-free domain values plus exact portable identities; storage paths and workspace construction stay behind injected adapters.
+- Timeline generation is reader → allocation → semantic validation → persistence; callers receive typed blocked/stale results instead of partial active artifacts.
+- Boundary-complete services may carry PIL-8/ICL-2 and PIL-9/ICL-3 only because Phase 4 tasks 6.1–7.5 and 8.2–8.3 explicitly own runtime and downstream reconciliation.
+
+**Approved contract sketches used by later phases:**
+- `ProductionTimelineFile` and `ProductionTimelineReadinessResult` in `src/timeline/index.ts` are the renderer/backend/shared-contract authority.
+- `ProductionTimelineService` in `src/timeline/production-timeline-service.ts` exposes generate/read/validate/readiness over injected input and persistence boundaries.
+- `runTimelineCommand` in `src/entrypoint/timeline-command.ts` is the verified scriptable reachability surface; route and UI adapters should delegate to the same service semantics.
+
+**Design divergence (if any):**
+- None. Structured editorial linkage, measured-audio clock authority, proportional scene allocation, explicit non-speech spans, exact input hashes, retained history, and stale active-registration removal match the approved design.
+
+**Focused checks for next phase:**
+- `npm test -- tests/13_production-narration-timeline/timeline-command-integration.test.ts tests/13_production-narration-timeline/timeline-coverage-validation.test.ts`
+- `npm test -- tests/10_storyboard-renderer-output/renderer-timeline-validation.test.ts tests/10_storyboard-renderer-output/renderer-preflight.test.ts`
+- `npm test -- tests/12_surface-artifact-review-shell/active-artifact-route.test.ts tests/12_surface-artifact-review-shell/artifact-review.frontend.test.tsx`
+
+**Next phase covers:** Sections 6–8 — Renderer Consumption, Narration Stage Operator Feedback, and Sample End-to-End Verification
+**Integration closure status:** project ledger 6 Closed / 1 Open / 2 In progress / 2 Deferred; change ledger 1 Closed / 1 Open / 2 In progress / 1 Deferred. PIL-8/ICL-2 and PIL-9/ICL-3 remain In progress with Phase 4 runtime/renderer/operator owners. PIL-10/ICL-4 remains Open with task 8.1 as the exact sample migration/import/approval owner. PIL-11/ICL-5 remains Deferred to `agent-render-package-handoff` with verified typed renderer/package-unavailable behavior.
+**Resume:** Clear context → `/opsx:apply production-narration-timeline`
+<!-- END-PHASE-HANDOFF:3 -->
+
 ## 6. Renderer Consumption of the Canonical Timeline
 
-- [ ] 6.1 Replace the renderer storyboard-clock reader contract with a production-timeline reader and extend renderer issue/summary types with timeline artifact identity, coverage, duration, and stale-input diagnostics.
-- [ ] 6.2 Update timeline validation, preflight, and composition-plan tests so missing/stale/malformed timelines block while current timeline assets, subtitles, warnings, and tool checks retain their existing behavior.
-- [ ] 6.3 Adapt renderer service planning to consume canonical scene/cue spans and remove independent duration authority from storyboard `startSeconds`/`endSeconds` and coarse narration readiness.
+- [x] 6.1 Replace the renderer storyboard-clock reader contract with a production-timeline reader and extend renderer issue/summary types with timeline artifact identity, coverage, duration, and stale-input diagnostics.
+- [x] 6.2 Update timeline validation, preflight, and composition-plan tests so missing/stale/malformed timelines block while current timeline assets, subtitles, warnings, and tool checks retain their existing behavior.
+- [x] 6.3 Adapt renderer service planning to consume canonical scene/cue spans and remove independent duration authority from storyboard `startSeconds`/`endSeconds` and coarse narration readiness.
 
 ## 7. Narration Stage Read Model and Operator Feedback
 
-- [ ] 7.1 Add failing shared-contract/backend tests for the unified narration-stage model, action outcome, invalidation list, last-success metadata, readiness, and recommended-next-action states.
-- [ ] 7.2 Implement narration-stage composition across segment media validity, measured duration, timing/cues, active exports, timeline freshness, warnings, and current workflow stage status.
-- [ ] 7.3 Return the refreshed stage model from preview/readiness and every narration mutation route while retaining typed blocking status for failed mutations.
+- [x] 7.1 Add failing shared-contract/backend tests for the unified narration-stage model, action outcome, invalidation list, last-success metadata, readiness, and recommended-next-action states.
+- [x] 7.2 Implement narration-stage composition across segment media validity, measured duration, timing/cues, active exports, timeline freshness, warnings, and current workflow stage status.
+- [x] 7.3 Return the refreshed stage model from preview/readiness and every narration mutation route while retaining typed blocking status for failed mutations.
+
+<!-- APPLY-HANDOFF:PHASE-4-AFTER-7.3 -->
+### ↳ Incomplete Phase 4 Handoff — resume at task 7.4
+> This is a user-requested mid-phase recovery note, not a phase gate. Phase 4
+> is incomplete: no full-suite/final build gate, mandatory sweep, final ledger
+> audit, or Phase 4 completion handoff has run. Cross-check these claims against
+> the current tree before editing, then continue through task 8.5 and the normal
+> final gate.
+
+**Branch:** `production-narration-timeline`
+**Progress at handoff:** 35/42 tasks complete; tasks 6.1–7.3 complete; next task 7.4
+**Test directory:** `tests/13_production-narration-timeline/`
+
+**Implemented public surfaces:**
+- `src/render/storyboard-renderer-service.ts`: `RenderProductionTimelineReader` is the renderer clock/readiness boundary. `validateTimeline`, preflight, and composition planning consume current canonical timeline readiness; planning uses canonical spoken spans and cue IDs rather than storyboard absolute seconds.
+- `src/render/index.ts`: renderer summaries expose timeline artifact ref/version/hash, canonical coverage/duration, and identity-rich stale diagnostics; `RenderPlanItem.cueIds` preserves caption linkage.
+- `src/shared/shell-contracts.ts`: `ShellNarrationStageDto`, `ShellNarrationActionOutcomeDto`, `ShellNarrationMutationResponseDto`, action discriminants, invalidation records, last-success metadata, and recommended-next-action values are the shared shell contract.
+- `src/narration/narration-stage.ts`: `composeNarrationStage` is the pure stage-state/next-action composer. It owns no storage, routes, clocks, or mutation side effects.
+- `src/narration/narration-subtitle-service.ts`: `NarrationSubtitleService.readStage` composes the current narration stage from preview/readiness and active narration state.
+- `src/backend/server.ts`: preview/readiness include refreshed stage state when `readStage` is present; successful mutations return outcome plus stage; blocked mutations retain HTTP 409 and include stage. Deliberately partial injected adapters retain their legacy payload fallback.
+- `src/index.ts`: exports `RenderProductionTimelineReader`, `composeNarrationStage`, and `ComposeNarrationStageInput`.
+
+**Behavior and compatibility decisions:**
+- A current production timeline is the only renderer timing/readiness authority. Missing, malformed, or stale timelines block. Storyboard `startSeconds`/`endSeconds` remain editorial inputs upstream but renderer validation/planning ignores them as an independent clock.
+- Renderer subtitle refs come from `ProductionTimelineFile.inputs.captions`; coarse narration readiness no longer blocks renderer preflight independently.
+- Narration next-action order is `generate-audio` → `generate-timing` → `export-subtitles` → `generate-timeline` → `ready-for-render`.
+- Mock or legacy audio recommends production audio generation; only verified media contributes to measured duration/readiness.
+- Route compatibility fallback exists only for partial injected services without `readStage`; the normal startup-created narration service exposes `readStage`.
+
+**Known incomplete integration that the next tasks must not overlook:**
+- `NarrationSubtitleService.readStage` currently constructs the `production-timeline` stage artifact as non-current because the production timeline service/readiness boundary is not yet injected into narration-stage composition. Tasks 7.4–7.5 and 8.2–8.3 must close the actual timeline route/startup/operator loop before PIL-8/ICL-2 or PIL-9/ICL-3 can close.
+- The API client and React Narration/Subtitles tab still consume legacy preview/mutation DTOs. Task 7.4 owns the required contract/UI migration and must expose outcomes, timestamps, invalidations, prerequisite controls, legacy guidance, and recommended next action.
+- Task 7.5 owns component/browser workflow proof for forward progression and rollback after segment regeneration.
+- PIL-10/ICL-4 stays Open until task 8.1 migrates and freshly approves the Path of Exile sample through the normal artifact path.
+- Tasks 8.2–8.3 own normal-route sample audio/timing/export/timeline generation plus FFprobe and duration/coverage reconciliation. Task 8.4 owns focused checks, `npm run build`, and full `npm test`. Task 8.5 owns operator documentation.
+
+**Verification already run for tasks 6.1–7.3:**
+- `npm test -- tests/10_storyboard-renderer-output` — 11 files / 40 tests passed.
+- `npm test -- tests/08_local-frontend-backend-shell/server.test.ts tests/12_surface-artifact-review-shell/narration-preview-route.test.ts tests/13_production-narration-timeline/narration-stage-contract.test.ts tests/13_production-narration-timeline/narration-stage-composition.test.ts` — 4 files / 21 tests passed.
+- `npm test -- tests/13_production-narration-timeline/production-provider-startup.test.ts tests/13_production-narration-timeline/narration-stage-contract.test.ts tests/08_local-frontend-backend-shell/server.test.ts` — 3 files / 15 tests passed.
+- `npm run build` — passed after task 7.3.
+- Full `npm test` has **not** run after tasks 6.1–7.3; the next agent must not treat the focused evidence as a phase gate.
+
+**Ledger state at handoff:**
+- Project `planning/integration-ledger.md`: 6 Closed / 1 Open / 2 In progress / 2 Deferred.
+- Change-local ledger: 1 Closed / 1 Open / 2 In progress / 1 Deferred.
+- PIL-8/ICL-2 and PIL-9/ICL-3 remain In progress for frontend, timeline startup/route integration, sample reconciliation, and runtime reachability.
+- PIL-10/ICL-4 remains Open for task 8.1. PIL-11/ICL-5 remains Deferred to `agent-render-package-handoff`.
+
+**Focused checks to start task 7.4:**
+- `npm test -- tests/13_production-narration-timeline/narration-stage-contract.test.ts tests/13_production-narration-timeline/narration-stage-composition.test.ts`
+- `npm test -- tests/12_surface-artifact-review-shell/artifact-review.frontend.test.tsx`
+- `npm run build`
+
+**Resume instruction:** run `/opsx:apply production-narration-timeline`, treat this as an incomplete mid-phase resume, cross-check the listed public surfaces and focused checks, then begin task 7.4. Do not write the real Phase 4 handoff until tasks 7.4–8.5, the full test/build gate, mandatory sweep, and both ledger audits pass.
+<!-- END-APPLY-HANDOFF:PHASE-4-AFTER-7.3 -->
+
 - [ ] 7.4 Update the API client and React Narration/Subtitles tab to show action-specific success/timestamps, explicit invalidation, prerequisite-aware controls, legacy regeneration guidance, and the recommended next action.
 - [ ] 7.5 Add component/browser-workflow tests for generate audio → generate timing → export subtitles → generate timeline, plus segment regeneration and visible rollback to each required next action.
 

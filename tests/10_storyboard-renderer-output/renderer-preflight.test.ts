@@ -7,21 +7,66 @@ import { describe, expect, it } from "vitest";
 
 import { createStoryboardRendererService } from "../../src/render/storyboard-renderer-service.js";
 import {
+  createFakeRenderProductionTimelineReader,
   createFakeRenderAssetWarningReader,
   createFakeRenderAssetUsageReader,
-  createFakeRenderNarrationReader,
   createFakeRenderToolChecker,
   createRenderAssetWarningFixture,
   createRenderAssetUsageResultFixture,
   createRenderAssetWarningsResultFixture,
-  createRenderNarrationReadinessResultFixture,
   createRenderToolCheckResultFixture,
   createUnavailableRenderToolCheckResultFixture,
   createStoryboardRendererDependenciesFixture,
+  createRenderProductionTimelineFixture,
   renderFixtureProjectId
 } from "./fixtures/render-fixtures.js";
 
 describe("renderer preflight", () => {
+  it.each([
+    {
+      label: "missing",
+      readiness: {
+        status: "blocked" as const,
+        issues: [{ code: "missing-timeline" as const, message: "Production timeline has not been generated." }]
+      },
+      expectedCode: "missing-production-timeline"
+    },
+    {
+      label: "malformed",
+      readiness: {
+        status: "blocked" as const,
+        issues: [{ code: "malformed-field" as const, field: "spans[0]", spanId: "span-bad", message: "Timeline span is malformed." }]
+      },
+      expectedCode: "malformed-production-timeline"
+    },
+    {
+      label: "stale",
+      readiness: {
+        status: "stale" as const,
+        timeline: createRenderProductionTimelineFixture(),
+        issues: [{ code: "input-hash-mismatch" as const, field: "inputs.captions.cueSetHash", cueId: "cue-2", message: "Caption input changed." }]
+      },
+      expectedCode: "stale-production-timeline"
+    }
+  ])("blocks preflight for $label canonical timeline readiness", async ({ readiness, expectedCode }) => {
+    const service = createStoryboardRendererService(
+      createStoryboardRendererDependenciesFixture({
+        timelineReader: createFakeRenderProductionTimelineReader(readiness)
+      })
+    );
+
+    const preflight = await service.readPreflight({ projectId: renderFixtureProjectId });
+
+    expect(preflight.status).toBe("blocked");
+    expect(preflight.timeline).toBeUndefined();
+    expect(preflight.requiredAssetIds).toEqual([]);
+    expect(preflight.subtitleArtifactRefs).toEqual([]);
+    expect(preflight.blockingIssues).toEqual(
+      expect.arrayContaining([expect.objectContaining({ code: expectedCode, severity: "blocking" })])
+    );
+    expect(preflight.tools).toHaveLength(5);
+  });
+
   it("reports ready state with timeline summary, required assets, subtitle refs, and tool availability", async () => {
     const service = createStoryboardRendererService(
       createStoryboardRendererDependenciesFixture({
@@ -36,8 +81,18 @@ describe("renderer preflight", () => {
     await expect(service.readPreflight({ projectId: renderFixtureProjectId })).resolves.toEqual({
       status: "ready",
       timeline: {
+        artifactRef: "artifacts/production-timeline/active.json",
+        version: 1,
+        hash: "sha256:timeline-v1",
         sceneCount: 2,
+        scriptSectionCount: 1,
+        narrationSegmentCount: 1,
+        audioArtifactCount: 1,
+        captionCueCount: 2,
+        spokenDurationSeconds: 6.4,
+        nonSpeechDurationSeconds: 0,
         durationSeconds: 6.4,
+        toleranceSeconds: 0.001,
         requiredAssetIds: ["asset-bus-1"]
       },
       requiredAssetIds: ["asset-bus-1"],
@@ -124,39 +179,17 @@ describe("renderer preflight", () => {
     expect(JSON.stringify(preflight.warnings).toLowerCase()).not.toContain("copyright infringement");
   });
 
-  it("blocks when narration audio or subtitle exports are missing stale or failed", async () => {
-    const service = createStoryboardRendererService(
-      createStoryboardRendererDependenciesFixture({
-        narrationReader: createFakeRenderNarrationReader(
-          createRenderNarrationReadinessResultFixture({
-            status: "blocked",
-            issues: [
-              {
-                code: "missing-audio",
-                segmentIds: ["script-hook"],
-                message: "Narration audio is missing for required script segments."
-              },
-              {
-                code: "missing-export",
-                message: "Subtitle SRT and VTT exports are required before rendering."
-              }
-            ],
-            subtitleExportRefs: []
-          })
-        )
-      })
-    );
+  it("uses canonical timeline bindings instead of coarse narration readiness", async () => {
+    const service = createStoryboardRendererService(createStoryboardRendererDependenciesFixture());
 
     const preflight = await service.readPreflight({ projectId: renderFixtureProjectId });
 
-    expect(preflight.status).toBe("blocked");
-    expect(preflight.subtitleArtifactRefs).toEqual([]);
-    expect(preflight.blockingIssues).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ code: "missing-narration", severity: "blocking" }),
-        expect.objectContaining({ code: "missing-subtitle", severity: "blocking" })
-      ])
-    );
+    expect(preflight.status).toBe("ready");
+    expect(preflight.subtitleArtifactRefs).toEqual([
+      "artifacts/narration/subtitles.srt",
+      "artifacts/narration/subtitles.vtt"
+    ]);
+    expect(preflight.blockingIssues).toEqual([]);
   });
 
   it.each([
