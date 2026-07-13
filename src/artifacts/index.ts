@@ -6,7 +6,16 @@
 import type { SourceRecord } from "../sources/index.js";
 
 /** Current schema version for the project-local artifact set bundle. */
-export const artifactSetSchemaVersion = 2;
+export const artifactSetSchemaVersion = 3;
+
+/** Structured visual requirement kinds supported by the current storyboard schema. */
+export const visualRequirementKinds = [
+  "generated-graphic",
+  "source-capture",
+  "approved-asset",
+  "footage-placeholder",
+  "typography-only"
+] as const;
 
 /** Required artifact kinds produced by research, script, storyboard, and claim-map handoff tasks. */
 export const artifactKinds = ["research_brief", "script", "storyboard", "source_claims_map"] as const;
@@ -41,6 +50,7 @@ export const editableFieldKinds = [
   "script_section_text",
   "storyboard_scene_field",
   "storyboard_scene_script_sections",
+  "storyboard_scene_visual_requirement",
   "claim_text",
   "claim_notes",
   "review_flag_resolution_notes"
@@ -69,6 +79,11 @@ export const artifactValidationIssueCodes = [
   "out-of-order-script-section-link",
   "divergent-storyboard-narration",
   "legacy-storyboard-linkage-required",
+  "missing-visual-requirement",
+  "malformed-visual-requirement",
+  "duplicate-visual-requirement-id",
+  "unknown-visual-source",
+  "legacy-visual-requirement-required",
   "unsupported-edit-path",
   "stale-source-readiness"
 ] as const;
@@ -81,6 +96,9 @@ export type ArtifactApprovalStage = Extract<ArtifactKind, "research_brief" | "sc
 
 /** Required factual explainer script section identity. */
 export type ScriptSectionKind = (typeof scriptSectionKinds)[number];
+
+/** Discriminant for one structured storyboard visual requirement. */
+export type VisualRequirementKind = (typeof visualRequirementKinds)[number];
 
 /** Review flag category for factual quality or tone concerns. */
 export type ReviewFlagKind = (typeof reviewFlagKinds)[number];
@@ -187,10 +205,14 @@ export interface ArtifactValidationIssue {
   readonly sourceId?: string;
   /** Stable storyboard scene affected by structured-link validation. */
   readonly sceneId?: string;
+  /** Stable visual requirement affected by structured visual validation. */
+  readonly requirementId?: string;
   /** Stable approved script section affected by structured-link validation. */
   readonly scriptSectionId?: ScriptSectionKind;
   /** Machine-readable operator recovery for actionable migration issues. */
-  readonly recovery?: "add-script-section-links-and-reapprove-storyboard";
+  readonly recovery?:
+    | "add-script-section-links-and-reapprove-storyboard"
+    | "add-visual-requirements-and-reapprove-storyboard";
   /** Human-readable diagnostic detail suitable for project inspection. */
   readonly message: string;
 }
@@ -251,6 +273,50 @@ export interface ScriptArtifact {
   readonly notes?: readonly string[];
 }
 
+interface VisualRequirementBase {
+  /** Stable identity used to bind downstream materialization to editorial intent. */
+  readonly requirementId: string;
+  /** Human-readable creative direction; never parsed to determine requirement kind or readiness. */
+  readonly brief: string;
+}
+
+/** A locally generated graphic, optionally grounded in structured project sources. */
+export interface GeneratedGraphicVisualRequirement extends VisualRequirementBase {
+  readonly kind: "generated-graphic";
+  readonly sourceRefs?: readonly ArtifactSourceReference[];
+}
+
+/** A capture that must remain bound to at least one structured project source. */
+export interface SourceCaptureVisualRequirement extends VisualRequirementBase {
+  readonly kind: "source-capture";
+  readonly sourceRefs: readonly ArtifactSourceReference[];
+}
+
+/** An explicitly selected asset identity; registry verification belongs to later materialization. */
+export interface ApprovedAssetVisualRequirement extends VisualRequirementBase {
+  readonly kind: "approved-asset";
+  readonly assetId: string;
+}
+
+/** Editorial placeholder that remains unresolved until materialization supplies frozen media. */
+export interface FootagePlaceholderVisualRequirement extends VisualRequirementBase {
+  readonly kind: "footage-placeholder";
+}
+
+/** Composition-owned text that requires no synthetic external media asset. */
+export interface TypographyOnlyVisualRequirement extends VisualRequirementBase {
+  readonly kind: "typography-only";
+  readonly text: string;
+}
+
+/** Complete discriminated visual requirement stored on every current storyboard scene. */
+export type VisualRequirement =
+  | GeneratedGraphicVisualRequirement
+  | SourceCaptureVisualRequirement
+  | ApprovedAssetVisualRequirement
+  | FootagePlaceholderVisualRequirement
+  | TypographyOnlyVisualRequirement;
+
 /** One storyboard scene aligned to script and source context. */
 export interface StoryboardScene {
   /** Stable scene identifier for edits and render-stage references. */
@@ -265,6 +331,8 @@ export interface StoryboardScene {
   readonly endSeconds: number;
   /** Visual direction for the scene. */
   readonly visualDescription: string;
+  /** Structured visual intent consumed by materialization; prose is retained only as a creative brief. */
+  readonly visualRequirement: VisualRequirement;
   /** Narration text or cue aligned to this scene. */
   readonly narration: string;
   /** Optional on-screen text for titles, labels, or captions. */
@@ -368,7 +436,10 @@ export interface ResearchScriptStoryboardArtifactSet {
 /** Inline edit operation accepted by the artifact service. */
 interface TextArtifactEditOperation {
   /** Named editable field category being changed. */
-  readonly field: Exclude<EditableFieldKind, "storyboard_scene_script_sections">;
+  readonly field: Exclude<
+    EditableFieldKind,
+    "storyboard_scene_script_sections" | "storyboard_scene_visual_requirement"
+  >;
   /** Artifact kind affected by the edit. */
   readonly artifactKind: ArtifactKind;
   /** Dot-delimited artifact path or stable entity identifier for the edit. */
@@ -387,8 +458,21 @@ export interface StoryboardScriptSectionEditOperation {
   readonly value: readonly ScriptSectionKind[];
 }
 
+/** Structured edit that replaces one scene's visual requirement atomically. */
+export interface StoryboardVisualRequirementEditOperation {
+  readonly field: "storyboard_scene_visual_requirement";
+  readonly artifactKind: "storyboard";
+  /** Stable scene identity whose visual requirement is replaced. */
+  readonly path: string;
+  /** Complete replacement visual requirement validated before persistence. */
+  readonly value: VisualRequirement;
+}
+
 /** Supported text or structured artifact edit operation. */
-export type ArtifactEditOperation = TextArtifactEditOperation | StoryboardScriptSectionEditOperation;
+export type ArtifactEditOperation =
+  | TextArtifactEditOperation
+  | StoryboardScriptSectionEditOperation
+  | StoryboardVisualRequirementEditOperation;
 
 /** Successful validation result for a complete artifact set. */
 export interface ArtifactSetValidationSuccess {
@@ -412,6 +496,34 @@ export interface ArtifactSetValidationFailure {
 
 /** Runtime validation result for artifact-set-shaped values. */
 export type ArtifactSetValidationResult = ArtifactSetValidationSuccess | ArtifactSetValidationFailure;
+
+/** Caller choices accepted when proposing schema-2 visual requirement migration. */
+export interface LegacyVisualRequirementProposalOptions extends ValidateArtifactSetOptionsShape {
+  /** Explicit reviewed replacements keyed by scene ID; omitted scenes receive conservative deterministic proposals. */
+  readonly requirementsBySceneId?: Readonly<Record<string, VisualRequirement>>;
+}
+
+interface ValidateArtifactSetOptionsShape {
+  /** Known project sources used to reject migration proposals with stale source identities. */
+  readonly knownSourceIds?: readonly string[];
+}
+
+/** Non-activating result returned by the schema-2 visual requirement proposal boundary. */
+export type LegacyVisualRequirementProposalResult =
+  | {
+      readonly status: "proposed";
+      readonly artifactSet: ResearchScriptStoryboardArtifactSet;
+      readonly issues: readonly [];
+    }
+  | {
+      readonly status: "not-required";
+      readonly artifactSet: ResearchScriptStoryboardArtifactSet;
+      readonly issues: readonly [];
+    }
+  | {
+      readonly status: "invalid";
+      readonly issues: readonly ArtifactValidationIssue[];
+    };
 
 /** Claim-source lookup returned to callers without exposing artifact file layout. */
 export interface ClaimSourceLookupResult {

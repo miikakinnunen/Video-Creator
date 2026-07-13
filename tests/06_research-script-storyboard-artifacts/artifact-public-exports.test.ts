@@ -61,9 +61,9 @@ describe("research script storyboard artifact public exports", () => {
     expect(service.capability).toBe("research-script-storyboard-artifacts");
     expect(validation.valid).toBe(true);
     expect(readiness.status).toBe("ready");
-    expect(serializeArtifactSet(artifactSet)).toContain('"schemaVersion": 2');
+    expect(serializeArtifactSet(artifactSet)).toContain('"schemaVersion": 3');
     expect(hashArtifactSet(artifactSet)).toMatch(/^sha256:/);
-    expect(artifactSetSchemaVersion).toBe(2);
+    expect(artifactSetSchemaVersion).toBe(3);
     expect(artifactKinds).toEqual(["research_brief", "script", "storyboard", "source_claims_map"]);
     expect(scriptSectionKinds).toContain("grounded_conclusion");
     expect(artifactReadinessStatuses).toEqual(["ready", "blocked", "stale"]);

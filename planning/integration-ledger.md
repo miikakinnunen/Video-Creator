@@ -175,7 +175,7 @@ Verification:
 
 ## PIL-12: Structured visual state must remain coherent across editorial, asset, workspace, and renderer boundaries
 
-Status: Open
+Status: In progress
 Introduced by: structured-visual-asset-materialization
 Needed by: Issue 6 completion and later render-package inputs
 Required closure:
@@ -184,6 +184,7 @@ Required closure:
 - Verify the Path of Exile sample reloads with complete fulfillment and zero missing-media blockers.
 Verification:
 - Focused cross-capability and sample-project tests plus `npm run build` and `npm test`
+- Phase 1 boundary evidence: schema-3 structured visual requirements, guided schema-2 diagnostics/proposals, atomic edit/import, and storyboard approval staleness passed `npm test -- tests/06_research-script-storyboard-artifacts tests/07_approval-workflow tests/10_storyboard-renderer-output tests/12_surface-artifact-review-shell tests/13_production-narration-timeline tests/14_structured-visual-asset-materialization` (64 files, 209 tests), `npm test` (142 files, 397 tests), and `npm run build`; Phases 2–6 still own registry, materialization, renderer, producer, and sample closure.
 
 ## PIL-13: Canonical video-script output must emit structured scene visual requirements
 

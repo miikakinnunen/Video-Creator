@@ -30,7 +30,12 @@ export {
 } from "./agent-handoff/agent-handoff-artifact.js";
 export { createAgentSkillHandoffService } from "./agent-handoff/agent-skill-handoff-service.js";
 export { createApprovalWorkflowService } from "./approvals/approval-workflow-service.js";
-export { hashArtifactSet, serializeArtifactSet, validateArtifactSet } from "./artifacts/artifact-set.js";
+export {
+  hashArtifactSet,
+  proposeLegacyVisualRequirements,
+  serializeArtifactSet,
+  validateArtifactSet
+} from "./artifacts/artifact-set.js";
 export { createResearchScriptStoryboardArtifactService } from "./artifacts/research-script-storyboard-artifact-service.js";
 export {
   agentHandoffOutputTypes,
@@ -57,7 +62,8 @@ export {
   editableStoryboardSceneFields,
   reviewFlagKinds,
   reviewFlagResolutionStatuses,
-  scriptSectionKinds
+  scriptSectionKinds,
+  visualRequirementKinds
 } from "./artifacts/index.js";
 export { hashAssetRegistry, serializeAssetRegistry, validateAssetRegistry } from "./assets/asset-registry.js";
 export { hashNarrationState, serializeNarrationState, validateNarrationState } from "./narration/narration-state.js";
@@ -325,6 +331,7 @@ export type {
 } from "./approvals/index.js";
 export type {
   ArtifactKind,
+  ArtifactEditOperation,
   ArtifactMetadata,
   ArtifactReadinessResult,
   ArtifactReadinessStatus,
@@ -338,6 +345,11 @@ export type {
   ClaimSourceLookupResult,
   EditableFieldKind,
   EditableStoryboardSceneField,
+  ApprovedAssetVisualRequirement,
+  FootagePlaceholderVisualRequirement,
+  GeneratedGraphicVisualRequirement,
+  LegacyVisualRequirementProposalOptions,
+  LegacyVisualRequirementProposalResult,
   ResearchBriefArtifact,
   ResearchBriefSummary,
   ResearchScriptStoryboardArtifactSet,
@@ -351,7 +363,12 @@ export type {
   SourceClaim,
   SourceClaimsMapArtifact,
   StoryboardArtifact,
-  StoryboardScene
+  StoryboardScene,
+  StoryboardVisualRequirementEditOperation,
+  SourceCaptureVisualRequirement,
+  TypographyOnlyVisualRequirement,
+  VisualRequirement,
+  VisualRequirementKind
 } from "./artifacts/index.js";
 export type {
   ArtifactHandoffResultReader,

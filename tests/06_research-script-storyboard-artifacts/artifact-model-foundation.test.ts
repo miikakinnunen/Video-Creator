@@ -14,7 +14,8 @@ import {
   editableStoryboardSceneFields,
   reviewFlagKinds,
   reviewFlagResolutionStatuses,
-  scriptSectionKinds
+  scriptSectionKinds,
+  visualRequirementKinds
 } from "../../src/artifacts/index.js";
 import type {
   ArtifactEditOperation,
@@ -34,7 +35,7 @@ import {
 
 describe("artifact model foundation", () => {
   it("exports the required artifact constants and status value sets", () => {
-    expect(artifactSetSchemaVersion).toBe(2);
+    expect(artifactSetSchemaVersion).toBe(3);
     expect(artifactKinds).toEqual(["research_brief", "script", "storyboard", "source_claims_map"]);
     expect(scriptSectionKinds).toEqual([
       "hook",
@@ -59,11 +60,19 @@ describe("artifact model foundation", () => {
       "script_section_text",
       "storyboard_scene_field",
       "storyboard_scene_script_sections",
+      "storyboard_scene_visual_requirement",
       "claim_text",
       "claim_notes",
       "review_flag_resolution_notes"
     ]);
     expect(editableStoryboardSceneFields).toEqual(["visualDescription", "narration", "onScreenText", "notes"]);
+    expect(visualRequirementKinds).toEqual([
+      "generated-graphic",
+      "source-capture",
+      "approved-asset",
+      "footage-placeholder",
+      "typography-only"
+    ]);
     expect(artifactReadinessStatuses).toEqual(["ready", "blocked", "stale"]);
     expect(artifactValidationIssueCodes).toEqual([
       "missing-artifact",
@@ -81,6 +90,11 @@ describe("artifact model foundation", () => {
       "out-of-order-script-section-link",
       "divergent-storyboard-narration",
       "legacy-storyboard-linkage-required",
+      "missing-visual-requirement",
+      "malformed-visual-requirement",
+      "duplicate-visual-requirement-id",
+      "unknown-visual-source",
+      "legacy-visual-requirement-required",
       "unsupported-edit-path",
       "stale-source-readiness"
     ]);

@@ -9,7 +9,8 @@ import {
   artifactSetSchemaVersion,
   reviewFlagKinds,
   reviewFlagResolutionStatuses,
-  scriptSectionKinds
+  scriptSectionKinds,
+  visualRequirementKinds
 } from "./index.js";
 import type {
   ArtifactKind,
@@ -17,6 +18,8 @@ import type {
   ArtifactSetValidationResult,
   ArtifactSetVersion,
   ArtifactValidationIssue,
+  LegacyVisualRequirementProposalOptions,
+  LegacyVisualRequirementProposalResult,
   ResearchScriptStoryboardArtifactSet,
   ScriptSectionKind
 } from "./index.js";
@@ -128,6 +131,8 @@ export function validateArtifactSet(
 
   validateScriptArtifact(value.script, issues);
   if (!legacyStoryboardNeedsLinks) validateStoryboardScriptLinkage(value.script, value.storyboard, issues);
+  if (value.schemaVersion === 2) validateLegacyStoryboardVisualRequirements(value.storyboard, issues);
+  else validateStoryboardVisualRequirements(value.storyboard, options, issues);
   validateSourceClaimsMap(value.script, value.sourceClaimsMap, options, issues);
   validateReviewFlags(value.reviewFlags, issues);
 
@@ -140,6 +145,79 @@ export function validateArtifactSet(
     artifactSet: value as unknown as ResearchScriptStoryboardArtifactSet,
     issues: []
   };
+}
+
+/**
+ * Creates a reviewable schema-3 candidate from a readable schema-2 artifact set.
+ * The input is never mutated or persisted; callers must use normal import/edit
+ * operations to activate reviewed values and advance approval-bound identity.
+ */
+export function proposeLegacyVisualRequirements(
+  value: unknown,
+  options: LegacyVisualRequirementProposalOptions = {}
+): LegacyVisualRequirementProposalResult {
+  if (!isRecord(value)) {
+    return { status: "invalid", issues: [{ code: "malformed-field", message: "artifact set must be an object" }] };
+  }
+  if (value.schemaVersion === artifactSetSchemaVersion) {
+    const current = validateArtifactSet(value, options);
+    return current.valid
+      ? { status: "not-required", artifactSet: current.artifactSet, issues: [] }
+      : { status: "invalid", issues: current.issues };
+  }
+  if (value.schemaVersion !== 2 || !isRecord(value.storyboard) || !Array.isArray(value.storyboard.scenes)) {
+    return {
+      status: "invalid",
+      issues: [
+        {
+          code: "unsupported-schema-version",
+          field: "schemaVersion",
+          message: "visual requirement migration requires a readable schema-2 artifact set"
+        }
+      ]
+    };
+  }
+
+  const candidate = structuredClone(value);
+  candidate.schemaVersion = artifactSetSchemaVersion;
+  for (const artifactField of ["researchBrief", "script", "storyboard", "sourceClaimsMap"]) {
+    const artifact = candidate[artifactField];
+    if (isRecord(artifact) && isRecord(artifact.metadata)) {
+      artifact.metadata.schemaVersion = artifactSetSchemaVersion;
+    }
+  }
+  const storyboard = candidate.storyboard;
+  if (!isRecord(storyboard) || !Array.isArray(storyboard.scenes)) {
+    return { status: "invalid", issues: [{ code: "missing-artifact", artifactKind: "storyboard", message: "storyboard is required" }] };
+  }
+  storyboard.scenes.forEach((scene, index) => {
+    if (!isRecord(scene)) return;
+    const sceneId = typeof scene.sceneId === "string" && scene.sceneId.length > 0 ? scene.sceneId : `scene-${index + 1}`;
+    const supplied = options.requirementsBySceneId?.[sceneId];
+    if (supplied !== undefined) {
+      scene.visualRequirement = structuredClone(supplied);
+      return;
+    }
+    const brief = typeof scene.visualDescription === "string" ? scene.visualDescription : "Visual requirement requires review.";
+    scene.visualRequirement =
+      Array.isArray(scene.sourceRefs) && scene.sourceRefs.length > 0
+        ? {
+            requirementId: `visual-${sceneId}`,
+            kind: "source-capture",
+            brief,
+            sourceRefs: structuredClone(scene.sourceRefs)
+          }
+        : {
+            requirementId: `visual-${sceneId}`,
+            kind: "footage-placeholder",
+            brief
+          };
+  });
+
+  const validation = validateArtifactSet(candidate, options);
+  return validation.valid
+    ? { status: "proposed", artifactSet: validation.artifactSet, issues: [] }
+    : { status: "invalid", issues: validation.issues };
 }
 
 function sortJsonValue(value: unknown): JsonValue {
@@ -447,6 +525,157 @@ function validateStoryboardScriptLinkage(
 
 function normalizeNarration(value: string): string {
   return value.normalize("NFKC").toLowerCase().replace(/[\p{P}\p{S}]+/gu, " ").replace(/\s+/g, " ").trim();
+}
+
+function validateStoryboardVisualRequirements(
+  storyboard: unknown,
+  options: ValidateArtifactSetOptions,
+  issues: ArtifactValidationIssue[]
+): void {
+  if (!isRecord(storyboard) || !Array.isArray(storyboard.scenes)) return;
+
+  const seenRequirementIds = new Set<string>();
+  storyboard.scenes.forEach((scene, sceneIndex) => {
+    if (!isRecord(scene)) return;
+    const sceneId = typeof scene.sceneId === "string" ? scene.sceneId : `scene-${sceneIndex + 1}`;
+    const field = `storyboard.scenes.${sceneIndex}.visualRequirement`;
+    if (!isRecord(scene.visualRequirement)) {
+      issues.push({
+        code: "missing-visual-requirement",
+        artifactKind: "storyboard",
+        sceneId,
+        field,
+        message: "current storyboard scene must declare one structured visual requirement"
+      });
+      return;
+    }
+
+    const requirement = scene.visualRequirement;
+    const requirementId = typeof requirement.requirementId === "string" ? requirement.requirementId : undefined;
+    if (requirementId === undefined || requirementId.length === 0) {
+      issues.push({
+        code: "malformed-visual-requirement",
+        artifactKind: "storyboard",
+        sceneId,
+        field: `${field}.requirementId`,
+        message: "visual requirementId must be a non-empty stable identity"
+      });
+    } else if (seenRequirementIds.has(requirementId)) {
+      issues.push({
+        code: "duplicate-visual-requirement-id",
+        artifactKind: "storyboard",
+        sceneId,
+        requirementId,
+        field: `${field}.requirementId`,
+        message: `visual requirementId ${requirementId} must be unique across the storyboard`
+      });
+    } else {
+      seenRequirementIds.add(requirementId);
+    }
+
+    if (typeof requirement.brief !== "string" || requirement.brief.length === 0) {
+      malformedVisualRequirement(issues, sceneId, requirementId, `${field}.brief`, "visual brief must be non-empty");
+    }
+    if (!visualRequirementKinds.includes(requirement.kind as (typeof visualRequirementKinds)[number])) {
+      malformedVisualRequirement(issues, sceneId, requirementId, `${field}.kind`, "visual requirement kind is unsupported");
+      return;
+    }
+
+    if (requirement.kind === "source-capture") {
+      if (!Array.isArray(requirement.sourceRefs) || requirement.sourceRefs.length === 0) {
+        malformedVisualRequirement(
+          issues,
+          sceneId,
+          requirementId,
+          `${field}.sourceRefs`,
+          "source-capture requires at least one structured source reference"
+        );
+        return;
+      }
+      validateVisualSourceReferences(requirement.sourceRefs, sceneIndex, sceneId, requirementId, options, issues);
+    } else if (requirement.kind === "generated-graphic" && requirement.sourceRefs !== undefined) {
+      if (!Array.isArray(requirement.sourceRefs)) {
+        malformedVisualRequirement(issues, sceneId, requirementId, `${field}.sourceRefs`, "sourceRefs must be an array");
+        return;
+      }
+      validateVisualSourceReferences(requirement.sourceRefs, sceneIndex, sceneId, requirementId, options, issues);
+    } else if (
+      requirement.kind === "approved-asset" &&
+      (typeof requirement.assetId !== "string" || requirement.assetId.length === 0)
+    ) {
+      malformedVisualRequirement(issues, sceneId, requirementId, `${field}.assetId`, "approved-asset requires assetId");
+    } else if (
+      requirement.kind === "typography-only" &&
+      (typeof requirement.text !== "string" || requirement.text.length === 0)
+    ) {
+      malformedVisualRequirement(issues, sceneId, requirementId, `${field}.text`, "typography-only requires text");
+    }
+  });
+}
+
+function validateLegacyStoryboardVisualRequirements(
+  storyboard: unknown,
+  issues: ArtifactValidationIssue[]
+): void {
+  if (!isRecord(storyboard) || !Array.isArray(storyboard.scenes)) return;
+  storyboard.scenes.forEach((scene, index) => {
+    if (!isRecord(scene)) return;
+    const sceneId = typeof scene.sceneId === "string" ? scene.sceneId : `scene-${index + 1}`;
+    issues.push({
+      code: "legacy-visual-requirement-required",
+      artifactKind: "storyboard",
+      sceneId,
+      field: `storyboard.scenes.${index}.visualRequirement`,
+      recovery: "add-visual-requirements-and-reapprove-storyboard",
+      message:
+        "Legacy storyboard preserved for review: add a structured visual requirement, import as schema 3, then record a fresh storyboard approval."
+    });
+  });
+}
+
+function malformedVisualRequirement(
+  issues: ArtifactValidationIssue[],
+  sceneId: string,
+  requirementId: string | undefined,
+  field: string,
+  message: string
+): void {
+  issues.push({
+    code: "malformed-visual-requirement",
+    artifactKind: "storyboard",
+    sceneId,
+    ...(requirementId === undefined ? {} : { requirementId }),
+    field,
+    message
+  });
+}
+
+function validateVisualSourceReferences(
+  sourceRefs: readonly unknown[],
+  sceneIndex: number,
+  sceneId: string,
+  requirementId: string | undefined,
+  options: ValidateArtifactSetOptions,
+  issues: ArtifactValidationIssue[]
+): void {
+  sourceRefs.forEach((sourceRef, sourceIndex) => {
+    const field = `storyboard.scenes.${sceneIndex}.visualRequirement.sourceRefs.${sourceIndex}`;
+    if (!isRecord(sourceRef) || typeof sourceRef.sourceId !== "string" || sourceRef.sourceId.length === 0) {
+      malformedVisualRequirement(issues, sceneId, requirementId, field, "visual source reference requires sourceId");
+      return;
+    }
+    if (options.knownSourceIds !== undefined && !options.knownSourceIds.includes(sourceRef.sourceId)) {
+      issues.push({
+        code: "unknown-visual-source",
+        artifactKind: "storyboard",
+        sceneId,
+        requirementId,
+        sourceId: sourceRef.sourceId,
+        field: `${field}.sourceId`,
+        message: `visual source ${sourceRef.sourceId} is not present in the project source collection`
+      });
+    }
+  });
 }
 
 function validateScriptArtifact(value: unknown, issues: ArtifactValidationIssue[]): void {

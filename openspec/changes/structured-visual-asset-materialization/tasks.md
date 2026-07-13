@@ -41,7 +41,7 @@ Why this is intentionally more split:
 
 #### ICL-1: Storyboard, registry, materialization, workspace, and renderer must expose one current visual state
 
-Status: Open
+Status: In progress
 Project row: PIL-12
 Source: Proposal capabilities and design decisions 1–7
 Needed by: —
@@ -50,6 +50,7 @@ Required closure:
 - Verify atomic failure preservation and sample reload through the public boundaries.
 Verification:
 - Focused cross-capability and sample-project tests plus `npm run build` and `npm test`
+- Phase 1 boundary evidence: schema-3 visual requirement validation/migration, public edit/import, previous-valid preservation, and storyboard approval staleness passed the 64-file/209-test focused suite, the 142-file/397-test full suite, and `npm run build`; later phases own registry-to-renderer closure.
 
 #### ICL-2: The canonical video-script producer must emit structured visual requirements
 
@@ -79,10 +80,46 @@ Verification:
 
 ## 1. Structured Storyboard Visual Contract
 
-- [ ] 1.1 Add failing artifact-schema tests for each visual requirement kind, stable/unique requirement IDs, kind-specific source or asset identities, and rejection of prose-only current-schema scenes.
-- [ ] 1.2 Add the versioned visual requirement types, validators, deterministic artifact hashing, exports, and supported edit/import paths without using `visualDescription` keyword inference.
-- [ ] 1.3 Add failing legacy-fixture tests for per-scene migration diagnostics, invalid proposed values, previous-version preservation, and storyboard approval becoming non-current after accepted visual-requirement migration.
-- [ ] 1.4 Implement guided schema-2 storyboard migration/proposal behavior, advance the sample/editorial schema through normal persistence, and preserve explicit review/re-approval requirements.
+- [x] 1.1 Add failing artifact-schema tests for each visual requirement kind, stable/unique requirement IDs, kind-specific source or asset identities, and rejection of prose-only current-schema scenes.
+- [x] 1.2 Add the versioned visual requirement types, validators, deterministic artifact hashing, exports, and supported edit/import paths without using `visualDescription` keyword inference.
+- [x] 1.3 Add failing legacy-fixture tests for per-scene migration diagnostics, invalid proposed values, previous-version preservation, and storyboard approval becoming non-current after accepted visual-requirement migration.
+- [x] 1.4 Implement guided schema-2 storyboard migration/proposal behavior, advance the sample/editorial schema through normal persistence, and preserve explicit review/re-approval requirements.
+
+<!-- PHASE-HANDOFF:1 -->
+### ↳ Phase 1 Handoff — Sections 1–1 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 397 tests passing · build clean · branch: structured-visual-asset-materialization
+**Build check:** `npm run build`
+**Test directory:** tests/14_structured-visual-asset-materialization/
+
+**Decisions carried forward:**
+- `src/artifacts/index.ts`: `artifactSetSchemaVersion` is `3`; every current `StoryboardScene` has one `visualRequirement` with stable `requirementId`, non-empty `brief`, and kind `generated-graphic | source-capture | approved-asset | footage-placeholder | typography-only`.
+- `src/artifacts/index.ts`: kind-specific fields are optional `sourceRefs` for `generated-graphic`, required non-empty `sourceRefs` for `source-capture`, required `assetId` for `approved-asset`, no false fulfillment identity for `footage-placeholder`, and required `text` for `typography-only`.
+- `src/artifacts/index.ts`: the atomic structured edit key is exactly `storyboard_scene_visual_requirement`; visual issue codes are `missing-visual-requirement`, `malformed-visual-requirement`, `duplicate-visual-requirement-id`, `unknown-visual-source`, and `legacy-visual-requirement-required`; recovery is `add-visual-requirements-and-reapprove-storyboard`.
+- `src/artifacts/artifact-set.ts`: `proposeLegacyVisualRequirements` is pure and non-activating; schema-2 scenes with structured `sourceRefs` propose `source-capture`, otherwise `footage-placeholder`, without parsing `visualDescription` keywords.
+- `src/artifacts/research-script-storyboard-artifact-service.ts`: accepted structured edits use normal import/version/hash persistence and stale prior storyboard approval; rejected values preserve the previous active version.
+
+**Patterns established:**
+- Keep prose `visualDescription` as creative direction only; all readiness and downstream identity must branch on the discriminated `visualRequirement` contract.
+- Validate source identity at the editorial boundary, but leave asset existence/content verification and fulfillment readiness to the registry/materialization phases.
+- Migrations produce reviewable candidates only; activation must use normal artifact operations and requires fresh approval after meaningful identity changes.
+
+**Approved contract sketches used by later phases:**
+- `VisualRequirement` and `VisualRequirementKind` are exported from `src/index.ts`; Phase 2 intended usages must preserve exact `sceneId` + `requirementId` identity.
+- `validateArtifactSet`, `proposeLegacyVisualRequirements`, and `storyboard_scene_visual_requirement` are the public validation, migration-proposal, and mutation boundaries.
+
+**Focused checks for next phase:**
+- `npm test -- tests/04_asset-rights-registry tests/14_structured-visual-asset-materialization`
+- `npm run build`
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 2–2 — Verifiable Frozen Asset Registry
+**Integration closure status:** Project ledger: 9 Closed, 1 Open, 1 In progress, 2 Deferred; change ledger: 2 Open, 1 In progress, 0 Deferred, 0 Closed. PIL-12/ICL-1 remains In progress with Phases 2–6 as exact closure owners; PIL-13/ICL-2 remains Open for Phase 6; PIL-11 remains Deferred while ICL-3 stays Open until graceful render-package deferral is verified in later closure work.
+**Resume:** Clear context → `/opsx:apply structured-visual-asset-materialization`
+<!-- END-PHASE-HANDOFF:1 -->
 
 ## 2. Verifiable Frozen Asset Registry
 

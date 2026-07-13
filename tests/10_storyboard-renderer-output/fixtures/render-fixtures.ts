@@ -67,6 +67,12 @@ export function createRenderStoryboardSceneFixture(overrides: Partial<Storyboard
     startSeconds: 0,
     endSeconds: 3.2,
     visualDescription: "Show approved city bus source screenshot asset asset-bus-1.",
+    visualRequirement: {
+      requirementId: "visual-scene-1",
+      kind: "approved-asset",
+      brief: "Show the approved city bus source screenshot.",
+      assetId: "asset-bus-1"
+    },
     narration: "A city budget vote could change how often buses arrive.",
     onScreenText: "Budget vote: bus frequency",
     sourceRefs: [
