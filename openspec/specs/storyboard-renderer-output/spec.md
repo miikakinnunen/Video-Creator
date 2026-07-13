@@ -6,46 +6,46 @@ TBD - created by archiving change storyboard-renderer-output. Update Purpose aft
 ## Requirements
 ### Requirement: Storyboard timeline validation gates render preparation
 
-The system SHALL validate approved storyboard timeline JSON before preparing or starting a render.
+The system SHALL require a current valid production timeline bound to the approved storyboard and SHALL validate that canonical timeline before preparing or starting a render.
 
-#### Scenario: Accept render-ready storyboard timeline
+#### Scenario: Accept render-ready production timeline
 
-- **WHEN** a caller validates a storyboard timeline whose scenes have stable IDs, ordered non-overlapping timing, visual instructions, and required asset or generated-visual references
+- **WHEN** a caller validates a current production timeline with complete ordered scene, script, verified audio, caption, and explicit non-speech span coverage
 - **THEN** the system returns a valid timeline result that can be used by render preflight
 
-#### Scenario: Reject malformed storyboard timeline
+#### Scenario: Reject malformed production timeline
 
-- **WHEN** a caller validates a storyboard timeline with malformed scene structure, missing required scene timing, overlapping scenes, or unsupported visual instructions
+- **WHEN** a caller validates a timeline with malformed links, missing coverage, unexplained gaps, overlaps, stale hashes, or duration drift beyond tolerance
 - **THEN** the system returns structured validation issues and does not prepare a render attempt
 
 #### Scenario: Reject stale or unapproved storyboard for render
 
-- **WHEN** a caller validates render preparation for a storyboard whose approval is missing, stale, invalidated, or not bound to the current storyboard artifact version and hash
-- **THEN** the system returns a blocking approval issue and does not prepare a render attempt
+- **WHEN** the production timeline references a storyboard whose approval is missing, stale, invalidated, or not bound to the current storyboard artifact version and hash
+- **THEN** the system returns a blocking approval/timeline issue and does not prepare a render attempt
 
 ### Requirement: Render preflight reports blocking issues and warnings
 
-The system SHALL compute render preflight from timeline validity, required assets, narration/subtitle readiness, rights warnings, disk space, FFmpeg/FFprobe availability, HyperFrames CLI availability, and HyperFrames browser/Chrome availability.
+The system SHALL compute render preflight from current production-timeline validity, required assets, rights warnings, disk space, FFmpeg/FFprobe availability, HyperFrames CLI availability, and HyperFrames browser/Chrome availability.
 
 #### Scenario: Ready preflight includes render inputs
 
-- **WHEN** the storyboard timeline is valid, required assets exist, narration and subtitle timing are current, disk space is sufficient, FFmpeg/FFprobe are available, the HyperFrames CLI is available, and the HyperFrames browser/Chrome requirement is satisfied
-- **THEN** the system reports render preflight as ready with the resolved timeline summary, required asset IDs, subtitle artifact references, and tool availability metadata including detected HyperFrames CLI and browser status
+- **WHEN** the production timeline is valid and current, required assets exist, disk space is sufficient, FFmpeg/FFprobe are available, the HyperFrames CLI is available, and browser/Chrome requirements are satisfied
+- **THEN** the system reports ready with the production timeline artifact/version/hash, duration and coverage summary, required asset IDs, current subtitle references, and detected tool metadata
 
 #### Scenario: Missing required asset blocks render
 
-- **WHEN** a storyboard scene references a required asset that is not present in the project asset registry
+- **WHEN** a production timeline scene references a required asset that is not present in the project asset registry
 - **THEN** the system reports a blocking missing-asset issue identifying the scene and asset reference
 
 #### Scenario: Rights-unclear media produces warning
 
-- **WHEN** a storyboard scene references a registered asset whose rights status is unclear, rights-sensitive, unapproved, or otherwise warning-worthy
+- **WHEN** a production timeline scene references a registered asset whose rights status is unclear, rights-sensitive, unapproved, or otherwise warning-worthy
 - **THEN** the system reports a non-blocking rights warning with asset ID, scene ID, rights status, and rights notes without representing the warning as a legal judgment
 
-#### Scenario: Missing required narration or subtitle timing blocks render
+#### Scenario: Missing or stale production timeline blocks render
 
-- **WHEN** narration audio, subtitle cues, `.srt`, or `.vtt` outputs required for the current approved script are missing, stale, or failed
-- **THEN** the system reports blocking narration/subtitle issues and does not allow render start
+- **WHEN** the timeline or any bound narration audio, speech timing, caption export, script, or storyboard input is missing, stale, or failed
+- **THEN** the system reports blocking production-timeline issues with the affected artifact and input identities and does not allow render start
 
 #### Scenario: Tool or disk preflight failure blocks render
 

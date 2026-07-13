@@ -20,13 +20,13 @@ The project is intentionally file-based and inspectable. Domain services own dur
 - Mark downstream stages stale when approved upstream content changes.
 - Generate and FFprobe-verify playable local Kokoro narration, while preserving explicit mock/legacy recovery states.
 - Align phrase/word timing, format shared rich/SRT/VTT captions, and reconcile them into a versioned canonical production timeline.
-- Define and test a renderer boundary that validates storyboard state, approvals, assets, narration/subtitles, local tools, and warnings.
+- Define and test a renderer boundary that consumes the current canonical production timeline, validates assets and local tools, and reports timeline identity, coverage, duration, warnings, and stale-input diagnostics.
 - Expose render/preflight/output API and frontend contracts, returning an explicit unavailable state when the production renderer is not wired.
 - Run a local operator shell with project browsing, stage tabs, artifact import/editing, approvals, narration controls, render controls, output discovery, and recovery displays.
 
 ## Current MVP Shape
 
-The MVP is not a fully automated "type a topic, get a finished published video" product yet. It is a local workflow system where AI-generated research/script/storyboard artifacts can be imported, reviewed, approved, narrated, and rendered through explicit project state.
+The MVP is not a fully automated "type a topic, get a finished published video" product yet. It is a local workflow system where AI-generated research/script/storyboard artifacts can be imported, reviewed, approved, narrated, and prepared through a canonical timeline and renderer preflight. Production rendering is not wired yet.
 
 The main workflow stages are:
 
@@ -243,16 +243,20 @@ Legacy schema-1 storyboards are retained for review but cannot be approved for p
 TTS means text-to-speech. Narration audio and subtitle files are separate artifacts:
 
 ```text
-approved script text
-       |                         |
-       v                         v
-TTS provider -> WAV/audio   timing/alignment -> SRT/VTT captions
-       |                         |
-       +------------+------------+
-                    v
-       HyperFrames/FFmpeg render
-                    v
-             final video with audio
+approved script -> TTS provider -> FFprobe-verified WAV audio
+                                      |
+                                      v
+                              timing/alignment
+                                      |
+                                      v
+                       formatted rich/SRT/VTT captions
+                                      |
+approved storyboard -----------------+
+                                      v
+                         canonical production timeline
+                                      |
+                                      v
+                  renderer preflight / later render package
 ```
 
 An `.srt` file contains caption text and timestamps. It does not contain audio and cannot be converted into narration merely by starting a video render. A real TTS engine or recorded voice must produce playable audio first; rendering then combines that audio with visuals and burns or overlays the timed captions.
@@ -290,10 +294,14 @@ Generate narration
         -> Generate subtitle timing
         -> Export subtitles
         -> Generate production timeline
-        -> Ready for render
+        -> Ready for render-package preparation
 ```
 
 Active files live under `artifacts/narration/` (`active.json`, segment WAVs, `speech-timing.json`, `subtitles.json`, `subtitles.srt`, and `subtitles.vtt`). The canonical clock lives at `artifacts/production-timeline/active.json`, with inspectable history under `artifacts/production-timeline/versions/`. The project manifest advertises only current artifacts.
+
+Measured narration duration is authoritative for the production clock. Storyboard `startSeconds` and `endSeconds` preserve editorial order and provide positive relative weights when spoken time is allocated across linked scenes; they are not renderer timestamps. The renderer consumes canonical scene and cue spans from the current production timeline instead of independently using storyboard seconds.
+
+The stage value `ready-for-render` means that narration, timing, caption exports, and the canonical production timeline are current. It does not mean that a HyperFrames render package or production renderer is available; those remain owned by later changes.
 
 Regeneration, retiming, re-export, and changed approvals invalidate their dependent artifacts even when historical files remain on disk. Follow the displayed recommended next action; never infer currentness from file existence. Legacy `local-tts` or `mock-tts` projects recover by selecting a verified `kokoro-local` runtime and regenerating audio. Legacy schema-1 storyboards must be migrated to schema 2 with `scriptSectionIds` and freshly approved.
 
@@ -328,14 +336,13 @@ Once an approved package exists, the frontend **Start render** action should:
 5. Inspect video/audio streams and duration before promoting the output.
 6. Preserve logs, failed attempts, and previous successful outputs across backend restarts.
 
-## Production Pipeline Work Remaining
+## Production Pipeline Status And Work Remaining
 
-The detailed investigation and implementation handoff is recorded in [`planning/issues/2026-07-10-production-video-pipeline-issues.md`](planning/issues/2026-07-10-production-video-pipeline-issues.md). The recommended change order is:
+The detailed investigation and implementation handoff is recorded in [`planning/issues/2026-07-10-production-video-pipeline-issues.md`](planning/issues/2026-07-10-production-video-pipeline-issues.md). `production-narration-timeline` is complete: real Kokoro narration, aligned captions, the canonical timeline, operator feedback, and renderer timeline consumption are now implemented. The remaining recommended change order is:
 
-1. `production-narration-timeline` — real Kokoro candidate integration, aligned captions, canonical timeline, and truthful narration readiness.
-2. `agent-render-package-handoff` — materialized assets, render-package schema/approval, handoff extensions, and the `video-render-package` skill.
-3. `complete-local-render-runtime` — production adapters, audio/caption composition, durable attempts, HyperFrames execution, and validated outputs.
-4. `publish-candidate-quality-gates` — representative sample render, audio/visual/caption checks, attribution report, and review-candidate classifications.
+1. `agent-render-package-handoff` — materialized assets, render-package schema/approval, handoff extensions, and the `video-render-package` skill.
+2. `complete-local-render-runtime` — production adapters, audio/caption composition, durable attempts, HyperFrames execution, and validated outputs.
+3. `publish-candidate-quality-gates` — representative sample render, audio/visual/caption checks, attribution report, and review-candidate classifications.
 
 The editorial `video-script` handoff integration is intentionally optional/deferred because the current manual skill invocation and JSON import already work. It becomes valuable when repeated projects need stable request files, automatic result discovery/import, provenance, and rerun recovery.
 
@@ -442,12 +449,13 @@ src/
   backend/         Fastify local shell routes and startup
   entrypoint/      Scriptable command wrappers
   frontend/        React operator shell
-  narration/       Local narration metadata and subtitle exports
+  narration/       Playable narration, media verification, speech timing, captions, and stage state
   providers/       Provider selection and validation boundaries
   render/          Storyboard renderer preflight, attempts, logs, outputs
   schemas/         Manifest schemas and serialization
   shared/          Frontend/backend route contracts
   sources/         Source discovery/capture state
+  timeline/        Canonical production clock, allocation, validation, and persistence
   workspace/       Project workspace and manifest service
 ```
 
