@@ -3,25 +3,34 @@
 > Generated at proposal time. Confirm before starting apply.
 > Re-run propose to regenerate if tasks change significantly.
 
-Phase 1 — Stable visual and asset contracts (Sections 1–2 · heavy · 8 tasks)
+Phase 1 — Structured storyboard visual contract (Section 1 · heavy · 4 tasks)
   · Section 1: Structured Storyboard Visual Contract (4 tasks, heavy)
+
+Phase 2 — Verifiable frozen asset registry (Section 2 · heavy · 4 tasks)
   · Section 2: Verifiable Frozen Asset Registry (4 tasks, heavy)
 
-Phase 2 — Materialization state and safe intake (Sections 3–4 · heavy · 10 tasks)
+Phase 3 — Visual materialization domain (Section 3 · heavy · 6 tasks)
   · Section 3: Visual Materialization Domain (6 tasks, heavy)
+
+Phase 4 — Safe media candidate intake (Section 4 · heavy · 4 tasks)
   · Section 4: Safe Media Candidate Intake (4 tasks, heavy)
 
-Phase 3 — Renderer and sample closure (Sections 5–7 · heavy · 11 tasks)
+Phase 5 — Renderer integration (Section 5 · medium · 4 tasks)
   · Section 5: Renderer Integration (4 tasks, medium)
+
+Phase 6 — Producer, sample, and final closure (Sections 6–7 · heavy · 7 tasks)
   · Section 6: Producer Contract and Sample Materialization (4 tasks, heavy)
   · Section 7: Documentation and Verification (3 tasks, light)
 
 Boundary reasoning:
-- Phase 1 → Phase 2: Strong contract dependency but a clean handoff after both upstream schemas, migration rules, and tests define the identities the new domain consumes.
-- Phase 2 → Phase 3: Moderate consumer dependency; the materialization service and entrypoint can be verified independently before renderer wiring and real sample mutation begin.
+- Phase 1 → Phase 2: Moderate dependency; stable visual requirement IDs and kind-specific rules form a tested handoff before the asset registry adopts intended scene/requirement usage.
+- Phase 2 → Phase 3: Moderate dependency; both upstream schemas and migration behavior are stable before the ledger binds them into one current state.
+- Phase 3 → Phase 4: Strong dependency, deliberately split for quality; ledger validation, persistence, and readiness are independently testable before file intake adds transactional registry/media coordination.
+- Phase 4 → Phase 5: Moderate consumer dependency; safe intake and atomic state activation are complete before renderer preflight consumes the new authority.
+- Phase 5 → Phase 6: Weak integration boundary; renderer behavior stabilizes before the canonical producer and real sample are migrated and the final verification gate runs.
 
-Why not an even split:
-- The new ledger and candidate intake share atomic state transitions and failure behavior, while sample migration belongs with the renderer integration that proves those contracts useful end to end.
+Why this is intentionally more split:
+- Each schema migration, stateful domain, transactional intake boundary, and renderer consumer gets a focused implementation context; the additional handoffs trade speed for clearer tests, decisions, and agent-to-agent continuation quality.
 <!-- END-PHASE-PLAN -->
 
 <!-- INTEGRATION-CLOSURE-LEDGER -->
