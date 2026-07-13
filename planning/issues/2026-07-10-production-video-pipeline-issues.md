@@ -2,9 +2,9 @@
 
 This handoff captures the gaps found while exercising the Path of Exile 2 project through the local React/Fastify shell, inspecting its persisted artifacts, tracing narration and renderer code, and comparing the implementation with the project PRD and archived OpenSpec slices.
 
-The current application can capture sources, import and approve a research/script/storyboard bundle, create deterministic narration metadata, derive coarse subtitle timing, and expose renderer contracts. It cannot yet produce a publish-candidate video: the configured TTS provider does not create audio, the editorial and media timelines disagree, visual directions are not materialized as assets, no agent-authored render package exists, and the production renderer dependency graph is not wired.
+The application can now capture sources, import and approve a schema-2 research/script/storyboard bundle, generate FFprobe-verified Kokoro WAV narration, derive aligned phrase/word timing and formatted captions, and reconcile approved editorial and media inputs into one canonical production timeline consumed by renderer planning. It still cannot produce a publish-candidate video: visual directions are not materialized as assets, no agent-authored render package exists, the production renderer dependency graph is not wired, and publish-candidate quality gates remain unimplemented.
 
-The issues below are intentionally more detailed than a normal bug list. They preserve evidence, architectural decisions still needed, likely implementation seams, tests, skill requirements, and candidate OpenSpec groupings so future proposal work does not need to reconstruct this investigation.
+The issues below are intentionally more detailed than a normal bug list. They preserve the evidence and proposed decisions from the original investigation, plus current resolution evidence where work has completed, so future proposal work does not need to reconstruct this history. For solved issues, the Description, Impact, Evidence, Decision needed, and Solution proposal sections describe the state at discovery; Resolution evidence describes the current implementation.
 
 ## Recommended dependency order
 
@@ -23,7 +23,7 @@ Operator feedback and publish-candidate quality gates
 
 Do not mechanically create one OpenSpec proposal per issue. A likely grouping is:
 
-Issues 1–5
+Issues 1–5 (completed by `production-narration-timeline`)
     ↓
 Issues 6, 8–10
     ↓
@@ -37,14 +37,14 @@ Issue 7, optionally
 
 - The external `video-script` skill already creates the combined research/script/storyboard/source-claims artifact set. It should be integrated with the handoff contract, not recreated.
 - HyperFrames skills already cover composition structure, creative direction, animation, CLI use, media resolution, and audio workflows.
-- `hyperframes-media` already documents a Kokoro local fallback and a TTS-to-Whisper caption workflow. The application still needs a stable runtime adapter and project artifact contract; it should not depend on an agent skill being present at render time.
-- The repository already has renderer service contracts, validation logic, routes, frontend tabs, and fake-driven tests. The missing work is primarily production adapters, render-package ownership, persistence, and real media handling.
+- `hyperframes-media` documents a Kokoro local fallback and a TTS-to-Whisper caption workflow. The application now has its own stable Kokoro/alignment runtime and project artifact contracts, so narration does not depend on an agent skill being present at runtime.
+- The repository has renderer service contracts, canonical-timeline validation and planning, routes, frontend tabs, and fake-driven tests. Remaining work centers on materialized visual media, render-package ownership, production render adapters and persistence, and publish-candidate validation.
 
 ## Issue 1: The Configured `local-tts` Provider Produces Metadata, Not Audio
 
-Status: Unsolved
+Status: Solved
 
-Candidate change: `production-narration-timeline`
+Resolved by: `production-narration-timeline`
 
 Description:
 The frontend and project state report six narration segments as `generated`, but the selected `local-tts` adapter writes `.json` files containing text, estimated duration, and timing quality. It does not create WAV, MP3, or another playable audio file. The artifact type and UI therefore imply a capability that does not exist.
@@ -74,11 +74,16 @@ Acceptance evidence:
 - FFprobe reports a nonzero audio duration and valid audio stream.
 - Metadata-only legacy segments are reported as non-renderable with a useful recovery action.
 
+Resolution evidence:
+- The default startup graph generated all six Path of Exile sample segments through the normal narration route with `kokoro-local`.
+- Every active segment references a registered mono 24 kHz PCM WAV with nonzero duration independently confirmed by FFprobe.
+- `mock-tts` and read-only legacy `local-tts` state remain inspectable but return guided `regenerate-production-audio` recovery and never satisfy render readiness.
+
 ## Issue 2: Kokoro Is Not Installed or Integrated as the Real Local TTS Provider
 
-Status: Needs confirmation
+Status: Solved
 
-Candidate change: `production-narration-timeline`
+Resolved by: `production-narration-timeline`
 
 Description:
 The preferred candidate for free local narration is Kokoro, but it is not installed in the current environment and the application has no Kokoro adapter. The available HyperFrames media tooling documents Kokoro-82M as a local fallback, but the application needs a stable, testable runtime boundary rather than relying on an agent to run audio commands manually.
@@ -117,11 +122,16 @@ Acceptance evidence:
 - Failures return typed recovery issues rather than raw subprocess errors.
 - Tests use a fake process boundary; an optional local smoke test exercises real Kokoro.
 
+Resolution evidence:
+- The supported Linux x86_64 CPU baseline pins CPython, `kokoro-onnx`, the Kokoro model and voice, `faster-whisper`, the alignment model revision, and FFprobe expectations.
+- `npm run verify:narration-runtime` verifies the offline environment with actionable recovery, while `docs/narration-runtime.md` documents clean-machine setup and cache recovery.
+- The real startup graph and normal backend route generated verified WAV narration; process failures remain behind typed JSON boundaries and the real-model spike stays opt-in outside the default fake-driven suite.
+
 ## Issue 3: Subtitle Timing Is Estimated and Produces Paragraph-Sized Cues
 
-Status: Unsolved
+Status: Solved
 
-Candidate change: `production-narration-timeline`
+Resolved by: `production-narration-timeline`
 
 Dependencies: Issues 1-2
 
@@ -158,11 +168,16 @@ Acceptance evidence:
 - Cue end time closely matches the measured audio duration.
 - SRT/VTT and rich timing JSON are generated from the same canonical timing artifact.
 
+Resolution evidence:
+- Production timing is derived from verified audio with phrase/word records, input-audio hashes, confidence, and pinned alignment provenance rather than text-length estimates.
+- A deterministic formatter enforces punctuation-aware breaks, line/character limits, reading speed, cue duration, non-overlap, and safe gaps.
+- The reconciled sample contains 85 synchronized cues; rich JSON, SRT, and VTT share those cue identities and remain bounded by measured audio duration.
+
 ## Issue 4: Narration Actions Hide Success, Next Steps, and Invalidation State
 
-Status: Unsolved
+Status: Solved
 
-Candidate changes: `production-narration-timeline`, `surface-production-workflow-and-quality`
+Resolved by: `production-narration-timeline`
 
 Description:
 The Narration tab discards successful mutation payloads and reloads only the segment preview. `Generate subtitle timing` returned HTTP 200 with six cues during browser testing, but the page appeared unchanged. Generating timing also clears export records, yet the tab does not explain that `Export subtitles` is now required.
@@ -190,11 +205,18 @@ Acceptance evidence:
 - After every narration action, the operator can see what changed and what to do next.
 - Stage status, readiness, active export records, and manifest registrations agree.
 
+Resolution evidence:
+- Preview, readiness, and every narration mutation now expose one refreshed stage model with action outcomes, timestamps, blockers, invalidations, last-success metadata, and a recommended next action.
+- The React workflow enforces and tests audio → timing → exports → timeline progression, including visible rollback after segment regeneration and guided mock/legacy recovery.
+- Active manifest registrations, narration readiness, timeline freshness, renderer preflight, and the operator stage now agree while historical files remain inspectable but inactive.
+
 ## Issue 5: There Is No Canonical Timeline Linking Script, Audio, Captions, and Storyboard Scenes
 
-Status: Unsolved
+Status: Solved — render-package consumption deferred
 
-Candidate change: `production-narration-timeline`
+Resolved by: `production-narration-timeline`
+
+Downstream dependency: `agent-render-package-handoff` must bind the canonical timeline into the future frozen render package.
 
 Dependencies: Issues 1-3
 
@@ -224,6 +246,12 @@ Solution proposal:
 Acceptance evidence:
 - The final scene end, audio duration, caption coverage, and render-package duration agree within an explicit tolerance.
 - Every scene has traceable approved narration/caption inputs.
+
+Resolution evidence:
+- The schema-1 production timeline links exact approved script/storyboard identities, verified narration segments and audio hashes, production speech timing, caption exports, scenes, and cue IDs.
+- Measured narration owns the production clock; storyboard seconds provide only positive relative scene weights, and renderer planning consumes canonical timeline spans instead of treating storyboard seconds as another clock.
+- The sample timeline covers all 12 scenes and all 85 cues exactly once. Its final scene end, measured audio plus explicit non-speech duration, and timeline total agree at 208.96 seconds within 0.01 seconds.
+- No render package exists yet, so agreement with render-package duration is intentionally deferred to `agent-render-package-handoff`; this does not leave the canonical-timeline capability itself incomplete.
 
 ## Issue 6: Visual Directions Are Not Materialized Into Registered Render Assets
 
