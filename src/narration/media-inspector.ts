@@ -218,6 +218,7 @@ export function createKokoroMediaPromotionBoundary(options: KokoroMediaPromotion
         audioArtifactRef,
         durationSeconds: inspected.media.durationSeconds,
         timingQuality: "exact",
+        media: inspected.media,
         warnings: []
       };
     }

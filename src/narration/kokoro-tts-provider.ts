@@ -6,6 +6,7 @@
 import { rm } from "node:fs/promises";
 
 import type { NarrationTimingQuality, NarrationWarning } from "./index.js";
+import type { NarrationMediaProperties } from "./media-inspector.js";
 import type { TtsProviderAdapter } from "./mock-tts-provider.js";
 import {
   executeNarrationWorker,
@@ -37,6 +38,8 @@ export interface PromotedKokoroAudioResult {
   readonly durationSeconds: number;
   /** Timing quality established by media inspection. */
   readonly timingQuality: NarrationTimingQuality;
+  /** Independently measured properties persisted with narration state. */
+  readonly media: NarrationMediaProperties;
   /** Safe media warnings retained for caller display. */
   readonly warnings: readonly NarrationWarning[];
 }
@@ -154,9 +157,22 @@ export function createKokoroTtsProviderAdapter(options: KokoroTtsProviderOptions
         return {
           status: "generated",
           providerId: "kokoro-local",
+          providerMetadata: {
+            schemaVersion: 1,
+            id: "kokoro-local",
+            version: provider.version,
+            model: provider.model,
+            voice: provider.voice,
+            speed: provider.speed
+          },
           audioArtifactRef: promoted.audioArtifactRef,
           durationSeconds: promoted.durationSeconds,
           timingQuality: promoted.timingQuality,
+          media: {
+            kind: "verified-audio",
+            artifactRef: promoted.audioArtifactRef,
+            ...promoted.media
+          },
           warnings: promoted.warnings
         };
       } finally {

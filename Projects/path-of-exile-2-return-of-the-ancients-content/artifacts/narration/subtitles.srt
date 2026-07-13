@@ -1,24 +1,377 @@
 1
-00:00:00,000 --> 00:00:09,490
-Path of Exile 2's Return of the Ancients is not just another pile of new monsters and loot. The surviving sources frame it as a reset of the game's early-access endgame: the Atlas gets rebuilt, old league mechanics get questlines, and the new Runes of Aldur league turns crafting into a risk-reward fight. The big question is simple: does this update make the endgame feel like a directed journey instead of a confusing sprawl?
+00:00:00,040 --> 00:00:04,920
+Path of Exile 2 return of the ancients is
+not just another pile of new monsters and
 
 2
-00:00:09,490 --> 00:00:22,780
-The update is version zero-point-five-point-zero, called Return of the Ancients. The strongest local source, a Games Press release, says it launches on May twenty-ninth, twenty twenty-six, for PC, Steam, PlayStation, Xbox, and the Epic Games Store. It describes more than fifty hours of new endgame content, five new storylines, fifteen new bosses, four Pinnacle encounters, a redesigned Atlas Tree, two new Ascendancies, and a first Path of Exile 2 challenge system. Secondary sources repeat the same broad framing: this is one of the largest early-access updates and a bridge toward one-point-oh.
+00:00:04,960 --> 00:00:05,360
+loot.
 
 3
-00:00:22,780 --> 00:00:37,870
-The sources put the reveal on May seventh, twenty twenty-six, followed by launch on May twenty-ninth. The update's new league is Runes of Aldur. Players meet Farrow, interact with Ezomyte Remnants, choose runes that shape rewards, and then fight undead empowered by those choices. Verisium and Runic Ward sit at the center of the new crafting and combat layer: armour can gain Runic Ward, and new Kalguuran skills can spend Runic Ward instead of mana. In the endgame, early Atlas progression leads to a Precursor Fortress, while familiar systems such as Delirium, Breach, Ritual, Expedition, and Abyss get more explicit questlines, bosses, progression trees, or crafting systems.
+00:00:05,820 --> 00:00:10,000
+The surviving sources frame it as a reset
+of the game's early access and game.
 
 4
-00:00:37,870 --> 00:00:51,050
-For players, the concrete stake is direction and build agency. The captured sources say first-time boss access is less tied to random key drops, Atlas points come from clearer progression, and Masters of the Atlas let players customize maps before running them. On the build side, Runic Ward skills have no traditional class or weapon requirements, while Spirit Walker and Martial Artist add new identities for Huntress and Monk. That means the update is trying to solve two problems at once: where to go in the endgame, and how many new ways there are to build a character once you get there.
+00:00:10,520 --> 00:00:13,920
+The Atlas gets rebuilt, old league
+mechanics get quest lines,
 
 5
-00:00:51,050 --> 00:01:04,430
-There is one important caveat. The strongest local evidence is a press-release-style source, and several supporting details come from Maxroll, wiki, CBR, and guide-style pages. Those sources agree on the broad shape of the update, but the more granular claims, like exact node counts, specific item behavior, or late-game boss routes, should be treated as guide coverage rather than direct official sourcing unless the official page or patch notes are captured. Also, one captured guide page contains obvious boosting-shop and affiliate modules; those commercial sections should not influence the edit.
+00:00:14,320 --> 00:00:18,120
+and the new runes of all your league turns
+crafting into a risk reward fight.
 
 6
-00:01:04,430 --> 00:01:18,190
-Based on the usable local sources, Return of the Ancients can be presented responsibly as a major early-access endgame overhaul for Path of Exile 2, not merely a seasonal content drop. The safe conclusion is that it adds the Runes of Aldur league, introduces new crafting and Runic Ward systems, restructures Atlas progression around questlines and the Fortress, reworks several league mechanics, and adds the Spirit Walker and Martial Artist Ascendancies. The final video should keep its confidence strongest on those repeated, well-supported points, while flagging exact mechanical numbers for official-source review.
+00:00:18,800 --> 00:00:20,200
+The big question is simple.
+
+7
+00:00:20,720 --> 00:00:25,100
+Does this update make the end game feel
+like a directed journey instead of a
+
+8
+00:00:25,140 --> 00:00:25,813
+confusing sprawl?
+
+9
+00:00:25,853 --> 00:00:30,253
+The update is version 0 .5 .0, called
+Return of the Ancients.
+
+10
+00:00:30,953 --> 00:00:33,393
+The strongest local source, a game's press
+release,
+
+11
+00:00:33,553 --> 00:00:36,193
+says it launches on May 29, 2026,
+
+12
+00:00:36,573 --> 00:00:40,453
+for PC, Steam, PlayStation, Xbox, and the
+Epic Game Store.
+
+13
+00:00:41,033 --> 00:00:43,833
+It describes more than 50 hours of new and
+game content,
+
+14
+00:00:44,293 --> 00:00:46,493
+five new storylines, 50 new bosses,
+
+15
+00:00:46,793 --> 00:00:49,813
+four pinnacle encounters, a redesigned
+Atlas tree,
+
+16
+00:00:50,113 --> 00:00:50,973
+two new ascendencies,
+
+17
+00:00:51,013 --> 00:00:52,013
+and a first path
+
+18
+00:00:52,053 --> 00:00:53,893
+of exile to challenge system.
+
+19
+00:00:54,453 --> 00:00:57,253
+Secondary sources repeat the same broad
+framing.
+
+20
+00:00:58,013 --> 00:01:00,493
+This is one of the largest early access
+updates
+
+21
+00:01:00,533 --> 00:01:02,693
+and a bridge toward 1 .0.
+
+22
+00:01:02,760 --> 00:01:04,980
+The sources put the reveal on May 7th,
+
+23
+00:01:05,240 --> 00:01:08,300
+2026, followed by launch on May 29th.
+
+24
+00:01:08,340 --> 00:01:10,340
+The update's new league is runes of
+Aldyer.
+
+25
+00:01:11,040 --> 00:01:13,380
+Players meet Pharaoh, interact with Esmite
+remnants,
+
+26
+00:01:13,780 --> 00:01:15,200
+choose runes that shape rewards,
+
+27
+00:01:15,540 --> 00:01:17,860
+and then fight and dead empowered by those
+choices.
+
+28
+00:01:18,620 --> 00:01:20,370
+Verisium and Runic wards sit at the center
+
+29
+00:01:20,410 --> 00:01:22,020
+of the new crafting and combat layer,
+
+30
+00:01:22,540 --> 00:01:23,700
+armor can gain Runic ward,
+
+31
+00:01:24,020 --> 00:01:26,260
+and new Calgoron skills can spend Runic
+ward
+
+32
+00:01:26,300 --> 00:01:27,040
+instead of mana.
+
+33
+00:01:27,640 --> 00:01:28,320
+In the endgame,
+
+34
+00:01:28,800 --> 00:01:30,060
+early Atlas progression leads
+
+35
+00:01:30,100 --> 00:01:31,300
+to a precursor fortress,
+
+36
+00:01:31,680 --> 00:01:34,140
+while familiar systems such as delirium,
+
+37
+00:01:34,380 --> 00:01:36,400
+breach, ritual, expedition,
+
+38
+00:01:36,760 --> 00:01:37,160
+and abyss
+
+39
+00:01:37,200 --> 00:01:38,940
+get more explicit quest lines,
+
+40
+00:01:40,280 --> 00:01:41,952
+bosses, progression trees, or crafting
+systems.
+
+41
+00:01:41,992 --> 00:01:45,412
+For players, the concrete stake is
+direction and build agency.
+
+42
+00:01:46,132 --> 00:01:48,752
+The captured sources say first -time boss
+access
+
+43
+00:01:48,792 --> 00:01:50,912
+is less tied to random key drops.
+
+44
+00:01:51,672 --> 00:01:53,422
+Atlas points come from clearer progression
+
+45
+00:01:53,462 --> 00:01:56,472
+and masters of the Atlaslet players
+customize maps
+
+46
+00:01:56,512 --> 00:01:57,592
+before running them.
+
+47
+00:01:57,992 --> 00:01:58,972
+On the build side,
+
+48
+00:01:59,392 --> 00:02:01,612
+Runic ward skills have no traditional
+class
+
+49
+00:02:01,652 --> 00:02:02,692
+or weapon requirements.
+
+50
+00:02:03,232 --> 00:02:05,212
+While Spirit Walker and Marshall artist
+
+51
+00:02:05,252 --> 00:02:07,552
+add new identities for Huntress and Monk.
+
+52
+00:02:07,692 --> 00:02:09,532
+That means the update is trying to solve
+
+53
+00:02:09,572 --> 00:02:10,912
+two problems at once.
+
+54
+00:02:10,952 --> 00:02:12,652
+Where to go in the end game
+
+55
+00:02:12,692 --> 00:02:15,252
+and how many new ways there are to build a
+character
+
+56
+00:02:15,292 --> 00:02:16,292
+once you get there.
+
+57
+00:02:16,360 --> 00:02:17,800
+There is one important caveat.
+
+58
+00:02:18,480 --> 00:02:21,440
+The strongest local evidence is a press
+release style source,
+
+59
+00:02:21,720 --> 00:02:24,120
+and several supporting details come from
+Maxwell,
+
+60
+00:02:24,260 --> 00:02:26,640
+Wicky, CBR, and Guide Style Pages.
+
+61
+00:02:27,300 --> 00:02:29,600
+Those sources agree on the broad shape of
+the update,
+
+62
+00:02:29,960 --> 00:02:32,780
+but the more granular claims, like exact
+node counts,
+
+63
+00:02:33,160 --> 00:02:35,860
+specific item behavior, or late game boss
+routes,
+
+64
+00:02:36,220 --> 00:02:37,700
+should be treated as guide coverage
+
+65
+00:02:37,740 --> 00:02:39,560
+rather than direct official sourcing
+
+66
+00:02:39,600 --> 00:02:42,420
+unless the official page or patch notes
+are captured.
+
+67
+00:02:43,060 --> 00:02:43,460
+Also,
+
+68
+00:02:43,640 --> 00:02:45,260
+one captured guide page
+
+69
+00:02:45,300 --> 00:02:48,500
+contains obvious boosting shop and
+affiliate modules.
+
+70
+00:02:49,320 --> 00:02:52,020
+Those commercial sections should not
+influence the edit.
+
+71
+00:02:52,221 --> 00:02:54,181
+Based on the usable local sources,
+
+72
+00:02:54,501 --> 00:02:56,961
+return of the ancients can be presented
+responsibly
+
+73
+00:02:57,001 --> 00:02:59,481
+as a major early access and game overhaul
+
+74
+00:02:59,521 --> 00:03:01,061
+for path of exile too.
+
+75
+00:03:01,501 --> 00:03:03,161
+Not merely a seasonal content drop.
+
+76
+00:03:03,821 --> 00:03:06,361
+The safe conclusion is that it adds the
+runes of all
+
+77
+00:03:06,401 --> 00:03:09,781
+your league, introduces new crafting and
+runic ward systems,
+
+78
+00:03:10,381 --> 00:03:12,701
+restructures atlas progression around
+quest lines
+
+79
+00:03:12,741 --> 00:03:15,421
+and the fortress, rework several league
+mechanics,
+
+80
+00:03:15,941 --> 00:03:18,361
+and adds the spirit walker and martial
+artist
+
+81
+00:03:18,401 --> 00:03:19,001
+ascendencies.
+
+82
+00:03:19,201 --> 00:03:21,301
+The final video should keep its confidence
+
+83
+00:03:21,341 --> 00:03:24,681
+strongest on those repeated, well
+supported points,
+
+84
+00:03:25,241 --> 00:03:27,301
+while flagging exact mechanical numbers
+
+85
+00:03:27,341 --> 00:03:28,801
+for official source review.
 

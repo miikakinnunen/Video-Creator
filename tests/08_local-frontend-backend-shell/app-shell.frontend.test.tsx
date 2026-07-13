@@ -117,6 +117,9 @@ function createApiClient(overrides: Partial<ShellApiClient> = {}): ShellApiClien
     async exportSubtitles() {
       throw new Error("exportSubtitles was not expected.");
     },
+    async generateProductionTimeline() {
+      throw new Error("generateProductionTimeline was not expected.");
+    },
     async readNarrationReadiness() {
       return { status: "blocked", issues: [], warnings: [], audioArtifactRefs: [], subtitleExportRefs: [] };
     },

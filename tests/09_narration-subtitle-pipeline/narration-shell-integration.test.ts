@@ -44,9 +44,24 @@ describe("narration shell integration", () => {
       const exported = await server.inject({ method: "POST", url: `/api/projects/${project.projectId}/narration/export` });
       const readiness = await server.inject({ method: "GET", url: `/api/projects/${project.projectId}/narration/readiness` });
 
-      expect(generated.json().status).toBe("generated");
-      expect(timing.json().status).toBe("generated");
-      expect(exported.json().exports.map((record: { format: string }) => record.format)).toEqual(["srt", "vtt"]);
+      expect(generated.json()).toEqual(
+        expect.objectContaining({
+          status: "succeeded",
+          outcome: expect.objectContaining({ action: "generate-audio", status: "succeeded" })
+        })
+      );
+      expect(timing.json()).toEqual(
+        expect.objectContaining({
+          status: "succeeded",
+          outcome: expect.objectContaining({ action: "generate-timing", status: "succeeded" })
+        })
+      );
+      expect(exported.json()).toEqual(
+        expect.objectContaining({
+          status: "succeeded",
+          outcome: expect.objectContaining({ action: "export-subtitles", status: "succeeded" })
+        })
+      );
       expect(readiness.json()).toEqual(
         expect.objectContaining({
           status: "ready",

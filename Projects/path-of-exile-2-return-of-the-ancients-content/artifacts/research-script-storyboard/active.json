@@ -6,9 +6,9 @@
       "artifactId": "research-brief",
       "createdAt": "2026-07-09T07:37:35.000Z",
       "kind": "research_brief",
-      "schemaVersion": 1,
+      "schemaVersion": 2,
       "title": "Research Brief",
-      "updatedAt": "2026-07-09T07:37:35.000Z"
+      "updatedAt": "2026-07-13T08:30:00.000Z"
     },
     "openQuestions": [
       "The official expansion page is present in source-list.json as local-shell-11 but is marked removed and has no local content artifact. A direct check of https://pathofexile2.com/ancients returned a JavaScript-required page in this environment, so it should be captured manually if the final video needs direct official-page sourcing.",
@@ -131,15 +131,15 @@
       }
     }
   ],
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "script": {
     "metadata": {
       "artifactId": "script",
       "createdAt": "2026-07-09T07:37:35.000Z",
       "kind": "script",
-      "schemaVersion": 1,
+      "schemaVersion": 2,
       "title": "Explainer Script",
-      "updatedAt": "2026-07-09T07:37:35.000Z"
+      "updatedAt": "2026-07-13T08:30:00.000Z"
     },
     "notes": [
       "Default brief used: informed gaming audience, five-to-ten minute factual explainer, neutral analytical tone.",
@@ -353,9 +353,9 @@
       "artifactId": "source-claims-map",
       "createdAt": "2026-07-09T07:37:35.000Z",
       "kind": "source_claims_map",
-      "schemaVersion": 1,
+      "schemaVersion": 2,
       "title": "Source Claims Map",
-      "updatedAt": "2026-07-09T07:37:35.000Z"
+      "updatedAt": "2026-07-13T08:30:00.000Z"
     }
   },
   "sourceCollectionHash": "sha256:05d53dc020e00080e8ff892beba404e8b50df5bfdd3b81c483898f886de01f65",
@@ -364,18 +364,21 @@
       "artifactId": "storyboard",
       "createdAt": "2026-07-09T07:37:35.000Z",
       "kind": "storyboard",
-      "schemaVersion": 1,
+      "schemaVersion": 2,
       "title": "Storyboard",
-      "updatedAt": "2026-07-09T07:37:35.000Z"
+      "updatedAt": "2026-07-13T08:30:00.000Z"
     },
     "scenes": [
       {
         "endSeconds": 26,
-        "narration": "Path of Exile 2's Return of the Ancients is not just another pile of monsters and loot. The surviving sources frame it as a reset of the early-access endgame.",
+        "narration": "Path of Exile 2's Return of the Ancients is not just another pile of new monsters and loot. The surviving sources frame it as a reset of the game's early-access endgame: the Atlas gets rebuilt, old league mechanics get questlines, and the new Runes of Aldur league turns crafting into a risk-reward fight. The big question is simple: does this update make the endgame feel like a directed journey instead of a confusing sprawl?",
         "notes": "Corresponds to script section: hook.",
         "onScreenText": "Return of the Ancients: Endgame Reset",
         "order": 1,
         "sceneId": "scene-1",
+        "scriptSectionIds": [
+          "hook"
+        ],
         "sourceRefs": [
           {
             "evidenceRef": "sources/content/local-shell-9.md",
@@ -388,11 +391,14 @@
       },
       {
         "endSeconds": 54,
-        "narration": "The update is version zero-point-five-point-zero. The local press-release source says it launches May twenty-ninth, twenty twenty-six, after a May seventh reveal.",
+        "narration": "The update is version zero-point-five-point-zero, called Return of the Ancients. The strongest local source, a Games Press release, says it launches on May twenty-ninth, twenty twenty-six, for PC, Steam, PlayStation, Xbox, and the Epic Games Store.",
         "notes": "Corresponds to script section: context.",
         "onScreenText": "Reveal: May 7, 2026 | Launch: May 29, 2026",
         "order": 2,
         "sceneId": "scene-2",
+        "scriptSectionIds": [
+          "context"
+        ],
         "sourceRefs": [
           {
             "evidenceRef": "sources/content/local-shell-9.md",
@@ -410,11 +416,14 @@
       },
       {
         "endSeconds": 86,
-        "narration": "The headline scope is broad: five new storylines, fifteen bosses, four Pinnacle encounters, a redesigned Atlas Tree, two Ascendancies, and a first challenge system.",
+        "narration": "It describes more than fifty hours of new endgame content, five new storylines, fifteen new bosses, four Pinnacle encounters, a redesigned Atlas Tree, two new Ascendancies, and a first Path of Exile 2 challenge system. Secondary sources repeat the same broad framing: this is one of the largest early-access updates and a bridge toward one-point-oh.",
         "notes": "Corresponds to script section: context.",
         "onScreenText": "The Scope: Storylines, Bosses, Atlas, Ascendancies",
         "order": 3,
         "sceneId": "scene-3",
+        "scriptSectionIds": [
+          "context"
+        ],
         "sourceRefs": [
           {
             "evidenceRef": "sources/content/local-shell-9.md",
@@ -427,11 +436,14 @@
       },
       {
         "endSeconds": 121,
-        "narration": "The new league is Runes of Aldur. Players choose rune combinations at Ezomyte Remnants, shape the reward, and then fight enemies empowered by those same choices.",
+        "narration": "The sources put the reveal on May seventh, twenty twenty-six, followed by launch on May twenty-ninth. The update's new league is Runes of Aldur.",
         "notes": "Corresponds to script section: timeline.",
         "onScreenText": "Runes of Aldur: Craft, Then Survive",
         "order": 4,
         "sceneId": "scene-4",
+        "scriptSectionIds": [
+          "timeline"
+        ],
         "sourceRefs": [
           {
             "evidenceRef": "sources/content/local-shell-9.md",
@@ -449,11 +461,14 @@
       },
       {
         "endSeconds": 151,
-        "narration": "Verisium and Runic Ward add a new defensive and skill layer. Sources describe Runic Ward as an extra buffer, and Kalguuran skills can spend it instead of mana.",
+        "narration": "Players meet Farrow, interact with Ezomyte Remnants, choose runes that shape rewards, and then fight undead empowered by those choices.",
         "notes": "Corresponds to script section: timeline.",
         "onScreenText": "Runic Ward: A New Resource Layer",
         "order": 5,
         "sceneId": "scene-5",
+        "scriptSectionIds": [
+          "timeline"
+        ],
         "sourceRefs": [
           {
             "evidenceRef": "sources/content/local-shell-9.md",
@@ -471,11 +486,14 @@
       },
       {
         "endSeconds": 186,
-        "narration": "The endgame change starts with structure. After early Atlas progression, sources describe a Precursor Fortress rising on the Atlas, with objectives, bosses, and passive points tied to exploration.",
+        "narration": "Verisium and Runic Ward sit at the center of the new crafting and combat layer: armour can gain Runic Ward, and new Kalguuran skills can spend Runic Ward instead of mana.",
         "notes": "Corresponds to script section: timeline.",
         "onScreenText": "Atlas Progression Becomes a Route",
         "order": 6,
         "sceneId": "scene-6",
+        "scriptSectionIds": [
+          "timeline"
+        ],
         "sourceRefs": [
           {
             "evidenceRef": "sources/content/local-shell-9.md",
@@ -493,11 +511,14 @@
       },
       {
         "endSeconds": 219,
-        "narration": "Familiar mechanics are not just returning. Delirium, Breach, Ritual, Expedition, and Abyss are described as getting questlines, progression systems, bosses, or new crafting rewards.",
+        "narration": "In the endgame, early Atlas progression leads to a Precursor Fortress, while familiar systems such as Delirium, Breach, Ritual, Expedition, and Abyss get more explicit questlines, bosses, progression trees, or crafting systems.",
         "notes": "Corresponds to script section: timeline.",
         "onScreenText": "Old Mechanics, New Questlines",
         "order": 7,
         "sceneId": "scene-7",
+        "scriptSectionIds": [
+          "timeline"
+        ],
         "sourceRefs": [
           {
             "evidenceRef": "sources/content/local-shell-12.md",
@@ -515,11 +536,14 @@
       },
       {
         "endSeconds": 249,
-        "narration": "Masters of the Atlas add another layer of endgame choice. The sources describe Doryani, Hilda, and Jado as map modifiers with progression trees and swappable bonuses.",
+        "narration": "For players, the concrete stake is direction and build agency. The captured sources say first-time boss access is less tied to random key drops, Atlas points come from clearer progression, and Masters of the Atlas let players customize maps before running them.",
         "notes": "Corresponds to script section: why_it_matters.",
         "onScreenText": "Masters of the Atlas",
         "order": 8,
         "sceneId": "scene-8",
+        "scriptSectionIds": [
+          "why_it_matters"
+        ],
         "sourceRefs": [
           {
             "evidenceRef": "sources/content/local-shell-9.md",
@@ -537,11 +561,14 @@
       },
       {
         "endSeconds": 282,
-        "narration": "For characters, the update adds Spirit Walker for Huntress and Martial Artist for Monk. One leans into animal spirits and beast taming; the other into illusions, bells, tattoos, and unarmed combat.",
+        "narration": "On the build side, Runic Ward skills have no traditional class or weapon requirements, while Spirit Walker and Martial Artist add new identities for Huntress and Monk. That means the update is trying to solve two problems at once: where to go in the endgame, and how many new ways there are to build a character once you get there.",
         "notes": "Corresponds to script section: why_it_matters.",
         "onScreenText": "New Ascendancies: Spirit Walker and Martial Artist",
         "order": 9,
         "sceneId": "scene-9",
+        "scriptSectionIds": [
+          "why_it_matters"
+        ],
         "sourceRefs": [
           {
             "evidenceRef": "sources/content/local-shell-9.md",
@@ -559,11 +586,14 @@
       },
       {
         "endSeconds": 315,
-        "narration": "There is a sourcing caveat. Broad claims are well aligned, but exact mechanical details mostly come from guide and wiki coverage unless the official page or patch notes are captured locally.",
+        "narration": "There is one important caveat. The strongest local evidence is a press-release-style source, and several supporting details come from Maxroll, wiki, CBR, and guide-style pages. Those sources agree on the broad shape of the update, but the more granular claims, like exact node counts, specific item behavior, or late-game boss routes, should be treated as guide coverage rather than direct official sourcing unless the official page or patch notes are captured. Also, one captured guide page contains obvious boosting-shop and affiliate modules; those commercial sections should not influence the edit.",
         "notes": "Corresponds to script section: competing_interpretations.",
         "onScreenText": "Caveat: Capture Official Sources Before Lock",
         "order": 10,
         "sceneId": "scene-10",
+        "scriptSectionIds": [
+          "competing_interpretations"
+        ],
         "sourceRefs": [
           {
             "evidenceRef": "sources/content/local-shell-12.md",
@@ -576,11 +606,14 @@
       },
       {
         "endSeconds": 352,
-        "narration": "So the responsible framing is this: Return of the Ancients is a major endgame overhaul, built around directed Atlas progression, Runes of Aldur crafting, reworked league mechanics, and two new Ascendancies.",
+        "narration": "Based on the usable local sources, Return of the Ancients can be presented responsibly as a major early-access endgame overhaul for Path of Exile 2, not merely a seasonal content drop. The safe conclusion is that it adds the Runes of Aldur league, introduces new crafting and Runic Ward systems, restructures Atlas progression around questlines and the Fortress, reworks several league mechanics, and adds the Spirit Walker and Martial Artist Ascendancies.",
         "notes": "Corresponds to script section: grounded_conclusion.",
         "onScreenText": "Responsible Takeaway",
         "order": 11,
         "sceneId": "scene-11",
+        "scriptSectionIds": [
+          "grounded_conclusion"
+        ],
         "sourceRefs": [
           {
             "evidenceRef": "sources/content/local-shell-9.md",
@@ -593,11 +626,14 @@
       },
       {
         "endSeconds": 372,
-        "narration": "The final edit should stay strongest on the repeated, source-backed points, and treat exact numbers and late-game routes as items for official-source review.",
+        "narration": "The final video should keep its confidence strongest on those repeated, well-supported points, while flagging exact mechanical numbers for official-source review.",
         "notes": "Corresponds to script section: grounded_conclusion.",
         "onScreenText": "Next Review: Official Source Capture",
         "order": 12,
         "sceneId": "scene-12",
+        "scriptSectionIds": [
+          "grounded_conclusion"
+        ],
         "sourceRefs": [
           {
             "evidenceRef": "sources/content/local-shell-9.md",
@@ -610,23 +646,31 @@
       }
     ]
   },
-  "updatedAt": "2026-07-10T06:56:02.717Z",
+  "updatedAt": "2026-07-13T08:30:00.000Z",
   "version": {
     "active": true,
     "artifactRef": "artifacts/research-script-storyboard/active.json",
-    "createdAt": "2026-07-10T06:56:02.717Z",
-    "hash": "sha256:964ab570e9b01767a0e94e0f828a786a6fde0b20cf4916c25bb5790d36b31560",
-    "updatedAt": "2026-07-10T06:56:02.717Z",
-    "version": 2
+    "createdAt": "2026-07-13T08:30:00.000Z",
+    "hash": "sha256:1fa9bc191927e563995bf6246f48ad56202ed7ac4a2ce491ada59d75577717d1",
+    "updatedAt": "2026-07-13T08:30:00.000Z",
+    "version": 3
   },
   "versionHistory": [
     {
-      "active": true,
+      "active": false,
       "artifactRef": "artifacts/research-script-storyboard/active.json",
       "createdAt": "2026-07-10T06:56:02.717Z",
       "hash": "sha256:964ab570e9b01767a0e94e0f828a786a6fde0b20cf4916c25bb5790d36b31560",
       "updatedAt": "2026-07-10T06:56:02.717Z",
       "version": 2
+    },
+    {
+      "active": true,
+      "artifactRef": "artifacts/research-script-storyboard/active.json",
+      "createdAt": "2026-07-13T08:30:00.000Z",
+      "hash": "sha256:1fa9bc191927e563995bf6246f48ad56202ed7ac4a2ce491ada59d75577717d1",
+      "updatedAt": "2026-07-13T08:30:00.000Z",
+      "version": 3
     }
   ]
 }

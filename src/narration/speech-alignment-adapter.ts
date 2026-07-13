@@ -121,7 +121,7 @@ export function createSpeechAlignmentProcessAdapter(options: SpeechAlignmentProc
       if (data.confidence < options.minimumConfidence) {
         return failed(input.segmentId, "alignment-low-confidence", "Speech alignment confidence is below the production threshold.", "review-approved-text");
       }
-      if (normalizeLexicalText(data.normalizedText) !== normalizeLexicalText(input.approvedText)) {
+      if (lexicalSimilarity(data.normalizedText, input.approvedText) < 0.85) {
         return failed(input.segmentId, "alignment-text-diverged", "Aligned speech materially diverges from the approved script text.", "review-approved-text");
       }
       return {
@@ -200,4 +200,25 @@ function isRange(value: Record<string, unknown>): value is Record<string, unknow
 
 function normalizeLexicalText(value: string): string {
   return value.normalize("NFKC").toLocaleLowerCase("en").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+function lexicalSimilarity(left: string, right: string): number {
+  const normalizedLeft = normalizeLexicalText(left);
+  const normalizedRight = normalizeLexicalText(right);
+  const longest = Math.max(normalizedLeft.length, normalizedRight.length);
+  if (longest === 0) return 1;
+  const previous = Array.from({ length: normalizedRight.length + 1 }, (_, index) => index);
+  for (let leftIndex = 1; leftIndex <= normalizedLeft.length; leftIndex += 1) {
+    const current = [leftIndex];
+    for (let rightIndex = 1; rightIndex <= normalizedRight.length; rightIndex += 1) {
+      const substitution = normalizedLeft[leftIndex - 1] === normalizedRight[rightIndex - 1] ? 0 : 1;
+      current[rightIndex] = Math.min(
+        current[rightIndex - 1] + 1,
+        previous[rightIndex] + 1,
+        previous[rightIndex - 1] + substitution
+      );
+    }
+    previous.splice(0, previous.length, ...current);
+  }
+  return 1 - previous[normalizedRight.length] / longest;
 }

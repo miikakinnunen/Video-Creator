@@ -15,7 +15,10 @@ import {
   placeholderStageIds,
   shellStageIds,
   type ShellNarrationReadinessDto,
+  type ShellNarrationActionOutcomeDto,
+  type ShellNarrationMutationResponseDto,
   type ShellNarrationSegmentPreviewDto,
+  type ShellNarrationStageDto,
   type ShellDashboardDto,
   type ShellEditableFieldDto,
   type ShellInvalidProjectDto,
@@ -1127,6 +1130,12 @@ function NarrationTab({
   const preview = readNarrationPreview(stageData);
   const [readiness, setReadiness] = useState<ShellNarrationReadinessDto | undefined>();
   const [actionIssues, setActionIssues] = useState<readonly ValidationIssueView[]>([]);
+  const [stage, setStage] = useState<ShellNarrationStageDto | undefined>(preview.stage);
+  const [outcome, setOutcome] = useState<ShellNarrationActionOutcomeDto | undefined>();
+
+  useEffect(() => {
+    setStage(preview.stage);
+  }, [stageData]);
 
   if (preview.status === "blocked") {
     return (
@@ -1137,11 +1146,14 @@ function NarrationTab({
         {actionIssues.map((issue) => (
           <p key={`action-${issue.code}-${issue.message}`}>{issue.message}</p>
         ))}
+        <NarrationStageSummary stage={stage} outcome={outcome} />
         <NarrationActions
           disabled={actionDisabled}
+          nextAction={stage?.recommendedNextAction}
           onGenerate={() => void runNarrationAction(() => apiClient.generateNarration(projectId))}
           onTiming={() => void runNarrationAction(() => apiClient.generateSubtitleTiming(projectId))}
           onExport={() => void runNarrationAction(() => apiClient.exportSubtitles(projectId))}
+          onTimeline={() => void runNarrationAction(() => apiClient.generateProductionTimeline(projectId))}
           onReadiness={() => void refreshReadiness()}
         />
         <NarrationReadiness readiness={readiness} />
@@ -1157,11 +1169,14 @@ function NarrationTab({
       {actionIssues.map((issue) => (
         <p key={`action-${issue.code}-${issue.message}`}>{issue.message}</p>
       ))}
+      <NarrationStageSummary stage={stage} outcome={outcome} />
       <NarrationActions
         disabled={actionDisabled}
+        nextAction={stage?.recommendedNextAction}
         onGenerate={() => void runNarrationAction(() => apiClient.generateNarration(projectId))}
         onTiming={() => void runNarrationAction(() => apiClient.generateSubtitleTiming(projectId))}
         onExport={() => void runNarrationAction(() => apiClient.exportSubtitles(projectId))}
+        onTimeline={() => void runNarrationAction(() => apiClient.generateProductionTimeline(projectId))}
         onReadiness={() => void refreshReadiness()}
       />
       {preview.segments.map((segment) => (
@@ -1170,6 +1185,7 @@ function NarrationTab({
           <p>{segment.textPreview}</p>
           <p>{segment.status}</p>
           {segment.providerId === undefined ? null : <p>{segment.providerId}</p>}
+          {segment.durationSeconds === undefined ? null : <p>Measured duration: {segment.durationSeconds} seconds</p>}
           {segment.issues?.map((issue) => <p key={`${segment.segmentId}-${issue.code}`}>{issue.message}</p>)}
           {segment.warnings.map((warning) => (
             <p key={`${segment.segmentId}-${warning.code}-${warning.message}`}>{warning.message}</p>
@@ -1191,7 +1207,15 @@ function NarrationTab({
     onActionStart();
     try {
       setActionIssues([]);
-      await action();
+      const result = await action();
+      if (isNarrationMutationResponse(result)) {
+        setStage(result.stage);
+        if (result.status === "succeeded") {
+          setOutcome(result.outcome);
+        } else {
+          setActionIssues(result.issues);
+        }
+      }
       onActionComplete();
     } catch (error) {
       const issues = readNarrationIssuesFromError(error);
@@ -1217,29 +1241,94 @@ function NarrationTab({
 
 interface NarrationActionsProps {
   readonly disabled: boolean;
+  readonly nextAction?: ShellNarrationStageDto["recommendedNextAction"];
   readonly onGenerate: () => void;
   readonly onTiming: () => void;
   readonly onExport: () => void;
+  readonly onTimeline: () => void;
   readonly onReadiness: () => void;
 }
 
-function NarrationActions({ disabled, onGenerate, onTiming, onExport, onReadiness }: NarrationActionsProps): ReactElement {
+function NarrationActions({ disabled, nextAction, onGenerate, onTiming, onExport, onTimeline, onReadiness }: NarrationActionsProps): ReactElement {
   return (
     <div>
-      <button type="button" disabled={disabled} onClick={onGenerate}>
+      <button type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "generate-audio")} onClick={onGenerate}>
         Generate narration
       </button>
-      <button type="button" disabled={disabled} onClick={onTiming}>
+      <button type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "generate-timing")} onClick={onTiming}>
         Generate subtitle timing
       </button>
-      <button type="button" disabled={disabled} onClick={onExport}>
+      <button type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "export-subtitles")} onClick={onExport}>
         Export subtitles
+      </button>
+      <button type="button" disabled={disabled || nextAction !== "generate-timeline"} onClick={onTimeline}>
+        Generate production timeline
       </button>
       <button type="button" disabled={disabled} onClick={onReadiness}>
         Refresh readiness
       </button>
     </div>
   );
+}
+
+function NarrationStageSummary({
+  stage,
+  outcome
+}: {
+  readonly stage?: ShellNarrationStageDto;
+  readonly outcome?: ShellNarrationActionOutcomeDto;
+}): ReactElement | null {
+  if (stage === undefined) return null;
+  const success = outcome ?? (stage.lastSuccess === undefined
+    ? undefined
+    : { ...stage.lastSuccess, status: "succeeded" as const, changedSegmentIds: [], invalidated: stage.invalidations });
+  const invalidations = outcome?.invalidated ?? stage.invalidations;
+  return (
+    <section aria-label="Narration workflow status">
+      <p>Next action: {formatNarrationNextAction(stage.recommendedNextAction)}</p>
+      {success === undefined ? null : <p>{formatNarrationAction(success.action)} succeeded at {success.completedAt}.</p>}
+      {stage.segments.some((segment) => segment.audioValidity === "legacy")
+        ? <p>Legacy narration is non-renderable; regenerate production audio.</p>
+        : null}
+      {invalidations.map((artifact) => (
+        <p key={`${artifact.kind}-${artifact.invalidatedAt ?? "current"}`}>
+          {formatNarrationArtifactKind(artifact.kind)} invalidated{artifact.reason === undefined ? "." : `: ${artifact.reason}`}
+        </p>
+      ))}
+      {stage.issues.map((issue) => <p key={`${issue.code}-${issue.message}`}>{issue.message}</p>)}
+      {stage.warnings.map((warning) => <p key={`${warning.code}-${warning.message}`}>{warning.message}</p>)}
+    </section>
+  );
+}
+
+function formatNarrationNextAction(action: ShellNarrationStageDto["recommendedNextAction"]): string {
+  return ({
+    "generate-audio": "Generate narration audio",
+    "generate-timing": "Generate speech timing",
+    "export-subtitles": "Export subtitles",
+    "generate-timeline": "Generate production timeline",
+    "ready-for-render": "Ready for render"
+  } as const)[action];
+}
+
+function formatNarrationAction(action: ShellNarrationActionOutcomeDto["action"]): string {
+  return ({
+    "generate-audio": "Generate audio",
+    "regenerate-segment": "Regenerate segment",
+    "generate-timing": "Generate timing",
+    "export-subtitles": "Export subtitles",
+    "generate-timeline": "Generate timeline"
+  } as const)[action];
+}
+
+function formatNarrationArtifactKind(kind: ShellNarrationStageDto["artifacts"][number]["kind"]): string {
+  return ({
+    "speech-timing": "Speech timing",
+    "rich-captions": "Rich captions",
+    "subtitle-srt": "Subtitle SRT",
+    "subtitle-vtt": "Subtitle VTT",
+    "production-timeline": "Production timeline"
+  } as const)[kind];
 }
 
 interface NarrationReadinessProps {
@@ -1269,10 +1358,12 @@ type NarrationPreviewView =
       readonly status: "ready";
       readonly segments: readonly ShellNarrationSegmentPreviewDto[];
       readonly warnings: readonly ValidationIssueView[];
+      readonly stage?: ShellNarrationStageDto;
     }
   | {
       readonly status: "blocked";
       readonly issues: readonly ValidationIssueView[];
+      readonly stage?: ShellNarrationStageDto;
     };
 
 function readNarrationPreview(value: unknown): NarrationPreviewView {
@@ -1283,22 +1374,31 @@ function readNarrationPreview(value: unknown): NarrationPreviewView {
     };
   }
   if (value.status === "ready" && Array.isArray(value.segments)) {
+    const stage = isRecord(value.stage) ? value.stage as unknown as ShellNarrationStageDto : undefined;
     return {
       status: "ready",
-      segments: value.segments.filter(isNarrationSegmentPreview),
-      warnings: Array.isArray(value.warnings) ? value.warnings.filter(isValidationIssueView) : []
+      segments: stage?.segments ?? value.segments.filter(isNarrationSegmentPreview),
+      warnings: Array.isArray(value.warnings) ? value.warnings.filter(isValidationIssueView) : [],
+      ...(stage === undefined ? {} : { stage })
     };
   }
   if (value.status === "blocked" && Array.isArray(value.issues)) {
     return {
       status: "blocked",
-      issues: value.issues.filter(isValidationIssueView)
+      issues: value.issues.filter(isValidationIssueView),
+      ...(isRecord(value.stage) ? { stage: value.stage as unknown as ShellNarrationStageDto } : {})
     };
   }
   return {
     status: "blocked",
     issues: []
   };
+}
+
+function isNarrationMutationResponse(value: unknown): value is ShellNarrationMutationResponseDto {
+  if (!isRecord(value) || !isRecord(value.stage)) return false;
+  if (value.status === "blocked") return Array.isArray(value.issues) && value.issues.every(isValidationIssueView);
+  return value.status === "succeeded" && isRecord(value.outcome) && value.outcome.status === "succeeded";
 }
 
 function isNarrationSegmentPreview(value: unknown): value is ShellNarrationSegmentPreviewDto {

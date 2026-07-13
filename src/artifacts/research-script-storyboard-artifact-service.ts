@@ -1071,7 +1071,7 @@ function artifactForApprovalStage(
   return artifactSet.storyboard;
 }
 
-function hashApprovalStageArtifact(artifactSet: ResearchScriptStoryboardArtifactSet, stage: ArtifactApprovalStage): string {
+export function hashApprovalStageArtifact(artifactSet: ResearchScriptStoryboardArtifactSet, stage: ArtifactApprovalStage): string {
   return hashText(JSON.stringify(stripApprovalHashTransientFields(artifactForApprovalStage(artifactSet, stage))));
 }
 

@@ -4,7 +4,7 @@
  * artifact registration, and readiness reads, but it does not own approval
  * workflow state, script artifact persistence, or provider selection storage.
  */
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 import type { ApprovalRecord } from "../approvals/index.js";
@@ -13,8 +13,11 @@ import type { ProviderId } from "../providers/provider-registry.js";
 import type { WorkspaceService } from "../workspace/workspace-service.js";
 import type { ShellNarrationStageDto } from "../shared/shell-contracts.js";
 import { composeNarrationStage } from "./narration-stage.js";
+import { formatCaptionCues, type CaptionFormatterOptions } from "./caption-formatter.js";
 import { createMockTtsProvider, type TtsProviderAdapter, type TtsProviderSegmentResult } from "./mock-tts-provider.js";
 import { hashNarrationState, serializeNarrationState, validateNarrationState } from "./narration-state.js";
+import type { ProductionSpeechTimingService, ProductionSpeechTimingIssue } from "./production-speech-timing-service.js";
+import { generateSubtitleExportBundle } from "./subtitle-export-bundle.js";
 import { generateSubtitleCues, serializeSrt, serializeVtt } from "./subtitle-export.js";
 import type {
   NarrationReadinessResult,
@@ -24,6 +27,7 @@ import type {
   NarrationStateFile,
   NarrationValidationIssue,
   NarrationWarning,
+  FormattedCaptionCue,
   SubtitleCue,
   SubtitleExportRecord
 } from "./index.js";
@@ -44,6 +48,12 @@ export const narrationSrtExportPath = "artifacts/narration/subtitles.srt";
 
 /** Project-relative path for VTT subtitle exports. */
 export const narrationVttExportPath = "artifacts/narration/subtitles.vtt";
+
+/** Project-relative path for current production speech timing. */
+export const narrationSpeechTimingPath = "artifacts/narration/speech-timing.json";
+
+/** Project-relative path for rich formatted caption cues. */
+export const narrationRichCaptionPath = "artifacts/narration/subtitles.json";
 
 /** Project-relative directory for previous valid narration state versions. */
 export const narrationVersionsDirectory = "artifacts/narration/versions";
@@ -113,6 +123,12 @@ export interface NarrationSubtitleServiceDependencies {
   readonly providerSelection: NarrationProviderSelection;
   /** Provider adapter factory for selected TTS provider IDs. */
   readonly providerFactory: NarrationProviderFactory;
+  /** Optional production alignment/timing orchestration used by real startup. */
+  readonly productionTiming?: ProductionSpeechTimingService;
+  /** Explicit caption readability limits paired with production timing. */
+  readonly captionFormatterOptions?: CaptionFormatterOptions;
+  /** Optional canonical timeline readiness used by the unified stage model. */
+  readonly timelineReadiness?: { readiness(input: NarrationProjectInput): Promise<{ readonly status: string }> };
 }
 
 /** Input used by narration operations that target one project. */
@@ -362,7 +378,11 @@ async function readStage(
   dependencies: NarrationSubtitleServiceDependencies,
   input: NarrationProjectInput
 ): Promise<ShellNarrationStageDto> {
-  const [preview, readiness] = await Promise.all([readPreview(dependencies, input), readReadiness(dependencies, input)]);
+  const [preview, readiness, timelineReadiness] = await Promise.all([
+    readPreview(dependencies, input),
+    readReadiness(dependencies, input),
+    dependencies.timelineReadiness?.readiness(input)
+  ]);
   const workspace = await ensureNarrationWorkspace(dependencies, input, false);
   const state = workspace.status === "ready" ? await readActiveState(workspace.projectPath) : undefined;
   const segments = preview.status === "ready"
@@ -386,7 +406,7 @@ async function readStage(
       const record = exports.find((candidate) => candidate.format === format);
       return { kind: `subtitle-${format}` as const, current: record !== undefined, ...(record === undefined ? {} : { artifactRef: record.artifactRef }) };
     }),
-    { kind: "production-timeline" as const, current: false }
+    { kind: "production-timeline" as const, current: timelineReadiness?.status === "ready" }
   ];
   return composeNarrationStage({
     projectId: input.projectId,
@@ -625,6 +645,61 @@ async function generateSubtitleTiming(
     };
   }
 
+  if (dependencies.productionTiming !== undefined) {
+    const generated = await dependencies.productionTiming.generate(input);
+    if (generated.status === "blocked") {
+      return { status: "blocked", issues: generated.issues.map(productionTimingIssueToNarrationIssue) };
+    }
+    const formatted = formatCaptionCues(
+      generated.timing.segments,
+      dependencies.captionFormatterOptions ?? defaultCaptionFormatterOptions
+    );
+    if (formatted.status === "failed") {
+      return {
+        status: "blocked",
+        issues: formatted.issues.map((issue) => ({
+          code: "malformed-field" as const,
+          segmentId: issue.segmentId,
+          message: issue.message
+        }))
+      };
+    }
+    const globalCues = globalizeFormattedCues(formatted.cues, generated.timing.segments);
+    await writeFile(
+      join(workspace.projectPath, narrationRichCaptionPath),
+      `${JSON.stringify({ schemaVersion: 1, cues: globalCues }, null, 2)}\n`,
+      "utf8"
+    );
+    const cues: SubtitleCue[] = globalCues.map(({ cueId, segmentId, index, startSeconds, endSeconds, text }) => ({
+      cueId,
+      segmentId,
+      index,
+      startSeconds,
+      endSeconds,
+      text
+    }));
+    const updated = buildStateFromExisting(dependencies, state, { cues, exports: [] });
+    const persisted = await persistStateAndManifest(dependencies, workspace.projectPath, updated, state);
+    if (persisted.status === "blocked") return persisted;
+    if (dependencies.workspace.registerArtifact !== undefined) {
+      await dependencies.workspace.registerArtifact({
+        projectId: input.projectId,
+        stageId: narrationStageId,
+        artifactId: "narration-speech-timing",
+        path: narrationSpeechTimingPath,
+        type: "speech-timing"
+      });
+      await dependencies.workspace.registerArtifact({
+        projectId: input.projectId,
+        stageId: narrationStageId,
+        artifactId: "narration-subtitles-rich",
+        path: narrationRichCaptionPath,
+        type: "subtitle-rich-json"
+      });
+    }
+    return { status: "generated", cues };
+  }
+
   const cues = generateSubtitleCues(state.segments);
   const updated = buildStateFromExisting(dependencies, state, {
     cues,
@@ -664,8 +739,27 @@ async function exportSubtitles(
     };
   }
 
-  await writeFile(join(workspace.projectPath, narrationSrtExportPath), serializeSrt(state.cues), "utf8");
-  await writeFile(join(workspace.projectPath, narrationVttExportPath), serializeVtt(state.cues), "utf8");
+  let srt = serializeSrt(state.cues);
+  let vtt = serializeVtt(state.cues);
+  if (dependencies.productionTiming !== undefined) {
+    const rich = JSON.parse(await readFile(join(workspace.projectPath, narrationRichCaptionPath), "utf8")) as {
+      cues: readonly FormattedCaptionCue[];
+    };
+    const bundle = generateSubtitleExportBundle(rich.cues, {
+      totalAudioDurationSeconds: state.segments.reduce((sum, segment) => sum + (segment.durationSeconds ?? 0), 0)
+    });
+    if (bundle.status === "failed") {
+      return {
+        status: "blocked",
+        issues: bundle.issues.map((issue) => ({ code: "malformed-field" as const, message: issue.message }))
+      };
+    }
+    srt = bundle.srt;
+    vtt = bundle.vtt;
+    await writeFile(join(workspace.projectPath, narrationRichCaptionPath), bundle.richJson, "utf8");
+  }
+  await writeFile(join(workspace.projectPath, narrationSrtExportPath), srt, "utf8");
+  await writeFile(join(workspace.projectPath, narrationVttExportPath), vtt, "utf8");
   const exports: readonly SubtitleExportRecord[] = [
     {
       format: "srt",
@@ -998,6 +1092,12 @@ async function persistAudioMetadataIfMissing(
     timingQuality: result.timingQuality
   };
   await mkdir(dirname(absolutePath), { recursive: true });
+  try {
+    await access(absolutePath);
+    return;
+  } catch {
+    // Providers that return metadata-only results rely on this fallback file.
+  }
   await writeFile(absolutePath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
 }
 
@@ -1151,6 +1251,53 @@ function metadataOnlyIssues(segments: readonly NarrationSegmentState[]): readonl
       }
     ];
   });
+}
+
+const defaultCaptionFormatterOptions: CaptionFormatterOptions = {
+  maxCharactersPerLine: 42,
+  maxLines: 2,
+  maxCharactersPerSecond: 24,
+  minimumCueDurationSeconds: 0.4,
+  maximumCueDurationSeconds: 7,
+  safeGapSeconds: 0.04
+};
+
+function globalizeFormattedCues(
+  cues: readonly FormattedCaptionCue[],
+  segments: readonly { readonly segmentId: string; readonly durationSeconds: number }[]
+): readonly FormattedCaptionCue[] {
+  const offsets = new Map<string, number>();
+  let cursor = 0;
+  for (const segment of segments) {
+    offsets.set(segment.segmentId, cursor);
+    cursor += segment.durationSeconds;
+  }
+  return cues.map((cue) => {
+    const offset = offsets.get(cue.segmentId) ?? 0;
+    return {
+      ...cue,
+      startSeconds: Number((cue.startSeconds + offset).toFixed(3)),
+      endSeconds: Number((cue.endSeconds + offset).toFixed(3))
+    };
+  });
+}
+
+function productionTimingIssueToNarrationIssue(issue: ProductionSpeechTimingIssue): NarrationValidationIssue {
+  const supportedCode = [
+    "missing-audio",
+    "mock-audio-not-renderable",
+    "legacy-metadata-audio",
+    "missing-timing",
+    "unsupported-schema-version",
+    "malformed-field"
+  ].includes(issue.code)
+    ? issue.code as NarrationValidationIssue["code"]
+    : "malformed-field";
+  return {
+    code: supportedCode,
+    ...(issue.segmentId === undefined ? {} : { segmentId: issue.segmentId }),
+    message: issue.message
+  };
 }
 
 function isNodeError(error: unknown): error is NodeJS.ErrnoException {

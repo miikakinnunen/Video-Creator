@@ -24,6 +24,7 @@ import type {
   ShellGenerateNarrationResponseDto,
   ShellNarrationPreviewDto,
   ShellNarrationReadinessDto,
+  ShellNarrationMutationResponseDto,
   ShellNarrationRenderPreflightDto,
   ShellProjectListDto,
   ShellProviderSummaryDto,
@@ -135,6 +136,8 @@ export interface ShellApiClient {
   generateSubtitleTiming(projectId: string): Promise<ShellSubtitleTimingResponseDto>;
   /** Exports generated subtitle timing to subtitle files. */
   exportSubtitles(projectId: string): Promise<ShellSubtitleExportResponseDto>;
+  /** Generates the canonical production timeline from current narration-stage inputs. */
+  generateProductionTimeline(projectId: string): Promise<ShellNarrationMutationResponseDto>;
   /** Reads burned-in subtitle readiness. */
   readNarrationReadiness(projectId: string): Promise<ShellNarrationReadinessDto>;
   /** Reads narration/subtitle preflight state for future render. */
@@ -240,6 +243,8 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/timing`, { method: "POST" }),
     exportSubtitles: (projectId) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/export`, { method: "POST" }),
+    generateProductionTimeline: (projectId) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/timeline`, { method: "POST" }),
     readNarrationReadiness: (projectId) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/readiness`),
     readNarrationRenderPreflight: (projectId) =>

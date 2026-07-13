@@ -24,7 +24,7 @@ describe("speech alignment process adapter", () => {
             status: "completed",
             outputFile: "alignment.json",
             data: {
-              normalizedText: "Maps reward preparation.",
+              normalizedText: "Maps reward preparations.",
               confidence: 0.96,
               phrases: [
                 {

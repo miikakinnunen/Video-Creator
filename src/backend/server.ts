@@ -19,6 +19,7 @@ import type { AssetRightsRegistryService } from "../assets/asset-rights-registry
 import type { NarrationSubtitleService } from "../narration/narration-subtitle-service.js";
 import type { ProviderConfigurationService } from "../providers/provider-configuration-service.js";
 import type { StoryboardRendererService } from "../render/storyboard-renderer-service.js";
+import type { ProductionTimelineService } from "../timeline/production-timeline-service.js";
 import type { ProjectManifest } from "../schemas/manifest.js";
 import { reviewableArtifactStageIds } from "../shared/index.js";
 import type {
@@ -69,6 +70,8 @@ export interface LocalShellServerDependencies {
   readonly handoffs?: Partial<AgentSkillHandoffService>;
   /** Narration/subtitle service boundary for route-backed media preparation operations. */
   readonly narration?: Partial<NarrationSubtitleService>;
+  /** Production timeline boundary used by the narration-stage operator workflow. */
+  readonly timeline?: Pick<ProductionTimelineService, "generate">;
   /** Storyboard renderer service boundary for route-backed render and output operations. */
   readonly renderer?: Partial<StoryboardRendererService>;
   /** Supplies ISO timestamps for deterministic route tests and diagnostics. */
@@ -494,6 +497,23 @@ export function createLocalShellServer(
     return sendNarrationStageResult(dependencies, reply, request.params.projectId, "export-subtitles", await dependencies.narration.exportSubtitles({ projectId: request.params.projectId }));
   });
 
+  server.post<{ Params: { projectId: string } }>("/api/projects/:projectId/narration/timeline", async (request, reply) => {
+    if (dependencies.timeline === undefined) {
+      return reply.code(501).send({
+        status: "blocked",
+        issues: [{ code: "timeline-not-configured", message: "Production timeline generation is not configured for the local shell." }]
+      });
+    }
+
+    return sendNarrationStageResult(
+      dependencies,
+      reply,
+      request.params.projectId,
+      "generate-timeline",
+      await dependencies.timeline.generate({ projectId: request.params.projectId, nonSpeech: [] })
+    );
+  });
+
   server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/narration/readiness", async (request) => {
     if (dependencies.narration?.readReadiness === undefined) {
       return {
@@ -619,7 +639,7 @@ async function sendNarrationStageResult(
   dependencies: LocalShellServerDependencies,
   reply: { code(statusCode: number): { send(payload: unknown): unknown } },
   projectId: string,
-  action: "generate-audio" | "regenerate-segment" | "generate-timing" | "export-subtitles",
+  action: "generate-audio" | "regenerate-segment" | "generate-timing" | "export-subtitles" | "generate-timeline",
   result: { readonly status: string; readonly issues?: readonly unknown[] }
 ): Promise<unknown> {
   if (dependencies.narration?.readStage === undefined) {
@@ -629,7 +649,9 @@ async function sendNarrationStageResult(
   if (result.status === "blocked") {
     return reply.code(409).send({ status: "blocked", issues: result.issues ?? [], stage });
   }
-  const invalidatedKinds = action === "generate-timing"
+  const invalidatedKinds = action === "generate-timeline"
+    ? [] as const
+    : action === "generate-timing"
     ? ["subtitle-srt", "subtitle-vtt", "production-timeline"] as const
     : action === "generate-audio" || action === "regenerate-segment"
       ? ["speech-timing", "rich-captions", "subtitle-srt", "subtitle-vtt", "production-timeline"] as const

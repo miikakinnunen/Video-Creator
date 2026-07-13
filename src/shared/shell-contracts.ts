@@ -530,12 +530,16 @@ export type ShellNarrationPreviewDto =
       readonly segments: readonly ShellNarrationSegmentPreviewDto[];
       /** State-level non-blocking warnings. */
       readonly warnings: readonly ShellNarrationWarningDto[];
+      /** Unified workflow state supplied by the production narration route. */
+      readonly stage?: ShellNarrationStageDto;
     }
   | {
       /** Discriminant indicating preview is blocked before rows can be shown. */
       readonly status: "blocked";
       /** Recovery issues safe for operator display. */
       readonly issues: readonly ShellNarrationIssueDto[];
+      /** Unified workflow state supplied even when preview rows are blocked. */
+      readonly stage?: ShellNarrationStageDto;
     };
 
 /** Request body for single-segment narration generation and regeneration. */
@@ -545,7 +549,7 @@ export interface GenerateNarrationSegmentRequestBody {
 }
 
 /** Route response for full-project or single-segment narration generation. */
-export type ShellGenerateNarrationResponseDto = GenerateNarrationResult;
+export type ShellGenerateNarrationResponseDto = GenerateNarrationResult | ShellNarrationMutationResponseDto;
 
 /** Route response for subtitle timing generation. */
 export type ShellSubtitleTimingResponseDto =
@@ -560,7 +564,8 @@ export type ShellSubtitleTimingResponseDto =
       readonly status: "blocked";
       /** Recovery issues safe for operator display. */
       readonly issues: readonly ShellNarrationIssueDto[];
-    };
+    }
+  | ShellNarrationMutationResponseDto;
 
 /** Route response for subtitle export generation. */
 export type ShellSubtitleExportResponseDto =
@@ -575,7 +580,8 @@ export type ShellSubtitleExportResponseDto =
       readonly status: "blocked";
       /** Recovery issues safe for operator display. */
       readonly issues: readonly ShellNarrationIssueDto[];
-    };
+    }
+  | ShellNarrationMutationResponseDto;
 
 /** Route response for burned-in subtitle readiness reads. */
 export interface ShellNarrationReadinessDto {
@@ -589,6 +595,8 @@ export interface ShellNarrationReadinessDto {
   readonly audioArtifactRefs: readonly string[];
   /** Current subtitle export references available to future render stages. */
   readonly subtitleExportRefs: readonly string[];
+  /** Unified workflow state supplied by the production narration route. */
+  readonly stage?: ShellNarrationStageDto;
 }
 
 /** Route response for final-render narration/subtitle preflight reads. */

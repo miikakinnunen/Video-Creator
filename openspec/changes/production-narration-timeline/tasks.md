@@ -49,7 +49,7 @@ Verification:
 
 #### ICL-2: Production narration, timing, timeline, renderer-reader, routes, and UI must be reachable from local startup
 
-Status: In progress
+Status: Closed
 Project row: PIL-8
 Source: Runtime wiring audit
 Needed by: —
@@ -69,10 +69,14 @@ Verification:
 - Task 7.1 shared narration-stage discriminants compile; backend preview/mutation contract tests are meaningfully RED for tasks 7.2–7.3 because legacy routes omit stage/outcome payloads.
 - Task 7.2 pure narration-stage composition tests passed audio/timing/export/timeline next-action transitions, measured duration, invalidation, readiness, legacy recovery, and last-success metadata.
 - Task 7.3 real narration service/startup exposes `readStage`; preview/readiness and successful/blocked mutation routes return refreshed stage state and typed outcomes, with legacy fallback for deliberately partial test adapters.
+- Tasks 7.4–7.5 expose unified stage/outcome DTOs through the typed client and injected timeline route; component workflows passed forward progression, prerequisite gating, visible timestamps/invalidation, legacy guidance, and segment-regeneration rollback. Tasks 8.2–8.3 still own real timeline startup/sample reachability.
+- Task 8.2 real-route evidence: the default startup graph generated six sample segments through `POST /narration/generate` with real `kokoro-local` in 176.6 seconds; persisted provider/media provenance and all manifest-registered PCM WAVs passed FFprobe. The bounded real runtime spike remains opt-in in `scripts/narration_runtime_spike.py`, outside Vitest's default `tests/**/*.test.*` suite. Task 8.3 still owns alignment/export/timeline reachability.
+- Task 8.3 closure: startup injects real alignment/timing plus pure current-input readers, timeline persistence/registration, and timeline readiness; normal timing → export → timeline routes completed for the sample in 6.7 seconds. Focused reconciliation passed 10 files / 24 tests with 6 timing segments, 85 cues, 12 scene spans, and a ready 208.96-second canonical clock.
+- Final gate evidence: focused provider/artifact/narration/timeline/renderer/shell/UI verification passed 59 files / 197 tests; the full suite passed 139 files / 379 tests and `npm run build` passed. Operator setup/action/invalidation/recovery guidance is current in `REAMDE.md` and `docs/narration-runtime.md`.
 
 #### ICL-3: Active media registrations and stale state must agree across narration, workspace, timeline, and renderer
 
-Status: In progress
+Status: Closed
 Project row: PIL-9
 Source: Cross-capability invalidation audit
 Needed by: —
@@ -92,10 +96,13 @@ Verification:
 - Task 6.1 renderer tests passed canonical timeline clock/readiness consumption with affected input identities preserved in blocking diagnostics.
 - Task 6.2 preflight tests passed consistent canonical timeline blocking without regressing active subtitle/tool reporting.
 - Task 6.3 renderer planning tests passed canonical scene/cue span consumption and removed storyboard seconds/coarse narration readiness as independent authorities.
+- Tasks 7.4–7.5 frontend tests passed one stage/outcome authority across audio, timing, exports, timeline progression, and downstream rollback; sample/startup agreement remains pending.
+- Task 8.2 sample reconciliation evidence: narration state version 10 and the manifest agree on six active `.wav` artifacts; a production regression test proves provider-promoted media cannot be overwritten by metadata persistence, and FFprobe confirmed mono 24 kHz PCM with nonzero measured duration for every segment. Task 8.3 owns downstream timing/export/timeline agreement.
+- Task 8.3 closure: narration, timing, rich/SRT/VTT exports, manifest registrations, narration-stage readiness, renderer input, and timeline persistence agree on current identities. All 85 cues are covered exactly once, and final end/audio-plus-explicit-non-speech/timeline total agree at 208.96 seconds within 0.01 seconds.
 
 #### ICL-4: Video-script output must provide structured storyboard-to-script linkage
 
-Status: Open
+Status: Closed
 Project row: PIL-10
 Source: External artifact handoff audit
 Needed by: —
@@ -107,6 +114,8 @@ Verification:
 - Phase 3 producer-contract evidence: the canonical `video-script` skill and `REAMDE.md` specify schema 2 structured links; the documented import example parsed and passed the public `validateArtifactSet` boundary.
 - Phase 3 migration evidence: schema-1 candidates return actionable linkage/reapproval guidance, remain preserved in failed-attempt history, and corrected schema-2 imports emit a new storyboard approval identity.
 - Phase 3 gate revalidated the documented schema-2 import and canonical `video-script` structured-link guidance; task 8.1 remains the exact sample migration/approval owner.
+- Task 8.1 closure: the normal backend import route persisted the Path of Exile sample as schema/version 2/3 with complete stable `scriptSectionIds`, and the normal approval route recorded fresh storyboard-version-3 approval by `production-narration-timeline-migration`.
+- Closure verification: the focused sample/linkage/approval command passed 3 files / 12 tests; active and versioned artifacts are byte-identical and the approval is current for the migrated storyboard.
 
 #### ICL-5: Agent-authored render package consumption remains owned by the later render-package change
 
@@ -118,7 +127,7 @@ Required closure:
 - Consume the canonical production timeline, current narration/caption artifacts, and registered assets in a frozen versioned agent-authored HyperFrames package.
 - Preserve the current typed renderer/package-unavailable behavior until that change is implemented.
 Verification:
-- Existing renderer-unavailable shell smoke coverage; future render-package import/preflight integration test
+- `tests/08_local-frontend-backend-shell/server.test.ts` verifies HTTP 503 with typed `renderer-unavailable` payload when renderer/package dependencies are absent; the future change owns render-package import/preflight integration coverage.
 
 <!-- END-INTEGRATION-CLOSURE-LEDGER -->
 
@@ -343,13 +352,13 @@ Verification:
 **Resume instruction:** run `/opsx:apply production-narration-timeline`, treat this as an incomplete mid-phase resume, cross-check the listed public surfaces and focused checks, then begin task 7.4. Do not write the real Phase 4 handoff until tasks 7.4–8.5, the full test/build gate, mandatory sweep, and both ledger audits pass.
 <!-- END-APPLY-HANDOFF:PHASE-4-AFTER-7.3 -->
 
-- [ ] 7.4 Update the API client and React Narration/Subtitles tab to show action-specific success/timestamps, explicit invalidation, prerequisite-aware controls, legacy regeneration guidance, and the recommended next action.
-- [ ] 7.5 Add component/browser-workflow tests for generate audio → generate timing → export subtitles → generate timeline, plus segment regeneration and visible rollback to each required next action.
+- [x] 7.4 Update the API client and React Narration/Subtitles tab to show action-specific success/timestamps, explicit invalidation, prerequisite-aware controls, legacy regeneration guidance, and the recommended next action.
+- [x] 7.5 Add component/browser-workflow tests for generate audio → generate timing → export subtitles → generate timeline, plus segment regeneration and visible rollback to each required next action.
 
 ## 8. Sample Migration and End-to-End Verification
 
-- [ ] 8.1 Migrate the Path of Exile sample storyboard to structured script links through the normal artifact validation/edit path and record fresh approval metadata.
-- [ ] 8.2 Generate sample narration through the normal backend route, verify each registered WAV with FFprobe, and retain the optional real-Kokoro smoke test outside the default fake-driven suite.
-- [ ] 8.3 Generate timing, formatted exports, and the production timeline for the sample; assert final scene end, audio plus explicit non-speech duration, caption coverage, and timeline duration agree within the documented tolerance.
-- [ ] 8.4 Run focused provider, narration, artifact, timeline, renderer, backend, and frontend tests, then run `npm run build` and the full `npm test` suite.
-- [ ] 8.5 Update README/operator documentation with provider distinctions, setup verification, artifact locations, action sequence, invalidation semantics, legacy recovery, and the boundary to the later agent-render-package change.
+- [x] 8.1 Migrate the Path of Exile sample storyboard to structured script links through the normal artifact validation/edit path and record fresh approval metadata.
+- [x] 8.2 Generate sample narration through the normal backend route, verify each registered WAV with FFprobe, and retain the optional real-Kokoro smoke test outside the default fake-driven suite.
+- [x] 8.3 Generate timing, formatted exports, and the production timeline for the sample; assert final scene end, audio plus explicit non-speech duration, caption coverage, and timeline duration agree within the documented tolerance.
+- [x] 8.4 Run focused provider, narration, artifact, timeline, renderer, backend, and frontend tests, then run `npm run build` and the full `npm test` suite.
+- [x] 8.5 Update README/operator documentation with provider distinctions, setup verification, artifact locations, action sequence, invalidation semantics, legacy recovery, and the boundary to the later agent-render-package change.

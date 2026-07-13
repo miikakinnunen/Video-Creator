@@ -3,6 +3,9 @@
  * surface. These tests protect caller-visible state changes without reaching
  * into project-local narration file layout.
  */
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { createNarrationSubtitleService } from "../../src/narration/narration-subtitle-service.js";
@@ -178,6 +181,67 @@ describe("narration subtitle service generation", () => {
           ]
         }
       ]);
+    } finally {
+      await workspace.cleanup();
+    }
+  });
+
+  it("preserves playable media already promoted by a production provider", async () => {
+    const workspace = await createTempWorkspace();
+    try {
+      const workspaceService = createWorkspaceService({
+        workspaceRoot: workspace.rootPath,
+        idGenerator: () => "project-narration-promoted-media",
+        now: () => narrationFixtureNow
+      });
+      const project = await workspaceService.createProject({
+        source: { kind: "topic", value: "Narration promoted media" }
+      });
+      const service = createNarrationSubtitleService(
+        createDependencies({
+          workspace: workspaceService,
+          providerSelection: { loadTtsProviderId: async () => "kokoro-local" },
+          providerFactory: {
+            create: async () => ({
+              providerId: "kokoro-local",
+              generateSegment: async (input) => {
+                const audioArtifactRef = `artifacts/narration/audio/${input.segmentId}.wav`;
+                const audioPath = join(input.projectPath, audioArtifactRef);
+                await mkdir(dirname(audioPath), { recursive: true });
+                await writeFile(audioPath, "PLAYABLE-WAV-BYTES");
+                return {
+                  status: "generated" as const,
+                  providerId: "kokoro-local" as const,
+                  providerMetadata: { schemaVersion: 1 as const, id: "kokoro-local" as const },
+                  audioArtifactRef,
+                  durationSeconds: 1,
+                  timingQuality: "exact" as const,
+                  warnings: [],
+                  media: {
+                    kind: "verified-audio" as const,
+                    artifactRef: audioArtifactRef,
+                    container: "wav",
+                    codec: "pcm_s16le",
+                    sampleRate: 24_000,
+                    channels: 1,
+                    byteSize: 18,
+                    durationSeconds: 1
+                  }
+                };
+              }
+            })
+          }
+        })
+      );
+
+      const result = await service.generateNarration({ projectId: project.projectId });
+      const firstAudio = await readFile(
+        join(project.projectPath, "artifacts/narration/audio/script-hook.wav"),
+        "utf8"
+      );
+
+      expect(result.status).toBe("generated");
+      expect(firstAudio).toBe("PLAYABLE-WAV-BYTES");
     } finally {
       await workspace.cleanup();
     }

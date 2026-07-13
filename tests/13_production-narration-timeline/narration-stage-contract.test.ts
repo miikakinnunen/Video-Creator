@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createLocalShellServer } from "../../src/backend/server.js";
+import { createShellApiClient } from "../../src/frontend/api-client.js";
 import {
   narrationActionKinds,
   narrationRecommendedNextActions,
@@ -85,6 +86,29 @@ describe("unified narration-stage shell contract", () => {
         stage: expect.objectContaining({ recommendedNextAction: "export-subtitles" })
       })
     );
+  });
+
+  it("exposes timeline generation through the narration route and typed API client", async () => {
+    const generate = async () => ({ status: "generated" as const, timeline: {} as never });
+    const server = createLocalShellServer({
+      workspace: {} as never,
+      providerConfiguration: {} as never,
+      narration: { async readStage() { return stage("ready-for-render"); } },
+      timeline: { generate }
+    });
+    const fetch = async (input: string, init?: RequestInit) => {
+      const url = new URL(input);
+      const injected = await server.inject({ method: init?.method === "POST" ? "POST" : "GET", url: `${url.pathname}${url.search}` });
+      return new Response(injected.body, { status: injected.statusCode, headers: { "content-type": "application/json" } });
+    };
+
+    const result = await createShellApiClient({ baseUrl: "http://shell.test", fetch }).generateProductionTimeline("project-stage");
+
+    expect(result).toEqual(expect.objectContaining({
+      status: "succeeded",
+      outcome: expect.objectContaining({ action: "generate-timeline" }),
+      stage: expect.objectContaining({ recommendedNextAction: "ready-for-render" })
+    }));
   });
 });
 

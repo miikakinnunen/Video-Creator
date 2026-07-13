@@ -59,6 +59,14 @@ describe("Kokoro TTS provider adapter", () => {
               audioArtifactRef: "artifacts/narration/audio/script-hook.wav",
               durationSeconds: 2.4,
               timingQuality: "exact",
+              media: {
+                container: "wav",
+                codec: "pcm_s16le",
+                sampleRate: 24_000,
+                channels: 1,
+                byteSize: 115_244,
+                durationSeconds: 2.4
+              },
               warnings: []
             };
           }
@@ -96,9 +104,27 @@ describe("Kokoro TTS provider adapter", () => {
       expect(result).toMatchObject({
         status: "generated",
         providerId: "kokoro-local",
+        providerMetadata: {
+          schemaVersion: 1,
+          id: "kokoro-local",
+          version: "0.5.0",
+          model: "kokoro-v1.0.int8",
+          voice: "af_heart",
+          speed: 1
+        },
         audioArtifactRef: "artifacts/narration/audio/script-hook.wav",
         durationSeconds: 2.4,
-        timingQuality: "exact"
+        timingQuality: "exact",
+        media: {
+          kind: "verified-audio",
+          artifactRef: "artifacts/narration/audio/script-hook.wav",
+          container: "wav",
+          codec: "pcm_s16le",
+          sampleRate: 24_000,
+          channels: 1,
+          byteSize: 115_244,
+          durationSeconds: 2.4
+        }
       });
     } finally {
       await rm(temporaryRoot, { recursive: true, force: true });

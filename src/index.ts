@@ -132,6 +132,7 @@ export type {
   ProductionSpeechTimingServiceDependencies,
   ProductionSpeechTimingStore,
   ProductionTimingAudioHasher,
+  ProductionTimingAudioResolver,
   ProductionTimingNarrationReader
 } from "./narration/production-speech-timing-service.js";
 export { formatCaptionCues } from "./narration/caption-formatter.js";

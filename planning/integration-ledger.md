@@ -93,7 +93,7 @@ Verification:
 
 ## PIL-8: Production narration and timeline services must be reachable from local startup and operator surfaces
 
-Status: In progress
+Status: Closed
 Introduced by: production-narration-timeline
 Needed by: Normal backend routes, scriptable commands, renderer preflight, and Narration/Subtitles tab workflow
 Required closure:
@@ -112,10 +112,15 @@ Verification:
 - Task 7.1 contract evidence: shared narration-stage/action discriminants type-check; intentional backend RED records the route composition gap owned by tasks 7.2–7.3.
 - Task 7.2 composition evidence: the exported pure stage composer passed 7 transition/invalidation/readiness scenarios and the build; task 7.3 owns route refresh wiring.
 - Task 7.3 route/startup evidence: narration-stage contract, backend route, production provider startup tests (3 files / 15 tests) and `npm run build` passed; frontend and timeline runtime integration remain tasks 7.4–8.3.
+- Tasks 7.4–7.5 operator-boundary evidence: the typed client and injected `POST /narration/timeline` route return unified mutation outcomes; component workflows passed forward audio → timing → exports → timeline progression, prerequisite gating, visible timestamps/invalidation, legacy recovery, and regeneration rollback. Real timeline startup construction remains owned by tasks 8.2–8.3.
+- Task 8.2 real-route evidence: after explicit fresh script approval, `POST /api/projects/:projectId/narration/generate` completed through the default startup graph in 176.6 seconds with `kokoro-local`; six provider-promoted PCM WAVs retained portable Kokoro/media provenance and passed independent FFprobe verification. Task 8.3 still owns production alignment, exports, and timeline startup/sample reachability.
+- Task 8.3 closure: default startup now injects production alignment, timing storage, pure editorial/media/timing/caption readers, timeline persistence/registration, and canonical timeline readiness into narration-stage composition. Normal timing → export → timeline routes completed for the sample in 6.7 seconds.
+- Closure verification: `sample-production-timeline.test.ts` plus timing/alignment/formatter/export/input/persistence/command/stage tests passed 10 files / 24 tests; the sample has 6 timing segments, 85 synchronized cues, 12 scene spans, and a ready 208.96-second timeline. Setup/failure guidance remains in `docs/narration-runtime.md`, and the renderer/operator paths consume the same timeline authority.
+- Final gate evidence: the focused cross-capability suite passed 59 files / 197 tests, the full suite passed 139 files / 379 tests, and `npm run build` passed. `REAMDE.md` and `docs/narration-runtime.md` document the production action sequence and the pinned, verifier-consistent runtime configuration.
 
 ## PIL-9: Active media registrations and stale state must remain coherent across pipeline capabilities
 
-Status: In progress
+Status: Closed
 Introduced by: production-narration-timeline
 Needed by: Narration readiness, production timeline readiness, renderer preflight, and operator next-action state
 Required closure:
@@ -136,10 +141,14 @@ Verification:
 - Task 6.3 reconciliation evidence: renderer validation/planning no longer treats storyboard absolute seconds or coarse narration readiness as separate clock/readiness authorities.
 - Task 7.2 reconciliation evidence: one composer now derives operator next action and readiness from current segment media, timing, exports, and timeline state; route/sample reconciliation remains pending.
 - Task 7.3 reconciliation evidence: preview/readiness and mutations now share refreshed stage state through the real narration service; frontend/sample timeline agreement remains pending.
+- Tasks 7.4–7.5 frontend reconciliation evidence: the Narration/Subtitles tab now renders the returned stage/outcome authority directly, and component tests passed forward progression plus visible rollback to timing after segment regeneration. Sample/startup reconciliation remains pending in tasks 8.2–8.3.
+- Task 8.2 sample reconciliation evidence: narration state and manifest now agree on six active `.wav` registrations at narration version 10; each is mono 24 kHz PCM with nonzero independently measured duration. A focused regression prevents narration persistence from overwriting provider-promoted media, while task 8.3 still owns timing/export/timeline reconciliation.
+- Task 8.3 closure: active narration, speech timing, rich/SRT/VTT captions, timeline persistence, manifest registrations, narration-stage readiness, and renderer-facing canonical spans now share current identities. The sample timeline covers all 12 scenes and all 85 cues exactly once.
+- Closure verification: final scene end, timeline total, and 208.96 seconds of measured audio plus 0 seconds of explicit non-speech duration agree within 0.01 seconds; focused reconciliation passed 10 files / 24 tests and `git diff --check`.
 
 ## PIL-10: Video-script output must provide structured storyboard-to-script linkage
 
-Status: Open
+Status: Closed
 Introduced by: production-narration-timeline
 Needed by: Canonical production timeline generation from newly authored and migrated editorial bundles
 Required closure:
@@ -150,6 +159,8 @@ Verification:
 - Phase 3 producer-contract evidence: `/home/miika/project-skills/.claude/skills/video-script/SKILL.md` and `REAMDE.md` now specify schema 2 structured links; the documented import example parsed and passed the public `validateArtifactSet` boundary.
 - Phase 3 migration evidence: legacy schema-1 candidates return actionable linkage/reapproval guidance, remain preserved in failed-attempt history, and corrected schema-2 imports emit a new storyboard approval identity (`artifact-service-import.test.ts`).
 - Phase 3 gate: the documented schema-2 import example passed `validateArtifactSet`, the canonical `video-script` skill contains structured-link guidance with no stale schema-1/prose-link rule, and task 8.1 remains the exact sample migration/approval owner.
+- Task 8.1 closure: the Path of Exile sample was imported through `POST /api/projects/:projectId/artifacts/import` as schema/version 2/3 with all 12 scenes linked to stable script sections, then freshly approved through `POST /api/projects/:projectId/approvals` as storyboard version 3 by `production-narration-timeline-migration`.
+- Closure verification: `npm test -- tests/13_production-narration-timeline/sample-project-migration.test.ts tests/13_production-narration-timeline/storyboard-script-linkage.test.ts tests/13_production-narration-timeline/storyboard-migration.test.ts tests/07_approval-workflow/approval-artifact-integration.test.ts` passed 3 files / 12 tests; active and `versions/v3.json` are byte-identical, and the active approval is bound to storyboard version 3.
 
 ## PIL-11: Agent-authored render packages must consume the canonical production timeline
 
@@ -160,4 +171,4 @@ Required closure:
 - Consume the canonical timeline, current narration/caption artifacts, and registered assets in a frozen versioned HyperFrames render package.
 - Keep typed renderer/package-unavailable behavior and the documented manual boundary until that change is implemented.
 Verification:
-- Existing renderer-unavailable shell smoke coverage; future render-package import/preflight integration test
+- `tests/08_local-frontend-backend-shell/server.test.ts` verifies HTTP 503 with typed `renderer-unavailable` payload when renderer/package dependencies are absent; the future change owns render-package import/preflight integration coverage.

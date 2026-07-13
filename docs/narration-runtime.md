@@ -25,19 +25,22 @@ Install uv and FFmpeg/FFprobe, then create the pinned environment:
 uv sync --project runtime/narration
 ```
 
-Use `${XDG_CACHE_HOME:-~/.cache}/video-creator/narration` as the cache root.
-Create `kokoro-v1.0/` beneath it and download the release assets:
+Use `${XDG_CACHE_HOME:-$HOME/.cache}/video-creator/narration` as the cache root
+and download the release assets into the exact verified layout:
 
 ```bash
-wget -O kokoro-v1.0.int8.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx
-wget -O voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+cache_root="${XDG_CACHE_HOME:-$HOME/.cache}/video-creator/narration"
+mkdir -p "$cache_root/kokoro-v1.0"
+wget -O "$cache_root/kokoro-v1.0/kokoro-v1.0.int8.onnx" https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx
+wget -O "$cache_root/kokoro-v1.0/voices-v1.0.bin" https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
 ```
 
 Download the alignment model into
 `alignment/faster-whisper-tiny.en-0d3d19a/`:
 
 ```bash
-uv run --project runtime/narration hf download Systran/faster-whisper-tiny.en --revision 0d3d19a32d3338f10357c0889762bd8d64bbdeba --local-dir alignment/faster-whisper-tiny.en-0d3d19a
+mkdir -p "$cache_root/alignment"
+uv run --project runtime/narration hf download Systran/faster-whisper-tiny.en --revision 0d3d19a32d3338f10357c0889762bd8d64bbdeba --local-dir "$cache_root/alignment/faster-whisper-tiny.en-0d3d19a"
 ```
 
 The exact expected checksums and portable cache layout are recorded in
@@ -63,3 +66,79 @@ If verification reports a checksum issue, remove only the named cached asset
 and download it again. If packages drift, rerun `uv sync --project
 runtime/narration`. If the cache is removed, repeat the model download steps;
 project artifacts do not contain or depend on absolute cache paths.
+
+## Provider identities
+
+- `kokoro-local` is the selectable production provider. It writes playable,
+  FFprobe-verified WAV files and is the only built-in provider that can satisfy
+  production narration readiness.
+- `mock-tts` is a selectable development provider. It writes deterministic
+  metadata, not audio, so timing, timeline generation, and rendering remain
+  blocked.
+- `local-tts` is a read-only legacy identity retained so existing project state
+  can be diagnosed. It cannot be selected and never counts as playable audio.
+
+The default runtime uses `kokoro-local` and the canonical cache layout above.
+Machine-specific paths stay outside project artifacts. `XDG_CACHE_HOME`
+relocates the whole verified cache, and `NARRATION_PYTHON` may point to an
+equivalent pinned environment. Model, voice, speed, language, alignment,
+confidence, and timeout values are deliberately fixed because
+`npm run verify:narration-runtime` verifies that exact production baseline.
+
+## Operator workflow and artifacts
+
+After the current script and schema-2 storyboard are approved, use the
+Narration/Subtitles tab in this order:
+
+1. **Generate narration** to create or replace all segment WAVs, or regenerate
+   one segment when only that section changed.
+2. **Generate subtitle timing** to align the approved text to verified audio
+   and create phrase/word timing plus formatted cues.
+3. **Export subtitles** to write rich JSON, SRT, and VTT from the same cue
+   identities.
+4. **Generate production timeline** to reconcile approved script/storyboard,
+   measured audio, and captions into one canonical clock.
+
+The stage panel reports measured duration, cue count and quality, invalidated
+artifacts, the last successful action, blockers, and the recommended next
+action. Files are project-relative:
+
+```text
+artifacts/narration/active.json
+artifacts/narration/audio/<segment-id>.wav
+artifacts/narration/speech-timing.json
+artifacts/narration/subtitles.json
+artifacts/narration/subtitles.srt
+artifacts/narration/subtitles.vtt
+artifacts/production-timeline/active.json
+artifacts/production-timeline/versions/v<version>.json
+```
+
+The project manifest advertises only current artifacts. Historical files and
+versioned timelines remain available for inspection, but are not current input.
+
+## Invalidation and legacy recovery
+
+Changing or reapproving the script, changing approved storyboard linkage, or
+regenerating audio invalidates dependent timing, caption exports, and the
+production timeline. Retiming invalidates caption exports and the timeline;
+re-exporting captions invalidates the timeline. Follow the stage panel's next
+action until it reports **Ready for render**. Do not reuse an old file merely
+because it still exists: currentness is determined by bound hashes and manifest
+registration.
+
+Projects containing `*.local-tts.json`, `local-tts`, or `mock-tts` narration
+must select/configure `kokoro-local` and regenerate production audio. Legacy
+metadata is preserved for diagnosis, but it cannot be promoted, aligned, or
+rendered. A schema-1 storyboard must likewise be migrated to ordered
+`scriptSectionIds`, imported as schema 2, reviewed, and freshly approved before
+timeline generation.
+
+## Render-package boundary
+
+This workflow stops at a validated canonical production timeline. It does not
+author the creative HyperFrames composition or make the default renderer
+available. The later `agent-render-package-handoff` change owns the frozen,
+versioned agent-authored render package that consumes the timeline, narration,
+captions, and registered assets. Until then, the shell intentionally retains
+its typed renderer/package-unavailable response.

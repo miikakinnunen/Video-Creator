@@ -1,0 +1,5420 @@
+{
+  "createdAt": "2026-07-13T08:44:26.568Z",
+  "projectId": "6c366483-1251-446e-be40-80c7788c9978",
+  "provenance": {
+    "engine": "faster-whisper",
+    "language": "en",
+    "model": "Systran/faster-whisper-tiny.en",
+    "modelRevision": "0d3d19a32d3338f10357c0889762bd8d64bbdeba"
+  },
+  "schemaVersion": 1,
+  "segments": [
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-hook.wav",
+      "durationSeconds": 25.813333,
+      "inputAudioHash": "sha256:b41b9e4e0dfe75b51d4ce4b94c7f9c419215bd422e419e671b1d5045d901351f",
+      "phrases": [
+        {
+          "confidence": 0.8106236207717327,
+          "endSeconds": 5.24,
+          "phraseId": "phrase-script-hook-1",
+          "provenance": "transcribed",
+          "startSeconds": 0,
+          "text": "Path of Exile 2 return of the ancients is not just another pile of new monsters and loot.",
+          "words": [
+            {
+              "confidence": 0.9145147800445557,
+              "endSeconds": 0.3,
+              "provenance": "transcribed",
+              "startSeconds": 0,
+              "text": "Path",
+              "wordId": "word-script-hook-1-1"
+            },
+            {
+              "confidence": 0.9863855242729187,
+              "endSeconds": 0.48,
+              "provenance": "transcribed",
+              "startSeconds": 0.3,
+              "text": "of",
+              "wordId": "word-script-hook-1-2"
+            },
+            {
+              "confidence": 0.6678392887115479,
+              "endSeconds": 0.8,
+              "provenance": "transcribed",
+              "startSeconds": 0.48,
+              "text": "Exile",
+              "wordId": "word-script-hook-1-3"
+            },
+            {
+              "confidence": 0.7415576577186584,
+              "endSeconds": 1.16,
+              "provenance": "transcribed",
+              "startSeconds": 0.8,
+              "text": "2",
+              "wordId": "word-script-hook-1-4"
+            },
+            {
+              "confidence": 0.513679563999176,
+              "endSeconds": 1.46,
+              "provenance": "transcribed",
+              "startSeconds": 1.16,
+              "text": "return",
+              "wordId": "word-script-hook-1-5"
+            },
+            {
+              "confidence": 0.989651083946228,
+              "endSeconds": 1.7,
+              "provenance": "transcribed",
+              "startSeconds": 1.46,
+              "text": "of",
+              "wordId": "word-script-hook-1-6"
+            },
+            {
+              "confidence": 0.9861947298049927,
+              "endSeconds": 1.82,
+              "provenance": "transcribed",
+              "startSeconds": 1.7,
+              "text": "the",
+              "wordId": "word-script-hook-1-7"
+            },
+            {
+              "confidence": 0.7348100543022156,
+              "endSeconds": 2.2,
+              "provenance": "transcribed",
+              "startSeconds": 1.82,
+              "text": "ancients",
+              "wordId": "word-script-hook-1-8"
+            },
+            {
+              "confidence": 0.939781904220581,
+              "endSeconds": 2.68,
+              "provenance": "transcribed",
+              "startSeconds": 2.2,
+              "text": "is",
+              "wordId": "word-script-hook-1-9"
+            },
+            {
+              "confidence": 0.9965065121650696,
+              "endSeconds": 2.96,
+              "provenance": "transcribed",
+              "startSeconds": 2.68,
+              "text": "not",
+              "wordId": "word-script-hook-1-10"
+            },
+            {
+              "confidence": 0.9978182315826416,
+              "endSeconds": 3.22,
+              "provenance": "transcribed",
+              "startSeconds": 2.96,
+              "text": "just",
+              "wordId": "word-script-hook-1-11"
+            },
+            {
+              "confidence": 0.9933841824531555,
+              "endSeconds": 3.54,
+              "provenance": "transcribed",
+              "startSeconds": 3.22,
+              "text": "another",
+              "wordId": "word-script-hook-1-12"
+            },
+            {
+              "confidence": 0.978115975856781,
+              "endSeconds": 3.84,
+              "provenance": "transcribed",
+              "startSeconds": 3.54,
+              "text": "pile",
+              "wordId": "word-script-hook-1-13"
+            },
+            {
+              "confidence": 0.9981734752655029,
+              "endSeconds": 4.04,
+              "provenance": "transcribed",
+              "startSeconds": 3.84,
+              "text": "of",
+              "wordId": "word-script-hook-1-14"
+            },
+            {
+              "confidence": 0.9854826927185059,
+              "endSeconds": 4.24,
+              "provenance": "transcribed",
+              "startSeconds": 4.04,
+              "text": "new",
+              "wordId": "word-script-hook-1-15"
+            },
+            {
+              "confidence": 0.9912481307983398,
+              "endSeconds": 4.66,
+              "provenance": "transcribed",
+              "startSeconds": 4.24,
+              "text": "monsters",
+              "wordId": "word-script-hook-1-16"
+            },
+            {
+              "confidence": 0.9530904293060303,
+              "endSeconds": 4.96,
+              "provenance": "transcribed",
+              "startSeconds": 4.66,
+              "text": "and",
+              "wordId": "word-script-hook-1-17"
+            },
+            {
+              "confidence": 0.984298586845398,
+              "endSeconds": 5.24,
+              "provenance": "transcribed",
+              "startSeconds": 4.96,
+              "text": "loot.",
+              "wordId": "word-script-hook-1-18"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8106236207717327,
+          "endSeconds": 10,
+          "phraseId": "phrase-script-hook-2",
+          "provenance": "transcribed",
+          "startSeconds": 5.82,
+          "text": "The surviving sources frame it as a reset of the game's early access and game.",
+          "words": [
+            {
+              "confidence": 0.9909997582435608,
+              "endSeconds": 5.96,
+              "provenance": "transcribed",
+              "startSeconds": 5.82,
+              "text": "The",
+              "wordId": "word-script-hook-2-1"
+            },
+            {
+              "confidence": 0.9887861013412476,
+              "endSeconds": 6.24,
+              "provenance": "transcribed",
+              "startSeconds": 5.96,
+              "text": "surviving",
+              "wordId": "word-script-hook-2-2"
+            },
+            {
+              "confidence": 0.6935348510742188,
+              "endSeconds": 6.86,
+              "provenance": "transcribed",
+              "startSeconds": 6.24,
+              "text": "sources",
+              "wordId": "word-script-hook-2-3"
+            },
+            {
+              "confidence": 0.994728147983551,
+              "endSeconds": 7.14,
+              "provenance": "transcribed",
+              "startSeconds": 6.86,
+              "text": "frame",
+              "wordId": "word-script-hook-2-4"
+            },
+            {
+              "confidence": 0.9975109100341797,
+              "endSeconds": 7.42,
+              "provenance": "transcribed",
+              "startSeconds": 7.14,
+              "text": "it",
+              "wordId": "word-script-hook-2-5"
+            },
+            {
+              "confidence": 0.9785375595092773,
+              "endSeconds": 7.58,
+              "provenance": "transcribed",
+              "startSeconds": 7.42,
+              "text": "as",
+              "wordId": "word-script-hook-2-6"
+            },
+            {
+              "confidence": 0.994756817817688,
+              "endSeconds": 7.7,
+              "provenance": "transcribed",
+              "startSeconds": 7.58,
+              "text": "a",
+              "wordId": "word-script-hook-2-7"
+            },
+            {
+              "confidence": 0.9143300652503967,
+              "endSeconds": 7.88,
+              "provenance": "transcribed",
+              "startSeconds": 7.7,
+              "text": "reset",
+              "wordId": "word-script-hook-2-8"
+            },
+            {
+              "confidence": 0.990159809589386,
+              "endSeconds": 8.1,
+              "provenance": "transcribed",
+              "startSeconds": 7.88,
+              "text": "of",
+              "wordId": "word-script-hook-2-9"
+            },
+            {
+              "confidence": 0.9918707609176636,
+              "endSeconds": 8.18,
+              "provenance": "transcribed",
+              "startSeconds": 8.1,
+              "text": "the",
+              "wordId": "word-script-hook-2-10"
+            },
+            {
+              "confidence": 0.9122110605239868,
+              "endSeconds": 8.66,
+              "provenance": "transcribed",
+              "startSeconds": 8.18,
+              "text": "game's",
+              "wordId": "word-script-hook-2-11"
+            },
+            {
+              "confidence": 0.9349591732025146,
+              "endSeconds": 8.82,
+              "provenance": "transcribed",
+              "startSeconds": 8.66,
+              "text": "early",
+              "wordId": "word-script-hook-2-12"
+            },
+            {
+              "confidence": 0.9674592614173889,
+              "endSeconds": 9.24,
+              "provenance": "transcribed",
+              "startSeconds": 8.82,
+              "text": "access",
+              "wordId": "word-script-hook-2-13"
+            },
+            {
+              "confidence": 0.8864002227783203,
+              "endSeconds": 9.56,
+              "provenance": "transcribed",
+              "startSeconds": 9.24,
+              "text": "and",
+              "wordId": "word-script-hook-2-14"
+            },
+            {
+              "confidence": 0.9893474578857422,
+              "endSeconds": 10,
+              "provenance": "transcribed",
+              "startSeconds": 9.56,
+              "text": "game.",
+              "wordId": "word-script-hook-2-15"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8106236207717327,
+          "endSeconds": 13.92,
+          "phraseId": "phrase-script-hook-3",
+          "provenance": "transcribed",
+          "startSeconds": 10.52,
+          "text": "The Atlas gets rebuilt, old league mechanics get quest lines,",
+          "words": [
+            {
+              "confidence": 0.9929732084274292,
+              "endSeconds": 10.66,
+              "provenance": "transcribed",
+              "startSeconds": 10.52,
+              "text": "The",
+              "wordId": "word-script-hook-3-1"
+            },
+            {
+              "confidence": 0.6742111444473267,
+              "endSeconds": 10.94,
+              "provenance": "transcribed",
+              "startSeconds": 10.66,
+              "text": "Atlas",
+              "wordId": "word-script-hook-3-2"
+            },
+            {
+              "confidence": 0.8725795149803162,
+              "endSeconds": 11.26,
+              "provenance": "transcribed",
+              "startSeconds": 10.94,
+              "text": "gets",
+              "wordId": "word-script-hook-3-3"
+            },
+            {
+              "confidence": 0.9566591382026672,
+              "endSeconds": 11.68,
+              "provenance": "transcribed",
+              "startSeconds": 11.26,
+              "text": "rebuilt,",
+              "wordId": "word-script-hook-3-4"
+            },
+            {
+              "confidence": 0.9027342200279236,
+              "endSeconds": 12.38,
+              "provenance": "transcribed",
+              "startSeconds": 12.32,
+              "text": "old",
+              "wordId": "word-script-hook-3-5"
+            },
+            {
+              "confidence": 0.7352592349052429,
+              "endSeconds": 12.6,
+              "provenance": "transcribed",
+              "startSeconds": 12.38,
+              "text": "league",
+              "wordId": "word-script-hook-3-6"
+            },
+            {
+              "confidence": 0.9979987740516663,
+              "endSeconds": 13,
+              "provenance": "transcribed",
+              "startSeconds": 12.6,
+              "text": "mechanics",
+              "wordId": "word-script-hook-3-7"
+            },
+            {
+              "confidence": 0.986742377281189,
+              "endSeconds": 13.34,
+              "provenance": "transcribed",
+              "startSeconds": 13,
+              "text": "get",
+              "wordId": "word-script-hook-3-8"
+            },
+            {
+              "confidence": 0.9922130703926086,
+              "endSeconds": 13.58,
+              "provenance": "transcribed",
+              "startSeconds": 13.34,
+              "text": "quest",
+              "wordId": "word-script-hook-3-9"
+            },
+            {
+              "confidence": 0.5802004933357239,
+              "endSeconds": 13.92,
+              "provenance": "transcribed",
+              "startSeconds": 13.58,
+              "text": "lines,",
+              "wordId": "word-script-hook-3-10"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8106236207717327,
+          "endSeconds": 18.12,
+          "phraseId": "phrase-script-hook-4",
+          "provenance": "transcribed",
+          "startSeconds": 14.32,
+          "text": "and the new runes of all your league turns crafting into a risk reward fight.",
+          "words": [
+            {
+              "confidence": 0.998111367225647,
+              "endSeconds": 14.52,
+              "provenance": "transcribed",
+              "startSeconds": 14.32,
+              "text": "and",
+              "wordId": "word-script-hook-4-1"
+            },
+            {
+              "confidence": 0.9902142286300659,
+              "endSeconds": 14.64,
+              "provenance": "transcribed",
+              "startSeconds": 14.52,
+              "text": "the",
+              "wordId": "word-script-hook-4-2"
+            },
+            {
+              "confidence": 0.9833568334579468,
+              "endSeconds": 14.8,
+              "provenance": "transcribed",
+              "startSeconds": 14.64,
+              "text": "new",
+              "wordId": "word-script-hook-4-3"
+            },
+            {
+              "confidence": 0.5017145276069641,
+              "endSeconds": 15.04,
+              "provenance": "transcribed",
+              "startSeconds": 14.8,
+              "text": "runes",
+              "wordId": "word-script-hook-4-4"
+            },
+            {
+              "confidence": 0.9889511466026306,
+              "endSeconds": 15.3,
+              "provenance": "transcribed",
+              "startSeconds": 15.04,
+              "text": "of",
+              "wordId": "word-script-hook-4-5"
+            },
+            {
+              "confidence": 0.8016209602355957,
+              "endSeconds": 15.46,
+              "provenance": "transcribed",
+              "startSeconds": 15.3,
+              "text": "all",
+              "wordId": "word-script-hook-4-6"
+            },
+            {
+              "confidence": 0.5586695671081543,
+              "endSeconds": 15.64,
+              "provenance": "transcribed",
+              "startSeconds": 15.46,
+              "text": "your",
+              "wordId": "word-script-hook-4-7"
+            },
+            {
+              "confidence": 0.9090182781219482,
+              "endSeconds": 15.9,
+              "provenance": "transcribed",
+              "startSeconds": 15.64,
+              "text": "league",
+              "wordId": "word-script-hook-4-8"
+            },
+            {
+              "confidence": 0.982286274433136,
+              "endSeconds": 16.36,
+              "provenance": "transcribed",
+              "startSeconds": 15.9,
+              "text": "turns",
+              "wordId": "word-script-hook-4-9"
+            },
+            {
+              "confidence": 0.9762409329414368,
+              "endSeconds": 16.76,
+              "provenance": "transcribed",
+              "startSeconds": 16.36,
+              "text": "crafting",
+              "wordId": "word-script-hook-4-10"
+            },
+            {
+              "confidence": 0.9941157102584839,
+              "endSeconds": 17.1,
+              "provenance": "transcribed",
+              "startSeconds": 16.76,
+              "text": "into",
+              "wordId": "word-script-hook-4-11"
+            },
+            {
+              "confidence": 0.9946492314338684,
+              "endSeconds": 17.26,
+              "provenance": "transcribed",
+              "startSeconds": 17.1,
+              "text": "a",
+              "wordId": "word-script-hook-4-12"
+            },
+            {
+              "confidence": 0.9430368542671204,
+              "endSeconds": 17.44,
+              "provenance": "transcribed",
+              "startSeconds": 17.26,
+              "text": "risk",
+              "wordId": "word-script-hook-4-13"
+            },
+            {
+              "confidence": 0.6869332790374756,
+              "endSeconds": 17.84,
+              "provenance": "transcribed",
+              "startSeconds": 17.44,
+              "text": "reward",
+              "wordId": "word-script-hook-4-14"
+            },
+            {
+              "confidence": 0.9932356476783752,
+              "endSeconds": 18.12,
+              "provenance": "transcribed",
+              "startSeconds": 17.84,
+              "text": "fight.",
+              "wordId": "word-script-hook-4-15"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8106236207717327,
+          "endSeconds": 20.2,
+          "phraseId": "phrase-script-hook-5",
+          "provenance": "transcribed",
+          "startSeconds": 18.8,
+          "text": "The big question is simple.",
+          "words": [
+            {
+              "confidence": 0.9883008599281311,
+              "endSeconds": 18.94,
+              "provenance": "transcribed",
+              "startSeconds": 18.8,
+              "text": "The",
+              "wordId": "word-script-hook-5-1"
+            },
+            {
+              "confidence": 0.9781379699707031,
+              "endSeconds": 19.2,
+              "provenance": "transcribed",
+              "startSeconds": 18.94,
+              "text": "big",
+              "wordId": "word-script-hook-5-2"
+            },
+            {
+              "confidence": 0.9981812238693237,
+              "endSeconds": 19.56,
+              "provenance": "transcribed",
+              "startSeconds": 19.2,
+              "text": "question",
+              "wordId": "word-script-hook-5-3"
+            },
+            {
+              "confidence": 0.9987664222717285,
+              "endSeconds": 19.9,
+              "provenance": "transcribed",
+              "startSeconds": 19.56,
+              "text": "is",
+              "wordId": "word-script-hook-5-4"
+            },
+            {
+              "confidence": 0.9968265295028687,
+              "endSeconds": 20.2,
+              "provenance": "transcribed",
+              "startSeconds": 19.9,
+              "text": "simple.",
+              "wordId": "word-script-hook-5-5"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8106236207717327,
+          "endSeconds": 25.7,
+          "phraseId": "phrase-script-hook-6",
+          "provenance": "transcribed",
+          "startSeconds": 20.72,
+          "text": "Does this update make the end game feel like a directed journey instead of a confusing sprawl?",
+          "words": [
+            {
+              "confidence": 0.9890400171279907,
+              "endSeconds": 20.96,
+              "provenance": "transcribed",
+              "startSeconds": 20.72,
+              "text": "Does",
+              "wordId": "word-script-hook-6-1"
+            },
+            {
+              "confidence": 0.9970295429229736,
+              "endSeconds": 21.3,
+              "provenance": "transcribed",
+              "startSeconds": 20.96,
+              "text": "this",
+              "wordId": "word-script-hook-6-2"
+            },
+            {
+              "confidence": 0.9983685612678528,
+              "endSeconds": 21.48,
+              "provenance": "transcribed",
+              "startSeconds": 21.3,
+              "text": "update",
+              "wordId": "word-script-hook-6-3"
+            },
+            {
+              "confidence": 0.9982516169548035,
+              "endSeconds": 21.8,
+              "provenance": "transcribed",
+              "startSeconds": 21.48,
+              "text": "make",
+              "wordId": "word-script-hook-6-4"
+            },
+            {
+              "confidence": 0.9979953765869141,
+              "endSeconds": 21.98,
+              "provenance": "transcribed",
+              "startSeconds": 21.8,
+              "text": "the",
+              "wordId": "word-script-hook-6-5"
+            },
+            {
+              "confidence": 0.96635901927948,
+              "endSeconds": 22.18,
+              "provenance": "transcribed",
+              "startSeconds": 21.98,
+              "text": "end",
+              "wordId": "word-script-hook-6-6"
+            },
+            {
+              "confidence": 0.5807212591171265,
+              "endSeconds": 22.54,
+              "provenance": "transcribed",
+              "startSeconds": 22.18,
+              "text": "game",
+              "wordId": "word-script-hook-6-7"
+            },
+            {
+              "confidence": 0.9973764419555664,
+              "endSeconds": 22.78,
+              "provenance": "transcribed",
+              "startSeconds": 22.54,
+              "text": "feel",
+              "wordId": "word-script-hook-6-8"
+            },
+            {
+              "confidence": 0.997787594795227,
+              "endSeconds": 23.04,
+              "provenance": "transcribed",
+              "startSeconds": 22.78,
+              "text": "like",
+              "wordId": "word-script-hook-6-9"
+            },
+            {
+              "confidence": 0.9797219038009644,
+              "endSeconds": 23.48,
+              "provenance": "transcribed",
+              "startSeconds": 23.04,
+              "text": "a directed",
+              "wordId": "word-script-hook-6-10"
+            },
+            {
+              "confidence": 0.9932388067245483,
+              "endSeconds": 24.02,
+              "provenance": "transcribed",
+              "startSeconds": 23.48,
+              "text": "journey",
+              "wordId": "word-script-hook-6-11"
+            },
+            {
+              "confidence": 0.8904541730880737,
+              "endSeconds": 24.6,
+              "provenance": "transcribed",
+              "startSeconds": 24.02,
+              "text": "instead",
+              "wordId": "word-script-hook-6-12"
+            },
+            {
+              "confidence": 0.9986315369606018,
+              "endSeconds": 24.78,
+              "provenance": "transcribed",
+              "startSeconds": 24.6,
+              "text": "of",
+              "wordId": "word-script-hook-6-13"
+            },
+            {
+              "confidence": 0.9783585667610168,
+              "endSeconds": 25.14,
+              "provenance": "transcribed",
+              "startSeconds": 24.78,
+              "text": "a",
+              "wordId": "word-script-hook-6-14"
+            },
+            {
+              "confidence": 0.9969907999038696,
+              "endSeconds": 25.26,
+              "provenance": "transcribed",
+              "startSeconds": 25.14,
+              "text": "confusing",
+              "wordId": "word-script-hook-6-15"
+            },
+            {
+              "confidence": 0.9636577367782593,
+              "endSeconds": 25.7,
+              "provenance": "transcribed",
+              "startSeconds": 25.26,
+              "text": "sprawl?",
+              "wordId": "word-script-hook-6-16"
+            }
+          ]
+        }
+      ],
+      "segmentId": "script-hook"
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-context.wav",
+      "durationSeconds": 36.906667,
+      "inputAudioHash": "sha256:53d6f027d58c5a73653b3315fd43020222ea1a1c82bd6e95aeb5434b190d8732",
+      "phrases": [
+        {
+          "confidence": 0.8407096111245661,
+          "endSeconds": 4.44,
+          "phraseId": "phrase-script-context-1",
+          "provenance": "transcribed",
+          "startSeconds": 0,
+          "text": "The update is version 0.5.0, called Return of the Ancients.",
+          "words": [
+            {
+              "confidence": 0.8562461137771606,
+              "endSeconds": 0.2,
+              "provenance": "transcribed",
+              "startSeconds": 0,
+              "text": "The",
+              "wordId": "word-script-context-1-1"
+            },
+            {
+              "confidence": 0.912420928478241,
+              "endSeconds": 0.46,
+              "provenance": "transcribed",
+              "startSeconds": 0.2,
+              "text": "update",
+              "wordId": "word-script-context-1-2"
+            },
+            {
+              "confidence": 0.9976533055305481,
+              "endSeconds": 0.78,
+              "provenance": "transcribed",
+              "startSeconds": 0.46,
+              "text": "is",
+              "wordId": "word-script-context-1-3"
+            },
+            {
+              "confidence": 0.9346352219581604,
+              "endSeconds": 1.12,
+              "provenance": "transcribed",
+              "startSeconds": 0.78,
+              "text": "version",
+              "wordId": "word-script-context-1-4"
+            },
+            {
+              "confidence": 0.9426470994949341,
+              "endSeconds": 1.6,
+              "provenance": "transcribed",
+              "startSeconds": 1.12,
+              "text": "0",
+              "wordId": "word-script-context-1-5"
+            },
+            {
+              "confidence": 0.9907913506031036,
+              "endSeconds": 2.06,
+              "provenance": "transcribed",
+              "startSeconds": 1.6,
+              "text": ".5",
+              "wordId": "word-script-context-1-6"
+            },
+            {
+              "confidence": 0.9648784697055817,
+              "endSeconds": 2.78,
+              "provenance": "transcribed",
+              "startSeconds": 2.06,
+              "text": ".0,",
+              "wordId": "word-script-context-1-7"
+            },
+            {
+              "confidence": 0.9947671890258789,
+              "endSeconds": 3.22,
+              "provenance": "transcribed",
+              "startSeconds": 2.94,
+              "text": "called",
+              "wordId": "word-script-context-1-8"
+            },
+            {
+              "confidence": 0.8040985465049744,
+              "endSeconds": 3.58,
+              "provenance": "transcribed",
+              "startSeconds": 3.22,
+              "text": "Return",
+              "wordId": "word-script-context-1-9"
+            },
+            {
+              "confidence": 0.9769880771636963,
+              "endSeconds": 3.8,
+              "provenance": "transcribed",
+              "startSeconds": 3.58,
+              "text": "of",
+              "wordId": "word-script-context-1-10"
+            },
+            {
+              "confidence": 0.9841501116752625,
+              "endSeconds": 3.98,
+              "provenance": "transcribed",
+              "startSeconds": 3.8,
+              "text": "the",
+              "wordId": "word-script-context-1-11"
+            },
+            {
+              "confidence": 0.8265460133552551,
+              "endSeconds": 4.44,
+              "provenance": "transcribed",
+              "startSeconds": 3.98,
+              "text": "Ancients.",
+              "wordId": "word-script-context-1-12"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8407096111245661,
+          "endSeconds": 7.58,
+          "phraseId": "phrase-script-context-2",
+          "provenance": "transcribed",
+          "startSeconds": 5.14,
+          "text": "The strongest local source, a game's press release,",
+          "words": [
+            {
+              "confidence": 0.7957311868667603,
+              "endSeconds": 5.18,
+              "provenance": "transcribed",
+              "startSeconds": 5.14,
+              "text": "The",
+              "wordId": "word-script-context-2-1"
+            },
+            {
+              "confidence": 0.9602749943733215,
+              "endSeconds": 5.62,
+              "provenance": "transcribed",
+              "startSeconds": 5.18,
+              "text": "strongest",
+              "wordId": "word-script-context-2-2"
+            },
+            {
+              "confidence": 0.9888402819633484,
+              "endSeconds": 6,
+              "provenance": "transcribed",
+              "startSeconds": 5.62,
+              "text": "local",
+              "wordId": "word-script-context-2-3"
+            },
+            {
+              "confidence": 0.9972326159477234,
+              "endSeconds": 6.42,
+              "provenance": "transcribed",
+              "startSeconds": 6,
+              "text": "source,",
+              "wordId": "word-script-context-2-4"
+            },
+            {
+              "confidence": 0.9394667744636536,
+              "endSeconds": 6.6,
+              "provenance": "transcribed",
+              "startSeconds": 6.52,
+              "text": "a",
+              "wordId": "word-script-context-2-5"
+            },
+            {
+              "confidence": 0.7572334706783295,
+              "endSeconds": 6.92,
+              "provenance": "transcribed",
+              "startSeconds": 6.6,
+              "text": "game's",
+              "wordId": "word-script-context-2-6"
+            },
+            {
+              "confidence": 0.9962926506996155,
+              "endSeconds": 7.14,
+              "provenance": "transcribed",
+              "startSeconds": 6.92,
+              "text": "press",
+              "wordId": "word-script-context-2-7"
+            },
+            {
+              "confidence": 0.9967917799949646,
+              "endSeconds": 7.58,
+              "provenance": "transcribed",
+              "startSeconds": 7.14,
+              "text": "release,",
+              "wordId": "word-script-context-2-8"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8407096111245661,
+          "endSeconds": 10.38,
+          "phraseId": "phrase-script-context-3",
+          "provenance": "transcribed",
+          "startSeconds": 7.74,
+          "text": "says it launches on May 29, 2026,",
+          "words": [
+            {
+              "confidence": 0.9907060265541077,
+              "endSeconds": 7.88,
+              "provenance": "transcribed",
+              "startSeconds": 7.74,
+              "text": "says",
+              "wordId": "word-script-context-3-1"
+            },
+            {
+              "confidence": 0.9743773937225342,
+              "endSeconds": 8.04,
+              "provenance": "transcribed",
+              "startSeconds": 7.88,
+              "text": "it",
+              "wordId": "word-script-context-3-2"
+            },
+            {
+              "confidence": 0.9963604807853699,
+              "endSeconds": 8.3,
+              "provenance": "transcribed",
+              "startSeconds": 8.04,
+              "text": "launches",
+              "wordId": "word-script-context-3-3"
+            },
+            {
+              "confidence": 0.993412435054779,
+              "endSeconds": 8.6,
+              "provenance": "transcribed",
+              "startSeconds": 8.3,
+              "text": "on",
+              "wordId": "word-script-context-3-4"
+            },
+            {
+              "confidence": 0.9944894313812256,
+              "endSeconds": 8.8,
+              "provenance": "transcribed",
+              "startSeconds": 8.6,
+              "text": "May",
+              "wordId": "word-script-context-3-5"
+            },
+            {
+              "confidence": 0.9943365454673767,
+              "endSeconds": 9.34,
+              "provenance": "transcribed",
+              "startSeconds": 8.8,
+              "text": "29,",
+              "wordId": "word-script-context-3-6"
+            },
+            {
+              "confidence": 0.9388568103313446,
+              "endSeconds": 10.38,
+              "provenance": "transcribed",
+              "startSeconds": 9.72,
+              "text": "2026,",
+              "wordId": "word-script-context-3-7"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8407096111245661,
+          "endSeconds": 14.64,
+          "phraseId": "phrase-script-context-4",
+          "provenance": "transcribed",
+          "startSeconds": 10.76,
+          "text": "for PC, Steam, PlayStation, Xbox, and the Epic Game Store.",
+          "words": [
+            {
+              "confidence": 0.9908846020698547,
+              "endSeconds": 10.94,
+              "provenance": "transcribed",
+              "startSeconds": 10.76,
+              "text": "for",
+              "wordId": "word-script-context-4-1"
+            },
+            {
+              "confidence": 0.9892669916152954,
+              "endSeconds": 11.52,
+              "provenance": "transcribed",
+              "startSeconds": 10.94,
+              "text": "PC,",
+              "wordId": "word-script-context-4-2"
+            },
+            {
+              "confidence": 0.9110530018806458,
+              "endSeconds": 12.02,
+              "provenance": "transcribed",
+              "startSeconds": 11.62,
+              "text": "Steam, PlayStation,",
+              "wordId": "word-script-context-4-3"
+            },
+            {
+              "confidence": 0.9661404490470886,
+              "endSeconds": 13.22,
+              "provenance": "transcribed",
+              "startSeconds": 12.86,
+              "text": "Xbox,",
+              "wordId": "word-script-context-4-4"
+            },
+            {
+              "confidence": 0.997363269329071,
+              "endSeconds": 13.58,
+              "provenance": "transcribed",
+              "startSeconds": 13.36,
+              "text": "and",
+              "wordId": "word-script-context-4-5"
+            },
+            {
+              "confidence": 0.9290990829467773,
+              "endSeconds": 13.7,
+              "provenance": "transcribed",
+              "startSeconds": 13.58,
+              "text": "the",
+              "wordId": "word-script-context-4-6"
+            },
+            {
+              "confidence": 0.9262951016426086,
+              "endSeconds": 13.94,
+              "provenance": "transcribed",
+              "startSeconds": 13.7,
+              "text": "Epic",
+              "wordId": "word-script-context-4-7"
+            },
+            {
+              "confidence": 0.408108115196228,
+              "endSeconds": 14.28,
+              "provenance": "transcribed",
+              "startSeconds": 13.94,
+              "text": "Game",
+              "wordId": "word-script-context-4-8"
+            },
+            {
+              "confidence": 0.8318511843681335,
+              "endSeconds": 14.64,
+              "provenance": "transcribed",
+              "startSeconds": 14.28,
+              "text": "Store.",
+              "wordId": "word-script-context-4-9"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8407096111245661,
+          "endSeconds": 18.02,
+          "phraseId": "phrase-script-context-5",
+          "provenance": "transcribed",
+          "startSeconds": 15.22,
+          "text": "It describes more than 50 hours of new and game content,",
+          "words": [
+            {
+              "confidence": 0.9956913590431213,
+              "endSeconds": 15.36,
+              "provenance": "transcribed",
+              "startSeconds": 15.22,
+              "text": "It",
+              "wordId": "word-script-context-5-1"
+            },
+            {
+              "confidence": 0.9977757334709167,
+              "endSeconds": 15.7,
+              "provenance": "transcribed",
+              "startSeconds": 15.36,
+              "text": "describes",
+              "wordId": "word-script-context-5-2"
+            },
+            {
+              "confidence": 0.9965983033180237,
+              "endSeconds": 16,
+              "provenance": "transcribed",
+              "startSeconds": 15.7,
+              "text": "more",
+              "wordId": "word-script-context-5-3"
+            },
+            {
+              "confidence": 0.9982007741928101,
+              "endSeconds": 16.22,
+              "provenance": "transcribed",
+              "startSeconds": 16,
+              "text": "than",
+              "wordId": "word-script-context-5-4"
+            },
+            {
+              "confidence": 0.9781368374824524,
+              "endSeconds": 16.48,
+              "provenance": "transcribed",
+              "startSeconds": 16.22,
+              "text": "50",
+              "wordId": "word-script-context-5-5"
+            },
+            {
+              "confidence": 0.9535827040672302,
+              "endSeconds": 16.76,
+              "provenance": "transcribed",
+              "startSeconds": 16.48,
+              "text": "hours",
+              "wordId": "word-script-context-5-6"
+            },
+            {
+              "confidence": 0.9972308278083801,
+              "endSeconds": 16.94,
+              "provenance": "transcribed",
+              "startSeconds": 16.76,
+              "text": "of",
+              "wordId": "word-script-context-5-7"
+            },
+            {
+              "confidence": 0.9948992133140564,
+              "endSeconds": 17.1,
+              "provenance": "transcribed",
+              "startSeconds": 16.94,
+              "text": "new",
+              "wordId": "word-script-context-5-8"
+            },
+            {
+              "confidence": 0.8700509071350098,
+              "endSeconds": 17.3,
+              "provenance": "transcribed",
+              "startSeconds": 17.1,
+              "text": "and",
+              "wordId": "word-script-context-5-9"
+            },
+            {
+              "confidence": 0.9938828945159912,
+              "endSeconds": 17.54,
+              "provenance": "transcribed",
+              "startSeconds": 17.3,
+              "text": "game",
+              "wordId": "word-script-context-5-10"
+            },
+            {
+              "confidence": 0.9998238682746887,
+              "endSeconds": 18.02,
+              "provenance": "transcribed",
+              "startSeconds": 17.54,
+              "text": "content,",
+              "wordId": "word-script-context-5-11"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8407096111245661,
+          "endSeconds": 20.68,
+          "phraseId": "phrase-script-context-6",
+          "provenance": "transcribed",
+          "startSeconds": 18.48,
+          "text": "five new storylines, 50 new bosses,",
+          "words": [
+            {
+              "confidence": 0.8583613038063049,
+              "endSeconds": 18.82,
+              "provenance": "transcribed",
+              "startSeconds": 18.48,
+              "text": "five",
+              "wordId": "word-script-context-6-1"
+            },
+            {
+              "confidence": 0.9928780198097229,
+              "endSeconds": 19.06,
+              "provenance": "transcribed",
+              "startSeconds": 18.82,
+              "text": "new",
+              "wordId": "word-script-context-6-2"
+            },
+            {
+              "confidence": 0.9487466216087341,
+              "endSeconds": 19.52,
+              "provenance": "transcribed",
+              "startSeconds": 19.06,
+              "text": "storylines,",
+              "wordId": "word-script-context-6-3"
+            },
+            {
+              "confidence": 0.9180783033370972,
+              "endSeconds": 20.16,
+              "provenance": "transcribed",
+              "startSeconds": 19.96,
+              "text": "50",
+              "wordId": "word-script-context-6-4"
+            },
+            {
+              "confidence": 0.98785400390625,
+              "endSeconds": 20.36,
+              "provenance": "transcribed",
+              "startSeconds": 20.16,
+              "text": "new",
+              "wordId": "word-script-context-6-5"
+            },
+            {
+              "confidence": 0.9893263578414917,
+              "endSeconds": 20.68,
+              "provenance": "transcribed",
+              "startSeconds": 20.36,
+              "text": "bosses,",
+              "wordId": "word-script-context-6-6"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8407096111245661,
+          "endSeconds": 24,
+          "phraseId": "phrase-script-context-7",
+          "provenance": "transcribed",
+          "startSeconds": 20.98,
+          "text": "four pinnacle encounters, a redesigned Atlas tree,",
+          "words": [
+            {
+              "confidence": 0.8108319044113159,
+              "endSeconds": 21.26,
+              "provenance": "transcribed",
+              "startSeconds": 20.98,
+              "text": "four",
+              "wordId": "word-script-context-7-1"
+            },
+            {
+              "confidence": 0.9621530175209045,
+              "endSeconds": 21.5,
+              "provenance": "transcribed",
+              "startSeconds": 21.26,
+              "text": "pinnacle",
+              "wordId": "word-script-context-7-2"
+            },
+            {
+              "confidence": 0.9984554052352905,
+              "endSeconds": 22.06,
+              "provenance": "transcribed",
+              "startSeconds": 21.5,
+              "text": "encounters,",
+              "wordId": "word-script-context-7-3"
+            },
+            {
+              "confidence": 0.984495997428894,
+              "endSeconds": 22.74,
+              "provenance": "transcribed",
+              "startSeconds": 22.58,
+              "text": "a",
+              "wordId": "word-script-context-7-4"
+            },
+            {
+              "confidence": 0.9933525323867798,
+              "endSeconds": 23.16,
+              "provenance": "transcribed",
+              "startSeconds": 22.74,
+              "text": "redesigned",
+              "wordId": "word-script-context-7-5"
+            },
+            {
+              "confidence": 0.7869167923927307,
+              "endSeconds": 23.64,
+              "provenance": "transcribed",
+              "startSeconds": 23.16,
+              "text": "Atlas",
+              "wordId": "word-script-context-7-6"
+            },
+            {
+              "confidence": 0.7391301393508911,
+              "endSeconds": 24,
+              "provenance": "transcribed",
+              "startSeconds": 23.64,
+              "text": "tree,",
+              "wordId": "word-script-context-7-7"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8407096111245661,
+          "endSeconds": 26.2,
+          "phraseId": "phrase-script-context-8",
+          "provenance": "transcribed",
+          "startSeconds": 24.3,
+          "text": "two new ascendencies, and a first path",
+          "words": [
+            {
+              "confidence": 0.9801005125045776,
+              "endSeconds": 24.38,
+              "provenance": "transcribed",
+              "startSeconds": 24.3,
+              "text": "two",
+              "wordId": "word-script-context-8-1"
+            },
+            {
+              "confidence": 0.9692317843437195,
+              "endSeconds": 24.58,
+              "provenance": "transcribed",
+              "startSeconds": 24.38,
+              "text": "new",
+              "wordId": "word-script-context-8-2"
+            },
+            {
+              "confidence": 0.5934630831082662,
+              "endSeconds": 25.1,
+              "provenance": "transcribed",
+              "startSeconds": 24.58,
+              "text": "ascendencies,",
+              "wordId": "word-script-context-8-3"
+            },
+            {
+              "confidence": 0.99699866771698,
+              "endSeconds": 25.42,
+              "provenance": "transcribed",
+              "startSeconds": 25.2,
+              "text": "and",
+              "wordId": "word-script-context-8-4"
+            },
+            {
+              "confidence": 0.9888492822647095,
+              "endSeconds": 25.6,
+              "provenance": "transcribed",
+              "startSeconds": 25.42,
+              "text": "a",
+              "wordId": "word-script-context-8-5"
+            },
+            {
+              "confidence": 0.9929393529891968,
+              "endSeconds": 25.9,
+              "provenance": "transcribed",
+              "startSeconds": 25.6,
+              "text": "first",
+              "wordId": "word-script-context-8-6"
+            },
+            {
+              "confidence": 0.9590129256248474,
+              "endSeconds": 26.2,
+              "provenance": "transcribed",
+              "startSeconds": 25.9,
+              "text": "path",
+              "wordId": "word-script-context-8-7"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8407096111245661,
+          "endSeconds": 28.08,
+          "phraseId": "phrase-script-context-9",
+          "provenance": "transcribed",
+          "startSeconds": 26.2,
+          "text": "of exile to challenge system.",
+          "words": [
+            {
+              "confidence": 0.9985170960426331,
+              "endSeconds": 26.52,
+              "provenance": "transcribed",
+              "startSeconds": 26.2,
+              "text": "of",
+              "wordId": "word-script-context-9-1"
+            },
+            {
+              "confidence": 0.497933030128479,
+              "endSeconds": 26.76,
+              "provenance": "transcribed",
+              "startSeconds": 26.52,
+              "text": "exile",
+              "wordId": "word-script-context-9-2"
+            },
+            {
+              "confidence": 0.8637787699699402,
+              "endSeconds": 27.2,
+              "provenance": "transcribed",
+              "startSeconds": 26.76,
+              "text": "to",
+              "wordId": "word-script-context-9-3"
+            },
+            {
+              "confidence": 0.5344908833503723,
+              "endSeconds": 27.62,
+              "provenance": "transcribed",
+              "startSeconds": 27.2,
+              "text": "challenge",
+              "wordId": "word-script-context-9-4"
+            },
+            {
+              "confidence": 0.9924173355102539,
+              "endSeconds": 28.08,
+              "provenance": "transcribed",
+              "startSeconds": 27.62,
+              "text": "system.",
+              "wordId": "word-script-context-9-5"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7910094486600829,
+          "endSeconds": 31.44,
+          "phraseId": "phrase-script-context-10",
+          "provenance": "transcribed",
+          "startSeconds": 28.64,
+          "text": "Secondary sources repeat the same broad framing.",
+          "words": [
+            {
+              "confidence": 0.9236962795257568,
+              "endSeconds": 29.06,
+              "provenance": "transcribed",
+              "startSeconds": 28.64,
+              "text": "Secondary",
+              "wordId": "word-script-context-10-1"
+            },
+            {
+              "confidence": 0.9803328514099121,
+              "endSeconds": 29.7,
+              "provenance": "transcribed",
+              "startSeconds": 29.06,
+              "text": "sources",
+              "wordId": "word-script-context-10-2"
+            },
+            {
+              "confidence": 0.9950439929962158,
+              "endSeconds": 30.06,
+              "provenance": "transcribed",
+              "startSeconds": 29.7,
+              "text": "repeat",
+              "wordId": "word-script-context-10-3"
+            },
+            {
+              "confidence": 0.9991476535797119,
+              "endSeconds": 30.38,
+              "provenance": "transcribed",
+              "startSeconds": 30.06,
+              "text": "the",
+              "wordId": "word-script-context-10-4"
+            },
+            {
+              "confidence": 0.9988804459571838,
+              "endSeconds": 30.68,
+              "provenance": "transcribed",
+              "startSeconds": 30.38,
+              "text": "same",
+              "wordId": "word-script-context-10-5"
+            },
+            {
+              "confidence": 0.988326370716095,
+              "endSeconds": 31.02,
+              "provenance": "transcribed",
+              "startSeconds": 30.68,
+              "text": "broad",
+              "wordId": "word-script-context-10-6"
+            },
+            {
+              "confidence": 0.9847796559333801,
+              "endSeconds": 31.44,
+              "provenance": "transcribed",
+              "startSeconds": 31.02,
+              "text": "framing.",
+              "wordId": "word-script-context-10-7"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7910094486600829,
+          "endSeconds": 34.68,
+          "phraseId": "phrase-script-context-11",
+          "provenance": "transcribed",
+          "startSeconds": 32.2,
+          "text": "This is one of the largest early access updates",
+          "words": [
+            {
+              "confidence": 0.9964389801025391,
+              "endSeconds": 32.3,
+              "provenance": "transcribed",
+              "startSeconds": 32.2,
+              "text": "This",
+              "wordId": "word-script-context-11-1"
+            },
+            {
+              "confidence": 0.9971032738685608,
+              "endSeconds": 32.52,
+              "provenance": "transcribed",
+              "startSeconds": 32.3,
+              "text": "is",
+              "wordId": "word-script-context-11-2"
+            },
+            {
+              "confidence": 0.9982680082321167,
+              "endSeconds": 32.7,
+              "provenance": "transcribed",
+              "startSeconds": 32.52,
+              "text": "one",
+              "wordId": "word-script-context-11-3"
+            },
+            {
+              "confidence": 0.9995203018188477,
+              "endSeconds": 32.84,
+              "provenance": "transcribed",
+              "startSeconds": 32.7,
+              "text": "of",
+              "wordId": "word-script-context-11-4"
+            },
+            {
+              "confidence": 0.9988573789596558,
+              "endSeconds": 32.96,
+              "provenance": "transcribed",
+              "startSeconds": 32.84,
+              "text": "the",
+              "wordId": "word-script-context-11-5"
+            },
+            {
+              "confidence": 0.9958605170249939,
+              "endSeconds": 33.38,
+              "provenance": "transcribed",
+              "startSeconds": 32.96,
+              "text": "largest",
+              "wordId": "word-script-context-11-6"
+            },
+            {
+              "confidence": 0.7724596261978149,
+              "endSeconds": 33.88,
+              "provenance": "transcribed",
+              "startSeconds": 33.38,
+              "text": "early",
+              "wordId": "word-script-context-11-7"
+            },
+            {
+              "confidence": 0.864605724811554,
+              "endSeconds": 34.26,
+              "provenance": "transcribed",
+              "startSeconds": 33.88,
+              "text": "access",
+              "wordId": "word-script-context-11-8"
+            },
+            {
+              "confidence": 0.9978209733963013,
+              "endSeconds": 34.68,
+              "provenance": "transcribed",
+              "startSeconds": 34.26,
+              "text": "updates",
+              "wordId": "word-script-context-11-9"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7910094486600829,
+          "endSeconds": 36.88,
+          "phraseId": "phrase-script-context-12",
+          "provenance": "transcribed",
+          "startSeconds": 34.68,
+          "text": "and a bridge toward 1.0.",
+          "words": [
+            {
+              "confidence": 0.7816856503486633,
+              "endSeconds": 35.28,
+              "provenance": "transcribed",
+              "startSeconds": 34.68,
+              "text": "and",
+              "wordId": "word-script-context-12-1"
+            },
+            {
+              "confidence": 0.9774876236915588,
+              "endSeconds": 35.38,
+              "provenance": "transcribed",
+              "startSeconds": 35.28,
+              "text": "a",
+              "wordId": "word-script-context-12-2"
+            },
+            {
+              "confidence": 0.9852917194366455,
+              "endSeconds": 35.7,
+              "provenance": "transcribed",
+              "startSeconds": 35.38,
+              "text": "bridge",
+              "wordId": "word-script-context-12-3"
+            },
+            {
+              "confidence": 0.95217365026474,
+              "endSeconds": 36.06,
+              "provenance": "transcribed",
+              "startSeconds": 35.7,
+              "text": "toward",
+              "wordId": "word-script-context-12-4"
+            },
+            {
+              "confidence": 0.9728810787200928,
+              "endSeconds": 36.34,
+              "provenance": "transcribed",
+              "startSeconds": 36.06,
+              "text": "1",
+              "wordId": "word-script-context-12-5"
+            },
+            {
+              "confidence": 0.9777397513389587,
+              "endSeconds": 36.88,
+              "provenance": "transcribed",
+              "startSeconds": 36.34,
+              "text": ".0.",
+              "wordId": "word-script-context-12-6"
+            }
+          ]
+        }
+      ],
+      "segmentId": "script-context"
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-timeline.wav",
+      "durationSeconds": 39.232,
+      "inputAudioHash": "sha256:dbad1a5a9eb22ccab0c89fa2c6364384392dc624da223c88969a5d7f4f048f11",
+      "phrases": [
+        {
+          "confidence": 0.7775721853941928,
+          "endSeconds": 2.26,
+          "phraseId": "phrase-script-timeline-1",
+          "provenance": "transcribed",
+          "startSeconds": 0,
+          "text": "The sources put the reveal on May 7th,",
+          "words": [
+            {
+              "confidence": 0.601418137550354,
+              "endSeconds": 0.2,
+              "provenance": "transcribed",
+              "startSeconds": 0,
+              "text": "The",
+              "wordId": "word-script-timeline-1-1"
+            },
+            {
+              "confidence": 0.9487483501434326,
+              "endSeconds": 0.5,
+              "provenance": "transcribed",
+              "startSeconds": 0.2,
+              "text": "sources",
+              "wordId": "word-script-timeline-1-2"
+            },
+            {
+              "confidence": 0.9967935681343079,
+              "endSeconds": 0.84,
+              "provenance": "transcribed",
+              "startSeconds": 0.5,
+              "text": "put",
+              "wordId": "word-script-timeline-1-3"
+            },
+            {
+              "confidence": 0.9963524341583252,
+              "endSeconds": 1,
+              "provenance": "transcribed",
+              "startSeconds": 0.84,
+              "text": "the",
+              "wordId": "word-script-timeline-1-4"
+            },
+            {
+              "confidence": 0.9920945763587952,
+              "endSeconds": 1.22,
+              "provenance": "transcribed",
+              "startSeconds": 1,
+              "text": "reveal",
+              "wordId": "word-script-timeline-1-5"
+            },
+            {
+              "confidence": 0.9930983185768127,
+              "endSeconds": 1.44,
+              "provenance": "transcribed",
+              "startSeconds": 1.22,
+              "text": "on",
+              "wordId": "word-script-timeline-1-6"
+            },
+            {
+              "confidence": 0.9926221370697021,
+              "endSeconds": 1.66,
+              "provenance": "transcribed",
+              "startSeconds": 1.44,
+              "text": "May",
+              "wordId": "word-script-timeline-1-7"
+            },
+            {
+              "confidence": 0.7855690121650696,
+              "endSeconds": 2.26,
+              "provenance": "transcribed",
+              "startSeconds": 1.66,
+              "text": "7th,",
+              "wordId": "word-script-timeline-1-8"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7775721853941928,
+          "endSeconds": 5.58,
+          "phraseId": "phrase-script-timeline-2",
+          "provenance": "transcribed",
+          "startSeconds": 2.52,
+          "text": "2026, followed by launch on May 29th.",
+          "words": [
+            {
+              "confidence": 0.9289060831069946,
+              "endSeconds": 3.1,
+              "provenance": "transcribed",
+              "startSeconds": 2.52,
+              "text": "2026,",
+              "wordId": "word-script-timeline-2-1"
+            },
+            {
+              "confidence": 0.9953956007957458,
+              "endSeconds": 3.64,
+              "provenance": "transcribed",
+              "startSeconds": 3.56,
+              "text": "followed",
+              "wordId": "word-script-timeline-2-2"
+            },
+            {
+              "confidence": 0.9991449117660522,
+              "endSeconds": 3.94,
+              "provenance": "transcribed",
+              "startSeconds": 3.64,
+              "text": "by",
+              "wordId": "word-script-timeline-2-3"
+            },
+            {
+              "confidence": 0.9457211494445801,
+              "endSeconds": 4.12,
+              "provenance": "transcribed",
+              "startSeconds": 3.94,
+              "text": "launch",
+              "wordId": "word-script-timeline-2-4"
+            },
+            {
+              "confidence": 0.9934064149856567,
+              "endSeconds": 4.34,
+              "provenance": "transcribed",
+              "startSeconds": 4.12,
+              "text": "on",
+              "wordId": "word-script-timeline-2-5"
+            },
+            {
+              "confidence": 0.99796462059021,
+              "endSeconds": 4.42,
+              "provenance": "transcribed",
+              "startSeconds": 4.34,
+              "text": "May",
+              "wordId": "word-script-timeline-2-6"
+            },
+            {
+              "confidence": 0.8862643837928772,
+              "endSeconds": 5.58,
+              "provenance": "transcribed",
+              "startSeconds": 4.42,
+              "text": "29th.",
+              "wordId": "word-script-timeline-2-7"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7775721853941928,
+          "endSeconds": 7.62,
+          "phraseId": "phrase-script-timeline-3",
+          "provenance": "transcribed",
+          "startSeconds": 5.58,
+          "text": "The update's new league is runes of Aldyer.",
+          "words": [
+            {
+              "confidence": 0.9799537658691406,
+              "endSeconds": 5.7,
+              "provenance": "transcribed",
+              "startSeconds": 5.58,
+              "text": "The",
+              "wordId": "word-script-timeline-3-1"
+            },
+            {
+              "confidence": 0.7170046418905258,
+              "endSeconds": 6.18,
+              "provenance": "transcribed",
+              "startSeconds": 5.7,
+              "text": "update's",
+              "wordId": "word-script-timeline-3-2"
+            },
+            {
+              "confidence": 0.9680859446525574,
+              "endSeconds": 6.34,
+              "provenance": "transcribed",
+              "startSeconds": 6.18,
+              "text": "new",
+              "wordId": "word-script-timeline-3-3"
+            },
+            {
+              "confidence": 0.89506995677948,
+              "endSeconds": 6.52,
+              "provenance": "transcribed",
+              "startSeconds": 6.34,
+              "text": "league",
+              "wordId": "word-script-timeline-3-4"
+            },
+            {
+              "confidence": 0.9978253841400146,
+              "endSeconds": 6.76,
+              "provenance": "transcribed",
+              "startSeconds": 6.52,
+              "text": "is",
+              "wordId": "word-script-timeline-3-5"
+            },
+            {
+              "confidence": 0.26816412806510925,
+              "endSeconds": 7,
+              "provenance": "transcribed",
+              "startSeconds": 6.76,
+              "text": "runes",
+              "wordId": "word-script-timeline-3-6"
+            },
+            {
+              "confidence": 0.9975576400756836,
+              "endSeconds": 7.18,
+              "provenance": "transcribed",
+              "startSeconds": 7,
+              "text": "of",
+              "wordId": "word-script-timeline-3-7"
+            },
+            {
+              "confidence": 0.46412838995456696,
+              "endSeconds": 7.62,
+              "provenance": "transcribed",
+              "startSeconds": 7.18,
+              "text": "Aldyer.",
+              "wordId": "word-script-timeline-3-8"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7775721853941928,
+          "endSeconds": 10.66,
+          "phraseId": "phrase-script-timeline-4",
+          "provenance": "transcribed",
+          "startSeconds": 8.32,
+          "text": "Players meet Pharaoh, interact with Esmite remnants,",
+          "words": [
+            {
+              "confidence": 0.9507459998130798,
+              "endSeconds": 8.6,
+              "provenance": "transcribed",
+              "startSeconds": 8.32,
+              "text": "Players meet",
+              "wordId": "word-script-timeline-4-1"
+            },
+            {
+              "confidence": 0.5050967931747437,
+              "endSeconds": 9.06,
+              "provenance": "transcribed",
+              "startSeconds": 8.6,
+              "text": "Pharaoh,",
+              "wordId": "word-script-timeline-4-2"
+            },
+            {
+              "confidence": 0.9950993657112122,
+              "endSeconds": 9.62,
+              "provenance": "transcribed",
+              "startSeconds": 9.38,
+              "text": "interact",
+              "wordId": "word-script-timeline-4-3"
+            },
+            {
+              "confidence": 0.9991359114646912,
+              "endSeconds": 10,
+              "provenance": "transcribed",
+              "startSeconds": 9.62,
+              "text": "with",
+              "wordId": "word-script-timeline-4-4"
+            },
+            {
+              "confidence": 0.5851978361606598,
+              "endSeconds": 10.3,
+              "provenance": "transcribed",
+              "startSeconds": 10,
+              "text": "Esmite",
+              "wordId": "word-script-timeline-4-5"
+            },
+            {
+              "confidence": 0.5009635090827942,
+              "endSeconds": 10.66,
+              "provenance": "transcribed",
+              "startSeconds": 10.3,
+              "text": "remnants,",
+              "wordId": "word-script-timeline-4-6"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7775721853941928,
+          "endSeconds": 12.48,
+          "phraseId": "phrase-script-timeline-5",
+          "provenance": "transcribed",
+          "startSeconds": 11.06,
+          "text": "choose runes that shape rewards,",
+          "words": [
+            {
+              "confidence": 0.9690589308738708,
+              "endSeconds": 11.3,
+              "provenance": "transcribed",
+              "startSeconds": 11.06,
+              "text": "choose",
+              "wordId": "word-script-timeline-5-1"
+            },
+            {
+              "confidence": 0.9875255823135376,
+              "endSeconds": 11.58,
+              "provenance": "transcribed",
+              "startSeconds": 11.3,
+              "text": "runes",
+              "wordId": "word-script-timeline-5-2"
+            },
+            {
+              "confidence": 0.9984846711158752,
+              "endSeconds": 11.84,
+              "provenance": "transcribed",
+              "startSeconds": 11.58,
+              "text": "that",
+              "wordId": "word-script-timeline-5-3"
+            },
+            {
+              "confidence": 0.9944695234298706,
+              "endSeconds": 12.02,
+              "provenance": "transcribed",
+              "startSeconds": 11.84,
+              "text": "shape",
+              "wordId": "word-script-timeline-5-4"
+            },
+            {
+              "confidence": 0.997066080570221,
+              "endSeconds": 12.48,
+              "provenance": "transcribed",
+              "startSeconds": 12.02,
+              "text": "rewards,",
+              "wordId": "word-script-timeline-5-5"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7775721853941928,
+          "endSeconds": 15.14,
+          "phraseId": "phrase-script-timeline-6",
+          "provenance": "transcribed",
+          "startSeconds": 12.82,
+          "text": "and then fight and dead empowered by those choices.",
+          "words": [
+            {
+              "confidence": 0.9964755177497864,
+              "endSeconds": 13,
+              "provenance": "transcribed",
+              "startSeconds": 12.82,
+              "text": "and",
+              "wordId": "word-script-timeline-6-1"
+            },
+            {
+              "confidence": 0.9855022430419922,
+              "endSeconds": 13.2,
+              "provenance": "transcribed",
+              "startSeconds": 13,
+              "text": "then",
+              "wordId": "word-script-timeline-6-2"
+            },
+            {
+              "confidence": 0.9963380098342896,
+              "endSeconds": 13.42,
+              "provenance": "transcribed",
+              "startSeconds": 13.2,
+              "text": "fight",
+              "wordId": "word-script-timeline-6-3"
+            },
+            {
+              "confidence": 0.8562834858894348,
+              "endSeconds": 13.56,
+              "provenance": "transcribed",
+              "startSeconds": 13.42,
+              "text": "and",
+              "wordId": "word-script-timeline-6-4"
+            },
+            {
+              "confidence": 0.596356213092804,
+              "endSeconds": 13.68,
+              "provenance": "transcribed",
+              "startSeconds": 13.56,
+              "text": "dead",
+              "wordId": "word-script-timeline-6-5"
+            },
+            {
+              "confidence": 0.8097591400146484,
+              "endSeconds": 14.12,
+              "provenance": "transcribed",
+              "startSeconds": 13.68,
+              "text": "empowered",
+              "wordId": "word-script-timeline-6-6"
+            },
+            {
+              "confidence": 0.999121367931366,
+              "endSeconds": 14.38,
+              "provenance": "transcribed",
+              "startSeconds": 14.12,
+              "text": "by",
+              "wordId": "word-script-timeline-6-7"
+            },
+            {
+              "confidence": 0.9988440275192261,
+              "endSeconds": 14.62,
+              "provenance": "transcribed",
+              "startSeconds": 14.38,
+              "text": "those",
+              "wordId": "word-script-timeline-6-8"
+            },
+            {
+              "confidence": 0.9964334964752197,
+              "endSeconds": 15.14,
+              "provenance": "transcribed",
+              "startSeconds": 14.62,
+              "text": "choices.",
+              "wordId": "word-script-timeline-6-9"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7775721853941928,
+          "endSeconds": 17.56,
+          "phraseId": "phrase-script-timeline-7",
+          "provenance": "transcribed",
+          "startSeconds": 15.9,
+          "text": "Verisium and Runic wards sit at the center",
+          "words": [
+            {
+              "confidence": 0.45934413373470306,
+              "endSeconds": 16.24,
+              "provenance": "transcribed",
+              "startSeconds": 15.9,
+              "text": "Verisium",
+              "wordId": "word-script-timeline-7-1"
+            },
+            {
+              "confidence": 0.9790694117546082,
+              "endSeconds": 16.42,
+              "provenance": "transcribed",
+              "startSeconds": 16.24,
+              "text": "and",
+              "wordId": "word-script-timeline-7-2"
+            },
+            {
+              "confidence": 0.6843696683645248,
+              "endSeconds": 16.7,
+              "provenance": "transcribed",
+              "startSeconds": 16.42,
+              "text": "Runic",
+              "wordId": "word-script-timeline-7-3"
+            },
+            {
+              "confidence": 0.3514602482318878,
+              "endSeconds": 17,
+              "provenance": "transcribed",
+              "startSeconds": 16.7,
+              "text": "wards",
+              "wordId": "word-script-timeline-7-4"
+            },
+            {
+              "confidence": 0.997880220413208,
+              "endSeconds": 17.14,
+              "provenance": "transcribed",
+              "startSeconds": 17,
+              "text": "sit",
+              "wordId": "word-script-timeline-7-5"
+            },
+            {
+              "confidence": 0.9975425004959106,
+              "endSeconds": 17.32,
+              "provenance": "transcribed",
+              "startSeconds": 17.14,
+              "text": "at",
+              "wordId": "word-script-timeline-7-6"
+            },
+            {
+              "confidence": 0.9965820908546448,
+              "endSeconds": 17.46,
+              "provenance": "transcribed",
+              "startSeconds": 17.32,
+              "text": "the",
+              "wordId": "word-script-timeline-7-7"
+            },
+            {
+              "confidence": 0.9597585201263428,
+              "endSeconds": 17.56,
+              "provenance": "transcribed",
+              "startSeconds": 17.46,
+              "text": "center",
+              "wordId": "word-script-timeline-7-8"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7775721853941928,
+          "endSeconds": 19.3,
+          "phraseId": "phrase-script-timeline-8",
+          "provenance": "transcribed",
+          "startSeconds": 17.56,
+          "text": "of the new crafting and combat layer,",
+          "words": [
+            {
+              "confidence": 0.9972317814826965,
+              "endSeconds": 17.8,
+              "provenance": "transcribed",
+              "startSeconds": 17.56,
+              "text": "of",
+              "wordId": "word-script-timeline-8-1"
+            },
+            {
+              "confidence": 0.9815505743026733,
+              "endSeconds": 17.86,
+              "provenance": "transcribed",
+              "startSeconds": 17.8,
+              "text": "the",
+              "wordId": "word-script-timeline-8-2"
+            },
+            {
+              "confidence": 0.9685536026954651,
+              "endSeconds": 18.06,
+              "provenance": "transcribed",
+              "startSeconds": 17.86,
+              "text": "new",
+              "wordId": "word-script-timeline-8-3"
+            },
+            {
+              "confidence": 0.9839124083518982,
+              "endSeconds": 18.36,
+              "provenance": "transcribed",
+              "startSeconds": 18.06,
+              "text": "crafting",
+              "wordId": "word-script-timeline-8-4"
+            },
+            {
+              "confidence": 0.9898495674133301,
+              "endSeconds": 18.62,
+              "provenance": "transcribed",
+              "startSeconds": 18.36,
+              "text": "and",
+              "wordId": "word-script-timeline-8-5"
+            },
+            {
+              "confidence": 0.9958938360214233,
+              "endSeconds": 18.88,
+              "provenance": "transcribed",
+              "startSeconds": 18.62,
+              "text": "combat",
+              "wordId": "word-script-timeline-8-6"
+            },
+            {
+              "confidence": 0.9665545225143433,
+              "endSeconds": 19.3,
+              "provenance": "transcribed",
+              "startSeconds": 18.88,
+              "text": "layer,",
+              "wordId": "word-script-timeline-8-7"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7775721853941928,
+          "endSeconds": 20.98,
+          "phraseId": "phrase-script-timeline-9",
+          "provenance": "transcribed",
+          "startSeconds": 19.82,
+          "text": "armor can gain Runic ward,",
+          "words": [
+            {
+              "confidence": 0.6866539716720581,
+              "endSeconds": 19.88,
+              "provenance": "transcribed",
+              "startSeconds": 19.82,
+              "text": "armor",
+              "wordId": "word-script-timeline-9-1"
+            },
+            {
+              "confidence": 0.9303584098815918,
+              "endSeconds": 20.12,
+              "provenance": "transcribed",
+              "startSeconds": 19.88,
+              "text": "can",
+              "wordId": "word-script-timeline-9-2"
+            },
+            {
+              "confidence": 0.998594343662262,
+              "endSeconds": 20.36,
+              "provenance": "transcribed",
+              "startSeconds": 20.12,
+              "text": "gain",
+              "wordId": "word-script-timeline-9-3"
+            },
+            {
+              "confidence": 0.7878496646881104,
+              "endSeconds": 20.68,
+              "provenance": "transcribed",
+              "startSeconds": 20.36,
+              "text": "Runic",
+              "wordId": "word-script-timeline-9-4"
+            },
+            {
+              "confidence": 0.875564455986023,
+              "endSeconds": 20.98,
+              "provenance": "transcribed",
+              "startSeconds": 20.68,
+              "text": "ward,",
+              "wordId": "word-script-timeline-9-5"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7775721853941928,
+          "endSeconds": 23.54,
+          "phraseId": "phrase-script-timeline-10",
+          "provenance": "transcribed",
+          "startSeconds": 21.3,
+          "text": "and new Calgoron skills can spend Runic ward",
+          "words": [
+            {
+              "confidence": 0.9983105659484863,
+              "endSeconds": 21.46,
+              "provenance": "transcribed",
+              "startSeconds": 21.3,
+              "text": "and",
+              "wordId": "word-script-timeline-10-1"
+            },
+            {
+              "confidence": 0.9748854041099548,
+              "endSeconds": 21.7,
+              "provenance": "transcribed",
+              "startSeconds": 21.46,
+              "text": "new",
+              "wordId": "word-script-timeline-10-2"
+            },
+            {
+              "confidence": 0.4684401402870814,
+              "endSeconds": 22.16,
+              "provenance": "transcribed",
+              "startSeconds": 21.7,
+              "text": "Calgoron",
+              "wordId": "word-script-timeline-10-3"
+            },
+            {
+              "confidence": 0.9684947729110718,
+              "endSeconds": 22.5,
+              "provenance": "transcribed",
+              "startSeconds": 22.16,
+              "text": "skills",
+              "wordId": "word-script-timeline-10-4"
+            },
+            {
+              "confidence": 0.9973713159561157,
+              "endSeconds": 22.72,
+              "provenance": "transcribed",
+              "startSeconds": 22.5,
+              "text": "can",
+              "wordId": "word-script-timeline-10-5"
+            },
+            {
+              "confidence": 0.9838310480117798,
+              "endSeconds": 22.94,
+              "provenance": "transcribed",
+              "startSeconds": 22.72,
+              "text": "spend",
+              "wordId": "word-script-timeline-10-6"
+            },
+            {
+              "confidence": 0.9810267090797424,
+              "endSeconds": 23.22,
+              "provenance": "transcribed",
+              "startSeconds": 22.94,
+              "text": "Runic",
+              "wordId": "word-script-timeline-10-7"
+            },
+            {
+              "confidence": 0.9763088822364807,
+              "endSeconds": 23.54,
+              "provenance": "transcribed",
+              "startSeconds": 23.22,
+              "text": "ward",
+              "wordId": "word-script-timeline-10-8"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7775721853941928,
+          "endSeconds": 24.32,
+          "phraseId": "phrase-script-timeline-11",
+          "provenance": "transcribed",
+          "startSeconds": 23.54,
+          "text": "instead of mana.",
+          "words": [
+            {
+              "confidence": 0.9916961789131165,
+              "endSeconds": 23.84,
+              "provenance": "transcribed",
+              "startSeconds": 23.54,
+              "text": "instead",
+              "wordId": "word-script-timeline-11-1"
+            },
+            {
+              "confidence": 0.9994850158691406,
+              "endSeconds": 24.12,
+              "provenance": "transcribed",
+              "startSeconds": 23.84,
+              "text": "of",
+              "wordId": "word-script-timeline-11-2"
+            },
+            {
+              "confidence": 0.74811190366745,
+              "endSeconds": 24.32,
+              "provenance": "transcribed",
+              "startSeconds": 24.12,
+              "text": "mana.",
+              "wordId": "word-script-timeline-11-3"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7775721853941928,
+          "endSeconds": 27.34,
+          "phraseId": "phrase-script-timeline-12",
+          "provenance": "transcribed",
+          "startSeconds": 24.92,
+          "text": "In the endgame, early Atlas progression leads",
+          "words": [
+            {
+              "confidence": 0.9947658777236938,
+              "endSeconds": 25.08,
+              "provenance": "transcribed",
+              "startSeconds": 24.92,
+              "text": "In",
+              "wordId": "word-script-timeline-12-1"
+            },
+            {
+              "confidence": 0.9873441457748413,
+              "endSeconds": 25.18,
+              "provenance": "transcribed",
+              "startSeconds": 25.08,
+              "text": "the",
+              "wordId": "word-script-timeline-12-2"
+            },
+            {
+              "confidence": 0.795805037021637,
+              "endSeconds": 25.6,
+              "provenance": "transcribed",
+              "startSeconds": 25.18,
+              "text": "endgame,",
+              "wordId": "word-script-timeline-12-3"
+            },
+            {
+              "confidence": 0.7866209149360657,
+              "endSeconds": 26.1,
+              "provenance": "transcribed",
+              "startSeconds": 26.08,
+              "text": "early",
+              "wordId": "word-script-timeline-12-4"
+            },
+            {
+              "confidence": 0.8770325183868408,
+              "endSeconds": 26.44,
+              "provenance": "transcribed",
+              "startSeconds": 26.1,
+              "text": "Atlas",
+              "wordId": "word-script-timeline-12-5"
+            },
+            {
+              "confidence": 0.9807612895965576,
+              "endSeconds": 26.86,
+              "provenance": "transcribed",
+              "startSeconds": 26.44,
+              "text": "progression",
+              "wordId": "word-script-timeline-12-6"
+            },
+            {
+              "confidence": 0.9981435537338257,
+              "endSeconds": 27.34,
+              "provenance": "transcribed",
+              "startSeconds": 26.86,
+              "text": "leads",
+              "wordId": "word-script-timeline-12-7"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7775721853941928,
+          "endSeconds": 28.58,
+          "phraseId": "phrase-script-timeline-13",
+          "provenance": "transcribed",
+          "startSeconds": 27.34,
+          "text": "to a precursor fortress,",
+          "words": [
+            {
+              "confidence": 0.9991124272346497,
+              "endSeconds": 27.58,
+              "provenance": "transcribed",
+              "startSeconds": 27.34,
+              "text": "to",
+              "wordId": "word-script-timeline-13-1"
+            },
+            {
+              "confidence": 0.9951005578041077,
+              "endSeconds": 27.9,
+              "provenance": "transcribed",
+              "startSeconds": 27.58,
+              "text": "a",
+              "wordId": "word-script-timeline-13-2"
+            },
+            {
+              "confidence": 0.9542964100837708,
+              "endSeconds": 28,
+              "provenance": "transcribed",
+              "startSeconds": 27.9,
+              "text": "precursor",
+              "wordId": "word-script-timeline-13-3"
+            },
+            {
+              "confidence": 0.9875396490097046,
+              "endSeconds": 28.58,
+              "provenance": "transcribed",
+              "startSeconds": 28,
+              "text": "fortress,",
+              "wordId": "word-script-timeline-13-4"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7604386434283126,
+          "endSeconds": 31.42,
+          "phraseId": "phrase-script-timeline-14",
+          "provenance": "transcribed",
+          "startSeconds": 29.1,
+          "text": "while familiar systems such as delirium,",
+          "words": [
+            {
+              "confidence": 0.539014995098114,
+              "endSeconds": 29.32,
+              "provenance": "transcribed",
+              "startSeconds": 28.96,
+              "text": "while",
+              "wordId": "word-script-timeline-14-1"
+            },
+            {
+              "confidence": 0.9746204614639282,
+              "endSeconds": 29.64,
+              "provenance": "transcribed",
+              "startSeconds": 29.32,
+              "text": "familiar",
+              "wordId": "word-script-timeline-14-2"
+            },
+            {
+              "confidence": 0.9972928166389465,
+              "endSeconds": 30.2,
+              "provenance": "transcribed",
+              "startSeconds": 29.64,
+              "text": "systems",
+              "wordId": "word-script-timeline-14-3"
+            },
+            {
+              "confidence": 0.9441858530044556,
+              "endSeconds": 30.48,
+              "provenance": "transcribed",
+              "startSeconds": 30.2,
+              "text": "such",
+              "wordId": "word-script-timeline-14-4"
+            },
+            {
+              "confidence": 0.9993346333503723,
+              "endSeconds": 30.76,
+              "provenance": "transcribed",
+              "startSeconds": 30.48,
+              "text": "as",
+              "wordId": "word-script-timeline-14-5"
+            },
+            {
+              "confidence": 0.9244247078895569,
+              "endSeconds": 31.42,
+              "provenance": "transcribed",
+              "startSeconds": 30.76,
+              "text": "delirium,",
+              "wordId": "word-script-timeline-14-6"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7604386434283126,
+          "endSeconds": 34.38,
+          "phraseId": "phrase-script-timeline-15",
+          "provenance": "transcribed",
+          "startSeconds": 31.66,
+          "text": "breach, ritual, expedition, and abyss",
+          "words": [
+            {
+              "confidence": 0.40418481826782227,
+              "endSeconds": 32.04,
+              "provenance": "transcribed",
+              "startSeconds": 31.66,
+              "text": "breach, ritual,",
+              "wordId": "word-script-timeline-15-1"
+            },
+            {
+              "confidence": 0.9785645008087158,
+              "endSeconds": 33.68,
+              "provenance": "transcribed",
+              "startSeconds": 33.58,
+              "text": "expedition,",
+              "wordId": "word-script-timeline-15-2"
+            },
+            {
+              "confidence": 0.9956241250038147,
+              "endSeconds": 34.06,
+              "provenance": "transcribed",
+              "startSeconds": 34.04,
+              "text": "and",
+              "wordId": "word-script-timeline-15-3"
+            },
+            {
+              "confidence": 0.8693856000900269,
+              "endSeconds": 34.38,
+              "provenance": "transcribed",
+              "startSeconds": 34.06,
+              "text": "abyss",
+              "wordId": "word-script-timeline-15-4"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7604386434283126,
+          "endSeconds": 36.22,
+          "phraseId": "phrase-script-timeline-16",
+          "provenance": "transcribed",
+          "startSeconds": 34.38,
+          "text": "get more explicit quest lines,",
+          "words": [
+            {
+              "confidence": 0.8113387227058411,
+              "endSeconds": 34.72,
+              "provenance": "transcribed",
+              "startSeconds": 34.38,
+              "text": "get",
+              "wordId": "word-script-timeline-16-1"
+            },
+            {
+              "confidence": 0.9974308609962463,
+              "endSeconds": 35.12,
+              "provenance": "transcribed",
+              "startSeconds": 34.72,
+              "text": "more",
+              "wordId": "word-script-timeline-16-2"
+            },
+            {
+              "confidence": 0.9978277087211609,
+              "endSeconds": 35.52,
+              "provenance": "transcribed",
+              "startSeconds": 35.12,
+              "text": "explicit",
+              "wordId": "word-script-timeline-16-3"
+            },
+            {
+              "confidence": 0.9862340688705444,
+              "endSeconds": 35.84,
+              "provenance": "transcribed",
+              "startSeconds": 35.52,
+              "text": "quest",
+              "wordId": "word-script-timeline-16-4"
+            },
+            {
+              "confidence": 0.5339654684066772,
+              "endSeconds": 36.22,
+              "provenance": "transcribed",
+              "startSeconds": 35.84,
+              "text": "lines,",
+              "wordId": "word-script-timeline-16-5"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7604386434283126,
+          "endSeconds": 39.1,
+          "phraseId": "phrase-script-timeline-17",
+          "provenance": "transcribed",
+          "startSeconds": 37.02,
+          "text": "bosses, progression trees, or crafting systems.",
+          "words": [
+            {
+              "confidence": 0.9879968762397766,
+              "endSeconds": 38.02,
+              "provenance": "transcribed",
+              "startSeconds": 37.56,
+              "text": "bosses, progression trees,",
+              "wordId": "word-script-timeline-17-1"
+            },
+            {
+              "confidence": 0.9952532052993774,
+              "endSeconds": 38.36,
+              "provenance": "transcribed",
+              "startSeconds": 38.24,
+              "text": "or",
+              "wordId": "word-script-timeline-17-2"
+            },
+            {
+              "confidence": 0.9957730174064636,
+              "endSeconds": 38.62,
+              "provenance": "transcribed",
+              "startSeconds": 38.36,
+              "text": "crafting",
+              "wordId": "word-script-timeline-17-3"
+            },
+            {
+              "confidence": 0.9964576363563538,
+              "endSeconds": 39.1,
+              "provenance": "transcribed",
+              "startSeconds": 38.62,
+              "text": "systems.",
+              "wordId": "word-script-timeline-17-4"
+            }
+          ]
+        }
+      ],
+      "segmentId": "script-timeline"
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-why-it-matters.wav",
+      "durationSeconds": 34.368,
+      "inputAudioHash": "sha256:280b7596d722f3faf1e06b60c5c68dd025350da6a739c8bfd72bf41c343b70c5",
+      "phrases": [
+        {
+          "confidence": 0.8396773378697597,
+          "endSeconds": 3.46,
+          "phraseId": "phrase-script-why-it-matters-1",
+          "provenance": "transcribed",
+          "startSeconds": 0,
+          "text": "For players, the concrete stake is direction and build agency.",
+          "words": [
+            {
+              "confidence": 0.9104332327842712,
+              "endSeconds": 0.26,
+              "provenance": "transcribed",
+              "startSeconds": 0,
+              "text": "For",
+              "wordId": "word-script-why-it-matters-1-1"
+            },
+            {
+              "confidence": 0.9616677761077881,
+              "endSeconds": 0.68,
+              "provenance": "transcribed",
+              "startSeconds": 0.26,
+              "text": "players,",
+              "wordId": "word-script-why-it-matters-1-2"
+            },
+            {
+              "confidence": 0.9806843400001526,
+              "endSeconds": 1.1,
+              "provenance": "transcribed",
+              "startSeconds": 0.94,
+              "text": "the",
+              "wordId": "word-script-why-it-matters-1-3"
+            },
+            {
+              "confidence": 0.856947124004364,
+              "endSeconds": 1.36,
+              "provenance": "transcribed",
+              "startSeconds": 1.1,
+              "text": "concrete",
+              "wordId": "word-script-why-it-matters-1-4"
+            },
+            {
+              "confidence": 0.8173694014549255,
+              "endSeconds": 1.74,
+              "provenance": "transcribed",
+              "startSeconds": 1.36,
+              "text": "stake",
+              "wordId": "word-script-why-it-matters-1-5"
+            },
+            {
+              "confidence": 0.9966717958450317,
+              "endSeconds": 2,
+              "provenance": "transcribed",
+              "startSeconds": 1.74,
+              "text": "is",
+              "wordId": "word-script-why-it-matters-1-6"
+            },
+            {
+              "confidence": 0.8623343110084534,
+              "endSeconds": 2.4,
+              "provenance": "transcribed",
+              "startSeconds": 2,
+              "text": "direction",
+              "wordId": "word-script-why-it-matters-1-7"
+            },
+            {
+              "confidence": 0.9943850040435791,
+              "endSeconds": 2.78,
+              "provenance": "transcribed",
+              "startSeconds": 2.4,
+              "text": "and",
+              "wordId": "word-script-why-it-matters-1-8"
+            },
+            {
+              "confidence": 0.9918702840805054,
+              "endSeconds": 3,
+              "provenance": "transcribed",
+              "startSeconds": 2.78,
+              "text": "build",
+              "wordId": "word-script-why-it-matters-1-9"
+            },
+            {
+              "confidence": 0.9978311657905579,
+              "endSeconds": 3.46,
+              "provenance": "transcribed",
+              "startSeconds": 3,
+              "text": "agency.",
+              "wordId": "word-script-why-it-matters-1-10"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8396773378697597,
+          "endSeconds": 6.8,
+          "phraseId": "phrase-script-why-it-matters-2",
+          "provenance": "transcribed",
+          "startSeconds": 4.18,
+          "text": "The captured sources say first-time boss access",
+          "words": [
+            {
+              "confidence": 0.990127444267273,
+              "endSeconds": 4.32,
+              "provenance": "transcribed",
+              "startSeconds": 4.18,
+              "text": "The",
+              "wordId": "word-script-why-it-matters-2-1"
+            },
+            {
+              "confidence": 0.9095680713653564,
+              "endSeconds": 4.58,
+              "provenance": "transcribed",
+              "startSeconds": 4.32,
+              "text": "captured",
+              "wordId": "word-script-why-it-matters-2-2"
+            },
+            {
+              "confidence": 0.9598121047019958,
+              "endSeconds": 5.06,
+              "provenance": "transcribed",
+              "startSeconds": 4.58,
+              "text": "sources",
+              "wordId": "word-script-why-it-matters-2-3"
+            },
+            {
+              "confidence": 0.812973141670227,
+              "endSeconds": 5.44,
+              "provenance": "transcribed",
+              "startSeconds": 5.06,
+              "text": "say",
+              "wordId": "word-script-why-it-matters-2-4"
+            },
+            {
+              "confidence": 0.7642732262611389,
+              "endSeconds": 5.74,
+              "provenance": "transcribed",
+              "startSeconds": 5.44,
+              "text": "first",
+              "wordId": "word-script-why-it-matters-2-5"
+            },
+            {
+              "confidence": 0.8027878105640411,
+              "endSeconds": 6,
+              "provenance": "transcribed",
+              "startSeconds": 5.74,
+              "text": "-time",
+              "wordId": "word-script-why-it-matters-2-6"
+            },
+            {
+              "confidence": 0.9746862649917603,
+              "endSeconds": 6.36,
+              "provenance": "transcribed",
+              "startSeconds": 6,
+              "text": "boss",
+              "wordId": "word-script-why-it-matters-2-7"
+            },
+            {
+              "confidence": 0.9756736755371094,
+              "endSeconds": 6.8,
+              "provenance": "transcribed",
+              "startSeconds": 6.36,
+              "text": "access",
+              "wordId": "word-script-why-it-matters-2-8"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8396773378697597,
+          "endSeconds": 8.96,
+          "phraseId": "phrase-script-why-it-matters-3",
+          "provenance": "transcribed",
+          "startSeconds": 6.8,
+          "text": "is less tied to random key drops.",
+          "words": [
+            {
+              "confidence": 0.9940819144248962,
+              "endSeconds": 7.22,
+              "provenance": "transcribed",
+              "startSeconds": 6.8,
+              "text": "is",
+              "wordId": "word-script-why-it-matters-3-1"
+            },
+            {
+              "confidence": 0.9956392049789429,
+              "endSeconds": 7.48,
+              "provenance": "transcribed",
+              "startSeconds": 7.22,
+              "text": "less",
+              "wordId": "word-script-why-it-matters-3-2"
+            },
+            {
+              "confidence": 0.99078369140625,
+              "endSeconds": 7.74,
+              "provenance": "transcribed",
+              "startSeconds": 7.48,
+              "text": "tied",
+              "wordId": "word-script-why-it-matters-3-3"
+            },
+            {
+              "confidence": 0.9975416660308838,
+              "endSeconds": 7.96,
+              "provenance": "transcribed",
+              "startSeconds": 7.74,
+              "text": "to",
+              "wordId": "word-script-why-it-matters-3-4"
+            },
+            {
+              "confidence": 0.9859888553619385,
+              "endSeconds": 8.22,
+              "provenance": "transcribed",
+              "startSeconds": 7.96,
+              "text": "random",
+              "wordId": "word-script-why-it-matters-3-5"
+            },
+            {
+              "confidence": 0.9974204301834106,
+              "endSeconds": 8.54,
+              "provenance": "transcribed",
+              "startSeconds": 8.22,
+              "text": "key",
+              "wordId": "word-script-why-it-matters-3-6"
+            },
+            {
+              "confidence": 0.9401677250862122,
+              "endSeconds": 8.96,
+              "provenance": "transcribed",
+              "startSeconds": 8.54,
+              "text": "drops.",
+              "wordId": "word-script-why-it-matters-3-7"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8396773378697597,
+          "endSeconds": 11.38,
+          "phraseId": "phrase-script-why-it-matters-4",
+          "provenance": "transcribed",
+          "startSeconds": 9.72,
+          "text": "Atlas points come from clearer progression",
+          "words": [
+            {
+              "confidence": 0.8483784198760986,
+              "endSeconds": 10.04,
+              "provenance": "transcribed",
+              "startSeconds": 9.72,
+              "text": "Atlas points",
+              "wordId": "word-script-why-it-matters-4-1"
+            },
+            {
+              "confidence": 0.9979956150054932,
+              "endSeconds": 10.36,
+              "provenance": "transcribed",
+              "startSeconds": 10.04,
+              "text": "come",
+              "wordId": "word-script-why-it-matters-4-2"
+            },
+            {
+              "confidence": 0.9984020590782166,
+              "endSeconds": 10.62,
+              "provenance": "transcribed",
+              "startSeconds": 10.36,
+              "text": "from",
+              "wordId": "word-script-why-it-matters-4-3"
+            },
+            {
+              "confidence": 0.9838892221450806,
+              "endSeconds": 10.86,
+              "provenance": "transcribed",
+              "startSeconds": 10.62,
+              "text": "clearer",
+              "wordId": "word-script-why-it-matters-4-4"
+            },
+            {
+              "confidence": 0.9961209893226624,
+              "endSeconds": 11.38,
+              "provenance": "transcribed",
+              "startSeconds": 10.86,
+              "text": "progression",
+              "wordId": "word-script-why-it-matters-4-5"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8396773378697597,
+          "endSeconds": 14.52,
+          "phraseId": "phrase-script-why-it-matters-5",
+          "provenance": "transcribed",
+          "startSeconds": 11.38,
+          "text": "and masters of the Atlaslet players customize maps",
+          "words": [
+            {
+              "confidence": 0.6077364683151245,
+              "endSeconds": 12.04,
+              "provenance": "transcribed",
+              "startSeconds": 11.38,
+              "text": "and",
+              "wordId": "word-script-why-it-matters-5-1"
+            },
+            {
+              "confidence": 0.880902111530304,
+              "endSeconds": 12.3,
+              "provenance": "transcribed",
+              "startSeconds": 12.04,
+              "text": "masters",
+              "wordId": "word-script-why-it-matters-5-2"
+            },
+            {
+              "confidence": 0.99680495262146,
+              "endSeconds": 12.58,
+              "provenance": "transcribed",
+              "startSeconds": 12.3,
+              "text": "of",
+              "wordId": "word-script-why-it-matters-5-3"
+            },
+            {
+              "confidence": 0.9971289038658142,
+              "endSeconds": 12.7,
+              "provenance": "transcribed",
+              "startSeconds": 12.58,
+              "text": "the",
+              "wordId": "word-script-why-it-matters-5-4"
+            },
+            {
+              "confidence": 0.6447198241949081,
+              "endSeconds": 13.18,
+              "provenance": "transcribed",
+              "startSeconds": 12.7,
+              "text": "Atlaslet",
+              "wordId": "word-script-why-it-matters-5-5"
+            },
+            {
+              "confidence": 0.934673547744751,
+              "endSeconds": 13.52,
+              "provenance": "transcribed",
+              "startSeconds": 13.18,
+              "text": "players",
+              "wordId": "word-script-why-it-matters-5-6"
+            },
+            {
+              "confidence": 0.9197090268135071,
+              "endSeconds": 14.02,
+              "provenance": "transcribed",
+              "startSeconds": 13.52,
+              "text": "customize",
+              "wordId": "word-script-why-it-matters-5-7"
+            },
+            {
+              "confidence": 0.9675696492195129,
+              "endSeconds": 14.52,
+              "provenance": "transcribed",
+              "startSeconds": 14.02,
+              "text": "maps",
+              "wordId": "word-script-why-it-matters-5-8"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8396773378697597,
+          "endSeconds": 15.64,
+          "phraseId": "phrase-script-why-it-matters-6",
+          "provenance": "transcribed",
+          "startSeconds": 14.52,
+          "text": "before running them.",
+          "words": [
+            {
+              "confidence": 0.9965362548828125,
+              "endSeconds": 14.82,
+              "provenance": "transcribed",
+              "startSeconds": 14.52,
+              "text": "before",
+              "wordId": "word-script-why-it-matters-6-1"
+            },
+            {
+              "confidence": 0.9993124008178711,
+              "endSeconds": 15.08,
+              "provenance": "transcribed",
+              "startSeconds": 14.82,
+              "text": "running",
+              "wordId": "word-script-why-it-matters-6-2"
+            },
+            {
+              "confidence": 0.9997268319129944,
+              "endSeconds": 15.64,
+              "provenance": "transcribed",
+              "startSeconds": 15.08,
+              "text": "them.",
+              "wordId": "word-script-why-it-matters-6-3"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8396773378697597,
+          "endSeconds": 17.02,
+          "phraseId": "phrase-script-why-it-matters-7",
+          "provenance": "transcribed",
+          "startSeconds": 16.04,
+          "text": "On the build side,",
+          "words": [
+            {
+              "confidence": 0.9977256655693054,
+              "endSeconds": 16.18,
+              "provenance": "transcribed",
+              "startSeconds": 16.04,
+              "text": "On",
+              "wordId": "word-script-why-it-matters-7-1"
+            },
+            {
+              "confidence": 0.9995843768119812,
+              "endSeconds": 16.34,
+              "provenance": "transcribed",
+              "startSeconds": 16.18,
+              "text": "the",
+              "wordId": "word-script-why-it-matters-7-2"
+            },
+            {
+              "confidence": 0.9797223210334778,
+              "endSeconds": 16.56,
+              "provenance": "transcribed",
+              "startSeconds": 16.34,
+              "text": "build",
+              "wordId": "word-script-why-it-matters-7-3"
+            },
+            {
+              "confidence": 0.9859042763710022,
+              "endSeconds": 17.02,
+              "provenance": "transcribed",
+              "startSeconds": 16.56,
+              "text": "side,",
+              "wordId": "word-script-why-it-matters-7-4"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8396773378697597,
+          "endSeconds": 19.66,
+          "phraseId": "phrase-script-why-it-matters-8",
+          "provenance": "transcribed",
+          "startSeconds": 17.44,
+          "text": "Runic ward skills have no traditional class",
+          "words": [
+            {
+              "confidence": 0.5659139901399612,
+              "endSeconds": 17.62,
+              "provenance": "transcribed",
+              "startSeconds": 17.44,
+              "text": "Runic",
+              "wordId": "word-script-why-it-matters-8-1"
+            },
+            {
+              "confidence": 0.25134673714637756,
+              "endSeconds": 17.94,
+              "provenance": "transcribed",
+              "startSeconds": 17.62,
+              "text": "ward",
+              "wordId": "word-script-why-it-matters-8-2"
+            },
+            {
+              "confidence": 0.9758738875389099,
+              "endSeconds": 18.18,
+              "provenance": "transcribed",
+              "startSeconds": 17.94,
+              "text": "skills",
+              "wordId": "word-script-why-it-matters-8-3"
+            },
+            {
+              "confidence": 0.9984607696533203,
+              "endSeconds": 18.52,
+              "provenance": "transcribed",
+              "startSeconds": 18.18,
+              "text": "have",
+              "wordId": "word-script-why-it-matters-8-4"
+            },
+            {
+              "confidence": 0.9992035031318665,
+              "endSeconds": 18.8,
+              "provenance": "transcribed",
+              "startSeconds": 18.52,
+              "text": "no",
+              "wordId": "word-script-why-it-matters-8-5"
+            },
+            {
+              "confidence": 0.9962446093559265,
+              "endSeconds": 19.16,
+              "provenance": "transcribed",
+              "startSeconds": 18.8,
+              "text": "traditional",
+              "wordId": "word-script-why-it-matters-8-6"
+            },
+            {
+              "confidence": 0.9954932928085327,
+              "endSeconds": 19.66,
+              "provenance": "transcribed",
+              "startSeconds": 19.16,
+              "text": "class",
+              "wordId": "word-script-why-it-matters-8-7"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8396773378697597,
+          "endSeconds": 20.74,
+          "phraseId": "phrase-script-why-it-matters-9",
+          "provenance": "transcribed",
+          "startSeconds": 19.66,
+          "text": "or weapon requirements.",
+          "words": [
+            {
+              "confidence": 0.9882614016532898,
+              "endSeconds": 19.9,
+              "provenance": "transcribed",
+              "startSeconds": 19.66,
+              "text": "or",
+              "wordId": "word-script-why-it-matters-9-1"
+            },
+            {
+              "confidence": 0.9790818691253662,
+              "endSeconds": 20.16,
+              "provenance": "transcribed",
+              "startSeconds": 19.9,
+              "text": "weapon",
+              "wordId": "word-script-why-it-matters-9-2"
+            },
+            {
+              "confidence": 0.994273841381073,
+              "endSeconds": 20.74,
+              "provenance": "transcribed",
+              "startSeconds": 20.16,
+              "text": "requirements.",
+              "wordId": "word-script-why-it-matters-9-3"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8396773378697597,
+          "endSeconds": 23.26,
+          "phraseId": "phrase-script-why-it-matters-10",
+          "provenance": "transcribed",
+          "startSeconds": 21.28,
+          "text": "While Spirit Walker and Marshall artist",
+          "words": [
+            {
+              "confidence": 0.9910180568695068,
+              "endSeconds": 21.54,
+              "provenance": "transcribed",
+              "startSeconds": 21.28,
+              "text": "While",
+              "wordId": "word-script-why-it-matters-10-1"
+            },
+            {
+              "confidence": 0.6698582172393799,
+              "endSeconds": 21.84,
+              "provenance": "transcribed",
+              "startSeconds": 21.54,
+              "text": "Spirit",
+              "wordId": "word-script-why-it-matters-10-2"
+            },
+            {
+              "confidence": 0.6630316376686096,
+              "endSeconds": 22.12,
+              "provenance": "transcribed",
+              "startSeconds": 21.84,
+              "text": "Walker",
+              "wordId": "word-script-why-it-matters-10-3"
+            },
+            {
+              "confidence": 0.9826866388320923,
+              "endSeconds": 22.48,
+              "provenance": "transcribed",
+              "startSeconds": 22.12,
+              "text": "and",
+              "wordId": "word-script-why-it-matters-10-4"
+            },
+            {
+              "confidence": 0.8317436575889587,
+              "endSeconds": 22.84,
+              "provenance": "transcribed",
+              "startSeconds": 22.48,
+              "text": "Marshall",
+              "wordId": "word-script-why-it-matters-10-5"
+            },
+            {
+              "confidence": 0.7462015748023987,
+              "endSeconds": 23.26,
+              "provenance": "transcribed",
+              "startSeconds": 22.84,
+              "text": "artist",
+              "wordId": "word-script-why-it-matters-10-6"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8396773378697597,
+          "endSeconds": 25.6,
+          "phraseId": "phrase-script-why-it-matters-11",
+          "provenance": "transcribed",
+          "startSeconds": 23.26,
+          "text": "add new identities for Huntress and Monk.",
+          "words": [
+            {
+              "confidence": 0.9879779815673828,
+              "endSeconds": 23.8,
+              "provenance": "transcribed",
+              "startSeconds": 23.26,
+              "text": "add",
+              "wordId": "word-script-why-it-matters-11-1"
+            },
+            {
+              "confidence": 0.9991897940635681,
+              "endSeconds": 24.06,
+              "provenance": "transcribed",
+              "startSeconds": 23.8,
+              "text": "new",
+              "wordId": "word-script-why-it-matters-11-2"
+            },
+            {
+              "confidence": 0.9987303614616394,
+              "endSeconds": 24.5,
+              "provenance": "transcribed",
+              "startSeconds": 24.06,
+              "text": "identities",
+              "wordId": "word-script-why-it-matters-11-3"
+            },
+            {
+              "confidence": 0.9992341995239258,
+              "endSeconds": 24.8,
+              "provenance": "transcribed",
+              "startSeconds": 24.5,
+              "text": "for",
+              "wordId": "word-script-why-it-matters-11-4"
+            },
+            {
+              "confidence": 0.8357267379760742,
+              "endSeconds": 25.18,
+              "provenance": "transcribed",
+              "startSeconds": 24.8,
+              "text": "Huntress",
+              "wordId": "word-script-why-it-matters-11-5"
+            },
+            {
+              "confidence": 0.9819081425666809,
+              "endSeconds": 25.38,
+              "provenance": "transcribed",
+              "startSeconds": 25.18,
+              "text": "and",
+              "wordId": "word-script-why-it-matters-11-6"
+            },
+            {
+              "confidence": 0.9421834945678711,
+              "endSeconds": 25.6,
+              "provenance": "transcribed",
+              "startSeconds": 25.38,
+              "text": "Monk.",
+              "wordId": "word-script-why-it-matters-11-7"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8396773378697597,
+          "endSeconds": 27.58,
+          "phraseId": "phrase-script-why-it-matters-12",
+          "provenance": "transcribed",
+          "startSeconds": 25.74,
+          "text": "That means the update is trying to solve",
+          "words": [
+            {
+              "confidence": 0.9948309063911438,
+              "endSeconds": 25.94,
+              "provenance": "transcribed",
+              "startSeconds": 25.74,
+              "text": "That",
+              "wordId": "word-script-why-it-matters-12-1"
+            },
+            {
+              "confidence": 0.9993044137954712,
+              "endSeconds": 26.26,
+              "provenance": "transcribed",
+              "startSeconds": 25.94,
+              "text": "means",
+              "wordId": "word-script-why-it-matters-12-2"
+            },
+            {
+              "confidence": 0.9932937622070312,
+              "endSeconds": 26.48,
+              "provenance": "transcribed",
+              "startSeconds": 26.26,
+              "text": "the",
+              "wordId": "word-script-why-it-matters-12-3"
+            },
+            {
+              "confidence": 0.9891380667686462,
+              "endSeconds": 26.68,
+              "provenance": "transcribed",
+              "startSeconds": 26.48,
+              "text": "update",
+              "wordId": "word-script-why-it-matters-12-4"
+            },
+            {
+              "confidence": 0.9990756511688232,
+              "endSeconds": 26.98,
+              "provenance": "transcribed",
+              "startSeconds": 26.68,
+              "text": "is",
+              "wordId": "word-script-why-it-matters-12-5"
+            },
+            {
+              "confidence": 0.9954698085784912,
+              "endSeconds": 27.18,
+              "provenance": "transcribed",
+              "startSeconds": 26.98,
+              "text": "trying",
+              "wordId": "word-script-why-it-matters-12-6"
+            },
+            {
+              "confidence": 0.9987754225730896,
+              "endSeconds": 27.38,
+              "provenance": "transcribed",
+              "startSeconds": 27.18,
+              "text": "to",
+              "wordId": "word-script-why-it-matters-12-7"
+            },
+            {
+              "confidence": 0.9996159076690674,
+              "endSeconds": 27.58,
+              "provenance": "transcribed",
+              "startSeconds": 27.38,
+              "text": "solve",
+              "wordId": "word-script-why-it-matters-12-8"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8396773378697597,
+          "endSeconds": 28.96,
+          "phraseId": "phrase-script-why-it-matters-13",
+          "provenance": "transcribed",
+          "startSeconds": 27.58,
+          "text": "two problems at once.",
+          "words": [
+            {
+              "confidence": 0.9867339134216309,
+              "endSeconds": 27.94,
+              "provenance": "transcribed",
+              "startSeconds": 27.58,
+              "text": "two",
+              "wordId": "word-script-why-it-matters-13-1"
+            },
+            {
+              "confidence": 0.9984726309776306,
+              "endSeconds": 28.28,
+              "provenance": "transcribed",
+              "startSeconds": 27.94,
+              "text": "problems",
+              "wordId": "word-script-why-it-matters-13-2"
+            },
+            {
+              "confidence": 0.9990808963775635,
+              "endSeconds": 28.52,
+              "provenance": "transcribed",
+              "startSeconds": 28.28,
+              "text": "at",
+              "wordId": "word-script-why-it-matters-13-3"
+            },
+            {
+              "confidence": 0.9995489716529846,
+              "endSeconds": 28.96,
+              "provenance": "transcribed",
+              "startSeconds": 28.52,
+              "text": "once.",
+              "wordId": "word-script-why-it-matters-13-4"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7674437323905833,
+          "endSeconds": 30.7,
+          "phraseId": "phrase-script-why-it-matters-14",
+          "provenance": "transcribed",
+          "startSeconds": 28.96,
+          "text": "Where to go in the end game",
+          "words": [
+            {
+              "confidence": 0.524398684501648,
+              "endSeconds": 29.5,
+              "provenance": "transcribed",
+              "startSeconds": 28.96,
+              "text": "Where",
+              "wordId": "word-script-why-it-matters-14-1"
+            },
+            {
+              "confidence": 0.9897633790969849,
+              "endSeconds": 29.62,
+              "provenance": "transcribed",
+              "startSeconds": 29.5,
+              "text": "to",
+              "wordId": "word-script-why-it-matters-14-2"
+            },
+            {
+              "confidence": 0.9944666028022766,
+              "endSeconds": 29.82,
+              "provenance": "transcribed",
+              "startSeconds": 29.62,
+              "text": "go",
+              "wordId": "word-script-why-it-matters-14-3"
+            },
+            {
+              "confidence": 0.9941469430923462,
+              "endSeconds": 29.96,
+              "provenance": "transcribed",
+              "startSeconds": 29.82,
+              "text": "in",
+              "wordId": "word-script-why-it-matters-14-4"
+            },
+            {
+              "confidence": 0.9944949746131897,
+              "endSeconds": 30.1,
+              "provenance": "transcribed",
+              "startSeconds": 29.96,
+              "text": "the",
+              "wordId": "word-script-why-it-matters-14-5"
+            },
+            {
+              "confidence": 0.8679834008216858,
+              "endSeconds": 30.32,
+              "provenance": "transcribed",
+              "startSeconds": 30.1,
+              "text": "end",
+              "wordId": "word-script-why-it-matters-14-6"
+            },
+            {
+              "confidence": 0.8672152757644653,
+              "endSeconds": 30.7,
+              "provenance": "transcribed",
+              "startSeconds": 30.32,
+              "text": "game",
+              "wordId": "word-script-why-it-matters-14-7"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7674437323905833,
+          "endSeconds": 33.3,
+          "phraseId": "phrase-script-why-it-matters-15",
+          "provenance": "transcribed",
+          "startSeconds": 30.7,
+          "text": "and how many new ways there are to build a character",
+          "words": [
+            {
+              "confidence": 0.3933119475841522,
+              "endSeconds": 31.2,
+              "provenance": "transcribed",
+              "startSeconds": 30.7,
+              "text": "and",
+              "wordId": "word-script-why-it-matters-15-1"
+            },
+            {
+              "confidence": 0.9929059743881226,
+              "endSeconds": 31.42,
+              "provenance": "transcribed",
+              "startSeconds": 31.2,
+              "text": "how",
+              "wordId": "word-script-why-it-matters-15-2"
+            },
+            {
+              "confidence": 0.9989256262779236,
+              "endSeconds": 31.54,
+              "provenance": "transcribed",
+              "startSeconds": 31.42,
+              "text": "many",
+              "wordId": "word-script-why-it-matters-15-3"
+            },
+            {
+              "confidence": 0.996340811252594,
+              "endSeconds": 31.8,
+              "provenance": "transcribed",
+              "startSeconds": 31.54,
+              "text": "new",
+              "wordId": "word-script-why-it-matters-15-4"
+            },
+            {
+              "confidence": 0.9909045100212097,
+              "endSeconds": 32.12,
+              "provenance": "transcribed",
+              "startSeconds": 31.8,
+              "text": "ways",
+              "wordId": "word-script-why-it-matters-15-5"
+            },
+            {
+              "confidence": 0.9691490530967712,
+              "endSeconds": 32.34,
+              "provenance": "transcribed",
+              "startSeconds": 32.12,
+              "text": "there",
+              "wordId": "word-script-why-it-matters-15-6"
+            },
+            {
+              "confidence": 0.941774845123291,
+              "endSeconds": 32.48,
+              "provenance": "transcribed",
+              "startSeconds": 32.34,
+              "text": "are",
+              "wordId": "word-script-why-it-matters-15-7"
+            },
+            {
+              "confidence": 0.9981732368469238,
+              "endSeconds": 32.6,
+              "provenance": "transcribed",
+              "startSeconds": 32.48,
+              "text": "to",
+              "wordId": "word-script-why-it-matters-15-8"
+            },
+            {
+              "confidence": 0.9981166124343872,
+              "endSeconds": 32.74,
+              "provenance": "transcribed",
+              "startSeconds": 32.6,
+              "text": "build",
+              "wordId": "word-script-why-it-matters-15-9"
+            },
+            {
+              "confidence": 0.9968051910400391,
+              "endSeconds": 32.94,
+              "provenance": "transcribed",
+              "startSeconds": 32.74,
+              "text": "a",
+              "wordId": "word-script-why-it-matters-15-10"
+            },
+            {
+              "confidence": 0.9983044862747192,
+              "endSeconds": 33.3,
+              "provenance": "transcribed",
+              "startSeconds": 32.94,
+              "text": "character",
+              "wordId": "word-script-why-it-matters-15-11"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7674437323905833,
+          "endSeconds": 34.34,
+          "phraseId": "phrase-script-why-it-matters-16",
+          "provenance": "transcribed",
+          "startSeconds": 33.3,
+          "text": "once you get there.",
+          "words": [
+            {
+              "confidence": 0.9543359279632568,
+              "endSeconds": 33.76,
+              "provenance": "transcribed",
+              "startSeconds": 33.3,
+              "text": "once",
+              "wordId": "word-script-why-it-matters-16-1"
+            },
+            {
+              "confidence": 0.998646080493927,
+              "endSeconds": 33.9,
+              "provenance": "transcribed",
+              "startSeconds": 33.76,
+              "text": "you",
+              "wordId": "word-script-why-it-matters-16-2"
+            },
+            {
+              "confidence": 0.9971563816070557,
+              "endSeconds": 34.04,
+              "provenance": "transcribed",
+              "startSeconds": 33.9,
+              "text": "get",
+              "wordId": "word-script-why-it-matters-16-3"
+            },
+            {
+              "confidence": 0.9993970394134521,
+              "endSeconds": 34.34,
+              "provenance": "transcribed",
+              "startSeconds": 34.04,
+              "text": "there.",
+              "wordId": "word-script-why-it-matters-16-4"
+            }
+          ]
+        }
+      ],
+      "segmentId": "script-why-it-matters"
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-competing-interpretations.wav",
+      "durationSeconds": 35.861333,
+      "inputAudioHash": "sha256:86c1a5bd7e7391b1ef4f8889bbf25eac3e91f56ac1b72fe7a0aec52fe85cfd4f",
+      "phrases": [
+        {
+          "confidence": 0.8332073073004369,
+          "endSeconds": 1.48,
+          "phraseId": "phrase-script-competing-interpretations-1",
+          "provenance": "transcribed",
+          "startSeconds": 0,
+          "text": "There is one important caveat.",
+          "words": [
+            {
+              "confidence": 0.5473482012748718,
+              "endSeconds": 0.18,
+              "provenance": "transcribed",
+              "startSeconds": 0,
+              "text": "There",
+              "wordId": "word-script-competing-interpretations-1-1"
+            },
+            {
+              "confidence": 0.983822762966156,
+              "endSeconds": 0.4,
+              "provenance": "transcribed",
+              "startSeconds": 0.18,
+              "text": "is",
+              "wordId": "word-script-competing-interpretations-1-2"
+            },
+            {
+              "confidence": 0.9899255037307739,
+              "endSeconds": 0.68,
+              "provenance": "transcribed",
+              "startSeconds": 0.4,
+              "text": "one",
+              "wordId": "word-script-competing-interpretations-1-3"
+            },
+            {
+              "confidence": 0.9969539642333984,
+              "endSeconds": 1.08,
+              "provenance": "transcribed",
+              "startSeconds": 0.68,
+              "text": "important",
+              "wordId": "word-script-competing-interpretations-1-4"
+            },
+            {
+              "confidence": 0.9974119067192078,
+              "endSeconds": 1.48,
+              "provenance": "transcribed",
+              "startSeconds": 1.08,
+              "text": "caveat.",
+              "wordId": "word-script-competing-interpretations-1-5"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8332073073004369,
+          "endSeconds": 5.12,
+          "phraseId": "phrase-script-competing-interpretations-2",
+          "provenance": "transcribed",
+          "startSeconds": 2.16,
+          "text": "The strongest local evidence is a press release style source,",
+          "words": [
+            {
+              "confidence": 0.9621297121047974,
+              "endSeconds": 2.24,
+              "provenance": "transcribed",
+              "startSeconds": 2.16,
+              "text": "The",
+              "wordId": "word-script-competing-interpretations-2-1"
+            },
+            {
+              "confidence": 0.9914947748184204,
+              "endSeconds": 2.64,
+              "provenance": "transcribed",
+              "startSeconds": 2.24,
+              "text": "strongest",
+              "wordId": "word-script-competing-interpretations-2-2"
+            },
+            {
+              "confidence": 0.9862043857574463,
+              "endSeconds": 3.04,
+              "provenance": "transcribed",
+              "startSeconds": 2.64,
+              "text": "local",
+              "wordId": "word-script-competing-interpretations-2-3"
+            },
+            {
+              "confidence": 0.9979440569877625,
+              "endSeconds": 3.4,
+              "provenance": "transcribed",
+              "startSeconds": 3.04,
+              "text": "evidence",
+              "wordId": "word-script-competing-interpretations-2-4"
+            },
+            {
+              "confidence": 0.9990980625152588,
+              "endSeconds": 3.7,
+              "provenance": "transcribed",
+              "startSeconds": 3.4,
+              "text": "is",
+              "wordId": "word-script-competing-interpretations-2-5"
+            },
+            {
+              "confidence": 0.9617857933044434,
+              "endSeconds": 3.8,
+              "provenance": "transcribed",
+              "startSeconds": 3.7,
+              "text": "a",
+              "wordId": "word-script-competing-interpretations-2-6"
+            },
+            {
+              "confidence": 0.9408227205276489,
+              "endSeconds": 3.98,
+              "provenance": "transcribed",
+              "startSeconds": 3.8,
+              "text": "press",
+              "wordId": "word-script-competing-interpretations-2-7"
+            },
+            {
+              "confidence": 0.6047676205635071,
+              "endSeconds": 4.32,
+              "provenance": "transcribed",
+              "startSeconds": 3.98,
+              "text": "release",
+              "wordId": "word-script-competing-interpretations-2-8"
+            },
+            {
+              "confidence": 0.644713282585144,
+              "endSeconds": 4.68,
+              "provenance": "transcribed",
+              "startSeconds": 4.32,
+              "text": "style",
+              "wordId": "word-script-competing-interpretations-2-9"
+            },
+            {
+              "confidence": 0.9952793121337891,
+              "endSeconds": 5.12,
+              "provenance": "transcribed",
+              "startSeconds": 4.68,
+              "text": "source,",
+              "wordId": "word-script-competing-interpretations-2-10"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8332073073004369,
+          "endSeconds": 7.8,
+          "phraseId": "phrase-script-competing-interpretations-3",
+          "provenance": "transcribed",
+          "startSeconds": 5.4,
+          "text": "and several supporting details come from Maxwell,",
+          "words": [
+            {
+              "confidence": 0.9967554211616516,
+              "endSeconds": 5.64,
+              "provenance": "transcribed",
+              "startSeconds": 5.4,
+              "text": "and",
+              "wordId": "word-script-competing-interpretations-3-1"
+            },
+            {
+              "confidence": 0.9991323351860046,
+              "endSeconds": 5.86,
+              "provenance": "transcribed",
+              "startSeconds": 5.64,
+              "text": "several",
+              "wordId": "word-script-competing-interpretations-3-2"
+            },
+            {
+              "confidence": 0.997177243232727,
+              "endSeconds": 6.26,
+              "provenance": "transcribed",
+              "startSeconds": 5.86,
+              "text": "supporting",
+              "wordId": "word-script-competing-interpretations-3-3"
+            },
+            {
+              "confidence": 0.9984217882156372,
+              "endSeconds": 6.72,
+              "provenance": "transcribed",
+              "startSeconds": 6.26,
+              "text": "details",
+              "wordId": "word-script-competing-interpretations-3-4"
+            },
+            {
+              "confidence": 0.9960604310035706,
+              "endSeconds": 6.98,
+              "provenance": "transcribed",
+              "startSeconds": 6.72,
+              "text": "come",
+              "wordId": "word-script-competing-interpretations-3-5"
+            },
+            {
+              "confidence": 0.9978870749473572,
+              "endSeconds": 7.22,
+              "provenance": "transcribed",
+              "startSeconds": 6.98,
+              "text": "from",
+              "wordId": "word-script-competing-interpretations-3-6"
+            },
+            {
+              "confidence": 0.7032021284103394,
+              "endSeconds": 7.8,
+              "provenance": "transcribed",
+              "startSeconds": 7.22,
+              "text": "Maxwell,",
+              "wordId": "word-script-competing-interpretations-3-7"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8332073073004369,
+          "endSeconds": 10.32,
+          "phraseId": "phrase-script-competing-interpretations-4",
+          "provenance": "transcribed",
+          "startSeconds": 7.94,
+          "text": "Wicky, CBR, and Guide Style Pages.",
+          "words": [
+            {
+              "confidence": 0.428682804107666,
+              "endSeconds": 8.18,
+              "provenance": "transcribed",
+              "startSeconds": 7.94,
+              "text": "Wicky,",
+              "wordId": "word-script-competing-interpretations-4-1"
+            },
+            {
+              "confidence": 0.8342568576335907,
+              "endSeconds": 9.1,
+              "provenance": "transcribed",
+              "startSeconds": 8.78,
+              "text": "CBR,",
+              "wordId": "word-script-competing-interpretations-4-2"
+            },
+            {
+              "confidence": 0.9986252784729004,
+              "endSeconds": 9.28,
+              "provenance": "transcribed",
+              "startSeconds": 9.16,
+              "text": "and",
+              "wordId": "word-script-competing-interpretations-4-3"
+            },
+            {
+              "confidence": 0.8530128598213196,
+              "endSeconds": 9.58,
+              "provenance": "transcribed",
+              "startSeconds": 9.28,
+              "text": "Guide",
+              "wordId": "word-script-competing-interpretations-4-4"
+            },
+            {
+              "confidence": 0.6378242373466492,
+              "endSeconds": 9.86,
+              "provenance": "transcribed",
+              "startSeconds": 9.58,
+              "text": "Style",
+              "wordId": "word-script-competing-interpretations-4-5"
+            },
+            {
+              "confidence": 0.49010995030403137,
+              "endSeconds": 10.32,
+              "provenance": "transcribed",
+              "startSeconds": 9.86,
+              "text": "Pages.",
+              "wordId": "word-script-competing-interpretations-4-6"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8332073073004369,
+          "endSeconds": 13.28,
+          "phraseId": "phrase-script-competing-interpretations-5",
+          "provenance": "transcribed",
+          "startSeconds": 10.98,
+          "text": "Those sources agree on the broad shape of the update,",
+          "words": [
+            {
+              "confidence": 0.9887987971305847,
+              "endSeconds": 11.2,
+              "provenance": "transcribed",
+              "startSeconds": 10.98,
+              "text": "Those",
+              "wordId": "word-script-competing-interpretations-5-1"
+            },
+            {
+              "confidence": 0.998565137386322,
+              "endSeconds": 11.54,
+              "provenance": "transcribed",
+              "startSeconds": 11.2,
+              "text": "sources",
+              "wordId": "word-script-competing-interpretations-5-2"
+            },
+            {
+              "confidence": 0.9990266561508179,
+              "endSeconds": 11.9,
+              "provenance": "transcribed",
+              "startSeconds": 11.54,
+              "text": "agree",
+              "wordId": "word-script-competing-interpretations-5-3"
+            },
+            {
+              "confidence": 0.9994578957557678,
+              "endSeconds": 12.08,
+              "provenance": "transcribed",
+              "startSeconds": 11.9,
+              "text": "on",
+              "wordId": "word-script-competing-interpretations-5-4"
+            },
+            {
+              "confidence": 0.9978294968605042,
+              "endSeconds": 12.24,
+              "provenance": "transcribed",
+              "startSeconds": 12.08,
+              "text": "the",
+              "wordId": "word-script-competing-interpretations-5-5"
+            },
+            {
+              "confidence": 0.9932116270065308,
+              "endSeconds": 12.46,
+              "provenance": "transcribed",
+              "startSeconds": 12.24,
+              "text": "broad",
+              "wordId": "word-script-competing-interpretations-5-6"
+            },
+            {
+              "confidence": 0.9909699559211731,
+              "endSeconds": 12.66,
+              "provenance": "transcribed",
+              "startSeconds": 12.46,
+              "text": "shape",
+              "wordId": "word-script-competing-interpretations-5-7"
+            },
+            {
+              "confidence": 0.9992720484733582,
+              "endSeconds": 12.84,
+              "provenance": "transcribed",
+              "startSeconds": 12.66,
+              "text": "of",
+              "wordId": "word-script-competing-interpretations-5-8"
+            },
+            {
+              "confidence": 0.9993821382522583,
+              "endSeconds": 12.98,
+              "provenance": "transcribed",
+              "startSeconds": 12.84,
+              "text": "the",
+              "wordId": "word-script-competing-interpretations-5-9"
+            },
+            {
+              "confidence": 0.9859318733215332,
+              "endSeconds": 13.28,
+              "provenance": "transcribed",
+              "startSeconds": 12.98,
+              "text": "update,",
+              "wordId": "word-script-competing-interpretations-5-10"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8332073073004369,
+          "endSeconds": 16.46,
+          "phraseId": "phrase-script-competing-interpretations-6",
+          "provenance": "transcribed",
+          "startSeconds": 13.64,
+          "text": "but the more granular claims, like exact node counts,",
+          "words": [
+            {
+              "confidence": 0.9990241527557373,
+              "endSeconds": 13.82,
+              "provenance": "transcribed",
+              "startSeconds": 13.64,
+              "text": "but",
+              "wordId": "word-script-competing-interpretations-6-1"
+            },
+            {
+              "confidence": 0.9976429343223572,
+              "endSeconds": 13.94,
+              "provenance": "transcribed",
+              "startSeconds": 13.82,
+              "text": "the",
+              "wordId": "word-script-competing-interpretations-6-2"
+            },
+            {
+              "confidence": 0.9987592697143555,
+              "endSeconds": 14.12,
+              "provenance": "transcribed",
+              "startSeconds": 13.94,
+              "text": "more",
+              "wordId": "word-script-competing-interpretations-6-3"
+            },
+            {
+              "confidence": 0.9978887438774109,
+              "endSeconds": 14.54,
+              "provenance": "transcribed",
+              "startSeconds": 14.12,
+              "text": "granular",
+              "wordId": "word-script-competing-interpretations-6-4"
+            },
+            {
+              "confidence": 0.9755944609642029,
+              "endSeconds": 14.92,
+              "provenance": "transcribed",
+              "startSeconds": 14.54,
+              "text": "claims,",
+              "wordId": "word-script-competing-interpretations-6-5"
+            },
+            {
+              "confidence": 0.9987984895706177,
+              "endSeconds": 15.42,
+              "provenance": "transcribed",
+              "startSeconds": 15.26,
+              "text": "like",
+              "wordId": "word-script-competing-interpretations-6-6"
+            },
+            {
+              "confidence": 0.9214339256286621,
+              "endSeconds": 15.76,
+              "provenance": "transcribed",
+              "startSeconds": 15.42,
+              "text": "exact",
+              "wordId": "word-script-competing-interpretations-6-7"
+            },
+            {
+              "confidence": 0.42883390188217163,
+              "endSeconds": 16.08,
+              "provenance": "transcribed",
+              "startSeconds": 15.76,
+              "text": "node",
+              "wordId": "word-script-competing-interpretations-6-8"
+            },
+            {
+              "confidence": 0.990196704864502,
+              "endSeconds": 16.46,
+              "provenance": "transcribed",
+              "startSeconds": 16.08,
+              "text": "counts,",
+              "wordId": "word-script-competing-interpretations-6-9"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8332073073004369,
+          "endSeconds": 19.54,
+          "phraseId": "phrase-script-competing-interpretations-7",
+          "provenance": "transcribed",
+          "startSeconds": 16.84,
+          "text": "specific item behavior, or late game boss routes,",
+          "words": [
+            {
+              "confidence": 0.9973649382591248,
+              "endSeconds": 17.16,
+              "provenance": "transcribed",
+              "startSeconds": 16.84,
+              "text": "specific",
+              "wordId": "word-script-competing-interpretations-7-1"
+            },
+            {
+              "confidence": 0.9944374561309814,
+              "endSeconds": 17.44,
+              "provenance": "transcribed",
+              "startSeconds": 17.16,
+              "text": "item",
+              "wordId": "word-script-competing-interpretations-7-2"
+            },
+            {
+              "confidence": 0.9871957302093506,
+              "endSeconds": 17.92,
+              "provenance": "transcribed",
+              "startSeconds": 17.44,
+              "text": "behavior,",
+              "wordId": "word-script-competing-interpretations-7-3"
+            },
+            {
+              "confidence": 0.9992249011993408,
+              "endSeconds": 18.42,
+              "provenance": "transcribed",
+              "startSeconds": 18.12,
+              "text": "or",
+              "wordId": "word-script-competing-interpretations-7-4"
+            },
+            {
+              "confidence": 0.9714794158935547,
+              "endSeconds": 18.66,
+              "provenance": "transcribed",
+              "startSeconds": 18.42,
+              "text": "late",
+              "wordId": "word-script-competing-interpretations-7-5"
+            },
+            {
+              "confidence": 0.7136617302894592,
+              "endSeconds": 18.94,
+              "provenance": "transcribed",
+              "startSeconds": 18.66,
+              "text": "game",
+              "wordId": "word-script-competing-interpretations-7-6"
+            },
+            {
+              "confidence": 0.967128336429596,
+              "endSeconds": 19.22,
+              "provenance": "transcribed",
+              "startSeconds": 18.94,
+              "text": "boss",
+              "wordId": "word-script-competing-interpretations-7-7"
+            },
+            {
+              "confidence": 0.9860613346099854,
+              "endSeconds": 19.54,
+              "provenance": "transcribed",
+              "startSeconds": 19.22,
+              "text": "routes,",
+              "wordId": "word-script-competing-interpretations-7-8"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8332073073004369,
+          "endSeconds": 21.38,
+          "phraseId": "phrase-script-competing-interpretations-8",
+          "provenance": "transcribed",
+          "startSeconds": 19.9,
+          "text": "should be treated as guide coverage",
+          "words": [
+            {
+              "confidence": 0.9982166886329651,
+              "endSeconds": 20.02,
+              "provenance": "transcribed",
+              "startSeconds": 19.9,
+              "text": "should",
+              "wordId": "word-script-competing-interpretations-8-1"
+            },
+            {
+              "confidence": 0.9995632767677307,
+              "endSeconds": 20.24,
+              "provenance": "transcribed",
+              "startSeconds": 20.02,
+              "text": "be",
+              "wordId": "word-script-competing-interpretations-8-2"
+            },
+            {
+              "confidence": 0.9982627034187317,
+              "endSeconds": 20.4,
+              "provenance": "transcribed",
+              "startSeconds": 20.24,
+              "text": "treated",
+              "wordId": "word-script-competing-interpretations-8-3"
+            },
+            {
+              "confidence": 0.9995692372322083,
+              "endSeconds": 20.68,
+              "provenance": "transcribed",
+              "startSeconds": 20.4,
+              "text": "as",
+              "wordId": "word-script-competing-interpretations-8-4"
+            },
+            {
+              "confidence": 0.8673397302627563,
+              "endSeconds": 21.06,
+              "provenance": "transcribed",
+              "startSeconds": 20.68,
+              "text": "guide",
+              "wordId": "word-script-competing-interpretations-8-5"
+            },
+            {
+              "confidence": 0.9957306981086731,
+              "endSeconds": 21.38,
+              "provenance": "transcribed",
+              "startSeconds": 21.06,
+              "text": "coverage",
+              "wordId": "word-script-competing-interpretations-8-6"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8332073073004369,
+          "endSeconds": 23.24,
+          "phraseId": "phrase-script-competing-interpretations-9",
+          "provenance": "transcribed",
+          "startSeconds": 21.38,
+          "text": "rather than direct official sourcing",
+          "words": [
+            {
+              "confidence": 0.9089008569717407,
+              "endSeconds": 21.86,
+              "provenance": "transcribed",
+              "startSeconds": 21.38,
+              "text": "rather",
+              "wordId": "word-script-competing-interpretations-9-1"
+            },
+            {
+              "confidence": 0.9977915287017822,
+              "endSeconds": 22.04,
+              "provenance": "transcribed",
+              "startSeconds": 21.86,
+              "text": "than",
+              "wordId": "word-script-competing-interpretations-9-2"
+            },
+            {
+              "confidence": 0.9989041090011597,
+              "endSeconds": 22.42,
+              "provenance": "transcribed",
+              "startSeconds": 22.04,
+              "text": "direct",
+              "wordId": "word-script-competing-interpretations-9-3"
+            },
+            {
+              "confidence": 0.991851270198822,
+              "endSeconds": 22.74,
+              "provenance": "transcribed",
+              "startSeconds": 22.42,
+              "text": "official",
+              "wordId": "word-script-competing-interpretations-9-4"
+            },
+            {
+              "confidence": 0.9982593655586243,
+              "endSeconds": 23.24,
+              "provenance": "transcribed",
+              "startSeconds": 22.74,
+              "text": "sourcing",
+              "wordId": "word-script-competing-interpretations-9-5"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8332073073004369,
+          "endSeconds": 26.1,
+          "phraseId": "phrase-script-competing-interpretations-10",
+          "provenance": "transcribed",
+          "startSeconds": 23.24,
+          "text": "unless the official page or patch notes are captured.",
+          "words": [
+            {
+              "confidence": 0.6130076050758362,
+              "endSeconds": 23.76,
+              "provenance": "transcribed",
+              "startSeconds": 23.24,
+              "text": "unless",
+              "wordId": "word-script-competing-interpretations-10-1"
+            },
+            {
+              "confidence": 0.9989458918571472,
+              "endSeconds": 24.28,
+              "provenance": "transcribed",
+              "startSeconds": 23.76,
+              "text": "the",
+              "wordId": "word-script-competing-interpretations-10-2"
+            },
+            {
+              "confidence": 0.9904852509498596,
+              "endSeconds": 24.34,
+              "provenance": "transcribed",
+              "startSeconds": 24.28,
+              "text": "official",
+              "wordId": "word-script-competing-interpretations-10-3"
+            },
+            {
+              "confidence": 0.995274007320404,
+              "endSeconds": 24.7,
+              "provenance": "transcribed",
+              "startSeconds": 24.34,
+              "text": "page",
+              "wordId": "word-script-competing-interpretations-10-4"
+            },
+            {
+              "confidence": 0.9810420274734497,
+              "endSeconds": 24.96,
+              "provenance": "transcribed",
+              "startSeconds": 24.7,
+              "text": "or",
+              "wordId": "word-script-competing-interpretations-10-5"
+            },
+            {
+              "confidence": 0.979674756526947,
+              "endSeconds": 25.24,
+              "provenance": "transcribed",
+              "startSeconds": 24.96,
+              "text": "patch",
+              "wordId": "word-script-competing-interpretations-10-6"
+            },
+            {
+              "confidence": 0.9595082402229309,
+              "endSeconds": 25.5,
+              "provenance": "transcribed",
+              "startSeconds": 25.24,
+              "text": "notes",
+              "wordId": "word-script-competing-interpretations-10-7"
+            },
+            {
+              "confidence": 0.9994327425956726,
+              "endSeconds": 25.8,
+              "provenance": "transcribed",
+              "startSeconds": 25.5,
+              "text": "are",
+              "wordId": "word-script-competing-interpretations-10-8"
+            },
+            {
+              "confidence": 0.9988229870796204,
+              "endSeconds": 26.1,
+              "provenance": "transcribed",
+              "startSeconds": 25.8,
+              "text": "captured.",
+              "wordId": "word-script-competing-interpretations-10-9"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8332073073004369,
+          "endSeconds": 28.94,
+          "phraseId": "phrase-script-competing-interpretations-11",
+          "provenance": "transcribed",
+          "startSeconds": 26.74,
+          "text": "Also, one captured guide page",
+          "words": [
+            {
+              "confidence": 0.9961572289466858,
+              "endSeconds": 27.1,
+              "provenance": "transcribed",
+              "startSeconds": 26.74,
+              "text": "Also,",
+              "wordId": "word-script-competing-interpretations-11-1"
+            },
+            {
+              "confidence": 0.9826996326446533,
+              "endSeconds": 27.66,
+              "provenance": "transcribed",
+              "startSeconds": 27.32,
+              "text": "one",
+              "wordId": "word-script-competing-interpretations-11-2"
+            },
+            {
+              "confidence": 0.905868649482727,
+              "endSeconds": 28.04,
+              "provenance": "transcribed",
+              "startSeconds": 27.66,
+              "text": "captured",
+              "wordId": "word-script-competing-interpretations-11-3"
+            },
+            {
+              "confidence": 0.6817901730537415,
+              "endSeconds": 28.5,
+              "provenance": "transcribed",
+              "startSeconds": 28.04,
+              "text": "guide",
+              "wordId": "word-script-competing-interpretations-11-4"
+            },
+            {
+              "confidence": 0.9984099864959717,
+              "endSeconds": 28.94,
+              "provenance": "transcribed",
+              "startSeconds": 28.5,
+              "text": "page",
+              "wordId": "word-script-competing-interpretations-11-5"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7453093342929215,
+          "endSeconds": 32.18,
+          "phraseId": "phrase-script-competing-interpretations-12",
+          "provenance": "transcribed",
+          "startSeconds": 28.94,
+          "text": "contains obvious boosting shop and affiliate modules.",
+          "words": [
+            {
+              "confidence": 0.9122427105903625,
+              "endSeconds": 29.58,
+              "provenance": "transcribed",
+              "startSeconds": 28.94,
+              "text": "contains",
+              "wordId": "word-script-competing-interpretations-12-1"
+            },
+            {
+              "confidence": 0.983819842338562,
+              "endSeconds": 30.2,
+              "provenance": "transcribed",
+              "startSeconds": 29.58,
+              "text": "obvious",
+              "wordId": "word-script-competing-interpretations-12-2"
+            },
+            {
+              "confidence": 0.9258905053138733,
+              "endSeconds": 30.6,
+              "provenance": "transcribed",
+              "startSeconds": 30.2,
+              "text": "boosting",
+              "wordId": "word-script-competing-interpretations-12-3"
+            },
+            {
+              "confidence": 0.8023293018341064,
+              "endSeconds": 31.1,
+              "provenance": "transcribed",
+              "startSeconds": 30.6,
+              "text": "shop",
+              "wordId": "word-script-competing-interpretations-12-4"
+            },
+            {
+              "confidence": 0.9573004841804504,
+              "endSeconds": 31.36,
+              "provenance": "transcribed",
+              "startSeconds": 31.1,
+              "text": "and",
+              "wordId": "word-script-competing-interpretations-12-5"
+            },
+            {
+              "confidence": 0.9914570450782776,
+              "endSeconds": 31.7,
+              "provenance": "transcribed",
+              "startSeconds": 31.36,
+              "text": "affiliate",
+              "wordId": "word-script-competing-interpretations-12-6"
+            },
+            {
+              "confidence": 0.9975211024284363,
+              "endSeconds": 32.18,
+              "provenance": "transcribed",
+              "startSeconds": 31.7,
+              "text": "modules.",
+              "wordId": "word-script-competing-interpretations-12-7"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7453093342929215,
+          "endSeconds": 35.7,
+          "phraseId": "phrase-script-competing-interpretations-13",
+          "provenance": "transcribed",
+          "startSeconds": 33,
+          "text": "Those commercial sections should not influence the edit.",
+          "words": [
+            {
+              "confidence": 0.9925708174705505,
+              "endSeconds": 33.12,
+              "provenance": "transcribed",
+              "startSeconds": 33,
+              "text": "Those",
+              "wordId": "word-script-competing-interpretations-13-1"
+            },
+            {
+              "confidence": 0.9978692531585693,
+              "endSeconds": 33.5,
+              "provenance": "transcribed",
+              "startSeconds": 33.12,
+              "text": "commercial",
+              "wordId": "word-script-competing-interpretations-13-2"
+            },
+            {
+              "confidence": 0.9973228573799133,
+              "endSeconds": 34.06,
+              "provenance": "transcribed",
+              "startSeconds": 33.5,
+              "text": "sections",
+              "wordId": "word-script-competing-interpretations-13-3"
+            },
+            {
+              "confidence": 0.9933679699897766,
+              "endSeconds": 34.52,
+              "provenance": "transcribed",
+              "startSeconds": 34.06,
+              "text": "should",
+              "wordId": "word-script-competing-interpretations-13-4"
+            },
+            {
+              "confidence": 0.9943258166313171,
+              "endSeconds": 34.82,
+              "provenance": "transcribed",
+              "startSeconds": 34.52,
+              "text": "not",
+              "wordId": "word-script-competing-interpretations-13-5"
+            },
+            {
+              "confidence": 0.9990842342376709,
+              "endSeconds": 35.24,
+              "provenance": "transcribed",
+              "startSeconds": 34.82,
+              "text": "influence",
+              "wordId": "word-script-competing-interpretations-13-6"
+            },
+            {
+              "confidence": 0.9989483952522278,
+              "endSeconds": 35.54,
+              "provenance": "transcribed",
+              "startSeconds": 35.24,
+              "text": "the",
+              "wordId": "word-script-competing-interpretations-13-7"
+            },
+            {
+              "confidence": 0.9835616946220398,
+              "endSeconds": 35.7,
+              "provenance": "transcribed",
+              "startSeconds": 35.54,
+              "text": "edit.",
+              "wordId": "word-script-competing-interpretations-13-8"
+            }
+          ]
+        }
+      ],
+      "segmentId": "script-competing-interpretations"
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-grounded-conclusion.wav",
+      "durationSeconds": 36.778667,
+      "inputAudioHash": "sha256:f5c67e77ccc408354805ea94aadb3ce1a5bb616bd4b28a62f3892a4207649ca5",
+      "phrases": [
+        {
+          "confidence": 0.8216976671761989,
+          "endSeconds": 2,
+          "phraseId": "phrase-script-grounded-conclusion-1",
+          "provenance": "transcribed",
+          "startSeconds": 0,
+          "text": "Based on the usable local sources,",
+          "words": [
+            {
+              "confidence": 0.7925452589988708,
+              "endSeconds": 0.32,
+              "provenance": "transcribed",
+              "startSeconds": 0,
+              "text": "Based",
+              "wordId": "word-script-grounded-conclusion-1-1"
+            },
+            {
+              "confidence": 0.9989084005355835,
+              "endSeconds": 0.5,
+              "provenance": "transcribed",
+              "startSeconds": 0.32,
+              "text": "on",
+              "wordId": "word-script-grounded-conclusion-1-2"
+            },
+            {
+              "confidence": 0.9988592863082886,
+              "endSeconds": 0.68,
+              "provenance": "transcribed",
+              "startSeconds": 0.5,
+              "text": "the",
+              "wordId": "word-script-grounded-conclusion-1-3"
+            },
+            {
+              "confidence": 0.9730737209320068,
+              "endSeconds": 0.92,
+              "provenance": "transcribed",
+              "startSeconds": 0.68,
+              "text": "usable",
+              "wordId": "word-script-grounded-conclusion-1-4"
+            },
+            {
+              "confidence": 0.9834285378456116,
+              "endSeconds": 1.36,
+              "provenance": "transcribed",
+              "startSeconds": 0.92,
+              "text": "local",
+              "wordId": "word-script-grounded-conclusion-1-5"
+            },
+            {
+              "confidence": 0.9967781901359558,
+              "endSeconds": 2,
+              "provenance": "transcribed",
+              "startSeconds": 1.36,
+              "text": "sources,",
+              "wordId": "word-script-grounded-conclusion-1-6"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8216976671761989,
+          "endSeconds": 4.78,
+          "phraseId": "phrase-script-grounded-conclusion-2",
+          "provenance": "transcribed",
+          "startSeconds": 2.32,
+          "text": "return of the ancients can be presented responsibly",
+          "words": [
+            {
+              "confidence": 0.9189698100090027,
+              "endSeconds": 2.52,
+              "provenance": "transcribed",
+              "startSeconds": 2.32,
+              "text": "return",
+              "wordId": "word-script-grounded-conclusion-2-1"
+            },
+            {
+              "confidence": 0.9911409020423889,
+              "endSeconds": 2.7,
+              "provenance": "transcribed",
+              "startSeconds": 2.52,
+              "text": "of",
+              "wordId": "word-script-grounded-conclusion-2-2"
+            },
+            {
+              "confidence": 0.9990835189819336,
+              "endSeconds": 2.9,
+              "provenance": "transcribed",
+              "startSeconds": 2.7,
+              "text": "the",
+              "wordId": "word-script-grounded-conclusion-2-3"
+            },
+            {
+              "confidence": 0.884904533624649,
+              "endSeconds": 3.26,
+              "provenance": "transcribed",
+              "startSeconds": 2.9,
+              "text": "ancients",
+              "wordId": "word-script-grounded-conclusion-2-4"
+            },
+            {
+              "confidence": 0.9738454222679138,
+              "endSeconds": 3.62,
+              "provenance": "transcribed",
+              "startSeconds": 3.26,
+              "text": "can",
+              "wordId": "word-script-grounded-conclusion-2-5"
+            },
+            {
+              "confidence": 0.9985690116882324,
+              "endSeconds": 3.8,
+              "provenance": "transcribed",
+              "startSeconds": 3.62,
+              "text": "be",
+              "wordId": "word-script-grounded-conclusion-2-6"
+            },
+            {
+              "confidence": 0.9969086050987244,
+              "endSeconds": 4.18,
+              "provenance": "transcribed",
+              "startSeconds": 3.8,
+              "text": "presented",
+              "wordId": "word-script-grounded-conclusion-2-7"
+            },
+            {
+              "confidence": 0.992719292640686,
+              "endSeconds": 4.78,
+              "provenance": "transcribed",
+              "startSeconds": 4.18,
+              "text": "responsibly",
+              "wordId": "word-script-grounded-conclusion-2-8"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8216976671761989,
+          "endSeconds": 7.3,
+          "phraseId": "phrase-script-grounded-conclusion-3",
+          "provenance": "transcribed",
+          "startSeconds": 4.78,
+          "text": "as a major early access and game overhaul",
+          "words": [
+            {
+              "confidence": 0.9928350448608398,
+              "endSeconds": 5.12,
+              "provenance": "transcribed",
+              "startSeconds": 4.78,
+              "text": "as",
+              "wordId": "word-script-grounded-conclusion-3-1"
+            },
+            {
+              "confidence": 0.9971174001693726,
+              "endSeconds": 5.36,
+              "provenance": "transcribed",
+              "startSeconds": 5.12,
+              "text": "a",
+              "wordId": "word-script-grounded-conclusion-3-2"
+            },
+            {
+              "confidence": 0.998084306716919,
+              "endSeconds": 5.62,
+              "provenance": "transcribed",
+              "startSeconds": 5.36,
+              "text": "major",
+              "wordId": "word-script-grounded-conclusion-3-3"
+            },
+            {
+              "confidence": 0.9318462014198303,
+              "endSeconds": 5.96,
+              "provenance": "transcribed",
+              "startSeconds": 5.62,
+              "text": "early",
+              "wordId": "word-script-grounded-conclusion-3-4"
+            },
+            {
+              "confidence": 0.935666561126709,
+              "endSeconds": 6.4,
+              "provenance": "transcribed",
+              "startSeconds": 5.96,
+              "text": "access",
+              "wordId": "word-script-grounded-conclusion-3-5"
+            },
+            {
+              "confidence": 0.9799874424934387,
+              "endSeconds": 6.72,
+              "provenance": "transcribed",
+              "startSeconds": 6.4,
+              "text": "and",
+              "wordId": "word-script-grounded-conclusion-3-6"
+            },
+            {
+              "confidence": 0.9787943363189697,
+              "endSeconds": 6.94,
+              "provenance": "transcribed",
+              "startSeconds": 6.72,
+              "text": "game",
+              "wordId": "word-script-grounded-conclusion-3-7"
+            },
+            {
+              "confidence": 0.9950277209281921,
+              "endSeconds": 7.3,
+              "provenance": "transcribed",
+              "startSeconds": 6.94,
+              "text": "overhaul",
+              "wordId": "word-script-grounded-conclusion-3-8"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8216976671761989,
+          "endSeconds": 8.88,
+          "phraseId": "phrase-script-grounded-conclusion-4",
+          "provenance": "transcribed",
+          "startSeconds": 7.3,
+          "text": "for path of exile too.",
+          "words": [
+            {
+              "confidence": 0.9933252334594727,
+              "endSeconds": 7.6,
+              "provenance": "transcribed",
+              "startSeconds": 7.3,
+              "text": "for",
+              "wordId": "word-script-grounded-conclusion-4-1"
+            },
+            {
+              "confidence": 0.189944326877594,
+              "endSeconds": 7.82,
+              "provenance": "transcribed",
+              "startSeconds": 7.6,
+              "text": "path",
+              "wordId": "word-script-grounded-conclusion-4-2"
+            },
+            {
+              "confidence": 0.9983707070350647,
+              "endSeconds": 8.06,
+              "provenance": "transcribed",
+              "startSeconds": 7.82,
+              "text": "of",
+              "wordId": "word-script-grounded-conclusion-4-3"
+            },
+            {
+              "confidence": 0.9204244017601013,
+              "endSeconds": 8.3,
+              "provenance": "transcribed",
+              "startSeconds": 8.06,
+              "text": "exile",
+              "wordId": "word-script-grounded-conclusion-4-4"
+            },
+            {
+              "confidence": 0.5329150557518005,
+              "endSeconds": 8.88,
+              "provenance": "transcribed",
+              "startSeconds": 8.3,
+              "text": "too.",
+              "wordId": "word-script-grounded-conclusion-4-5"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8216976671761989,
+          "endSeconds": 10.98,
+          "phraseId": "phrase-script-grounded-conclusion-5",
+          "provenance": "transcribed",
+          "startSeconds": 9.32,
+          "text": "Not merely a seasonal content drop.",
+          "words": [
+            {
+              "confidence": 0.9067701697349548,
+              "endSeconds": 9.34,
+              "provenance": "transcribed",
+              "startSeconds": 9.32,
+              "text": "Not",
+              "wordId": "word-script-grounded-conclusion-5-1"
+            },
+            {
+              "confidence": 0.995018720626831,
+              "endSeconds": 9.66,
+              "provenance": "transcribed",
+              "startSeconds": 9.34,
+              "text": "merely",
+              "wordId": "word-script-grounded-conclusion-5-2"
+            },
+            {
+              "confidence": 0.993333637714386,
+              "endSeconds": 9.94,
+              "provenance": "transcribed",
+              "startSeconds": 9.66,
+              "text": "a",
+              "wordId": "word-script-grounded-conclusion-5-3"
+            },
+            {
+              "confidence": 0.9984714388847351,
+              "endSeconds": 10.2,
+              "provenance": "transcribed",
+              "startSeconds": 9.94,
+              "text": "seasonal",
+              "wordId": "word-script-grounded-conclusion-5-4"
+            },
+            {
+              "confidence": 0.995142936706543,
+              "endSeconds": 10.64,
+              "provenance": "transcribed",
+              "startSeconds": 10.2,
+              "text": "content",
+              "wordId": "word-script-grounded-conclusion-5-5"
+            },
+            {
+              "confidence": 0.9935920834541321,
+              "endSeconds": 10.98,
+              "provenance": "transcribed",
+              "startSeconds": 10.64,
+              "text": "drop.",
+              "wordId": "word-script-grounded-conclusion-5-6"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8216976671761989,
+          "endSeconds": 14.18,
+          "phraseId": "phrase-script-grounded-conclusion-6",
+          "provenance": "transcribed",
+          "startSeconds": 11.64,
+          "text": "The safe conclusion is that it adds the runes of all",
+          "words": [
+            {
+              "confidence": 0.9733455181121826,
+              "endSeconds": 11.82,
+              "provenance": "transcribed",
+              "startSeconds": 11.64,
+              "text": "The",
+              "wordId": "word-script-grounded-conclusion-6-1"
+            },
+            {
+              "confidence": 0.9764682054519653,
+              "endSeconds": 12.08,
+              "provenance": "transcribed",
+              "startSeconds": 11.82,
+              "text": "safe",
+              "wordId": "word-script-grounded-conclusion-6-2"
+            },
+            {
+              "confidence": 0.9976308345794678,
+              "endSeconds": 12.52,
+              "provenance": "transcribed",
+              "startSeconds": 12.08,
+              "text": "conclusion",
+              "wordId": "word-script-grounded-conclusion-6-3"
+            },
+            {
+              "confidence": 0.9977869987487793,
+              "endSeconds": 12.84,
+              "provenance": "transcribed",
+              "startSeconds": 12.52,
+              "text": "is",
+              "wordId": "word-script-grounded-conclusion-6-4"
+            },
+            {
+              "confidence": 0.9971469044685364,
+              "endSeconds": 12.94,
+              "provenance": "transcribed",
+              "startSeconds": 12.84,
+              "text": "that",
+              "wordId": "word-script-grounded-conclusion-6-5"
+            },
+            {
+              "confidence": 0.996712327003479,
+              "endSeconds": 13.08,
+              "provenance": "transcribed",
+              "startSeconds": 12.94,
+              "text": "it",
+              "wordId": "word-script-grounded-conclusion-6-6"
+            },
+            {
+              "confidence": 0.9964243769645691,
+              "endSeconds": 13.32,
+              "provenance": "transcribed",
+              "startSeconds": 13.08,
+              "text": "adds",
+              "wordId": "word-script-grounded-conclusion-6-7"
+            },
+            {
+              "confidence": 0.9902791380882263,
+              "endSeconds": 13.52,
+              "provenance": "transcribed",
+              "startSeconds": 13.32,
+              "text": "the",
+              "wordId": "word-script-grounded-conclusion-6-8"
+            },
+            {
+              "confidence": 0.4759615957736969,
+              "endSeconds": 13.78,
+              "provenance": "transcribed",
+              "startSeconds": 13.52,
+              "text": "runes",
+              "wordId": "word-script-grounded-conclusion-6-9"
+            },
+            {
+              "confidence": 0.9981756210327148,
+              "endSeconds": 14.02,
+              "provenance": "transcribed",
+              "startSeconds": 13.78,
+              "text": "of",
+              "wordId": "word-script-grounded-conclusion-6-10"
+            },
+            {
+              "confidence": 0.6843401193618774,
+              "endSeconds": 14.18,
+              "provenance": "transcribed",
+              "startSeconds": 14.02,
+              "text": "all",
+              "wordId": "word-script-grounded-conclusion-6-11"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8216976671761989,
+          "endSeconds": 17.6,
+          "phraseId": "phrase-script-grounded-conclusion-7",
+          "provenance": "transcribed",
+          "startSeconds": 14.18,
+          "text": "your league, introduces new crafting and runic ward systems,",
+          "words": [
+            {
+              "confidence": 0.740959107875824,
+              "endSeconds": 14.34,
+              "provenance": "transcribed",
+              "startSeconds": 14.18,
+              "text": "your",
+              "wordId": "word-script-grounded-conclusion-7-1"
+            },
+            {
+              "confidence": 0.9576926231384277,
+              "endSeconds": 14.76,
+              "provenance": "transcribed",
+              "startSeconds": 14.34,
+              "text": "league,",
+              "wordId": "word-script-grounded-conclusion-7-2"
+            },
+            {
+              "confidence": 0.9956169128417969,
+              "endSeconds": 15.48,
+              "provenance": "transcribed",
+              "startSeconds": 15.18,
+              "text": "introduces",
+              "wordId": "word-script-grounded-conclusion-7-3"
+            },
+            {
+              "confidence": 0.9985820055007935,
+              "endSeconds": 15.94,
+              "provenance": "transcribed",
+              "startSeconds": 15.48,
+              "text": "new",
+              "wordId": "word-script-grounded-conclusion-7-4"
+            },
+            {
+              "confidence": 0.9836059808731079,
+              "endSeconds": 16.26,
+              "provenance": "transcribed",
+              "startSeconds": 15.94,
+              "text": "crafting",
+              "wordId": "word-script-grounded-conclusion-7-5"
+            },
+            {
+              "confidence": 0.966840386390686,
+              "endSeconds": 16.6,
+              "provenance": "transcribed",
+              "startSeconds": 16.26,
+              "text": "and",
+              "wordId": "word-script-grounded-conclusion-7-6"
+            },
+            {
+              "confidence": 0.5959247648715973,
+              "endSeconds": 16.88,
+              "provenance": "transcribed",
+              "startSeconds": 16.6,
+              "text": "runic",
+              "wordId": "word-script-grounded-conclusion-7-7"
+            },
+            {
+              "confidence": 0.9640029668807983,
+              "endSeconds": 17.12,
+              "provenance": "transcribed",
+              "startSeconds": 16.88,
+              "text": "ward",
+              "wordId": "word-script-grounded-conclusion-7-8"
+            },
+            {
+              "confidence": 0.9879807829856873,
+              "endSeconds": 17.6,
+              "provenance": "transcribed",
+              "startSeconds": 17.12,
+              "text": "systems,",
+              "wordId": "word-script-grounded-conclusion-7-9"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8216976671761989,
+          "endSeconds": 20.52,
+          "phraseId": "phrase-script-grounded-conclusion-8",
+          "provenance": "transcribed",
+          "startSeconds": 18.2,
+          "text": "restructures atlas progression around quest lines",
+          "words": [
+            {
+              "confidence": 0.6362269669771194,
+              "endSeconds": 18.7,
+              "provenance": "transcribed",
+              "startSeconds": 18.2,
+              "text": "restructures",
+              "wordId": "word-script-grounded-conclusion-8-1"
+            },
+            {
+              "confidence": 0.7449812889099121,
+              "endSeconds": 19.1,
+              "provenance": "transcribed",
+              "startSeconds": 18.7,
+              "text": "atlas",
+              "wordId": "word-script-grounded-conclusion-8-2"
+            },
+            {
+              "confidence": 0.9484159350395203,
+              "endSeconds": 19.54,
+              "provenance": "transcribed",
+              "startSeconds": 19.1,
+              "text": "progression",
+              "wordId": "word-script-grounded-conclusion-8-3"
+            },
+            {
+              "confidence": 0.9954864382743835,
+              "endSeconds": 19.92,
+              "provenance": "transcribed",
+              "startSeconds": 19.54,
+              "text": "around",
+              "wordId": "word-script-grounded-conclusion-8-4"
+            },
+            {
+              "confidence": 0.9797630906105042,
+              "endSeconds": 20.18,
+              "provenance": "transcribed",
+              "startSeconds": 19.92,
+              "text": "quest",
+              "wordId": "word-script-grounded-conclusion-8-5"
+            },
+            {
+              "confidence": 0.7375227212905884,
+              "endSeconds": 20.52,
+              "provenance": "transcribed",
+              "startSeconds": 20.18,
+              "text": "lines",
+              "wordId": "word-script-grounded-conclusion-8-6"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8216976671761989,
+          "endSeconds": 23.24,
+          "phraseId": "phrase-script-grounded-conclusion-9",
+          "provenance": "transcribed",
+          "startSeconds": 20.52,
+          "text": "and the fortress, rework several league mechanics,",
+          "words": [
+            {
+              "confidence": 0.8590256571769714,
+              "endSeconds": 20.74,
+              "provenance": "transcribed",
+              "startSeconds": 20.52,
+              "text": "and",
+              "wordId": "word-script-grounded-conclusion-9-1"
+            },
+            {
+              "confidence": 0.9667267799377441,
+              "endSeconds": 20.96,
+              "provenance": "transcribed",
+              "startSeconds": 20.74,
+              "text": "the",
+              "wordId": "word-script-grounded-conclusion-9-2"
+            },
+            {
+              "confidence": 0.9765425324440002,
+              "endSeconds": 21.28,
+              "provenance": "transcribed",
+              "startSeconds": 20.96,
+              "text": "fortress,",
+              "wordId": "word-script-grounded-conclusion-9-3"
+            },
+            {
+              "confidence": 0.5954915583133698,
+              "endSeconds": 22.16,
+              "provenance": "transcribed",
+              "startSeconds": 21.86,
+              "text": "rework",
+              "wordId": "word-script-grounded-conclusion-9-4"
+            },
+            {
+              "confidence": 0.998256266117096,
+              "endSeconds": 22.54,
+              "provenance": "transcribed",
+              "startSeconds": 22.16,
+              "text": "several",
+              "wordId": "word-script-grounded-conclusion-9-5"
+            },
+            {
+              "confidence": 0.8724893927574158,
+              "endSeconds": 22.8,
+              "provenance": "transcribed",
+              "startSeconds": 22.54,
+              "text": "league",
+              "wordId": "word-script-grounded-conclusion-9-6"
+            },
+            {
+              "confidence": 0.9971997737884521,
+              "endSeconds": 23.24,
+              "provenance": "transcribed",
+              "startSeconds": 22.8,
+              "text": "mechanics,",
+              "wordId": "word-script-grounded-conclusion-9-7"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8216976671761989,
+          "endSeconds": 26.18,
+          "phraseId": "phrase-script-grounded-conclusion-10",
+          "provenance": "transcribed",
+          "startSeconds": 23.76,
+          "text": "and adds the spirit walker and martial artist",
+          "words": [
+            {
+              "confidence": 0.9936351776123047,
+              "endSeconds": 23.96,
+              "provenance": "transcribed",
+              "startSeconds": 23.76,
+              "text": "and",
+              "wordId": "word-script-grounded-conclusion-10-1"
+            },
+            {
+              "confidence": 0.9736011624336243,
+              "endSeconds": 24.18,
+              "provenance": "transcribed",
+              "startSeconds": 23.96,
+              "text": "adds",
+              "wordId": "word-script-grounded-conclusion-10-2"
+            },
+            {
+              "confidence": 0.9955931305885315,
+              "endSeconds": 24.46,
+              "provenance": "transcribed",
+              "startSeconds": 24.18,
+              "text": "the",
+              "wordId": "word-script-grounded-conclusion-10-3"
+            },
+            {
+              "confidence": 0.8574472665786743,
+              "endSeconds": 24.7,
+              "provenance": "transcribed",
+              "startSeconds": 24.46,
+              "text": "spirit",
+              "wordId": "word-script-grounded-conclusion-10-4"
+            },
+            {
+              "confidence": 0.9152455925941467,
+              "endSeconds": 25.24,
+              "provenance": "transcribed",
+              "startSeconds": 24.7,
+              "text": "walker",
+              "wordId": "word-script-grounded-conclusion-10-5"
+            },
+            {
+              "confidence": 0.8975436687469482,
+              "endSeconds": 25.44,
+              "provenance": "transcribed",
+              "startSeconds": 25.24,
+              "text": "and",
+              "wordId": "word-script-grounded-conclusion-10-6"
+            },
+            {
+              "confidence": 0.6744304895401001,
+              "endSeconds": 25.8,
+              "provenance": "transcribed",
+              "startSeconds": 25.44,
+              "text": "martial",
+              "wordId": "word-script-grounded-conclusion-10-7"
+            },
+            {
+              "confidence": 0.8886250257492065,
+              "endSeconds": 26.18,
+              "provenance": "transcribed",
+              "startSeconds": 25.8,
+              "text": "artist",
+              "wordId": "word-script-grounded-conclusion-10-8"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8216976671761989,
+          "endSeconds": 26.82,
+          "phraseId": "phrase-script-grounded-conclusion-11",
+          "provenance": "transcribed",
+          "startSeconds": 26.18,
+          "text": "ascendencies.",
+          "words": [
+            {
+              "confidence": 0.5243133107821146,
+              "endSeconds": 26.82,
+              "provenance": "transcribed",
+              "startSeconds": 26.18,
+              "text": "ascendencies.",
+              "wordId": "word-script-grounded-conclusion-11-1"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8216976671761989,
+          "endSeconds": 29.12,
+          "phraseId": "phrase-script-grounded-conclusion-12",
+          "provenance": "transcribed",
+          "startSeconds": 27.02,
+          "text": "The final video should keep its confidence",
+          "words": [
+            {
+              "confidence": 0.9947845339775085,
+              "endSeconds": 27.2,
+              "provenance": "transcribed",
+              "startSeconds": 27.02,
+              "text": "The",
+              "wordId": "word-script-grounded-conclusion-12-1"
+            },
+            {
+              "confidence": 0.9974357485771179,
+              "endSeconds": 27.54,
+              "provenance": "transcribed",
+              "startSeconds": 27.2,
+              "text": "final",
+              "wordId": "word-script-grounded-conclusion-12-2"
+            },
+            {
+              "confidence": 0.996353030204773,
+              "endSeconds": 27.84,
+              "provenance": "transcribed",
+              "startSeconds": 27.54,
+              "text": "video",
+              "wordId": "word-script-grounded-conclusion-12-3"
+            },
+            {
+              "confidence": 0.9970086216926575,
+              "endSeconds": 28.16,
+              "provenance": "transcribed",
+              "startSeconds": 27.84,
+              "text": "should",
+              "wordId": "word-script-grounded-conclusion-12-4"
+            },
+            {
+              "confidence": 0.9989668130874634,
+              "endSeconds": 28.32,
+              "provenance": "transcribed",
+              "startSeconds": 28.16,
+              "text": "keep",
+              "wordId": "word-script-grounded-conclusion-12-5"
+            },
+            {
+              "confidence": 0.9617498517036438,
+              "endSeconds": 29.12,
+              "provenance": "transcribed",
+              "startSeconds": 28.32,
+              "text": "its confidence",
+              "wordId": "word-script-grounded-conclusion-12-6"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7102152514236308,
+          "endSeconds": 32.5,
+          "phraseId": "phrase-script-grounded-conclusion-13",
+          "provenance": "transcribed",
+          "startSeconds": 29.12,
+          "text": "strongest on those repeated, well supported points,",
+          "words": [
+            {
+              "confidence": 0.502044677734375,
+              "endSeconds": 29.84,
+              "provenance": "transcribed",
+              "startSeconds": 29.12,
+              "text": "strongest",
+              "wordId": "word-script-grounded-conclusion-13-1"
+            },
+            {
+              "confidence": 0.9871816635131836,
+              "endSeconds": 30.14,
+              "provenance": "transcribed",
+              "startSeconds": 29.84,
+              "text": "on",
+              "wordId": "word-script-grounded-conclusion-13-2"
+            },
+            {
+              "confidence": 0.9966692328453064,
+              "endSeconds": 30.44,
+              "provenance": "transcribed",
+              "startSeconds": 30.14,
+              "text": "those",
+              "wordId": "word-script-grounded-conclusion-13-3"
+            },
+            {
+              "confidence": 0.9913405776023865,
+              "endSeconds": 31.02,
+              "provenance": "transcribed",
+              "startSeconds": 30.44,
+              "text": "repeated,",
+              "wordId": "word-script-grounded-conclusion-13-4"
+            },
+            {
+              "confidence": 0.9988866448402405,
+              "endSeconds": 31.56,
+              "provenance": "transcribed",
+              "startSeconds": 31.2,
+              "text": "well",
+              "wordId": "word-script-grounded-conclusion-13-5"
+            },
+            {
+              "confidence": 0.2965865433216095,
+              "endSeconds": 31.92,
+              "provenance": "transcribed",
+              "startSeconds": 31.56,
+              "text": "supported",
+              "wordId": "word-script-grounded-conclusion-13-6"
+            },
+            {
+              "confidence": 0.9577818512916565,
+              "endSeconds": 32.5,
+              "provenance": "transcribed",
+              "startSeconds": 31.92,
+              "text": "points,",
+              "wordId": "word-script-grounded-conclusion-13-7"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7102152514236308,
+          "endSeconds": 35.12,
+          "phraseId": "phrase-script-grounded-conclusion-14",
+          "provenance": "transcribed",
+          "startSeconds": 33.06,
+          "text": "while flagging exact mechanical numbers",
+          "words": [
+            {
+              "confidence": 0.9950898885726929,
+              "endSeconds": 33.2,
+              "provenance": "transcribed",
+              "startSeconds": 33.06,
+              "text": "while",
+              "wordId": "word-script-grounded-conclusion-14-1"
+            },
+            {
+              "confidence": 0.9655317962169647,
+              "endSeconds": 33.72,
+              "provenance": "transcribed",
+              "startSeconds": 33.2,
+              "text": "flagging",
+              "wordId": "word-script-grounded-conclusion-14-2"
+            },
+            {
+              "confidence": 0.9667400121688843,
+              "endSeconds": 34.12,
+              "provenance": "transcribed",
+              "startSeconds": 33.72,
+              "text": "exact",
+              "wordId": "word-script-grounded-conclusion-14-3"
+            },
+            {
+              "confidence": 0.9777382612228394,
+              "endSeconds": 34.66,
+              "provenance": "transcribed",
+              "startSeconds": 34.12,
+              "text": "mechanical",
+              "wordId": "word-script-grounded-conclusion-14-4"
+            },
+            {
+              "confidence": 0.9919196367263794,
+              "endSeconds": 35.12,
+              "provenance": "transcribed",
+              "startSeconds": 34.66,
+              "text": "numbers",
+              "wordId": "word-script-grounded-conclusion-14-5"
+            }
+          ]
+        },
+        {
+          "confidence": 0.7102152514236308,
+          "endSeconds": 36.62,
+          "phraseId": "phrase-script-grounded-conclusion-15",
+          "provenance": "transcribed",
+          "startSeconds": 35.12,
+          "text": "for official source review.",
+          "words": [
+            {
+              "confidence": 0.9865158796310425,
+              "endSeconds": 35.68,
+              "provenance": "transcribed",
+              "startSeconds": 35.12,
+              "text": "for",
+              "wordId": "word-script-grounded-conclusion-15-1"
+            },
+            {
+              "confidence": 0.8965909481048584,
+              "endSeconds": 36,
+              "provenance": "transcribed",
+              "startSeconds": 35.68,
+              "text": "official",
+              "wordId": "word-script-grounded-conclusion-15-2"
+            },
+            {
+              "confidence": 0.949080765247345,
+              "endSeconds": 36.36,
+              "provenance": "transcribed",
+              "startSeconds": 36,
+              "text": "source",
+              "wordId": "word-script-grounded-conclusion-15-3"
+            },
+            {
+              "confidence": 0.9971278309822083,
+              "endSeconds": 36.62,
+              "provenance": "transcribed",
+              "startSeconds": 36.36,
+              "text": "review.",
+              "wordId": "word-script-grounded-conclusion-15-4"
+            }
+          ]
+        }
+      ],
+      "segmentId": "script-grounded-conclusion"
+    }
+  ],
+  "updatedAt": "2026-07-13T08:44:26.568Z"
+}

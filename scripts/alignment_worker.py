@@ -78,16 +78,7 @@ def serialize_phrase(segment: Any) -> dict[str, Any]:
     """Convert one faster-whisper segment to portable timing data."""
 
     confidence = bounded_confidence(math.exp(float(segment.avg_logprob)))
-    words = [
-        {
-            "text": str(word.word).strip(),
-            "startSeconds": float(word.start),
-            "endSeconds": float(word.end),
-            "confidence": bounded_confidence(float(word.probability)),
-        }
-        for word in (segment.words or [])
-        if str(word.word).strip() and word.start is not None and word.end is not None
-    ]
+    words = serialize_words(segment.words or [])
     return {
         "text": str(segment.text).strip(),
         "startSeconds": float(segment.start),
@@ -95,6 +86,39 @@ def serialize_phrase(segment: Any) -> dict[str, Any]:
         "confidence": confidence,
         "words": words,
     }
+
+
+def serialize_words(raw_words: Any) -> list[dict[str, Any]]:
+    """Preserve lexical tokens while removing non-positive timing ranges."""
+
+    words: list[dict[str, Any]] = []
+    pending_prefix: list[str] = []
+    for word in raw_words:
+        text = str(word.word).strip()
+        if not text or word.start is None or word.end is None:
+            continue
+        start = float(word.start)
+        end = float(word.end)
+        confidence = bounded_confidence(float(word.probability))
+        if end <= start:
+            if words:
+                words[-1]["text"] = f'{words[-1]["text"]} {text}'
+                words[-1]["confidence"] = min(float(words[-1]["confidence"]), confidence)
+            else:
+                pending_prefix.append(text)
+            continue
+        if pending_prefix:
+            text = " ".join([*pending_prefix, text])
+            pending_prefix = []
+        words.append({
+            "text": text,
+            "startSeconds": start,
+            "endSeconds": end,
+            "confidence": confidence,
+        })
+    if pending_prefix and words:
+        words[-1]["text"] = " ".join([str(words[-1]["text"]), *pending_prefix])
+    return words
 
 
 def bounded_confidence(value: float) -> float:

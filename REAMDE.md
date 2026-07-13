@@ -18,8 +18,8 @@ The project is intentionally file-based and inspectable. Domain services own dur
   - `source_claims_map`
 - Bind human approvals to exact artifact versions and content hashes.
 - Mark downstream stages stale when approved upstream content changes.
-- Generate deterministic narration metadata with the development-only `local-tts` placeholder.
-- Generate estimated subtitle timing and export `.srt` and `.vtt` subtitle files.
+- Generate and FFprobe-verify playable local Kokoro narration, while preserving explicit mock/legacy recovery states.
+- Align phrase/word timing, format shared rich/SRT/VTT captions, and reconcile them into a versioned canonical production timeline.
 - Define and test a renderer boundary that validates storyboard state, approvals, assets, narration/subtitles, local tools, and warnings.
 - Expose render/preflight/output API and frontend contracts, returning an explicit unavailable state when the production renderer is not wired.
 - Run a local operator shell with project browsing, stage tabs, artifact import/editing, approvals, narration controls, render controls, output discovery, and recovery displays.
@@ -40,8 +40,8 @@ The main workflow stages are:
 
 The stage names describe the intended product workflow, not a claim that every production implementation is complete. In the current local startup:
 
-- `local-tts` writes JSON pseudo-audio metadata, not playable narration audio.
-- Subtitle timing is estimated and contains one long cue per script section.
+- `kokoro-local` generates verified playable WAVs; `mock-tts` and legacy `local-tts` metadata remain non-renderable by design.
+- The narration workflow produces aligned phrase/word timing, formatted cues, exports, and one canonical production timeline.
 - The renderer domain service and shell routes exist, but production renderer dependencies are not wired into `src/backend/start.ts`.
 - Opening the Render tab therefore reports `renderer-unavailable`; it does not currently invoke HyperFrames.
 - Storyboard visual descriptions are editorial instructions until a later creative step materializes them as renderable assets and composition files.
@@ -56,13 +56,13 @@ The current manual editorial flow is:
 2. Point Codex or Claude at the project folder and use the `video-script` skill to generate one research/script/storyboard/source-claims artifact set.
 3. Copy or otherwise import the generated JSON artifact set into the project.
 4. Review and approve the Research Brief, Script, and Storyboard stages.
-5. Use the Narration/Subtitles tab to exercise the current metadata/timing/export workflow.
+5. Use the Narration/Subtitles tab to generate narration, timing, caption exports, and the canonical production timeline.
 
 The intended production flow extends that workflow as follows:
 
-1. Generate real narration audio from the approved script through a local or configured TTS provider. Kokoro is the preferred local candidate, but it is not installed or integrated yet.
-2. Derive phrase- or word-level caption timing from the real audio and create a canonical timeline linking the approved script, audio, captions, and storyboard scenes.
-3. Use a project-specific Codex skill to turn the approved storyboard, canonical timeline, narration, captions, and registered assets into a frozen HyperFrames render package.
+1. Generate verified local Kokoro narration from the approved script.
+2. Generate aligned phrase/word timing, shared caption exports, and the canonical timeline linking the approved script, audio, captions, and storyboard scenes.
+3. In the later `agent-render-package-handoff` workflow, use a project-specific Codex skill to turn those current inputs and registered assets into a frozen HyperFrames render package.
 4. Import, validate, preview, and approve that package in the app.
 5. Click **Start render** in the frontend. The backend runs preflight and executes the exact approved package through HyperFrames and FFmpeg without asking AI to redesign it.
 6. Preserve render progress, logs, failures, and previous successful outputs, then validate the resulting MP4 before presenting it as a review or publish candidate.
@@ -257,24 +257,31 @@ TTS provider -> WAV/audio   timing/alignment -> SRT/VTT captions
 
 An `.srt` file contains caption text and timestamps. It does not contain audio and cannot be converted into narration merely by starting a video render. A real TTS engine or recorded voice must produce playable audio first; rendering then combines that audio with visuals and burns or overlays the timed captions.
 
-### Current `local-tts` behavior
+### Provider distinctions
 
-The current `local-tts` provider is a deterministic development placeholder. For each script section it writes a JSON file containing the text and a duration estimated from text length. It does not create WAV or MP3 audio. Existing `*.local-tts.json` files must therefore not be treated as publishable narration.
+`kokoro-local` is the default production provider. It creates playable WAV audio, verifies every promoted file with FFprobe, and records portable provider/media provenance. `mock-tts` is selectable for deterministic development tests but creates metadata rather than playable audio. `local-tts` is the read-only identity for older `*.local-tts.json` state; it cannot be selected. Mock and legacy output never satisfy production readiness.
 
-The planned local path is to evaluate and integrate Kokoro behind the existing TTS provider boundary. The first implementation step is an installation/invocation spike that verifies model setup, voice selection, output WAV generation, resource use, failure reporting, and FFprobe duration. Kokoro does not supply native word timestamps, so production captions will also require transcription or forced alignment, likely through a Whisper-compatible boundary.
+Install and verify the pinned Kokoro, voice, alignment, Python, and FFprobe baseline before production use:
+
+```bash
+uv sync --project runtime/narration
+npm run verify:narration-runtime
+```
+
+The verifier performs no downloads and gives an actionable issue code and recovery instruction for missing or drifted prerequisites. Cache layout, checksums, supported overrides, and clean-machine recovery are documented in [`docs/narration-runtime.md`](docs/narration-runtime.md).
 
 ### Narration tab controls
 
-The controls currently behave as follows:
+The controls behave as follows:
 
 | Control | Current behavior |
 | --- | --- |
-| **Refresh Narration Subtitles** | Reloads segment preview rows from persisted narration state. It does not currently load the full cue/export/readiness summary. |
-| **Generate narration** | Regenerates all approved script sections through the selected provider. With `local-tts`, this creates metadata only and invalidates downstream timing/exports. |
-| **Regenerate `<segment>`** | Regenerates one script section while preserving other segment records. Timing and exports must be regenerated afterward. |
-| **Generate subtitle timing** | Creates sequential estimated cues from segment durations and clears previous active export records. It does not write SRT/VTT files. |
-| **Export subtitles** | Serializes the current cues into `subtitles.srt` and `subtitles.vtt` and registers them as project artifacts. |
-| **Refresh readiness** | Checks whether narration, timing, and subtitle exports exist and still match the current approved script. It does not generate anything. |
+| **Refresh Narration Subtitles** | Reloads the unified stage: measured audio duration, timing quality/cue count, current and invalidated artifacts, blockers, last success, and recommended next action. |
+| **Generate narration** | Generates every approved script section through the selected provider and invalidates timing, captions, and the production timeline. |
+| **Regenerate `<segment>`** | Replaces one section while preserving other segment records, then invalidates all downstream timing/caption/timeline authority. |
+| **Generate subtitle timing** | Aligns approved text to verified audio, writes phrase/word timing and rich formatted cues, and invalidates subtitle exports and the timeline. |
+| **Export subtitles** | Writes rich JSON, `subtitles.srt`, and `subtitles.vtt` from the same cues, registers them as current, and invalidates the timeline. |
+| **Generate production timeline** | Reconciles current approved editorial inputs, measured audio, and captions into the versioned canonical clock. |
 
 The current button order is:
 
@@ -282,10 +289,13 @@ The current button order is:
 Generate narration
         -> Generate subtitle timing
         -> Export subtitles
-        -> Refresh readiness
+        -> Generate production timeline
+        -> Ready for render
 ```
 
-Successful narration actions currently provide little visible confirmation because the frontend discards their response and reloads the segment preview. The intended stage read model should show generated audio count, real total duration, timing quality and cue count, export state, warnings, readiness, and the recommended next action.
+Active files live under `artifacts/narration/` (`active.json`, segment WAVs, `speech-timing.json`, `subtitles.json`, `subtitles.srt`, and `subtitles.vtt`). The canonical clock lives at `artifacts/production-timeline/active.json`, with inspectable history under `artifacts/production-timeline/versions/`. The project manifest advertises only current artifacts.
+
+Regeneration, retiming, re-export, and changed approvals invalidate their dependent artifacts even when historical files remain on disk. Follow the displayed recommended next action; never infer currentness from file existence. Legacy `local-tts` or `mock-tts` projects recover by selecting a verified `kokoro-local` runtime and regenerating audio. Legacy schema-1 storyboards must be migrated to schema 2 with `scriptSectionIds` and freshly approved.
 
 ## Render Package And Final Rendering
 
@@ -338,13 +348,14 @@ The editorial `video-script` handoff integration is intentionally optional/defer
   - FFmpeg and FFprobe
   - Browser/Chrome support as required by HyperFrames
   - Enough local disk space for render attempts
-- For planned local Kokoro narration:
-  - Python 3.8 or newer
-  - `kokoro-onnx` and `soundfile`
-  - Kokoro model and voice files
-  - `espeak-ng` for languages that require it
+- For production local narration:
+  - uv with the pinned CPython/runtime from `runtime/narration/uv.lock`
+  - Kokoro v1.0 int8 model and `af_heart` voice files in the documented cache
+  - pinned faster-whisper tiny.en alignment model
+  - FFprobe on `PATH`
+  - optional language tooling only for languages added beyond the supported English baseline
 
-Kokoro requirements describe the intended candidate path and are not installed or validated by `npm install` today.
+`npm install` does not install media models or the Python runtime. Follow [`docs/narration-runtime.md`](docs/narration-runtime.md), then run `npm run verify:narration-runtime` before generating production audio.
 
 The test suite uses deterministic fake boundaries where appropriate, so not every external render dependency is required to run tests.
 
@@ -444,9 +455,9 @@ src/
 
 - The app validates and stores imported AI artifacts; it does not yet provide a complete in-app AI research/script/storyboard generation experience.
 - The asset registry records rights metadata and warnings, but it does not make copyright or fair-use decisions.
-- The default `local-tts` provider writes deterministic pseudo-audio metadata for local/offline development; it is not playable audio. Kokoro is a planned candidate, not an installed capability.
+- `kokoro-local` is the production narration provider; `mock-tts` is development-only and `local-tts` exists only to diagnose legacy metadata.
 - The intended final render is initiated through the frontend and executed locally by the backend, while Codex skills author the creative render package beforehand.
-- Renderer contracts and tests exist, but the default local backend does not yet wire the production renderer service; the Render tab currently reports an explicit unavailable state.
+- The canonical production timeline is now generated locally, but authoring and freezing the creative HyperFrames package remains owned by the later `agent-render-package-handoff` change. Until then, the Render tab intentionally reports the typed package/renderer-unavailable state.
 - Publishing is not implemented: no YouTube upload, thumbnails, scheduling, analytics, or public distribution.
 - There is no full video editor or advanced timeline editing UI.
 

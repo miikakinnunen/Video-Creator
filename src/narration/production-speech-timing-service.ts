@@ -25,6 +25,12 @@ export interface ProductionTimingAudioHasher {
   hash(input: ProductionSpeechTimingInput & { readonly audioArtifactRef: string }): Promise<string>;
 }
 
+/** Boundary that resolves a portable audio reference for machine-local alignment. */
+export interface ProductionTimingAudioResolver {
+  /** Resolve one current project-relative audio reference to a worker-readable path. */
+  resolve(input: ProductionSpeechTimingInput & { readonly audioArtifactRef: string }): Promise<string>;
+}
+
 /** Persistence boundary for the active production speech-timing document. */
 export interface ProductionSpeechTimingStore {
   /** Read the active timing document, if one exists. */
@@ -79,6 +85,8 @@ export interface ProductionSpeechTimingServiceDependencies {
   readonly narrationReader: ProductionTimingNarrationReader;
   /** Hashes current verified audio content. */
   readonly audioHasher: ProductionTimingAudioHasher;
+  /** Resolves portable audio references without persisting machine paths. */
+  readonly audioResolver?: ProductionTimingAudioResolver;
   /** Aligns verified audio through an injected production boundary. */
   readonly alignment: SpeechTimingAdapter;
   /** Reads and atomically writes active timing. */
@@ -103,9 +111,12 @@ export function createProductionSpeechTimingService(dependencies: ProductionSpee
       const segments = [];
       for (const segment of eligible.segments) {
         const inputAudioHash = await dependencies.audioHasher.hash({ projectId: input.projectId, audioArtifactRef: segment.media.artifactRef });
+        const audioFile = dependencies.audioResolver === undefined
+          ? segment.media.artifactRef
+          : await dependencies.audioResolver.resolve({ projectId: input.projectId, audioArtifactRef: segment.media.artifactRef });
         const alignmentInput: SpeechAlignmentInput = {
           segmentId: segment.segmentId,
-          audioFile: segment.media.artifactRef,
+          audioFile,
           audioArtifactRef: segment.media.artifactRef,
           inputAudioHash,
           durationSeconds: segment.media.durationSeconds,
