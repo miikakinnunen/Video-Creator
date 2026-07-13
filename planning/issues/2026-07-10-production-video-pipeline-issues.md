@@ -21,17 +21,23 @@ Local HyperFrames render runtime
 Operator feedback and publish-candidate quality gates
 ```
 
-Do not mechanically create one OpenSpec proposal per issue. A likely grouping is:
+Do not mechanically create one OpenSpec proposal per issue. Use the following delivery split and implementation order:
 
 Issues 1–5 (completed by `production-narration-timeline`)
     ↓
-Issues 6, 8–10
+Issue 6 (`structured-visual-asset-materialization`)
+    ↓
+Issues 9–10 (`render-package-handoff-lifecycle`)
+    ↓
+Issue 8 (repo-versioned `video-render-package` skill via `skill-creator`)
     ↓
 Issues 11–13
     ↓
 Issue 14
     ↓
 Issue 7, optionally
+
+Issue 8 should inform the render-package request and manifest design through a hand-authored sample package or disposable producer spike, but the production skill should be built only after the Issue 6 and Issues 9–10 contracts are stable. Phases inside an OpenSpec change manage implementation context; they do not make Issues 6, 8, 9, and 10 one reviewable or independently reversible unit.
 
 ## Existing capabilities that should be reused
 
@@ -216,7 +222,7 @@ Status: Solved — render-package consumption deferred
 
 Resolved by: `production-narration-timeline`
 
-Downstream dependency: `agent-render-package-handoff` must bind the canonical timeline into the future frozen render package.
+Downstream dependency: `render-package-handoff-lifecycle` must bind the canonical timeline into the future frozen render package.
 
 Dependencies: Issues 1-3
 
@@ -251,18 +257,18 @@ Resolution evidence:
 - The schema-1 production timeline links exact approved script/storyboard identities, verified narration segments and audio hashes, production speech timing, caption exports, scenes, and cue IDs.
 - Measured narration owns the production clock; storyboard seconds provide only positive relative scene weights, and renderer planning consumes canonical timeline spans instead of treating storyboard seconds as another clock.
 - The sample timeline covers all 12 scenes and all 85 cues exactly once. Its final scene end, measured audio plus explicit non-speech duration, and timeline total agree at 208.96 seconds within 0.01 seconds.
-- No render package exists yet, so agreement with render-package duration is intentionally deferred to `agent-render-package-handoff`; this does not leave the canonical-timeline capability itself incomplete.
+- No render package exists yet, so agreement with render-package duration is intentionally deferred to `render-package-handoff-lifecycle`; this does not leave the canonical-timeline capability itself incomplete.
 
 ## Issue 6: Visual Directions Are Not Materialized Into Registered Render Assets
 
 Status: Unsolved
 
-Candidate change: `agent-render-package-handoff`
+Candidate change: `structured-visual-asset-materialization`
 
 Dependencies: Issue 5
 
 Description:
-The storyboard contains useful prose such as timeline strips, diagrams, Atlas maps, interface mockups, silhouettes, and recap cards, but the project has no asset registry or frozen visual asset files. Source evidence references point to captured Markdown, not renderable media or `generated:` visual artifacts.
+The storyboard contains useful prose such as timeline strips, diagrams, Atlas maps, interface mockups, silhouettes, and recap cards, but the exercised project has no project-local asset registry or frozen visual asset files. Source evidence references point to captured Markdown, not renderable media or `generated:` visual artifacts.
 
 Impact:
 The existing renderer validator blocks the project, and a composition agent has no explicit ledger of which media is approved, generated, missing, or rights-sensitive.
@@ -320,9 +326,11 @@ Acceptance evidence:
 
 Status: Unsolved
 
-Candidate change: `agent-render-package-handoff`
+Candidate delivery: a repo-versioned `video-render-package` skill created through `skill-creator`, separate from the `render-package-handoff-lifecycle` OpenSpec change unless implementation exposes a missing product contract
 
 Dependencies: Issues 3, 5-6, 9-10
+
+Implementation order: Use a hand-authored sample package or disposable producer spike to pressure-test the Issue 9–10 contracts early. Build the production skill after Issue 6 and the Issue 9–10 request, manifest, import, approval, and staleness contracts are stable.
 
 Description:
 HyperFrames provides general composition and media skills, but Video Creator needs a project-specific orchestrator that converts approved editorial artifacts, canonical timing, real audio, captions, and registered assets into one frozen, inspectable render package. This creative step should happen through Codex skills; the final render should remain deterministic and frontend-triggered.
@@ -361,6 +369,7 @@ Required skill specification:
 
 Solution proposal:
 - Use the `skill-creator` workflow when implementation begins.
+- Keep the skill, fixtures, eval cases, and schema-version compatibility rules under version control; do not treat it as an untracked machine-local helper.
 - Start from a single bounded sample: 20-30 seconds, 2-3 Path of Exile scenes, real narration, phrase captions, and locally generated graphics.
 - Define deterministic completion checks: manifest validates, all asset refs are local, composition duration matches the canonical timeline, HyperFrames lint/validate passes, and representative frames can be captured.
 - Include recovery behavior for missing assets, unsupported visual intent, stale inputs, failed media resolution, and package validation errors.
@@ -376,9 +385,11 @@ Acceptance evidence:
 
 Status: Unsolved
 
-Candidate change: `agent-render-package-handoff`
+Candidate change: `render-package-handoff-lifecycle`
 
-Dependencies: Issue 8
+Dependencies: Issue 6 and the manifest-contract phase of Issue 10
+
+Design input: Issue 8 supplies producer use cases and a representative package fixture, but the production skill is not an implementation prerequisite.
 
 Description:
 The generic handoff contract only recognizes editorial task kinds and structured JSON/Markdown output categories. A render-package task needs directory/package outputs, multiple frozen media files, composition entrypoints, content hashes, and potentially large binary artifacts.
@@ -391,8 +402,8 @@ Evidence:
 - Expected outputs support `structured-json` and `markdown-companion` only.
 - Imported outputs are modeled as individual file references.
 
-Decision needed:
-Decide whether to extend the generic handoff output model with a versioned package/directory output or declare a manifest as the structured output and treat every package file as a manifest-owned hashed member.
+Decision:
+Declare the manifest as the primary structured handoff output and treat every package file as a manifest-owned hashed member. Do not add a generic opaque directory output that bypasses member-level validation.
 
 Solution proposal:
 - Prefer a manifest-owned package: the handoff declares `render-package/manifest.json` as the primary structured output, and the manifest enumerates every required member with type, path, size/hash, and role.
@@ -410,9 +421,11 @@ Acceptance evidence:
 
 Status: Unsolved
 
-Candidate change: `agent-render-package-handoff`
+Candidate change: `render-package-handoff-lifecycle`
 
-Dependencies: Issues 5-6, 9
+Dependencies: Issues 5-6
+
+Implementation order within the change: define and validate the `video-render-package.v1` manifest contract first; implement Issue 9 handoff transport and atomic import second; then complete package persistence, approval, staleness, and render-preflight enforcement from this issue.
 
 Description:
 The product currently jumps conceptually from storyboard to renderer planning. It lacks a durable artifact representing the exact creative composition, assets, audio, captions, and settings that the operator reviewed and intends to render.

@@ -166,9 +166,32 @@ Verification:
 
 Status: Deferred
 Introduced by: production-narration-timeline
-Needed by: Future `agent-render-package-handoff` change grouping issues 6 and 8–10 in `planning/issues/2026-07-10-production-video-pipeline-issues.md`
+Needed by: Future `render-package-handoff-lifecycle` change and repo-versioned `video-render-package` skill in `planning/issues/2026-07-10-production-video-pipeline-issues.md`
 Required closure:
-- Consume the canonical timeline, current narration/caption artifacts, and registered assets in a frozen versioned HyperFrames render package.
-- Keep typed renderer/package-unavailable behavior and the documented manual boundary until that change is implemented.
+- Consume the canonical timeline, current narration/caption artifacts, and the current visual-materialization ledger in a frozen versioned HyperFrames render package.
+- Keep typed renderer/package-unavailable behavior and the documented manual boundary until the named change and skill are implemented.
 Verification:
 - `tests/08_local-frontend-backend-shell/server.test.ts` verifies HTTP 503 with typed `renderer-unavailable` payload when renderer/package dependencies are absent; the future change owns render-package import/preflight integration coverage.
+
+## PIL-12: Structured visual state must remain coherent across editorial, asset, workspace, and renderer boundaries
+
+Status: Open
+Introduced by: structured-visual-asset-materialization
+Needed by: Issue 6 completion and later render-package inputs
+Required closure:
+- Bind the active materialization ledger to current storyboard approval and exact registry/file identities.
+- Register active/versioned state through the workspace, preserve previous valid state on failure, and make renderer readiness consume the same authority through public exports and a scriptable command.
+- Verify the Path of Exile sample reloads with complete fulfillment and zero missing-media blockers.
+Verification:
+- Focused cross-capability and sample-project tests plus `npm run build` and `npm test`
+
+## PIL-13: Canonical video-script output must emit structured scene visual requirements
+
+Status: Open
+Introduced by: structured-visual-asset-materialization
+Needed by: Newly authored editorial bundles after the storyboard schema advances
+Required closure:
+- Update the canonical `video-script` skill/output guidance and application-owned examples/fixtures to emit stable kind-specific visual requirements.
+- Keep skill invocation and local-shell handoff explicitly owned by Issue 7 rather than silently implying they are wired here.
+Verification:
+- Canonical skill contract audit and a documented bundle passing the public artifact validator

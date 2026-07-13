@@ -1,0 +1,119 @@
+<!-- PHASE-PLAN sections=7 tasks=29 -->
+### Phase Plan
+> Generated at proposal time. Confirm before starting apply.
+> Re-run propose to regenerate if tasks change significantly.
+
+Phase 1 — Stable visual and asset contracts (Sections 1–2 · heavy · 8 tasks)
+  · Section 1: Structured Storyboard Visual Contract (4 tasks, heavy)
+  · Section 2: Verifiable Frozen Asset Registry (4 tasks, heavy)
+
+Phase 2 — Materialization state and safe intake (Sections 3–4 · heavy · 10 tasks)
+  · Section 3: Visual Materialization Domain (6 tasks, heavy)
+  · Section 4: Safe Media Candidate Intake (4 tasks, heavy)
+
+Phase 3 — Renderer and sample closure (Sections 5–7 · heavy · 11 tasks)
+  · Section 5: Renderer Integration (4 tasks, medium)
+  · Section 6: Producer Contract and Sample Materialization (4 tasks, heavy)
+  · Section 7: Documentation and Verification (3 tasks, light)
+
+Boundary reasoning:
+- Phase 1 → Phase 2: Strong contract dependency but a clean handoff after both upstream schemas, migration rules, and tests define the identities the new domain consumes.
+- Phase 2 → Phase 3: Moderate consumer dependency; the materialization service and entrypoint can be verified independently before renderer wiring and real sample mutation begin.
+
+Why not an even split:
+- The new ledger and candidate intake share atomic state transitions and failure behavior, while sample migration belongs with the renderer integration that proves those contracts useful end to end.
+<!-- END-PHASE-PLAN -->
+
+<!-- INTEGRATION-CLOSURE-LEDGER -->
+### Integration Closure Ledger
+> Maintained by apply runs. Project ledger: `planning/integration-ledger.md`.
+> Track this change's runtime wiring, external dependencies, configuration
+> obligations, and links to project-level PIL records.
+
+#### ICL-1: Storyboard, registry, materialization, workspace, and renderer must expose one current visual state
+
+Status: Open
+Project row: PIL-12
+Source: Proposal capabilities and design decisions 1–7
+Needed by: —
+Required closure:
+- Wire version/hash changes, registry/file identity, workspace registration, readiness, renderer diagnostics, root exports, and the scriptable command so no layer reports stale or partial media as current.
+- Verify atomic failure preservation and sample reload through the public boundaries.
+Verification:
+- Focused cross-capability and sample-project tests plus `npm run build` and `npm test`
+
+#### ICL-2: The canonical video-script producer must emit structured visual requirements
+
+Status: Open
+Project row: PIL-13
+Source: Proposal impact, design decision 6, and task 6.1
+Needed by: Newly authored editorial bundles after `structured-visual-asset-materialization`
+Required closure:
+- Update the canonical `video-script` skill/output guidance and application-owned fixtures to the new storyboard schema while leaving task invocation and shell handoff to Issue 7.
+- Validate one documented generated bundle through the public artifact validator.
+Verification:
+- Canonical skill contract audit plus artifact-schema fixture/import test
+
+#### ICL-3: Future render-package work must consume the materialization ledger without entering this change
+
+Status: Open
+Project row: PIL-11
+Source: Revised production pipeline issue order and `production-narration-timeline` dependency-surface audit
+Needed by: `render-package-handoff-lifecycle` and the repo-versioned `video-render-package` skill
+Required closure:
+- Publish exact ledger/readiness identities and document the boundary for the named future owners.
+- Keep render-package/package-skill absence explicit and graceful; during apply convert this planned deferral only after existing unavailable behavior and documentation are verified.
+Verification:
+- Public export/readiness contract tests, existing typed renderer-unavailable test, and boundary documentation audit
+
+<!-- END-INTEGRATION-CLOSURE-LEDGER -->
+
+## 1. Structured Storyboard Visual Contract
+
+- [ ] 1.1 Add failing artifact-schema tests for each visual requirement kind, stable/unique requirement IDs, kind-specific source or asset identities, and rejection of prose-only current-schema scenes.
+- [ ] 1.2 Add the versioned visual requirement types, validators, deterministic artifact hashing, exports, and supported edit/import paths without using `visualDescription` keyword inference.
+- [ ] 1.3 Add failing legacy-fixture tests for per-scene migration diagnostics, invalid proposed values, previous-version preservation, and storyboard approval becoming non-current after accepted visual-requirement migration.
+- [ ] 1.4 Implement guided schema-2 storyboard migration/proposal behavior, advance the sample/editorial schema through normal persistence, and preserve explicit review/re-approval requirements.
+
+## 2. Verifiable Frozen Asset Registry
+
+- [ ] 2.1 Add failing registry tests for content hash, byte size, media type, multiple scene/requirement usages, invalid identity, and deterministic schema serialization/hash behavior.
+- [ ] 2.2 Evolve asset registry types, validation, registration/update commands, and exports to store verified frozen-file identity and intended usage while preserving rights, attribution, and approval fields.
+- [ ] 2.3 Add failing schema-1 registry migration tests covering readable legacy metadata, inspection-required state, successful upgrade without invented rights decisions, and missing/unsafe files.
+- [ ] 2.4 Implement legacy registry inspection/upgrade behavior and ensure failed validation or upgrade preserves the previous valid registry and manifest registration.
+
+## 3. Visual Materialization Domain
+
+- [ ] 3.1 Add failing schema tests for deterministic ledger serialization/hash, complete scene coverage, unique scene/requirement identity, registered-asset and composition-generated fulfillment, and unresolved/failed entries.
+- [ ] 3.2 Define the public materialization contracts, issue/recovery vocabulary, schema validator, serializer, meaningful hash, active/version paths, and package exports.
+- [ ] 3.3 Add failing readiness tests for current storyboard/approval binding, exact asset and declaration hashes, incomplete fulfillment, changed storyboard requirements, missing/tampered files, rights warnings, and stale previous ledgers.
+- [ ] 3.4 Implement current-input readers and pure readiness derivation while keeping the canonical production timeline outside visual identity and staleness calculations.
+- [ ] 3.5 Add failing persistence tests for atomic active/version writes, monotonic versions, idempotent unchanged saves, failed-update preservation, workspace registration, and external-change recovery.
+- [ ] 3.6 Implement materialization persistence and the service operations for state reads, composition declarations, unresolved/failure recording, validation, and previous-valid preservation.
+
+## 4. Safe Media Candidate Intake
+
+- [ ] 4.1 Add failing candidate-intake tests for contained project files, allowed supplied temporary files, missing/unsafe paths, unsupported media, remote-URL-only input, identical reruns, and conflicting replacement bytes.
+- [ ] 4.2 Implement injected file/media inspection, SHA-256 and byte-size calculation, deterministic project-owned `assets/media/` freezing, and atomic promotion without a network or installed-skill dependency.
+- [ ] 4.3 Coordinate frozen file, registry, intended usage, and materialization ledger updates so staged validation happens before activation and injected failures do not expose partial current state.
+- [ ] 4.4 Add the scriptable visual-materialization command/entrypoint, root exports, structured recovery results, and fake-boundary integration tests that hide internal storage paths.
+
+## 5. Renderer Integration
+
+- [ ] 5.1 Add failing renderer tests proving preflight blocks missing/stale/incomplete materialization and changed asset bytes while accepting current composition-generated declarations without external assets.
+- [ ] 5.2 Replace visual-description and evidence-prefix heuristics with an injected materialization readiness reader and map scene/requirement failures plus rights warnings into renderer diagnostics.
+- [ ] 5.3 Update deterministic render-plan items to carry exact materialized asset or composition declaration identities, source labels, and attribution references while retaining the production timeline as the only clock.
+- [ ] 5.4 Add integration tests proving legacy prose, remote URLs, and footage placeholders cannot pass preflight, and that a fully fulfilled project returns no missing-media blockers.
+
+## 6. Producer Contract and Sample Materialization
+
+- [ ] 6.1 Update the canonical `video-script` skill/output schema guidance plus application-owned documentation and fixtures to describe structured visual requirements, while leaving skill invocation/handoff integration deferred to Issue 7.
+- [ ] 6.2 Migrate the Path of Exile storyboard through normal artifact operations, record the resulting version/hash change, and create a current storyboard approval for the reviewed structured requirements.
+- [ ] 6.3 Resolve every sample scene through public materialization operations into frozen registered media or explicit composition-generated declarations with visible attribution/rights state.
+- [ ] 6.4 Reload the sample from disk and verify complete ledger coverage, registered file hashes, current approval/input binding, zero missing-media preflight blockers, and retained non-legal warnings.
+
+## 7. Documentation and Verification
+
+- [ ] 7.1 Document visual requirement authoring, candidate intake, project-local paths, readiness/staleness recovery, rights-warning semantics, and the boundary to later render-package work.
+- [ ] 7.2 Run focused artifact, registry, materialization, renderer, entrypoint, and sample-project tests; run the full TypeScript build and test suite; record any intentionally deferred environment-dependent checks.
+- [ ] 7.3 Audit public exports and downstream fixtures for removed keyword assumptions, confirm no remote or machine-absolute render references, and validate the OpenSpec change strictly before handoff.
