@@ -1,9 +1,84 @@
-# Apply skill improvement suggestions
+Yes—status-based organization would help, but I would go slightly further than sections in one file.
 
-- **Reuse recent final-gate evidence based on the changed surface.** If the full test suite and build passed during the last task, let the final gate reuse those results when only documentation, task checkboxes, or ledger text changed afterward. If code changes during the audit, rerun the affected focused checks and build/full suite as appropriate. In practice, the workflow would track what changed after the last successful gate instead of automatically repeating every command. This solves the recurring problem of running an identical full suite several times near completion even though no executable code changed.
+The best structure is:
 
-- **Make the project ledger canonical and keep change-local records concise.** Store the obligation, status, closure criteria, and accumulated verification once in the project ledger. The change-local ledger should link to that record and contain only change-specific status or evidence. On closure, consolidate superseded “still pending” notes into a short final result instead of continually appending history. In practice, each obligation would be updated in one authoritative place rather than copied into PIL and ICL records after every task. This solves duplicated maintenance and prevents old “pending” evidence from obscuring the current closure state.
+- Keep `planning/integration-ledger.md` as the active ledger.
+- Move detailed `Closed` and `Not applicable` records into an archive file.
+- Retain a compact index of every PIL ID in the active ledger.
 
-- **Track reference reads and audit state across the logical apply run.** Record which skill references, schemas, design sections, and public surfaces were read, together with a content hash or modification check. At later phase/final gates, reread only material that changed or was not retained reliably through a handoff. In practice, phase and final gates would verify hashes first and reopen only changed or missing material. This solves repeated full reads of the same lengthy skill rules, ledger schema, design, and handoff references while retaining confidence that the audit used current instructions.
+For example:
 
-- **Provide one deterministic final-audit helper.** Add a skill-owned command that reports task counts, ledger counts/link validity, unresolved Open/In-progress records, deferred-owner completeness, `git diff --check`, build status, and test status in a compact machine-readable result. The agent should still investigate failures and review public/configuration decisions. In practice, the final gate would invoke one helper and use its structured output instead of assembling several shell searches and manually reconciling counts. This solves repetitive bookkeeping, inconsistent count reporting, and avoidable mistakes without automating away the judgment-heavy public-surface and configuration review.
+```markdown
+# Integration Ledger
+
+## Record Index
+
+| ID | Status | Domain | Needed by | Location |
+|---|---|---|---|---|
+| PIL-1 | Closed | Source discovery | — | archive |
+| PIL-11 | Deferred | Render package | render-package-handoff-lifecycle | active |
+| PIL-12 | In progress | Visual state | Issue 6 | active |
+| PIL-13 | Open | Video-script output | New editorial bundles | active |
+
+## In Progress
+
+<full PIL-12 block>
+
+## Open
+
+<full PIL-13 block>
+
+## Deferred
+
+<full PIL-11 block>
+```
+
+Then:
+
+```text
+planning/integration-ledger-closed.md
+```
+
+would contain the full PIL-1 through PIL-10 histories.
+
+Why this is better than sections alone:
+
+- Sections only work if the agent obeys targeted-reading instructions. An agent may still run `cat planning/integration-ledger.md` and load everything.
+- A separate archive makes accidental loading of large historical evidence much less likely.
+- The compact index still lets the agent verify that PIL IDs exist and see their current dispositions without reading the archived details.
+- Closed records keep their stable IDs and verification history; they are moved, not deleted.
+- The active ledger remains focused on what could still prevent something from working.
+
+I would not instruct the agent to read every Deferred record fully. Deferred records can also be unrelated. The startup protocol should be:
+
+1. Read the complete active-ledger index.
+2. Read all `Open` and `In progress` blocks relevant to the current change or its consumed capabilities.
+3. Read a `Deferred` block only when:
+   - its `Needed by` names the current or next phase;
+   - the current ICL links to it;
+   - the change consumes its graceful-unavailability boundary.
+4. Do not read archived `Closed` records unless:
+   - a current ICL links to one;
+   - its verification is being relied upon as a dependency;
+   - the final audit requires revalidating its closure claim;
+   - a discrepancy makes the history relevant.
+
+One important operational rule would be needed when closing records:
+
+```text
+When a PIL becomes Closed or Not applicable:
+1. Move its complete block to the archive.
+2. Update its index row in the active ledger.
+3. Preserve the PIL ID.
+4. Keep every ICL link unchanged.
+```
+
+I would also avoid manually maintained status totals in the file. Counts should be calculated by scanning the active ledger and archive, or by a small deterministic helper script. Otherwise moving records creates another source of stale metadata.
+
+Estimated impact:
+
+- Ledger-specific context: 60–80% lower in a project like this one.
+- Total apply context: perhaps 10–20% lower.
+- Risk: low, provided the index is authoritative and archived records remain available on demand.
+
+If you prefer to avoid introducing another file, status sections in the same ledger are still worthwhile and can approach the same efficiency—but only when the skill explicitly says to inventory headings and extract selected blocks rather than read the whole file. Structurally separating closed history is more reliable.

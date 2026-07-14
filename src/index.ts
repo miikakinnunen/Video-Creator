@@ -74,6 +74,47 @@ export {
   serializeProductionTimeline,
   validateProductionTimeline
 } from "./timeline/timeline-state.js";
+export {
+  hashVisualCompositionDeclaration,
+  hashVisualMaterialization,
+  serializeVisualMaterialization,
+  validateVisualMaterialization
+} from "./visual-materialization/visual-materialization.js";
+export type { ValidateVisualMaterializationOptions } from "./visual-materialization/visual-materialization.js";
+export { createVisualMaterializationInputReader } from "./visual-materialization/materialization-input-reader.js";
+export { deriveVisualMaterializationReadiness } from "./visual-materialization/materialization-readiness.js";
+export type { DeriveVisualMaterializationReadinessInput } from "./visual-materialization/materialization-readiness.js";
+export type {
+  ReadVisualMaterializationInputsResult,
+  VisualMaterializationAssetFileInput,
+  VisualMaterializationCurrentInputs,
+  VisualMaterializationInputReader,
+  VisualMaterializationInputReaderDependencies,
+  VisualMaterializationProjectInput,
+  VisualMaterializationStoryboardInput,
+  VisualMaterializationStoryboardRequirementInput,
+  VisualMaterializationUpstreamReader,
+  VisualMaterializationUpstreamReadResult
+} from "./visual-materialization/materialization-input-reader.js";
+export { createVisualMaterializationPersistence } from "./visual-materialization/materialization-persistence.js";
+export type {
+  ReadPersistedVisualMaterializationResult,
+  SaveVisualMaterializationResult,
+  VisualMaterializationPersistence,
+  VisualMaterializationPersistenceDependencies,
+  VisualMaterializationProjectLocator,
+  VisualMaterializationRegistry
+} from "./visual-materialization/materialization-persistence.js";
+export { createVisualMaterializationService } from "./visual-materialization/visual-materialization-service.js";
+export type {
+  RecordCompositionDeclarationInput,
+  RecordFailedVisualInput,
+  RecordUnresolvedVisualInput,
+  VisualMaterializationEntryMutationInput,
+  VisualMaterializationMutationResult,
+  VisualMaterializationService,
+  VisualMaterializationServiceDependencies
+} from "./visual-materialization/visual-materialization-service.js";
 export type { ValidateProductionTimelineOptions } from "./timeline/timeline-state.js";
 export { createProductionTimelineInputReader } from "./timeline/timeline-input-reader.js";
 export type {
@@ -205,6 +246,23 @@ export {
   productionTimelineStalePath,
   productionTimelineVersionsDirectory
 } from "./timeline/index.js";
+export {
+  compositionDeclarationKinds,
+  visualMaterializationActivePath,
+  visualMaterializationArtifactId,
+  visualMaterializationArtifactType,
+  visualMaterializationCapability,
+  visualMaterializationEntryStatuses,
+  visualMaterializationFailedAttemptsDirectory,
+  visualMaterializationFulfillmentKinds,
+  visualMaterializationIssueCodes,
+  visualMaterializationReadinessStatuses,
+  visualMaterializationRecoveryActions,
+  visualMaterializationSchemaVersion,
+  visualMaterializationServiceName,
+  visualMaterializationServiceVersion,
+  visualMaterializationVersionsDirectory
+} from "./visual-materialization/index.js";
 export {
   renderAttemptStatuses,
   renderIssueCodes,
@@ -521,6 +579,34 @@ export type {
   ProductionTimelineValidationResult,
   ProductionTimelineVersion
 } from "./timeline/index.js";
+export type {
+  CompositionDeclarationKind,
+  CompositionGeneratedFulfillment,
+  FailedVisualMaterializationEntry,
+  FulfilledVisualMaterializationEntry,
+  RegisteredAssetFulfillment,
+  UnresolvedVisualMaterializationEntry,
+  VisualCompositionDeclaration,
+  VisualCompositionSourceReference,
+  VisualMaterializationEntry,
+  VisualMaterializationEntryIssue,
+  VisualMaterializationEntryStatus,
+  VisualMaterializationFile,
+  VisualMaterializationGeneratorIdentity,
+  VisualMaterializationEntryContext,
+  VisualMaterializationFulfillment,
+  VisualMaterializationFulfillmentKind,
+  VisualMaterializationIssue,
+  VisualMaterializationIssueCode,
+  VisualMaterializationJsonValue,
+  VisualMaterializationReadinessResult,
+  VisualMaterializationReadinessStatus,
+  VisualMaterializationRecoveryAction,
+  VisualMaterializationRequirementIdentity,
+  VisualMaterializationStoryboardIdentity,
+  VisualMaterializationValidationResult,
+  VisualMaterializationVersion
+} from "./visual-materialization/index.js";
 export type {
   ExportSubtitlesResult,
   GenerateNarrationInput,

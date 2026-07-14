@@ -54,6 +54,10 @@ Verification:
 - Phase 2 registry-boundary evidence: schema-2 frozen identity, intended usage, deterministic serialization/hash, registration/update commands, exports, and prior registry behavior passed `npm test -- tests/04_asset-rights-registry tests/14_structured-visual-asset-materialization` (18 files, 47 tests) and `npm run build`; Phase 4 owns concrete inspection/intake wiring.
 - Phase 2 migration evidence: public schema-1 inspection and injected upgrade preserve rights/approval metadata, report missing/unsafe files, reject invalid usages, and restore the prior registry/manifest on activation failure; the expanded focused suite passed 19 files/53 tests and `npm run build`.
 - Phase 2 gate evidence: `npm test` passed 144 files/410 tests and `npm run build` passed; the public-surface, dependency, configuration, and completion-level audits found no unrecorded obligation or design divergence.
+- Phase 3 schema-boundary evidence: schema-1 visual-materialization contracts, exact storyboard/approval and scene/requirement identities, both fulfillment forms, unresolved/failed states, deterministic serialization/meaningful hashing, stable paths, issue/recovery vocabulary, and root exports passed the focused schema suite (1 file, 9 tests) and `npm run build`; readiness/persistence and later intake/renderer/sample owners remain explicit.
+- Phase 3 readiness-boundary evidence: injected layout-free readers and pure readiness reconcile exact storyboard approval, scene requirements, registry assets, frozen file identity, composition hashes, unresolved state, and non-blocking rights warnings while excluding the production timeline; the schema/readiness subset passed 2 files/21 tests and `npm run build`.
+- Phase 3 persistence/service evidence: atomic active/version persistence, monotonic/idempotent saves, registration rollback, failed-attempt preservation, external tamper recovery, and public state/declaration/unresolved/failure/validation operations passed the Phase 3 subset (4 files, 29 tests) and `npm run build`; Phase 4 owns concrete inspection/intake and coordinated activation.
+- Phase 3 gate evidence: after the public-surface sweep added mandated generator/service identity plus attribution, rights-warning, and assumption references, the focused suite passed 4 files/30 tests, the full suite passed 148 files/440 tests, `npm run build` passed, and `git diff --check` passed; dependency/configuration and completion-level audits found no unrecorded obligation.
 
 #### ICL-2: The canonical video-script producer must emit structured visual requirements
 
@@ -168,12 +172,50 @@ Verification:
 
 ## 3. Visual Materialization Domain
 
-- [ ] 3.1 Add failing schema tests for deterministic ledger serialization/hash, complete scene coverage, unique scene/requirement identity, registered-asset and composition-generated fulfillment, and unresolved/failed entries.
-- [ ] 3.2 Define the public materialization contracts, issue/recovery vocabulary, schema validator, serializer, meaningful hash, active/version paths, and package exports.
-- [ ] 3.3 Add failing readiness tests for current storyboard/approval binding, exact asset and declaration hashes, incomplete fulfillment, changed storyboard requirements, missing/tampered files, rights warnings, and stale previous ledgers.
-- [ ] 3.4 Implement current-input readers and pure readiness derivation while keeping the canonical production timeline outside visual identity and staleness calculations.
-- [ ] 3.5 Add failing persistence tests for atomic active/version writes, monotonic versions, idempotent unchanged saves, failed-update preservation, workspace registration, and external-change recovery.
-- [ ] 3.6 Implement materialization persistence and the service operations for state reads, composition declarations, unresolved/failure recording, validation, and previous-valid preservation.
+- [x] 3.1 Add failing schema tests for deterministic ledger serialization/hash, complete scene coverage, unique scene/requirement identity, registered-asset and composition-generated fulfillment, and unresolved/failed entries.
+- [x] 3.2 Define the public materialization contracts, issue/recovery vocabulary, schema validator, serializer, meaningful hash, active/version paths, and package exports.
+- [x] 3.3 Add failing readiness tests for current storyboard/approval binding, exact asset and declaration hashes, incomplete fulfillment, changed storyboard requirements, missing/tampered files, rights warnings, and stale previous ledgers.
+- [x] 3.4 Implement current-input readers and pure readiness derivation while keeping the canonical production timeline outside visual identity and staleness calculations.
+- [x] 3.5 Add failing persistence tests for atomic active/version writes, monotonic versions, idempotent unchanged saves, failed-update preservation, workspace registration, and external-change recovery.
+- [x] 3.6 Implement materialization persistence and the service operations for state reads, composition declarations, unresolved/failure recording, validation, and previous-valid preservation.
+
+<!-- PHASE-HANDOFF:3 -->
+### ↳ Phase 3 Handoff — Sections 3–3 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 440 tests passing · build clean · branch: structured-visual-asset-materialization
+**Build check:** `npm run build`
+**Test directory:** tests/14_structured-visual-asset-materialization/
+
+**Decisions carried forward:**
+- `src/visual-materialization/index.ts`: schema version is `1`; entry statuses are exactly `fulfilled | unresolved | failed`, fulfillment kinds are exactly `registered-asset | composition-generated`, and composition kinds are `typography | layout | diagram | chart | timeline | map`.
+- `src/visual-materialization/index.ts`: active state is `artifacts/visual-materialization/active.json`, versions are under `artifacts/visual-materialization/versions`, failed attempts are under `artifacts/visual-materialization/failed-attempts`, and workspace artifact ID/type are both `visual-materialization`.
+- `src/visual-materialization/visual-materialization.ts`: serialization orders scene/requirement entries and declaration identities deterministically; meaningful hashing excludes timestamps and persistence metadata while retaining generator, storyboard/approval, fulfillment, review-context, failure, and recovery identity.
+- `src/visual-materialization/materialization-input-reader.ts`: current inputs are injected storyboard/approval requirements, schema-2 registry state, and verified file identities; the canonical production timeline is not an input.
+- `src/visual-materialization/materialization-readiness.ts`: exact storyboard/approval, registry usage/hash, current file hash, and composition declaration hash determine ready/blocked/stale state; rights uncertainty remains a separate non-blocking warning.
+- `src/visual-materialization/materialization-persistence.ts`: meaningful duplicate saves are idempotent; changed saves advance monotonically; registration failures restore previous-valid active state and remove the unactivated version; external active tampering recovers from the latest valid version history.
+- `src/visual-materialization/visual-materialization-service.ts`: state reads, composition declarations, unresolved/failure recording, and validation operate through injected boundaries and never expose project storage paths.
+
+**Patterns established:**
+- Preserve every current scene requirement explicitly, including unresolved and failed state; never infer fulfillment from prose, remote URLs, placeholders, or stored hashes alone.
+- Keep file inspection and registry mutation outside the pure readiness module; Phase 4 must inject verified bytes/media identity and stage all next-state documents before activation.
+- Extend structured issue/recovery results and previous-valid preservation rather than throwing caller-facing storage or validation details.
+
+**Approved contract sketches used by later phases:**
+- `VisualMaterializationFile`, `VisualMaterializationEntry`, `VisualCompositionDeclaration`, and `VisualMaterializationEntryContext` are the persisted schema consumed by candidate intake and renderer phases through `src/index.ts`.
+- `VisualMaterializationAssetFileInput` is Phase 4's concrete inspection target: `verified` carries exact hash/size/media type; `missing | unsafe | unsupported` cannot satisfy readiness.
+- `createVisualMaterializationPersistence`, `createVisualMaterializationInputReader`, `deriveVisualMaterializationReadiness`, and `createVisualMaterializationService` are the public construction/consumption seams for later command and renderer wiring.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 4–4 — Safe Media Candidate Intake
+**Focused checks for next phase:**
+- `npm test -- tests/04_asset-rights-registry tests/14_structured-visual-asset-materialization` — verifies registry identity/migration plus the complete materialization boundary efficiently.
+- `npm run build` — verifies root exports and injected service/persistence compatibility.
+**Integration closure status:** Project ledger: 9 Closed, 1 Open, 1 In progress, 2 Deferred; change ledger: 2 Open, 1 In progress, 0 Deferred, 0 Closed. PIL-12/ICL-1 remains In progress with Phase 4 owning concrete inspection, freezing, registry/media/ledger staging, and command-boundary preparation; PIL-13/ICL-2 remains Open for Phase 6; PIL-11 remains Deferred while ICL-3 stays Open until later graceful render-package boundary verification.
+**Resume:** Clear context → `/opsx:apply structured-visual-asset-materialization`
+<!-- END-PHASE-HANDOFF:3 -->
 
 ## 4. Safe Media Candidate Intake
 
