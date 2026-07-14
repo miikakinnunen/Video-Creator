@@ -11,7 +11,30 @@ import {
   rightsStatuses,
   warningCodes
 } from "./index.js";
-import type { ApprovalStatus, AssetRegistry, AssetType, RightsStatus, WarningCode } from "./index.js";
+import type { ApprovalStatus, AssetRecord, AssetRegistry, AssetType, RightsStatus, WarningCode } from "./index.js";
+
+/** Readable schema-1 record retained for guided identity inspection. */
+export type LegacyAssetRecord = Omit<AssetRecord, "contentHash" | "byteSize" | "mediaType" | "intendedUsages">;
+
+/** Readable schema-1 registry retained without fabricating frozen identity. */
+export type LegacyAssetRegistry = Omit<AssetRegistry, "schemaVersion" | "assets"> & {
+  readonly schemaVersion: 1;
+  readonly assets: Record<string, LegacyAssetRecord>;
+};
+
+/** Result of inspecting a current or supported legacy registry value. */
+export type AssetRegistryInspectionResult =
+  | { readonly status: "current"; readonly registry: AssetRegistry }
+  | {
+      readonly status: "inspection-required";
+      readonly registry: LegacyAssetRegistry;
+      readonly assets: readonly {
+        readonly assetId: string;
+        readonly reference: LegacyAssetRecord["reference"];
+        readonly status: "inspection-required";
+      }[];
+    }
+  | { readonly status: "invalid"; readonly issues: readonly string[] };
 
 /** Successful runtime validation result for an asset registry artifact. */
 export interface AssetRegistryValidationSuccess {
@@ -46,14 +69,14 @@ export function validateAssetRegistry(value: unknown): AssetRegistryValidationRe
   }
 
   if (value.schemaVersion !== assetRegistrySchemaVersion) {
-    return invalid("unsupported-schema-version", ["schemaVersion must be 1"]);
+    return invalid("unsupported-schema-version", [`schemaVersion must be ${assetRegistrySchemaVersion}`]);
   }
 
   const issues: string[] = [];
   requireString(value, "projectId", issues);
   requireIsoTimestamp(value, "createdAt", issues);
   requireIsoTimestamp(value, "updatedAt", issues);
-  validateAssets(value.assets, issues);
+  validateAssets(value.assets, issues, true);
 
   if (issues.length > 0) {
     return invalid("invalid-schema", issues);
@@ -66,13 +89,69 @@ export function validateAssetRegistry(value: unknown): AssetRegistryValidationRe
 }
 
 /**
+ * Inspects current and schema-1 registry values without treating legacy
+ * records as verified render identities.
+ */
+export function inspectAssetRegistry(value: unknown): AssetRegistryInspectionResult {
+  if (!isRecord(value)) {
+    return { status: "invalid", issues: ["asset registry must be an object"] };
+  }
+  if (value.schemaVersion === assetRegistrySchemaVersion) {
+    const current = validateAssetRegistry(value);
+    return current.valid
+      ? { status: "current", registry: current.registry }
+      : { status: "invalid", issues: current.issues };
+  }
+  if (value.schemaVersion !== 1) {
+    return { status: "invalid", issues: ["schemaVersion must be 1 or 2"] };
+  }
+
+  const issues: string[] = [];
+  requireString(value, "projectId", issues);
+  requireIsoTimestamp(value, "createdAt", issues);
+  requireIsoTimestamp(value, "updatedAt", issues);
+  validateAssets(value.assets, issues, false);
+  if (issues.length > 0 || !isRecord(value.assets)) {
+    return { status: "invalid", issues };
+  }
+
+  const registry = value as unknown as LegacyAssetRegistry;
+  return {
+    status: "inspection-required",
+    registry,
+    assets: Object.values(registry.assets).map((asset) => ({
+      assetId: asset.assetId,
+      reference: asset.reference,
+      status: "inspection-required" as const
+    }))
+  };
+}
+
+/**
  * Serializes an asset registry with deterministic object key ordering.
  *
  * @param registry - Asset registry value to serialize.
  * @returns Pretty-printed JSON ending with a newline for inspectable files.
  */
 export function serializeAssetRegistry(registry: AssetRegistry): string {
-  return `${JSON.stringify(sortJsonValue(registry), null, 2)}\n`;
+  return `${JSON.stringify(sortJsonValue(normalizeRegistry(registry)), null, 2)}\n`;
+}
+
+function normalizeRegistry(registry: AssetRegistry): AssetRegistry {
+  return {
+    ...registry,
+    assets: Object.fromEntries(
+      Object.entries(registry.assets).map(([assetId, asset]) => [
+        assetId,
+        {
+          ...asset,
+          intendedUsages: [...asset.intendedUsages].sort((left, right) =>
+            left.sceneId.localeCompare(right.sceneId) || left.requirementId.localeCompare(right.requirementId)
+          )
+        }
+      ])
+    )
+  };
 }
 
 /**
@@ -119,7 +198,7 @@ function requireIsoTimestamp(record: Record<string, unknown>, field: string, iss
   }
 }
 
-function validateAssets(value: unknown, issues: string[]): void {
+function validateAssets(value: unknown, issues: string[], frozenIdentityRequired: boolean): void {
   if (!isRecord(value)) {
     issues.push("assets must be an object");
     return;
@@ -133,10 +212,14 @@ function validateAssets(value: unknown, issues: string[]): void {
     }
 
     requireString(asset, "assetId", issues, prefix);
+    if (asset.assetId !== assetId) {
+      issues.push(`${prefix}assetId must match its registry key`);
+    }
     if (!assetTypes.includes(asset.type as AssetType)) {
       issues.push(`${prefix}type must be a supported asset type`);
     }
     validateReference(asset.reference, issues, `${prefix}reference.`);
+    if (frozenIdentityRequired) validateFrozenIdentity(asset, issues, prefix);
     validateOptionalSourceReference(asset.sourceReference, issues, `${prefix}sourceReference.`);
     validateOptionalAttribution(asset.attribution, issues, `${prefix}attribution.`);
     if (!rightsStatuses.includes(asset.rightsStatus as RightsStatus)) {
@@ -152,6 +235,43 @@ function validateAssets(value: unknown, issues: string[]): void {
     validateWarnings(asset.warnings, issues, prefix);
     requireIsoTimestamp(asset, "createdAt", issues, prefix);
     requireIsoTimestamp(asset, "updatedAt", issues, prefix);
+  }
+}
+
+function validateFrozenIdentity(asset: Record<string, unknown>, issues: string[], prefix: string): void {
+  if (typeof asset.contentHash !== "string" || !/^sha256:[a-f0-9]{64}$/u.test(asset.contentHash)) {
+    issues.push(`${prefix}contentHash must be a SHA-256 content hash`);
+  }
+  if (typeof asset.byteSize !== "number" || !Number.isSafeInteger(asset.byteSize) || asset.byteSize < 0) {
+    issues.push(`${prefix}byteSize must be a non-negative integer`);
+  }
+  if (
+    asset.mediaType !== undefined &&
+    (typeof asset.mediaType !== "string" || !/^(?:image|video)\/[a-z0-9][a-z0-9.+-]*$/u.test(asset.mediaType))
+  ) {
+    issues.push(`${prefix}mediaType must be a supported image or video MIME type`);
+  }
+  if (!Array.isArray(asset.intendedUsages) || asset.intendedUsages.length === 0) {
+    issues.push(`${prefix}intendedUsages must contain at least one usage`);
+    return;
+  }
+
+  const identities = new Set<string>();
+  for (const [index, usage] of asset.intendedUsages.entries()) {
+    const usagePrefix = `${prefix}intendedUsages.${index}.`;
+    if (!isRecord(usage)) {
+      issues.push(`${usagePrefix.slice(0, -1)} must be an object`);
+      continue;
+    }
+    requireString(usage, "sceneId", issues, usagePrefix);
+    requireString(usage, "requirementId", issues, usagePrefix);
+    if (typeof usage.sceneId === "string" && typeof usage.requirementId === "string") {
+      const identity = `${usage.sceneId}\u0000${usage.requirementId}`;
+      if (identities.has(identity)) {
+        issues.push(`${prefix}intendedUsages must not contain duplicate scene/requirement usage`);
+      }
+      identities.add(identity);
+    }
   }
 }
 

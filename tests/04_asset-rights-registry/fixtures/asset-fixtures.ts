@@ -25,6 +25,10 @@ export function createAssetRecordFixture(overrides: AssetRecordFixtureOverrides 
       kind: "project-file",
       path: "assets/screenshots/asset-1.png"
     },
+    contentHash: `sha256:${"a".repeat(64)}`,
+    byteSize: 4_096,
+    mediaType: "image/png",
+    intendedUsages: [{ sceneId: "scene-1", requirementId: "visual-scene-1" }],
     rightsStatus: "unknown",
     approvalStatus: "needs-review",
     warnings: [],
@@ -49,7 +53,7 @@ export type AssetRegistryFixtureOverrides = Partial<Omit<AssetRegistry, "assets"
 export function createAssetRegistryFixture(overrides: AssetRegistryFixtureOverrides = {}): AssetRegistry {
   const defaultAsset = createAssetRecordFixture();
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     projectId: "project-test",
     assets: {
       [defaultAsset.assetId]: defaultAsset

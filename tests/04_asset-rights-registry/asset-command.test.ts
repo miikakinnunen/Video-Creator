@@ -42,6 +42,10 @@ describe("asset command", () => {
           kind: "project-file",
           path: "assets/official/clip.mp4"
         },
+        contentHash: `sha256:${"a".repeat(64)}`,
+        byteSize: 4_096,
+        mediaType: "video/mp4",
+        intendedUsages: [{ sceneId: "scene-1", requirementId: "visual-scene-1" }],
         sourceReference: {
           url: "https://agency.example.test/clip",
           title: "Official clip",
@@ -60,7 +64,11 @@ describe("asset command", () => {
             status: "registered",
             asset: expect.objectContaining({
               assetId: "asset-command-1",
-              approvalStatus: "needs-review"
+              approvalStatus: "needs-review",
+              contentHash: `sha256:${"a".repeat(64)}`,
+              byteSize: 4_096,
+              mediaType: "video/mp4",
+              intendedUsages: [{ sceneId: "scene-1", requirementId: "visual-scene-1" }]
             })
           })
         })
@@ -72,7 +80,11 @@ describe("asset command", () => {
           dependencies,
           projectId: project.projectId,
           assetId: "asset-command-1",
-          clipLengthSeconds: 5
+          clipLengthSeconds: 5,
+          intendedUsages: [
+            { sceneId: "scene-1", requirementId: "visual-scene-1" },
+            { sceneId: "scene-2", requirementId: "visual-scene-2" }
+          ]
         })
       ).resolves.toEqual(
         expect.objectContaining({
@@ -81,7 +93,11 @@ describe("asset command", () => {
           data: expect.objectContaining({
             status: "updated",
             asset: expect.objectContaining({
-              clipLengthSeconds: 5
+              clipLengthSeconds: 5,
+              intendedUsages: [
+                { sceneId: "scene-1", requirementId: "visual-scene-1" },
+                { sceneId: "scene-2", requirementId: "visual-scene-2" }
+              ]
             })
           })
         })

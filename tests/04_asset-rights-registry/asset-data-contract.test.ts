@@ -37,6 +37,10 @@ describe("asset data contract", () => {
       assetId: "asset-1",
       type: assetType,
       reference,
+      contentHash: `sha256:${"a".repeat(64)}`,
+      byteSize: 8_192,
+      mediaType: "video/mp4",
+      intendedUsages: [{ sceneId: "scene-1", requirementId: "visual-scene-1" }],
       sourceReference: {
         sourceId: "source-1",
         url: "https://example.com/watch"
@@ -62,7 +66,7 @@ describe("asset data contract", () => {
       updatedAt: "2026-06-28T12:00:00.000Z"
     };
     const registry: AssetRegistry = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       projectId: "project-test",
       assets: {
         [record.assetId]: record
@@ -81,7 +85,7 @@ describe("asset data contract", () => {
       warnings: record.warnings
     };
 
-    expect(assetRegistrySchemaVersion).toBe(1);
+    expect(assetRegistrySchemaVersion).toBe(2);
     expect(assetTypes).toEqual([
       "screenshot",
       "uploaded-asset",

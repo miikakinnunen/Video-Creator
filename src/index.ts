@@ -65,7 +65,7 @@ export {
   scriptSectionKinds,
   visualRequirementKinds
 } from "./artifacts/index.js";
-export { hashAssetRegistry, serializeAssetRegistry, validateAssetRegistry } from "./assets/asset-registry.js";
+export { hashAssetRegistry, inspectAssetRegistry, serializeAssetRegistry, validateAssetRegistry } from "./assets/asset-registry.js";
 export { hashNarrationState, serializeNarrationState, validateNarrationState } from "./narration/narration-state.js";
 export { hashSpeechTiming, serializeSpeechTiming, validateSpeechTiming } from "./narration/speech-timing.js";
 export type { ValidateSpeechTimingOptions } from "./narration/speech-timing.js";
@@ -392,8 +392,11 @@ export type {
 } from "./artifacts/research-script-storyboard-artifact-service.js";
 export type {
   AssetRegistryValidationFailure,
+  AssetRegistryInspectionResult,
   AssetRegistryValidationResult,
-  AssetRegistryValidationSuccess
+  AssetRegistryValidationSuccess,
+  LegacyAssetRecord,
+  LegacyAssetRegistry
 } from "./assets/asset-registry.js";
 export type {
   NarrationStateValidationFailure,
@@ -431,6 +434,7 @@ export type {
   AssetAttributionRead,
   AssetFileReferenceChecker,
   AssetFileReferenceCheckInput,
+  AssetFileIdentityInspectionResult,
   AssetMutationInput,
   AssetOperationNotImplementedResult,
   AssetProjectInput,
@@ -446,13 +450,17 @@ export type {
   ReadAssetWarningsResult,
   RegisterAssetInput,
   RegisterAssetResult,
+  LegacyAssetUpgradeIssue,
   UpdateAssetMetadataInput,
   UpdateAssetResult,
-  UpdateRightsInput
+  UpdateRightsInput,
+  UpgradeLegacyAssetRegistryInput,
+  UpgradeLegacyAssetRegistryResult
 } from "./assets/asset-rights-registry-service.js";
 export type {
   ApprovalStatus,
   AssetAttribution,
+  AssetIntendedUsage,
   AssetRecord,
   AssetReference,
   AssetRegistry,

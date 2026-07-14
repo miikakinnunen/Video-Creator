@@ -12,6 +12,7 @@ import {
   type ReadAssetWarningsInput,
   type RegisterAssetInput,
   type UpdateAssetMetadataInput,
+  type UpgradeLegacyAssetRegistryInput,
   type UpdateRightsInput
 } from "../assets/asset-rights-registry-service.js";
 
@@ -33,6 +34,10 @@ export interface AssetCommandDependenciesInput {
 
 /** Input accepted by the scriptable asset command entry point. */
 export type AssetCommandInput =
+  | (AssetCommandDependenciesInput & {
+      /** Inspects and upgrades a readable schema-1 asset registry. */
+      readonly command: "upgrade-registry";
+    } & UpgradeLegacyAssetRegistryInput)
   | (AssetCommandDependenciesInput & {
       /** Registers a supported asset in the project-local registry. */
       readonly command: "register";
@@ -77,6 +82,18 @@ export async function runAssetCommand(input?: AssetCommandInput): Promise<AssetC
   switch (input.command) {
     case "register":
       return ok("asset-registered", await service.registerAsset(input));
+    case "upgrade-registry": {
+      const result = await service.upgradeLegacyAssetRegistry(input);
+      const code =
+        result.status === "upgraded"
+          ? "asset-registry-upgraded"
+          : result.status === "inspection-required"
+            ? "asset-registry-upgrade-inspection-required"
+            : result.status === "not-required"
+              ? "asset-registry-upgrade-not-required"
+              : "asset-registry-upgrade-failed";
+      return ok(code, result);
+    }
     case "update-metadata":
       return ok("asset-metadata-updated", await service.updateAssetMetadata(input));
     case "update-rights":

@@ -107,6 +107,13 @@ const supportedRegistrationCases: readonly {
   }
 ];
 
+const validRegistrationIdentity = {
+  contentHash: `sha256:${"a".repeat(64)}`,
+  byteSize: 4_096,
+  mediaType: "image/png",
+  intendedUsages: [{ sceneId: "scene-1", requirementId: "visual-scene-1" }]
+} as const;
+
 describe("asset registration", () => {
   it("stores supported asset records with stable IDs, timestamps, references, rights state, and attribution", async () => {
     const workspace = await createTempWorkspace();
@@ -143,7 +150,13 @@ describe("asset registration", () => {
           },
           rightsStatus: "unknown",
           approvalStatus: "needs-review",
-          ...assetCase.extraInput
+          ...assetCase.extraInput,
+          contentHash: assetCase.extraInput?.contentHash ?? validRegistrationIdentity.contentHash,
+          byteSize: assetCase.extraInput?.byteSize ?? validRegistrationIdentity.byteSize,
+          mediaType: assetCase.extraInput?.mediaType ?? (assetCase.path.endsWith(".mp4") ? "video/mp4" : "image/png"),
+          intendedUsages: assetCase.extraInput?.intendedUsages ?? [
+            { sceneId: `scene-${assetCase.type}`, requirementId: `visual-${assetCase.type}` }
+          ]
         });
 
         expect(result.status).toBe("registered");
@@ -286,7 +299,8 @@ describe("asset registration", () => {
         reference: {
           kind: "project-file",
           path: "assets/source-captures/source-2.png"
-        }
+        },
+        ...validRegistrationIdentity
       })
     ).resolves.toEqual({
       status: "invalid",
@@ -306,7 +320,8 @@ describe("asset registration", () => {
         reference: {
           kind: "project-file",
           path: "assets/missing.png"
-        }
+        },
+        ...validRegistrationIdentity
       })
     ).resolves.toEqual({
       status: "invalid",
@@ -326,7 +341,8 @@ describe("asset registration", () => {
         reference: {
           kind: "project-file",
           path: "assets/source-captures/source-2.png"
-        }
+        },
+        ...validRegistrationIdentity
       })
     ).resolves.toEqual({
       status: "invalid",

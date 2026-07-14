@@ -11,7 +11,7 @@ import type { AssetRegistry } from "../../src/assets/index.js";
 describe("asset registry runtime validation", () => {
   it("validates supported asset registries and rejects invalid rights state", () => {
     const registry: AssetRegistry = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       projectId: "project-test",
       assets: {
         "asset-1": {
@@ -21,6 +21,10 @@ describe("asset registry runtime validation", () => {
             kind: "project-file",
             path: "assets/screenshots/asset-1.png"
           },
+          contentHash: `sha256:${"a".repeat(64)}`,
+          byteSize: 1_024,
+          mediaType: "image/png",
+          intendedUsages: [{ sceneId: "scene-1", requirementId: "visual-scene-1" }],
           rightsStatus: "unknown",
           approvalStatus: "needs-review",
           warnings: [],

@@ -4,16 +4,18 @@
  * external assets, or make legal rights decisions; callers inject those
  * dependencies and later operations record supplied metadata.
  */
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 import type { ProjectManifest } from "../schemas/manifest.js";
 import type { WorkspaceService } from "../workspace/workspace-service.js";
-import { serializeAssetRegistry, validateAssetRegistry } from "./asset-registry.js";
-import { approvalStatuses, assetTypes, rightsStatuses } from "./index.js";
+import { inspectAssetRegistry, serializeAssetRegistry, validateAssetRegistry } from "./asset-registry.js";
+import type { LegacyAssetRegistry } from "./asset-registry.js";
+import { approvalStatuses, assetRegistrySchemaVersion, assetTypes, rightsStatuses } from "./index.js";
 import type {
   ApprovalStatus,
   AssetAttribution,
+  AssetIntendedUsage,
   AssetRecord,
   AssetReference,
   AssetRegistry,
@@ -33,7 +35,19 @@ export interface AssetFileReferenceChecker {
    * @returns True when the reference can be resolved by later usage checks.
    */
   exists(input: AssetFileReferenceCheckInput): Promise<boolean>;
+  /** Inspects exact frozen-file identity for guided legacy upgrade when available. */
+  inspectIdentity?(input: AssetFileReferenceCheckInput): Promise<AssetFileIdentityInspectionResult>;
 }
+
+/** Result supplied by the injected frozen-file identity inspection boundary. */
+export type AssetFileIdentityInspectionResult =
+  | {
+      readonly status: "verified";
+      readonly contentHash: string;
+      readonly byteSize: number;
+      readonly mediaType?: string;
+    }
+  | { readonly status: "missing" | "unsafe" | "unsupported"; readonly message: string };
 
 /** Input accepted by the injected asset file-reference checker. */
 export interface AssetFileReferenceCheckInput {
@@ -67,6 +81,14 @@ export interface RegisterAssetInput extends AssetProjectInput {
   readonly type: AssetType;
   /** Project-local file reference that future renderers and reviewers can resolve. */
   readonly reference: AssetReference;
+  /** Verified SHA-256 identity of the frozen project-local file. */
+  readonly contentHash: string;
+  /** Verified frozen file size in bytes. */
+  readonly byteSize: number;
+  /** Supported image or video MIME type when known. */
+  readonly mediaType?: string;
+  /** Approved scene requirements this asset is intended to fulfill. */
+  readonly intendedUsages: readonly AssetIntendedUsage[];
   /** Optional source capture context preserved for source-page and official-source assets. */
   readonly sourceReference?: AssetSourceReference;
   /** Optional attribution and license metadata supplied by the caller. */
@@ -87,10 +109,39 @@ export interface AssetMutationInput extends AssetProjectInput {
   readonly assetId: string;
 }
 
+/** Input for upgrading a readable schema-1 registry after file inspection. */
+export interface UpgradeLegacyAssetRegistryInput extends AssetProjectInput {
+  /** Complete intended usages supplied for each legacy asset ID. */
+  readonly intendedUsagesByAssetId: Readonly<Record<string, readonly AssetIntendedUsage[]>>;
+}
+
+/** Guided legacy-upgrade issue that identifies the exact asset and recovery cause. */
+export interface LegacyAssetUpgradeIssue {
+  readonly assetId: string;
+  readonly code: "missing" | "unsafe" | "unsupported" | "inspection-failed";
+  readonly message: string;
+}
+
+/** Result of inspecting and conditionally activating a schema-2 registry. */
+export type UpgradeLegacyAssetRegistryResult =
+  | { readonly status: "upgraded"; readonly registry: AssetRegistry; readonly manifest: ProjectManifest }
+  | { readonly status: "not-required"; readonly registry: AssetRegistry }
+  | { readonly status: "inspection-required"; readonly issues: readonly LegacyAssetUpgradeIssue[] }
+  | { readonly status: "invalid"; readonly issues: readonly string[] }
+  | Exclude<EnsureAssetRegistryResult, { readonly status: "ready" }>;
+
 /** Input accepted when updating mutable non-rights asset metadata. */
 export interface UpdateAssetMetadataInput extends AssetMutationInput {
   /** Optional stable clip length for video asset categories. */
   readonly clipLengthSeconds?: number;
+  /** Replacement verified content identity when the frozen file changes. */
+  readonly contentHash?: string;
+  /** Replacement verified byte size when the frozen file changes. */
+  readonly byteSize?: number;
+  /** Replacement supported media type when known. */
+  readonly mediaType?: string;
+  /** Complete replacement intended-usage set when supplied. */
+  readonly intendedUsages?: readonly AssetIntendedUsage[];
 }
 
 /** Input accepted when updating rights, attribution, and review state. */
@@ -180,6 +231,11 @@ export interface AssetValidationIssue {
     | "invalid-rights-status"
     | "invalid-approval-status"
     | "invalid-clip-length"
+    | "invalid-content-hash"
+    | "invalid-byte-size"
+    | "unsupported-media-type"
+    | "invalid-intended-usage"
+    | "duplicate-intended-usage"
     | "unknown-asset";
   /** Human-readable diagnostic detail. */
   readonly message: string;
@@ -259,13 +315,13 @@ export type EnsureAssetRegistryResult =
       /** Discriminant indicating required workspace methods were not injected. */
       readonly status: "dependency-missing";
       /** Missing dependency method name. */
-      readonly dependency: "workspace.loadProject" | "workspace.registerArtifact";
+      readonly dependency: "workspace.loadProject" | "workspace.registerArtifact" | "fileReferences.inspectIdentity";
     }
   | {
       /** Discriminant indicating an injected dependency failed during execution. */
       readonly status: "dependency-failed";
       /** Dependency method that failed during asset registry preparation. */
-      readonly dependency: "workspace.loadProject" | "workspace.registerArtifact";
+      readonly dependency: "workspace.loadProject" | "workspace.registerArtifact" | "fileReferences.inspectIdentity";
       /** Safe diagnostic message from the failed dependency. */
       readonly message: string;
     };
@@ -290,6 +346,8 @@ export interface AssetRightsRegistryService {
    * @returns Registered asset, updated registry, or structured failure.
    */
   registerAsset(input: RegisterAssetInput): Promise<RegisterAssetResult>;
+  /** Inspects and atomically upgrades a readable schema-1 registry. */
+  upgradeLegacyAssetRegistry(input: UpgradeLegacyAssetRegistryInput): Promise<UpgradeLegacyAssetRegistryResult>;
   /**
    * Updates mutable asset metadata without losing rights or attribution context.
    *
@@ -344,6 +402,9 @@ export function createAssetRightsRegistryService(
     },
     async registerAsset(input) {
       return registerAsset(dependencies, input);
+    },
+    async upgradeLegacyAssetRegistry(input) {
+      return upgradeLegacyAssetRegistry(dependencies, input);
     },
     async updateAssetMetadata(input) {
       return updateAssetMetadata(dependencies, input);
@@ -478,6 +539,10 @@ async function registerAsset(
     assetId: dependencies.createId(),
     type: input.type,
     reference: input.reference,
+    contentHash: input.contentHash,
+    byteSize: input.byteSize,
+    ...(input.mediaType === undefined ? {} : { mediaType: input.mediaType }),
+    intendedUsages: [...input.intendedUsages],
     ...(input.sourceReference === undefined ? {} : { sourceReference: input.sourceReference }),
     ...(input.attribution === undefined ? {} : { attribution: input.attribution }),
     rightsStatus: input.rightsStatus ?? "unknown",
@@ -504,6 +569,142 @@ async function registerAsset(
     asset,
     registry
   };
+}
+
+async function upgradeLegacyAssetRegistry(
+  dependencies: AssetRightsRegistryDependencies,
+  input: UpgradeLegacyAssetRegistryInput
+): Promise<UpgradeLegacyAssetRegistryResult> {
+  if (dependencies.workspace.loadProject === undefined) {
+    return { status: "dependency-missing", dependency: "workspace.loadProject" };
+  }
+  if (dependencies.workspace.registerArtifact === undefined) {
+    return { status: "dependency-missing", dependency: "workspace.registerArtifact" };
+  }
+  if (dependencies.fileReferences.inspectIdentity === undefined) {
+    return { status: "dependency-missing", dependency: "fileReferences.inspectIdentity" };
+  }
+
+  const loaded = await runWorkspaceDependency("workspace.loadProject", () => dependencies.workspace.loadProject!(input));
+  if (loaded.status === "dependency-failed") return loaded;
+  if (loaded.status !== "loaded") return { status: "not-found", projectId: input.projectId };
+
+  const registryFilePath = join(loaded.snapshot.projectPath, assetRegistryPath);
+  let previousRaw: string;
+  let parsed: unknown;
+  try {
+    previousRaw = await readFile(registryFilePath, "utf8");
+    parsed = JSON.parse(previousRaw);
+  } catch (error) {
+    return { status: "invalid", issues: [errorMessage(error)] };
+  }
+
+  const inspected = inspectAssetRegistry(parsed);
+  if (inspected.status === "invalid") return inspected;
+  if (inspected.status === "current") return { status: "not-required", registry: inspected.registry };
+
+  const identityByAssetId = new Map<string, Extract<AssetFileIdentityInspectionResult, { readonly status: "verified" }>>();
+  const inspectionIssues: LegacyAssetUpgradeIssue[] = [];
+  for (const asset of Object.values(inspected.registry.assets)) {
+    try {
+      const identity = await dependencies.fileReferences.inspectIdentity({
+        projectPath: loaded.snapshot.projectPath,
+        path: asset.reference.path
+      });
+      if (identity.status === "verified") identityByAssetId.set(asset.assetId, identity);
+      else inspectionIssues.push({ assetId: asset.assetId, code: identity.status, message: identity.message });
+    } catch (error) {
+      inspectionIssues.push({ assetId: asset.assetId, code: "inspection-failed", message: errorMessage(error) });
+    }
+  }
+  if (inspectionIssues.length > 0) return { status: "inspection-required", issues: inspectionIssues };
+
+  const timestamp = dependencies.now();
+  const candidate = upgradeLegacyRegistryCandidate(
+    inspected.registry,
+    identityByAssetId,
+    input.intendedUsagesByAssetId,
+    timestamp
+  );
+  const validation = validateAssetRegistry(candidate);
+  if (!validation.valid) return { status: "invalid", issues: validation.issues };
+
+  try {
+    await atomicReplaceRegistry(registryFilePath, serializeAssetRegistry(validation.registry));
+  } catch (error) {
+    return { status: "invalid", issues: [errorMessage(error)] };
+  }
+
+  const registered = await runWorkspaceDependency("workspace.registerArtifact", () =>
+    dependencies.workspace.registerArtifact!({
+      projectId: input.projectId,
+      stageId: assetStageId,
+      artifactId: assetRegistryArtifactId,
+      path: assetRegistryPath,
+      type: assetRegistryArtifactType
+    })
+  );
+  if (registered.status === "dependency-failed" || registered.status !== "registered") {
+    try {
+      await atomicReplaceRegistry(registryFilePath, previousRaw);
+    } catch (restoreError) {
+      return {
+        status: "dependency-failed",
+        dependency: "workspace.registerArtifact",
+        message: `${registered.status === "dependency-failed" ? registered.message : "artifact registration failed"}; registry restore failed: ${errorMessage(restoreError)}`
+      };
+    }
+    return registered.status === "dependency-failed"
+      ? registered
+      : { status: "not-found", projectId: input.projectId };
+  }
+
+  return { status: "upgraded", registry: validation.registry, manifest: registered.manifest };
+}
+
+function upgradeLegacyRegistryCandidate(
+  legacy: LegacyAssetRegistry,
+  identities: ReadonlyMap<string, Extract<AssetFileIdentityInspectionResult, { readonly status: "verified" }>>,
+  intendedUsagesByAssetId: Readonly<Record<string, readonly AssetIntendedUsage[]>>,
+  timestamp: string
+): unknown {
+  return {
+    ...legacy,
+    schemaVersion: assetRegistrySchemaVersion,
+    assets: Object.fromEntries(
+      Object.values(legacy.assets).map((asset) => {
+        const identity = identities.get(asset.assetId);
+        return [
+          asset.assetId,
+          {
+            ...asset,
+            ...(identity === undefined
+              ? {}
+              : {
+                  contentHash: identity.contentHash,
+                  byteSize: identity.byteSize,
+                  ...(identity.mediaType === undefined ? {} : { mediaType: identity.mediaType })
+                }),
+            intendedUsages: intendedUsagesByAssetId[asset.assetId] ?? [],
+            updatedAt: timestamp
+          }
+        ];
+      })
+    ),
+    updatedAt: timestamp
+  };
+}
+
+async function atomicReplaceRegistry(path: string, contents: string): Promise<void> {
+  const temporaryPath = `${path}.upgrade.tmp`;
+  await mkdir(dirname(path), { recursive: true });
+  try {
+    await writeFile(temporaryPath, contents, "utf8");
+    await rename(temporaryPath, path);
+  } catch (error) {
+    await rm(temporaryPath, { force: true });
+    throw error;
+  }
 }
 
 async function validateRegisterAssetInput(
@@ -570,6 +771,8 @@ async function validateRegisterAssetInput(
     });
   }
 
+  issues.push(...validateFrozenIdentityInput(input));
+
   return issues;
 }
 
@@ -583,7 +786,10 @@ async function updateAssetMetadata(
   }
 
   const existing = ensureResult.registry.assets[input.assetId];
-  const issues = validateExistingAssetMutation(existing, validateClipLength(input.clipLengthSeconds));
+  const issues = validateExistingAssetMutation(existing, [
+    ...validateClipLength(input.clipLengthSeconds),
+    ...validateFrozenIdentityUpdate(input)
+  ]);
   if (issues.length > 0 || existing === undefined) {
     return {
       status: "invalid",
@@ -594,6 +800,10 @@ async function updateAssetMetadata(
   return persistAssetUpdate(dependencies, ensureResult, {
     ...existing,
     ...(input.clipLengthSeconds === undefined ? {} : { clipLengthSeconds: input.clipLengthSeconds }),
+    ...(input.contentHash === undefined ? {} : { contentHash: input.contentHash }),
+    ...(input.byteSize === undefined ? {} : { byteSize: input.byteSize }),
+    ...(input.mediaType === undefined ? {} : { mediaType: input.mediaType }),
+    ...(input.intendedUsages === undefined ? {} : { intendedUsages: [...input.intendedUsages] }),
     updatedAt: dependencies.now()
   });
 }
@@ -881,6 +1091,64 @@ function validateClipLength(value: number | undefined): readonly AssetValidation
   ];
 }
 
+function validateFrozenIdentityInput(input: {
+  readonly contentHash: unknown;
+  readonly byteSize: unknown;
+  readonly mediaType?: unknown;
+  readonly intendedUsages: unknown;
+}): readonly AssetValidationIssue[] {
+  return validateFrozenIdentityValues(input, false);
+}
+
+function validateFrozenIdentityUpdate(input: UpdateAssetMetadataInput): readonly AssetValidationIssue[] {
+  return validateFrozenIdentityValues(input, true);
+}
+
+function validateFrozenIdentityValues(
+  input: {
+    readonly contentHash?: unknown;
+    readonly byteSize?: unknown;
+    readonly mediaType?: unknown;
+    readonly intendedUsages?: unknown;
+  },
+  optional: boolean
+): readonly AssetValidationIssue[] {
+  const issues: AssetValidationIssue[] = [];
+  if ((!optional || input.contentHash !== undefined) &&
+      (typeof input.contentHash !== "string" || !/^sha256:[a-f0-9]{64}$/u.test(input.contentHash))) {
+    issues.push({ field: "contentHash", code: "invalid-content-hash", message: "contentHash must be a SHA-256 content hash" });
+  }
+  if ((!optional || input.byteSize !== undefined) &&
+      (typeof input.byteSize !== "number" || !Number.isSafeInteger(input.byteSize) || input.byteSize < 0)) {
+    issues.push({ field: "byteSize", code: "invalid-byte-size", message: "byteSize must be a non-negative integer" });
+  }
+  if (input.mediaType !== undefined &&
+      (typeof input.mediaType !== "string" || !/^(?:image|video)\/[a-z0-9][a-z0-9.+-]*$/u.test(input.mediaType))) {
+    issues.push({ field: "mediaType", code: "unsupported-media-type", message: "mediaType must be a supported image or video MIME type" });
+  }
+  if (!optional || input.intendedUsages !== undefined) {
+    if (!Array.isArray(input.intendedUsages) || input.intendedUsages.length === 0) {
+      issues.push({ field: "intendedUsages", code: "invalid-intended-usage", message: "intendedUsages must contain at least one usage" });
+    } else {
+      const identities = new Set<string>();
+      for (const usage of input.intendedUsages) {
+        if (typeof usage !== "object" || usage === null ||
+            !("sceneId" in usage) || typeof usage.sceneId !== "string" || usage.sceneId.length === 0 ||
+            !("requirementId" in usage) || typeof usage.requirementId !== "string" || usage.requirementId.length === 0) {
+          issues.push({ field: "intendedUsages", code: "invalid-intended-usage", message: "each intended usage requires sceneId and requirementId" });
+          continue;
+        }
+        const identity = `${usage.sceneId}\u0000${usage.requirementId}`;
+        if (identities.has(identity)) {
+          issues.push({ field: "intendedUsages", code: "duplicate-intended-usage", message: "intendedUsages must not contain duplicate scene/requirement usage" });
+        }
+        identities.add(identity);
+      }
+    }
+  }
+  return issues;
+}
+
 async function runWorkspaceDependency<Result>(
   dependency: "workspace.loadProject" | "workspace.registerArtifact",
   run: () => Promise<Result>
@@ -951,7 +1219,7 @@ async function readAssetRegistry(
 
 function createEmptyAssetRegistry(projectId: string, timestamp: string): AssetRegistry {
   return {
-    schemaVersion: 1,
+    schemaVersion: assetRegistrySchemaVersion,
     projectId,
     assets: {},
     createdAt: timestamp,

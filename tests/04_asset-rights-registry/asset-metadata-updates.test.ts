@@ -47,6 +47,10 @@ describe("asset metadata updates", () => {
           kind: "project-file",
           path: "assets/user/interview.mp4"
         },
+        contentHash: `sha256:${"a".repeat(64)}`,
+        byteSize: 4_096,
+        mediaType: "video/mp4",
+        intendedUsages: [{ sceneId: "scene-1", requirementId: "visual-scene-1" }],
         attribution: {
           text: "Original uploader"
         },

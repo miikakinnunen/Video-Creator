@@ -59,6 +59,10 @@ describe("asset entrypoint integration", () => {
             kind: "project-file",
             path: artifactPath
           },
+          contentHash: `sha256:${"a".repeat(64)}`,
+          byteSize: 16,
+          mediaType: "video/mp4",
+          intendedUsages: [{ sceneId: "scene-1", requirementId: "visual-scene-1" }],
           sourceReference: {
             url: "https://agency.example.test/briefing",
             title: "Press briefing",

@@ -51,6 +51,9 @@ Required closure:
 Verification:
 - Focused cross-capability and sample-project tests plus `npm run build` and `npm test`
 - Phase 1 boundary evidence: schema-3 visual requirement validation/migration, public edit/import, previous-valid preservation, and storyboard approval staleness passed the 64-file/209-test focused suite, the 142-file/397-test full suite, and `npm run build`; later phases own registry-to-renderer closure.
+- Phase 2 registry-boundary evidence: schema-2 frozen identity, intended usage, deterministic serialization/hash, registration/update commands, exports, and prior registry behavior passed `npm test -- tests/04_asset-rights-registry tests/14_structured-visual-asset-materialization` (18 files, 47 tests) and `npm run build`; Phase 4 owns concrete inspection/intake wiring.
+- Phase 2 migration evidence: public schema-1 inspection and injected upgrade preserve rights/approval metadata, report missing/unsafe files, reject invalid usages, and restore the prior registry/manifest on activation failure; the expanded focused suite passed 19 files/53 tests and `npm run build`.
+- Phase 2 gate evidence: `npm test` passed 144 files/410 tests and `npm run build` passed; the public-surface, dependency, configuration, and completion-level audits found no unrecorded obligation or design divergence.
 
 #### ICL-2: The canonical video-script producer must emit structured visual requirements
 
@@ -123,10 +126,45 @@ Verification:
 
 ## 2. Verifiable Frozen Asset Registry
 
-- [ ] 2.1 Add failing registry tests for content hash, byte size, media type, multiple scene/requirement usages, invalid identity, and deterministic schema serialization/hash behavior.
-- [ ] 2.2 Evolve asset registry types, validation, registration/update commands, and exports to store verified frozen-file identity and intended usage while preserving rights, attribution, and approval fields.
-- [ ] 2.3 Add failing schema-1 registry migration tests covering readable legacy metadata, inspection-required state, successful upgrade without invented rights decisions, and missing/unsafe files.
-- [ ] 2.4 Implement legacy registry inspection/upgrade behavior and ensure failed validation or upgrade preserves the previous valid registry and manifest registration.
+- [x] 2.1 Add failing registry tests for content hash, byte size, media type, multiple scene/requirement usages, invalid identity, and deterministic schema serialization/hash behavior.
+- [x] 2.2 Evolve asset registry types, validation, registration/update commands, and exports to store verified frozen-file identity and intended usage while preserving rights, attribution, and approval fields.
+- [x] 2.3 Add failing schema-1 registry migration tests covering readable legacy metadata, inspection-required state, successful upgrade without invented rights decisions, and missing/unsafe files.
+- [x] 2.4 Implement legacy registry inspection/upgrade behavior and ensure failed validation or upgrade preserves the previous valid registry and manifest registration.
+
+<!-- PHASE-HANDOFF:2 -->
+### ↳ Phase 2 Handoff — Sections 2–2 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 410 tests passing · build clean · branch: structured-visual-asset-materialization
+**Build check:** `npm run build`
+**Test directory:** tests/14_structured-visual-asset-materialization/
+
+**Decisions carried forward:**
+- `src/assets/index.ts`: `assetRegistrySchemaVersion` is `2`; every current `AssetRecord` has `contentHash`, `byteSize`, and non-empty distinct `intendedUsages` keyed by exact `sceneId` + `requirementId`, with optional supported image/video `mediaType`.
+- `src/assets/asset-registry.ts`: `inspectAssetRegistry` reports `current | inspection-required | invalid`; schema-1 records remain readable but never acquire or imply verified identity until upgrade.
+- `src/assets/asset-rights-registry-service.ts`: `AssetFileIdentityInspectionResult` is `verified | missing | unsafe | unsupported`; `upgradeLegacyAssetRegistry` preserves rights/attribution/approval fields and atomically restores the prior registry when validation or workspace registration fails.
+- `src/entrypoint/asset-command.ts`: `upgrade-registry` is the public scriptable upgrade command; structured failures remain inside the command result data using the existing command convention.
+- `src/assets/asset-rights-registry-service.ts`: the registry path is exactly `assets/asset-registry.json`, registered with stage `assets`, artifact ID `asset-registry`, and type `asset-registry`.
+
+**Patterns established:**
+- Frozen identity is caller-supplied but schema-validated at the Phase 2 boundary; Phase 4 must supply concrete byte/media inspection before production intake claims runtime capability.
+- Registry serialization canonically orders intended usages by scene and requirement identity, while registration/update and migration preserve rights, attribution, approval, and warnings as independent dimensions.
+- Legacy state is inspectable without being current; activation stages a fully validated schema-2 candidate and restores the previous readable file if manifest registration fails.
+
+**Approved contract sketches used by later phases:**
+- Phase 3 registered-asset fulfillment must bind `assetId` plus the exact schema-2 `contentHash` and exact `sceneId`/`requirementId` intended usage exposed through `src/index.ts`.
+- Phase 4 concrete inspection implements the optional `fileReferences.inspectIdentity` boundary and must return the exported `AssetFileIdentityInspectionResult` discriminants without adding an application dependency on an installed agent skill.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 3–3 — Visual Materialization Domain
+**Focused checks for next phase:**
+- `npm test -- tests/04_asset-rights-registry tests/14_structured-visual-asset-materialization` — verifies the registry identity/migration authority and materialization-focused tests.
+- `npm run build` — verifies public schema, service, command, route, and root-export compatibility.
+**Integration closure status:** Project ledger: 9 Closed, 1 Open, 1 In progress, 2 Deferred; change ledger: 2 Open, 1 In progress, 0 Deferred, 0 Closed. PIL-12/ICL-1 remains In progress with Phase 3 owning ledger/readiness boundaries, Phase 4 owning concrete inspection/intake, Phase 5 renderer consumption, and Phase 6 sample closure. PIL-13/ICL-2 remains Open for Phase 6. PIL-11 remains Deferred while ICL-3 stays Open until later graceful render-package boundary verification.
+**Resume:** Clear context → `/opsx:apply structured-visual-asset-materialization`
+<!-- END-PHASE-HANDOFF:2 -->
 
 ## 3. Visual Materialization Domain
 

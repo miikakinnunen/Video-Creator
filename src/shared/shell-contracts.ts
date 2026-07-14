@@ -7,7 +7,7 @@
 import type { AgentHandoffTaskStatusValue } from "../agent-handoff/index.js";
 import type { ApprovalReadStatus, ApprovalStage, UnlockTarget } from "../approvals/index.js";
 import type { ArtifactKind, ArtifactReadinessStatus, EditableFieldKind } from "../artifacts/index.js";
-import type { ApprovalStatus, AssetType, RightsStatus } from "../assets/index.js";
+import type { ApprovalStatus, AssetIntendedUsage, AssetType, RightsStatus } from "../assets/index.js";
 import type {
   NarrationGenerationStatus,
   NarrationReadinessStatus,
@@ -811,6 +811,14 @@ export interface UploadAssetMetadataRequestBody {
   readonly title: string;
   /** Original filename or external asset reference. */
   readonly reference: string;
+  /** Verified SHA-256 identity of the already-frozen project file. */
+  readonly contentHash: string;
+  /** Verified frozen file size in bytes. */
+  readonly byteSize: number;
+  /** Supported image or video MIME type when known. */
+  readonly mediaType?: string;
+  /** Scene requirements this asset is intended to fulfill. */
+  readonly intendedUsages: readonly AssetIntendedUsage[];
   /** Rights status asserted by the operator. */
   readonly rightsStatus: RightsStatus;
   /** Optional attribution text retained for review surfaces. */

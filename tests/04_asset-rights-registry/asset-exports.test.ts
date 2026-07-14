@@ -36,6 +36,10 @@ describe("asset exports", () => {
         kind: "project-file",
         path: "assets/screenshots/export.png"
       },
+      contentHash: `sha256:${"a".repeat(64)}`,
+      byteSize: 2_048,
+      mediaType: "image/png",
+      intendedUsages: [{ sceneId: "scene-1", requirementId: "visual-scene-1" }],
       rightsStatus: "unknown",
       approvalStatus: "needs-review",
       warnings: [],

@@ -5,7 +5,7 @@
  */
 
 /** Current schema version for the project-local asset registry artifact. */
-export const assetRegistrySchemaVersion = 1;
+export const assetRegistrySchemaVersion = 2;
 
 /** Asset categories supported by the registry across capture, upload, generated, and clip workflows. */
 export const assetTypes = [
@@ -51,6 +51,14 @@ export interface AssetReference {
   readonly kind: "project-file";
   /** Project-relative path to the asset or captured media file. */
   readonly path: string;
+}
+
+/** Exact storyboard requirement that a frozen asset is intended to fulfill. */
+export interface AssetIntendedUsage {
+  /** Stable storyboard scene identity from the approved editorial artifact. */
+  readonly sceneId: string;
+  /** Stable structured visual requirement identity within that scene. */
+  readonly requirementId: string;
 }
 
 /** Source-record link retained when an asset came from source capture context. */
@@ -107,6 +115,14 @@ export interface AssetRecord {
   readonly type: AssetType;
   /** Project-local media or artifact reference. */
   readonly reference: AssetReference;
+  /** SHA-256 identity of the frozen project-local file bytes. */
+  readonly contentHash: string;
+  /** Exact frozen file size in bytes. */
+  readonly byteSize: number;
+  /** Normalized supported image or video MIME type when inspection can identify it. */
+  readonly mediaType?: string;
+  /** Distinct approved scene requirements this frozen identity is intended to fulfill. */
+  readonly intendedUsages: readonly AssetIntendedUsage[];
   /** Optional source capture link and source attribution context. */
   readonly sourceReference?: AssetSourceReference;
   /** Optional attribution and license metadata supplied for review and rendering. */

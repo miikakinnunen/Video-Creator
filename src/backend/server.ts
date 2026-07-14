@@ -313,6 +313,10 @@ export function createLocalShellServer(
         projectId: request.params.projectId,
         type: request.body.type,
         reference: { kind: "project-file", path: request.body.reference },
+        contentHash: request.body.contentHash,
+        byteSize: request.body.byteSize,
+        ...(request.body.mediaType === undefined ? {} : { mediaType: request.body.mediaType }),
+        intendedUsages: request.body.intendedUsages,
         rightsStatus: request.body.rightsStatus
       });
     }

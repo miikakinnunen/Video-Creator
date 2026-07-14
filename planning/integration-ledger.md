@@ -185,6 +185,9 @@ Required closure:
 Verification:
 - Focused cross-capability and sample-project tests plus `npm run build` and `npm test`
 - Phase 1 boundary evidence: schema-3 structured visual requirements, guided schema-2 diagnostics/proposals, atomic edit/import, and storyboard approval staleness passed `npm test -- tests/06_research-script-storyboard-artifacts tests/07_approval-workflow tests/10_storyboard-renderer-output tests/12_surface-artifact-review-shell tests/13_production-narration-timeline tests/14_structured-visual-asset-materialization` (64 files, 209 tests), `npm test` (142 files, 397 tests), and `npm run build`; Phases 2–6 still own registry, materialization, renderer, producer, and sample closure.
+- Phase 2 registry-boundary evidence: schema-2 frozen identity, intended usage, deterministic serialization/hash, registration/update commands, exports, and prior registry behavior passed `npm test -- tests/04_asset-rights-registry tests/14_structured-visual-asset-materialization` (18 files, 47 tests) and `npm run build`; Phase 4 owns concrete inspection/intake wiring and later phases still own readiness, renderer, producer, and sample closure.
+- Phase 2 migration evidence: public schema-1 inspection and injected upgrade preserve rights/approval metadata, report missing/unsafe files, reject invalid usages, and restore the prior registry/manifest on activation failure; the expanded focused suite passed 19 files/53 tests and `npm run build`.
+- Phase 2 gate evidence: `npm test` passed 144 files/410 tests and `npm run build` passed; public-surface, dependency, configuration, and completion-level audits found no unrecorded obligation. The optional file-identity inspector remains a verified boundary with concrete inspection/intake owned by Phase 4.
 
 ## PIL-13: Canonical video-script output must emit structured scene visual requirements
 
