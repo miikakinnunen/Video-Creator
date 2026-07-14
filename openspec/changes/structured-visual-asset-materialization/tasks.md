@@ -58,6 +58,10 @@ Verification:
 - Phase 3 readiness-boundary evidence: injected layout-free readers and pure readiness reconcile exact storyboard approval, scene requirements, registry assets, frozen file identity, composition hashes, unresolved state, and non-blocking rights warnings while excluding the production timeline; the schema/readiness subset passed 2 files/21 tests and `npm run build`.
 - Phase 3 persistence/service evidence: atomic active/version persistence, monotonic/idempotent saves, registration rollback, failed-attempt preservation, external tamper recovery, and public state/declaration/unresolved/failure/validation operations passed the Phase 3 subset (4 files, 29 tests) and `npm run build`; Phase 4 owns concrete inspection/intake and coordinated activation.
 - Phase 3 gate evidence: after the public-surface sweep added mandated generator/service identity plus attribution, rights-warning, and assumption references, the focused suite passed 4 files/30 tests, the full suite passed 148 files/440 tests, `npm run build` passed, and `git diff --check` passed; dependency/configuration and completion-level audits found no unrecorded obligation.
+- Phase 4 media-store boundary evidence: canonical project/temporary-root containment, byte-signature image/video inspection, SHA-256 and byte-size identity, deterministic content-addressed project references, staged atomic promotion, existing-content reuse, and partial cleanup passed the focused store subset (1 file, 4 tests); task 4.3 owns coordinated registry/materialization activation.
+- Phase 4 intake-coordination evidence: the public service validates complete next registry/materialization documents before activation, preserves exact intended usage and warning context, reuses identical meaningful state, assigns new identities to replacement bytes, rejects remote-only input, and rolls back newly promoted media on injected activation failure; the candidate suite passed 1 file/14 tests and `npm run build`. Task 4.4 owns command exposure; Phase 6 owns real sample repository activation/reload.
+- Phase 4 command-boundary evidence: the root-exported scriptable command dispatches candidate intake, state reads, composition declarations, unresolved/failure recording, and validation; it returns structured recovery results and strips private ledger/version/media storage references. The Phase 4 command/intake subset passed 2 files/22 tests and `npm run build`; Phase 6 owns real sample execution through the boundary.
+- Phase 4 gate evidence: `npm test` passed 150 files/462 tests, `npm run build` passed, and `git diff --check` passed. Public-surface, dependency, configuration, and completion-level audits found no unrecorded obligation or design divergence; the injected activation repository remains boundary-only with Phase 6 as the exact real sample execution owner.
 
 #### ICL-2: The canonical video-script producer must emit structured visual requirements
 
@@ -219,10 +223,46 @@ Verification:
 
 ## 4. Safe Media Candidate Intake
 
-- [ ] 4.1 Add failing candidate-intake tests for contained project files, allowed supplied temporary files, missing/unsafe paths, unsupported media, remote-URL-only input, identical reruns, and conflicting replacement bytes.
-- [ ] 4.2 Implement injected file/media inspection, SHA-256 and byte-size calculation, deterministic project-owned `assets/media/` freezing, and atomic promotion without a network or installed-skill dependency.
-- [ ] 4.3 Coordinate frozen file, registry, intended usage, and materialization ledger updates so staged validation happens before activation and injected failures do not expose partial current state.
-- [ ] 4.4 Add the scriptable visual-materialization command/entrypoint, root exports, structured recovery results, and fake-boundary integration tests that hide internal storage paths.
+- [x] 4.1 Add failing candidate-intake tests for contained project files, allowed supplied temporary files, missing/unsafe paths, unsupported media, remote-URL-only input, identical reruns, and conflicting replacement bytes.
+- [x] 4.2 Implement injected file/media inspection, SHA-256 and byte-size calculation, deterministic project-owned `assets/media/` freezing, and atomic promotion without a network or installed-skill dependency.
+- [x] 4.3 Coordinate frozen file, registry, intended usage, and materialization ledger updates so staged validation happens before activation and injected failures do not expose partial current state.
+- [x] 4.4 Add the scriptable visual-materialization command/entrypoint, root exports, structured recovery results, and fake-boundary integration tests that hide internal storage paths.
+
+<!-- PHASE-HANDOFF:4 -->
+### ↳ Phase 4 Handoff — Sections 4–4 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 462 tests passing · build clean · branch: structured-visual-asset-materialization
+**Build check:** `npm run build`
+**Test directory:** tests/14_structured-visual-asset-materialization/
+
+**Decisions carried forward:**
+- `src/visual-materialization/media-candidate-store.ts`: local candidate kinds are exactly `project-file | supplied-file`; intake rejection reasons are `missing | unsafe | unsupported | remote-only | inspection-failed | promotion-failed`; supported byte signatures map to PNG, JPEG, GIF, WebP, MP4, or WebM.
+- `src/visual-materialization/media-candidate-store.ts`: accepted bytes stage on the project filesystem and promote to exactly `assets/media/<sha256-digest>.<canonical-extension>`; prepared media owns `promote`, `discard`, and `rollback`, and a matching content-addressed destination returns `existing`.
+- `src/visual-materialization/visual-media-candidate-intake-service.ts`: caller candidates add `remote-url`, but remote-only input is metadata and always rejected for fulfillment; result statuses are `materialized | unchanged | rejected | blocked | invalid | failed`.
+- `src/visual-materialization/visual-media-candidate-intake-service.ts`: `VisualMaterializationIntakeRepository` is the injected cross-document transaction seam; registry and complete ledger candidates validate before `activate`, and a failed activation triggers prepared-media rollback. Phase 6 owns real sample repository execution/reload through this boundary.
+- `src/entrypoint/visual-materialization-command.ts`: command names are exactly `resolve-candidate | read-state | record-composition | record-unresolved | record-failure | validate`; candidate command failures return `ok: false` with structured recovery, and all command data removes private visual-materialization/media storage references.
+
+**Patterns established:**
+- Verify candidate containment canonically, including symlink resolution, and derive render identity from inspected bytes rather than extensions, URLs, or caller-supplied hashes.
+- Preserve prior asset identities when replacement bytes differ; do not silently mutate the meaning of an asset ID or current ledger fulfillment.
+- Keep filesystem staging, transaction activation, and command presentation as separate injected boundaries; later consumers use portable IDs/hashes and never internal storage paths.
+
+**Approved contract sketches used by later phases:**
+- `PreparedVisualMedia`, `VisualMediaCandidateStore`, `VisualMaterializationCandidateIntakeService`, and `VisualMaterializationIntakeRepository` are root-exported Phase 4 seams for real sample activation and recovery testing.
+- `runVisualMaterializationCommand` is the root-exported scriptable boundary; Phase 6 should exercise it rather than reaching into registry, ledger, or frozen-media filenames.
+- Renderer integration consumes the existing `VisualMaterializationAssetFileInput`, readiness result, registered asset/content hash, and entry context identities; it does not inspect candidate input or the production timeline for visual identity.
+
+**Design divergence (if any):**
+- None. The design's open media-inspection choice was resolved with an injected store whose concrete adapter uses a network-free byte-signature allowlist.
+
+**Next phase covers:** Sections 5–5 — Renderer Integration
+**Focused checks for next phase:**
+- `npm test -- tests/10_storyboard-renderer-output tests/14_structured-visual-asset-materialization` — verifies renderer preflight/plan behavior against the complete materialization authority.
+- `npm run build` — verifies renderer DI, command, and root-export compatibility.
+**Integration closure status:** Project ledger: 9 Closed, 1 Open, 1 In progress, 2 Deferred; change ledger: 2 Open, 1 In progress, 0 Deferred, 0 Closed. PIL-12/ICL-1 remains In progress with Phase 5 owning renderer consumption and Phase 6 owning real sample activation/reload; PIL-13/ICL-2 remains Open for Phase 6. PIL-11 remains Deferred while ICL-3 stays Open until graceful render-package deferral is verified during final closure work.
+**Resume:** Clear context → `/opsx:apply structured-visual-asset-materialization`
+<!-- END-PHASE-HANDOFF:4 -->
 
 ## 5. Renderer Integration
 

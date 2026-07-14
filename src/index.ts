@@ -16,6 +16,7 @@ export { runProviderCommand } from "./entrypoint/provider-command.js";
 export { runRenderCommand } from "./entrypoint/render-command.js";
 export { runNarrationCommand } from "./entrypoint/narration-command.js";
 export { runTimelineCommand } from "./entrypoint/timeline-command.js";
+export { runVisualMaterializationCommand } from "./entrypoint/visual-materialization-command.js";
 export { runSourceCommand } from "./entrypoint/source-command.js";
 export { runWorkspaceCommand } from "./entrypoint/workspace-command.js";
 export {
@@ -83,6 +84,35 @@ export {
 export type { ValidateVisualMaterializationOptions } from "./visual-materialization/visual-materialization.js";
 export { createVisualMaterializationInputReader } from "./visual-materialization/materialization-input-reader.js";
 export { deriveVisualMaterializationReadiness } from "./visual-materialization/materialization-readiness.js";
+export { createLocalVisualMediaCandidateStore } from "./visual-materialization/media-candidate-store.js";
+export type {
+  LocalVisualMediaCandidate,
+  LocalVisualMediaCandidateStoreOptions,
+  PreparedVisualMedia,
+  PrepareVisualMediaCandidateResult,
+  VisualMediaCandidateIssue,
+  VisualMediaCandidateRejectionReason,
+  VisualMediaCandidateStore,
+  VisualMediaPromotionResult
+} from "./visual-materialization/media-candidate-store.js";
+export { createVisualMaterializationCandidateIntakeService } from "./visual-materialization/visual-media-candidate-intake-service.js";
+export type {
+  ActivateVisualMaterializationIntakeResult,
+  MaterializedVisualAssetIdentity,
+  ReadVisualMaterializationIntakeResult,
+  ResolveVisualMediaAssetMetadata,
+  ResolveVisualMediaCandidateInput,
+  ResolveVisualMediaCandidateResult,
+  VisualMaterializationCandidateIntakeDependencies,
+  VisualMaterializationCandidateIntakeService,
+  VisualMaterializationIntakeRepository,
+  VisualMediaCandidate
+} from "./visual-materialization/visual-media-candidate-intake-service.js";
+export type {
+  VisualMaterializationCommandDependencies,
+  VisualMaterializationCommandInput,
+  VisualMaterializationCommandResult
+} from "./entrypoint/visual-materialization-command.js";
 export type { DeriveVisualMaterializationReadinessInput } from "./visual-materialization/materialization-readiness.js";
 export type {
   ReadVisualMaterializationInputsResult,
