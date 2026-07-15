@@ -28,7 +28,11 @@ export { createNodeRenderPackageFileInspector } from "./render-package/node-file
 export { createRenderPackageMemberValidator } from "./render-package/render-package-members.js";
 export { createRenderPackageInputReader } from "./render-package/render-package-input-reader.js";
 export { deriveRenderPackageReadiness } from "./render-package/render-package-readiness.js";
+export { createRenderPackagePersistence } from "./render-package/render-package-persistence.js";
+export { createRenderPackageService } from "./render-package/render-package-service.js";
 export {
+  renderPackageArtifactId,
+  renderPackageArtifactType,
   renderPackageIssueCodes,
   renderPackageMemberRoles,
   renderPackageReadinessStatuses,
@@ -347,9 +351,18 @@ export type { ApprovalCommandInput, ApprovalCommandResult } from "./entrypoint/a
 export type { ArtifactCommandInput, ArtifactCommandResult } from "./entrypoint/artifact-command.js";
 export type { WorkspaceCommandResult } from "./entrypoint/workspace-command.js";
 export type {
+  ActivateRenderPackageInput,
+  ActivateRenderPackageResult,
+  ImportRenderPackageCandidateResult,
+  ReadRenderPackageVersionResult,
+  ReadRenderPackageApprovalMetadataResult,
+  ResolveRenderPackageExecutionInputResult,
   RenderPackageApprovalMetadata,
+  RenderPackageApprovalReader,
+  RenderPackageApprovalReadResult,
   RenderPackageAudioTrack,
   RenderPackageCaptionTrack,
+  RenderPackageCandidateInput,
   RenderPackageExecutionInput,
   RenderPackageFailedAttempt,
   RenderPackageFileListingInput,
@@ -372,8 +385,12 @@ export type {
   RenderPackageMemberValidationResult,
   RenderPackageMemberValidator,
   RenderPackageMemberValidatorDependencies,
+  RenderPackagePersistence,
+  RenderPackagePersistenceActivationStep,
+  RenderPackagePersistenceDependencies,
   RenderPackagePreview,
   RenderPackageProjectInput,
+  RenderPackageProjectLocator,
   RenderPackageProducerValidation,
   RenderPackageReadinessResult,
   RenderPackageReadinessStatus,
@@ -381,7 +398,11 @@ export type {
   RenderPackageReferenceInspection,
   RenderPackageReferenceInspector,
   RenderPackageRenderSettings,
+  RenderPackageRegistry,
+  RenderPackageRegistryRegistration,
   RenderPackageSemanticProjection,
+  RenderPackageService,
+  RenderPackageServiceDependencies,
   RenderPackageStateResult,
   RenderPackageStateStatus,
   RenderPackageStoryboardApprovalIdentity,

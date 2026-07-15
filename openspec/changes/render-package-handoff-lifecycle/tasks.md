@@ -45,6 +45,9 @@ Required closure:
 - Prove handoff activation, approval metadata, freshness, and renderer preflight agree on the same package version/hash and preserve previous-valid state.
 Verification:
 - End-to-end lifecycle test plus focused upstream, handoff, approval, and renderer suites.
+- Phase 2 boundary evidence: `npm test -- tests/15_render-package-handoff-lifecycle/render-package-persistence.test.ts` (5 tests) and `npm run build` prove immutable versions, active-pointer-last registration/publication, idempotency, activation-seam reinspection, and failure compensation; service/handoff/approval/renderer agreement remains pending.
+- Service boundary evidence: `npm test -- tests/15_render-package-handoff-lifecycle/render-package-service.test.ts` (3 tests) proves ready/stale candidate import, current/historical/readiness reads, approval metadata, and exact approval-gated execution-input resolution; handoff/approval/renderer adapters remain pending.
+- Failure-preservation evidence: `npm test -- tests/15_render-package-handoff-lifecycle/render-package-failure-preservation.test.ts` (5 tests) proves validation, promotion, registration, publication, and between-check member changes retain the prior active identity, remove uncommitted successors, and record actionable failed attempts.
 
 #### ICL-2: Future producer skill must remain a named and graceful boundary
 
@@ -144,10 +147,56 @@ Verification:
 
 ## 3. Versioned Persistence and Package Service
 
-- [ ] 3.1 Add persistence contract tests for immutable versions, active-pointer-last publication, workspace artifact registration, idempotent reimport, changed successors, and historical reads.
-- [ ] 3.2 Implement staged candidate storage and atomic package activation that reuses safe in-project bytes, reinspects at the activation seam, and compensates newly promoted paths on failures.
-- [ ] 3.3 Implement the render-package service operations for candidate validation/import, active and historical state reads, readiness, approval metadata, and approved execution-input resolution.
-- [ ] 3.4 Add fault-injection and external-change tests proving validation, persistence, registration, and publication failures retain the prior active version and record actionable failed-attempt evidence.
+- [x] 3.1 Add persistence contract tests for immutable versions, active-pointer-last publication, workspace artifact registration, idempotent reimport, changed successors, and historical reads.
+- [x] 3.2 Implement staged candidate storage and atomic package activation that reuses safe in-project bytes, reinspects at the activation seam, and compensates newly promoted paths on failures.
+- [x] 3.3 Implement the render-package service operations for candidate validation/import, active and historical state reads, readiness, approval metadata, and approved execution-input resolution.
+- [x] 3.4 Add fault-injection and external-change tests proving validation, persistence, registration, and publication failures retain the prior active version and record actionable failed-attempt evidence.
+
+<!-- MID-PHASE-HANDOFF:2 -->
+### ↳ Phase 2 Section Handoff — INCOMPLETE
+> User-selected section-boundary handoff. Resume this phase; do not treat it as phase completion.
+
+**Trigger:** Section 3 completed · recommendation: handoff because Section 4 is another heavy cross-module behavior section and the completed persistence/service decisions are fully recoverable from code and tests · user chose: handoff
+**Boundary assessment:** No platform context meter was available; the session loaded the apply protocols, proposal/design/specs, ledger state, existing persistence/handoff seams, and implemented three public behavior cycles. Section 4 has four tasks spanning handoff contracts, request validation, transactional package activation, serialization, commands, and recovery. Handoff recoverability is high because the public surfaces, focused tests, ledger evidence, next task, and relevant artifacts are explicit; targeted resume avoids reloading unrelated approval/renderer specs unless a discrepancy appears.
+**Progress:** 12/28 overall · Phase 2: 4/8
+**Completed section:** 3. Versioned Persistence and Package Service
+**Next section:** 4. Agent Handoff Package Import
+**Last completed task:** 3.4 Add fault-injection and external-change tests proving previous-active preservation and actionable failed-attempt evidence.
+**Next task:** 4.1 Extend handoff contracts and validation with the `render-package` task kind, required `video-render-package.v1` primary output, stable package issue codes, and optional Markdown report without adding a generic directory output.
+**Test directory:** tests/15_render-package-handoff-lifecycle/
+
+**Focused verification:**
+- `npm test -- tests/15_render-package-handoff-lifecycle` → 10 files, 48 tests passed.
+- `npm run build` → TypeScript build passed.
+- `openspec validate render-package-handoff-lifecycle --type change --strict --no-interactive` → change valid.
+- `git diff --check` → passed.
+
+**RED/GREEN evidence since previous handoff:**
+- 3.1–3.2 bounded batch: RED `render-package-persistence.test.ts` failed 5/5 because `createRenderPackagePersistence` was absent; GREEN 5/5 passed with immutable versions, registration-before-publication, idempotency, history, seam reinspection, safe-byte reuse, and compensation.
+- 3.3: RED `render-package-service.test.ts` failed 3/3 because `createRenderPackageService` was absent; GREEN 3/3 passed for ready/stale import, state/history/readiness, approval metadata, and exact approval-gated execution input.
+- 3.4: RED `render-package-failure-preservation.test.ts` exposed promotion and publication failures activating the successor (2/5 failed); GREEN 5/5 passed for validation, promotion, registration, publication, and between-check external member changes.
+
+**Changed public surfaces and carried decisions:**
+- `src/render-package/index.ts`: owns stable package artifact IDs, persistence/service results, injected project/registry/approval boundaries, package lifecycle issue codes, and optional `stage`/`promote`/`publish` activation checkpoints.
+- `src/render-package/render-package-persistence.ts`: stages only immutable manifest metadata, reuses already-inspected project-local package bytes, reinspects members at activation, promotes an immutable version, registers the workspace artifact, publishes the active pointer last, and compensates newly promoted metadata plus registration on failure; private paths do not escape public results.
+- `src/render-package/render-package-service.ts`: coordinates candidate validation/import, active and historical reads, current readiness, approvable metadata, and exact approved execution input over injected boundaries.
+- `src/index.ts`: root-exports the persistence and service factories, constants, contracts, and result types that Section 4 must consume rather than importing private storage layout.
+- `tests/15_render-package-handoff-lifecycle/render-package-{persistence,service,failure-preservation}.test.ts`: public contract and fault evidence for all Section 3 decisions.
+
+**Required artifacts and evidence:**
+- `openspec/changes/render-package-handoff-lifecycle/specs/agent-skill-handoff/spec.md`: complete Section 4 acceptance scenarios.
+- `openspec/changes/render-package-handoff-lifecycle/specs/render-package-lifecycle/spec.md`: atomic activation and previous-valid preservation contract consumed by handoff.
+- `src/agent-handoff/index.ts`, `src/agent-handoff/agent-handoff-artifact.ts`, and `src/agent-handoff/agent-skill-handoff-service.ts`: existing public contract, serialization validation, import/publication ordering, and recovery surfaces to extend.
+- `src/render-package/index.ts`, `src/render-package/render-package-persistence.ts`, and `src/render-package/render-package-service.ts`: verified package activation boundary Section 4 must inject and call.
+- `tests/05_agent-skill-handoff/` and `tests/15_render-package-handoff-lifecycle/`: existing compatibility suite and change-local public proof directory.
+
+**Integration ledger state:** Project index: 3 Open, 1 In progress, 1 Deferred, 11 Closed; change-local: 4 Open, 1 In progress. PIL-11/ICL-1 remains In progress: Section 3 proves one immutable active package identity, while Section 4 must make handoff activation/result publication agree and Phase 3 must add approval/renderer agreement. PIL-14/ICL-2 (future producer skill), PIL-15/ICL-3 (future production startup adapters), PIL-16/ICL-4 (operator ownership decision), and ICL-5 (Phase 4 command reachability) remain Open. PIL-6 remains Deferred to `wire-agent-handoff-local-shell` and is not claimed by this phase.
+**Unresolved obligations:**
+- Section 4 must add the specialized handoff contract without a generic directory output, activate through `RenderPackageService`, publish the handoff result only after activation, preserve previous valid result/package state on every failure, and expose exact package/upstream/member recovery evidence through status/result/command serialization.
+- No external env var, credential, provider, port, or binary was introduced by Section 3; the phase-gate external dependency resweep remains pending after Section 4.
+
+**Resume:** Clear context → `/opsx:apply render-package-handoff-lifecycle`
+<!-- END-MID-PHASE-HANDOFF:2 -->
 
 ## 4. Agent Handoff Package Import
 

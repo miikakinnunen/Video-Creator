@@ -45,7 +45,11 @@ export const renderPackageIssueCodes = [
   "package-approval-missing",
   "package-approval-stale",
   "package-approval-invalidated",
-  "package-approval-superseded"
+  "package-approval-superseded",
+  "package-version-conflict",
+  "package-persistence-failed",
+  "package-registration-failed",
+  "package-publication-failed"
 ] as const;
 
 /** Guided recovery actions suitable for commands, handoff, and UI adapters. */
@@ -237,6 +241,131 @@ export interface RenderPackageIdentity {
   readonly packageId: string;
   readonly packageVersion: number;
   readonly packageHash: string;
+}
+
+/** Workspace artifact identity used for the active package manifest. */
+export const renderPackageArtifactId = "render-package-manifest" as const;
+export const renderPackageArtifactType = "video-render-package-manifest" as const;
+
+/** Locates a project without coupling package persistence to workspace layout. */
+export interface RenderPackageProjectLocator {
+  resolve(input: { readonly projectId: string }): Promise<
+    | { readonly status: "ready"; readonly projectPath: string }
+    | { readonly status: "not-found" }
+  >;
+}
+
+export interface RenderPackageRegistryRegistration extends RenderPackageIdentity {
+  readonly artifactId: typeof renderPackageArtifactId;
+  readonly artifactType: typeof renderPackageArtifactType;
+  readonly manifestPath: string;
+}
+
+/** Registration boundary restored when coordinated package activation fails. */
+export interface RenderPackageRegistry {
+  registerActive(input: RenderPackageRegistryRegistration): Promise<void>;
+  restoreActive(input: {
+    readonly projectId: string;
+    readonly previous?: RenderPackageRegistryRegistration;
+  }): Promise<void>;
+}
+
+export interface RenderPackagePersistenceDependencies {
+  readonly now: () => string;
+  readonly createAttemptId: () => string;
+  readonly projectLocator: RenderPackageProjectLocator;
+  readonly memberValidator: RenderPackageMemberValidator;
+  readonly registry: RenderPackageRegistry;
+  /** Optional fault/diagnostic checkpoint around owned filesystem mutations. */
+  readonly activationCheckpoint?: (step: RenderPackagePersistenceActivationStep) => void | Promise<void>;
+}
+
+export type RenderPackagePersistenceActivationStep = "stage" | "promote" | "publish";
+
+export interface ActivateRenderPackageInput {
+  readonly projectId: string;
+  readonly manifest: RenderPackageManifest;
+  readonly candidateRef?: string;
+}
+
+export type ActivateRenderPackageResult =
+  | { readonly status: "activated"; readonly identity: RenderPackageIdentity; readonly reusedPackageBytes: true }
+  | { readonly status: "idempotent"; readonly identity: RenderPackageIdentity }
+  | {
+      readonly status: "invalid" | "failed";
+      readonly issues: readonly RenderPackageIssue[];
+      readonly failedAttempt: RenderPackageFailedAttempt;
+      readonly previousActive?: RenderPackageIdentity;
+    }
+  | { readonly status: "not-found"; readonly projectId: string };
+
+export type ReadRenderPackageVersionResult =
+  | { readonly status: "found"; readonly identity: RenderPackageIdentity; readonly manifest: RenderPackageManifest }
+  | { readonly status: "missing" }
+  | { readonly status: "not-found"; readonly projectId: string };
+
+/** Deep immutable-version boundary; private paths never escape its results. */
+export interface RenderPackagePersistence {
+  activate(input: ActivateRenderPackageInput): Promise<ActivateRenderPackageResult>;
+  readState(input: { readonly projectId: string }): Promise<RenderPackageStateResult>;
+  readVersion(input: {
+    readonly projectId: string;
+    readonly packageVersion: number;
+  }): Promise<ReadRenderPackageVersionResult>;
+}
+
+export type RenderPackageApprovalReadResult =
+  | {
+      readonly status: "current";
+      readonly approvalId: string;
+      readonly packageVersion: number;
+      readonly packageHash: string;
+    }
+  | {
+      readonly status: "missing" | "stale" | "invalidated" | "superseded";
+      readonly approvalId?: string;
+    };
+
+/** Approval adapter supplied by the approval workflow in the next phase. */
+export interface RenderPackageApprovalReader {
+  readCurrent(input: RenderPackageIdentity & { readonly artifactId: typeof renderPackageArtifactId }): Promise<RenderPackageApprovalReadResult>;
+}
+
+export interface RenderPackageCandidateInput {
+  readonly projectId: string;
+  readonly projectPath: string;
+  readonly manifest: RenderPackageManifest;
+  readonly candidateRef?: string;
+}
+
+export type ImportRenderPackageCandidateResult =
+  | ActivateRenderPackageResult
+  | { readonly status: "rejected"; readonly issues: readonly RenderPackageIssue[] };
+
+export type ReadRenderPackageApprovalMetadataResult =
+  | { readonly status: "ready"; readonly metadata: RenderPackageApprovalMetadata }
+  | { readonly status: "blocked"; readonly issues: readonly RenderPackageIssue[] };
+
+export type ResolveRenderPackageExecutionInputResult =
+  | { readonly status: "ready"; readonly input: RenderPackageExecutionInput }
+  | { readonly status: "blocked"; readonly issues: readonly RenderPackageIssue[] };
+
+export interface RenderPackageServiceDependencies {
+  readonly projectLocator: RenderPackageProjectLocator;
+  readonly persistence: RenderPackagePersistence;
+  readonly inputReader: RenderPackageInputReader;
+  readonly approvalReader: RenderPackageApprovalReader;
+}
+
+/** Public lifecycle boundary used by handoff, approval, commands, and render. */
+export interface RenderPackageService {
+  validateCandidate(input: RenderPackageCandidateInput): Promise<RenderPackageReadinessResult>;
+  importCandidate(input: RenderPackageCandidateInput): Promise<ImportRenderPackageCandidateResult>;
+  readState(input: { readonly projectId: string }): Promise<RenderPackageStateResult>;
+  readVersion(input: { readonly projectId: string; readonly packageVersion: number }): Promise<ReadRenderPackageVersionResult>;
+  checkReadiness(input: { readonly projectId: string }): Promise<RenderPackageReadinessResult>;
+  readApprovalMetadata(input: { readonly projectId: string }): Promise<ReadRenderPackageApprovalMetadataResult>;
+  resolveExecutionInput(input: { readonly projectId: string }): Promise<ResolveRenderPackageExecutionInputResult>;
 }
 
 /** Failed candidate evidence retained without replacing the active package. */
