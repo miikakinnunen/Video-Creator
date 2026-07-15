@@ -3,12 +3,17 @@
  * workspace services, invoke AI tools, validate full task-family schemas, or
  * expose callers to the internal task file layout; callers inject boundaries.
  */
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import type { ArtifactReference } from "../schemas/manifest.js";
 import { hashText } from "../schemas/manifest-serialization.js";
 import type { WorkspaceService } from "../workspace/workspace-service.js";
+import type {
+  RenderPackageIssue,
+  RenderPackageManifest,
+  RenderPackageService
+} from "../render-package/index.js";
 import {
   serializeAgentHandoffArtifact,
   validateAgentHandoffRecoveryChoice,
@@ -82,6 +87,10 @@ export interface AgentSkillHandoffDependencies {
   readonly fileReferences: AgentHandoffFileReferenceChecker;
   /** Optional task-family schema validator for structured JSON outputs. */
   readonly schemaValidator?: AgentHandoffSchemaValidator;
+  /** Package lifecycle boundary required only by render-package imports. */
+  readonly renderPackageService?: Pick<RenderPackageService, "importCandidate" | "rollbackImport">;
+  /** Optional fault checkpoint around active handoff result publication. */
+  readonly resultPublicationCheckpoint?: () => void | Promise<void>;
 }
 
 /** Input used by handoff operations that target one project. */
@@ -255,6 +264,12 @@ export type ImportAgentHandoffOutputResult =
       readonly status: "not-found";
       /** Requested task ID. */
       readonly taskId: string;
+    }
+  | {
+      /** Discriminant indicating package import wiring was not supplied. */
+      readonly status: "dependency-missing";
+      /** Missing package lifecycle boundary. */
+      readonly dependency: "renderPackageService";
     }
   | Extract<EnsureAgentHandoffTaskWorkspaceResult, { readonly status: "not-found" | "dependency-missing" | "dependency-failed" }>;
 
@@ -617,6 +632,21 @@ async function importTaskOutput(
     };
   }
 
+  const renderPackage = request.request.taskKind === "render-package"
+    ? await importRenderPackage(
+        dependencies,
+        workspace,
+        input.projectId,
+        request.request,
+        status.taskStatus,
+        currentResult.result
+      )
+    : undefined;
+  if (renderPackage?.status === "dependency-missing") return renderPackage;
+  if (renderPackage?.status === "invalid") {
+    return { status: "invalid", issues: renderPackage.issues };
+  }
+
   const importedAt = dependencies.now();
   const nextVersionNumber = nextResultVersion(currentResult.result);
   const version = {
@@ -645,7 +675,8 @@ async function importTaskOutput(
       issues: []
     },
     importedAt,
-    ...(previousValidResultRef === undefined ? {} : { previousValidResultRef })
+    ...(previousValidResultRef === undefined ? {} : { previousValidResultRef }),
+    ...(renderPackage === undefined ? {} : { renderPackage: renderPackage.value })
   };
   const taskStatus: AgentHandoffStatus = {
     ...status.taskStatus,
@@ -655,19 +686,140 @@ async function importTaskOutput(
     latestResultRef: workspace.resultPath
   };
 
-  await mkdir(join(workspace.projectPath, workspace.versionsDirectory, String(nextVersionNumber)), { recursive: true });
-  await writeFile(join(workspace.projectPath, workspace.resultPath), serializeAgentHandoffArtifact(result), "utf8");
-  await writeFile(join(workspace.projectPath, version.resultRef), serializeAgentHandoffArtifact(result), "utf8");
-  await writeFile(join(workspace.projectPath, workspace.statusPath), serializeAgentHandoffArtifact(taskStatus), "utf8");
+  try {
+    await dependencies.resultPublicationCheckpoint?.();
+    await mkdir(join(workspace.projectPath, workspace.versionsDirectory, String(nextVersionNumber)), { recursive: true });
+    await writeFile(join(workspace.projectPath, workspace.resultPath), serializeAgentHandoffArtifact(result), "utf8");
+    await writeFile(join(workspace.projectPath, version.resultRef), serializeAgentHandoffArtifact(result), "utf8");
+    await writeFile(join(workspace.projectPath, workspace.statusPath), serializeAgentHandoffArtifact(taskStatus), "utf8");
 
-  const registered = await registerImportedArtifacts(dependencies, input.projectId, workspace, result);
-  if (registered.status === "dependency-failed") {
-    return registered;
+    const registered = await registerImportedArtifacts(dependencies, input.projectId, workspace, result);
+    if (registered.status === "dependency-failed") throw new Error(registered.message);
+  } catch (error) {
+    await writeFile(
+      join(workspace.projectPath, workspace.resultPath),
+      serializeAgentHandoffArtifact(currentResult.result),
+      "utf8"
+    );
+    await writeFile(
+      join(workspace.projectPath, workspace.statusPath),
+      serializeAgentHandoffArtifact(status.taskStatus),
+      "utf8"
+    );
+    await rm(join(workspace.projectPath, workspace.versionsDirectory, String(nextVersionNumber)), {
+      recursive: true,
+      force: true
+    });
+    if (renderPackage?.activation !== undefined) {
+      const rolledBack = await dependencies.renderPackageService!.rollbackImport({
+        projectId: input.projectId,
+        identity: renderPackage.activation.identity,
+        ...(renderPackage.activation.previousActive === undefined
+          ? {}
+          : { previousActive: renderPackage.activation.previousActive }),
+        reason: `Handoff result publication failed: ${errorMessage(error)}`
+      });
+      if (rolledBack.status !== "rolled-back") {
+        throw new Error(`Render-package rollback failed with ${rolledBack.status}`);
+      }
+    }
+    const issues: readonly AgentHandoffValidationIssue[] = [{
+      code: "package-publication-failed",
+      ...(request.request.taskKind === "render-package" ? { outputId: "render-package-manifest" } : {}),
+      message: `Handoff result publication failed: ${errorMessage(error)}`
+    }];
+    await recordFailedImportAttempt(dependencies, workspace, status.taskStatus, currentResult.result, issues);
+    return { status: "invalid", issues };
   }
 
   return {
     status: "imported",
     result
+  };
+}
+
+async function importRenderPackage(
+  dependencies: AgentSkillHandoffDependencies,
+  workspace: AgentHandoffTaskWorkspace,
+  projectId: string,
+  request: AgentHandoffRequest,
+  taskStatus: AgentHandoffStatus,
+  currentResult: AgentHandoffResult
+): Promise<
+  | {
+      readonly status: "imported";
+      readonly value: NonNullable<AgentHandoffResult["renderPackage"]>;
+      readonly activation?: Extract<Awaited<ReturnType<RenderPackageService["importCandidate"]>>, { readonly status: "activated" }>;
+    }
+  | { readonly status: "invalid"; readonly issues: readonly AgentHandoffValidationIssue[] }
+  | { readonly status: "dependency-missing"; readonly dependency: "renderPackageService" }
+> {
+  if (dependencies.renderPackageService === undefined) {
+    return { status: "dependency-missing", dependency: "renderPackageService" };
+  }
+  const manifestOutput = request.expectedOutputs.find(
+    (output) => output.type === "structured-json" && output.schemaId === "video-render-package.v1"
+  );
+  if (manifestOutput === undefined) {
+    const issues: readonly AgentHandoffValidationIssue[] = [{
+      code: "render-package-manifest-required",
+      field: "expectedOutputs",
+      message: "render-package requests require render-package/manifest.json as the primary structured output"
+    }];
+    await recordFailedImportAttempt(dependencies, workspace, taskStatus, currentResult, issues);
+    return { status: "invalid", issues };
+  }
+
+  const manifest = JSON.parse(
+    await readFile(join(workspace.projectPath, manifestOutput.path), "utf8")
+  ) as RenderPackageManifest;
+  let activated: Awaited<ReturnType<RenderPackageService["importCandidate"]>>;
+  try {
+    activated = await dependencies.renderPackageService.importCandidate({
+      projectId,
+      projectPath: workspace.projectPath,
+      manifest,
+      candidateRef: manifestOutput.path
+    });
+  } catch (error) {
+    const issues: readonly AgentHandoffValidationIssue[] = [{
+      code: "package-persistence-failed",
+      outputId: manifestOutput.outputId,
+      message: `Render-package activation failed: ${errorMessage(error)}`
+    }];
+    await recordFailedImportAttempt(dependencies, workspace, taskStatus, currentResult, issues);
+    return { status: "invalid", issues };
+  }
+  if (activated.status === "activated" || activated.status === "idempotent") {
+    return {
+      status: "imported",
+      value: { manifestOutputId: manifestOutput.outputId, identity: activated.identity },
+      ...(activated.status === "activated" ? { activation: activated } : {})
+    };
+  }
+
+  const packageIssues = "issues" in activated
+    ? activated.issues
+    : [{
+        code: "package-not-ready",
+        message: `Render-package project ${activated.projectId} was not found`,
+        recovery: "import-render-package"
+      } satisfies RenderPackageIssue];
+  const issues = packageIssues.map((issue) => handoffPackageIssue(manifestOutput.outputId, issue));
+  await recordFailedImportAttempt(dependencies, workspace, taskStatus, currentResult, issues);
+  return { status: "invalid", issues };
+}
+
+function handoffPackageIssue(outputId: string, issue: RenderPackageIssue): AgentHandoffValidationIssue {
+  return {
+    code: issue.code,
+    outputId,
+    ...(issue.field === undefined ? {} : { field: issue.field }),
+    ...(issue.memberPath === undefined ? {} : { memberPath: issue.memberPath }),
+    ...(issue.upstream === undefined ? {} : { upstream: issue.upstream }),
+    ...(issue.expectedIdentity === undefined ? {} : { expectedIdentity: issue.expectedIdentity }),
+    ...(issue.actualIdentity === undefined ? {} : { actualIdentity: issue.actualIdentity }),
+    message: issue.message
   };
 }
 
@@ -694,6 +846,7 @@ async function generateRerunInstruction(
   const expectedMarkdownCompanions = request.request.expectedOutputs.filter((output) => output.type === "markdown-companion");
   const structuredOutputIds = expectedStructuredJsonOutputs.map((output) => output.outputId).join(", ");
   const markdownOutputIds = expectedMarkdownCompanions.map((output) => output.outputId).join(", ");
+  const packageRecovery = formatRenderPackageRecovery(request.request, status.taskStatus.validation);
   const instruction: AgentHandoffRerunInstruction = {
     taskId: request.request.taskId,
     taskKind: request.request.taskKind,
@@ -702,7 +855,7 @@ async function generateRerunInstruction(
     expectedStructuredJsonOutputs,
     expectedMarkdownCompanions,
     projectArtifacts: request.request.projectArtifacts,
-    instructionText: `Run ${request.request.targetSkill} for ${request.request.taskKind} task ${request.request.taskId} using ${workspace.requestPath}; produce structured JSON outputs ${structuredOutputIds} and Markdown companions ${markdownOutputIds}.`,
+    instructionText: `Run ${request.request.targetSkill} for ${request.request.taskKind} task ${request.request.taskId} using ${workspace.requestPath}; produce structured JSON outputs ${structuredOutputIds} and Markdown companions ${markdownOutputIds}.${packageRecovery}`,
     ...(status.taskStatus.validation === undefined ? {} : { validation: status.taskStatus.validation })
   };
 
@@ -710,6 +863,21 @@ async function generateRerunInstruction(
     status: "generated",
     instruction
   };
+}
+
+function formatRenderPackageRecovery(
+  request: AgentHandoffRequest,
+  validation: AgentHandoffValidationState | undefined
+): string {
+  if (request.taskKind !== "render-package" || validation === undefined || validation.issues.length === 0) return "";
+  const details = validation.issues.map((issue) => {
+    const subject = issue.memberPath ?? issue.upstream ?? issue.field ?? issue.outputId ?? "render-package";
+    const identities = issue.expectedIdentity === undefined && issue.actualIdentity === undefined
+      ? ""
+      : ` expected ${issue.expectedIdentity ?? "missing"} actual ${issue.actualIdentity ?? "missing"}`;
+    return `${issue.code} ${subject}${identities}`;
+  });
+  return ` Recovery details: ${details.join("; ")}.`;
 }
 
 async function recordRecoveryChoice(

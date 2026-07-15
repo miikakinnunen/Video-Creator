@@ -46,6 +46,8 @@ Required closure:
 - Verify handoff import, approval, and renderer preflight all consume the same active package identity and preserve previous-valid state on stale or invalid successors.
 Verification:
 - End-to-end render-package lifecycle tests plus focused timeline, visual-materialization, handoff, approval, and renderer suites.
+- Section 4 handoff evidence: `npm test -- tests/05_agent-skill-handoff tests/15_render-package-handoff-lifecycle` passed 28 files / 82 tests; package activation precedes handoff result publication, the result carries the exact activated identity, rejected successors preserve prior state, and injected publication failure restores the prior package/result while removing the uncommitted successor. Approval and renderer agreement remain pending.
+- Section 4 recovery evidence: the same focused suite proves package identity, member failures, and bound/current upstream identities remain scriptable through validated status/result artifacts, deterministic serialization, the root-exported handoff command, and rerun guidance. This is boundary-only evidence; PIL-6/PIL-15 retain production construction/startup ownership.
 
 ## PIL-14: Repo-versioned producer skill must author the canonical render-package contract
 

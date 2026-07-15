@@ -97,6 +97,8 @@ export function createRenderPackageService(
       });
     },
 
+    rollbackImport: (input) => dependencies.persistence.rollbackActivation(input),
+
     readState: (input) => dependencies.persistence.readState(input),
     readVersion: (input) => dependencies.persistence.readVersion(input),
     checkReadiness: (input) => checkReadiness(input.projectId),

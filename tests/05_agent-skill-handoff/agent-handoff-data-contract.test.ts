@@ -139,7 +139,13 @@ describe("agent handoff data contract", () => {
     };
 
     expect(agentHandoffSchemaVersion).toBe(1);
-    expect(agentHandoffTaskKinds).toEqual(["research-brief", "script", "storyboard", "source-claims-map"]);
+    expect(agentHandoffTaskKinds).toEqual([
+      "research-brief",
+      "script",
+      "storyboard",
+      "source-claims-map",
+      "render-package"
+    ]);
     expect(agentHandoffTargetSkills).toEqual(["codex", "claude"]);
     expect(agentHandoffTaskStatuses).toEqual(["pending", "running", "failed", "recovery-required", "imported"]);
     expect(agentHandoffOutputTypes).toEqual(["structured-json", "markdown-companion"]);

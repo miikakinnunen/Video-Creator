@@ -289,7 +289,12 @@ export interface ActivateRenderPackageInput {
 }
 
 export type ActivateRenderPackageResult =
-  | { readonly status: "activated"; readonly identity: RenderPackageIdentity; readonly reusedPackageBytes: true }
+  | {
+      readonly status: "activated";
+      readonly identity: RenderPackageIdentity;
+      readonly reusedPackageBytes: true;
+      readonly previousActive?: RenderPackageIdentity;
+    }
   | { readonly status: "idempotent"; readonly identity: RenderPackageIdentity }
   | {
       readonly status: "invalid" | "failed";
@@ -307,6 +312,12 @@ export type ReadRenderPackageVersionResult =
 /** Deep immutable-version boundary; private paths never escape its results. */
 export interface RenderPackagePersistence {
   activate(input: ActivateRenderPackageInput): Promise<ActivateRenderPackageResult>;
+  rollbackActivation(input: {
+    readonly projectId: string;
+    readonly identity: RenderPackageIdentity;
+    readonly previousActive?: RenderPackageIdentity;
+    readonly reason: string;
+  }): Promise<{ readonly status: "rolled-back" } | { readonly status: "not-found" | "conflict"; readonly projectId: string }>;
   readState(input: { readonly projectId: string }): Promise<RenderPackageStateResult>;
   readVersion(input: {
     readonly projectId: string;
@@ -361,6 +372,12 @@ export interface RenderPackageServiceDependencies {
 export interface RenderPackageService {
   validateCandidate(input: RenderPackageCandidateInput): Promise<RenderPackageReadinessResult>;
   importCandidate(input: RenderPackageCandidateInput): Promise<ImportRenderPackageCandidateResult>;
+  rollbackImport(input: {
+    readonly projectId: string;
+    readonly identity: RenderPackageIdentity;
+    readonly previousActive?: RenderPackageIdentity;
+    readonly reason: string;
+  }): ReturnType<RenderPackagePersistence["rollbackActivation"]>;
   readState(input: { readonly projectId: string }): Promise<RenderPackageStateResult>;
   readVersion(input: { readonly projectId: string; readonly packageVersion: number }): Promise<ReadRenderPackageVersionResult>;
   checkReadiness(input: { readonly projectId: string }): Promise<RenderPackageReadinessResult>;

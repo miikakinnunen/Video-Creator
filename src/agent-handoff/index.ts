@@ -1,3 +1,9 @@
+import type {
+  RenderPackageIdentity,
+  RenderPackageIssueCode,
+  RenderPackageUpstreamIdentities
+} from "../render-package/index.js";
+
 /**
  * Owns the public agent skill handoff data contract. It does not persist
  * files, invoke AI tools, validate artifact schemas, or mutate workspace
@@ -8,7 +14,7 @@
 export const agentHandoffSchemaVersion = 1;
 
 /** Downstream task families supported by the handoff contract. */
-export const agentHandoffTaskKinds = ["research-brief", "script", "storyboard", "source-claims-map"] as const;
+export const agentHandoffTaskKinds = ["research-brief", "script", "storyboard", "source-claims-map", "render-package"] as const;
 
 /** AI skill targets that can receive a project-local handoff request. */
 export const agentHandoffTargetSkills = ["codex", "claude"] as const;
@@ -33,6 +39,14 @@ export const agentHandoffValidationIssueCodes = [
   "schema-validation-error"
 ] as const;
 
+/** Request-contract diagnostics unique to manifest-owned render packages. */
+export const agentHandoffRenderPackageContractIssueCodes = [
+  "render-package-manifest-required",
+  "render-package-manifest-mismatch",
+  "render-package-output-incompatible",
+  "render-package-input-unsafe"
+] as const;
+
 /** Recovery choices callers may record after failed or warning handoff states. */
 export const agentHandoffRecoveryChoiceKinds = [
   "reimport",
@@ -53,8 +67,15 @@ export type AgentHandoffTaskStatusValue = (typeof agentHandoffTaskStatuses)[numb
 /** Supported expected or imported output category. */
 export type AgentHandoffOutputType = (typeof agentHandoffOutputTypes)[number];
 
-/** Machine-readable validation issue code. */
-export type AgentHandoffValidationIssueCode = (typeof agentHandoffValidationIssueCodes)[number];
+/** Render-package request-contract issue code. */
+export type AgentHandoffRenderPackageContractIssueCode =
+  (typeof agentHandoffRenderPackageContractIssueCodes)[number];
+
+/** Machine-readable validation issue code, including delegated package issues. */
+export type AgentHandoffValidationIssueCode =
+  | (typeof agentHandoffValidationIssueCodes)[number]
+  | AgentHandoffRenderPackageContractIssueCode
+  | RenderPackageIssueCode;
 
 /** Recovery choice value recorded for failed or warning task states. */
 export type AgentHandoffRecoveryChoiceKind = (typeof agentHandoffRecoveryChoiceKinds)[number];
@@ -132,6 +153,14 @@ export interface AgentHandoffValidationIssue {
   readonly outputId?: string;
   /** Request or artifact field affected by the issue, when applicable. */
   readonly field?: string;
+  /** Exact package member affected by a delegated package validation issue. */
+  readonly memberPath?: string;
+  /** Exact upstream capability affected by a delegated freshness issue. */
+  readonly upstream?: keyof RenderPackageUpstreamIdentities;
+  /** Expected bound or member identity used for recovery diagnostics. */
+  readonly expectedIdentity?: string;
+  /** Current observed identity used for recovery diagnostics. */
+  readonly actualIdentity?: string;
   /** Human-readable diagnostic detail suitable for project inspection. */
   readonly message: string;
 }
@@ -207,6 +236,14 @@ export interface AgentHandoffResultVersion {
   readonly active: boolean;
 }
 
+/** Activated package identity published with a successful package handoff. */
+export interface AgentHandoffRenderPackageResult {
+  /** Structured output declaration that supplied the canonical manifest. */
+  readonly manifestOutputId: string;
+  /** Exact active identity returned by the package lifecycle boundary. */
+  readonly identity: RenderPackageIdentity;
+}
+
 /** Persisted result file for one handoff task. */
 export interface AgentHandoffResult {
   /** Explicit schema version for migration and compatibility checks. */
@@ -233,6 +270,8 @@ export interface AgentHandoffResult {
   readonly importedAt?: string;
   /** Previous valid result reference retained when a later import fails. */
   readonly previousValidResultRef?: string;
+  /** Activated identity present only for successful render-package imports. */
+  readonly renderPackage?: AgentHandoffRenderPackageResult;
 }
 
 /** Rerun guidance generated from a task request and latest validation state. */

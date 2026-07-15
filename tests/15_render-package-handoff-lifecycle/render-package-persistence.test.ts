@@ -126,6 +126,60 @@ describe("render-package persistence", () => {
     }
   });
 
+  it("rolls back a newly activated successor when coordinated handoff publication fails", async () => {
+    const project = await createTempRenderPackageProject();
+    const restoredVersions: number[] = [];
+    try {
+      const persistence = createRenderPackagePersistence({
+        now: () => renderPackageFixtureNow,
+        createAttemptId: (() => {
+          let id = 0;
+          return () => `attempt-rollback-${++id}`;
+        })(),
+        projectLocator: { resolve: async () => ({ status: "ready", projectPath: project.projectPath }) },
+        memberValidator: { validate: async ({ manifest }) => verified(manifest) },
+        registry: registry({
+          restoreActive: async ({ previous }) => {
+            if (previous !== undefined) restoredVersions.push(previous.packageVersion);
+          }
+        })
+      });
+      const first = candidate();
+      const firstActivation = await persistence.activate({ projectId: project.projectId, manifest: first });
+      expect(firstActivation.status).toBe("activated");
+      const successor = candidate({
+        packageVersion: 2,
+        warnings: [...first.warnings, { code: "successor", severity: "info", message: "Successor" }]
+      });
+      const secondActivation = await persistence.activate({ projectId: project.projectId, manifest: successor });
+      expect(secondActivation).toMatchObject({
+        status: "activated",
+        previousActive: { packageVersion: 1, packageHash: first.packageHash }
+      });
+      if (secondActivation.status !== "activated") throw new Error("successor did not activate");
+
+      await expect(
+        persistence.rollbackActivation({
+          projectId: project.projectId,
+          identity: secondActivation.identity,
+          previousActive: secondActivation.previousActive,
+          reason: "Injected handoff result publication failure"
+        })
+      ).resolves.toEqual({ status: "rolled-back" });
+      await expect(persistence.readState({ projectId: project.projectId })).resolves.toMatchObject({
+        status: "active",
+        identity: { packageVersion: 1, packageHash: first.packageHash },
+        history: [{ packageVersion: 1, packageHash: first.packageHash }],
+        failedAttempts: [
+          { issues: [{ code: "package-publication-failed", message: "Injected handoff result publication failure" }] }
+        ]
+      });
+      expect(restoredVersions).toEqual([1]);
+    } finally {
+      await project.cleanup();
+    }
+  });
+
   it("reinspects current members at activation and does not duplicate safe package bytes", async () => {
     const project = await createTempRenderPackageProject();
     let inspections = 0;

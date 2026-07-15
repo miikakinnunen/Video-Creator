@@ -48,6 +48,8 @@ Verification:
 - Phase 2 boundary evidence: `npm test -- tests/15_render-package-handoff-lifecycle/render-package-persistence.test.ts` (5 tests) and `npm run build` prove immutable versions, active-pointer-last registration/publication, idempotency, activation-seam reinspection, and failure compensation; service/handoff/approval/renderer agreement remains pending.
 - Service boundary evidence: `npm test -- tests/15_render-package-handoff-lifecycle/render-package-service.test.ts` (3 tests) proves ready/stale candidate import, current/historical/readiness reads, approval metadata, and exact approval-gated execution-input resolution; handoff/approval/renderer adapters remain pending.
 - Failure-preservation evidence: `npm test -- tests/15_render-package-handoff-lifecycle/render-package-failure-preservation.test.ts` (5 tests) proves validation, promotion, registration, publication, and between-check member changes retain the prior active identity, remove uncommitted successors, and record actionable failed attempts.
+- Handoff activation evidence: `npm test -- tests/05_agent-skill-handoff tests/15_render-package-handoff-lifecycle` (28 files, 82 tests) proves canonical package requests delegate activation before result publication, persist the returned package identity, retain prior handoff/package state on rejected successors, and compensate both layers when result publication fails; approval/renderer agreement remains pending.
+- Handoff recovery evidence: the same focused command proves result/status validation, deterministic serialization, root-exported command reads, and rerun guidance preserve exact package identity, invalid member identities, and stale upstream identities; production command construction remains owned by PIL-6/PIL-15.
 
 #### ICL-2: Future producer skill must remain a named and graceful boundary
 
@@ -200,10 +202,45 @@ Verification:
 
 ## 4. Agent Handoff Package Import
 
-- [ ] 4.1 Extend handoff contracts and validation with the `render-package` task kind, required `video-render-package.v1` primary output, stable package issue codes, and optional Markdown report without adding a generic directory output.
-- [ ] 4.2 Add request tests for accepted canonical package declarations and rejected missing-manifest, wrong-schema, opaque-directory, unsafe-input, and incompatible-output contracts.
-- [ ] 4.3 Integrate the package validator/activation coordinator with handoff import so result publication occurs only after complete package activation and previous valid results/packages survive every failed successor.
-- [ ] 4.4 Extend status, result, serialization, command, and rerun/recovery tests so package identity, exact invalid members, and stale upstream identities remain readable and scriptable.
+- [x] 4.1 Extend handoff contracts and validation with the `render-package` task kind, required `video-render-package.v1` primary output, stable package issue codes, and optional Markdown report without adding a generic directory output.
+- [x] 4.2 Add request tests for accepted canonical package declarations and rejected missing-manifest, wrong-schema, opaque-directory, unsafe-input, and incompatible-output contracts.
+- [x] 4.3 Integrate the package validator/activation coordinator with handoff import so result publication occurs only after complete package activation and previous valid results/packages survive every failed successor.
+- [x] 4.4 Extend status, result, serialization, command, and rerun/recovery tests so package identity, exact invalid members, and stale upstream identities remain readable and scriptable.
+
+<!-- PHASE-HANDOFF:2 -->
+### ↳ Phase 2 Handoff — Sections 3–4 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 539 tests passing · build clean · branch: render-package-handoff-lifecycle
+**Build check:** `npm run build`
+**Test directory:** tests/15_render-package-handoff-lifecycle/
+
+**Decisions carried forward:**
+- `src/agent-handoff/index.ts`: `render-package` is a specialized handoff task kind; its primary structured output is `render-package/manifest.json` with schema ID `video-render-package.v1`, it may carry one ordinary Markdown companion, and successful results persist `renderPackage.manifestOutputId` plus the exact active package identity.
+- `src/agent-handoff/agent-handoff-artifact.ts`: render-package request validation rejects missing/mismatched manifests, extra or opaque outputs, and unsafe input paths while delegated package issues retain exact member, upstream, expected-identity, and actual-identity fields.
+- `src/agent-handoff/agent-skill-handoff-service.ts`: injected `RenderPackageService.importCandidate` completes before handoff result publication; `rollbackImport` compensates an activated successor when publication fails, prior result/status remain readable, and rerun text plus structured validation identify exact recovery inputs.
+- `src/render-package/index.ts` / `src/render-package/render-package-persistence.ts`: activated successors return their prior identity and `rollbackActivation` restores the prior registry/pointer, removes the successor version, and records `package-publication-failed` evidence.
+- `src/index.ts`: the package lifecycle, specialized handoff contracts, validators, service factory, and scriptable handoff command remain root-exported; private package persistence paths are not public.
+
+**Patterns established:**
+- Keep editorial handoff behavior generic; branch only on the explicit `render-package` task kind, delegate package semantics to the injected package lifecycle, publish active state last, and compensate both package and handoff state on coordinated failure.
+- Preserve package/member/upstream diagnostics as structured fields for commands while adding deterministic human rerun summaries; do not collapse them into prose-only errors.
+
+**Approved contract sketches used by later phases:**
+- `AgentHandoffRequest` + `AgentHandoffResult.renderPackage`: canonical manifest declaration and active package identity consumed by approval and renderer lifecycle tests.
+- `RenderPackageService`: validate/import/read/readiness/approval/execution operations plus coordinated `rollbackImport`, all over injected project, persistence, upstream, member, approval, and registry boundaries.
+- `RenderPackageIssue` / `AgentHandoffValidationIssue`: shared stable package issue codes with exact `memberPath`, `upstream`, `expectedIdentity`, and `actualIdentity` recovery evidence.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 5–6 — Package Approval Lifecycle; Renderer Approved-Package Execution
+**Focused checks for next phase:**
+- `npm test -- tests/05_agent-skill-handoff tests/07_approval-workflow tests/10_storyboard-renderer-output tests/15_render-package-handoff-lifecycle` — verifies the handoff/package identity boundary before approval and renderer consumers change.
+- `npm run build` — verifies root exports and injected lifecycle contracts remain type-safe.
+**Integration closure status:** Project index: 3 Open, 1 In progress, 1 Deferred, 11 Closed; change-local: 4 Open, 1 In progress. PIL-11/ICL-1 remains In progress: Phase 2 proves persistence/service/handoff identity agreement and coordinated rollback, while Phase 3 owns approval and renderer agreement. PIL-14/ICL-2 (future producer skill), PIL-15/ICL-3 (future production startup adapters), PIL-16/ICL-4 (operator ownership), and ICL-5 (Phase 4 render-package command reachability) remain Open. PIL-6 remains Deferred to `wire-agent-handoff-local-shell`; no external dependency or configuration obligation was introduced in Phase 2.
+**Resume:** Clear context → `/opsx:apply render-package-handoff-lifecycle`
+<!-- END-PHASE-HANDOFF:2 -->
 
 ## 5. Package Approval Lifecycle
 

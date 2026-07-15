@@ -64,6 +64,7 @@ export { createResearchScriptStoryboardArtifactService } from "./artifacts/resea
 export {
   agentHandoffOutputTypes,
   agentHandoffRecoveryChoiceKinds,
+  agentHandoffRenderPackageContractIssueCodes,
   agentHandoffSchemaVersion,
   agentHandoffTargetSkills,
   agentHandoffTaskKinds,
@@ -436,6 +437,8 @@ export type {
   AgentHandoffOutputType,
   AgentHandoffRecoveryChoice,
   AgentHandoffRecoveryChoiceKind,
+  AgentHandoffRenderPackageContractIssueCode,
+  AgentHandoffRenderPackageResult,
   AgentHandoffRequest,
   AgentHandoffResult,
   AgentHandoffResultVersion,

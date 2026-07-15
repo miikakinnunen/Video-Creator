@@ -218,7 +218,58 @@ export function createRenderPackagePersistence(
         );
       }
 
-      return { status: "activated", identity, reusedPackageBytes: true };
+      return {
+        status: "activated",
+        identity,
+        reusedPackageBytes: true,
+        ...(previousActive === undefined ? {} : { previousActive })
+      };
+    },
+
+    async rollbackActivation(input) {
+      const located = await dependencies.projectLocator.resolve({ projectId: input.projectId });
+      if (located.status === "not-found") return { status: "not-found", projectId: input.projectId };
+      const active = await readActivePointer(located.projectPath);
+      if (!sameIdentity(active?.identity, input.identity)) {
+        return { status: "conflict", projectId: input.projectId };
+      }
+
+      const previousRegistration = input.previousActive === undefined
+        ? undefined
+        : registrationOf(input.previousActive, versionManifestPath(input.previousActive.packageVersion));
+      await dependencies.registry.restoreActive({
+        projectId: input.projectId,
+        ...(previousRegistration === undefined ? {} : { previous: previousRegistration })
+      });
+      if (input.previousActive === undefined) {
+        await rm(join(located.projectPath, activePointerPath), { force: true });
+      } else {
+        const pointer: ActivePointer = {
+          schemaVersion: 1,
+          identity: input.previousActive,
+          manifestPath: versionManifestPath(input.previousActive.packageVersion),
+          activatedAt: dependencies.now()
+        };
+        await atomicWrite(join(located.projectPath, activePointerPath), serialize(pointer));
+      }
+      await rm(dirname(join(located.projectPath, versionManifestPath(input.identity.packageVersion))), {
+        recursive: true,
+        force: true
+      });
+      await recordRejectedCandidate(
+        located.projectPath,
+        dependencies.createAttemptId(),
+        dependencies.now(),
+        [{
+          code: "package-publication-failed",
+          message: input.reason,
+          recovery: "inspect-failed-package-attempt"
+        }],
+        "agent-handoff-result-publication",
+        input.previousActive,
+        "failed"
+      );
+      return { status: "rolled-back" };
     },
 
     async readState(input): Promise<RenderPackageStateResult> {

@@ -5,6 +5,7 @@
  */
 import {
   agentHandoffOutputTypes,
+  agentHandoffRenderPackageContractIssueCodes,
   agentHandoffRecoveryChoiceKinds,
   agentHandoffSchemaVersion,
   agentHandoffTargetSkills,
@@ -13,6 +14,7 @@ import {
   agentHandoffValidationIssueCodes
 } from "./index.js";
 import { hashText } from "../schemas/manifest-serialization.js";
+import { renderPackageIssueCodes, renderPackageSchemaId } from "../render-package/index.js";
 import type {
   AgentHandoffExpectedOutput,
   AgentHandoffOutputType,
@@ -95,7 +97,9 @@ export function validateAgentHandoffRequest(value: unknown): AgentHandoffValidat
 
   validateTaskIdentity(value, issues);
   validateExpectedInputs(value.expectedInputs, issues);
+  validateRenderPackageExpectedInputs(value, issues);
   validateExpectedOutputs(value.expectedOutputs, issues, "expectedOutputs");
+  validateRenderPackageExpectedOutputs(value, issues);
   validateStringArray(value.projectArtifacts, "projectArtifacts", issues);
   validateOptionalString(value, "instructions", issues);
   validateIsoTimestamp(value, "createdAt", issues);
@@ -175,6 +179,9 @@ export function validateAgentHandoffResult(value: unknown): AgentHandoffValidati
     validateIsoString(value.importedAt, "importedAt", issues);
   }
   validateOptionalString(value, "previousValidResultRef", issues);
+  if (value.renderPackage !== undefined) {
+    validateRenderPackageResult(value.renderPackage, issues);
+  }
 
   if (issues.length > 0) {
     return invalid(value.schemaVersion === agentHandoffSchemaVersion ? "invalid-schema" : "unsupported-schema-version", issues);
@@ -301,6 +308,30 @@ function validateExpectedInputs(value: unknown, issues: AgentHandoffValidationIs
   });
 }
 
+function validateRenderPackageExpectedInputs(
+  request: Record<string, unknown>,
+  issues: AgentHandoffValidationIssue[]
+): void {
+  if (request.taskKind !== "render-package" || !Array.isArray(request.expectedInputs)) return;
+
+  request.expectedInputs.forEach((input, index) => {
+    if (!isRecord(input) || typeof input.path !== "string") return;
+    const normalized = input.path.replace(/\\/gu, "/");
+    const segments = normalized.split("/");
+    if (
+      normalized.startsWith("/") ||
+      /^[A-Za-z]:\//u.test(normalized) ||
+      segments.some((segment) => segment === ".." || segment.length === 0)
+    ) {
+      issues.push({
+        code: "render-package-input-unsafe",
+        field: `expectedInputs.${index}.path`,
+        message: `render-package input ${input.path} must be a normalized project-relative path`
+      });
+    }
+  });
+}
+
 function validateExpectedOutputs(
   value: unknown,
   issues: AgentHandoffValidationIssue[],
@@ -339,6 +370,46 @@ function validateExpectedOutput(value: unknown, issues: AgentHandoffValidationIs
 
   if (value.type === "structured-json") {
     validateRequiredString(value, "schemaId", issues, prefix);
+  }
+}
+
+function validateRenderPackageExpectedOutputs(
+  request: Record<string, unknown>,
+  issues: AgentHandoffValidationIssue[]
+): void {
+  if (request.taskKind !== "render-package" || !Array.isArray(request.expectedOutputs)) return;
+
+  const outputs = request.expectedOutputs.filter(isRecord);
+  const structuredOutputs = outputs.filter((output) => output.type === "structured-json");
+  const markdownOutputs = outputs.filter((output) => output.type === "markdown-companion");
+  if (structuredOutputs.length === 0) {
+    issues.push({
+      code: "render-package-manifest-required",
+      field: "expectedOutputs",
+      message: "render-package requests require render-package/manifest.json as the primary structured output"
+    });
+    return;
+  }
+
+  const primaryOutput = outputs[0];
+  if (
+    primaryOutput?.type !== "structured-json" ||
+    primaryOutput.path !== "render-package/manifest.json" ||
+    primaryOutput.schemaId !== renderPackageSchemaId
+  ) {
+    issues.push({
+      code: "render-package-manifest-mismatch",
+      field: "expectedOutputs.0",
+      message: `render-package primary output must be render-package/manifest.json with schemaId ${renderPackageSchemaId}`
+    });
+  }
+
+  if (structuredOutputs.length !== 1 || markdownOutputs.length > 1 || outputs.length !== structuredOutputs.length + markdownOutputs.length) {
+    issues.push({
+      code: "render-package-output-incompatible",
+      field: "expectedOutputs",
+      message: "render-package requests accept one manifest and at most one Markdown companion, not opaque directory or additional outputs"
+    });
   }
 }
 
@@ -393,6 +464,30 @@ function validateResultVersionHistory(value: unknown, issues: AgentHandoffValida
   value.forEach((version, index) => validateResultVersion(version, issues, `versionHistory.${index}`));
 }
 
+function validateRenderPackageResult(value: unknown, issues: AgentHandoffValidationIssue[]): void {
+  if (!isRecord(value)) {
+    issues.push(issue("renderPackage", "schema-validation-error", "renderPackage must be an object"));
+    return;
+  }
+  validateRequiredString(value, "manifestOutputId", issues, "renderPackage");
+  if (!isRecord(value.identity)) {
+    issues.push(issue("renderPackage.identity", "schema-validation-error", "renderPackage identity must be an object"));
+    return;
+  }
+  validateRequiredString(value.identity, "projectId", issues, "renderPackage.identity");
+  validateRequiredString(value.identity, "packageId", issues, "renderPackage.identity");
+  validateRequiredString(value.identity, "packageHash", issues, "renderPackage.identity");
+  if (!Number.isInteger(value.identity.packageVersion) || Number(value.identity.packageVersion) < 1) {
+    issues.push(
+      issue(
+        "renderPackage.identity.packageVersion",
+        "schema-validation-error",
+        "renderPackage identity packageVersion must be a positive integer"
+      )
+    );
+  }
+}
+
 function validateValidationState(value: unknown, issues: AgentHandoffValidationIssue[], prefix: string): void {
   if (!isRecord(value)) {
     issues.push(issue(prefix, "schema-validation-error", "validation state must be an object"));
@@ -418,11 +513,21 @@ function validateValidationIssue(value: unknown, issues: AgentHandoffValidationI
     return;
   }
 
-  if (!agentHandoffValidationIssueCodes.includes(value.code as AgentHandoffValidationIssueCode)) {
+  if (
+    !agentHandoffValidationIssueCodes.includes(value.code as (typeof agentHandoffValidationIssueCodes)[number]) &&
+    !agentHandoffRenderPackageContractIssueCodes.includes(
+      value.code as (typeof agentHandoffRenderPackageContractIssueCodes)[number]
+    ) &&
+    !renderPackageIssueCodes.includes(value.code as (typeof renderPackageIssueCodes)[number])
+  ) {
     issues.push(issue(`${prefix}.code`, "schema-validation-error", "validation issue code must be supported"));
   }
   validateOptionalString(value, "outputId", issues, prefix);
   validateOptionalString(value, "field", issues, prefix);
+  validateOptionalString(value, "memberPath", issues, prefix);
+  validateOptionalString(value, "upstream", issues, prefix);
+  validateOptionalString(value, "expectedIdentity", issues, prefix);
+  validateOptionalString(value, "actualIdentity", issues, prefix);
   validateRequiredString(value, "message", issues, prefix);
 }
 
