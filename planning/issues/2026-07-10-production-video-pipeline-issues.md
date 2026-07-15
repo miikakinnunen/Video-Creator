@@ -411,7 +411,9 @@ Status: Solved
 
 Resolved by: `render-package-handoff-lifecycle`
 
-Candidate change: `render-package-handoff-lifecycle`
+Completed change: `render-package-handoff-lifecycle`
+
+Archived artifact: `openspec/changes/archive/2026-07-15-render-package-handoff-lifecycle/`
 
 Dependencies: Issue 6 and the manifest-contract phase of Issue 10
 
@@ -447,6 +449,8 @@ Resolution evidence:
 - `render-package` is a specialized handoff task kind with canonical `render-package/manifest.json` primary output and optional Markdown report; it does not introduce an opaque directory output.
 - Complete member/upstream validation and package activation occur before handoff result publication, with coordinated rollback and exact member/upstream rerun diagnostics.
 - The representative lifecycle test imports the hand-authored package through the real handoff/package boundaries and proves a rejected successor preserves the previous package and result.
+- The lifecycle and specialized handoff contracts, validators, service factory, rollback operation, and scriptable commands are exported through the root public entrypoint without exposing private package storage paths.
+- The completed change, including its plain-language `ARCHITECTURE.md`, was archived on 2026-07-15 after its delta requirements were synced into the main `agent-skill-handoff` and new `render-package-lifecycle` specs.
 
 ## Issue 10: There Is No Versioned Render-Package Schema, Approval, or Staleness Model
 
@@ -454,7 +458,9 @@ Status: Solved
 
 Resolved by: `render-package-handoff-lifecycle`
 
-Candidate change: `render-package-handoff-lifecycle`
+Completed change: `render-package-handoff-lifecycle`
+
+Archived artifact: `openspec/changes/archive/2026-07-15-render-package-handoff-lifecycle/`
 
 Dependencies: Issues 5-6
 
@@ -494,7 +500,8 @@ Resolution evidence:
 - `video-render-package.v1` now binds exact upstream, member, render-setting, preview, warning, and generator identities to one deterministic package hash and immutable version history.
 - Package approval is explicit and version/hash-bound; package replacement, member mutation, or upstream change makes approval non-current without rewriting immutable content.
 - Root scriptable commands expose validation/import/state/history/readiness/approval/execution operations, and renderer preflight/start consume only current approved frozen package input.
-- Focused Phase 4 verification passed 70 files / 277 tests plus `npm run build`; production startup construction remains correctly assigned to Issue 11.
+- Start render revalidates the exact package, approval, timeline, settings, and member evidence immediately before executing the frozen HyperFrames entrypoint; missing package boundaries fail actionably without legacy composition generation.
+- Final closure passed the 114-file / 424-test focused gate, the full 174-file / 561-test suite, `npm run build`, and strict OpenSpec validation. The completed change and `ARCHITECTURE.md` were archived on 2026-07-15 after syncing `render-package-lifecycle`, `approval-workflow`, and `storyboard-renderer-output` into the main specs; production startup construction remains correctly assigned to Issue 11.
 
 ## Issue 11: The Production Storyboard Renderer Is Not Wired Into Local Startup
 

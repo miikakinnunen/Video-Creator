@@ -1,7 +1,7 @@
 # approval-workflow Specification
 
 ## Purpose
-Defines explicit human approval gates for research brief, script, and storyboard artifacts, including version/hash binding, stale detection, downstream invalidation, regenerate supersession, and unlock decisions for later workflow stages.
+Defines explicit human approval gates for research brief, script, storyboard, and render-package artifacts, including version/hash binding, stale detection, downstream invalidation, regenerate supersession, and unlock decisions for later workflow stages.
 
 ## Requirements
 ### Requirement: Approval records are explicit and version-bound
@@ -19,8 +19,12 @@ The system SHALL create approval records only through an explicit approval opera
 - **WHEN** a caller approves the current storyboard/video plan artifact with approver, artifact version, artifact hash, timestamp, and optional notes
 - **THEN** the system stores an active approval record for `storyboard` with the supplied approval metadata
 
+#### Scenario: Approve render package artifact
+- **WHEN** a caller approves the current ready render package with approver, package version, deterministic package hash, timestamp, and optional notes
+- **THEN** the system stores an active approval record for `render_package` with the supplied approval metadata
+
 #### Scenario: Reject unsupported approval stage
-- **WHEN** a caller attempts to approve a stage other than `research_brief`, `script`, or `storyboard`
+- **WHEN** a caller attempts to approve a stage other than `research_brief`, `script`, `storyboard`, or `render_package`
 - **THEN** the system rejects the approval with a structured validation issue and preserves existing approval state
 
 ### Requirement: Approval creation validates current artifact metadata
@@ -66,15 +70,19 @@ The system SHALL invalidate or mark stale approval records when relevant artifac
 
 #### Scenario: Research edit stales research approval and downstream stages
 - **WHEN** an accepted edit changes the research brief artifact hash after research approval exists
-- **THEN** the system reports the research approval as stale and marks dependent script, storyboard, narration, and render stages stale or locked according to configured dependencies
+- **THEN** the system reports the research approval as stale and marks dependent script, storyboard, narration, render-package, and render stages stale or locked according to configured dependencies
 
 #### Scenario: Script edit stales script approval and downstream stages
 - **WHEN** an accepted edit changes the script artifact hash after script approval exists
-- **THEN** the system reports the script approval as stale and marks dependent storyboard, narration, subtitle, and render stages stale or locked according to configured dependencies
+- **THEN** the system reports the script approval as stale and marks dependent storyboard, narration, subtitle, render-package, and render stages stale or locked according to configured dependencies
 
 #### Scenario: Storyboard edit stales storyboard approval and render stages
 - **WHEN** an accepted edit changes the storyboard artifact hash after storyboard approval exists
-- **THEN** the system reports the storyboard approval as stale and marks dependent render stages stale or locked according to configured dependencies
+- **THEN** the system reports the storyboard approval as stale and marks dependent render-package and render stages stale or locked according to configured dependencies
+
+#### Scenario: Render package change stales package approval and render stage
+- **WHEN** the active render-package version or hash changes, a package member no longer matches its declared identity, or a bound upstream artifact becomes non-current
+- **THEN** the system reports the render-package approval as stale and marks the render stage stale or locked with the affected package or upstream identity
 
 #### Scenario: Rejected edit preserves approval state
 - **WHEN** an artifact edit is rejected during validation and does not change the current artifact version or hash
@@ -95,8 +103,12 @@ The system SHALL expose stage unlock decisions for later callers based on curren
 - **WHEN** the script artifact is ready and has a current script approval
 - **THEN** the system reports narration and subtitle generation as unlocked
 
-#### Scenario: Unlock render preparation after storyboard approval
+#### Scenario: Unlock render-package preparation after storyboard approval
 - **WHEN** upstream approvals are current and the storyboard artifact is ready with a current storyboard approval
+- **THEN** the system reports render-package preparation as unlocked
+
+#### Scenario: Unlock render preparation after package approval
+- **WHEN** upstream approvals are current and the render package is ready with a current approval bound to its active version and hash
 - **THEN** the system reports render preparation as unlocked
 
 #### Scenario: Lock downstream stage for stale upstream approval

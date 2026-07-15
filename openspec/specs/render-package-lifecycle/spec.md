@@ -1,0 +1,118 @@
+# render-package-lifecycle Specification
+
+## Purpose
+Defines the versioned, manifest-owned render package that freezes approved composition inputs, validates package membership and freshness, preserves package history, and gates deterministic read-only render execution.
+
+## Requirements
+### Requirement: Render packages have a versioned manifest-owned contract
+The system SHALL represent a render package with a `video-render-package.v1` manifest that binds the package to one project and exact upstream artifact identities, declares deterministic render settings and a project-local composition entrypoint, and exhaustively enumerates every package member with its role, normalized path, byte size, and content hash.
+
+#### Scenario: Accept complete versioned manifest
+- **WHEN** a candidate manifest contains valid project/package metadata, current upstream version and hash identities, timeline-derived duration, render settings, composition entrypoint, ordered audio and caption references, visual and media identities, preview evidence, generator metadata, and a complete member inventory
+- **THEN** the system returns a valid canonical manifest and deterministic package hash
+
+#### Scenario: Reject unsupported manifest version
+- **WHEN** a caller supplies a render-package manifest with an unsupported schema ID or version
+- **THEN** the system returns an unsupported-schema issue with migration or regeneration guidance and does not activate the candidate
+
+#### Scenario: Reject inconsistent render contract
+- **WHEN** dimensions, FPS, duration, ordered tracks, caption references, composition declarations, or member references violate the manifest invariants or disagree with the bound canonical timeline
+- **THEN** the system returns field-specific validation issues and does not activate the candidate
+
+### Requirement: Package validation proves contained and complete member identity
+The system SHALL inspect every manifest-owned member from current local bytes, reject paths that escape the project or declared package root, require referenced render inputs to be declared members, and reject missing, changed, duplicate, or undeclared package content that could affect rendering.
+
+#### Scenario: Validate complete project-local package
+- **WHEN** every manifest member resolves within the declared project-local package root, current byte sizes and hashes match, the entrypoint and all referenced audio, caption, composition, preview, generated, and frozen-media files are declared, and no external renderable reference remains
+- **THEN** the system reports member validation valid with the inspected member identities
+
+#### Scenario: Reject unsafe member path
+- **WHEN** a manifest member or composition reference is absolute, traverses outside the package root, escapes through a symlink, or resolves outside the project
+- **THEN** the system returns a path-containment issue naming the affected member and does not activate the candidate
+
+#### Scenario: Reject missing or changed member
+- **WHEN** a declared member is missing or its current byte size or content hash differs from the manifest
+- **THEN** the system returns a member-specific identity issue and preserves the previous valid package
+
+#### Scenario: Reject undeclared render input
+- **WHEN** the composition loads a local render input or package-root file that is not classified in the manifest member inventory
+- **THEN** the system reports the undeclared path and does not treat the package as complete
+
+### Requirement: Package activation is atomic and version-preserving
+The system SHALL activate a validated candidate as one immutable package version, register its manifest artifact and active identity, avoid unnecessary copying of already-safe member bytes, and preserve the previous active package if any activation step fails.
+
+#### Scenario: Activate valid candidate
+- **WHEN** a candidate passes manifest, member, and current-upstream validation and persistence and workspace registration succeed
+- **THEN** the system stores an immutable package version, publishes it as active, registers its manifest artifact version/hash, and returns the active package identity
+
+#### Scenario: Preserve previous package after failed activation
+- **WHEN** a project has an active package and a successor fails validation, persistence, workspace registration, or coordinated publication
+- **THEN** the system keeps the previous package active and readable, records failed-attempt evidence, and removes or leaves inactive any newly staged paths
+
+#### Scenario: Reimport unchanged package idempotently
+- **WHEN** the same valid package content and upstream identities are imported again
+- **THEN** the system reuses the active identity or returns an idempotent result without creating an ambiguous successor
+
+#### Scenario: Activate changed successor
+- **WHEN** a valid candidate differs meaningfully from the active package
+- **THEN** the system creates a new active version while retaining prior version metadata for inspection and recovery
+
+### Requirement: Package readiness follows upstream and member freshness
+The system SHALL derive package readiness from the exact bound storyboard approval, production timeline, narration/audio, caption, visual-materialization, asset-registry, and package-member identities and SHALL distinguish ready, stale, and blocked states without mutating immutable package versions.
+
+#### Scenario: Report current render package
+- **WHEN** the active package manifest is valid, all bound upstream identities remain current, and every current member matches its declared identity
+- **THEN** the system reports ready with package ID, version, hash, entrypoint, render settings, preview references, and non-blocking warnings
+
+#### Scenario: Upstream change stales package
+- **WHEN** any bound storyboard approval, timeline, narration/audio, caption, visual-materialization, or asset-registry version or hash changes
+- **THEN** readiness is stale and identifies the approved/bound and current identity without rewriting the prior package
+
+#### Scenario: External member change blocks package
+- **WHEN** a package member is missing, modified, unsafe, or no longer matches its manifest identity
+- **THEN** readiness is blocked or stale with the exact member and failed check and the package cannot unlock rendering
+
+#### Scenario: Rights uncertainty remains visible
+- **WHEN** file and upstream readiness pass but the package carries unresolved rights or attribution warnings
+- **THEN** readiness remains distinguishable from those non-blocking warnings and the system makes no legal judgment
+
+### Requirement: Render-package approval is separate from immutable package content
+The system SHALL expose current package artifact metadata to the approval workflow and SHALL treat approval as current only when it remains bound to the active ready package version and deterministic package hash.
+
+#### Scenario: Expose approvable package metadata
+- **WHEN** the active package is valid and current
+- **THEN** approval callers can read its stable artifact ID, version, package hash, preview references, and warnings without parsing private package paths
+
+#### Scenario: Reject approval of non-current package
+- **WHEN** package readiness is missing, blocked, or stale
+- **THEN** the package cannot be approved and the caller receives the readiness issues that require recovery
+
+#### Scenario: Package replacement stales prior approval
+- **WHEN** a successor package becomes active after an earlier package was approved
+- **THEN** the earlier approval no longer unlocks rendering until the successor version and hash are explicitly approved
+
+### Requirement: Approved package execution is deterministic and read-only
+The system SHALL provide the renderer with the exact current approved package identity and project-local composition entrypoint and SHALL not modify package members or perform AI-driven creative planning during render execution.
+
+#### Scenario: Resolve approved execution input
+- **WHEN** package readiness is ready and approval is current for the same version and hash
+- **THEN** the system returns the exact package root, entrypoint, render settings, member identities, timeline identity, and approval identity required for a render attempt
+
+#### Scenario: Refuse unapproved package execution
+- **WHEN** package approval is missing, stale, invalidated, superseded, or bound to a different package identity
+- **THEN** the system returns a blocking approval issue and does not expose an executable render input
+
+#### Scenario: Render retry uses frozen package
+- **WHEN** a caller retries rendering without activating a new package
+- **THEN** the retry remains bound to the same package version and hash and does not regenerate composition source
+
+### Requirement: Render-package operations are scriptable
+The system SHALL expose a minimal scriptable entrypoint for candidate validation and import, active and historical state reads, readiness checks, approval metadata reads, and approved execution-input reads without exposing private persistence layout.
+
+#### Scenario: Exercise package lifecycle through entrypoint
+- **WHEN** automated tests call the render-package entrypoint with injected workspace, file-inspection, upstream-reader, approval, and persistence boundaries
+- **THEN** they can exercise validation, atomic activation, idempotency, failed-update preservation, staleness, approval metadata, and execution gating without a browser, network, external AI service, or production package-authoring skill
+
+#### Scenario: Entrypoint hides package storage layout
+- **WHEN** callers use the render-package entrypoint
+- **THEN** callers receive structured manifest, member, state, readiness, recovery, and execution results using stable project and package identities rather than private active/version filenames

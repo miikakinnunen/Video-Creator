@@ -25,61 +25,56 @@ The system SHALL require a current valid production timeline bound to the approv
 
 ### Requirement: Render preflight reports blocking issues and warnings
 
-The system SHALL compute render preflight from current production-timeline validity, current visual-materialization readiness, required registered assets and composition-generated declarations, rights warnings, disk space, FFmpeg/FFprobe availability, HyperFrames CLI availability, and HyperFrames browser/Chrome availability.
+The system SHALL compute render preflight from current render-package validity and approval, the package-bound production timeline and visual-materialization identities, current manifest-owned member bytes, rights warnings, disk space, FFmpeg/FFprobe availability, HyperFrames CLI availability, and HyperFrames browser/Chrome availability.
 
-#### Scenario: Ready preflight includes render inputs
+#### Scenario: Ready preflight includes approved package inputs
 
-- **WHEN** the production timeline and visual-materialization ledger are valid and current, every scene requirement is fulfilled, required local assets match their recorded hashes, disk space is sufficient, FFmpeg/FFprobe are available, the HyperFrames CLI is available, and browser/Chrome requirements are satisfied
-- **THEN** the system reports ready with the production timeline artifact/version/hash, visual-materialization artifact/version/hash, duration and coverage summary, exact registered asset and composition declaration identities, current subtitle references, and detected tool metadata
+- **WHEN** the active render package is valid, current, and approved for its exact version and hash, every manifest-owned member matches current local bytes, all bound upstream identities remain current, disk space is sufficient, FFmpeg/FFprobe are available, the HyperFrames CLI is available, and browser/Chrome requirements are satisfied
+- **THEN** the system reports ready with the render-package ID/version/hash, approval identity, composition entrypoint, render settings, production-timeline identity, member identity summary, preview references, warnings, and detected tool metadata
 
-#### Scenario: Missing required asset blocks render
+#### Scenario: Missing or changed package member blocks render
 
-- **WHEN** a current materialization entry references a required asset that is absent from the project registry, missing on disk, outside the project, or different from its recorded content hash
-- **THEN** the system reports a blocking missing/invalid-asset issue identifying the scene, requirement, asset, and failed identity check
+- **WHEN** a required package member is absent, outside the project/package root, undeclared, or different from its recorded byte size or content hash
+- **THEN** the system reports a blocking package-member issue identifying the path, role, expected identity, and failed check
 
-#### Scenario: Composition-generated scene needs no external asset
+#### Scenario: Missing or stale package blocks render
 
-- **WHEN** a current scene requirement is fulfilled by a valid composition-generated declaration
-- **THEN** preflight accepts the declaration identity without requiring a synthetic or external media asset
+- **WHEN** the active render package is missing, malformed, incomplete, or stale against its storyboard approval, production timeline, narration/audio, captions, visual materialization, asset registry, or other bound input
+- **THEN** the system reports blocking render-package issues with the affected package and bound/current input identities and does not allow render start
 
-#### Scenario: Missing or stale materialization blocks render
+#### Scenario: Missing or stale package approval blocks render
 
-- **WHEN** any current storyboard scene is unresolved or failed, or the materialization ledger is missing, malformed, incomplete, or stale against its storyboard, approval, registry, or file inputs
-- **THEN** the system reports blocking visual-materialization issues with affected scene and requirement identities and does not allow render start
+- **WHEN** render-package approval is missing, stale, invalidated, superseded, or bound to a different package version or hash
+- **THEN** the system reports a blocking package-approval issue and does not allow render start
 
 #### Scenario: Rights-unclear media produces warning
 
-- **WHEN** a fulfilled scene references a registered asset whose rights status is unclear, rights-sensitive, unapproved, or otherwise warning-worthy
-- **THEN** the system reports a non-blocking rights warning with asset ID, scene ID, requirement ID, rights status, and rights notes without representing the warning as a legal judgment
-
-#### Scenario: Missing or stale production timeline blocks render
-
-- **WHEN** the timeline or any bound narration audio, speech timing, caption export, script, or storyboard input is missing, stale, or failed
-- **THEN** the system reports blocking production-timeline issues with the affected artifact and input identities and does not allow render start
+- **WHEN** the current approved package references media whose rights status is unclear, rights-sensitive, unapproved, or otherwise warning-worthy
+- **THEN** the system reports a non-blocking rights warning with the package member, asset identity, usage, rights status, and rights notes without representing the warning as a legal judgment
 
 #### Scenario: Tool or disk preflight failure blocks render
 
 - **WHEN** FFmpeg, FFprobe, the HyperFrames CLI, HyperFrames browser/Chrome support, or required local disk space is unavailable
 - **THEN** the system reports blocking environment issues with remediation text and does not start rendering
 
-### Requirement: HyperFrames composition workspace generation is deterministic
+### Requirement: Render attempts execute the frozen approved package
 
-The system SHALL generate deterministic project-local HyperFrames composition files from the canonical production timeline and current structured visual fulfillment before invoking local rendering.
+The system SHALL start local rendering from the current approved render package's exact project-local HyperFrames entrypoint and settings, record the package identity on the attempt, and leave all package members unchanged.
 
-#### Scenario: Compose storyboard scenes into render plan
+#### Scenario: Start render from approved package
 
-- **WHEN** a caller prepares a render from a valid approved production timeline and current visual-materialization ledger
-- **THEN** the system creates a timeline plan and HyperFrames composition workspace containing intro title card, chapter or segment cards, scene layers bound to exact asset or composition declaration identities, lower-third source labels, burned-in subtitle cues, and outro or summary card
+- **WHEN** preflight succeeds for a current approved render package
+- **THEN** the renderer creates an isolated attempt output workspace, invokes HyperFrames against the package's exact entrypoint and settings, and records package ID, version, hash, approval, and member-validation metadata on the attempt
 
-#### Scenario: Preserve source labeling and attribution context
+#### Scenario: Retry without creative regeneration
 
-- **WHEN** fulfilled scenes reference source captures, approved clips, or composition-generated visuals derived from approved sources
-- **THEN** the timeline plan includes source labels, attribution references, and requirement identities needed by rendered lower thirds and later package inspection
+- **WHEN** a caller retries a render while the same package remains current and approved
+- **THEN** the renderer creates a separate attempt bound to the same package version and hash without generating or rewriting composition files
 
-#### Scenario: Generated simple visuals remain local and reproducible
+#### Scenario: Package mutation during start aborts execution
 
-- **WHEN** a scene is fulfilled by a composition-generated chart, timeline, map, diagram, or typography declaration
-- **THEN** the system uses the current hashed declaration and approved input identities without keyword inference, remote media, or an invented external asset reference
+- **WHEN** package identity or member validation changes between preflight and command invocation
+- **THEN** the renderer aborts before executing the composition, records a blocking stale-package issue, and preserves prior attempts and successful outputs
 
 ### Requirement: Local renders use temporary outputs before promotion
 
@@ -140,14 +135,14 @@ The system SHALL discover successful render outputs and subtitle artifacts acros
 
 ### Requirement: Renderer operations are scriptable
 
-The system SHALL expose a minimal scriptable entrypoint for timeline validation, render preflight, render start, render status reads, log reads, and output discovery.
+The system SHALL expose a minimal scriptable entrypoint for package-bound timeline validation, render preflight, render start, render status reads, log reads, and output discovery.
 
 #### Scenario: Use renderer entrypoint in automated tests
 
 - **WHEN** automated tests call the renderer entrypoint
-- **THEN** they can exercise timeline validation, preflight issue classification, rights warning propagation, temporary output handling, log preservation, previous-success preservation, and output registration without a browser UI
+- **THEN** they can exercise package and approval gating, bound-timeline validation, package-member issue classification, rights warning propagation, frozen-entrypoint execution, temporary output handling, log preservation, previous-success preservation, and output registration without a browser UI
 
 #### Scenario: Entrypoint hides render file layout
 
 - **WHEN** callers use the renderer entrypoint
-- **THEN** callers receive structured validation, preflight, status, log, and output discovery results without needing to know project-local render filenames
+- **THEN** callers receive structured package validation, preflight, status, log, and output discovery results without needing to know project-local render or package persistence filenames
