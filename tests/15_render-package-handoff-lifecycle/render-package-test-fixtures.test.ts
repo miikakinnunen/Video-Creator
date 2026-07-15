@@ -4,8 +4,10 @@ import { describe, expect, it } from "vitest";
 import {
   createInconsistentRenderPackageManifestFixture,
   createMalformedRenderPackageManifestFixture,
+  createUnsupportedRenderPackageRecoveryFixture,
   createUnsupportedRenderPackageManifestFixture,
   createValidRenderPackageManifestFixture,
+  legacyMissingRenderPackageRecoveryFixture,
   representativePackageFiles
 } from "./fixtures/render-package-fixtures.js";
 
@@ -40,6 +42,21 @@ describe("render-package test fixtures", () => {
     expect(createInconsistentRenderPackageManifestFixture()).toMatchObject({
       renderSettings: { durationMs: 2_500 },
       upstream: { productionTimeline: { durationMs: 2_000 } }
+    });
+  });
+
+  it("makes legacy missing-package and unsupported-schema recovery explicit", () => {
+    expect(legacyMissingRenderPackageRecoveryFixture).toEqual({
+      projectId: "project-render-package-test",
+      expectedState: { status: "missing", recovery: "import-render-package" },
+      expectedRenderIssue: {
+        code: "missing-render-package",
+        messageIncludes: "Import and approve a video-render-package.v1"
+      }
+    });
+    expect(createUnsupportedRenderPackageRecoveryFixture()).toMatchObject({
+      manifest: { schemaId: "video-render-package.v2", schemaVersion: 2 },
+      expectedIssue: { code: "unsupported-schema", recovery: "regenerate-render-package" }
     });
   });
 });

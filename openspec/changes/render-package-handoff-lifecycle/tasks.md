@@ -36,7 +36,7 @@ Why not an even split:
 
 #### ICL-1: One active package identity must close the deferred upstream consumption boundary
 
-Status: In progress
+Status: Closed
 Project row: PIL-11
 Source: Issues 5–6 downstream dependencies and proposal/design package binding
 Needed by: —
@@ -57,10 +57,11 @@ Verification:
 - Renderer preflight evidence: `npm test -- tests/15_render-package-handoff-lifecycle/renderer-package-preflight.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-boundary.test.ts tests/10_storyboard-renderer-output/renderer-preflight.test.ts tests/10_storyboard-renderer-output/renderer-approval-preflight.test.ts tests/10_storyboard-renderer-output/renderer-service-foundation.test.ts` (5 files, 39 tests) plus `npm run build` prove precise package/member/upstream/approval diagnostics, rights-warning propagation, canonical timeline identity agreement, and actionable HyperFrames/browser/FFmpeg/FFprobe/disk failures.
 - Renderer start evidence: `npm test -- tests/15_render-package-handoff-lifecycle/renderer-package-start.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-preflight.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-boundary.test.ts tests/10_storyboard-renderer-output/renderer-start.test.ts tests/10_storyboard-renderer-output/renderer-execution.test.ts tests/10_storyboard-renderer-output/renderer-failure-preservation.test.ts tests/10_storyboard-renderer-output/renderer-output-registration.test.ts` (7 files, 27 tests) plus `npm run build` prove command-invocation revalidation, frozen entrypoint/settings execution, exact attempt package/approval/member evidence, pre-command mutation blocking, and preserved output/log/promotion behavior.
 - Renderer fallback-removal evidence: `npm test -- tests/10_storyboard-renderer-output tests/15_render-package-handoff-lifecycle/renderer-package-boundary.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-preflight.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-start.test.ts` (14 files, 53 tests) plus `npm run build` prove missing package boundaries block actionably, package-backed starts never call the legacy composition writer, same-package retries use isolated attempts without rewriting package source, failed retries preserve the prior successful output and latest failure logs, and frozen package captions flow through promotion and registration.
+- Task 7.2 closure evidence: `render-package-representative-lifecycle.test.ts` proves canonical handoff import, atomic activation, explicit approval, exact upstream/member staleness, ready preflight, frozen-entrypoint start, immutable retry, failed-successor preservation, and previous-valid recovery agree on one active package identity. The focused cross-module command passed 70 files / 277 tests and `npm run build` passed; PIL-11 is archived Closed.
 
 #### ICL-2: Future producer skill must remain a named and graceful boundary
 
-Status: Open
+Status: Deferred
 Project row: PIL-14
 Source: Issue 8 and dependency-surface audit
 Needed by: `video-render-package` skill from Issue 8
@@ -69,10 +70,11 @@ Required closure:
 - Verify actionable missing-producer guidance, then convert the project record to `Deferred` if the skill remains separately owned.
 Verification:
 - Package documentation and missing-producer/manual-boundary test or documented command check.
+- Task 7.3 deferral evidence: `docs/render-package.md` publishes the complete v1 contract, states that product code does not invoke AI, documents manual/fixture production plus missing/unsupported recovery, and names Issue 8's `video-render-package` skill as owner. The representative lifecycle test proves the fixture imports through canonical public boundaries.
 
 #### ICL-3: Production runtime wiring remains owned by complete-local-render-runtime
 
-Status: Open
+Status: Deferred
 Project row: PIL-15
 Source: Issue 11 and dependency-surface audit
 Needed by: `complete-local-render-runtime`
@@ -84,10 +86,11 @@ Verification:
 - Task 6.1 boundary evidence: `npm test -- tests/15_render-package-handoff-lifecycle/renderer-package-boundary.test.ts tests/10_storyboard-renderer-output/renderer-service-foundation.test.ts` plus `npm run build` proves the renderer accepts all three package boundaries without claiming production startup construction.
 - Task 6.2 graceful-unavailability evidence: `renderer-package-preflight.test.ts` proves every local tool/disk dependency blocks with a stable actionable issue while package validation remains fully injectable; production adapter construction and setup documentation stay owned by PIL-15.
 - Task 6.4 graceful-unavailability evidence: `renderer-package-start.test.ts` plus the full 557-test Phase 3 gate prove absent package boundaries return actionable `missing-render-package`, never invoke the legacy composition writer, and preserve the established retry/output behavior. Production startup construction and discoverable setup remain Phase 4/PIL-15 obligations.
+- Task 7.3 deferral evidence: `npm test -- tests/08_local-frontend-backend-shell/server.test.ts tests/15_render-package-handoff-lifecycle/render-package-command.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-start.test.ts` passed 3 files / 15 tests, proving typed `renderer-unavailable`/`missing-render-package` behavior while the root injected command remains usable. README and `docs/render-package.md` name `complete-local-render-runtime` as the startup/setup owner.
 
 #### ICL-4: Operator workflow ownership must be decided rather than inferred
 
-Status: Open
+Status: Closed
 Project row: PIL-16
 Source: Proposal frontend non-goal and dependency-surface ownership audit
 Needed by: Ownership decision among Issue 8, `complete-local-render-runtime`, and `surface-production-workflow-and-quality`
@@ -96,10 +99,11 @@ Required closure:
 - Keep current scriptable entrypoints explicit and operator UI unavailable states honest until that decision is made.
 Verification:
 - Planning ownership update plus scriptable reachability and unavailable-UI evidence.
+- Task 7.3 closure evidence: `planning/issues/2026-07-10-production-video-pipeline-issues.md` records the approved authoring/runtime/operator split; the 3-file / 15-test command/server/unavailable suite verifies current scriptable reachability and honest shell unavailability. PIL-16 is archived Closed.
 
 #### ICL-5: Render-package public entrypoint must be reachable outside tests
 
-Status: Open
+Status: Closed
 Project row: none
 Source: Render-package scriptability specification and public-surface audit
 Needed by: —
@@ -108,6 +112,7 @@ Required closure:
 - Verify callers can use the boundary without private package paths and that unsupported or missing package state returns actionable results.
 Verification:
 - Render-package command and root-public-export tests plus documented invocation.
+- Task 7.1 evidence: `npm test -- tests/15_render-package-handoff-lifecycle/render-package-command.test.ts tests/15_render-package-handoff-lifecycle/render-package-public-contract.test.ts` passed 2 files / 3 tests and `npm run build` passed. The root-exported `runRenderPackageCommand` dispatches candidate validation/import, active/historical state, readiness, approval metadata, and approved execution-input reads through injected public service dependencies; README invocation documents the boundary and names production construction ownership without exposing private storage paths.
 
 <!-- END-INTEGRATION-CLOSURE-LEDGER -->
 
@@ -301,9 +306,53 @@ Verification:
 
 ## 7. Scriptable Integration and Representative Lifecycle
 
-- [ ] 7.1 Add the render-package command and public exports for validate/import/state/readiness/approval-metadata/execution-input operations without exposing private storage layout.
-- [ ] 7.2 Exercise the representative package end to end through handoff request, atomic import, explicit approval, upstream and member staleness, preflight, frozen-entrypoint start, retry, and previous-valid recovery using injected local boundaries.
-- [ ] 7.3 Add legacy missing-package and unsupported-schema recovery fixtures, document the package contract and issue 8 producer boundary, and update the sample project only if a deterministic valid package fixture can be kept reviewable and repository-safe.
+- [x] 7.1 Add the render-package command and public exports for validate/import/state/readiness/approval-metadata/execution-input operations without exposing private storage layout.
+- [x] 7.2 Exercise the representative package end to end through handoff request, atomic import, explicit approval, upstream and member staleness, preflight, frozen-entrypoint start, retry, and previous-valid recovery using injected local boundaries.
+- [x] 7.3 Add legacy missing-package and unsupported-schema recovery fixtures, document the package contract and issue 8 producer boundary, and update the sample project only if a deterministic valid package fixture can be kept reviewable and repository-safe.
+
+<!-- MID-PHASE-HANDOFF:4 -->
+### ↳ Phase 4 Section Handoff — INCOMPLETE
+> User-selected section-boundary handoff. Resume this phase; do not treat it as phase completion.
+
+**Trigger:** Section 7 completed · recommendation: handoff because current context usage is 72% and Section 8 is the broad full-suite/final-ledger audit, while all Section 7 decisions and evidence are durably recoverable · user chose: handoff
+**Boundary assessment:** No automatic-compaction state was observable; the user reported 72% active context usage, 9.03M cumulative input tokens, and 36.4K output tokens. This session loaded all apply protocols, proposal/design/specs, public package/handoff/approval/renderer surfaces, ledger records, and extensive test evidence. Section 8 has two verification/closure tasks spanning focused and full suites, build/typecheck, strict OpenSpec validation, dependency/configuration/public-surface resweeps, and final project/change ledger reconciliation. Handoff recoverability is high because exact commands, public surfaces, ownership decisions, ledger states, the next task, and all implementation changes are durable; a fresh context lowers final-audit omission risk with little tacit-information loss.
+**Progress:** 26/28 overall · Phase 4: 3/5
+**Completed section:** 7. Scriptable Integration and Representative Lifecycle
+**Next section:** 8. Verification and Integration Closure
+**Last completed task:** 7.3 Add legacy recovery fixtures, document the package/producer boundary, and make the repository-safe sample decision.
+**Next task:** 8.1 Run focused package/downstream suites, full test/build/typecheck, and strict OpenSpec validation; resolve regressions without weakening package checks.
+**Test directory:** tests/15_render-package-handoff-lifecycle/
+
+**Focused verification:**
+- `npm test -- tests/08_local-frontend-backend-shell/server.test.ts tests/15_render-package-handoff-lifecycle/render-package-command.test.ts tests/15_render-package-handoff-lifecycle/render-package-representative-lifecycle.test.ts tests/15_render-package-handoff-lifecycle/render-package-test-fixtures.test.ts tests/15_render-package-handoff-lifecycle/render-package-manifest-validation.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-start.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-preflight.test.ts` → 7 files / 42 tests passed.
+- `npm run build` → TypeScript clean.
+- `git diff --check` → clean; the server test's incidental Path of Exile manifest version/timestamp mutation was restored, so the sample project remains intentionally unchanged.
+
+**RED/GREEN evidence since previous handoff:**
+- 7.1: RED root call failed because `runRenderPackageCommand` was not a function; GREEN command/public-contract checks passed 2 files / 3 tests and build passed.
+- 7.2: RED canonical handoff import returned `undeclared-package-file` for the root-of-trust `render-package/manifest.json`; GREEN exempts only `<packageRoot>/manifest.json` from undeclared-member detection while retaining reference closure, and the focused cross-module suite passed 70 files / 277 tests plus build.
+- 7.3: non-RED mechanical/docs work; explicit legacy missing/unsupported recovery fixtures, contract/ownership documentation, honest unavailable-state proof, and the sample non-update decision passed the 7-file / 42-test focused handoff check plus build.
+
+**Changed public surfaces and carried decisions:**
+- `src/entrypoint/render-package-command.ts` / `src/index.ts`: root-exported injected command dispatches validate/import/state/version/readiness/approval-metadata/execution-input operations and never exposes private persistence layout.
+- `src/render-package/render-package-members.ts`: the canonical package-root `manifest.json` is a root-of-trust document, not a self-hashed member; render references still require declared-member closure.
+- `tests/15_render-package-handoff-lifecycle/render-package-representative-lifecycle.test.ts`: one public lifecycle proves handoff import, activation, approval, upstream/member staleness, preflight, frozen start, immutable retry, rejected successor, and previous-valid recovery.
+- `docs/render-package.md` / `README.md`: v1 contract, command use, manual/fixture production, legacy recovery, sample non-update rationale, and named producer/runtime/operator owners are discoverable.
+- `planning/issues/2026-07-10-production-video-pipeline-issues.md`: Issues 9–10 are solved; Issue 8 owns producer authoring, Issues 11–13 own production startup/runtime, and Issue 14 owns operator workflow/quality surfaces.
+
+**Required artifacts and evidence:**
+- `openspec/changes/render-package-handoff-lifecycle/{proposal.md,design.md,specs/**/*.md,tasks.md}`: complete acceptance scope, current handoff, and final task/ledger source.
+- `planning/integration-ledger.md` and `planning/integration-ledger-closed.md`: authoritative index, active Deferred records, and archived PIL-11/PIL-16 closure evidence.
+- `src/{render-package,agent-handoff,approvals,render,entrypoint}/` plus `src/index.ts`, `src/backend/server.ts`, and startup construction surfaces: Task 8.2 must prove no authoring/approval/execution claim is reachable only in tests and that intentional unavailability remains honest.
+- `docs/render-package.md`, `README.md`, and `planning/issues/2026-07-10-production-video-pipeline-issues.md`: configuration/recovery guidance and named ownership to audit at final closure.
+
+**Integration ledger state:** Project index: 13 Closed, 3 Deferred, 0 Open, 0 In progress; change-local: 3 Closed, 2 Deferred, 0 Open, 0 In progress. PIL-11/ICL-1 and PIL-16/ICL-4 are Closed; ICL-5 is Closed. PIL-14/ICL-2 is Deferred to the named Issue 8 `video-render-package` skill with documented manual/fixture production and successful representative import. PIL-15/ICL-3 is Deferred to `complete-local-render-runtime` with verified `renderer-unavailable`/`missing-render-package` behavior and documented setup/ownership. PIL-6 remains an unrelated valid Deferred record for `wire-agent-handoff-local-shell`.
+**Unresolved obligations:**
+- Task 8.1 must run the exact broad focused suites, full suite/build/typecheck, strict OpenSpec validation, and regression resolution required by the task.
+- Task 8.2 must perform the final dependency/configuration/public-surface and ledger resweeps, verify index/archive/local-record consistency, confirm all Deferred records still meet graceful-behavior and named-owner rules, and ensure no package authoring, approval, or execution path is falsely claimed through test-only wiring.
+
+**Resume:** Clear context → `/opsx:apply render-package-handoff-lifecycle`
+<!-- END-MID-PHASE-HANDOFF:4 -->
 
 ## 8. Verification and Integration Closure
 

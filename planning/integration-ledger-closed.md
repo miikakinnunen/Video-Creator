@@ -194,3 +194,30 @@ Verification:
 - Phase 6 materialization evidence: all 12 sample requirements were fulfilled through public `record-composition` command operations with explicit declaration identities and visible attribution, rights-warning, and assumption context. The active schema-1 ledger reached version 12/hash `sha256:ff1aed43097fe2587cf7a53aa3a7b658f1cfa8a8df18d01f6faa7303928522e0`; the command/service/sample suite passed 3 files/14 tests. Task 6.4 retains fresh disk-reload and renderer-preflight closure.
 - Phase 6 disk-reload evidence: fresh application services reloaded the sample's empty schema-2 registry and schema-1 ledger, matched storyboard version 4/current approval `structured-visual-1`, derived 12/12 ready composition entries with 12 retained non-legal review warnings, and produced renderer preflight ready with zero required registered assets or missing-media blockers. The sample reload file passed 2 tests.
 - Final closure evidence: public export and downstream fixture audits removed the final evidence-reference asset lookup; the focused gate passed 49 files/188 tests, the full suite passed 152 files/478 tests, `npm run build` passed, strict OpenSpec validation passed, and `git diff --check` passed. The sample ledger is current, complete, portable, and renderer-ready.
+
+## PIL-11: Render-package lifecycle must consume canonical timeline and visual-materialization identities
+
+Status: Closed
+Introduced by: production-narration-timeline
+Needed by: `render-package-handoff-lifecycle`
+Required closure:
+- Bind the render-package manifest and freshness checks to exact canonical timeline, narration/caption, visual-materialization, asset-registry, and storyboard-approval identities.
+- Verify handoff import, approval, and renderer preflight all consume the same active package identity and preserve previous-valid state on stale or invalid successors.
+Verification:
+- End-to-end render-package lifecycle tests plus focused timeline, visual-materialization, handoff, approval, and renderer suites.
+- Section 4 handoff evidence: `npm test -- tests/05_agent-skill-handoff tests/15_render-package-handoff-lifecycle` passed 28 files / 82 tests; package activation precedes handoff result publication, the result carries the exact activated identity, rejected successors preserve prior state, and injected publication failure restores the prior package/result while removing the uncommitted successor.
+- Phase 3 approval/renderer evidence: `npm test` passed 172 files / 557 tests and `npm run build` passed after focused approval and renderer lifecycle coverage proved approval, freshness, preflight, command-invocation revalidation, immutable package execution, isolated retry, and previous-success preservation agree on one package version/hash.
+- Task 7.2 closure evidence: `render-package-representative-lifecycle.test.ts` composes canonical handoff request/import, real member inspection and atomic persistence, explicit package approval, readiness/preflight, frozen-entrypoint start, isolated retry, upstream and member staleness, rejected successor preservation, and previous-valid recovery over one package version/hash. `npm test -- tests/05_agent-skill-handoff tests/07_approval-workflow tests/10_storyboard-renderer-output tests/14_structured-visual-asset-materialization tests/15_render-package-handoff-lifecycle` passed 70 files / 277 tests and `npm run build` passed.
+
+## PIL-16: Operator render-package request, import, preview, and approval reachability needs a confirmed owner
+
+Status: Closed
+Introduced by: render-package-handoff-lifecycle dependency-surface audit
+Needed by: Ownership split recorded in `planning/issues/2026-07-10-production-video-pipeline-issues.md`
+Required closure:
+- Decide which named future change owns creating a render-package handoff request, surfacing rerun/import recovery, previewing the exact package, and recording package approval from the operator workflow.
+- Cite the ownership decision in the issue/roadmap and split producer-skill, local-runtime, and UI responsibilities rather than assuming one candidate owns all three.
+- Until ownership is decided, keep the scriptable package and handoff entrypoints documented and avoid UI states that imply the workflow is reachable.
+Verification:
+- Task 7.3 records the user-approved split: Issue 8/`video-render-package` owns authoring; Issues 11–13/`complete-local-render-runtime` own startup and execution adapters; Issue 14/`surface-production-workflow-and-quality` owns operator request/import/recovery, preview, package approval UI, and quality surfaces.
+- `npm test -- tests/08_local-frontend-backend-shell/server.test.ts tests/15_render-package-handoff-lifecycle/render-package-command.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-start.test.ts` passed 3 files / 15 tests. The scriptable package boundary remains reachable, and the local shell/service expose honest `renderer-unavailable`/`missing-render-package` states rather than implying operator reachability.

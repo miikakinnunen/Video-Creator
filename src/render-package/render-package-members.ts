@@ -57,6 +57,7 @@ export function createRenderPackageMemberValidator(
           packageRoot: manifest.packageRoot
         });
         for (const path of currentFiles) {
+          if (path === posix.join(manifest.packageRoot, "manifest.json")) continue;
           if (!declaredPaths.has(path)) {
             issues.push({
               code: "undeclared-package-file",
@@ -183,4 +184,3 @@ function externalReference(sourcePath: string, reference: string): RenderPackage
     recovery: "freeze-external-render-input"
   };
 }
-

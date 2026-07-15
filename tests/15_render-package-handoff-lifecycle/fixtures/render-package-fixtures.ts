@@ -161,6 +161,27 @@ export function createUnsupportedRenderPackageManifestFixture(): Record<string, 
   return { ...createValidRenderPackageManifestFixture(), schemaId: "video-render-package.v2", schemaVersion: 2 };
 }
 
+/** Explicit legacy recovery case for a project created before packages existed. */
+export const legacyMissingRenderPackageRecoveryFixture = {
+  projectId: renderPackageFixtureProjectId,
+  expectedState: { status: "missing", recovery: "import-render-package" },
+  expectedRenderIssue: {
+    code: "missing-render-package",
+    messageIncludes: "Import and approve a video-render-package.v1"
+  }
+} as const;
+
+/** Explicit future-schema recovery case retained for migration guidance tests. */
+export function createUnsupportedRenderPackageRecoveryFixture() {
+  return {
+    manifest: createUnsupportedRenderPackageManifestFixture(),
+    expectedIssue: {
+      code: "unsupported-schema",
+      recovery: "regenerate-render-package"
+    }
+  } as const;
+}
+
 /** Creates a structurally malformed fixture without a required package root. */
 export function createMalformedRenderPackageManifestFixture(): Record<string, unknown> {
   const fixture = createValidRenderPackageManifestFixture();

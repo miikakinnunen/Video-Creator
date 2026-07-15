@@ -13,6 +13,7 @@ export { runAgentHandoffCommand } from "./entrypoint/agent-handoff-command.js";
 export { runApprovalCommand } from "./entrypoint/approval-command.js";
 export { runArtifactCommand } from "./entrypoint/artifact-command.js";
 export { runProviderCommand } from "./entrypoint/provider-command.js";
+export { runRenderPackageCommand } from "./entrypoint/render-package-command.js";
 export { runRenderCommand } from "./entrypoint/render-command.js";
 export { runNarrationCommand } from "./entrypoint/narration-command.js";
 export { runTimelineCommand } from "./entrypoint/timeline-command.js";
@@ -350,6 +351,11 @@ export type { AssetCommandInput, AssetCommandResult } from "./entrypoint/asset-c
 export type { AgentHandoffCommandInput, AgentHandoffCommandResult } from "./entrypoint/agent-handoff-command.js";
 export type { ApprovalCommandInput, ApprovalCommandResult } from "./entrypoint/approval-command.js";
 export type { ArtifactCommandInput, ArtifactCommandResult } from "./entrypoint/artifact-command.js";
+export type {
+  RenderPackageCommandDependenciesInput,
+  RenderPackageCommandInput,
+  RenderPackageCommandResult
+} from "./entrypoint/render-package-command.js";
 export type { WorkspaceCommandResult } from "./entrypoint/workspace-command.js";
 export type {
   ActivateRenderPackageInput,

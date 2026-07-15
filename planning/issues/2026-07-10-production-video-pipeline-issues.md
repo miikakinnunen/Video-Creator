@@ -2,7 +2,7 @@
 
 This handoff captures the gaps found while exercising the Path of Exile 2 project through the local React/Fastify shell, inspecting its persisted artifacts, tracing narration and renderer code, and comparing the implementation with the project PRD and archived OpenSpec slices.
 
-The application can now capture sources, import and approve a schema-3 research/script/storyboard bundle with structured visual requirements, generate FFprobe-verified Kokoro WAV narration, derive aligned phrase/word timing and formatted captions, reconcile approved editorial and media inputs into one canonical production timeline, and materialize every storyboard scene as verified frozen media or an explicit local composition declaration. Renderer preflight consumes the current materialization ledger instead of prose heuristics. It still cannot produce a publish-candidate video: no agent-authored render package exists, the production renderer dependency graph is not wired, and publish-candidate quality gates remain unimplemented.
+The application can now capture sources, import and approve a schema-3 research/script/storyboard bundle with structured visual requirements, generate FFprobe-verified Kokoro WAV narration, derive aligned phrase/word timing and formatted captions, reconcile approved editorial and media inputs into one canonical production timeline, materialize every storyboard scene, and validate/import/approve/execute an immutable render-package contract through injected public boundaries. It still cannot produce a publish-candidate video through the normal product runtime: the package-authoring skill, production renderer dependency graph, operator package workflow, and publish-candidate quality gates remain separately owned work.
 
 The issues below are intentionally more detailed than a normal bug list. They preserve the evidence and proposed decisions from the original investigation, plus current resolution evidence where work has completed, so future proposal work does not need to reconstruct this history. For solved issues, the Description, Impact, Evidence, Decision needed, and Solution proposal sections describe the state at discovery; Resolution evidence describes the current implementation.
 
@@ -30,7 +30,7 @@ Issues 1–5 (completed by `production-narration-timeline`)
     ↓
 Issue 6 (completed by `structured-visual-asset-materialization`)
     ↓
-Issues 9–10 (`render-package-handoff-lifecycle`)
+Issues 9–10 (completed by `render-package-handoff-lifecycle`)
     ↓
 Issue 8 (repo-versioned `video-render-package` skill via `skill-creator`)
     ↓
@@ -40,7 +40,15 @@ Issue 14
     ↓
 Issue 7, optionally
 
-Issue 8 should inform the render-package request and manifest design through a hand-authored sample package or disposable producer spike. Issue 6's materialization and portable renderer-identity contracts are now stable; the production skill should be built after the remaining Issues 9–10 request, manifest, import, approval, and staleness contracts are stable. Phases inside an OpenSpec change manage implementation context; they do not make Issues 6, 8, 9, and 10 one reviewable or independently reversible unit.
+Issue 8 informed the render-package request and manifest design through a hand-authored deterministic package fixture. Issue 6's materialization and portable renderer-identity contracts and Issues 9–10's request, manifest, import, approval, staleness, and frozen-execution contracts are now stable. Phases inside an OpenSpec change manage implementation context; they do not make Issues 6, 8, 9, and 10 one reviewable or independently reversible unit.
+
+### Confirmed ownership split after Issues 9–10
+
+- Issue 8 / `video-render-package` owns authoring a canonical package and producer eval fixtures.
+- Issues 11–13 / `complete-local-render-runtime` own construction of package/approval/renderer adapters, local startup registration, tool setup, durable attempts, and execution reachability.
+- Issue 14 / `surface-production-workflow-and-quality` owns operator request creation, import/rerun recovery, preview, explicit package approval UI, and publish-candidate quality surfaces.
+
+Until these owners land, the root scriptable package and handoff commands remain the supported integration surface. The local shell must keep package/renderer absence explicit and actionable rather than implying the operator workflow is available.
 
 ## Existing capabilities that should be reused
 
@@ -399,7 +407,9 @@ Acceptance evidence:
 
 ## Issue 9: The Agent Handoff Contract Cannot Represent Render-Package Work
 
-Status: Unsolved
+Status: Solved
+
+Resolved by: `render-package-handoff-lifecycle`
 
 Candidate change: `render-package-handoff-lifecycle`
 
@@ -433,9 +443,16 @@ Acceptance evidence:
 - A valid multi-file package imports atomically through the handoff service.
 - Missing, changed, or out-of-project members produce structured validation errors while the previous package remains active.
 
+Resolution evidence:
+- `render-package` is a specialized handoff task kind with canonical `render-package/manifest.json` primary output and optional Markdown report; it does not introduce an opaque directory output.
+- Complete member/upstream validation and package activation occur before handoff result publication, with coordinated rollback and exact member/upstream rerun diagnostics.
+- The representative lifecycle test imports the hand-authored package through the real handoff/package boundaries and proves a rejected successor preserves the previous package and result.
+
 ## Issue 10: There Is No Versioned Render-Package Schema, Approval, or Staleness Model
 
-Status: Unsolved
+Status: Solved
+
+Resolved by: `render-package-handoff-lifecycle`
 
 Candidate change: `render-package-handoff-lifecycle`
 
@@ -472,6 +489,12 @@ Solution proposal:
 Acceptance evidence:
 - The backend can load, validate, approve, and invalidate a render package.
 - Render preflight refuses stale/unapproved packages and identifies the changed upstream artifact.
+
+Resolution evidence:
+- `video-render-package.v1` now binds exact upstream, member, render-setting, preview, warning, and generator identities to one deterministic package hash and immutable version history.
+- Package approval is explicit and version/hash-bound; package replacement, member mutation, or upstream change makes approval non-current without rewriting immutable content.
+- Root scriptable commands expose validation/import/state/history/readiness/approval/execution operations, and renderer preflight/start consume only current approved frozen package input.
+- Focused Phase 4 verification passed 70 files / 277 tests plus `npm run build`; production startup construction remains correctly assigned to Issue 11.
 
 ## Issue 11: The Production Storyboard Renderer Is Not Wired Into Local Startup
 
