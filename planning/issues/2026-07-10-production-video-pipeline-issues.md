@@ -2,7 +2,7 @@
 
 This handoff captures the gaps found while exercising the Path of Exile 2 project through the local React/Fastify shell, inspecting its persisted artifacts, tracing narration and renderer code, and comparing the implementation with the project PRD and archived OpenSpec slices.
 
-The application can now capture sources, import and approve a schema-2 research/script/storyboard bundle, generate FFprobe-verified Kokoro WAV narration, derive aligned phrase/word timing and formatted captions, and reconcile approved editorial and media inputs into one canonical production timeline consumed by renderer planning. It still cannot produce a publish-candidate video: visual directions are not materialized as assets, no agent-authored render package exists, the production renderer dependency graph is not wired, and publish-candidate quality gates remain unimplemented.
+The application can now capture sources, import and approve a schema-3 research/script/storyboard bundle with structured visual requirements, generate FFprobe-verified Kokoro WAV narration, derive aligned phrase/word timing and formatted captions, reconcile approved editorial and media inputs into one canonical production timeline, and materialize every storyboard scene as verified frozen media or an explicit local composition declaration. Renderer preflight consumes the current materialization ledger instead of prose heuristics. It still cannot produce a publish-candidate video: no agent-authored render package exists, the production renderer dependency graph is not wired, and publish-candidate quality gates remain unimplemented.
 
 The issues below are intentionally more detailed than a normal bug list. They preserve the evidence and proposed decisions from the original investigation, plus current resolution evidence where work has completed, so future proposal work does not need to reconstruct this history. For solved issues, the Description, Impact, Evidence, Decision needed, and Solution proposal sections describe the state at discovery; Resolution evidence describes the current implementation.
 
@@ -10,6 +10,9 @@ The issues below are intentionally more detailed than a normal bug list. They pr
 
 ```text
 Production narration and canonical timing
+                  |
+                  v
+Structured visual asset materialization
                   |
                   v
 Agent-authored, versioned render package
@@ -25,7 +28,7 @@ Do not mechanically create one OpenSpec proposal per issue. Use the following de
 
 Issues 1–5 (completed by `production-narration-timeline`)
     ↓
-Issue 6 (`structured-visual-asset-materialization`)
+Issue 6 (completed by `structured-visual-asset-materialization`)
     ↓
 Issues 9–10 (`render-package-handoff-lifecycle`)
     ↓
@@ -37,14 +40,14 @@ Issue 14
     ↓
 Issue 7, optionally
 
-Issue 8 should inform the render-package request and manifest design through a hand-authored sample package or disposable producer spike, but the production skill should be built only after the Issue 6 and Issues 9–10 contracts are stable. Phases inside an OpenSpec change manage implementation context; they do not make Issues 6, 8, 9, and 10 one reviewable or independently reversible unit.
+Issue 8 should inform the render-package request and manifest design through a hand-authored sample package or disposable producer spike. Issue 6's materialization and portable renderer-identity contracts are now stable; the production skill should be built after the remaining Issues 9–10 request, manifest, import, approval, and staleness contracts are stable. Phases inside an OpenSpec change manage implementation context; they do not make Issues 6, 8, 9, and 10 one reviewable or independently reversible unit.
 
 ## Existing capabilities that should be reused
 
 - The external `video-script` skill already creates the combined research/script/storyboard/source-claims artifact set. It should be integrated with the handoff contract, not recreated.
 - HyperFrames skills already cover composition structure, creative direction, animation, CLI use, media resolution, and audio workflows.
 - `hyperframes-media` documents a Kokoro local fallback and a TTS-to-Whisper caption workflow. The application now has its own stable Kokoro/alignment runtime and project artifact contracts, so narration does not depend on an agent skill being present at runtime.
-- The repository has renderer service contracts, canonical-timeline validation and planning, routes, frontend tabs, and fake-driven tests. Remaining work centers on materialized visual media, render-package ownership, production render adapters and persistence, and publish-candidate validation.
+- The repository has renderer service contracts, canonical-timeline validation and planning, structured visual requirements, a versioned materialization ledger, safe frozen-media intake, routes, frontend tabs, and fake-driven tests. Remaining work centers on render-package ownership, production render adapters and persistence, and publish-candidate validation.
 
 ## Issue 1: The Configured `local-tts` Provider Produces Metadata, Not Audio
 
@@ -261,9 +264,13 @@ Resolution evidence:
 
 ## Issue 6: Visual Directions Are Not Materialized Into Registered Render Assets
 
-Status: Unsolved
+Status: Solved — render-package consumption deferred
 
-Candidate change: `structured-visual-asset-materialization`
+Resolved by: `structured-visual-asset-materialization`
+
+Archived change: `openspec/changes/archive/2026-07-15-structured-visual-asset-materialization/`
+
+Downstream dependency: `render-package-handoff-lifecycle` and the repo-versioned `video-render-package` skill must consume the portable materialization identities; package authoring and execution remain outside this issue.
 
 Dependencies: Issue 5
 
@@ -290,6 +297,15 @@ Acceptance evidence:
 - Every scene has either a resolvable registered asset or an explicit composition-generated visual declaration.
 - Preflight reports no missing-media blockers for the sample project.
 - Rights and attribution warnings remain visible without pretending to make legal judgments.
+
+Resolution evidence:
+- Storyboard schema 3 gives every current scene one stable, kind-specific `visualRequirement`; `visualDescription` remains creative direction and is no longer parsed for readiness. Legacy schema-2 storyboards receive guided, non-activating migration proposals and require normal import, review, and fresh storyboard approval.
+- Asset-registry schema 2 records exact SHA-256 content identity, byte size, supported media type, and distinct `sceneId`/`requirementId` intended usages while preserving rights, attribution, approval, and warning context as separate dimensions. Legacy records remain inspectable but cannot fulfill a requirement until their local files are verified and upgraded.
+- The schema-1 visual-materialization ledger records every scene requirement as fulfilled, unresolved, or failed and supports exactly two ready forms: a registered asset bound to its current content hash or a composition-generated declaration bound to its declaration hash. Readiness recomputes currency against the exact approved storyboard, registry usage, inspected local bytes, and declaration identity.
+- Safe candidate intake accepts contained project files or allowed supplied local files, inspects PNG/JPEG/GIF/WebP/MP4/WebM byte signatures, freezes accepted bytes under content-addressed `assets/media/` paths, and coordinates media, registry, and ledger activation. Remote URLs remain metadata only; validation or activation failure preserves the previous valid state and rolls back newly promoted media.
+- The public `resolve-candidate`, `record-composition`, `record-unresolved`, `record-failure`, `read-state`, and `validate` commands return structured recovery results without exposing private storage paths. Renderer preflight now consumes materialization readiness and portable asset/content-hash or declaration/declaration-hash identities while the canonical production timeline remains the only clock.
+- The Path of Exile sample was migrated and re-approved at storyboard version 4. All 12 scene requirements are fulfilled through explicit composition declarations in ledger version 12; the schema-2 registry is intentionally empty, renderer preflight reports zero missing-media blockers, and 12 rights/review warnings remain visible as non-blocking, non-legal warnings.
+- Final verification passed 152 files and 478 tests, `npm run build`, strict OpenSpec validation, and `git diff --check`. The synced main specs and architecture document were archived with the completed change on 2026-07-15.
 
 ## Issue 7: The Existing `video-script` Skill Is Not Integrated With a Canonical Handoff Task
 
