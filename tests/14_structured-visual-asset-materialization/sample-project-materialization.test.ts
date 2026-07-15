@@ -139,11 +139,27 @@ describe("Path of Exile sample visual materialization", () => {
     ]));
     expect(JSON.stringify(readiness.warnings).toLowerCase()).toContain("no legal judgment is implied");
 
-    const renderer = createStoryboardRendererService(
-      createStoryboardRendererDependenciesFixture({
-        materializationReader: createFakeRenderMaterializationReader(readiness)
-      })
-    );
+    const rendererDependencies = createStoryboardRendererDependenciesFixture({
+      materializationReader: createFakeRenderMaterializationReader(readiness)
+    });
+    const packageReadinessReader = rendererDependencies.packageReadinessReader;
+    if (packageReadinessReader === undefined) throw new Error("Renderer fixture is missing package readiness.");
+    const renderer = createStoryboardRendererService({
+      ...rendererDependencies,
+      packageReadinessReader: {
+        async checkReadiness(input) {
+          const packageReadiness = await packageReadinessReader.checkReadiness(input);
+          return {
+            ...packageReadiness,
+            warnings: readiness.warnings.map((warning) => ({
+              code: warning.code,
+              severity: "warning" as const,
+              message: warning.message
+            }))
+          };
+        }
+      }
+    });
     const preflight = await renderer.readPreflight({ projectId });
 
     expect(preflight.status).toBe("ready");

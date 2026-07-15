@@ -6,28 +6,19 @@
 import { describe, expect, it } from "vitest";
 
 import { createStoryboardRendererService } from "../../src/render/storyboard-renderer-service.js";
-import type {
-  RenderCommandExecution,
-  RenderCompositionWorkspaceWrite
-} from "../../src/render/storyboard-renderer-service.js";
+import type { RenderCommandExecution } from "../../src/render/storyboard-renderer-service.js";
 import { createStoryboardRendererDependenciesFixture, renderFixtureNow, renderFixtureProjectId } from "./fixtures/render-fixtures.js";
 
 describe("renderer execution", () => {
-  it("materializes a deterministic HyperFrames workspace and invokes render with a temporary output", async () => {
-    const workspaceWrites: RenderCompositionWorkspaceWrite[] = [];
+  it("invokes the frozen package entrypoint without materializing a composition workspace", async () => {
+    let workspaceWrites = 0;
     const executions: RenderCommandExecution[] = [];
     const service = createStoryboardRendererService(
       createStoryboardRendererDependenciesFixture({
         compositionWorkspace: {
           async writeCompositionWorkspace(input) {
-            workspaceWrites.push(input);
-            return {
-              entrypointPath: `${input.workspace.compositionDirectory}/index.html`,
-              files: [
-                `${input.workspace.compositionDirectory}/meta.json`,
-                `${input.workspace.compositionDirectory}/index.html`
-              ]
-            };
+            workspaceWrites += 1;
+            throw new Error(`legacy composition authoring must be unreachable for ${input.attemptId}`);
           }
         },
         commandExecutor: {
@@ -50,43 +41,30 @@ describe("renderer execution", () => {
       })
     );
 
-    expect(workspaceWrites).toHaveLength(1);
-    expect(workspaceWrites[0]).toEqual(
-      expect.objectContaining({
-        projectId: renderFixtureProjectId,
-        attemptId: "render-attempt-1",
-        workspace: expect.objectContaining({
-          compositionDirectory: "artifacts/render/attempts/render-attempt-1/composition",
-          temporaryVideoPath: "artifacts/render/attempts/render-attempt-1/output.tmp.mp4"
-        }),
-        plan: expect.objectContaining({
-          items: expect.arrayContaining([
-            expect.objectContaining({ kind: "intro" }),
-            expect.objectContaining({ kind: "segment", sceneId: "scene-1" }),
-            expect.objectContaining({ kind: "media", sceneId: "scene-1", assetId: "asset-bus-1" }),
-            expect.objectContaining({
-              kind: "generated-visual",
-              sceneId: "scene-2",
-              requirementId: "visual-scene-2",
-              declarationId: "timeline-1",
-              declarationHash: "sha256:timeline-1"
-            }),
-            expect.objectContaining({ kind: "subtitle", sceneId: "scene-2" }),
-            expect.objectContaining({ kind: "outro" })
-          ])
-        })
-      })
-    );
+    expect(workspaceWrites).toBe(0);
     expect(executions).toEqual([
       {
         command: "hyperframes",
-        args: ["render", "--output", "artifacts/render/attempts/render-attempt-1/output.tmp.mp4"],
-        cwd: "artifacts/render/attempts/render-attempt-1/composition"
+        args: [
+          "render",
+          "render-package/composition/index.html",
+          "--output",
+          "artifacts/render/attempts/render-attempt-1/output.tmp.mp4",
+          "--width",
+          "1920",
+          "--height",
+          "1080",
+          "--fps",
+          "30",
+          "--duration-ms",
+          "6400"
+        ],
+        cwd: "render-package"
       }
     ]);
   });
 
-  it("checks the temporary video output and preserves composition HyperFrames and FFmpeg logs", async () => {
+  it("checks the temporary video output and preserves HyperFrames and FFmpeg logs", async () => {
     const checkedOutputs: string[] = [];
     const service = createStoryboardRendererService(
       createStoryboardRendererDependenciesFixture({
@@ -126,7 +104,6 @@ describe("renderer execution", () => {
       status: "available",
       attemptId: "render-attempt-1",
       entries: [
-        expect.objectContaining({ stage: "composition", level: "info", message: expect.stringContaining("Wrote HyperFrames") }),
         expect.objectContaining({ stage: "hyperframes", level: "info", message: "HyperFrames rendered 192 frames." }),
         expect.objectContaining({
           stage: "hyperframes",
@@ -184,7 +161,7 @@ describe("renderer execution", () => {
         renderedAt: renderFixtureNow,
         sourceStoryboardVersion: 3,
         sourceStoryboardHash: "sha256:storyboard-v3",
-        subtitleArtifactRefs: ["artifacts/narration/subtitles.srt", "artifacts/narration/subtitles.vtt"]
+        subtitleArtifactRefs: ["render-package/captions/en.vtt"]
       }
     ]);
   });

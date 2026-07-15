@@ -90,7 +90,7 @@ describe("approval model foundation", () => {
       blockingIssues: [issue]
     };
 
-    expect(approvalStages).toEqual(["research_brief", "script", "storyboard"]);
+    expect(approvalStages).toEqual(["research_brief", "script", "storyboard", "render_package"]);
     expect(approvalReadStatuses).toEqual(["current", "missing", "stale", "invalidated", "superseded"]);
     expect(unlockTargets).toEqual([
       "script_generation",
@@ -98,6 +98,7 @@ describe("approval model foundation", () => {
       "storyboard_review",
       "narration_generation",
       "subtitle_generation",
+      "render_package_preparation",
       "render_preparation"
     ]);
     expect(approvalInvalidationReasons).toEqual([

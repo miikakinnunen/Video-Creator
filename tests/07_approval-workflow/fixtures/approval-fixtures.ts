@@ -44,11 +44,20 @@ export const currentStoryboardApprovalMetadataFixture: ApprovalArtifactMetadata 
   artifactHash: "sha256:storyboard-v1"
 };
 
+/** Stable current render-package approval metadata used by approval fixtures. */
+export const currentRenderPackageApprovalMetadataFixture: ApprovalArtifactMetadata = {
+  stage: "render_package",
+  artifactId: "render-package-manifest",
+  artifactVersion: 1,
+  artifactHash: "sha256:render-package-v1"
+};
+
 /** Current approval metadata fixtures keyed by approval stage. */
 export const currentApprovalMetadataByStage: Record<ApprovalStage, ApprovalArtifactMetadata> = {
   research_brief: currentResearchApprovalMetadataFixture,
   script: currentScriptApprovalMetadataFixture,
-  storyboard: currentStoryboardApprovalMetadataFixture
+  storyboard: currentStoryboardApprovalMetadataFixture,
+  render_package: currentRenderPackageApprovalMetadataFixture
 };
 
 /** Creates current artifact metadata for a supported approval stage. */

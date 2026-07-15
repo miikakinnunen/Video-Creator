@@ -11,7 +11,7 @@ import type { RegisterArtifactInput, UpdateStageStatusInput } from "../../src/wo
 import { createStoryboardRendererDependenciesFixture, renderFixtureNow, renderFixtureProjectId } from "./fixtures/render-fixtures.js";
 
 describe("renderer output registration", () => {
-  it("registers video SRT and VTT artifacts with render metadata and marks render completed after success", async () => {
+  it("registers the video and packaged captions with render metadata and marks render completed after success", async () => {
     const registeredArtifacts: RegisterArtifactInput[] = [];
     const stageUpdates: UpdateStageStatusInput[] = [];
     const service = createStoryboardRendererService(
@@ -61,15 +61,8 @@ describe("renderer output registration", () => {
       {
         projectId: renderFixtureProjectId,
         stageId: "outputs",
-        artifactId: "render-subtitles-srt",
-        path: "artifacts/narration/subtitles.srt",
-        type: "subtitle-srt"
-      },
-      {
-        projectId: renderFixtureProjectId,
-        stageId: "outputs",
         artifactId: "render-subtitles-vtt",
-        path: "artifacts/narration/subtitles.vtt",
+        path: "render-package/captions/en.vtt",
         type: "subtitle-vtt"
       }
     ]);
@@ -82,7 +75,7 @@ describe("renderer output registration", () => {
         renderedAt: renderFixtureNow,
         sourceStoryboardVersion: 3,
         sourceStoryboardHash: "sha256:storyboard-v3",
-        subtitleArtifactRefs: ["artifacts/narration/subtitles.srt", "artifacts/narration/subtitles.vtt"]
+        subtitleArtifactRefs: ["render-package/captions/en.vtt"]
       })
     );
   });

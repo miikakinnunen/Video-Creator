@@ -488,10 +488,12 @@ export type {
   EnsureApprovalWorkspaceResult,
   InvalidateApprovalResult,
   ReadApprovalInput,
+  ReadApprovalArtifactMetadataResult,
   ReadApprovalResult,
   ReadStaleApprovalWarningsInput,
   ReadStaleApprovalWarningsResult,
   ReadUnlockDecisionInput,
+  RenderPackageApprovalMetadataReader,
   RequestRegenerateResult
 } from "./approvals/approval-workflow-service.js";
 export type {
@@ -758,6 +760,7 @@ export type {
   ReadRenderStoryboardResult,
   ReadStoryboardApprovalResult,
   RenderAttemptStatus,
+  RenderAttemptPackageMetadata,
   RenderAttemptSummary,
   RenderCompositionPlan,
   RenderCompositionPlanResult,
@@ -771,6 +774,7 @@ export type {
   RenderOutputDiscoveryResult,
   RenderOutputDiscoveryStatus,
   RenderOutputSummary,
+  RenderPackagePreflightSummary,
   RenderPlanItem,
   RenderPlanItemKind,
   RenderPreflightResult,
@@ -804,6 +808,9 @@ export type {
   RenderOutputPromotionInput,
   RenderOutputPromoter,
   RenderProductionTimelineReader,
+  RendererApprovedExecutionInputReader,
+  RendererPackageApprovalReader,
+  RendererPackageReadinessReader,
   RenderStoryboardApprovalReader,
   RenderStoryboardReader,
   RenderToolChecker,

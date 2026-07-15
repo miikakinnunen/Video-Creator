@@ -8,7 +8,8 @@ import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import type { ArtifactReadinessResult } from "../artifacts/index.js";
-import type { ArtifactProjectInput, ReadArtifactApprovalMetadataResult } from "../artifacts/research-script-storyboard-artifact-service.js";
+import type { ArtifactProjectInput } from "../artifacts/research-script-storyboard-artifact-service.js";
+import type { ReadRenderPackageApprovalMetadataResult } from "../render-package/index.js";
 import type { WorkspaceService } from "../workspace/workspace-service.js";
 import type {
   ApprovalArtifactMetadata,
@@ -24,6 +25,18 @@ import type {
 } from "./index.js";
 import { approvalStages } from "./index.js";
 
+/** Approval-owned metadata result shared by editorial and package adapters. */
+export type ReadApprovalArtifactMetadataResult =
+  | { readonly status: "available"; readonly metadata: ApprovalArtifactMetadata }
+  | {
+      readonly status: "unavailable";
+      readonly stage: ApprovalStage;
+      readonly reason: "invalid" | "not-found" | "missing-version";
+      readonly issues?: readonly unknown[];
+    }
+  | { readonly status: "dependency-missing"; readonly dependency: string }
+  | { readonly status: "dependency-failed"; readonly dependency: string; readonly message: string };
+
 /** Dependency that reads current artifact version/hash metadata for approvals. */
 export interface ApprovalArtifactMetadataReader {
   /**
@@ -32,7 +45,7 @@ export interface ApprovalArtifactMetadataReader {
    * @param input - Project identity and approval stage to inspect.
    * @returns Current artifact metadata, unavailable state, or dependency failure.
    */
-  readApprovalMetadata(input: ArtifactProjectInput & { readonly stage: ApprovalStage }): Promise<ReadArtifactApprovalMetadataResult>;
+  readApprovalMetadata(input: ArtifactProjectInput & { readonly stage: ApprovalStage }): Promise<ReadApprovalArtifactMetadataResult>;
 }
 
 /** Dependency that reads artifact readiness before approvals can be recorded. */
@@ -44,6 +57,12 @@ export interface ApprovalArtifactReadinessReader {
    * @returns Ready, blocked, or stale artifact state with structured issues.
    */
   readReadiness(input: ArtifactProjectInput): Promise<ArtifactReadinessResult>;
+}
+
+/** Boundary that exposes current ready render-package metadata for approval. */
+export interface RenderPackageApprovalMetadataReader {
+  /** Reads approvable metadata without exposing package persistence layout. */
+  readApprovalMetadata(input: ApprovalProjectInput): Promise<ReadRenderPackageApprovalMetadataResult>;
 }
 
 /** Dependencies injected into the approval workflow service for deterministic operation. */
@@ -58,6 +77,8 @@ export interface ApprovalWorkflowServiceDependencies {
   readonly artifactMetadataReader: ApprovalArtifactMetadataReader;
   /** Artifact boundary used for readiness checks before approving or unlocking work. */
   readonly artifactReadinessReader: ApprovalArtifactReadinessReader;
+  /** Package boundary consumed when the render-package stage is evaluated. */
+  readonly renderPackageMetadataReader?: RenderPackageApprovalMetadataReader;
 }
 
 /** Input used by approval operations that target one project. */
@@ -606,10 +627,7 @@ async function readApproval(
     };
   }
 
-  const metadata = await dependencies.artifactMetadataReader.readApprovalMetadata({
-    projectId: input.projectId,
-    stage: input.stage
-  });
+  const metadata = await readCurrentApprovalMetadata(dependencies, input);
   if (metadata.status !== "available") {
     return {
       status: "stale",
@@ -671,7 +689,7 @@ async function approve(
     };
   }
 
-  const metadata = await dependencies.artifactMetadataReader.readApprovalMetadata({
+  const metadata = await readCurrentApprovalMetadata(dependencies, {
     projectId: input.projectId,
     stage
   });
@@ -890,7 +908,7 @@ function validateApprovalInput(input: ApproveArtifactInput): readonly ApprovalVa
 function validateCurrentMetadata(
   input: ApproveArtifactInput,
   stage: ApprovalStage,
-  metadata: ReadArtifactApprovalMetadataResult
+  metadata: ReadApprovalArtifactMetadataResult
 ): readonly ApprovalValidationIssue[] {
   if (metadata.status === "dependency-missing" || metadata.status === "dependency-failed") {
     return [
@@ -940,6 +958,39 @@ function validateCurrentMetadata(
   return issues;
 }
 
+async function readCurrentApprovalMetadata(
+  dependencies: ApprovalWorkflowServiceDependencies,
+  input: ArtifactProjectInput & { readonly stage: ApprovalStage }
+): Promise<ReadApprovalArtifactMetadataResult> {
+  if (input.stage !== "render_package") {
+    return dependencies.artifactMetadataReader.readApprovalMetadata(input);
+  }
+  if (dependencies.renderPackageMetadataReader === undefined) {
+    return { status: "unavailable", stage: input.stage, reason: "not-found" };
+  }
+
+  const result = await dependencies.renderPackageMetadataReader.readApprovalMetadata({
+    projectId: input.projectId
+  });
+  if (result.status === "blocked") {
+    return {
+      status: "unavailable",
+      stage: input.stage,
+      reason: "invalid",
+      issues: result.issues
+    };
+  }
+  return {
+    status: "available",
+    metadata: {
+      stage: input.stage,
+      artifactId: result.metadata.artifactId,
+      artifactVersion: result.metadata.packageVersion,
+      artifactHash: result.metadata.packageHash
+    }
+  };
+}
+
 function readinessToApprovalIssues(
   stage: ApprovalStage,
   readiness: ArtifactReadinessResult
@@ -973,15 +1024,21 @@ function latestApprovalHistory(state: ApprovalStateFile, stage: ApprovalStage): 
 
 function downstreamWorkspaceStagesForApproval(stage: ApprovalStage): readonly string[] {
   if (stage === "research_brief") {
-    return ["script", "storyboard", "narration", "render"];
+    return ["script", "storyboard", "narration", "render-package", "render"];
   }
   if (stage === "script") {
-    return ["storyboard", "narration", "subtitle", "render"];
+    return ["storyboard", "narration", "subtitle", "render-package", "render"];
+  }
+  if (stage === "storyboard") {
+    return ["render-package", "render"];
   }
   return ["render"];
 }
 
 function affectedApprovalStagesForRegenerate(stage: ApprovalStage): readonly ApprovalStage[] {
+  if (stage === "render_package") {
+    return ["render_package"];
+  }
   if (stage === "research_brief") {
     return ["research_brief", "script", "storyboard"];
   }
@@ -998,7 +1055,10 @@ function requiredApprovalStagesForTarget(target: StageUnlockDecision["target"]):
   if (target === "storyboard_planning" || target === "storyboard_review" || target === "narration_generation" || target === "subtitle_generation") {
     return ["script"];
   }
-  return ["research_brief", "script", "storyboard"];
+  if (target === "render_package_preparation") {
+    return ["research_brief", "script", "storyboard"];
+  }
+  return ["research_brief", "script", "storyboard", "render_package"];
 }
 
 function approvalBlockingIssue(

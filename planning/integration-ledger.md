@@ -48,6 +48,7 @@ Verification:
 - End-to-end render-package lifecycle tests plus focused timeline, visual-materialization, handoff, approval, and renderer suites.
 - Section 4 handoff evidence: `npm test -- tests/05_agent-skill-handoff tests/15_render-package-handoff-lifecycle` passed 28 files / 82 tests; package activation precedes handoff result publication, the result carries the exact activated identity, rejected successors preserve prior state, and injected publication failure restores the prior package/result while removing the uncommitted successor. Approval and renderer agreement remain pending.
 - Section 4 recovery evidence: the same focused suite proves package identity, member failures, and bound/current upstream identities remain scriptable through validated status/result artifacts, deterministic serialization, the root-exported handoff command, and rerun guidance. This is boundary-only evidence; PIL-6/PIL-15 retain production construction/startup ownership.
+- Phase 3 approval/renderer evidence: `npm test` passed 172 files / 557 tests and `npm run build` passed after focused approval and renderer lifecycle coverage proved approval, freshness, preflight, command-invocation revalidation, immutable package execution, isolated retry, and previous-success preservation agree on one package version/hash. PIL-11 remains In progress until Phase 4's representative handoff-to-retry lifecycle supplies the required end-to-end proof.
 
 ## PIL-14: Repo-versioned producer skill must author the canonical render-package contract
 
@@ -72,6 +73,7 @@ Required closure:
 - During this change's apply run, verify graceful unavailability and convert this planned deferral to `Deferred` if production startup wiring remains outside scope.
 Verification:
 - Local backend integration proves the Render tab receives real package preflight/start state; current change retains typed unavailable-path tests.
+- Phase 3 graceful-unavailability evidence: `renderer-package-start.test.ts` and the full 557-test gate prove missing package runtime boundaries return actionable `missing-render-package` diagnostics and cannot fall back to composition authoring; `renderer-package-preflight.test.ts` retains actionable HyperFrames/browser/FFmpeg/FFprobe/disk diagnostics. Production adapter construction and setup documentation remain owned by `complete-local-render-runtime` and Phase 4 closure work.
 
 ## PIL-16: Operator render-package request, import, preview, and approval reachability needs a confirmed owner
 

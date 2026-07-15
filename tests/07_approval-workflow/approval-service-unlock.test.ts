@@ -127,7 +127,7 @@ describe("approval workflow unlock decisions", () => {
     }
   });
 
-  it("unlocks render preparation after research, script, and storyboard approvals are current", async () => {
+  it("keeps render preparation locked until render-package approval is current", async () => {
     const workspace = await createTempWorkspace();
     try {
       const workspaceService = createWorkspaceService({
@@ -159,9 +159,15 @@ describe("approval workflow unlock decisions", () => {
 
       await expect(service.readUnlockDecision({ projectId: project.projectId, target: "render_preparation" })).resolves.toEqual({
         target: "render_preparation",
-        unlocked: true,
-        requiredStages: ["research_brief", "script", "storyboard"],
-        blockingIssues: []
+        unlocked: false,
+        requiredStages: ["research_brief", "script", "storyboard", "render_package"],
+        blockingIssues: [
+          {
+            code: "missing-approval",
+            stage: "render_package",
+            message: "Current render_package approval is required before render_preparation."
+          }
+        ]
       });
     } finally {
       await workspace.cleanup();

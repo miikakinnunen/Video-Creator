@@ -7,9 +7,6 @@ import { describe, expect, it } from "vitest";
 
 import { createStoryboardRendererService } from "../../src/render/storyboard-renderer-service.js";
 import {
-  createFakeRenderAssetWarningReader,
-  createRenderAssetWarningFixture,
-  createRenderAssetWarningsResultFixture,
   createStoryboardRendererDependenciesFixture,
   renderFixtureProjectId
 } from "./fixtures/render-fixtures.js";
@@ -37,7 +34,7 @@ describe("renderer output discovery", () => {
           artifactRef: "artifacts/render/outputs/current.mp4",
           sourceStoryboardVersion: 3,
           sourceStoryboardHash: "sha256:storyboard-v3",
-          subtitleArtifactRefs: ["artifacts/narration/subtitles.srt", "artifacts/narration/subtitles.vtt"]
+          subtitleArtifactRefs: ["render-package/captions/en.vtt"]
         })
       ]
     });
@@ -74,14 +71,8 @@ describe("renderer output discovery", () => {
     });
   });
 
-  it("returns stable status outputs attempt warnings and logs without internal attempt paths", async () => {
-    const service = createStoryboardRendererService(
-      createStoryboardRendererDependenciesFixture({
-        assetWarningReader: createFakeRenderAssetWarningReader(
-          createRenderAssetWarningsResultFixture([createRenderAssetWarningFixture({ assetId: "asset-bus-1" })])
-        )
-      })
-    );
+  it("returns stable status outputs package evidence and logs without internal attempt paths", async () => {
+    const service = createStoryboardRendererService(createStoryboardRendererDependenciesFixture());
 
     await service.startRender({ projectId: renderFixtureProjectId });
     const status = await service.readStatus({ projectId: renderFixtureProjectId });
@@ -90,12 +81,16 @@ describe("renderer output discovery", () => {
     expect(status).toEqual(
       expect.objectContaining({
         status: "succeeded",
-        attempt: expect.objectContaining({ attemptId: "render-attempt-1", status: "succeeded" }),
-        warnings: [expect.objectContaining({ code: "rights-warning", assetId: "asset-bus-1" })],
+        warnings: [],
+        attempt: expect.objectContaining({
+          attemptId: "render-attempt-1",
+          status: "succeeded",
+          renderPackage: expect.objectContaining({ packageId: "render-package-main", approvalId: "render-package-approval-1" })
+        }),
         outputs: [expect.objectContaining({ artifactRef: "artifacts/render/outputs/current.mp4" })]
       })
     );
     expect(JSON.stringify(status)).not.toContain("attempts/render-attempt-1");
-    expect(logs.entries).toEqual(expect.arrayContaining([expect.objectContaining({ stage: "composition" })]));
+    expect(logs.entries).toEqual(expect.arrayContaining([expect.objectContaining({ stage: "hyperframes" })]));
   });
 });

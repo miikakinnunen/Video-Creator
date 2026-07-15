@@ -141,7 +141,7 @@ describe("approval workflow artifact integration", () => {
           value: "Approval regenerate integration"
         }
       });
-      for (const stageId of ["storyboard", "narration", "subtitle", "render"]) {
+      for (const stageId of ["storyboard", "narration", "subtitle", "render-package", "render"]) {
         await workspaceService.updateStageStatus({
           projectId: project.projectId,
           stageId,
@@ -202,7 +202,7 @@ describe("approval workflow artifact integration", () => {
         throw new Error("expected regenerate supersession");
       }
       expect(regenerated.historyEntries.map((entry) => entry.stage)).toEqual(["script", "storyboard"]);
-      expect(regenerated.staleStages).toEqual(["storyboard", "narration", "subtitle", "render"]);
+      expect(regenerated.staleStages).toEqual(["storyboard", "narration", "subtitle", "render-package", "render"]);
       expect(narrationLocked).toMatchObject({
         target: "narration_generation",
         unlocked: false,

@@ -50,6 +50,13 @@ Verification:
 - Failure-preservation evidence: `npm test -- tests/15_render-package-handoff-lifecycle/render-package-failure-preservation.test.ts` (5 tests) proves validation, promotion, registration, publication, and between-check member changes retain the prior active identity, remove uncommitted successors, and record actionable failed attempts.
 - Handoff activation evidence: `npm test -- tests/05_agent-skill-handoff tests/15_render-package-handoff-lifecycle` (28 files, 82 tests) proves canonical package requests delegate activation before result publication, persist the returned package identity, retain prior handoff/package state on rejected successors, and compensate both layers when result publication fails; approval/renderer agreement remains pending.
 - Handoff recovery evidence: the same focused command proves result/status validation, deterministic serialization, root-exported command reads, and rerun guidance preserve exact package identity, invalid member identities, and stale upstream identities; production command construction remains owned by PIL-6/PIL-15.
+- Approval contract evidence: `npm test -- tests/07_approval-workflow tests/15_render-package-handoff-lifecycle/render-package-approval-contract.test.ts` (11 files, 38 tests) plus `npm run build` prove `render_package` and `render_package_preparation` are root-public, legacy state reads missing package approval without migration, and the approval service accepts a package metadata boundary; readiness-gated approval remains owned by task 5.2.
+- Approval lifecycle evidence: `npm test -- tests/15_render-package-handoff-lifecycle/render-package-approval-lifecycle.test.ts tests/15_render-package-handoff-lifecycle/render-package-approval-contract.test.ts tests/07_approval-workflow` (12 files, 43 tests) plus `npm run build` prove only ready active package metadata can be approved, active version/hash reads current, replacement/member/upstream changes stale the approval, and explicit invalidation/supersession remain readable without migrating legacy missing state.
+- Approval unlock/invalidation evidence: `npm test -- tests/15_render-package-handoff-lifecycle/render-package-approval-unlock.test.ts tests/15_render-package-handoff-lifecycle/render-package-approval-lifecycle.test.ts tests/15_render-package-handoff-lifecycle/render-package-approval-contract.test.ts tests/07_approval-workflow` (13 files, 48 tests) plus `npm run build` prove storyboard approval unlocks package preparation, render preparation additionally requires current package approval, and upstream/package invalidation stales the exact downstream package/render stages.
+- Renderer boundary evidence: `npm test -- tests/15_render-package-handoff-lifecycle/renderer-package-boundary.test.ts tests/10_storyboard-renderer-output/renderer-service-foundation.test.ts` (2 files, 2 tests) plus `npm run build` prove injected package readiness, package approval, and frozen execution-input boundaries bypass legacy authoring reads while retaining canonical timeline and five local tool checks; tasks 6.2–6.4 own diagnostic/start migration and fallback removal, and PIL-15 retains production construction.
+- Renderer preflight evidence: `npm test -- tests/15_render-package-handoff-lifecycle/renderer-package-preflight.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-boundary.test.ts tests/10_storyboard-renderer-output/renderer-preflight.test.ts tests/10_storyboard-renderer-output/renderer-approval-preflight.test.ts tests/10_storyboard-renderer-output/renderer-service-foundation.test.ts` (5 files, 39 tests) plus `npm run build` prove precise package/member/upstream/approval diagnostics, rights-warning propagation, canonical timeline identity agreement, and actionable HyperFrames/browser/FFmpeg/FFprobe/disk failures.
+- Renderer start evidence: `npm test -- tests/15_render-package-handoff-lifecycle/renderer-package-start.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-preflight.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-boundary.test.ts tests/10_storyboard-renderer-output/renderer-start.test.ts tests/10_storyboard-renderer-output/renderer-execution.test.ts tests/10_storyboard-renderer-output/renderer-failure-preservation.test.ts tests/10_storyboard-renderer-output/renderer-output-registration.test.ts` (7 files, 27 tests) plus `npm run build` prove command-invocation revalidation, frozen entrypoint/settings execution, exact attempt package/approval/member evidence, pre-command mutation blocking, and preserved output/log/promotion behavior.
+- Renderer fallback-removal evidence: `npm test -- tests/10_storyboard-renderer-output tests/15_render-package-handoff-lifecycle/renderer-package-boundary.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-preflight.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-start.test.ts` (14 files, 53 tests) plus `npm run build` prove missing package boundaries block actionably, package-backed starts never call the legacy composition writer, same-package retries use isolated attempts without rewriting package source, failed retries preserve the prior successful output and latest failure logs, and frozen package captions flow through promotion and registration.
 
 #### ICL-2: Future producer skill must remain a named and graceful boundary
 
@@ -74,6 +81,9 @@ Required closure:
 - Verify the deferral and named owner without introducing test-only reachability claims, then convert the project record to `Deferred` if startup adapters remain outside scope.
 Verification:
 - Local-shell unavailable-path test and README setup/ownership documentation.
+- Task 6.1 boundary evidence: `npm test -- tests/15_render-package-handoff-lifecycle/renderer-package-boundary.test.ts tests/10_storyboard-renderer-output/renderer-service-foundation.test.ts` plus `npm run build` proves the renderer accepts all three package boundaries without claiming production startup construction.
+- Task 6.2 graceful-unavailability evidence: `renderer-package-preflight.test.ts` proves every local tool/disk dependency blocks with a stable actionable issue while package validation remains fully injectable; production adapter construction and setup documentation stay owned by PIL-15.
+- Task 6.4 graceful-unavailability evidence: `renderer-package-start.test.ts` plus the full 557-test Phase 3 gate prove absent package boundaries return actionable `missing-render-package`, never invoke the legacy composition writer, and preserve the established retry/output behavior. Production startup construction and discoverable setup remain Phase 4/PIL-15 obligations.
 
 #### ICL-4: Operator workflow ownership must be decided rather than inferred
 
@@ -244,16 +254,50 @@ Verification:
 
 ## 5. Package Approval Lifecycle
 
-- [ ] 5.1 Extend approval contracts, serialization compatibility, artifact metadata readers, and exhaustive consumers with the `render_package` stage and the render-package-preparation unlock target.
-- [ ] 5.2 Add TDD coverage and implementation for approving only a ready active package, reading current/missing/stale/invalidated/superseded states, and staling approval after package replacement, member mutation, or bound upstream change.
-- [ ] 5.3 Update downstream invalidation and unlock decisions so storyboard approval unlocks package preparation while render preparation requires current upstream and render-package approvals.
+- [x] 5.1 Extend approval contracts, serialization compatibility, artifact metadata readers, and exhaustive consumers with the `render_package` stage and the render-package-preparation unlock target.
+- [x] 5.2 Add TDD coverage and implementation for approving only a ready active package, reading current/missing/stale/invalidated/superseded states, and staling approval after package replacement, member mutation, or bound upstream change.
+- [x] 5.3 Update downstream invalidation and unlock decisions so storyboard approval unlocks package preparation while render preparation requires current upstream and render-package approvals.
 
 ## 6. Renderer Approved-Package Execution
 
-- [ ] 6.1 Replace renderer package-authoring dependencies with injected package-readiness, package-approval, and approved-execution-input boundaries while preserving timeline validation, tool/disk checks, warnings, attempts, logs, and output promotion.
-- [ ] 6.2 Add preflight tests for current approved packages and precise missing, stale, unapproved, member-identity, upstream-identity, rights-warning, tool, and disk diagnostics.
-- [ ] 6.3 Change Start render to revalidate at command invocation, execute the frozen package entrypoint/settings read-only, and record package/version/hash/approval/member-validation metadata on each isolated attempt.
-- [ ] 6.4 Remove the active just-in-time composition workspace generation path and verify retries never rewrite package source while failures and previous successful outputs remain preserved.
+- [x] 6.1 Replace renderer package-authoring dependencies with injected package-readiness, package-approval, and approved-execution-input boundaries while preserving timeline validation, tool/disk checks, warnings, attempts, logs, and output promotion.
+- [x] 6.2 Add preflight tests for current approved packages and precise missing, stale, unapproved, member-identity, upstream-identity, rights-warning, tool, and disk diagnostics.
+- [x] 6.3 Change Start render to revalidate at command invocation, execute the frozen package entrypoint/settings read-only, and record package/version/hash/approval/member-validation metadata on each isolated attempt.
+- [x] 6.4 Remove the active just-in-time composition workspace generation path and verify retries never rewrite package source while failures and previous successful outputs remain preserved.
+
+<!-- PHASE-HANDOFF:3 -->
+### ↳ Phase 3 Handoff — Sections 5–6 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 557 tests passing · build clean · branch: render-package-handoff-lifecycle
+**Build check:** `npm run build`
+**Test directory:** tests/15_render-package-handoff-lifecycle/
+
+**Decisions carried forward:**
+- `src/approvals/index.ts` / `src/approvals/approval-workflow-service.ts`: `render_package` is a complete approval stage, `render_package_preparation` is unlocked by current research/script/storyboard approvals, and `render_preparation` additionally requires the current package approval; package approval metadata is accepted only through the injected readiness-aware package boundary.
+- `src/render/index.ts`: preflight exposes the exact approved `RenderPackageExecutionInput`, previews, package warnings, and structured package/member/upstream/approval diagnostics; every attempt may carry immutable package/version/hash/approval/settings/member-validation evidence.
+- `src/render/storyboard-renderer-service.ts`: package-aware preflight agrees with the canonical timeline and five tool/disk checks; Start render re-resolves execution input immediately before invoking HyperFrames, uses the frozen entrypoint/settings under the package root, and never reaches the legacy composition writer.
+- Missing package boundaries are an explicit compatibility state: preflight/start return actionable `missing-render-package` rather than inferring a synthetic package or falling back to storyboard-driven composition generation.
+
+**Patterns established:**
+- Keep approval, readiness, execution-input, command, inspection, promotion, registration, and attempt-storage effects injected; carry exact identities across boundaries and revalidate at the last safe seam before execution.
+- Treat immutable package source as read-only across retries; isolate only attempt outputs/logs, preserve the last successful promoted output after a failed retry, and source captions/warnings from the approved package.
+
+**Approved contract sketches used by later phases:**
+- `ApprovalStage`, `UnlockTarget`, `RenderPackageApprovalMetadataReader`, and approval read/invalidation results exported through `src/index.ts` are the Phase 4 lifecycle and command surfaces.
+- `RendererPackageReadinessReader`, `RendererPackageApprovalReader`, `RendererApprovedExecutionInputReader`, `RenderPackagePreflightSummary`, and `RenderAttemptPackageMetadata` in `src/render/index.ts` and `src/render/storyboard-renderer-service.ts` fix the representative-lifecycle execution boundary.
+- `tests/15_render-package-handoff-lifecycle/render-package-approval-*.test.ts` and `renderer-package-*.test.ts` fix current/missing/stale/invalidated/superseded approval behavior, precise preflight diagnostics, frozen command construction, last-seam mutation blocking, and retry evidence.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 7–8 — Scriptable Integration and Representative Lifecycle; Verification and Integration Closure
+**Focused checks for next phase:**
+- `npm test -- tests/05_agent-skill-handoff tests/07_approval-workflow tests/10_storyboard-renderer-output tests/14_structured-visual-asset-materialization tests/15_render-package-handoff-lifecycle` — verifies the complete package/handoff/approval/visual/renderer identity boundary before adding command reachability and representative lifecycle coverage.
+- `npm run build` — verifies root exports and injected lifecycle contracts remain type-safe.
+**Integration closure status:** Project index: 3 Open, 1 In progress, 1 Deferred, 11 Closed; change-local: 4 Open, 1 In progress. PIL-11/ICL-1 remains In progress until the Phase 4 representative end-to-end lifecycle closes its required proof. PIL-14/ICL-2 (producer skill/manual guidance), PIL-15/ICL-3 (production startup adapters/setup ownership), PIL-16/ICL-4 (operator workflow ownership), and ICL-5 (scriptable render-package command reachability) remain Open; PIL-6 remains Deferred to `wire-agent-handoff-local-shell`.
+**Resume:** Clear context → `/opsx:apply render-package-handoff-lifecycle`
+<!-- END-PHASE-HANDOFF:3 -->
 
 ## 7. Scriptable Integration and Representative Lifecycle
 

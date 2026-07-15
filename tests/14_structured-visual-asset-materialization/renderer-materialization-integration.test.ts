@@ -1,4 +1,4 @@
-/** Verifies real materialization readiness is the renderer's visual authority. */
+/** Verifies materialization readiness is frozen behind the renderer package boundary. */
 import { describe, expect, it } from "vitest";
 
 import {
@@ -15,9 +15,6 @@ import type {
 } from "../../src/index.js";
 import {
   createFakeRenderMaterializationReader,
-  createFakeRenderStoryboardReader,
-  createReadRenderStoryboardResultFixture,
-  createRenderStoryboardScenesFixture,
   createStoryboardRendererDependenciesFixture,
   renderFixtureNow,
   renderFixtureProjectId,
@@ -140,7 +137,7 @@ describe("renderer materialization integration", () => {
     {
       label: "legacy prose without a materialization ledger",
       readiness: deriveReadiness({ missingMaterialization: true }),
-      expectedCode: "missing-visual-materialization"
+      expectedCode: "missing-render-package"
     },
     {
       label: "a remote URL without frozen media",
@@ -159,7 +156,7 @@ describe("renderer materialization integration", () => {
           fulfilledEntries()[1]
         ]
       }),
-      expectedCode: "invalid-visual-materialization"
+      expectedCode: "missing-render-package"
     },
     {
       label: "an unresolved footage placeholder",
@@ -179,17 +176,23 @@ describe("renderer materialization integration", () => {
           }
         ]
       }),
-      expectedCode: "invalid-visual-materialization"
+      expectedCode: "missing-render-package"
     }
   ])("blocks $label", async ({ readiness, expectedCode }) => {
-    const remoteOnlyScenes = createRenderStoryboardScenesFixture().map((scene) => ({
-      ...scene,
-      sourceRefs: [{ sourceId: "remote-source", evidenceRef: "https://example.invalid/visual.png" }]
-    }));
+    expect(readiness.status).not.toBe("ready");
     const service = createStoryboardRendererService(
       createStoryboardRendererDependenciesFixture({
-        storyboardReader: createFakeRenderStoryboardReader(createReadRenderStoryboardResultFixture(remoteOnlyScenes)),
-        materializationReader: createFakeRenderMaterializationReader(readiness)
+        packageReadinessReader: {
+          checkReadiness: async () => ({
+            status: "blocked",
+            issues: [{
+              code: "package-not-ready",
+              message: `Visual materialization cannot be frozen: ${readiness.status}`,
+              recovery: "regenerate-render-package"
+            }],
+            warnings: []
+          })
+        }
       })
     );
 
@@ -201,7 +204,7 @@ describe("renderer materialization integration", () => {
     );
   });
 
-  it("returns no missing-media blockers for complete current fulfillment", async () => {
+  it("returns no missing-media blockers after complete fulfillment is frozen into a package", async () => {
     const readiness = deriveReadiness();
     expect(readiness.status).toBe("ready");
     const service = createStoryboardRendererService(
@@ -213,10 +216,10 @@ describe("renderer materialization integration", () => {
     const preflight = await service.readPreflight({ projectId: renderFixtureProjectId });
 
     expect(preflight.status).toBe("ready");
-    expect(preflight.requiredAssetIds).toEqual(["asset-bus-1"]);
+    expect(preflight.requiredAssetIds).toEqual([]);
     expect(preflight.blockingIssues.map((issue) => issue.code)).not.toEqual(
       expect.arrayContaining(["missing-media-reference", "missing-asset", "invalid-asset-reference"])
     );
-    expect(preflight.materialization?.entries).toHaveLength(2);
+    expect(preflight.renderPackage).toEqual(expect.objectContaining({ packageId: "render-package-main" }));
   });
 });

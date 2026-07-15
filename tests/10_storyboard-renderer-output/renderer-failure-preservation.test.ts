@@ -9,40 +9,27 @@ import { createStoryboardRendererService } from "../../src/render/storyboard-ren
 import { createStoryboardRendererDependenciesFixture, renderFixtureProjectId } from "./fixtures/render-fixtures.js";
 
 describe("renderer failure preservation", () => {
-  it("records composition generation failures as failed attempts with preserved logs", async () => {
+  it("never calls the legacy composition writer for package-backed renders", async () => {
+    let compositionWrites = 0;
     const service = createStoryboardRendererService(
       createStoryboardRendererDependenciesFixture({
         compositionWorkspace: {
           async writeCompositionWorkspace() {
-            throw new Error("composition template write failed");
+            compositionWrites += 1;
+            throw new Error("legacy composition writer must be unreachable");
           }
         }
       })
     );
 
     const started = await service.startRender({ projectId: renderFixtureProjectId });
-    const status = await service.readStatus({ projectId: renderFixtureProjectId });
-    const logs = await service.readLogs({ projectId: renderFixtureProjectId });
-
     expect(started).toEqual(
       expect.objectContaining({
         status: "started",
-        attempt: expect.objectContaining({ status: "failed", stage: "composition" })
+        attempt: expect.objectContaining({ status: "succeeded", stage: "promotion" })
       })
     );
-    expect(status).toEqual(
-      expect.objectContaining({
-        status: "failed",
-        blockingIssues: [expect.objectContaining({ code: "composition-failed" })],
-        outputs: []
-      })
-    );
-    expect(logs).toEqual(
-      expect.objectContaining({
-        status: "available",
-        entries: [expect.objectContaining({ stage: "composition", level: "error", message: "composition template write failed" })]
-      })
-    );
+    expect(compositionWrites).toBe(0);
   });
 
   it("preserves the previous successful output and failed retry logs when HyperFrames render fails", async () => {

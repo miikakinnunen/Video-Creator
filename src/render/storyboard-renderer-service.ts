@@ -5,6 +5,12 @@
  * details to callers.
  */
 import type { WorkspaceService } from "../workspace/workspace-service.js";
+import type { ReadApprovalResult } from "../approvals/approval-workflow-service.js";
+import type {
+  RenderPackageIssue,
+  RenderPackageReadinessResult,
+  ResolveRenderPackageExecutionInputResult
+} from "../render-package/index.js";
 import type {
   VisualMaterializationIssue,
   VisualMaterializationReadinessResult
@@ -59,6 +65,21 @@ export interface RenderStoryboardReader {
 export interface RenderProductionTimelineReader {
   /** Reads the canonical clock without exposing timeline persistence layout. */
   readTimeline(input: RenderProjectInput): Promise<ProductionTimelineReadinessResult>;
+}
+
+/** Boundary that revalidates the active package and current member/upstream identities. */
+export interface RendererPackageReadinessReader {
+  checkReadiness(input: RenderProjectInput): Promise<RenderPackageReadinessResult>;
+}
+
+/** Boundary that reads the workflow approval bound to the active package identity. */
+export interface RendererPackageApprovalReader {
+  readApproval(input: RenderProjectInput & { readonly stage: "render_package" }): Promise<ReadApprovalResult>;
+}
+
+/** Boundary that resolves the exact frozen, approved input executable by HyperFrames. */
+export interface RendererApprovedExecutionInputReader {
+  resolveExecutionInput(input: RenderProjectInput): Promise<ResolveRenderPackageExecutionInputResult>;
 }
 
 /** Boundary that reads storyboard approval state for render freshness checks. */
@@ -270,6 +291,12 @@ export interface StoryboardRendererServiceDependencies {
   readonly storyboardReader: RenderStoryboardReader;
   /** Canonical production timeline used as renderer clock and freshness authority. */
   readonly timelineReader: RenderProductionTimelineReader;
+  /** Active package readiness boundary used by package-aware preflight. */
+  readonly packageReadinessReader?: RendererPackageReadinessReader;
+  /** Package approval workflow boundary used by package-aware preflight. */
+  readonly packageApprovalReader?: RendererPackageApprovalReader;
+  /** Exact approved execution-input boundary used by preflight and render start. */
+  readonly executionInputReader?: RendererApprovedExecutionInputReader;
   /** Approval boundary used to require current storyboard approval before rendering. */
   readonly approvalReader: RenderStoryboardApprovalReader;
   /** Structured visual authority used for preflight and composition planning. */
@@ -382,57 +409,10 @@ export function createStoryboardRendererService(
       return planComposition(dependencies, input);
     },
     async readPreflight(input) {
-      const timeline = await validateTimeline(dependencies, input);
-      const approval = await dependencies.approvalReader.readStoryboardApproval(input);
-      const materialization = await dependencies.materializationReader.readReadiness(input);
-      const requiredAssetIds = materializedAssetIds(materialization);
-      const assetUsage =
-        timeline.status === "valid" && materialization.status === "ready" && requiredAssetIds.length > 0
-          ? await dependencies.assetUsageReader.checkUsage({
-              ...input,
-              requiredAssetIds
-            })
-          : undefined;
-      const assetWarnings = await dependencies.assetWarningReader.readWarnings(input);
-      const toolResults = await Promise.all([
-        dependencies.hyperframes.check(input),
-        dependencies.browser.check(input),
-        dependencies.ffmpeg.check(input),
-        dependencies.ffprobe.check(input),
-        dependencies.disk.check(input)
-      ]);
-      const blockingIssues = [
-        ...(timeline.status === "invalid" ? timeline.issues : []),
-        ...(approval.status === "current" ? [] : [approvalToIssue(approval)]),
-        ...materialization.issues.map((issue) => materializationIssueToRenderIssue(issue, materialization.status)),
-        ...(timeline.status === "valid" && assetUsage?.status === "checked"
-          ? assetUsage.result.blockingIssues.map((issue) => ({
-              code: "missing-asset" as const,
-              severity: "blocking" as const,
-              sceneId: sceneIdForAsset(materialization, issue.assetId),
-              assetId: issue.assetId,
-              message: issue.message
-            }))
-          : []),
-        ...toolResults.flatMap((result) => (result.status === "unavailable" ? [result.issue] : []))
-      ];
-      return {
-        status: blockingIssues.length === 0 ? "ready" : "blocked",
-        ...(timeline.status === "valid" ? { timeline: timeline.summary } : {}),
-        requiredAssetIds: timeline.status === "valid" && materialization.status === "ready" ? requiredAssetIds : [],
-        ...(materialization.status === "ready" ? { materialization: materializationSummary(materialization) } : {}),
-        subtitleArtifactRefs:
-          timeline.status === "valid"
-            ? [timeline.timeline.inputs.captions.srtArtifactRef, timeline.timeline.inputs.captions.vttArtifactRef]
-            : [],
-        blockingIssues,
-        warnings: [
-          ...materialization.warnings.map(materializationWarningToRenderIssue),
-          ...(assetUsage?.status === "checked" ? assetUsage.result.warnings.map(assetWarningToRenderIssue) : []),
-          ...(assetWarnings.status === "read" ? assetWarnings.warnings.map(assetWarningToRenderIssue) : [])
-        ],
-        tools: toolResults.map((result) => result.availability)
-      };
+      if (hasPackagePreflightDependencies(dependencies)) {
+        return readPackagePreflight(dependencies, input);
+      }
+      return readMissingPackagePreflight(dependencies, input);
     },
     async startRender(input) {
       const preflight = await this.readPreflight(input);
@@ -443,185 +423,25 @@ export function createStoryboardRendererService(
           warnings: preflight.warnings
         };
       }
-
-      const attempt: RenderAttemptSummary = {
-        attemptId: dependencies.createId(),
-        status: "preparing",
-        stage: "preflight",
-        startedAt: dependencies.now()
-      };
-      const workspace = await dependencies.attemptWorkspace.createAttemptWorkspace({
-        projectId: input.projectId,
-        attemptId: attempt.attemptId
-      });
-      latestAttempts.set(input.projectId, attempt);
-      latestBlockingIssues.delete(input.projectId);
-      latestWarnings.set(input.projectId, preflight.warnings);
-      await dependencies.workspace.updateStageStatus?.({
-        projectId: input.projectId,
-        stageId: renderStageId,
-        status: "in-progress"
-      });
-      const composition = await planComposition(dependencies, input);
-      if (composition.status === "blocked") {
-        const blockedAttempt: RenderAttemptSummary = {
-          ...attempt,
-          status: "blocked",
-          completedAt: dependencies.now()
-        };
-        latestAttempts.set(input.projectId, blockedAttempt);
-        return {
-          status: "blocked",
-          issues: composition.issues,
-          warnings: preflight.warnings
-        };
-      }
-      const logEntries: RenderLogEntry[] = [];
-      let written: RenderCompositionWorkspaceWriteResult;
-      try {
-        written = await dependencies.compositionWorkspace.writeCompositionWorkspace({
-          projectId: input.projectId,
-          attemptId: attempt.attemptId,
-          workspace,
-          plan: composition.plan
-        });
-      } catch (error) {
-        return failStartedAttempt({
-          projectId: input.projectId,
-          attempt,
-          failedStage: "composition",
-          issue: {
-            code: "composition-failed",
-            severity: "blocking",
-            message: errorMessage(error)
-          },
-          logEntries,
+      if (hasPackagePreflightDependencies(dependencies) && preflight.renderPackage !== undefined) {
+        return startApprovedPackageRender({
+          dependencies,
+          input,
+          preflight: { ...preflight, renderPackage: preflight.renderPackage },
           latestAttempts,
           latestLogs,
+          latestOutputs,
           latestBlockingIssues,
-          warnings: preflight.warnings,
-          now: dependencies.now
+          latestWarnings
         });
       }
-      logEntries.push({
-        timestamp: dependencies.now(),
-        stage: "composition",
-        level: "info",
-        message: `Wrote HyperFrames workspace with ${written.files.length} files.`
-      });
-
-      const renderingAttempt: RenderAttemptSummary = {
-        ...attempt,
-        status: "rendering",
-        stage: "hyperframes"
-      };
-      latestAttempts.set(input.projectId, renderingAttempt);
-      const execution = await dependencies.commandExecutor.run({
-        command: "hyperframes",
-        args: ["render", "--output", workspace.temporaryVideoPath],
-        cwd: workspace.compositionDirectory
-      });
-      appendCommandLogs(logEntries, dependencies.now(), execution);
-      if (execution.exitCode !== 0) {
-        return failStartedAttempt({
-          projectId: input.projectId,
-          attempt: renderingAttempt,
-          failedStage: "hyperframes",
-          issue: {
-            code: "hyperframes-render-failed",
-            severity: "blocking",
-            message: execution.stderr || execution.stdout || `HyperFrames render exited with code ${execution.exitCode}.`
-          },
-          logEntries,
-          latestAttempts,
-          latestLogs,
-          latestBlockingIssues,
-          warnings: preflight.warnings,
-          now: dependencies.now
-        });
-      }
-
-      const ffmpegAttempt: RenderAttemptSummary = {
-        ...renderingAttempt,
-        stage: "ffmpeg"
-      };
-      latestAttempts.set(input.projectId, ffmpegAttempt);
-      const inspection = await dependencies.outputInspector.inspect({
-        projectId: input.projectId,
-        attemptId: attempt.attemptId,
-        temporaryVideoPath: workspace.temporaryVideoPath
-      });
-      if (inspection.status === "passed") {
-        logEntries.push({
-          timestamp: dependencies.now(),
-          stage: "ffmpeg",
-          level: "info",
-          message: `Temporary output passed integrity checks (${inspection.sizeBytes} bytes${
-            inspection.durationSeconds === undefined ? "" : `, ${inspection.durationSeconds}s`
-          }).`
-        });
-      }
-      if (inspection.status === "failed" || inspection.sizeBytes <= 0) {
-        return failStartedAttempt({
-          projectId: input.projectId,
-          attempt: ffmpegAttempt,
-          failedStage: "ffmpeg",
-          issue:
-            inspection.status === "failed"
-              ? (inspection.issues[0] ?? {
-                  code: "output-integrity-failed",
-                  severity: "blocking",
-                  message: "Temporary output failed integrity checks."
-                })
-              : {
-                  code: "output-integrity-failed",
-                  severity: "blocking",
-                  message: "Temporary output was empty after render."
-                },
-          logEntries,
-          latestAttempts,
-          latestLogs,
-          latestBlockingIssues,
-          warnings: preflight.warnings,
-          now: dependencies.now
-        });
-      }
-      const completedAt = dependencies.now();
-      const output =
-        inspection.status === "passed" && inspection.sizeBytes > 0
-          ? await dependencies.outputPromoter.promote({
-              projectId: input.projectId,
-              attemptId: attempt.attemptId,
-              workspace,
-              completedAt,
-              subtitleArtifactRefs: preflight.subtitleArtifactRefs
-            })
-          : undefined;
-      const finalAttempt: RenderAttemptSummary =
-        output === undefined
-          ? ffmpegAttempt
-          : {
-              ...ffmpegAttempt,
-              status: "succeeded",
-              stage: "promotion",
-              completedAt
-            };
-      latestAttempts.set(input.projectId, finalAttempt);
-      latestBlockingIssues.delete(input.projectId);
-      if (output !== undefined) {
-        await registerSuccessfulOutputArtifacts(dependencies, input.projectId, output);
-        await dependencies.workspace.updateStageStatus?.({
-          projectId: input.projectId,
-          stageId: renderStageId,
-          status: "completed"
-        });
-        latestOutputs.set(input.projectId, [output]);
-      }
-      latestLogs.set(input.projectId, { attemptId: attempt.attemptId, entries: logEntries });
-
       return {
-        status: "started",
-        attempt: finalAttempt,
+        status: "blocked",
+        issues: [{
+          code: "missing-render-package",
+          severity: "blocking",
+          message: "The approved render-package execution boundary is unavailable."
+        }],
         warnings: preflight.warnings
       };
     },
@@ -671,6 +491,413 @@ export function createStoryboardRendererService(
       };
     }
   };
+}
+
+async function readMissingPackagePreflight(
+  dependencies: StoryboardRendererServiceDependencies,
+  input: RenderProjectInput
+): Promise<RenderPreflightResult> {
+  const [timeline, ...toolResults] = await Promise.all([
+    dependencies.timelineReader.readTimeline(input),
+    dependencies.hyperframes.check(input),
+    dependencies.browser.check(input),
+    dependencies.ffmpeg.check(input),
+    dependencies.ffprobe.check(input),
+    dependencies.disk.check(input)
+  ]);
+  const blockingIssues: RenderIssue[] = [{
+    code: "missing-render-package",
+    severity: "blocking",
+    message: "A current approved render package is required. Import and approve a video-render-package.v1 before rendering."
+  },
+  ...(timeline.status === "ready"
+    ? []
+    : timeline.issues.map((issue) => productionTimelineIssueToRenderIssue(issue, timeline))),
+  ...toolResults.flatMap((result) => (result.status === "unavailable" ? [result.issue] : []))];
+  return {
+    status: "blocked",
+    ...(timeline.status === "ready" ? { timeline: timelineSummary(timeline) } : {}),
+    requiredAssetIds: [],
+    subtitleArtifactRefs: [],
+    blockingIssues,
+    warnings: [],
+    tools: toolResults.map((result) => result.availability)
+  };
+}
+
+type PackageAwareRendererDependencies = StoryboardRendererServiceDependencies & {
+  readonly packageReadinessReader: RendererPackageReadinessReader;
+  readonly packageApprovalReader: RendererPackageApprovalReader;
+  readonly executionInputReader: RendererApprovedExecutionInputReader;
+};
+
+function hasPackagePreflightDependencies(
+  dependencies: StoryboardRendererServiceDependencies
+): dependencies is PackageAwareRendererDependencies {
+  return dependencies.packageReadinessReader !== undefined &&
+    dependencies.packageApprovalReader !== undefined &&
+    dependencies.executionInputReader !== undefined;
+}
+
+async function readPackagePreflight(
+  dependencies: PackageAwareRendererDependencies,
+  input: RenderProjectInput
+): Promise<RenderPreflightResult> {
+  const [readiness, approval, execution, timeline, ...toolResults] = await Promise.all([
+    dependencies.packageReadinessReader.checkReadiness(input),
+    dependencies.packageApprovalReader.readApproval({ ...input, stage: "render_package" }),
+    dependencies.executionInputReader.resolveExecutionInput(input),
+    dependencies.timelineReader.readTimeline(input),
+    dependencies.hyperframes.check(input),
+    dependencies.browser.check(input),
+    dependencies.ffmpeg.check(input),
+    dependencies.ffprobe.check(input),
+    dependencies.disk.check(input)
+  ]);
+  const blockingIssues: RenderIssue[] = [
+    ...(timeline.status === "ready"
+      ? []
+      : timeline.issues.map((issue) => productionTimelineIssueToRenderIssue(issue, timeline))),
+    ...(timeline.status === "ready" && execution.status === "ready" && !timelineIdentityMatches(execution.input.timelineIdentity, timeline)
+      ? [{
+          code: "stale-render-package-upstream" as const,
+          severity: "blocking" as const,
+          message: "The render package is bound to a different production timeline identity.",
+          upstream: "productionTimeline",
+          expectedIdentity: renderTimelineIdentity(
+            execution.input.timelineIdentity.artifactId,
+            execution.input.timelineIdentity.artifactVersion,
+            execution.input.timelineIdentity.artifactHash
+          ),
+          actualIdentity: renderTimelineIdentity(
+            execution.input.timelineIdentity.artifactId,
+            timeline.timeline.version?.version ?? 0,
+            timeline.timeline.version?.hash ?? ""
+          )
+        }]
+      : []),
+    ...(readiness.status === "ready"
+      ? []
+      : readiness.issues.map((issue) => packageIssueToRenderIssue(issue, readiness.status))),
+    ...(approval.status === "current" ? [] : [packageApprovalToIssue(approval)]),
+    ...(readiness.status === "ready" && approval.status === "current" && execution.status === "blocked"
+      ? execution.issues.map((issue) => packageIssueToRenderIssue(issue, "blocked"))
+      : []),
+    ...toolResults.flatMap((result) => (result.status === "unavailable" ? [result.issue] : []))
+  ];
+  const packageReady = readiness.status === "ready" && approval.status === "current" && execution.status === "ready";
+  return {
+    status: blockingIssues.length === 0 && packageReady && timeline.status === "ready" ? "ready" : "blocked",
+    ...(timeline.status === "ready" ? { timeline: timelineSummary(timeline) } : {}),
+    ...(packageReady
+      ? {
+          renderPackage: {
+            ...execution.input,
+            previews: readiness.manifest.previews,
+            packageWarnings: readiness.warnings
+          }
+        }
+      : {}),
+    requiredAssetIds: [],
+    subtitleArtifactRefs: readiness.status === "ready"
+      ? readiness.manifest.captions.map((track) => track.path)
+      : [],
+    blockingIssues,
+    warnings: readiness.warnings.map((warning) => ({
+      code: "rights-warning" as const,
+      severity: "warning" as const,
+      message: warning.message,
+      ...(warning.memberPath === undefined ? {} : { memberPath: warning.memberPath }),
+      ...(warning.assetId === undefined ? {} : { assetId: warning.assetId })
+    })),
+    tools: toolResults.map((result) => result.availability)
+  };
+}
+
+function timelineIdentityMatches(
+  expected: { readonly artifactVersion: number; readonly artifactHash: string },
+  current: Extract<ProductionTimelineReadinessResult, { readonly status: "ready" }>
+): boolean {
+  return expected.artifactVersion === (current.timeline.version?.version ?? 0) &&
+    expected.artifactHash === (current.timeline.version?.hash ?? "");
+}
+
+function renderTimelineIdentity(artifactId: string, version: number, hash: string): string {
+  return `${artifactId}:${version}:${hash}`;
+}
+
+function timelineSummary(readiness: Extract<ProductionTimelineReadinessResult, { readonly status: "ready" }>) {
+  return {
+    artifactRef: readiness.artifactRef,
+    version: readiness.timeline.version?.version ?? 0,
+    hash: readiness.timeline.version?.hash ?? "",
+    sceneCount: readiness.summary.sceneCount,
+    scriptSectionCount: readiness.summary.scriptSectionCount,
+    narrationSegmentCount: readiness.summary.narrationSegmentCount,
+    audioArtifactCount: readiness.summary.audioArtifactCount,
+    captionCueCount: readiness.summary.captionCueCount,
+    spokenDurationSeconds: readiness.summary.spokenDurationSeconds,
+    nonSpeechDurationSeconds: readiness.summary.nonSpeechDurationSeconds,
+    durationSeconds: readiness.summary.totalDurationSeconds,
+    toleranceSeconds: readiness.summary.toleranceSeconds,
+    requiredAssetIds: []
+  };
+}
+
+function packageIssueToRenderIssue(
+  issue: RenderPackageIssue,
+  readiness: "stale" | "blocked"
+): RenderIssue {
+  const code = issue.code === "missing-member"
+    ? "missing-render-package-member"
+    : issue.code === "changed-member-size" || issue.code === "changed-member-hash"
+      ? "changed-render-package-member"
+      : issue.code === "unsafe-member-path" || issue.code === "undeclared-package-file" || issue.code === "external-render-reference"
+        ? "unsafe-render-package-member"
+        : issue.code === "missing-upstream-input" || issue.code === "stale-upstream-input"
+          ? "stale-render-package-upstream"
+          : issue.code === "package-not-ready"
+            ? "missing-render-package"
+            : readiness === "stale"
+              ? "stale-render-package"
+              : "invalid-render-package";
+  return {
+    code,
+    severity: "blocking",
+    message: issue.message,
+    ...(issue.field === undefined ? {} : { field: issue.field }),
+    ...(issue.memberPath === undefined ? {} : { memberPath: issue.memberPath }),
+    ...(issue.upstream === undefined ? {} : { upstream: issue.upstream }),
+    ...(issue.expectedIdentity === undefined ? {} : { expectedIdentity: issue.expectedIdentity }),
+    ...(issue.actualIdentity === undefined ? {} : { actualIdentity: issue.actualIdentity })
+  };
+}
+
+function packageApprovalToIssue(approval: Exclude<ReadApprovalResult, { readonly status: "current" }>): RenderIssue {
+  const status = approval.status === "stale" || approval.status === "invalidated" || approval.status === "superseded"
+    ? approval.status
+    : "missing";
+  return {
+    code: status === "stale"
+      ? "stale-render-package-approval"
+      : status === "invalidated"
+        ? "invalidated-render-package-approval"
+        : status === "superseded"
+          ? "superseded-render-package-approval"
+          : "missing-render-package-approval",
+    severity: "blocking",
+    message: `Current render-package approval is ${status} before render preparation.`
+  };
+}
+
+async function startApprovedPackageRender(context: {
+  readonly dependencies: PackageAwareRendererDependencies;
+  readonly input: RenderProjectInput;
+  readonly preflight: RenderPreflightResult & { readonly renderPackage: NonNullable<RenderPreflightResult["renderPackage"]> };
+  readonly latestAttempts: Map<string, RenderAttemptSummary>;
+  readonly latestLogs: Map<string, { readonly attemptId: string; readonly entries: RenderLogEntry[] }>;
+  readonly latestOutputs: Map<string, readonly RenderOutputSummary[]>;
+  readonly latestBlockingIssues: Map<string, readonly RenderIssue[]>;
+  readonly latestWarnings: Map<string, readonly RenderIssue[]>;
+}): Promise<StartRenderResult> {
+  const { dependencies, input, preflight } = context;
+  const packageEvidence = {
+    packageId: preflight.renderPackage.packageId,
+    packageVersion: preflight.renderPackage.packageVersion,
+    packageHash: preflight.renderPackage.packageHash,
+    approvalId: preflight.renderPackage.approvalId,
+    entrypoint: preflight.renderPackage.entrypoint,
+    renderSettings: preflight.renderPackage.renderSettings,
+    memberValidation: {
+      status: "valid" as const,
+      members: preflight.renderPackage.members
+    }
+  };
+  const attempt: RenderAttemptSummary = {
+    attemptId: dependencies.createId(),
+    status: "preparing",
+    stage: "preflight",
+    startedAt: dependencies.now(),
+    renderPackage: packageEvidence
+  };
+  const workspace = await dependencies.attemptWorkspace.createAttemptWorkspace({
+    projectId: input.projectId,
+    attemptId: attempt.attemptId
+  });
+  context.latestAttempts.set(input.projectId, attempt);
+  context.latestBlockingIssues.delete(input.projectId);
+  context.latestWarnings.set(input.projectId, preflight.warnings);
+  await dependencies.workspace.updateStageStatus?.({
+    projectId: input.projectId,
+    stageId: renderStageId,
+    status: "in-progress"
+  });
+
+  const revalidated = await dependencies.executionInputReader.resolveExecutionInput(input);
+  if (revalidated.status === "blocked") {
+    const issues = revalidated.issues.map((issue) => packageIssueToRenderIssue(issue, "blocked"));
+    const blockedAttempt: RenderAttemptSummary = {
+      ...attempt,
+      status: "blocked",
+      completedAt: dependencies.now()
+    };
+    context.latestAttempts.set(input.projectId, blockedAttempt);
+    context.latestBlockingIssues.set(input.projectId, issues);
+    context.latestLogs.set(input.projectId, { attemptId: attempt.attemptId, entries: [] });
+    return { status: "blocked", issues, warnings: preflight.warnings };
+  }
+  if (!sameExecutionIdentity(preflight.renderPackage, revalidated.input)) {
+    const issues: readonly RenderIssue[] = [{
+      code: "stale-render-package",
+      severity: "blocking",
+      message: "The approved render-package identity changed between preflight and command invocation.",
+      expectedIdentity: packageExecutionIdentity(preflight.renderPackage),
+      actualIdentity: packageExecutionIdentity(revalidated.input)
+    }];
+    const blockedAttempt: RenderAttemptSummary = {
+      ...attempt,
+      status: "blocked",
+      completedAt: dependencies.now()
+    };
+    context.latestAttempts.set(input.projectId, blockedAttempt);
+    context.latestBlockingIssues.set(input.projectId, issues);
+    context.latestLogs.set(input.projectId, { attemptId: attempt.attemptId, entries: [] });
+    return { status: "blocked", issues, warnings: preflight.warnings };
+  }
+
+  const renderingAttempt: RenderAttemptSummary = {
+    ...attempt,
+    status: "rendering",
+    stage: "hyperframes"
+  };
+  context.latestAttempts.set(input.projectId, renderingAttempt);
+  const logEntries: RenderLogEntry[] = [];
+  const settings = revalidated.input.renderSettings;
+  const execution = await dependencies.commandExecutor.run({
+    command: "hyperframes",
+    args: [
+      "render",
+      revalidated.input.entrypoint,
+      "--output",
+      workspace.temporaryVideoPath,
+      "--width",
+      String(settings.width),
+      "--height",
+      String(settings.height),
+      "--fps",
+      String(settings.fps),
+      "--duration-ms",
+      String(settings.durationMs)
+    ],
+    cwd: revalidated.input.packageRoot
+  });
+  appendCommandLogs(logEntries, dependencies.now(), execution);
+  if (execution.exitCode !== 0) {
+    return failStartedAttempt({
+      projectId: input.projectId,
+      attempt: renderingAttempt,
+      failedStage: "hyperframes",
+      issue: {
+        code: "hyperframes-render-failed",
+        severity: "blocking",
+        message: execution.stderr || execution.stdout || `HyperFrames render exited with code ${execution.exitCode}.`
+      },
+      logEntries,
+      latestAttempts: context.latestAttempts,
+      latestLogs: context.latestLogs,
+      latestBlockingIssues: context.latestBlockingIssues,
+      warnings: preflight.warnings,
+      now: dependencies.now
+    });
+  }
+
+  const ffmpegAttempt: RenderAttemptSummary = { ...renderingAttempt, stage: "ffmpeg" };
+  context.latestAttempts.set(input.projectId, ffmpegAttempt);
+  const inspection = await dependencies.outputInspector.inspect({
+    projectId: input.projectId,
+    attemptId: attempt.attemptId,
+    temporaryVideoPath: workspace.temporaryVideoPath
+  });
+  if (inspection.status === "passed") {
+    logEntries.push({
+      timestamp: dependencies.now(),
+      stage: "ffmpeg",
+      level: "info",
+      message: `Temporary output passed integrity checks (${inspection.sizeBytes} bytes${
+        inspection.durationSeconds === undefined ? "" : `, ${inspection.durationSeconds}s`
+      }).`
+    });
+  }
+  if (inspection.status === "failed" || inspection.sizeBytes <= 0) {
+    return failStartedAttempt({
+      projectId: input.projectId,
+      attempt: ffmpegAttempt,
+      failedStage: "ffmpeg",
+      issue: inspection.status === "failed"
+        ? (inspection.issues[0] ?? {
+            code: "output-integrity-failed",
+            severity: "blocking",
+            message: "Temporary output failed integrity checks."
+          })
+        : {
+            code: "output-integrity-failed",
+            severity: "blocking",
+            message: "Temporary output was empty after render."
+          },
+      logEntries,
+      latestAttempts: context.latestAttempts,
+      latestLogs: context.latestLogs,
+      latestBlockingIssues: context.latestBlockingIssues,
+      warnings: preflight.warnings,
+      now: dependencies.now
+    });
+  }
+
+  const completedAt = dependencies.now();
+  const output = await dependencies.outputPromoter.promote({
+    projectId: input.projectId,
+    attemptId: attempt.attemptId,
+    workspace,
+    completedAt,
+    subtitleArtifactRefs: preflight.subtitleArtifactRefs
+  });
+  const finalAttempt: RenderAttemptSummary = {
+    ...ffmpegAttempt,
+    status: "succeeded",
+    stage: "promotion",
+    completedAt
+  };
+  context.latestAttempts.set(input.projectId, finalAttempt);
+  context.latestBlockingIssues.delete(input.projectId);
+  await registerSuccessfulOutputArtifacts(dependencies, input.projectId, output);
+  await dependencies.workspace.updateStageStatus?.({
+    projectId: input.projectId,
+    stageId: renderStageId,
+    status: "completed"
+  });
+  context.latestOutputs.set(input.projectId, [output]);
+  context.latestLogs.set(input.projectId, { attemptId: attempt.attemptId, entries: logEntries });
+  return { status: "started", attempt: finalAttempt, warnings: preflight.warnings };
+}
+
+function sameExecutionIdentity(
+  expected: NonNullable<RenderPreflightResult["renderPackage"]>,
+  actual: Extract<ResolveRenderPackageExecutionInputResult, { readonly status: "ready" }>["input"]
+): boolean {
+  return expected.packageId === actual.packageId &&
+    expected.packageVersion === actual.packageVersion &&
+    expected.packageHash === actual.packageHash &&
+    expected.approvalId === actual.approvalId &&
+    expected.entrypoint === actual.entrypoint;
+}
+
+function packageExecutionIdentity(input: {
+  readonly packageId: string;
+  readonly packageVersion: number;
+  readonly packageHash: string;
+  readonly approvalId: string;
+}): string {
+  return `${input.packageId}:${input.packageVersion}:${input.packageHash}:${input.approvalId}`;
 }
 
 function materializedAssetIds(readiness: VisualMaterializationReadinessResult): string[] {

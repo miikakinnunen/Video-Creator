@@ -5,7 +5,7 @@
  */
 
 /** Approval stages that bind human decisions to current workflow artifacts. */
-export const approvalStages = ["research_brief", "script", "storyboard"] as const;
+export const approvalStages = ["research_brief", "script", "storyboard", "render_package"] as const;
 
 /** Read states returned when callers inspect approval freshness. */
 export const approvalReadStatuses = ["current", "missing", "stale", "invalidated", "superseded"] as const;
@@ -17,6 +17,7 @@ export const unlockTargets = [
   "storyboard_review",
   "narration_generation",
   "subtitle_generation",
+  "render_package_preparation",
   "render_preparation"
 ] as const;
 

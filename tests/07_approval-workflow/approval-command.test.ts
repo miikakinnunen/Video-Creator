@@ -46,7 +46,7 @@ describe("approval command entrypoint", () => {
       stage
     });
 
-    expect(approvalStages).toEqual(["research_brief", "script", "storyboard"]);
+    expect(approvalStages).toEqual(["research_brief", "script", "storyboard", "render_package"]);
     expect(service.capability).toBe("approval-workflow");
     expect(result).toMatchObject({
       ok: true,

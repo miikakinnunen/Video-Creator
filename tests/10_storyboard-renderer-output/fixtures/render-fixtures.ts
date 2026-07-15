@@ -4,6 +4,8 @@
  * production renderer modules remain the source of truth.
  */
 import type { ApprovalRecord } from "../../../src/approvals/index.js";
+import { hashRenderPackageManifest } from "../../../src/render-package/render-package-hashing.js";
+import { renderPackageArtifactId, type RenderPackageManifest } from "../../../src/render-package/index.js";
 import type { ArtifactApprovalMetadata, StoryboardScene } from "../../../src/artifacts/index.js";
 import type { AssetWarning, UsageCheckResult } from "../../../src/assets/index.js";
 import type { VisualMaterializationReadinessResult } from "../../../src/visual-materialization/index.js";
@@ -37,6 +39,7 @@ import type {
   RenderVisualMaterializationReader,
   StoryboardRendererServiceDependencies
 } from "../../../src/render/storyboard-renderer-service.js";
+import { createValidRenderPackageManifestFixture } from "../../15_render-package-handoff-lifecycle/fixtures/render-package-fixtures.js";
 
 /** Stable timestamp used by renderer fixtures for deterministic assertions. */
 export const renderFixtureNow = "2026-07-01T10:00:00.000Z";
@@ -59,6 +62,44 @@ export const renderStoryboardApprovalFixture: ApprovalRecord = {
   approver: "editor",
   approvedAt: renderFixtureNow
 };
+
+/** Ready package manifest aligned to the canonical renderer timeline fixture. */
+export function createRendererPackageManifestFixture(): RenderPackageManifest {
+  const fixture = createValidRenderPackageManifestFixture() as unknown as RenderPackageManifest;
+  const value = {
+    ...fixture,
+    projectId: renderFixtureProjectId,
+    upstream: {
+      ...fixture.upstream,
+      productionTimeline: {
+        ...fixture.upstream.productionTimeline,
+        artifactVersion: 1,
+        artifactHash: "sha256:timeline-v1",
+        durationMs: 6400
+      }
+    },
+    renderSettings: {
+      ...fixture.renderSettings,
+      durationMs: 6400
+    },
+    warnings: []
+  };
+  return { ...value, packageHash: hashRenderPackageManifest(value) };
+}
+
+/** Current render-package approval aligned to the renderer package fixture. */
+export function createRendererPackageApprovalFixture(): ApprovalRecord {
+  const manifest = createRendererPackageManifestFixture();
+  return {
+    approvalId: "render-package-approval-1",
+    stage: "render_package",
+    artifactId: renderPackageArtifactId,
+    artifactVersion: manifest.packageVersion,
+    artifactHash: manifest.packageHash,
+    approver: "editor",
+    approvedAt: renderFixtureNow
+  };
+}
 
 /** Creates one render-ready storyboard scene fixture. */
 export function createRenderStoryboardSceneFixture(overrides: Partial<StoryboardScene> = {}): StoryboardScene {
@@ -471,12 +512,61 @@ export function createFakeRenderOutputPromoter(): RenderOutputPromoter {
 export function createStoryboardRendererDependenciesFixture(
   overrides: Partial<StoryboardRendererServiceDependencies> = {}
 ): StoryboardRendererServiceDependencies {
+  const packageManifest = createRendererPackageManifestFixture();
+  const packageApproval = createRendererPackageApprovalFixture();
+  const packageMembers = packageManifest.members.map((member) => ({
+    path: member.path,
+    resolvedProjectPath: `/project/${member.path}`,
+    byteSize: member.byteSize,
+    contentHash: member.contentHash
+  }));
   return {
     createId: () => "render-attempt-1",
     now: () => renderFixtureNow,
     workspace: { capability: "project-workspace-manifest" },
     storyboardReader: createFakeRenderStoryboardReader(),
     timelineReader: createFakeRenderProductionTimelineReader(),
+    packageReadinessReader: {
+      async checkReadiness() {
+        return {
+          status: "ready",
+          identity: {
+            projectId: renderFixtureProjectId,
+            packageId: packageManifest.packageId,
+            packageVersion: packageManifest.packageVersion,
+            packageHash: packageManifest.packageHash
+          },
+          manifest: packageManifest,
+          members: packageMembers,
+          warnings: packageManifest.warnings,
+          issues: []
+        };
+      }
+    },
+    packageApprovalReader: {
+      async readApproval() {
+        return { status: "current", approval: packageApproval };
+      }
+    },
+    executionInputReader: {
+      async resolveExecutionInput() {
+        return {
+          status: "ready",
+          input: {
+            projectId: renderFixtureProjectId,
+            packageId: packageManifest.packageId,
+            packageVersion: packageManifest.packageVersion,
+            packageHash: packageManifest.packageHash,
+            packageRoot: packageManifest.packageRoot,
+            entrypoint: packageManifest.renderSettings.entrypoint,
+            renderSettings: packageManifest.renderSettings,
+            members: packageMembers,
+            timelineIdentity: packageManifest.upstream.productionTimeline,
+            approvalId: packageApproval.approvalId
+          }
+        };
+      }
+    },
     approvalReader: createFakeRenderApprovalReader(),
     materializationReader: createFakeRenderMaterializationReader(),
     assetUsageReader: createFakeRenderAssetUsageReader(),

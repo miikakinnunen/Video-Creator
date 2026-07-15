@@ -26,7 +26,7 @@ describe("approval workflow invalidation", () => {
           value: "Approval invalidation"
         }
       });
-      for (const stageId of ["storyboard", "narration", "subtitle", "render"]) {
+      for (const stageId of ["storyboard", "narration", "subtitle", "render-package", "render"]) {
         await workspaceService.updateStageStatus({
           projectId: project.projectId,
           stageId,
@@ -90,10 +90,11 @@ describe("approval workflow invalidation", () => {
       });
       expect(invalidated.state.activeApprovals.script).toBeUndefined();
       expect(read.historyEntry).toEqual(invalidated.historyEntry);
-      expect(invalidated.staleStages).toEqual(["storyboard", "narration", "subtitle", "render"]);
+      expect(invalidated.staleStages).toEqual(["storyboard", "narration", "subtitle", "render-package", "render"]);
       expect(loaded.snapshot.manifest.stages.storyboard.status).toBe("stale");
       expect(loaded.snapshot.manifest.stages.narration.status).toBe("stale");
       expect(loaded.snapshot.manifest.stages.subtitle.status).toBe("stale");
+      expect(loaded.snapshot.manifest.stages["render-package"].status).toBe("stale");
       expect(loaded.snapshot.manifest.stages.render.status).toBe("stale");
     } finally {
       await workspace.cleanup();
@@ -114,7 +115,7 @@ describe("approval workflow invalidation", () => {
           value: "Approval regenerate"
         }
       });
-      for (const stageId of ["storyboard", "narration", "subtitle", "render"]) {
+      for (const stageId of ["storyboard", "narration", "subtitle", "render-package", "render"]) {
         await workspaceService.updateStageStatus({
           projectId: project.projectId,
           stageId,
@@ -170,10 +171,11 @@ describe("approval workflow invalidation", () => {
       expect(result.historyEntries.every((entry) => entry.reason === "regenerate-requested")).toBe(true);
       expect(result.state.activeApprovals.script).toBeUndefined();
       expect(result.state.activeApprovals.storyboard).toBeUndefined();
-      expect(result.staleStages).toEqual(["storyboard", "narration", "subtitle", "render"]);
+      expect(result.staleStages).toEqual(["storyboard", "narration", "subtitle", "render-package", "render"]);
       expect(loaded.snapshot.manifest.stages.storyboard.status).toBe("stale");
       expect(loaded.snapshot.manifest.stages.narration.status).toBe("stale");
       expect(loaded.snapshot.manifest.stages.subtitle.status).toBe("stale");
+      expect(loaded.snapshot.manifest.stages["render-package"].status).toBe("stale");
       expect(loaded.snapshot.manifest.stages.render.status).toBe("stale");
     } finally {
       await workspace.cleanup();

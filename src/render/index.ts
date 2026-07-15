@@ -7,6 +7,13 @@ import type { ApprovalRecord } from "../approvals/index.js";
 import type { ArtifactApprovalMetadata, StoryboardScene } from "../artifacts/index.js";
 import type { AssetWarning, UsageCheckResult } from "../assets/index.js";
 import type {
+  RenderPackageExecutionInput,
+  RenderPackageInspectedMember,
+  RenderPackagePreview,
+  RenderPackageRenderSettings,
+  RenderPackageWarning
+} from "../render-package/index.js";
+import type {
   ProductionTimelineCoverageSummary,
   ProductionTimelineFile,
   ProductionTimelineIssue
@@ -59,6 +66,17 @@ export const renderIssueCodes = [
   "stale-storyboard-approval",
   "invalid-storyboard-approval",
   "superseded-storyboard-approval",
+  "missing-render-package",
+  "stale-render-package",
+  "invalid-render-package",
+  "missing-render-package-member",
+  "changed-render-package-member",
+  "unsafe-render-package-member",
+  "stale-render-package-upstream",
+  "missing-render-package-approval",
+  "stale-render-package-approval",
+  "invalidated-render-package-approval",
+  "superseded-render-package-approval",
   "missing-asset",
   "invalid-asset-reference",
   "rights-warning",
@@ -258,6 +276,14 @@ export interface RenderIssue {
   readonly toleranceSeconds?: number;
   /** Tool or subsystem affected by an environment issue, when applicable. */
   readonly tool?: RenderToolAvailability["tool"];
+  /** Package member affected by validation, when applicable. */
+  readonly memberPath?: string;
+  /** Bound upstream package input affected by freshness, when applicable. */
+  readonly upstream?: string;
+  /** Expected package/member/upstream identity, when applicable. */
+  readonly expectedIdentity?: string;
+  /** Current package/member/upstream identity, when applicable. */
+  readonly actualIdentity?: string;
 }
 
 /** Summary of a valid storyboard timeline used by preflight and status reads. */
@@ -393,12 +419,22 @@ export type RenderCompositionPlanResult =
       readonly issues: readonly RenderIssue[];
     };
 
+/** Approved immutable package identity and execution contract returned by preflight. */
+export interface RenderPackagePreflightSummary extends RenderPackageExecutionInput {
+  /** Human-review evidence frozen into the active package. */
+  readonly previews: readonly RenderPackagePreview[];
+  /** Package warnings retained alongside normalized renderer warnings. */
+  readonly packageWarnings: readonly RenderPackageWarning[];
+}
+
 /** Render preflight result returned before render start mutates attempt state. */
 export interface RenderPreflightResult {
   /** Whether rendering may start. */
   readonly status: "ready" | "blocked";
   /** Valid timeline summary, when timeline validation succeeds. */
   readonly timeline?: RenderTimelineSummary;
+  /** Exact approved package execution contract, when package gating succeeds. */
+  readonly renderPackage?: RenderPackagePreflightSummary;
   /** Required asset IDs resolved from the accepted timeline. */
   readonly requiredAssetIds: readonly string[];
   /** Current structured visual fulfillment identity, when readiness succeeds. */
@@ -425,6 +461,22 @@ export interface RenderAttemptSummary {
   readonly startedAt?: string;
   /** ISO timestamp when the attempt completed, when known. */
   readonly completedAt?: string;
+  /** Exact approved package evidence captured before command execution. */
+  readonly renderPackage?: RenderAttemptPackageMetadata;
+}
+
+/** Immutable package and member-validation evidence attached to one attempt. */
+export interface RenderAttemptPackageMetadata {
+  readonly packageId: string;
+  readonly packageVersion: number;
+  readonly packageHash: string;
+  readonly approvalId: string;
+  readonly entrypoint: string;
+  readonly renderSettings: RenderPackageRenderSettings;
+  readonly memberValidation: {
+    readonly status: "valid";
+    readonly members: readonly RenderPackageInspectedMember[];
+  };
 }
 
 /** Result returned when starting a render attempt. */
