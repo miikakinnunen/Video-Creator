@@ -18,6 +18,7 @@ import {
   visualMaterializationServiceVersion,
   type VisualCompositionDeclaration,
   type VisualMaterializationEntry,
+  type VisualMaterializationEntryContext,
   type VisualMaterializationFile,
   type VisualMaterializationIssue,
   type VisualMaterializationIssueCode,
@@ -43,6 +44,7 @@ export interface VisualMaterializationEntryMutationInput extends VisualMateriali
 
 export interface RecordCompositionDeclarationInput extends VisualMaterializationEntryMutationInput {
   readonly declaration: VisualCompositionDeclaration;
+  readonly context?: VisualMaterializationEntryContext;
 }
 
 export interface RecordUnresolvedVisualInput extends VisualMaterializationEntryMutationInput {
@@ -105,7 +107,8 @@ export function createVisualMaterializationService(
               kind: "composition-generated",
               declaration: input.declaration,
               declarationHash: hashVisualCompositionDeclaration(input.declaration)
-            }
+            },
+            ...(input.context === undefined ? {} : { context: input.context })
           }
         };
       });

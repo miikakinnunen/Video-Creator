@@ -9,6 +9,17 @@ import { validateArtifactSet } from "../../src/artifacts/artifact-set.js";
 import { artifactFixtureVersion, createArtifactSetFixture } from "./fixtures/artifact-fixtures.js";
 
 describe("artifact set validation", () => {
+  it("accepts the application-owned schema-3 video-script bundle contract", () => {
+    const artifactSet = createArtifactSetFixture({ version: undefined, versionHistory: [] });
+
+    expect(artifactSet.schemaVersion).toBe(3);
+    expect(artifactSet.storyboard.scenes[0].visualRequirement).toMatchObject({
+      requirementId: "visual-scene-1",
+      kind: "source-capture"
+    });
+    expect(validateArtifactSet(artifactSet)).toEqual({ valid: true, artifactSet, issues: [] });
+  });
+
   it("accepts complete artifact sets and rejects missing, unsupported, or malformed bundle fields", () => {
     const artifactSet = createArtifactSetFixture();
 

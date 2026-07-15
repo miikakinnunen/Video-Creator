@@ -409,7 +409,7 @@ export function createStoryboardRendererService(
           ? assetUsage.result.blockingIssues.map((issue) => ({
               code: "missing-asset" as const,
               severity: "blocking" as const,
-              sceneId: sceneIdForAsset(timeline.scenes, issue.assetId),
+              sceneId: sceneIdForAsset(materialization, issue.assetId),
               assetId: issue.assetId,
               message: issue.message
             }))
@@ -1058,10 +1058,16 @@ function productionTimelineIssueToRenderIssue(
 }
 
 function sceneIdForAsset(
-  scenes: readonly { readonly sceneId: string; readonly sourceRefs: readonly { readonly evidenceRef?: string }[] }[],
+  materialization: VisualMaterializationReadinessResult,
   assetId: string
 ): string | undefined {
-  return scenes.find((scene) => scene.sourceRefs.some((sourceRef) => sourceRef.evidenceRef === assetId))?.sceneId;
+  if (materialization.status !== "ready") return undefined;
+  return materialization.materialization.entries.find(
+    (entry) =>
+      entry.status === "fulfilled" &&
+      entry.fulfillment.kind === "registered-asset" &&
+      entry.fulfillment.assetId === assetId
+  )?.sceneId;
 }
 
 function approvalToIssue(approval: Exclude<ReadStoryboardApprovalResult, { readonly status: "current" }>): RenderIssue {

@@ -57,13 +57,19 @@ describe("visual materialization service", () => {
       dataIdentities: [],
       parameters: { text: "Approved title" }
     } as const;
+    const context = {
+      attributionRefs: ["source:source-1"],
+      rightsWarningRefs: ["review:source-derived-composition"],
+      assumptions: ["No source media bytes are embedded"]
+    } as const;
 
     expect(
       await service.recordCompositionDeclaration({
         projectId: "project-test",
         sceneId: "scene-2",
         requirementId: "visual-scene-2",
-        declaration
+        declaration,
+        context
       })
     ).toEqual(expect.objectContaining({ status: "saved" }));
     expect(active()?.entries).toEqual([
@@ -76,7 +82,8 @@ describe("visual materialization service", () => {
           kind: "composition-generated",
           declaration,
           declarationHash: hashVisualCompositionDeclaration(declaration)
-        })
+        }),
+        context
       })
     ]);
   });

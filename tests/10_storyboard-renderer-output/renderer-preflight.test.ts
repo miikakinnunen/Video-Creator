@@ -11,6 +11,7 @@ import {
   createFakeRenderProductionTimelineReader,
   createFakeRenderAssetWarningReader,
   createFakeRenderAssetUsageReader,
+  createFakeRenderStoryboardReader,
   createFakeRenderToolChecker,
   createRenderAssetWarningFixture,
   createRenderAssetUsageResultFixture,
@@ -19,6 +20,8 @@ import {
   createUnavailableRenderToolCheckResultFixture,
   createStoryboardRendererDependenciesFixture,
   createRenderProductionTimelineFixture,
+  createReadRenderStoryboardResultFixture,
+  createRenderStoryboardScenesFixture,
   renderStoryboardApprovalFixture,
   renderStoryboardMetadataFixture,
   renderFixtureProjectId
@@ -296,8 +299,15 @@ describe("renderer preflight", () => {
   });
 
   it("reports missing and invalid required assets as scene-linked blocking issues", async () => {
+    const scenesWithoutAssetEvidence = createRenderStoryboardScenesFixture().map((scene) => ({
+      ...scene,
+      sourceRefs: scene.sourceRefs.map(({ evidenceRef: _evidenceRef, ...sourceRef }) => sourceRef)
+    }));
     const service = createStoryboardRendererService(
       createStoryboardRendererDependenciesFixture({
+        storyboardReader: createFakeRenderStoryboardReader(
+          createReadRenderStoryboardResultFixture(scenesWithoutAssetEvidence)
+        ),
         assetUsageReader: createFakeRenderAssetUsageReader(
           createRenderAssetUsageResultFixture({
             blockingIssues: [

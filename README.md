@@ -62,7 +62,7 @@ The intended production flow extends that workflow as follows:
 
 1. Generate verified local Kokoro narration from the approved script.
 2. Generate aligned phrase/word timing, shared caption exports, and the canonical timeline linking the approved script, audio, captions, and storyboard scenes.
-3. In the later `agent-render-package-handoff` workflow, use a project-specific Codex skill to turn those current inputs and registered assets into a frozen HyperFrames render package.
+3. In the later `render-package-handoff-lifecycle` workflow, use the repo-versioned `video-render-package` skill to turn current timeline and materialization identities into a frozen HyperFrames render package.
 4. Import, validate, preview, and approve that package in the app.
 5. Click **Start render** in the frontend. The backend runs preflight and executes the exact approved package through HyperFrames and FFmpeg without asking AI to redesign it.
 6. Preserve render progress, logs, failures, and previous successful outputs, then validate the resulting MP4 before presenting it as a review or publish candidate.
@@ -106,13 +106,13 @@ The `artifactSet` must use this top-level shape:
 
 ```json
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "projectId": "path-of-exile-2-return-of-the-ancients-content",
   "researchBrief": {
     "metadata": {
       "artifactId": "research-brief",
       "kind": "research_brief",
-      "schemaVersion": 2,
+      "schemaVersion": 3,
       "title": "Research Brief",
       "createdAt": "2026-07-08T00:00:00.000Z",
       "updatedAt": "2026-07-08T00:00:00.000Z"
@@ -138,7 +138,7 @@ The `artifactSet` must use this top-level shape:
     "metadata": {
       "artifactId": "script",
       "kind": "script",
-      "schemaVersion": 2,
+      "schemaVersion": 3,
       "title": "Explainer Script",
       "createdAt": "2026-07-08T00:00:00.000Z",
       "updatedAt": "2026-07-08T00:00:00.000Z"
@@ -162,7 +162,7 @@ The `artifactSet` must use this top-level shape:
     "metadata": {
       "artifactId": "storyboard",
       "kind": "storyboard",
-      "schemaVersion": 2,
+      "schemaVersion": 3,
       "title": "Storyboard",
       "createdAt": "2026-07-08T00:00:00.000Z",
       "updatedAt": "2026-07-08T00:00:00.000Z"
@@ -175,6 +175,18 @@ The `artifactSet` must use this top-level shape:
         "startSeconds": 0,
         "endSeconds": 20,
         "visualDescription": "Visual direction for this moment.",
+        "visualRequirement": {
+          "requirementId": "visual-scene-1",
+          "kind": "generated-graphic",
+          "brief": "Create a local source-grounded graphic for this moment.",
+          "sourceRefs": [
+            {
+              "sourceId": "source-1",
+              "evidenceRef": "sources/content/local-shell-1.md",
+              "excerpt": "Short supporting excerpt or note."
+            }
+          ]
+        },
         "narration": "Opening narration. Background and setup. What happened and when. Why the story matters. Careful source-grounded conclusion.",
         "onScreenText": "Optional title or label",
         "sourceRefs": [
@@ -192,7 +204,7 @@ The `artifactSet` must use this top-level shape:
     "metadata": {
       "artifactId": "source-claims-map",
       "kind": "source_claims_map",
-      "schemaVersion": 2,
+      "schemaVersion": 3,
       "title": "Source Claims Map",
       "createdAt": "2026-07-08T00:00:00.000Z",
       "updatedAt": "2026-07-08T00:00:00.000Z"
@@ -224,6 +236,7 @@ Validation rules that matter most:
 
 - `script.sections` must contain all six required section kinds: `hook`, `context`, `timeline`, `why_it_matters`, `competing_interpretations`, and `grounded_conclusion`.
 - Every storyboard scene must include a non-empty ordered `scriptSectionIds` array. The links must cover every spoken script section in script order; a section may span consecutive scenes but cannot recur after later coverage begins.
+- Every storyboard scene must include one stable `visualRequirement`. Supported kinds are `generated-graphic`, `source-capture`, `approved-asset`, `footage-placeholder`, and `typography-only`; their required source, asset, or text fields are validated structurally. `visualDescription` remains creative direction and is never parsed as readiness.
 - Storyboard narration, concatenated for each contiguous linkage group, must match the linked approved script text after deterministic Unicode, case, punctuation, and whitespace normalization. Notes or visual prose do not count as linkage.
 - Every `claimId` referenced by script sections must exist in `sourceClaimsMap.claims`.
 - Important claims must have at least one `sourceRefs` entry.
@@ -231,12 +244,13 @@ Validation rules that matter most:
 - Each source reference must include either `evidenceRef` or `excerpt`.
 - `version` is optional on import; the artifact service adds version and hash metadata when the bundle is accepted.
 
-Legacy schema-1 storyboards are retained for review but cannot be approved for production timeline generation. When import reports `legacy-storyboard-linkage-required`:
+Legacy schema-1 and schema-2 storyboards are retained for review but cannot satisfy the current editorial contract. When import reports structured-link or visual-requirement migration diagnostics:
 
 1. Keep the rejected candidate in `artifacts/research-script-storyboard/failed-attempts/` for comparison.
 2. Add ordered `scriptSectionIds` to every scene and reconcile scene narration with the linked approved script text.
-3. Change the top-level and nested artifact metadata schema versions to `2`, then import the corrected bundle through the normal artifact path.
-4. Review and approve the new Storyboard version. An approval bound to the schema-1 or previous storyboard hash is not current for timeline generation.
+3. Add a stable, kind-specific `visualRequirement` to every scene without inferring its kind from `visualDescription` keywords.
+4. Change the top-level and nested artifact metadata schema versions to `3`, then import the corrected bundle through the normal artifact path.
+5. Review and approve the new Storyboard version. An approval bound to a previous schema or storyboard hash is not current for timeline or visual-materialization readiness.
 
 ## Narration, TTS, And Subtitle Workflow
 
@@ -303,7 +317,29 @@ Measured narration duration is authoritative for the production clock. Storyboar
 
 The stage value `ready-for-render` means that narration, timing, caption exports, and the canonical production timeline are current. It does not mean that a HyperFrames render package or production renderer is available; those remain owned by later changes.
 
-Regeneration, retiming, re-export, and changed approvals invalidate their dependent artifacts even when historical files remain on disk. Follow the displayed recommended next action; never infer currentness from file existence. Legacy `local-tts` or `mock-tts` projects recover by selecting a verified `kokoro-local` runtime and regenerating audio. Legacy schema-1 storyboards must be migrated to schema 2 with `scriptSectionIds` and freshly approved.
+Regeneration, retiming, re-export, and changed approvals invalidate their dependent artifacts even when historical files remain on disk. Follow the displayed recommended next action; never infer currentness from file existence. Legacy `local-tts` or `mock-tts` projects recover by selecting a verified `kokoro-local` runtime and regenerating audio. Legacy storyboards must be migrated to schema 3 with `scriptSectionIds`, structured `visualRequirement` values, and a fresh approval.
+
+## Visual Materialization Workflow
+
+Every approved storyboard scene has one stable visual requirement identity. Author `generated-graphic` for a structured local composition, `source-capture` for source-derived frozen media, `approved-asset` for a known registry asset, `footage-placeholder` when replacement media is still required, or `typography-only` for an explicit text composition. Keep `visualDescription` as creative direction; neither readiness nor rendering infers fulfillment from its words.
+
+Fulfill each requirement through the public visual-materialization operations:
+
+- `record-composition` stores a structured `typography | layout | diagram | chart | timeline | map` declaration and its meaningful hash. Include source/attribution references, review-warning references, and any assumptions in the entry context.
+- `resolve-candidate` accepts a contained project file or an allowed supplied local/temporary file. It inspects the bytes, computes SHA-256 and byte size, freezes supported media at `assets/media/<sha256>.<extension>`, records exact scene/requirement usage in `assets/asset-registry.json`, and activates the matching ledger entry together. A URL alone is source metadata, never renderable media.
+- `record-unresolved` and `record-failure` keep incomplete work visible. They do not satisfy renderer preflight.
+- `read-state` and `validate` expose structured readiness and recovery without leaking machine-absolute storage paths.
+
+The active ledger is `artifacts/visual-materialization/active.json`; inspectable versions live under `artifacts/visual-materialization/versions/`. The project manifest registers the active ledger and asset registry. Repeating an identical meaningful operation is idempotent, while failed validation or activation preserves the previous valid current state.
+
+Readiness is bound to the exact storyboard version/hash and current approval, complete scene/requirement coverage, registry usage and content hashes, current frozen file bytes, and composition declaration hashes. Recover as follows:
+
+- Changed storyboard, requirement, or approval: review and approve the current storyboard, then rematerialize its requirements.
+- Missing or changed frozen bytes: restore the registered content or resolve the requirement with newly inspected media; do not edit stored hashes by hand.
+- Incomplete, malformed, unresolved, or failed ledger entry: use the reported scene/requirement recovery action and rerun validation.
+- Rights or attribution uncertainty: keep the warning visible for operator review. A `rights-warning` is non-blocking when the required bytes/declaration are otherwise current, and it never claims that use is legal, illegal, licensed, or fair use.
+
+Renderer preflight now consumes this ledger and the canonical production timeline: the timeline remains the only clock, while materialization supplies portable asset/content-hash or composition/declaration-hash identity. The later `render-package-handoff-lifecycle` change and repo-versioned `video-render-package` skill must consume those identities; they must not reconstruct intent from prose, remote URLs, evidence prefixes, or machine-local paths. This repository still reports render-package/production-renderer unavailability gracefully until that later owner is implemented.
 
 ## Render Package And Final Rendering
 
@@ -325,7 +361,7 @@ render-package/
 
 `manifest.json` should bind the package to exact approved input hashes and declare its entrypoint, dimensions, frame rate, duration, audio tracks, caption source, local asset members, rights/attribution records, validation results, and generator/skill version. The package receives its own approval and becomes stale when relevant storyboard, narration, timing, or asset inputs change.
 
-The missing project-specific skill is tentatively named `video-render-package`. It should use the existing HyperFrames and media skills to create and validate the frozen package. It may run lint, snapshot, and sample-render checks while authoring, but it must not silently edit approved editorial inputs or promote the operator-facing final output.
+The planned repo-versioned project skill is named `video-render-package`. It should use the existing HyperFrames and media skills to create and validate the frozen package. It may run lint, snapshot, and sample-render checks while authoring, but it must not silently edit approved editorial inputs or promote the operator-facing final output.
 
 Once an approved package exists, the frontend **Start render** action should:
 
@@ -340,7 +376,7 @@ Once an approved package exists, the frontend **Start render** action should:
 
 The detailed investigation and implementation handoff is recorded in [`planning/issues/2026-07-10-production-video-pipeline-issues.md`](planning/issues/2026-07-10-production-video-pipeline-issues.md). `production-narration-timeline` is complete: real Kokoro narration, aligned captions, the canonical timeline, operator feedback, and renderer timeline consumption are now implemented. The remaining recommended change order is:
 
-1. `agent-render-package-handoff` — materialized assets, render-package schema/approval, handoff extensions, and the `video-render-package` skill.
+1. `render-package-handoff-lifecycle` — render-package schema/approval, handoff extensions, and the repo-versioned `video-render-package` skill, consuming the now-materialized visual identities.
 2. `complete-local-render-runtime` — production adapters, audio/caption composition, durable attempts, HyperFrames execution, and validated outputs.
 3. `publish-candidate-quality-gates` — representative sample render, audio/visual/caption checks, attribution report, and review-candidate classifications.
 
@@ -465,7 +501,7 @@ src/
 - The asset registry records rights metadata and warnings, but it does not make copyright or fair-use decisions.
 - `kokoro-local` is the production narration provider; `mock-tts` is development-only and `local-tts` exists only to diagnose legacy metadata.
 - The intended final render is initiated through the frontend and executed locally by the backend, while Codex skills author the creative render package beforehand.
-- The canonical production timeline is now generated locally, but authoring and freezing the creative HyperFrames package remains owned by the later `agent-render-package-handoff` change. Until then, the Render tab intentionally reports the typed package/renderer-unavailable state.
+- The canonical production timeline and visual-materialization ledger are now generated locally, but authoring and freezing the creative HyperFrames package remains owned by the later `render-package-handoff-lifecycle` change. Until then, the Render tab intentionally reports the typed package/renderer-unavailable state.
 - Publishing is not implemented: no YouTube upload, thumbnails, scheduling, analytics, or public distribution.
 - There is no full video editor or advanced timeline editing UI.
 

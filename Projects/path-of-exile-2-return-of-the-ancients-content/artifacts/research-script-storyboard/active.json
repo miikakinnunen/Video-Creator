@@ -6,7 +6,7 @@
       "artifactId": "research-brief",
       "createdAt": "2026-07-09T07:37:35.000Z",
       "kind": "research_brief",
-      "schemaVersion": 2,
+      "schemaVersion": 3,
       "title": "Research Brief",
       "updatedAt": "2026-07-13T08:30:00.000Z"
     },
@@ -131,13 +131,13 @@
       }
     }
   ],
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "script": {
     "metadata": {
       "artifactId": "script",
       "createdAt": "2026-07-09T07:37:35.000Z",
       "kind": "script",
-      "schemaVersion": 2,
+      "schemaVersion": 3,
       "title": "Explainer Script",
       "updatedAt": "2026-07-13T08:30:00.000Z"
     },
@@ -353,7 +353,7 @@
       "artifactId": "source-claims-map",
       "createdAt": "2026-07-09T07:37:35.000Z",
       "kind": "source_claims_map",
-      "schemaVersion": 2,
+      "schemaVersion": 3,
       "title": "Source Claims Map",
       "updatedAt": "2026-07-13T08:30:00.000Z"
     }
@@ -364,7 +364,7 @@
       "artifactId": "storyboard",
       "createdAt": "2026-07-09T07:37:35.000Z",
       "kind": "storyboard",
-      "schemaVersion": 2,
+      "schemaVersion": 3,
       "title": "Storyboard",
       "updatedAt": "2026-07-13T08:30:00.000Z"
     },
@@ -387,7 +387,19 @@
           }
         ],
         "startSeconds": 0,
-        "visualDescription": "Cold open title card over a locally generated dark stone fortress texture, with a simple Atlas-node line drawing animating outward from the center. Avoid official art unless separately cleared."
+        "visualDescription": "Cold open title card over a locally generated dark stone fortress texture, with a simple Atlas-node line drawing animating outward from the center. Avoid official art unless separately cleared.",
+        "visualRequirement": {
+          "brief": "Cold open title card over a locally generated dark stone fortress texture, with a simple Atlas-node line drawing animating outward from the center. Avoid official art unless separately cleared.",
+          "kind": "generated-graphic",
+          "requirementId": "visual-scene-1",
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/content/local-shell-9.md",
+              "excerpt": "transforms the endgame and reshapes its very foundations",
+              "sourceId": "local-shell-9"
+            }
+          ]
+        }
       },
       {
         "endSeconds": 54,
@@ -412,7 +424,24 @@
           }
         ],
         "startSeconds": 26,
-        "visualDescription": "Timeline strip with May 7 reveal and May 29 launch markers. Add platform labels as small chips: PC, Steam, PlayStation, Xbox, Epic Games Store."
+        "visualDescription": "Timeline strip with May 7 reveal and May 29 launch markers. Add platform labels as small chips: PC, Steam, PlayStation, Xbox, Epic Games Store.",
+        "visualRequirement": {
+          "brief": "Timeline strip with May 7 reveal and May 29 launch markers. Add platform labels as small chips: PC, Steam, PlayStation, Xbox, Epic Games Store.",
+          "kind": "generated-graphic",
+          "requirementId": "visual-scene-2",
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/content/local-shell-9.md",
+              "excerpt": "7 May 2026; launching May 29 PDT",
+              "sourceId": "local-shell-9"
+            },
+            {
+              "evidenceRef": "sources/content/local-shell-15.md",
+              "excerpt": "announced by Grinding Gear Games on May 7, 2026",
+              "sourceId": "local-shell-15"
+            }
+          ]
+        }
       },
       {
         "endSeconds": 86,
@@ -432,7 +461,19 @@
           }
         ],
         "startSeconds": 54,
-        "visualDescription": "Information card stack: five storylines, fifteen bosses, four Pinnacles, redesigned Atlas Tree, two Ascendancies. Use neutral icons and cite the source page screenshot area if captured visually."
+        "visualDescription": "Information card stack: five storylines, fifteen bosses, four Pinnacles, redesigned Atlas Tree, two Ascendancies. Use neutral icons and cite the source page screenshot area if captured visually.",
+        "visualRequirement": {
+          "brief": "Information card stack: five storylines, fifteen bosses, four Pinnacles, redesigned Atlas Tree, two Ascendancies. Use neutral icons and cite the source page screenshot area if captured visually.",
+          "kind": "generated-graphic",
+          "requirementId": "visual-scene-3",
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/content/local-shell-9.md",
+              "excerpt": "five new storylines; 15 formidable new bosses; four towering Pinnacles",
+              "sourceId": "local-shell-9"
+            }
+          ]
+        }
       },
       {
         "endSeconds": 121,
@@ -457,7 +498,24 @@
           }
         ],
         "startSeconds": 86,
-        "visualDescription": "Diagram of an Ezomyte Remnant with rune slots. Show a reward icon on one side and empowered undead wave icons on the other to explain risk versus reward."
+        "visualDescription": "Diagram of an Ezomyte Remnant with rune slots. Show a reward icon on one side and empowered undead wave icons on the other to explain risk versus reward.",
+        "visualRequirement": {
+          "brief": "Diagram of an Ezomyte Remnant with rune slots. Show a reward icon on one side and empowered undead wave icons on the other to explain risk versus reward.",
+          "kind": "generated-graphic",
+          "requirementId": "visual-scene-4",
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/content/local-shell-9.md",
+              "excerpt": "Remnant contains a combination of pre-existing and player-selected symbols",
+              "sourceId": "local-shell-9"
+            },
+            {
+              "evidenceRef": "sources/content/local-shell-12.md",
+              "excerpt": "resurrects them empowered with buffs tied to your choice",
+              "sourceId": "local-shell-12"
+            }
+          ]
+        }
       },
       {
         "endSeconds": 151,
@@ -482,7 +540,24 @@
           }
         ],
         "startSeconds": 121,
-        "visualDescription": "Simple layered health meter: Life, then Runic Ward. Animate a skill icon drawing from Runic Ward instead of mana."
+        "visualDescription": "Simple layered health meter: Life, then Runic Ward. Animate a skill icon drawing from Runic Ward instead of mana.",
+        "visualRequirement": {
+          "brief": "Simple layered health meter: Life, then Runic Ward. Animate a skill icon drawing from Runic Ward instead of mana.",
+          "kind": "generated-graphic",
+          "requirementId": "visual-scene-5",
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/content/local-shell-9.md",
+              "excerpt": "Runic Ward; secondary life pool",
+              "sourceId": "local-shell-9"
+            },
+            {
+              "evidenceRef": "sources/content/local-shell-6.md",
+              "excerpt": "consume Runic Ward instead of Mana",
+              "sourceId": "local-shell-6"
+            }
+          ]
+        }
       },
       {
         "endSeconds": 186,
@@ -507,7 +582,24 @@
           }
         ],
         "startSeconds": 151,
-        "visualDescription": "Atlas map abstraction: a tower node triggers fortress walls rising around map nodes. Keep it schematic and source-grounded rather than using game footage by default."
+        "visualDescription": "Atlas map abstraction: a tower node triggers fortress walls rising around map nodes. Keep it schematic and source-grounded rather than using game footage by default.",
+        "visualRequirement": {
+          "brief": "Atlas map abstraction: a tower node triggers fortress walls rising around map nodes. Keep it schematic and source-grounded rather than using game footage by default.",
+          "kind": "generated-graphic",
+          "requirementId": "visual-scene-6",
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/content/local-shell-9.md",
+              "excerpt": "Atlas has been transformed into a fully explorable endgame world",
+              "sourceId": "local-shell-9"
+            },
+            {
+              "evidenceRef": "sources/content/local-shell-12.md",
+              "excerpt": "first Tower causes a gigantic Fortress to erupt",
+              "sourceId": "local-shell-12"
+            }
+          ]
+        }
       },
       {
         "endSeconds": 219,
@@ -532,7 +624,24 @@
           }
         ],
         "startSeconds": 186,
-        "visualDescription": "Split-screen grid of league mechanic labels: Delirium, Breach, Ritual, Expedition, Abyss. Each tile gets a questline arrow, boss icon, and reward/crafting icon."
+        "visualDescription": "Split-screen grid of league mechanic labels: Delirium, Breach, Ritual, Expedition, Abyss. Each tile gets a questline arrow, boss icon, and reward/crafting icon.",
+        "visualRequirement": {
+          "brief": "Split-screen grid of league mechanic labels: Delirium, Breach, Ritual, Expedition, Abyss. Each tile gets a questline arrow, boss icon, and reward/crafting icon.",
+          "kind": "generated-graphic",
+          "requirementId": "visual-scene-7",
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/content/local-shell-12.md",
+              "excerpt": "first encounter each mechanic in a special Questline",
+              "sourceId": "local-shell-12"
+            },
+            {
+              "evidenceRef": "sources/content/local-shell-15.md",
+              "excerpt": "Breach, Delirium, Expedition, and Ritual rework",
+              "sourceId": "local-shell-15"
+            }
+          ]
+        }
       },
       {
         "endSeconds": 249,
@@ -557,7 +666,24 @@
           }
         ],
         "startSeconds": 219,
-        "visualDescription": "Atlas Masters interface mockup with three selectable columns: Doryani, Hilda, Jado. Show one active at a time and a map launch button."
+        "visualDescription": "Atlas Masters interface mockup with three selectable columns: Doryani, Hilda, Jado. Show one active at a time and a map launch button.",
+        "visualRequirement": {
+          "brief": "Atlas Masters interface mockup with three selectable columns: Doryani, Hilda, Jado. Show one active at a time and a map launch button.",
+          "kind": "generated-graphic",
+          "requirementId": "visual-scene-8",
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/content/local-shell-9.md",
+              "excerpt": "Masters of the Atlas introduces Ascendancy-style progression",
+              "sourceId": "local-shell-9"
+            },
+            {
+              "evidenceRef": "sources/content/local-shell-12.md",
+              "excerpt": "adds 3 new Atlas Masters",
+              "sourceId": "local-shell-12"
+            }
+          ]
+        }
       },
       {
         "endSeconds": 282,
@@ -582,7 +708,24 @@
           }
         ],
         "startSeconds": 249,
-        "visualDescription": "Two character silhouette cards. Spirit Walker card has stag, owl, and bear symbols. Martial Artist card has mirror image, bell, and stone fist symbols."
+        "visualDescription": "Two character silhouette cards. Spirit Walker card has stag, owl, and bear symbols. Martial Artist card has mirror image, bell, and stone fist symbols.",
+        "visualRequirement": {
+          "brief": "Two character silhouette cards. Spirit Walker card has stag, owl, and bear symbols. Martial Artist card has mirror image, bell, and stone fist symbols.",
+          "kind": "generated-graphic",
+          "requirementId": "visual-scene-9",
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/content/local-shell-9.md",
+              "excerpt": "Spirit Walker; Martial Artist",
+              "sourceId": "local-shell-9"
+            },
+            {
+              "evidenceRef": "sources/content/local-shell-6.md",
+              "excerpt": "2 new ascendancies coming to Path of Exile 2",
+              "sourceId": "local-shell-6"
+            }
+          ]
+        }
       },
       {
         "endSeconds": 315,
@@ -602,7 +745,19 @@
           }
         ],
         "startSeconds": 282,
-        "visualDescription": "Reviewer caution overlay: source tier ladder from press release to editorial to community guide. Highlight missing official local capture and the skipped commercial sections."
+        "visualDescription": "Reviewer caution overlay: source tier ladder from press release to editorial to community guide. Highlight missing official local capture and the skipped commercial sections.",
+        "visualRequirement": {
+          "brief": "Reviewer caution overlay: source tier ladder from press release to editorial to community guide. Highlight missing official local capture and the skipped commercial sections.",
+          "kind": "generated-graphic",
+          "requirementId": "visual-scene-10",
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/content/local-shell-12.md",
+              "excerpt": "reveal summary, not primary patch notes",
+              "sourceId": "local-shell-12"
+            }
+          ]
+        }
       },
       {
         "endSeconds": 352,
@@ -622,7 +777,19 @@
           }
         ],
         "startSeconds": 315,
-        "visualDescription": "Three-column recap: Directed Endgame, Risk-Reward Crafting, New Build Identities. Use checkmarks only for strongly sourced categories."
+        "visualDescription": "Three-column recap: Directed Endgame, Risk-Reward Crafting, New Build Identities. Use checkmarks only for strongly sourced categories.",
+        "visualRequirement": {
+          "brief": "Three-column recap: Directed Endgame, Risk-Reward Crafting, New Build Identities. Use checkmarks only for strongly sourced categories.",
+          "kind": "generated-graphic",
+          "requirementId": "visual-scene-11",
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/content/local-shell-9.md",
+              "excerpt": "redesigned Atlas Tree; Runes of Aldur; two new Ascendancy classes",
+              "sourceId": "local-shell-9"
+            }
+          ]
+        }
       },
       {
         "endSeconds": 372,
@@ -642,18 +809,30 @@
           }
         ],
         "startSeconds": 352,
-        "visualDescription": "End card with source stack thumbnails represented as neutral document cards. Add a small note: official source capture recommended."
+        "visualDescription": "End card with source stack thumbnails represented as neutral document cards. Add a small note: official source capture recommended.",
+        "visualRequirement": {
+          "brief": "End card with source stack thumbnails represented as neutral document cards. Add a small note: official source capture recommended.",
+          "kind": "generated-graphic",
+          "requirementId": "visual-scene-12",
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/content/local-shell-9.md",
+              "excerpt": "press-release source used as backbone",
+              "sourceId": "local-shell-9"
+            }
+          ]
+        }
       }
     ]
   },
-  "updatedAt": "2026-07-13T08:30:00.000Z",
+  "updatedAt": "2026-07-15T10:10:00.000Z",
   "version": {
     "active": true,
     "artifactRef": "artifacts/research-script-storyboard/active.json",
-    "createdAt": "2026-07-13T08:30:00.000Z",
-    "hash": "sha256:1fa9bc191927e563995bf6246f48ad56202ed7ac4a2ce491ada59d75577717d1",
-    "updatedAt": "2026-07-13T08:30:00.000Z",
-    "version": 3
+    "createdAt": "2026-07-15T10:10:00.000Z",
+    "hash": "sha256:c403488ed53057a4bf655cf25bf7e24aad0eda426de7f0f7e646614d8ed933ba",
+    "updatedAt": "2026-07-15T10:10:00.000Z",
+    "version": 4
   },
   "versionHistory": [
     {
@@ -665,12 +844,20 @@
       "version": 2
     },
     {
-      "active": true,
+      "active": false,
       "artifactRef": "artifacts/research-script-storyboard/active.json",
       "createdAt": "2026-07-13T08:30:00.000Z",
       "hash": "sha256:1fa9bc191927e563995bf6246f48ad56202ed7ac4a2ce491ada59d75577717d1",
       "updatedAt": "2026-07-13T08:30:00.000Z",
       "version": 3
+    },
+    {
+      "active": true,
+      "artifactRef": "artifacts/research-script-storyboard/active.json",
+      "createdAt": "2026-07-15T10:10:00.000Z",
+      "hash": "sha256:c403488ed53057a4bf655cf25bf7e24aad0eda426de7f0f7e646614d8ed933ba",
+      "updatedAt": "2026-07-15T10:10:00.000Z",
+      "version": 4
     }
   ]
 }

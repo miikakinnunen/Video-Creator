@@ -92,6 +92,25 @@ describe("visual materialization command", () => {
       code: "command-not-provided"
     });
   });
+
+  it("does not report a blocked composition mutation as command success", async () => {
+    const service = createService();
+    vi.mocked(service.recordCompositionDeclaration).mockResolvedValue({
+      status: "blocked",
+      issues: [{ code: "stale-storyboard-approval", message: "Current approval is required." }]
+    });
+
+    await expect(runVisualMaterializationCommand({
+      command: "record-composition",
+      dependencies: { service, candidateIntake: rejectedIntake() },
+      ...base,
+      declaration: declaration()
+    })).resolves.toEqual({
+      ok: false,
+      code: "visual-composition-blocked",
+      data: expect.objectContaining({ status: "blocked" })
+    });
+  });
 });
 
 function dependencies(candidateIntake: Pick<VisualMaterializationCandidateIntakeService, "resolveCandidate">) {
@@ -115,7 +134,7 @@ function rejectedIntake(): VisualMaterializationCandidateIntakeService {
 function createService(): VisualMaterializationService {
   return {
     readState: vi.fn(async () => ({ status: "blocked" as const, issues: [] as const, warnings: [] as const })),
-    recordCompositionDeclaration: vi.fn(async () => ({ status: "blocked" as const, issues: [] as const })),
+    recordCompositionDeclaration: vi.fn(async () => ({ status: "saved" as const, materialization: materialization() })),
     recordUnresolved: vi.fn(async () => ({ status: "blocked" as const, issues: [] as const })),
     recordFailure: vi.fn(async () => ({ status: "blocked" as const, issues: [] as const })),
     validate: vi.fn(async () => ({ valid: true as const, materialization: materialization(), issues: [] as const }))

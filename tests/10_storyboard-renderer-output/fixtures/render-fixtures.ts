@@ -68,7 +68,7 @@ export function createRenderStoryboardSceneFixture(overrides: Partial<Storyboard
     scriptSectionIds: ["hook"],
     startSeconds: 0,
     endSeconds: 3.2,
-    visualDescription: "Show approved city bus source screenshot asset asset-bus-1.",
+    visualDescription: "Show the city bus in context.",
     visualRequirement: {
       requirementId: "visual-scene-1",
       kind: "approved-asset",
@@ -80,7 +80,7 @@ export function createRenderStoryboardSceneFixture(overrides: Partial<Storyboard
     sourceRefs: [
       {
         sourceId: "source-1",
-        evidenceRef: "asset-bus-1",
+        evidenceRef: "sources/source-1/content.json#bus",
         excerpt: "Transit agency budget packet."
       }
     ],
@@ -98,7 +98,7 @@ export function createRenderStoryboardScenesFixture(): readonly StoryboardScene[
       order: 2,
       startSeconds: 3.2,
       endSeconds: 6.4,
-      visualDescription: "Show generated timeline visual for the vote sequence.",
+      visualDescription: "Show the vote sequence clearly.",
       visualRequirement: {
         requirementId: "visual-scene-2",
         kind: "generated-graphic",
@@ -110,7 +110,7 @@ export function createRenderStoryboardScenesFixture(): readonly StoryboardScene[
       sourceRefs: [
         {
           sourceId: "source-2",
-          evidenceRef: "generated:timeline-1",
+          evidenceRef: "sources/source-2/content.json#vote-sequence",
           excerpt: "Council meeting agenda."
         }
       ],

@@ -56,7 +56,7 @@ export async function runVisualMaterializationCommand(
     case "read-state":
       return success("visual-materialization-read", await input.dependencies.service.readState(input));
     case "record-composition":
-      return success("visual-composition-recorded", await input.dependencies.service.recordCompositionDeclaration(input));
+      return compositionResult(await input.dependencies.service.recordCompositionDeclaration(input));
     case "record-unresolved":
       return success("visual-unresolved-recorded", await input.dependencies.service.recordUnresolved(input));
     case "record-failure":
@@ -64,6 +64,15 @@ export async function runVisualMaterializationCommand(
     case "validate":
       return success("visual-materialization-validated", await input.dependencies.service.validate(input));
   }
+}
+
+function compositionResult(
+  result: Awaited<ReturnType<VisualMaterializationService["recordCompositionDeclaration"]>>
+): VisualMaterializationCommandResult {
+  if (result.status === "saved" || result.status === "unchanged") {
+    return success("visual-composition-recorded", result);
+  }
+  return { ok: false, code: `visual-composition-${result.status}`, data: sanitize(result) };
 }
 
 function candidateResult(result: ResolveVisualMediaCandidateResult): VisualMaterializationCommandResult {

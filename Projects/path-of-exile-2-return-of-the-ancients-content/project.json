@@ -46,9 +46,49 @@
       "artifactVersion": 3,
       "notes": "Unchanged approved script revalidated after the schema-2 storyboard bundle migration.",
       "stageId": "script"
+    },
+    "structured-visual-1": {
+      "approvalId": "structured-visual-1",
+      "approvedAt": "2026-07-15T07:43:06.970Z",
+      "approver": "structured-visual-asset-materialization",
+      "artifactHash": "sha256:04e490abf59a0db3f44d6fbd6ccca0a2e368b4555399f749bf343fe27c9735c7",
+      "artifactId": "storyboard",
+      "artifactVersion": 4,
+      "notes": "Reviewed schema-3 structured visual requirements for all Path of Exile sample scenes.",
+      "stageId": "storyboard"
+    },
+    "structured-visual-2": {
+      "approvalId": "structured-visual-2",
+      "approvedAt": "2026-07-15T07:43:54.002Z",
+      "approver": "structured-visual-asset-materialization",
+      "artifactHash": "sha256:8628f759431dd16c93d28b5c45000a398a9ddb16453039a45adff955b7b7c199",
+      "artifactId": "research-brief",
+      "artifactVersion": 4,
+      "notes": "Unchanged research brief revalidated after the schema-3 visual-requirement migration.",
+      "stageId": "research_brief"
+    },
+    "structured-visual-3": {
+      "approvalId": "structured-visual-3",
+      "approvedAt": "2026-07-15T07:43:54.028Z",
+      "approver": "structured-visual-asset-materialization",
+      "artifactHash": "sha256:c604e1d7e907a09704a228bcc8a3ab4d77b9766f08f1d785531618b6e61cc830",
+      "artifactId": "script",
+      "artifactVersion": 4,
+      "notes": "Unchanged script revalidated after the schema-3 visual-requirement migration.",
+      "stageId": "script"
     }
   },
   "artifacts": {
+    "asset-registry": {
+      "artifactId": "asset-registry",
+      "createdAt": "2026-07-15T07:47:32.442Z",
+      "hash": "sha256:31bec4783bc4ee3e1b006d28b784cb024393e0a4f44f3474ee44b2d5b31b482f",
+      "path": "assets/asset-registry.json",
+      "stageId": "assets",
+      "type": "asset-registry",
+      "updatedAt": "2026-07-15T08:02:18.208Z",
+      "version": 11
+    },
     "narration-audio-script-competing-interpretations": {
       "artifactId": "narration-audio-script-competing-interpretations",
       "createdAt": "2026-07-10T07:04:03.067Z",
@@ -172,12 +212,12 @@
     "research-script-storyboard-artifacts": {
       "artifactId": "research-script-storyboard-artifacts",
       "createdAt": "2026-07-09T08:08:44.928Z",
-      "hash": "sha256:25793c582625333ae05006eb90dbf5e3e93484dc04bef5087f6475b2902a819f",
+      "hash": "sha256:0aa67809df7ee4c54e96fc65ea7b980955fdec81db59661e3ce9128dac13c408",
       "path": "artifacts/research-script-storyboard/active.json",
       "stageId": "artifacts",
       "type": "research-script-storyboard-artifact-set",
-      "updatedAt": "2026-07-13T08:15:42.431Z",
-      "version": 9
+      "updatedAt": "2026-07-15T07:43:06.944Z",
+      "version": 10
     },
     "source-list": {
       "artifactId": "source-list",
@@ -186,12 +226,22 @@
       "path": "sources/source-list.json",
       "stageId": "source",
       "type": "source-collection",
-      "updatedAt": "2026-07-13T08:44:26.868Z",
-      "version": 479
+      "updatedAt": "2026-07-15T08:02:18.248Z",
+      "version": 634
+    },
+    "visual-materialization": {
+      "artifactId": "visual-materialization",
+      "createdAt": "2026-07-15T07:47:32.473Z",
+      "hash": "sha256:858ca7ad1e9198eda09cbaadfd586980f07688d9a98f5c73b788872004f178c0",
+      "path": "artifacts/visual-materialization/active.json",
+      "stageId": "assets",
+      "type": "visual-materialization",
+      "updatedAt": "2026-07-15T07:50:06.807Z",
+      "version": 12
     }
   },
   "createdAt": "2026-07-08T16:55:27.244Z",
-  "manifestVersion": 628,
+  "manifestVersion": 810,
   "projectId": "6c366483-1251-446e-be40-80c7788c9978",
   "schemaVersion": 1,
   "source": {
@@ -209,5 +259,5 @@
     }
   },
   "title": "Path of Exile 2 - Return of the Ancients content",
-  "updatedAt": "2026-07-13T08:44:26.868Z"
+  "updatedAt": "2026-07-15T08:02:18.248Z"
 }

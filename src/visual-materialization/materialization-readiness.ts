@@ -69,7 +69,7 @@ export function deriveVisualMaterializationReadiness(
     if (entry.fulfillment.kind === "registered-asset") {
       validateRegisteredAsset(entry, entry.fulfillment, input, blockingIssues, warnings);
     } else {
-      validateComposition(entry, entry.fulfillment, input, blockingIssues);
+      validateComposition(entry, entry.fulfillment, input, blockingIssues, warnings);
     }
   }
 
@@ -162,7 +162,8 @@ function validateComposition(
   entry: VisualMaterializationEntry,
   fulfillment: CompositionGeneratedFulfillment,
   input: VisualMaterializationCurrentInputs,
-  issues: VisualMaterializationIssue[]
+  issues: VisualMaterializationIssue[],
+  warnings: VisualMaterializationIssue[]
 ): void {
   const requirement = input.storyboard.requirements.find(
     (candidate) => candidate.sceneId === entry.sceneId && candidate.requirementId === entry.requirementId
@@ -188,6 +189,15 @@ function validateComposition(
       declarationId: fulfillment.declaration.declarationId,
       message: `Requirement kind ${requirement.kind} cannot use composition-generated fulfillment`,
       recovery: "resolve-visual-requirement"
+    });
+  }
+  if (entry.context !== undefined && entry.context.rightsWarningRefs.length > 0) {
+    warnings.push({
+      code: "rights-warning",
+      sceneId: entry.sceneId,
+      requirementId: entry.requirementId,
+      declarationId: fulfillment.declaration.declarationId,
+      message: `Composition review context requires operator attention (${entry.context.rightsWarningRefs.join(", ")}); no legal judgment is implied.`
     });
   }
 }

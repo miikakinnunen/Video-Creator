@@ -274,4 +274,40 @@ describe("visual materialization readiness", () => {
       })
     );
   });
+
+  it("retains composition review-context rights warnings without making a legal judgment", () => {
+    const ledger = materialization();
+    const entries = ledger.entries.map((entry) =>
+      entry.sceneId === "scene-2"
+        ? {
+            ...entry,
+            context: {
+              attributionRefs: ["source:source-1"],
+              rightsWarningRefs: ["review:source-derived-composition"],
+              assumptions: ["No source media bytes are embedded"]
+            }
+          }
+        : entry
+    );
+    const changed = { ...ledger, entries };
+    const contextual = {
+      ...changed,
+      version: { ...changed.version, hash: hashVisualMaterialization(changed as never) }
+    };
+
+    expect(deriveVisualMaterializationReadiness(input({ materialization: contextual }))).toEqual(
+      expect.objectContaining({
+        status: "ready",
+        issues: [],
+        warnings: [
+          expect.objectContaining({
+            code: "rights-warning",
+            sceneId: "scene-2",
+            requirementId: "visual-scene-2",
+            message: expect.stringContaining("no legal judgment is implied")
+          })
+        ]
+      })
+    );
+  });
 });

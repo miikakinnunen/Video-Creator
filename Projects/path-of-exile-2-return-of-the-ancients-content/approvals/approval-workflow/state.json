@@ -3,36 +3,37 @@
   "projectId": "6c366483-1251-446e-be40-80c7788c9978",
   "activeApprovals": {
     "research_brief": {
-      "approvalId": "local-shell-1",
+      "approvalId": "structured-visual-2",
       "stage": "research_brief",
       "artifactId": "research-brief",
-      "artifactVersion": 2,
-      "artifactHash": "sha256:8b634c0e945d1caf58239040abaf4a044db3fdf6b4461314185a81334a092baf",
-      "approver": "local-operator",
-      "approvedAt": "2026-07-10T07:03:10.934Z"
+      "artifactVersion": 4,
+      "artifactHash": "sha256:8628f759431dd16c93d28b5c45000a398a9ddb16453039a45adff955b7b7c199",
+      "approver": "structured-visual-asset-materialization",
+      "approvedAt": "2026-07-15T10:11:00.000Z",
+      "notes": "Unchanged research brief revalidated after the schema-3 visual-requirement migration."
     },
     "script": {
-      "approvalId": "production-narration-timeline-runtime-1",
+      "approvalId": "structured-visual-3",
       "stage": "script",
       "artifactId": "script",
-      "artifactVersion": 3,
-      "artifactHash": "sha256:a2691ac69aa3a9b9f6540d47a734597f946176d0f5558aa64f00caecfe200aa5",
-      "approver": "production-narration-timeline-migration",
-      "approvedAt": "2026-07-13T08:21:06.119Z",
-      "notes": "Unchanged approved script revalidated after the schema-2 storyboard bundle migration."
+      "artifactVersion": 4,
+      "artifactHash": "sha256:c604e1d7e907a09704a228bcc8a3ab4d77b9766f08f1d785531618b6e61cc830",
+      "approver": "structured-visual-asset-materialization",
+      "approvedAt": "2026-07-15T10:11:00.000Z",
+      "notes": "Unchanged script revalidated after the schema-3 visual-requirement migration."
     },
     "storyboard": {
-      "approvalId": "production-narration-timeline-migration-1",
+      "approvalId": "structured-visual-1",
       "stage": "storyboard",
       "artifactId": "storyboard",
-      "artifactVersion": 3,
-      "artifactHash": "sha256:520c7cd1ffce36d62c84f66e58c5e77ebfaccae695650e71a2f17875b10e0960",
-      "approver": "production-narration-timeline-migration",
-      "approvedAt": "2026-07-13T08:30:00.000Z",
-      "notes": "Schema-2 structured script links reviewed during production narration timeline migration."
+      "artifactVersion": 4,
+      "artifactHash": "sha256:04e490abf59a0db3f44d6fbd6ccca0a2e368b4555399f749bf343fe27c9735c7",
+      "approver": "structured-visual-asset-materialization",
+      "approvedAt": "2026-07-15T10:10:00.000Z",
+      "notes": "Reviewed schema-3 structured visual requirements for all Path of Exile sample scenes."
     }
   },
   "history": [],
   "createdAt": "2026-07-10T06:09:55.586Z",
-  "updatedAt": "2026-07-13T08:21:06.119Z"
+  "updatedAt": "2026-07-15T10:11:00.000Z"
 }

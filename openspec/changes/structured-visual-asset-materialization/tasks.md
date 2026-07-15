@@ -41,7 +41,7 @@ Why this is intentionally more split:
 
 #### ICL-1: Storyboard, registry, materialization, workspace, and renderer must expose one current visual state
 
-Status: In progress
+Status: Closed
 Project row: PIL-12
 Source: Proposal capabilities and design decisions 1–7
 Needed by: —
@@ -66,10 +66,14 @@ Verification:
 - Phase 5 render-plan evidence: preflight exposes the current materialization artifact/version/hash and portable fulfillment identities; deterministic media/composition layers carry exact requirement, asset/content-hash or declaration/hash, source-label, and attribution references while all start/end times remain production-timeline-derived. The renderer suite passed 11 files/47 tests and `npm run build` passed; Phase 6 remains the sample runtime owner and the named future render-package change consumes the portable boundary.
 - Phase 5 integration evidence: real readiness derivation composed with public renderer preflight blocks missing legacy-ledger state, remote-only unresolved candidates, and footage placeholders, while complete current asset/composition fulfillment returns no missing-media blockers. `npm test -- tests/14_structured-visual-asset-materialization/renderer-materialization-integration.test.ts` passed 1 file/4 tests and `npm run build` passed.
 - Phase 5 gate evidence: `npm test` passed 151 files/473 tests, `npm run build` passed, and `git diff --check` passed. The public-surface, dependency-surface, external dependency/configuration, and completion-level audits found no unrecorded obligation or design divergence; Phase 6 owns real sample activation/reload and the producer/documented future-package closures.
+- Phase 6 editorial-sample evidence: the production local dependency graph imported the Path of Exile bundle through public artifact operations as schema/version 3/4 with 12 stable `generated-graphic` requirements and bundle hash `sha256:c403488ed53057a4bf655cf25bf7e24aad0eda426de7f0f7e646614d8ed933ba`; public approval operations recorded current research-brief, script, and storyboard approvals, with storyboard hash `sha256:04e490abf59a0db3f44d6fbd6ccca0a2e368b4555399f749bf343fe27c9735c7`. The focused migration/validator suite passed 3 files/10 tests, `npm run build` passed, and active/v4 bytes matched; tasks 6.3–6.4 retain fulfillment and disk-reload closure.
+- Phase 6 materialization evidence: all 12 sample requirements were recorded through `record-composition` public command operations with explicit declaration identity plus attribution, rights-warning, and assumption context. The active schema-1 ledger reached version 12/hash `sha256:ff1aed43097fe2587cf7a53aa3a7b658f1cfa8a8df18d01f6faa7303928522e0`; the focused command/service/sample suite passed 3 files/14 tests. Task 6.4 retains fresh disk-reload and renderer-preflight closure.
+- Phase 6 disk-reload evidence: fresh application services reloaded the empty schema-2 registry and schema-1 ledger from disk, matched storyboard version 4/current approval `structured-visual-1`, derived 12/12 ready composition entries and 12 non-legal review warnings, and returned renderer preflight ready with zero required registered assets or missing-media blockers. The sample reload file passed 2 tests.
+- Final closure evidence: the last renderer diagnostic lookup now derives scene identity from exact materialization entries rather than storyboard evidence text. The focused gate passed 49 files/188 tests, the full suite passed 152 files/478 tests, `npm run build` passed, strict OpenSpec validation passed, and `git diff --check` passed.
 
 #### ICL-2: The canonical video-script producer must emit structured visual requirements
 
-Status: Open
+Status: Closed
 Project row: PIL-13
 Source: Proposal impact, design decision 6, and task 6.1
 Needed by: Newly authored editorial bundles after `structured-visual-asset-materialization`
@@ -78,10 +82,11 @@ Required closure:
 - Validate one documented generated bundle through the public artifact validator.
 Verification:
 - Canonical skill contract audit plus artifact-schema fixture/import test
+- Closure evidence: the canonical `video-script` skill and application README now specify schema 3 with stable kind-specific visual requirements while leaving invocation/handoff to Issue 7; skill validation passed, the documented application fixture passed `validateArtifactSet` (1 file / 5 tests), and `npm run build` passed.
 
 #### ICL-3: Future render-package work must consume the materialization ledger without entering this change
 
-Status: Open
+Status: Deferred
 Project row: PIL-11
 Source: Revised production pipeline issue order and `production-narration-timeline` dependency-surface audit
 Needed by: `render-package-handoff-lifecycle` and the repo-versioned `video-render-package` skill
@@ -90,6 +95,7 @@ Required closure:
 - Keep render-package/package-skill absence explicit and graceful; during apply convert this planned deferral only after existing unavailable behavior and documentation are verified.
 Verification:
 - Public export/readiness contract tests, existing typed renderer-unavailable test, and boundary documentation audit
+- Deferral evidence: root exports publish portable `RenderMaterializationEntryIdentity` and `RenderPlanItem` inputs; `README.md` names `render-package-handoff-lifecycle` and the repo-versioned `video-render-package` skill as the owners; `tests/08_local-frontend-backend-shell/server.test.ts` retains typed HTTP 503 `renderer-unavailable` behavior. No package schema, skill, or production adapter was pulled into this change.
 
 <!-- END-INTEGRATION-CLOSURE-LEDGER -->
 
@@ -312,13 +318,41 @@ Verification:
 
 ## 6. Producer Contract and Sample Materialization
 
-- [ ] 6.1 Update the canonical `video-script` skill/output schema guidance plus application-owned documentation and fixtures to describe structured visual requirements, while leaving skill invocation/handoff integration deferred to Issue 7.
-- [ ] 6.2 Migrate the Path of Exile storyboard through normal artifact operations, record the resulting version/hash change, and create a current storyboard approval for the reviewed structured requirements.
-- [ ] 6.3 Resolve every sample scene through public materialization operations into frozen registered media or explicit composition-generated declarations with visible attribution/rights state.
-- [ ] 6.4 Reload the sample from disk and verify complete ledger coverage, registered file hashes, current approval/input binding, zero missing-media preflight blockers, and retained non-legal warnings.
+- [x] 6.1 Update the canonical `video-script` skill/output schema guidance plus application-owned documentation and fixtures to describe structured visual requirements, while leaving skill invocation/handoff integration deferred to Issue 7.
+- [x] 6.2 Migrate the Path of Exile storyboard through normal artifact operations, record the resulting version/hash change, and create a current storyboard approval for the reviewed structured requirements.
+- [x] 6.3 Resolve every sample scene through public materialization operations into frozen registered media or explicit composition-generated declarations with visible attribution/rights state.
+- [x] 6.4 Reload the sample from disk and verify complete ledger coverage, registered file hashes, current approval/input binding, zero missing-media preflight blockers, and retained non-legal warnings.
 
 ## 7. Documentation and Verification
 
-- [ ] 7.1 Document visual requirement authoring, candidate intake, project-local paths, readiness/staleness recovery, rights-warning semantics, and the boundary to later render-package work.
-- [ ] 7.2 Run focused artifact, registry, materialization, renderer, entrypoint, and sample-project tests; run the full TypeScript build and test suite; record any intentionally deferred environment-dependent checks.
-- [ ] 7.3 Audit public exports and downstream fixtures for removed keyword assumptions, confirm no remote or machine-absolute render references, and validate the OpenSpec change strictly before handoff.
+- [x] 7.1 Document visual requirement authoring, candidate intake, project-local paths, readiness/staleness recovery, rights-warning semantics, and the boundary to later render-package work.
+- [x] 7.2 Run focused artifact, registry, materialization, renderer, entrypoint, and sample-project tests; run the full TypeScript build and test suite; record any intentionally deferred environment-dependent checks.
+- [x] 7.3 Audit public exports and downstream fixtures for removed keyword assumptions, confirm no remote or machine-absolute render references, and validate the OpenSpec change strictly before handoff.
+
+<!-- PHASE-HANDOFF:6 -->
+### ↳ Phase 6 Handoff — Sections 6–7 complete
+> Read this block before archiving the change. Do not edit manually.
+
+**Gate:** ✓ 478 tests passing · build clean · strict OpenSpec valid · branch: structured-visual-asset-materialization
+**Build check:** `npm run build`
+**Test directory:** tests/14_structured-visual-asset-materialization/
+
+**Decisions carried forward:**
+- The canonical `video-script` producer and application import documentation emit schema-3 storyboard scenes with stable structured visual requirements; prose remains creative direction only.
+- The Path of Exile sample is storyboard version 4 with current approval `structured-visual-1` and a schema-1 materialization ledger at version 12/hash `sha256:ff1aed43097fe2587cf7a53aa3a7b658f1cfa8a8df18d01f6faa7303928522e0`.
+- All 12 sample scenes use explicit composition-generated declarations. The schema-2 registry is intentionally empty, so renderer preflight requires zero registered assets while retaining 12 non-blocking review warnings.
+- Composition entry review context is accepted through the public service/command and rights-warning references propagate as non-legal readiness and renderer warnings.
+- Renderer asset diagnostics derive exact scene identity from the materialization ledger, not storyboard prose or evidence-reference prefixes.
+
+**Verification:**
+- Focused artifact/registry/materialization/renderer/sample gate: 49 files / 188 tests passed.
+- Full gate: 152 files / 478 tests passed; `npm run build`, `git diff --check`, and `openspec validate structured-visual-asset-materialization --strict` passed.
+- Canonical `video-script` skill validation passed through the system skill validator.
+- No environment-dependent check is deferred for this slice; render-package authoring/execution is an explicitly scoped future capability, not an unrun verification obligation.
+
+**Design divergence (if any):**
+- None. The sample selected the approved all-composition fulfillment path, so registered-file verification is an explicit zero-asset case.
+
+**Integration closure status:** Project ledger: 11 Closed, 0 Open, 0 In progress, 2 Deferred; change ledger: 2 Closed, 0 Open, 0 In progress, 1 Deferred. PIL-12/ICL-1 and PIL-13/ICL-2 are Closed. ICL-3 is Deferred with PIL-11 to `render-package-handoff-lifecycle` and the repo-versioned `video-render-package` skill; typed renderer-unavailable behavior remains verified.
+**Next:** Archive `structured-visual-asset-materialization` when ready.
+<!-- END-PHASE-HANDOFF:6 -->
