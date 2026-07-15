@@ -25,22 +25,32 @@ The system SHALL require a current valid production timeline bound to the approv
 
 ### Requirement: Render preflight reports blocking issues and warnings
 
-The system SHALL compute render preflight from current production-timeline validity, required assets, rights warnings, disk space, FFmpeg/FFprobe availability, HyperFrames CLI availability, and HyperFrames browser/Chrome availability.
+The system SHALL compute render preflight from current production-timeline validity, current visual-materialization readiness, required registered assets and composition-generated declarations, rights warnings, disk space, FFmpeg/FFprobe availability, HyperFrames CLI availability, and HyperFrames browser/Chrome availability.
 
 #### Scenario: Ready preflight includes render inputs
 
-- **WHEN** the production timeline is valid and current, required assets exist, disk space is sufficient, FFmpeg/FFprobe are available, the HyperFrames CLI is available, and browser/Chrome requirements are satisfied
-- **THEN** the system reports ready with the production timeline artifact/version/hash, duration and coverage summary, required asset IDs, current subtitle references, and detected tool metadata
+- **WHEN** the production timeline and visual-materialization ledger are valid and current, every scene requirement is fulfilled, required local assets match their recorded hashes, disk space is sufficient, FFmpeg/FFprobe are available, the HyperFrames CLI is available, and browser/Chrome requirements are satisfied
+- **THEN** the system reports ready with the production timeline artifact/version/hash, visual-materialization artifact/version/hash, duration and coverage summary, exact registered asset and composition declaration identities, current subtitle references, and detected tool metadata
 
 #### Scenario: Missing required asset blocks render
 
-- **WHEN** a production timeline scene references a required asset that is not present in the project asset registry
-- **THEN** the system reports a blocking missing-asset issue identifying the scene and asset reference
+- **WHEN** a current materialization entry references a required asset that is absent from the project registry, missing on disk, outside the project, or different from its recorded content hash
+- **THEN** the system reports a blocking missing/invalid-asset issue identifying the scene, requirement, asset, and failed identity check
+
+#### Scenario: Composition-generated scene needs no external asset
+
+- **WHEN** a current scene requirement is fulfilled by a valid composition-generated declaration
+- **THEN** preflight accepts the declaration identity without requiring a synthetic or external media asset
+
+#### Scenario: Missing or stale materialization blocks render
+
+- **WHEN** any current storyboard scene is unresolved or failed, or the materialization ledger is missing, malformed, incomplete, or stale against its storyboard, approval, registry, or file inputs
+- **THEN** the system reports blocking visual-materialization issues with affected scene and requirement identities and does not allow render start
 
 #### Scenario: Rights-unclear media produces warning
 
-- **WHEN** a production timeline scene references a registered asset whose rights status is unclear, rights-sensitive, unapproved, or otherwise warning-worthy
-- **THEN** the system reports a non-blocking rights warning with asset ID, scene ID, rights status, and rights notes without representing the warning as a legal judgment
+- **WHEN** a fulfilled scene references a registered asset whose rights status is unclear, rights-sensitive, unapproved, or otherwise warning-worthy
+- **THEN** the system reports a non-blocking rights warning with asset ID, scene ID, requirement ID, rights status, and rights notes without representing the warning as a legal judgment
 
 #### Scenario: Missing or stale production timeline blocks render
 
@@ -54,22 +64,22 @@ The system SHALL compute render preflight from current production-timeline valid
 
 ### Requirement: HyperFrames composition workspace generation is deterministic
 
-The system SHALL generate deterministic project-local HyperFrames composition files from approved storyboard content before invoking local rendering.
+The system SHALL generate deterministic project-local HyperFrames composition files from the canonical production timeline and current structured visual fulfillment before invoking local rendering.
 
 #### Scenario: Compose storyboard scenes into render plan
 
-- **WHEN** a caller prepares a render from a valid approved storyboard timeline
-- **THEN** the system creates a timeline plan and HyperFrames composition workspace containing intro title card, chapter or segment cards, scene media layers, generated simple visuals when requested, lower-third source labels, burned-in subtitle cues, and outro or summary card
+- **WHEN** a caller prepares a render from a valid approved production timeline and current visual-materialization ledger
+- **THEN** the system creates a timeline plan and HyperFrames composition workspace containing intro title card, chapter or segment cards, scene layers bound to exact asset or composition declaration identities, lower-third source labels, burned-in subtitle cues, and outro or summary card
 
 #### Scenario: Preserve source labeling and attribution context
 
-- **WHEN** storyboard scenes reference source screenshots, source-page captures, approved clips, or generated visuals derived from sources
-- **THEN** the timeline plan includes source labels and attribution metadata needed by the rendered lower thirds and output discovery
+- **WHEN** fulfilled scenes reference source captures, approved clips, or composition-generated visuals derived from approved sources
+- **THEN** the timeline plan includes source labels, attribution references, and requirement identities needed by rendered lower thirds and later package inspection
 
 #### Scenario: Generated simple visuals remain local and reproducible
 
-- **WHEN** a scene requests a simple chart, timeline, or map visual that can be generated from approved storyboard data
-- **THEN** the system creates or reuses a project-local generated visual artifact and includes it in the timeline plan without requiring a paid provider
+- **WHEN** a scene is fulfilled by a composition-generated chart, timeline, map, diagram, or typography declaration
+- **THEN** the system uses the current hashed declaration and approved input identities without keyword inference, remote media, or an invented external asset reference
 
 ### Requirement: Local renders use temporary outputs before promotion
 
