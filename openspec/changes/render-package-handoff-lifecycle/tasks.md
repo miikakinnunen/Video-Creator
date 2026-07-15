@@ -1,0 +1,149 @@
+<!-- PHASE-PLAN sections=8 tasks=28 -->
+### Phase Plan
+> Generated at proposal time. Confirm before starting apply.
+> Re-run propose to regenerate if tasks change significantly.
+
+Phase 1 — Manifest trust boundary (Sections 1–2 · heavy · 8 tasks)
+  · Section 1: Manifest Contract and Hashing (4 tasks, heavy)
+  · Section 2: Member Closure and Freshness (4 tasks, heavy)
+
+Phase 2 — Atomic lifecycle and handoff (Sections 3–4 · heavy · 8 tasks)
+  · Section 3: Versioned Persistence and Package Service (4 tasks, heavy)
+  · Section 4: Agent Handoff Package Import (4 tasks, heavy)
+
+Phase 3 — Approval and deterministic execution (Sections 5–6 · heavy · 7 tasks)
+  · Section 5: Package Approval Lifecycle (3 tasks, medium)
+  · Section 6: Renderer Approved-Package Execution (4 tasks, heavy)
+
+Phase 4 — Reachability and closure (Sections 7–8 · medium · 5 tasks)
+  · Section 7: Scriptable Integration and Representative Lifecycle (3 tasks, medium)
+  · Section 8: Verification and Integration Closure (2 tasks, medium)
+
+Boundary reasoning:
+- Phase 1 → Phase 2: Strong contract dependency; the pure manifest/member trust boundary is a stable handoff before persistence and transactional import consume it.
+- Phase 2 → Phase 3: Moderate lifecycle dependency; active package identity is complete before approvals and renderer execution are allowed to depend on it.
+- Phase 3 → Phase 4: Weak cohesion; scriptable end-to-end reachability, legacy guidance, documentation, and full-suite closure verify rather than define approval/execution behavior.
+
+Why not an even split:
+- Manifest/member validation and persistence/handoff each need cohesive failure-preservation TDD passes, while approval must stay beside the renderer path it gates; the final integration phase is intentionally smaller because it proves those earlier decisions across real boundaries.
+<!-- END-PHASE-PLAN -->
+
+<!-- INTEGRATION-CLOSURE-LEDGER -->
+### Integration Closure Ledger
+> Maintained by apply runs. Project ledger: `planning/integration-ledger.md`.
+> Track this change's runtime wiring, external dependencies, configuration
+> obligations, and links to project-level PIL records.
+
+#### ICL-1: One active package identity must close the deferred upstream consumption boundary
+
+Status: Open
+Project row: PIL-11
+Source: Issues 5–6 downstream dependencies and proposal/design package binding
+Needed by: —
+Required closure:
+- Consume exact current timeline, narration/caption, visual-materialization, asset-registry, and storyboard-approval identities through public upstream boundaries.
+- Prove handoff activation, approval metadata, freshness, and renderer preflight agree on the same package version/hash and preserve previous-valid state.
+Verification:
+- End-to-end lifecycle test plus focused upstream, handoff, approval, and renderer suites.
+
+#### ICL-2: Future producer skill must remain a named and graceful boundary
+
+Status: Open
+Project row: PIL-14
+Source: Issue 8 and dependency-surface audit
+Needed by: `video-render-package` skill from Issue 8
+Required closure:
+- Keep producer invocation outside product code, publish the complete request/manifest contract, and document manual/fixture production without implying the skill exists.
+- Verify actionable missing-producer guidance, then convert the project record to `Deferred` if the skill remains separately owned.
+Verification:
+- Package documentation and missing-producer/manual-boundary test or documented command check.
+
+#### ICL-3: Production runtime wiring remains owned by complete-local-render-runtime
+
+Status: Open
+Project row: PIL-15
+Source: Issue 11 and dependency-surface audit
+Needed by: `complete-local-render-runtime`
+Required closure:
+- Preserve typed actionable renderer/package-unavailable behavior while this change uses injected local boundaries.
+- Verify the deferral and named owner without introducing test-only reachability claims, then convert the project record to `Deferred` if startup adapters remain outside scope.
+Verification:
+- Local-shell unavailable-path test and README setup/ownership documentation.
+
+#### ICL-4: Operator workflow ownership must be decided rather than inferred
+
+Status: Open
+Project row: PIL-16
+Source: Proposal frontend non-goal and dependency-surface ownership audit
+Needed by: Ownership decision among Issue 8, `complete-local-render-runtime`, and `surface-production-workflow-and-quality`
+Required closure:
+- Record which future change owns request creation, import/rerun recovery, preview, and package approval UI, splitting responsibilities where necessary.
+- Keep current scriptable entrypoints explicit and operator UI unavailable states honest until that decision is made.
+Verification:
+- Planning ownership update plus scriptable reachability and unavailable-UI evidence.
+
+#### ICL-5: Render-package public entrypoint must be reachable outside tests
+
+Status: Open
+Project row: none
+Source: Render-package scriptability specification and public-surface audit
+Needed by: —
+Required closure:
+- Export and document validate/import/state/readiness/approval-metadata/execution-input operations through the established scriptable command boundary.
+- Verify callers can use the boundary without private package paths and that unsupported or missing package state returns actionable results.
+Verification:
+- Render-package command and root-public-export tests plus documented invocation.
+
+<!-- END-INTEGRATION-CLOSURE-LEDGER -->
+
+## 1. Manifest Contract and Hashing
+
+- [ ] 1.1 Add TDD fixtures for valid, unsupported-version, malformed, and cross-field-inconsistent `video-render-package.v1` manifests, including the representative hand-authored package used by later phases.
+- [ ] 1.2 Define public render-package manifest, member, upstream-identity, render-setting, preview, warning, validation, state, and recovery contracts in a new deep module and export them through the root entrypoint.
+- [ ] 1.3 Implement structural and semantic manifest validation for unique identities, ordered tracks, timeline-derived duration, references, settings, and supported schema/version behavior.
+- [ ] 1.4 Implement canonical semantic projection and deterministic package hashing with tests proving persistence metadata and inventory ordering do not create false successors while meaningful changes do.
+
+## 2. Member Closure and Freshness
+
+- [ ] 2.1 Add TDD fixtures for contained packages, traversal/absolute/symlink escapes, missing or changed members, undeclared package files, and external composition/media references.
+- [ ] 2.2 Implement injected streaming file inspection, normalized package-root containment, member size/hash verification, and declared-reference closure for composition, audio, captions, previews, generated visuals, and frozen media.
+- [ ] 2.3 Implement the upstream input reader and pure readiness derivation across storyboard approval, production timeline, narration/audio, captions, visual materialization, asset registry, and current member bytes.
+- [ ] 2.4 Verify readiness distinguishes ready, stale, and blocked states, reports exact bound/current or member identities, preserves rights/attribution warnings, and never mutates immutable package content.
+
+## 3. Versioned Persistence and Package Service
+
+- [ ] 3.1 Add persistence contract tests for immutable versions, active-pointer-last publication, workspace artifact registration, idempotent reimport, changed successors, and historical reads.
+- [ ] 3.2 Implement staged candidate storage and atomic package activation that reuses safe in-project bytes, reinspects at the activation seam, and compensates newly promoted paths on failures.
+- [ ] 3.3 Implement the render-package service operations for candidate validation/import, active and historical state reads, readiness, approval metadata, and approved execution-input resolution.
+- [ ] 3.4 Add fault-injection and external-change tests proving validation, persistence, registration, and publication failures retain the prior active version and record actionable failed-attempt evidence.
+
+## 4. Agent Handoff Package Import
+
+- [ ] 4.1 Extend handoff contracts and validation with the `render-package` task kind, required `video-render-package.v1` primary output, stable package issue codes, and optional Markdown report without adding a generic directory output.
+- [ ] 4.2 Add request tests for accepted canonical package declarations and rejected missing-manifest, wrong-schema, opaque-directory, unsafe-input, and incompatible-output contracts.
+- [ ] 4.3 Integrate the package validator/activation coordinator with handoff import so result publication occurs only after complete package activation and previous valid results/packages survive every failed successor.
+- [ ] 4.4 Extend status, result, serialization, command, and rerun/recovery tests so package identity, exact invalid members, and stale upstream identities remain readable and scriptable.
+
+## 5. Package Approval Lifecycle
+
+- [ ] 5.1 Extend approval contracts, serialization compatibility, artifact metadata readers, and exhaustive consumers with the `render_package` stage and the render-package-preparation unlock target.
+- [ ] 5.2 Add TDD coverage and implementation for approving only a ready active package, reading current/missing/stale/invalidated/superseded states, and staling approval after package replacement, member mutation, or bound upstream change.
+- [ ] 5.3 Update downstream invalidation and unlock decisions so storyboard approval unlocks package preparation while render preparation requires current upstream and render-package approvals.
+
+## 6. Renderer Approved-Package Execution
+
+- [ ] 6.1 Replace renderer package-authoring dependencies with injected package-readiness, package-approval, and approved-execution-input boundaries while preserving timeline validation, tool/disk checks, warnings, attempts, logs, and output promotion.
+- [ ] 6.2 Add preflight tests for current approved packages and precise missing, stale, unapproved, member-identity, upstream-identity, rights-warning, tool, and disk diagnostics.
+- [ ] 6.3 Change Start render to revalidate at command invocation, execute the frozen package entrypoint/settings read-only, and record package/version/hash/approval/member-validation metadata on each isolated attempt.
+- [ ] 6.4 Remove the active just-in-time composition workspace generation path and verify retries never rewrite package source while failures and previous successful outputs remain preserved.
+
+## 7. Scriptable Integration and Representative Lifecycle
+
+- [ ] 7.1 Add the render-package command and public exports for validate/import/state/readiness/approval-metadata/execution-input operations without exposing private storage layout.
+- [ ] 7.2 Exercise the representative package end to end through handoff request, atomic import, explicit approval, upstream and member staleness, preflight, frozen-entrypoint start, retry, and previous-valid recovery using injected local boundaries.
+- [ ] 7.3 Add legacy missing-package and unsupported-schema recovery fixtures, document the package contract and issue 8 producer boundary, and update the sample project only if a deterministic valid package fixture can be kept reviewable and repository-safe.
+
+## 8. Verification and Integration Closure
+
+- [ ] 8.1 Run focused render-package, handoff, approval, renderer, timeline, visual-materialization, workspace, shell-contract, and public-export suites plus the full test/build/typecheck and strict OpenSpec validation; resolve regressions without weakening package checks.
+- [ ] 8.2 Reconcile every change-local and project integration-ledger record with implementation evidence, retain actionable diagnostics/documentation for package/tool setup, and leave no package authoring, approval, or execution path reachable only through test wiring.

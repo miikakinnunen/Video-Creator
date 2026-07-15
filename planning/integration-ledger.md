@@ -18,9 +18,12 @@ local integration closure ledgers to relevant records here.
 | PIL-8 | Closed | Production narration and timeline services must be reachable from local startup and operator surfaces | Normal backend routes, scriptable commands, renderer preflight, and Narration/Subtitles tab workflow | archive |
 | PIL-9 | Closed | Active media registrations and stale state must remain coherent across pipeline capabilities | Narration readiness, production timeline readiness, renderer preflight, and operator next-action state | archive |
 | PIL-10 | Closed | Video-script output must provide structured storyboard-to-script linkage | Canonical production timeline generation from newly authored and migrated editorial bundles | archive |
-| PIL-11 | Deferred | Agent-authored render packages must consume the canonical production timeline | Future `render-package-handoff-lifecycle` change and repo-versioned `video-render-package` skill in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | active |
+| PIL-11 | Open | Render-package lifecycle must consume canonical timeline and visual-materialization identities | `render-package-handoff-lifecycle` | active |
 | PIL-12 | Closed | Structured visual state must remain coherent across editorial, asset, workspace, and renderer boundaries | Issue 6 completion and later render-package inputs | archive |
 | PIL-13 | Closed | Canonical video-script output must emit structured scene visual requirements | Newly authored editorial bundles after the storyboard schema advances | archive |
+| PIL-14 | Open | Repo-versioned producer skill must author the canonical render-package contract | `video-render-package` skill from Issue 8 in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | active |
+| PIL-15 | Open | Production render-package and renderer adapters must be wired into local startup | `complete-local-render-runtime` from Issue 11 in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | active |
+| PIL-16 | Open | Operator render-package request, import, preview, and approval reachability needs a confirmed owner | Ownership decision among Issue 8, `complete-local-render-runtime`, and `surface-production-workflow-and-quality` | active |
 
 ## PIL-6: Agent handoff local-shell workflow remains intentionally unwired
 
@@ -33,13 +36,49 @@ Required closure:
 Verification:
 - `npm test -- tests/12_surface-artifact-review-shell/active-artifact-route.test.ts` verifies the current manual workflow returns `handoffs: []` without a transport failure or false pending state.
 
-## PIL-11: Agent-authored render packages must consume the canonical production timeline
+## PIL-11: Render-package lifecycle must consume canonical timeline and visual-materialization identities
 
-Status: Deferred
+Status: Open
 Introduced by: production-narration-timeline
-Needed by: Future `render-package-handoff-lifecycle` change and repo-versioned `video-render-package` skill in `planning/issues/2026-07-10-production-video-pipeline-issues.md`
+Needed by: `render-package-handoff-lifecycle`
 Required closure:
-- Consume the canonical timeline, current narration/caption artifacts, and the current visual-materialization ledger in a frozen versioned HyperFrames render package.
-- Keep typed renderer/package-unavailable behavior and the documented manual boundary until the named change and skill are implemented.
+- Bind the render-package manifest and freshness checks to exact canonical timeline, narration/caption, visual-materialization, asset-registry, and storyboard-approval identities.
+- Verify handoff import, approval, and renderer preflight all consume the same active package identity and preserve previous-valid state on stale or invalid successors.
 Verification:
-- `tests/08_local-frontend-backend-shell/server.test.ts` verifies HTTP 503 with typed `renderer-unavailable` payload when renderer/package dependencies are absent; the future change owns render-package import/preflight integration coverage.
+- End-to-end render-package lifecycle tests plus focused timeline, visual-materialization, handoff, approval, and renderer suites.
+
+## PIL-14: Repo-versioned producer skill must author the canonical render-package contract
+
+Status: Open
+Introduced by: render-package-handoff-lifecycle dependency-surface audit
+Needed by: `video-render-package` skill from Issue 8 in `planning/issues/2026-07-10-production-video-pipeline-issues.md`
+Required closure:
+- Implement the repo-versioned skill against the stable `video-render-package.v1` request/manifest/member contract without editing approved upstream artifacts or promoting final render output.
+- Until the skill exists, keep manual/fixture package production explicit, document that product code does not invoke AI, and return actionable missing-producer guidance rather than implying package authoring is available.
+- During the owning apply run, verify the graceful absence behavior and convert this planned deferral to `Deferred` if production skill delivery remains intentionally separate.
+Verification:
+- Skill eval fixture produces a package that imports through the canonical handoff and package lifecycle; current change verifies explicit producer-unavailable/manual-boundary documentation.
+
+## PIL-15: Production render-package and renderer adapters must be wired into local startup
+
+Status: Open
+Introduced by: render-package-handoff-lifecycle dependency-surface audit
+Needed by: `complete-local-render-runtime` from Issue 11 in `planning/issues/2026-07-10-production-video-pipeline-issues.md`
+Required closure:
+- Construct production package readers, approval adapters, file/member inspectors, renderer tool checks, attempt storage, execution, inspection, promotion, and registration dependencies under local startup.
+- Keep typed renderer/package-unavailable behavior with actionable setup diagnostics until the named runtime change is implemented.
+- During this change's apply run, verify graceful unavailability and convert this planned deferral to `Deferred` if production startup wiring remains outside scope.
+Verification:
+- Local backend integration proves the Render tab receives real package preflight/start state; current change retains typed unavailable-path tests.
+
+## PIL-16: Operator render-package request, import, preview, and approval reachability needs a confirmed owner
+
+Status: Open
+Introduced by: render-package-handoff-lifecycle dependency-surface audit
+Needed by: Ownership decision among Issue 8, `complete-local-render-runtime`, and `surface-production-workflow-and-quality`
+Required closure:
+- Decide which named future change owns creating a render-package handoff request, surfacing rerun/import recovery, previewing the exact package, and recording package approval from the operator workflow.
+- Cite the ownership decision in the issue/roadmap and split producer-skill, local-runtime, and UI responsibilities rather than assuming one candidate owns all three.
+- Until ownership is decided, keep the scriptable package and handoff entrypoints documented and avoid UI states that imply the workflow is reachable.
+Verification:
+- Updated planning ownership plus backend/frontend workflow coverage from request creation through current package approval.
