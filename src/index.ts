@@ -673,6 +673,8 @@ export type {
   RenderIssueSeverity,
   RenderLogEntry,
   RenderLogsResult,
+  RenderMaterializationEntryIdentity,
+  RenderMaterializationSummary,
   RenderOutputDiscoveryResult,
   RenderOutputDiscoveryStatus,
   RenderOutputSummary,
@@ -712,6 +714,7 @@ export type {
   RenderStoryboardApprovalReader,
   RenderStoryboardReader,
   RenderToolChecker,
+  RenderVisualMaterializationReader,
   StoryboardRendererService,
   StoryboardRendererServiceDependencies
 } from "./render/storyboard-renderer-service.js";

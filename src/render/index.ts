@@ -50,6 +50,9 @@ export const renderIssueCodes = [
   "missing-production-timeline",
   "stale-production-timeline",
   "malformed-production-timeline",
+  "missing-visual-materialization",
+  "stale-visual-materialization",
+  "invalid-visual-materialization",
   "unsupported-visual",
   "missing-media-reference",
   "missing-storyboard-approval",
@@ -225,6 +228,14 @@ export interface RenderIssue {
   readonly segmentIds?: readonly string[];
   /** Asset affected by this issue, when applicable. */
   readonly assetId?: string;
+  /** Structured visual requirement affected by this issue, when applicable. */
+  readonly requirementId?: string;
+  /** Composition declaration affected by this issue, when applicable. */
+  readonly declarationId?: string;
+  /** Expected content or declaration hash for an identity failure. */
+  readonly expectedHash?: string;
+  /** Observed content or declaration hash for an identity failure. */
+  readonly actualHash?: string;
   /** Dot-delimited field path affected by malformed input, when applicable. */
   readonly field?: string;
   /** Canonical timeline artifact affected by this issue, when available. */
@@ -301,6 +312,31 @@ export type RenderProductionTimelineIssue = ProductionTimelineIssue;
 /** Coverage shape retained by renderer summaries. */
 export type RenderProductionTimelineCoverage = ProductionTimelineCoverageSummary;
 
+/** Portable identity of one fulfilled visual requirement accepted by renderer preflight. */
+export type RenderMaterializationEntryIdentity =
+  | {
+      readonly kind: "registered-asset";
+      readonly sceneId: string;
+      readonly requirementId: string;
+      readonly assetId: string;
+      readonly contentHash: string;
+    }
+  | {
+      readonly kind: "composition-generated";
+      readonly sceneId: string;
+      readonly requirementId: string;
+      readonly declarationId: string;
+      readonly declarationHash: string;
+    };
+
+/** Current visual-materialization identity exposed without persistence layout details. */
+export interface RenderMaterializationSummary {
+  readonly artifactRef: string;
+  readonly version: number;
+  readonly hash: string;
+  readonly entries: readonly RenderMaterializationEntryIdentity[];
+}
+
 /** Prepared composition item kind used by deterministic HyperFrames generation. */
 export type RenderPlanItemKind = "intro" | "segment" | "media" | "generated-visual" | "subtitle" | "outro";
 
@@ -314,12 +350,20 @@ export interface RenderPlanItem {
   readonly startSeconds: number;
   /** Item end time in seconds from the beginning of the video. */
   readonly endSeconds: number;
-  /** Optional source or attribution label used for lower thirds. */
-  readonly sourceLabel?: string;
+  /** Exact structured visual requirement represented by this layer. */
+  readonly requirementId?: string;
+  /** Source labels available to deterministic lower-third generation. */
+  readonly sourceLabels?: readonly string[];
+  /** Attribution references retained for later package inspection. */
+  readonly attributionRefs?: readonly string[];
   /** Required asset ID used by a media item. */
   readonly assetId?: string;
-  /** Local generated visual identifier used by a generated-visual item. */
-  readonly generatedVisualId?: string;
+  /** Exact frozen content identity used by a media item. */
+  readonly contentHash?: string;
+  /** Exact local composition declaration used by a generated-visual item. */
+  readonly declarationId?: string;
+  /** Hash of the exact composition declaration used by a generated-visual item. */
+  readonly declarationHash?: string;
   /** Text rendered by title cards, segment cards, subtitles, or outro cards. */
   readonly text?: string;
   /** Canonical caption cue identities covered by a subtitle item. */
@@ -357,6 +401,8 @@ export interface RenderPreflightResult {
   readonly timeline?: RenderTimelineSummary;
   /** Required asset IDs resolved from the accepted timeline. */
   readonly requiredAssetIds: readonly string[];
+  /** Current structured visual fulfillment identity, when readiness succeeds. */
+  readonly materialization?: RenderMaterializationSummary;
   /** Subtitle artifact references required by burned-in subtitle rendering. */
   readonly subtitleArtifactRefs: readonly string[];
   /** Blocking issues that prevent render start. */

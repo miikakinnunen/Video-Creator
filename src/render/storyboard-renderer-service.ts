@@ -5,6 +5,10 @@
  * details to callers.
  */
 import type { WorkspaceService } from "../workspace/workspace-service.js";
+import type {
+  VisualMaterializationIssue,
+  VisualMaterializationReadinessResult
+} from "../visual-materialization/index.js";
 import {
   productionTimelineActivePath,
   type ProductionTimelineIssue,
@@ -24,6 +28,8 @@ import {
   type ReadRenderAssetWarningsResult,
   type ReadStoryboardApprovalResult,
   type RenderLogsResult,
+  type RenderMaterializationEntryIdentity,
+  type RenderMaterializationSummary,
   type RenderAttemptSummary,
   type RenderCompositionPlanResult,
   type RenderPlanItem,
@@ -64,6 +70,12 @@ export interface RenderStoryboardApprovalReader {
    * @returns Current approval or recovery-oriented storyboard approval state.
    */
   readStoryboardApproval(input: RenderProjectInput): Promise<ReadStoryboardApprovalResult>;
+}
+
+/** Boundary that reads current structured visual-materialization readiness. */
+export interface RenderVisualMaterializationReader {
+  /** Reads exact scene fulfillment without exposing materialization storage layout. */
+  readReadiness(input: RenderProjectInput): Promise<VisualMaterializationReadinessResult>;
 }
 
 /** Boundary that checks required storyboard assets through the asset service. */
@@ -260,6 +272,8 @@ export interface StoryboardRendererServiceDependencies {
   readonly timelineReader: RenderProductionTimelineReader;
   /** Approval boundary used to require current storyboard approval before rendering. */
   readonly approvalReader: RenderStoryboardApprovalReader;
+  /** Structured visual authority used for preflight and composition planning. */
+  readonly materializationReader: RenderVisualMaterializationReader;
   /** Asset boundary used to check required media references. */
   readonly assetUsageReader: RenderAssetUsageReader;
   /** Asset boundary used to surface non-blocking rights and review warnings. */
@@ -370,11 +384,13 @@ export function createStoryboardRendererService(
     async readPreflight(input) {
       const timeline = await validateTimeline(dependencies, input);
       const approval = await dependencies.approvalReader.readStoryboardApproval(input);
+      const materialization = await dependencies.materializationReader.readReadiness(input);
+      const requiredAssetIds = materializedAssetIds(materialization);
       const assetUsage =
-        timeline.status === "valid"
+        timeline.status === "valid" && materialization.status === "ready" && requiredAssetIds.length > 0
           ? await dependencies.assetUsageReader.checkUsage({
               ...input,
-              requiredAssetIds: timeline.summary.requiredAssetIds
+              requiredAssetIds
             })
           : undefined;
       const assetWarnings = await dependencies.assetWarningReader.readWarnings(input);
@@ -388,6 +404,7 @@ export function createStoryboardRendererService(
       const blockingIssues = [
         ...(timeline.status === "invalid" ? timeline.issues : []),
         ...(approval.status === "current" ? [] : [approvalToIssue(approval)]),
+        ...materialization.issues.map((issue) => materializationIssueToRenderIssue(issue, materialization.status)),
         ...(timeline.status === "valid" && assetUsage?.status === "checked"
           ? assetUsage.result.blockingIssues.map((issue) => ({
               code: "missing-asset" as const,
@@ -402,13 +419,15 @@ export function createStoryboardRendererService(
       return {
         status: blockingIssues.length === 0 ? "ready" : "blocked",
         ...(timeline.status === "valid" ? { timeline: timeline.summary } : {}),
-        requiredAssetIds: timeline.status === "valid" ? timeline.summary.requiredAssetIds : [],
+        requiredAssetIds: timeline.status === "valid" && materialization.status === "ready" ? requiredAssetIds : [],
+        ...(materialization.status === "ready" ? { materialization: materializationSummary(materialization) } : {}),
         subtitleArtifactRefs:
           timeline.status === "valid"
             ? [timeline.timeline.inputs.captions.srtArtifactRef, timeline.timeline.inputs.captions.vttArtifactRef]
             : [],
         blockingIssues,
         warnings: [
+          ...materialization.warnings.map(materializationWarningToRenderIssue),
           ...(assetUsage?.status === "checked" ? assetUsage.result.warnings.map(assetWarningToRenderIssue) : []),
           ...(assetWarnings.status === "read" ? assetWarnings.warnings.map(assetWarningToRenderIssue) : [])
         ],
@@ -654,6 +673,53 @@ export function createStoryboardRendererService(
   };
 }
 
+function materializedAssetIds(readiness: VisualMaterializationReadinessResult): string[] {
+  if (readiness.status !== "ready") return [];
+  return [...new Set(readiness.materialization.entries.flatMap((entry) =>
+    entry.status === "fulfilled" && entry.fulfillment.kind === "registered-asset"
+      ? [entry.fulfillment.assetId]
+      : []
+  ))].sort((left, right) => left.localeCompare(right));
+}
+
+function materializationIssueToRenderIssue(
+  issue: VisualMaterializationIssue,
+  status: VisualMaterializationReadinessResult["status"]
+): RenderIssue {
+  const code =
+    issue.code === "missing-materialization"
+      ? "missing-visual-materialization"
+      : status === "stale"
+        ? "stale-visual-materialization"
+        : issue.code === "missing-asset" || issue.code === "missing-asset-file"
+          ? "missing-asset"
+          : issue.code === "asset-hash-mismatch" || issue.code === "asset-file-hash-mismatch"
+            ? "invalid-asset-reference"
+            : "invalid-visual-materialization";
+  return {
+    code,
+    severity: "blocking",
+    message: issue.message,
+    ...(issue.sceneId === undefined ? {} : { sceneId: issue.sceneId }),
+    ...(issue.requirementId === undefined ? {} : { requirementId: issue.requirementId }),
+    ...(issue.assetId === undefined ? {} : { assetId: issue.assetId }),
+    ...(issue.declarationId === undefined ? {} : { declarationId: issue.declarationId }),
+    ...(issue.expectedHash === undefined ? {} : { expectedHash: issue.expectedHash }),
+    ...(issue.actualHash === undefined ? {} : { actualHash: issue.actualHash })
+  };
+}
+
+function materializationWarningToRenderIssue(issue: VisualMaterializationIssue): RenderIssue {
+  return {
+    code: "rights-warning",
+    severity: "warning",
+    message: issue.message,
+    ...(issue.sceneId === undefined ? {} : { sceneId: issue.sceneId }),
+    ...(issue.requirementId === undefined ? {} : { requirementId: issue.requirementId }),
+    ...(issue.assetId === undefined ? {} : { assetId: issue.assetId })
+  };
+}
+
 function appendCommandLogs(entries: RenderLogEntry[], timestamp: string, execution: RenderCommandExecutionResult): void {
   if (execution.stdout.length > 0) {
     entries.push({
@@ -766,6 +832,13 @@ async function planComposition(
       issues: timeline.issues
     };
   }
+  const materialization = await dependencies.materializationReader.readReadiness(input);
+  if (materialization.status !== "ready") {
+    return {
+      status: "blocked",
+      issues: materialization.issues.map((issue) => materializationIssueToRenderIssue(issue, materialization.status))
+    };
+  }
 
   const items: RenderPlanItem[] = [
     {
@@ -777,6 +850,7 @@ async function planComposition(
   ];
 
   const scenesById = new Map(timeline.scenes.map((scene) => [scene.sceneId, scene]));
+  const fulfillmentByScene = new Map(materialization.materialization.entries.map((entry) => [entry.sceneId, entry]));
   const spokenSpans = timeline.timeline.spans
     .filter((span) => span.kind === "spoken")
     .sort((left, right) => left.startSeconds - right.startSeconds);
@@ -791,25 +865,31 @@ async function planComposition(
       endSeconds: span.endSeconds,
       text: scene.onScreenText
     });
-    for (const sourceRef of scene.sourceRefs) {
-      if (sourceRef.evidenceRef?.startsWith("asset-") === true) {
+    const entry = fulfillmentByScene.get(scene.sceneId);
+    if (entry?.status === "fulfilled") {
+      if (entry.fulfillment.kind === "registered-asset") {
         items.push({
           kind: "media",
           sceneId: scene.sceneId,
+          requirementId: entry.requirementId,
           startSeconds: span.startSeconds,
           endSeconds: span.endSeconds,
-          assetId: sourceRef.evidenceRef,
-          sourceLabel: sourceRef.sourceId
+          assetId: entry.fulfillment.assetId,
+          contentHash: entry.fulfillment.contentHash,
+          sourceLabels: uniqueSorted(scene.sourceRefs.map((sourceRef) => sourceRef.sourceId)),
+          attributionRefs: uniqueSorted(entry.context?.attributionRefs ?? [])
         });
-      }
-      if (sourceRef.evidenceRef?.startsWith("generated:") === true) {
+      } else {
         items.push({
           kind: "generated-visual",
           sceneId: scene.sceneId,
+          requirementId: entry.requirementId,
           startSeconds: span.startSeconds,
           endSeconds: span.endSeconds,
-          generatedVisualId: sourceRef.evidenceRef.slice("generated:".length),
-          sourceLabel: sourceRef.sourceId
+          declarationId: entry.fulfillment.declaration.declarationId,
+          declarationHash: entry.fulfillment.declarationHash,
+          sourceLabels: uniqueSorted(entry.fulfillment.declaration.sourceRefs.map((sourceRef) => sourceRef.sourceId)),
+          attributionRefs: uniqueSorted(entry.context?.attributionRefs ?? [])
         });
       }
     }
@@ -833,10 +913,47 @@ async function planComposition(
   return {
     status: "planned",
     plan: {
-      summary: timeline.summary,
+      summary: { ...timeline.summary, requiredAssetIds: materializedAssetIds(materialization) },
       items
     }
   };
+}
+
+function materializationSummary(
+  readiness: Extract<VisualMaterializationReadinessResult, { readonly status: "ready" }>
+): RenderMaterializationSummary {
+  const materialization = readiness.materialization;
+  const entries: RenderMaterializationEntryIdentity[] = [];
+  for (const entry of materialization.entries) {
+    if (entry.status !== "fulfilled") continue;
+    if (entry.fulfillment.kind === "registered-asset") {
+      entries.push({
+        kind: "registered-asset",
+        sceneId: entry.sceneId,
+        requirementId: entry.requirementId,
+        assetId: entry.fulfillment.assetId,
+        contentHash: entry.fulfillment.contentHash
+      });
+    } else {
+      entries.push({
+        kind: "composition-generated",
+        sceneId: entry.sceneId,
+        requirementId: entry.requirementId,
+        declarationId: entry.fulfillment.declaration.declarationId,
+        declarationHash: entry.fulfillment.declarationHash
+      });
+    }
+  }
+  return {
+    artifactRef: readiness.artifactRef,
+    version: materialization.version?.version ?? 0,
+    hash: materialization.version?.hash ?? "",
+    entries
+  };
+}
+
+function uniqueSorted(values: readonly string[]): string[] {
+  return [...new Set(values)].sort((left, right) => left.localeCompare(right));
 }
 
 async function validateTimeline(
@@ -869,7 +986,6 @@ async function validateTimeline(
 
   const scenes = [...storyboardResult.storyboard.scenes].sort((left, right) => left.order - right.order);
   const issues: RenderIssue[] = [];
-  const requiredAssetIds = new Set<string>();
 
   scenes.forEach((scene, index) => {
     if (scene.sceneId.length === 0) {
@@ -881,28 +997,6 @@ async function validateTimeline(
       });
     }
 
-    if (!isSupportedVisual(scene.visualDescription)) {
-      issues.push({
-        code: "unsupported-visual",
-        severity: "blocking",
-        sceneId: scene.sceneId,
-        field: `scenes[${index}].visualDescription`,
-        message: "Storyboard visual instructions must use approved media, source captures, clips, or local generated visuals."
-      });
-    }
-
-    const sceneAssetIds = extractRequiredAssetIds(scene);
-    for (const assetId of sceneAssetIds) {
-      requiredAssetIds.add(assetId);
-    }
-    if (sceneAssetIds.length === 0 && !hasGeneratedVisualReference(scene)) {
-      issues.push({
-        code: "missing-media-reference",
-        severity: "blocking",
-        sceneId: scene.sceneId,
-        message: "Storyboard scenes must reference approved media or a local generated visual."
-      });
-    }
   });
 
   if (issues.length > 0) {
@@ -927,7 +1021,7 @@ async function validateTimeline(
       nonSpeechDurationSeconds: timelineResult.summary.nonSpeechDurationSeconds,
       durationSeconds: timelineResult.summary.totalDurationSeconds,
       toleranceSeconds: timelineResult.summary.toleranceSeconds,
-      requiredAssetIds: [...requiredAssetIds]
+      requiredAssetIds: []
     },
     timeline: timelineResult.timeline,
     scenes
@@ -963,39 +1057,11 @@ function productionTimelineIssueToRenderIssue(
   };
 }
 
-function extractRequiredAssetIds(scene: { readonly sourceRefs: readonly { readonly evidenceRef?: string }[] }): readonly string[] {
-  return scene.sourceRefs.flatMap((sourceRef) => {
-    if (sourceRef.evidenceRef?.startsWith("asset-") === true) {
-      return [sourceRef.evidenceRef];
-    }
-    return [];
-  });
-}
-
 function sceneIdForAsset(
   scenes: readonly { readonly sceneId: string; readonly sourceRefs: readonly { readonly evidenceRef?: string }[] }[],
   assetId: string
 ): string | undefined {
   return scenes.find((scene) => scene.sourceRefs.some((sourceRef) => sourceRef.evidenceRef === assetId))?.sceneId;
-}
-
-function hasGeneratedVisualReference(scene: {
-  readonly visualDescription: string;
-  readonly notes?: string;
-  readonly sourceRefs: readonly { readonly evidenceRef?: string }[];
-}): boolean {
-  return (
-    scene.sourceRefs.some((sourceRef) => sourceRef.evidenceRef?.startsWith("generated:") === true) ||
-    /generated[- ]visual|chart|timeline|map/i.test(`${scene.visualDescription} ${scene.notes ?? ""}`)
-  );
-}
-
-function isSupportedVisual(visualDescription: string): boolean {
-  const normalized = visualDescription.toLowerCase();
-  if (normalized.includes("unsupported") || normalized.includes("external ai video generation")) {
-    return false;
-  }
-  return /approved|source|screenshot|clip|generated|chart|timeline|map|asset/.test(normalized);
 }
 
 function approvalToIssue(approval: Exclude<ReadStoryboardApprovalResult, { readonly status: "current" }>): RenderIssue {

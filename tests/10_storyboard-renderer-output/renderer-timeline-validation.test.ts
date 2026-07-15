@@ -36,7 +36,7 @@ describe("renderer timeline validation", () => {
         nonSpeechDurationSeconds: 0,
         durationSeconds: 6.4,
         toleranceSeconds: 0.001,
-        requiredAssetIds: ["asset-bus-1"]
+        requiredAssetIds: []
       },
       timeline: createRenderProductionTimelineFixture(),
       scenes: createRenderStoryboardScenesFixture()
@@ -80,7 +80,7 @@ describe("renderer timeline validation", () => {
     });
   });
 
-  it("rejects malformed scenes, unsupported visuals, and missing media references", async () => {
+  it("rejects malformed scene identity without interpreting visual prose or references", async () => {
     const scenes = [
       createRenderStoryboardSceneFixture({
         sceneId: "",
@@ -134,12 +134,14 @@ describe("renderer timeline validation", () => {
     expect(result).toEqual(
       expect.objectContaining({
         issues: expect.arrayContaining([
-          expect.objectContaining({ code: "malformed-storyboard", severity: "blocking", field: "scenes[0].sceneId" }),
-          expect.objectContaining({ code: "unsupported-visual", severity: "blocking", sceneId: "scene-unsupported" }),
-          expect.objectContaining({ code: "missing-media-reference", severity: "blocking", sceneId: "scene-missing-media" })
+          expect.objectContaining({ code: "malformed-storyboard", severity: "blocking", field: "scenes[0].sceneId" })
         ])
       })
     );
+    if (result.status === "invalid") {
+      expect(result.issues.map((issue) => issue.code)).not.toContain("unsupported-visual");
+      expect(result.issues.map((issue) => issue.code)).not.toContain("missing-media-reference");
+    }
   });
 
   it("does not treat storyboard absolute seconds as renderer timing authority", async () => {
@@ -147,6 +149,23 @@ describe("renderer timeline validation", () => {
       ...scene,
       startSeconds: index === 0 ? Number.NaN : -500,
       endSeconds: index === 0 ? Number.NaN : -600
+    }));
+    const service = createStoryboardRendererService(
+      createStoryboardRendererDependenciesFixture({
+        storyboardReader: createFakeRenderStoryboardReader(createReadRenderStoryboardResultFixture(scenes))
+      })
+    );
+
+    await expect(service.validateTimeline({ projectId: renderFixtureProjectId })).resolves.toEqual(
+      expect.objectContaining({ status: "valid" })
+    );
+  });
+
+  it("does not treat visual prose or evidence-reference prefixes as timeline authority", async () => {
+    const scenes = createRenderStoryboardScenesFixture().map((scene) => ({
+      ...scene,
+      visualDescription: "Use an unsupported remote visual provider.",
+      sourceRefs: []
     }));
     const service = createStoryboardRendererService(
       createStoryboardRendererDependenciesFixture({
@@ -197,8 +216,11 @@ describe("renderer timeline validation", () => {
           expect.objectContaining({
             kind: "media",
             sceneId: "scene-1",
+            requirementId: "visual-scene-1",
             assetId: "asset-bus-1",
-            sourceLabel: "source-1"
+            contentHash: "sha256:asset-bus-v1",
+            sourceLabels: ["source-1"],
+            attributionRefs: ["source-1"]
           }),
           expect.objectContaining({
             kind: "subtitle",
@@ -212,8 +234,11 @@ describe("renderer timeline validation", () => {
           expect.objectContaining({
             kind: "generated-visual",
             sceneId: "scene-2",
-            generatedVisualId: "timeline-1",
-            sourceLabel: "source-2"
+            requirementId: "visual-scene-2",
+            declarationId: "timeline-1",
+            declarationHash: "sha256:timeline-1",
+            sourceLabels: ["source-2"],
+            attributionRefs: ["source-2"]
           }),
           expect.objectContaining({
             kind: "subtitle",

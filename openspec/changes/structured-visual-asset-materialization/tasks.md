@@ -62,6 +62,10 @@ Verification:
 - Phase 4 intake-coordination evidence: the public service validates complete next registry/materialization documents before activation, preserves exact intended usage and warning context, reuses identical meaningful state, assigns new identities to replacement bytes, rejects remote-only input, and rolls back newly promoted media on injected activation failure; the candidate suite passed 1 file/14 tests and `npm run build`. Task 4.4 owns command exposure; Phase 6 owns real sample repository activation/reload.
 - Phase 4 command-boundary evidence: the root-exported scriptable command dispatches candidate intake, state reads, composition declarations, unresolved/failure recording, and validation; it returns structured recovery results and strips private ledger/version/media storage references. The Phase 4 command/intake subset passed 2 files/22 tests and `npm run build`; Phase 6 owns real sample execution through the boundary.
 - Phase 4 gate evidence: `npm test` passed 150 files/462 tests, `npm run build` passed, and `git diff --check` passed. Public-surface, dependency, configuration, and completion-level audits found no unrecorded obligation or design divergence; the injected activation repository remains boundary-only with Phase 6 as the exact real sample execution owner.
+- Phase 5 renderer-readiness evidence: the injected public materialization reader replaces prose/evidence-prefix readiness, maps exact scene/requirement/asset/declaration and hash diagnostics plus non-legal rights warnings, derives required assets from current fulfillment, and keeps timeline validation clock-only; `npm test -- tests/10_storyboard-renderer-output` passed 11 files/47 tests and `npm run build` passed. Task 5.3 owns exact render-plan fulfillment identities; Phase 6 remains the real sample reload owner.
+- Phase 5 render-plan evidence: preflight exposes the current materialization artifact/version/hash and portable fulfillment identities; deterministic media/composition layers carry exact requirement, asset/content-hash or declaration/hash, source-label, and attribution references while all start/end times remain production-timeline-derived. The renderer suite passed 11 files/47 tests and `npm run build` passed; Phase 6 remains the sample runtime owner and the named future render-package change consumes the portable boundary.
+- Phase 5 integration evidence: real readiness derivation composed with public renderer preflight blocks missing legacy-ledger state, remote-only unresolved candidates, and footage placeholders, while complete current asset/composition fulfillment returns no missing-media blockers. `npm test -- tests/14_structured-visual-asset-materialization/renderer-materialization-integration.test.ts` passed 1 file/4 tests and `npm run build` passed.
+- Phase 5 gate evidence: `npm test` passed 151 files/473 tests, `npm run build` passed, and `git diff --check` passed. The public-surface, dependency-surface, external dependency/configuration, and completion-level audits found no unrecorded obligation or design divergence; Phase 6 owns real sample activation/reload and the producer/documented future-package closures.
 
 #### ICL-2: The canonical video-script producer must emit structured visual requirements
 
@@ -266,10 +270,45 @@ Verification:
 
 ## 5. Renderer Integration
 
-- [ ] 5.1 Add failing renderer tests proving preflight blocks missing/stale/incomplete materialization and changed asset bytes while accepting current composition-generated declarations without external assets.
-- [ ] 5.2 Replace visual-description and evidence-prefix heuristics with an injected materialization readiness reader and map scene/requirement failures plus rights warnings into renderer diagnostics.
-- [ ] 5.3 Update deterministic render-plan items to carry exact materialized asset or composition declaration identities, source labels, and attribution references while retaining the production timeline as the only clock.
-- [ ] 5.4 Add integration tests proving legacy prose, remote URLs, and footage placeholders cannot pass preflight, and that a fully fulfilled project returns no missing-media blockers.
+- [x] 5.1 Add failing renderer tests proving preflight blocks missing/stale/incomplete materialization and changed asset bytes while accepting current composition-generated declarations without external assets.
+- [x] 5.2 Replace visual-description and evidence-prefix heuristics with an injected materialization readiness reader and map scene/requirement failures plus rights warnings into renderer diagnostics.
+- [x] 5.3 Update deterministic render-plan items to carry exact materialized asset or composition declaration identities, source labels, and attribution references while retaining the production timeline as the only clock.
+- [x] 5.4 Add integration tests proving legacy prose, remote URLs, and footage placeholders cannot pass preflight, and that a fully fulfilled project returns no missing-media blockers.
+
+<!-- PHASE-HANDOFF:5 -->
+### ↳ Phase 5 Handoff — Sections 5–5 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 473 tests passing · build clean · branch: structured-visual-asset-materialization
+**Build check:** `npm run build`
+**Test directory:** tests/14_structured-visual-asset-materialization/
+
+**Decisions carried forward:**
+- `src/render/storyboard-renderer-service.ts`: `RenderVisualMaterializationReader.readReadiness` is the required injected visual authority; renderer timeline validation no longer parses `visualDescription`, `generated:`, asset evidence prefixes, or remote references.
+- `src/render/index.ts`: renderer materialization issue codes are `missing-visual-materialization | stale-visual-materialization | invalid-visual-materialization`, with exact `requirementId`, `declarationId`, `expectedHash`, and `actualHash` diagnostic fields alongside scene/asset identity.
+- `src/render/index.ts`: `RenderMaterializationEntryIdentity` is exactly `registered-asset` with asset/content hash or `composition-generated` with declaration/hash; `RenderPreflightResult.materialization` carries active artifact/version/hash plus those portable identities.
+- `src/render/index.ts`: materialized plan layers carry `requirementId`, `sourceLabels`, `attributionRefs`, and exact `assetId`/`contentHash` or `declarationId`/`declarationHash`; production-timeline spans remain the only source of start/end times.
+- `src/index.ts`: renderer materialization summaries, entry identities, and `RenderVisualMaterializationReader` are root-exported; `runRenderCommand` receives the reader through the required `StoryboardRendererServiceDependencies` bundle.
+
+**Patterns established:**
+- Treat injected materialization readiness as the complete visual acceptance boundary; renderer code maps its issues/warnings and never reconstructs readiness from editorial prose, URLs, registry guesses, or stored hashes alone.
+- Keep the production timeline as the clock, materialization as visual identity, and rights uncertainty as non-blocking warning context with no legal judgment.
+- Expose portable IDs/hashes and attribution context to composition/package consumers without exposing materialization, registry, or frozen-media storage layout.
+
+**Approved contract sketches used by later phases:**
+- Phase 6 sample reload should inject real current materialization readiness into `createStoryboardRendererService`/`runRenderCommand` and assert the returned `RenderMaterializationSummary` plus exact plan-layer identities.
+- The future `render-package-handoff-lifecycle` owner consumes `RenderMaterializationEntryIdentity` and `RenderPlanItem` rather than visual prose, evidence prefixes, remote URLs, or machine-local paths.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 6–7 — Producer Contract and Sample Materialization; Documentation and Verification
+**Focused checks for next phase:**
+- `npm test -- tests/06_research-script-storyboard-artifacts tests/10_storyboard-renderer-output tests/14_structured-visual-asset-materialization` — verifies producer/artifact schema, renderer consumption, and materialization/sample boundaries efficiently.
+- `npm run build` — verifies root exports, renderer DI, command, fixture, and documentation-linked TypeScript contracts.
+**Integration closure status:** Project ledger: 9 Closed, 1 Open, 1 In progress, 2 Deferred; change ledger: 2 Open, 1 In progress, 0 Deferred, 0 Closed. PIL-12/ICL-1 remains In progress for Phase 6 real sample activation/reload; PIL-13/ICL-2 remains Open for the canonical producer contract; PIL-11 remains Deferred to the named future render-package change while ICL-3 stays Open until Phase 6 verifies and documents graceful unavailability and ownership.
+**Resume:** Clear context → `/opsx:apply structured-visual-asset-materialization`
+<!-- END-PHASE-HANDOFF:5 -->
 
 ## 6. Producer Contract and Sample Materialization
 

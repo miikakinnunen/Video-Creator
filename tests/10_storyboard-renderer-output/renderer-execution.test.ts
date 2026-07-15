@@ -64,7 +64,13 @@ describe("renderer execution", () => {
             expect.objectContaining({ kind: "intro" }),
             expect.objectContaining({ kind: "segment", sceneId: "scene-1" }),
             expect.objectContaining({ kind: "media", sceneId: "scene-1", assetId: "asset-bus-1" }),
-            expect.objectContaining({ kind: "generated-visual", sceneId: "scene-2", generatedVisualId: "timeline-1" }),
+            expect.objectContaining({
+              kind: "generated-visual",
+              sceneId: "scene-2",
+              requirementId: "visual-scene-2",
+              declarationId: "timeline-1",
+              declarationHash: "sha256:timeline-1"
+            }),
             expect.objectContaining({ kind: "subtitle", sceneId: "scene-2" }),
             expect.objectContaining({ kind: "outro" })
           ])

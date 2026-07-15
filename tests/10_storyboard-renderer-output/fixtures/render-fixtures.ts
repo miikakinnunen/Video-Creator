@@ -6,6 +6,7 @@
 import type { ApprovalRecord } from "../../../src/approvals/index.js";
 import type { ArtifactApprovalMetadata, StoryboardScene } from "../../../src/artifacts/index.js";
 import type { AssetWarning, UsageCheckResult } from "../../../src/assets/index.js";
+import type { VisualMaterializationReadinessResult } from "../../../src/visual-materialization/index.js";
 import {
   productionTimelineActivePath,
   type ProductionTimelineFile,
@@ -33,6 +34,7 @@ import type {
   RenderProductionTimelineReader,
   RenderStoryboardReader,
   RenderToolChecker,
+  RenderVisualMaterializationReader,
   StoryboardRendererServiceDependencies
 } from "../../../src/render/storyboard-renderer-service.js";
 
@@ -97,6 +99,12 @@ export function createRenderStoryboardScenesFixture(): readonly StoryboardScene[
       startSeconds: 3.2,
       endSeconds: 6.4,
       visualDescription: "Show generated timeline visual for the vote sequence.",
+      visualRequirement: {
+        requirementId: "visual-scene-2",
+        kind: "generated-graphic",
+        brief: "Show a generated timeline for the vote sequence.",
+        sourceRefs: [{ sourceId: "source-2" }]
+      },
       narration: "The proposal would phase in the change over two budget cycles.",
       onScreenText: "Two budget cycles",
       sourceRefs: [
@@ -240,6 +248,79 @@ export function createFakeRenderApprovalReader(
   return {
     async readStoryboardApproval() {
       return result;
+    }
+  };
+}
+
+/** Creates current structured materialization for the renderer fixture scenes. */
+export function createReadyRenderMaterializationFixture(): Extract<
+  VisualMaterializationReadinessResult,
+  { readonly status: "ready" }
+> {
+  return {
+    status: "ready",
+    artifactRef: "artifacts/visual-materialization/active.json",
+    issues: [],
+    warnings: [],
+    materialization: {
+      schemaVersion: 1,
+      projectId: renderFixtureProjectId,
+      generator: { service: "visual-materialization", version: "1" },
+      storyboard: {
+        artifactId: renderStoryboardMetadataFixture.artifactId,
+        artifactVersion: renderStoryboardMetadataFixture.artifactVersion,
+        artifactHash: renderStoryboardMetadataFixture.artifactHash,
+        approvalId: renderStoryboardApprovalFixture.approvalId,
+        approvedAt: renderStoryboardApprovalFixture.approvedAt
+      },
+      entries: [
+        {
+          sceneId: "scene-1",
+          requirementId: "visual-scene-1",
+          status: "fulfilled",
+          fulfillment: { kind: "registered-asset", assetId: "asset-bus-1", contentHash: "sha256:asset-bus-v1" },
+          context: { attributionRefs: ["source-1"], rightsWarningRefs: [], assumptions: [] }
+        },
+        {
+          sceneId: "scene-2",
+          requirementId: "visual-scene-2",
+          status: "fulfilled",
+          fulfillment: {
+            kind: "composition-generated",
+            declaration: {
+              declarationId: "timeline-1",
+              kind: "timeline",
+              sourceRefs: [{ sourceId: "source-2" }],
+              dataIdentities: ["source-2"],
+              parameters: { title: "Vote sequence" }
+            },
+            declarationHash: "sha256:timeline-1"
+          },
+          context: { attributionRefs: ["source-2"], rightsWarningRefs: [], assumptions: [] }
+        }
+      ],
+      version: {
+        version: 1,
+        hash: "sha256:materialization-v1",
+        artifactRef: "artifacts/visual-materialization/versions/v1.json",
+        active: true,
+        createdAt: renderFixtureNow,
+        updatedAt: renderFixtureNow
+      },
+      versionHistory: [],
+      createdAt: renderFixtureNow,
+      updatedAt: renderFixtureNow
+    }
+  };
+}
+
+/** Creates an injected visual-materialization readiness reader for renderer tests. */
+export function createFakeRenderMaterializationReader(
+  readiness: VisualMaterializationReadinessResult = createReadyRenderMaterializationFixture()
+): RenderVisualMaterializationReader {
+  return {
+    async readReadiness() {
+      return readiness;
     }
   };
 }
@@ -397,6 +478,7 @@ export function createStoryboardRendererDependenciesFixture(
     storyboardReader: createFakeRenderStoryboardReader(),
     timelineReader: createFakeRenderProductionTimelineReader(),
     approvalReader: createFakeRenderApprovalReader(),
+    materializationReader: createFakeRenderMaterializationReader(),
     assetUsageReader: createFakeRenderAssetUsageReader(),
     assetWarningReader: createFakeRenderAssetWarningReader(),
     hyperframes: createFakeRenderToolChecker(createRenderToolCheckResultFixture("hyperframes")),
