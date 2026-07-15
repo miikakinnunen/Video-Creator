@@ -36,7 +36,7 @@ Why not an even split:
 
 #### ICL-1: One active package identity must close the deferred upstream consumption boundary
 
-Status: Open
+Status: In progress
 Project row: PIL-11
 Source: Issues 5–6 downstream dependencies and proposal/design package binding
 Needed by: —
@@ -98,17 +98,49 @@ Verification:
 
 ## 1. Manifest Contract and Hashing
 
-- [ ] 1.1 Add TDD fixtures for valid, unsupported-version, malformed, and cross-field-inconsistent `video-render-package.v1` manifests, including the representative hand-authored package used by later phases.
-- [ ] 1.2 Define public render-package manifest, member, upstream-identity, render-setting, preview, warning, validation, state, and recovery contracts in a new deep module and export them through the root entrypoint.
-- [ ] 1.3 Implement structural and semantic manifest validation for unique identities, ordered tracks, timeline-derived duration, references, settings, and supported schema/version behavior.
-- [ ] 1.4 Implement canonical semantic projection and deterministic package hashing with tests proving persistence metadata and inventory ordering do not create false successors while meaningful changes do.
+- [x] 1.1 Add TDD fixtures for valid, unsupported-version, malformed, and cross-field-inconsistent `video-render-package.v1` manifests, including the representative hand-authored package used by later phases.
+- [x] 1.2 Define public render-package manifest, member, upstream-identity, render-setting, preview, warning, validation, state, and recovery contracts in a new deep module and export them through the root entrypoint.
+- [x] 1.3 Implement structural and semantic manifest validation for unique identities, ordered tracks, timeline-derived duration, references, settings, and supported schema/version behavior.
+- [x] 1.4 Implement canonical semantic projection and deterministic package hashing with tests proving persistence metadata and inventory ordering do not create false successors while meaningful changes do.
 
 ## 2. Member Closure and Freshness
 
-- [ ] 2.1 Add TDD fixtures for contained packages, traversal/absolute/symlink escapes, missing or changed members, undeclared package files, and external composition/media references.
-- [ ] 2.2 Implement injected streaming file inspection, normalized package-root containment, member size/hash verification, and declared-reference closure for composition, audio, captions, previews, generated visuals, and frozen media.
-- [ ] 2.3 Implement the upstream input reader and pure readiness derivation across storyboard approval, production timeline, narration/audio, captions, visual materialization, asset registry, and current member bytes.
-- [ ] 2.4 Verify readiness distinguishes ready, stale, and blocked states, reports exact bound/current or member identities, preserves rights/attribution warnings, and never mutates immutable package content.
+- [x] 2.1 Add TDD fixtures for contained packages, traversal/absolute/symlink escapes, missing or changed members, undeclared package files, and external composition/media references.
+- [x] 2.2 Implement injected streaming file inspection, normalized package-root containment, member size/hash verification, and declared-reference closure for composition, audio, captions, previews, generated visuals, and frozen media.
+- [x] 2.3 Implement the upstream input reader and pure readiness derivation across storyboard approval, production timeline, narration/audio, captions, visual materialization, asset registry, and current member bytes.
+- [x] 2.4 Verify readiness distinguishes ready, stale, and blocked states, reports exact bound/current or member identities, preserves rights/attribution warnings, and never mutates immutable package content.
+
+<!-- PHASE-HANDOFF:1 -->
+### ↳ Phase 1 Handoff — Sections 1–2 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 513 tests passing · build clean · branch: render-package-handoff-lifecycle
+**Build check:** `npm run build`
+**Test directory:** tests/15_render-package-handoff-lifecycle/
+
+**Decisions carried forward:**
+- `src/render-package/index.ts`: `video-render-package.v1` is the sole supported schema; its manifest binds exact storyboard approval, timeline, narration/caption, visual-materialization, and asset-registry identities, deterministic settings, ordered tracks, previews/warnings, and exhaustive member identities.
+- `createRenderPackageSemanticProjection` / `hashRenderPackageManifest`: package version/hash and persistence timestamps are excluded, member inventory is path-canonicalized, and semantically ordered collections retain order.
+- `createNodeRenderPackageFileInspector` / `createRenderPackageMemberValidator`: current bytes are streamed into SHA-256 identities, lexical and real-path containment are both required, undeclared package files are rejected, and render references must resolve to declared members.
+- `createRenderPackageInputReader` / `deriveRenderPackageReadiness`: injected current reads are separated from pure ready/stale/blocked derivation; bound/current identity evidence and warnings remain immutable and inspectable.
+
+**Patterns established:**
+- Keep filesystem, reference, upstream, persistence, registration, approval, and execution effects behind injected boundaries; return structured issue/recovery results at the domain boundary and never mutate immutable package content.
+
+**Approved contract sketches used by later phases:**
+- `src/render-package/index.ts`: stable manifest, state, recovery, file/reference inspection, member validation, upstream read, readiness, approval-metadata, and execution-input contracts exported through `src/index.ts`.
+- `tests/15_render-package-handoff-lifecycle/fixtures/render-package-fixtures.ts`: representative hand-authored package and fault variants reused by persistence, handoff, approval, and renderer lifecycle tests.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 3–4 — Versioned Persistence and Package Service; Agent Handoff Package Import
+**Focused checks for next phase:**
+- `npm test -- tests/15_render-package-handoff-lifecycle` — verifies the complete manifest/member/readiness trust boundary before persistence or handoff changes.
+- `npm run build` — verifies root exports and injected boundary contracts remain type-safe.
+**Integration closure status:** Project index: 3 Open, 1 In progress, 1 Deferred, 11 Closed; change-local: 4 Open, 1 In progress. PIL-11/ICL-1 remains In progress for Phase 2 activation/handoff and Phase 3 approval/renderer agreement. PIL-14/ICL-2 (future producer skill), PIL-15/ICL-3 (future startup wiring), PIL-16/ICL-4 (operator ownership), and ICL-5 (Phase 4 scriptable command reachability) remain Open. PIL-6 remains Deferred to the named `wire-agent-handoff-local-shell` change and is not claimed by Phase 2.
+**Resume:** Clear context → `/opsx:apply render-package-handoff-lifecycle`
+<!-- END-PHASE-HANDOFF:1 -->
 
 ## 3. Versioned Persistence and Package Service
 

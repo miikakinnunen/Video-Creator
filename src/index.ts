@@ -19,6 +19,25 @@ export { runTimelineCommand } from "./entrypoint/timeline-command.js";
 export { runVisualMaterializationCommand } from "./entrypoint/visual-materialization-command.js";
 export { runSourceCommand } from "./entrypoint/source-command.js";
 export { runWorkspaceCommand } from "./entrypoint/workspace-command.js";
+export { validateRenderPackageManifest } from "./render-package/render-package-manifest.js";
+export {
+  createRenderPackageSemanticProjection,
+  hashRenderPackageManifest
+} from "./render-package/render-package-hashing.js";
+export { createNodeRenderPackageFileInspector } from "./render-package/node-file-inspector.js";
+export { createRenderPackageMemberValidator } from "./render-package/render-package-members.js";
+export { createRenderPackageInputReader } from "./render-package/render-package-input-reader.js";
+export { deriveRenderPackageReadiness } from "./render-package/render-package-readiness.js";
+export {
+  renderPackageIssueCodes,
+  renderPackageMemberRoles,
+  renderPackageReadinessStatuses,
+  renderPackageRecoveryActions,
+  renderPackageSchemaId,
+  renderPackageSchemaVersion,
+  renderPackageStateStatuses,
+  renderPackageWarningSeverities
+} from "./render-package/index.js";
 export {
   hashAgentHandoffArtifact,
   serializeAgentHandoffArtifact,
@@ -327,6 +346,56 @@ export type { AgentHandoffCommandInput, AgentHandoffCommandResult } from "./entr
 export type { ApprovalCommandInput, ApprovalCommandResult } from "./entrypoint/approval-command.js";
 export type { ArtifactCommandInput, ArtifactCommandResult } from "./entrypoint/artifact-command.js";
 export type { WorkspaceCommandResult } from "./entrypoint/workspace-command.js";
+export type {
+  RenderPackageApprovalMetadata,
+  RenderPackageAudioTrack,
+  RenderPackageCaptionTrack,
+  RenderPackageExecutionInput,
+  RenderPackageFailedAttempt,
+  RenderPackageFileListingInput,
+  RenderPackageFileInspector,
+  RenderPackageFrozenMediaReference,
+  RenderPackageGeneratedVisualReference,
+  RenderPackageGeneratorIdentity,
+  RenderPackageIdentity,
+  RenderPackageInputReader,
+  RenderPackageInputReaderDependencies,
+  RenderPackageInspectedMember,
+  RenderPackageIssue,
+  RenderPackageIssueCode,
+  RenderPackageManifest,
+  RenderPackageMember,
+  RenderPackageMemberInspectionInput,
+  RenderPackageMemberInspectionResult,
+  RenderPackageMemberRole,
+  RenderPackageMemberValidationInput,
+  RenderPackageMemberValidationResult,
+  RenderPackageMemberValidator,
+  RenderPackageMemberValidatorDependencies,
+  RenderPackagePreview,
+  RenderPackageProjectInput,
+  RenderPackageProducerValidation,
+  RenderPackageReadinessResult,
+  RenderPackageReadinessStatus,
+  RenderPackageRecoveryAction,
+  RenderPackageReferenceInspection,
+  RenderPackageReferenceInspector,
+  RenderPackageRenderSettings,
+  RenderPackageSemanticProjection,
+  RenderPackageStateResult,
+  RenderPackageStateStatus,
+  RenderPackageStoryboardApprovalIdentity,
+  RenderPackageTimelineIdentity,
+  RenderPackageUpstreamArtifactIdentity,
+  RenderPackageUpstreamIdentities,
+  RenderPackageUpstreamReader,
+  RenderPackageUpstreamReadResult,
+  RenderPackageCurrentInputs,
+  ReadRenderPackageInputsResult,
+  RenderPackageValidationResult,
+  RenderPackageWarning,
+  RenderPackageWarningSeverity
+} from "./render-package/index.js";
 export type { ProviderCommandResult } from "./entrypoint/provider-command.js";
 export type { RenderCommandInput, RenderCommandResult } from "./entrypoint/render-command.js";
 export type { NarrationCommandInput, NarrationCommandResult } from "./entrypoint/narration-command.js";

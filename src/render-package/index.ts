@@ -1,0 +1,399 @@
+/**
+ * Owns the stable render-package data contract. Validation, file inspection,
+ * persistence, approval, and execution are implemented by deeper modules and
+ * are deliberately not performed here.
+ */
+
+/** Canonical schema identifier accepted by this version of the package. */
+export const renderPackageSchemaId = "video-render-package.v1" as const;
+
+/** Numeric schema version retained for ordinary runtime discrimination. */
+export const renderPackageSchemaVersion = 1 as const;
+
+/** Roles that make every render-relevant package member explicit. */
+export const renderPackageMemberRoles = [
+  "composition-entrypoint",
+  "composition-source",
+  "audio",
+  "captions",
+  "frozen-media",
+  "generated-visual",
+  "preview",
+  "attribution",
+  "report"
+] as const;
+
+/** Stable machine-readable validation and freshness issue categories. */
+export const renderPackageIssueCodes = [
+  "unsupported-schema",
+  "malformed-field",
+  "inconsistent-render-contract",
+  "duplicate-package-member",
+  "duplicate-track-identity",
+  "missing-member-reference",
+  "unsafe-member-path",
+  "missing-member",
+  "changed-member-size",
+  "changed-member-hash",
+  "undeclared-package-file",
+  "external-render-reference",
+  "package-hash-mismatch",
+  "missing-upstream-input",
+  "stale-upstream-input",
+  "member-inspection-failed",
+  "package-not-ready",
+  "package-approval-missing",
+  "package-approval-stale",
+  "package-approval-invalidated",
+  "package-approval-superseded"
+] as const;
+
+/** Guided recovery actions suitable for commands, handoff, and UI adapters. */
+export const renderPackageRecoveryActions = [
+  "regenerate-render-package",
+  "repair-render-package-manifest",
+  "restore-package-member",
+  "remove-undeclared-package-file",
+  "freeze-external-render-input",
+  "refresh-upstream-inputs",
+  "import-render-package",
+  "approve-render-package",
+  "inspect-failed-package-attempt"
+] as const;
+
+export const renderPackageReadinessStatuses = ["ready", "stale", "blocked"] as const;
+export const renderPackageStateStatuses = ["missing", "active", "failed"] as const;
+export const renderPackageWarningSeverities = ["info", "warning"] as const;
+
+export type RenderPackageMemberRole = (typeof renderPackageMemberRoles)[number];
+export type RenderPackageIssueCode = (typeof renderPackageIssueCodes)[number];
+export type RenderPackageRecoveryAction = (typeof renderPackageRecoveryActions)[number];
+export type RenderPackageReadinessStatus = (typeof renderPackageReadinessStatuses)[number];
+export type RenderPackageStateStatus = (typeof renderPackageStateStatuses)[number];
+export type RenderPackageWarningSeverity = (typeof renderPackageWarningSeverities)[number];
+
+/** Version/hash identity shared by every upstream artifact bound into a package. */
+export interface RenderPackageUpstreamArtifactIdentity {
+  readonly artifactId: string;
+  readonly artifactVersion: number;
+  readonly artifactHash: string;
+}
+
+/** Exact approved storyboard identity that authorizes package preparation. */
+export interface RenderPackageStoryboardApprovalIdentity extends RenderPackageUpstreamArtifactIdentity {
+  readonly approvalId: string;
+  readonly approvedAt: string;
+}
+
+/** Canonical timeline identity also carries the duration that governs rendering. */
+export interface RenderPackageTimelineIdentity extends RenderPackageUpstreamArtifactIdentity {
+  /** Timeline duration in milliseconds; this is the sole package clock. */
+  readonly durationMs: number;
+}
+
+/** Complete upstream identity snapshot frozen by the package manifest. */
+export interface RenderPackageUpstreamIdentities {
+  readonly storyboardApproval: RenderPackageStoryboardApprovalIdentity;
+  readonly productionTimeline: RenderPackageTimelineIdentity;
+  readonly narration: RenderPackageUpstreamArtifactIdentity;
+  readonly captions: RenderPackageUpstreamArtifactIdentity;
+  readonly visualMaterialization: RenderPackageUpstreamArtifactIdentity;
+  readonly assetRegistry: RenderPackageUpstreamArtifactIdentity;
+}
+
+/** Deterministic settings consumed unchanged by the renderer. */
+export interface RenderPackageRenderSettings {
+  readonly entrypoint: string;
+  readonly width: number;
+  readonly height: number;
+  readonly fps: number;
+  readonly durationMs: number;
+  readonly background: string;
+  readonly audioMixPolicy: "replace" | "mix" | "mute";
+}
+
+/** One exhaustive package inventory record bound to current local bytes. */
+export interface RenderPackageMember {
+  readonly path: string;
+  readonly role: RenderPackageMemberRole;
+  readonly mediaType: string;
+  readonly byteSize: number;
+  readonly contentHash: string;
+}
+
+/** Ordered audio reference; array order remains semantically meaningful. */
+export interface RenderPackageAudioTrack {
+  readonly trackId: string;
+  readonly order: number;
+  readonly path: string;
+  readonly gainDb: number;
+}
+
+/** Ordered caption artifact reference rendered from frozen package bytes. */
+export interface RenderPackageCaptionTrack {
+  readonly captionId: string;
+  readonly order: number;
+  readonly path: string;
+  readonly format: "srt" | "vtt";
+  readonly language: string;
+}
+
+/** Frozen registered media referenced by the composition. */
+export interface RenderPackageFrozenMediaReference {
+  readonly assetId: string;
+  readonly path: string;
+}
+
+/** Composition-generated visual whose declaration is already reviewed. */
+export interface RenderPackageGeneratedVisualReference {
+  readonly declarationId: string;
+  readonly declarationHash: string;
+  readonly path?: string;
+}
+
+/** Human-review evidence owned by the immutable package. */
+export interface RenderPackagePreview {
+  readonly previewId: string;
+  readonly kind: "snapshot" | "video" | "contact-sheet";
+  readonly path: string;
+  readonly timelineMs?: number;
+}
+
+/** Non-blocking authoring, attribution, or rights diagnostic. */
+export interface RenderPackageWarning {
+  readonly code: string;
+  readonly severity: RenderPackageWarningSeverity;
+  readonly message: string;
+  readonly memberPath?: string;
+  readonly assetId?: string;
+}
+
+/** Stable structured issue shared by validation, readiness, and recovery. */
+export interface RenderPackageIssue {
+  readonly code: RenderPackageIssueCode;
+  readonly message: string;
+  readonly recovery: RenderPackageRecoveryAction;
+  readonly field?: string;
+  readonly memberPath?: string;
+  readonly upstream?: keyof RenderPackageUpstreamIdentities;
+  readonly expectedIdentity?: string;
+  readonly actualIdentity?: string;
+}
+
+/** Producer-reported validation is evidence, never a substitute for inspection. */
+export interface RenderPackageProducerValidation {
+  readonly status: "valid" | "invalid";
+  readonly issues: readonly RenderPackageIssue[];
+}
+
+/** Generator identity retained for provenance and recovery guidance. */
+export interface RenderPackageGeneratorIdentity {
+  readonly skillId: string;
+  readonly skillVersion: string;
+}
+
+/** Complete immutable `video-render-package.v1` producer contract. */
+export interface RenderPackageManifest {
+  readonly schemaId: typeof renderPackageSchemaId;
+  readonly schemaVersion: typeof renderPackageSchemaVersion;
+  readonly projectId: string;
+  readonly packageId: string;
+  readonly packageVersion: number;
+  readonly packageHash: string;
+  readonly packageRoot: string;
+  readonly generator: RenderPackageGeneratorIdentity;
+  readonly upstream: RenderPackageUpstreamIdentities;
+  readonly renderSettings: RenderPackageRenderSettings;
+  readonly audioTracks: readonly RenderPackageAudioTrack[];
+  readonly captions: readonly RenderPackageCaptionTrack[];
+  readonly compositionFiles: readonly string[];
+  readonly generatedVisuals: readonly RenderPackageGeneratedVisualReference[];
+  readonly frozenMedia: readonly RenderPackageFrozenMediaReference[];
+  readonly previews: readonly RenderPackagePreview[];
+  readonly attributionRefs: readonly string[];
+  readonly warnings: readonly RenderPackageWarning[];
+  readonly validation: RenderPackageProducerValidation;
+  readonly members: readonly RenderPackageMember[];
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+/**
+ * Meaningful package content used for deterministic identity. Activation
+ * version, declared hash, and persistence timestamps are intentionally absent.
+ */
+export type RenderPackageSemanticProjection = Omit<
+  RenderPackageManifest,
+  "packageVersion" | "packageHash" | "createdAt" | "updatedAt"
+>;
+
+export type RenderPackageValidationResult =
+  | { readonly valid: true; readonly manifest: RenderPackageManifest; readonly issues: readonly [] }
+  | { readonly valid: false; readonly issues: readonly RenderPackageIssue[] };
+
+/** Current immutable package identity exposed without private storage paths. */
+export interface RenderPackageIdentity {
+  readonly projectId: string;
+  readonly packageId: string;
+  readonly packageVersion: number;
+  readonly packageHash: string;
+}
+
+/** Failed candidate evidence retained without replacing the active package. */
+export interface RenderPackageFailedAttempt {
+  readonly attemptId: string;
+  readonly attemptedAt: string;
+  readonly candidateRef?: string;
+  readonly issues: readonly RenderPackageIssue[];
+}
+
+export type RenderPackageStateResult =
+  | { readonly status: "missing"; readonly projectId: string; readonly recovery: RenderPackageRecoveryAction }
+  | {
+      readonly status: "active";
+      readonly identity: RenderPackageIdentity;
+      readonly manifest: RenderPackageManifest;
+      readonly history: readonly RenderPackageIdentity[];
+      readonly failedAttempts: readonly RenderPackageFailedAttempt[];
+    }
+  | {
+      readonly status: "failed";
+      readonly projectId: string;
+      readonly previousActive?: RenderPackageIdentity;
+      readonly failedAttempt: RenderPackageFailedAttempt;
+    };
+
+/** Inspected current bytes returned by an injected filesystem boundary. */
+export interface RenderPackageInspectedMember {
+  readonly path: string;
+  readonly resolvedProjectPath: string;
+  readonly byteSize: number;
+  readonly contentHash: string;
+}
+
+export interface RenderPackageMemberInspectionInput {
+  readonly projectPath: string;
+  readonly packageRoot: string;
+  readonly path: string;
+}
+
+export interface RenderPackageFileListingInput {
+  readonly projectPath: string;
+  readonly packageRoot: string;
+}
+
+export type RenderPackageMemberInspectionResult =
+  | { readonly status: "verified"; readonly member: RenderPackageInspectedMember }
+  | { readonly status: "missing" | "unsafe" | "failed"; readonly path: string; readonly message: string };
+
+/** Filesystem boundary; implementations stream hashes and enforce real paths. */
+export interface RenderPackageFileInspector {
+  inspectMember(input: RenderPackageMemberInspectionInput): Promise<RenderPackageMemberInspectionResult>;
+  listPackageFiles(input: RenderPackageFileListingInput): Promise<readonly string[]>;
+}
+
+/** Local references discovered from composition/package source members. */
+export interface RenderPackageReferenceInspection {
+  readonly sourcePath: string;
+  readonly localReferences: readonly string[];
+  readonly remoteReferences: readonly string[];
+}
+
+/** Format-specific parsing stays outside the package lifecycle. */
+export interface RenderPackageReferenceInspector {
+  inspectReferences(member: RenderPackageInspectedMember): Promise<RenderPackageReferenceInspection>;
+}
+
+export interface RenderPackageMemberValidationInput {
+  readonly projectPath: string;
+  readonly manifest: RenderPackageManifest;
+}
+
+export type RenderPackageMemberValidationResult =
+  | { readonly valid: true; readonly members: readonly RenderPackageInspectedMember[]; readonly issues: readonly [] }
+  | { readonly valid: false; readonly members: readonly RenderPackageInspectedMember[]; readonly issues: readonly RenderPackageIssue[] };
+
+export interface RenderPackageMemberValidatorDependencies {
+  readonly fileInspector: RenderPackageFileInspector;
+  readonly referenceInspector: RenderPackageReferenceInspector;
+}
+
+export interface RenderPackageMemberValidator {
+  validate(input: RenderPackageMemberValidationInput): Promise<RenderPackageMemberValidationResult>;
+}
+
+/** Current upstream snapshot returned by injected capability adapters. */
+export type RenderPackageUpstreamReadResult =
+  | { readonly status: "current"; readonly identities: RenderPackageUpstreamIdentities }
+  | { readonly status: "blocked"; readonly issues: readonly RenderPackageIssue[] };
+
+export interface RenderPackageUpstreamReader {
+  readCurrent(projectId: string): Promise<RenderPackageUpstreamReadResult>;
+}
+
+export interface RenderPackageProjectInput {
+  readonly projectId: string;
+  readonly projectPath: string;
+  readonly identity: RenderPackageIdentity;
+  readonly manifest: RenderPackageManifest;
+}
+
+export interface RenderPackageCurrentInputs {
+  readonly identity: RenderPackageIdentity;
+  readonly manifest: RenderPackageManifest;
+  readonly currentUpstream: RenderPackageUpstreamIdentities;
+  readonly memberValidation: RenderPackageMemberValidationResult;
+}
+
+export type ReadRenderPackageInputsResult =
+  | { readonly status: "ready"; readonly value: RenderPackageCurrentInputs }
+  | { readonly status: "blocked"; readonly issues: readonly RenderPackageIssue[] };
+
+export interface RenderPackageInputReaderDependencies {
+  readonly upstreamReader: RenderPackageUpstreamReader;
+  readonly memberValidator: RenderPackageMemberValidator;
+}
+
+export interface RenderPackageInputReader {
+  read(input: RenderPackageProjectInput): Promise<ReadRenderPackageInputsResult>;
+}
+
+export type RenderPackageReadinessResult =
+  | {
+      readonly status: "ready";
+      readonly identity: RenderPackageIdentity;
+      readonly manifest: RenderPackageManifest;
+      readonly members: readonly RenderPackageInspectedMember[];
+      readonly warnings: readonly RenderPackageWarning[];
+      readonly issues: readonly [];
+    }
+  | {
+      readonly status: "stale";
+      readonly identity: RenderPackageIdentity;
+      readonly manifest: RenderPackageManifest;
+      readonly issues: readonly RenderPackageIssue[];
+      readonly warnings: readonly RenderPackageWarning[];
+    }
+  | {
+      readonly status: "blocked";
+      readonly identity?: RenderPackageIdentity;
+      readonly issues: readonly RenderPackageIssue[];
+      readonly warnings: readonly RenderPackageWarning[];
+    };
+
+/** Stable metadata consumed by approval without private package paths. */
+export interface RenderPackageApprovalMetadata extends RenderPackageIdentity {
+  readonly artifactId: string;
+  readonly previews: readonly RenderPackagePreview[];
+  readonly warnings: readonly RenderPackageWarning[];
+}
+
+/** Exact frozen input handed to deterministic renderer execution. */
+export interface RenderPackageExecutionInput extends RenderPackageIdentity {
+  readonly packageRoot: string;
+  readonly entrypoint: string;
+  readonly renderSettings: RenderPackageRenderSettings;
+  readonly members: readonly RenderPackageInspectedMember[];
+  readonly timelineIdentity: RenderPackageTimelineIdentity;
+  readonly approvalId: string;
+}

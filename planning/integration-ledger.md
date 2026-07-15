@@ -18,7 +18,7 @@ local integration closure ledgers to relevant records here.
 | PIL-8 | Closed | Production narration and timeline services must be reachable from local startup and operator surfaces | Normal backend routes, scriptable commands, renderer preflight, and Narration/Subtitles tab workflow | archive |
 | PIL-9 | Closed | Active media registrations and stale state must remain coherent across pipeline capabilities | Narration readiness, production timeline readiness, renderer preflight, and operator next-action state | archive |
 | PIL-10 | Closed | Video-script output must provide structured storyboard-to-script linkage | Canonical production timeline generation from newly authored and migrated editorial bundles | archive |
-| PIL-11 | Open | Render-package lifecycle must consume canonical timeline and visual-materialization identities | `render-package-handoff-lifecycle` | active |
+| PIL-11 | In progress | Render-package lifecycle must consume canonical timeline and visual-materialization identities | `render-package-handoff-lifecycle` | active |
 | PIL-12 | Closed | Structured visual state must remain coherent across editorial, asset, workspace, and renderer boundaries | Issue 6 completion and later render-package inputs | archive |
 | PIL-13 | Closed | Canonical video-script output must emit structured scene visual requirements | Newly authored editorial bundles after the storyboard schema advances | archive |
 | PIL-14 | Open | Repo-versioned producer skill must author the canonical render-package contract | `video-render-package` skill from Issue 8 in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | active |
@@ -38,7 +38,7 @@ Verification:
 
 ## PIL-11: Render-package lifecycle must consume canonical timeline and visual-materialization identities
 
-Status: Open
+Status: In progress
 Introduced by: production-narration-timeline
 Needed by: `render-package-handoff-lifecycle`
 Required closure:
