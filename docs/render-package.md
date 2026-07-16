@@ -76,6 +76,60 @@ structured issues, never active-pointer or version-file layout.
 - Missing approval: approve the current ready package version/hash. Approval
   cannot repair blocked or stale package content.
 
+## Local render runtime setup
+
+The default local backend constructs the production render-package and renderer
+services. A clean machine needs the following before **Start render** can pass
+preflight:
+
+1. Install the repository dependencies with `npm install`. HyperFrames is
+   resolved only from this repository's `node_modules/hyperframes` package and
+   bin metadata; the runtime never silently substitutes a global
+   `hyperframes` executable.
+2. Install FFmpeg and FFprobe and ensure both `ffmpeg` and `ffprobe` are on
+   `PATH`. Preflight reports the detected version or an actionable
+   `ffmpeg-unavailable` / `ffprobe-unavailable` issue.
+3. Make Chrome or Chromium available. The runtime first asks the pinned
+   HyperFrames CLI for its managed browser path, then checks `CHROME_PATH`,
+   `CHROME_BIN`, and supported platform locations. An unresolved or unusable
+   browser returns `browser-unavailable` with setup guidance.
+4. Keep at least 1 GiB (1,073,741,824 bytes) free on the project filesystem.
+   Preflight reports the measured and required byte counts. Embedded or test
+   startup may deliberately override this threshold through
+   `minimumRenderDiskBytes`; normal local startup uses the documented default.
+
+The Render tab shows these checks as blocked workflow state rather than a
+missing-renderer HTTP failure. Resolve the reported tool/path/storage issue and
+refresh preflight before starting another attempt.
+
+Run the optional real-tool smoke after setup:
+
+```bash
+npm run test:render-smoke
+```
+
+The smoke uses a disposable directory under the operating-system temporary
+root, invokes the repository-pinned HyperFrames runtime and its managed browser,
+and verifies FFprobe-reported video, audio, and duration. Passing it proves only
+technical render integrity. It is not a publish-candidate quality gate; Issue
+14 / `surface-production-workflow-and-quality` owns representative review,
+caption readability and safe-area policy, loudness limits, attribution reports,
+perceptual checks, and publish-candidate thresholds.
+
+### Interrupted attempts
+
+Attempt state and chronological logs are durable under the project. On startup
+or the first renderer read, a queued or executing attempt without a live local
+runtime owner is marked `failed` at its last durable stage. Existing logs and
+temporary-output evidence remain available, but uncertain output is never
+promoted and the runtime does not attach to or resume an orphaned encoder.
+
+Inspect the Render tab's expandable diagnostics. Use the displayed
+`retry-exact-package` guidance only while the same package version/hash remains
+current and approved; retry creates a new isolated attempt and preserves any
+previous successful technical render. If the package or approval changed,
+resolve that typed preflight issue before retrying.
+
 ## Ownership after this change
 
 - `video-render-package` (Issue 8) owns package authoring and producer evals.
@@ -86,5 +140,6 @@ structured issues, never active-pointer or version-file layout.
   import/rerun recovery, preview, package approval UI, and publish-candidate
   quality surfaces.
 
-Until those owners land, injected command/service boundaries are usable and
-missing production wiring remains an explicit actionable unavailable state.
+The production local runtime and injected command/service boundaries are
+usable. Operator package workflow and publish-candidate quality surfaces remain
+explicitly future-owned as described above.

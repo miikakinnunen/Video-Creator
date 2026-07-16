@@ -46,10 +46,11 @@ Verification:
 - Task 5.1 boundary evidence: `npm test -- tests/17_complete-local-render-runtime/production-render-runtime.test.ts tests/17_complete-local-render-runtime/renderer-durable-lifecycle.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-start.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-preflight.test.ts` passed 4 files / 23 tests and `npm run build` passed. The public production factory now composes the package, durable attempt, tool, process, inspection, promotion, discovery, and renderer boundaries and launches with the repository-resolved HyperFrames path; Tasks 5.2–5.3 still own default-startup reachability.
 - Task 5.2 startup evidence: `npm test -- tests/17_complete-local-render-runtime/local-render-runtime-startup.test.ts tests/17_complete-local-render-runtime/production-render-runtime.test.ts tests/11_fix-source-workflow-local-runtime/local-startup-source-service.test.ts tests/13_production-narration-timeline/production-provider-startup.test.ts tests/14_structured-visual-asset-materialization/sample-project-materialization.test.ts` passed 5 files / 10 tests; `npm run build` and `git diff --check` passed. Default dependency construction now supplies the production renderer, assets, and materialization services without consuming workflow IDs, while explicit `renderer: null` retains the typed unavailable path. Task 5.3 owns route-level runtime proof.
 - Task 5.3 runtime evidence: `npm test -- tests/17_complete-local-render-runtime/backend-render-runtime.test.ts tests/17_complete-local-render-runtime/local-render-runtime-startup.test.ts tests/17_complete-local-render-runtime/production-render-runtime.test.ts tests/08_local-frontend-backend-shell/server.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-start.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-preflight.test.ts tests/11_fix-source-workflow-local-runtime/local-startup-source-service.test.ts tests/13_production-narration-timeline/production-provider-startup.test.ts tests/14_structured-visual-asset-materialization/sample-project-materialization.test.ts` passed 9 files / 38 tests; `npm run build` and `git diff --check` passed. Fastify injection over default startup proved ready preflight, prompt queued Start, durable succeeded status/log reads, and HTTP 200 actionable missing-HyperFrames state. ICL-1 is Closed; PIL-15 remains Open for Tasks 5.4 and 7.2.
+- Task 7.2 final runtime evidence: the disposable foreign-owner restart flow passed 1/1; the focused package/renderer/backend/frontend gate passed 41 files / 180 tests; full `npm test` passed 191 files / 612 tests with the opt-in real smoke skipped by default; TypeScript build, strict OpenSpec validation, and diff hygiene passed. Combined with Task 5.4's passing real-tool smoke and Task 7.1's reachable setup guide, PIL-15 is Closed and archived.
 
 #### ICL-2: Local render tools and configuration must fail actionably and be discoverable
 
-Status: In progress
+Status: Closed
 Project row: PIL-15
 Source: External dependency and configuration audit
 Needed by: —
@@ -61,10 +62,11 @@ Verification:
 - Tasks 4.1–4.4 adapter tests, Task 5.4 opt-in smoke evidence when prerequisites exist, and Task 7.1 documentation inspection.
 - Phase 2 adapter evidence: repository-only HyperFrames resolution, rejected binary/disk probes, Chrome/FFmpeg/FFprobe diagnostics, isolated no-shell execution, process-tree cleanup, and FFprobe integrity checks passed in the 4-file / 19-test adapter gate. Discoverable setup and real-tool smoke remain Tasks 7.1 and 5.4, so this record remains `In progress`.
 - Task 5.4 real-tool evidence: `npm run test:render-smoke` passed 1 file / 1 test in 5.68s using HyperFrames v0.7.26, its managed Chrome, FFmpeg, and FFprobe in a disposable `/tmp` workspace. The smoke generated local audio, rendered a 320×180 one-second immutable composition, and the production inspector verified video stream, audio stream, and duration tolerance. Task 7.1 still owns discoverable setup, so ICL-2 remains `In progress`.
+- Task 7.1 closure evidence: README links to `docs/render-package.md#local-render-runtime-setup`, which documents repository-only HyperFrames resolution, managed/configured Chrome discovery, FFmpeg/FFprobe PATH diagnostics, the default 1 GiB threshold and `minimumRenderDiskBytes` override, opt-in disposable technical smoke, technical-versus-publish-candidate scope, and interrupted-attempt exact-package recovery. `npm test -- tests/17_complete-local-render-runtime/production-render-tool-adapters.test.ts tests/17_complete-local-render-runtime/render-attempt-recovery.test.ts tests/17_complete-local-render-runtime/real-local-render-smoke.test.ts` passed 2 files / 8 tests with the opt-in smoke correctly skipped by default; documentation inspection and `git diff --check` passed. ICL-2 is Closed.
 
 #### ICL-3: Unconsumed render-package operator operations remain explicitly future-owned
 
-Status: Open
+Status: Deferred
 Project row: PIL-17
 Source: Dependency-surface audit of render-package lifecycle and agent-handoff public operations
 Needed by: `surface-production-workflow-and-quality` from Issue 14
@@ -74,10 +76,12 @@ Required closure:
 - Convert PIL-17 and this record to `Deferred` during apply only after graceful absence and named ownership are verified.
 Verification:
 - Task 6.4 frontend boundary tests, existing package/handoff command tests, and Task 7.3 dependency/public-surface audit.
+- Task 6.4 graceful-boundary evidence: `npm test -- tests/08_local-frontend-backend-shell/app-shell.frontend.test.tsx tests/08_local-frontend-backend-shell/server.test.ts tests/17_complete-local-render-runtime/render-stage-route.test.ts tests/15_render-package-handoff-lifecycle/render-package-command.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-start.test.ts` passed 5 files / 43 tests; `npm run build` and `git diff --check` passed. Render/Outputs expose no request, import/rerun, preview, or package-approval control, while the root scriptable package command and exact-package renderer start remain reachable. Task 7.3 retains the final dependency/public-surface audit before deferral.
+- Task 7.3 deferral evidence: the public-entrypoint/startup/route/UI audit passed 10 files / 42 tests. The interim commands are documented and reachable, absent UI actions are explicit by omission, and Issue 14 / `surface-production-workflow-and-quality` is the named owner. ICL-3 and PIL-17 are Deferred.
 
 #### ICL-4: Runtime integrity must not overstate publish-candidate quality
 
-Status: Open
+Status: Deferred
 Project row: PIL-18
 Source: Issue 12 integrity acceptance, Issue 14 boundary, and dependency-surface scope audit
 Needed by: `surface-production-workflow-and-quality` from Issue 14
@@ -89,10 +93,13 @@ Verification:
 - Tasks 4.4–4.5 integrity tests, Task 5.4 smoke boundary, Task 6.4 UI tests, and Task 7.1 documentation inspection.
 - Phase 2 minimum-integrity evidence: FFprobe and promotion suites passed 2 files / 12 tests, proving video/audio/duration gating, durable inspection evidence, active-pointer-last registration, and previous-success preservation. Honest UI/documentation labeling and optional smoke remain Phase 3 owners.
 - Task 5.4 smoke evidence: the opt-in real render passed video/audio/duration inspection and is named only as a technical render smoke, not a publish candidate. UI and documentation labeling remain Tasks 6.4 and 7.1.
+- Task 6.4 honest-UI evidence: the 5-file / 43-test Section 6 gate, TypeScript build, and diff check passed. Render and Outputs label prior/successful media as `Successful technical renders`, retain failed-attempt history alongside the previous success, and expose no publish-candidate wording or quality controls. Task 7.1 still owns discoverable integrity-versus-quality documentation before Task 7.3 deferral.
+- Task 7.1 documentation evidence: the README-linked runtime guide labels the opt-in video/audio/duration smoke as technical integrity only and explicitly assigns representative review, caption safe-area/readability, loudness, attribution, perceptual checks, and publish-candidate thresholds to Issue 14 / `surface-production-workflow-and-quality`. Task 7.3 retains the final audit and deferral transition.
+- Task 7.3 deferral evidence: the 10-file / 42-test audit passed after the full 612-test gate. UI and documentation consistently use technical-render language, expose no publish-candidate controls, and retain Issue 14 / `surface-production-workflow-and-quality` as named owner. ICL-4 and PIL-18 are Deferred.
 
 #### ICL-5: Durable renderer operations must remain reachable through public boundaries
 
-Status: In progress
+Status: Closed
 Project row: none
 Source: Modified storyboard-renderer-output scriptability requirement and public-surface audit
 Needed by: —
@@ -104,6 +111,9 @@ Verification:
 - Phase 1 service/command evidence: `npm test -- tests/10_storyboard-renderer-output tests/15_render-package-handoff-lifecycle/renderer-package-start.test.ts tests/15_render-package-handoff-lifecycle/render-package-representative-lifecycle.test.ts tests/17_complete-local-render-runtime` passed 18 files / 56 tests; `npm run build` passed. Durable service and command boundaries are verified, while default-startup reachability remains owned by Tasks 5.1–5.3 and the final public-surface audit remains Task 7.3.
 - Task 5.1 factory evidence: the 4-file / 23-test runtime/renderer/package gate and TypeScript build prove the production factory is root-exported and preserves the public durable renderer contract. Default shell registration remains the exact Task 5.2 owner.
 - Task 5.2 startup evidence: the 5-file / 10-test shared-startup gate proves `createLocalShellServerDependencies` now registers the production renderer by default without regressing source, narration/timeline, or materialization services; explicit renderer absence remains supported. Route-level proof remains Task 5.3.
+- Tasks 6.1–6.2 aggregate-route evidence: public RED returned HTTP 404 for all three aggregate scenarios; GREEN `npm test -- tests/17_complete-local-render-runtime/render-stage-route.test.ts tests/08_local-frontend-backend-shell/server.test.ts` passed 2 files / 13 tests and `npm run build` passed. The registered aggregate route independently represents preflight, attempt, logs, and outputs as available/blocked/empty/unavailable, preserves readable siblings when one subread throws, hides private failure text, and retains every focused renderer route plus the separate Start mutation. Final root-export/scriptable surface closure remains Task 7.3.
+- Task 6.3 frontend evidence: the public shell RED failed three aggregate workflow scenarios while the app still used focused reads and exposed raw transport errors; GREEN `npm test -- tests/08_local-frontend-backend-shell/app-shell.frontend.test.tsx tests/17_complete-local-render-runtime/render-stage-route.test.ts` passed 2 files / 28 tests and `npm run build` passed. Render and Outputs now consume the aggregate client, active attempts poll with cleanup to terminal state, typed stage/recovery and previous technical-output state remain visible alongside failed siblings, raw diagnostics are expandable, and `ShellApiError` JSON is replaced by its safe typed message. Task 6.4 retains the explicit future-owned operator and publish-quality boundary proof.
+- Task 7.3 closure evidence: source inspection confirmed root exports for durable repository/discovery/runtime and the aggregate shared DTO/client/route, with focused routes and commands retained. The 10-file / 42-test public-entrypoint/startup/route/UI audit, full 612-test gate, TypeScript build, and strict OpenSpec validation passed. ICL-5 is Closed.
 
 <!-- END-INTEGRATION-CLOSURE-LEDGER -->
 
@@ -372,14 +382,14 @@ Verification:
 
 ## 6. Render and Outputs Operator State
 
-- [ ] 6.1 Add shared-contract and backend route tests for an aggregate render-stage read model whose preflight, attempt, logs, and outputs independently represent available, blocked, empty, and unavailable states.
-- [ ] 6.2 Implement the aggregate backend read route using independent subreads while retaining the focused renderer routes and separate Start mutation for scriptable compatibility.
-- [ ] 6.3 Update the frontend client and Render tab to consume partial state, poll non-terminal attempts, display typed stage/progress/failure/retry guidance, keep raw diagnostics in expandable logs, and never render raw `ShellApiError` JSON.
-- [ ] 6.4 Update Outputs and Render workflow tests to prove a failed subread preserves sibling data, a failed retry retains previous success, polling reaches terminal state, and package request/import/preview/approval controls remain outside this change.
+- [x] 6.1 Add shared-contract and backend route tests for an aggregate render-stage read model whose preflight, attempt, logs, and outputs independently represent available, blocked, empty, and unavailable states.
+- [x] 6.2 Implement the aggregate backend read route using independent subreads while retaining the focused renderer routes and separate Start mutation for scriptable compatibility.
+- [x] 6.3 Update the frontend client and Render tab to consume partial state, poll non-terminal attempts, display typed stage/progress/failure/retry guidance, keep raw diagnostics in expandable logs, and never render raw `ShellApiError` JSON.
+- [x] 6.4 Update Outputs and Render workflow tests to prove a failed subread preserves sibling data, a failed retry retains previous success, polling reaches terminal state, and package request/import/preview/approval controls remain outside this change.
 
 ## 7. Runtime Setup, Integration Proof, and Closure
 
-- [ ] 7.1 Document clean-machine renderer prerequisites, repository-pinned HyperFrames resolution, Chrome/browser and FFmpeg/FFprobe diagnostics, disk configuration, optional smoke invocation, and interrupted-attempt recovery.
-- [ ] 7.2 Run focused package/renderer/backend/frontend tests and a disposable-workspace restart-recovery integration flow, then run the full test suite, TypeScript build, strict OpenSpec validation, and diff hygiene checks.
-- [ ] 7.3 Re-run dependency-surface, public-entrypoint, and external dependency/configuration audits; close or explicitly defer every project and change-local integration obligation with verification evidence.
-- [ ] 7.4 After verified implementation, update Issues 11–13 status and resolution evidence without claiming Issue 14 operator workflow or publish-candidate quality work.
+- [x] 7.1 Document clean-machine renderer prerequisites, repository-pinned HyperFrames resolution, Chrome/browser and FFmpeg/FFprobe diagnostics, disk configuration, optional smoke invocation, and interrupted-attempt recovery.
+- [x] 7.2 Run focused package/renderer/backend/frontend tests and a disposable-workspace restart-recovery integration flow, then run the full test suite, TypeScript build, strict OpenSpec validation, and diff hygiene checks.
+- [x] 7.3 Re-run dependency-surface, public-entrypoint, and external dependency/configuration audits; close or explicitly defer every project and change-local integration obligation with verification evidence.
+- [x] 7.4 After verified implementation, update Issues 11–13 status and resolution evidence without claiming Issue 14 operator workflow or publish-candidate quality work.

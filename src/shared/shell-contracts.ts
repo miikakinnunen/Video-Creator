@@ -627,14 +627,33 @@ export interface ShellRendererUnavailableDto {
   readonly message: string;
 }
 
-/** Stage-data payload loaded by the Render tab. */
+/** Failure code for one independently loaded render-stage resource. */
+export type ShellRenderSubreadUnavailableCode = "renderer-unavailable" | "render-subread-failed";
+
+/**
+ * Independent resource state returned by the aggregate render-stage route.
+ * Domain status remains inside `data`; `state` describes read availability.
+ */
+export type ShellRenderStageResourceDto<T> =
+  | { readonly state: "available"; readonly data: T }
+  | { readonly state: "blocked"; readonly data: T }
+  | { readonly state: "empty"; readonly data: T }
+  | {
+      readonly state: "unavailable";
+      readonly code: ShellRenderSubreadUnavailableCode;
+      readonly message: string;
+    };
+
+/** Aggregate stage-data payload loaded independently by Render and Outputs tabs. */
 export interface ShellRenderStageDataDto {
-  /** Render preflight state or typed unavailable response. */
-  readonly preflight: ShellRenderPreflightDto | ShellRendererUnavailableDto;
-  /** Current or latest render attempt status, when the renderer is available. */
-  readonly status?: ShellRenderStatusDto;
-  /** Preserved render logs, when the renderer is available. */
-  readonly logs?: ShellRenderLogsDto;
+  /** Render preflight availability and readiness state. */
+  readonly preflight: ShellRenderStageResourceDto<ShellRenderPreflightDto>;
+  /** Current/latest attempt state, or an explicit empty state. */
+  readonly attempt: ShellRenderStageResourceDto<ShellRenderStatusDto>;
+  /** Preserved chronological logs, or an explicit empty state. */
+  readonly logs: ShellRenderStageResourceDto<ShellRenderLogsDto>;
+  /** Previous/current successful outputs, or an explicit empty state. */
+  readonly outputs: ShellRenderStageResourceDto<ShellRenderOutputDiscoveryDto>;
 }
 
 /** Stage-data payload loaded by the Outputs tab. */

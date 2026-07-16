@@ -31,6 +31,7 @@ import type {
   ShellRenderLogsDto,
   ShellRenderOutputDiscoveryDto,
   ShellRenderPreflightDto,
+  ShellRenderStageDataDto,
   ShellRenderStatusDto,
   ShellStartRenderResponseDto,
   ShellSubtitleExportResponseDto,
@@ -144,6 +145,8 @@ export interface ShellApiClient {
   readNarrationRenderPreflight(projectId: string): Promise<ShellNarrationRenderPreflightDto>;
   /** Reads storyboard renderer preflight state for the Render tab. */
   readRenderPreflight(projectId: string): Promise<ShellRenderPreflightDto>;
+  /** Reads independently available preflight, attempt, log, and output state. */
+  readRenderStage(projectId: string): Promise<ShellRenderStageDataDto>;
   /** Starts a storyboard render attempt. */
   startRender(projectId: string): Promise<ShellStartRenderResponseDto>;
   /** Reads current or latest storyboard render status. */
@@ -249,6 +252,7 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/readiness`),
     readNarrationRenderPreflight: (projectId) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/render-preflight`),
+    readRenderStage: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render`),
     readRenderPreflight: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/preflight`),
     startRender: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/start`, { method: "POST" }),
     readRenderStatus: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/status`),

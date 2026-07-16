@@ -126,6 +126,24 @@ function createApiClient(overrides: Partial<ShellApiClient> = {}): ShellApiClien
     async readNarrationRenderPreflight() {
       return { status: "blocked", issues: [] };
     },
+    async readRenderStage() {
+      return {
+        preflight: {
+          state: "available",
+          data: {
+            status: "ready",
+            requiredAssetIds: [],
+            subtitleArtifactRefs: [],
+            blockingIssues: [],
+            warnings: [],
+            tools: []
+          }
+        },
+        attempt: { state: "empty", data: { status: "none", blockingIssues: [], warnings: [], outputs: [] } },
+        logs: { state: "empty", data: { status: "no-render-attempt", entries: [] } },
+        outputs: { state: "empty", data: { status: "no-outputs-yet", outputs: [] } }
+      };
+    },
     async readRenderPreflight() {
       return {
         status: "ready",
@@ -1308,38 +1326,27 @@ describe("App", () => {
               readiness: []
             };
           },
-          async readRenderPreflight(projectId) {
-            calls.push(`preflight:${projectId}`);
+          async readRenderStage(projectId) {
+            calls.push(`stage:${projectId}`);
             return {
-              status: "ready",
-              requiredAssetIds: ["asset-bus-1"],
-              subtitleArtifactRefs: ["artifacts/narration/subtitles.srt"],
-              blockingIssues: [],
-              warnings: [],
-              tools: []
+              preflight: {
+                state: "available",
+                data: { status: "ready", requiredAssetIds: ["asset-bus-1"], subtitleArtifactRefs: [], blockingIssues: [], warnings: [], tools: [] }
+              },
+              attempt: { state: "empty", data: { status: "none", blockingIssues: [], warnings: [], outputs: [] } },
+              logs: { state: "empty", data: { status: "no-render-attempt", entries: [] } },
+              outputs: { state: "empty", data: { status: "no-outputs-yet", outputs: [] } }
             };
-          },
-          async readRenderStatus(projectId) {
-            calls.push(`status:${projectId}`);
-            return { status: "none", blockingIssues: [], warnings: [], outputs: [] };
-          },
-          async readRenderLogs(projectId) {
-            calls.push(`logs:${projectId}`);
-            return { status: "no-render-attempt", entries: [] };
-          },
-          async discoverRenderOutputs(projectId) {
-            calls.push(`outputs:${projectId}`);
-            return { status: "no-outputs-yet", outputs: [] };
           }
         })}
       />
     );
 
     fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
-    await waitFor(() => expect(calls).toEqual(["preflight:project-1", "status:project-1", "logs:project-1"]));
+    await waitFor(() => expect(calls).toEqual(["stage:project-1"]));
 
     fireEvent.click(screen.getByRole("tab", { name: "Outputs" }));
-    await waitFor(() => expect(calls).toEqual(["preflight:project-1", "status:project-1", "logs:project-1", "outputs:project-1"]));
+    await waitFor(() => expect(calls).toEqual(["stage:project-1", "stage:project-1"]));
   });
 
   it("renders Render tab preflight issues warnings start status logs and disabled states", async () => {
@@ -1367,30 +1374,33 @@ describe("App", () => {
               readiness: []
             };
           },
-          async readRenderPreflight() {
+          async readRenderStage() {
             return {
-              status: "blocked",
-              requiredAssetIds: ["asset-bus-1"],
-              subtitleArtifactRefs: ["artifacts/narration/subtitles.srt"],
-              blockingIssues: [{ code: "missing-asset", severity: "blocking", assetId: "asset-bus-1", message: "Asset asset-bus-1 is missing." }],
-              warnings: [{ code: "rights-warning", severity: "warning", assetId: "asset-bus-2", message: "Review rights before rendering." }],
-              tools: [{ tool: "hyperframes", status: "available", version: "0.7.26" }]
-            };
-          },
-          async readRenderStatus() {
-            return {
-              status: "failed",
-              attempt: { attemptId: "render-attempt-1", status: "failed", stage: "hyperframes" },
-              blockingIssues: [{ code: "hyperframes-render-failed", severity: "blocking", message: "HyperFrames exited 1." }],
-              warnings: [],
-              outputs: []
-            };
-          },
-          async readRenderLogs() {
-            return {
-              status: "available",
-              attemptId: "render-attempt-1",
-              entries: [{ timestamp: "2026-07-01T10:00:00.000Z", stage: "hyperframes", level: "error", message: "CLI render failed." }]
+              preflight: {
+                state: "blocked",
+                data: {
+                  status: "blocked", requiredAssetIds: ["asset-bus-1"], subtitleArtifactRefs: ["artifacts/narration/subtitles.srt"],
+                  blockingIssues: [{ code: "missing-asset", severity: "blocking", assetId: "asset-bus-1", message: "Asset asset-bus-1 is missing." }],
+                  warnings: [{ code: "rights-warning", severity: "warning", assetId: "asset-bus-2", message: "Review rights before rendering." }],
+                  tools: [{ tool: "hyperframes", status: "available", version: "0.7.26" }]
+                }
+              },
+              attempt: {
+                state: "available",
+                data: {
+                  status: "failed", attempt: { attemptId: "render-attempt-1", status: "failed", stage: "hyperframes" },
+                  blockingIssues: [{ code: "hyperframes-render-failed", severity: "blocking", message: "HyperFrames exited 1." }],
+                  warnings: [], outputs: []
+                }
+              },
+              logs: {
+                state: "available",
+                data: {
+                  status: "available", attemptId: "render-attempt-1",
+                  entries: [{ timestamp: "2026-07-01T10:00:00.000Z", stage: "hyperframes", level: "error", message: "CLI render failed." }]
+                }
+              },
+              outputs: { state: "empty", data: { status: "no-outputs-yet", outputs: [] } }
             };
           },
           startRender
@@ -1466,20 +1476,24 @@ describe("App", () => {
               readiness: []
             };
           },
-          async discoverRenderOutputs() {
+          async readRenderStage() {
             return {
-              status: "available",
-              outputs: [
-                {
-                  artifactId: "render-video-current",
-                  artifactRef: "artifacts/render/outputs/current.mp4",
-                  renderedAt: "2026-07-01T10:01:00.000Z",
-                  sourceStoryboardVersion: 3,
-                  sourceStoryboardHash: "storyboard-hash-3",
-                  subtitleArtifactRefs: ["artifacts/narration/subtitles.srt", "artifacts/narration/subtitles.vtt"]
+              preflight: { state: "unavailable", code: "render-subread-failed", message: "Preflight unavailable." },
+              attempt: { state: "empty", data: { status: "none", blockingIssues: [], warnings: [], outputs: [] } },
+              logs: { state: "empty", data: { status: "no-render-attempt", entries: [] } },
+              outputs: {
+                state: "available",
+                data: {
+                  status: "available",
+                  outputs: [{
+                    artifactId: "render-video-current", artifactRef: "artifacts/render/outputs/current.mp4",
+                    renderedAt: "2026-07-01T10:01:00.000Z", sourceStoryboardVersion: 3,
+                    sourceStoryboardHash: "storyboard-hash-3",
+                    subtitleArtifactRefs: ["artifacts/narration/subtitles.srt", "artifacts/narration/subtitles.vtt"]
+                  }],
+                  latestAttempt: { attemptId: "render-attempt-2", status: "failed", stage: "hyperframes" }
                 }
-              ],
-              latestAttempt: { attemptId: "render-attempt-2", status: "failed", stage: "hyperframes" }
+              }
             };
           }
         })}
@@ -1488,11 +1502,17 @@ describe("App", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
 
+    expect(await screen.findByRole("heading", { name: "Successful technical renders" })).toBeTruthy();
     expect(await screen.findByText("artifacts/render/outputs/current.mp4")).toBeTruthy();
     expect(screen.getByText("artifacts/narration/subtitles.srt")).toBeTruthy();
     expect(screen.getByText("artifacts/narration/subtitles.vtt")).toBeTruthy();
     expect(screen.getByText("render-attempt-2")).toBeTruthy();
     expect(screen.getByText("failed")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /request render package/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /import render package/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /preview render package/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /approve render package/i })).toBeNull();
+    expect(screen.queryByText(/publish candidate/i)).toBeNull();
   });
 
   it("renders Outputs tab no-outputs-yet state", async () => {
@@ -1525,5 +1545,160 @@ describe("App", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
 
     expect(await screen.findByText("no-outputs-yet")).toBeTruthy();
+  });
+
+  it("renders partial typed render state with recovery, previous success, and expandable diagnostics", async () => {
+    render(
+      <App
+        apiClient={createApiClient({
+          async openProject() {
+            return {
+              project: {
+                projectId: "project-1",
+                folderName: "project-one",
+                title: "Project One",
+                source: { kind: "topic", value: "climate funding" },
+                updatedAt: "2026-06-30T12:01:00.000Z",
+                lastValidStage: "render",
+                stages: []
+              },
+              selectedStage: "render",
+              providers: { selections: {}, providers: [] },
+              readiness: []
+            };
+          },
+          async readRenderStage() {
+            return {
+              preflight: { state: "unavailable", code: "render-subread-failed", message: "Render preflight is temporarily unavailable." },
+              attempt: {
+                state: "available",
+                data: {
+                  status: "failed",
+                  attempt: {
+                    attemptId: "render-attempt-2",
+                    status: "failed",
+                    stage: "rendering",
+                    lastStage: "rendering",
+                    recovery: { action: "retry-exact-package", message: "Retry the exact approved package." }
+                  },
+                  blockingIssues: [{ code: "hyperframes-render-failed", severity: "blocking", message: "HyperFrames failed." }],
+                  warnings: [],
+                  outputs: []
+                }
+              },
+              logs: {
+                state: "available",
+                data: {
+                  status: "available",
+                  attemptId: "render-attempt-2",
+                  entries: [{ timestamp: "2026-07-16T12:00:00.000Z", stage: "rendering", level: "error", message: "CLI diagnostic." }]
+                }
+              },
+              outputs: {
+                state: "available",
+                data: {
+                  status: "available",
+                  outputs: [{
+                    artifactId: "render-video-current",
+                    artifactRef: "artifacts/render/outputs/previous.mp4",
+                    renderedAt: "2026-07-16T11:00:00.000Z",
+                    sourceStoryboardVersion: 3,
+                    sourceStoryboardHash: "storyboard-hash-3",
+                    subtitleArtifactRefs: []
+                  }]
+                }
+              }
+            };
+          }
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+
+    expect(await screen.findByText("Render preflight is temporarily unavailable.")).toBeTruthy();
+    expect(screen.getByText("rendering")).toBeTruthy();
+    expect(screen.getByText("Retry the exact approved package.")).toBeTruthy();
+    expect(screen.getByText("artifacts/render/outputs/previous.mp4")).toBeTruthy();
+    expect(screen.getByText("Raw diagnostics")).toBeTruthy();
+    expect(screen.getByText("CLI diagnostic.")).toBeTruthy();
+  });
+
+  it("polls a non-terminal aggregate attempt until terminal state", async () => {
+    let reads = 0;
+    const readRenderStage = vi.fn(async () => {
+      reads += 1;
+      const attemptStatus = reads === 1 ? "rendering" as const : "succeeded" as const;
+      return {
+        preflight: {
+          state: "available" as const,
+          data: { status: "ready" as const, requiredAssetIds: [], subtitleArtifactRefs: [], blockingIssues: [], warnings: [], tools: [] }
+        },
+        attempt: {
+          state: "available" as const,
+          data: {
+            status: attemptStatus,
+            attempt: { attemptId: "render-attempt-3", status: attemptStatus, stage: attemptStatus === "rendering" ? "rendering" as const : "promotion" as const },
+            blockingIssues: [], warnings: [], outputs: []
+          }
+        },
+        logs: { state: "empty" as const, data: { status: "no-render-attempt" as const, entries: [] } },
+        outputs: { state: "empty" as const, data: { status: "no-outputs-yet" as const, outputs: [] } }
+      };
+    });
+    render(
+      <App
+        renderPollIntervalMs={10}
+        apiClient={createApiClient({
+          async openProject() {
+            return {
+              project: {
+                projectId: "project-1", folderName: "project-one", title: "Project One",
+                source: { kind: "topic", value: "climate funding" }, updatedAt: "2026-06-30T12:01:00.000Z",
+                lastValidStage: "render", stages: []
+              },
+              selectedStage: "render", providers: { selections: {}, providers: [] }, readiness: []
+            };
+          },
+          readRenderStage
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+
+    expect(await screen.findByText("succeeded")).toBeTruthy();
+    await waitFor(() => expect(readRenderStage).toHaveBeenCalledTimes(2));
+  });
+
+  it("renders a safe typed message instead of raw ShellApiError JSON", async () => {
+    render(
+      <App
+        apiClient={createApiClient({
+          async openProject() {
+            return {
+              project: {
+                projectId: "project-1", folderName: "project-one", title: "Project One",
+                source: { kind: "topic", value: "climate funding" }, updatedAt: "2026-06-30T12:01:00.000Z",
+                lastValidStage: "render", stages: []
+              },
+              selectedStage: "render", providers: { selections: {}, providers: [] }, readiness: []
+            };
+          },
+          async readRenderStage() {
+            throw new ShellApiError("/api/projects/project-1/render", 503, {
+              status: "unavailable",
+              code: "renderer-unavailable",
+              message: "Renderer is unavailable."
+            });
+          }
+        })}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+
+    expect((await screen.findByRole("alert")).textContent).toBe("Renderer is unavailable.");
+    expect(screen.queryByText(/Shell API .* failed with 503/)).toBeNull();
   });
 });

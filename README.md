@@ -343,7 +343,7 @@ Readiness is bound to the exact storyboard version/hash and current approval, co
 - Incomplete, malformed, unresolved, or failed ledger entry: use the reported scene/requirement recovery action and rerun validation.
 - Rights or attribution uncertainty: keep the warning visible for operator review. A `rights-warning` is non-blocking when the required bytes/declaration are otherwise current, and it never claims that use is legal, illegal, licensed, or fair use.
 
-Renderer preflight and the implemented render-package lifecycle consume this ledger and the canonical production timeline: the timeline remains the only clock, while materialization supplies portable asset/content-hash or composition/declaration-hash identity. Packages must bind those exact identities rather than reconstructing intent from prose, remote URLs, evidence prefixes, or machine-local paths. Production startup still reports typed package/renderer unavailability until `complete-local-render-runtime` constructs the adapters.
+Renderer preflight and the implemented render-package lifecycle consume this ledger and the canonical production timeline: the timeline remains the only clock, while materialization supplies portable asset/content-hash or composition/declaration-hash identity. Packages must bind those exact identities rather than reconstructing intent from prose, remote URLs, evidence prefixes, or machine-local paths. Default production startup constructs the local renderer; missing package or tool prerequisites remain typed, actionable workflow state.
 
 ## Render Package And Final Rendering
 
@@ -422,6 +422,10 @@ The editorial `video-script` handoff integration is intentionally optional/defer
 `npm install` does not install media models or the Python runtime. Follow [`docs/narration-runtime.md`](docs/narration-runtime.md), then run `npm run verify:narration-runtime` before generating production audio.
 
 The test suite uses deterministic fake boundaries where appropriate, so not every external render dependency is required to run tests.
+
+For clean-machine renderer setup, tool diagnostics, the opt-in technical smoke,
+disk requirements, and interrupted-attempt recovery, follow
+[`docs/render-package.md`](docs/render-package.md#local-render-runtime-setup).
 
 ## Install
 

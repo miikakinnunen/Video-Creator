@@ -39,6 +39,8 @@ import type {
   ShellDashboardDto,
   ShellProjectSummaryDto,
   ShellProviderSummaryDto,
+  ShellRenderStageDataDto,
+  ShellRenderStageResourceDto,
   ShellRendererUnavailableDto,
   ShellSourceWorkflowRowDto,
   ShellSourceWorkflowReadModelDto,
@@ -545,6 +547,34 @@ export function createLocalShellServer(
     return dependencies.narration.readRenderPreflight({ projectId: request.params.projectId });
   });
 
+  server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/render", async (request) => {
+    const input = { projectId: request.params.projectId };
+    const [preflight, attempt, logs, outputs] = await Promise.all([
+      readRenderStageResource(
+        dependencies.renderer?.readPreflight === undefined ? undefined : () => dependencies.renderer!.readPreflight!(input),
+        "preflight",
+        (result) => result.status === "blocked" ? "blocked" : "available"
+      ),
+      readRenderStageResource(
+        dependencies.renderer?.readStatus === undefined ? undefined : () => dependencies.renderer!.readStatus!(input),
+        "attempt status",
+        (result) => result.status === "none" ? "empty" : result.status === "blocked" ? "blocked" : "available"
+      ),
+      readRenderStageResource(
+        dependencies.renderer?.readLogs === undefined ? undefined : () => dependencies.renderer!.readLogs!(input),
+        "logs",
+        (result) => result.status === "no-render-attempt" ? "empty" : "available"
+      ),
+      readRenderStageResource(
+        dependencies.renderer?.discoverOutputs === undefined ? undefined : () => dependencies.renderer!.discoverOutputs!(input),
+        "outputs",
+        (result) => result.status === "no-outputs-yet" ? "empty" : "available"
+      )
+    ]);
+
+    return { preflight, attempt, logs, outputs } satisfies ShellRenderStageDataDto;
+  });
+
   server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/render/preflight", async (request, reply) => {
     if (dependencies.renderer?.readPreflight === undefined) {
       return reply.code(503).send(createRendererUnavailableResponse());
@@ -680,6 +710,31 @@ function createRendererUnavailableResponse(): ShellRendererUnavailableDto {
     code: "renderer-unavailable",
     message: "Renderer service is not configured for the local shell."
   };
+}
+
+async function readRenderStageResource<T>(
+  read: (() => Promise<T>) | undefined,
+  label: string,
+  classify: (result: T) => "available" | "blocked" | "empty"
+): Promise<ShellRenderStageResourceDto<T>> {
+  if (read === undefined) {
+    return {
+      state: "unavailable",
+      code: "renderer-unavailable",
+      message: `Render ${label} is unavailable because the renderer service is not configured.`
+    };
+  }
+
+  try {
+    const data = await read();
+    return { state: classify(data), data };
+  } catch {
+    return {
+      state: "unavailable",
+      code: "render-subread-failed",
+      message: `Render ${label} is temporarily unavailable.`
+    };
+  }
 }
 
 function createSourceWorkflowUnavailableResponse(): ShellSourceWorkflowReadModelDto {

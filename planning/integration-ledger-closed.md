@@ -210,6 +210,24 @@ Verification:
 - Task 7.2 closure evidence: `render-package-representative-lifecycle.test.ts` composes canonical handoff request/import, real member inspection and atomic persistence, explicit package approval, readiness/preflight, frozen-entrypoint start, isolated retry, upstream and member staleness, rejected successor preservation, and previous-valid recovery over one package version/hash. `npm test -- tests/05_agent-skill-handoff tests/07_approval-workflow tests/10_storyboard-renderer-output tests/14_structured-visual-asset-materialization tests/15_render-package-handoff-lifecycle` passed 70 files / 277 tests and `npm run build` passed.
 - Phase 4 final evidence: the broad focused gate passed 114 files / 424 tests, the full suite passed 174 files / 561 tests, `npm run build` passed, and strict OpenSpec validation passed. Final source and ledger inspection confirmed the same active identity remains consumed across handoff, approval, readiness, and frozen renderer execution.
 
+## PIL-15: Production render-package and renderer adapters must be wired into local startup
+
+Status: Closed
+Introduced by: render-package-handoff-lifecycle dependency-surface audit
+Needed by: `complete-local-render-runtime`
+Required closure:
+- Construct production package readers, approval adapters, file/member inspectors, renderer tool checks, attempt storage, execution, inspection, promotion, and registration dependencies under local startup.
+- Persist asynchronous attempt state and logs across backend restarts, reconcile interrupted work safely, and preserve previous successful output.
+- Resolve the repository-pinned HyperFrames runtime and check Chrome/browser, FFmpeg, FFprobe, and disk prerequisites with actionable path/version/setup diagnostics.
+- Prove the default local shell exposes real preflight and Start-render reachability and that temporary output contains video and audio streams with expected duration before promotion.
+Verification:
+- Tasks 5.3, 5.4, and 7.2 of `complete-local-render-runtime`: default-startup backend integration, opt-in real local smoke, restart-recovery flow, focused/full tests, build, and strict OpenSpec validation.
+- Phase 2 boundary evidence: `npm test -- tests/17_complete-local-render-runtime/production-render-tool-adapters.test.ts tests/17_complete-local-render-runtime/node-render-execution-adapters.test.ts tests/17_complete-local-render-runtime/ffprobe-render-output-inspector.test.ts tests/17_complete-local-render-runtime/production-render-output-promoter.test.ts` passed 4 files / 19 tests; the complete `npm test` gate passed 187 files / 602 tests and `npm run build` passed. Repository-pinned tool diagnostics, isolated process/workspace ownership, stream/duration integrity, and failure-safe promotion are verified boundaries; default startup consumption remained Tasks 5.1–5.3.
+- Phase 3 graceful-unavailability evidence: `renderer-package-start.test.ts` and the full 557-test gate proved missing package runtime boundaries return actionable `missing-render-package` diagnostics and cannot fall back to composition authoring; `renderer-package-preflight.test.ts` retained actionable HyperFrames/browser/FFmpeg/FFprobe/disk diagnostics.
+- `complete-local-render-runtime` Tasks 5.1–5.3 evidence: the public runtime factory composes every production boundary, default startup constructs it, explicit `renderer: null` remains typed unavailable, and Fastify injection proved ready preflight, prompt queued Start, durable succeeded status/log reads, and HTTP 200 actionable missing-HyperFrames state.
+- `complete-local-render-runtime` Task 5.4 real-tool evidence: `npm run test:render-smoke` passed 1 file / 1 test using repository-pinned HyperFrames v0.7.26, its managed Chrome, FFmpeg, and FFprobe. A disposable one-second technical render passed video/audio/duration inspection and cleaned up under `/tmp`.
+- `complete-local-render-runtime` Task 7.2 closure evidence: the disposable foreign-owner restart flow passed 1/1; `npm test -- tests/08_local-frontend-backend-shell tests/15_render-package-handoff-lifecycle tests/17_complete-local-render-runtime` passed 41 files / 180 tests; full `npm test` passed 191 files / 612 tests with the opt-in smoke skipped by default; `npm run build`, strict `openspec validate complete-local-render-runtime --type change --strict --no-interactive`, and `git diff --check` passed. README-linked setup documentation is current. PIL-15 is Closed.
+
 ## PIL-16: Operator render-package request, import, preview, and approval reachability needs a confirmed owner
 
 Status: Closed

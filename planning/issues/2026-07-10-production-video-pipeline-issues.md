@@ -545,7 +545,7 @@ Resolution evidence:
 
 ## Issue 11: The Production Storyboard Renderer Is Not Wired Into Local Startup
 
-Status: Unsolved
+Status: Solved
 
 Candidate change: `complete-local-render-runtime`
 
@@ -574,9 +574,15 @@ Acceptance evidence:
 - The Render tab displays real preflight results instead of 503.
 - A valid approved sample package can start and complete through the backend route.
 
+Resolution evidence:
+- `createProductionRenderRuntime` composes production package, approval, upstream, durable-attempt, repository-pinned tool, process, FFprobe inspection, promotion, registration, discovery, and renderer adapters; default `createLocalShellServerDependencies` constructs it while explicit `renderer: null` preserves typed unavailable behavior.
+- Fastify injection over default startup proved ready preflight, prompt queued Start, durable terminal status/log reads, and actionable missing-tool state without HTTP 503.
+- `npm run test:render-smoke` passed with repository-pinned HyperFrames v0.7.26, its managed Chrome, FFmpeg, and FFprobe, producing a disposable technical video with verified audio/video streams and duration.
+- Final verification passed the disposable restart flow, the 41-file / 180-test focused runtime/UI gate, the full 191-file / 612-test suite, TypeScript build, strict OpenSpec validation, and diff hygiene.
+
 ## Issue 12: The Existing Composition Plan Omits Real Audio and Does Not Consume Canonical Caption Timing
 
-Status: Unsolved
+Status: Solved — publish-candidate quality deferred to Issue 14
 
 Candidate change: `complete-local-render-runtime`
 
@@ -605,9 +611,15 @@ Acceptance evidence:
 - Rendered sample contains audible narration synchronized with visuals and readable captions.
 - FFprobe confirms expected audio/video streams and duration.
 
+Resolution evidence:
+- Production Start render no longer uses the legacy composition planner. It executes only the exact current approved `video-render-package.v1` entrypoint, whose immutable manifest binds ordered audio/caption tracks, canonical timeline identity, render settings, and member hashes.
+- Launch-time revalidation fails before command execution when package, approval, upstream, or member identity changes; no legacy composition-generation fallback exists.
+- FFprobe-backed inspection requires a readable nonempty output with video and audio streams and duration within tolerance before promotion. The real local smoke passed those technical integrity checks.
+- Caption correctness is structurally bound to the approved package and canonical caption artifacts. Perceptual readability, safe-area/reading-speed checks, loudness policy, representative review, and publish-candidate classification remain explicitly unsolved under Issue 14; this resolution does not claim them.
+
 ## Issue 13: Render Attempts, Logs, Errors, and Recovery Are Not Production-Durable
 
-Status: Unsolved
+Status: Solved — operator package workflow remains deferred to Issue 14
 
 Candidate changes: `complete-local-render-runtime`, `surface-production-workflow-and-quality`
 
@@ -636,6 +648,13 @@ Solution proposal:
 Acceptance evidence:
 - Restarting the backend preserves latest attempt state and logs.
 - The UI shows progress, failure stage, actionable recovery, and previous successful output without raw transport JSON.
+
+Resolution evidence:
+- Project-local atomic attempt/index state, append-only chronological logs, current-first reads, runtime ownership, isolated attempt workspaces, and durable output discovery replace process-local renderer maps.
+- Startup/first-read reconciliation marks foreign-owner non-terminal attempts failed at their last stage, preserves logs and temporary evidence, and supplies exact-package retry guidance without promoting uncertain output. The disposable restart flow passed.
+- Start is asynchronous and enqueues one durable attempt per project; the UI polls queued/preparing/rendering/inspecting/promoting state to a terminal result and stops cleanly.
+- The aggregate backend/client model isolates preflight, attempt, logs, and outputs as available/blocked/empty/unavailable resources. A failed subread preserves siblings, failed retries preserve previous technical output, diagnostics are expandable, and raw `ShellApiError` JSON is not rendered.
+- Section 6 passed 5 files / 43 tests; final focused and full gates passed 41 files / 180 tests and 191 files / 612 tests respectively. Package request/import/rerun, preview, and approval UI remain named Issue 14 work rather than being claimed here.
 
 ## Issue 14: Publish-Candidate Quality Gates and a Representative Sample Render Are Missing
 
