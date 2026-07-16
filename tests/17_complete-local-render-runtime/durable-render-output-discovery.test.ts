@@ -44,9 +44,14 @@ describe("durable successful-output discovery", () => {
         workspace: workspaceReader(manifestWithOutput(output))
       });
 
-      await expect(discovery.discoverOutputs({ projectId: renderRuntimeFixtureProjectId })).resolves.toEqual({
+      await expect(discovery.discoverOutputs({ projectId: renderRuntimeFixtureProjectId })).resolves.toMatchObject({
         status: "available",
-        outputs: [output],
+        outputs: [{
+          ...output,
+          attemptId: "attempt-success",
+          candidateClassification: "technical-render",
+          qualityAssessment: { currency: "not-assessed", candidateClassification: "technical-render" }
+        }],
         latestAttempt: failed
       });
     } finally {

@@ -92,9 +92,15 @@ describe("render-attempt recovery", () => {
         }
       });
 
-      await expect(discovery.discoverOutputs({ projectId: renderRuntimeFixtureProjectId })).resolves.toEqual({
+      await expect(discovery.discoverOutputs({ projectId: renderRuntimeFixtureProjectId })).resolves.toMatchObject({
         status: "available",
-        outputs: [{ ...output, subtitleArtifactRefs: [] }]
+        outputs: [{
+          ...output,
+          subtitleArtifactRefs: [],
+          attemptId: "attempt-success",
+          candidateClassification: "technical-render",
+          qualityAssessment: { currency: "not-assessed", candidateClassification: "technical-render" }
+        }]
       });
     } finally {
       await rm(projectPath, { recursive: true, force: true });

@@ -21,11 +21,11 @@ local integration closure ledgers to relevant records here.
 | PIL-11 | Closed | Render-package lifecycle must consume canonical timeline and visual-materialization identities | `render-package-handoff-lifecycle` | archive |
 | PIL-12 | Closed | Structured visual state must remain coherent across editorial, asset, workspace, and renderer boundaries | Issue 6 completion and later render-package inputs | archive |
 | PIL-13 | Closed | Canonical video-script output must emit structured scene visual requirements | Newly authored editorial bundles after the storyboard schema advances | archive |
-| PIL-14 | Open | Repo-versioned producer skill must author the canonical render-package contract | `surface-production-workflow-and-quality` quality-review package extension | active |
+| PIL-14 | In progress | Repo-versioned producer skill must author the canonical render-package contract | `surface-production-workflow-and-quality` quality-review package extension | active |
 | PIL-15 | Closed | Production render-package and renderer adapters must be wired into local startup | `complete-local-render-runtime` | archive |
 | PIL-16 | Closed | Operator render-package request, import, preview, and approval reachability needs a confirmed owner | Ownership split recorded in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | archive |
 | PIL-17 | Open | Operator render-package lifecycle must be reachable through the local shell | `surface-production-workflow-and-quality` from Issue 14 in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | active |
-| PIL-18 | Open | Technical renders need explicit review-candidate and publish-candidate quality gates | `surface-production-workflow-and-quality` from Issue 14 in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | active |
+| PIL-18 | In progress | Technical renders need explicit review-candidate and publish-candidate quality gates | `surface-production-workflow-and-quality` from Issue 14 in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | active |
 | PIL-19 | Open | Quality analyzers must have actionable local-tool capability checks and setup documentation | Fresh local environments assessing technical renders | active |
 | PIL-20 | Open | Representative sample must exercise the public production workflow reproducibly | Issue 14 acceptance through `surface-production-workflow-and-quality` | active |
 
@@ -42,7 +42,7 @@ Verification:
 
 ## PIL-14: Repo-versioned producer skill must author the canonical render-package contract
 
-Status: Open
+Status: In progress
 Introduced by: render-package-handoff-lifecycle dependency-surface audit; reopened by surface-production-workflow-and-quality dependency audit
 Needed by: `surface-production-workflow-and-quality` quality-review package extension
 Required closure:
@@ -70,7 +70,7 @@ Verification:
 
 ## PIL-18: Technical renders need explicit review-candidate and publish-candidate quality gates
 
-Status: Open
+Status: In progress
 Introduced by: complete-local-render-runtime dependency-surface and scope audit
 Needed by: `surface-production-workflow-and-quality` from Issue 14 in `planning/issues/2026-07-10-production-video-pipeline-issues.md`
 Required closure:

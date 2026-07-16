@@ -47,6 +47,7 @@ export function validateRenderPackageManifest(value: unknown): RenderPackageVali
   validateGeneratedVisuals(value.generatedVisuals, issues);
   validateFrozenMedia(value.frozenMedia, issues);
   validatePreviews(value.previews, issues);
+  validateQualityReview(value, issues);
   validateStringArray(value.attributionRefs, "attributionRefs", issues);
   validateWarnings(value.warnings, issues);
   validateProducerValidation(value.validation, issues);
@@ -217,6 +218,167 @@ function validatePreviews(value: unknown, issues: RenderPackageIssue[]): void {
       issues.push(issue("malformed-field", `${prefix}timelineMs`, "timelineMs must be a non-negative integer"));
     }
   });
+}
+
+function validateQualityReview(manifest: Record<string, unknown>, issues: RenderPackageIssue[]): void {
+  if (manifest.qualityReview === undefined) return;
+  if (!isRecord(manifest.qualityReview)) {
+    issues.push(issue("malformed-field", "qualityReview", "qualityReview must be an object"));
+    return;
+  }
+  const review = manifest.qualityReview;
+  const sceneIds = validateRoleIdentities(review.sceneRoles, "qualityReview.sceneRoles", "sceneId", issues);
+  const visualRequirementIds = new Set<string>();
+  if (!Array.isArray(review.visualRequirementRoles) || review.visualRequirementRoles.length === 0) {
+    issues.push(issue("malformed-field", "qualityReview.visualRequirementRoles", "visualRequirementRoles must be a non-empty array"));
+  } else {
+    review.visualRequirementRoles.forEach((candidate, index) => {
+      const field = `qualityReview.visualRequirementRoles.${index}`;
+      if (!isRecord(candidate)) {
+        issues.push(issue("malformed-field", field, "visual requirement role must be an object"));
+        return;
+      }
+      requireString(candidate, "visualRequirementId", issues, `${field}.`);
+      requireString(candidate, "sceneId", issues, `${field}.`);
+      requireString(candidate, "role", issues, `${field}.`);
+      if (typeof candidate.visualRequirementId === "string") visualRequirementIds.add(candidate.visualRequirementId);
+      if (typeof candidate.sceneId === "string" && !sceneIds.has(candidate.sceneId)) {
+        issues.push(issue("inconsistent-render-contract", `${field}.sceneId`, "visual requirement references an unknown scene"));
+      }
+    });
+  }
+
+  const captionIds = new Set(Array.isArray(manifest.captions)
+    ? manifest.captions.flatMap((caption) => isRecord(caption) && typeof caption.captionId === "string" ? [caption.captionId] : [])
+    : []);
+  if (!Array.isArray(review.captionRegions) || review.captionRegions.length === 0) {
+    issues.push(issue("malformed-field", "qualityReview.captionRegions", "captionRegions must be a non-empty array"));
+  } else {
+    review.captionRegions.forEach((candidate, index) => {
+      const field = `qualityReview.captionRegions.${index}`;
+      if (!isRecord(candidate)) {
+        issues.push(issue("malformed-field", field, "caption region must be an object"));
+        return;
+      }
+      requireString(candidate, "regionId", issues, `${field}.`);
+      requireString(candidate, "captionId", issues, `${field}.`);
+      if (typeof candidate.captionId === "string" && !captionIds.has(candidate.captionId)) {
+        issues.push(issue("inconsistent-render-contract", `${field}.captionId`, "caption region references an unknown caption"));
+      }
+      const bounds = isRecord(candidate.bounds) ? candidate.bounds : undefined;
+      if (bounds === undefined || !isNormalizedBounds(bounds)) {
+        issues.push(issue("malformed-field", `${field}.bounds`, "caption bounds must fit within normalized frame coordinates"));
+      }
+    });
+  }
+
+  const memberPaths = new Set(Array.isArray(manifest.members)
+    ? manifest.members.flatMap((member) => isRecord(member) && typeof member.path === "string" ? [member.path] : [])
+    : []);
+  const assetIds = new Set(Array.isArray(manifest.frozenMedia)
+    ? manifest.frozenMedia.flatMap((asset) => isRecord(asset) && typeof asset.assetId === "string" ? [asset.assetId] : [])
+    : []);
+  const attributionIds = new Set<string>();
+  if (!Array.isArray(review.attributions)) {
+    issues.push(issue("malformed-field", "qualityReview.attributions", "attributions must be an array"));
+  } else {
+    review.attributions.forEach((candidate, index) => {
+      const field = `qualityReview.attributions.${index}`;
+      if (!isRecord(candidate)) {
+        issues.push(issue("malformed-field", field, "attribution identity must be an object"));
+        return;
+      }
+      requireString(candidate, "attributionId", issues, `${field}.`);
+      requireString(candidate, "memberPath", issues, `${field}.`);
+      if (typeof candidate.attributionId === "string") attributionIds.add(candidate.attributionId);
+      if (typeof candidate.memberPath === "string" && !memberPaths.has(candidate.memberPath)) {
+        issues.push(issue("missing-member-reference", `${field}.memberPath`, "attribution references an undeclared member", "repair-render-package-manifest", candidate.memberPath));
+      }
+      if (!Array.isArray(candidate.assetIds) || candidate.assetIds.some((assetId) => typeof assetId !== "string" || !assetIds.has(assetId))) {
+        issues.push(issue("inconsistent-render-contract", `${field}.assetIds`, "attribution references an unknown frozen asset"));
+      }
+    });
+  }
+
+  const durationMs = isRecord(manifest.renderSettings) && typeof manifest.renderSettings.durationMs === "number"
+    ? manifest.renderSettings.durationMs
+    : undefined;
+  if (!Array.isArray(review.reviewPoints) || review.reviewPoints.length === 0) {
+    issues.push(issue("malformed-field", "qualityReview.reviewPoints", "reviewPoints must be a non-empty array"));
+  } else {
+    review.reviewPoints.forEach((candidate, index) => {
+      const field = `qualityReview.reviewPoints.${index}`;
+      if (!isRecord(candidate)) {
+        issues.push(issue("malformed-field", field, "review point must be an object"));
+        return;
+      }
+      requireString(candidate, "reviewPointId", issues, `${field}.`);
+      requireString(candidate, "role", issues, `${field}.`);
+      if (!Number.isInteger(candidate.timestampMs) || (candidate.timestampMs as number) < 0 || durationMs === undefined || (candidate.timestampMs as number) > durationMs) {
+        issues.push(issue("inconsistent-render-contract", `${field}.timestampMs`, "review timestamp must be within the canonical timeline"));
+      }
+      if (typeof candidate.sceneId !== "string" || !sceneIds.has(candidate.sceneId)) {
+        issues.push(issue("inconsistent-render-contract", `${field}.sceneId`, "review point references an unknown scene"));
+      }
+      if (typeof candidate.visualRequirementId !== "string" || !visualRequirementIds.has(candidate.visualRequirementId)) {
+        issues.push(issue("inconsistent-render-contract", `${field}.visualRequirementId`, "review point references an unknown visual requirement"));
+      }
+      validateKnownReferences(candidate.expectedEvidenceMemberPaths, memberPaths, `${field}.expectedEvidenceMemberPaths`, "member", issues);
+      validateKnownReferences(candidate.attributionIds, attributionIds, `${field}.attributionIds`, "attribution", issues);
+    });
+  }
+}
+
+function validateRoleIdentities(
+  value: unknown,
+  field: string,
+  identityField: string,
+  issues: RenderPackageIssue[]
+): Set<string> {
+  const identities = new Set<string>();
+  if (!Array.isArray(value) || value.length === 0) {
+    issues.push(issue("malformed-field", field, `${field} must be a non-empty array`));
+    return identities;
+  }
+  value.forEach((candidate, index) => {
+    if (!isRecord(candidate)) {
+      issues.push(issue("malformed-field", `${field}.${index}`, "role identity must be an object"));
+      return;
+    }
+    requireString(candidate, identityField, issues, `${field}.${index}.`);
+    requireString(candidate, "role", issues, `${field}.${index}.`);
+    if (typeof candidate[identityField] === "string") identities.add(candidate[identityField] as string);
+  });
+  return identities;
+}
+
+function validateKnownReferences(
+  value: unknown,
+  known: ReadonlySet<string>,
+  field: string,
+  kind: string,
+  issues: RenderPackageIssue[]
+): void {
+  if (!Array.isArray(value) || value.length === 0) {
+    issues.push(issue("malformed-field", field, `${field} must be a non-empty array`));
+    return;
+  }
+  value.forEach((reference, index) => {
+    if (typeof reference !== "string" || !known.has(reference)) {
+      issues.push(issue("inconsistent-render-contract", `${field}.${index}`, `review point references an unknown ${kind}`));
+    }
+  });
+}
+
+function isNormalizedBounds(value: Record<string, unknown>): boolean {
+  const { x, y, width, height } = value;
+  return [x, y, width, height].every((coordinate) => typeof coordinate === "number" && Number.isFinite(coordinate))
+    && (x as number) >= 0
+    && (y as number) >= 0
+    && (width as number) > 0
+    && (height as number) > 0
+    && (x as number) + (width as number) <= 1
+    && (y as number) + (height as number) <= 1;
 }
 
 function validateWarnings(value: unknown, issues: RenderPackageIssue[]): void {
@@ -390,4 +552,3 @@ function invalid(issues: readonly RenderPackageIssue[]): RenderPackageValidation
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-

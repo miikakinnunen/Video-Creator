@@ -13,6 +13,7 @@ Every run ends in one of two honest states:
 |---|---|---|
 | Unsupported schema | `regenerate-render-package` | Use the installed v1 contract; never coerce future fields. |
 | Malformed or inconsistent manifest | `repair-render-package-manifest` | Fix the draft and rerun finalization. |
+| Missing quality-review declaration | `regenerate-render-package` | Re-author caption regions, scene/visual roles, review points, expected evidence, and attribution identities; do not infer a pass from composition source. |
 | Missing/changed package member | `restore-package-member` | Restore exact bytes or author a meaningful successor. |
 | Extra package-root file | `remove-undeclared-package-file` | Remove the unintended file or declare it with its true role. |
 | Remote/absolute render reference | `freeze-external-render-input` | Resolve/copy permitted media locally and declare it. |

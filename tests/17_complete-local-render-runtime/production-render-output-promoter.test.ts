@@ -42,6 +42,8 @@ describe("production render output promotion", () => {
     expect(output).toEqual({
       artifactId: "render-video-current",
       artifactRef: "artifacts/render/outputs/attempt-1.mp4",
+      outputHash: "sha256:54977f149448103909d6d68ce3b03707593e0a8133218517ec161c80f7557740",
+      sizeBytes: 23,
       renderedAt: renderFixtureNow,
       sourceStoryboardVersion: 3,
       sourceStoryboardHash: "sha256:storyboard-v3",

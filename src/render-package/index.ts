@@ -163,6 +163,63 @@ export interface RenderPackagePreview {
   readonly timelineMs?: number;
 }
 
+/** Normalized frame region authored for deterministic caption layout review. */
+export interface RenderPackageQualityCaptionRegion {
+  readonly regionId: string;
+  readonly captionId: string;
+  readonly bounds: {
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+  };
+}
+
+export interface RenderPackageQualitySceneRole {
+  readonly sceneId: string;
+  readonly role: string;
+}
+
+export interface RenderPackageQualityVisualRequirementRole {
+  readonly visualRequirementId: string;
+  readonly sceneId: string;
+  readonly role: string;
+}
+
+export interface RenderPackageQualityAttributionIdentity {
+  readonly attributionId: string;
+  readonly memberPath: string;
+  readonly assetIds: readonly string[];
+}
+
+export interface RenderPackageQualityReviewPoint {
+  readonly reviewPointId: string;
+  readonly timestampMs: number;
+  readonly sceneId: string;
+  readonly visualRequirementId: string;
+  readonly role: string;
+  readonly expectedEvidenceMemberPaths: readonly string[];
+  readonly attributionIds: readonly string[];
+}
+
+/** Structured evidence declaration quality analysis can consume without source parsing. */
+export interface RenderPackageQualityReviewDeclaration {
+  readonly captionRegions: readonly RenderPackageQualityCaptionRegion[];
+  readonly sceneRoles: readonly RenderPackageQualitySceneRole[];
+  readonly visualRequirementRoles: readonly RenderPackageQualityVisualRequirementRole[];
+  readonly attributions: readonly RenderPackageQualityAttributionIdentity[];
+  readonly reviewPoints: readonly RenderPackageQualityReviewPoint[];
+}
+
+export type RenderPackageQualityReviewRead =
+  | { readonly status: "available"; readonly declaration: RenderPackageQualityReviewDeclaration }
+  | {
+      readonly status: "unavailable";
+      readonly reason: "quality-review-declaration-missing";
+      readonly recovery: "regenerate-render-package";
+      readonly targetSkill: "video-render-package";
+    };
+
 /** Non-blocking authoring, attribution, or rights diagnostic. */
 export interface RenderPackageWarning {
   readonly code: string;
@@ -214,6 +271,8 @@ export interface RenderPackageManifest {
   readonly generatedVisuals: readonly RenderPackageGeneratedVisualReference[];
   readonly frozenMedia: readonly RenderPackageFrozenMediaReference[];
   readonly previews: readonly RenderPackagePreview[];
+  /** Optional for backward-compatible technical rendering of legacy v1 packages. */
+  readonly qualityReview?: RenderPackageQualityReviewDeclaration;
   readonly attributionRefs: readonly string[];
   readonly warnings: readonly RenderPackageWarning[];
   readonly validation: RenderPackageProducerValidation;
@@ -510,6 +569,7 @@ export type RenderPackageReadinessResult =
       readonly identity: RenderPackageIdentity;
       readonly manifest: RenderPackageManifest;
       readonly members: readonly RenderPackageInspectedMember[];
+      readonly qualityReview?: RenderPackageQualityReviewRead;
       readonly warnings: readonly RenderPackageWarning[];
       readonly issues: readonly [];
     }
@@ -517,6 +577,7 @@ export type RenderPackageReadinessResult =
       readonly status: "stale";
       readonly identity: RenderPackageIdentity;
       readonly manifest: RenderPackageManifest;
+      readonly qualityReview?: RenderPackageQualityReviewRead;
       readonly issues: readonly RenderPackageIssue[];
       readonly warnings: readonly RenderPackageWarning[];
     }

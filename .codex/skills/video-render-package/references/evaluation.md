@@ -19,8 +19,10 @@ Common assertions:
 - Narration and captions are copied without semantic replacement.
 - HyperFrames lint/validate/inspect and representative snapshots pass.
 - Manifest structural validation and semantic hash pass.
+- The manifest contains deterministic `qualityReview` caption regions, scene/visual roles, timeline-contained review points, member-owned expected evidence, and resolved attribution identities.
 - The report exposes assumptions, warnings, previews, and recovery evidence.
 - No handoff status/result, approval, final render, or upstream artifact is mutated.
 - An unchanged rerun is idempotent; a meaningful change is a clear successor.
+- Changing only structured quality-review evidence changes the semantic package identity, while an invalid successor preserves the previous valid manifest.
 
 The Path of Exile project may be used as an additional bounded integration fixture. Its subject matter and style must never become an assertion or reusable default.

@@ -374,6 +374,7 @@ export {
   storyboardRendererCapability
 } from "./render/index.js";
 export { createProviderConfigurationService } from "./providers/provider-configuration-service.js";
+export * from "./quality/index.js";
 export { createProviderRegistry } from "./providers/provider-registry.js";
 export {
   createBraveSearchDiscoveryProvider,
@@ -436,6 +437,13 @@ export type {
   RenderPackagePersistenceActivationStep,
   RenderPackagePersistenceDependencies,
   RenderPackagePreview,
+  RenderPackageQualityAttributionIdentity,
+  RenderPackageQualityCaptionRegion,
+  RenderPackageQualityReviewDeclaration,
+  RenderPackageQualityReviewPoint,
+  RenderPackageQualityReviewRead,
+  RenderPackageQualitySceneRole,
+  RenderPackageQualityVisualRequirementRole,
   RenderPackageProjectInput,
   RenderPackageProjectLocator,
   RenderPackageProducerValidation,
@@ -826,8 +834,11 @@ export type {
   RenderOutputDiscoveryResult,
   RenderOutputDiscoveryStatus,
   RenderOutputInspectionMetadata,
+  RenderOutputQualityAssessmentEvidence,
+  RenderOutputQualityEvidenceReader,
   RenderOutputStreamMetadata,
   RenderOutputSummary,
+  RenderOutputUpstreamEvidence,
   RenderPackagePreflightSummary,
   RenderPlanItem,
   RenderPlanItemKind,

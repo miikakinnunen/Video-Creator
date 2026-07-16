@@ -33,6 +33,19 @@ const packageEvidence = {
     background: "#10131a",
     audioMixPolicy: "replace"
   },
+  timelineIdentity: {
+    artifactId: "production-timeline",
+    artifactVersion: 5,
+    artifactHash: `sha256:${"7".repeat(64)}`,
+    durationMs: 6_400
+  },
+  storyboardIdentity: {
+    approvalId: "storyboard-approval-4",
+    approvedAt: "2026-07-16T08:30:00.000Z",
+    artifactId: "storyboard",
+    artifactVersion: 4,
+    artifactHash: `sha256:${"c".repeat(64)}`
+  },
   memberValidation: {
     status: "valid",
     members: [{
@@ -113,6 +126,15 @@ export function createPreviousSuccessfulRenderOutputFixture(): Record<string, un
     packageVersion: 2,
     packageHash: `sha256:${"d".repeat(64)}`,
     subtitleArtifactRefs: ["artifacts/captions/current.srt", "artifacts/captions/current.vtt"]
+  };
+}
+
+/** Current technical output with stable bytes for downstream assessment. */
+export function createCurrentTechnicalRenderOutputFixture(): Record<string, unknown> {
+  return {
+    ...createPreviousSuccessfulRenderOutputFixture(),
+    outputHash: `sha256:${"e".repeat(64)}`,
+    sizeBytes: 12_345_678
   };
 }
 

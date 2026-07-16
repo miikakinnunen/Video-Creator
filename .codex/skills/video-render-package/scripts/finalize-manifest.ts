@@ -50,6 +50,9 @@ const outputPath = resolvePath(projectRoot, values.output!);
 if (draftPath === outputPath) fail("Draft and output paths must differ so an existing valid manifest can be preserved");
 
 const draft = JSON.parse(await readFile(draftPath, "utf8")) as ManifestDraft;
+if (draft.qualityReview === undefined) {
+  fail("Producer draft must include qualityReview; regenerate with caption regions, review points, scene/visual roles, expected evidence members, and attribution identities");
+}
 const packageRootPath = resolveContained(projectRoot, draft.packageRoot, "packageRoot");
 const packageRootReal = await realpath(packageRootPath);
 assertWithin(projectReal, packageRootReal, "packageRoot resolves outside the project");

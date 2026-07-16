@@ -28,17 +28,47 @@ describe("video-render-package manifest finalizer", () => {
       expect(idempotent).toMatchObject({ status: "idempotent", packageVersion: 1 });
       await expect(readFile(join(project, "render-package/manifest.json"), "utf8")).resolves.toBe(firstBytes);
 
-      await writeFile(join(project, "render-package/report.md"), "# Report\n\nMeaningful successor.\n", "utf8");
+      await updateDraft(project, (draft) => {
+        const qualityReview = draft.qualityReview as Record<string, unknown>;
+        (qualityReview.reviewPoints as Record<string, unknown>[])[0].timestampMs = 1_200;
+      });
       const successor = await runFinalizer(project);
       expect(successor).toMatchObject({ status: "successor", packageVersion: 2 });
       const successorBytes = await readFile(join(project, "render-package/manifest.json"), "utf8");
-      expect(validateRenderPackageManifest(JSON.parse(successorBytes))).toMatchObject({ valid: true });
+      expect(validateRenderPackageManifest(JSON.parse(successorBytes))).toMatchObject({
+        valid: true,
+        manifest: { qualityReview: { reviewPoints: [{ timestampMs: 1_200 }] } }
+      });
+
+      await updateDraft(project, (draft) => {
+        const qualityReview = draft.qualityReview as Record<string, unknown>;
+        (qualityReview.reviewPoints as Record<string, unknown>[])[0].timestampMs = 2_500;
+      });
+      await expect(runFinalizer(project)).rejects.toMatchObject({
+        stderr: expect.stringContaining("qualityReview.reviewPoints.0.timestampMs")
+      });
+      await expect(readFile(join(project, "render-package/manifest.json"), "utf8")).resolves.toBe(successorBytes);
 
       await writeFile(join(project, "render-package/undeclared.txt"), "not declared\n", "utf8");
       await expect(runFinalizer(project)).rejects.toMatchObject({
         stderr: expect.stringContaining("undeclared: render-package/undeclared.txt")
       });
       await expect(readFile(join(project, "render-package/manifest.json"), "utf8")).resolves.toBe(successorBytes);
+    } finally {
+      await rm(project, { recursive: true, force: true });
+    }
+  });
+
+  it("requires new producer drafts to declare structured quality-review evidence", async () => {
+    const project = await mkdtemp(join(tmpdir(), "video-render-package-quality-draft-"));
+    try {
+      await writePackageFiles(project);
+      await writeDraft(project);
+      await updateDraft(project, (draft) => delete draft.qualityReview);
+
+      await expect(runFinalizer(project)).rejects.toMatchObject({
+        stderr: expect.stringContaining("Producer draft must include qualityReview")
+      });
     } finally {
       await rm(project, { recursive: true, force: true });
     }
@@ -117,6 +147,33 @@ async function writeDraft(project: string): Promise<void> {
     generatedVisuals: [],
     frozenMedia: [],
     previews: [{ previewId: "frame", kind: "snapshot", path: "render-package/previews/frame.svg", timelineMs: 1_000 }],
+    qualityReview: {
+      captionRegions: [{
+        regionId: "caption-region-main",
+        captionId: "captions-en",
+        bounds: { x: 0.1, y: 0.72, width: 0.8, height: 0.2 }
+      }],
+      sceneRoles: [{ sceneId: "scene-main", role: "kinetic-typography" }],
+      visualRequirementRoles: [{
+        visualRequirementId: "visual-main",
+        sceneId: "scene-main",
+        role: "kinetic-typography"
+      }],
+      attributions: [{
+        attributionId: "attribution-main",
+        memberPath: "render-package/attribution.md",
+        assetIds: []
+      }],
+      reviewPoints: [{
+        reviewPointId: "review-main",
+        timestampMs: 1_000,
+        sceneId: "scene-main",
+        visualRequirementId: "visual-main",
+        role: "representative-frame",
+        expectedEvidenceMemberPaths: ["render-package/previews/frame.svg"],
+        attributionIds: ["attribution-main"]
+      }]
+    },
     attributionRefs: ["render-package/attribution.md"],
     warnings: [],
     validation: { status: "valid", issues: [] },
@@ -130,4 +187,11 @@ async function writeDraft(project: string): Promise<void> {
     ]
   };
   await writeFile(join(project, "draft.json"), `${JSON.stringify(draft, null, 2)}\n`, "utf8");
+}
+
+async function updateDraft(project: string, update: (draft: Record<string, unknown>) => void): Promise<void> {
+  const path = join(project, "draft.json");
+  const draft = JSON.parse(await readFile(path, "utf8")) as Record<string, unknown>;
+  update(draft);
+  await writeFile(path, `${JSON.stringify(draft, null, 2)}\n`, "utf8");
 }

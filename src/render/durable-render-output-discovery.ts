@@ -9,6 +9,8 @@ import {
   renderVideoArtifactId,
   renderVttSubtitleArtifactId,
   type RenderOutputDiscoveryResult,
+  type RenderOutputQualityAssessmentEvidence,
+  type RenderOutputQualityEvidenceReader,
   type RenderOutputSummary,
   type RenderProjectInput
 } from "./index.js";
@@ -18,6 +20,7 @@ import type { RenderAttemptRepository } from "./render-attempt-repository.js";
 export interface DurableRenderOutputDiscoveryDependencies {
   readonly workspace: Pick<WorkspaceService, "loadProject">;
   readonly attemptRepository: RenderAttemptRepository;
+  readonly qualityEvidenceReader?: RenderOutputQualityEvidenceReader;
 }
 
 /** Public layout-free discovery boundary consumed by renderer reads. */
@@ -47,14 +50,41 @@ export function createDurableRenderOutputDiscovery(
         loaded.snapshot.manifest.artifacts[renderVttSubtitleArtifactId]?.path
       ].filter((path): path is string => path !== undefined));
 
-      const output = attempts
-        .flatMap((attempt) => attempt.successfulOutputs ?? [])
-        .find((candidate) => candidate.artifactId === renderVideoArtifactId && candidate.artifactRef === registeredVideo.path);
-      if (output === undefined) return emptyResult(latestAttempt);
+      const owningAttempt = attempts.find((attempt) => attempt.successfulOutputs?.some(
+        (candidate) => candidate.artifactId === renderVideoArtifactId && candidate.artifactRef === registeredVideo.path
+      ));
+      const output = owningAttempt?.successfulOutputs?.find(
+        (candidate) => candidate.artifactId === renderVideoArtifactId && candidate.artifactRef === registeredVideo.path
+      );
+      if (output === undefined || owningAttempt === undefined) return emptyResult(latestAttempt);
+
+      const qualityAssessment: RenderOutputQualityAssessmentEvidence = output.outputHash === undefined
+        || dependencies.qualityEvidenceReader === undefined
+        ? { currency: "not-assessed", candidateClassification: "technical-render" }
+        : await dependencies.qualityEvidenceReader.readForOutput({
+            projectId: input.projectId,
+            attemptId: owningAttempt.attemptId,
+            outputHash: output.outputHash
+          });
 
       const discovered: RenderOutputSummary = {
         ...output,
-        subtitleArtifactRefs: output.subtitleArtifactRefs.filter((path) => registeredSubtitleRefs.has(path))
+        subtitleArtifactRefs: output.subtitleArtifactRefs.filter((path) => registeredSubtitleRefs.has(path)),
+        attemptId: owningAttempt.attemptId,
+        ...(owningAttempt.renderPackage === undefined ? {} : { renderPackage: owningAttempt.renderPackage }),
+        upstream: {
+          storyboard: owningAttempt.renderPackage?.storyboardIdentity ?? {
+            artifactId: "storyboard",
+            artifactVersion: output.sourceStoryboardVersion,
+            artifactHash: output.sourceStoryboardHash
+          },
+          productionTimeline: owningAttempt.renderPackage?.timelineIdentity ?? {
+            durationMs: owningAttempt.renderPackage?.renderSettings.durationMs ?? 0
+          }
+        },
+        ...(owningAttempt.inspection === undefined ? {} : { inspection: owningAttempt.inspection }),
+        candidateClassification: qualityAssessment.candidateClassification,
+        qualityAssessment
       };
       return {
         status: "available",

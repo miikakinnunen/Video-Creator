@@ -65,6 +65,12 @@ describe("render-package readiness", () => {
       identity: input(value).identity,
       manifest: value,
       members: verifiedMembers(value).members,
+      qualityReview: {
+        status: "unavailable",
+        reason: "quality-review-declaration-missing",
+        recovery: "regenerate-render-package",
+        targetSkill: "video-render-package"
+      },
       warnings: value.warnings,
       issues: []
     });

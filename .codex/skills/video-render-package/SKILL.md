@@ -46,6 +46,8 @@ If an input is missing, stale, contradictory, or failed, preserve any prior vali
 
 Create a beat map from the canonical timeline and approved storyboard. Account for every scene, spoken span, non-speech span, caption interval, visual requirement, and operator constraint.
 
+Author one structured `qualityReview` declaration while directing the composition. Give every scene and visual requirement a stable semantic role, declare normalized caption regions for every caption track, choose timeline-contained representative review points outside transitions, and link each point to its expected package evidence and attribution identities. Do not infer these fields later from arbitrary composition source.
+
 Resolve an explicitly unresolved requirement only when its structured kind and operator instructions authorize the treatment:
 
 - For a reproducible typography/layout/diagram/chart/timeline/map treatment, author a `VisualCompositionDeclaration` and record it through the root-public visual-materialization `record-composition` boundary.
@@ -78,6 +80,7 @@ Freeze into the package:
 - attribution or ledger evidence needed for review;
 - representative snapshots or a contact sheet;
 - the declared Markdown report, when requested.
+- the manifest-owned `qualityReview` declaration binding caption regions, scene/visual roles, representative timestamps, expected evidence members, and attribution identities.
 
 Every render-time reference must be project-local, inside the package root, and declared as a member. The composition must be seek-safe and network-independent. Preserve approved upstream files byte-for-byte; copying a required input into the package does not authorize editing its source.
 
@@ -102,7 +105,7 @@ Record commands, outcomes, preview paths, assumptions, warnings, and unresolved 
 
 ## 6. Seal the manifest
 
-Create a draft manifest outside the package root using the exact fields in [references/contract-map.md](references/contract-map.md). List every member with `path`, `role`, and `mediaType`; the helper supplies byte identities and the canonical semantic package hash through the repository's public contract:
+Create a draft manifest outside the package root using the exact fields in [references/contract-map.md](references/contract-map.md), including `qualityReview`. List every member with `path`, `role`, and `mediaType`; the helper supplies byte identities and the canonical semantic package hash through the repository's public contract:
 
 ```bash
 npx tsx .codex/skills/video-render-package/scripts/finalize-manifest.ts \
@@ -111,7 +114,7 @@ npx tsx .codex/skills/video-render-package/scripts/finalize-manifest.ts \
   --output render-package/manifest.json
 ```
 
-The helper refuses undeclared files, missing files, unsafe paths, symlinks, malformed manifests, and a draft/output collision. When an existing output has identical semantic content it leaves it byte-for-byte unchanged. Meaningful changes become a versioned successor while preserving the previous package until the new manifest is structurally valid.
+The helper refuses producer drafts without structured quality-review evidence, undeclared files, missing files, unsafe paths, symlinks, malformed manifests, and a draft/output collision. When an existing output has identical semantic content it leaves it byte-for-byte unchanged. Meaningful changes—including a changed review declaration—become a versioned successor while preserving the previous package until the new manifest is structurally valid.
 
 Producer validation is evidence, not application acceptance. The later import re-inspects current member bytes and upstream identities.
 

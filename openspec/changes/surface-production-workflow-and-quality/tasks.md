@@ -47,7 +47,7 @@ Verification:
 
 #### ICL-2: Quality reports and human decisions must close the honest candidate-classification gap
 
-Status: Open
+Status: In progress
 Project row: PIL-18
 Source: Issue 14 acceptance evidence and complete-local-render-runtime planned deferral
 Needed by: —
@@ -95,7 +95,7 @@ Verification:
 
 #### ICL-6: Producer skill and package lifecycle must expose structured quality-review declarations
 
-Status: Open
+Status: In progress
 Project row: PIL-14
 Source: Render-package dependency-surface audit after quality design
 Needed by: —
@@ -109,12 +109,60 @@ Verification:
 
 ## 1. Quality Contracts, Policy, and Fixtures
 
-- [ ] 1.1 Add deterministic fixtures for technical-output identity, current/stale package evidence, v1 policy thresholds, analyzer measurements, findings, representative frames, attribution, reports, baselines, and human decisions.
-- [ ] 1.2 Define and root-export layout-free quality policy, assessment lifecycle, report, evidence-member, candidate-classification, baseline, review-decision, repository, analyzer, and service contracts with schema validation.
-- [ ] 1.3 Extend `video-render-package.v1` validation and public reads with canonical quality-review caption regions, representative timestamps, scene/visual roles, expected evidence, attribution identities, and legacy technical-render/regeneration behavior.
-- [ ] 1.4 Update the repo-versioned `video-render-package` producer references/finalizer/eval fixtures to emit deterministic structured quality-review declarations without weakening member closure, idempotency, or previous-valid preservation.
-- [ ] 1.5 Freeze `publish-candidate-quality-policy.v1` defaults and add table-driven tests for duration, stream, resolution/FPS, black/frozen span, caption coverage/safe-area/reading-speed, loudness/peak, asset traceability, and rights-warning classification.
-- [ ] 1.6 Extend durable renderer output discovery contracts and fixtures with stable output byte identity, attempt/package/upstream/inspection evidence, and downstream `not-assessed`/current/stale classification; add public serialization tests proving historical outputs remain backward-compatible without private paths.
+- [x] 1.1 Add deterministic fixtures for technical-output identity, current/stale package evidence, v1 policy thresholds, analyzer measurements, findings, representative frames, attribution, reports, baselines, and human decisions.
+- [x] 1.2 Define and root-export layout-free quality policy, assessment lifecycle, report, evidence-member, candidate-classification, baseline, review-decision, repository, analyzer, and service contracts with schema validation.
+- [x] 1.3 Extend `video-render-package.v1` validation and public reads with canonical quality-review caption regions, representative timestamps, scene/visual roles, expected evidence, attribution identities, and legacy technical-render/regeneration behavior.
+- [x] 1.4 Update the repo-versioned `video-render-package` producer references/finalizer/eval fixtures to emit deterministic structured quality-review declarations without weakening member closure, idempotency, or previous-valid preservation.
+- [x] 1.5 Freeze `publish-candidate-quality-policy.v1` defaults and add table-driven tests for duration, stream, resolution/FPS, black/frozen span, caption coverage/safe-area/reading-speed, loudness/peak, asset traceability, and rights-warning classification.
+- [x] 1.6 Extend durable renderer output discovery contracts and fixtures with stable output byte identity, attempt/package/upstream/inspection evidence, and downstream `not-assessed`/current/stale classification; add public serialization tests proving historical outputs remain backward-compatible without private paths.
+
+<!-- MID-PHASE-HANDOFF:1 -->
+### ↳ Phase 1 Section Handoff — INCOMPLETE
+> User-selected section-boundary handoff. Resume this phase; do not treat it as phase completion.
+
+**Trigger:** Section 1 completed · recommendation: handoff because Section 2 contains five heavy persistence/concurrency/service tasks after six completed contract cycles in a substantially loaded session · user chose: handoff
+**Boundary assessment:** No platform context meter was available; the session loaded the complete proposal/design/spec set, producer-skill contract/recovery/evaluation references, package/renderer persistence surfaces, six task cycles, and ledger protocols. Section 2 requires repository RED across atomic publication, corruption/restart recovery, exact double revalidation, scheduling, concurrency, and command/service integration. Handoff recovery is strong because the approved contracts, thresholds, public surfaces, task order, exact verification, and ledger ownership are durable in code and artifacts; reorientation cost is lower than continuing under accumulated context load.
+**Progress:** 6/38 · Phase 1: 6/11
+**Completed section:** Section 1 — Quality Contracts, Policy, and Fixtures
+**Next section:** Section 2 — Durable Assessment and Report Lifecycle
+**Last completed task:** 1.6 — Durable renderer output quality-input evidence and downstream classification
+**Next task:** 2.1 — Repository RED tests for lifecycle, immutable reports, atomic publication, diagnostics, review history, corruption recovery, and restart reads
+**Test directory:** tests/18_surface-production-workflow-and-quality/
+
+**Focused verification:**
+- `npm test -- tests/15_render-package-handoff-lifecycle tests/16_video-render-package-skill tests/17_complete-local-render-runtime tests/18_surface-production-workflow-and-quality && npm run build && git diff --check` → 45 test files / 180 tests passed; 1 opt-in real-render smoke skipped; TypeScript build and diff check clean
+
+**RED/GREEN evidence since previous handoff:**
+- 1.1: non-RED mechanical fixture task; focused fixture specification passed 1 file / 2 tests.
+- 1.2: RED root quality exports were undefined and validators absent (5 failures); GREEN quality contracts/fixtures passed 2 files / 7 tests and build.
+- 1.3: RED package quality declarations were ignored and public availability absent (8 failures); GREEN package validation/readiness passed 3 files / 20 tests and build.
+- 1.4: RED producer finalizer accepted a draft without `qualityReview` (1 failure); GREEN finalizer, producer references, and four eval cases passed 3 files / 11 tests and build.
+- 1.5: RED frozen policy/evaluator exports were absent (17 failures); GREEN policy/contracts/fixtures passed 3 files / 24 tests and build.
+- 1.6: RED discovery omitted attempt/package/upstream/inspection and quality currency (3 failures); GREEN discovery/promotion/fixture coverage passed 4 files / 12 tests and build, followed by the full Section 1 focused gate above.
+
+**Changed public surfaces and carried decisions:**
+- `src/quality/index.ts`: root-public v1 policy/report/baseline/review schemas, assessment lifecycle, evidence, repository/analyzer/scheduler/service boundaries, and field-specific validators; persistence layout remains private and unimplemented.
+- `src/quality/policy.ts`: immutable approved v1 defaults and pure policy evaluation; duration ±0.25s, black ≤0.25s, frozen ≤1.5s, caption coverage 1.0, reading speed ≤20 chars/s, loudness −18..−14 LUFS, peak ≤−1 dBTP, exact resolution/FPS, required streams/traceability, rights warnings non-blocking.
+- `src/render-package/index.ts`, `render-package-manifest.ts`, and `render-package-readiness.ts`: optional legacy-compatible `qualityReview` contract with normalized caption regions, scene/visual roles, review points, expected member evidence, and attribution identities; production readiness derivation always returns available/unavailable quality evidence with regeneration guidance.
+- `.codex/skills/video-render-package/`: new producer drafts must author `qualityReview`; finalization retains member closure, semantic idempotency/successors, and previous-valid preservation; legacy imported packages remain technically renderable.
+- `src/render/index.ts`, `durable-render-output-discovery.ts`, `production-render-output-promoter.ts`, and `storyboard-renderer-service.ts`: promoted outputs carry SHA-256/byte size; discovery adds layout-free attempt/package/upstream/inspection evidence and defaults historical/current output to `technical-render` + `not-assessed`; optional quality reader owns current/stale evidence.
+- `src/index.ts`: root exports the quality module and new package/render evidence types.
+
+**Required artifacts and evidence:**
+- `openspec/changes/surface-production-workflow-and-quality/{proposal.md,design.md,tasks.md}` and `specs/publish-candidate-quality/spec.md`: Section 2 lifecycle, atomicity, and preservation requirements.
+- `src/quality/index.ts` and `src/quality/policy.ts`: approved public seams and persisted v1 shapes that the repository must implement without widening silently.
+- `tests/18_surface-production-workflow-and-quality/fixtures/quality-fixtures.ts`: deterministic assessment/report/baseline/decision evidence for Task 2.1 RED.
+- `src/render/project-local-render-attempt-repository.ts` and `src/render/render-attempt-repository.ts`: existing project-local atomic repository conventions to inspect, not copy blindly.
+- `planning/integration-ledger.md` and this change-local ledger: cross-check PIL-14/PIL-18 and ICL-6/ICL-2 before implementation.
+
+**Integration ledger state:** Project index: 14 Closed, 1 Deferred, 2 In progress, 3 Open. Change-local: 2 In progress, 4 Open. PIL-14/ICL-6 remain In progress; package/producer boundaries are implemented, but workflow/sample owners remain Tasks 5.2 and 7.1–7.5. PIL-18/ICL-2 remain In progress and are the direct Section 2 obligation. PIL-17, PIL-19, and PIL-20 remain Open for later phases. PIL-6 remains Deferred to named `wire-agent-handoff-local-shell` ownership and must not be claimed by package-specific work.
+**Unresolved obligations:**
+- Implement and verify the project-local quality evidence repository, immutable report versions, active-pointer-last publication, append-only diagnostics/review history, corruption recovery, and restart reads in Tasks 2.1–2.2.
+- Implement exact input revalidation before analysis and publication, then service scheduling/concurrency/interruption behavior in Tasks 2.3–2.4.
+- Complete service/command preservation and private-layout coverage in Task 2.5 before the Phase 1 gate.
+
+**Resume:** Clear context → `/opsx:apply surface-production-workflow-and-quality`
+<!-- END-MID-PHASE-HANDOFF:1 -->
 
 ## 2. Durable Assessment and Report Lifecycle
 

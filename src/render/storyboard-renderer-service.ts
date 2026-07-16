@@ -783,6 +783,8 @@ function packageEvidenceFrom(renderPackage: NonNullable<RenderPreflightResult["r
     approvalId: renderPackage.approvalId,
     entrypoint: renderPackage.entrypoint,
     renderSettings: renderPackage.renderSettings,
+    timelineIdentity: renderPackage.timelineIdentity,
+    ...(renderPackage.storyboardIdentity === undefined ? {} : { storyboardIdentity: renderPackage.storyboardIdentity }),
     memberValidation: {
       status: "valid" as const,
       members: renderPackage.members.map((member) => ({

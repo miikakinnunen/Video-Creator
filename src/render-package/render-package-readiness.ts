@@ -6,6 +6,7 @@ import type {
   RenderPackageCurrentInputs,
   RenderPackageIssue,
   RenderPackageReadinessResult,
+  RenderPackageQualityReviewRead,
   RenderPackageUpstreamIdentities
 } from "./index.js";
 
@@ -28,6 +29,7 @@ export function deriveRenderPackageReadiness(
       status: "stale",
       identity: input.identity,
       manifest: input.manifest,
+      qualityReview: readQualityReview(input.manifest.qualityReview),
       issues: staleIssues,
       warnings: input.manifest.warnings
     };
@@ -38,9 +40,23 @@ export function deriveRenderPackageReadiness(
     identity: input.identity,
     manifest: input.manifest,
     members: input.memberValidation.members,
+    qualityReview: readQualityReview(input.manifest.qualityReview),
     warnings: input.manifest.warnings,
     issues: []
   };
+}
+
+function readQualityReview(
+  declaration: RenderPackageCurrentInputs["manifest"]["qualityReview"]
+): RenderPackageQualityReviewRead {
+  return declaration === undefined
+    ? {
+        status: "unavailable",
+        reason: "quality-review-declaration-missing",
+        recovery: "regenerate-render-package",
+        targetSkill: "video-render-package"
+      }
+    : { status: "available", declaration };
 }
 
 function compareUpstream(
@@ -81,4 +97,3 @@ function formatIdentity(identity: RenderPackageUpstreamIdentities[keyof RenderPa
   if ("durationMs" in identity) parts.push(`durationMs:${identity.durationMs}`);
   return parts.join("|");
 }
-

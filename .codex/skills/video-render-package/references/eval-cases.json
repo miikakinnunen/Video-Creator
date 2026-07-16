@@ -9,6 +9,12 @@
           "materialization": { "status": "fulfilled", "fulfillment": "composition-generated" }
         }
       ],
+      "qualityReview": {
+        "sceneRole": "kinetic-typography",
+        "requiresCaptionRegion": true,
+        "requiresRepresentativeReviewPoint": true,
+        "requiresResolvedAttributionIdentity": true
+      },
       "assertions": [
         "The exact approved text is the primary visual subject.",
         "No stock image or remote media is introduced.",
@@ -26,6 +32,12 @@
           "materialization": { "status": "fulfilled", "fulfillment": "composition-generated" }
         }
       ],
+      "qualityReview": {
+        "sceneRole": "generated-diagram",
+        "requiresCaptionRegion": true,
+        "requiresRepresentativeReviewPoint": true,
+        "requiresResolvedAttributionIdentity": true
+      },
       "assertions": [
         "The manifest carries the exact declaration ID and declaration hash.",
         "The diagram is authored from local composition sources.",
@@ -43,6 +55,12 @@
           "materialization": { "status": "fulfilled", "fulfillment": "registered-asset" }
         }
       ],
+      "qualityReview": {
+        "sceneRole": "frozen-media",
+        "requiresCaptionRegion": true,
+        "requiresRepresentativeReviewPoint": true,
+        "requiresResolvedAttributionIdentity": true
+      },
       "assertions": [
         "The exact registered asset ID and bytes are frozen into the package.",
         "Attribution and rights warnings remain visible in the report.",
@@ -61,6 +79,12 @@
           "materialization": { "status": "fulfilled", "fulfillment": "composition-generated" }
         }
       ],
+      "qualityReview": {
+        "sceneRole": "mixed-media",
+        "requiresCaptionRegion": true,
+        "requiresRepresentativeReviewPoint": true,
+        "requiresResolvedAttributionIdentity": true
+      },
       "assertions": [
         "Frozen media and generated declaration identities are both represented.",
         "Layer timing follows the canonical scene span.",

@@ -93,6 +93,7 @@ The package copies render inputs into its own root but binds the current upstrea
 | `generatedVisuals` | Materialization declaration IDs/hashes and optional member paths. |
 | `frozenMedia` | Registered asset IDs and package-local member paths. |
 | `previews` | Snapshot/video/contact-sheet evidence and optional timeline milliseconds. |
+| `qualityReview` | Required producer declaration for caption regions, semantic scene/visual roles, representative review points, expected evidence members, and attribution identities. |
 | `attributionRefs` | Package-local attribution/ledger member paths. |
 | `warnings` | Non-blocking authoring/rights/attribution evidence. |
 | `validation` | Producer result; use `valid` only after all producer gates pass. |
@@ -123,6 +124,36 @@ The exact upstream object is:
 }
 ```
 
+The producer-authored `qualityReview` object is:
+
+```json
+{
+  "captionRegions": [
+    { "regionId": "...", "captionId": "...", "bounds": { "x": 0.1, "y": 0.72, "width": 0.8, "height": 0.2 } }
+  ],
+  "sceneRoles": [{ "sceneId": "...", "role": "..." }],
+  "visualRequirementRoles": [
+    { "visualRequirementId": "...", "sceneId": "...", "role": "..." }
+  ],
+  "attributions": [
+    { "attributionId": "...", "memberPath": "render-package/attribution.md", "assetIds": ["..."] }
+  ],
+  "reviewPoints": [
+    {
+      "reviewPointId": "...",
+      "timestampMs": 1000,
+      "sceneId": "...",
+      "visualRequirementId": "...",
+      "role": "representative-frame",
+      "expectedEvidenceMemberPaths": ["render-package/previews/frame.svg"],
+      "attributionIds": ["..."]
+    }
+  ]
+}
+```
+
+Bounds use normalized frame coordinates and must fit fully within the frame. Review timestamps must lie within the canonical timeline. Caption, scene, visual-requirement, member, frozen-asset, and attribution references must resolve inside the manifest. A legacy imported v1 manifest may omit this field and remain technically renderable, but every new producer draft must include it so downstream quality assessment never guesses from composition code.
+
 ## 5. Member and identity rules
 
 Allowed member roles are:
@@ -140,6 +171,8 @@ Allowed member roles are:
 Every member has a normalized project-relative `path`, role, media type, non-negative byte size, and `sha256:<64 lowercase hex>` content hash. The manifest is not a self-hashed member.
 
 All referenced entrypoints, tracks, composition files, generated visual paths, frozen media, previews, attribution files, and the report must be members. Array order remains semantic except the member inventory, which the canonical hash sorts. Remote render inputs, absolute paths, traversal, symlinks, undeclared files, duplicate paths, and changed bytes invalidate the candidate.
+
+Every `qualityReview.expectedEvidenceMemberPaths` and attribution `memberPath` is also a member reference. Every attribution asset ID resolves to `frozenMedia`; every caption region resolves to `captions`; and every review point resolves to declared scene, visual-requirement, and attribution identities.
 
 `packageHash` excludes `packageVersion`, `packageHash`, `createdAt`, and `updatedAt`. It includes creative order, upstream identities, settings, warnings, validation evidence, and member identities.
 

@@ -3,7 +3,8 @@
  * attempt-specific successful output. Workspace registration remains the
  * renderer service's active-pointer boundary.
  */
-import { copyFile, mkdir, rename, rm } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { copyFile, mkdir, readFile, rename, rm } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 
 import { renderVideoArtifactId } from "./index.js";
@@ -37,9 +38,12 @@ export function createProductionRenderOutputPromoter(
       } finally {
         await rm(partial, { force: true });
       }
+      const bytes = await readFile(destination);
       return {
         artifactId: renderVideoArtifactId,
         artifactRef,
+        outputHash: `sha256:${createHash("sha256").update(bytes).digest("hex")}`,
+        sizeBytes: bytes.byteLength,
         renderedAt: input.completedAt,
         sourceStoryboardVersion: input.sourceStoryboardVersion,
         sourceStoryboardHash: input.sourceStoryboardHash,

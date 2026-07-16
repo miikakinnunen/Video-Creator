@@ -11,6 +11,8 @@ import type {
   RenderPackageInspectedMember,
   RenderPackagePreview,
   RenderPackageRenderSettings,
+  RenderPackageStoryboardApprovalIdentity,
+  RenderPackageTimelineIdentity,
   RenderPackageWarning
 } from "../render-package/index.js";
 import type {
@@ -570,6 +572,9 @@ export interface RenderAttemptPackageMetadata {
   readonly approvalId: string;
   readonly entrypoint: string;
   readonly renderSettings: RenderPackageRenderSettings;
+  /** Canonical upstream identities retained for downstream quality revalidation. */
+  readonly timelineIdentity?: RenderPackageTimelineIdentity;
+  readonly storyboardIdentity?: RenderPackageStoryboardApprovalIdentity;
   readonly memberValidation: {
     readonly status: "valid";
     readonly members: readonly RenderAttemptMemberMetadata[];
@@ -648,6 +653,9 @@ export interface RenderOutputSummary {
   readonly artifactId: string;
   /** Project-relative artifact reference safe for workspace callers. */
   readonly artifactRef: string;
+  /** Stable byte identity present on outputs promoted by current runtimes. */
+  readonly outputHash?: string;
+  readonly sizeBytes?: number;
   /** ISO timestamp when the output was rendered. */
   readonly renderedAt: string;
   /** Source storyboard version used for this output. */
@@ -656,6 +664,45 @@ export interface RenderOutputSummary {
   readonly sourceStoryboardHash: string;
   /** Subtitle artifacts registered with this output. */
   readonly subtitleArtifactRefs: readonly string[];
+  /** Owning durable attempt and evidence, populated by public discovery. */
+  readonly attemptId?: string;
+  readonly renderPackage?: RenderAttemptPackageMetadata;
+  readonly upstream?: RenderOutputUpstreamEvidence;
+  readonly inspection?: RenderOutputInspectionMetadata;
+  readonly candidateClassification?: "technical-render" | "review-candidate" | "publish-candidate";
+  readonly qualityAssessment?: RenderOutputQualityAssessmentEvidence;
+}
+
+export interface RenderOutputUpstreamEvidence {
+  readonly storyboard: {
+    readonly artifactId: string;
+    readonly artifactVersion: number;
+    readonly artifactHash: string;
+  };
+  readonly productionTimeline: {
+    readonly artifactId?: string;
+    readonly artifactVersion?: number;
+    readonly artifactHash?: string;
+    readonly durationMs: number;
+  };
+}
+
+export interface RenderOutputQualityAssessmentEvidence {
+  readonly currency: "not-assessed" | "current" | "stale";
+  readonly candidateClassification: "technical-render" | "review-candidate" | "publish-candidate";
+  readonly reportId?: string;
+  readonly reportHash?: string;
+  readonly decisionId?: string;
+  readonly staleReasons?: readonly string[];
+}
+
+/** Optional downstream adapter; discovery defaults safely to not-assessed. */
+export interface RenderOutputQualityEvidenceReader {
+  readForOutput(input: {
+    readonly projectId: string;
+    readonly attemptId: string;
+    readonly outputHash: string;
+  }): Promise<RenderOutputQualityAssessmentEvidence>;
 }
 
 /** Result returned when discovering successful outputs. */
