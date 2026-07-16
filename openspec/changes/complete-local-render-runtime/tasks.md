@@ -201,11 +201,62 @@ Verification:
 
 ## 3. Production Render-Package and Upstream Adapters
 
-- [ ] 3.1 Add startup-focused tests for production render-package persistence, project location, member inspection, upstream-currentness, approval reads, and approved execution-input resolution over a disposable workspace.
-- [ ] 3.2 Implement production current-upstream readers for storyboard approval, canonical production timeline, narration/audio, captions, visual materialization, asset registry, and their exact version/hash identities by composing existing public services.
-- [ ] 3.3 Construct the node member inspector/validator, render-package input reader, persistence, workspace registration, approval adapter, and `RenderPackageService` without exposing private package paths.
-- [ ] 3.4 Implement renderer-facing package readiness, package approval, and execution-input adapters that preserve member-specific and upstream-specific recovery evidence.
-- [ ] 3.5 Add current, stale-upstream, changed-member, missing-approval, and successor-package integration tests proving production adapters agree on one executable package identity.
+- [x] 3.1 Add startup-focused tests for production render-package persistence, project location, member inspection, upstream-currentness, approval reads, and approved execution-input resolution over a disposable workspace.
+- [x] 3.2 Implement production current-upstream readers for storyboard approval, canonical production timeline, narration/audio, captions, visual materialization, asset registry, and their exact version/hash identities by composing existing public services.
+- [x] 3.3 Construct the node member inspector/validator, render-package input reader, persistence, workspace registration, approval adapter, and `RenderPackageService` without exposing private package paths.
+- [x] 3.4 Implement renderer-facing package readiness, package approval, and execution-input adapters that preserve member-specific and upstream-specific recovery evidence.
+- [x] 3.5 Add current, stale-upstream, changed-member, missing-approval, and successor-package integration tests proving production adapters agree on one executable package identity.
+
+<!-- MID-PHASE-HANDOFF:2 -->
+### ↳ Phase 2 Section Handoff — INCOMPLETE
+> User-selected section-boundary handoff. Resume this phase; do not treat it as phase completion.
+
+**Trigger:** Section 3 completed · recommendation: handoff because the session loaded the complete change artifacts, ledger protocols, Phase 1 evidence, production package/service surfaces, and five task cycles before the heavier external-tool/process/media section · user chose: handoff
+**Boundary assessment:** No platform context meter was available; current load includes the full proposal/design/specs, resume cross-check, integration schema/audits, production workspace/approval/timeline/narration/materialization/asset/package contracts, and corrected command evidence. Section 4 has five heavy behavior tasks spanning repository-local tool resolution, external binary/version/disk diagnostics, spawned-process ownership and shutdown cleanup, FFprobe stream/duration integrity, and failure-safe promotion/registration. Handoff recoverability is high because the approved interfaces, exact public factories, focused commands, test directory, ledger owners, and next task are durable; reorientation loss is lower than carrying the current load into new process/media seams.
+**Progress:** 15/32 overall · Phase 2: 5/10
+**Completed section:** Section 3 — Production Render-Package and Upstream Adapters
+**Next section:** Section 4 — Local Tool Execution and Output Integrity
+**Last completed task:** 3.5 Add current, stale-upstream, changed-member, missing-approval, and successor-package integration tests proving one executable package identity.
+**Next task:** 4.1 Add adapter contract tests for repository-local HyperFrames resolution, browser/Chrome discovery, FFmpeg/FFprobe version checks, disk thresholds, missing-tool remediation, and command argument safety.
+**Test directory:** tests/17_complete-local-render-runtime/
+
+**Focused verification:**
+- `npm test -- tests/17_complete-local-render-runtime/production-render-package-adapters.test.ts tests/17_complete-local-render-runtime/production-render-package-upstream-reader.test.ts tests/17_complete-local-render-runtime/production-renderer-package-adapters.test.ts` → passed 3 files / 5 tests.
+- `npm run build` → TypeScript build passed.
+- `git diff --check` → passed with no whitespace errors.
+- Section integration evidence: `npm test -- tests/17_complete-local-render-runtime/production-render-package-adapters.test.ts tests/17_complete-local-render-runtime/production-render-package-upstream-reader.test.ts tests/17_complete-local-render-runtime/production-renderer-package-adapters.test.ts tests/15_render-package-handoff-lifecycle` → passed 25 files / 100 tests.
+
+**RED/GREEN evidence since previous handoff:**
+- 3.1: RED public startup suite failed because `createProductionRenderPackageAdapters` did not exist; the durable specification covers disposable-workspace persistence, project location, member inspection, currentness, approval, execution input, and path hiding.
+- 3.2: RED upstream-reader suite failed 2/2 because `createProductionRenderPackageUpstreamReader` did not exist; GREEN passed 1 file / 2 tests plus build after exact current identity and typed missing-upstream mapping were implemented.
+- 3.3: The Task 3.1 factory RED became GREEN; the package factory/upstream suites passed 2 files / 3 tests plus build, with real workspace registration and self-cleaning `/tmp` workspaces.
+- 3.4: RED renderer-adapter suite failed 2/2 because `createProductionRendererPackageAdapters` did not exist; GREEN Section 3 focused suites passed 3 files / 5 tests plus build.
+- 3.5: Follow-on acceptance scenarios already passed through the completed coherent behavior cycle after correcting the assertion to the established `upstream` issue field; the section integration check passed 25 files / 100 tests plus build.
+
+**Changed public surfaces and carried decisions:**
+- `src/render-package/production-upstream-reader.ts`: `createProductionRenderPackageUpstreamReader` composes current public workspace, canonical-timeline, visual-materialization, and asset-registry reads into the exact six-part package identity; workspace registrations supply artifact ID/version/hash while public services prove currentness.
+- `src/render-package/production-render-package-adapters.ts`: `createProductionRenderPackageAdapters` owns production project location, node member validation, immutable package persistence, active workspace registration/restore, package-approval adaptation, and `RenderPackageService`; deterministic upstream override is test-only.
+- `src/render/production-renderer-package-adapters.ts`: `createProductionRendererPackageAdapters` delegates readiness/approval, preserves package-specific recovery evidence, and resolves the internal worker's absolute immutable package root plus package-root-relative entrypoint.
+- `src/index.ts`: all three production factories are root-exported.
+- Carried interface decision: Section 4 adds deep tool/process/inspection/promotion adapters with injected executable/environment/process/disk/clock/shutdown seams; command execution uses argument arrays, inspection returns the existing durable stream/duration evidence, and promotion publishes the active registration last.
+
+**Required artifacts and evidence:**
+- `openspec/changes/complete-local-render-runtime/proposal.md`, `design.md`, and both complete capability specs: authoritative exact-package, tool diagnostics, output integrity, previous-success preservation, and startup requirements.
+- `openspec/changes/complete-local-render-runtime/tasks.md`: phase plan, ICL-1 through ICL-5, Phase 1 handoff, and this Section 3 handoff.
+- `src/render/storyboard-renderer-service.ts`, `src/render/index.ts`, and `src/render/render-attempt-repository.ts`: Section 4 adapter contracts, durable inspection schema, worker stages, logs, and ownership seam.
+- `src/render-package/production-render-package-adapters.ts`, `src/render-package/production-upstream-reader.ts`, and `src/render/production-renderer-package-adapters.ts`: verified production package inputs Section 4 execution must consume without rewriting.
+- `tests/17_complete-local-render-runtime/`: stable phase test directory; the three production adapter suites are the Section 3 regression surface.
+
+**Integration ledger state:** Project index: 3 Open, 1 Deferred, 14 Closed; change-local: 4 Open, 1 In progress. PIL-15/ICL-1 remains Open with verified production package boundaries but unfinished local execution and Phase 3 startup reachability. ICL-2 remains Open and is the primary Section 4 owner for HyperFrames/browser/FFmpeg/FFprobe/disk diagnostics and graceful configuration failure. PIL-17/ICL-3 and PIL-18/ICL-4 remain Open for Phase 3 operator-boundary and honest quality-label proof. ICL-5 remains In progress with durable command/package boundaries verified and startup/final public-surface closure still owned by Tasks 5.1–5.3 and 7.3.
+**Unresolved obligations:**
+- Prove repository-local HyperFrames, browser/Chrome, FFmpeg, FFprobe, disk threshold, remediation, and argument-safety contracts in Task 4.1, then implement them in Task 4.2.
+- Implement isolated attempt workspaces, non-shell process execution, chronological output, runtime ownership metadata, and normal-shutdown cleanup in Task 4.3.
+- Implement FFprobe-backed nonempty/video/audio/duration inspection and persist complete stream/duration evidence in Task 4.4.
+- Implement failure-safe promotion, workspace registration, active-pointer-last publication, subtitle association, and previous-success preservation in Task 4.5.
+- Run the Phase 2 external dependency/configuration resweep and phase gate only after Section 4 is complete; default startup remains Phase 3.
+
+**Resume:** Clear context → `/opsx:apply complete-local-render-runtime`
+<!-- END-MID-PHASE-HANDOFF:2 -->
 
 ## 4. Local Tool Execution and Output Integrity
 

@@ -31,6 +31,8 @@ export { createRenderPackageInputReader } from "./render-package/render-package-
 export { deriveRenderPackageReadiness } from "./render-package/render-package-readiness.js";
 export { createRenderPackagePersistence } from "./render-package/render-package-persistence.js";
 export { createRenderPackageService } from "./render-package/render-package-service.js";
+export { createProductionRenderPackageUpstreamReader } from "./render-package/production-upstream-reader.js";
+export { createProductionRenderPackageAdapters } from "./render-package/production-render-package-adapters.js";
 export {
   renderPackageArtifactId,
   renderPackageArtifactType,
@@ -269,6 +271,7 @@ export { composeNarrationStage } from "./narration/narration-stage.js";
 export type { ComposeNarrationStageInput } from "./narration/narration-stage.js";
 export { createStoryboardRendererService } from "./render/storyboard-renderer-service.js";
 export { createProjectLocalRenderAttemptRepository } from "./render/project-local-render-attempt-repository.js";
+export { createProductionRendererPackageAdapters } from "./render/production-renderer-package-adapters.js";
 export { createDurableRenderOutputDiscovery } from "./render/durable-render-output-discovery.js";
 export { generateSubtitleCues, serializeSrt, serializeVtt } from "./narration/subtitle-export.js";
 export { createAssetRightsRegistryService } from "./assets/asset-rights-registry-service.js";
