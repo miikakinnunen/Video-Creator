@@ -514,6 +514,10 @@ export interface RenderAttemptSummary {
   readonly inspection?: RenderOutputInspectionMetadata;
   /** Typed operator guidance retained for failed or interrupted attempts. */
   readonly recovery?: RenderRecoveryEvidence;
+  /** Blocking issues durably associated with this attempt. */
+  readonly blockingIssues?: readonly RenderIssue[];
+  /** Non-blocking warnings durably associated with this attempt. */
+  readonly warnings?: readonly RenderIssue[];
   /** Successful output evidence retained with this attempt for restart discovery. */
   readonly successfulOutputs?: readonly RenderOutputSummary[];
 }

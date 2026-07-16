@@ -93,6 +93,7 @@ Required closure:
 - Verify callers can exercise the state machine and repository without private persistence paths or a browser.
 Verification:
 - Tasks 1.2, 2.5, and 7.3 public-export, renderer-command, and layout-hiding tests plus TypeScript build.
+- Phase 1 service/command evidence: `npm test -- tests/10_storyboard-renderer-output tests/15_render-package-handoff-lifecycle/renderer-package-start.test.ts tests/15_render-package-handoff-lifecycle/render-package-representative-lifecycle.test.ts tests/17_complete-local-render-runtime` passed 18 files / 56 tests; `npm run build` passed. Durable service and command boundaries are verified, while default-startup reachability remains owned by Tasks 5.1–5.3 and the final public-surface audit remains Task 7.3.
 
 <!-- END-INTEGRATION-CLOSURE-LEDGER -->
 
@@ -158,11 +159,45 @@ Verification:
 
 ## 2. Asynchronous Renderer Lifecycle and Recovery
 
-- [ ] 2.1 Add service-level RED tests for prompt queued Start responses, monotonic preparing/rendering/inspecting/promoting transitions, one active attempt per project, terminal failure, and separate exact-package retries.
-- [ ] 2.2 Refactor `createStoryboardRendererService` to use the injected attempt repository instead of process-local maps and to enqueue durable work through an injected deterministic scheduler.
-- [ ] 2.3 Implement worker claim/lease semantics, execution-input revalidation at the launch seam, exact approved-package invocation, and failure-before-command behavior for stale package, approval, or member identity.
-- [ ] 2.4 Implement startup/first-read reconciliation that marks ownerless non-terminal attempts failed at their last stage, preserves logs and temporary evidence, and returns exact-package retry guidance without promotion.
-- [ ] 2.5 Add duplicate-start, restart, failed-retry-after-success, and no-legacy-composition-fallback tests through the public renderer and command entrypoints.
+- [x] 2.1 Add service-level RED tests for prompt queued Start responses, monotonic preparing/rendering/inspecting/promoting transitions, one active attempt per project, terminal failure, and separate exact-package retries.
+- [x] 2.2 Refactor `createStoryboardRendererService` to use the injected attempt repository instead of process-local maps and to enqueue durable work through an injected deterministic scheduler.
+- [x] 2.3 Implement worker claim/lease semantics, execution-input revalidation at the launch seam, exact approved-package invocation, and failure-before-command behavior for stale package, approval, or member identity.
+- [x] 2.4 Implement startup/first-read reconciliation that marks ownerless non-terminal attempts failed at their last stage, preserves logs and temporary evidence, and returns exact-package retry guidance without promotion.
+- [x] 2.5 Add duplicate-start, restart, failed-retry-after-success, and no-legacy-composition-fallback tests through the public renderer and command entrypoints.
+
+<!-- PHASE-HANDOFF:1 -->
+### ↳ Phase 1 Handoff — Sections 1–2 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 579 tests passing · build clean · branch: complete-local-render-runtime
+**Build check:** `npm run build`
+**Test directory:** tests/17_complete-local-render-runtime/
+
+**Decisions carried forward:**
+- `src/render/index.ts`: persisted schema remains `renderSchemaVersion = 1`; active states are exactly `queued`, `preparing`, `rendering`, `inspecting`, and `promoting`, with `succeeded`, `failed`, and `cancelled` terminal states. Durable attempt summaries own package, runtime-owner, last-stage, issue/warning, recovery, inspection, and successful-output evidence.
+- `src/render/render-attempt-repository.ts`: `RenderAttemptRepository` is the only attempt/status/log mutation boundary; `RenderAttemptScheduler.schedule` accepts durable project/attempt identity and a background worker callback.
+- `src/render/project-local-render-attempt-repository.ts`: private persistence remains under the exact `artifacts/render/attempts` root with `state.json`, `logs.jsonl`, and `index.json`; create and claim mutations are serialized per project and public reads sanitize resolved member paths.
+- `src/render/storyboard-renderer-service.ts`: `StoryboardRendererServiceDependencies` requires `attemptRepository`, `attemptScheduler`, and stable `runtimeOwner`; production may inject workspace-aware `outputDiscovery`. Start returns a durable queued attempt, workers alone claim and advance it, and launch revalidates package root, package/approval identity, render settings, entrypoint, and every member identity.
+
+**Patterns established:**
+- Keep Start request work limited to preflight, durable create, and schedule; worker stages use guarded repository transitions and append-only logs, while tests drain an injected scheduler without sleeps.
+- Treat an ownerless or foreign-owned active attempt as interrupted on the first project read/start, preserve its prior logs, and fail it with `retry-exact-package` guidance rather than promoting or resuming it.
+- Execute the approved package entrypoint directly; `compositionWorkspace` remains compatibility-only and must not become a production fallback.
+
+**Approved contract sketches used by later phases:**
+- `RenderAttemptRepository` + `RenderAttemptScheduler` + `RenderRuntimeOwnerEvidence` form the persistence/worker seam that Phase 2 production adapters implement and Phase 3 runtime composition injects.
+- `StartRenderResult` distinguishes `started` queued attempts, `active-attempt`, and pre-mutation `blocked`; status/log/output reads reconstruct state from durable repositories without exposing renderer paths.
+- `RenderAttemptSummary.blockingIssues`, `.warnings`, `.lastStage`, `.recovery`, and `.successfulOutputs` are persisted caller-facing evidence consumed by later backend/UI phases.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 3–4 — Production Render-Package and Upstream Adapters; Local Tool Execution and Output Integrity
+**Focused checks for next phase:**
+- `npm test -- tests/15_render-package-handoff-lifecycle tests/17_complete-local-render-runtime` — verifies the immutable package lifecycle, durable renderer contract, restart behavior, and new production adapter integration efficiently.
+**Integration closure status:** Project index: 3 Open, 1 Deferred, 14 Closed; change-local: 4 Open, 1 In progress. PIL-15/ICL-1 remains Open for Phase 2 adapter construction and Phase 3 startup reachability; ICL-2 remains Open for Phase 2 tool/configuration adapters and Phase 3 documentation/smoke; PIL-17/ICL-3 and PIL-18/ICL-4 remain Open until Phase 3 verifies graceful future-owned boundaries; ICL-5 remains In progress with Phase 1 durable service/command evidence and exact closure owners in Tasks 5.1–5.3 and 7.3.
+**Resume:** Clear context → `/opsx:apply complete-local-render-runtime`
+<!-- END-PHASE-HANDOFF:1 -->
 
 ## 3. Production Render-Package and Upstream Adapters
 

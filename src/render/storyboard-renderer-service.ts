@@ -27,6 +27,7 @@ import {
   renderSrtSubtitleArtifactId,
   renderVideoArtifactId,
   renderVttSubtitleArtifactId,
+  renderActiveAttemptStatuses,
   type ReadRenderStoryboardResult,
   type RenderIssue,
   type RenderLogEntry,
@@ -49,6 +50,12 @@ import {
   type RenderCompositionPlan,
   type StartRenderResult
 } from "./index.js";
+import type {
+  RenderAttemptRepository,
+  RenderAttemptScheduler,
+  RenderScheduledAttempt
+} from "./render-attempt-repository.js";
+import type { DurableRenderOutputDiscovery } from "./durable-render-output-discovery.js";
 
 /** Boundary that reads the current storyboard without exposing artifact file layout. */
 export interface RenderStoryboardReader {
@@ -285,6 +292,14 @@ export interface StoryboardRendererServiceDependencies {
   readonly createId: () => string;
   /** Supplies ISO timestamps for attempt metadata and logs. */
   readonly now: () => string;
+  /** Durable attempt state and chronological log boundary. */
+  readonly attemptRepository: RenderAttemptRepository;
+  /** Background scheduling boundary used to keep Start render prompt. */
+  readonly attemptScheduler: RenderAttemptScheduler;
+  /** Stable owner evidence for this renderer runtime instance. */
+  readonly runtimeOwner: import("./index.js").RenderRuntimeOwnerEvidence;
+  /** Optional workspace-aware durable successful-output discovery boundary. */
+  readonly outputDiscovery?: DurableRenderOutputDiscovery;
   /** Workspace boundary that owns project loading, manifest registration, and stage updates. */
   readonly workspace: Pick<WorkspaceService, "capability"> & Partial<WorkspaceService>;
   /** Storyboard boundary used to read the active storyboard and metadata. */
@@ -393,11 +408,26 @@ export interface StoryboardRendererService {
 export function createStoryboardRendererService(
   dependencies: StoryboardRendererServiceDependencies
 ): StoryboardRendererService {
-  const latestAttempts = new Map<string, RenderAttemptSummary>();
-  const latestLogs = new Map<string, { readonly attemptId: string; readonly entries: RenderLogEntry[] }>();
-  const latestOutputs = new Map<string, readonly RenderOutputSummary[]>();
-  const latestBlockingIssues = new Map<string, readonly RenderIssue[]>();
-  const latestWarnings = new Map<string, readonly RenderIssue[]>();
+  const projectReconciliations = new Map<string, Promise<void>>();
+
+  async function ensureReconciled(input: RenderProjectInput): Promise<void> {
+    const existing = projectReconciliations.get(input.projectId);
+    if (existing !== undefined) return existing;
+    const reconciliation = (async () => {
+      const current = await dependencies.attemptRepository.readCurrent(input);
+      if (current.status === "available" && isActiveAttempt(current.attempt) &&
+          current.attempt.runtimeOwner?.ownerId !== dependencies.runtimeOwner.ownerId) {
+        await interruptAttempt(dependencies, input, current.attempt);
+      }
+    })();
+    projectReconciliations.set(input.projectId, reconciliation);
+    try {
+      await reconciliation;
+    } catch (error) {
+      projectReconciliations.delete(input.projectId);
+      throw error;
+    }
+  }
 
   return {
     capability: storyboardRendererCapability,
@@ -415,6 +445,7 @@ export function createStoryboardRendererService(
       return readMissingPackagePreflight(dependencies, input);
     },
     async startRender(input) {
+      await ensureReconciled(input);
       const preflight = await this.readPreflight(input);
       if (preflight.status === "blocked") {
         return {
@@ -424,16 +455,11 @@ export function createStoryboardRendererService(
         };
       }
       if (hasPackagePreflightDependencies(dependencies) && preflight.renderPackage !== undefined) {
-        return startApprovedPackageRender({
+        return enqueueApprovedPackageRender(
           dependencies,
           input,
-          preflight: { ...preflight, renderPackage: preflight.renderPackage },
-          latestAttempts,
-          latestLogs,
-          latestOutputs,
-          latestBlockingIssues,
-          latestWarnings
-        });
+          { ...preflight, renderPackage: preflight.renderPackage }
+        );
       }
       return {
         status: "blocked",
@@ -446,16 +472,23 @@ export function createStoryboardRendererService(
       };
     },
     async readStatus(input) {
-      const attempt = latestAttempts.get(input.projectId);
-      if (attempt !== undefined) {
-        return {
-          status: attempt.status,
-          attempt,
-          blockingIssues: latestBlockingIssues.get(input.projectId) ?? [],
-          warnings: latestWarnings.get(input.projectId) ?? [],
-          outputs: latestOutputs.get(input.projectId) ?? []
-        };
-      }
+      await ensureReconciled(input);
+      const current = await dependencies.attemptRepository.readCurrent(input);
+      const outputs = await discoverDurableOutputs(dependencies, input);
+      if (current.status === "available") return {
+        status: current.attempt.status,
+        attempt: current.attempt,
+        blockingIssues: current.attempt.blockingIssues ?? [],
+        warnings: current.attempt.warnings ?? [],
+        outputs: outputs.outputs
+      };
+      if (current.status === "recovery") return {
+        status: "blocked",
+        ...(current.lastKnownAttempt === undefined ? {} : { attempt: current.lastKnownAttempt }),
+        blockingIssues: [current.issue],
+        warnings: [],
+        outputs: outputs.outputs
+      };
       return {
         status: "none",
         blockingIssues: [],
@@ -464,31 +497,18 @@ export function createStoryboardRendererService(
       };
     },
     async readLogs(input) {
-      const logs = latestLogs.get(input.projectId);
-      if (logs !== undefined) {
-        return {
-          status: "available",
-          attemptId: logs.attemptId,
-          entries: logs.entries
-        };
-      }
+      await ensureReconciled(input);
+      const current = await dependencies.attemptRepository.readCurrent(input);
+      if (current.status === "available") return {
+        status: "available",
+        attemptId: current.attempt.attemptId,
+        entries: await dependencies.attemptRepository.readLogs({ ...input, attemptId: current.attempt.attemptId })
+      };
       return { status: "no-render-attempt", entries: [] };
     },
     async discoverOutputs(input) {
-      const outputs = latestOutputs.get(input.projectId) ?? [];
-      if (outputs.length > 0) {
-        const latestAttempt = latestAttempts.get(input.projectId);
-        return {
-          status: "available",
-          outputs,
-          ...(latestAttempt !== undefined && latestAttempt.status !== "succeeded" ? { latestAttempt } : {})
-        };
-      }
-      return {
-        status: "no-outputs-yet",
-        outputs: [],
-        ...(latestAttempts.get(input.projectId) === undefined ? {} : { latestAttempt: latestAttempts.get(input.projectId) })
-      };
+      await ensureReconciled(input);
+      return discoverDurableOutputs(dependencies, input);
     }
   };
 }
@@ -690,198 +710,331 @@ function packageApprovalToIssue(approval: Exclude<ReadApprovalResult, { readonly
   };
 }
 
-async function startApprovedPackageRender(context: {
-  readonly dependencies: PackageAwareRendererDependencies;
-  readonly input: RenderProjectInput;
-  readonly preflight: RenderPreflightResult & { readonly renderPackage: NonNullable<RenderPreflightResult["renderPackage"]> };
-  readonly latestAttempts: Map<string, RenderAttemptSummary>;
-  readonly latestLogs: Map<string, { readonly attemptId: string; readonly entries: RenderLogEntry[] }>;
-  readonly latestOutputs: Map<string, readonly RenderOutputSummary[]>;
-  readonly latestBlockingIssues: Map<string, readonly RenderIssue[]>;
-  readonly latestWarnings: Map<string, readonly RenderIssue[]>;
-}): Promise<StartRenderResult> {
-  const { dependencies, input, preflight } = context;
-  const packageEvidence = {
-    packageId: preflight.renderPackage.packageId,
-    packageVersion: preflight.renderPackage.packageVersion,
-    packageHash: preflight.renderPackage.packageHash,
-    approvalId: preflight.renderPackage.approvalId,
-    entrypoint: preflight.renderPackage.entrypoint,
-    renderSettings: preflight.renderPackage.renderSettings,
+async function enqueueApprovedPackageRender(
+  dependencies: PackageAwareRendererDependencies,
+  input: RenderProjectInput,
+  preflight: RenderPreflightResult & { readonly renderPackage: NonNullable<RenderPreflightResult["renderPackage"]> }
+): Promise<StartRenderResult> {
+  const attempt: RenderAttemptSummary = {
+    attemptId: dependencies.createId(),
+    status: "queued",
+    queuedAt: dependencies.now(),
+    renderPackage: packageEvidenceFrom(preflight.renderPackage),
+    blockingIssues: [],
+    warnings: preflight.warnings
+  };
+  const created = await dependencies.attemptRepository.createAttempt({ ...input, attempt });
+  if (created.status === "active-attempt") {
+    return { status: "active-attempt", attempt: created.attempt, warnings: created.attempt.warnings ?? [] };
+  }
+  if (created.status === "recovery") {
+    return { status: "blocked", issues: [created.issue], warnings: preflight.warnings };
+  }
+  dependencies.attemptScheduler.schedule({ ...input, attemptId: attempt.attemptId }, async (scheduled) => {
+    await runScheduledAttempt(dependencies, scheduled, preflight);
+  });
+  return { status: "started", attempt: created.attempt, warnings: preflight.warnings };
+}
+
+function packageEvidenceFrom(renderPackage: NonNullable<RenderPreflightResult["renderPackage"]>) {
+  return {
+    packageId: renderPackage.packageId,
+    packageVersion: renderPackage.packageVersion,
+    packageHash: renderPackage.packageHash,
+    approvalId: renderPackage.approvalId,
+    entrypoint: renderPackage.entrypoint,
+    renderSettings: renderPackage.renderSettings,
     memberValidation: {
       status: "valid" as const,
-      members: preflight.renderPackage.members.map((member) => ({
+      members: renderPackage.members.map((member) => ({
         path: member.path,
         byteSize: member.byteSize,
         contentHash: member.contentHash
       }))
     }
   };
-  const attempt: RenderAttemptSummary = {
-    attemptId: dependencies.createId(),
-    status: "preparing",
-    stage: "preflight",
-    startedAt: dependencies.now(),
-    renderPackage: packageEvidence
-  };
-  const workspace = await dependencies.attemptWorkspace.createAttemptWorkspace({
-    projectId: input.projectId,
-    attemptId: attempt.attemptId
-  });
-  context.latestAttempts.set(input.projectId, attempt);
-  context.latestBlockingIssues.delete(input.projectId);
-  context.latestWarnings.set(input.projectId, preflight.warnings);
-  await dependencies.workspace.updateStageStatus?.({
-    projectId: input.projectId,
-    stageId: renderStageId,
-    status: "in-progress"
-  });
+}
 
-  const revalidated = await dependencies.executionInputReader.resolveExecutionInput(input);
-  if (revalidated.status === "blocked") {
-    const issues = revalidated.issues.map((issue) => packageIssueToRenderIssue(issue, "blocked"));
-    const blockedAttempt: RenderAttemptSummary = {
-      ...attempt,
-      status: "blocked",
-      completedAt: dependencies.now()
-    };
-    context.latestAttempts.set(input.projectId, blockedAttempt);
-    context.latestBlockingIssues.set(input.projectId, issues);
-    context.latestLogs.set(input.projectId, { attemptId: attempt.attemptId, entries: [] });
-    return { status: "blocked", issues, warnings: preflight.warnings };
-  }
-  if (!sameExecutionIdentity(preflight.renderPackage, revalidated.input)) {
-    const issues: readonly RenderIssue[] = [{
-      code: "stale-render-package",
-      severity: "blocking",
-      message: "The approved render-package identity changed between preflight and command invocation.",
-      expectedIdentity: packageExecutionIdentity(preflight.renderPackage),
-      actualIdentity: packageExecutionIdentity(revalidated.input)
-    }];
-    const blockedAttempt: RenderAttemptSummary = {
-      ...attempt,
-      status: "blocked",
-      completedAt: dependencies.now()
-    };
-    context.latestAttempts.set(input.projectId, blockedAttempt);
-    context.latestBlockingIssues.set(input.projectId, issues);
-    context.latestLogs.set(input.projectId, { attemptId: attempt.attemptId, entries: [] });
-    return { status: "blocked", issues, warnings: preflight.warnings };
-  }
-
-  const renderingAttempt: RenderAttemptSummary = {
-    ...attempt,
-    status: "rendering",
-    stage: "hyperframes"
-  };
-  context.latestAttempts.set(input.projectId, renderingAttempt);
-  const logEntries: RenderLogEntry[] = [];
-  const settings = revalidated.input.renderSettings;
-  const execution = await dependencies.commandExecutor.run({
-    command: "hyperframes",
-    args: [
-      "render",
-      revalidated.input.entrypoint,
-      "--output",
-      workspace.temporaryVideoPath,
-      "--width",
-      String(settings.width),
-      "--height",
-      String(settings.height),
-      "--fps",
-      String(settings.fps),
-      "--duration-ms",
-      String(settings.durationMs)
-    ],
-    cwd: revalidated.input.packageRoot
+async function runScheduledAttempt(
+  dependencies: PackageAwareRendererDependencies,
+  input: RenderScheduledAttempt,
+  preflight: RenderPreflightResult & { readonly renderPackage: NonNullable<RenderPreflightResult["renderPackage"]> }
+): Promise<void> {
+  const claimed = await dependencies.attemptRepository.claimAttempt({
+    ...input,
+    expectedStatus: "queued",
+    owner: dependencies.runtimeOwner
   });
-  appendCommandLogs(logEntries, dependencies.now(), execution);
-  if (execution.exitCode !== 0) {
-    return failStartedAttempt({
+  if (claimed.status !== "claimed") return;
+
+  let attempt = claimed.attempt;
+  try {
+    attempt = await transitionDurableAttempt(dependencies, input, attempt, {
+      status: "preparing",
+      stage: "preparing",
+      lastStage: "preparing",
+      startedAt: dependencies.now()
+    });
+    await appendDurableLog(dependencies, input, "preparing", "info", "Claimed queued render attempt.");
+    const workspace = await dependencies.attemptWorkspace.createAttemptWorkspace(input);
+    await dependencies.workspace.updateStageStatus?.({
       projectId: input.projectId,
-      attempt: renderingAttempt,
-      failedStage: "hyperframes",
-      issue: {
+      stageId: renderStageId,
+      status: "in-progress"
+    });
+
+    const revalidated = await dependencies.executionInputReader.resolveExecutionInput(input);
+    if (revalidated.status === "blocked") {
+      await failDurableAttempt(
+        dependencies,
+        input,
+        attempt,
+        revalidated.issues.map((issue) => packageIssueToRenderIssue(issue, "blocked"))
+      );
+      return;
+    }
+    if (!sameExecutionIdentity(preflight.renderPackage, revalidated.input)) {
+      await failDurableAttempt(dependencies, input, attempt, [{
+        code: "stale-render-package",
+        severity: "blocking",
+        message: "The approved render-package identity changed between enqueue and command invocation.",
+        expectedIdentity: packageExecutionIdentity(preflight.renderPackage),
+        actualIdentity: packageExecutionIdentity(revalidated.input)
+      }]);
+      return;
+    }
+
+    attempt = await transitionDurableAttempt(dependencies, input, attempt, {
+      status: "rendering",
+      stage: "rendering",
+      lastStage: "rendering"
+    });
+    await appendDurableLog(dependencies, input, "rendering", "info", "Launching the approved render package.");
+    const settings = revalidated.input.renderSettings;
+    const execution = await dependencies.commandExecutor.run({
+      command: "hyperframes",
+      args: [
+        "render",
+        revalidated.input.entrypoint,
+        "--output",
+        workspace.temporaryVideoPath,
+        "--width",
+        String(settings.width),
+        "--height",
+        String(settings.height),
+        "--fps",
+        String(settings.fps),
+        "--duration-ms",
+        String(settings.durationMs)
+      ],
+      cwd: revalidated.input.packageRoot
+    });
+    await appendCommandLogsDurably(dependencies, input, execution);
+    if (execution.exitCode !== 0) {
+      await failDurableAttempt(dependencies, input, attempt, [{
         code: "hyperframes-render-failed",
         severity: "blocking",
         message: execution.stderr || execution.stdout || `HyperFrames render exited with code ${execution.exitCode}.`
-      },
-      logEntries,
-      latestAttempts: context.latestAttempts,
-      latestLogs: context.latestLogs,
-      latestBlockingIssues: context.latestBlockingIssues,
-      warnings: preflight.warnings,
-      now: dependencies.now
-    });
-  }
+      }]);
+      return;
+    }
 
-  const ffmpegAttempt: RenderAttemptSummary = { ...renderingAttempt, stage: "ffmpeg" };
-  context.latestAttempts.set(input.projectId, ffmpegAttempt);
-  const inspection = await dependencies.outputInspector.inspect({
-    projectId: input.projectId,
-    attemptId: attempt.attemptId,
-    temporaryVideoPath: workspace.temporaryVideoPath
-  });
-  if (inspection.status === "passed") {
-    logEntries.push({
-      timestamp: dependencies.now(),
-      stage: "ffmpeg",
-      level: "info",
-      message: `Temporary output passed integrity checks (${inspection.sizeBytes} bytes${
+    attempt = await transitionDurableAttempt(dependencies, input, attempt, {
+      status: "inspecting",
+      stage: "inspecting",
+      lastStage: "inspecting"
+    });
+    await appendDurableLog(dependencies, input, "inspecting", "info", "Inspecting temporary render output.");
+    const inspection = await dependencies.outputInspector.inspect({
+      projectId: input.projectId,
+      attemptId: input.attemptId,
+      temporaryVideoPath: workspace.temporaryVideoPath
+    });
+    if (inspection.status === "failed" || inspection.sizeBytes <= 0) {
+      await failDurableAttempt(
+        dependencies,
+        input,
+        attempt,
+        inspection.status === "failed"
+          ? inspection.issues
+          : [{ code: "output-integrity-failed", severity: "blocking", message: "Temporary output was empty after render." }]
+      );
+      return;
+    }
+    await appendDurableLog(
+      dependencies,
+      input,
+      "inspecting",
+      "info",
+      `Temporary output passed integrity checks (${inspection.sizeBytes} bytes${
         inspection.durationSeconds === undefined ? "" : `, ${inspection.durationSeconds}s`
       }).`
-    });
-  }
-  if (inspection.status === "failed" || inspection.sizeBytes <= 0) {
-    return failStartedAttempt({
-      projectId: input.projectId,
-      attempt: ffmpegAttempt,
-      failedStage: "ffmpeg",
-      issue: inspection.status === "failed"
-        ? (inspection.issues[0] ?? {
-            code: "output-integrity-failed",
-            severity: "blocking",
-            message: "Temporary output failed integrity checks."
-          })
-        : {
-            code: "output-integrity-failed",
-            severity: "blocking",
-            message: "Temporary output was empty after render."
-          },
-      logEntries,
-      latestAttempts: context.latestAttempts,
-      latestLogs: context.latestLogs,
-      latestBlockingIssues: context.latestBlockingIssues,
-      warnings: preflight.warnings,
-      now: dependencies.now
-    });
-  }
+    );
 
-  const completedAt = dependencies.now();
-  const output = await dependencies.outputPromoter.promote({
-    projectId: input.projectId,
-    attemptId: attempt.attemptId,
-    workspace,
-    completedAt,
-    subtitleArtifactRefs: preflight.subtitleArtifactRefs
+    attempt = await transitionDurableAttempt(dependencies, input, attempt, {
+      status: "promoting",
+      stage: "promoting",
+      lastStage: "promoting"
+    });
+    await appendDurableLog(dependencies, input, "promoting", "info", "Promoting checked render output.");
+    const completedAt = dependencies.now();
+    const output = await dependencies.outputPromoter.promote({
+      projectId: input.projectId,
+      attemptId: input.attemptId,
+      workspace,
+      completedAt,
+      subtitleArtifactRefs: preflight.subtitleArtifactRefs
+    });
+    await registerSuccessfulOutputArtifacts(dependencies, input.projectId, output);
+    await dependencies.workspace.updateStageStatus?.({
+      projectId: input.projectId,
+      stageId: renderStageId,
+      status: "completed"
+    });
+    await transitionDurableAttempt(dependencies, input, attempt, {
+      status: "succeeded",
+      completedAt,
+      blockingIssues: [],
+      successfulOutputs: [output]
+    });
+  } catch (error) {
+    await failDurableAttempt(dependencies, input, attempt, [{
+      code: "hyperframes-render-failed",
+      severity: "blocking",
+      message: errorMessage(error)
+    }]);
+  }
+}
+
+async function transitionDurableAttempt(
+  dependencies: StoryboardRendererServiceDependencies,
+  input: RenderScheduledAttempt,
+  current: RenderAttemptSummary,
+  changes: Partial<RenderAttemptSummary>
+): Promise<RenderAttemptSummary> {
+  const next = { ...current, ...changes };
+  const transitioned = await dependencies.attemptRepository.transitionAttempt({
+    ...input,
+    expectedStatuses: [current.status],
+    attempt: next
   });
-  const finalAttempt: RenderAttemptSummary = {
-    ...ffmpegAttempt,
-    status: "succeeded",
-    stage: "promotion",
-    completedAt
+  if (transitioned.status !== "available" || transitioned.attempt.status !== next.status) {
+    throw new Error(`Render attempt ${input.attemptId} could not transition from ${current.status} to ${next.status}.`);
+  }
+  return transitioned.attempt;
+}
+
+async function failDurableAttempt(
+  dependencies: StoryboardRendererServiceDependencies,
+  input: RenderScheduledAttempt,
+  attempt: RenderAttemptSummary,
+  issues: readonly RenderIssue[]
+): Promise<void> {
+  const issue = issues[0] ?? {
+    code: "hyperframes-render-failed" as const,
+    severity: "blocking" as const,
+    message: "Render attempt failed."
   };
-  context.latestAttempts.set(input.projectId, finalAttempt);
-  context.latestBlockingIssues.delete(input.projectId);
-  await registerSuccessfulOutputArtifacts(dependencies, input.projectId, output);
-  await dependencies.workspace.updateStageStatus?.({
-    projectId: input.projectId,
-    stageId: renderStageId,
-    status: "completed"
+  await appendDurableLog(dependencies, input, attempt.stage ?? "preparing", "error", issue.message);
+  await transitionDurableAttempt(dependencies, input, attempt, {
+    status: "failed",
+    lastStage: attempt.stage,
+    completedAt: dependencies.now(),
+    blockingIssues: issues,
+    recovery: exactPackageRecovery(attempt)
   });
-  context.latestOutputs.set(input.projectId, [output]);
-  context.latestLogs.set(input.projectId, { attemptId: attempt.attemptId, entries: logEntries });
-  return { status: "started", attempt: finalAttempt, warnings: preflight.warnings };
+}
+
+async function interruptAttempt(
+  dependencies: StoryboardRendererServiceDependencies,
+  input: RenderProjectInput,
+  attempt: RenderAttemptSummary
+): Promise<void> {
+  const scheduled = { ...input, attemptId: attempt.attemptId };
+  const issue: RenderIssue = {
+    code: "render-attempt-interrupted",
+    severity: "blocking",
+    message: `Render attempt ${attempt.attemptId} was interrupted at ${attempt.stage ?? attempt.status}.`
+  };
+  await appendDurableLog(dependencies, scheduled, attempt.stage ?? "preparing", "error", issue.message);
+  await transitionDurableAttempt(dependencies, scheduled, attempt, {
+    status: "failed",
+    lastStage: attempt.stage,
+    completedAt: dependencies.now(),
+    blockingIssues: [issue],
+    recovery: exactPackageRecovery(attempt)
+  });
+}
+
+function exactPackageRecovery(attempt: RenderAttemptSummary) {
+  return {
+    action: "retry-exact-package" as const,
+    message: "Review the preserved attempt logs, then retry the exact package if it remains current and approved.",
+    ...(attempt.renderPackage === undefined ? {} : {
+      packageId: attempt.renderPackage.packageId,
+      packageVersion: attempt.renderPackage.packageVersion,
+      packageHash: attempt.renderPackage.packageHash
+    })
+  };
+}
+
+async function appendDurableLog(
+  dependencies: StoryboardRendererServiceDependencies,
+  input: RenderScheduledAttempt,
+  stage: RenderLogEntry["stage"],
+  level: RenderLogEntry["level"],
+  message: string
+): Promise<void> {
+  await dependencies.attemptRepository.appendLog({
+    ...input,
+    entry: { timestamp: dependencies.now(), stage, level, message }
+  });
+}
+
+async function appendCommandLogsDurably(
+  dependencies: StoryboardRendererServiceDependencies,
+  input: RenderScheduledAttempt,
+  execution: RenderCommandExecutionResult
+): Promise<void> {
+  if (execution.stdout.length > 0) await appendDurableLog(dependencies, input, "rendering", "info", execution.stdout);
+  if (execution.stderr.length > 0) {
+    await appendDurableLog(
+      dependencies,
+      input,
+      "rendering",
+      execution.exitCode === 0 ? "warning" : "error",
+      execution.stderr
+    );
+  }
+}
+
+async function discoverDurableOutputs(
+  dependencies: StoryboardRendererServiceDependencies,
+  input: RenderProjectInput
+): Promise<RenderOutputDiscoveryResult> {
+  if (dependencies.outputDiscovery !== undefined) return dependencies.outputDiscovery.discoverOutputs(input);
+  const attempts = await dependencies.attemptRepository.listAttempts(input);
+  const latestAttempt = attempts[0];
+  const seen = new Set<string>();
+  const outputs = attempts.flatMap((attempt) => attempt.successfulOutputs ?? []).filter((output) => {
+    if (seen.has(output.artifactRef)) return false;
+    seen.add(output.artifactRef);
+    return true;
+  });
+  if (outputs.length > 0) return {
+    status: "available",
+    outputs,
+    ...(latestAttempt?.status === "succeeded" ? {} : { latestAttempt })
+  };
+  return {
+    status: "no-outputs-yet",
+    outputs: [],
+    ...(latestAttempt === undefined ? {} : { latestAttempt })
+  };
+}
+
+function isActiveAttempt(attempt: RenderAttemptSummary): boolean {
+  return (renderActiveAttemptStatuses as readonly string[]).includes(attempt.status);
 }
 
 function sameExecutionIdentity(
@@ -892,7 +1045,20 @@ function sameExecutionIdentity(
     expected.packageVersion === actual.packageVersion &&
     expected.packageHash === actual.packageHash &&
     expected.approvalId === actual.approvalId &&
-    expected.entrypoint === actual.entrypoint;
+    expected.packageRoot === actual.packageRoot &&
+    expected.entrypoint === actual.entrypoint &&
+    JSON.stringify(expected.renderSettings) === JSON.stringify(actual.renderSettings) &&
+    JSON.stringify(memberIdentities(expected.members)) === JSON.stringify(memberIdentities(actual.members));
+}
+
+function memberIdentities(
+  members: readonly { readonly path: string; readonly byteSize: number; readonly contentHash: string }[]
+) {
+  return members.map((member) => ({
+    path: member.path,
+    byteSize: member.byteSize,
+    contentHash: member.contentHash
+  })).sort((left, right) => left.path.localeCompare(right.path));
 }
 
 function packageExecutionIdentity(input: {
@@ -948,63 +1114,6 @@ function materializationWarningToRenderIssue(issue: VisualMaterializationIssue):
     ...(issue.sceneId === undefined ? {} : { sceneId: issue.sceneId }),
     ...(issue.requirementId === undefined ? {} : { requirementId: issue.requirementId }),
     ...(issue.assetId === undefined ? {} : { assetId: issue.assetId })
-  };
-}
-
-function appendCommandLogs(entries: RenderLogEntry[], timestamp: string, execution: RenderCommandExecutionResult): void {
-  if (execution.stdout.length > 0) {
-    entries.push({
-      timestamp,
-      stage: "hyperframes",
-      level: "info",
-      message: execution.stdout
-    });
-  }
-  if (execution.stderr.length > 0) {
-    entries.push({
-      timestamp,
-      stage: "hyperframes",
-      level: execution.exitCode === 0 ? "warning" : "error",
-      message: execution.stderr
-    });
-  }
-}
-
-function failStartedAttempt(input: {
-  readonly projectId: string;
-  readonly attempt: RenderAttemptSummary;
-  readonly failedStage: NonNullable<RenderAttemptSummary["stage"]>;
-  readonly issue: RenderIssue;
-  readonly logEntries: RenderLogEntry[];
-  readonly latestAttempts: Map<string, RenderAttemptSummary>;
-  readonly latestLogs: Map<string, { readonly attemptId: string; readonly entries: RenderLogEntry[] }>;
-  readonly latestBlockingIssues: Map<string, readonly RenderIssue[]>;
-  readonly warnings: readonly RenderIssue[];
-  readonly now: () => string;
-}): StartRenderResult {
-  const timestamp = input.now();
-  const failedAttempt: RenderAttemptSummary = {
-    ...input.attempt,
-    status: "failed",
-    stage: input.failedStage,
-    completedAt: timestamp
-  };
-  input.logEntries.push({
-    timestamp,
-    stage: input.failedStage,
-    level: "error",
-    message: input.issue.message
-  });
-  input.latestAttempts.set(input.projectId, failedAttempt);
-  input.latestBlockingIssues.set(input.projectId, [input.issue]);
-  input.latestLogs.set(input.projectId, {
-    attemptId: failedAttempt.attemptId,
-    entries: input.logEntries
-  });
-  return {
-    status: "started",
-    attempt: failedAttempt,
-    warnings: input.warnings
   };
 }
 

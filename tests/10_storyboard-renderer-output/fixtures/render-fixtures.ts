@@ -20,10 +20,17 @@ import type {
   ReadRenderAssetWarningsResult,
   ReadRenderStoryboardResult,
   ReadStoryboardApprovalResult,
+  RenderAttemptSummary,
   RenderIssue,
+  RenderLogEntry,
   RenderToolAvailability,
   RenderToolCheckResult
 } from "../../../src/render/index.js";
+import type {
+  RenderAttemptRepository,
+  RenderAttemptScheduler,
+  RenderScheduledAttempt
+} from "../../../src/render/render-attempt-repository.js";
 import type {
   RenderAssetUsageReader,
   RenderAssetWarningReader,
@@ -46,6 +53,97 @@ export const renderFixtureNow = "2026-07-01T10:00:00.000Z";
 
 /** Stable project ID used by renderer fixtures. */
 export const renderFixtureProjectId = "project-render-test";
+
+/** Test scheduler that starts work promptly and can be drained without sleeps. */
+export interface DrainableRenderAttemptScheduler extends RenderAttemptScheduler {
+  drain(): Promise<void>;
+}
+
+/** Creates a deterministic in-process scheduler for renderer boundary tests. */
+export function createDrainableRenderAttemptScheduler(): DrainableRenderAttemptScheduler {
+  const pending = new Set<Promise<void>>();
+  return {
+    schedule(input, run) {
+      const job = Promise.resolve().then(() => run(input));
+      pending.add(job);
+      void job.finally(() => pending.delete(job));
+    },
+    async drain() {
+      while (pending.size > 0) await Promise.all([...pending]);
+    }
+  };
+}
+
+/** Waits for all renderer work scheduled by a fixture dependency bundle. */
+export async function drainRenderer(dependencies: StoryboardRendererServiceDependencies): Promise<void> {
+  const scheduler = dependencies.attemptScheduler as Partial<DrainableRenderAttemptScheduler>;
+  await scheduler.drain?.();
+}
+
+/** Creates a deterministic repository boundary for service-only tests. */
+export function createFixtureRenderAttemptRepository(): RenderAttemptRepository {
+  const attempts = new Map<string, RenderAttemptSummary[]>();
+  const logs = new Map<string, RenderLogEntry[]>();
+  const find = (projectId: string, attemptId: string) =>
+    attempts.get(projectId)?.find((attempt) => attempt.attemptId === attemptId);
+  return {
+    async createAttempt(input) {
+      const projectAttempts = attempts.get(input.projectId) ?? [];
+      const active = projectAttempts.find((attempt) =>
+        ["queued", "preparing", "rendering", "inspecting", "promoting"].includes(attempt.status)
+      );
+      if (active !== undefined) return { status: "active-attempt", attempt: active };
+      attempts.set(input.projectId, [input.attempt, ...projectAttempts.filter(
+        (attempt) => attempt.attemptId !== input.attempt.attemptId
+      )]);
+      return { status: "created", attempt: input.attempt };
+    },
+    async readCurrent(input) {
+      const attempt = attempts.get(input.projectId)?.[0];
+      return attempt === undefined ? { status: "none" } : { status: "available", attempt };
+    },
+    async readAttempt(input) {
+      const attempt = find(input.projectId, input.attemptId);
+      return attempt === undefined ? { status: "none" } : { status: "available", attempt };
+    },
+    async listAttempts(input) {
+      return attempts.get(input.projectId) ?? [];
+    },
+    async claimAttempt(input) {
+      const attempt = find(input.projectId, input.attemptId);
+      if (attempt === undefined) return { status: "not-claimable" };
+      if (attempt.runtimeOwner !== undefined) return { status: "already-claimed", attempt };
+      if (attempt.status !== input.expectedStatus) return { status: "not-claimable", attempt };
+      const claimed = { ...attempt, runtimeOwner: input.owner };
+      replaceAttempt(attempts, input.projectId, claimed);
+      return { status: "claimed", attempt: claimed };
+    },
+    async transitionAttempt(input) {
+      const attempt = find(input.projectId, input.attemptId);
+      if (attempt === undefined) return { status: "none" };
+      if (!input.expectedStatuses.includes(attempt.status)) return { status: "available", attempt };
+      replaceAttempt(attempts, input.projectId, input.attempt);
+      return { status: "available", attempt: input.attempt };
+    },
+    async appendLog(input) {
+      const key = `${input.projectId}:${input.attemptId}`;
+      logs.set(key, [...(logs.get(key) ?? []), input.entry]);
+    },
+    async readLogs(input) {
+      return logs.get(`${input.projectId}:${input.attemptId}`) ?? [];
+    }
+  };
+}
+
+function replaceAttempt(
+  attempts: Map<string, RenderAttemptSummary[]>,
+  projectId: string,
+  next: RenderAttemptSummary
+): void {
+  attempts.set(projectId, (attempts.get(projectId) ?? []).map(
+    (attempt) => attempt.attemptId === next.attemptId ? next : attempt
+  ));
+}
 
 /** Current storyboard approval metadata used by ready renderer fixtures. */
 export const renderStoryboardMetadataFixture: ArtifactApprovalMetadata = {
@@ -512,6 +610,7 @@ export function createFakeRenderOutputPromoter(): RenderOutputPromoter {
 export function createStoryboardRendererDependenciesFixture(
   overrides: Partial<StoryboardRendererServiceDependencies> = {}
 ): StoryboardRendererServiceDependencies {
+  let attemptSequence = 0;
   const packageManifest = createRendererPackageManifestFixture();
   const packageApproval = createRendererPackageApprovalFixture();
   const packageMembers = packageManifest.members.map((member) => ({
@@ -521,8 +620,16 @@ export function createStoryboardRendererDependenciesFixture(
     contentHash: member.contentHash
   }));
   return {
-    createId: () => "render-attempt-1",
+    createId: () => `render-attempt-${++attemptSequence}`,
     now: () => renderFixtureNow,
+    attemptRepository: createFixtureRenderAttemptRepository(),
+    attemptScheduler: createDrainableRenderAttemptScheduler(),
+    runtimeOwner: {
+      ownerId: "renderer-runtime-fixture",
+      processId: 123,
+      claimedAt: renderFixtureNow,
+      leaseUpdatedAt: renderFixtureNow
+    },
     workspace: { capability: "project-workspace-manifest" },
     storyboardReader: createFakeRenderStoryboardReader(),
     timelineReader: createFakeRenderProductionTimelineReader(),

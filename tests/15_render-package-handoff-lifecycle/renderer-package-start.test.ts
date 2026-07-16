@@ -10,6 +10,7 @@ import {
 } from "../../src/index.js";
 import {
   createStoryboardRendererDependenciesFixture,
+  drainRenderer,
   renderFixtureProjectId
 } from "../10_storyboard-renderer-output/fixtures/render-fixtures.js";
 import { createValidRenderPackageManifestFixture } from "./fixtures/render-package-fixtures.js";
@@ -50,6 +51,8 @@ describe("renderer frozen package start", () => {
   it("revalidates and executes the frozen package entrypoint while recording package evidence", async () => {
     const fixture = createFixture();
     const result = await fixture.service.startRender({ projectId: renderFixtureProjectId });
+    await drainRenderer(fixture.service.dependencies);
+    const status = await fixture.service.readStatus({ projectId: renderFixtureProjectId });
 
     expect(fixture.executionReads()).toBe(2);
     expect(fixture.compositionWrites()).toBe(0);
@@ -74,7 +77,7 @@ describe("renderer frozen package start", () => {
     expect(result).toEqual(expect.objectContaining({
       status: "started",
       attempt: expect.objectContaining({
-        status: "succeeded",
+        status: "queued",
         renderPackage: expect.objectContaining({
           packageId: fixture.manifest.packageId,
           packageVersion: fixture.manifest.packageVersion,
@@ -90,6 +93,7 @@ describe("renderer frozen package start", () => {
         })
       })
     }));
+    expect(status).toEqual(expect.objectContaining({ status: "succeeded" }));
   });
 
   it("blocks before command execution when package member identity changes after preflight", async () => {
@@ -108,25 +112,26 @@ describe("renderer frozen package start", () => {
     });
 
     const result = await fixture.service.startRender({ projectId: renderFixtureProjectId });
+    await drainRenderer(fixture.service.dependencies);
     const status = await fixture.service.readStatus({ projectId: renderFixtureProjectId });
 
     expect(fixture.executionReads()).toBe(2);
     expect(fixture.commands).toEqual([]);
     expect(fixture.compositionWrites()).toBe(0);
-    expect(result).toEqual({
-      status: "blocked",
-      issues: [expect.objectContaining({
+    expect(result).toEqual(expect.objectContaining({
+      status: "started",
+      attempt: expect.objectContaining({ status: "queued" })
+    }));
+    expect(status).toEqual(expect.objectContaining({
+      status: "failed",
+      blockingIssues: [expect.objectContaining({
         code: "changed-render-package-member",
         memberPath: "render-package/composition/index.html",
         expectedIdentity: "sha256:expected",
         actualIdentity: "sha256:changed"
       })],
-      warnings: expect.any(Array)
-    });
-    expect(status).toEqual(expect.objectContaining({
-      status: "blocked",
       attempt: expect.objectContaining({
-        status: "blocked",
+        status: "failed",
         renderPackage: expect.objectContaining({ packageHash: fixture.manifest.packageHash })
       })
     }));

@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createStoryboardRendererService } from "../../src/render/storyboard-renderer-service.js";
-import { createStoryboardRendererDependenciesFixture, renderFixtureProjectId } from "./fixtures/render-fixtures.js";
+import { createStoryboardRendererDependenciesFixture, drainRenderer, renderFixtureProjectId } from "./fixtures/render-fixtures.js";
 
 describe("renderer failure preservation", () => {
   it("never calls the legacy composition writer for package-backed renders", async () => {
@@ -23,12 +23,15 @@ describe("renderer failure preservation", () => {
     );
 
     const started = await service.startRender({ projectId: renderFixtureProjectId });
+    await drainRenderer(service.dependencies);
+    const status = await service.readStatus({ projectId: renderFixtureProjectId });
     expect(started).toEqual(
       expect.objectContaining({
         status: "started",
-        attempt: expect.objectContaining({ status: "succeeded", stage: "promotion" })
+        attempt: expect.objectContaining({ status: "queued" })
       })
     );
+    expect(status).toEqual(expect.objectContaining({ status: "succeeded" }));
     expect(compositionWrites).toBe(0);
   });
 
@@ -58,15 +61,17 @@ describe("renderer failure preservation", () => {
     );
 
     const success = await service.startRender({ projectId: renderFixtureProjectId });
+    await drainRenderer(service.dependencies);
     const failedRetry = await service.startRender({ projectId: renderFixtureProjectId });
+    await drainRenderer(service.dependencies);
     const status = await service.readStatus({ projectId: renderFixtureProjectId });
     const logs = await service.readLogs({ projectId: renderFixtureProjectId });
 
-    expect(success).toEqual(expect.objectContaining({ attempt: expect.objectContaining({ status: "succeeded" }) }));
+    expect(success).toEqual(expect.objectContaining({ attempt: expect.objectContaining({ status: "queued" }) }));
     expect(failedRetry).toEqual(
       expect.objectContaining({
         status: "started",
-        attempt: expect.objectContaining({ attemptId: "render-attempt-2", status: "failed", stage: "hyperframes" })
+        attempt: expect.objectContaining({ attemptId: "render-attempt-2", status: "queued" })
       })
     );
     expect(status.outputs).toEqual([
@@ -80,7 +85,7 @@ describe("renderer failure preservation", () => {
       expect.objectContaining({
         attemptId: "render-attempt-2",
         entries: expect.arrayContaining([
-          expect.objectContaining({ stage: "hyperframes", level: "error", message: "HyperFrames render failed" })
+          expect.objectContaining({ stage: "rendering", level: "error", message: "HyperFrames render failed" })
         ])
       })
     );
@@ -106,11 +111,12 @@ describe("renderer failure preservation", () => {
     );
 
     const started = await service.startRender({ projectId: renderFixtureProjectId });
+    await drainRenderer(service.dependencies);
     const status = await service.readStatus({ projectId: renderFixtureProjectId });
 
     expect(started).toEqual(
       expect.objectContaining({
-        attempt: expect.objectContaining({ status: "failed", stage: "ffmpeg" })
+        attempt: expect.objectContaining({ status: "queued" })
       })
     );
     expect(status).toEqual(

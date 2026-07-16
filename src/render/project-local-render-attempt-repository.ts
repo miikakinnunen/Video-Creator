@@ -49,29 +49,32 @@ export interface ProjectLocalRenderAttemptRepositoryDependencies {
 export function createProjectLocalRenderAttemptRepository(
   dependencies: ProjectLocalRenderAttemptRepositoryDependencies
 ): RenderAttemptRepository {
+  const projectMutationLocks = new Map<string, Promise<void>>();
   return {
     async createAttempt(input) {
-      const projectPath = await dependencies.projectLocator.resolveProjectPath(input);
-      if (projectPath === undefined) return { status: "recovery", issue: missingProjectIssue(input.projectId) };
-      const current = await readCurrentAt(projectPath, input.projectId);
-      if (current.status === "available" && isActive(current.attempt)) {
-        return { status: "active-attempt", attempt: current.attempt };
-      }
-      if (current.status === "recovery") return current;
+      return withProjectMutationLock(projectMutationLocks, input.projectId, async () => {
+        const projectPath = await dependencies.projectLocator.resolveProjectPath(input);
+        if (projectPath === undefined) return { status: "recovery", issue: missingProjectIssue(input.projectId) };
+        const current = await readCurrentAt(projectPath, input.projectId);
+        if (current.status === "available" && isActive(current.attempt)) {
+          return { status: "active-attempt", attempt: current.attempt };
+        }
+        if (current.status === "recovery") return current;
 
-      const safeAttempt = sanitizeAttempt(input.attempt);
-      await writeAttempt(projectPath, input.projectId, safeAttempt);
-      const existingIndex = await readIndex(projectPath);
-      const attemptIds = [
-        input.attempt.attemptId,
-        ...(existingIndex?.attemptIds ?? []).filter((attemptId) => attemptId !== input.attempt.attemptId)
-      ];
-      await atomicWrite(join(projectPath, attemptsIndexPath), serialize({
-        schemaVersion: renderSchemaVersion,
-        currentAttemptId: input.attempt.attemptId,
-        attemptIds
-      } satisfies PersistedAttemptIndex));
-      return { status: "created", attempt: safeAttempt };
+        const safeAttempt = sanitizeAttempt(input.attempt);
+        await writeAttempt(projectPath, input.projectId, safeAttempt);
+        const existingIndex = await readIndex(projectPath);
+        const attemptIds = [
+          input.attempt.attemptId,
+          ...(existingIndex?.attemptIds ?? []).filter((attemptId) => attemptId !== input.attempt.attemptId)
+        ];
+        await atomicWrite(join(projectPath, attemptsIndexPath), serialize({
+          schemaVersion: renderSchemaVersion,
+          currentAttemptId: input.attempt.attemptId,
+          attemptIds
+        } satisfies PersistedAttemptIndex));
+        return { status: "created", attempt: safeAttempt };
+      });
     },
 
     async readCurrent(input) {
@@ -100,21 +103,27 @@ export function createProjectLocalRenderAttemptRepository(
     },
 
     async claimAttempt(input) {
-      const current = await this.readAttempt(input);
-      if (current.status === "recovery") return current;
-      if (current.status === "none") return { status: "not-claimable" };
-      if (current.attempt.runtimeOwner !== undefined) return { status: "already-claimed", attempt: current.attempt };
-      if (current.attempt.status !== input.expectedStatus || !isActive(current.attempt)) {
-        return { status: "not-claimable", attempt: current.attempt };
-      }
-      const claimed = { ...current.attempt, runtimeOwner: input.owner };
-      await this.transitionAttempt({
-        projectId: input.projectId,
-        attemptId: input.attemptId,
-        expectedStatuses: [input.expectedStatus],
-        attempt: claimed
+      return withProjectMutationLock(projectMutationLocks, input.projectId, async () => {
+        const current = await this.readAttempt(input);
+        if (current.status === "recovery") return current;
+        if (current.status === "none") return { status: "not-claimable" };
+        if (current.attempt.runtimeOwner !== undefined) return { status: "already-claimed", attempt: current.attempt };
+        if (current.attempt.status !== input.expectedStatus || !isActive(current.attempt)) {
+          return { status: "not-claimable", attempt: current.attempt };
+        }
+        const claimed = { ...current.attempt, runtimeOwner: input.owner };
+        const transitioned = await this.transitionAttempt({
+          projectId: input.projectId,
+          attemptId: input.attemptId,
+          expectedStatuses: [input.expectedStatus],
+          attempt: claimed
+        });
+        if (transitioned.status === "recovery") return transitioned;
+        if (transitioned.status !== "available" || transitioned.attempt.runtimeOwner?.ownerId !== input.owner.ownerId) {
+          return { status: "not-claimable", ...(transitioned.status === "available" ? { attempt: transitioned.attempt } : {}) };
+        }
+        return { status: "claimed", attempt: transitioned.attempt };
       });
-      return { status: "claimed", attempt: claimed };
     },
 
     async transitionAttempt(input) {
@@ -283,4 +292,23 @@ function serialize(value: unknown): string {
 
 function isNodeError(error: unknown): error is NodeJS.ErrnoException {
   return error instanceof Error && "code" in error;
+}
+
+async function withProjectMutationLock<T>(
+  locks: Map<string, Promise<void>>,
+  projectId: string,
+  operation: () => Promise<T>
+): Promise<T> {
+  const previous = locks.get(projectId) ?? Promise.resolve();
+  let release = (): void => {};
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  const queued = previous.then(() => gate);
+  locks.set(projectId, queued);
+  await previous;
+  try {
+    return await operation();
+  } finally {
+    release();
+    if (locks.get(projectId) === queued) locks.delete(projectId);
+  }
 }

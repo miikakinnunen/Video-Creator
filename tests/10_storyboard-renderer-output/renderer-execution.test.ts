@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { createStoryboardRendererService } from "../../src/render/storyboard-renderer-service.js";
 import type { RenderCommandExecution } from "../../src/render/storyboard-renderer-service.js";
-import { createStoryboardRendererDependenciesFixture, renderFixtureNow, renderFixtureProjectId } from "./fixtures/render-fixtures.js";
+import { createStoryboardRendererDependenciesFixture, drainRenderer, renderFixtureNow, renderFixtureProjectId } from "./fixtures/render-fixtures.js";
 
 describe("renderer execution", () => {
   it("invokes the frozen package entrypoint without materializing a composition workspace", async () => {
@@ -37,9 +37,10 @@ describe("renderer execution", () => {
     await expect(service.startRender({ projectId: renderFixtureProjectId })).resolves.toEqual(
       expect.objectContaining({
         status: "started",
-        attempt: expect.objectContaining({ status: "succeeded" })
+        attempt: expect.objectContaining({ status: "queued" })
       })
     );
+    await drainRenderer(service.dependencies);
 
     expect(workspaceWrites).toBe(0);
     expect(executions).toEqual([
@@ -91,27 +92,30 @@ describe("renderer execution", () => {
     );
 
     const started = await service.startRender({ projectId: renderFixtureProjectId });
+    await drainRenderer(service.dependencies);
+    const status = await service.readStatus({ projectId: renderFixtureProjectId });
     const logs = await service.readLogs({ projectId: renderFixtureProjectId });
 
     expect(started).toEqual(
       expect.objectContaining({
         status: "started",
-        attempt: expect.objectContaining({ status: "succeeded", stage: "promotion" })
+        attempt: expect.objectContaining({ status: "queued" })
       })
     );
+    expect(status).toEqual(expect.objectContaining({ status: "succeeded" }));
     expect(checkedOutputs).toEqual(["artifacts/render/attempts/render-attempt-1/output.tmp.mp4"]);
     expect(logs).toEqual({
       status: "available",
       attemptId: "render-attempt-1",
-      entries: [
-        expect.objectContaining({ stage: "hyperframes", level: "info", message: "HyperFrames rendered 192 frames." }),
+      entries: expect.arrayContaining([
+        expect.objectContaining({ stage: "rendering", level: "info", message: "HyperFrames rendered 192 frames." }),
         expect.objectContaining({
-          stage: "hyperframes",
+          stage: "rendering",
           level: "warning",
           message: "HyperFrames warning: using default browser profile."
         }),
-        expect.objectContaining({ stage: "ffmpeg", level: "info", message: expect.stringContaining("4096 bytes") })
-      ]
+        expect.objectContaining({ stage: "inspecting", level: "info", message: expect.stringContaining("4096 bytes") })
+      ])
     });
   });
 
@@ -145,13 +149,14 @@ describe("renderer execution", () => {
     );
 
     const started = await service.startRender({ projectId: renderFixtureProjectId });
+    await drainRenderer(service.dependencies);
     const status = await service.readStatus({ projectId: renderFixtureProjectId });
 
     expect(promotedTemporaryPaths).toEqual(["artifacts/render/attempts/render-attempt-1/output.tmp.mp4"]);
     expect(started).toEqual(
       expect.objectContaining({
         status: "started",
-        attempt: expect.objectContaining({ status: "succeeded", stage: "promotion" })
+        attempt: expect.objectContaining({ status: "queued" })
       })
     );
     expect(status.outputs).toEqual([

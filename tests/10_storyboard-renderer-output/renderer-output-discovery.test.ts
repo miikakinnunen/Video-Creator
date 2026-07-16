@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { createStoryboardRendererService } from "../../src/render/storyboard-renderer-service.js";
 import {
   createStoryboardRendererDependenciesFixture,
+  drainRenderer,
   renderFixtureProjectId
 } from "./fixtures/render-fixtures.js";
 
@@ -25,6 +26,7 @@ describe("renderer output discovery", () => {
     const service = createStoryboardRendererService(createStoryboardRendererDependenciesFixture());
 
     await service.startRender({ projectId: renderFixtureProjectId });
+    await drainRenderer(service.dependencies);
 
     await expect(service.discoverOutputs({ projectId: renderFixtureProjectId })).resolves.toEqual({
       status: "available",
@@ -58,7 +60,9 @@ describe("renderer output discovery", () => {
     );
 
     await service.startRender({ projectId: renderFixtureProjectId });
+    await drainRenderer(service.dependencies);
     await service.startRender({ projectId: renderFixtureProjectId });
+    await drainRenderer(service.dependencies);
 
     await expect(service.discoverOutputs({ projectId: renderFixtureProjectId })).resolves.toEqual({
       status: "available",
@@ -66,7 +70,7 @@ describe("renderer output discovery", () => {
       latestAttempt: expect.objectContaining({
         attemptId: "render-attempt-2",
         status: "failed",
-        stage: "hyperframes"
+        stage: "rendering"
       })
     });
   });
@@ -75,6 +79,7 @@ describe("renderer output discovery", () => {
     const service = createStoryboardRendererService(createStoryboardRendererDependenciesFixture());
 
     await service.startRender({ projectId: renderFixtureProjectId });
+    await drainRenderer(service.dependencies);
     const status = await service.readStatus({ projectId: renderFixtureProjectId });
     const logs = await service.readLogs({ projectId: renderFixtureProjectId });
 
@@ -91,6 +96,6 @@ describe("renderer output discovery", () => {
       })
     );
     expect(JSON.stringify(status)).not.toContain("attempts/render-attempt-1");
-    expect(logs.entries).toEqual(expect.arrayContaining([expect.objectContaining({ stage: "hyperframes" })]));
+    expect(logs.entries).toEqual(expect.arrayContaining([expect.objectContaining({ stage: "rendering" })]));
   });
 });

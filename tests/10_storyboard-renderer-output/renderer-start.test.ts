@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { createStoryboardRendererService } from "../../src/render/storyboard-renderer-service.js";
 import {
   createStoryboardRendererDependenciesFixture,
+  drainRenderer,
   renderFixtureProjectId
 } from "./fixtures/render-fixtures.js";
 
@@ -25,11 +26,13 @@ describe("renderer start", () => {
   it("starts from the approved package and records immutable package evidence", async () => {
     const service = createStoryboardRendererService(createStoryboardRendererDependenciesFixture());
     const started = await service.startRender({ projectId: renderFixtureProjectId });
+    await drainRenderer(service.dependencies);
+    const status = await service.readStatus({ projectId: renderFixtureProjectId });
 
     expect(started).toEqual(expect.objectContaining({
       status: "started",
       attempt: expect.objectContaining({
-        status: "succeeded",
+        status: "queued",
         renderPackage: expect.objectContaining({
           packageId: "render-package-main",
           approvalId: "render-package-approval-1",
@@ -37,6 +40,7 @@ describe("renderer start", () => {
         })
       })
     }));
+    expect(status).toEqual(expect.objectContaining({ status: "succeeded" }));
   });
 
   it("creates isolated attempts for same-package retries", async () => {
@@ -57,7 +61,9 @@ describe("renderer start", () => {
     }));
 
     const first = await service.startRender({ projectId: renderFixtureProjectId });
+    await drainRenderer(service.dependencies);
     const second = await service.startRender({ projectId: renderFixtureProjectId });
+    await drainRenderer(service.dependencies);
 
     expect(workspaces).toEqual(["render-attempt-1", "render-attempt-2"]);
     expect(first).toEqual(expect.objectContaining({ attempt: expect.objectContaining({ attemptId: "render-attempt-1" }) }));

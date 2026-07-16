@@ -33,7 +33,8 @@ import {
 } from "../05_agent-skill-handoff/fixtures/agent-handoff-fixtures.js";
 import {
   createRenderProductionTimelineFixture,
-  createStoryboardRendererDependenciesFixture
+  createStoryboardRendererDependenciesFixture,
+  drainRenderer
 } from "../10_storyboard-renderer-output/fixtures/render-fixtures.js";
 import {
   createValidRenderPackageManifestFixture,
@@ -137,12 +138,14 @@ describe("representative render-package lifecycle", () => {
       });
       await expect(renderer.startRender({ projectId: project.projectId })).resolves.toMatchObject({
         status: "started",
-        attempt: { status: "succeeded", attemptId: "representative-render-1", renderPackage: { packageHash: manifest.packageHash } }
+        attempt: { status: "queued", attemptId: "representative-render-1", renderPackage: { packageHash: manifest.packageHash } }
       });
+      await drainRenderer(renderer.dependencies);
       await expect(renderer.startRender({ projectId: project.projectId })).resolves.toMatchObject({
         status: "started",
-        attempt: { status: "succeeded", attemptId: "representative-render-2", renderPackage: { packageHash: manifest.packageHash } }
+        attempt: { status: "queued", attemptId: "representative-render-2", renderPackage: { packageHash: manifest.packageHash } }
       });
+      await drainRenderer(renderer.dependencies);
       expect(commands).toHaveLength(2);
       await expect(readFile(join(project.projectPath, manifest.renderSettings.entrypoint), "utf8")).resolves.toBe(sourceBeforeRender);
 

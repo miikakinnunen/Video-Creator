@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { createStoryboardRendererService } from "../../src/render/storyboard-renderer-service.js";
 import type { ProjectManifest } from "../../src/schemas/manifest.js";
 import type { RegisterArtifactInput, UpdateStageStatusInput } from "../../src/workspace/workspace-service.js";
-import { createStoryboardRendererDependenciesFixture, renderFixtureNow, renderFixtureProjectId } from "./fixtures/render-fixtures.js";
+import { createStoryboardRendererDependenciesFixture, drainRenderer, renderFixtureNow, renderFixtureProjectId } from "./fixtures/render-fixtures.js";
 
 describe("renderer output registration", () => {
   it("registers the video and packaged captions with render metadata and marks render completed after success", async () => {
@@ -47,9 +47,10 @@ describe("renderer output registration", () => {
     );
 
     const started = await service.startRender({ projectId: renderFixtureProjectId });
+    await drainRenderer(service.dependencies);
     const status = await service.readStatus({ projectId: renderFixtureProjectId });
 
-    expect(started).toEqual(expect.objectContaining({ attempt: expect.objectContaining({ status: "succeeded" }) }));
+    expect(started).toEqual(expect.objectContaining({ attempt: expect.objectContaining({ status: "queued" }) }));
     expect(registeredArtifacts).toEqual([
       {
         projectId: renderFixtureProjectId,
