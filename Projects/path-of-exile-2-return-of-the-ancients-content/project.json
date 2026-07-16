@@ -202,12 +202,12 @@
     "production-timeline": {
       "artifactId": "production-timeline",
       "createdAt": "2026-07-13T08:44:26.860Z",
-      "hash": "sha256:a43b612ca2c428cb6fc42acd077d234208cc370e91b33e4557f6fe69dc36f26b",
+      "hash": "sha256:ede07d0648a0f79216a841e7569c86c7e0b89f865988c3804d767882f8ed4ed0",
       "path": "artifacts/production-timeline/active.json",
       "stageId": "narration_subtitles",
       "type": "production-timeline",
-      "updatedAt": "2026-07-13T08:44:26.860Z",
-      "version": 1
+      "updatedAt": "2026-07-16T12:38:52.901Z",
+      "version": 2
     },
     "research-script-storyboard-artifacts": {
       "artifactId": "research-script-storyboard-artifacts",
@@ -226,8 +226,8 @@
       "path": "sources/source-list.json",
       "stageId": "source",
       "type": "source-collection",
-      "updatedAt": "2026-07-15T08:02:18.248Z",
-      "version": 634
+      "updatedAt": "2026-07-16T12:38:52.914Z",
+      "version": 636
     },
     "visual-materialization": {
       "artifactId": "visual-materialization",
@@ -241,7 +241,7 @@
     }
   },
   "createdAt": "2026-07-08T16:55:27.244Z",
-  "manifestVersion": 810,
+  "manifestVersion": 813,
   "projectId": "6c366483-1251-446e-be40-80c7788c9978",
   "schemaVersion": 1,
   "source": {
@@ -259,5 +259,5 @@
     }
   },
   "title": "Path of Exile 2 - Return of the Ancients content",
-  "updatedAt": "2026-07-15T08:02:18.248Z"
+  "updatedAt": "2026-07-16T12:38:52.914Z"
 }

@@ -356,6 +356,33 @@ Dependencies: Issues 3, 5-6, 9-10
 
 Implementation order: Use a hand-authored sample package or disposable producer spike to pressure-test the Issue 9–10 contracts early. Build the production skill after Issue 6 and the Issue 9–10 request, manifest, import, approval, and staleness contracts are stable.
 
+Required implementation reading:
+
+- `docs/render-package.md` — read first for the supported v1 package shape, manual lifecycle, recovery behavior, and the ownership boundary between package authoring, product runtime, and operator UI.
+- `openspec/changes/archive/2026-07-15-render-package-handoff-lifecycle/ARCHITECTURE.md` — use as the five-minute map of the modules, entrypoints, data flow, key decisions, and capabilities intentionally left outside Issues 9–10.
+- `openspec/specs/render-package-lifecycle/spec.md` and `openspec/specs/agent-skill-handoff/spec.md` — treat these as the normative producer-output and handoff acceptance behavior. They define what a valid package and import must accomplish without coupling the skill to private persistence code.
+- `openspec/specs/approval-workflow/spec.md` and `openspec/specs/storyboard-renderer-output/spec.md` — read the render-package portions to understand what review metadata and frozen execution evidence downstream consumers require. The skill must produce compatible evidence but must not approve or render its own output.
+- `src/render-package/index.ts`, `src/agent-handoff/index.ts`, and `src/entrypoint/render-package-command.ts` — use these root-public TypeScript contracts for exact field names, supported schema/issue codes, request/result shapes, and validation/import operations. Do not import private persistence paths or duplicate their behavior inside the skill.
+- `tests/15_render-package-handoff-lifecycle/fixtures/render-package-fixtures.ts` — use the hand-authored package as the canonical concrete example of a valid manifest, member inventory, settings, upstream identities, previews, warnings, and frozen media declarations.
+- `tests/15_render-package-handoff-lifecycle/render-package-representative-lifecycle.test.ts` — use this as the executable consumer journey: canonical request, import, activation, approval, staleness, preflight, immutable retry, rejected successor, and previous-valid recovery.
+- `/home/miika/project-skills/.claude/skills/video-script/SKILL.md` — follow the established project-specific skill style and understand the exact editorial artifact set that stops where render-package authoring begins.
+- The installed `hyperframes`, `hyperframes-core`, `hyperframes-creative`, `hyperframes-animation`, `hyperframes-keyframes`, `hyperframes-media`, `hyperframes-cli`, and `media-use` skills — delegate composition, animation, media resolution, audio, and CLI mechanics to these skills instead of copying their instructions into `video-render-package`.
+
+Why this source set is sufficient:
+
+- The synced main specs provide the required behavior, while the public TypeScript surfaces provide the exact machine-readable contract.
+- The fixture provides one known-valid producer output, and the representative lifecycle test proves how that output is consumed across handoff, approval, freshness, and rendering boundaries.
+- The package guide and architecture document explain recovery and ownership decisions that are deliberately not obvious from types alone.
+- The existing project and HyperFrames skills provide the authoring workflow and media/composition mechanics, so the new skill only needs to orchestrate them for Video Creator.
+- Together these sources cover intent, normative behavior, exact API shape, a valid example, and end-to-end consumption. The implementation agent should inspect deeper service bodies only when a public contract is ambiguous, a fixture cannot explain a required value, or a test fails in a way the documented boundary does not explain.
+
+Delivery workflow:
+
+- Build this as a separate repo-versioned skill in a fresh agent session using `skill-creator`, with the required reading above completed before scaffolding.
+- Before editing, write a short source map listing the exact request, manifest, result, validation, and recovery contracts the skill will consume or produce; this prevents invented fields and private-path coupling.
+- Validate the skill folder, then forward-test it from fresh contexts against typography-only, generated-diagram, source-screenshot, and mixed-media requests.
+- Open a new OpenSpec proposal only if implementation discovers a missing or contradictory product contract that requires application/spec changes. Do not use a proposal merely to restate the already-archived Issues 9–10 lifecycle.
+
 Description:
 HyperFrames provides general composition and media skills, but Video Creator needs a project-specific orchestrator that converts approved editorial artifacts, canonical timing, real audio, captions, and registered assets into one frozen, inspectable render package. This creative step should happen through Codex skills; the final render should remain deterministic and frontend-triggered.
 

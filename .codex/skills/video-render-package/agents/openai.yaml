@@ -1,0 +1,4 @@
+interface:
+  display_name: "Video Render Package"
+  short_description: "Freeze Video Creator render packages"
+  default_prompt: "Use $video-render-package to author and validate a frozen render package from a project handoff request."

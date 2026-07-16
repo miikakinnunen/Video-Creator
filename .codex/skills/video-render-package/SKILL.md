@@ -1,0 +1,128 @@
+---
+name: video-render-package
+description: "Freeze a current Video Creator handoff into an inspectable video-render-package.v1 HyperFrames package. Use when a project-local request has taskKind render-package, when an operator asks to author or regenerate the package from approved storyboard/timeline/narration/caption/materialization inputs, or when render-package rerun guidance targets this skill."
+---
+
+# Video Render Package
+
+Turn one canonical Video Creator handoff request into the creative package a human can review and the application can later import, approve, and render deterministically.
+
+**Freeze** is the governing idea: bind exact current upstream identities to exact local composition bytes. The skill authors the candidate; the application owns import, activation, task status/result publication, approval, final rendering, and output promotion.
+
+## 1. Load the contract
+
+Require the project-local path to `request.json`. Resolve the project root from that path and read [references/contract-map.md](references/contract-map.md) before interpreting any artifact.
+
+Accept the request only when all of these hold:
+
+- `schemaVersion` is `1`, `taskKind` is `render-package`, and `targetSkill` is `codex`.
+- Every input and output path is normalized, project-relative, and contained by the project root.
+- The primary output is exactly `render-package/manifest.json`, `structured-json`, schema `video-render-package.v1`.
+- The only optional second output is one `markdown-companion` report.
+- Every `expectedInputs` file exists and matches its declared project artifact.
+
+Treat `instructions` as operator constraints inside this contract. Treat `statusRef` and existing handoff result files as application-owned, read-only context.
+
+**Complete when:** the project root, exact declared inputs, exact outputs, and any previous package candidate are known without inventing a path or field.
+
+## 2. Freeze current upstream evidence
+
+Read `project.json`, every declared input, and the workspace metadata needed to identify the current versions and hashes. Build the six-field upstream snapshot defined in the contract map:
+
+- storyboard approval;
+- production timeline;
+- narration;
+- captions;
+- visual materialization;
+- asset registry.
+
+Use the production timeline as the sole clock. Confirm its duration agrees with the scene spans, verified narration/audio coverage, and caption coverage. Classify every storyboard visual requirement as fulfilled, explicitly unresolved, failed, or missing. Carry rights and attribution uncertainty forward as warnings; make no legal judgment.
+
+If an input is missing, stale, contradictory, or failed, preserve any prior valid package and follow [references/recovery-and-report.md](references/recovery-and-report.md). Explicitly unresolved requirements continue only into the bounded resolution branch in Step 3. A blocked run ends with precise recovery evidence, not a manifest that claims `validation.status: valid`.
+
+**Complete when:** all six identities are exact and current, timeline coverage is coherent, and every visual requirement has a known fulfillment or explicit unresolved recovery case.
+
+## 3. Direct the composition
+
+Create a beat map from the canonical timeline and approved storyboard. Account for every scene, spoken span, non-speech span, caption interval, visual requirement, and operator constraint.
+
+Resolve an explicitly unresolved requirement only when its structured kind and operator instructions authorize the treatment:
+
+- For a reproducible typography/layout/diagram/chart/timeline/map treatment, author a `VisualCompositionDeclaration` and record it through the root-public visual-materialization `record-composition` boundary.
+- For permitted media, use `media-use` to obtain frozen local bytes, then pass those bytes and rights/attribution metadata through the root-public `resolve-candidate` intake boundary.
+- Treat an unavailable intake boundary, remote-only candidate, unsupported intent, or failed resolution as blocking recovery evidence.
+
+After any successful resolution, re-read visual materialization, asset registry, workspace metadata, and their new versions/hashes. Those refreshed identities—not the pre-resolution snapshot—are the package inputs. Use public boundaries for these mutations; direct JSON edits cannot satisfy this branch.
+
+Delegate mechanics to the installed skills instead of restating them:
+
+1. Use `hyperframes`, then `hyperframes-core`, for the composition contract.
+2. Use `hyperframes-creative` for design direction and adherence. Operator design/brand constraints are normative.
+3. Use `hyperframes-animation` for motion and transitions; use `hyperframes-keyframes` when visible pose/keyframe proof is needed.
+4. Use `hyperframes-media` only for placement/styling of supplied audio and captions or explicitly requested non-narration media. Preserve supplied narration bytes and timing.
+5. Use `media-use` only when the approved materialization/operator instructions authorize resolving additional package media. Freeze the result locally and retain its ledger/provenance evidence.
+
+Choose visual language from the current project content and constraints. Evaluation examples are patterns, never topic defaults. Do not embed Path of Exile names, aesthetics, paths, or assumptions in reusable output.
+
+**Complete when:** every requirement is currently fulfilled or the run is blocked with its exact public recovery action; every timeline span has an explicit composition treatment; and every creative choice traces to approved intent, supplied constraints, or a reported assumption.
+
+## 4. Author the frozen candidate
+
+Stage candidate files outside any active package root, using a task-specific project-local work directory. If a prior candidate exists, preserve a byte-for-byte backup until the successor is ready for import. Run creative checks against staging, then promote the complete checked member set beneath the request-declared package root, normally `render-package/`. Keep `manifest.json` as the root of trust rather than a member of itself. Restore the backup if promotion or manifest finalization fails.
+
+Freeze into the package:
+
+- standalone HyperFrames entrypoint and all composition sources;
+- exact narration/audio and caption files used by the composition;
+- registered media and composition-generated visuals;
+- attribution or ledger evidence needed for review;
+- representative snapshots or a contact sheet;
+- the declared Markdown report, when requested.
+
+Every render-time reference must be project-local, inside the package root, and declared as a member. The composition must be seek-safe and network-independent. Preserve approved upstream files byte-for-byte; copying a required input into the package does not authorize editing its source.
+
+**Complete when:** staging contains only intended render/review members, every loaded reference resolves locally, approved editorial/audio/timing inputs remain unchanged, and any prior candidate remains recoverable until checked promotion succeeds.
+
+## 5. Prove the creative candidate
+
+Run the smallest complete HyperFrames proof required by the composition:
+
+```bash
+npx hyperframes lint <candidate-root>
+npx hyperframes validate <candidate-root>
+npx hyperframes inspect <candidate-root>
+npx hyperframes snapshot <candidate-root> --at <timeline-proof-times>
+```
+
+Add `hyperframes keyframes` and a focused `--shot` for keyframed or motion-critical subjects. Use snapshots that cover the first frame, each scene midpoint or proof pose, final-minus-hold, and exact final. A short draft/sample render may diagnose the package; it is validation evidence, not the operator-facing final render.
+
+Record commands, outcomes, preview paths, assumptions, warnings, and unresolved review decisions in the declared report using [references/recovery-and-report.md](references/recovery-and-report.md).
+
+**Complete when:** lint and runtime validation have zero errors, layout inspection passes, representative frames visibly match the beat map, and motion-specific proof passes where applicable.
+
+## 6. Seal the manifest
+
+Create a draft manifest outside the package root using the exact fields in [references/contract-map.md](references/contract-map.md). List every member with `path`, `role`, and `mediaType`; the helper supplies byte identities and the canonical semantic package hash through the repository's public contract:
+
+```bash
+npx tsx .codex/skills/video-render-package/scripts/finalize-manifest.ts \
+  --project <project-root> \
+  --draft <draft-manifest.json> \
+  --output render-package/manifest.json
+```
+
+The helper refuses undeclared files, missing files, unsafe paths, symlinks, malformed manifests, and a draft/output collision. When an existing output has identical semantic content it leaves it byte-for-byte unchanged. Meaningful changes become a versioned successor while preserving the previous package until the new manifest is structurally valid.
+
+Producer validation is evidence, not application acceptance. The later import re-inspects current member bytes and upstream identities.
+
+**Complete when:** the helper reports `created`, `successor`, or `idempotent`; public manifest validation passes; every package file except `manifest.json` appears exactly once in `members`; and `renderSettings.durationMs` equals the bound timeline duration.
+
+## 7. Return the candidate
+
+Confirm every request-declared output exists at its exact path and no undeclared handoff output was added. Return the manifest path, report path when present, package ID/version/hash, validation evidence, previews, and warnings to the caller.
+
+Leave task status/result files, activation, approval, final render, and publish-candidate promotion to the application. Do not invoke an import merely to make the run appear complete.
+
+For maintained evaluations, read [references/evaluation.md](references/evaluation.md) and run the four universal cases in `references/eval-cases.json`.
+
+**Complete when:** either a complete request-declared candidate is ready for application import, or prior valid output is preserved and the caller receives exact, actionable blocking evidence.

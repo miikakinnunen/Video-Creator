@@ -1,0 +1,324 @@
+{
+  "coverage": {
+    "audioArtifactCount": 6,
+    "captionCueCount": 85,
+    "narrationSegmentCount": 6,
+    "nonSpeechDurationSeconds": 0,
+    "sceneCount": 12,
+    "scriptSectionCount": 6,
+    "spokenDurationSeconds": 208.96,
+    "toleranceSeconds": 0.01,
+    "totalDurationSeconds": 208.96
+  },
+  "createdAt": "2026-07-16T12:38:52.897Z",
+  "inputs": {
+    "captions": {
+      "cueSetHash": "sha256:11387d59d184a4a4a656d41ba9be528bcc2010425603bcd79d0e60967ef905f1",
+      "richJsonArtifactRef": "artifacts/narration/subtitles.json",
+      "srtArtifactRef": "artifacts/narration/subtitles.srt",
+      "vttArtifactRef": "artifacts/narration/subtitles.vtt"
+    },
+    "narration": {
+      "artifactId": "narration-state",
+      "artifactRef": "artifacts/narration/active.json",
+      "hash": "sha256:0d58146c6435df3df9632718b45a45f265e3eceb6af2ac8b50b7a956776b2bd7",
+      "schemaVersion": 2,
+      "version": 15
+    },
+    "scriptApproval": {
+      "approvalId": "structured-visual-3",
+      "approvedAt": "2026-07-15T10:11:00.000Z",
+      "artifactHash": "sha256:c604e1d7e907a09704a228bcc8a3ab4d77b9766f08f1d785531618b6e61cc830",
+      "artifactId": "script",
+      "artifactVersion": 4,
+      "stage": "script"
+    },
+    "speechTiming": {
+      "artifactId": "speech-timing",
+      "artifactRef": "artifacts/narration/speech-timing.json",
+      "hash": "sha256:54156d017f408fa7faa86633e51b32669341ea6939157d46f7d1219cf76d9e2b",
+      "schemaVersion": 1,
+      "version": 1
+    },
+    "storyboardApproval": {
+      "approvalId": "structured-visual-1",
+      "approvedAt": "2026-07-15T10:10:00.000Z",
+      "artifactHash": "sha256:04e490abf59a0db3f44d6fbd6ccca0a2e368b4555399f749bf343fe27c9735c7",
+      "artifactId": "storyboard",
+      "artifactVersion": 4,
+      "stage": "storyboard"
+    }
+  },
+  "projectId": "6c366483-1251-446e-be40-80c7788c9978",
+  "schemaVersion": 1,
+  "spans": [
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-hook.wav",
+      "cueIds": [
+        "cue-script-hook-1",
+        "cue-script-hook-2",
+        "cue-script-hook-3",
+        "cue-script-hook-4",
+        "cue-script-hook-5",
+        "cue-script-hook-6",
+        "cue-script-hook-7",
+        "cue-script-hook-8"
+      ],
+      "endSeconds": 25.813,
+      "inputAudioHash": "sha256:b41b9e4e0dfe75b51d4ce4b94c7f9c419215bd422e419e671b1d5045d901351f",
+      "kind": "spoken",
+      "sceneId": "scene-1",
+      "scriptSectionId": "hook",
+      "segmentId": "script-hook",
+      "spanId": "spoken-hook-scene-1",
+      "startSeconds": 0
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-context.wav",
+      "cueIds": [
+        "cue-script-context-9",
+        "cue-script-context-10",
+        "cue-script-context-11",
+        "cue-script-context-12",
+        "cue-script-context-13"
+      ],
+      "endSeconds": 43.036,
+      "inputAudioHash": "sha256:53d6f027d58c5a73653b3315fd43020222ea1a1c82bd6e95aeb5434b190d8732",
+      "kind": "spoken",
+      "sceneId": "scene-2",
+      "scriptSectionId": "context",
+      "segmentId": "script-context",
+      "spanId": "spoken-context-scene-2",
+      "startSeconds": 25.813
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-context.wav",
+      "cueIds": [
+        "cue-script-context-14",
+        "cue-script-context-15",
+        "cue-script-context-16",
+        "cue-script-context-17",
+        "cue-script-context-18",
+        "cue-script-context-19",
+        "cue-script-context-20",
+        "cue-script-context-21"
+      ],
+      "endSeconds": 62.72,
+      "inputAudioHash": "sha256:53d6f027d58c5a73653b3315fd43020222ea1a1c82bd6e95aeb5434b190d8732",
+      "kind": "spoken",
+      "sceneId": "scene-3",
+      "scriptSectionId": "context",
+      "segmentId": "script-context",
+      "spanId": "spoken-context-scene-3",
+      "startSeconds": 43.036
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-timeline.wav",
+      "cueIds": [
+        "cue-script-timeline-22",
+        "cue-script-timeline-23",
+        "cue-script-timeline-24",
+        "cue-script-timeline-25"
+      ],
+      "endSeconds": 73.044,
+      "inputAudioHash": "sha256:dbad1a5a9eb22ccab0c89fa2c6364384392dc624da223c88969a5d7f4f048f11",
+      "kind": "spoken",
+      "sceneId": "scene-4",
+      "scriptSectionId": "timeline",
+      "segmentId": "script-timeline",
+      "spanId": "spoken-timeline-scene-4",
+      "startSeconds": 62.72
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-timeline.wav",
+      "cueIds": [
+        "cue-script-timeline-26",
+        "cue-script-timeline-27",
+        "cue-script-timeline-28",
+        "cue-script-timeline-29"
+      ],
+      "endSeconds": 81.894,
+      "inputAudioHash": "sha256:dbad1a5a9eb22ccab0c89fa2c6364384392dc624da223c88969a5d7f4f048f11",
+      "kind": "spoken",
+      "sceneId": "scene-5",
+      "scriptSectionId": "timeline",
+      "segmentId": "script-timeline",
+      "spanId": "spoken-timeline-scene-5",
+      "startSeconds": 73.044
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-timeline.wav",
+      "cueIds": [
+        "cue-script-timeline-30",
+        "cue-script-timeline-31",
+        "cue-script-timeline-32",
+        "cue-script-timeline-33",
+        "cue-script-timeline-34",
+        "cue-script-timeline-35"
+      ],
+      "endSeconds": 92.218,
+      "inputAudioHash": "sha256:dbad1a5a9eb22ccab0c89fa2c6364384392dc624da223c88969a5d7f4f048f11",
+      "kind": "spoken",
+      "sceneId": "scene-6",
+      "scriptSectionId": "timeline",
+      "segmentId": "script-timeline",
+      "spanId": "spoken-timeline-scene-6",
+      "startSeconds": 81.894
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-timeline.wav",
+      "cueIds": [
+        "cue-script-timeline-36",
+        "cue-script-timeline-37",
+        "cue-script-timeline-38",
+        "cue-script-timeline-39",
+        "cue-script-timeline-40"
+      ],
+      "endSeconds": 101.952,
+      "inputAudioHash": "sha256:dbad1a5a9eb22ccab0c89fa2c6364384392dc624da223c88969a5d7f4f048f11",
+      "kind": "spoken",
+      "sceneId": "scene-7",
+      "scriptSectionId": "timeline",
+      "segmentId": "script-timeline",
+      "spanId": "spoken-timeline-scene-7",
+      "startSeconds": 92.218
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-why-it-matters.wav",
+      "cueIds": [
+        "cue-script-why-it-matters-41",
+        "cue-script-why-it-matters-42",
+        "cue-script-why-it-matters-43",
+        "cue-script-why-it-matters-44",
+        "cue-script-why-it-matters-45",
+        "cue-script-why-it-matters-46"
+      ],
+      "endSeconds": 118.318,
+      "inputAudioHash": "sha256:280b7596d722f3faf1e06b60c5c68dd025350da6a739c8bfd72bf41c343b70c5",
+      "kind": "spoken",
+      "sceneId": "scene-8",
+      "scriptSectionId": "why_it_matters",
+      "segmentId": "script-why-it-matters",
+      "spanId": "spoken-why_it_matters-scene-8",
+      "startSeconds": 101.952
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-why-it-matters.wav",
+      "cueIds": [
+        "cue-script-why-it-matters-47",
+        "cue-script-why-it-matters-48",
+        "cue-script-why-it-matters-49",
+        "cue-script-why-it-matters-50",
+        "cue-script-why-it-matters-51",
+        "cue-script-why-it-matters-52",
+        "cue-script-why-it-matters-53",
+        "cue-script-why-it-matters-54",
+        "cue-script-why-it-matters-55",
+        "cue-script-why-it-matters-56"
+      ],
+      "endSeconds": 136.32,
+      "inputAudioHash": "sha256:280b7596d722f3faf1e06b60c5c68dd025350da6a739c8bfd72bf41c343b70c5",
+      "kind": "spoken",
+      "sceneId": "scene-9",
+      "scriptSectionId": "why_it_matters",
+      "segmentId": "script-why-it-matters",
+      "spanId": "spoken-why_it_matters-scene-9",
+      "startSeconds": 118.318
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-competing-interpretations.wav",
+      "cueIds": [
+        "cue-script-competing-interpretations-57",
+        "cue-script-competing-interpretations-58",
+        "cue-script-competing-interpretations-59",
+        "cue-script-competing-interpretations-60",
+        "cue-script-competing-interpretations-61",
+        "cue-script-competing-interpretations-62",
+        "cue-script-competing-interpretations-63",
+        "cue-script-competing-interpretations-64",
+        "cue-script-competing-interpretations-65",
+        "cue-script-competing-interpretations-66",
+        "cue-script-competing-interpretations-67",
+        "cue-script-competing-interpretations-68",
+        "cue-script-competing-interpretations-69",
+        "cue-script-competing-interpretations-70"
+      ],
+      "endSeconds": 172.181,
+      "inputAudioHash": "sha256:86c1a5bd7e7391b1ef4f8889bbf25eac3e91f56ac1b72fe7a0aec52fe85cfd4f",
+      "kind": "spoken",
+      "sceneId": "scene-10",
+      "scriptSectionId": "competing_interpretations",
+      "segmentId": "script-competing-interpretations",
+      "spanId": "spoken-competing_interpretations-scene-10",
+      "startSeconds": 136.32
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-grounded-conclusion.wav",
+      "cueIds": [
+        "cue-script-grounded-conclusion-71",
+        "cue-script-grounded-conclusion-72",
+        "cue-script-grounded-conclusion-73",
+        "cue-script-grounded-conclusion-74",
+        "cue-script-grounded-conclusion-75",
+        "cue-script-grounded-conclusion-76",
+        "cue-script-grounded-conclusion-77",
+        "cue-script-grounded-conclusion-78",
+        "cue-script-grounded-conclusion-79"
+      ],
+      "endSeconds": 196.055,
+      "inputAudioHash": "sha256:f5c67e77ccc408354805ea94aadb3ce1a5bb616bd4b28a62f3892a4207649ca5",
+      "kind": "spoken",
+      "sceneId": "scene-11",
+      "scriptSectionId": "grounded_conclusion",
+      "segmentId": "script-grounded-conclusion",
+      "spanId": "spoken-grounded_conclusion-scene-11",
+      "startSeconds": 172.181
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-grounded-conclusion.wav",
+      "cueIds": [
+        "cue-script-grounded-conclusion-80",
+        "cue-script-grounded-conclusion-81",
+        "cue-script-grounded-conclusion-82",
+        "cue-script-grounded-conclusion-83",
+        "cue-script-grounded-conclusion-84",
+        "cue-script-grounded-conclusion-85"
+      ],
+      "endSeconds": 208.96,
+      "inputAudioHash": "sha256:f5c67e77ccc408354805ea94aadb3ce1a5bb616bd4b28a62f3892a4207649ca5",
+      "kind": "spoken",
+      "sceneId": "scene-12",
+      "scriptSectionId": "grounded_conclusion",
+      "segmentId": "script-grounded-conclusion",
+      "spanId": "spoken-grounded_conclusion-scene-12",
+      "startSeconds": 196.055
+    }
+  ],
+  "updatedAt": "2026-07-16T12:38:52.899Z",
+  "version": {
+    "active": true,
+    "artifactRef": "artifacts/production-timeline/active.json",
+    "createdAt": "2026-07-16T12:38:52.899Z",
+    "hash": "sha256:a117e69da8b3241a44a68614994e36d66d7d31144e34d105b8960c977366cc9e",
+    "updatedAt": "2026-07-16T12:38:52.899Z",
+    "version": 2
+  },
+  "versionHistory": [
+    {
+      "active": false,
+      "artifactRef": "artifacts/production-timeline/active.json",
+      "createdAt": "2026-07-13T08:44:26.851Z",
+      "hash": "sha256:f638a56eaffd279b05c59762a3025bbf79949534abf4deb448b21639f9ef8e2d",
+      "updatedAt": "2026-07-13T08:44:26.851Z",
+      "version": 1
+    },
+    {
+      "active": true,
+      "artifactRef": "artifacts/production-timeline/active.json",
+      "createdAt": "2026-07-16T12:38:52.899Z",
+      "hash": "sha256:a117e69da8b3241a44a68614994e36d66d7d31144e34d105b8960c977366cc9e",
+      "updatedAt": "2026-07-16T12:38:52.899Z",
+      "version": 2
+    }
+  ]
+}

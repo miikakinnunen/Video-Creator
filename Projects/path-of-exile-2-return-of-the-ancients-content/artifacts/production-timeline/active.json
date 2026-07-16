@@ -10,7 +10,7 @@
     "toleranceSeconds": 0.01,
     "totalDurationSeconds": 208.96
   },
-  "createdAt": "2026-07-13T08:44:26.849Z",
+  "createdAt": "2026-07-16T12:38:52.897Z",
   "inputs": {
     "captions": {
       "cueSetHash": "sha256:11387d59d184a4a4a656d41ba9be528bcc2010425603bcd79d0e60967ef905f1",
@@ -26,11 +26,11 @@
       "version": 15
     },
     "scriptApproval": {
-      "approvalId": "production-narration-timeline-runtime-1",
-      "approvedAt": "2026-07-13T08:21:06.119Z",
-      "artifactHash": "sha256:a2691ac69aa3a9b9f6540d47a734597f946176d0f5558aa64f00caecfe200aa5",
+      "approvalId": "structured-visual-3",
+      "approvedAt": "2026-07-15T10:11:00.000Z",
+      "artifactHash": "sha256:c604e1d7e907a09704a228bcc8a3ab4d77b9766f08f1d785531618b6e61cc830",
       "artifactId": "script",
-      "artifactVersion": 3,
+      "artifactVersion": 4,
       "stage": "script"
     },
     "speechTiming": {
@@ -41,11 +41,11 @@
       "version": 1
     },
     "storyboardApproval": {
-      "approvalId": "production-narration-timeline-migration-1",
-      "approvedAt": "2026-07-13T08:30:00.000Z",
-      "artifactHash": "sha256:520c7cd1ffce36d62c84f66e58c5e77ebfaccae695650e71a2f17875b10e0960",
+      "approvalId": "structured-visual-1",
+      "approvedAt": "2026-07-15T10:10:00.000Z",
+      "artifactHash": "sha256:04e490abf59a0db3f44d6fbd6ccca0a2e368b4555399f749bf343fe27c9735c7",
       "artifactId": "storyboard",
-      "artifactVersion": 3,
+      "artifactVersion": 4,
       "stage": "storyboard"
     }
   },
@@ -294,23 +294,31 @@
       "startSeconds": 196.055
     }
   ],
-  "updatedAt": "2026-07-13T08:44:26.851Z",
+  "updatedAt": "2026-07-16T12:38:52.899Z",
   "version": {
     "active": true,
     "artifactRef": "artifacts/production-timeline/active.json",
-    "createdAt": "2026-07-13T08:44:26.851Z",
-    "hash": "sha256:f638a56eaffd279b05c59762a3025bbf79949534abf4deb448b21639f9ef8e2d",
-    "updatedAt": "2026-07-13T08:44:26.851Z",
-    "version": 1
+    "createdAt": "2026-07-16T12:38:52.899Z",
+    "hash": "sha256:a117e69da8b3241a44a68614994e36d66d7d31144e34d105b8960c977366cc9e",
+    "updatedAt": "2026-07-16T12:38:52.899Z",
+    "version": 2
   },
   "versionHistory": [
     {
-      "active": true,
+      "active": false,
       "artifactRef": "artifacts/production-timeline/active.json",
       "createdAt": "2026-07-13T08:44:26.851Z",
       "hash": "sha256:f638a56eaffd279b05c59762a3025bbf79949534abf4deb448b21639f9ef8e2d",
       "updatedAt": "2026-07-13T08:44:26.851Z",
       "version": 1
+    },
+    {
+      "active": true,
+      "artifactRef": "artifacts/production-timeline/active.json",
+      "createdAt": "2026-07-16T12:38:52.899Z",
+      "hash": "sha256:a117e69da8b3241a44a68614994e36d66d7d31144e34d105b8960c977366cc9e",
+      "updatedAt": "2026-07-16T12:38:52.899Z",
+      "version": 2
     }
   ]
 }

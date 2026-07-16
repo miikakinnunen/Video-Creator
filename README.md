@@ -20,6 +20,7 @@ The project is intentionally file-based and inspectable. Domain services own dur
 - Mark downstream stages stale when approved upstream content changes.
 - Generate and FFprobe-verify playable local Kokoro narration, while preserving explicit mock/legacy recovery states.
 - Align phrase/word timing, format shared rich/SRT/VTT captions, and reconcile them into a versioned canonical production timeline.
+- Author a frozen `video-render-package.v1` HyperFrames candidate from a canonical project handoff request through the repo-versioned [`video-render-package`](.codex/skills/video-render-package/SKILL.md) Codex skill.
 - Define and test a renderer boundary that consumes the current canonical production timeline, validates assets and local tools, and reports timeline identity, coverage, duration, warnings, and stale-input diagnostics.
 - Expose render/preflight/output API and frontend contracts, returning an explicit unavailable state when the production renderer is not wired.
 - Run a local operator shell with project browsing, stage tabs, artifact import/editing, approvals, narration controls, render controls, output discovery, and recovery displays.
@@ -42,9 +43,10 @@ The stage names describe the intended product workflow, not a claim that every p
 
 - `kokoro-local` generates verified playable WAVs; `mock-tts` and legacy `local-tts` metadata remain non-renderable by design.
 - The narration workflow produces aligned phrase/word timing, formatted cues, exports, and one canonical production timeline.
+- The `video-render-package` skill exists in `.codex/skills/` and is invoked from Codex with a project-local handoff request; the application does not launch the skill automatically.
 - The renderer domain service and shell routes exist, but production renderer dependencies are not wired into `src/backend/start.ts`.
 - Opening the Render tab therefore reports `renderer-unavailable`; it does not currently invoke HyperFrames.
-- Storyboard visual descriptions are editorial instructions until a later creative step materializes them as renderable assets and composition files.
+- Structured visual requirements are materialized before package authoring; the skill turns their registered assets and composition declarations into reviewed HyperFrames composition bytes.
 
 ## Intended Workflow After Sources
 
@@ -62,10 +64,12 @@ The intended production flow extends that workflow as follows:
 
 1. Generate verified local Kokoro narration from the approved script.
 2. Generate aligned phrase/word timing, shared caption exports, and the canonical timeline linking the approved script, audio, captions, and storyboard scenes.
-3. Create a canonical render-package handoff request. Until the separately owned `video-render-package` skill exists, use the documented manual/fixture boundary to produce a frozen HyperFrames package from current timeline and materialization identities.
-4. Import, validate, preview, and approve that package in the app.
-5. Click **Start render** in the frontend. The backend runs preflight and executes the exact approved package through HyperFrames and FFmpeg without asking AI to redesign it.
-6. Preserve render progress, logs, failures, and previous successful outputs, then validate the resulting MP4 before presenting it as a review or publish candidate.
+3. Create a canonical `render-package` handoff request whose primary output is `render-package/manifest.json` with schema `video-render-package.v1`.
+4. Invoke Codex with the repo-versioned `video-render-package` skill and the project-local `request.json`. The skill reads only the declared inputs, authors and validates a frozen HyperFrames candidate, and writes the declared manifest and optional report.
+5. Import the declared outputs through the handoff service. The application revalidates current member bytes and upstream identities, activates the immutable package version, and publishes canonical task status/result artifacts.
+6. Review previews and warnings, then explicitly approve the exact active package version and hash.
+7. Click **Start render** in the frontend. The backend runs preflight and executes the exact approved package through HyperFrames and FFmpeg without asking AI to redesign it.
+8. Preserve render progress, logs, failures, and previous successful outputs, then validate the resulting MP4 before presenting it as a review or publish candidate.
 
 The ownership boundary is intentional:
 
@@ -83,9 +87,9 @@ Frontend/backend
 
 Codex skills make creative decisions such as layouts, diagrams, motion, media selection, and HyperFrames composition authoring. The application owns portable project state, approval hashes, stale-input detection, tool checks, deterministic execution, retry/recovery, and output registration. Clicking **Start render** should never trigger an unreviewed AI redesign.
 
-The handoff layer has task kinds for `research-brief`, `script`, `storyboard`, and `source-claims-map`, but the artifact service ultimately expects one complete JSON bundle containing all four logical artifacts together. The local shell currently validates/imports that bundle; it does not yet provide a fully automated in-app "run Codex/Claude now" flow.
+The handoff layer has task kinds for `research-brief`, `script`, `storyboard`, `source-claims-map`, and `render-package`. Editorial import still expects one complete JSON bundle containing the first four logical artifacts together. Render-package handoff is specialized: its manifest owns the complete multi-file package inventory. The local shell does not yet provide a fully automated in-app "run Codex/Claude now" flow.
 
-The existing `video-script` skill already supplies the editorial generation instructions. A formal app handoff would remove manual JSON copy/paste and add declared inputs/outputs, task status, validation, rerun guidance, and provenance, but it would still not invoke Codex automatically. That integration is useful for repeatability and automation, but it is not required to prove the first end-to-end video pipeline.
+The existing `video-script` skill supplies the editorial generation instructions. The `video-render-package` skill starts after storyboard approval, narration/caption/timeline reconciliation, and visual materialization; it does not recreate editorial artifacts. Render-package requests already provide declared inputs/outputs, validation, rerun guidance, and provenance, but Codex invocation remains external to the application.
 
 The imported bundle is persisted as:
 
@@ -361,7 +365,25 @@ render-package/
 
 `manifest.json` should bind the package to exact approved input hashes and declare its entrypoint, dimensions, frame rate, duration, audio tracks, caption source, local asset members, rights/attribution records, validation results, and generator/skill version. The package receives its own approval and becomes stale when relevant storyboard, narration, timing, or asset inputs change.
 
-The separately planned repo-versioned project skill is named `video-render-package`. It should use the existing HyperFrames and media skills to create and validate the frozen package. It may run lint, snapshot, and sample-render checks while authoring, but it must not silently edit approved editorial inputs or promote the operator-facing final output. Until it exists, follow [the render-package contract and manual/fixture recovery guide](docs/render-package.md).
+The repo-versioned [`video-render-package`](.codex/skills/video-render-package/SKILL.md) skill owns package authoring. Invoke it from Codex with the canonical project-local request, for example:
+
+```text
+Use $video-render-package with
+Projects/<project>/agent-handoff/tasks/<task-id>/request.json
+```
+
+The skill follows this boundary:
+
+1. Validate the request and read its exact declared upstream artifacts.
+2. Bind the current storyboard approval, production timeline, narration, captions, visual-materialization ledger, and asset-registry identities.
+3. Use the installed HyperFrames and media skills to author the creative composition without replacing approved narration or editorial inputs.
+4. Stage and validate the candidate with HyperFrames lint, runtime validation, layout inspection, motion proof when needed, and representative snapshots.
+5. Seal every render-relevant local file into `manifest.json` with byte size/content hashes and a canonical semantic package hash.
+6. Return only the request-declared candidate outputs. The application owns import, status/result publication, activation, approval, final rendering, and output promotion.
+
+An unchanged rerun is idempotent; a meaningful creative change becomes a clear successor version. Missing or stale upstream inputs, unresolved visual requirements that cannot be materialized, remote-only media, or failed package validation preserve the previous candidate and return exact recovery evidence. See [the render-package contract and recovery guide](docs/render-package.md) for the consumer lifecycle.
+
+The skill may run a short sample render as authoring evidence, but it does not promote an operator-facing final video. Production **Start render** remains a deterministic application action against the separately approved package.
 
 Once an approved package exists, the frontend **Start render** action should:
 
@@ -374,11 +396,10 @@ Once an approved package exists, the frontend **Start render** action should:
 
 ## Production Pipeline Status And Work Remaining
 
-The detailed investigation and implementation handoff is recorded in [`planning/issues/2026-07-10-production-video-pipeline-issues.md`](planning/issues/2026-07-10-production-video-pipeline-issues.md). `production-narration-timeline` is complete: real Kokoro narration, aligned captions, the canonical timeline, operator feedback, and renderer timeline consumption are now implemented. The remaining recommended change order is:
+The detailed investigation and implementation handoff is recorded in [`planning/issues/2026-07-10-production-video-pipeline-issues.md`](planning/issues/2026-07-10-production-video-pipeline-issues.md). `production-narration-timeline`, `structured-visual-asset-materialization`, `render-package-handoff-lifecycle`, and the repo-versioned `video-render-package` producer skill are complete. The remaining recommended change order is:
 
-1. `video-render-package` (Issue 8) — the separately owned repo-versioned producer skill and evals for the implemented package contract.
-2. `complete-local-render-runtime` — production adapters, durable attempts, HyperFrames execution, and validated outputs.
-3. `surface-production-workflow-and-quality` — operator request/import/preview/approval surfaces and publish-candidate quality gates.
+1. `complete-local-render-runtime` — production adapters, durable attempts, HyperFrames execution, and validated outputs.
+2. `surface-production-workflow-and-quality` — operator request/import/preview/approval surfaces and publish-candidate quality gates.
 
 The editorial `video-script` handoff integration is intentionally optional/deferred because the current manual skill invocation and JSON import already work. It becomes valuable when repeated projects need stable request files, automatic result discovery/import, provenance, and rerun recovery.
 
@@ -517,6 +538,8 @@ src/
   sources/         Source discovery/capture state
   timeline/        Canonical production clock, allocation, validation, and persistence
   workspace/       Project workspace and manifest service
+.codex/skills/
+  video-render-package/  Codex producer for frozen HyperFrames render packages
 ```
 
 ## Important Boundaries
@@ -525,7 +548,7 @@ src/
 - The asset registry records rights metadata and warnings, but it does not make copyright or fair-use decisions.
 - `kokoro-local` is the production narration provider; `mock-tts` is development-only and `local-tts` exists only to diagnose legacy metadata.
 - The intended final render is initiated through the frontend and executed locally by the backend, while Codex skills author the creative render package beforehand.
-- The application now validates, versions, imports, approves, and deterministically executes the render-package contract through injected boundaries. The future `video-render-package` skill owns authoring; `complete-local-render-runtime` owns production startup; and the Render tab remains honestly unavailable until that wiring exists.
+- The application validates, versions, imports, approves, and deterministically executes the render-package contract through injected boundaries. The repo-versioned `video-render-package` skill owns authoring; `complete-local-render-runtime` owns production startup; and the Render tab remains honestly unavailable until that wiring exists.
 - Publishing is not implemented: no YouTube upload, thumbnails, scheduling, analytics, or public distribution.
 - There is no full video editor or advanced timeline editing UI.
 

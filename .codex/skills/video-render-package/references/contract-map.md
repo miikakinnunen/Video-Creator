@@ -1,0 +1,154 @@
+# Video Render Package Contract Map
+
+## Contents
+
+1. Ownership boundary
+2. Request contract
+3. Required input capabilities
+4. Manifest contract
+5. Member and identity rules
+6. Public validation boundary
+
+## 1. Ownership boundary
+
+The producer writes only request-declared candidate outputs. Video Creator's handoff/package services own import validation, immutable activation, status/result publication, approval metadata, readiness, execution input, and render attempts.
+
+Normative repository sources:
+
+- `src/agent-handoff/index.ts`
+- `src/render-package/index.ts`
+- `src/render-package/render-package-manifest.ts`
+- `src/render-package/render-package-hashing.ts`
+- `src/entrypoint/render-package-command.ts`
+- `src/visual-materialization/index.ts`
+- `src/entrypoint/visual-materialization-command.ts`
+- `openspec/specs/agent-skill-handoff/spec.md`
+- `openspec/specs/render-package-lifecycle/spec.md`
+
+Read those public files when a field or schema changes. Private persistence paths are outside the producer contract.
+
+## 2. Request contract
+
+Consume `AgentHandoffRequest` schema version 1:
+
+| Field | Producer use |
+|---|---|
+| `taskId` | Stable run/rerun identity; include in report. |
+| `taskKind` | Require `render-package`. |
+| `targetSkill` | Require `codex` for this skill. |
+| `expectedInputs[]` | Read each exact `inputId`, `artifactId`, `path`, and `type`. |
+| `expectedOutputs[]` | Write the exact declared paths only. |
+| `projectArtifacts[]` | Cross-check declared inputs against workspace artifact IDs. |
+| `instructions` | Apply operator-specific design and recovery constraints. |
+| `statusRef` | Application-owned; do not edit. |
+
+The primary output declaration is fixed:
+
+```json
+{
+  "outputId": "render-package-manifest",
+  "type": "structured-json",
+  "path": "render-package/manifest.json",
+  "schemaId": "video-render-package.v1"
+}
+```
+
+The request may declare one Markdown companion, conventionally `render-package/report.md`. It cannot declare an opaque directory or another structured output.
+
+## 3. Required input capabilities
+
+Resolve these from `expectedInputs` and workspace artifact metadata rather than assuming filenames:
+
+| Capability | Evidence needed |
+|---|---|
+| Project | Project ID and project-local root from `project.json`. |
+| Editorial | Active storyboard plus current approval ID, approval time, artifact version, and hash. |
+| Timeline | Current production-timeline version/hash and positive `durationMs`; this is the sole clock. |
+| Narration | Current narration version/hash and every verified audio file used. |
+| Captions | Current rich timing plus declared SRT/VTT exports and their version/hash. |
+| Visual materialization | Current ledger version/hash; one fulfilled entry per storyboard requirement after any authorized resolution branch. |
+| Asset registry | Current registry version/hash, frozen paths/content hashes, usage, attribution, approval, and rights warnings. |
+| Optional direction | Operator brief, brand/style constraints, dimensions, or other request-declared context. |
+
+The package copies render inputs into its own root but binds the current upstream artifact identities from workspace metadata. Authorized `record-composition` or `resolve-candidate` operations change visual-materialization and possibly asset-registry identities; re-read both after the operation. Never derive an identity by hashing an arbitrary prose file when the application supplies a version/hash.
+
+## 4. Manifest contract
+
+`RenderPackageManifest` contains:
+
+| Field | Rule |
+|---|---|
+| `schemaId` / `schemaVersion` | Exactly `video-render-package.v1` / `1`. |
+| `projectId` | Match `project.json` and the request project. |
+| `packageId` | Stable logical package ID across idempotent reruns and successors. |
+| `packageVersion` | Positive integer; helper retains identical versions and increments meaningful successors. |
+| `packageHash` | Canonical semantic SHA-256 from the public hasher. |
+| `packageRoot` | Normalized project-relative package root, normally `render-package`. |
+| `generator` | `{ "skillId": "video-render-package", "skillVersion": "1.0.0" }`. |
+| `upstream` | Exact six-capability identity snapshot below. |
+| `renderSettings` | Entrypoint, width, height, FPS, duration, background, audio mix policy. |
+| `audioTracks` | Ordered from zero; finite `gainDb`; paths are members. |
+| `captions` | Ordered from zero; `srt` or `vtt`; paths are members. |
+| `compositionFiles` | Non-empty list containing entrypoint and all authored sources. |
+| `generatedVisuals` | Materialization declaration IDs/hashes and optional member paths. |
+| `frozenMedia` | Registered asset IDs and package-local member paths. |
+| `previews` | Snapshot/video/contact-sheet evidence and optional timeline milliseconds. |
+| `attributionRefs` | Package-local attribution/ledger member paths. |
+| `warnings` | Non-blocking authoring/rights/attribution evidence. |
+| `validation` | Producer result; use `valid` only after all producer gates pass. |
+| `members` | Exhaustive inventory of every package file except `manifest.json`. |
+| `createdAt` / `updatedAt` | ISO timestamps; excluded from semantic hash. |
+
+The exact upstream object is:
+
+```json
+{
+  "storyboardApproval": {
+    "approvalId": "...",
+    "approvedAt": "...",
+    "artifactId": "...",
+    "artifactVersion": 1,
+    "artifactHash": "sha256:..."
+  },
+  "productionTimeline": {
+    "artifactId": "...",
+    "artifactVersion": 1,
+    "artifactHash": "sha256:...",
+    "durationMs": 1000
+  },
+  "narration": { "artifactId": "...", "artifactVersion": 1, "artifactHash": "sha256:..." },
+  "captions": { "artifactId": "...", "artifactVersion": 1, "artifactHash": "sha256:..." },
+  "visualMaterialization": { "artifactId": "...", "artifactVersion": 1, "artifactHash": "sha256:..." },
+  "assetRegistry": { "artifactId": "...", "artifactVersion": 1, "artifactHash": "sha256:..." }
+}
+```
+
+## 5. Member and identity rules
+
+Allowed member roles are:
+
+- `composition-entrypoint`
+- `composition-source`
+- `audio`
+- `captions`
+- `frozen-media`
+- `generated-visual`
+- `preview`
+- `attribution`
+- `report`
+
+Every member has a normalized project-relative `path`, role, media type, non-negative byte size, and `sha256:<64 lowercase hex>` content hash. The manifest is not a self-hashed member.
+
+All referenced entrypoints, tracks, composition files, generated visual paths, frozen media, previews, attribution files, and the report must be members. Array order remains semantic except the member inventory, which the canonical hash sorts. Remote render inputs, absolute paths, traversal, symlinks, undeclared files, duplicate paths, and changed bytes invalidate the candidate.
+
+`packageHash` excludes `packageVersion`, `packageHash`, `createdAt`, and `updatedAt`. It includes creative order, upstream identities, settings, warnings, validation evidence, and member identities.
+
+## 6. Public validation boundary
+
+Use root-public functions:
+
+- `validateRenderPackageManifest(value)` for structure and cross-field invariants.
+- `hashRenderPackageManifest(manifest)` for canonical semantic identity.
+- The request's later handoff import for current byte containment, reference closure, upstream currency, activation, and result publication.
+
+The helper at `scripts/finalize-manifest.ts` uses the first two functions and performs producer-side inventory checks. Its success is necessary evidence, not a substitute for application import.
