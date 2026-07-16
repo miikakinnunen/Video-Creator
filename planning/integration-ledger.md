@@ -21,11 +21,13 @@ local integration closure ledgers to relevant records here.
 | PIL-11 | Closed | Render-package lifecycle must consume canonical timeline and visual-materialization identities | `render-package-handoff-lifecycle` | archive |
 | PIL-12 | Closed | Structured visual state must remain coherent across editorial, asset, workspace, and renderer boundaries | Issue 6 completion and later render-package inputs | archive |
 | PIL-13 | Closed | Canonical video-script output must emit structured scene visual requirements | Newly authored editorial bundles after the storyboard schema advances | archive |
-| PIL-14 | Closed | Repo-versioned producer skill must author the canonical render-package contract | `video-render-package` skill from Issue 8 in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | archive |
+| PIL-14 | Open | Repo-versioned producer skill must author the canonical render-package contract | `surface-production-workflow-and-quality` quality-review package extension | active |
 | PIL-15 | Closed | Production render-package and renderer adapters must be wired into local startup | `complete-local-render-runtime` | archive |
 | PIL-16 | Closed | Operator render-package request, import, preview, and approval reachability needs a confirmed owner | Ownership split recorded in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | archive |
-| PIL-17 | Deferred | Operator render-package lifecycle remains intentionally outside the local runtime change | `surface-production-workflow-and-quality` from Issue 14 in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | active |
-| PIL-18 | Deferred | Technical render output must not be represented as a publish candidate before quality gates exist | `surface-production-workflow-and-quality` from Issue 14 in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | active |
+| PIL-17 | Open | Operator render-package lifecycle must be reachable through the local shell | `surface-production-workflow-and-quality` from Issue 14 in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | active |
+| PIL-18 | Open | Technical renders need explicit review-candidate and publish-candidate quality gates | `surface-production-workflow-and-quality` from Issue 14 in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | active |
+| PIL-19 | Open | Quality analyzers must have actionable local-tool capability checks and setup documentation | Fresh local environments assessing technical renders | active |
+| PIL-20 | Open | Representative sample must exercise the public production workflow reproducibly | Issue 14 acceptance through `surface-production-workflow-and-quality` | active |
 
 ## PIL-6: Agent handoff local-shell workflow remains intentionally unwired
 
@@ -38,31 +40,69 @@ Required closure:
 Verification:
 - `npm test -- tests/12_surface-artifact-review-shell/active-artifact-route.test.ts` verifies the current manual workflow returns `handoffs: []` without a transport failure or false pending state.
 
-## PIL-17: Operator render-package lifecycle remains intentionally outside the local runtime change
+## PIL-14: Repo-versioned producer skill must author the canonical render-package contract
 
-Status: Deferred
+Status: Open
+Introduced by: render-package-handoff-lifecycle dependency-surface audit; reopened by surface-production-workflow-and-quality dependency audit
+Needed by: `surface-production-workflow-and-quality` quality-review package extension
+Required closure:
+- Extend the canonical package/public read contract with deterministic caption placement regions, representative review timestamps, scene/visual-requirement roles, expected evidence members, and attribution identities required by quality assessment.
+- Update the repo-versioned `video-render-package` producer references, finalizer, and eval fixtures to emit the extension without editing approved upstream artifacts or promoting final output.
+- Preserve legacy package technical-render compatibility with explicit quality-regeneration guidance, deterministic finalization, byte-identical reruns, meaningful successor versioning, member closure, and previous-valid preservation.
+Verification:
+- `surface-production-workflow-and-quality` Tasks 1.3–1.4, 5.2, 7.1–7.3, and 7.5: package/producer contract tests, finalizer/eval fixtures, representative lifecycle/sample evidence, strict validation, and final dependency/public-surface audit.
+- Prior Issue 8 closure evidence: `.codex/skills/video-render-package/SKILL.md`, progressive contract/recovery/evaluation references, four producer eval cases, and `scripts/finalize-manifest.ts` implemented the original stable contract.
+- Prior `tests/16_video-render-package-skill/finalize-manifest.test.ts` evidence passed initial creation, public-schema validity, byte-for-byte idempotency, meaningful successor versioning, undeclared-content rejection, and previous-valid preservation; skill validation, build, and the focused 31-test package/finalizer gate also passed.
+
+## PIL-17: Operator render-package lifecycle must be reachable through the local shell
+
+Status: Open
 Introduced by: complete-local-render-runtime dependency-surface audit
 Needed by: `surface-production-workflow-and-quality` from Issue 14 in `planning/issues/2026-07-10-production-video-pipeline-issues.md`
 Required closure:
-- Keep package request creation, result discovery/import and rerun recovery, package preview, and explicit package approval absent or explicitly unavailable in the operator shell during `complete-local-render-runtime`.
-- Preserve and document the existing scriptable handoff/package operations as the supported interim surface.
-- During apply, verify the graceful operator boundary and convert this planned deferral to `Deferred` if Issue 14 remains separately owned.
+- Construct and inject the render-package handoff workflow in default local startup and expose package request creation, external-skill invocation guidance, result discovery/import, rerun recovery, manifest-owned preview, and exact package approval through typed backend and frontend surfaces.
+- Delegate validation, activation, readiness, and approval to the existing handoff, package, and approval services without launching an AI agent or duplicating their invariants in routes or React.
+- Preserve the existing scriptable handoff/package operations and prove partial failures do not discard a prior active package or other readable render state.
 Verification:
-- Task 6.4 and the apply integration audit must prove the Render tab does not imply these operator actions are available while command-level request/import/readiness/approval operations remain reachable.
+- `surface-production-workflow-and-quality` Tasks 5.1–5.6, 6.1–6.2, 6.5, and 7.5: startup/facade/route integration, frontend workflow tests, command reachability, focused/full gates, and final public-surface audit.
 - `complete-local-render-runtime` Task 6.4 evidence: the Section 6 gate passed 5 files / 43 tests with a clean TypeScript build and diff check. Render/Outputs contain no request, import/rerun, preview, or explicit package-approval controls, while scriptable package and exact-package start commands remain reachable. Task 7.3 retains the final dependency/public-surface audit before this record can become `Deferred` to the named Issue 14 owner.
 - `complete-local-render-runtime` Task 7.3 deferral evidence: the 10-file / 42-test public-entrypoint/startup/route/UI audit passed. README and `docs/render-package.md` document the interim scriptable package boundary and assign operator request/import/rerun, preview, and explicit package approval to Issue 14 / `surface-production-workflow-and-quality`. Graceful absence and named ownership are verified; PIL-17 is Deferred.
 
-## PIL-18: Technical render output must not be represented as a publish candidate before quality gates exist
+## PIL-18: Technical renders need explicit review-candidate and publish-candidate quality gates
 
-Status: Deferred
+Status: Open
 Introduced by: complete-local-render-runtime dependency-surface and scope audit
 Needed by: `surface-production-workflow-and-quality` from Issue 14 in `planning/issues/2026-07-10-production-video-pipeline-issues.md`
 Required closure:
-- Label outputs from this change as technical or successful renders without claiming publish-candidate quality.
-- Keep representative-frame review, black/frozen-frame checks, caption safe-area/reading-speed checks, loudness/peak policy, attribution report, and publish-candidate thresholds outside this runtime change.
-- During apply, verify honest labeling and convert this planned deferral to `Deferred` while Issue 14 remains the named quality owner.
+- Add immutable, exact-input-bound quality reports with black/frozen-frame, caption coverage/safe-area/reading-speed, loudness/peak, resolution/FPS, traceability, attribution, representative-frame, policy, and tool-version evidence.
+- Preserve technical outputs after failed assessment, create `review-candidate` only after current automated gates pass, and create `publish-candidate` only after an exact-hash-bound human checklist and warning disposition.
+- Surface current/stale classification and full recovery evidence through scriptable, backend, and frontend boundaries without making a legal judgment about rights-sensitive media.
 Verification:
-- Task 5.4 optional smoke, Task 6.4 UI boundary tests, and Task 7.1 documentation must distinguish minimum audio/video/duration integrity from future publish-candidate quality gates.
+- `surface-production-workflow-and-quality` Tasks 1.1–4.5, 5.4–5.6, 6.3–6.5, and 7.3–7.5: deterministic domain/adapter tests, durable report and decision restart tests, route/UI evidence, representative sample, documentation, and final integration audit.
 - `complete-local-render-runtime` Task 6.4 UI evidence: the Section 6 gate passed 5 files / 43 tests with a clean TypeScript build and diff check. Successful media is labeled `Successful technical renders`; failed retry history preserves the previous success; no publish-candidate wording or quality controls are exposed. Task 7.1 documentation and Task 7.3's final audit remain before deferral.
 - `complete-local-render-runtime` Task 7.1 documentation evidence: the README-linked local runtime guide calls the video/audio/duration smoke technical integrity only and explicitly leaves representative review, caption safe-area/readability, loudness, attribution, perceptual checks, and publish-candidate thresholds to Issue 14 / `surface-production-workflow-and-quality`. Task 7.3 retains the final audit before deferral.
 - `complete-local-render-runtime` Task 7.3 deferral evidence: the 10-file / 42-test public/startup/route/UI audit passed after the full 612-test gate. UI and docs consistently label outputs and smoke evidence as technical renders, expose no publish-candidate quality controls, and name Issue 14 / `surface-production-workflow-and-quality` as owner. PIL-18 is Deferred.
+
+## PIL-19: Quality analyzers must have actionable local-tool capability checks and setup documentation
+
+Status: Open
+Introduced by: surface-production-workflow-and-quality external dependency and configuration audit
+Needed by: Fresh local environments assessing technical renders
+Required closure:
+- Reuse the supported local FFmpeg and FFprobe process boundaries and detect the exact probe, blackdetect, freezedetect, EBU R128/loudness, and frame-extraction capabilities required by the v1 quality policy.
+- Return typed actionable first-use/setup/compatibility guidance for missing binaries, filters, unsupported output, timeouts, or parse failures without silent fallback or raw process errors.
+- Document clean-machine prerequisites, supported tool metadata, policy thresholds, and the opt-in representative sample command in a README-linked guide; no new credential, environment variable, provider, or hosted service is introduced.
+Verification:
+- `surface-production-workflow-and-quality` Tasks 3.1–3.6, 5.3–5.5, 7.3–7.5: adapter/parser tests, default-startup construction, route error mapping, clean-machine documentation inspection, opt-in sample, and final external-config audit.
+
+## PIL-20: Representative sample must exercise the public production workflow reproducibly
+
+Status: Open
+Introduced by: surface-production-workflow-and-quality dependency-surface and acceptance audit
+Needed by: Issue 14 acceptance through `surface-production-workflow-and-quality`
+Required closure:
+- Pin a 20–30 second Path of Exile sample profile with 2–3 required scene roles, exact current upstream/package/member/asset identities, traceable attribution, and explicit representative-frame timestamps/baseline lineage.
+- Expose the sample through a root command and the local frontend using the same handoff, package, approval, renderer, quality, and review boundaries as ordinary projects rather than a parallel demo renderer.
+- Keep real media generation opt-in, persist generated evidence as project artifacts, and fail with typed prerequisite/drift guidance when tools, inputs, assets, or baselines are missing or changed.
+Verification:
+- `surface-production-workflow-and-quality` Tasks 5.6, 6.5, and 7.1–7.5: public-boundary lifecycle tests, frontend smoke, deterministic sample-contract gate, opt-in real render/assessment, documentation, and final dependency/public-surface audit.
