@@ -1,0 +1,126 @@
+## MODIFIED Requirements
+
+### Requirement: Render attempts execute the frozen approved package
+
+The system SHALL enqueue local rendering from the current approved render package's exact project-local HyperFrames entrypoint and settings, record the package identity durably on the attempt, execute it asynchronously without changing package members, and prevent overlapping active attempts for one project.
+
+#### Scenario: Enqueue render from approved package
+
+- **WHEN** preflight succeeds for a current approved render package and the project has no non-terminal attempt
+- **THEN** the renderer durably creates a queued isolated attempt with package ID, version, hash, approval, settings, entrypoint, and member-validation metadata and returns before the complete render finishes
+
+#### Scenario: Worker executes exact package
+
+- **WHEN** the local render worker claims a queued attempt whose package remains current and approved
+- **THEN** it invokes the repository-pinned HyperFrames runtime against the package's exact entrypoint and settings without generating, copying, or rewriting composition, audio, caption, or media members
+
+#### Scenario: Retry without creative regeneration
+
+- **WHEN** a caller retries a terminal or interrupted render while the same package remains current and approved
+- **THEN** the renderer creates a separate attempt bound to the same package version and hash without generating or rewriting composition files
+
+#### Scenario: Package mutation before command aborts execution
+
+- **WHEN** package identity, approval, or member validation changes between enqueue and command invocation
+- **THEN** the renderer fails the attempt before executing HyperFrames, records a blocking stale-package issue, and preserves prior attempts and successful outputs
+
+#### Scenario: Concurrent start preserves active attempt
+
+- **WHEN** a caller starts a render while the project already has a queued, preparing, rendering, inspecting, or promoting attempt
+- **THEN** the renderer returns the existing active-attempt state and does not launch a second encoder
+
+### Requirement: Local renders use temporary outputs before promotion
+
+The system SHALL render locally through the repository-pinned HyperFrames runtime into a temporary attempt output and SHALL promote it only after FFprobe-backed integrity checks prove a nonempty readable file with required video and audio streams and duration within tolerance of the approved package and canonical timeline.
+
+#### Scenario: Successful render promotes final artifacts
+
+- **WHEN** HyperFrames completes successfully and inspection confirms a video stream, an audio stream, and expected duration within configured tolerance
+- **THEN** the system records measured stream and duration evidence, promotes the video to a successful render output, registers the video artifact, registers current `.srt` and `.vtt` subtitle artifacts, and marks the attempt succeeded
+
+#### Scenario: Silent output fails integrity
+
+- **WHEN** the temporary output is readable and contains video but no audio stream
+- **THEN** inspection returns a blocking output-integrity issue, the attempt fails, and the output is not promoted
+
+#### Scenario: Duration drift fails integrity
+
+- **WHEN** the measured output duration differs from the approved package or canonical timeline beyond configured tolerance
+- **THEN** inspection records expected and actual duration evidence, the attempt fails, and the output is not promoted
+
+#### Scenario: Failed render preserves logs and previous success
+
+- **WHEN** HyperFrames execution fails or the temporary video fails stream, readability, or duration integrity checks
+- **THEN** the system preserves attempt logs, temporary-output diagnostics, and failure metadata, leaves the previous successful render discoverable, and does not overwrite the previous successful video artifact
+
+#### Scenario: Retry creates separate attempt
+
+- **WHEN** a caller starts a new render after a prior success or failure
+- **THEN** the system creates a distinct render attempt with its own temporary output path, logs, status, and attempt metadata
+
+### Requirement: Render status and logs are queryable
+
+The system SHALL persist render status, package evidence, issues, warnings, output references, and chronological logs under the project and expose them through a stable scriptable interface across request and backend process lifetimes.
+
+#### Scenario: Read render status during or after attempt
+
+- **WHEN** a caller reads render status for a project with a current render attempt
+- **THEN** the system returns attempt ID, queued or execution stage, started timestamp when known, completed timestamp when known, blocking issues, warnings, and successful output references when available
+
+#### Scenario: Read render logs after failure
+
+- **WHEN** a caller reads logs for a failed render attempt
+- **THEN** the system returns preserved preparation, HyperFrames, inspection, and promotion log entries in chronological order without requiring the caller to inspect project file paths directly
+
+#### Scenario: Restart preserves terminal attempt evidence
+
+- **WHEN** the backend restarts after an attempt succeeded or failed
+- **THEN** status and log reads return the same terminal attempt, package identity, issues, warnings, logs, and output references from durable project state
+
+#### Scenario: Restart reconciles interrupted attempt
+
+- **WHEN** the backend starts with a queued or executing attempt that has no live local runtime owner
+- **THEN** it durably marks the attempt failed at its last known stage, preserves existing logs and temporary evidence, and returns exact-package retry guidance without promoting uncertain output
+
+#### Scenario: Report missing render state
+
+- **WHEN** a caller reads render status for a project with no render attempts
+- **THEN** the system returns an explicit no-render-attempt state rather than failing with an unstructured error
+
+### Requirement: Previous successful outputs remain discoverable
+
+The system SHALL discover registered successful render outputs and subtitle artifacts across retries and backend restarts without exposing internal file layout.
+
+#### Scenario: Discover current successful output
+
+- **WHEN** a project has a successful render output registered in the manifest
+- **THEN** the system returns the current video artifact, subtitle artifact references, render timestamp, source storyboard metadata, package identity, and output status
+
+#### Scenario: Discover previous successful output after failed retry
+
+- **WHEN** a render retry fails after an earlier successful render
+- **THEN** the system still returns the earlier successful video and subtitle artifacts as discoverable outputs while also reporting the failed attempt status
+
+#### Scenario: Discover successful output after restart
+
+- **WHEN** the backend restarts after a successful output was promoted and registered
+- **THEN** output discovery reconstructs the successful output from durable project and workspace state rather than an in-memory cache
+
+#### Scenario: Report no outputs yet
+
+- **WHEN** a project has no successful render outputs
+- **THEN** the system returns an empty output list with a no-outputs-yet status that the frontend can display
+
+### Requirement: Renderer operations are scriptable
+
+The system SHALL expose a minimal scriptable entrypoint for package-bound timeline validation, render preflight, durable asynchronous render start, render status reads, log reads, output discovery, and interrupted-attempt reconciliation.
+
+#### Scenario: Use renderer entrypoint in automated tests
+
+- **WHEN** automated tests call the renderer entrypoint with injected repository, scheduler, process, inspection, and promotion boundaries
+- **THEN** they can exercise package and approval gating, bound-timeline validation, package-member issue classification, rights warning propagation, frozen-entrypoint execution, durable state transitions, restart recovery, output integrity, log preservation, previous-success preservation, and output registration without a browser UI or real encoder
+
+#### Scenario: Entrypoint hides render file layout
+
+- **WHEN** callers use the renderer entrypoint
+- **THEN** callers receive structured package validation, preflight, attempt, status, log, recovery, and output discovery results without needing to know project-local render or package persistence filenames

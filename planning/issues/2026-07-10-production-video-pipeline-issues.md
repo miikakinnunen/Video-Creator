@@ -2,7 +2,7 @@
 
 This handoff captures the gaps found while exercising the Path of Exile 2 project through the local React/Fastify shell, inspecting its persisted artifacts, tracing narration and renderer code, and comparing the implementation with the project PRD and archived OpenSpec slices.
 
-The application can now capture sources, import and approve a schema-3 research/script/storyboard bundle with structured visual requirements, generate FFprobe-verified Kokoro WAV narration, derive aligned phrase/word timing and formatted captions, reconcile approved editorial and media inputs into one canonical production timeline, materialize every storyboard scene, and validate/import/approve/execute an immutable render-package contract through injected public boundaries. It still cannot produce a publish-candidate video through the normal product runtime: the package-authoring skill, production renderer dependency graph, operator package workflow, and publish-candidate quality gates remain separately owned work.
+The application can now capture sources, import and approve a schema-3 research/script/storyboard bundle with structured visual requirements, generate FFprobe-verified Kokoro WAV narration, derive aligned phrase/word timing and formatted captions, reconcile approved editorial and media inputs into one canonical production timeline, materialize every storyboard scene, author a frozen render-package candidate through the repo-versioned `video-render-package` Codex skill, and validate/import/approve/execute the immutable package contract through injected public boundaries. It still cannot produce a publish-candidate video through the normal product runtime: production renderer dependency construction, the operator package workflow, and publish-candidate quality gates remain separately owned work.
 
 The issues below are intentionally more detailed than a normal bug list. They preserve the evidence and proposed decisions from the original investigation, plus current resolution evidence where work has completed, so future proposal work does not need to reconstruct this history. For solved issues, the Description, Impact, Evidence, Decision needed, and Solution proposal sections describe the state at discovery; Resolution evidence describes the current implementation.
 
@@ -32,7 +32,7 @@ Issue 6 (completed by `structured-visual-asset-materialization`)
     ↓
 Issues 9–10 (completed by `render-package-handoff-lifecycle`)
     ↓
-Issue 8 (repo-versioned `video-render-package` skill via `skill-creator`)
+Issue 8 (completed repo-versioned `video-render-package` skill)
     ↓
 Issues 11–13
     ↓
@@ -40,22 +40,22 @@ Issue 14
     ↓
 Issue 7, optionally
 
-Issue 8 informed the render-package request and manifest design through a hand-authored deterministic package fixture. Issue 6's materialization and portable renderer-identity contracts and Issues 9–10's request, manifest, import, approval, staleness, and frozen-execution contracts are now stable. Phases inside an OpenSpec change manage implementation context; they do not make Issues 6, 8, 9, and 10 one reviewable or independently reversible unit.
+Issue 8 informed the render-package request and manifest design through a hand-authored deterministic package fixture and is now implemented against the stable Issue 6 and Issues 9–10 contracts. Phases inside an OpenSpec change manage implementation context; they do not make Issues 6, 8, 9, and 10 one reviewable or independently reversible unit.
 
 ### Confirmed ownership split after Issues 9–10
 
-- Issue 8 / `video-render-package` owns authoring a canonical package and producer eval fixtures.
+- Issue 8 / `video-render-package` now provides canonical package authoring, deterministic manifest finalization, and producer eval fixtures.
 - Issues 11–13 / `complete-local-render-runtime` own construction of package/approval/renderer adapters, local startup registration, tool setup, durable attempts, and execution reachability.
 - Issue 14 / `surface-production-workflow-and-quality` owns operator request creation, import/rerun recovery, preview, explicit package approval UI, and publish-candidate quality surfaces.
 
-Until these owners land, the root scriptable package and handoff commands remain the supported integration surface. The local shell must keep package/renderer absence explicit and actionable rather than implying the operator workflow is available.
+Until Issues 11–14 land, external invocation of the repo-versioned skill plus the root scriptable package/handoff commands remain the supported integration surface. The local shell must keep package/renderer absence explicit and actionable rather than implying the operator workflow is available.
 
 ## Existing capabilities that should be reused
 
 - The external `video-script` skill already creates the combined research/script/storyboard/source-claims artifact set. It should be integrated with the handoff contract, not recreated.
 - HyperFrames skills already cover composition structure, creative direction, animation, CLI use, media resolution, and audio workflows.
 - `hyperframes-media` documents a Kokoro local fallback and a TTS-to-Whisper caption workflow. The application now has its own stable Kokoro/alignment runtime and project artifact contracts, so narration does not depend on an agent skill being present at runtime.
-- The repository has renderer service contracts, canonical-timeline validation and planning, structured visual requirements, a versioned materialization ledger, safe frozen-media intake, routes, frontend tabs, and fake-driven tests. Remaining work centers on render-package ownership, production render adapters and persistence, and publish-candidate validation.
+- The repository has renderer service contracts, canonical-timeline validation and planning, structured visual requirements, a versioned materialization ledger, safe frozen-media intake, a repo-versioned render-package producer skill, routes, frontend tabs, and fake-driven tests. Remaining work centers on production render adapters and persistence, the operator package workflow, and publish-candidate validation.
 
 ## Issue 1: The Configured `local-tts` Provider Produces Metadata, Not Audio
 
@@ -348,9 +348,9 @@ Acceptance evidence:
 
 ## Issue 8: A Project-Specific Codex Skill for Authoring Render Packages Does Not Exist
 
-Status: Unsolved
+Status: Solved
 
-Candidate delivery: a repo-versioned `video-render-package` skill created through `skill-creator`, separate from the `render-package-handoff-lifecycle` OpenSpec change unless implementation exposes a missing product contract
+Resolved by: repo-versioned `.codex/skills/video-render-package` created through `skill-creator` and structured with `writing-great-skills`
 
 Dependencies: Issues 3, 5-6, 9-10
 
@@ -431,6 +431,19 @@ Acceptance evidence:
 - Running the skill from a canonical request creates a complete package in the declared paths.
 - Re-running with unchanged inputs is idempotent or produces a clearly versioned successor.
 - A future agent can understand every input/output and validation rule from the skill and schema without reading this session transcript.
+
+Resolution evidence:
+- `.codex/skills/video-render-package/SKILL.md` implements a model-invoked seven-step freeze workflow from canonical `request.json` through upstream identity checks, bounded unresolved-visual recovery, HyperFrames authoring/proof, manifest sealing, and request-declared output handoff. Every step has a checkable completion criterion.
+- Progressive references keep the public request/manifest/result ownership map, recovery/report behavior, and producer evaluation guidance separate from the core workflow. The skill delegates composition, animation, keyframe, media, and CLI mechanics to the installed HyperFrames/media skills instead of duplicating them.
+- `.codex/skills/video-render-package/scripts/finalize-manifest.ts` inventories current local bytes, rejects unsafe/missing/undeclared members, calls the root-public manifest validator and semantic hasher, preserves byte-identical reruns, and creates clear successor versions for meaningful changes.
+- The four universal producer cases live in `references/eval-cases.json`: typography-only, generated diagram, source screenshot, and mixed media. Path of Exile remains optional bounded test material rather than reusable skill logic.
+- `tests/16_video-render-package-skill/finalize-manifest.test.ts` proves initial creation, public schema validity, byte-for-byte idempotency, meaningful successor versioning, rejection of undeclared content, and preservation of the previous valid manifest after failure.
+- Skill validation, `npm run build`, and the focused 31-test request/manifest/hash/member/representative-lifecycle/finalizer gate passed during delivery. No missing or contradictory application contract required a new OpenSpec proposal.
+
+Carry forward:
+- The skill writes only request-declared candidate outputs. Canonical handoff status/result publication, package activation, approval, final rendering, and output promotion remain application-owned; Issues 11–14 must not move those responsibilities back into the skill.
+- Fresh-context creative runs over the four checked-in eval cases remain useful quality evaluation, but they do not block the implemented deterministic producer contract. A bounded Path of Exile run may be added once a canonical project request is created without treating its subject or visual language as a default.
+- Issues 11–13 still own production dependency construction and execution reachability. Issue 14 still owns operator request creation, import/rerun recovery, preview, explicit package approval, and publish-candidate quality surfaces.
 
 ## Issue 9: The Agent Handoff Contract Cannot Represent Render-Package Work
 

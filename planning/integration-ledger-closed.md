@@ -223,3 +223,17 @@ Verification:
 - Task 7.3 records the user-approved split: Issue 8/`video-render-package` owns authoring; Issues 11–13/`complete-local-render-runtime` own startup and execution adapters; Issue 14/`surface-production-workflow-and-quality` owns operator request/import/recovery, preview, package approval UI, and quality surfaces.
 - `npm test -- tests/08_local-frontend-backend-shell/server.test.ts tests/15_render-package-handoff-lifecycle/render-package-command.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-start.test.ts` passed 3 files / 15 tests. The scriptable package boundary remains reachable, and the local shell/service expose honest `renderer-unavailable`/`missing-render-package` states rather than implying operator reachability.
 - Task 8.2 final audit: the issue plan retains the named producer/runtime/operator split, while the 7-file / 41-test command/export/unavailable-path audit confirms scriptable reachability and honest operator-shell unavailability.
+
+## PIL-14: Repo-versioned producer skill must author the canonical render-package contract
+
+Status: Closed
+Introduced by: render-package-handoff-lifecycle dependency-surface audit
+Needed by: `video-render-package` skill from Issue 8 in `planning/issues/2026-07-10-production-video-pipeline-issues.md`
+Required closure:
+- Implement the repo-versioned skill against the stable `video-render-package.v1` request/manifest/member contract without editing approved upstream artifacts or promoting final render output.
+- Validate deterministic manifest finalization, byte-identical reruns, meaningful successor versioning, containment/member closure, and previous-valid preservation.
+- Keep package activation, approval, final rendering, and output promotion application-owned.
+Verification:
+- Issue 8 resolution evidence records `.codex/skills/video-render-package/SKILL.md`, progressive contract/recovery/evaluation references, four producer eval cases, and `scripts/finalize-manifest.ts` as the implemented repo-versioned producer.
+- `tests/16_video-render-package-skill/finalize-manifest.test.ts` passed initial creation, public-schema validity, byte-for-byte idempotency, meaningful successor versioning, undeclared-content rejection, and previous-valid preservation.
+- Skill validation, `npm run build`, and the focused 31-test request/manifest/hash/member/representative-lifecycle/finalizer gate passed during Issue 8 delivery.

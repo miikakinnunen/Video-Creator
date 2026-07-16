@@ -1,0 +1,150 @@
+<!-- PHASE-PLAN sections=7 tasks=32 -->
+### Phase Plan
+> Generated at proposal time. Confirm before starting apply.
+> Re-run propose to regenerate if tasks change significantly.
+
+Phase 1 — Durable attempt model (Sections 1–2 · heavy · 10 tasks)
+  · Section 1: Durable Attempt Contracts and Repository (5 tasks, heavy)
+  · Section 2: Asynchronous Renderer Lifecycle and Recovery (5 tasks, heavy)
+
+Phase 2 — Production package execution (Sections 3–4 · heavy · 10 tasks)
+  · Section 3: Production Render-Package and Upstream Adapters (5 tasks, heavy)
+  · Section 4: Local Tool Execution and Output Integrity (5 tasks, heavy)
+
+Phase 3 — Startup and operator reachability (Sections 5–7 · heavy · 12 tasks)
+  · Section 5: Runtime Composition Root and Backend Reachability (4 tasks, heavy)
+  · Section 6: Render and Outputs Operator State (4 tasks, medium)
+  · Section 7: Runtime Setup, Integration Proof, and Closure (4 tasks, medium)
+
+Boundary reasoning:
+- Phase 1 → Phase 2: Moderate cohesion; the repository-backed renderer lifecycle is a complete injectable contract before production package, tool, and media adapters are introduced.
+- Phase 2 → Phase 3: Moderate cohesion; fully tested production adapters form a stable handoff before default startup, HTTP/UI reachability, optional real smoke, and closure work consume them.
+
+Why not an even split:
+- Sections 1–2 and 3–4 each form strongly cohesive behavior families, while startup and operator integration must follow both; splitting by task count would separate contracts from their direct implementations or wire partially proven adapters.
+<!-- END-PHASE-PLAN -->
+
+<!-- INTEGRATION-CLOSURE-LEDGER -->
+### Integration Closure Ledger
+> Maintained by apply runs. Project ledger: `planning/integration-ledger.md`.
+> Track this change's runtime wiring, external dependencies, configuration
+> obligations, and links to project-level PIL records.
+
+#### ICL-1: Production package and renderer construction must reach default local startup
+
+Status: Open
+Project row: PIL-15
+Source: Issues 11–13, proposal runtime scope, and reopened render-package lifecycle deferral
+Needed by: —
+Required closure:
+- Construct all package, approval, upstream, attempt, scheduler, execution, inspection, promotion, registration, and renderer adapters through a production runtime factory.
+- Inject the resulting renderer from `createLocalShellServerDependencies` and prove default backend routes no longer return `renderer-unavailable`.
+- Preserve explicitly injected missing-renderer behavior for focused tests and alternate shells.
+Verification:
+- Tasks 3.1–5.3 startup/package adapter suites and disposable-workspace backend preflight/Start/status/log integration.
+
+#### ICL-2: Local render tools and configuration must fail actionably and be discoverable
+
+Status: Open
+Project row: PIL-15
+Source: External dependency and configuration audit
+Needed by: —
+Required closure:
+- Resolve the repository-installed HyperFrames CLI and detect its path/version without a silent global fallback.
+- Detect Chrome/browser support, FFmpeg, FFprobe, and disk capacity at preflight/first use with typed remediation.
+- Document clean-machine setup, configuration constants or overrides, opt-in smoke use, and recovery in README or a linked renderer-runtime guide.
+Verification:
+- Tasks 4.1–4.4 adapter tests, Task 5.4 opt-in smoke evidence when prerequisites exist, and Task 7.1 documentation inspection.
+
+#### ICL-3: Unconsumed render-package operator operations remain explicitly future-owned
+
+Status: Open
+Project row: PIL-17
+Source: Dependency-surface audit of render-package lifecycle and agent-handoff public operations
+Needed by: `surface-production-workflow-and-quality` from Issue 14
+Required closure:
+- Consume package readiness, current approval, and approved execution input in this runtime while leaving request creation, import/rerun recovery, preview, and explicit package approval UI outside it.
+- Keep the existing scriptable package/handoff entrypoints documented and reachable and keep missing operator UI explicit.
+- Convert PIL-17 and this record to `Deferred` during apply only after graceful absence and named ownership are verified.
+Verification:
+- Task 6.4 frontend boundary tests, existing package/handoff command tests, and Task 7.3 dependency/public-surface audit.
+
+#### ICL-4: Runtime integrity must not overstate publish-candidate quality
+
+Status: Open
+Project row: PIL-18
+Source: Issue 12 integrity acceptance, Issue 14 boundary, and dependency-surface scope audit
+Needed by: `surface-production-workflow-and-quality` from Issue 14
+Required closure:
+- Require video stream, audio stream, and duration integrity before promotion while labeling the result as a technical/successful render.
+- Keep perceptual checks, representative review frames, caption readability/safe-area policy, loudness limits, attribution report, and publish-candidate thresholds explicitly future-owned.
+- Convert PIL-18 and this record to `Deferred` during apply only after UI/documentation labeling and the optional smoke boundary are verified.
+Verification:
+- Tasks 4.4–4.5 integrity tests, Task 5.4 smoke boundary, Task 6.4 UI tests, and Task 7.1 documentation inspection.
+
+#### ICL-5: Durable renderer operations must remain reachable through public boundaries
+
+Status: Open
+Project row: none
+Source: Modified storyboard-renderer-output scriptability requirement and public-surface audit
+Needed by: —
+Required closure:
+- Root-export durable attempt contracts and expose asynchronous Start, status, logs, output discovery, and interrupted-attempt recovery through the established renderer command/service boundary.
+- Verify callers can exercise the state machine and repository without private persistence paths or a browser.
+Verification:
+- Tasks 1.2, 2.5, and 7.3 public-export, renderer-command, and layout-hiding tests plus TypeScript build.
+
+<!-- END-INTEGRATION-CLOSURE-LEDGER -->
+
+## 1. Durable Attempt Contracts and Repository
+
+- [ ] 1.1 Add TDD fixtures for queued-through-terminal attempt states, package evidence, chronological logs, malformed records, previous successful outputs, and interrupted-attempt restart state.
+- [ ] 1.2 Extend the public renderer contracts with the durable lifecycle states, last-stage and recovery evidence, stream/duration inspection metadata, active-attempt conflict result, repository boundary, and scheduler boundary while preserving layout-free callers.
+- [ ] 1.3 Implement project-local attempt persistence with isolated attempt directories, atomic state/index writes, append-only chronological logs, and current-first attempt reads.
+- [ ] 1.4 Implement durable successful-output discovery from workspace registrations and attempt evidence so failed retries and backend restarts retain the previous successful video and subtitle references.
+- [ ] 1.5 Add corruption, partial-write, and ordering tests proving invalid attempt state returns typed recovery, prior successful output remains readable, and internal paths do not escape public results.
+
+## 2. Asynchronous Renderer Lifecycle and Recovery
+
+- [ ] 2.1 Add service-level RED tests for prompt queued Start responses, monotonic preparing/rendering/inspecting/promoting transitions, one active attempt per project, terminal failure, and separate exact-package retries.
+- [ ] 2.2 Refactor `createStoryboardRendererService` to use the injected attempt repository instead of process-local maps and to enqueue durable work through an injected deterministic scheduler.
+- [ ] 2.3 Implement worker claim/lease semantics, execution-input revalidation at the launch seam, exact approved-package invocation, and failure-before-command behavior for stale package, approval, or member identity.
+- [ ] 2.4 Implement startup/first-read reconciliation that marks ownerless non-terminal attempts failed at their last stage, preserves logs and temporary evidence, and returns exact-package retry guidance without promotion.
+- [ ] 2.5 Add duplicate-start, restart, failed-retry-after-success, and no-legacy-composition-fallback tests through the public renderer and command entrypoints.
+
+## 3. Production Render-Package and Upstream Adapters
+
+- [ ] 3.1 Add startup-focused tests for production render-package persistence, project location, member inspection, upstream-currentness, approval reads, and approved execution-input resolution over a disposable workspace.
+- [ ] 3.2 Implement production current-upstream readers for storyboard approval, canonical production timeline, narration/audio, captions, visual materialization, asset registry, and their exact version/hash identities by composing existing public services.
+- [ ] 3.3 Construct the node member inspector/validator, render-package input reader, persistence, workspace registration, approval adapter, and `RenderPackageService` without exposing private package paths.
+- [ ] 3.4 Implement renderer-facing package readiness, package approval, and execution-input adapters that preserve member-specific and upstream-specific recovery evidence.
+- [ ] 3.5 Add current, stale-upstream, changed-member, missing-approval, and successor-package integration tests proving production adapters agree on one executable package identity.
+
+## 4. Local Tool Execution and Output Integrity
+
+- [ ] 4.1 Add adapter contract tests for repository-local HyperFrames resolution, browser/Chrome discovery, FFmpeg/FFprobe version checks, disk thresholds, missing-tool remediation, and command argument safety.
+- [ ] 4.2 Implement actionable tool checkers that report resolved path/version/availability and resolve HyperFrames from the repository-installed package without silently falling back to a global binary.
+- [ ] 4.3 Implement isolated attempt workspace creation, non-shell-interpolated process execution with captured chronological output, runtime ownership metadata, and normal-shutdown child cleanup.
+- [ ] 4.4 Implement FFprobe-backed temporary-output inspection that records streams and measured duration and blocks unreadable, empty, silent, video-less, or duration-drifted output.
+- [ ] 4.5 Implement successful output promotion and workspace registration with active-pointer-last behavior, subtitle association, failure preservation, and tests proving previous success survives execution, inspection, registration, or promotion failure.
+
+## 5. Runtime Composition Root and Backend Reachability
+
+- [ ] 5.1 Introduce a production render-runtime factory that composes package, approval, timeline, asset, repository, scheduler, tool, execution, inspection, promotion, and renderer dependencies with deterministic overrides for tests.
+- [ ] 5.2 Wire the runtime factory into `createLocalShellServerDependencies` so default startup returns a real renderer while explicitly injected renderer absence retains typed unavailable behavior.
+- [ ] 5.3 Add backend integration tests proving default local startup serves real preflight, enqueues an approved package through Start render, exposes polled durable state/logs, and reports missing tools as actionable blocked state instead of HTTP 503.
+- [ ] 5.4 Add an opt-in real local smoke command or test that executes a short approved package with the pinned HyperFrames/browser/FFmpeg toolchain and verifies audio/video streams and duration without becoming a publish-candidate quality gate.
+
+## 6. Render and Outputs Operator State
+
+- [ ] 6.1 Add shared-contract and backend route tests for an aggregate render-stage read model whose preflight, attempt, logs, and outputs independently represent available, blocked, empty, and unavailable states.
+- [ ] 6.2 Implement the aggregate backend read route using independent subreads while retaining the focused renderer routes and separate Start mutation for scriptable compatibility.
+- [ ] 6.3 Update the frontend client and Render tab to consume partial state, poll non-terminal attempts, display typed stage/progress/failure/retry guidance, keep raw diagnostics in expandable logs, and never render raw `ShellApiError` JSON.
+- [ ] 6.4 Update Outputs and Render workflow tests to prove a failed subread preserves sibling data, a failed retry retains previous success, polling reaches terminal state, and package request/import/preview/approval controls remain outside this change.
+
+## 7. Runtime Setup, Integration Proof, and Closure
+
+- [ ] 7.1 Document clean-machine renderer prerequisites, repository-pinned HyperFrames resolution, Chrome/browser and FFmpeg/FFprobe diagnostics, disk configuration, optional smoke invocation, and interrupted-attempt recovery.
+- [ ] 7.2 Run focused package/renderer/backend/frontend tests and a disposable-workspace restart-recovery integration flow, then run the full test suite, TypeScript build, strict OpenSpec validation, and diff hygiene checks.
+- [ ] 7.3 Re-run dependency-surface, public-entrypoint, and external dependency/configuration audits; close or explicitly defer every project and change-local integration obligation with verification evidence.
+- [ ] 7.4 After verified implementation, update Issues 11–13 status and resolution evidence without claiming Issue 14 operator workflow or publish-candidate quality work.

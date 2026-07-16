@@ -21,9 +21,11 @@ local integration closure ledgers to relevant records here.
 | PIL-11 | Closed | Render-package lifecycle must consume canonical timeline and visual-materialization identities | `render-package-handoff-lifecycle` | archive |
 | PIL-12 | Closed | Structured visual state must remain coherent across editorial, asset, workspace, and renderer boundaries | Issue 6 completion and later render-package inputs | archive |
 | PIL-13 | Closed | Canonical video-script output must emit structured scene visual requirements | Newly authored editorial bundles after the storyboard schema advances | archive |
-| PIL-14 | Deferred | Repo-versioned producer skill must author the canonical render-package contract | `video-render-package` skill from Issue 8 in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | active |
-| PIL-15 | Deferred | Production render-package and renderer adapters must be wired into local startup | `complete-local-render-runtime` from Issue 11 in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | active |
+| PIL-14 | Closed | Repo-versioned producer skill must author the canonical render-package contract | `video-render-package` skill from Issue 8 in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | archive |
+| PIL-15 | Open | Production render-package and renderer adapters must be wired into local startup | `complete-local-render-runtime` | active |
 | PIL-16 | Closed | Operator render-package request, import, preview, and approval reachability needs a confirmed owner | Ownership split recorded in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | archive |
+| PIL-17 | Open | Operator render-package lifecycle remains intentionally outside the local runtime change | `surface-production-workflow-and-quality` from Issue 14 in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | active |
+| PIL-18 | Open | Technical render output must not be represented as a publish candidate before quality gates exist | `surface-production-workflow-and-quality` from Issue 14 in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | active |
 
 ## PIL-6: Agent handoff local-shell workflow remains intentionally unwired
 
@@ -36,31 +38,42 @@ Required closure:
 Verification:
 - `npm test -- tests/12_surface-artifact-review-shell/active-artifact-route.test.ts` verifies the current manual workflow returns `handoffs: []` without a transport failure or false pending state.
 
-## PIL-14: Repo-versioned producer skill must author the canonical render-package contract
-
-Status: Deferred
-Introduced by: render-package-handoff-lifecycle dependency-surface audit
-Needed by: `video-render-package` skill from Issue 8 in `planning/issues/2026-07-10-production-video-pipeline-issues.md`
-Required closure:
-- Implement the repo-versioned skill against the stable `video-render-package.v1` request/manifest/member contract without editing approved upstream artifacts or promoting final render output.
-- Until the skill exists, keep manual/fixture package production explicit, document that product code does not invoke AI, and return actionable missing-producer guidance rather than implying package authoring is available.
-- During the owning apply run, verify the graceful absence behavior and convert this planned deferral to `Deferred` if production skill delivery remains intentionally separate.
-Verification:
-- Skill eval fixture produces a package that imports through the canonical handoff and package lifecycle; current change verifies explicit producer-unavailable/manual-boundary documentation.
-- Task 7.3 deferral evidence: `docs/render-package.md` states that product code does not invoke AI, provides actionable manual/fixture production and missing/unsupported recovery, and names Issue 8's `video-render-package` skill as the producer owner. `render-package-representative-lifecycle.test.ts` proves the deterministic hand-authored fixture imports through the canonical boundaries; the production skill and its eval remain intentionally future-owned.
-- Task 8.2 final audit: `docs/render-package.md` still exposes the manual/fixture boundary and names Issue 8's `video-render-package` owner; the 7-file / 41-test command/export/unavailable-path audit passed, so the producer remains gracefully absent and this deferral remains ownership-valid.
-
 ## PIL-15: Production render-package and renderer adapters must be wired into local startup
 
-Status: Deferred
+Status: Open
 Introduced by: render-package-handoff-lifecycle dependency-surface audit
-Needed by: `complete-local-render-runtime` from Issue 11 in `planning/issues/2026-07-10-production-video-pipeline-issues.md`
+Needed by: `complete-local-render-runtime`
 Required closure:
 - Construct production package readers, approval adapters, file/member inspectors, renderer tool checks, attempt storage, execution, inspection, promotion, and registration dependencies under local startup.
-- Keep typed renderer/package-unavailable behavior with actionable setup diagnostics until the named runtime change is implemented.
-- During this change's apply run, verify graceful unavailability and convert this planned deferral to `Deferred` if production startup wiring remains outside scope.
+- Persist asynchronous attempt state and logs across backend restarts, reconcile interrupted work safely, and preserve previous successful output.
+- Resolve the repository-pinned HyperFrames runtime and check Chrome/browser, FFmpeg, FFprobe, and disk prerequisites with actionable path/version/setup diagnostics.
+- Prove the default local shell exposes real preflight and Start-render reachability and that temporary output contains video and audio streams with expected duration before promotion.
 Verification:
-- Local backend integration proves the Render tab receives real package preflight/start state; current change retains typed unavailable-path tests.
+- Tasks 5.3, 5.4, and 7.2 of `complete-local-render-runtime`: default-startup backend integration, opt-in real local smoke, restart-recovery flow, focused/full tests, build, and strict OpenSpec validation.
 - Phase 3 graceful-unavailability evidence: `renderer-package-start.test.ts` and the full 557-test gate prove missing package runtime boundaries return actionable `missing-render-package` diagnostics and cannot fall back to composition authoring; `renderer-package-preflight.test.ts` retains actionable HyperFrames/browser/FFmpeg/FFprobe/disk diagnostics. Production adapter construction and setup documentation remain owned by `complete-local-render-runtime` and Phase 4 closure work.
 - Task 7.3 deferral evidence: `npm test -- tests/08_local-frontend-backend-shell/server.test.ts tests/15_render-package-handoff-lifecycle/render-package-command.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-start.test.ts` passed 3 files / 15 tests, proving the root injected command works while absent production renderer/package construction remains typed and actionable through local-shell `renderer-unavailable` and service-level `missing-render-package`. README and `docs/render-package.md` name `complete-local-render-runtime` and document tool/setup ownership.
 - Task 8.2 final audit: the 7-file / 41-test command/export/preflight/start/shell audit passed; HyperFrames, browser/Chrome, FFmpeg, FFprobe, and disk diagnostics remain actionable, README setup is discoverable, and `complete-local-render-runtime` remains the named production construction owner.
+
+## PIL-17: Operator render-package lifecycle remains intentionally outside the local runtime change
+
+Status: Open
+Introduced by: complete-local-render-runtime dependency-surface audit
+Needed by: `surface-production-workflow-and-quality` from Issue 14 in `planning/issues/2026-07-10-production-video-pipeline-issues.md`
+Required closure:
+- Keep package request creation, result discovery/import and rerun recovery, package preview, and explicit package approval absent or explicitly unavailable in the operator shell during `complete-local-render-runtime`.
+- Preserve and document the existing scriptable handoff/package operations as the supported interim surface.
+- During apply, verify the graceful operator boundary and convert this planned deferral to `Deferred` if Issue 14 remains separately owned.
+Verification:
+- Task 6.4 and the apply integration audit must prove the Render tab does not imply these operator actions are available while command-level request/import/readiness/approval operations remain reachable.
+
+## PIL-18: Technical render output must not be represented as a publish candidate before quality gates exist
+
+Status: Open
+Introduced by: complete-local-render-runtime dependency-surface and scope audit
+Needed by: `surface-production-workflow-and-quality` from Issue 14 in `planning/issues/2026-07-10-production-video-pipeline-issues.md`
+Required closure:
+- Label outputs from this change as technical or successful renders without claiming publish-candidate quality.
+- Keep representative-frame review, black/frozen-frame checks, caption safe-area/reading-speed checks, loudness/peak policy, attribution report, and publish-candidate thresholds outside this runtime change.
+- During apply, verify honest labeling and convert this planned deferral to `Deferred` while Issue 14 remains the named quality owner.
+Verification:
+- Task 5.4 optional smoke, Task 6.4 UI boundary tests, and Task 7.1 documentation must distinguish minimum audio/video/duration integrity from future publish-candidate quality gates.
