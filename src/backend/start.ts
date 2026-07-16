@@ -6,7 +6,7 @@
 import { createApprovalWorkflowService } from "../approvals/approval-workflow-service.js";
 import type { ApprovalRecord } from "../approvals/index.js";
 import { createHash } from "node:crypto";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
 import {
   createResearchScriptStoryboardArtifactService,
   hashApprovalStageArtifact
@@ -52,6 +52,13 @@ import {
 } from "../sources/runtime-adapters.js";
 import { hashSourceCollectionContent } from "../sources/source-collection.js";
 import { createWorkspaceService } from "../workspace/workspace-service.js";
+import { createAssetRightsRegistryService } from "../assets/asset-rights-registry-service.js";
+import { createVisualMaterializationInputReader } from "../visual-materialization/materialization-input-reader.js";
+import { createVisualMaterializationPersistence } from "../visual-materialization/materialization-persistence.js";
+import { createVisualMaterializationService } from "../visual-materialization/visual-materialization-service.js";
+import { createProductionRenderRuntime, type ProductionRenderRuntimeOverrides } from "../render/production-render-runtime.js";
+import type { StoryboardRendererService } from "../render/storyboard-renderer-service.js";
+import type { RenderPackageReferenceInspection, RenderPackageService } from "../render-package/index.js";
 import { createProductionTimelineInputReader } from "../timeline/timeline-input-reader.js";
 import { createProductionTimelinePersistence } from "../timeline/timeline-persistence.js";
 import { createProductionTimelineService } from "../timeline/production-timeline-service.js";
@@ -59,7 +66,7 @@ import type { ProductionTimelineIssueCode } from "../timeline/index.js";
 import { createLocalShellServer } from "./server.js";
 import type { LocalShellServerDependencies } from "./server.js";
 import { homedir, tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 
 /** Default local backend host for browser-only development. */
 const defaultHost = "127.0.0.1";
@@ -83,6 +90,14 @@ export interface LocalShellServerDependencyOptions {
   readonly narrationProviderFactory?: NarrationProviderFactory;
   /** Speech timing adapter override used by fake-driven startup integration tests. */
   readonly speechTimingAdapter?: SpeechTimingAdapter;
+  /** Renderer override; `null` intentionally preserves typed unavailable shell behavior. */
+  readonly renderer?: Partial<StoryboardRendererService> | null;
+  /** Deterministic render adapter overrides used by startup integration tests. */
+  readonly renderRuntimeOverrides?: ProductionRenderRuntimeOverrides;
+  /** Repository root that owns the pinned HyperFrames installation. */
+  readonly repositoryRoot?: string;
+  /** Minimum free project storage required by renderer preflight. */
+  readonly minimumRenderDiskBytes?: number;
 }
 
 /**
@@ -183,12 +198,20 @@ export function createLocalShellServerDependencies(
       }
     }
   });
+  let renderPackages: Pick<RenderPackageService, "readApprovalMetadata"> | undefined;
   const approvals = createApprovalWorkflowService({
     createId,
     now,
     workspace,
     artifactMetadataReader: artifacts,
-    artifactReadinessReader: artifacts
+    artifactReadinessReader: artifacts,
+    renderPackageMetadataReader: {
+      async readApprovalMetadata(input) {
+        return renderPackages === undefined
+          ? { status: "blocked", issues: [{ code: "package-not-ready", message: "Render-package runtime is not initialized.", recovery: "import-render-package" }] }
+          : renderPackages.readApprovalMetadata(input);
+      }
+    }
   });
   const scriptReader: NarrationScriptReader = {
     async readApprovedScript(input) {
@@ -508,14 +531,146 @@ export function createLocalShellServerDependencies(
     inputReader: timelineInputReader,
     persistence: timelinePersistence
   });
+  const assets = createAssetRightsRegistryService({
+    createId,
+    now,
+    workspace,
+    fileReferences: {
+      async exists(input) {
+        if (!isContainedPath(input.projectPath, input.path)) return false;
+        try { await access(resolve(input.projectPath, input.path)); return true; } catch { return false; }
+      },
+      async inspectIdentity(input) {
+        if (!isContainedPath(input.projectPath, input.path)) {
+          return { status: "unsafe", message: "Asset reference escapes the project workspace." };
+        }
+        try {
+          const filePath = resolve(input.projectPath, input.path);
+          const details = await stat(filePath);
+          if (!details.isFile()) return { status: "unsupported", message: "Asset reference is not a regular file." };
+          return { status: "verified", contentHash: hashBuffer(await readFile(filePath)), byteSize: details.size };
+        } catch {
+          return { status: "missing", message: "Asset reference is missing or unreadable." };
+        }
+      }
+    }
+  });
+  const materializationInputReader = createVisualMaterializationInputReader({
+    storyboard: {
+      async readCurrent(input) {
+        const [artifact, metadata, approval] = await Promise.all([
+          artifacts.loadActiveArtifactSet(input),
+          artifacts.readApprovalMetadata({ ...input, stage: "storyboard" }),
+          approvals.readApproval({ ...input, stage: "storyboard" })
+        ]);
+        if (artifact.status !== "loaded" || metadata.status !== "available" || approval.status !== "current") {
+          return {
+            status: "blocked",
+            issues: [{ code: "stale-storyboard-approval", message: "Current approved storyboard inputs are unavailable." }]
+          };
+        }
+        return {
+          status: "current",
+          value: {
+            identity: {
+              artifactId: metadata.metadata.artifactId,
+              artifactVersion: metadata.metadata.artifactVersion,
+              artifactHash: metadata.metadata.artifactHash,
+              approvalId: approval.approval.approvalId,
+              approvedAt: approval.approval.approvedAt
+            },
+            requirements: artifact.artifactSet.storyboard.scenes.map((scene) => ({
+              sceneId: scene.sceneId,
+              requirementId: scene.visualRequirement.requirementId,
+              kind: scene.visualRequirement.kind
+            }))
+          }
+        };
+      }
+    },
+    registry: {
+      async readCurrent(input) {
+        const result = await assets.ensureAssetRegistry(input);
+        return result.status === "ready"
+          ? { status: "current", value: result.registry }
+          : { status: "blocked", issues: [{ code: "missing-asset", message: "Current asset registry is unavailable." }] };
+      }
+    },
+    assetFiles: {
+      async readCurrent(input) {
+        const result = await assets.ensureAssetRegistry(input);
+        if (result.status !== "ready") {
+          return { status: "blocked", issues: [{ code: "missing-asset", message: "Current asset files are unavailable." }] };
+        }
+        const files = await Promise.all(Object.values(result.registry.assets).map(async (asset) => {
+          const filePath = resolve(result.projectPath, asset.reference.path);
+          if (!isContainedPath(result.projectPath, asset.reference.path)) {
+            return { assetId: asset.assetId, status: "unsafe" as const, message: "Asset reference escapes the project workspace." };
+          }
+          try {
+            const details = await stat(filePath);
+            const contentHash = hashBuffer(await readFile(filePath));
+            return details.isFile() && details.size === asset.byteSize && contentHash === asset.contentHash
+              ? { assetId: asset.assetId, status: "verified" as const, contentHash, byteSize: details.size, ...(asset.mediaType === undefined ? {} : { mediaType: asset.mediaType }) }
+              : { assetId: asset.assetId, status: "unsupported" as const, message: "Asset file identity no longer matches the registry." };
+          } catch {
+            return { assetId: asset.assetId, status: "missing" as const, message: "Asset file is missing or unreadable." };
+          }
+        }));
+        return { status: "current", value: files };
+      }
+    }
+  });
+  const materializationPersistence = createVisualMaterializationPersistence({
+    now,
+    createAttemptId: createId,
+    projectLocator: {
+      async resolve(input) {
+        const projectPath = await locateProject(input.projectId);
+        return projectPath === undefined ? { status: "not-found" } : { status: "ready", projectPath };
+      }
+    },
+    registry: {
+      async registerActive(input) {
+        const registered = await workspace.registerArtifact({
+          projectId: input.projectId,
+          stageId: "storyboard",
+          artifactId: input.artifactId,
+          path: input.path,
+          type: input.type
+        });
+        if (registered.status !== "registered") throw new Error("Visual materialization registration failed.");
+      }
+    }
+  });
+  const materialization = createVisualMaterializationService({ now, inputReader: materializationInputReader, persistence: materializationPersistence });
+  const renderRuntime = options.renderer === undefined ? createProductionRenderRuntime({
+        repositoryRoot: options.repositoryRoot ?? process.cwd(),
+        now,
+        createId,
+        workspace,
+        artifacts,
+        approvals,
+        timeline,
+        materialization,
+        assets,
+        referenceInspector: { inspectReferences: inspectRenderPackageReferences },
+        environment,
+        ...(options.minimumRenderDiskBytes === undefined ? {} : { minimumDiskBytes: options.minimumRenderDiskBytes }),
+        ...(options.renderRuntimeOverrides === undefined ? {} : { overrides: options.renderRuntimeOverrides })
+      }) : undefined;
+  renderPackages = renderRuntime?.packages;
+  const renderer = options.renderer === null ? undefined : options.renderer ?? renderRuntime?.renderer;
   return {
     workspace,
     providerConfiguration,
     sources,
     artifacts,
     approvals,
+    assets,
     narration,
     timeline,
+    ...(renderer === undefined ? {} : { renderer }),
     now
   };
 }
@@ -574,6 +729,28 @@ function narrationSegmentOffsets(state: NarrationStateFile): ReadonlyMap<string,
 
 function hashBuffer(value: Uint8Array): string {
   return `sha256:${createHash("sha256").update(value).digest("hex")}`;
+}
+
+function isContainedPath(projectPath: string, candidatePath: string): boolean {
+  const contained = relative(resolve(projectPath), resolve(projectPath, candidatePath));
+  return contained.length > 0 && !contained.startsWith("..") && !isAbsolute(contained);
+}
+
+async function inspectRenderPackageReferences(
+  member: { readonly path: string; readonly resolvedProjectPath: string }
+): Promise<RenderPackageReferenceInspection> {
+  if (!/\.(?:html?|css|js|mjs|cjs|json)$/i.test(member.path)) {
+    return { sourcePath: member.path, localReferences: [], remoteReferences: [] };
+  }
+  const source = await readFile(member.resolvedProjectPath, "utf8");
+  const references = [...source.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']|url\(\s*["']?([^"')]+)|(?:import|from)\s*["']([^"']+)["']/g)]
+    .map((match) => match[1] ?? match[2] ?? match[3])
+    .filter((value): value is string => value !== undefined && value.length > 0 && !value.startsWith("#"));
+  const remoteReferences = references.filter((value) => /^(?:https?:|data:|\/\/)/i.test(value));
+  const localReferences = references.filter((value) => !remoteReferences.includes(value)).map((value) =>
+    value.startsWith("/") ? value : join(dirname(member.path), value)
+  );
+  return { sourcePath: member.path, localReferences, remoteReferences };
 }
 
 async function atomicWrite(path: string, contents: string): Promise<void> {

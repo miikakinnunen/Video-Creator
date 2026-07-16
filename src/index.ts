@@ -279,6 +279,12 @@ export {
 export { createNodeRenderExecutionAdapters } from "./render/node-render-execution-adapters.js";
 export { createFfprobeRenderOutputInspector } from "./render/ffprobe-render-output-inspector.js";
 export { createProductionRenderOutputPromoter } from "./render/production-render-output-promoter.js";
+export { createProductionRenderRuntime } from "./render/production-render-runtime.js";
+export type {
+  ProductionRenderRuntime,
+  ProductionRenderRuntimeDependencies,
+  ProductionRenderRuntimeOverrides
+} from "./render/production-render-runtime.js";
 export type {
   HyperframesRenderCommandInput,
   ProductionRenderToolAdapters,
@@ -863,6 +869,8 @@ export type {
   RenderAttemptWorkspaceManager,
   RenderCommandExecution,
   RenderCommandExecutionResult,
+  RenderCommandBuildInput,
+  RenderCommandBuilder,
   RenderCommandOutputEntry,
   RenderCommandExecutor,
   RenderCompositionWorkspaceWrite,

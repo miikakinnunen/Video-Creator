@@ -234,6 +234,22 @@ export interface RenderCommandExecutor {
   run(input: RenderCommandExecution): Promise<RenderCommandExecutionResult>;
 }
 
+/** Immutable-package command inputs selected by the renderer worker. */
+export interface RenderCommandBuildInput extends RenderProjectInput {
+  readonly entrypoint: string;
+  readonly outputPath: string;
+  readonly cwd: string;
+  readonly width: number;
+  readonly height: number;
+  readonly fps: number;
+  readonly durationMs: number;
+}
+
+/** Boundary that resolves and constructs the exact render command at launch. */
+export interface RenderCommandBuilder {
+  build(input: RenderCommandBuildInput): Promise<RenderCommandExecution>;
+}
+
 /** Input used to inspect a temporary rendered video before promotion. */
 export interface RenderOutputInspectionInput {
   /** Stable project identifier being rendered. */
@@ -357,6 +373,8 @@ export interface StoryboardRendererServiceDependencies {
   readonly compositionWorkspace: RenderCompositionWorkspaceWriter;
   /** Command executor boundary used to run HyperFrames without coupling tests to the real CLI. */
   readonly commandExecutor: RenderCommandExecutor;
+  /** Production command builder; absent only for compatibility fixtures with injected executors. */
+  readonly renderCommandBuilder?: RenderCommandBuilder;
   /** Output inspector boundary used to validate temporary render results before promotion. */
   readonly outputInspector: RenderOutputInspector;
   /** Output promoter boundary used to publish successful temporary outputs. */
@@ -832,24 +850,36 @@ async function runScheduledAttempt(
     });
     await appendDurableLog(dependencies, input, "rendering", "info", "Launching the approved render package.");
     const settings = revalidated.input.renderSettings;
-    const execution = await dependencies.commandExecutor.run({
-      command: "hyperframes",
-      args: [
-        "render",
-        revalidated.input.entrypoint,
-        "--output",
-        workspace.temporaryVideoPath,
-        "--width",
-        String(settings.width),
-        "--height",
-        String(settings.height),
-        "--fps",
-        String(settings.fps),
-        "--duration-ms",
-        String(settings.durationMs)
-      ],
-      cwd: revalidated.input.packageRoot
-    });
+    const command = dependencies.renderCommandBuilder === undefined
+      ? {
+          command: "hyperframes",
+          args: [
+            "render",
+            revalidated.input.entrypoint,
+            "--output",
+            workspace.temporaryVideoPath,
+            "--width",
+            String(settings.width),
+            "--height",
+            String(settings.height),
+            "--fps",
+            String(settings.fps),
+            "--duration-ms",
+            String(settings.durationMs)
+          ],
+          cwd: revalidated.input.packageRoot
+        }
+      : await dependencies.renderCommandBuilder.build({
+          projectId: input.projectId,
+          entrypoint: revalidated.input.entrypoint,
+          outputPath: workspace.temporaryVideoPath,
+          cwd: revalidated.input.packageRoot,
+          width: settings.width,
+          height: settings.height,
+          fps: settings.fps,
+          durationMs: settings.durationMs
+        });
+    const execution = await dependencies.commandExecutor.run(command);
     await appendCommandLogsDurably(dependencies, input, execution);
     if (execution.exitCode !== 0) {
       await failDurableAttempt(dependencies, input, attempt, [{

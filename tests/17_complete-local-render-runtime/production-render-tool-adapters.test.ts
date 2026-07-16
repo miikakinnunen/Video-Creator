@@ -24,11 +24,14 @@ describe("production render tool adapters", () => {
     const adapters = createProductionRenderToolAdapters({
       repositoryRoot,
       resolveProjectPath: async () => projectPath,
-      browserCandidates: () => ["/missing/chrome", browserPath],
+      managedBrowserCommand: { command: join(repositoryRoot, "node_modules/hyperframes/dist/cli.js"), args: ["browser", "path"] },
+      browserCandidates: () => ["/missing/chrome"],
       pathExists: async (path) => path === browserPath,
       run: async (input) => {
         commands.push(input);
-        const version = input.command.endsWith("dist/cli.js")
+        const version = input.args[0] === "browser"
+          ? browserPath
+          : input.command.endsWith("dist/cli.js")
           ? "hyperframes 0.7.26"
           : input.command === browserPath
             ? "Google Chrome 126.0.0"
@@ -68,6 +71,7 @@ describe("production render tool adapters", () => {
     });
     expect(commands).toEqual(expect.arrayContaining([
       { command: join(repositoryRoot, "node_modules/hyperframes/dist/cli.js"), args: ["--version"] },
+      { command: join(repositoryRoot, "node_modules/hyperframes/dist/cli.js"), args: ["browser", "path"] },
       { command: browserPath, args: ["--version"] },
       { command: "ffmpeg", args: ["-version"] },
       { command: "ffprobe", args: ["-version"] }
@@ -161,17 +165,12 @@ describe("production render tool adapters", () => {
       command: "/repo/node_modules/hyperframes/dist/cli.js",
       args: [
         "render",
+        "--composition",
         "composition/scene with spaces;touch-pwned.html",
         "--output",
         "attempt/output $(touch-pwned).mp4",
-        "--width",
-        "1920",
-        "--height",
-        "1080",
         "--fps",
-        "30",
-        "--duration-ms",
-        "2000"
+        "30"
       ],
       cwd: "/workspace/render-package"
     });

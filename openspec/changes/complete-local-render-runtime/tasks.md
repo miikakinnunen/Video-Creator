@@ -32,7 +32,7 @@ Why not an even split:
 
 #### ICL-1: Production package and renderer construction must reach default local startup
 
-Status: Open
+Status: Closed
 Project row: PIL-15
 Source: Issues 11–13, proposal runtime scope, and reopened render-package lifecycle deferral
 Needed by: —
@@ -43,6 +43,9 @@ Required closure:
 Verification:
 - Tasks 3.1–5.3 startup/package adapter suites and disposable-workspace backend preflight/Start/status/log integration.
 - Phase 2 boundary evidence: the four production tool/execution/inspection/promotion suites passed 4 files / 19 tests; full `npm test` passed 187 files / 602 tests and `npm run build` passed. Task 5.1 remains the exact runtime-composition owner.
+- Task 5.1 boundary evidence: `npm test -- tests/17_complete-local-render-runtime/production-render-runtime.test.ts tests/17_complete-local-render-runtime/renderer-durable-lifecycle.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-start.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-preflight.test.ts` passed 4 files / 23 tests and `npm run build` passed. The public production factory now composes the package, durable attempt, tool, process, inspection, promotion, discovery, and renderer boundaries and launches with the repository-resolved HyperFrames path; Tasks 5.2–5.3 still own default-startup reachability.
+- Task 5.2 startup evidence: `npm test -- tests/17_complete-local-render-runtime/local-render-runtime-startup.test.ts tests/17_complete-local-render-runtime/production-render-runtime.test.ts tests/11_fix-source-workflow-local-runtime/local-startup-source-service.test.ts tests/13_production-narration-timeline/production-provider-startup.test.ts tests/14_structured-visual-asset-materialization/sample-project-materialization.test.ts` passed 5 files / 10 tests; `npm run build` and `git diff --check` passed. Default dependency construction now supplies the production renderer, assets, and materialization services without consuming workflow IDs, while explicit `renderer: null` retains the typed unavailable path. Task 5.3 owns route-level runtime proof.
+- Task 5.3 runtime evidence: `npm test -- tests/17_complete-local-render-runtime/backend-render-runtime.test.ts tests/17_complete-local-render-runtime/local-render-runtime-startup.test.ts tests/17_complete-local-render-runtime/production-render-runtime.test.ts tests/08_local-frontend-backend-shell/server.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-start.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-preflight.test.ts tests/11_fix-source-workflow-local-runtime/local-startup-source-service.test.ts tests/13_production-narration-timeline/production-provider-startup.test.ts tests/14_structured-visual-asset-materialization/sample-project-materialization.test.ts` passed 9 files / 38 tests; `npm run build` and `git diff --check` passed. Fastify injection over default startup proved ready preflight, prompt queued Start, durable succeeded status/log reads, and HTTP 200 actionable missing-HyperFrames state. ICL-1 is Closed; PIL-15 remains Open for Tasks 5.4 and 7.2.
 
 #### ICL-2: Local render tools and configuration must fail actionably and be discoverable
 
@@ -57,6 +60,7 @@ Required closure:
 Verification:
 - Tasks 4.1–4.4 adapter tests, Task 5.4 opt-in smoke evidence when prerequisites exist, and Task 7.1 documentation inspection.
 - Phase 2 adapter evidence: repository-only HyperFrames resolution, rejected binary/disk probes, Chrome/FFmpeg/FFprobe diagnostics, isolated no-shell execution, process-tree cleanup, and FFprobe integrity checks passed in the 4-file / 19-test adapter gate. Discoverable setup and real-tool smoke remain Tasks 7.1 and 5.4, so this record remains `In progress`.
+- Task 5.4 real-tool evidence: `npm run test:render-smoke` passed 1 file / 1 test in 5.68s using HyperFrames v0.7.26, its managed Chrome, FFmpeg, and FFprobe in a disposable `/tmp` workspace. The smoke generated local audio, rendered a 320×180 one-second immutable composition, and the production inspector verified video stream, audio stream, and duration tolerance. Task 7.1 still owns discoverable setup, so ICL-2 remains `In progress`.
 
 #### ICL-3: Unconsumed render-package operator operations remain explicitly future-owned
 
@@ -84,6 +88,7 @@ Required closure:
 Verification:
 - Tasks 4.4–4.5 integrity tests, Task 5.4 smoke boundary, Task 6.4 UI tests, and Task 7.1 documentation inspection.
 - Phase 2 minimum-integrity evidence: FFprobe and promotion suites passed 2 files / 12 tests, proving video/audio/duration gating, durable inspection evidence, active-pointer-last registration, and previous-success preservation. Honest UI/documentation labeling and optional smoke remain Phase 3 owners.
+- Task 5.4 smoke evidence: the opt-in real render passed video/audio/duration inspection and is named only as a technical render smoke, not a publish candidate. UI and documentation labeling remain Tasks 6.4 and 7.1.
 
 #### ICL-5: Durable renderer operations must remain reachable through public boundaries
 
@@ -97,6 +102,8 @@ Required closure:
 Verification:
 - Tasks 1.2, 2.5, and 7.3 public-export, renderer-command, and layout-hiding tests plus TypeScript build.
 - Phase 1 service/command evidence: `npm test -- tests/10_storyboard-renderer-output tests/15_render-package-handoff-lifecycle/renderer-package-start.test.ts tests/15_render-package-handoff-lifecycle/render-package-representative-lifecycle.test.ts tests/17_complete-local-render-runtime` passed 18 files / 56 tests; `npm run build` passed. Durable service and command boundaries are verified, while default-startup reachability remains owned by Tasks 5.1–5.3 and the final public-surface audit remains Task 7.3.
+- Task 5.1 factory evidence: the 4-file / 23-test runtime/renderer/package gate and TypeScript build prove the production factory is root-exported and preserves the public durable renderer contract. Default shell registration remains the exact Task 5.2 owner.
+- Task 5.2 startup evidence: the 5-file / 10-test shared-startup gate proves `createLocalShellServerDependencies` now registers the production renderer by default without regressing source, narration/timeline, or materialization services; explicit renderer absence remains supported. Route-level proof remains Task 5.3.
 
 <!-- END-INTEGRATION-CLOSURE-LEDGER -->
 
@@ -306,10 +313,62 @@ Verification:
 
 ## 5. Runtime Composition Root and Backend Reachability
 
-- [ ] 5.1 Introduce a production render-runtime factory that composes package, approval, timeline, asset, repository, scheduler, tool, execution, inspection, promotion, and renderer dependencies with deterministic overrides for tests.
-- [ ] 5.2 Wire the runtime factory into `createLocalShellServerDependencies` so default startup returns a real renderer while explicitly injected renderer absence retains typed unavailable behavior.
-- [ ] 5.3 Add backend integration tests proving default local startup serves real preflight, enqueues an approved package through Start render, exposes polled durable state/logs, and reports missing tools as actionable blocked state instead of HTTP 503.
-- [ ] 5.4 Add an opt-in real local smoke command or test that executes a short approved package with the pinned HyperFrames/browser/FFmpeg toolchain and verifies audio/video streams and duration without becoming a publish-candidate quality gate.
+- [x] 5.1 Introduce a production render-runtime factory that composes package, approval, timeline, asset, repository, scheduler, tool, execution, inspection, promotion, and renderer dependencies with deterministic overrides for tests.
+- [x] 5.2 Wire the runtime factory into `createLocalShellServerDependencies` so default startup returns a real renderer while explicitly injected renderer absence retains typed unavailable behavior.
+- [x] 5.3 Add backend integration tests proving default local startup serves real preflight, enqueues an approved package through Start render, exposes polled durable state/logs, and reports missing tools as actionable blocked state instead of HTTP 503.
+- [x] 5.4 Add an opt-in real local smoke command or test that executes a short approved package with the pinned HyperFrames/browser/FFmpeg toolchain and verifies audio/video streams and duration without becoming a publish-candidate quality gate.
+
+<!-- MID-PHASE-HANDOFF:3 -->
+### ↳ Phase 3 Section Handoff — INCOMPLETE
+> User-selected section-boundary handoff. Resume this phase; do not treat it as phase completion.
+
+**Trigger:** Section 5 completed · recommendation: handoff because this session loaded the complete change and ledger protocols, the Phase 2 resume state, four runtime task cycles, backend/startup/toolchain implementation, HyperFrames CLI/core guidance, and real-render evidence before beginning a distinct shared-contract/backend/frontend state slice · user chose: handoff
+**Boundary assessment:** No platform context meter is available. The active context includes the complete proposal, design, specs, task and integration ledgers, production adapters, startup/server composition, tool/process/media runtime contracts, four RED/GREEN cycles, and a real local render. Section 6 contains four medium tasks spanning a new aggregate shared DTO and route with independent subreads, frontend polling and typed errors, Outputs workflow behavior, and explicit future-owned UI proof. Recoverability is high because the public interfaces, commands, decisions, ledger ownership, and exact next task are durable; reorientation loss is lower than the context-quality risk of continuing.
+**Progress:** 24/32 overall · Phase 3: 4/12
+**Completed section:** Section 5 — Runtime Composition Root and Backend Reachability
+**Next section:** Section 6 — Render and Outputs Operator State
+**Last completed task:** 5.4 Add an opt-in real local smoke command or test that executes a short approved package with the pinned HyperFrames/browser/FFmpeg toolchain and verifies audio/video streams and duration without becoming a publish-candidate quality gate.
+**Next task:** 6.1 Add shared-contract and backend route tests for an aggregate render-stage read model whose preflight, attempt, logs, and outputs independently represent available, blocked, empty, and unavailable states.
+**Test directory:** tests/17_complete-local-render-runtime/
+
+**Focused verification:**
+- `npm test -- tests/17_complete-local-render-runtime/production-render-runtime.test.ts tests/17_complete-local-render-runtime/local-render-runtime-startup.test.ts tests/17_complete-local-render-runtime/backend-render-runtime.test.ts tests/17_complete-local-render-runtime/production-render-tool-adapters.test.ts tests/17_complete-local-render-runtime/node-render-execution-adapters.test.ts tests/17_complete-local-render-runtime/ffprobe-render-output-inspector.test.ts tests/17_complete-local-render-runtime/production-render-output-promoter.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-start.test.ts tests/15_render-package-handoff-lifecycle/renderer-package-preflight.test.ts tests/08_local-frontend-backend-shell/server.test.ts tests/11_fix-source-workflow-local-runtime/local-startup-source-service.test.ts tests/13_production-narration-timeline/production-provider-startup.test.ts` → passed 12 files / 55 tests.
+- `npm run build` → TypeScript build passed.
+- `git diff --check` → passed with no whitespace errors.
+- `npm run test:render-smoke` → passed 1 file / 1 test in 4.20s using the repository-pinned HyperFrames v0.7.26 CLI, its managed Chrome, FFmpeg, and FFprobe; the production inspector verified video, audio, and duration for the disposable technical render.
+
+**RED/GREEN evidence since previous handoff:**
+- 5.1: RED public runtime factory was absent (`expected undefined to be type of function`); GREEN runtime/package gate passed 4 files / 23 tests and the TypeScript build.
+- 5.2: RED default startup returned no renderer; GREEN startup/runtime gate passed 5 files / 10 tests and the build. A regression exposed runtime-owner construction consuming the shared workflow ID sequence; deriving the owner from process/time restored source-startup compatibility.
+- 5.3: RED backend execution reached preflight and enqueue but failed because the fixture advertised caption media without bytes; GREEN fixture-backed HTTP integration passed within a 9-file / 38-test runtime/startup gate and the build, proving ready preflight, prompt queued Start, durable success/status/log reads, and actionable missing-tool state. The approval/package metadata bridge and deterministic runtime overrides close the startup dependency cycle.
+- 5.4: RED tool tests exposed an unsupported HyperFrames argument vector and unavailable managed-browser resolution; GREEN adapter tests passed after matching the v0.7.26 CLI and resolving its managed browser. The opt-in harness then passed both its default skipped gate and an explicitly approved real render with production FFprobe inspection.
+
+**Changed public surfaces and carried decisions:**
+- `src/render/production-render-runtime.ts`: public `createProductionRenderRuntime` composes production package, durable attempt/scheduler, repository-local tool, node execution, FFprobe inspection, promotion/discovery, and renderer boundaries; deterministic overrides cover every external seam and the returned runtime exposes renderer, packages, and shutdown.
+- `src/render/storyboard-renderer-service.ts`: `RenderCommandBuilder` is an optional launch-time seam that rechecks the repository-local tool immediately before execution; compatibility fixtures retain their injected-executor fallback.
+- `src/render/production-render-tool-adapters.ts`: managed Chrome resolution uses the repository-pinned CLI, and `createHyperframesRenderCommand` emits the actual v0.7.26 `render --composition ... --output ... --fps ...` contract; dimensions and duration remain immutable composition/settings data.
+- `src/backend/start.ts`: default local startup constructs asset/materialization services and the production runtime, bridges approval freshness to the runtime package reader, returns the real renderer, and reserves `renderer: null` as the explicit unavailable override.
+- `src/index.ts`: production runtime and render-command builder contracts are root-exported. `package.json` exposes the opt-in `test:render-smoke` command.
+- Carried interface decision: Section 6 adds one aggregate render-stage read model whose preflight, attempt, logs, and outputs each retain independent available/blocked/empty/unavailable state. Existing focused renderer reads and the separate Start mutation remain compatible; the frontend polls an active attempt and presents typed guidance rather than raw `ShellApiError` JSON.
+
+**Required artifacts and evidence:**
+- `openspec/changes/complete-local-render-runtime/proposal.md`, `design.md`, and both capability specs: authoritative runtime reachability and partial operator-state requirements.
+- `openspec/changes/complete-local-render-runtime/tasks.md`: phase plan, ICL-1 through ICL-5, previous handoffs, and this resume boundary.
+- `planning/integration-ledger.md` and `planning/integration-ledger-closed.md`: active project obligations and closed evidence archive.
+- `src/render/production-render-runtime.ts`, `src/render/storyboard-renderer-service.ts`, `src/render/production-render-tool-adapters.ts`, and `src/backend/start.ts`: completed Section 5 composition and launch behavior.
+- `src/backend/server.ts`, the shared shell contracts/client, and the frontend Render/Outputs views: Section 6 inspection and implementation targets.
+- `tests/17_complete-local-render-runtime/`, `tests/08_local-frontend-backend-shell/server.test.ts`, and existing frontend workflow tests: stable focused evidence and next-section test surfaces.
+
+**Integration ledger state:** Project active index `planning/integration-ledger.md`, archive `planning/integration-ledger-closed.md`: 3 Open, 1 Deferred, 14 Closed. Change-local ledger: 2 Open, 2 In progress, 1 Closed. ICL-1 is Closed after default runtime and HTTP reachability proof. PIL-15 remains Open for Task 7.2 restart/full-suite closure; ICL-2 remains In progress for Task 7.1 documentation; PIL-17/ICL-3 and PIL-18/ICL-4 remain Open for named graceful deferral proof; ICL-5 remains In progress for Task 7.3's final public audit.
+**Unresolved obligations:**
+- Implement the aggregate route as independent subreads so one unavailable or failed source never erases sibling state in Tasks 6.1–6.2.
+- Add active-attempt polling, typed stage/progress/failure/retry guidance, expandable raw diagnostics, and previous-success retention in Tasks 6.3–6.4.
+- Prove package request/import/preview/approval controls remain absent and future-owned by `surface-production-workflow-and-quality` before deferring PIL-17/ICL-3 in Tasks 6.4 and 7.3.
+- Label outputs only as technical/successful renders, never publish candidates, before deferring PIL-18/ICL-4 in Tasks 6.4, 7.1, and 7.3.
+- Complete clean-machine documentation, restart recovery, full-suite/OpenSpec validation, final audits, and issue evidence in Section 7.
+
+**Resume:** Clear context → `/opsx:apply complete-local-render-runtime`
+<!-- END-MID-PHASE-HANDOFF:3 -->
 
 ## 6. Render and Outputs Operator State
 

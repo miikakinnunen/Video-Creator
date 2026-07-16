@@ -25,6 +25,8 @@ export interface RenderToolVersionCommandResult {
 export interface ProductionRenderToolAdaptersDependencies {
   readonly repositoryRoot: string;
   readonly resolveProjectPath: (projectId: string) => Promise<string | undefined>;
+  /** Repository-pinned CLI command that resolves its managed Chrome executable. */
+  readonly managedBrowserCommand?: RenderToolVersionCommand;
   readonly browserCandidates: () => readonly string[];
   readonly pathExists: (path: string) => Promise<boolean>;
   readonly run: (input: RenderToolVersionCommand) => Promise<RenderToolVersionCommandResult>;
@@ -74,17 +76,12 @@ export function createHyperframesRenderCommand(input: HyperframesRenderCommandIn
     command: input.executable,
     args: [
       "render",
+      "--composition",
       input.entrypoint,
       "--output",
       input.outputPath,
-      "--width",
-      String(input.width),
-      "--height",
-      String(input.height),
       "--fps",
-      String(input.fps),
-      "--duration-ms",
-      String(input.durationMs)
+      String(input.fps)
     ],
     cwd: input.cwd
   };
@@ -129,7 +126,10 @@ async function checkHyperframes(
 async function checkBrowser(
   dependencies: ProductionRenderToolAdaptersDependencies
 ): Promise<Awaited<ReturnType<RenderToolChecker["check"]>>> {
-  for (const candidate of dependencies.browserCandidates()) {
+  const managedCandidate = await resolveManagedBrowser(dependencies);
+  for (const candidate of [managedCandidate, ...dependencies.browserCandidates()].filter(
+    (value): value is string => value !== undefined
+  )) {
     if (!await dependencies.pathExists(candidate)) continue;
     try {
       const executed = await dependencies.run({ command: candidate, args: ["--version"] });
@@ -145,6 +145,20 @@ async function checkBrowser(
     "browser-unavailable",
     "Chrome or a compatible browser is unavailable. Install Chrome and configure a supported browser path."
   );
+}
+
+async function resolveManagedBrowser(
+  dependencies: ProductionRenderToolAdaptersDependencies
+): Promise<string | undefined> {
+  if (dependencies.managedBrowserCommand === undefined) return undefined;
+  try {
+    const executed = await dependencies.run(dependencies.managedBrowserCommand);
+    if (executed.exitCode !== 0) return undefined;
+    const candidate = executed.stdout.trim().split(/\r?\n/).at(-1)?.trim();
+    return candidate === undefined || candidate.length === 0 ? undefined : candidate;
+  } catch {
+    return undefined;
+  }
 }
 
 async function checkPathTool(
