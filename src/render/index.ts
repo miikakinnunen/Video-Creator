@@ -41,10 +41,40 @@ export const renderVttSubtitleArtifactId = "render-subtitles-vtt";
 export const renderSchemaVersion = 1;
 
 /** Render attempt lifecycle states returned to command, backend, and UI callers. */
-export const renderAttemptStatuses = ["none", "preparing", "rendering", "succeeded", "failed", "blocked"] as const;
+export const renderAttemptStatuses = [
+  "none",
+  "queued",
+  "preparing",
+  "rendering",
+  "inspecting",
+  "promoting",
+  "succeeded",
+  "failed",
+  "cancelled",
+  "blocked"
+] as const;
+
+/** Non-terminal durable states that prevent a second attempt for one project. */
+export const renderActiveAttemptStatuses = ["queued", "preparing", "rendering", "inspecting", "promoting"] as const;
+
+/** Terminal durable states after which an exact-package retry may be created. */
+export const renderTerminalAttemptStatuses = ["succeeded", "failed", "cancelled"] as const;
 
 /** Render stage names used in status reads and later attempt logs. */
-export const renderStageNames = ["preflight", "composition", "hyperframes", "ffmpeg", "promotion"] as const;
+export const renderStageNames = [
+  "preflight",
+  "preparing",
+  "composition",
+  "rendering",
+  "hyperframes",
+  "inspecting",
+  "ffmpeg",
+  "promoting",
+  "promotion"
+] as const;
+
+/** Operator actions attached to durable failure and interruption evidence. */
+export const renderRecoveryActions = ["retry-exact-package", "inspect-attempt-logs"] as const;
 
 /** Preflight issue severities used to decide whether render start is allowed. */
 export const renderIssueSeverities = ["blocking", "warning"] as const;
@@ -89,7 +119,9 @@ export const renderIssueCodes = [
   "insufficient-disk-space",
   "composition-failed",
   "hyperframes-render-failed",
-  "output-integrity-failed"
+  "output-integrity-failed",
+  "corrupt-render-attempt",
+  "render-attempt-interrupted"
 ] as const;
 
 /** Tool availability states surfaced in render preflight metadata. */
@@ -101,8 +133,17 @@ export const renderOutputDiscoveryStatuses = ["available", "no-outputs-yet"] as 
 /** Render attempt lifecycle state. */
 export type RenderAttemptStatus = (typeof renderAttemptStatuses)[number];
 
+/** State that owns an active project render lease. */
+export type RenderActiveAttemptStatus = (typeof renderActiveAttemptStatuses)[number];
+
+/** Durable terminal state for a completed attempt. */
+export type RenderTerminalAttemptStatus = (typeof renderTerminalAttemptStatuses)[number];
+
 /** Render stage name attached to status and log entries. */
 export type RenderStageName = (typeof renderStageNames)[number];
+
+/** Recovery action safe for command, backend, and frontend callers. */
+export type RenderRecoveryAction = (typeof renderRecoveryActions)[number];
 
 /** Severity for render preflight and attempt issues. */
 export type RenderIssueSeverity = (typeof renderIssueSeverities)[number];
@@ -455,14 +496,60 @@ export interface RenderAttemptSummary {
   readonly attemptId: string;
   /** Current attempt lifecycle state. */
   readonly status: RenderAttemptStatus;
+  /** ISO timestamp when the attempt was durably enqueued. */
+  readonly queuedAt?: string;
   /** Current stage, when an attempt has started. */
   readonly stage?: RenderStageName;
+  /** Last durable stage retained after terminal failure or interruption. */
+  readonly lastStage?: RenderStageName;
   /** ISO timestamp when the attempt started, when known. */
   readonly startedAt?: string;
   /** ISO timestamp when the attempt completed, when known. */
   readonly completedAt?: string;
   /** Exact approved package evidence captured before command execution. */
   readonly renderPackage?: RenderAttemptPackageMetadata;
+  /** Runtime ownership evidence used to reconcile interrupted work safely. */
+  readonly runtimeOwner?: RenderRuntimeOwnerEvidence;
+  /** Media integrity evidence recorded before successful promotion. */
+  readonly inspection?: RenderOutputInspectionMetadata;
+  /** Typed operator guidance retained for failed or interrupted attempts. */
+  readonly recovery?: RenderRecoveryEvidence;
+  /** Successful output evidence retained with this attempt for restart discovery. */
+  readonly successfulOutputs?: readonly RenderOutputSummary[];
+}
+
+/** Lease identity recorded while one local runtime owns an active attempt. */
+export interface RenderRuntimeOwnerEvidence {
+  readonly ownerId: string;
+  readonly processId?: number;
+  readonly claimedAt: string;
+  readonly leaseUpdatedAt: string;
+}
+
+/** Layout-free recovery guidance for one durable attempt. */
+export interface RenderRecoveryEvidence {
+  readonly action: RenderRecoveryAction;
+  readonly message: string;
+  readonly packageId?: string;
+  readonly packageVersion?: number;
+  readonly packageHash?: string;
+}
+
+/** One audio, video, subtitle, or data stream reported by FFprobe. */
+export interface RenderOutputStreamMetadata {
+  readonly index: number;
+  readonly type: "video" | "audio" | "subtitle" | "data" | "unknown";
+  readonly codecName?: string;
+  readonly durationSeconds?: number;
+}
+
+/** Durable minimum-integrity evidence for a temporary render output. */
+export interface RenderOutputInspectionMetadata {
+  readonly sizeBytes: number;
+  readonly measuredDurationSeconds: number;
+  readonly expectedDurationSeconds: number;
+  readonly toleranceSeconds: number;
+  readonly streams: readonly RenderOutputStreamMetadata[];
 }
 
 /** Immutable package and member-validation evidence attached to one attempt. */
@@ -475,9 +562,12 @@ export interface RenderAttemptPackageMetadata {
   readonly renderSettings: RenderPackageRenderSettings;
   readonly memberValidation: {
     readonly status: "valid";
-    readonly members: readonly RenderPackageInspectedMember[];
+    readonly members: readonly RenderAttemptMemberMetadata[];
   };
 }
+
+/** Validated package member evidence with private resolved paths removed. */
+export type RenderAttemptMemberMetadata = Pick<RenderPackageInspectedMember, "path" | "byteSize" | "contentHash">;
 
 /** Result returned when starting a render attempt. */
 export type StartRenderResult =
@@ -487,6 +577,14 @@ export type StartRenderResult =
       /** Attempt metadata safe for callers. */
       readonly attempt: RenderAttemptSummary;
       /** Warnings carried forward from preflight. */
+      readonly warnings: readonly RenderIssue[];
+    }
+  | {
+      /** Discriminant indicating another non-terminal attempt already owns the project. */
+      readonly status: "active-attempt";
+      /** Existing attempt returned without launching another encoder. */
+      readonly attempt: RenderAttemptSummary;
+      /** Warnings retained from the active attempt or current preflight. */
       readonly warnings: readonly RenderIssue[];
     }
   | {

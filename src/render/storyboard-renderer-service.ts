@@ -710,7 +710,11 @@ async function startApprovedPackageRender(context: {
     renderSettings: preflight.renderPackage.renderSettings,
     memberValidation: {
       status: "valid" as const,
-      members: preflight.renderPackage.members
+      members: preflight.renderPackage.members.map((member) => ({
+        path: member.path,
+        byteSize: member.byteSize,
+        contentHash: member.contentHash
+      }))
     }
   };
   const attempt: RenderAttemptSummary = {

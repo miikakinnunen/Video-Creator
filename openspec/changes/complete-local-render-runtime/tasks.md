@@ -84,7 +84,7 @@ Verification:
 
 #### ICL-5: Durable renderer operations must remain reachable through public boundaries
 
-Status: Open
+Status: In progress
 Project row: none
 Source: Modified storyboard-renderer-output scriptability requirement and public-surface audit
 Needed by: —
@@ -98,11 +98,63 @@ Verification:
 
 ## 1. Durable Attempt Contracts and Repository
 
-- [ ] 1.1 Add TDD fixtures for queued-through-terminal attempt states, package evidence, chronological logs, malformed records, previous successful outputs, and interrupted-attempt restart state.
-- [ ] 1.2 Extend the public renderer contracts with the durable lifecycle states, last-stage and recovery evidence, stream/duration inspection metadata, active-attempt conflict result, repository boundary, and scheduler boundary while preserving layout-free callers.
-- [ ] 1.3 Implement project-local attempt persistence with isolated attempt directories, atomic state/index writes, append-only chronological logs, and current-first attempt reads.
-- [ ] 1.4 Implement durable successful-output discovery from workspace registrations and attempt evidence so failed retries and backend restarts retain the previous successful video and subtitle references.
-- [ ] 1.5 Add corruption, partial-write, and ordering tests proving invalid attempt state returns typed recovery, prior successful output remains readable, and internal paths do not escape public results.
+- [x] 1.1 Add TDD fixtures for queued-through-terminal attempt states, package evidence, chronological logs, malformed records, previous successful outputs, and interrupted-attempt restart state.
+- [x] 1.2 Extend the public renderer contracts with the durable lifecycle states, last-stage and recovery evidence, stream/duration inspection metadata, active-attempt conflict result, repository boundary, and scheduler boundary while preserving layout-free callers.
+- [x] 1.3 Implement project-local attempt persistence with isolated attempt directories, atomic state/index writes, append-only chronological logs, and current-first attempt reads.
+- [x] 1.4 Implement durable successful-output discovery from workspace registrations and attempt evidence so failed retries and backend restarts retain the previous successful video and subtitle references.
+- [x] 1.5 Add corruption, partial-write, and ordering tests proving invalid attempt state returns typed recovery, prior successful output remains readable, and internal paths do not escape public results.
+
+<!-- MID-PHASE-HANDOFF:1 -->
+### ↳ Phase 1 Section Handoff — INCOMPLETE
+> User-selected section-boundary handoff. Resume this phase; do not treat it as phase completion.
+
+**Trigger:** Section 1 completed · recommendation: handoff because the current context is approximately 200K/250K after one compaction and Section 2 is the heavier concurrency/service-integration section · user chose: handoff
+**Boundary assessment:** The current session loaded the full change artifacts, ledger protocols, renderer contracts, filesystem adapters, and five task cycles; Section 2 has five heavy behavior tasks spanning scheduling, monotonic state, leases, launch-seam revalidation, restart recovery, retries, and command compatibility; handoff loss is low because contracts, public surfaces, exact checks, ledger dispositions, and next task are durable and unambiguous.
+**Progress:** 5/32 overall · Phase 1: 5/10
+**Completed section:** Section 1 — Durable Attempt Contracts and Repository
+**Next section:** Section 2 — Asynchronous Renderer Lifecycle and Recovery
+**Last completed task:** 1.5 Add corruption, partial-write, and ordering tests proving typed recovery, previous-success preservation, and layout hiding.
+**Next task:** 2.1 Add service-level RED tests for prompt queued Start responses, monotonic preparing/rendering/inspecting/promoting transitions, one active attempt per project, terminal failure, and separate exact-package retries.
+**Test directory:** tests/17_complete-local-render-runtime/
+
+**Focused verification:**
+- `npm test -- tests/17_complete-local-render-runtime tests/10_storyboard-renderer-output/renderer-public-exports.test.ts tests/10_storyboard-renderer-output/renderer-output-discovery.test.ts` → passed 6 files / 17 tests.
+- `npm run build` → TypeScript build passed.
+- `git diff --check` → passed with no whitespace errors.
+
+**RED/GREEN evidence since previous handoff:**
+- 1.1: Mechanical fixture task; focused fixture specification passed 1 file / 3 tests and build passed.
+- 1.2: Contract task; root-export/fixture verification passed 2 files / 4 tests and build passed.
+- 1.3: RED public factory was absent (`createProjectLocalRenderAttemptRepository is not a function`); GREEN repository suite passed 1 file / 3 tests and build passed.
+- 1.4: RED public discovery boundary was absent (`createDurableRenderOutputDiscovery is not a function`); GREEN discovery suite passed 1 file / 2 tests and build passed.
+- 1.5: RED partial state returned `none` and `resolvedProjectPath` leaked; GREEN consolidated recovery/repository/discovery/layout suite passed 5 files / 16 tests, then the section check passed 6 files / 17 tests.
+
+**Changed public surfaces and carried decisions:**
+- `src/render/index.ts`: schema v1 durable lifecycle includes queued/preparing/rendering/inspecting/promoting and terminal succeeded/failed/cancelled states while retaining legacy-compatible states; attempt summaries carry queued/last-stage, owner, recovery, inspection, and successful-output evidence.
+- `src/render/render-attempt-repository.ts`: deep repository and deterministic scheduler seams own attempt creation, current-first reads, claims, guarded transitions, logs, and scheduled attempt identity.
+- `src/render/project-local-render-attempt-repository.ts`: project-local adapter owns atomic state/index replacement, append-only attempt logs, typed corrupt/partial recovery, active-attempt conflict, and path sanitization.
+- `src/render/durable-render-output-discovery.ts`: output discovery requires both workspace registration and durable success evidence; failed retries cannot erase prior registered success.
+- `src/render/storyboard-renderer-service.ts`: package member evidence strips private resolved paths before reaching public attempt results.
+- `src/index.ts`: all durable attempt, repository, scheduler, adapter, and discovery contracts/factories are root-exported.
+- Carried interface decision: Section 2 injects `RenderAttemptRepository` and `RenderAttemptScheduler`; Start returns a durable queued attempt promptly, duplicate Start returns `active-attempt`, and workers alone advance execution states.
+
+**Required artifacts and evidence:**
+- `openspec/changes/complete-local-render-runtime/proposal.md`, `design.md`, and both complete capability specs: authoritative lifecycle, restart, exact-package, and scriptability requirements.
+- `openspec/changes/complete-local-render-runtime/tasks.md`: phase plan, this handoff, and ICL-1 through ICL-5.
+- `src/render/index.ts`, `src/render/render-attempt-repository.ts`, `src/render/project-local-render-attempt-repository.ts`, and `src/render/durable-render-output-discovery.ts`: approved contracts and completed Section 1 behavior.
+- `src/render/storyboard-renderer-service.ts`: Section 2 refactor target; it still owns process-local maps and synchronous execution.
+- `tests/17_complete-local-render-runtime/` and `tests/10_storyboard-renderer-output/fixtures/render-fixtures.ts`: stable phase test directory and existing service dependency fixtures.
+
+**Integration ledger state:** Project index: 3 Open, 1 Deferred, 14 Closed; change-local: 4 Open, 1 In progress. PIL-15/ICL-1 remains Open for Phase 3 production construction; PIL-17/ICL-3 and PIL-18/ICL-4 remain Open until Phase 3 proves graceful named deferral; ICL-2 remains Open for Phase 2/3 tool/configuration closure; ICL-5 is In progress with verified durable boundaries and is carried to Tasks 2.2, 2.5, and 7.3.
+**Unresolved obligations:**
+- Replace `createStoryboardRendererService` process-local maps and synchronous Start path with the injected repository/scheduler in Task 2.2.
+- Prove worker claim/lease, launch-seam exact-package revalidation, and failure-before-command in Task 2.3.
+- Prove ownerless non-terminal reconciliation and exact-package retry guidance in Task 2.4.
+- Prove duplicate Start, restart, failed retry after success, command reachability, and no legacy composition fallback in Task 2.5.
+- Runtime startup construction, external tools/configuration, operator-boundary deferrals, and publish-quality labeling remain owned by later phases as recorded above.
+
+**Resume:** Clear context → `/opsx:apply complete-local-render-runtime`
+<!-- END-MID-PHASE-HANDOFF:1 -->
 
 ## 2. Asynchronous Renderer Lifecycle and Recovery
 

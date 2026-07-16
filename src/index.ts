@@ -268,6 +268,8 @@ export {
 export { composeNarrationStage } from "./narration/narration-stage.js";
 export type { ComposeNarrationStageInput } from "./narration/narration-stage.js";
 export { createStoryboardRendererService } from "./render/storyboard-renderer-service.js";
+export { createProjectLocalRenderAttemptRepository } from "./render/project-local-render-attempt-repository.js";
+export { createDurableRenderOutputDiscovery } from "./render/durable-render-output-discovery.js";
 export { generateSubtitleCues, serializeSrt, serializeVtt } from "./narration/subtitle-export.js";
 export { createAssetRightsRegistryService } from "./assets/asset-rights-registry-service.js";
 export {
@@ -319,16 +321,19 @@ export {
   visualMaterializationVersionsDirectory
 } from "./visual-materialization/index.js";
 export {
+  renderActiveAttemptStatuses,
   renderAttemptStatuses,
   renderIssueCodes,
   renderIssueSeverities,
   renderOutputDiscoveryStatuses,
   renderOutputStageId,
+  renderRecoveryActions,
   renderSchemaVersion,
   renderStageId,
   renderStageNames,
   renderSrtSubtitleArtifactId,
   renderToolAvailabilityStatuses,
+  renderTerminalAttemptStatuses,
   renderVideoArtifactId,
   renderVttSubtitleArtifactId,
   storyboardRendererCapability
@@ -766,8 +771,14 @@ export type {
   ReadRenderStoryboardResult,
   ReadStoryboardApprovalResult,
   RenderAttemptStatus,
+  RenderActiveAttemptStatus,
+  RenderAttemptMemberMetadata,
   RenderAttemptPackageMetadata,
   RenderAttemptSummary,
+  RenderRecoveryAction,
+  RenderRecoveryEvidence,
+  RenderRuntimeOwnerEvidence,
+  RenderTerminalAttemptStatus,
   RenderCompositionPlan,
   RenderCompositionPlanResult,
   RenderIssue,
@@ -779,6 +790,8 @@ export type {
   RenderMaterializationSummary,
   RenderOutputDiscoveryResult,
   RenderOutputDiscoveryStatus,
+  RenderOutputInspectionMetadata,
+  RenderOutputStreamMetadata,
   RenderOutputSummary,
   RenderPackagePreflightSummary,
   RenderPlanItem,
@@ -797,6 +810,23 @@ export type {
   RenderToolCheckResult,
   StartRenderResult
 } from "./render/index.js";
+export type {
+  ClaimRenderAttemptRepositoryResult,
+  CreateRenderAttemptRepositoryResult,
+  ReadRenderAttemptRepositoryResult,
+  RenderAttemptRepository,
+  RenderAttemptScheduler,
+  RenderScheduledAttempt,
+  TransitionRenderAttemptInput
+} from "./render/render-attempt-repository.js";
+export type {
+  ProjectLocalRenderAttemptRepositoryDependencies,
+  RenderAttemptProjectLocator
+} from "./render/project-local-render-attempt-repository.js";
+export type {
+  DurableRenderOutputDiscovery,
+  DurableRenderOutputDiscoveryDependencies
+} from "./render/durable-render-output-discovery.js";
 export type {
   RenderAssetUsageReader,
   RenderAssetWarningReader,
