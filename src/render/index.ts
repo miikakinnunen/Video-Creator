@@ -252,6 +252,12 @@ export interface RenderToolAvailability {
   readonly status: RenderToolAvailabilityStatus;
   /** Optional detected version or provider detail. */
   readonly version?: string;
+  /** Exact executable or inspected storage path selected by production adapters. */
+  readonly resolvedPath?: string;
+  /** Available storage measured for disk checks, in bytes. */
+  readonly availableBytes?: number;
+  /** Minimum storage required by the configured disk check, in bytes. */
+  readonly requiredBytes?: number;
   /** Human-readable remediation or diagnostic detail. */
   readonly message?: string;
 }

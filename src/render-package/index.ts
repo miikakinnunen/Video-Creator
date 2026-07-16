@@ -541,5 +541,7 @@ export interface RenderPackageExecutionInput extends RenderPackageIdentity {
   readonly renderSettings: RenderPackageRenderSettings;
   readonly members: readonly RenderPackageInspectedMember[];
   readonly timelineIdentity: RenderPackageTimelineIdentity;
+  /** Approved storyboard identity bound into the immutable package. */
+  readonly storyboardIdentity?: RenderPackageStoryboardApprovalIdentity;
   readonly approvalId: string;
 }

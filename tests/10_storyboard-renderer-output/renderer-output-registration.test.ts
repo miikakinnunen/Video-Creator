@@ -55,16 +55,16 @@ describe("renderer output registration", () => {
       {
         projectId: renderFixtureProjectId,
         stageId: "outputs",
-        artifactId: "render-video-current",
-        path: "artifacts/render/outputs/current.mp4",
-        type: "render-video"
+        artifactId: "render-subtitles-vtt",
+        path: "render-package/captions/en.vtt",
+        type: "subtitle-vtt"
       },
       {
         projectId: renderFixtureProjectId,
         stageId: "outputs",
-        artifactId: "render-subtitles-vtt",
-        path: "render-package/captions/en.vtt",
-        type: "subtitle-vtt"
+        artifactId: "render-video-current",
+        path: "artifacts/render/outputs/current.mp4",
+        type: "render-video"
       }
     ]);
     expect(stageUpdates).toEqual([

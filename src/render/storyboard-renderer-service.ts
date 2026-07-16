@@ -142,11 +142,11 @@ export interface RenderToolChecker {
 
 /** Renderer-owned isolated workspace paths for one render attempt. */
 export interface RenderAttemptWorkspace {
-  /** Project-relative directory containing all temporary files for this attempt. */
+  /** Resolved project-local directory containing all temporary files for this attempt. */
   readonly attemptDirectory: string;
-  /** Project-relative HyperFrames composition directory for this attempt. */
+  /** Resolved compatibility workspace directory reserved for this attempt. */
   readonly compositionDirectory: string;
-  /** Project-relative temporary video path that must pass checks before promotion. */
+  /** Resolved temporary video path that must pass checks before promotion. */
   readonly temporaryVideoPath: string;
 }
 
@@ -210,6 +210,17 @@ export interface RenderCommandExecutionResult {
   readonly stdout: string;
   /** Captured standard error. */
   readonly stderr: string;
+  /** Stdout/stderr chunks in their observed arrival order. */
+  readonly output?: readonly RenderCommandOutputEntry[];
+  /** Spawned child process identity retained for runtime diagnostics. */
+  readonly childProcessId?: number;
+}
+
+/** One captured process-output chunk in chronological arrival order. */
+export interface RenderCommandOutputEntry {
+  readonly timestamp: string;
+  readonly stream: "stdout" | "stderr";
+  readonly message: string;
 }
 
 /** Boundary that executes local renderer commands such as HyperFrames. */
@@ -229,8 +240,12 @@ export interface RenderOutputInspectionInput {
   readonly projectId: string;
   /** Stable render attempt identifier that produced the temporary video. */
   readonly attemptId: string;
-  /** Project-relative temporary video path to inspect. */
+  /** Resolved project-local temporary video path to inspect. */
   readonly temporaryVideoPath: string;
+  /** Approved package/canonical-timeline duration in seconds. */
+  readonly expectedDurationSeconds: number;
+  /** Maximum accepted absolute duration drift in seconds. */
+  readonly toleranceSeconds: number;
 }
 
 /** Result returned after FFmpeg/FFprobe-backed temporary output inspection. */
@@ -242,6 +257,8 @@ export type RenderOutputInspectionResult =
       readonly sizeBytes: number;
       /** Detected duration in seconds when available. */
       readonly durationSeconds?: number;
+      /** Durable stream and duration evidence returned by production inspection. */
+      readonly inspection?: import("./index.js").RenderOutputInspectionMetadata;
     }
   | {
       /** Discriminant indicating the temporary output failed integrity checks. */
@@ -273,6 +290,10 @@ export interface RenderOutputPromotionInput {
   readonly completedAt: string;
   /** Subtitle artifacts associated with the rendered video. */
   readonly subtitleArtifactRefs: readonly string[];
+  /** Exact storyboard version bound into the approved package. */
+  readonly sourceStoryboardVersion: number;
+  /** Exact storyboard hash bound into the approved package. */
+  readonly sourceStoryboardHash: string;
 }
 
 /** Boundary that promotes checked temporary outputs without exposing file layout to callers. */
@@ -848,7 +869,9 @@ async function runScheduledAttempt(
     const inspection = await dependencies.outputInspector.inspect({
       projectId: input.projectId,
       attemptId: input.attemptId,
-      temporaryVideoPath: workspace.temporaryVideoPath
+      temporaryVideoPath: workspace.temporaryVideoPath,
+      expectedDurationSeconds: revalidated.input.timelineIdentity.durationMs / 1_000,
+      toleranceSeconds: preflight.timeline?.toleranceSeconds ?? 0
     });
     if (inspection.status === "failed" || inspection.sizeBytes <= 0) {
       await failDurableAttempt(
@@ -874,16 +897,21 @@ async function runScheduledAttempt(
     attempt = await transitionDurableAttempt(dependencies, input, attempt, {
       status: "promoting",
       stage: "promoting",
-      lastStage: "promoting"
+      lastStage: "promoting",
+      ...(inspection.inspection === undefined ? {} : { inspection: inspection.inspection })
     });
     await appendDurableLog(dependencies, input, "promoting", "info", "Promoting checked render output.");
     const completedAt = dependencies.now();
+    const sourceStoryboard = revalidated.input.storyboardIdentity ??
+      await readCurrentStoryboardIdentity(dependencies, input);
     const output = await dependencies.outputPromoter.promote({
       projectId: input.projectId,
       attemptId: input.attemptId,
       workspace,
       completedAt,
-      subtitleArtifactRefs: preflight.subtitleArtifactRefs
+      subtitleArtifactRefs: preflight.subtitleArtifactRefs,
+      sourceStoryboardVersion: sourceStoryboard.artifactVersion,
+      sourceStoryboardHash: sourceStoryboard.artifactHash
     });
     await registerSuccessfulOutputArtifacts(dependencies, input.projectId, output);
     await dependencies.workspace.updateStageStatus?.({
@@ -996,6 +1024,20 @@ async function appendCommandLogsDurably(
   input: RenderScheduledAttempt,
   execution: RenderCommandExecutionResult
 ): Promise<void> {
+  if (execution.output !== undefined) {
+    for (const output of execution.output) {
+      await dependencies.attemptRepository.appendLog({
+        ...input,
+        entry: {
+          timestamp: output.timestamp,
+          stage: "rendering",
+          level: output.stream === "stderr" ? (execution.exitCode === 0 ? "warning" : "error") : "info",
+          message: output.message
+        }
+      });
+    }
+    return;
+  }
   if (execution.stdout.length > 0) await appendDurableLog(dependencies, input, "rendering", "info", execution.stdout);
   if (execution.stderr.length > 0) {
     await appendDurableLog(
@@ -1126,20 +1168,12 @@ async function registerSuccessfulOutputArtifacts(
   projectId: string,
   output: RenderOutputSummary
 ): Promise<void> {
-  await dependencies.workspace.registerArtifact?.({
-    projectId,
-    stageId: renderOutputStageId,
-    artifactId: renderVideoArtifactId,
-    path: output.artifactRef,
-    type: "render-video"
-  });
-
   for (const subtitleRef of output.subtitleArtifactRefs) {
     const subtitleRegistration = subtitleArtifactRegistration(subtitleRef);
     if (subtitleRegistration === undefined) {
       continue;
     }
-    await dependencies.workspace.registerArtifact?.({
+    await registerOutputArtifact(dependencies, {
       projectId,
       stageId: renderOutputStageId,
       artifactId: subtitleRegistration.artifactId,
@@ -1147,6 +1181,35 @@ async function registerSuccessfulOutputArtifacts(
       type: subtitleRegistration.type
     });
   }
+
+  // The stable video registration is the active pointer and is published last.
+  await registerOutputArtifact(dependencies, {
+    projectId,
+    stageId: renderOutputStageId,
+    artifactId: renderVideoArtifactId,
+    path: output.artifactRef,
+    type: "render-video"
+  });
+}
+
+async function registerOutputArtifact(
+  dependencies: StoryboardRendererServiceDependencies,
+  input: Parameters<NonNullable<WorkspaceService["registerArtifact"]>>[0]
+): Promise<void> {
+  if (dependencies.workspace.registerArtifact === undefined) return;
+  const registered = await dependencies.workspace.registerArtifact(input);
+  if (registered.status !== "registered") {
+    throw new Error(`Workspace rejected render output registration for ${input.artifactId}.`);
+  }
+}
+
+async function readCurrentStoryboardIdentity(
+  dependencies: StoryboardRendererServiceDependencies,
+  input: RenderProjectInput
+): Promise<{ readonly artifactVersion: number; readonly artifactHash: string }> {
+  const storyboard = await dependencies.storyboardReader.readStoryboard(input);
+  if (storyboard.status !== "read") throw new Error("Storyboard identity is unavailable for output promotion.");
+  return storyboard.storyboard.metadata;
 }
 
 function subtitleArtifactRegistration(

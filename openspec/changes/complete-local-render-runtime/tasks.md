@@ -42,10 +42,11 @@ Required closure:
 - Preserve explicitly injected missing-renderer behavior for focused tests and alternate shells.
 Verification:
 - Tasks 3.1–5.3 startup/package adapter suites and disposable-workspace backend preflight/Start/status/log integration.
+- Phase 2 boundary evidence: the four production tool/execution/inspection/promotion suites passed 4 files / 19 tests; full `npm test` passed 187 files / 602 tests and `npm run build` passed. Task 5.1 remains the exact runtime-composition owner.
 
 #### ICL-2: Local render tools and configuration must fail actionably and be discoverable
 
-Status: Open
+Status: In progress
 Project row: PIL-15
 Source: External dependency and configuration audit
 Needed by: —
@@ -55,6 +56,7 @@ Required closure:
 - Document clean-machine setup, configuration constants or overrides, opt-in smoke use, and recovery in README or a linked renderer-runtime guide.
 Verification:
 - Tasks 4.1–4.4 adapter tests, Task 5.4 opt-in smoke evidence when prerequisites exist, and Task 7.1 documentation inspection.
+- Phase 2 adapter evidence: repository-only HyperFrames resolution, rejected binary/disk probes, Chrome/FFmpeg/FFprobe diagnostics, isolated no-shell execution, process-tree cleanup, and FFprobe integrity checks passed in the 4-file / 19-test adapter gate. Discoverable setup and real-tool smoke remain Tasks 7.1 and 5.4, so this record remains `In progress`.
 
 #### ICL-3: Unconsumed render-package operator operations remain explicitly future-owned
 
@@ -81,6 +83,7 @@ Required closure:
 - Convert PIL-18 and this record to `Deferred` during apply only after UI/documentation labeling and the optional smoke boundary are verified.
 Verification:
 - Tasks 4.4–4.5 integrity tests, Task 5.4 smoke boundary, Task 6.4 UI tests, and Task 7.1 documentation inspection.
+- Phase 2 minimum-integrity evidence: FFprobe and promotion suites passed 2 files / 12 tests, proving video/audio/duration gating, durable inspection evidence, active-pointer-last registration, and previous-success preservation. Honest UI/documentation labeling and optional smoke remain Phase 3 owners.
 
 #### ICL-5: Durable renderer operations must remain reachable through public boundaries
 
@@ -260,11 +263,46 @@ Verification:
 
 ## 4. Local Tool Execution and Output Integrity
 
-- [ ] 4.1 Add adapter contract tests for repository-local HyperFrames resolution, browser/Chrome discovery, FFmpeg/FFprobe version checks, disk thresholds, missing-tool remediation, and command argument safety.
-- [ ] 4.2 Implement actionable tool checkers that report resolved path/version/availability and resolve HyperFrames from the repository-installed package without silently falling back to a global binary.
-- [ ] 4.3 Implement isolated attempt workspace creation, non-shell-interpolated process execution with captured chronological output, runtime ownership metadata, and normal-shutdown child cleanup.
-- [ ] 4.4 Implement FFprobe-backed temporary-output inspection that records streams and measured duration and blocks unreadable, empty, silent, video-less, or duration-drifted output.
-- [ ] 4.5 Implement successful output promotion and workspace registration with active-pointer-last behavior, subtitle association, failure preservation, and tests proving previous success survives execution, inspection, registration, or promotion failure.
+- [x] 4.1 Add adapter contract tests for repository-local HyperFrames resolution, browser/Chrome discovery, FFmpeg/FFprobe version checks, disk thresholds, missing-tool remediation, and command argument safety.
+- [x] 4.2 Implement actionable tool checkers that report resolved path/version/availability and resolve HyperFrames from the repository-installed package without silently falling back to a global binary.
+- [x] 4.3 Implement isolated attempt workspace creation, non-shell-interpolated process execution with captured chronological output, runtime ownership metadata, and normal-shutdown child cleanup.
+- [x] 4.4 Implement FFprobe-backed temporary-output inspection that records streams and measured duration and blocks unreadable, empty, silent, video-less, or duration-drifted output.
+- [x] 4.5 Implement successful output promotion and workspace registration with active-pointer-last behavior, subtitle association, failure preservation, and tests proving previous success survives execution, inspection, registration, or promotion failure.
+
+<!-- PHASE-HANDOFF:2 -->
+### ↳ Phase 2 Handoff — Sections 3–4 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 602 tests passing · build clean · branch: complete-local-render-runtime
+**Build check:** `npm run build`
+**Test directory:** tests/17_complete-local-render-runtime/
+
+**Decisions carried forward:**
+- `src/render/production-render-tool-adapters.ts`: `createProductionRenderToolAdapters` resolves HyperFrames only from `<repositoryRoot>/node_modules/hyperframes` package/bin metadata; Chrome/browser, FFmpeg, FFprobe, and disk checks return typed path/version/capacity evidence or actionable unavailable issues, and `createHyperframesRenderCommand` owns the non-interpolated render argument vector.
+- `src/render/node-render-execution-adapters.ts`: `createNodeRenderExecutionAdapters` owns absolute project-local attempt paths under `artifacts/render/attempts/<attemptId>/`, detached `shell: false` process execution, chronological stdout/stderr chunks, runtime/child ownership, and normal-shutdown process-group cleanup.
+- `src/render/ffprobe-render-output-inspector.ts`: `createFfprobeRenderOutputInspector` requires a contained readable nonempty file, video and audio streams, and duration within the supplied tolerance; passing evidence uses `RenderOutputInspectionMetadata` and is persisted before promotion.
+- `src/render/production-render-output-promoter.ts` and `src/render/storyboard-renderer-service.ts`: successful video bytes are copy/rename promoted to `artifacts/render/outputs/<attemptId>.mp4`; SRT/VTT registrations precede the stable `render-video-current` active pointer, and rejected registration fails the attempt without replacing previous success.
+- `src/render-package/index.ts`: production execution inputs carry optional `storyboardIdentity`; the production package service supplies it so promoted outputs retain the exact package-bound storyboard version/hash while compatibility fixtures may fall back to the current storyboard reader.
+
+**Patterns established:**
+- Keep filesystem/process/media mechanics behind injected deep adapters; production startup composes them, while deterministic tests inject version runners, project lookup, spawn, disk, clock, and shutdown boundaries.
+- Treat technical media integrity as video+audio+duration evidence only; do not label it publish-candidate quality.
+- Publish supporting registrations before the stable active-video pointer and treat every non-`registered` workspace result as a failed attempt.
+
+**Approved contract sketches used by later phases:**
+- Phase 3 composes `createProductionRenderPackageAdapters`, `createProductionRendererPackageAdapters`, `createProjectLocalRenderAttemptRepository`, `createProductionRenderToolAdapters`, `createNodeRenderExecutionAdapters`, `createFfprobeRenderOutputInspector`, `createProductionRenderOutputPromoter`, and `createDurableRenderOutputDiscovery` into one production renderer factory.
+- The production command path must use the HyperFrames `resolvedPath` from the repository tool adapter with `createHyperframesRenderCommand`; it must not restore the service's compatibility-only global `hyperframes` command behavior.
+- `RenderAttemptWorkspace` paths are resolved internal paths; public status/log/output contracts remain layout-free.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 5–7 — Runtime Composition Root and Backend Reachability; Render and Outputs Operator State; Runtime Setup, Integration Proof, and Closure
+**Focused checks for next phase:**
+- `npm test -- tests/15_render-package-handoff-lifecycle tests/17_complete-local-render-runtime tests/08_local-frontend-backend-shell/server.test.ts` — verifies package identity, production adapters, durable execution, and backend renderer reachability efficiently.
+**Integration closure status:** Project index: 3 Open, 1 Deferred, 14 Closed; change-local: 3 Open, 2 In progress. PIL-15/ICL-1 remains Open for Tasks 5.1–5.3 default-startup composition; ICL-2 remains In progress for Tasks 5.4/7.1 real smoke and discoverable setup; PIL-17/ICL-3 and PIL-18/ICL-4 remain Open for Phase 3 graceful future-owned boundary proof; ICL-5 remains In progress for startup and final public-surface closure.
+**Resume:** Clear context → `/opsx:apply complete-local-render-runtime`
+<!-- END-PHASE-HANDOFF:2 -->
 
 ## 5. Runtime Composition Root and Backend Reachability
 

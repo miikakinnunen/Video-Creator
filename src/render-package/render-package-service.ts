@@ -141,6 +141,7 @@ export function createRenderPackageService(
           renderSettings: readiness.manifest.renderSettings,
           members: readiness.members,
           timelineIdentity: readiness.manifest.upstream.productionTimeline,
+          storyboardIdentity: readiness.manifest.upstream.storyboardApproval,
           approvalId: approval.approvalId
         }
       };

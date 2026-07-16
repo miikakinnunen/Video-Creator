@@ -272,6 +272,32 @@ export type { ComposeNarrationStageInput } from "./narration/narration-stage.js"
 export { createStoryboardRendererService } from "./render/storyboard-renderer-service.js";
 export { createProjectLocalRenderAttemptRepository } from "./render/project-local-render-attempt-repository.js";
 export { createProductionRendererPackageAdapters } from "./render/production-renderer-package-adapters.js";
+export {
+  createHyperframesRenderCommand,
+  createProductionRenderToolAdapters
+} from "./render/production-render-tool-adapters.js";
+export { createNodeRenderExecutionAdapters } from "./render/node-render-execution-adapters.js";
+export { createFfprobeRenderOutputInspector } from "./render/ffprobe-render-output-inspector.js";
+export { createProductionRenderOutputPromoter } from "./render/production-render-output-promoter.js";
+export type {
+  HyperframesRenderCommandInput,
+  ProductionRenderToolAdapters,
+  ProductionRenderToolAdaptersDependencies,
+  RenderToolVersionCommand,
+  RenderToolVersionCommandResult
+} from "./render/production-render-tool-adapters.js";
+export type {
+  NodeRenderExecutionAdapters,
+  NodeRenderExecutionAdaptersDependencies,
+  RenderSpawnedChild,
+  RenderSpawnedReadable,
+  RenderSpawnOptions
+} from "./render/node-render-execution-adapters.js";
+export type {
+  FfprobeRenderOutputCommandResult,
+  FfprobeRenderOutputInspectorDependencies
+} from "./render/ffprobe-render-output-inspector.js";
+export type { ProductionRenderOutputPromoterDependencies } from "./render/production-render-output-promoter.js";
 export { createDurableRenderOutputDiscovery } from "./render/durable-render-output-discovery.js";
 export { generateSubtitleCues, serializeSrt, serializeVtt } from "./narration/subtitle-export.js";
 export { createAssetRightsRegistryService } from "./assets/asset-rights-registry-service.js";
@@ -837,6 +863,7 @@ export type {
   RenderAttemptWorkspaceManager,
   RenderCommandExecution,
   RenderCommandExecutionResult,
+  RenderCommandOutputEntry,
   RenderCommandExecutor,
   RenderCompositionWorkspaceWrite,
   RenderCompositionWorkspaceWriteResult,
