@@ -25,6 +25,10 @@ import type {
 import type { RenderPackageReadinessResult, RenderPackageService, RenderPackageStateResult } from "../render-package/index.js";
 import type { RenderOutputDiscoveryResult, RenderOutputSummary } from "../render/index.js";
 import type { StoryboardRendererService } from "../render/storyboard-renderer-service.js";
+import type {
+  ProductionPackageRequest,
+  ProductionPackageRequestBuilder
+} from "./production-package-request-builder.js";
 
 export interface ProductionWorkflowIssue {
   readonly code: string;
@@ -44,6 +48,7 @@ export interface ProductionWorkflowReviewResource {
 
 export interface ProductionWorkflowReadModel {
   readonly projectId: string;
+  readonly packageRequest: ProductionWorkflowResource<ProductionPackageRequest>;
   readonly packageHandoff: ProductionWorkflowResource<unknown>;
   readonly packagePreview: ProductionWorkflowResource<RenderPackageStateResult>;
   readonly packageReadiness: ProductionWorkflowResource<RenderPackageReadinessResult>;
@@ -80,6 +85,7 @@ export interface ProductionWorkflowUnavailableMutation {
 export type ProductionWorkflowMutationResult<T> = T | ProductionWorkflowUnavailableMutation;
 
 export interface ProductionWorkflowServiceDependencies {
+  readonly packageRequests?: Pick<ProductionPackageRequestBuilder, "prepare">;
   readonly handoffs?: Partial<Pick<AgentSkillHandoffService,
     "createTaskRequest" | "readTaskStatus" | "importTaskOutput" | "generateRerunInstruction"
   >>;
@@ -130,7 +136,8 @@ export function createProductionWorkflowService(
       const currentOutput = technicalRender.state === "available"
         ? technicalRender.value.outputs.find(hasOutputHash)
         : undefined;
-      const [packageHandoff, packagePreview, packageReadiness, packageApproval, quality] = await Promise.all([
+      const [packageRequest, packageHandoff, packagePreview, packageReadiness, packageApproval, quality] = await Promise.all([
+        readPackageRequest(dependencies.packageRequests, input.projectId),
         readPackageHandoff(dependencies.handoffs, input),
         readPackagePreview(dependencies.packages, input.projectId),
         readPackageReadiness(dependencies.packages, input.projectId),
@@ -139,6 +146,7 @@ export function createProductionWorkflowService(
       ]);
       return {
         projectId: input.projectId,
+        packageRequest,
         packageHandoff,
         packagePreview,
         packageReadiness,
@@ -209,6 +217,23 @@ export function createProductionWorkflowService(
         dependencies.quality!.listReviewDecisions!(input));
     }
   };
+}
+
+async function readPackageRequest(
+  packageRequests: ProductionWorkflowServiceDependencies["packageRequests"],
+  projectId: string
+): Promise<ProductionWorkflowResource<ProductionPackageRequest>> {
+  if (packageRequests?.prepare === undefined) {
+    return {
+      state: "unavailable",
+      code: "production-package-request-unavailable",
+      message: "Render-package request preparation is not configured."
+    };
+  }
+  return safely("Render-package request preparation", async () => {
+    const result = await packageRequests.prepare!({ projectId });
+    return result.status === "ready" ? available(result.request) : blocked(result.issues);
+  });
 }
 
 async function readPackageHandoff(

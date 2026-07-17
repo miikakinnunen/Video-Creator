@@ -22,6 +22,14 @@ The system SHALL provide typed routes for aggregate production-workflow state, r
 ### Requirement: Operator can complete render-package handoff and approval workflow
 The system SHALL guide the operator through request creation, external skill invocation, task status/import, rerun recovery, manifest-owned preview, and explicit approval of the exact current ready package without launching an AI agent or reading project files in the browser.
 
+#### Scenario: Backend prepares the exact package request
+- **WHEN** the current project manifest contains the canonical registered production timeline
+- **THEN** the aggregate workflow returns an exact backend-prepared `render-package` request containing that timeline declaration and the canonical `video-render-package.v1` manifest/report outputs for the frontend to submit unchanged
+
+#### Scenario: Package request preparation is independently blocked
+- **WHEN** the current production timeline is missing or its active registration is noncanonical
+- **THEN** the aggregate workflow returns typed blocked request-preparation guidance while preserving other readable package, render, and quality resources
+
 #### Scenario: Create request and show external invocation
 - **WHEN** current upstream inputs unlock render-package preparation and the operator creates a request
 - **THEN** the UI displays stable task status, declared inputs and manifest output, target `video-render-package` skill, and copyable external invocation guidance without claiming the agent is running
@@ -102,4 +110,3 @@ The system SHALL provide dashboard tabs for Sources, Research Brief, Script, Sto
 
 - **WHEN** the operator opens the Outputs tab
 - **THEN** the app displays backend-discovered video and subtitle artifacts with technical-render, review-candidate, publish-candidate, stale-assessment, and no-outputs-yet states plus links to current reports and decisions
-

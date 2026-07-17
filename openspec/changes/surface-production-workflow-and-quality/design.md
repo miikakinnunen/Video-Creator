@@ -30,6 +30,8 @@ The backend will compose existing `AgentSkillHandoffService`, `RenderPackageServ
 
 Request creation returns stable task identity, request path/declared inputs, expected manifest output, target `video-render-package` skill, and a copyable invocation instruction. The app never executes that instruction. Import delegates to the existing atomic handoff/package import path; failed imports retain prior active package/report evidence and expose exact rerun instructions. Approval delegates using the current package version and deterministic hash shown in the same refreshed model.
 
+The aggregate also owns preparation of the canonical request before task creation. A backend request builder derives the exact `production-timeline` artifact declaration and fixed `video-render-package.v1` outputs from the current validated project manifest, exposing that request as an independent available/blocked/unavailable resource. React may display and submit the returned request unchanged, but must not reconstruct artifact paths, schema IDs, or project-artifact declarations. A missing or noncanonical current production timeline blocks request creation without hiding other readable workflow resources.
+
 This facade avoids duplicating validation rules in React or route handlers. A single all-or-nothing endpoint was rejected because agent absence, package state, old technical outputs, and quality evidence must remain independently readable.
 
 ### 2. Treat quality as a downstream immutable assessment, not another render-attempt stage

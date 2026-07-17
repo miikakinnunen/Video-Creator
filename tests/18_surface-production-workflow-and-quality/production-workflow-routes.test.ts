@@ -7,6 +7,31 @@ import type { ProductionWorkflowService } from "../../src/index.js";
 const projectId = "project-production-routes";
 
 describe("production workflow routes", () => {
+  it("returns the backend-prepared package request through the aggregate route", async () => {
+    const workflow = workflowFixture();
+    workflow.read.mockResolvedValueOnce({
+      projectId,
+      packageRequest: { state: "available", value: packageRequest() }
+    } as never);
+    const server = createLocalShellServer(dependencies(workflow));
+
+    const response = await server.inject({
+      method: "GET",
+      url: `/api/projects/${projectId}/production-workflow`
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({
+      packageRequest: {
+        state: "available",
+        value: {
+          taskKind: "render-package",
+          expectedOutputs: [{ path: "render-package/manifest.json" }]
+        }
+      }
+    });
+  });
+
   it("delegates aggregate, package, render, quality evidence, baseline, and review operations exactly", async () => {
     const workflow = workflowFixture();
     const server = createLocalShellServer(dependencies(workflow));

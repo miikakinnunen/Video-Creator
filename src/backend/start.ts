@@ -62,6 +62,7 @@ import type { StoryboardRendererService } from "../render/storyboard-renderer-se
 import type { RenderPackageReferenceInspection, RenderPackageService } from "../render-package/index.js";
 import { createProductionQualityRuntime } from "../quality/production-quality-runtime.js";
 import { createProductionWorkflowService, type ProductionWorkflowService } from "../production-workflow/production-workflow-service.js";
+import { createProductionPackageRequestBuilder } from "../production-workflow/production-package-request-builder.js";
 import { createProductionTimelineInputReader } from "../timeline/timeline-input-reader.js";
 import { createProductionTimelinePersistence } from "../timeline/timeline-persistence.js";
 import { createProductionTimelineService } from "../timeline/production-timeline-service.js";
@@ -699,6 +700,7 @@ export function createLocalShellServerDependencies(
     ? undefined
     : options.productionWorkflow ?? (renderPackages !== undefined && renderer !== undefined
         ? createProductionWorkflowService({
+            packageRequests: createProductionPackageRequestBuilder({ workspace }),
             ...(handoffs === undefined ? {} : { handoffs }),
             packages: renderPackages,
             approvals,

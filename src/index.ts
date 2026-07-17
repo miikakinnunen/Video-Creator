@@ -415,6 +415,13 @@ export type {
   ProductionQualityRuntimeDependencies
 } from "./quality/production-quality-runtime.js";
 export { createProductionWorkflowService } from "./production-workflow/production-workflow-service.js";
+export { createProductionPackageRequestBuilder } from "./production-workflow/production-package-request-builder.js";
+export type {
+  PrepareProductionPackageRequestResult,
+  ProductionPackageRequest,
+  ProductionPackageRequestBuilder,
+  ProductionPackageRequestBuilderDependencies
+} from "./production-workflow/production-package-request-builder.js";
 export type {
   ApproveProductionPackageInput,
   CreateProductionPackageRequestInput,

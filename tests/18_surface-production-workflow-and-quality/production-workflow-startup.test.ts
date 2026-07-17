@@ -39,6 +39,10 @@ describe("default production workflow startup", () => {
       const packageTaskId = requested?.status === "created" ? requested.request.taskId : undefined;
       const read = await dependencies.productionWorkflow?.read?.({ projectId: created.projectId, packageTaskId });
       expect(read).toMatchObject({
+        packageRequest: {
+          state: "blocked",
+          issues: [{ code: "production-timeline-missing" }]
+        },
         packageHandoff: { state: "available", value: { taskKind: "render-package" } },
         packagePreview: { state: "empty" },
         packageApproval: { state: "empty" },
