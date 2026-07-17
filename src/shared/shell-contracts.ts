@@ -5,6 +5,7 @@
  * files, validate persisted artifacts, or call domain services directly.
  */
 import type { AgentHandoffTaskStatusValue } from "../agent-handoff/index.js";
+import type { CreateAgentHandoffTaskInput } from "../agent-handoff/agent-skill-handoff-service.js";
 import type { ApprovalReadStatus, ApprovalStage, UnlockTarget } from "../approvals/index.js";
 import type { ArtifactKind, ArtifactReadinessStatus, EditableFieldKind } from "../artifacts/index.js";
 import type { ApprovalStatus, AssetIntendedUsage, AssetType, RightsStatus } from "../assets/index.js";
@@ -25,6 +26,8 @@ import type {
   StartRenderResult
 } from "../render/index.js";
 import type { ManifestInvalidReason, ManifestRecoveryOption, ProjectSource, StageStatus } from "../schemas/manifest.js";
+import type { AcceptQualityFrameBaselineInput, SubmitQualityReviewDecisionInput } from "../quality/index.js";
+import type { ProductionWorkflowReadModel } from "../production-workflow/production-workflow-service.js";
 import type {
   SourceArtifactKind,
   SourceCaptureStatus,
@@ -908,4 +911,37 @@ export interface ChooseRecoveryRequestBody {
   readonly stageId?: ShellStageId;
   /** Optional backup path used when importing workspace metadata. */
   readonly backupPath?: string;
+}
+
+/** Aggregate production workflow response consumed by Render and Outputs. */
+export type ShellProductionWorkflowDto = ProductionWorkflowReadModel;
+
+/** Exact render-package request body; project identity comes from the route. */
+export interface CreateProductionPackageRequestBody {
+  readonly request: CreateAgentHandoffTaskInput["request"] & { readonly taskKind: "render-package" };
+}
+
+export interface ImportProductionPackageRequestBody {
+  readonly taskId: string;
+  readonly outputRefs: readonly string[];
+}
+
+export interface ApproveProductionPackageRequestBody {
+  readonly packageVersion: number;
+  readonly packageHash: string;
+  readonly approver: string;
+  readonly notes?: string;
+}
+
+export interface StartProductionAssessmentRequestBody {
+  readonly outputHash: string;
+}
+
+export type AcceptProductionBaselineRequestBody = Omit<AcceptQualityFrameBaselineInput, "projectId">;
+export type SubmitProductionReviewRequestBody = Omit<SubmitQualityReviewDecisionInput, "projectId">;
+
+export interface ShellProductionWorkflowUnavailableDto {
+  readonly status: "unavailable";
+  readonly code: "production-workflow-unavailable" | "representative-sample-unavailable";
+  readonly message: string;
 }

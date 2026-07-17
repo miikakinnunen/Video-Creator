@@ -35,7 +35,7 @@ Why not an even split:
 
 #### ICL-1: Operator render-package lifecycle must be reachable through the local shell
 
-Status: Open
+Status: In progress
 Project row: PIL-17
 Source: Issue 14 confirmed ownership split and dependency-surface audit
 Needed by: —
@@ -44,6 +44,12 @@ Required closure:
 - Preserve command-level operations, partial readable state, prior active package evidence, and the boundary that the application does not launch an AI agent.
 Verification:
 - Tasks 5.1–5.6, 6.1–6.2, 6.5, and 7.5 facade/startup/route/frontend/command tests plus final public-surface audit.
+- Task 5.1 boundary evidence: `npm test -- tests/18_surface-production-workflow-and-quality` passed twice consecutively at 22 files / 94 tests, followed by `npm run build && git diff --check`. The root-public read-only facade preserves independent handoff, package, approval, technical-render, report, frame, and review resources across available/blocked/empty/unavailable state. Complete mutation delegation remains Task 5.2 and default-startup reachability remains Task 5.3.
+- Task 5.2 boundary evidence: `npm test -- tests/18_surface-production-workflow-and-quality && npm run build && git diff --check` passed 22 files / 96 tests. Exact package request/status/import/rerun, package approval, render start, quality assessment, baseline acceptance, and publish-review inputs delegate unchanged to their owning services; missing focused-shell dependencies return typed unavailability. Default-startup reachability remains Task 5.3.
+- Task 5.3 runtime evidence: `npm test -- tests/18_surface-production-workflow-and-quality tests/17_complete-local-render-runtime/backend-render-runtime.test.ts && npm run build && git diff --check` passed 24 files / 99 tests. Default startup constructs package-specific handoff, render-package, renderer, durable quality repository/exact-input guard/analyzers/service, and workflow facade boundaries; a real facade request/status round trip is reachable, while `productionWorkflow: null` preserves focused-shell absence.
+- Task 5.4 route evidence: `npm test -- tests/18_surface-production-workflow-and-quality tests/08_local-frontend-backend-shell/server.test.ts tests/13_production-narration-timeline/narration-stage-contract.test.ts && npm run build && git diff --check` passed 26 files / 115 tests. Shared DTO/client contracts and typed aggregate, request/status/import/rerun, approval, render, assessment, frame, baseline, and review routes delegate exact identities; missing workflow dependencies remain 200-level typed unavailable resources.
+- Task 5.5 integration evidence: `npm test -- tests/18_surface-production-workflow-and-quality tests/08_local-frontend-backend-shell/server.test.ts tests/17_complete-local-render-runtime/backend-render-runtime.test.ts && npm run build && git diff --check` passed 26 files / 113 tests. Stale package approval and failed import preserve typed domain results and prior package/output/frame/review siblings; thrown private diagnostics are sanitized with accurate temporary-unavailability wording; focused-shell and default-root reachability remain verified.
+- Task 5.6 lifecycle evidence: the same route/runtime gate passed 27 files / 114 tests with a clean build and diff check. A real facade and Fastify route family traverse deterministic injected package request/import/approval, technical-output discovery, assessment, representative-frame read, baseline acceptance, accepted publish promotion, rejected recovery, and ordered review history. Frontend reachability remains Section 6.
 
 #### ICL-2: Quality reports and human decisions must close the honest candidate-classification gap
 
@@ -70,6 +76,11 @@ Verification:
 - Task 4.4 boundary evidence: the focused gate passed 20 files / 90 tests after reports advanced to `review-candidate` only when all 12 v1 policy checks plus representative frames passed, and exact-current accepted/rejected/request-changes operations verified report/output/baseline/frame evidence, complete acceptance checklist, and every warning disposition. Immutable deterministic accepted decisions alone return `publish-candidate`; other decisions preserve `review-candidate` honestly.
 - Task 4.5 boundary evidence: the focused gate passed 21 files / 91 tests after restart-safe strongest-current classification proved accepted decisions become `publish-candidate` only while report, output, inputs, frames, and active baseline remain exact. Baseline successors stale prior decisions, rejection preserves evidence with regeneration recovery, rights warnings require disposition, history survives restart, and concurrent evidence changes reject submissions.
 - Phase 2 gate: `npm test && npm run build && git diff --check` passed 212 test files / 704 tests with 1 opt-in real-render smoke skipped; TypeScript build and diff check were clean. The dependency-surface audit found no declared blocker. The external-configuration audit confirmed bounded FFmpeg/FFprobe failures remain actionable, temporary frame workspaces are always cleaned, no new env var/credential/port/provider/feature flag was introduced, and startup/documentation remain explicitly owned by Tasks 5.3 and 7.4. PIL-18/ICL-2 remains In progress for route/UI reachability; no runtime-complete claim is made.
+- Task 5.2 boundary evidence: the 22-file / 96-test focused gate and build passed with exact-output assessment, baseline, and review mutation delegation plus unchanged typed domain results. Route/UI reachability remains Tasks 5.4–6.5, so ICL-2 stays In progress.
+- Task 5.3 runtime evidence: default startup now constructs durable quality persistence, current-input revalidation, FFmpeg/FFprobe media/frame analysis, caption, traceability, policy, scheduler, service, and facade injection from production package/timeline/materialization/asset/output boundaries. The 24-file / 99-test combined gate and build passed; HTTP/UI reachability remains Tasks 5.4–6.5.
+- Task 5.4 route evidence: the 26-file / 115-test route/client gate and build passed with typed assessment/report/frame/baseline/review resources and exact output/report/frame/baseline identity bodies. Backend route reachability is implemented; honest frontend presentation remains Tasks 6.3–6.5.
+- Task 5.5 integration evidence: the 26-file / 113-test route/runtime gate passed stale identity, failed-import preservation, partial resource, private-diagnostic sanitization, optional-dependency, and default startup cases. PIL-18/ICL-2 remains In progress for end-to-end lifecycle and frontend presentation.
+- Task 5.6 lifecycle evidence: the 27-file / 114-test route/runtime gate proves the public backend advances only from technical render to review candidate after assessment/evidence, and to publish candidate only after accepted baseline-bound review; rejection returns review-candidate recovery and preserves decision history. ICL-2 remains In progress for honest frontend presentation.
 
 #### ICL-3: Local quality analyzer capabilities must be production-constructed and actionable
 
@@ -87,6 +98,8 @@ Verification:
 - Task 3.6 boundary evidence: the focused gate passed 16 files / 77 tests after composing media, caption, traceability, and policy analyzers behind the existing FFmpeg/FFprobe diagnostics. Clean-machine missing-tool tests return exact install/PATH guidance before reading inputs or executing analysis; no env var, credential, provider, or silent fallback was introduced. Startup reachability remains Task 5.3 and discoverable documentation remains Task 7.4.
 - Task 4.2 boundary evidence: `npm test -- tests/18_surface-production-workflow-and-quality && npm run build && git diff --check` passed 18 files / 84 tests with bounded deterministic frame extraction, explicit FFmpeg version/filter evidence, actionable process failures, immutable frame storage, and guaranteed temporary cleanup. No new env var, credential, provider, or hosted dependency was introduced; startup and discoverable setup remain Tasks 5.3 and 7.4.
 - Phase 2 external-configuration resweep: the 212-file / 704-test full gate and build passed with actionable FFmpeg/FFprobe absence/failure behavior and owned temporary cleanup. ICL-3 remains Open because default startup registration and discoverable setup are still Tasks 5.3 and 7.4.
+- Task 5.1 verification stabilization: repeated focused-suite failures exposed process results being published before captured stdout/stderr had both ended under parallel load. The public process boundary now waits for both streams after process close; the 22-file / 94-test suite passed twice consecutively with timeout/cancellation behavior retained. ICL-3 stays Open for startup registration and documentation.
+- Task 5.3 runtime evidence: the production quality runtime is constructed in default startup from existing renderer FFmpeg/FFprobe capability checks, bounded process execution, exact project-local input readers, and owned representative-frame cleanup. Focused shells remain explicitly unavailable. ICL-3 stays Open solely for Task 7.4 discoverable clean-machine setup documentation and the final audit.
 
 #### ICL-4: Representative sample must prove the public production workflow
 
@@ -99,6 +112,8 @@ Required closure:
 - Prove deterministic contract coverage on every run and an opt-in real 20–30 second MP4/report/frame path with explicit prerequisite and drift recovery.
 Verification:
 - Tasks 5.6, 6.5, and 7.1–7.5 backend/frontend lifecycle, deterministic sample, opt-in real render/assessment, documentation, and final public-boundary audit.
+- Task 5.4 boundary evidence: the representative sample route is registered but returns explicit `representative-sample-unavailable` until Phase 4 supplies the production sample orchestrator. No parallel demo renderer or false success is exposed.
+- Task 5.6 boundary evidence: deterministic lifecycle coverage now exercises the same public handoff/package/approval/render/quality/evidence/review facade and routes intended for the representative sample. ICL-4 remains Open because the pinned Path of Exile sample contract and real opt-in media path are owned by Section 7.
 
 #### ICL-5: Package-specific handoff UI must not silently claim the deferred editorial handoff workflow
 
@@ -111,6 +126,7 @@ Required closure:
 - Keep PIL-6 Deferred to its named `wire-agent-handoff-local-shell` owner unless that full editorial workflow is separately implemented and verified.
 Verification:
 - Tasks 5.2–5.5, 6.1–6.2, 6.5, and 7.5 task-kind routing, existing editorial-shell regression, honest UI boundary, and dependency/public-surface audit.
+- Task 5.2 boundary evidence: the root-public facade exposes only the `render-package` request contract and delegates to the existing handoff service; it adds no research/script/storyboard agent-launch or editorial-handoff behavior. PIL-6 remains Deferred to `wire-agent-handoff-local-shell`.
 
 #### ICL-6: Producer skill and package lifecycle must expose structured quality-review declarations
 
@@ -335,12 +351,61 @@ Verification:
 
 ## 5. Production Workflow Composition and Backend Routes
 
-- [ ] 5.1 Add production workflow facade contract tests for independent package-handoff, package preview/readiness, package approval, technical-render, quality-report, frame, and review resources with available/blocked/empty/unavailable state.
-- [ ] 5.2 Implement the facade by delegating request creation/status/import/rerun to agent handoff, preview/readiness to render package, exact approval to approval workflow, execution to renderer, and assessment/review to quality services without duplicating domain validation.
-- [ ] 5.3 Construct and inject production agent-handoff, package-workflow, renderer, quality repository/analyzers/service, and workflow facade dependencies in default local startup while retaining explicit typed absence for focused shells.
-- [ ] 5.4 Extend shared shell/client DTOs with production-workflow resources and exact-identity mutation bodies, then add typed routes for aggregate reads, request/import/rerun, package approval, assessment, frames/baselines, publish decisions, and sample execution.
-- [ ] 5.5 Add route integration tests for valid mutations, stale identity conflicts, failed-import prior-package preservation, partial-resource reads, safe diagnostics, missing optional dependencies, and root command/service reachability.
-- [ ] 5.6 Add end-to-end backend lifecycle coverage from current upstream inputs through package request/import/approval, technical render discovery, assessment, representative evidence, and accepted/rejected publish review using deterministic injected boundaries.
+- [x] 5.1 Add production workflow facade contract tests for independent package-handoff, package preview/readiness, package approval, technical-render, quality-report, frame, and review resources with available/blocked/empty/unavailable state.
+- [x] 5.2 Implement the facade by delegating request creation/status/import/rerun to agent handoff, preview/readiness to render package, exact approval to approval workflow, execution to renderer, and assessment/review to quality services without duplicating domain validation.
+- [x] 5.3 Construct and inject production agent-handoff, package-workflow, renderer, quality repository/analyzers/service, and workflow facade dependencies in default local startup while retaining explicit typed absence for focused shells.
+- [x] 5.4 Extend shared shell/client DTOs with production-workflow resources and exact-identity mutation bodies, then add typed routes for aggregate reads, request/import/rerun, package approval, assessment, frames/baselines, publish decisions, and sample execution.
+- [x] 5.5 Add route integration tests for valid mutations, stale identity conflicts, failed-import prior-package preservation, partial-resource reads, safe diagnostics, missing optional dependencies, and root command/service reachability.
+- [x] 5.6 Add end-to-end backend lifecycle coverage from current upstream inputs through package request/import/approval, technical render discovery, assessment, representative evidence, and accepted/rejected publish review using deterministic injected boundaries.
+
+<!-- MID-PHASE-HANDOFF:3 -->
+### ↳ Phase 3 Section Handoff — INCOMPLETE
+> User-selected section-boundary handoff. Resume this phase; do not treat it as phase completion.
+
+**Trigger:** Section 5 completed · recommendation: handoff because Section 6 contains five heavy React workflow, polling, conflict/recovery, evidence-presentation, and smoke tasks after a session that loaded and changed the full facade/startup/route/client integration surface · user chose: handoff
+**Boundary assessment:** No platform context meter was available. The current session accumulated the Phase 2 recovery record, complete Section 5 contract/runtime/route reasoning, four new focused suites, repeated route/runtime gates, and project/change-ledger reconciliation. Section 6 is five heavy frontend tasks split across package authoring/import/approval and quality assessment/review, with likely work in the large existing `App.tsx`, frontend fixtures, polling cleanup, exact-identity mutations, partial-state preservation, and cross-boundary smoke coverage. Handoff recoverability is high: the aggregate DTO and client methods, facade/resource semantics, typed routes, exact focused commands, task order, and active PIL/ICL obligations are durable in code and this block; Task 6.1 is unambiguous. A fresh session has lower context-quality risk than continuing, with modest reorientation cost.
+**Progress:** 28/38 · Phase 3: 6/11
+**Completed section:** Section 5 — Production Workflow Composition and Backend Routes
+**Next section:** Section 6 — Operator Render and Outputs Workflow
+**Last completed task:** 5.6 — Deterministic public backend lifecycle coverage
+**Next task:** 6.1 — Frontend RED tests for package request, external invocation, task/import/rerun recovery, preview, attribution/warnings, approval, conflicts, and partial state
+**Test directory:** tests/18_surface-production-workflow-and-quality/
+
+**Focused verification:**
+- `npm test -- tests/18_surface-production-workflow-and-quality/production-workflow-backend-lifecycle.test.ts tests/18_surface-production-workflow-and-quality/production-workflow-routes.test.ts tests/18_surface-production-workflow-and-quality/production-workflow-startup.test.ts tests/18_surface-production-workflow-and-quality/production-workflow-facade.test.ts && npm run build && git diff --check` → 4 test files / 12 tests passed; TypeScript build and diff check clean
+- Last completed-task gate: `npm test -- tests/18_surface-production-workflow-and-quality tests/08_local-frontend-backend-shell/server.test.ts tests/17_complete-local-render-runtime/backend-render-runtime.test.ts && npm run build && git diff --check` → 27 test files / 114 tests passed; TypeScript build and diff check clean
+
+**RED/GREEN evidence since previous handoff:**
+- 5.1: RED facade/resource expectations had no root-public production workflow implementation; GREEN focused quality suite passed twice at 22 files / 94 tests after independent sibling reads and sanitized partial failures were implemented. A repeated process-output race found during verification was fixed by waiting for process close and both output streams.
+- 5.2: RED mutation contract coverage could not call package, approval, render, assessment, baseline, or review operations through the facade; GREEN 22 files / 96 tests plus build/diff passed after exact delegation and typed focused-shell absence.
+- 5.3: RED default-startup coverage had no constructed quality runtime/facade graph; GREEN the combined quality/backend-render gate passed 24 files / 99 tests after production construction and explicit optional absence.
+- 5.4: RED shared client/route coverage lacked the aggregate and mutation endpoints; GREEN the route/client gate passed 26 files / 115 tests after typed exact-identity routes, client methods, and unavailable responses were added.
+- 5.5: RED integration cases exposed unverified stale/conflict, failed-import preservation, sibling availability, and diagnostic safety behavior; GREEN the route/runtime gate passed 26 files / 113 tests with those cases covered.
+- 5.6: Existing Section 5 boundaries were expected to support the lifecycle, so no behavior RED was manufactured; the new deterministic facade/Fastify lifecycle test passed, and the completed-task gate passed 27 files / 114 tests plus build/diff.
+
+**Changed public surfaces and carried decisions:**
+- `src/production-workflow/production-workflow-service.ts`: root-public aggregate resources are independently available/blocked/empty/unavailable; mutations delegate exact inputs to owning services and sanitize thrown diagnostics.
+- `src/quality/production-quality-runtime.ts`: default production construction reuses renderer FFmpeg/FFprobe checks and composes project-local persistence, exact-input revalidation, analyzers, scheduler, frame capture, and service boundaries.
+- `src/backend/start.ts`: default startup returns and injects handoff, package, renderer, quality, and production-workflow capabilities; explicit `productionWorkflow: null` preserves focused-shell absence.
+- `src/backend/server.ts`, `src/shared/shell-contracts.ts`, and `src/frontend/api-client.ts`: typed aggregate/package/render/assessment/frame/baseline/review routes and client methods use exact displayed identities; the sample endpoint remains honestly unavailable until Section 7.
+- `src/quality/production-media-quality-analyzer.ts`: successful process capture waits for process close plus stdout/stderr completion, retaining timeout/cancellation semantics.
+- `tests/18_surface-production-workflow-and-quality/production-workflow-*.test.ts`: facade, startup, route/client, failure, and complete deterministic backend lifecycle behavior are executable specifications for Section 6 consumers.
+
+**Required artifacts and evidence:**
+- `src/frontend/App.tsx` and `tests/08_local-frontend-backend-shell/app-shell.frontend.test.tsx`: existing Render/Outputs workflow and regression surface to extend without overstating candidacy or agent execution.
+- `src/shared/shell-contracts.ts`, `src/frontend/api-client.ts`, and `src/production-workflow/production-workflow-service.ts`: authoritative aggregate resource and mutation contracts; React must not duplicate domain validation.
+- `tests/18_surface-production-workflow-and-quality/production-workflow-routes.test.ts` and `production-workflow-backend-lifecycle.test.ts`: exact route bodies, resource states, classification transitions, and recovery/history evidence for frontend fixtures and smoke coverage.
+- `openspec/changes/surface-production-workflow-and-quality/{design.md,specs,tasks.md}`: honest classification, partial-resource, polling, external-authoring, and frontend acceptance requirements.
+
+**Integration ledger state:** Project index: 14 Closed, 1 Deferred, 3 In progress, 2 Open. Change-local: 3 In progress, 3 Open. PIL-17/ICL-1 and PIL-18/ICL-2 remain In progress for Section 6 frontend reachability and honest candidate presentation. PIL-20/ICL-4 remains Open for Task 6.5's frontend/public smoke and Section 7's pinned sample. PIL-6 remains Deferred to `wire-agent-handoff-local-shell`; ICL-5 remains Open to ensure Section 6 does not claim editorial agent execution. PIL-14/ICL-6 remains In progress for Section 7 sample/final proof, and PIL-19/ICL-3 remains Open for Task 7.4 documentation/final audit.
+**Unresolved obligations:**
+- Implement guided external render-package authoring/import/rerun/preview/approval without claiming that Codex runs in-app or absorbing the deferred editorial handoff workflow.
+- Present strongest-current technical/review/publish classification, assessment/report/tool/attribution/frame/baseline/review evidence, stale/conflict recovery, and prior readable siblings honestly.
+- Prove polling cleanup, replacement-package conflict, failed-quality recovery, prior technical-output preservation, and transport-detail hiding through frontend/backend smoke coverage.
+- Leave representative sample orchestration unavailable until Section 7 supplies the production-bound pinned sample; do not add a parallel demo path.
+
+**Resume:** Clear context → `/opsx:apply surface-production-workflow-and-quality`
+<!-- END-MID-PHASE-HANDOFF:3 -->
 
 ## 6. Operator Render and Outputs Workflow
 

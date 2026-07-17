@@ -11,13 +11,17 @@ import type {
   ApproveSourceReadinessResponseDto,
   CaptureSourcesRequestBody,
   CaptureSourcesResponseDto,
+  AcceptProductionBaselineRequestBody,
+  ApproveProductionPackageRequestBody,
   ChooseRecoveryRequestBody,
   CreateShellProjectRequestBody,
+  CreateProductionPackageRequestBody,
   DiscoverSourcesRequestBody,
   DiscoverSourcesResponseDto,
   EditArtifactRequestBody,
   EditStageNoteRequestBody,
   ImportArtifactRequestBody,
+  ImportProductionPackageRequestBody,
   RequestRegenerationBody,
   ResumeShellStageRequestBody,
   ShellDashboardDto,
@@ -27,6 +31,7 @@ import type {
   ShellNarrationMutationResponseDto,
   ShellNarrationRenderPreflightDto,
   ShellProjectListDto,
+  ShellProductionWorkflowDto,
   ShellProviderSummaryDto,
   ShellRenderLogsDto,
   ShellRenderOutputDiscoveryDto,
@@ -36,6 +41,8 @@ import type {
   ShellStartRenderResponseDto,
   ShellSubtitleExportResponseDto,
   ShellSubtitleTimingResponseDto,
+  StartProductionAssessmentRequestBody,
+  SubmitProductionReviewRequestBody,
   UploadSourceScreenshotRequestBody
 } from "../shared/index.js";
 
@@ -155,6 +162,21 @@ export interface ShellApiClient {
   readRenderLogs(projectId: string): Promise<ShellRenderLogsDto>;
   /** Discovers current storyboard render outputs for the Outputs tab. */
   discoverRenderOutputs(projectId: string): Promise<ShellRenderOutputDiscoveryDto>;
+  readProductionWorkflow(projectId: string, packageTaskId?: string): Promise<ShellProductionWorkflowDto>;
+  createProductionPackageRequest(projectId: string, body: CreateProductionPackageRequestBody): Promise<ShellActionResponse>;
+  readProductionPackageTask(projectId: string, taskId: string): Promise<ShellActionResponse>;
+  importProductionPackage(projectId: string, body: ImportProductionPackageRequestBody): Promise<ShellActionResponse>;
+  generateProductionPackageRerun(projectId: string, taskId: string): Promise<ShellActionResponse>;
+  approveProductionPackage(projectId: string, body: ApproveProductionPackageRequestBody): Promise<ShellActionResponse>;
+  startProductionRender(projectId: string): Promise<ShellActionResponse>;
+  startProductionAssessment(projectId: string, body: StartProductionAssessmentRequestBody): Promise<ShellActionResponse>;
+  readProductionAssessment(projectId: string, assessmentId: string): Promise<ShellActionResponse>;
+  readProductionFrame(projectId: string, assessmentId: string, frameId: string): Promise<ShellActionResponse>;
+  acceptProductionBaseline(projectId: string, body: AcceptProductionBaselineRequestBody): Promise<ShellActionResponse>;
+  listProductionBaselines(projectId: string, outputHash: string): Promise<ShellActionResponse>;
+  submitProductionReview(projectId: string, body: SubmitProductionReviewRequestBody): Promise<ShellActionResponse>;
+  listProductionReviews(projectId: string, outputHash: string): Promise<ShellActionResponse>;
+  runRepresentativeSample(projectId: string): Promise<ShellActionResponse>;
   /** Sends one guided recovery choice to the backend. */
   chooseRecovery(projectId: string, body: ChooseRecoveryRequestBody): Promise<ShellActionResponse>;
 }
@@ -258,6 +280,22 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
     readRenderStatus: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/status`),
     readRenderLogs: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/logs`),
     discoverRenderOutputs: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/outputs`),
+    readProductionWorkflow: (projectId, packageTaskId) => request(fetchImpl, baseUrl,
+      `/api/projects/${encodeURIComponent(projectId)}/production-workflow${packageTaskId === undefined ? "" : `?packageTaskId=${encodeURIComponent(packageTaskId)}`}`),
+    createProductionPackageRequest: (projectId, body) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/package/request`, { method: "POST", body }),
+    readProductionPackageTask: (projectId, taskId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/package/tasks/${encodeURIComponent(taskId)}`),
+    importProductionPackage: (projectId, body) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/package/import`, { method: "POST", body }),
+    generateProductionPackageRerun: (projectId, taskId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/package/tasks/${encodeURIComponent(taskId)}/rerun`, { method: "POST" }),
+    approveProductionPackage: (projectId, body) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/package/approve`, { method: "POST", body }),
+    startProductionRender: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/render/start`, { method: "POST" }),
+    startProductionAssessment: (projectId, body) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/quality/assessments`, { method: "POST", body }),
+    readProductionAssessment: (projectId, assessmentId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/quality/assessments/${encodeURIComponent(assessmentId)}`),
+    readProductionFrame: (projectId, assessmentId, frameId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/quality/frames/${encodeURIComponent(assessmentId)}/${encodeURIComponent(frameId)}`),
+    acceptProductionBaseline: (projectId, body) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/quality/baselines`, { method: "POST", body }),
+    listProductionBaselines: (projectId, outputHash) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/quality/baselines?outputHash=${encodeURIComponent(outputHash)}`),
+    submitProductionReview: (projectId, body) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/quality/reviews`, { method: "POST", body }),
+    listProductionReviews: (projectId, outputHash) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/quality/reviews?outputHash=${encodeURIComponent(outputHash)}`),
+    runRepresentativeSample: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/sample`, { method: "POST" }),
     chooseRecovery: (projectId, body) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/recovery`, { method: "POST", body })
   };

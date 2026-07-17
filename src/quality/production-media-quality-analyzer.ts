@@ -84,6 +84,10 @@ export function createNodeQualityMediaProcessExecutor(dependencies: { readonly n
         let stderr = "";
         const output: QualityMediaProcessOutputEntry[] = [];
         let settled = false;
+        let processClosed = false;
+        let stdoutEnded = false;
+        let stderrEnded = false;
+        let exitCode = 1;
         const finish = (result: QualityMediaProcessExecutionResult) => {
           if (settled) return;
           settled = true;
@@ -108,14 +112,32 @@ export function createNodeQualityMediaProcessExecutor(dependencies: { readonly n
           stdout += chunk;
           output.push({ timestamp: dependencies.now(), stream: "stdout", message: chunk });
         });
+        child.stdout!.once("end", () => {
+          stdoutEnded = true;
+          finishExitedProcess();
+        });
         child.stderr!.on("data", (chunk: string) => {
           stderr += chunk;
           output.push({ timestamp: dependencies.now(), stream: "stderr", message: chunk });
         });
+        child.stderr!.once("end", () => {
+          stderrEnded = true;
+          finishExitedProcess();
+        });
         child.once("error", () => finish({ status: "unavailable", message: "The local executable could not be started." }));
-        child.once("close", (exitCode) => finish({ status: "exited", exitCode: exitCode ?? 1, stdout, stderr, output }));
+        child.once("close", (closedExitCode) => {
+          exitCode = closedExitCode ?? 1;
+          processClosed = true;
+          finishExitedProcess();
+        });
         input.signal?.addEventListener("abort", cancel, { once: true });
         if (input.signal?.aborted) cancel();
+
+        function finishExitedProcess() {
+          if (processClosed && stdoutEnded && stderrEnded) {
+            finish({ status: "exited", exitCode, stdout, stderr, output });
+          }
+        }
       });
     }
   };

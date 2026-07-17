@@ -1,0 +1,412 @@
+/**
+ * Production workflow orchestration.
+ *
+ * This facade composes public domain reads into independently recoverable
+ * resources and delegates explicit mutations unchanged to their owning
+ * services. It owns no domain validation, persistence, process execution, or
+ * project file access.
+ */
+import type {
+  AgentHandoffTaskInput,
+  AgentSkillHandoffService,
+  CreateAgentHandoffTaskInput,
+  ImportAgentHandoffOutputInput
+} from "../agent-handoff/agent-skill-handoff-service.js";
+import type { ApprovalWorkflowService } from "../approvals/approval-workflow-service.js";
+import type {
+  PublishCandidateQualityReport,
+  PublishCandidateQualityService,
+  QualityEvidenceRepository,
+  QualityReviewDecision,
+  ReadQualityCandidateClassificationResult,
+  AcceptQualityFrameBaselineInput,
+  SubmitQualityReviewDecisionInput
+} from "../quality/index.js";
+import type { RenderPackageReadinessResult, RenderPackageService, RenderPackageStateResult } from "../render-package/index.js";
+import type { RenderOutputDiscoveryResult, RenderOutputSummary } from "../render/index.js";
+import type { StoryboardRendererService } from "../render/storyboard-renderer-service.js";
+
+export interface ProductionWorkflowIssue {
+  readonly code: string;
+  readonly message: string;
+}
+
+export type ProductionWorkflowResource<T> =
+  | { readonly state: "available"; readonly value: T }
+  | { readonly state: "blocked"; readonly issues: readonly ProductionWorkflowIssue[]; readonly value?: T }
+  | { readonly state: "empty"; readonly message: string }
+  | { readonly state: "unavailable"; readonly code: string; readonly message: string };
+
+export interface ProductionWorkflowReviewResource {
+  readonly classification: ReadQualityCandidateClassificationResult;
+  readonly decisions: readonly QualityReviewDecision[];
+}
+
+export interface ProductionWorkflowReadModel {
+  readonly projectId: string;
+  readonly packageHandoff: ProductionWorkflowResource<unknown>;
+  readonly packagePreview: ProductionWorkflowResource<RenderPackageStateResult>;
+  readonly packageReadiness: ProductionWorkflowResource<RenderPackageReadinessResult>;
+  readonly packageApproval: ProductionWorkflowResource<unknown>;
+  readonly technicalRender: ProductionWorkflowResource<RenderOutputDiscoveryResult>;
+  readonly qualityReport: ProductionWorkflowResource<PublishCandidateQualityReport>;
+  readonly frames: ProductionWorkflowResource<PublishCandidateQualityReport["representativeFrames"]>;
+  readonly review: ProductionWorkflowResource<ProductionWorkflowReviewResource>;
+}
+
+export interface ProductionWorkflowReadInput {
+  readonly projectId: string;
+  readonly packageTaskId?: string;
+}
+
+export type CreateProductionPackageRequestInput = Omit<CreateAgentHandoffTaskInput, "request"> & {
+  readonly request: CreateAgentHandoffTaskInput["request"] & { readonly taskKind: "render-package" };
+};
+
+export interface ApproveProductionPackageInput {
+  readonly projectId: string;
+  readonly packageVersion: number;
+  readonly packageHash: string;
+  readonly approver: string;
+  readonly notes?: string;
+}
+
+export interface ProductionWorkflowUnavailableMutation {
+  readonly status: "unavailable";
+  readonly code: "production-workflow-dependency-unavailable";
+  readonly message: string;
+}
+
+export type ProductionWorkflowMutationResult<T> = T | ProductionWorkflowUnavailableMutation;
+
+export interface ProductionWorkflowServiceDependencies {
+  readonly handoffs?: Partial<Pick<AgentSkillHandoffService,
+    "createTaskRequest" | "readTaskStatus" | "importTaskOutput" | "generateRerunInstruction"
+  >>;
+  readonly packages?: Partial<Pick<RenderPackageService, "readState" | "checkReadiness">>;
+  readonly approvals?: Partial<Pick<ApprovalWorkflowService, "readApproval" | "approve">>;
+  readonly renderer?: Partial<Pick<StoryboardRendererService, "discoverOutputs" | "startRender">>;
+  readonly quality?: Partial<Pick<
+    PublishCandidateQualityService,
+    "readCurrentReport" | "listReviewDecisions" | "readCandidateClassification" |
+    "startAssessment" | "readAssessment" | "acceptFrameBaseline" | "listFrameBaselines" |
+    "submitReviewDecision"
+  >>;
+  readonly qualityEvidence?: Partial<Pick<QualityEvidenceRepository, "readRepresentativeFrame">>;
+}
+
+export interface ProductionWorkflowService {
+  readonly capability: "production-workflow";
+  read(input: ProductionWorkflowReadInput): Promise<ProductionWorkflowReadModel>;
+  createPackageRequest(input: CreateProductionPackageRequestInput): Promise<ProductionWorkflowMutationResult<Awaited<ReturnType<AgentSkillHandoffService["createTaskRequest"]>>>>;
+  readPackageTaskStatus(input: AgentHandoffTaskInput): Promise<ProductionWorkflowMutationResult<Awaited<ReturnType<AgentSkillHandoffService["readTaskStatus"]>>>>;
+  importPackageOutput(input: ImportAgentHandoffOutputInput): Promise<ProductionWorkflowMutationResult<Awaited<ReturnType<AgentSkillHandoffService["importTaskOutput"]>>>>;
+  generatePackageRerun(input: AgentHandoffTaskInput): Promise<ProductionWorkflowMutationResult<Awaited<ReturnType<AgentSkillHandoffService["generateRerunInstruction"]>>>>;
+  approvePackage(input: ApproveProductionPackageInput): Promise<ProductionWorkflowMutationResult<Awaited<ReturnType<ApprovalWorkflowService["approve"]>>>>;
+  startRender(input: { readonly projectId: string }): Promise<ProductionWorkflowMutationResult<Awaited<ReturnType<StoryboardRendererService["startRender"]>>>>;
+  startAssessment(input: { readonly projectId: string; readonly outputHash: string }): Promise<ProductionWorkflowMutationResult<Awaited<ReturnType<PublishCandidateQualityService["startAssessment"]>>>>;
+  readAssessment(input: { readonly projectId: string; readonly assessmentId: string }): Promise<ProductionWorkflowMutationResult<Awaited<ReturnType<PublishCandidateQualityService["readAssessment"]>>>>;
+  readRepresentativeFrame(input: { readonly projectId: string; readonly assessmentId: string; readonly frameId: string }): Promise<ProductionWorkflowMutationResult<Awaited<ReturnType<QualityEvidenceRepository["readRepresentativeFrame"]>>>>;
+  acceptFrameBaseline(input: AcceptQualityFrameBaselineInput): Promise<ProductionWorkflowMutationResult<Awaited<ReturnType<PublishCandidateQualityService["acceptFrameBaseline"]>>>>;
+  listFrameBaselines(input: { readonly projectId: string; readonly outputHash: string }): Promise<ProductionWorkflowMutationResult<Awaited<ReturnType<PublishCandidateQualityService["listFrameBaselines"]>>>>;
+  submitReviewDecision(input: SubmitQualityReviewDecisionInput): Promise<ProductionWorkflowMutationResult<Awaited<ReturnType<PublishCandidateQualityService["submitReviewDecision"]>>>>;
+  listReviewDecisions(input: { readonly projectId: string; readonly outputHash: string }): Promise<ProductionWorkflowMutationResult<Awaited<ReturnType<PublishCandidateQualityService["listReviewDecisions"]>>>>;
+}
+
+type ProductionWorkflowQualityResources = {
+  readonly report: ProductionWorkflowReadModel["qualityReport"];
+  readonly frames: ProductionWorkflowReadModel["frames"];
+  readonly review: ProductionWorkflowReadModel["review"];
+};
+
+/** Creates the layout-free aggregate production workflow read boundary. */
+export function createProductionWorkflowService(
+  dependencies: ProductionWorkflowServiceDependencies
+): ProductionWorkflowService {
+  return {
+    capability: "production-workflow",
+    async read(input) {
+      const technicalRender = await readTechnicalRender(dependencies.renderer, input.projectId);
+      const currentOutput = technicalRender.state === "available"
+        ? technicalRender.value.outputs.find(hasOutputHash)
+        : undefined;
+      const [packageHandoff, packagePreview, packageReadiness, packageApproval, quality] = await Promise.all([
+        readPackageHandoff(dependencies.handoffs, input),
+        readPackagePreview(dependencies.packages, input.projectId),
+        readPackageReadiness(dependencies.packages, input.projectId),
+        readPackageApproval(dependencies.approvals, input.projectId),
+        readQualityResources(dependencies.quality, input.projectId, currentOutput)
+      ]);
+      return {
+        projectId: input.projectId,
+        packageHandoff,
+        packagePreview,
+        packageReadiness,
+        packageApproval,
+        technicalRender,
+        qualityReport: quality.report,
+        frames: quality.frames,
+        review: quality.review
+      };
+    },
+    async createPackageRequest(input) {
+      return mutate(dependencies.handoffs?.createTaskRequest, "Package handoff is not configured.", () =>
+        dependencies.handoffs!.createTaskRequest!(input));
+    },
+    async readPackageTaskStatus(input) {
+      return mutate(dependencies.handoffs?.readTaskStatus, "Package handoff is not configured.", () =>
+        dependencies.handoffs!.readTaskStatus!(input));
+    },
+    async importPackageOutput(input) {
+      return mutate(dependencies.handoffs?.importTaskOutput, "Package import is not configured.", () =>
+        dependencies.handoffs!.importTaskOutput!(input));
+    },
+    async generatePackageRerun(input) {
+      return mutate(dependencies.handoffs?.generateRerunInstruction, "Package rerun guidance is not configured.", () =>
+        dependencies.handoffs!.generateRerunInstruction!(input));
+    },
+    async approvePackage(input) {
+      return mutate(dependencies.approvals?.approve, "Package approval is not configured.", () =>
+        dependencies.approvals!.approve!({
+          projectId: input.projectId,
+          stage: "render_package",
+          artifactVersion: input.packageVersion,
+          artifactHash: input.packageHash,
+          approver: input.approver,
+          ...(input.notes === undefined ? {} : { notes: input.notes })
+        }));
+    },
+    async startRender(input) {
+      return mutate(dependencies.renderer?.startRender, "Technical rendering is not configured.", () =>
+        dependencies.renderer!.startRender!(input));
+    },
+    async startAssessment(input) {
+      return mutate(dependencies.quality?.startAssessment, "Quality assessment is not configured.", () =>
+        dependencies.quality!.startAssessment!(input));
+    },
+    async readAssessment(input) {
+      return mutate(dependencies.quality?.readAssessment, "Quality assessment reads are not configured.", () =>
+        dependencies.quality!.readAssessment!(input));
+    },
+    async readRepresentativeFrame(input) {
+      return mutate(dependencies.qualityEvidence?.readRepresentativeFrame, "Representative frame reads are not configured.", () =>
+        dependencies.qualityEvidence!.readRepresentativeFrame!(input));
+    },
+    async acceptFrameBaseline(input) {
+      return mutate(dependencies.quality?.acceptFrameBaseline, "Frame baseline review is not configured.", () =>
+        dependencies.quality!.acceptFrameBaseline!(input));
+    },
+    async listFrameBaselines(input) {
+      return mutate(dependencies.quality?.listFrameBaselines, "Frame baseline reads are not configured.", () =>
+        dependencies.quality!.listFrameBaselines!(input));
+    },
+    async submitReviewDecision(input) {
+      return mutate(dependencies.quality?.submitReviewDecision, "Publish review is not configured.", () =>
+        dependencies.quality!.submitReviewDecision!(input));
+    },
+    async listReviewDecisions(input) {
+      return mutate(dependencies.quality?.listReviewDecisions, "Publish review history is not configured.", () =>
+        dependencies.quality!.listReviewDecisions!(input));
+    }
+  };
+}
+
+async function readPackageHandoff(
+  handoffs: ProductionWorkflowServiceDependencies["handoffs"],
+  input: ProductionWorkflowReadInput
+): Promise<ProductionWorkflowResource<unknown>> {
+  if (handoffs?.readTaskStatus === undefined) return unavailable("Package handoff is not configured.");
+  if (input.packageTaskId === undefined) return empty("No render-package handoff task has been selected.");
+  return safely("Package handoff", async () => {
+    const result = await handoffs.readTaskStatus!({ projectId: input.projectId, taskId: input.packageTaskId! });
+    if (result.status === "read") return available(result.taskStatus);
+    if (result.status === "not-found") return empty("No render-package handoff task status exists.");
+    if (result.status === "dependency-missing") return unavailable("Package handoff is not configured.");
+    return blocked(issuesFrom(result));
+  });
+}
+
+async function readPackagePreview(
+  packages: ProductionWorkflowServiceDependencies["packages"],
+  projectId: string
+): Promise<ProductionWorkflowResource<RenderPackageStateResult>> {
+  if (packages?.readState === undefined) return unavailable("Package preview is not configured.");
+  return safely("Package preview", async () => {
+    const result = await packages.readState!({ projectId });
+    if (result.status === "active") return available(result);
+    if (result.status === "missing") return empty("No render package has been imported.");
+    return blocked(issuesFrom(result), result);
+  });
+}
+
+async function readPackageReadiness(
+  packages: ProductionWorkflowServiceDependencies["packages"],
+  projectId: string
+): Promise<ProductionWorkflowResource<RenderPackageReadinessResult>> {
+  if (packages?.checkReadiness === undefined) return unavailable("Package readiness is not configured.");
+  return safely<RenderPackageReadinessResult>("Package readiness", async () => {
+    const result = await packages.checkReadiness!({ projectId });
+    return result.status === "ready"
+      ? available(result)
+      : blocked(result.issues.map(issueFromUnknown), result);
+  });
+}
+
+async function readPackageApproval(
+  approvals: ProductionWorkflowServiceDependencies["approvals"],
+  projectId: string
+): Promise<ProductionWorkflowResource<unknown>> {
+  if (approvals?.readApproval === undefined) return unavailable("Package approval is not configured.");
+  return safely("Package approval", async () => {
+    const result = await approvals.readApproval!({ projectId, stage: "render_package" });
+    if (result.status === "current") return available(result.approval);
+    if (result.status === "missing" || result.status === "not-found") return empty("The current render package is not approved.");
+    if (result.status === "dependency-missing") return unavailable("Package approval is not configured.");
+    return blocked(issuesFrom(result), result);
+  });
+}
+
+async function readTechnicalRender(
+  renderer: ProductionWorkflowServiceDependencies["renderer"],
+  projectId: string
+): Promise<ProductionWorkflowResource<RenderOutputDiscoveryResult>> {
+  if (renderer?.discoverOutputs === undefined) return unavailable("Technical render discovery is not configured.");
+  return safely("Technical render", async () => {
+    const result = await renderer.discoverOutputs!({ projectId });
+    return result.outputs.length === 0
+      ? empty("No successful technical render exists.")
+      : available(result);
+  });
+}
+
+async function readQualityResources(
+  quality: ProductionWorkflowServiceDependencies["quality"],
+  projectId: string,
+  output: (RenderOutputSummary & { readonly outputHash: string }) | undefined
+): Promise<ProductionWorkflowQualityResources> {
+  if (output === undefined) return emptyQualityResources("No exact technical-output identity is available for assessment evidence.");
+  if (quality?.readCurrentReport === undefined || quality.listReviewDecisions === undefined || quality.readCandidateClassification === undefined) {
+    return {
+      report: unavailable("Quality reports are not configured."),
+      frames: unavailable("Representative frames are not configured."),
+      review: unavailable("Publish review is not configured.")
+    };
+  }
+  return safelyQuality(async () => {
+    const [reportResult, classification, decisions] = await Promise.all([
+      quality.readCurrentReport!({ projectId, outputHash: output.outputHash }),
+      quality.readCandidateClassification!({ projectId, outputHash: output.outputHash }),
+      quality.listReviewDecisions!({ projectId, outputHash: output.outputHash })
+    ]);
+    const report: ProductionWorkflowReadModel["qualityReport"] = reportResult.status === "found"
+      ? available(reportResult.value)
+      : reportResult.status === "missing"
+        ? empty("No quality report exists for this technical output.")
+        : blocked<PublishCandidateQualityReport>(reportResult.issues, reportResult.lastKnown);
+    const frames: ProductionWorkflowReadModel["frames"] = reportResult.status === "found" && reportResult.value.representativeFrames.length > 0
+      ? available(reportResult.value.representativeFrames)
+      : reportResult.status === "recovery" && reportResult.lastKnown !== undefined
+        ? blocked(reportResult.issues, reportResult.lastKnown.representativeFrames)
+        : empty("No representative frames exist for this technical output.");
+    const review: ProductionWorkflowReadModel["review"] = classification.status === "blocked"
+      ? blocked(classification.issues, { classification, decisions })
+      : classification.status === "stale"
+        ? blocked(classification.issues, { classification, decisions })
+        : available({ classification, decisions });
+    return { report, frames, review };
+  });
+}
+
+async function safely<T>(
+  label: string,
+  read: () => Promise<ProductionWorkflowResource<T>>
+): Promise<ProductionWorkflowResource<T>> {
+  try {
+    return await read();
+  } catch {
+    return unavailable(`${label} is temporarily unavailable.`);
+  }
+}
+
+async function safelyQuality(
+  read: () => Promise<ProductionWorkflowQualityResources>
+): Promise<ProductionWorkflowQualityResources> {
+  try {
+    return await read();
+  } catch {
+    return {
+      report: unavailable("Quality reports are temporarily unavailable."),
+      frames: unavailable("Representative frames are temporarily unavailable."),
+      review: unavailable("Publish review is temporarily unavailable.")
+    };
+  }
+}
+
+function emptyQualityResources(message: string): ProductionWorkflowQualityResources {
+  return {
+    report: empty<PublishCandidateQualityReport>(message),
+    frames: empty<PublishCandidateQualityReport["representativeFrames"]>(message),
+    review: empty<ProductionWorkflowReviewResource>(message)
+  };
+}
+
+function hasOutputHash(output: RenderOutputSummary): output is RenderOutputSummary & { readonly outputHash: string } {
+  return typeof output.outputHash === "string" && output.outputHash.length > 0;
+}
+
+function available<T>(value: T): ProductionWorkflowResource<T> {
+  return { state: "available", value };
+}
+
+function blocked<T>(issues: readonly ProductionWorkflowIssue[], value?: T): ProductionWorkflowResource<T> {
+  return { state: "blocked", issues, ...(value === undefined ? {} : { value }) };
+}
+
+function empty<T>(message: string): ProductionWorkflowResource<T> {
+  return { state: "empty", message };
+}
+
+function unavailable<T>(message: string): ProductionWorkflowResource<T> {
+  return { state: "unavailable", code: "production-workflow-subread-failed", message };
+}
+
+async function mutate<T>(
+  method: unknown,
+  message: string,
+  run: () => Promise<T>
+): Promise<ProductionWorkflowMutationResult<T>> {
+  if (typeof method !== "function") return unavailableMutation(message);
+  try {
+    return await run();
+  } catch {
+    return unavailableMutation(message.replace(/ (is|are) not configured\.$/u, (_match, verb: string) => ` ${verb} temporarily unavailable.`));
+  }
+}
+
+function unavailableMutation(message: string): ProductionWorkflowUnavailableMutation {
+  return { status: "unavailable", code: "production-workflow-dependency-unavailable", message };
+}
+
+function issuesFrom(value: unknown): readonly ProductionWorkflowIssue[] {
+  if (typeof value === "object" && value !== null && "issues" in value && Array.isArray(value.issues)) {
+    return value.issues.map(issueFromUnknown);
+  }
+  if (typeof value === "object" && value !== null && "message" in value && typeof value.message === "string") {
+    return [{ code: statusCode(value), message: value.message }];
+  }
+  return [{ code: statusCode(value), message: "The workflow resource is blocked." }];
+}
+
+function issueFromUnknown(value: unknown): ProductionWorkflowIssue {
+  if (typeof value !== "object" || value === null) return { code: "workflow-blocked", message: "The workflow resource is blocked." };
+  const record = value as { readonly code?: unknown; readonly message?: unknown };
+  return {
+    code: typeof record.code === "string" ? record.code : "workflow-blocked",
+    message: typeof record.message === "string" ? record.message : "The workflow resource is blocked."
+  };
+}
+
+function statusCode(value: unknown): string {
+  if (typeof value === "object" && value !== null && "status" in value && typeof value.status === "string") return value.status;
+  return "workflow-blocked";
+}

@@ -409,6 +409,25 @@ export {
 } from "./quality/revalidating-quality-evidence-repository.js";
 export { createPublishCandidateQualityService } from "./quality/publish-candidate-quality-service.js";
 export type { PublishCandidateQualityServiceDependencies } from "./quality/publish-candidate-quality-service.js";
+export { createProductionQualityRuntime } from "./quality/production-quality-runtime.js";
+export type {
+  ProductionQualityRuntime,
+  ProductionQualityRuntimeDependencies
+} from "./quality/production-quality-runtime.js";
+export { createProductionWorkflowService } from "./production-workflow/production-workflow-service.js";
+export type {
+  ApproveProductionPackageInput,
+  CreateProductionPackageRequestInput,
+  ProductionWorkflowIssue,
+  ProductionWorkflowMutationResult,
+  ProductionWorkflowReadInput,
+  ProductionWorkflowReadModel,
+  ProductionWorkflowResource,
+  ProductionWorkflowReviewResource,
+  ProductionWorkflowService,
+  ProductionWorkflowServiceDependencies,
+  ProductionWorkflowUnavailableMutation
+} from "./production-workflow/production-workflow-service.js";
 export {
   parseFfmpegBlackdetectOutput,
   parseFfmpegEbur128Output,

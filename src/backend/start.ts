@@ -4,6 +4,7 @@
  * route definitions or domain persistence behavior.
  */
 import { createApprovalWorkflowService } from "../approvals/approval-workflow-service.js";
+import { createAgentSkillHandoffService } from "../agent-handoff/agent-skill-handoff-service.js";
 import type { ApprovalRecord } from "../approvals/index.js";
 import { createHash } from "node:crypto";
 import { access, mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
@@ -59,6 +60,8 @@ import { createVisualMaterializationService } from "../visual-materialization/vi
 import { createProductionRenderRuntime, type ProductionRenderRuntimeOverrides } from "../render/production-render-runtime.js";
 import type { StoryboardRendererService } from "../render/storyboard-renderer-service.js";
 import type { RenderPackageReferenceInspection, RenderPackageService } from "../render-package/index.js";
+import { createProductionQualityRuntime } from "../quality/production-quality-runtime.js";
+import { createProductionWorkflowService, type ProductionWorkflowService } from "../production-workflow/production-workflow-service.js";
 import { createProductionTimelineInputReader } from "../timeline/timeline-input-reader.js";
 import { createProductionTimelinePersistence } from "../timeline/timeline-persistence.js";
 import { createProductionTimelineService } from "../timeline/production-timeline-service.js";
@@ -92,6 +95,8 @@ export interface LocalShellServerDependencyOptions {
   readonly speechTimingAdapter?: SpeechTimingAdapter;
   /** Renderer override; `null` intentionally preserves typed unavailable shell behavior. */
   readonly renderer?: Partial<StoryboardRendererService> | null;
+  /** Aggregate workflow override; `null` intentionally preserves focused-shell absence. */
+  readonly productionWorkflow?: Partial<ProductionWorkflowService> | null;
   /** Deterministic render adapter overrides used by startup integration tests. */
   readonly renderRuntimeOverrides?: ProductionRenderRuntimeOverrides;
   /** Repository root that owns the pinned HyperFrames installation. */
@@ -198,7 +203,7 @@ export function createLocalShellServerDependencies(
       }
     }
   });
-  let renderPackages: Pick<RenderPackageService, "readApprovalMetadata"> | undefined;
+  let renderPackages: RenderPackageService | undefined;
   const approvals = createApprovalWorkflowService({
     createId,
     now,
@@ -661,6 +666,46 @@ export function createLocalShellServerDependencies(
       }) : undefined;
   renderPackages = renderRuntime?.packages;
   const renderer = options.renderer === null ? undefined : options.renderer ?? renderRuntime?.renderer;
+  const handoffs = renderPackages === undefined ? undefined : createAgentSkillHandoffService({
+    createId,
+    now,
+    workspace,
+    renderPackageService: renderPackages,
+    fileReferences: {
+      async exists(input) {
+        if (!isContainedPath(input.projectPath, input.path)) return false;
+        try {
+          const details = await stat(resolve(input.projectPath, input.path));
+          return details.isFile();
+        } catch {
+          return false;
+        }
+      }
+    }
+  });
+  const qualityRuntime = renderPackages !== undefined && isCompleteRenderer(renderer)
+    ? createProductionQualityRuntime({
+        workspace,
+        packages: renderPackages,
+        renderer,
+        timeline,
+        materialization,
+        assets,
+        now,
+        createId
+      })
+    : undefined;
+  const productionWorkflow = options.productionWorkflow === null
+    ? undefined
+    : options.productionWorkflow ?? (renderPackages !== undefined && renderer !== undefined
+        ? createProductionWorkflowService({
+            ...(handoffs === undefined ? {} : { handoffs }),
+            packages: renderPackages,
+            approvals,
+            renderer,
+            ...(qualityRuntime === undefined ? {} : { quality: qualityRuntime.service, qualityEvidence: qualityRuntime.repository })
+          })
+        : undefined);
   return {
     workspace,
     providerConfiguration,
@@ -670,9 +715,18 @@ export function createLocalShellServerDependencies(
     assets,
     narration,
     timeline,
+    ...(handoffs === undefined ? {} : { handoffs }),
+    ...(renderPackages === undefined ? {} : { renderPackages }),
     ...(renderer === undefined ? {} : { renderer }),
+    ...(qualityRuntime === undefined ? {} : { quality: qualityRuntime.service }),
+    ...(productionWorkflow === undefined ? {} : { productionWorkflow }),
     now
   };
+}
+
+function isCompleteRenderer(renderer: Partial<StoryboardRendererService> | undefined): renderer is StoryboardRendererService {
+  return renderer?.capability === "storyboard-renderer-output" && renderer.dependencies !== undefined &&
+    typeof renderer.discoverOutputs === "function" && typeof renderer.startRender === "function";
 }
 
 function approvalIdentity<TStage extends "script" | "storyboard">(approval: ApprovalRecord, stage: TStage) {

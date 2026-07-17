@@ -170,7 +170,7 @@ function createApiClient(overrides: Partial<ShellApiClient> = {}): ShellApiClien
       throw new Error("chooseRecovery was not expected.");
     },
     ...overrides
-  };
+  } as unknown as ShellApiClient;
 }
 
 describe("App", () => {

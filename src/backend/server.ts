@@ -19,11 +19,17 @@ import type { AssetRightsRegistryService } from "../assets/asset-rights-registry
 import type { NarrationSubtitleService } from "../narration/narration-subtitle-service.js";
 import type { ProviderConfigurationService } from "../providers/provider-configuration-service.js";
 import type { StoryboardRendererService } from "../render/storyboard-renderer-service.js";
+import type { RenderPackageService } from "../render-package/index.js";
+import type { PublishCandidateQualityService } from "../quality/index.js";
+import type { ProductionWorkflowService } from "../production-workflow/production-workflow-service.js";
 import type { ProductionTimelineService } from "../timeline/production-timeline-service.js";
 import type { ProjectManifest } from "../schemas/manifest.js";
 import { reviewableArtifactStageIds } from "../shared/index.js";
 import type {
+  AcceptProductionBaselineRequestBody,
+  ApproveProductionPackageRequestBody,
   CreateShellProjectRequestBody,
+  CreateProductionPackageRequestBody,
   ContinueSourceWithWarningRequestBody,
   AddManualSourceUrlRequestBody,
   ApproveStageRequestBody,
@@ -34,8 +40,11 @@ import type {
   EditArtifactRequestBody,
   EditStageNoteRequestBody,
   ImportArtifactRequestBody,
+  ImportProductionPackageRequestBody,
   PasteSourceTextRequestBody,
   RequestRegenerationBody,
+  StartProductionAssessmentRequestBody,
+  SubmitProductionReviewRequestBody,
   ShellDashboardDto,
   ShellProjectSummaryDto,
   ShellProviderSummaryDto,
@@ -76,6 +85,12 @@ export interface LocalShellServerDependencies {
   readonly timeline?: Pick<ProductionTimelineService, "generate">;
   /** Storyboard renderer service boundary for route-backed render and output operations. */
   readonly renderer?: Partial<StoryboardRendererService>;
+  /** Active render-package lifecycle boundary used by production workflow routes. */
+  readonly renderPackages?: Partial<RenderPackageService>;
+  /** Durable publish-candidate quality boundary used by production workflow routes. */
+  readonly quality?: Partial<PublishCandidateQualityService>;
+  /** Aggregate production workflow facade; absent in focused shells by design. */
+  readonly productionWorkflow?: Partial<ProductionWorkflowService>;
   /** Supplies ISO timestamps for deterministic route tests and diagnostics. */
   readonly now?: () => string;
 }
@@ -106,6 +121,43 @@ export function createLocalShellServer(
     services: {
       workspace: dependencies.workspace.capability
     }
+  }));
+
+  server.get<{ Params: { projectId: string }; Querystring: { packageTaskId?: string } }>("/api/projects/:projectId/production-workflow", async (request) =>
+    runProductionOperation(dependencies, "Production workflow is not configured.", (workflow) => workflow.read?.({
+      projectId: request.params.projectId,
+      ...(request.query.packageTaskId === undefined ? {} : { packageTaskId: request.query.packageTaskId })
+    })));
+  server.post<{ Params: { projectId: string }; Body: CreateProductionPackageRequestBody }>("/api/projects/:projectId/production-workflow/package/request", async (request) =>
+    runProductionOperation(dependencies, "Package handoff is not configured.", (workflow) => workflow.createPackageRequest?.({ projectId: request.params.projectId, request: request.body.request })));
+  server.get<{ Params: { projectId: string; taskId: string } }>("/api/projects/:projectId/production-workflow/package/tasks/:taskId", async (request) =>
+    runProductionOperation(dependencies, "Package handoff is not configured.", (workflow) => workflow.readPackageTaskStatus?.({ projectId: request.params.projectId, taskId: request.params.taskId })));
+  server.post<{ Params: { projectId: string }; Body: ImportProductionPackageRequestBody }>("/api/projects/:projectId/production-workflow/package/import", async (request) =>
+    runProductionOperation(dependencies, "Package import is not configured.", (workflow) => workflow.importPackageOutput?.({ projectId: request.params.projectId, taskId: request.body.taskId, outputRefs: request.body.outputRefs })));
+  server.post<{ Params: { projectId: string; taskId: string } }>("/api/projects/:projectId/production-workflow/package/tasks/:taskId/rerun", async (request) =>
+    runProductionOperation(dependencies, "Package rerun guidance is not configured.", (workflow) => workflow.generatePackageRerun?.({ projectId: request.params.projectId, taskId: request.params.taskId })));
+  server.post<{ Params: { projectId: string }; Body: ApproveProductionPackageRequestBody }>("/api/projects/:projectId/production-workflow/package/approve", async (request) =>
+    runProductionOperation(dependencies, "Package approval is not configured.", (workflow) => workflow.approvePackage?.({ projectId: request.params.projectId, ...request.body })));
+  server.post<{ Params: { projectId: string } }>("/api/projects/:projectId/production-workflow/render/start", async (request) =>
+    runProductionOperation(dependencies, "Technical rendering is not configured.", (workflow) => workflow.startRender?.({ projectId: request.params.projectId })));
+  server.post<{ Params: { projectId: string }; Body: StartProductionAssessmentRequestBody }>("/api/projects/:projectId/production-workflow/quality/assessments", async (request) =>
+    runProductionOperation(dependencies, "Quality assessment is not configured.", (workflow) => workflow.startAssessment?.({ projectId: request.params.projectId, outputHash: request.body.outputHash })));
+  server.get<{ Params: { projectId: string; assessmentId: string } }>("/api/projects/:projectId/production-workflow/quality/assessments/:assessmentId", async (request) =>
+    runProductionOperation(dependencies, "Quality assessment reads are not configured.", (workflow) => workflow.readAssessment?.({ projectId: request.params.projectId, assessmentId: request.params.assessmentId })));
+  server.get<{ Params: { projectId: string; assessmentId: string; frameId: string } }>("/api/projects/:projectId/production-workflow/quality/frames/:assessmentId/:frameId", async (request) =>
+    runProductionOperation(dependencies, "Representative frame reads are not configured.", (workflow) => workflow.readRepresentativeFrame?.({ projectId: request.params.projectId, assessmentId: request.params.assessmentId, frameId: request.params.frameId })));
+  server.post<{ Params: { projectId: string }; Body: AcceptProductionBaselineRequestBody }>("/api/projects/:projectId/production-workflow/quality/baselines", async (request) =>
+    runProductionOperation(dependencies, "Frame baseline review is not configured.", (workflow) => workflow.acceptFrameBaseline?.({ projectId: request.params.projectId, ...request.body })));
+  server.get<{ Params: { projectId: string }; Querystring: { outputHash: string } }>("/api/projects/:projectId/production-workflow/quality/baselines", async (request) =>
+    runProductionOperation(dependencies, "Frame baseline reads are not configured.", (workflow) => workflow.listFrameBaselines?.({ projectId: request.params.projectId, outputHash: request.query.outputHash })));
+  server.post<{ Params: { projectId: string }; Body: SubmitProductionReviewRequestBody }>("/api/projects/:projectId/production-workflow/quality/reviews", async (request) =>
+    runProductionOperation(dependencies, "Publish review is not configured.", (workflow) => workflow.submitReviewDecision?.({ projectId: request.params.projectId, ...request.body })));
+  server.get<{ Params: { projectId: string }; Querystring: { outputHash: string } }>("/api/projects/:projectId/production-workflow/quality/reviews", async (request) =>
+    runProductionOperation(dependencies, "Publish review history is not configured.", (workflow) => workflow.listReviewDecisions?.({ projectId: request.params.projectId, outputHash: request.query.outputHash })));
+  server.post<{ Params: { projectId: string } }>("/api/projects/:projectId/production-workflow/sample", async () => ({
+    status: "unavailable",
+    code: "representative-sample-unavailable",
+    message: "Representative sample execution is not configured."
   }));
 
   server.get("/api/projects", async () => {
@@ -710,6 +762,27 @@ function createRendererUnavailableResponse(): ShellRendererUnavailableDto {
     code: "renderer-unavailable",
     message: "Renderer service is not configured for the local shell."
   };
+}
+
+async function runProductionOperation(
+  dependencies: LocalShellServerDependencies,
+  message: string,
+  operation: (workflow: Partial<ProductionWorkflowService>) => Promise<unknown> | undefined
+): Promise<unknown> {
+  if (dependencies.productionWorkflow === undefined) return productionWorkflowUnavailable(message);
+  try {
+    return await operation(dependencies.productionWorkflow) ?? productionWorkflowUnavailable(message);
+  } catch {
+    return productionWorkflowUnavailable(temporaryUnavailableMessage(message));
+  }
+}
+
+function productionWorkflowUnavailable(message: string) {
+  return { status: "unavailable" as const, code: "production-workflow-unavailable" as const, message };
+}
+
+function temporaryUnavailableMessage(message: string): string {
+  return message.replace(/ (is|are) not configured\.$/u, (_match, verb: string) => ` ${verb} temporarily unavailable.`);
 }
 
 async function readRenderStageResource<T>(
