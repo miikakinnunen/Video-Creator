@@ -41,6 +41,7 @@ export function createCurrentQualityPackageEvidenceFixture(): Record<string, unk
     packageHash: hashes.package,
     approvalId: "render-package-approval-3",
     upstreamHash: hashes.upstream,
+    attributionHash: hashes.attribution,
     output: createTechnicalOutputIdentityFixture()
   };
 }

@@ -41,6 +41,7 @@ export interface QualityPackageEvidence {
   readonly packageHash: string;
   readonly approvalId: string;
   readonly upstreamHash: string;
+  readonly attributionHash: string;
   readonly output: QualityTechnicalOutputIdentity;
 }
 
@@ -187,7 +188,7 @@ export interface QualityAssessment {
 }
 
 export interface QualityContractIssue {
-  readonly code: "unsupported-schema" | "malformed-field" | "inconsistent-evidence";
+  readonly code: "unsupported-schema" | "malformed-field" | "inconsistent-evidence" | "stale-input" | "unavailable-input";
   readonly field: string;
   readonly message: string;
 }
@@ -201,6 +202,14 @@ export type QualityRepositoryReadResult<T> =
   | { readonly status: "missing" }
   | { readonly status: "recovery"; readonly issues: readonly QualityContractIssue[]; readonly lastKnown?: T };
 
+export type CreateQualityAssessmentResult =
+  | { readonly status: "created" | "active-assessment"; readonly assessment: QualityAssessment }
+  | { readonly status: "stale" | "blocked"; readonly issues: readonly QualityContractIssue[] };
+
+export type PublishQualityReportResult =
+  | QualityRepositoryReadResult<PublishCandidateQualityReport>
+  | { readonly status: "stale" | "blocked"; readonly issues: readonly QualityContractIssue[] };
+
 export interface QualityDiagnosticEntry {
   readonly timestamp: string;
   readonly level: "info" | "warning" | "error";
@@ -209,17 +218,19 @@ export interface QualityDiagnosticEntry {
 
 /** Durable, layout-free evidence boundary. Implementations own atomicity. */
 export interface QualityEvidenceRepository {
-  createAssessment(input: QualityAssessment): Promise<{ readonly status: "created" | "active-assessment"; readonly assessment: QualityAssessment }>;
+  createAssessment(input: QualityAssessment): Promise<CreateQualityAssessmentResult>;
   readAssessment(input: { readonly projectId: string; readonly assessmentId: string }): Promise<QualityRepositoryReadResult<QualityAssessment>>;
   readCurrentAssessment(input: { readonly projectId: string; readonly outputHash: string }): Promise<QualityRepositoryReadResult<QualityAssessment>>;
   listAssessments(input: { readonly projectId: string; readonly outputHash: string }): Promise<readonly QualityAssessment[]>;
   transitionAssessment(input: { readonly assessment: QualityAssessment; readonly expectedStatuses: readonly QualityAssessmentStatus[] }): Promise<QualityRepositoryReadResult<QualityAssessment>>;
   appendDiagnostic(input: { readonly projectId: string; readonly assessmentId: string; readonly entry: QualityDiagnosticEntry }): Promise<void>;
-  publishReport(input: PublishCandidateQualityReport): Promise<QualityRepositoryReadResult<PublishCandidateQualityReport>>;
+  readDiagnostics(input: { readonly projectId: string; readonly assessmentId: string }): Promise<readonly QualityDiagnosticEntry[]>;
+  publishReport(input: PublishCandidateQualityReport): Promise<PublishQualityReportResult>;
   readCurrentReport(input: { readonly projectId: string; readonly outputHash: string }): Promise<QualityRepositoryReadResult<PublishCandidateQualityReport>>;
   listReports(input: { readonly projectId: string; readonly outputHash: string }): Promise<readonly PublishCandidateQualityReport[]>;
-  recordBaseline(input: QualityFrameBaseline): Promise<QualityRepositoryReadResult<QualityFrameBaseline>>;
-  recordReviewDecision(input: QualityReviewDecision): Promise<QualityRepositoryReadResult<QualityReviewDecision>>;
+  recordBaseline(input: { readonly projectId: string; readonly baseline: QualityFrameBaseline }): Promise<QualityRepositoryReadResult<QualityFrameBaseline>>;
+  recordReviewDecision(input: { readonly projectId: string; readonly decision: QualityReviewDecision }): Promise<QualityRepositoryReadResult<QualityReviewDecision>>;
+  listReviewDecisions(input: { readonly projectId: string; readonly outputHash: string }): Promise<readonly QualityReviewDecision[]>;
 }
 
 export interface QualityAnalyzerInput {
@@ -251,8 +262,8 @@ export interface PublishCandidateQualityService {
   startAssessment(input: { readonly projectId: string; readonly outputHash: string }): Promise<StartQualityAssessmentResult>;
   readAssessment(input: { readonly projectId: string; readonly assessmentId: string }): Promise<QualityRepositoryReadResult<QualityAssessment>>;
   readCurrentReport(input: { readonly projectId: string; readonly outputHash: string }): Promise<QualityRepositoryReadResult<PublishCandidateQualityReport>>;
-  recordBaseline(input: QualityFrameBaseline): Promise<QualityRepositoryReadResult<QualityFrameBaseline>>;
-  recordReviewDecision(input: QualityReviewDecision): Promise<QualityRepositoryReadResult<QualityReviewDecision>>;
+  recordBaseline(input: { readonly projectId: string; readonly baseline: QualityFrameBaseline }): Promise<QualityRepositoryReadResult<QualityFrameBaseline>>;
+  recordReviewDecision(input: { readonly projectId: string; readonly decision: QualityReviewDecision }): Promise<QualityRepositoryReadResult<QualityReviewDecision>>;
 }
 
 export function validatePublishCandidateQualityPolicy(value: unknown): QualityValidationResult<PublishCandidateQualityPolicy> {
@@ -393,6 +404,7 @@ function isCurrentPackageEvidence(value: unknown): boolean {
     && isHash(record.packageHash)
     && isNonEmptyString(record.approvalId)
     && isHash(record.upstreamHash)
+    && isHash(record.attributionHash)
     && output !== undefined
     && isNonEmptyString(output.projectId)
     && isNonEmptyString(output.attemptId)

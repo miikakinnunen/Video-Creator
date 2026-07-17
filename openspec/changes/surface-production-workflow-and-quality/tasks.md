@@ -56,6 +56,11 @@ Required closure:
 - Keep technical outputs recoverable after quality failure and prove neither backend nor UI overstates review or publish readiness.
 Verification:
 - Tasks 1.1–4.5, 5.4–5.6, 6.3–6.5, and 7.3–7.5 deterministic/restart/route/UI/sample tests, documentation, and final audit.
+- Tasks 2.1–2.2 boundary evidence: `npm test -- tests/18_surface-production-workflow-and-quality && npm run build && git diff --check` passed 7 files / 42 tests with durable lifecycle, immutable deterministic reports, active-pointer-last failure preservation, append-only diagnostics/review history, restart reads, and sanitized corruption recovery.
+- Task 2.3 boundary evidence: the same focused gate passed 8 files / 44 tests after exact technical-output, package, upstream, policy, and attribution input revalidation was composed before assessment creation and report publication; stale/blocked inputs preserve the prior active report.
+- Task 2.4 boundary evidence: the focused gate passed 9 files / 47 tests after the injected service proved prompt durable queueing, duplicate suppression, monotonic scheduled execution, successful report publication, durable analyzer failure diagnostics, and safe restart interruption/reconciliation.
+- Task 2.5 boundary evidence: the focused gate passed 10 files / 52 tests after command routing and consolidated success, blocking-finding, analyzer-failure, concurrent-evidence-change, duplicate, restart, prior-report-preservation, private-layout-hiding, missing-project, and malformed-assessment coverage.
+- Phase 1 gate: `npm test && npm run build && git diff --check` passed 201 test files / 665 tests with 1 opt-in real-render smoke skipped; TypeScript build and diff check were clean. The dependency audit found no declared blocker and the external-configuration audit found no new env var, credential, binary, port, provider, or feature flag.
 
 #### ICL-3: Local quality analyzer capabilities must be production-constructed and actionable
 
@@ -166,11 +171,47 @@ Verification:
 
 ## 2. Durable Assessment and Report Lifecycle
 
-- [ ] 2.1 Add repository RED tests for queued/running/succeeded/failed/interrupted assessments, immutable report versions, atomic active publication, append-only diagnostics, review history, corruption recovery, and restart reads.
-- [ ] 2.2 Implement project-local quality evidence persistence with isolated assessment/report directories, atomic state/index writes, active-pointer-last publication, deterministic report hashing, and sanitized public results.
-- [ ] 2.3 Implement exact technical-output/package/upstream/policy/attribution input revalidation before assessment and again before report publication, preserving the previous report on mismatch or failure.
-- [ ] 2.4 Implement the quality service lifecycle with injected repository/scheduler/analyzers, prompt durable start, monotonic state, one active assessment per output identity, failure diagnostics, and safe interrupted-assessment reconciliation.
-- [ ] 2.5 Add service and command tests for successful publication, blocking findings, analyzer failure, concurrent evidence change, duplicate start, restart recovery, prior-report preservation, and private-layout hiding.
+- [x] 2.1 Add repository RED tests for queued/running/succeeded/failed/interrupted assessments, immutable report versions, atomic active publication, append-only diagnostics, review history, corruption recovery, and restart reads.
+- [x] 2.2 Implement project-local quality evidence persistence with isolated assessment/report directories, atomic state/index writes, active-pointer-last publication, deterministic report hashing, and sanitized public results.
+- [x] 2.3 Implement exact technical-output/package/upstream/policy/attribution input revalidation before assessment and again before report publication, preserving the previous report on mismatch or failure.
+- [x] 2.4 Implement the quality service lifecycle with injected repository/scheduler/analyzers, prompt durable start, monotonic state, one active assessment per output identity, failure diagnostics, and safe interrupted-assessment reconciliation.
+- [x] 2.5 Add service and command tests for successful publication, blocking findings, analyzer failure, concurrent evidence change, duplicate start, restart recovery, prior-report preservation, and private-layout hiding.
+
+<!-- PHASE-HANDOFF:1 -->
+### ↳ Phase 1 Handoff — Sections 1–2 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 665 tests passing · build clean · branch: surface-production-workflow-and-quality
+**Build check:** `npm run build`
+**Test directory:** tests/18_surface-production-workflow-and-quality/
+
+**Decisions carried forward:**
+- `src/quality/index.ts`: `publish-candidate-quality-policy.v1`, `publish-candidate-quality-report.v1`, `publish-candidate-frame-baseline.v1`, and `publish-candidate-review-decision.v1` are the fixed v1 identities; assessment statuses are queued/running/succeeded/failed/interrupted and issue codes include stale-input/unavailable-input.
+- `QualityPackageEvidence.attributionHash`: attribution currency is part of the exact assessment/report input identity alongside output, attempt, package, approval, and upstream hashes.
+- `createProjectLocalQualityEvidenceRepository`: persistence layout, atomic replacement, immutable version storage, deterministic report hashing, append-only diagnostics, and active-pointer-last publication stay private behind `QualityEvidenceRepository`.
+- `createRevalidatingQualityEvidenceRepository`: compose this decorator around the durable repository before service use so assessment creation and report publication both re-read exact current input evidence.
+- `createPublishCandidateQualityService`: scheduler, analyzers, current-input reader, policy, clock, and ID creation remain injected; unowned queued/running work is reconciled as interrupted after restart.
+- `src/quality/publish-candidate-quality-service.ts`: Phase 1 reports remain `technical-render`; Task 4.4 owns promotion to `review-candidate` after required automated and representative-frame evidence exists.
+- `runQualityCommand`: the scriptable boundary accepts an injected quality service and exposes start/read/baseline/review operations without constructing startup dependencies or returning private paths.
+
+**Patterns established:**
+- Persist first, schedule second; mutate assessment state monotonically; preserve the prior active report on analyzer, revalidation, or publication failure; extend public reads with typed discriminants rather than raw filesystem/process errors.
+- Production composition must use project-local repository → exact-input revalidation decorator → quality service; later analyzers return measurements/findings through `QualityAnalyzer` and do not own persistence or candidate publication.
+
+**Approved contract sketches used by later phases:**
+- `QualityAnalyzer.analyze({ assessment, policy })` returns completed measurements/findings or typed failed issues; production FFmpeg/FFprobe, caption, traceability, and frame adapters extend this injected seam.
+- `QualityCurrentInputReader.readCurrent({ projectId, outputHash })` returns the complete current identity or typed blocked issues; later startup owns its production adapter.
+- `QualityEvidenceRepository` owns durable assessment/report/baseline/decision history and sanitized recovery; `PublishCandidateQualityService` owns queue/worker orchestration; `runQualityCommand` owns scriptable delegation.
+
+**Design divergence (if any):**
+- design.md describes automated pass as producing `review-candidate`; Phase 1 deliberately persists successful reports as `technical-render` because representative-frame evidence is not implemented until Section 4. Task 4.4 must introduce the complete promotion rule rather than allowing partial analyzers to overstate candidacy.
+
+**Next phase covers:** Sections 3–4 — Production Media Analysis Adapters; Representative Evidence and Human Decisions
+**Focused checks for next phase:**
+- `npm test -- tests/18_surface-production-workflow-and-quality && npm run build && git diff --check` — efficiently verifies the complete quality contract, persistence, revalidation, service, and new analyzer/decision behavior.
+**Integration closure status:** Project index: 14 Closed, 1 Deferred, 2 In progress, 3 Open. Change-local: 2 In progress, 4 Open. PIL-18/ICL-2 remains In progress for measured/frame/human evidence and later route/UI/sample reachability. PIL-19/ICL-3 is Open and directly owned by Phase 2 analyzer capability work. PIL-14/ICL-6 remains In progress for later workflow/sample proof; PIL-17/ICL-1 and PIL-20/ICL-4 remain Open for Phases 3–4. PIL-6 remains Deferred to the named `wire-agent-handoff-local-shell` change and is not claimed here.
+**Resume:** Clear context → `/opsx:apply surface-production-workflow-and-quality`
+<!-- END-PHASE-HANDOFF:1 -->
 
 ## 3. Production Media Analysis Adapters
 

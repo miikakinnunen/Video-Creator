@@ -375,6 +375,24 @@ export {
 } from "./render/index.js";
 export { createProviderConfigurationService } from "./providers/provider-configuration-service.js";
 export * from "./quality/index.js";
+export { createProjectLocalQualityEvidenceRepository } from "./quality/project-local-quality-evidence-repository.js";
+export type {
+  ProjectLocalQualityEvidenceRepositoryDependencies,
+  QualityEvidenceAtomicWriter,
+  QualityEvidenceProjectLocator
+} from "./quality/project-local-quality-evidence-repository.js";
+export {
+  createRevalidatingQualityEvidenceRepository,
+  qualityAssessmentInputIdentity
+} from "./quality/revalidating-quality-evidence-repository.js";
+export { createPublishCandidateQualityService } from "./quality/publish-candidate-quality-service.js";
+export type { PublishCandidateQualityServiceDependencies } from "./quality/publish-candidate-quality-service.js";
+export type {
+  QualityAssessmentInputIdentity,
+  QualityCurrentInputReader,
+  QualityCurrentInputResult,
+  RevalidatingQualityEvidenceRepositoryDependencies
+} from "./quality/revalidating-quality-evidence-repository.js";
 export { createProviderRegistry } from "./providers/provider-registry.js";
 export {
   createBraveSearchDiscoveryProvider,
@@ -398,6 +416,12 @@ export type {
   RenderPackageCommandResult
 } from "./entrypoint/render-package-command.js";
 export type { WorkspaceCommandResult } from "./entrypoint/workspace-command.js";
+export { runQualityCommand } from "./entrypoint/quality-command.js";
+export type {
+  QualityCommandDependenciesInput,
+  QualityCommandInput,
+  QualityCommandResult
+} from "./entrypoint/quality-command.js";
 export type {
   ActivateRenderPackageInput,
   ActivateRenderPackageResult,
