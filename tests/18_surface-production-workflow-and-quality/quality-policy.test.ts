@@ -43,6 +43,7 @@ describe("publish-candidate-quality-policy.v1", () => {
       maxUnexpectedFrozenSpanSeconds: 1.5,
       requiredCaptionCoverageRatio: 1,
       maxCaptionReadingSpeedCharactersPerSecond: 20,
+      captionSafeAreaInsetsNormalized: { top: 0.05, right: 0.05, bottom: 0.05, left: 0.05 },
       integratedLoudnessLufs: { minimum: -18, maximum: -14 },
       maximumTruePeakDbtp: -1,
       requireAssetTraceability: true,

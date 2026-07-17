@@ -6,6 +6,7 @@ import type {
   QualityAnalyzer,
   QualityAssessment,
   QualityAssessmentScheduler,
+  QualityAttributionEvidence,
   QualityContractIssue,
   QualityEvidenceRepository
 } from "./index.js";
@@ -127,6 +128,7 @@ async function runAssessment(
 
   const measurements: PublishCandidateQualityReport["measurements"][number][] = [];
   const findings: PublishCandidateQualityReport["findings"][number][] = [];
+  const attribution: QualityAttributionEvidence[] = [];
   for (const analyzer of dependencies.analyzers) {
     try {
       const result = await analyzer.analyze({ assessment: running, policy: dependencies.policy });
@@ -136,6 +138,7 @@ async function runAssessment(
       }
       measurements.push(...result.measurements);
       findings.push(...result.findings);
+      attribution.push(...(result.attribution ?? []));
     } catch (error) {
       const issues = [unavailableIssue(analyzer.analyzerId, errorMessage(error))];
       await failAssessment(dependencies, running, ["running"], issues, `Analyzer ${analyzer.analyzerId} failed: ${errorMessage(error)}`);
@@ -158,7 +161,7 @@ async function runAssessment(
     measurements,
     findings,
     representativeFrames: [],
-    attribution: []
+    attribution
   };
   const published = await dependencies.repository.publishReport(report);
   if (published.status !== "found") {

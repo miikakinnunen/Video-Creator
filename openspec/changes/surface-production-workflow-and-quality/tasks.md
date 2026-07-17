@@ -61,6 +61,9 @@ Verification:
 - Task 2.4 boundary evidence: the focused gate passed 9 files / 47 tests after the injected service proved prompt durable queueing, duplicate suppression, monotonic scheduled execution, successful report publication, durable analyzer failure diagnostics, and safe restart interruption/reconciliation.
 - Task 2.5 boundary evidence: the focused gate passed 10 files / 52 tests after command routing and consolidated success, blocking-finding, analyzer-failure, concurrent-evidence-change, duplicate, restart, prior-report-preservation, private-layout-hiding, missing-project, and malformed-assessment coverage.
 - Phase 1 gate: `npm test && npm run build && git diff --check` passed 201 test files / 665 tests with 1 opt-in real-render smoke skipped; TypeScript build and diff check were clean. The dependency audit found no declared blocker and the external-configuration audit found no new env var, credential, binary, port, provider, or feature flag.
+- Task 3.3 boundary evidence: `npm test -- tests/18_surface-production-workflow-and-quality && npm run build && git diff --check` passed 13 files / 70 tests after the approved artifact update froze normalized 5% caption safe-area insets in the v1 policy. The root-public structured analyzer now measures exact cue coverage/reading speed/layout, returns cue/scene findings, and blocks missing placement as `unverifiable-caption-layout`; production package/timeline input composition remains Task 5.3.
+- Task 3.4 boundary evidence: the same focused gate passed 14 files / 72 tests after adding injected package/member/materialization/registry traceability analysis, exact attribution evidence, blocking missing/hash/registry findings, and non-blocking `rights-review-required` warnings without legal conclusions; report aggregation remains Task 3.5 and production readers remain Task 5.3.
+- Task 3.5 boundary evidence: the focused gate passed 15 files / 74 tests after a composed policy analyzer normalized all media/caption/traceability evidence into the 12 required v1 checks, retained effective thresholds and attribution in the report, blocked policy failures, preserved non-blocking rights warnings, and kept candidate classification at `technical-render` until representative-frame ownership in Task 4.4.
 
 #### ICL-3: Local quality analyzer capabilities must be production-constructed and actionable
 
@@ -73,6 +76,9 @@ Required closure:
 - Document fresh-machine prerequisites and sample use in a README-linked guide; introduce no undocumented env var, credential, provider, binary, or silent fallback.
 Verification:
 - Tasks 3.1–3.6, 5.3–5.5, and 7.3–7.5 adapter/startup/error-path tests, setup documentation inspection, sample gate, and external-config audit.
+- Task 3.1 boundary evidence: `npm test -- tests/18_surface-production-workflow-and-quality && npm run build && git diff --check` passed 11 files / 61 tests with root-public pure parsers for supported FFprobe metadata and FFmpeg blackdetect, freezedetect, and EBU R128 variations plus typed unsupported-output results; production invocation remains Task 3.2.
+- Task 3.2 boundary evidence: the same focused gate passed 12 files / 67 tests after adding a shell-free bounded Node process executor and production media analyzer with timeout/cancellation, ordered log capture, detected tool/filter metadata, sanitized missing-binary/filter/parse failures, and no output mutation; startup construction and setup documentation remain Tasks 5.3 and 7.4.
+- Task 3.6 boundary evidence: the focused gate passed 16 files / 77 tests after composing media, caption, traceability, and policy analyzers behind the existing FFmpeg/FFprobe diagnostics. Clean-machine missing-tool tests return exact install/PATH guidance before reading inputs or executing analysis; no env var, credential, provider, or silent fallback was introduced. Startup reachability remains Task 5.3 and discoverable documentation remains Task 7.4.
 
 #### ICL-4: Representative sample must prove the public production workflow
 
@@ -215,12 +221,67 @@ Verification:
 
 ## 3. Production Media Analysis Adapters
 
-- [ ] 3.1 Add captured-output parser fixtures and RED tests for FFprobe stream/duration/resolution/FPS metadata plus FFmpeg blackdetect, freezedetect, and EBU R128 loudness/peak output across supported version variations.
-- [ ] 3.2 Implement production FFprobe/FFmpeg analyzer adapters using the existing safe process boundary, timeout/cancellation/log capture, detected tool metadata, and typed missing-binary/filter/parse recovery.
-- [ ] 3.3 Implement caption coverage, reading-speed, and structured safe-area analysis against current package/timeline cue and layout evidence, returning `unverifiable-caption-layout` rather than inferred success when placement evidence is absent.
-- [ ] 3.4 Implement asset/member traceability and attribution analysis from the package, materialization ledger, and asset registry while retaining rights-sensitive warnings without legal conclusions.
-- [ ] 3.5 Add integrated policy evaluation tests proving all required checks and effective thresholds enter the report, blocking findings prevent review candidacy, and non-blocking warnings remain visible.
-- [ ] 3.6 Compose the production analyzers from repository-pinned/local FFmpeg and FFprobe diagnostics and verify clean-machine failures contain actionable setup guidance without new credentials or environment configuration.
+- [x] 3.1 Add captured-output parser fixtures and RED tests for FFprobe stream/duration/resolution/FPS metadata plus FFmpeg blackdetect, freezedetect, and EBU R128 loudness/peak output across supported version variations.
+- [x] 3.2 Implement production FFprobe/FFmpeg analyzer adapters using the existing safe process boundary, timeout/cancellation/log capture, detected tool metadata, and typed missing-binary/filter/parse recovery.
+- [x] 3.3 Implement caption coverage, reading-speed, and structured safe-area analysis against current package/timeline cue and layout evidence, returning `unverifiable-caption-layout` rather than inferred success when placement evidence is absent.
+- [x] 3.4 Implement asset/member traceability and attribution analysis from the package, materialization ledger, and asset registry while retaining rights-sensitive warnings without legal conclusions.
+- [x] 3.5 Add integrated policy evaluation tests proving all required checks and effective thresholds enter the report, blocking findings prevent review candidacy, and non-blocking warnings remain visible.
+- [x] 3.6 Compose the production analyzers from repository-pinned/local FFmpeg and FFprobe diagnostics and verify clean-machine failures contain actionable setup guidance without new credentials or environment configuration.
+
+<!-- MID-PHASE-HANDOFF:2 -->
+### ↳ Phase 2 Section Handoff — INCOMPLETE
+> User-selected section-boundary handoff. Resume this phase; do not treat it as phase completion.
+
+**Trigger:** Section 3 completed · recommendation: handoff because Section 4 contains five heavy frame-persistence, baseline-lineage, exact-hash decision, concurrency, and restart tasks after six completed analyzer cycles and one approved policy redesign · user chose: handoff
+**Boundary assessment:** No platform context meter was available. The session loaded the complete proposal/design/current capability specs, apply/ledger/TDD/interface/failure/section protocols, quality/render/package/process surfaces, six RED–GREEN cycles, one material design decision, and repeated verification/ledger evidence. Section 4 requires deterministic frame timestamp selection, bounded FFmpeg/file persistence, PNG inspection/hashing, immutable report membership, versioned baseline successors, current-evidence review decisions, and restart/concurrency coverage across five tasks. Handoff recovery is strong because the approved 5% policy decision, analyzer contracts, exact test command/results, root exports, task state, and ledger ownership are durable in code and artifacts; reorientation cost is lower than continuing under accumulated context load.
+**Progress:** 17/38 · Phase 2: 6/11
+**Completed section:** Section 3 — Production Media Analysis Adapters
+**Next section:** Section 4 — Representative Evidence and Human Decisions
+**Last completed task:** 3.6 — Production analyzer composition and clean-machine diagnostics
+**Next task:** 4.1 — RED tests for deterministic frame timestamps, scene/visual linkage, PNG validation/hashing, unusable-frame failures, and review-required changes
+**Test directory:** tests/18_surface-production-workflow-and-quality/
+
+**Focused verification:**
+- `npm test -- tests/18_surface-production-workflow-and-quality` → 16 files / 77 tests passed
+- `npm run build` → TypeScript build clean
+- `git diff --check` → clean
+
+**RED/GREEN evidence since previous handoff:**
+- 3.1: RED 9 parser cases failed because all four root-public parsers were absent; GREEN captured FFprobe/FFmpeg variation and typed unsupported-output coverage passed 9 tests, followed by the then-current 11-file / 61-test focused gate.
+- 3.2: RED 6 adapter/process cases failed because production analyzer and bounded executor factories were absent; GREEN media analysis, tool/filter metadata, timeout/cancellation/log capture, sanitized recovery, and Node boundary tests passed, followed by 12 files / 67 tests and a clean corrected build.
+- 3.3: RED 3 analyzer cases and the frozen-policy expectation failed because structured caption analysis and the approved safe-area field were absent; GREEN policy/schema plus coverage, reading-speed, safe-area, and `unverifiable-caption-layout` behavior passed, followed by 13 files / 70 tests.
+- 3.4: RED 2 traceability cases failed because the analyzer was absent; GREEN exact member/materialization/registry attribution, blocking mismatch/missing findings, and rights-warning coverage passed, followed by 14 files / 72 tests.
+- 3.5: RED 2 integrated cases failed because the policy composer was absent; GREEN all 12 v1 checks, effective thresholds, attribution report aggregation, blocking findings, and retained warnings passed, followed by 15 files / 74 tests.
+- 3.6: RED 3 composition/clean-machine cases failed because the production composer was absent; GREEN existing FFmpeg/FFprobe diagnostics gate the complete analyzer graph with exact setup guidance, followed by the final 16-file / 77-test focused gate above.
+
+**Changed public surfaces and carried decisions:**
+- `openspec/changes/surface-production-workflow-and-quality/{design.md,specs/publish-candidate-quality/spec.md}` and `src/quality/{index.ts,policy.ts}`: explicit user approval froze `captionSafeAreaInsetsNormalized` at 5% on all edges for v1; a region must fit wholly inside it, reports retain the threshold, and a change requires a new policy version.
+- `src/quality/media-output-parsers.ts`: root-public pure parsers normalize supported FFprobe metadata and FFmpeg blackdetect/freezedetect/EBU R128 output, returning typed unsupported output rather than partial evidence.
+- `src/quality/production-media-quality-analyzer.ts`: shell-free bounded process execution owns timeout/cancellation and ordered logs; the media analyzer records detected tool/filter metadata and returns sanitized actionable failures without mutating output.
+- `src/quality/structured-caption-quality-analyzer.ts`: injected exact-input caption analysis owns coverage, character-per-second speed, v1 safe-area checks, and blocking missing-layout behavior.
+- `src/quality/asset-traceability-quality-analyzer.ts`: injected package/member/materialization/registry cross-checking returns exact attribution and retains rights-sensitive metadata as non-blocking review warnings without legal conclusions.
+- `src/quality/policy-evaluating-quality-analyzer.ts`: composes raw evidence into the 12 required v1 policy measurements and deduplicated findings; representative frames still own final automated promotion.
+- `src/quality/production-quality-analyzer.ts`: complete production analyzer composition is guarded by existing render-tool diagnostics; default startup registration remains Task 5.3 and clean-machine documentation remains Task 7.4.
+- `src/quality/publish-candidate-quality-service.ts` and `QualityAnalyzerResult`: analyzer attribution now enters immutable report assembly; Phase 2 reports deliberately remain `technical-render` until Task 4.4 verifies complete representative-frame evidence.
+- `src/index.ts`: all parser, process, analyzer, reader, and composer boundaries above are root-exported for later startup and route consumers.
+
+**Required artifacts and evidence:**
+- `openspec/changes/surface-production-workflow-and-quality/{proposal.md,design.md,tasks.md}` and `specs/publish-candidate-quality/spec.md`: Section 4 frame, baseline, exact-current review, and candidate-classification requirements plus the approved safe-area decision.
+- `src/quality/{index.ts,publish-candidate-quality-service.ts,project-local-quality-evidence-repository.ts}`: fixed frame/baseline/decision schemas, current report assembly, and existing immutable/atomic persistence seams that Section 4 must extend without exposing private layout.
+- `src/quality/{production-media-quality-analyzer.ts,policy-evaluating-quality-analyzer.ts,production-quality-analyzer.ts}`: bounded process conventions, complete policy evidence, and the boundary that representative-frame extraction must join.
+- `src/render-package/index.ts`: canonical `qualityReview.reviewPoints` supply timestamp, scene, visual-requirement, role, expected-member, and attribution identities.
+- `tests/18_surface-production-workflow-and-quality/fixtures/quality-fixtures.ts`: deterministic representative frame, baseline, report, and review-decision identities for Task 4.1 RED.
+- `planning/integration-ledger.md` and this change-local ledger: cross-check PIL-18/ICL-2 and PIL-19/ICL-3 before frame/process work; PIL-14/ICL-6 remains carried to later sample proof.
+
+**Integration ledger state:** Project index: 14 Closed, 1 Deferred, 2 In progress, 3 Open. Change-local: 2 In progress, 4 Open. PIL-18/ICL-2 remains In progress and directly owns Section 4 representative-frame, baseline, human-decision, and honest-candidacy work. PIL-19/ICL-3 remains Open: production analyzer boundaries and clean-machine failures are implemented, while Task 5.3 owns startup reachability and Task 7.4 owns discoverable setup documentation. PIL-14/ICL-6 remains In progress for later workflow/sample proof; PIL-17/ICL-1 and PIL-20/ICL-4 remain Open for Phases 3–4. PIL-6/ICL-5 remains Deferred to the named `wire-agent-handoff-local-shell` owner and is not claimed here.
+**Unresolved obligations:**
+- Add Task 4.1 public RED across deterministic frame selection/linkage, valid PNG identity, missing/black/wrong-size failures, and baseline hash change review.
+- Implement Task 4.2 immutable frame byte persistence/report membership through bounded process/file boundaries without output or package mutation.
+- Implement Tasks 4.3–4.5 exact-current baseline successors and accept/reject/request-changes decisions, then prove staleness, warning disposition, recovery, restart history, and that only explicit human acceptance produces `publish-candidate`.
+- Keep PIL-19/ICL-3 Open until default startup and documentation owners close; no new env var, credential, provider, or silent fallback was introduced in Section 3.
+
+**Resume:** Clear context → `/opsx:apply surface-production-workflow-and-quality`
+<!-- END-MID-PHASE-HANDOFF:2 -->
 
 ## 4. Representative Evidence and Human Decisions
 

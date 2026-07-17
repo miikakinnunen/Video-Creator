@@ -17,6 +17,7 @@ export const defaultPublishCandidateQualityPolicy: PublishCandidateQualityPolicy
   maxUnexpectedFrozenSpanSeconds: 1.5,
   requiredCaptionCoverageRatio: 1,
   maxCaptionReadingSpeedCharactersPerSecond: 20,
+  captionSafeAreaInsetsNormalized: Object.freeze({ top: 0.05, right: 0.05, bottom: 0.05, left: 0.05 }),
   integratedLoudnessLufs: Object.freeze({ minimum: -18, maximum: -14 }),
   maximumTruePeakDbtp: -1,
   requireAssetTraceability: true,

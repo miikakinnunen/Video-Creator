@@ -56,6 +56,12 @@ export interface PublishCandidateQualityPolicy {
   readonly maxUnexpectedFrozenSpanSeconds: number;
   readonly requiredCaptionCoverageRatio: number;
   readonly maxCaptionReadingSpeedCharactersPerSecond: number;
+  readonly captionSafeAreaInsetsNormalized: {
+    readonly top: number;
+    readonly right: number;
+    readonly bottom: number;
+    readonly left: number;
+  };
   readonly integratedLoudnessLufs: { readonly minimum: number; readonly maximum: number };
   readonly maximumTruePeakDbtp: number;
   readonly requireAssetTraceability: boolean;
@@ -236,10 +242,17 @@ export interface QualityEvidenceRepository {
 export interface QualityAnalyzerInput {
   readonly assessment: QualityAssessment;
   readonly policy: PublishCandidateQualityPolicy;
+  /** Optional cancellation forwarded to bounded production analyzers. */
+  readonly signal?: AbortSignal;
 }
 
 export type QualityAnalyzerResult =
-  | { readonly status: "completed"; readonly measurements: readonly QualityMeasurement[]; readonly findings: readonly QualityFinding[] }
+  | {
+      readonly status: "completed";
+      readonly measurements: readonly QualityMeasurement[];
+      readonly findings: readonly QualityFinding[];
+      readonly attribution?: readonly QualityAttributionEvidence[];
+    }
   | { readonly status: "failed"; readonly issues: readonly QualityContractIssue[] };
 
 /** One injected analyzer may encapsulate several local tool invocations. */
@@ -276,6 +289,12 @@ export function validatePublishCandidateQualityPolicy(value: unknown): QualityVa
   requireNonNegative(record, "maxUnexpectedFrozenSpanSeconds", issues);
   requireRange(record, "requiredCaptionCoverageRatio", 0, 1, issues);
   requirePositive(record, "maxCaptionReadingSpeedCharactersPerSecond", issues);
+  const safeArea = asRecord(record?.captionSafeAreaInsetsNormalized);
+  const safeAreaFields = ["top", "right", "bottom", "left"] as const;
+  if (safeArea === undefined || safeAreaFields.some((field) => !isFiniteNumber(safeArea[field]) || Number(safeArea[field]) < 0 || Number(safeArea[field]) >= 0.5) ||
+    Number(safeArea.top) + Number(safeArea.bottom) >= 1 || Number(safeArea.left) + Number(safeArea.right) >= 1) {
+    issues.push(issue("captionSafeAreaInsetsNormalized", "Expected normalized edge insets from 0 inclusive to 0.5 exclusive with remaining frame area."));
+  }
   const loudness = asRecord(record?.integratedLoudnessLufs);
   if (loudness === undefined || !isFiniteNumber(loudness.minimum) || !isFiniteNumber(loudness.maximum) || loudness.minimum > loudness.maximum) {
     issues.push(issue("integratedLoudnessLufs", "Expected an ordered finite minimum and maximum."));

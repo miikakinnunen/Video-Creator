@@ -30,6 +30,10 @@ The system SHALL evaluate each assessment with an identified versioned policy wh
 - **WHEN** a caption exceeds the reading-speed threshold, enters a prohibited safe-area region, is missing from required coverage, or lacks enough structured placement evidence to verify layout
 - **THEN** the report identifies the affected cue and scene with a blocking finding and does not guess that the caption passed
 
+#### Scenario: Apply the versioned caption safe area
+- **WHEN** structured caption placement is evaluated under `publish-candidate-quality-policy.v1`
+- **THEN** each complete normalized caption region must fit inside the policy's 5% top, right, bottom, and left frame insets, and those effective insets are retained in the report
+
 #### Scenario: Preserve rights uncertainty without legal judgment
 - **WHEN** all technical and traceability checks pass but an asset has unresolved rights-sensitive metadata
 - **THEN** the report preserves a non-blocking warning and required reviewer disposition without claiming legal clearance
@@ -120,4 +124,3 @@ The system SHALL expose stable scriptable operations for starting and reading as
 #### Scenario: Entrypoint returns stable identities
 - **WHEN** callers read assessment or decision state through the entrypoint
 - **THEN** they receive project, output, attempt, package, report, frame, baseline, and decision identities plus typed evidence and recovery without private quality or render paths
-

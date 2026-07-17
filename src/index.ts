@@ -387,6 +387,59 @@ export {
 } from "./quality/revalidating-quality-evidence-repository.js";
 export { createPublishCandidateQualityService } from "./quality/publish-candidate-quality-service.js";
 export type { PublishCandidateQualityServiceDependencies } from "./quality/publish-candidate-quality-service.js";
+export {
+  parseFfmpegBlackdetectOutput,
+  parseFfmpegEbur128Output,
+  parseFfmpegFreezedetectOutput,
+  parseFfprobeQualityOutput
+} from "./quality/media-output-parsers.js";
+export type {
+  QualityMediaParserResult,
+  QualityMediaSpan,
+  QualityProbeMetadata,
+  QualityProbeStream
+} from "./quality/media-output-parsers.js";
+export {
+  createNodeQualityMediaProcessExecutor,
+  createProductionMediaQualityAnalyzer
+} from "./quality/production-media-quality-analyzer.js";
+export { createStructuredCaptionQualityAnalyzer } from "./quality/structured-caption-quality-analyzer.js";
+export type {
+  QualityCaptionCueInput,
+  StructuredCaptionQualityAnalyzerDependencies,
+  StructuredCaptionQualityInput,
+  StructuredCaptionQualityInputReader,
+  StructuredCaptionQualityInputReadResult
+} from "./quality/structured-caption-quality-analyzer.js";
+export { createAssetTraceabilityQualityAnalyzer } from "./quality/asset-traceability-quality-analyzer.js";
+export type {
+  AssetTraceabilityQualityAnalyzerDependencies,
+  AssetTraceabilityQualityInput,
+  AssetTraceabilityQualityInputReader,
+  AssetTraceabilityQualityInputReadResult,
+  QualityAssetMaterializationEvidence,
+  QualityAssetRegistryEvidence,
+  QualityRequiredAssetMember
+} from "./quality/asset-traceability-quality-analyzer.js";
+export { createPolicyEvaluatingQualityAnalyzer } from "./quality/policy-evaluating-quality-analyzer.js";
+export type {
+  PolicyEvaluatingQualityAnalyzerDependencies,
+  QualityPolicyExpectedEvidence,
+  QualityPolicyExpectedEvidenceReader,
+  QualityPolicyExpectedEvidenceReadResult
+} from "./quality/policy-evaluating-quality-analyzer.js";
+export { createProductionQualityAnalyzer } from "./quality/production-quality-analyzer.js";
+export type { ProductionQualityAnalyzerDependencies } from "./quality/production-quality-analyzer.js";
+export type {
+  ProductionMediaQualityAnalyzerDependencies,
+  QualityMediaAnalysisInput,
+  QualityMediaAnalysisInputReader,
+  QualityMediaAnalysisInputReadResult,
+  QualityMediaProcessExecutionInput,
+  QualityMediaProcessExecutionResult,
+  QualityMediaProcessExecutor,
+  QualityMediaProcessOutputEntry
+} from "./quality/production-media-quality-analyzer.js";
 export type {
   QualityAssessmentInputIdentity,
   QualityCurrentInputReader,
