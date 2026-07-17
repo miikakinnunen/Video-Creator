@@ -375,6 +375,28 @@ export {
 } from "./render/index.js";
 export { createProviderConfigurationService } from "./providers/provider-configuration-service.js";
 export * from "./quality/index.js";
+export {
+  classifyRepresentativeFrameHash,
+  inspectRepresentativeFrameEvidence,
+  planRepresentativeFrames
+} from "./quality/representative-frame-evidence.js";
+export {
+  createProductionRepresentativeFrameAnalyzer,
+  createProductionRepresentativeFrameCaptureBoundary
+} from "./quality/production-representative-frame-analyzer.js";
+export type {
+  ProductionRepresentativeFrameCaptureDependencies,
+  QualityRepresentativeFrameCaptureBoundary,
+  QualityRepresentativeFrameCaptureResult,
+  QualityRepresentativeFrameInput,
+  QualityRepresentativeFrameInputReader,
+  QualityRepresentativeFrameInputReadResult
+} from "./quality/production-representative-frame-analyzer.js";
+export type {
+  InspectRepresentativeFrameEvidenceResult,
+  QualityRepresentativeFramePlan,
+  RepresentativeFrameHashClassification
+} from "./quality/representative-frame-evidence.js";
 export { createProjectLocalQualityEvidenceRepository } from "./quality/project-local-quality-evidence-repository.js";
 export type {
   ProjectLocalQualityEvidenceRepositoryDependencies,

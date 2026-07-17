@@ -21,6 +21,7 @@ import {
   type QualityDiagnosticEntry,
   type QualityEvidenceRepository,
   type QualityFrameBaseline,
+  type QualityRepresentativeFrameEvidence,
   type QualityRepositoryReadResult,
   type QualityReviewDecision
 } from "./index.js";
@@ -29,6 +30,7 @@ const qualityRoot = "artifacts/quality";
 const assessmentsRoot = `${qualityRoot}/assessments`;
 const assessmentIndexPath = `${assessmentsRoot}/index.json`;
 const reportsRoot = `${qualityRoot}/reports`;
+const framesRoot = `${qualityRoot}/frames`;
 const decisionsRoot = `${qualityRoot}/review-decisions`;
 const baselinesRoot = `${qualityRoot}/baselines`;
 const terminalStatuses = new Set<QualityAssessmentStatus>(["succeeded", "failed", "interrupted"]);
@@ -52,6 +54,12 @@ interface PersistedActiveReport {
   readonly schemaVersion: typeof qualitySchemaVersion;
   readonly reportId: string;
   readonly reportHash: string;
+}
+
+interface PersistedActiveBaseline {
+  readonly schemaVersion: typeof qualitySchemaVersion;
+  readonly baselineId: string;
+  readonly baselineHash: string;
 }
 
 /** Resolves one project without exposing workspace layout to repository callers. */
@@ -227,12 +235,94 @@ export function createProjectLocalQualityEvidenceRepository(
       return readFoundValues(index?.ids ?? [], (reportId) => readReportAt(projectPath, reportId));
     },
 
+    async recordRepresentativeFrame(input) {
+      return withProjectLock(locks, input.projectId, async () => {
+        const projectPath = await dependencies.projectLocator.resolveProjectPath({ projectId: input.projectId });
+        if (projectPath === undefined) return recovery(`Quality project ${input.projectId} could not be resolved.`);
+        const issue = validateFrameEvidence(input.evidence);
+        if (issue !== undefined) return { status: "recovery", issues: [issue] };
+        const existing = await readFrameAt(projectPath, input.assessmentId, input.evidence.frame.frameId);
+        if (existing.status === "found") {
+          return sameFrameEvidence(existing.value, input.evidence)
+            ? existing
+            : recovery("Immutable representative frame evidence already exists with different content.", existing.value);
+        }
+        if (existing.status === "recovery") return existing;
+
+        const pngPath = framePngPath(projectPath, input.assessmentId, input.evidence.frame.frameId);
+        await atomicWriteBytes(pngPath, input.evidence.pngBytes);
+        await writer.write(frameMetadataPath(projectPath, input.assessmentId, input.evidence.frame.frameId), serialize({
+          schemaVersion: qualitySchemaVersion,
+          frame: input.evidence.frame,
+          evidenceMember: input.evidence.evidenceMember
+        }));
+        return { status: "found", value: clone(input.evidence) };
+      });
+    },
+
+    async readRepresentativeFrame(input) {
+      const projectPath = await dependencies.projectLocator.resolveProjectPath({ projectId: input.projectId });
+      if (projectPath === undefined) return recovery(`Quality project ${input.projectId} could not be resolved.`);
+      return readFrameAt(projectPath, input.assessmentId, input.frameId);
+    },
+
     async recordBaseline(input) {
       const projectPath = await dependencies.projectLocator.resolveProjectPath({ projectId: input.projectId });
       if (projectPath === undefined) return recovery(`Quality project ${input.projectId} could not be resolved.`);
       const validation = validateQualityBaseline(input.baseline);
       if (!validation.valid) return { status: "recovery", issues: validation.issues };
       return writeImmutable(writer, baselinePath(projectPath, input.baseline.baselineId), input.baseline, validateQualityBaseline);
+    },
+
+    async publishBaseline(input) {
+      return withProjectLock(locks, input.projectId, async () => {
+        const projectPath = await dependencies.projectLocator.resolveProjectPath({ projectId: input.projectId });
+        if (projectPath === undefined) return recovery(`Quality project ${input.projectId} could not be resolved.`);
+        const baseline = withDeterministicBaselineHash(input.baseline);
+        const validation = validateQualityBaseline(baseline);
+        if (!validation.valid) return { status: "recovery", issues: validation.issues };
+        const stored = await writeImmutable(writer, baselinePath(projectPath, baseline.baselineId), baseline, validateQualityBaseline);
+        if (stored.status !== "found") return stored;
+        const indexPath = baselineIndexPath(projectPath, input.outputHash);
+        const index = await readIdIndex(indexPath);
+        await writer.write(indexPath, serialize({
+          schemaVersion: qualitySchemaVersion,
+          ids: [baseline.baselineId, ...(index?.ids ?? []).filter((id) => id !== baseline.baselineId)]
+        } satisfies PersistedIdIndex));
+        await writer.write(activeBaselinePath(projectPath, input.outputHash), serialize({
+          schemaVersion: qualitySchemaVersion,
+          baselineId: baseline.baselineId,
+          baselineHash: baseline.baselineHash
+        } satisfies PersistedActiveBaseline));
+        return stored;
+      });
+    },
+
+    async readCurrentBaseline(input) {
+      const projectPath = await dependencies.projectLocator.resolveProjectPath({ projectId: input.projectId });
+      if (projectPath === undefined) return recovery(`Quality project ${input.projectId} could not be resolved.`);
+      const raw = await readOptional(activeBaselinePath(projectPath, input.outputHash));
+      if (raw === undefined) return { status: "missing" };
+      try {
+        const active = JSON.parse(raw) as Partial<PersistedActiveBaseline>;
+        if (active.schemaVersion !== qualitySchemaVersion || typeof active.baselineId !== "string" || typeof active.baselineHash !== "string") {
+          return recovery("The active quality baseline pointer is invalid.");
+        }
+        const baseline = await readBaselineAt(projectPath, active.baselineId);
+        if (baseline.status !== "found") return baseline;
+        return baseline.value.baselineHash === active.baselineHash
+          ? baseline
+          : recovery("The active quality baseline pointer does not match its immutable baseline.", baseline.value);
+      } catch (error) {
+        return recovery(`The active quality baseline pointer is corrupt: ${errorMessage(error)}`);
+      }
+    },
+
+    async listBaselines(input) {
+      const projectPath = await dependencies.projectLocator.resolveProjectPath({ projectId: input.projectId });
+      if (projectPath === undefined) return [];
+      const index = await readIdIndex(baselineIndexPath(projectPath, input.outputHash));
+      return readFoundValues(index?.ids ?? [], (baselineId) => readBaselineAt(projectPath, baselineId));
     },
 
     async recordReviewDecision(input) {
@@ -248,6 +338,25 @@ export function createProjectLocalQualityEvidenceRepository(
         await writer.write(indexPath, serialize({
           schemaVersion: qualitySchemaVersion,
           ids: [input.decision.decisionId, ...(index?.ids ?? []).filter((id) => id !== input.decision.decisionId)]
+        } satisfies PersistedIdIndex));
+        return stored;
+      });
+    },
+
+    async publishReviewDecision(input) {
+      return withProjectLock(locks, input.projectId, async () => {
+        const projectPath = await dependencies.projectLocator.resolveProjectPath({ projectId: input.projectId });
+        if (projectPath === undefined) return recovery(`Quality project ${input.projectId} could not be resolved.`);
+        const decision = withDeterministicDecisionHash(input.decision);
+        const validation = validateQualityReviewDecision(decision);
+        if (!validation.valid) return { status: "recovery", issues: validation.issues };
+        const stored = await writeImmutable(writer, decisionPath(projectPath, decision.decisionId), decision, validateQualityReviewDecision);
+        if (stored.status !== "found") return stored;
+        const indexPath = decisionIndexPath(projectPath, decision.outputHash);
+        const index = await readIdIndex(indexPath);
+        await writer.write(indexPath, serialize({
+          schemaVersion: qualitySchemaVersion,
+          ids: [decision.decisionId, ...(index?.ids ?? []).filter((id) => id !== decision.decisionId)]
         } satisfies PersistedIdIndex));
         return stored;
       });
@@ -313,6 +422,32 @@ async function readDecisionAt(projectPath: string, decisionId: string): Promise<
   return readValidated(decisionPath(projectPath, decisionId), validateQualityReviewDecision, `Review decision ${decisionId}`);
 }
 
+async function readBaselineAt(projectPath: string, baselineId: string): Promise<QualityRepositoryReadResult<QualityFrameBaseline>> {
+  return readValidated(baselinePath(projectPath, baselineId), validateQualityBaseline, `Baseline ${baselineId}`);
+}
+
+async function readFrameAt(
+  projectPath: string,
+  assessmentId: string,
+  frameId: string
+): Promise<QualityRepositoryReadResult<QualityRepresentativeFrameEvidence>> {
+  const metadata = await readOptional(frameMetadataPath(projectPath, assessmentId, frameId));
+  const pngBytes = await readOptionalBytes(framePngPath(projectPath, assessmentId, frameId));
+  if (metadata === undefined && pngBytes === undefined) return { status: "missing" };
+  if (metadata === undefined || pngBytes === undefined) return recovery(`Representative frame ${frameId} has incomplete durable evidence.`);
+  try {
+    const parsed = JSON.parse(metadata) as { schemaVersion?: unknown; frame?: unknown; evidenceMember?: unknown };
+    if (parsed.schemaVersion !== qualitySchemaVersion || !isRecord(parsed.frame) || !isRecord(parsed.evidenceMember)) {
+      return recovery(`Representative frame ${frameId} metadata is invalid.`);
+    }
+    const evidence = { frame: parsed.frame, evidenceMember: parsed.evidenceMember, pngBytes } as unknown as QualityRepresentativeFrameEvidence;
+    const issue = validateFrameEvidence(evidence);
+    return issue === undefined ? { status: "found", value: clone(evidence) } : { status: "recovery", issues: [issue] };
+  } catch (error) {
+    return recovery(`Representative frame ${frameId} metadata is corrupt: ${errorMessage(error)}`);
+  }
+}
+
 async function readValidated<T>(
   path: string,
   validate: (value: unknown) => { readonly valid: true; readonly value: T } | { readonly valid: false; readonly issues: readonly QualityContractIssue[] },
@@ -375,6 +510,16 @@ function withDeterministicReportHash(report: PublishCandidateQualityReport): Pub
   return { ...report, reportHash: `sha256:${createHash("sha256").update(stableStringify(meaningful)).digest("hex")}` };
 }
 
+function withDeterministicBaselineHash(baseline: QualityFrameBaseline): QualityFrameBaseline {
+  const { baselineHash: _declaredHash, ...meaningful } = baseline;
+  return { ...baseline, baselineHash: `sha256:${createHash("sha256").update(stableStringify(meaningful)).digest("hex")}` };
+}
+
+function withDeterministicDecisionHash(decision: QualityReviewDecision): QualityReviewDecision {
+  const { decisionHash: _declaredHash, ...meaningful } = decision;
+  return { ...decision, decisionHash: `sha256:${createHash("sha256").update(stableStringify(meaningful)).digest("hex")}` };
+}
+
 function assessmentStatePath(projectPath: string, assessmentId: string): string {
   return join(projectPath, assessmentsRoot, encodeURIComponent(assessmentId), "state.json");
 }
@@ -385,6 +530,14 @@ function diagnosticPath(projectPath: string, assessmentId: string): string {
 
 function reportPath(projectPath: string, reportId: string): string {
   return join(projectPath, reportsRoot, encodeURIComponent(reportId), "report.json");
+}
+
+function framePngPath(projectPath: string, assessmentId: string, frameId: string): string {
+  return join(projectPath, framesRoot, encodeURIComponent(assessmentId), encodeURIComponent(frameId), "frame.png");
+}
+
+function frameMetadataPath(projectPath: string, assessmentId: string, frameId: string): string {
+  return join(projectPath, framesRoot, encodeURIComponent(assessmentId), encodeURIComponent(frameId), "metadata.json");
 }
 
 function reportIndexPath(projectPath: string, outputHash: string): string {
@@ -407,6 +560,14 @@ function baselinePath(projectPath: string, baselineId: string): string {
   return join(projectPath, baselinesRoot, encodeURIComponent(baselineId), "baseline.json");
 }
 
+function baselineIndexPath(projectPath: string, outputHash: string): string {
+  return join(projectPath, baselinesRoot, "by-output", encodeURIComponent(outputHash), "index.json");
+}
+
+function activeBaselinePath(projectPath: string, outputHash: string): string {
+  return join(projectPath, baselinesRoot, "by-output", encodeURIComponent(outputHash), "active.json");
+}
+
 function recovery<T>(message: string, lastKnown?: T): QualityRepositoryReadResult<T> {
   return {
     status: "recovery",
@@ -426,6 +587,13 @@ async function atomicWrite(path: string, contents: string): Promise<void> {
   await rename(partial, path);
 }
 
+async function atomicWriteBytes(path: string, contents: Uint8Array): Promise<void> {
+  await mkdir(dirname(path), { recursive: true });
+  const partial = `${path}.partial`;
+  await writeFile(partial, contents);
+  await rename(partial, path);
+}
+
 async function readOptional(path: string): Promise<string | undefined> {
   try {
     return await readFile(path, "utf8");
@@ -433,6 +601,41 @@ async function readOptional(path: string): Promise<string | undefined> {
     if (isNodeError(error) && error.code === "ENOENT") return undefined;
     throw error;
   }
+}
+
+async function readOptionalBytes(path: string): Promise<Uint8Array | undefined> {
+  try {
+    return await readFile(path);
+  } catch (error) {
+    if (isNodeError(error) && error.code === "ENOENT") return undefined;
+    throw error;
+  }
+}
+
+function validateFrameEvidence(evidence: QualityRepresentativeFrameEvidence): QualityContractIssue | undefined {
+  const { frame, evidenceMember, pngBytes } = evidence;
+  const contentHash = `sha256:${createHash("sha256").update(pngBytes).digest("hex")}`;
+  const valid = frame.mediaType === "image/png"
+    && Number.isInteger(frame.width) && frame.width > 0
+    && Number.isInteger(frame.height) && frame.height > 0
+    && frame.byteSize === pngBytes.byteLength
+    && frame.contentHash === contentHash
+    && evidenceMember.memberId === frame.frameId
+    && evidenceMember.kind === "representative-frame"
+    && evidenceMember.mediaType === frame.mediaType
+    && evidenceMember.byteSize === frame.byteSize
+    && evidenceMember.contentHash === frame.contentHash;
+  return valid ? undefined : {
+    code: "inconsistent-evidence",
+    field: "representativeFrame",
+    message: "Representative frame metadata does not match its immutable PNG bytes."
+  };
+}
+
+function sameFrameEvidence(left: QualityRepresentativeFrameEvidence, right: QualityRepresentativeFrameEvidence): boolean {
+  return stableStringify(left.frame) === stableStringify(right.frame)
+    && stableStringify(left.evidenceMember) === stableStringify(right.evidenceMember)
+    && Buffer.from(left.pngBytes).equals(Buffer.from(right.pngBytes));
 }
 
 function serialize(value: unknown): string {

@@ -8,7 +8,8 @@ import type {
   QualityAssessmentScheduler,
   QualityAttributionEvidence,
   QualityContractIssue,
-  QualityEvidenceRepository
+  QualityEvidenceRepository,
+  QualityRepresentativeFrameEvidence
 } from "./index.js";
 import type { QualityCurrentInputReader } from "./revalidating-quality-evidence-repository.js";
 
@@ -21,6 +22,8 @@ export interface PublishCandidateQualityServiceDependencies {
   readonly now: () => string;
   readonly createAssessmentId: () => string;
   readonly createReportId: () => string;
+  readonly createBaselineId?: () => string;
+  readonly createDecisionId?: () => string;
 }
 
 /** Creates the injectable, restart-safe quality assessment service. */
@@ -107,8 +110,251 @@ export function createPublishCandidateQualityService(
       return dependencies.repository.recordBaseline(input);
     },
 
+    async acceptFrameBaseline(input) {
+      const currentReport = await dependencies.repository.readCurrentReport(input);
+      if (currentReport.status !== "found") {
+        return currentReport.status === "recovery"
+          ? { status: "blocked", issues: currentReport.issues }
+          : { status: "blocked", issues: [unavailableIssue("reportId", "No current quality report is available for baseline acceptance.")] };
+      }
+      const report = currentReport.value;
+      if (report.reportId !== input.reportId || report.reportHash !== input.reportHash || report.inputs.output.outputHash !== input.outputHash) {
+        return { status: "stale", issues: [staleIssue("reportHash", "The displayed quality report is no longer current.")] };
+      }
+      const currentInput = await dependencies.currentInputReader.readCurrent({ projectId: input.projectId, outputHash: input.outputHash });
+      if (currentInput.status === "blocked") return currentInput;
+      if (JSON.stringify(currentInput.identity.input) !== JSON.stringify(report.inputs) || currentInput.identity.policyId !== report.policy.policyId) {
+        return { status: "stale", issues: [staleIssue("reportInputs", "The report inputs no longer match current production evidence.")] };
+      }
+      const reportFrames = baselineFrames(report);
+      if (reportFrames.length === 0 || !sameFrameIdentities(reportFrames, input.frames)) {
+        return { status: "stale", issues: [staleIssue("frames", "The submitted frame identities do not match the current report.")] };
+      }
+      const currentBaseline = await dependencies.repository.readCurrentBaseline(input);
+      if (currentBaseline.status === "recovery") return { status: "blocked", issues: currentBaseline.issues };
+      const currentBaselineId = currentBaseline.status === "found" ? currentBaseline.value.baselineId : undefined;
+      if (currentBaselineId !== input.priorBaselineId) {
+        return { status: "stale", issues: [staleIssue("priorBaselineId", "The accepted frame baseline changed before this successor was submitted.")] };
+      }
+      const baselineId = dependencies.createBaselineId?.();
+      if (baselineId === undefined) {
+        return { status: "blocked", issues: [unavailableIssue("baselineId", "Baseline identity generation is not configured.")] };
+      }
+      const stored = await dependencies.repository.publishBaseline({
+        projectId: input.projectId,
+        outputHash: input.outputHash,
+        baseline: {
+          schemaId: "publish-candidate-frame-baseline.v1",
+          baselineId,
+          baselineHash: `sha256:${"0".repeat(64)}`,
+          reportId: report.reportId,
+          ...(currentBaselineId === undefined ? {} : { priorBaselineId: currentBaselineId }),
+          frames: reportFrames,
+          acceptedBy: input.acceptedBy,
+          acceptedAt: dependencies.now(),
+          notes: input.notes
+        }
+      });
+      return stored.status === "found"
+        ? { status: "accepted", baseline: stored.value }
+        : { status: "blocked", issues: stored.status === "recovery" ? stored.issues : [unavailableIssue("baseline", "The accepted baseline was not persisted.")] };
+    },
+
+    async compareCurrentFrameBaseline(input) {
+      const reportResult = await dependencies.repository.readCurrentReport(input);
+      if (reportResult.status !== "found") {
+        return reportResult.status === "recovery"
+          ? { status: "blocked", issues: reportResult.issues }
+          : { status: "blocked", issues: [unavailableIssue("reportId", "No current quality report is available for baseline comparison.")] };
+      }
+      const report = reportResult.value;
+      if (report.reportId !== input.reportId || report.reportHash !== input.reportHash || report.inputs.output.outputHash !== input.outputHash) {
+        return { status: "stale", issues: [staleIssue("reportHash", "The displayed quality report is no longer current.")] };
+      }
+      const currentInput = await dependencies.currentInputReader.readCurrent(input);
+      if (currentInput.status === "blocked") return currentInput;
+      if (JSON.stringify(currentInput.identity.input) !== JSON.stringify(report.inputs) || currentInput.identity.policyId !== report.policy.policyId) {
+        return { status: "stale", issues: [staleIssue("reportInputs", "The report inputs no longer match current production evidence.")] };
+      }
+      const baselineResult = await dependencies.repository.readCurrentBaseline(input);
+      if (baselineResult.status === "recovery") return { status: "blocked", issues: baselineResult.issues };
+      const currentFrames = baselineFrames(report);
+      if (baselineResult.status === "missing") {
+        return {
+          status: "no-baseline",
+          reportId: report.reportId,
+          comparisons: currentFrames.map((frame) => ({
+            ...frame,
+            status: "added",
+            reviewRequired: true,
+            currentHash: frame.contentHash
+          }))
+        };
+      }
+      const baseline = baselineResult.value;
+      const accepted = new Map(baseline.frames.map((frame) => [frame.frameId, frame]));
+      const current = new Map(currentFrames.map((frame) => [frame.frameId, frame]));
+      const frameIds = [...new Set([...accepted.keys(), ...current.keys()])].sort();
+      const comparisons = frameIds.map((frameId) => {
+        const before = accepted.get(frameId);
+        const now = current.get(frameId);
+        const semantic = now ?? before!;
+        const status = before === undefined ? "added" : now === undefined ? "missing" : before.contentHash === now.contentHash ? "matched" : "changed";
+        return {
+          frameId,
+          status,
+          reviewRequired: status !== "matched",
+          ...(before === undefined ? {} : { acceptedHash: before.contentHash }),
+          ...(now === undefined ? {} : { currentHash: now.contentHash }),
+          sceneId: semantic.sceneId,
+          visualRequirementId: semantic.visualRequirementId,
+          role: semantic.role
+        } as const;
+      });
+      return {
+        status: comparisons.some((entry) => entry.reviewRequired) ? "review-required" : "matched",
+        reportId: report.reportId,
+        baselineId: baseline.baselineId,
+        comparisons
+      };
+    },
+
+    readCurrentFrameBaseline(input) {
+      return dependencies.repository.readCurrentBaseline(input);
+    },
+
+    listFrameBaselines(input) {
+      return dependencies.repository.listBaselines(input);
+    },
+
     recordReviewDecision(input) {
       return dependencies.repository.recordReviewDecision(input);
+    },
+
+    async submitReviewDecision(input) {
+      const reportResult = await dependencies.repository.readCurrentReport(input);
+      if (reportResult.status !== "found") {
+        return reportResult.status === "recovery"
+          ? { status: "blocked", issues: reportResult.issues }
+          : { status: "blocked", issues: [unavailableIssue("reportId", "No current review-candidate report is available.")] };
+      }
+      const report = reportResult.value;
+      if (report.reportId !== input.reportId || report.reportHash !== input.reportHash || report.inputs.output.outputHash !== input.outputHash) {
+        return { status: "stale", issues: [staleIssue("reportHash", "The displayed review report is no longer current.")] };
+      }
+      const currentInput = await dependencies.currentInputReader.readCurrent({ projectId: input.projectId, outputHash: input.outputHash });
+      if (currentInput.status === "blocked") return currentInput;
+      if (JSON.stringify(currentInput.identity.input) !== JSON.stringify(report.inputs) || currentInput.identity.policyId !== report.policy.policyId) {
+        return { status: "stale", issues: [staleIssue("reportInputs", "Current production evidence changed before review submission.")] };
+      }
+      if (report.candidateClassification !== "review-candidate" || report.findings.some((finding) => finding.severity === "blocking")) {
+        return { status: "blocked", issues: [unavailableIssue("candidateClassification", "Only a current passing review candidate can receive a human decision.")] };
+      }
+      const baselineResult = await dependencies.repository.readCurrentBaseline(input);
+      if (baselineResult.status !== "found") {
+        return baselineResult.status === "recovery"
+          ? { status: "blocked", issues: baselineResult.issues }
+          : { status: "blocked", issues: [unavailableIssue("baselineId", "A current accepted frame baseline is required.")] };
+      }
+      const baseline = baselineResult.value;
+      const reportFrames = report.representativeFrames.map(({ frameId, contentHash }) => ({ frameId, contentHash }));
+      if (baseline.baselineId !== input.baselineId || !sameFrameIdentities(baseline.frames, reportFrames)) {
+        return { status: "stale", issues: [staleIssue("baselineId", "The accepted frame baseline no longer matches the current report.")] };
+      }
+
+      const issues: QualityContractIssue[] = [];
+      if (input.decision === "accepted" && Object.values(input.checklist).some((value) => value !== true)) {
+        issues.push({ code: "inconsistent-evidence", field: "checklist", message: "Publish acceptance requires every human-review checklist confirmation." });
+      }
+      const warningIds = report.findings.filter((finding) => finding.severity === "warning").map((finding) => finding.findingId).sort();
+      const disposedIds = input.warningDispositions
+        .filter((entry) => entry.disposition.trim() !== "")
+        .map((entry) => entry.findingId)
+        .sort();
+      if (JSON.stringify(warningIds) !== JSON.stringify(disposedIds)) {
+        issues.push({ code: "inconsistent-evidence", field: "warningDispositions", message: "Every current warning requires exactly one explicit reviewer disposition." });
+      }
+      if (issues.length > 0) return { status: "blocked", issues };
+      const decisionId = dependencies.createDecisionId?.();
+      if (decisionId === undefined) {
+        return { status: "blocked", issues: [unavailableIssue("decisionId", "Review decision identity generation is not configured.")] };
+      }
+      const stored = await dependencies.repository.publishReviewDecision({
+        projectId: input.projectId,
+        decision: {
+          schemaId: "publish-candidate-review-decision.v1",
+          decisionId,
+          decisionHash: `sha256:${"0".repeat(64)}`,
+          decision: input.decision,
+          outputHash: input.outputHash,
+          reportId: report.reportId,
+          reportHash: report.reportHash,
+          baselineId: baseline.baselineId,
+          reviewer: input.reviewer,
+          decidedAt: dependencies.now(),
+          checklist: input.checklist,
+          warningDispositions: input.warningDispositions,
+          notes: input.notes
+        }
+      });
+      return stored.status === "found"
+        ? {
+            status: "recorded",
+            decision: stored.value,
+            candidateClassification: stored.value.decision === "accepted" ? "publish-candidate" : "review-candidate",
+            recovery: stored.value.decision === "accepted" ? "none" : "regenerate-render-package"
+          }
+        : { status: "blocked", issues: stored.status === "recovery" ? stored.issues : [unavailableIssue("decision", "The review decision was not persisted.")] };
+    },
+
+    listReviewDecisions(input) {
+      return dependencies.repository.listReviewDecisions(input);
+    },
+
+    async readCandidateClassification(input) {
+      const currentInput = await dependencies.currentInputReader.readCurrent(input);
+      if (currentInput.status === "blocked") return currentInput;
+      const reportResult = await dependencies.repository.readCurrentReport(input);
+      if (reportResult.status === "recovery") return { status: "blocked", issues: reportResult.issues };
+      if (reportResult.status === "missing") {
+        return { status: "current", candidateClassification: "technical-render", outputHash: input.outputHash };
+      }
+      const report = reportResult.value;
+      if (JSON.stringify(currentInput.identity.input) !== JSON.stringify(report.inputs) || currentInput.identity.policyId !== report.policy.policyId) {
+        return {
+          status: "stale",
+          candidateClassification: "technical-render",
+          outputHash: input.outputHash,
+          issues: [staleIssue("reportInputs", "The latest quality report no longer matches current production evidence.")]
+        };
+      }
+      if (report.candidateClassification === "technical-render") {
+        return {
+          status: "current",
+          candidateClassification: "technical-render",
+          outputHash: input.outputHash,
+          reportId: report.reportId,
+          reportHash: report.reportHash
+        };
+      }
+      const baselineResult = await dependencies.repository.readCurrentBaseline(input);
+      if (baselineResult.status === "recovery") return { status: "blocked", issues: baselineResult.issues };
+      const baseline = baselineResult.status === "found" ? baselineResult.value : undefined;
+      const decisions = await dependencies.repository.listReviewDecisions(input);
+      const decision = baseline === undefined ? undefined : decisions.find((candidate) =>
+        candidate.outputHash === input.outputHash
+        && candidate.reportId === report.reportId
+        && candidate.reportHash === report.reportHash
+        && candidate.baselineId === baseline.baselineId);
+      return {
+        status: "current",
+        candidateClassification: decision?.decision === "accepted" ? "publish-candidate" : "review-candidate",
+        outputHash: input.outputHash,
+        reportId: report.reportId,
+        reportHash: report.reportHash,
+        ...(baseline === undefined ? {} : { baselineId: baseline.baselineId }),
+        ...(decision === undefined ? {} : { decisionId: decision.decisionId })
+      };
     }
   };
 }
@@ -129,6 +375,7 @@ async function runAssessment(
   const measurements: PublishCandidateQualityReport["measurements"][number][] = [];
   const findings: PublishCandidateQualityReport["findings"][number][] = [];
   const attribution: QualityAttributionEvidence[] = [];
+  const representativeFrameEvidence: QualityRepresentativeFrameEvidence[] = [];
   for (const analyzer of dependencies.analyzers) {
     try {
       const result = await analyzer.analyze({ assessment: running, policy: dependencies.policy });
@@ -139,9 +386,25 @@ async function runAssessment(
       measurements.push(...result.measurements);
       findings.push(...result.findings);
       attribution.push(...(result.attribution ?? []));
+      representativeFrameEvidence.push(...(result.representativeFrameEvidence ?? []));
     } catch (error) {
       const issues = [unavailableIssue(analyzer.analyzerId, errorMessage(error))];
       await failAssessment(dependencies, running, ["running"], issues, `Analyzer ${analyzer.analyzerId} failed: ${errorMessage(error)}`);
+      return;
+    }
+  }
+
+  for (const evidence of representativeFrameEvidence) {
+    const stored = await dependencies.repository.recordRepresentativeFrame({
+      projectId: running.projectId,
+      assessmentId: running.assessmentId,
+      evidence
+    });
+    if (stored.status !== "found") {
+      const issues = stored.status === "recovery"
+        ? stored.issues
+        : [unavailableIssue("representativeFrame", "Representative frame evidence was not persisted.")];
+      await failAssessment(dependencies, running, ["running"], issues, "Representative frame persistence failed.");
       return;
     }
   }
@@ -153,14 +416,14 @@ async function runAssessment(
     reportHash: `sha256:${"0".repeat(64)}`,
     assessmentId: running.assessmentId,
     createdAt: dependencies.now(),
-    // Phase 2 owns representative-frame evidence and the automated promotion
-    // rule; Phase 1 must never overstate a report that cannot contain it yet.
-    candidateClassification: "technical-render",
+    candidateClassification: qualifiesForAutomatedReview(measurements, findings, representativeFrameEvidence)
+      ? "review-candidate"
+      : "technical-render",
     inputs: running.input,
     policy: dependencies.policy,
     measurements,
     findings,
-    representativeFrames: [],
+    representativeFrames: representativeFrameEvidence.map((evidence) => evidence.frame),
     attribution
   };
   const published = await dependencies.repository.publishReport(report);
@@ -212,6 +475,54 @@ function interruptedIssue(assessmentId: string): QualityContractIssue {
 
 function unavailableIssue(field: string, message: string): QualityContractIssue {
   return { code: "unavailable-input", field, message };
+}
+
+function staleIssue(field: string, message: string): QualityContractIssue {
+  return { code: "stale-input", field, message };
+}
+
+function sameFrameIdentities(
+  left: readonly { readonly frameId: string; readonly contentHash: string }[],
+  right: readonly { readonly frameId: string; readonly contentHash: string }[]
+): boolean {
+  const normalize = (frames: readonly { readonly frameId: string; readonly contentHash: string }[]) =>
+    frames.map(({ frameId, contentHash }) => ({ frameId, contentHash })).sort((a, b) => a.frameId.localeCompare(b.frameId));
+  return JSON.stringify(normalize(left)) === JSON.stringify(normalize(right));
+}
+
+function baselineFrames(report: PublishCandidateQualityReport) {
+  return report.representativeFrames.map(({ frameId, contentHash, sceneId, visualRequirementId, role }) => ({
+    frameId,
+    contentHash,
+    sceneId,
+    visualRequirementId,
+    role
+  }));
+}
+
+function qualifiesForAutomatedReview(
+  measurements: readonly PublishCandidateQualityReport["measurements"][number][],
+  findings: readonly PublishCandidateQualityReport["findings"][number][],
+  frames: readonly QualityRepresentativeFrameEvidence[]
+): boolean {
+  const requiredChecks = [
+    "duration",
+    "video-stream",
+    "audio-stream",
+    "render-profile",
+    "black-span",
+    "frozen-span",
+    "caption-coverage",
+    "caption-safe-area",
+    "caption-reading-speed",
+    "integrated-loudness",
+    "true-peak",
+    "asset-traceability",
+    "representative-frames"
+  ];
+  return frames.length > 0
+    && !findings.some((finding) => finding.severity === "blocking")
+    && requiredChecks.every((checkId) => measurements.some((measurement) => measurement.checkId === checkId && measurement.status === "passed"));
 }
 
 function errorMessage(error: unknown): string {

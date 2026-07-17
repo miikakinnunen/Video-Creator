@@ -114,6 +114,13 @@ export interface QualityRepresentativeFrame {
   readonly contentHash: string;
 }
 
+/** Binary frame member passed between extraction and layout-hiding storage. */
+export interface QualityRepresentativeFrameEvidence {
+  readonly frame: QualityRepresentativeFrame;
+  readonly evidenceMember: QualityEvidenceMember;
+  readonly pngBytes: Uint8Array;
+}
+
 export interface QualityAttributionEvidence {
   readonly attributionId: string;
   readonly assetId: string;
@@ -145,11 +152,52 @@ export interface QualityFrameBaseline {
   readonly baselineHash: string;
   readonly reportId: string;
   readonly priorBaselineId?: string;
-  readonly frames: readonly { readonly frameId: string; readonly contentHash: string }[];
+  readonly frames: readonly {
+    readonly frameId: string;
+    readonly contentHash: string;
+    readonly sceneId: string;
+    readonly visualRequirementId: string;
+    readonly role: string;
+  }[];
   readonly acceptedBy: string;
   readonly acceptedAt: string;
   readonly notes: string;
 }
+
+export interface AcceptQualityFrameBaselineInput {
+  readonly projectId: string;
+  readonly outputHash: string;
+  readonly reportId: string;
+  readonly reportHash: string;
+  readonly frames: readonly { readonly frameId: string; readonly contentHash: string }[];
+  readonly priorBaselineId?: string;
+  readonly acceptedBy: string;
+  readonly notes: string;
+}
+
+export type AcceptQualityFrameBaselineResult =
+  | { readonly status: "accepted"; readonly baseline: QualityFrameBaseline }
+  | { readonly status: "stale" | "blocked"; readonly issues: readonly QualityContractIssue[] };
+
+export interface QualityFrameBaselineComparisonEntry {
+  readonly frameId: string;
+  readonly status: "added" | "missing" | "changed" | "matched";
+  readonly reviewRequired: boolean;
+  readonly acceptedHash?: string;
+  readonly currentHash?: string;
+  readonly sceneId: string;
+  readonly visualRequirementId: string;
+  readonly role: string;
+}
+
+export type CompareQualityFrameBaselineResult =
+  | {
+      readonly status: "matched" | "review-required" | "no-baseline";
+      readonly reportId: string;
+      readonly baselineId?: string;
+      readonly comparisons: readonly QualityFrameBaselineComparisonEntry[];
+    }
+  | { readonly status: "stale" | "blocked"; readonly issues: readonly QualityContractIssue[] };
 
 export interface QualityHumanChecklist {
   readonly narrationIntelligible: boolean;
@@ -179,6 +227,46 @@ export interface QualityReviewDecision {
   readonly warningDispositions: readonly QualityWarningDisposition[];
   readonly notes: string;
 }
+
+export interface SubmitQualityReviewDecisionInput {
+  readonly projectId: string;
+  readonly outputHash: string;
+  readonly reportId: string;
+  readonly reportHash: string;
+  readonly baselineId: string;
+  readonly decision: QualityReviewDecisionKind;
+  readonly reviewer: string;
+  readonly checklist: QualityHumanChecklist;
+  readonly warningDispositions: readonly QualityWarningDisposition[];
+  readonly notes: string;
+}
+
+export type SubmitQualityReviewDecisionResult =
+  | {
+      readonly status: "recorded";
+      readonly decision: QualityReviewDecision;
+      readonly candidateClassification: "review-candidate" | "publish-candidate";
+      readonly recovery: "none" | "regenerate-render-package";
+    }
+  | { readonly status: "stale" | "blocked"; readonly issues: readonly QualityContractIssue[] };
+
+export type ReadQualityCandidateClassificationResult =
+  | {
+      readonly status: "current";
+      readonly candidateClassification: QualityCandidateClassification;
+      readonly outputHash: string;
+      readonly reportId?: string;
+      readonly reportHash?: string;
+      readonly baselineId?: string;
+      readonly decisionId?: string;
+    }
+  | {
+      readonly status: "stale";
+      readonly candidateClassification: "technical-render";
+      readonly outputHash: string;
+      readonly issues: readonly QualityContractIssue[];
+    }
+  | { readonly status: "blocked"; readonly issues: readonly QualityContractIssue[] };
 
 export interface QualityAssessment {
   readonly schemaVersion: typeof qualitySchemaVersion;
@@ -234,8 +322,14 @@ export interface QualityEvidenceRepository {
   publishReport(input: PublishCandidateQualityReport): Promise<PublishQualityReportResult>;
   readCurrentReport(input: { readonly projectId: string; readonly outputHash: string }): Promise<QualityRepositoryReadResult<PublishCandidateQualityReport>>;
   listReports(input: { readonly projectId: string; readonly outputHash: string }): Promise<readonly PublishCandidateQualityReport[]>;
+  recordRepresentativeFrame(input: { readonly projectId: string; readonly assessmentId: string; readonly evidence: QualityRepresentativeFrameEvidence }): Promise<QualityRepositoryReadResult<QualityRepresentativeFrameEvidence>>;
+  readRepresentativeFrame(input: { readonly projectId: string; readonly assessmentId: string; readonly frameId: string }): Promise<QualityRepositoryReadResult<QualityRepresentativeFrameEvidence>>;
   recordBaseline(input: { readonly projectId: string; readonly baseline: QualityFrameBaseline }): Promise<QualityRepositoryReadResult<QualityFrameBaseline>>;
+  publishBaseline(input: { readonly projectId: string; readonly outputHash: string; readonly baseline: QualityFrameBaseline }): Promise<QualityRepositoryReadResult<QualityFrameBaseline>>;
+  readCurrentBaseline(input: { readonly projectId: string; readonly outputHash: string }): Promise<QualityRepositoryReadResult<QualityFrameBaseline>>;
+  listBaselines(input: { readonly projectId: string; readonly outputHash: string }): Promise<readonly QualityFrameBaseline[]>;
   recordReviewDecision(input: { readonly projectId: string; readonly decision: QualityReviewDecision }): Promise<QualityRepositoryReadResult<QualityReviewDecision>>;
+  publishReviewDecision(input: { readonly projectId: string; readonly decision: QualityReviewDecision }): Promise<QualityRepositoryReadResult<QualityReviewDecision>>;
   listReviewDecisions(input: { readonly projectId: string; readonly outputHash: string }): Promise<readonly QualityReviewDecision[]>;
 }
 
@@ -252,6 +346,7 @@ export type QualityAnalyzerResult =
       readonly measurements: readonly QualityMeasurement[];
       readonly findings: readonly QualityFinding[];
       readonly attribution?: readonly QualityAttributionEvidence[];
+      readonly representativeFrameEvidence?: readonly QualityRepresentativeFrameEvidence[];
     }
   | { readonly status: "failed"; readonly issues: readonly QualityContractIssue[] };
 
@@ -276,7 +371,14 @@ export interface PublishCandidateQualityService {
   readAssessment(input: { readonly projectId: string; readonly assessmentId: string }): Promise<QualityRepositoryReadResult<QualityAssessment>>;
   readCurrentReport(input: { readonly projectId: string; readonly outputHash: string }): Promise<QualityRepositoryReadResult<PublishCandidateQualityReport>>;
   recordBaseline(input: { readonly projectId: string; readonly baseline: QualityFrameBaseline }): Promise<QualityRepositoryReadResult<QualityFrameBaseline>>;
+  acceptFrameBaseline(input: AcceptQualityFrameBaselineInput): Promise<AcceptQualityFrameBaselineResult>;
+  compareCurrentFrameBaseline(input: { readonly projectId: string; readonly outputHash: string; readonly reportId: string; readonly reportHash: string }): Promise<CompareQualityFrameBaselineResult>;
+  readCurrentFrameBaseline(input: { readonly projectId: string; readonly outputHash: string }): Promise<QualityRepositoryReadResult<QualityFrameBaseline>>;
+  listFrameBaselines(input: { readonly projectId: string; readonly outputHash: string }): Promise<readonly QualityFrameBaseline[]>;
   recordReviewDecision(input: { readonly projectId: string; readonly decision: QualityReviewDecision }): Promise<QualityRepositoryReadResult<QualityReviewDecision>>;
+  submitReviewDecision(input: SubmitQualityReviewDecisionInput): Promise<SubmitQualityReviewDecisionResult>;
+  listReviewDecisions(input: { readonly projectId: string; readonly outputHash: string }): Promise<readonly QualityReviewDecision[]>;
+  readCandidateClassification(input: { readonly projectId: string; readonly outputHash: string }): Promise<ReadQualityCandidateClassificationResult>;
 }
 
 export function validatePublishCandidateQualityPolicy(value: unknown): QualityValidationResult<PublishCandidateQualityPolicy> {
@@ -333,7 +435,11 @@ export function validateQualityBaseline(value: unknown): QualityValidationResult
   requireHash(record, "baselineHash", issues);
   if (!Array.isArray(record?.frames) || record.frames.length === 0 || record.frames.some((frame) => {
     const item = asRecord(frame);
-    return !isNonEmptyString(item?.frameId) || !isHash(item?.contentHash);
+    return !isNonEmptyString(item?.frameId)
+      || !isHash(item?.contentHash)
+      || !isNonEmptyString(item?.sceneId)
+      || !isNonEmptyString(item?.visualRequirementId)
+      || !isNonEmptyString(item?.role);
   })) issues.push(issue("frames", "Expected at least one frame identity and content hash."));
   return finish(value, issues);
 }

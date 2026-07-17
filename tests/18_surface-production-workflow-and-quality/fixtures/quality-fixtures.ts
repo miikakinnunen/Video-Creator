@@ -206,7 +206,13 @@ export function createQualityBaselineFixture(): Record<string, unknown> {
     baselineId: "quality-baseline-0001",
     baselineHash: hashes.baseline,
     reportId: qualityFixtureReportId,
-    frames: createRepresentativeFramesFixture().map(({ frameId, contentHash }) => ({ frameId, contentHash })),
+    frames: createRepresentativeFramesFixture().map(({ frameId, contentHash, sceneId, visualRequirementId, role }) => ({
+      frameId,
+      contentHash,
+      sceneId,
+      visualRequirementId,
+      role
+    })),
     acceptedBy: "fixture-reviewer",
     acceptedAt: qualityFixtureNow,
     notes: "Deterministic fixture baseline."

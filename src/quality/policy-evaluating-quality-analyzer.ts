@@ -9,7 +9,8 @@ import type {
   QualityContractIssue,
   QualityFinding,
   QualityJsonValue,
-  QualityMeasurement
+  QualityMeasurement,
+  QualityRepresentativeFrameEvidence
 } from "./index.js";
 import { evaluatePublishCandidateQualityPolicy } from "./policy.js";
 
@@ -45,12 +46,14 @@ export function createPolicyEvaluatingQualityAnalyzer(
       const rawMeasurements: QualityMeasurement[] = [];
       const rawFindings: QualityFinding[] = [];
       const attribution: QualityAttributionEvidence[] = [];
+      const representativeFrameEvidence: QualityRepresentativeFrameEvidence[] = [];
       for (const analyzer of dependencies.analyzers) {
         const result = await analyzer.analyze(input);
         if (result.status === "failed") return result;
         rawMeasurements.push(...result.measurements);
         rawFindings.push(...result.findings);
         attribution.push(...(result.attribution ?? []));
+        representativeFrameEvidence.push(...(result.representativeFrameEvidence ?? []));
       }
 
       const stream = value(rawMeasurements, "stream-properties");
@@ -90,7 +93,8 @@ export function createPolicyEvaluatingQualityAnalyzer(
         status: "completed",
         measurements: policy.measurements,
         findings: deduplicateFindings([...rawFindings, ...policy.findings]),
-        attribution
+        attribution,
+        representativeFrameEvidence
       };
     }
   };

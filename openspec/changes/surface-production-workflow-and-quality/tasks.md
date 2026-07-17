@@ -64,6 +64,12 @@ Verification:
 - Task 3.3 boundary evidence: `npm test -- tests/18_surface-production-workflow-and-quality && npm run build && git diff --check` passed 13 files / 70 tests after the approved artifact update froze normalized 5% caption safe-area insets in the v1 policy. The root-public structured analyzer now measures exact cue coverage/reading speed/layout, returns cue/scene findings, and blocks missing placement as `unverifiable-caption-layout`; production package/timeline input composition remains Task 5.3.
 - Task 3.4 boundary evidence: the same focused gate passed 14 files / 72 tests after adding injected package/member/materialization/registry traceability analysis, exact attribution evidence, blocking missing/hash/registry findings, and non-blocking `rights-review-required` warnings without legal conclusions; report aggregation remains Task 3.5 and production readers remain Task 5.3.
 - Task 3.5 boundary evidence: the focused gate passed 15 files / 74 tests after a composed policy analyzer normalized all media/caption/traceability evidence into the 12 required v1 checks, retained effective thresholds and attribution in the report, blocked policy failures, preserved non-blocking rights warnings, and kept candidate classification at `technical-render` until representative-frame ownership in Task 4.4.
+- Task 4.1 boundary evidence: `npm test -- tests/18_surface-production-workflow-and-quality && npm run build && git diff --check` passed 17 files / 83 tests after root-public deterministic review-point planning, PNG dimension/identity inspection, scene/visual linkage, typed missing/unreadable/black/wrong-size findings, and review-required hash-change classification. Production process/file extraction and report persistence remain Task 4.2; startup reachability remains Task 5.3.
+- Task 4.2 boundary evidence: the focused gate passed 18 files / 84 tests after an injected production representative-frame analyzer used bounded FFmpeg extraction/black validation and owned temporary cleanup, persisted immutable PNG bytes plus layout-free metadata before active report publication, and assembled exact frame membership without mutating the technical output or render package. Default startup reachability remains Task 5.3.
+- Task 4.3 boundary evidence: the focused gate passed 19 files / 85 tests after an exact-current baseline acceptance operation verified report/output/frame identities, computed deterministic immutable baseline hashes, published the active pointer last, required explicit prior-baseline linkage for successors, retained reviewer/timestamp/notes, rejected stale submissions, and restored complete lineage after restart. The Phase 2 design sweep additionally verified semantic scene/visual/role fields and public matched/added/missing/changed comparison with review-required hash drift.
+- Task 4.4 boundary evidence: the focused gate passed 20 files / 90 tests after reports advanced to `review-candidate` only when all 12 v1 policy checks plus representative frames passed, and exact-current accepted/rejected/request-changes operations verified report/output/baseline/frame evidence, complete acceptance checklist, and every warning disposition. Immutable deterministic accepted decisions alone return `publish-candidate`; other decisions preserve `review-candidate` honestly.
+- Task 4.5 boundary evidence: the focused gate passed 21 files / 91 tests after restart-safe strongest-current classification proved accepted decisions become `publish-candidate` only while report, output, inputs, frames, and active baseline remain exact. Baseline successors stale prior decisions, rejection preserves evidence with regeneration recovery, rights warnings require disposition, history survives restart, and concurrent evidence changes reject submissions.
+- Phase 2 gate: `npm test && npm run build && git diff --check` passed 212 test files / 704 tests with 1 opt-in real-render smoke skipped; TypeScript build and diff check were clean. The dependency-surface audit found no declared blocker. The external-configuration audit confirmed bounded FFmpeg/FFprobe failures remain actionable, temporary frame workspaces are always cleaned, no new env var/credential/port/provider/feature flag was introduced, and startup/documentation remain explicitly owned by Tasks 5.3 and 7.4. PIL-18/ICL-2 remains In progress for route/UI reachability; no runtime-complete claim is made.
 
 #### ICL-3: Local quality analyzer capabilities must be production-constructed and actionable
 
@@ -79,6 +85,8 @@ Verification:
 - Task 3.1 boundary evidence: `npm test -- tests/18_surface-production-workflow-and-quality && npm run build && git diff --check` passed 11 files / 61 tests with root-public pure parsers for supported FFprobe metadata and FFmpeg blackdetect, freezedetect, and EBU R128 variations plus typed unsupported-output results; production invocation remains Task 3.2.
 - Task 3.2 boundary evidence: the same focused gate passed 12 files / 67 tests after adding a shell-free bounded Node process executor and production media analyzer with timeout/cancellation, ordered log capture, detected tool/filter metadata, sanitized missing-binary/filter/parse failures, and no output mutation; startup construction and setup documentation remain Tasks 5.3 and 7.4.
 - Task 3.6 boundary evidence: the focused gate passed 16 files / 77 tests after composing media, caption, traceability, and policy analyzers behind the existing FFmpeg/FFprobe diagnostics. Clean-machine missing-tool tests return exact install/PATH guidance before reading inputs or executing analysis; no env var, credential, provider, or silent fallback was introduced. Startup reachability remains Task 5.3 and discoverable documentation remains Task 7.4.
+- Task 4.2 boundary evidence: `npm test -- tests/18_surface-production-workflow-and-quality && npm run build && git diff --check` passed 18 files / 84 tests with bounded deterministic frame extraction, explicit FFmpeg version/filter evidence, actionable process failures, immutable frame storage, and guaranteed temporary cleanup. No new env var, credential, provider, or hosted dependency was introduced; startup and discoverable setup remain Tasks 5.3 and 7.4.
+- Phase 2 external-configuration resweep: the 212-file / 704-test full gate and build passed with actionable FFmpeg/FFprobe absence/failure behavior and owned temporary cleanup. ICL-3 remains Open because default startup registration and discoverable setup are still Tasks 5.3 and 7.4.
 
 #### ICL-4: Representative sample must prove the public production workflow
 
@@ -285,11 +293,45 @@ Verification:
 
 ## 4. Representative Evidence and Human Decisions
 
-- [ ] 4.1 Add RED tests for deterministic timeline-relative frame timestamps, scene/visual-requirement linkage, PNG validation, frame identity hashing, missing/black/wrong-size failures, and review-required hash changes.
-- [ ] 4.2 Implement deterministic representative-frame extraction and report membership through the production process/file boundaries without mutating the technical output or render package.
-- [ ] 4.3 Implement versioned baseline comparison and explicit successor acceptance with prior-baseline linkage, exact frame/report identity checks, reviewer metadata, timestamp, and notes.
-- [ ] 4.4 Implement automated `review-candidate` classification and exact-hash-bound accept/reject/request-changes decisions requiring narration, caption, visual-intention, frame, attribution, and warning-disposition checklist entries.
-- [ ] 4.5 Add stale/concurrent-decision, rights-warning disposition, rejection recovery, baseline-history, and restart tests proving only a current passing report plus explicit human acceptance becomes `publish-candidate`.
+- [x] 4.1 Add RED tests for deterministic timeline-relative frame timestamps, scene/visual-requirement linkage, PNG validation, frame identity hashing, missing/black/wrong-size failures, and review-required hash changes.
+- [x] 4.2 Implement deterministic representative-frame extraction and report membership through the production process/file boundaries without mutating the technical output or render package.
+- [x] 4.3 Implement versioned baseline comparison and explicit successor acceptance with prior-baseline linkage, exact frame/report identity checks, reviewer metadata, timestamp, and notes.
+- [x] 4.4 Implement automated `review-candidate` classification and exact-hash-bound accept/reject/request-changes decisions requiring narration, caption, visual-intention, frame, attribution, and warning-disposition checklist entries.
+- [x] 4.5 Add stale/concurrent-decision, rights-warning disposition, rejection recovery, baseline-history, and restart tests proving only a current passing report plus explicit human acceptance becomes `publish-candidate`.
+
+<!-- PHASE-HANDOFF:2 -->
+### ↳ Phase 2 Handoff — Sections 3–4 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 704 tests passing · build clean · branch: surface-production-workflow-and-quality
+**Build check:** `npm run build`
+**Test directory:** tests/18_surface-production-workflow-and-quality/
+
+**Decisions carried forward:**
+- `src/quality/index.ts`: `technical-render`, `review-candidate`, and `publish-candidate` are distinct; immutable reports stop at `review-candidate`, while only a current exact accepted decision derives `publish-candidate`.
+- `src/quality/production-representative-frame-analyzer.ts`: deterministic timeline-relative FFmpeg extraction and black validation use an owned temporary directory, return bytes/identities without paths, and always clean up in `finally`.
+- `src/quality/project-local-quality-evidence-repository.ts`: frame bytes, reports, baselines, and decisions are immutable; mutable indexes and active pointers publish last and private project paths never escape.
+- `src/quality/publish-candidate-quality-service.ts`: baseline and human-review mutations revalidate current output/package/upstream/policy/report/frame/baseline identities and reject concurrent drift rather than rewriting history.
+
+**Patterns established:**
+- Later routes/UI must submit the exact displayed output/report/baseline hashes and preserve typed `stale`/`blocked` recovery; they must not reconstruct quality rules outside the service.
+- Rights-sensitive findings remain non-blocking warning evidence, require explicit human disposition, and never imply legal clearance.
+- Boundary implementations remain explicitly unavailable until default startup constructs them; no fixture-only capability may be presented as operator-reachable.
+
+**Approved contract sketches used by later phases:**
+- Root exports in `src/index.ts` expose the quality repository/service, production analyzer/capture boundary, representative-frame planning/inspection, baseline comparison/acceptance, decision submission/history, and strongest-current classification interfaces.
+- `publish-candidate-quality-report.v1`, `publish-candidate-frame-baseline.v1`, and `publish-candidate-review-decision.v1` are the stable persisted schemas consumed by facade, route, client, and frontend work.
+- `QualityRepresentativeFrameInputReader` and `QualityRepresentativeFrameCaptureBoundary` are injected seams; Task 5.3 owns production input readers and default startup composition.
+
+**Design divergence (if any):**
+- None. The phase-gate sweep corrected baseline semantic scene/visual/role persistence and added the specified matched/added/missing/changed comparison before this handoff.
+
+**Next phase covers:** Sections 5–6 — Production Workflow Composition and Backend Routes; Operator Render and Outputs Workflow
+**Focused checks for next phase:**
+- `npm test -- tests/18_surface-production-workflow-and-quality` — verifies the complete quality/package boundary efficiently before facade, startup, route, and frontend work.
+**Integration closure status:** Project index: 14 Closed, 1 Deferred, 2 In progress, 3 Open. Change-local: 2 In progress, 4 Open. PIL-18/ICL-2 remains In progress for Tasks 5.4–6.5 operator reachability; PIL-19/ICL-3 remains Open for Tasks 5.3 and 7.4 startup/setup; PIL-14/ICL-6 remains In progress for workflow/sample proof; PIL-17/ICL-1 and PIL-20/ICL-4 remain Open for Phases 3–4. PIL-6/ICL-5 remains validly Deferred to `wire-agent-handoff-local-shell` and Phase 3 must preserve that boundary.
+**Resume:** Clear context → `/opsx:apply surface-production-workflow-and-quality`
+<!-- END-PHASE-HANDOFF:2 -->
 
 ## 5. Production Workflow Composition and Backend Routes
 

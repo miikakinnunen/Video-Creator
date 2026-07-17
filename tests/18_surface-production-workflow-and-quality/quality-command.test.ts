@@ -69,6 +69,13 @@ function fakeService(): PublishCandidateQualityService {
     readAssessment: vi.fn(async () => ({ status: "missing" as const })),
     readCurrentReport: vi.fn(async () => ({ status: "missing" as const })),
     recordBaseline: vi.fn(async ({ baseline }) => ({ status: "found" as const, value: baseline })),
-    recordReviewDecision: vi.fn(async ({ decision }) => ({ status: "found" as const, value: decision }))
+    acceptFrameBaseline: vi.fn(async () => ({ status: "blocked" as const, issues: [] })),
+    compareCurrentFrameBaseline: vi.fn(async () => ({ status: "blocked" as const, issues: [] })),
+    readCurrentFrameBaseline: vi.fn(async () => ({ status: "missing" as const })),
+    listFrameBaselines: vi.fn(async () => []),
+    recordReviewDecision: vi.fn(async ({ decision }) => ({ status: "found" as const, value: decision })),
+    submitReviewDecision: vi.fn(async () => ({ status: "blocked" as const, issues: [] })),
+    listReviewDecisions: vi.fn(async () => []),
+    readCandidateClassification: vi.fn(async () => ({ status: "current" as const, candidateClassification: "technical-render" as const, outputHash: "sha256:test" }))
   };
 }

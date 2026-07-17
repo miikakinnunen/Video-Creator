@@ -32,6 +32,7 @@ export interface ProductionQualityAnalyzerDependencies {
   readonly captionInputReader: StructuredCaptionQualityInputReader;
   readonly traceabilityInputReader: AssetTraceabilityQualityInputReader;
   readonly expectedReader: QualityPolicyExpectedEvidenceReader;
+  readonly representativeFrameAnalyzer?: QualityAnalyzer;
   readonly timeoutMs: number;
   readonly ffmpegExecutable?: string;
   readonly ffprobeExecutable?: string;
@@ -51,7 +52,8 @@ export function createProductionQualityAnalyzer(
         ...(dependencies.ffprobeExecutable === undefined ? {} : { ffprobeExecutable: dependencies.ffprobeExecutable })
       }),
       createStructuredCaptionQualityAnalyzer({ inputReader: dependencies.captionInputReader }),
-      createAssetTraceabilityQualityAnalyzer({ inputReader: dependencies.traceabilityInputReader })
+      createAssetTraceabilityQualityAnalyzer({ inputReader: dependencies.traceabilityInputReader }),
+      ...(dependencies.representativeFrameAnalyzer === undefined ? [] : [dependencies.representativeFrameAnalyzer])
     ],
     expectedReader: dependencies.expectedReader
   });
