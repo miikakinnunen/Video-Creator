@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "projectId": "8e3a31e8-3a7d-4ffc-b736-84b1e51b2957",
+  "activeApprovals": {
+    "script": {
+      "stage": "script",
+      "artifactId": "script",
+      "artifactVersion": 1,
+      "artifactHash": "sha256:a0309b19eaca50dee761770f24f28eaf4305709be162ca4daa64a267c988c139",
+      "approvalId": "representative-sample-script-approval",
+      "approvedAt": "2026-07-18T09:00:00.000Z",
+      "approver": "representative-sample-preparation",
+      "notes": "Approved bounded sample narration."
+    },
+    "storyboard": {
+      "stage": "storyboard",
+      "artifactId": "storyboard",
+      "artifactVersion": 1,
+      "artifactHash": "sha256:a0309b19eaca50dee761770f24f28eaf4305709be162ca4daa64a267c988c139",
+      "approvalId": "representative-sample-storyboard-approval",
+      "approvedAt": "2026-07-18T09:00:00.000Z",
+      "approver": "representative-sample-preparation",
+      "notes": "Approved three-scene sample storyboard."
+    }
+  },
+  "history": [],
+  "createdAt": "2026-07-18T09:00:00.000Z",
+  "updatedAt": "2026-07-18T09:00:00.000Z"
+}

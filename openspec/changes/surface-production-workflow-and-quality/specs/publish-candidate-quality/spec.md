@@ -100,7 +100,7 @@ The system SHALL distinguish `technical-render`, `review-candidate`, and `publis
 - **THEN** the system rejects the decision as stale and requires the operator to reload current evidence
 
 ### Requirement: Representative sample exercises the production workflow
-The system SHALL provide a repeatable 20–30 second Path of Exile sample profile with 2–3 scenes covering kinetic typography, a generated diagram or timeline, and approved frozen media, and SHALL exercise it through the same package, approval, renderer, assessment, and review boundaries used by normal projects.
+The system SHALL provide a dedicated, repeatable 20–30 second Path of Exile representative-sample project/profile with 2–3 scenes covering kinetic typography, a generated diagram or timeline, and approved frozen media, SHALL preserve the separate full-length Path of Exile project's canonical timeline, and SHALL exercise the sample through the same package, approval, renderer, assessment, and review boundaries used by normal projects.
 
 #### Scenario: Run sample from scriptable command
 - **WHEN** an operator invokes the documented sample command on a machine with the required local tools and current pinned sample inputs

@@ -1,0 +1,81 @@
+{
+  "durationMs": 24800,
+  "expectedUpstream": {
+    "storyboardApproval": {
+      "approvalId": "representative-sample-storyboard-approval",
+      "approvedAt": "2026-07-18T09:00:00.000Z",
+      "artifactId": "storyboard",
+      "artifactVersion": 1,
+      "artifactHash": "sha256:a0309b19eaca50dee761770f24f28eaf4305709be162ca4daa64a267c988c139"
+    },
+    "productionTimeline": {
+      "artifactId": "production-timeline",
+      "artifactVersion": 1,
+      "artifactHash": "sha256:5a230bb175638a79adb8e5163ed0e989b2dd27f5a44c9d4ff34cb9afc25c0bd3",
+      "durationMs": 24800
+    },
+    "narration": {
+      "artifactId": "narration-state",
+      "artifactVersion": 1,
+      "artifactHash": "sha256:d3ad7668fead6e6cf39b46e7b660c4afe349c22f171fd23e30f8c60e5dd5b662"
+    },
+    "captions": {
+      "artifactId": "captions-en",
+      "artifactVersion": 1,
+      "artifactHash": "sha256:7d5fd80bf31d5d032601045a9bb987e9c9c9b063b986f7679d1cba781b01b3f1"
+    },
+    "visualMaterialization": {
+      "artifactId": "visual-materialization",
+      "artifactVersion": 1,
+      "artifactHash": "sha256:e8f0c16ce3dbab227b85d33bd1f26b22e9e4edd12a9f64dd0e1ed44e0f0b6f61"
+    },
+    "assetRegistry": {
+      "artifactId": "asset-registry",
+      "artifactVersion": 1,
+      "artifactHash": "sha256:f7cf1822a7f22ceef86219ada6cfc94c0a5f304dba4200d9b4162d038767b778"
+    }
+  },
+  "frozenAssets": [
+    {
+      "assetId": "asset-sample-map",
+      "attributionId": "sample-map-attribution",
+      "contentHash": "sha256:f8e0c37bbfdb82a07ec44e4ce28d6d4b1bd48904b693d3300ac4eb78362193c6"
+    }
+  ],
+  "profileId": "path-of-exile-production-proof",
+  "projectId": "8e3a31e8-3a7d-4ffc-b736-84b1e51b2957",
+  "scenes": [
+    {
+      "endMs": 8000,
+      "frozenAssetIds": [],
+      "reviewTimestampMs": 4000,
+      "role": "kinetic-typography",
+      "sceneId": "sample-title",
+      "startMs": 0,
+      "visualRequirementId": "sample-title-visual"
+    },
+    {
+      "endMs": 16000,
+      "frozenAssetIds": [],
+      "reviewTimestampMs": 12000,
+      "role": "generated-diagram-or-timeline",
+      "sceneId": "sample-timeline",
+      "startMs": 8000,
+      "visualRequirementId": "sample-timeline-visual"
+    },
+    {
+      "endMs": 24800,
+      "frozenAssetIds": [
+        "asset-sample-map"
+      ],
+      "reviewTimestampMs": 20000,
+      "role": "approved-frozen-media",
+      "sceneId": "sample-map",
+      "startMs": 16000,
+      "visualRequirementId": "sample-map-visual"
+    }
+  ],
+  "schemaId": "representative-sample-profile.v1",
+  "schemaVersion": 1,
+  "title": "Path of Exile 2: Return of the Ancients production proof"
+}

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Path of Exile 2 representative production proof</title>
+    <script src="composition/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "League Gothic"; src: url("fonts/LeagueGothic.ttf") format("truetype"); font-style: normal; font-weight: 400; font-display: block; }
+      @font-face { font-family: "EB Garamond"; src: url("fonts/EBGaramond.ttf") format("truetype"); font-style: normal; font-weight: 400 800; font-display: block; }
+      @font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-Regular.ttf") format("truetype"); font-style: normal; font-weight: 400; font-display: block; }
+      :root { --ink: #111217; --paper: #f3eee3; --gold: #b69a62; --muted: #8d8f98; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ink); }
+      body { color: var(--paper); font-family: "EB Garamond", serif; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--ink); }
+      .clip { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+      .scene { padding: 72px 94px; background: radial-gradient(circle at 75% 45%, #29251d 0%, var(--ink) 48%, #0b0c10 100%); }
+      .scene::before { content: ""; position: absolute; inset: 0; opacity: .18; background-image: linear-gradient(rgba(182,154,98,.16) 1px, transparent 1px), linear-gradient(90deg, rgba(182,154,98,.12) 1px, transparent 1px); background-size: 96px 96px; }
+      .scene::after { content: ""; position: absolute; inset: 25px; border: 1px solid rgba(182,154,98,.28); pointer-events: none; }
+      .display { margin: 0; font-family: "League Gothic", sans-serif; font-weight: 400; letter-spacing: .025em; line-height: .88; text-transform: uppercase; }
+      .mono { font-family: "IBM Plex Mono", monospace; letter-spacing: .08em; text-transform: uppercase; }
+      .meta { position: absolute; z-index: 6; color: var(--muted); font-size: 22px; }
+      .rule { position: absolute; z-index: 3; height: 3px; background: var(--gold); transform-origin: left center; }
+      .node { position: absolute; z-index: 4; width: 34px; height: 34px; border: 4px solid var(--gold); border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 9px rgba(182,154,98,.12); }
+      .caption { position: absolute; z-index: 20; left: 8%; bottom: 9%; width: 84%; min-height: 116px; display: flex; align-items: center; justify-content: center; padding: 22px 52px; border-top: 2px solid rgba(182,154,98,.7); background: rgba(10,11,15,.9); color: var(--paper); font: 42px/1.2 "EB Garamond", serif; text-align: center; text-wrap: balance; }
+
+      #sample-title { z-index: 1; }
+      #title-ghost { position: absolute; z-index: 1; right: 45px; top: 110px; color: rgba(243,238,227,.055); font-size: 280px; transform: rotate(-8deg); }
+      #title-primary { position: absolute; z-index: 5; left: 94px; top: 205px; width: 1260px; font-size: 148px; }
+      #title-primary span { display: block; line-height: 1; }
+      #title-secondary { position: absolute; z-index: 5; left: 104px; top: 510px; color: var(--gold); font: italic 58px/1 "EB Garamond", serif; letter-spacing: .04em; }
+      #title-top-rule { left: 94px; top: 155px; width: 1120px; }
+      #title-route-a { left: 1260px; top: 380px; width: 430px; transform: rotate(18deg); }
+      #title-route-b { left: 1180px; top: 610px; width: 520px; transform: rotate(-12deg); }
+      #title-node-a { left: 1250px; top: 362px; }
+      #title-node-b { left: 1645px; top: 482px; }
+      #title-node-c { left: 1165px; top: 587px; }
+      #title-node-d { left: 1668px; top: 480px; }
+      #title-source { left: 100px; bottom: 252px; }
+      #title-meta { right: 100px; bottom: 252px; }
+
+      #sample-timeline { z-index: 2; opacity: 0; }
+      #timeline-ghost-left, #timeline-ghost-right { position: absolute; z-index: 1; top: 85px; color: rgba(243,238,227,.07); font-size: 250px; }
+      #timeline-ghost-left { left: 55px; } #timeline-ghost-right { right: 55px; }
+      #timeline-heading { position: absolute; z-index: 5; left: 94px; top: 120px; font-size: 112px; }
+      #timeline-axis { left: 285px; top: 510px; width: 1250px; height: 7px; }
+      #reveal-node { left: 430px; top: 493px; } #launch-node { left: 1380px; top: 493px; }
+      .date { position: absolute; z-index: 5; top: 570px; font-size: 68px; color: var(--paper); }
+      .date-label { display: block; color: var(--gold); font: 26px/1.2 "IBM Plex Mono", monospace; letter-spacing: .12em; }
+      #reveal-date { left: 360px; } #launch-date { left: 1310px; }
+      #day-count { position: absolute; z-index: 5; right: 130px; top: 125px; color: var(--gold); font: 120px/1 "League Gothic", sans-serif; }
+      #day-count small { display: block; color: var(--muted); font: 22px/1.4 "IBM Plex Mono", monospace; letter-spacing: .12em; }
+      #platforms { position: absolute; z-index: 5; left: 340px; top: 725px; display: flex; gap: 18px; }
+      .chip { border: 1px solid rgba(182,154,98,.7); padding: 10px 18px; color: var(--paper); background: rgba(17,18,23,.82); font: 19px/1 "IBM Plex Mono", monospace; letter-spacing: .08em; }
+      #scan-rule { position: absolute; z-index: 4; left: 280px; top: 405px; width: 2px; height: 255px; background: rgba(243,238,227,.5); }
+      #timeline-meta { right: 100px; bottom: 252px; }
+
+      #sample-map { z-index: 3; opacity: 0; }
+      #map-heading { position: absolute; z-index: 5; left: 94px; top: 140px; font-size: 112px; }
+      #map-hash { position: absolute; z-index: 5; left: 100px; top: 390px; width: 560px; color: var(--muted); font-size: 20px; line-height: 1.7; overflow-wrap: anywhere; }
+      #map-status { position: absolute; z-index: 5; left: 100px; top: 520px; color: var(--gold); font-size: 24px; }
+      #map-plate { position: absolute; z-index: 4; right: 95px; top: 110px; width: 1050px; height: 690px; padding: 24px; border: 3px solid var(--gold); background: #0d0e12; box-shadow: 0 35px 90px rgba(0,0,0,.55); }
+      #map-plate img { width: 100%; height: 100%; object-fit: contain; }
+      #map-attribution-rule { left: 100px; top: 635px; width: 520px; }
+      #map-source-node { left: 603px; top: 619px; }
+      #map-source { left: 100px; top: 670px; }
+      #map-rights { left: 100px; bottom: 252px; color: var(--muted); }
+      #map-meta { right: 100px; bottom: 252px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="representative-sample" data-start="0" data-width="1920" data-height="1080" data-duration="24.8">
+      <section id="sample-title" class="clip scene" data-start="0" data-duration="8.4" data-track-index="1">
+        <div id="title-ghost" class="display" data-layout-ignore>ATLAS<br />0.5.0</div>
+        <div id="title-top-rule" class="rule"></div>
+        <h1 id="title-primary" class="display"><span>Return of the</span><span>Ancients</span></h1>
+        <div id="title-secondary">Endgame, redrawn</div>
+        <div id="title-route-a" class="rule"></div><div id="title-route-b" class="rule"></div>
+        <div id="title-node-a" class="node"></div><div id="title-node-b" class="node"></div>
+        <div id="title-node-c" class="node"></div><div id="title-node-d" class="node"></div>
+        <div id="title-source" class="meta mono">Source notes · local-shell-9</div>
+        <div id="title-meta" class="meta mono">Sample 01 · 00:00–00:08</div>
+        <div class="caption">Return of the Ancients redraws the endgame as a route through a rebuilt Atlas.</div>
+      </section>
+
+      <section id="sample-timeline" class="clip scene" data-start="7.6" data-duration="8.4" data-track-index="2">
+        <div id="timeline-ghost-left" class="display">07</div><div id="timeline-ghost-right" class="display">29</div>
+        <h2 id="timeline-heading" class="display">Reveal to launch</h2>
+        <div id="timeline-axis" class="rule"></div>
+        <div id="reveal-node" class="node"></div><div id="launch-node" class="node"></div>
+        <div id="reveal-date" class="date"><span class="date-label">Reveal</span>May 07</div>
+        <div id="launch-date" class="date"><span class="date-label">Launch</span>May 29</div>
+        <div id="day-count">22<small>days on the measured route</small></div>
+        <div id="platforms"><span class="chip">PC</span><span class="chip">STEAM</span><span class="chip">PLAYSTATION</span><span class="chip">XBOX</span><span class="chip">EPIC</span></div>
+        <div id="scan-rule"></div>
+        <div id="timeline-meta" class="meta mono">Sample 02 · generated timeline</div>
+        <div class="caption">A generated timeline connects the May seventh reveal to the May twenty-ninth launch across every named platform.</div>
+      </section>
+
+      <section id="sample-map" class="clip scene" data-start="15.45" data-duration="9.35" data-track-index="3">
+        <h2 id="map-heading" class="display">Frozen<br />media</h2>
+        <div id="map-hash" class="mono">sha256:f8e0c37bbfdb82a07ec44e4ce28d6d4b1bd48904b693d3300ac4eb78362193c6</div>
+        <div id="map-status" class="mono">Approved · project-authored</div>
+        <div id="map-plate"><img src="media/representative-sample-map.svg" alt="Synthetic Atlas route map" /></div>
+        <div id="map-attribution-rule" class="rule"></div><div id="map-source-node" class="node"></div>
+        <div id="map-source" class="meta mono">Attribution · local-shell-9</div>
+        <div id="map-rights" class="meta mono">No legal clearance claim</div>
+        <div id="map-meta" class="meta mono">Sample 03 · review @ 20.000s</div>
+        <div class="caption">The final frame binds a project-authored frozen map to exact bytes, attribution, and an explicit human review boundary.</div>
+      </section>
+
+      <audio id="narration" src="audio/narration.wav" data-start="0" data-duration="24.8" data-track-index="10" data-volume="1"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true, defaults: { duration: 0.55, ease: "power3.out" } });
+      tl.addLabel("title", 0)
+        .from("#title-primary span", { x: 120, opacity: 0, scaleX: 0.72, transformOrigin: "left center", stagger: 0.16, ease: "back.out(1.35)" }, "title+=0.28")
+        .from("#title-secondary", { x: -55, opacity: 0, ease: "sine.out" }, "title+=0.9")
+        .from("#title-top-rule", { scaleX: 0, ease: "power2.inOut" }, "title+=0.12")
+        .from(["#title-route-a", "#title-route-b"], { scaleX: 0, stagger: 0.2, ease: "power2.inOut" }, "title+=1.15")
+        .from(["#title-node-a", "#title-node-b", "#title-node-c", "#title-node-d"], { scale: 0, opacity: 0, stagger: 0.13, ease: "back.out(1.7)" }, "title+=1.3")
+        .from(["#title-source", "#title-meta"], { y: 18, opacity: 0, stagger: 0.18 }, "title+=1.8")
+        .to(["#title-node-a", "#title-node-b", "#title-node-c", "#title-node-d"], { scale: 1.12, duration: 0.5, yoyo: true, repeat: 1, stagger: 0.08, ease: "sine.inOut" }, "title+=2.4")
+        .to("#title-ghost", { x: -34, y: 10, duration: 6.8, ease: "none" }, "title")
+        .addLabel("timeline", 7.6)
+        .set("#sample-timeline", { opacity: 1 }, "timeline")
+        .fromTo("#sample-timeline", { x: 1920 }, { x: 0, duration: 0.4, ease: "power3.out" }, "timeline")
+        .to("#sample-title", { x: -1920, duration: 0.4, ease: "power3.in" }, "timeline")
+        .from("#timeline-heading", { y: -55, opacity: 0 }, "timeline+=0.4")
+        .from("#timeline-axis", { scaleX: 0, ease: "power2.inOut", duration: 0.9 }, "timeline+=0.65")
+        .from(["#reveal-node", "#launch-node"], { scale: 0, opacity: 0, stagger: 0.5, ease: "back.out(1.8)" }, "timeline+=1.05")
+        .from(["#reveal-date", "#launch-date"], { y: 35, opacity: 0, stagger: 0.48 }, "timeline+=1.2")
+        .from("#platforms .chip", { y: 28, opacity: 0, stagger: 0.09, ease: "back.out(1.25)" }, "timeline+=2.05")
+        .from("#day-count", { scale: 0.72, opacity: 0, ease: "back.out(1.4)" }, "timeline+=1.5")
+        .from("#timeline-meta", { x: 35, opacity: 0 }, "timeline+=2.45")
+        .to("#scan-rule", { x: 1240, duration: 4.8, ease: "none" }, "timeline+=1.3")
+        .addLabel("map", 15.45)
+        .set("#sample-map", { opacity: 1 }, "map")
+        .fromTo("#sample-map", { clipPath: "circle(0% at 73% 48%)" }, { clipPath: "circle(150% at 73% 48%)", duration: 0.55, ease: "power2.out" }, "map")
+        .set("#sample-timeline", { opacity: 0 }, "map+=0.55")
+        .from("#map-plate", { x: 90, opacity: 0, scale: 0.96, ease: "power3.out" }, "map+=0.48")
+        .from("#map-heading", { x: -65, opacity: 0, scaleX: 0.8, transformOrigin: "left center", ease: "back.out(1.4)" }, "map+=0.65")
+        .from(["#map-hash", "#map-status"], { y: 25, opacity: 0, stagger: 0.23 }, "map+=1.05")
+        .from("#map-attribution-rule", { scaleX: 0, ease: "power2.inOut" }, "map+=1.55")
+        .from("#map-source-node", { scale: 0, opacity: 0, ease: "back.out(1.8)" }, "map+=1.9")
+        .from(["#map-source", "#map-rights", "#map-meta"], { y: 18, opacity: 0, stagger: 0.15 }, "map+=2.0")
+        .to("#map-source-node", { scale: 1.16, duration: 0.55, yoyo: true, repeat: 1, ease: "sine.inOut" }, "map+=3.0")
+        .to("#sample-map", { opacity: 0.18, duration: 0.6, ease: "sine.in" }, 24.2);
+      window.__timelines["representative-sample"] = tl;
+    </script>
+  </body>
+</html>

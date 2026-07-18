@@ -70,7 +70,7 @@ Exact pixels can vary with browser/font/tool versions, so v1 treats hash change 
 
 ### 6. The sample is a pinned production-path fixture, not a parallel demo renderer
 
-The Path of Exile project will gain a deliberately short approved package/sample profile whose canonical duration is 20–30 seconds and whose 2–3 scenes cover kinetic typography, a generated diagram/timeline, and approved frozen media with attribution. A root command invokes the same request/import/approval/render/assessment services as the shell, with a flag selecting the sample profile; the frontend exposes the same sequence and progress/evidence states.
+The workspace will gain a dedicated Path of Exile representative-sample project with a deliberately short approved package/sample profile whose canonical duration is 20–30 seconds and whose 2–3 scenes cover kinetic typography, a generated diagram/timeline, and approved frozen media with attribution. The dedicated project preserves the existing full-length Path of Exile project's 208.96-second canonical production timeline and avoids weakening the renderer invariant that one package clock equals its project's current production-timeline clock. A root command invokes the same request/import/approval/render/assessment services as the shell, selecting the dedicated sample profile; the frontend exposes the same sequence and progress/evidence states.
 
 The real render remains opt-in because it needs HyperFrames browser support, FFmpeg/FFprobe, fonts, and local disk. Deterministic contract tests validate the sample manifest and analyzer/report lifecycle on every run; the opt-in gate proves a real MP4 and review evidence. Generated MP4s and extracted frames remain project artifacts rather than committed test outputs.
 

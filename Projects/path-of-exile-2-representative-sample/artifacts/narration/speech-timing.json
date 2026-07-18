@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "projectId": "8e3a31e8-3a7d-4ffc-b736-84b1e51b2957",
+  "segments": [
+    {
+      "segmentId": "sample-hook",
+      "audioArtifactRef": "artifacts/narration/audio/sample-hook.wav",
+      "inputAudioHash": "sha256:acb53e0647024e9f1951c4f087160cf97539825f7a1dea80c5dc6be4b355b0f7",
+      "durationSeconds": 2.7,
+      "phrases": [
+        {
+          "phraseId": "phrase-sample-hook-1",
+          "text": "Return of the Ancients redraws the endgame",
+          "startSeconds": 0,
+          "endSeconds": 2.7,
+          "confidence": 0.7441487802048562,
+          "provenance": "transcribed"
+        }
+      ]
+    },
+    {
+      "segmentId": "sample-context",
+      "audioArtifactRef": "artifacts/narration/audio/sample-context.wav",
+      "inputAudioHash": "sha256:948353d02106bcca2e11cef3811b4a756a1dc913f2c92b2d3ba7b1c88557e69b",
+      "durationSeconds": 5.3,
+      "phrases": [
+        {
+          "phraseId": "phrase-sample-context-1",
+          "text": "as a route through a rebuilt Atlas.",
+          "startSeconds": 0,
+          "endSeconds": 2.1,
+          "confidence": 0.7441487802048562,
+          "provenance": "transcribed"
+        }
+      ]
+    },
+    {
+      "segmentId": "sample-timeline-section",
+      "audioArtifactRef": "artifacts/narration/audio/sample-timeline-section.wav",
+      "inputAudioHash": "sha256:1aac780dc9bc1635c7e635ddcd93abe05690ab5d55ab4c234ee19daf8add9da2",
+      "durationSeconds": 3.3599999999999994,
+      "phrases": [
+        {
+          "phraseId": "phrase-sample-timeline-section-1",
+          "text": "A generated timeline connects the May seventh reveal",
+          "startSeconds": 0,
+          "endSeconds": 3.35,
+          "confidence": 0.7988976400005086,
+          "provenance": "transcribed"
+        }
+      ]
+    },
+    {
+      "segmentId": "sample-why-it-matters",
+      "audioArtifactRef": "artifacts/narration/audio/sample-why-it-matters.wav",
+      "inputAudioHash": "sha256:5d5aa9a1c683706a3de65147f14f585c33ef1dc3e1abb82fa13099d6b5b70c1d",
+      "durationSeconds": 4.640000000000001,
+      "phrases": [
+        {
+          "phraseId": "phrase-sample-why-it-matters-1",
+          "text": "to the May twenty-ninth launch across every named platform.",
+          "startSeconds": 0,
+          "endSeconds": 3.42,
+          "confidence": 0.40560883591703095,
+          "provenance": "transcribed"
+        }
+      ]
+    },
+    {
+      "segmentId": "sample-grounded-conclusion",
+      "audioArtifactRef": "artifacts/narration/audio/sample-grounded-conclusion.wav",
+      "inputAudioHash": "sha256:ec17c1dac1591cfbbd4a167e9e8566644eb9e1abf381912f41ee977c7f1dafcd",
+      "durationSeconds": 8.8,
+      "phrases": [
+        {
+          "phraseId": "phrase-sample-grounded-conclusion-1",
+          "text": "The final frame binds a project-authored frozen map",
+          "startSeconds": 0,
+          "endSeconds": 3.14,
+          "confidence": 0.7104326790676457,
+          "provenance": "transcribed"
+        },
+        {
+          "phraseId": "phrase-sample-grounded-conclusion-2",
+          "text": "to exact bytes, attribution,",
+          "startSeconds": 3.14,
+          "endSeconds": 5.22,
+          "confidence": 0.7104326790676457,
+          "provenance": "transcribed"
+        },
+        {
+          "phraseId": "phrase-sample-grounded-conclusion-3",
+          "text": "and an explicit human review boundary.",
+          "startSeconds": 5.8,
+          "endSeconds": 7.56,
+          "confidence": 0.7104326790676457,
+          "provenance": "transcribed"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "engine": "faster-whisper",
+    "model": "Systran/faster-whisper-tiny.en",
+    "modelRevision": "0d3d19a32d3338f10357c0889762bd8d64bbdeba",
+    "language": "en"
+  },
+  "createdAt": "2026-07-18T09:00:00.000Z",
+  "updatedAt": "2026-07-18T09:00:00.000Z"
+}

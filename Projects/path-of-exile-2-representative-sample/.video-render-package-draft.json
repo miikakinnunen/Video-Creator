@@ -1,0 +1,100 @@
+{
+  "schemaId": "video-render-package.v1",
+  "schemaVersion": 1,
+  "projectId": "8e3a31e8-3a7d-4ffc-b736-84b1e51b2957",
+  "packageId": "path-of-exile-representative-sample",
+  "packageRoot": "render-package",
+  "generator": { "skillId": "video-render-package", "skillVersion": "1.0.0" },
+  "upstream": {
+    "storyboardApproval": {
+      "approvalId": "representative-sample-storyboard-approval",
+      "approvedAt": "2026-07-18T09:00:00.000Z",
+      "artifactId": "storyboard",
+      "artifactVersion": 1,
+      "artifactHash": "sha256:a0309b19eaca50dee761770f24f28eaf4305709be162ca4daa64a267c988c139"
+    },
+    "productionTimeline": {
+      "artifactId": "production-timeline",
+      "artifactVersion": 1,
+      "artifactHash": "sha256:5a230bb175638a79adb8e5163ed0e989b2dd27f5a44c9d4ff34cb9afc25c0bd3",
+      "durationMs": 24800
+    },
+    "narration": { "artifactId": "narration-state", "artifactVersion": 1, "artifactHash": "sha256:d3ad7668fead6e6cf39b46e7b660c4afe349c22f171fd23e30f8c60e5dd5b662" },
+    "captions": { "artifactId": "captions-en", "artifactVersion": 1, "artifactHash": "sha256:7d5fd80bf31d5d032601045a9bb987e9c9c9b063b986f7679d1cba781b01b3f1" },
+    "visualMaterialization": { "artifactId": "visual-materialization", "artifactVersion": 1, "artifactHash": "sha256:e8f0c16ce3dbab227b85d33bd1f26b22e9e4edd12a9f64dd0e1ed44e0f0b6f61" },
+    "assetRegistry": { "artifactId": "asset-registry", "artifactVersion": 1, "artifactHash": "sha256:f7cf1822a7f22ceef86219ada6cfc94c0a5f304dba4200d9b4162d038767b778" }
+  },
+  "renderSettings": {
+    "entrypoint": "render-package/index.html",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "durationMs": 24800,
+    "background": "#111217",
+    "audioMixPolicy": "replace"
+  },
+  "audioTracks": [{ "trackId": "narration-main", "order": 0, "path": "render-package/audio/narration.wav", "gainDb": 0 }],
+  "captions": [{ "captionId": "captions-en", "order": 0, "path": "render-package/captions/en.vtt", "format": "vtt", "language": "en" }],
+  "compositionFiles": [
+    "render-package/index.html",
+    "render-package/composition/gsap.min.js",
+    "render-package/fonts/LeagueGothic.ttf",
+    "render-package/fonts/EBGaramond.ttf",
+    "render-package/fonts/IBMPlexMono-Regular.ttf"
+  ],
+  "generatedVisuals": [
+    { "declarationId": "sample-title-declaration", "declarationHash": "sha256:fc3ac4098888576092fcea3df598814127e526890276f31efca280e67b22ecd6" },
+    { "declarationId": "sample-timeline-declaration", "declarationHash": "sha256:b07380f9a1926e3a93c989c2b1c4532f8f3f794a3c21e4e0dd4f738b69024a6d" }
+  ],
+  "frozenMedia": [{ "assetId": "asset-sample-map", "path": "render-package/media/representative-sample-map.svg" }],
+  "previews": [
+    { "previewId": "sample-title-review", "kind": "snapshot", "path": "render-package/previews/sample-title.png", "timelineMs": 4000 },
+    { "previewId": "sample-timeline-review", "kind": "snapshot", "path": "render-package/previews/sample-timeline.png", "timelineMs": 12000 },
+    { "previewId": "sample-map-review", "kind": "snapshot", "path": "render-package/previews/sample-map.png", "timelineMs": 20000 },
+    { "previewId": "representative-contact-sheet", "kind": "contact-sheet", "path": "render-package/previews/contact-sheet.jpg" }
+  ],
+  "qualityReview": {
+    "captionRegions": [{ "regionId": "captions-main", "captionId": "captions-en", "bounds": { "x": 0.08, "y": 0.75, "width": 0.84, "height": 0.16 } }],
+    "sceneRoles": [
+      { "sceneId": "sample-title", "role": "kinetic-typography" },
+      { "sceneId": "sample-timeline", "role": "generated-diagram-or-timeline" },
+      { "sceneId": "sample-map", "role": "approved-frozen-media" }
+    ],
+    "visualRequirementRoles": [
+      { "visualRequirementId": "sample-title-visual", "sceneId": "sample-title", "role": "kinetic-typography" },
+      { "visualRequirementId": "sample-timeline-visual", "sceneId": "sample-timeline", "role": "generated-diagram-or-timeline" },
+      { "visualRequirementId": "sample-map-visual", "sceneId": "sample-map", "role": "approved-frozen-media" }
+    ],
+    "attributions": [
+      { "attributionId": "sample-production-attribution", "memberPath": "render-package/attribution.md", "assetIds": [] },
+      { "attributionId": "sample-map-attribution", "memberPath": "render-package/attribution.md", "assetIds": ["asset-sample-map"] }
+    ],
+    "reviewPoints": [
+      { "reviewPointId": "sample-title-review", "timestampMs": 4000, "sceneId": "sample-title", "visualRequirementId": "sample-title-visual", "role": "representative-frame", "expectedEvidenceMemberPaths": ["render-package/previews/sample-title.png"], "attributionIds": ["sample-production-attribution"] },
+      { "reviewPointId": "sample-timeline-review", "timestampMs": 12000, "sceneId": "sample-timeline", "visualRequirementId": "sample-timeline-visual", "role": "representative-frame", "expectedEvidenceMemberPaths": ["render-package/previews/sample-timeline.png"], "attributionIds": ["sample-production-attribution"] },
+      { "reviewPointId": "sample-map-review", "timestampMs": 20000, "sceneId": "sample-map", "visualRequirementId": "sample-map-visual", "role": "representative-frame", "expectedEvidenceMemberPaths": ["render-package/previews/sample-map.png"], "attributionIds": ["sample-map-attribution"] }
+    ]
+  },
+  "attributionRefs": ["render-package/attribution.md"],
+  "warnings": [{ "code": "rights-review-recommended", "severity": "warning", "message": "Registry metadata is review evidence and does not imply legal clearance.", "memberPath": "render-package/attribution.md", "assetId": "asset-sample-map" }],
+  "validation": { "status": "valid", "issues": [] },
+  "members": [
+    { "path": "render-package/attribution.md", "role": "attribution", "mediaType": "text/markdown" },
+    { "path": "render-package/audio/narration.wav", "role": "audio", "mediaType": "audio/wav" },
+    { "path": "render-package/captions/en.vtt", "role": "captions", "mediaType": "text/vtt" },
+    { "path": "render-package/composition/gsap.min.js", "role": "composition-source", "mediaType": "text/javascript" },
+    { "path": "render-package/fonts/EBGaramond.ttf", "role": "composition-source", "mediaType": "font/ttf" },
+    { "path": "render-package/fonts/IBMPlexMono-Regular.ttf", "role": "composition-source", "mediaType": "font/ttf" },
+    { "path": "render-package/fonts/LeagueGothic.ttf", "role": "composition-source", "mediaType": "font/ttf" },
+    { "path": "render-package/fonts/OFL-EBGaramond.txt", "role": "attribution", "mediaType": "text/plain" },
+    { "path": "render-package/fonts/OFL-IBMPlexMono.txt", "role": "attribution", "mediaType": "text/plain" },
+    { "path": "render-package/fonts/OFL-LeagueGothic.txt", "role": "attribution", "mediaType": "text/plain" },
+    { "path": "render-package/index.html", "role": "composition-entrypoint", "mediaType": "text/html" },
+    { "path": "render-package/media/representative-sample-map.svg", "role": "frozen-media", "mediaType": "image/svg+xml" },
+    { "path": "render-package/previews/contact-sheet.jpg", "role": "preview", "mediaType": "image/jpeg" },
+    { "path": "render-package/previews/sample-map.png", "role": "preview", "mediaType": "image/png" },
+    { "path": "render-package/previews/sample-timeline.png", "role": "preview", "mediaType": "image/png" },
+    { "path": "render-package/previews/sample-title.png", "role": "preview", "mediaType": "image/png" },
+    { "path": "render-package/report.md", "role": "report", "mediaType": "text/markdown" }
+  ]
+}

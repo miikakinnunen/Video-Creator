@@ -8,7 +8,7 @@ The product can now render an approved immutable package and preserve durable te
 - Introduce a versioned quality-assessment contract that evaluates a successful technical render with machine checks for stream properties, duration, resolution/FPS, black or frozen spans, caption safe-area and reading-speed limits, and narration loudness/peak limits.
 - Persist a review report bound to exact render-attempt, output, package, upstream-input, tool-version, warning, attribution, and representative-frame identities so evidence remains auditable across restarts.
 - Define monotonic `technical render`, `review candidate`, and `publish candidate` classifications: technical integrity remains renderer-owned, automated quality gates produce a review candidate, and an explicit human decision over current evidence is required for publication readiness.
-- Add a deterministic 20–30 second Path of Exile representative sample covering kinetic typography, a generated diagram/timeline, and approved frozen media, with a repeatable local command and frontend path for producing and reviewing the sample MP4 and frames.
+- Add a dedicated deterministic 20–30 second Path of Exile representative-sample project covering kinetic typography, a generated diagram/timeline, and approved frozen media, with a repeatable local command and frontend path for producing and reviewing the sample MP4 and frames without replacing the existing full-length Path of Exile project's canonical timeline.
 - Keep optional music/SFX outside the required acceptance path until narration intelligibility and deterministic timing pass; creative package authoring remains owned by the repo-versioned `video-render-package` Codex skill.
 
 ## Capabilities

@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "projectId": "8e3a31e8-3a7d-4ffc-b736-84b1e51b2957",
+  "generator": {
+    "service": "visual-materialization",
+    "version": "1"
+  },
+  "storyboard": {
+    "artifactId": "storyboard",
+    "artifactVersion": 1,
+    "artifactHash": "sha256:a0309b19eaca50dee761770f24f28eaf4305709be162ca4daa64a267c988c139",
+    "approvalId": "representative-sample-storyboard-approval",
+    "approvedAt": "2026-07-18T09:00:00.000Z"
+  },
+  "entries": [
+    {
+      "sceneId": "sample-title",
+      "requirementId": "sample-title-visual",
+      "status": "fulfilled",
+      "fulfillment": {
+        "kind": "composition-generated",
+        "declaration": {
+          "declarationId": "sample-title-declaration",
+          "kind": "typography",
+          "sourceRefs": [],
+          "dataIdentities": [
+            "source:local-shell-9"
+          ],
+          "parameters": {
+            "brief": "Kinetic title and synthetic route geometry",
+            "sceneId": "sample-title"
+          }
+        },
+        "declarationHash": "sha256:fc3ac4098888576092fcea3df598814127e526890276f31efca280e67b22ecd6"
+      },
+      "context": {
+        "attributionRefs": [
+          "source:local-shell-9"
+        ],
+        "rightsWarningRefs": [
+          "review:no-legal-clearance-claim"
+        ],
+        "assumptions": [
+          "Synthetic project-authored treatment; no official game artwork or UI is embedded."
+        ]
+      }
+    },
+    {
+      "sceneId": "sample-timeline",
+      "requirementId": "sample-timeline-visual",
+      "status": "fulfilled",
+      "fulfillment": {
+        "kind": "composition-generated",
+        "declaration": {
+          "declarationId": "sample-timeline-declaration",
+          "kind": "timeline",
+          "sourceRefs": [],
+          "dataIdentities": [
+            "source:local-shell-9"
+          ],
+          "parameters": {
+            "brief": "May 7 to May 29 generated timeline",
+            "sceneId": "sample-timeline"
+          }
+        },
+        "declarationHash": "sha256:b07380f9a1926e3a93c989c2b1c4532f8f3f794a3c21e4e0dd4f738b69024a6d"
+      },
+      "context": {
+        "attributionRefs": [
+          "source:local-shell-9"
+        ],
+        "rightsWarningRefs": [
+          "review:no-legal-clearance-claim"
+        ],
+        "assumptions": [
+          "Synthetic project-authored treatment; no official game artwork or UI is embedded."
+        ]
+      }
+    },
+    {
+      "sceneId": "sample-map",
+      "requirementId": "sample-map-visual",
+      "status": "fulfilled",
+      "fulfillment": {
+        "kind": "registered-asset",
+        "assetId": "asset-sample-map",
+        "contentHash": "sha256:f8e0c37bbfdb82a07ec44e4ce28d6d4b1bd48904b693d3300ac4eb78362193c6"
+      },
+      "context": {
+        "attributionRefs": [
+          "source:local-shell-9"
+        ],
+        "rightsWarningRefs": [
+          "review:no-legal-clearance-claim"
+        ],
+        "assumptions": [
+          "Synthetic project-authored treatment; no official game artwork or UI is embedded."
+        ]
+      }
+    }
+  ],
+  "versionHistory": [
+    {
+      "version": 1,
+      "hash": "sha256:78d9c7c65882c87d3adc9ce28ec566703c2963f2f07616f51b77b12dcd45d8c6",
+      "artifactRef": "artifacts/visual-materialization/active.json",
+      "active": true,
+      "createdAt": "2026-07-18T09:00:00.000Z",
+      "updatedAt": "2026-07-18T09:00:00.000Z"
+    }
+  ],
+  "createdAt": "2026-07-18T09:00:00.000Z",
+  "updatedAt": "2026-07-18T09:00:00.000Z",
+  "version": {
+    "version": 1,
+    "hash": "sha256:78d9c7c65882c87d3adc9ce28ec566703c2963f2f07616f51b77b12dcd45d8c6",
+    "artifactRef": "artifacts/visual-materialization/active.json",
+    "active": true,
+    "createdAt": "2026-07-18T09:00:00.000Z",
+    "updatedAt": "2026-07-18T09:00:00.000Z"
+  }
+}

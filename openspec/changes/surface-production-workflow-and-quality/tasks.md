@@ -123,6 +123,8 @@ Verification:
 - Task 5.4 boundary evidence: the representative sample route is registered but returns explicit `representative-sample-unavailable` until Phase 4 supplies the production sample orchestrator. No parallel demo renderer or false success is exposed.
 - Task 5.6 boundary evidence: deterministic lifecycle coverage now exercises the same public handoff/package/approval/render/quality/evidence/review facade and routes intended for the representative sample. ICL-4 remains Open because the pinned Path of Exile sample contract and real opt-in media path are owned by Section 7.
 - Task 6.5 boundary evidence: the composed frontend smoke exercises ordinary-project production render and quality recovery through the same typed client boundary, while the backend lifecycle gate supplies package/import/approval/render/assessment/evidence/review sequencing. The sample endpoint remains honestly unavailable; ICL-4 stays Open for the pinned profile, root sample command, and opt-in real media proof in Section 7.
+- Task 7.1 boundary evidence: the dedicated `Projects/path-of-exile-2-representative-sample/` profile preserves the full-length project's canonical timeline and pins 24.8 seconds, three required scene roles, review points, exact upstream identities, and one approved project-authored SVG with content hash and attribution. Public RED failed 1 file / 7 tests before the root contract existed; GREEN passed 1 file / 8 tests including the committed project evidence, and the focused quality/build/diff gate passed 30 files / 122 tests. The sample project remains explicitly blocked with `sample-package-inputs-pending`, so ICL-4 stays Open for Task 7.2 production orchestration and Task 7.3 real-media proof.
+- Task 7.2 boundary/runtime-entry evidence: `runRepresentativeSampleCommand` sequences exact returned identities through the existing production facade and owns no domain validation or persistence. Public RED failed 1 file / 2 tests; GREEN passed both success sequencing and pre-mutation prerequisite recovery. `npm run sample:production -- --maximum-polls 1` reached real default startup and returned `production-timeline-missing` at `package-request`; the focused gate passed 31 files / 124 tests with build/diff clean. ICL-4 stays Open because Task 7.3 owns current sample inputs and opt-in real MP4/report/frame execution.
 
 #### ICL-5: Package-specific handoff UI must not silently claim the deferred editorial handoff workflow
 
@@ -152,6 +154,7 @@ Required closure:
 - Preserve legacy package technical rendering while quality assessment blocks with exact regeneration guidance; verify deterministic finalization and unchanged package lifecycle safety.
 Verification:
 - Tasks 1.3–1.4, 5.2, 7.1–7.3, and 7.5 package/producer fixture tests, representative lifecycle, sample package, strict validation, and dependency/public-surface audit.
+- Task 7.1 package-contract evidence: `representative-sample-profile.v1` validates exact package upstream identities, scene/visual roles, review timestamps, frozen member/registry byte identity, explicit approval, and attribution while returning typed duration/role/input/asset drift. The 30-file / 122-test focused gate and build passed. ICL-6 remains In progress for sample package authoring/import and final producer audit in Tasks 7.2–7.5.
 
 <!-- END-INTEGRATION-CLOSURE-LEDGER -->
 
@@ -467,8 +470,63 @@ Verification:
 
 ## 7. Representative Sample, Documentation, and Final Gates
 
-- [ ] 7.1 Define and validate the pinned 20–30 second Path of Exile sample profile/package inputs with 2–3 scenes covering kinetic typography, a generated diagram/timeline, and approved frozen media plus traceable attribution.
-- [ ] 7.2 Add a root scriptable sample command that uses the production request/import/approval/render/assessment boundaries, preserves generated MP4/report/frame artifacts in the project, and reports exact prerequisite or drift recovery.
+- [x] 7.1 Define and validate the pinned 20–30 second Path of Exile sample profile/package inputs with 2–3 scenes covering kinetic typography, a generated diagram/timeline, and approved frozen media plus traceable attribution.
+- [x] 7.2 Add a root scriptable sample command that uses the production request/import/approval/render/assessment boundaries, preserves generated MP4/report/frame artifacts in the project, and reports exact prerequisite or drift recovery.
 - [ ] 7.3 Add mandatory deterministic sample-contract tests and an opt-in real local sample gate proving audio/video/duration integrity, machine quality checks, reviewable representative frames, readable captions, intelligible-review checklist availability, and traceable assets.
+
+<!-- MID-PHASE-HANDOFF:4 -->
+### ↳ Phase 4 Task Handoff — INCOMPLETE
+> User-selected mid-task handoff. Resume Task 7.3; do not treat it or Phase 4 as complete.
+
+**Trigger:** Task 7.3 reached a durable sealed-package checkpoint · recommendation: handoff because the session exceeded 1.1M context and the remaining opt-in render/quality lifecycle plus documentation/final audit is safer in fresh context · user chose: handoff
+**Boundary assessment:** The session loaded the complete change, production workflow/runtime, HyperFrames/media/package producer contracts, local Kokoro/faster-whisper runtime diagnostics, authored composition/media, package validation, and deterministic sample inputs. Remaining work crosses a real default-startup render, durable package import/approval, FFmpeg quality analyzers, representative-frame evidence, human checklist exposure, documentation, and the final multi-suite/ledger audit. Recovery is strong: exact project inputs, local narration bytes, speech timing, composition, previews, sealed manifest, preparer, deterministic contract, commands, identities, and remaining obligations are durable in the worktree. No render or finalizer process remains active.
+**Progress:** 35/38 · Phase 4: 2/5 complete; Task 7.3 in progress
+**Completed section:** None — Section 7 remains active
+**Current task:** 7.3 — deterministic contract complete; opt-in real local production/quality proof pending
+**Last completed task:** 7.2 — root scriptable representative-sample production orchestration
+**Next task:** Resume 7.3 by adding the guarded real-local test and running the exact default-startup workflow against a temporary project copy
+**Test directory:** tests/18_surface-production-workflow-and-quality/
+
+**Focused verification:**
+- `uv run --project runtime/narration npx hyperframes auth status` → local voice provider `Kokoro` ready; MusicGen unavailable but outside the approved no-BGM/no-SFX sample scope
+- `npm run verify:narration-runtime` → usable offline Kokoro 0.5.0/model/voice, faster-whisper, and FFprobe runtime
+- `npx hyperframes lint Projects/path-of-exile-2-representative-sample/render-package` → 0 errors, 0 warnings
+- `npx hyperframes validate Projects/path-of-exile-2-representative-sample/render-package` → 0 errors, 0 warnings
+- `npx hyperframes inspect Projects/path-of-exile-2-representative-sample/render-package` → 0 layout issues across 9 samples
+- `npx hyperframes snapshot Projects/path-of-exile-2-representative-sample/render-package --at 4,12,20` → three visually reviewed scene snapshots plus contact sheet; corrected map iris clipping before final capture
+- `npx tsx scripts/prepare-representative-sample-inputs.ts` → validated and wrote exact editorial, approval, five-segment Kokoro narration, faster-whisper timing, captions, materialization, timeline, registry/profile identities, and project manifest for 24.8 seconds
+- `npx tsx .codex/skills/video-render-package/scripts/finalize-manifest.ts --project Projects/path-of-exile-2-representative-sample --draft .video-render-package-draft.json --output render-package/manifest.json` → created package v1 with 17 members and `sha256:931eef406fd48007eed248e218cf6e0527d0dbe0e46b1e3ccf423276d4459ac7`; immediate repeat returned `idempotent`
+- `npm test -- tests/18_surface-production-workflow-and-quality/representative-sample-contract.test.ts` → 1 file / 1 test passed
+- `git diff --check` → clean
+
+**RED/GREEN evidence since previous handoff:**
+- 7.1: public RED failed before `representative-sample-profile.v1`; GREEN plus project evidence passed 1 file / 8 tests and the 30-file / 122-test focused gate with build/diff clean.
+- 7.2: public RED failed before the sample command; GREEN passed 1 file / 2 tests, real default startup reached typed prerequisite recovery, and the 31-file / 124-test focused gate passed with build/diff clean.
+- 7.3 partial: mandatory package-contract RED began with no manifest; producer validation then rejected empty review-point attribution identities, and the first focused GREEN attempt exposed pinned-upstream drift from a non-contract storyboard field and missing timeline duration. The preparer was corrected, the package finalizer passed and proved idempotent, and the deterministic contract now passes. The opt-in real-local test and runtime proof have not been written or run, so 7.3 remains unchecked.
+
+**Changed public surfaces and carried decisions:**
+- `Projects/path-of-exile-2-representative-sample/`: dedicated 24.8-second production proof; five exact local Kokoro segment WAVs feed canonical timeline sections while the frozen package uses one byte-exact 24.8-second narration track.
+- `Projects/path-of-exile-2-representative-sample/render-package/manifest.json`: sealed `video-render-package.v1` candidate, package v1/hash above, root `render-package/index.html`, exhaustive 17-member inventory, three semantic review points, caption safe-area declaration, generated-visual identities, approved frozen map identity, and explicit attribution/rights warning.
+- `scripts/prepare-representative-sample-inputs.ts`: deterministic upstream constructor and validator; canonical package upstream omits internal approval `stage` and includes production-timeline `durationMs`.
+- `tests/18_surface-production-workflow-and-quality/representative-sample-contract.test.ts`: mandatory byte/hash/role/timing/caption/attribution/report contract for the committed package is GREEN.
+- Local-only media decision: use project Kokoro and faster-whisper; no HeyGen/API key, paid provider, BGM, or SFX is required or authorized for this sample.
+
+**Required artifacts and evidence:**
+- `Projects/path-of-exile-2-representative-sample/{project.json,artifacts/,assets/,render-package/}`: exact committed input/package state; preserve generated WAVs, timing, preview frames, fonts/licenses, frozen SVG, draft, and sealed manifest.
+- `scripts/prepare-representative-sample-inputs.ts` and `scripts/run-representative-sample.ts`: deterministic preparation and public orchestration entrypoints.
+- `src/entrypoint/representative-sample-command.ts`, `src/production-workflow/representative-sample-profile.ts`, and the three `representative-sample-*.test.ts` files: current public command/profile/contract boundaries.
+- `.codex/skills/video-render-package/` and the HyperFrames package report: sealing contract and already-passed creative validation evidence.
+- `planning/integration-ledger.md` plus ICL-1–ICL-6 above: cross-check closure only after real runtime, docs, and final audits.
+
+**Integration ledger state:** Project index: 14 Closed, 1 Deferred, 3 In progress, 2 Open. Change-local: 3 In progress, 3 Open. PIL-14/ICL-6, PIL-17/ICL-1, and PIL-18/ICL-2 remain In progress pending real sample/final audits; PIL-19/ICL-3 remains Open for clean-machine/setup documentation; PIL-20/ICL-4 remains Open until the sample completes real package import, approval, render, automated quality, frame evidence, and review-boundary proof. PIL-6 remains Deferred to `wire-agent-handoff-local-shell`; ICL-5 remains Open for Task 7.5's dependency/public-surface audit.
+**Unresolved obligations:**
+- Add an opt-in test guarded by an explicit environment variable; copy the committed sample project to a temporary workspace and exercise `runRepresentativeSampleCommand` through real default startup without mutating the committed fixture.
+- Prove the preserved MP4 has video/audio streams and approximately 24.8-second duration with FFprobe; prove current automated quality/report and representative-frame evidence, readable caption contract, narration-intelligibility checklist availability, and exact asset attribution/traceability. Diagnose typed recovery rather than bypassing production services if the real run blocks.
+- Only after that proof, update Task 7.3 and relevant PIL/ICL evidence; then complete 7.4 documentation and 7.5 full tests/build/lint/strict OpenSpec/public-dependency/external-config/ledger closure audit.
+- Preserve unrelated user-owned `apply-suggestions.md` changes.
+
+**Resume:** Clear context → `/opsx:apply surface-production-workflow-and-quality`
+<!-- END-MID-PHASE-HANDOFF:4 -->
+
 - [ ] 7.4 Document operator workflow, clean-machine analyzer prerequisites, v1 thresholds, candidate terminology, sample command/frontend path, report interpretation, baseline update procedure, warning/legal boundary, and rollback/history behavior; update Issue 14 status only after verified implementation.
 - [ ] 7.5 Run focused quality/package/renderer/shell suites, the opt-in representative sample where tools are available, the full test/build/lint gates, strict OpenSpec validation, public/dependency-surface audit, external-config audit, and integration-ledger closure review.

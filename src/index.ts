@@ -416,6 +416,21 @@ export type {
 } from "./quality/production-quality-runtime.js";
 export { createProductionWorkflowService } from "./production-workflow/production-workflow-service.js";
 export { createProductionPackageRequestBuilder } from "./production-workflow/production-package-request-builder.js";
+export {
+  representativeSampleIssueCodes,
+  representativeSampleProfileSchemaId,
+  representativeSampleSceneRoles,
+  validateRepresentativeSampleInputs
+} from "./production-workflow/representative-sample-profile.js";
+export type {
+  RepresentativeSampleFrozenAsset,
+  RepresentativeSampleInputValidationResult,
+  RepresentativeSampleIssue,
+  RepresentativeSampleIssueCode,
+  RepresentativeSampleProfile,
+  RepresentativeSampleScene,
+  RepresentativeSampleSceneRole
+} from "./production-workflow/representative-sample-profile.js";
 export type {
   PrepareProductionPackageRequestResult,
   ProductionPackageRequest,
@@ -518,11 +533,16 @@ export type {
 } from "./entrypoint/render-package-command.js";
 export type { WorkspaceCommandResult } from "./entrypoint/workspace-command.js";
 export { runQualityCommand } from "./entrypoint/quality-command.js";
+export { runRepresentativeSampleCommand } from "./entrypoint/representative-sample-command.js";
 export type {
   QualityCommandDependenciesInput,
   QualityCommandInput,
   QualityCommandResult
 } from "./entrypoint/quality-command.js";
+export type {
+  RepresentativeSampleCommandInput,
+  RepresentativeSampleCommandResult
+} from "./entrypoint/representative-sample-command.js";
 export type {
   ActivateRenderPackageInput,
   ActivateRenderPackageResult,

@@ -70,7 +70,7 @@ The system SHALL show the strongest honest candidate classification for each out
 - **THEN** the UI preserves readable evidence, shows typed primary recovery, keeps raw diagnostics expandable, and does not render raw transport JSON
 
 ### Requirement: Representative sample workflow is reachable in the shell
-The system SHALL expose the pinned Path of Exile sample profile and its request-through-review workflow in the local shell while reporting real local tool and input prerequisites.
+The system SHALL expose the pinned dedicated Path of Exile representative-sample project/profile and its request-through-review workflow in the local shell while reporting real local tool and input prerequisites and leaving the separate full-length Path of Exile project unchanged.
 
 #### Scenario: Start representative sample workflow
 - **WHEN** the operator opens the sample project with current inputs and required tools
