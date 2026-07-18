@@ -51,6 +51,9 @@ Verification:
 - Task 5.5 integration evidence: `npm test -- tests/18_surface-production-workflow-and-quality tests/08_local-frontend-backend-shell/server.test.ts tests/17_complete-local-render-runtime/backend-render-runtime.test.ts && npm run build && git diff --check` passed 26 files / 113 tests. Stale package approval and failed import preserve typed domain results and prior package/output/frame/review siblings; thrown private diagnostics are sanitized with accurate temporary-unavailability wording; focused-shell and default-root reachability remain verified.
 - Task 5.6 lifecycle evidence: the same route/runtime gate passed 27 files / 114 tests with a clean build and diff check. A real facade and Fastify route family traverse deterministic injected package request/import/approval, technical-output discovery, assessment, representative-frame read, baseline acceptance, accepted publish promotion, rejected recovery, and ordered review history. Frontend reachability remains Section 6.
 - Task 5.4 corrective contract evidence: frontend preparation exposed that the aggregate accepted complete caller-authored package requests but did not supply the canonical current-project request required by Task 6.2's backend-driven UI. Public RED failed 1 file / 3 tests. The backend now derives the exact registered production-timeline input and canonical manifest/report outputs, exposes available/blocked/unavailable `packageRequest` state independently, and injects the builder in default startup. `npm test -- tests/18_surface-production-workflow-and-quality/production-package-request-builder.test.ts tests/18_surface-production-workflow-and-quality/production-workflow-startup.test.ts tests/18_surface-production-workflow-and-quality/production-workflow-routes.test.ts` passed 3 files / 10 tests and `npm run build` passed. Existing complete-request submission remains backward-compatible; frontend reachability remains Tasks 6.1–6.2.
+- Task 6.1 public RED evidence: `npm test -- tests/18_surface-production-workflow-and-quality/production-workflow-package.frontend.test.tsx` reaches the rendered Render tab and fails 3/3 behavior cases because backend-prepared request/external-authoring, task/import/rerun, preview/warning/attribution, exact approval, pending/conflict, and partial-state controls are absent. `npm run build` and `git diff --check` pass for the test artifact. Task 6.2 owns GREEN implementation, so ICL-1 remains In progress.
+- Task 6.2 runtime evidence: `npm test -- tests/18_surface-production-workflow-and-quality tests/08_local-frontend-backend-shell/app-shell.frontend.test.tsx && npm run build && git diff --check` passed 28 files / 135 tests with a clean TypeScript build and diff check. The Render tab loads the independent production aggregate alongside existing renderer state, submits the backend-prepared request unchanged, exposes external authoring/import/rerun guidance, preserves preview/warnings/attribution across pending and conflict state, and approves only the exact current ready package identity. PIL-17/ICL-1 remains In progress for Task 6.5 smoke and the final public-surface audit.
+- Task 6.5 smoke evidence: `npm test -- tests/18_surface-production-workflow-and-quality tests/08_local-frontend-backend-shell/app-shell.frontend.test.tsx tests/08_local-frontend-backend-shell/server.test.ts tests/17_complete-local-render-runtime/backend-render-runtime.test.ts` passed 32 files / 150 tests, followed by a clean TypeScript build and diff check. The normal-project UI delegates Start render to the production route when the aggregate is present, retains legacy focused-shell behavior otherwise, preserves prior output through typed quality failure, hides private transport fields, and stops polling after terminal state and unmount. The deterministic backend lifecycle supplies the same public-boundary package/approval/render/quality/review sequence reserved for the representative sample. PIL-17/ICL-1 remains In progress only for the final public-surface audit.
 
 #### ICL-2: Quality reports and human decisions must close the honest candidate-classification gap
 
@@ -82,6 +85,9 @@ Verification:
 - Task 5.4 route evidence: the 26-file / 115-test route/client gate and build passed with typed assessment/report/frame/baseline/review resources and exact output/report/frame/baseline identity bodies. Backend route reachability is implemented; honest frontend presentation remains Tasks 6.3–6.5.
 - Task 5.5 integration evidence: the 26-file / 113-test route/runtime gate passed stale identity, failed-import preservation, partial resource, private-diagnostic sanitization, optional-dependency, and default startup cases. PIL-18/ICL-2 remains In progress for end-to-end lifecycle and frontend presentation.
 - Task 5.6 lifecycle evidence: the 27-file / 114-test route/runtime gate proves the public backend advances only from technical render to review candidate after assessment/evidence, and to publish candidate only after accepted baseline-bound review; rejection returns review-candidate recovery and preserves decision history. ICL-2 remains In progress for honest frontend presentation.
+- Task 6.3 public RED evidence: `npm test -- tests/18_surface-production-workflow-and-quality/production-workflow-quality.frontend.test.tsx` reaches the rendered Render tab and fails 3/3 behavior cases because strongest-current classification, assessment progress/failure, report/tool/attribution/frame evidence, stale state, baseline/review controls, warning disposition, and decision history are absent. `npm run build` passes for the test artifact. Task 6.4 owns GREEN implementation, so PIL-18/ICL-2 remains In progress.
+- Task 6.4 runtime evidence: `npm test -- tests/18_surface-production-workflow-and-quality tests/08_local-frontend-backend-shell/app-shell.frontend.test.tsx && npm run build && git diff --check` passed 29 files / 138 tests with a clean TypeScript build and diff check. Render and Outputs preserve technical evidence while presenting strongest-current technical/review/publish and stale labels, assessment progress/failure, measurements/findings/tool/attribution evidence, fetched representative-frame thumbnails, exact baseline identities, complete human checklist/warning disposition, exact publish decisions, and durable prior history. PIL-18/ICL-2 remains In progress for Task 6.5 smoke and phase/final audit.
+- Task 6.5 smoke evidence: the 32-file / 150-test frontend/backend gate and clean build prove production render delegation, terminal polling cleanup, sanitized typed quality failure, and prior technical-output preservation on the composed operator path. Existing replacement-package conflict and complete deterministic backend lifecycle coverage remain in the same gate. PIL-18/ICL-2 remains In progress for the Phase 3 gate and Tasks 7.3–7.5 sample/final proof.
 
 #### ICL-3: Local quality analyzer capabilities must be production-constructed and actionable
 
@@ -101,6 +107,7 @@ Verification:
 - Phase 2 external-configuration resweep: the 212-file / 704-test full gate and build passed with actionable FFmpeg/FFprobe absence/failure behavior and owned temporary cleanup. ICL-3 remains Open because default startup registration and discoverable setup are still Tasks 5.3 and 7.4.
 - Task 5.1 verification stabilization: repeated focused-suite failures exposed process results being published before captured stdout/stderr had both ended under parallel load. The public process boundary now waits for both streams after process close; the 22-file / 94-test suite passed twice consecutively with timeout/cancellation behavior retained. ICL-3 stays Open for startup registration and documentation.
 - Task 5.3 runtime evidence: the production quality runtime is constructed in default startup from existing renderer FFmpeg/FFprobe capability checks, bounded process execution, exact project-local input readers, and owned representative-frame cleanup. Focused shells remain explicitly unavailable. ICL-3 stays Open solely for Task 7.4 discoverable clean-machine setup documentation and the final audit.
+- Phase 3 external-configuration audit: the operator UI adds no env var, credential, provider, port, feature flag, hosted service, or new local binary. It consumes the existing typed production aggregate/client and browser-native image/data APIs; missing production workflow dependencies remain actionable typed unavailable state. Existing FFmpeg/FFprobe setup documentation is still incomplete, so ICL-3 remains Open for Tasks 7.4–7.5.
 
 #### ICL-4: Representative sample must prove the public production workflow
 
@@ -115,6 +122,7 @@ Verification:
 - Tasks 5.6, 6.5, and 7.1–7.5 backend/frontend lifecycle, deterministic sample, opt-in real render/assessment, documentation, and final public-boundary audit.
 - Task 5.4 boundary evidence: the representative sample route is registered but returns explicit `representative-sample-unavailable` until Phase 4 supplies the production sample orchestrator. No parallel demo renderer or false success is exposed.
 - Task 5.6 boundary evidence: deterministic lifecycle coverage now exercises the same public handoff/package/approval/render/quality/evidence/review facade and routes intended for the representative sample. ICL-4 remains Open because the pinned Path of Exile sample contract and real opt-in media path are owned by Section 7.
+- Task 6.5 boundary evidence: the composed frontend smoke exercises ordinary-project production render and quality recovery through the same typed client boundary, while the backend lifecycle gate supplies package/import/approval/render/assessment/evidence/review sequencing. The sample endpoint remains honestly unavailable; ICL-4 stays Open for the pinned profile, root sample command, and opt-in real media proof in Section 7.
 
 #### ICL-5: Package-specific handoff UI must not silently claim the deferred editorial handoff workflow
 
@@ -129,6 +137,9 @@ Verification:
 - Tasks 5.2–5.5, 6.1–6.2, 6.5, and 7.5 task-kind routing, existing editorial-shell regression, honest UI boundary, and dependency/public-surface audit.
 - Task 5.2 boundary evidence: the root-public facade exposes only the `render-package` request contract and delegates to the existing handoff service; it adds no research/script/storyboard agent-launch or editorial-handoff behavior. PIL-6 remains Deferred to `wire-agent-handoff-local-shell`.
 - Task 5.4 corrective contract evidence: backend-owned request preparation is limited to the canonical `render-package` task and returns data for an external `video-render-package` invocation; it neither launches an agent nor prepares the deferred research/script/storyboard handoff. The focused 3-file / 10-test request/startup/route gate and build passed, so PIL-6 remains validly Deferred.
+- Task 6.1 public RED evidence: the frontend specification requires explicit external-authoring wording and asserts that no `Codex is running` claim appears while exercising package request/import/rerun controls. GREEN remains Task 6.2; ICL-5 stays Open until the implemented UI and Task 6.5 smoke prove the boundary.
+- Task 6.2 runtime evidence: the same 28-file / 135-test gate proves the package UI says authoring is external, explicitly states the application does not run Codex, and limits request construction/import/rerun controls to the `render-package` aggregate. Existing focused-shell render behavior remains readable under typed production-workflow absence. ICL-5 stays Open for Task 6.5 and final dependency/public-surface audit.
+- Task 6.5 smoke evidence: the frontend explicitly states that authoring is external and the application does not run or supervise Codex, asserts no `Codex is running` claim, and delegates only production render/quality actions when the production aggregate exists. PIL-6 remains Deferred and ICL-5 stays Open solely for Task 7.5's final dependency/public-surface audit.
 
 #### ICL-6: Producer skill and package lifecycle must expose structured quality-review declarations
 
@@ -415,11 +426,44 @@ Verification:
 
 ## 6. Operator Render and Outputs Workflow
 
-- [ ] 6.1 Add frontend RED tests for package request/external invocation, task status/import, exact rerun recovery, manifest preview, warnings/attribution, and current-package approval with pending, conflict, and partial-state behavior.
-- [ ] 6.2 Implement the Render tab package workflow as guided request → external authoring → import/recover → preview → approve controls driven only by aggregate backend state and exact displayed identities.
-- [ ] 6.3 Add frontend RED tests for technical/review/publish labels, assessment progress/failure, measurements/findings, representative thumbnails, baseline review, human checklist/warning disposition, stale evidence, and prior-history display.
-- [ ] 6.4 Implement Render/Outputs assessment and review surfaces with honest strongest-current classification, current report/tool/attribution evidence, explicit baseline and publish decisions, typed recovery, preserved readable siblings, and expandable raw diagnostics.
-- [ ] 6.5 Add frontend/backend smoke coverage proving the full sample and normal-project action sequence, polling cleanup, replacement-package conflicts, failed quality recovery, prior technical output preservation, no raw transport JSON, and no in-app claim that Codex is running.
+- [x] 6.1 Add frontend RED tests for package request/external invocation, task status/import, exact rerun recovery, manifest preview, warnings/attribution, and current-package approval with pending, conflict, and partial-state behavior.
+- [x] 6.2 Implement the Render tab package workflow as guided request → external authoring → import/recover → preview → approve controls driven only by aggregate backend state and exact displayed identities.
+- [x] 6.3 Add frontend RED tests for technical/review/publish labels, assessment progress/failure, measurements/findings, representative thumbnails, baseline review, human checklist/warning disposition, stale evidence, and prior-history display.
+- [x] 6.4 Implement Render/Outputs assessment and review surfaces with honest strongest-current classification, current report/tool/attribution evidence, explicit baseline and publish decisions, typed recovery, preserved readable siblings, and expandable raw diagnostics.
+- [x] 6.5 Add frontend/backend smoke coverage proving the full sample and normal-project action sequence, polling cleanup, replacement-package conflicts, failed quality recovery, prior technical output preservation, no raw transport JSON, and no in-app claim that Codex is running.
+
+<!-- PHASE-HANDOFF:3 -->
+### ↳ Phase 3 Handoff — Sections 5–6 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 727 tests passing · build clean · branch: surface-production-workflow-and-quality-2
+**Build check:** `npm run build`
+**Test directory:** tests/18_surface-production-workflow-and-quality/
+
+**Decisions carried forward:**
+- `src/production-workflow/production-workflow-service.ts`: every aggregate sibling remains independently `available`, `blocked`, `empty`, or `unavailable`; package, render, assessment, baseline, and review mutations delegate exact caller-visible identities to owning services.
+- `src/frontend/App.tsx`: Render and Outputs load the production aggregate beside legacy render discovery; production Start render uses `startProductionRender`, while focused shells without the aggregate retain `startRender` fallback.
+- `src/frontend/App.tsx`: package authoring is explicitly external, task status is refreshed by exact task ID, React submits the backend-prepared request unchanged, and no UI state claims that Codex runs or is supervised in-app.
+- `src/backend/server.ts`: `/api/projects/:projectId/production-workflow/sample` remains typed `representative-sample-unavailable`; Section 7 must replace this honest placeholder through production orchestration rather than adding a demo path.
+
+**Patterns established:**
+- Keep readable production resources and prior technical/report/frame/review evidence visible when any sibling read or mutation fails; render typed issue messages as primary recovery and keep diagnostics expandable without exposing transport payloads.
+- Bind every package approval, assessment, frame baseline, and publish decision to exact identities already displayed by the aggregate; do not reconstruct package rules or infer candidate status in React.
+- Poll the combined Render/production aggregate only while the render attempt is active, and cancel terminal or unmounted polling.
+
+**Approved contract sketches used by later phases:**
+- `ProductionWorkflowReadModel` and `ProductionWorkflowResource<T>` in `src/production-workflow/production-workflow-service.ts` fix the aggregate siblings and complete resource-state union used by the sample UI.
+- `ShellProductionWorkflowDto` plus exact mutation bodies in `src/shared/shell-contracts.ts`, and the production routes/client methods in `src/backend/server.ts` and `src/frontend/api-client.ts`, are the only public request-through-review path the sample command/frontend may reuse.
+
+**Design divergence (if any):**
+- None in Phase 3. The representative sample profile, command, real-media gate, and sample-specific frontend state remain intentionally unimplemented until Section 7, matching the phase plan and typed unavailable route.
+
+**Next phase covers:** Section 7 — Representative Sample, Documentation, and Final Gates
+**Focused checks for next phase:**
+- `npm test -- tests/18_surface-production-workflow-and-quality tests/16_video-render-package-skill tests/17_complete-local-render-runtime && npm run build && git diff --check` — efficiently verifies the production workflow, producer contract, renderer runtime, quality evidence, and new representative sample behavior.
+**Integration closure status:** Project index: 14 Closed, 1 Deferred, 3 In progress, 2 Open. Change-local: 3 In progress, 3 Open. PIL-14/ICL-6, PIL-17/ICL-1, and PIL-18/ICL-2 remain In progress for sample/final proof; PIL-19/ICL-3 and PIL-20/ICL-4 remain Open for setup documentation and the representative sample; PIL-6 remains validly Deferred to `wire-agent-handoff-local-shell`, with ICL-5 Open for the final dependency/public-surface audit.
+**Resume:** Clear context → `/opsx:apply surface-production-workflow-and-quality`
+<!-- END-PHASE-HANDOFF:3 -->
 
 ## 7. Representative Sample, Documentation, and Final Gates
 

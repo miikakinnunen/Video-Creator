@@ -1,0 +1,159 @@
+// @vitest-environment jsdom
+
+/** Composed frontend smoke for the production workflow and polling lifecycle. */
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { App } from "../../src/frontend/App.js";
+import type { ShellApiClient } from "../../src/frontend/api-client.js";
+import { ShellApiError } from "../../src/frontend/api-client.js";
+import type { ShellRenderStageDataDto } from "../../src/shared/shell-contracts.js";
+
+const projectId = "project-production-smoke";
+const outputHash = `sha256:${"1".repeat(64)}`;
+
+describe("production workflow frontend smoke", () => {
+  it("uses production actions, preserves prior output through failed quality, hides transport JSON, and cleans terminal polling", async () => {
+    let renderRead = 0;
+    const readRenderStage = vi.fn(async () => {
+      renderRead += 1;
+      const active = renderRead === 2;
+      return renderStage(active ? "rendering" : "succeeded");
+    });
+    const startProductionRender = vi.fn(async () => ({ status: "started", attempt: { attemptId: "production-attempt-2" } }));
+    const startRender = vi.fn(async () => { throw new Error("legacy render route must not be used when production workflow is available"); });
+    const startProductionAssessment = vi.fn(async () => {
+      throw new ShellApiError("/production-workflow/quality/assessments", 409, {
+        status: "blocked",
+        issues: [{ code: "unavailable-input", message: "Quality analysis failed; the prior technical render is still available." }],
+        privatePath: "/private/project/quality/assessment.json"
+      });
+    });
+    const client = smokeClient({
+      readRenderStage,
+      readProductionWorkflow: vi.fn(async () => workflow()),
+      startProductionRender,
+      startRender,
+      startProductionAssessment
+    });
+    const view = render(<App apiClient={client} renderPollIntervalMs={5} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Production Smoke" }));
+    expect(await screen.findByText("Technical render")).toBeTruthy();
+    expect(screen.getByText("outputs/prior-success.mp4")).toBeTruthy();
+    expect(screen.getByText(/^External authoring:/)).toBeTruthy();
+    expect(screen.getByText(/does not run codex/i)).toBeTruthy();
+    expect(screen.queryByText(/codex is running/i)).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Start render" }));
+    await waitFor(() => expect(startProductionRender.mock.calls.length + startRender.mock.calls.length).toBe(1));
+    await waitFor(() => expect(startProductionRender).toHaveBeenCalledWith(projectId));
+    expect(startRender).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Assess technical render" }));
+    expect(await screen.findByText("Quality analysis failed; the prior technical render is still available.")).toBeTruthy();
+    expect(screen.getByText("outputs/prior-success.mp4")).toBeTruthy();
+    expect(document.body.textContent).not.toContain("/private/project");
+    expect(document.body.textContent).not.toContain("privatePath");
+
+    await waitFor(() => expect(readRenderStage.mock.calls.length).toBeGreaterThanOrEqual(3));
+    const readsAtTerminal = readRenderStage.mock.calls.length;
+    await new Promise((resolve) => setTimeout(resolve, 25));
+    expect(readRenderStage).toHaveBeenCalledTimes(readsAtTerminal);
+
+    view.unmount();
+    await new Promise((resolve) => setTimeout(resolve, 15));
+    expect(readRenderStage).toHaveBeenCalledTimes(readsAtTerminal);
+  });
+});
+
+function smokeClient(overrides: Partial<ShellApiClient>): ShellApiClient {
+  return {
+    async listProjects() {
+      return {
+        projects: [{
+          projectId,
+          folderName: "production-smoke",
+          title: "Production Smoke",
+          source: { kind: "topic", value: "Path of Exile" },
+          updatedAt: "2026-07-18T08:00:00.000Z",
+          lastValidStage: "render",
+          stages: [{ stageId: "render", status: "ready" }, { stageId: "outputs", status: "ready" }]
+        }],
+        invalidProjects: []
+      };
+    },
+    async openProject() {
+      return {
+        project: {
+          projectId,
+          folderName: "production-smoke",
+          title: "Production Smoke",
+          source: { kind: "topic", value: "Path of Exile" },
+          updatedAt: "2026-07-18T08:00:00.000Z",
+          lastValidStage: "render",
+          stages: [{ stageId: "render", status: "ready" }, { stageId: "outputs", status: "ready" }]
+        },
+        selectedStage: "render" as const,
+        providers: { selections: {}, providers: [] },
+        readiness: []
+      };
+    },
+    ...overrides
+  } as unknown as ShellApiClient;
+}
+
+function renderStage(status: "rendering" | "succeeded"): ShellRenderStageDataDto {
+  return {
+    preflight: {
+      state: "available",
+      data: { status: "ready", blockingIssues: [], warnings: [], tools: [], requiredAssetIds: [], subtitleArtifactRefs: [] }
+    },
+    attempt: {
+      state: "available",
+      data: {
+        status,
+        attempt: { attemptId: "production-attempt-1", status, stage: status === "rendering" ? "rendering" : "promotion" },
+        blockingIssues: [],
+        warnings: [],
+        outputs: []
+      }
+    },
+    logs: { state: "available", data: { status: "available", entries: [] } },
+    outputs: { state: "available", data: { status: "available", outputs: [technicalOutput()] } }
+  };
+}
+
+function workflow() {
+  return {
+    projectId,
+    packageRequest: { state: "blocked", issues: [{ code: "already-imported", message: "A current package is already imported." }] },
+    packageHandoff: { state: "empty", message: "No package task selected." },
+    packagePreview: { state: "empty", message: "Package preview remains readable from the active package route." },
+    packageReadiness: { state: "blocked", issues: [] },
+    packageApproval: { state: "empty", message: "No package approval fixture." },
+    technicalRender: { state: "available", value: { status: "available", outputs: [technicalOutput()] } },
+    qualityReport: { state: "empty", message: "No quality report exists for this technical output." },
+    frames: { state: "empty", message: "No representative frames exist for this technical output." },
+    review: {
+      state: "available",
+      value: {
+        classification: { status: "current", candidateClassification: "technical-render", outputHash },
+        decisions: []
+      }
+    }
+  } as never;
+}
+
+function technicalOutput() {
+  return {
+    artifactId: "render-prior-success",
+    artifactRef: "outputs/prior-success.mp4",
+    outputHash,
+    attemptId: "production-attempt-1",
+    renderedAt: "2026-07-18T08:01:00.000Z",
+    sourceStoryboardVersion: 3,
+    sourceStoryboardHash: `sha256:${"2".repeat(64)}`,
+    subtitleArtifactRefs: []
+  };
+}

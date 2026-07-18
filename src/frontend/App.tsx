@@ -23,6 +23,7 @@ import {
   type ShellEditableFieldDto,
   type ShellInvalidProjectDto,
   type ShellProjectSummaryDto,
+  type ShellProductionWorkflowDto,
   type ShellRecoveryChoiceKind,
   type ShellRecoveryDto,
   type ReviewableArtifactStageId,
@@ -107,7 +108,7 @@ export function App({ apiClient, renderPollIntervalMs = 1_000 }: AppProps): Reac
 
     let active = true;
     const timer = setTimeout(() => {
-      void apiClient.readRenderStage(selectedProjectId)
+      void loadStageData(apiClient, selectedProjectId, "render")
         .then((stageData) => {
           if (active) {
             dispatch({ type: "stage-load-success", stageData });
@@ -416,7 +417,7 @@ function StageContent(props: StageContentProps): ReactElement {
   }
 
   if (props.stageId === "outputs") {
-    return <OutputsTab stageData={props.stageData} />;
+    return <OutputsTab {...props} />;
   }
 
   if (isPlaceholderStageId(props.stageId)) {
@@ -1467,6 +1468,24 @@ function RenderTab({
 
   return (
     <section aria-label="Render controls">
+      <ProductionPackageWorkflow
+        apiClient={apiClient}
+        projectId={projectId}
+        stageData={stageData}
+        disabled={actionDisabled}
+        onActionStart={onActionStart}
+        onActionComplete={onActionComplete}
+        onActionError={onActionError}
+      />
+      <ProductionQualityWorkflow
+        apiClient={apiClient}
+        projectId={projectId}
+        stageData={stageData}
+        disabled={actionDisabled}
+        onActionStart={onActionStart}
+        onActionComplete={onActionComplete}
+        onActionError={onActionError}
+      />
       {data.preflight.status === "unavailable" ? <p>{data.preflight.message}</p> : <p>{data.preflight.status}</p>}
       {blockingIssues.map((issue) => (
         <p key={`blocking-${issue.code}-${issue.message}`}>{issue.message}</p>
@@ -1509,12 +1528,644 @@ function RenderTab({
   async function runRenderAction(): Promise<void> {
     onActionStart();
     try {
-      await apiClient.startRender(projectId);
+      if (readProductionWorkflowStageData(stageData) === undefined) {
+        await apiClient.startRender(projectId);
+      } else {
+        await apiClient.startProductionRender(projectId);
+      }
       onActionComplete();
     } catch (error) {
       handleStageActionError(error, onActionError, onRecovery);
     }
   }
+}
+
+interface ProductionPackageWorkflowProps {
+  readonly apiClient: ShellApiClient;
+  readonly projectId: string;
+  readonly stageData: unknown;
+  readonly disabled: boolean;
+  readonly onActionStart: () => void;
+  readonly onActionComplete: () => void;
+  readonly onActionError: (message: string) => void;
+}
+
+type PackageOperation = "request" | "status" | "instructions" | "import" | "approve";
+
+/**
+ * Renders the package handoff as an external-authoring workflow.
+ * The backend owns request construction and package validity; this component
+ * only submits exact identities already present in the aggregate read model.
+ */
+function ProductionPackageWorkflow({
+  apiClient,
+  projectId,
+  stageData,
+  disabled,
+  onActionStart,
+  onActionComplete,
+  onActionError
+}: ProductionPackageWorkflowProps): ReactElement {
+  const workflow = readProductionWorkflowStageData(stageData);
+  const preparedRequest = workflow?.packageRequest.state === "available" ? workflow.packageRequest.value : undefined;
+  const handoff = workflow?.packageHandoff.state === "available" && isRecord(workflow.packageHandoff.value)
+    ? workflow.packageHandoff.value
+    : undefined;
+  const preview = workflow?.packagePreview.state === "available" && isRecord(workflow.packagePreview.value)
+    ? workflow.packagePreview.value
+    : undefined;
+  const readiness = workflow?.packageReadiness.state === "available" && isRecord(workflow.packageReadiness.value)
+    ? workflow.packageReadiness.value
+    : undefined;
+  const [taskId, setTaskId] = useState<string | undefined>();
+  const [taskStatus, setTaskStatus] = useState<string | undefined>();
+  const [instruction, setInstruction] = useState<string | undefined>();
+  const [operation, setOperation] = useState<PackageOperation | undefined>();
+  const [issues, setIssues] = useState<readonly ValidationIssueView[]>([]);
+  const displayedTaskId = taskId ?? readString(handoff, "taskId");
+  const displayedTaskStatus = taskStatus ?? readString(handoff, "status");
+  const identity = readPackageIdentity(readiness) ?? readPackageIdentity(preview);
+  const manifest = readRecord(preview, "manifest") ?? readRecord(readiness, "manifest");
+  const packageId = readString(manifest, "packageId") ?? identity?.packageId;
+  const warningMessages = readPackageWarningMessages(preview, readiness, manifest);
+  const attributionIds = readPackageAttributionIds(manifest);
+  const controlsDisabled = disabled || operation !== undefined;
+
+  useEffect(() => {
+    const aggregateTaskId = readString(handoff, "taskId");
+    const aggregateStatus = readString(handoff, "status");
+    if (aggregateTaskId !== undefined) setTaskId(aggregateTaskId);
+    if (aggregateStatus !== undefined) setTaskStatus(aggregateStatus);
+  }, [handoff]);
+
+  if (workflow === undefined) {
+    return <section aria-label="Render package workflow"><p>Production package workflow is unavailable.</p></section>;
+  }
+
+  return (
+    <section aria-label="Render package workflow">
+      <h2>Render package</h2>
+      <p>External authoring: use Codex with the video-render-package skill.</p>
+      <p>The application does not run Codex or supervise the external authoring task.</p>
+      {preparedRequest === undefined ? null : (
+        <section aria-label="Prepared render package request">
+          <h3>Backend-prepared request</h3>
+          {preparedRequest.expectedInputs.map((input) => <p key={input.inputId}>{input.path}</p>)}
+          {preparedRequest.expectedOutputs.map((output) => <p key={output.outputId}>{output.path}</p>)}
+        </section>
+      )}
+      {displayedTaskId === undefined ? null : <p>{displayedTaskId}</p>}
+      {displayedTaskStatus === undefined ? null : <p>{displayedTaskStatus}</p>}
+      {instruction === undefined ? null : <p>{instruction}</p>}
+      {operation === undefined ? null : <p role="status">{formatPackageOperation(operation)}</p>}
+      {productionResourceMessages(workflow).map((message) => <p key={message}>{message}</p>)}
+      {issues.map((issue) => <p key={`${issue.code}-${issue.message}`}>{issue.message}</p>)}
+      <button
+        type="button"
+        disabled={controlsDisabled || preparedRequest === undefined}
+        onClick={() => void createRequest()}
+      >
+        Request render package
+      </button>
+      <button
+        type="button"
+        disabled={controlsDisabled || displayedTaskId === undefined}
+        onClick={() => void refreshTaskStatus()}
+      >
+        Refresh package task status
+      </button>
+      <button
+        type="button"
+        disabled={controlsDisabled || displayedTaskId === undefined}
+        onClick={() => void loadInstructions("instructions")}
+      >
+        Get external authoring instructions
+      </button>
+      <button
+        type="button"
+        disabled={controlsDisabled || displayedTaskId === undefined || preparedRequest === undefined}
+        onClick={() => void importPackage()}
+      >
+        Import render package
+      </button>
+      <button
+        type="button"
+        disabled={controlsDisabled || displayedTaskId === undefined}
+        onClick={() => void loadInstructions("instructions")}
+      >
+        Rerun external authoring
+      </button>
+      {packageId === undefined ? null : <p>{packageId}</p>}
+      {warningMessages.map((message) => <p key={message}>{message}</p>)}
+      {attributionIds.map((attributionId) => <p key={attributionId}>{attributionId}</p>)}
+      <button
+        type="button"
+        disabled={controlsDisabled || identity === undefined || readiness?.status !== "ready"}
+        onClick={() => void approvePackage()}
+      >
+        Approve current render package
+      </button>
+    </section>
+  );
+
+  async function createRequest(): Promise<void> {
+    if (preparedRequest === undefined) return;
+    await runPackageOperation("request", async () => {
+      const result = await apiClient.createProductionPackageRequest(projectId, { request: preparedRequest });
+      const resultRecord = isRecord(result) ? result : undefined;
+      const createdTaskId = readString(readRecord(resultRecord, "taskStatus"), "taskId")
+        ?? readString(readRecord(resultRecord, "request"), "taskId");
+      if (createdTaskId !== undefined) setTaskId(createdTaskId);
+      setTaskStatus(readString(readRecord(resultRecord, "taskStatus"), "status"));
+    });
+  }
+
+  async function loadInstructions(kind: PackageOperation): Promise<void> {
+    if (displayedTaskId === undefined) return;
+    await runPackageOperation(kind, async () => {
+      const result = await apiClient.generateProductionPackageRerun(projectId, displayedTaskId);
+      const resultRecord = isRecord(result) ? result : undefined;
+      const instructionRecord = readRecord(resultRecord, "instruction") ?? resultRecord;
+      setInstruction(readString(instructionRecord, "instructionText"));
+    }, false);
+  }
+
+  async function refreshTaskStatus(): Promise<void> {
+    if (displayedTaskId === undefined) return;
+    await runPackageOperation("status", async () => {
+      const result = await apiClient.readProductionPackageTask(projectId, displayedTaskId);
+      const resultRecord = isRecord(result) ? result : undefined;
+      const resultStatus = readRecord(resultRecord, "taskStatus") ?? resultRecord;
+      setTaskStatus(readString(resultStatus, "status"));
+    }, false);
+  }
+
+  async function importPackage(): Promise<void> {
+    if (displayedTaskId === undefined || preparedRequest === undefined) return;
+    await runPackageOperation("import", () => apiClient.importProductionPackage(projectId, {
+      taskId: displayedTaskId,
+      outputRefs: preparedRequest.expectedOutputs.map((output) => output.path)
+    }));
+  }
+
+  async function approvePackage(): Promise<void> {
+    if (identity === undefined) return;
+    await runPackageOperation("approve", () => apiClient.approveProductionPackage(projectId, {
+      packageVersion: identity.packageVersion,
+      packageHash: identity.packageHash,
+      approver: "local-operator"
+    }));
+  }
+
+  async function runPackageOperation(
+    nextOperation: PackageOperation,
+    action: () => Promise<unknown>,
+    refresh = true
+  ): Promise<void> {
+    setOperation(nextOperation);
+    setIssues([]);
+    onActionStart();
+    try {
+      await action();
+      setOperation(undefined);
+      if (refresh) onActionComplete();
+      else onActionCompleteWithoutRefresh();
+    } catch (error) {
+      const actionIssues = readPackageActionIssues(error);
+      setIssues(actionIssues);
+      setOperation(undefined);
+      if (actionIssues.length === 0) onActionError(safeShellErrorMessage(error));
+      else onActionCompleteWithoutRefresh();
+    }
+  }
+
+  function onActionCompleteWithoutRefresh(): void {
+    // The shared callback refreshes the stage. A local-only action can safely
+    // use the same completion path; component state remains mounted.
+    onActionComplete();
+  }
+}
+
+interface PackageIdentityView {
+  readonly packageId?: string;
+  readonly packageVersion: number;
+  readonly packageHash: string;
+}
+
+function readProductionWorkflowStageData(value: unknown): ShellProductionWorkflowDto | undefined {
+  if (!isRecord(value) || !isRecord(value.productionWorkflow) || typeof value.productionWorkflow.projectId !== "string") {
+    return undefined;
+  }
+  return value.productionWorkflow as unknown as ShellProductionWorkflowDto;
+}
+
+function readPackageIdentity(value: Record<string, unknown> | undefined): PackageIdentityView | undefined {
+  const identity = readRecord(value, "identity");
+  if (identity === undefined || typeof identity.packageVersion !== "number" || typeof identity.packageHash !== "string") return undefined;
+  return {
+    packageVersion: identity.packageVersion,
+    packageHash: identity.packageHash,
+    ...(typeof identity.packageId === "string" ? { packageId: identity.packageId } : {})
+  };
+}
+
+function readPackageWarningMessages(...values: readonly (Record<string, unknown> | undefined)[]): readonly string[] {
+  const messages = new Set<string>();
+  for (const value of values) {
+    if (!Array.isArray(value?.warnings)) continue;
+    for (const warning of value.warnings) {
+      if (isRecord(warning) && typeof warning.message === "string") messages.add(warning.message);
+    }
+  }
+  return [...messages];
+}
+
+function readPackageAttributionIds(manifest: Record<string, unknown> | undefined): readonly string[] {
+  const qualityReview = readRecord(manifest, "qualityReview");
+  if (!Array.isArray(qualityReview?.attributions)) return [];
+  return qualityReview.attributions.flatMap((attribution) =>
+    isRecord(attribution) && typeof attribution.attributionId === "string" ? [attribution.attributionId] : []);
+}
+
+function productionResourceMessages(workflow: ShellProductionWorkflowDto): readonly string[] {
+  const messages = new Set<string>();
+  for (const resource of [workflow.packageRequest, workflow.packageHandoff, workflow.packagePreview, workflow.packageReadiness, workflow.packageApproval]) {
+    if (resource.state === "empty" || resource.state === "unavailable") messages.add(resource.message);
+    if (resource.state === "blocked") resource.issues.forEach((issue) => messages.add(issue.message));
+  }
+  return [...messages];
+}
+
+function readPackageActionIssues(error: unknown): readonly ValidationIssueView[] {
+  const payload = error instanceof ShellApiError ? error.payload : error;
+  return readValidationIssues(payload);
+}
+
+function readRecord(value: Record<string, unknown> | undefined, key: string): Record<string, unknown> | undefined {
+  const candidate = value?.[key];
+  return isRecord(candidate) ? candidate : undefined;
+}
+
+function readString(value: Record<string, unknown> | undefined, key: string): string | undefined {
+  const candidate = value?.[key];
+  return typeof candidate === "string" ? candidate : undefined;
+}
+
+function formatPackageOperation(operation: PackageOperation): string {
+  if (operation === "request") return "Requesting render package";
+  if (operation === "status") return "Refreshing package task status";
+  if (operation === "instructions") return "Preparing external authoring instructions";
+  if (operation === "import") return "Importing render package";
+  return "Approving current render package";
+}
+
+interface ProductionQualityWorkflowProps {
+  readonly apiClient: ShellApiClient;
+  readonly projectId: string;
+  readonly stageData: unknown;
+  readonly disabled: boolean;
+  readonly onActionStart: () => void;
+  readonly onActionComplete: () => void;
+  readonly onActionError: (message: string) => void;
+}
+
+const qualityChecklistLabels = {
+  narrationIntelligible: "Narration intelligible",
+  captionsReadable: "Captions readable",
+  visualIntentionSatisfied: "Visual intention satisfied",
+  representativeFramesReviewed: "Representative frames reviewed",
+  attributionReviewed: "Attribution reviewed"
+} as const;
+
+type QualityChecklistKey = keyof typeof qualityChecklistLabels;
+type QualityDecisionKind = "accepted" | "rejected" | "request-changes";
+
+function ProductionQualityWorkflow({
+  apiClient,
+  projectId,
+  stageData,
+  disabled,
+  onActionStart,
+  onActionComplete,
+  onActionError
+}: ProductionQualityWorkflowProps): ReactElement {
+  const workflow = readProductionWorkflowStageData(stageData);
+  const output = readCurrentTechnicalOutput(workflow);
+  const report = readQualityReport(workflow);
+  const frames = readQualityFrames(workflow, report);
+  const reviewValue = readQualityReviewValue(workflow);
+  const classification = readRecord(reviewValue, "classification");
+  const decisions = Array.isArray(reviewValue?.decisions) ? reviewValue.decisions.filter(isRecord) : [];
+  const [assessmentPending, setAssessmentPending] = useState(false);
+  const [assessmentIssues, setAssessmentIssues] = useState<readonly ValidationIssueView[]>([]);
+  const [frameSources, setFrameSources] = useState<Readonly<Record<string, string>>>({});
+  const [baselineId, setBaselineId] = useState<string | undefined>(() => readString(classification, "baselineId"));
+  const [checklist, setChecklist] = useState<Record<QualityChecklistKey, boolean>>({
+    narrationIntelligible: false,
+    captionsReadable: false,
+    visualIntentionSatisfied: false,
+    representativeFramesReviewed: false,
+    attributionReviewed: false
+  });
+  const [warningDispositions, setWarningDispositions] = useState<Readonly<Record<string, string>>>({});
+  const [decisionResult, setDecisionResult] = useState<Record<string, unknown> | undefined>();
+  const [mutationPending, setMutationPending] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    if (report === undefined) return () => { active = false; };
+    for (const frame of frames) {
+      const frameId = readString(frame, "frameId");
+      const assessmentId = readString(report, "assessmentId");
+      if (frameId === undefined || assessmentId === undefined || frameSources[frameId] !== undefined) continue;
+      void apiClient.readProductionFrame(projectId, assessmentId, frameId).then((result) => {
+        const source = frameDataUrl(result);
+        if (active && source !== undefined) setFrameSources((current) => ({ ...current, [frameId]: source }));
+      }).catch(() => undefined);
+    }
+    return () => { active = false; };
+  }, [apiClient, frameSources, frames, projectId, report]);
+
+  if (workflow === undefined || output === undefined) {
+    return <section aria-label="Production quality workflow"><p>No exact technical output is available for quality assessment.</p></section>;
+  }
+
+  const outputHash = readString(output, "outputHash");
+  const reportId = readString(report, "reportId");
+  const reportHash = readString(report, "reportHash");
+  const classificationLabel = formatQualityClassification(workflow, classification, decisionResult);
+  const warningFindings = readReportArray(report, "findings").filter((finding) => readString(finding, "severity") === "warning");
+  const displayedDecisions = deduplicateQualityDecisions([
+    ...decisions,
+    ...(decisionResult === undefined ? [] : [readRecord(decisionResult, "decision") ?? decisionResult])
+  ]);
+  const exactEvidenceAvailable = outputHash !== undefined && reportId !== undefined && reportHash !== undefined && frames.length > 0;
+
+  return (
+    <section aria-label="Production quality workflow">
+      <h2>Quality and publish review</h2>
+      <p>{classificationLabel}</p>
+      {qualityResourceMessages(workflow).map((message) => <p key={message}>{message}</p>)}
+      {assessmentPending ? <p role="status">Quality assessment queued</p> : null}
+      {assessmentIssues.map((issue) => <p key={`${issue.code}-${issue.message}`}>{issue.message}</p>)}
+      <button
+        type="button"
+        disabled={disabled || assessmentPending || outputHash === undefined}
+        onClick={() => void startAssessment()}
+      >
+        Assess technical render
+      </button>
+      {report === undefined ? null : (
+        <section aria-label="Current quality report">
+          <h3>Current quality report</h3>
+          {readReportArray(report, "measurements").map((measurement) => {
+            const checkId = readString(measurement, "checkId") ?? "unknown-check";
+            const tool = readRecord(measurement, "tool");
+            return (
+              <article key={checkId} aria-label={`${checkId} measurement`}>
+                <p>{checkId}</p>
+                {tool === undefined ? null : <p>{`${readString(tool, "name") ?? "unknown-tool"} ${readString(tool, "version") ?? "unknown-version"}`}</p>}
+              </article>
+            );
+          })}
+          {readReportArray(report, "findings").map((finding) => {
+            const findingId = readString(finding, "findingId") ?? "unknown-finding";
+            return <p key={findingId}>{readString(finding, "message") ?? findingId}</p>;
+          })}
+          {readReportArray(report, "attribution").map((attribution) => {
+            const attributionId = readString(attribution, "attributionId") ?? "unknown-attribution";
+            return <p key={attributionId}>{readString(attribution, "sourceLabel") ?? attributionId}</p>;
+          })}
+          <details aria-label="Quality raw diagnostics">
+            <summary>Raw quality diagnostics</summary>
+            {readReportArray(report, "measurements").map((measurement) => (
+              <pre key={`raw-${readString(measurement, "checkId")}`}>{JSON.stringify(measurement.value)}</pre>
+            ))}
+          </details>
+        </section>
+      )}
+      {frames.length === 0 ? null : (
+        <section aria-label="Representative frames">
+          <h3>Representative frames</h3>
+          {frames.map((frame) => {
+            const frameId = readString(frame, "frameId") ?? "unknown-frame";
+            return (
+              <article key={frameId}>
+                <img src={frameSources[frameId] ?? transparentPngDataUrl} alt={`${frameId} representative frame`} />
+                <p>{readString(frame, "role") ?? frameId}</p>
+              </article>
+            );
+          })}
+          <button
+            type="button"
+            disabled={disabled || mutationPending || !exactEvidenceAvailable}
+            onClick={() => void acceptBaseline()}
+          >
+            Accept representative frame baseline
+          </button>
+        </section>
+      )}
+      <fieldset disabled={disabled || mutationPending || report === undefined}>
+        <legend>Human publish checklist</legend>
+        {(Object.keys(qualityChecklistLabels) as QualityChecklistKey[]).map((key) => (
+          <label key={key}>
+            <input
+              type="checkbox"
+              checked={checklist[key]}
+              onChange={(event) => {
+                const checked = event.currentTarget.checked;
+                setChecklist((current) => ({ ...current, [key]: checked }));
+              }}
+            />
+            {qualityChecklistLabels[key]}
+          </label>
+        ))}
+        {warningFindings.map((finding) => {
+          const findingId = readString(finding, "findingId") ?? "unknown-warning";
+          return (
+            <label key={findingId}>
+              Warning disposition for {findingId}
+              <input
+                aria-label={`Warning disposition for ${findingId}`}
+                value={warningDispositions[findingId] ?? ""}
+                onChange={(event) => {
+                  const disposition = event.currentTarget.value;
+                  setWarningDispositions((current) => ({ ...current, [findingId]: disposition }));
+                }}
+              />
+            </label>
+          );
+        })}
+      </fieldset>
+      <button type="button" disabled={!canSubmitReview()} onClick={() => void submitDecision("accepted")}>Accept publish candidate</button>
+      <button type="button" disabled={!canSubmitReview()} onClick={() => void submitDecision("rejected")}>Reject publish candidate</button>
+      <button type="button" disabled={!canSubmitReview()} onClick={() => void submitDecision("request-changes")}>Request publish changes</button>
+      {displayedDecisions.length === 0 ? null : (
+        <section aria-label="Publish review history">
+          <h3>Publish review history</h3>
+          {displayedDecisions.map((decision, index) => (
+            <article key={readString(decision, "decisionId") ?? `decision-${index}`}>
+              <p>{readString(decision, "decisionId") ?? `decision-${index}`}</p>
+              <p>{readString(decision, "decision") ?? "unknown"}</p>
+            </article>
+          ))}
+        </section>
+      )}
+    </section>
+  );
+
+  async function startAssessment(): Promise<void> {
+    if (outputHash === undefined) return;
+    setAssessmentPending(true);
+    setAssessmentIssues([]);
+    onActionStart();
+    try {
+      const result = await apiClient.startProductionAssessment(projectId, { outputHash });
+      const assessment = readRecord(isRecord(result) ? result : undefined, "assessment");
+      setAssessmentIssues(readValidationIssues(assessment));
+      setAssessmentPending(false);
+      onActionComplete();
+    } catch (error) {
+      setAssessmentPending(false);
+      const actionIssues = readPackageActionIssues(error);
+      setAssessmentIssues(actionIssues);
+      if (actionIssues.length === 0) onActionError(safeShellErrorMessage(error));
+      else onActionComplete();
+    }
+  }
+
+  async function acceptBaseline(): Promise<void> {
+    if (outputHash === undefined || reportId === undefined || reportHash === undefined) return;
+    setMutationPending(true);
+    onActionStart();
+    try {
+      const result = await apiClient.acceptProductionBaseline(projectId, {
+        outputHash,
+        reportId,
+        reportHash,
+        frames: frames.flatMap((frame) => {
+          const frameId = readString(frame, "frameId");
+          const contentHash = readString(frame, "contentHash");
+          return frameId === undefined || contentHash === undefined ? [] : [{ frameId, contentHash }];
+        }),
+        acceptedBy: "local-operator",
+        notes: "Representative frames reviewed in the local shell."
+      });
+      const baseline = readRecord(isRecord(result) ? result : undefined, "baseline");
+      setBaselineId(readString(baseline, "baselineId"));
+      setMutationPending(false);
+      onActionComplete();
+    } catch (error) {
+      setMutationPending(false);
+      onActionError(safeShellErrorMessage(error));
+    }
+  }
+
+  async function submitDecision(decision: QualityDecisionKind): Promise<void> {
+    if (outputHash === undefined || reportId === undefined || reportHash === undefined || baselineId === undefined) return;
+    setMutationPending(true);
+    onActionStart();
+    try {
+      const result = await apiClient.submitProductionReview(projectId, {
+        outputHash,
+        reportId,
+        reportHash,
+        baselineId,
+        decision,
+        reviewer: "local-operator",
+        checklist,
+        warningDispositions: warningFindings.map((finding) => ({
+          findingId: readString(finding, "findingId") ?? "unknown-warning",
+          disposition: warningDispositions[readString(finding, "findingId") ?? ""] ?? ""
+        })),
+        notes: decision === "accepted" ? "Accepted in the local shell." : "Reviewed in the local shell."
+      });
+      setDecisionResult(isRecord(result) ? result : undefined);
+      setMutationPending(false);
+      onActionComplete();
+    } catch (error) {
+      setMutationPending(false);
+      onActionError(safeShellErrorMessage(error));
+    }
+  }
+
+  function canSubmitReview(): boolean {
+    return !disabled && !mutationPending && baselineId !== undefined &&
+      Object.values(checklist).every(Boolean) &&
+      warningFindings.every((finding) => {
+        const findingId = readString(finding, "findingId");
+        return findingId !== undefined && (warningDispositions[findingId]?.trim().length ?? 0) > 0;
+      });
+  }
+}
+
+const transparentPngDataUrl = "data:image/png;base64,iVBORw0KGgo=";
+
+function readCurrentTechnicalOutput(workflow: ShellProductionWorkflowDto | undefined): Record<string, unknown> | undefined {
+  if (workflow?.technicalRender.state !== "available" || !isRecord(workflow.technicalRender.value)) return undefined;
+  const outputs = workflow.technicalRender.value.outputs;
+  return Array.isArray(outputs) ? outputs.find((candidate) => isRecord(candidate) && typeof candidate.outputHash === "string") as Record<string, unknown> | undefined : undefined;
+}
+
+function readQualityReport(workflow: ShellProductionWorkflowDto | undefined): Record<string, unknown> | undefined {
+  if (workflow?.qualityReport.state === "available" && isRecord(workflow.qualityReport.value)) return workflow.qualityReport.value;
+  if (workflow?.qualityReport.state === "blocked" && isRecord(workflow.qualityReport.value)) return workflow.qualityReport.value;
+  return undefined;
+}
+
+function readQualityFrames(workflow: ShellProductionWorkflowDto | undefined, report: Record<string, unknown> | undefined): readonly Record<string, unknown>[] {
+  if (workflow?.frames.state === "available" && Array.isArray(workflow.frames.value)) return workflow.frames.value.filter(isRecord);
+  if (workflow?.frames.state === "blocked" && Array.isArray(workflow.frames.value)) return workflow.frames.value.filter(isRecord);
+  return readReportArray(report, "representativeFrames");
+}
+
+function readQualityReviewValue(workflow: ShellProductionWorkflowDto | undefined): Record<string, unknown> | undefined {
+  if (workflow?.review.state === "available" && isRecord(workflow.review.value)) return workflow.review.value;
+  if (workflow?.review.state === "blocked" && isRecord(workflow.review.value)) return workflow.review.value;
+  return undefined;
+}
+
+function readReportArray(value: Record<string, unknown> | undefined, key: string): readonly Record<string, unknown>[] {
+  return Array.isArray(value?.[key]) ? (value[key] as unknown[]).filter(isRecord) : [];
+}
+
+function qualityResourceMessages(workflow: ShellProductionWorkflowDto): readonly string[] {
+  const messages = new Set<string>();
+  for (const resource of [workflow.qualityReport, workflow.frames, workflow.review]) {
+    if (resource.state === "empty" || resource.state === "unavailable") messages.add(resource.message);
+    if (resource.state === "blocked") resource.issues.forEach((issue) => messages.add(issue.message));
+  }
+  return [...messages];
+}
+
+function formatQualityClassification(
+  workflow: ShellProductionWorkflowDto,
+  classification: Record<string, unknown> | undefined,
+  decisionResult: Record<string, unknown> | undefined
+): string {
+  if (readString(decisionResult, "candidateClassification") === "publish-candidate") return "Publish candidate";
+  if (workflow.qualityReport.state === "blocked" || readString(classification, "status") === "stale") return "Stale assessment";
+  const candidate = readString(classification, "candidateClassification");
+  if (candidate === "publish-candidate") return "Publish candidate";
+  if (candidate === "review-candidate") return "Review candidate";
+  return "Technical render";
+}
+
+function frameDataUrl(value: unknown): string | undefined {
+  const result = isRecord(value) ? value : undefined;
+  const evidence = readRecord(result, "value") ?? result;
+  const bytes = evidence?.pngBytes;
+  let values: number[];
+  if (Array.isArray(bytes)) values = bytes.filter((byte): byte is number => typeof byte === "number");
+  else if (isRecord(bytes)) values = Object.keys(bytes).sort((a, b) => Number(a) - Number(b)).flatMap((key) => typeof bytes[key] === "number" ? [bytes[key] as number] : []);
+  else return undefined;
+  return `data:image/png;base64,${btoa(String.fromCharCode(...values))}`;
+}
+
+function deduplicateQualityDecisions(decisions: readonly Record<string, unknown>[]): readonly Record<string, unknown>[] {
+  const unique = new Map<string, Record<string, unknown>>();
+  decisions.forEach((decision, index) => unique.set(readString(decision, "decisionId") ?? `decision-${index}`, decision));
+  return [...unique.values()];
 }
 
 interface RenderStageDataView {
@@ -1643,15 +2294,28 @@ function isRenderLogView(value: unknown): value is { readonly timestamp: string;
   return isRecord(value) && typeof value.timestamp === "string" && typeof value.stage === "string" && typeof value.message === "string";
 }
 
-interface OutputsTabProps {
-  readonly stageData: unknown;
-}
-
-function OutputsTab({ stageData }: OutputsTabProps): ReactElement {
+function OutputsTab({
+  apiClient,
+  projectId,
+  stageData,
+  actionDisabled,
+  onActionStart,
+  onActionComplete,
+  onActionError
+}: StageContentProps): ReactElement {
   const discovery = readOutputsStageData(stageData);
   if (discovery.status === "unavailable") {
     return (
       <section aria-label="Render outputs">
+        <ProductionQualityWorkflow
+          apiClient={apiClient}
+          projectId={projectId}
+          stageData={stageData}
+          disabled={actionDisabled}
+          onActionStart={onActionStart}
+          onActionComplete={onActionComplete}
+          onActionError={onActionError}
+        />
         <p>{discovery.message}</p>
       </section>
     );
@@ -1659,6 +2323,15 @@ function OutputsTab({ stageData }: OutputsTabProps): ReactElement {
 
   return (
     <section aria-label="Render outputs">
+      <ProductionQualityWorkflow
+        apiClient={apiClient}
+        projectId={projectId}
+        stageData={stageData}
+        disabled={actionDisabled}
+        onActionStart={onActionStart}
+        onActionComplete={onActionComplete}
+        onActionError={onActionError}
+      />
       <p>{discovery.status}</p>
       {discovery.outputs.length === 0 ? null : <h2>Successful technical renders</h2>}
       {discovery.outputs.map((output) => (
@@ -1905,11 +2578,19 @@ async function loadStageData(apiClient: ShellApiClient, projectId: string, stage
   }
 
   if (stageId === "render") {
-    return apiClient.readRenderStage(projectId);
+    const [renderStage, productionWorkflow] = await Promise.all([
+      apiClient.readRenderStage(projectId),
+      apiClient.readProductionWorkflow(projectId)
+    ]);
+    return { ...renderStage, productionWorkflow };
   }
 
   if (stageId === "outputs") {
-    return apiClient.readRenderStage(projectId);
+    const [renderStage, productionWorkflow] = await Promise.all([
+      apiClient.readRenderStage(projectId),
+      apiClient.readProductionWorkflow(projectId)
+    ]);
+    return { ...renderStage, productionWorkflow };
   }
 
   return apiClient.readReadiness(projectId);

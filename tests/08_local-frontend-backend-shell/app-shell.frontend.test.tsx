@@ -166,6 +166,13 @@ function createApiClient(overrides: Partial<ShellApiClient> = {}): ShellApiClien
     async discoverRenderOutputs() {
       return { status: "no-outputs-yet", outputs: [] };
     },
+    async readProductionWorkflow() {
+      return {
+        status: "unavailable",
+        code: "production-workflow-unavailable",
+        message: "Production workflow is not configured."
+      } as never;
+    },
     async chooseRecovery() {
       throw new Error("chooseRecovery was not expected.");
     },
