@@ -11,12 +11,11 @@ describe("structured caption quality analyzer", () => {
   it("measures complete coverage, reading speed, and policy-owned safe-area placement", async () => {
     const analyzer = createStructuredCaptionQualityAnalyzer({ inputReader: reader({
       cues: [
-        { cueId: "cue-1", sceneId: "scene-1", startSeconds: 0, endSeconds: 2, text: "Readable caption" },
-        { cueId: "cue-2", sceneId: "scene-2", startSeconds: 2, endSeconds: 4, text: "Second caption" }
+        { cueId: "cue-1", captionId: "captions-en", sceneId: "scene-1", startSeconds: 0, endSeconds: 2, text: "Readable caption" },
+        { cueId: "cue-2", captionId: "captions-en", sceneId: "scene-2", startSeconds: 2, endSeconds: 4, text: "Second caption" }
       ],
       captionRegions: [
-        { regionId: "region-1", captionId: "cue-1", bounds: { x: 0.1, y: 0.75, width: 0.8, height: 0.15 } },
-        { regionId: "region-2", captionId: "cue-2", bounds: { x: 0.1, y: 0.75, width: 0.8, height: 0.15 } }
+        { regionId: "region-1", captionId: "captions-en", bounds: { x: 0.1, y: 0.75, width: 0.8, height: 0.15 } }
       ]
     }) });
 
@@ -39,7 +38,7 @@ describe("structured caption quality analyzer", () => {
 
   it("blocks unverifiable layout instead of inferring success when placement is absent", async () => {
     const analyzer = createStructuredCaptionQualityAnalyzer({ inputReader: reader({
-      cues: [{ cueId: "cue-1", sceneId: "scene-1", startSeconds: 0, endSeconds: 2, text: "Readable caption" }],
+      cues: [{ cueId: "cue-1", captionId: "captions-en", sceneId: "scene-1", startSeconds: 0, endSeconds: 2, text: "Readable caption" }],
       captionRegions: undefined
     }) });
     await expect(analyzer.analyze({ assessment: assessment(), policy: defaultPublishCandidateQualityPolicy })).resolves.toMatchObject({
@@ -52,11 +51,11 @@ describe("structured caption quality analyzer", () => {
   it("identifies incomplete coverage, excessive reading speed, and regions outside the safe area", async () => {
     const analyzer = createStructuredCaptionQualityAnalyzer({ inputReader: reader({
       cues: [
-        { cueId: "cue-fast", sceneId: "scene-fast", startSeconds: 0, endSeconds: 1, text: "This caption is deliberately much too fast" },
-        { cueId: "cue-missing", sceneId: "scene-missing", startSeconds: 1, endSeconds: 3, text: "Missing placement" }
+        { cueId: "cue-fast", captionId: "captions-en", sceneId: "scene-fast", startSeconds: 0, endSeconds: 1, text: "This caption is deliberately much too fast" },
+        { cueId: "cue-missing", captionId: "captions-missing", sceneId: "scene-missing", startSeconds: 1, endSeconds: 3, text: "Missing placement" }
       ],
       captionRegions: [
-        { regionId: "region-fast", captionId: "cue-fast", bounds: { x: 0.01, y: 0.8, width: 0.9, height: 0.15 } }
+        { regionId: "region-fast", captionId: "captions-en", bounds: { x: 0.01, y: 0.8, width: 0.9, height: 0.15 } }
       ]
     }) });
     await expect(analyzer.analyze({ assessment: assessment(), policy: defaultPublishCandidateQualityPolicy })).resolves.toMatchObject({
@@ -72,7 +71,7 @@ describe("structured caption quality analyzer", () => {
 });
 
 function reader(value: {
-  cues: readonly { cueId: string; sceneId: string; startSeconds: number; endSeconds: number; text: string }[];
+  cues: readonly { cueId: string; captionId: string; sceneId: string; startSeconds: number; endSeconds: number; text: string }[];
   captionRegions: readonly { regionId: string; captionId: string; bounds: { x: number; y: number; width: number; height: number } }[] | undefined;
 }) {
   return { read: async () => ({ status: "available" as const, value }) };

@@ -1,0 +1,139 @@
+# Production Workflow and Quality Review
+
+This guide covers the operator path from a frozen render package to a reviewed
+publish candidate. The application runs deterministic local work; Codex and the
+repo-versioned `video-render-package` skill author the package outside the app.
+
+## Operator workflow
+
+1. Open a project and select **Render**.
+2. Select **Request render package**. Use the displayed request with the
+   repo-versioned `video-render-package` skill in Codex. The application does
+   not launch or supervise Codex.
+3. Refresh the task, inspect its result, and select **Import render package**.
+   Review the package version/hash, previews, warnings, attribution, and exact
+   upstream identities. Rerun external authoring if the task failed or inputs
+   changed.
+4. Select **Approve current render package**. Approval applies only to the
+   displayed immutable version and hash.
+5. Select **Start render**. Preflight checks the exact approval and package,
+   project assets, HyperFrames/browser, FFmpeg/FFprobe, and free disk space.
+6. When the technical MP4 succeeds, select **Assess technical render**. Inspect
+   all measurements and findings, detected tool versions, attribution evidence,
+   and the representative frame thumbnails.
+7. After visually reviewing those frames, accept the exact current set as the
+   baseline. Complete every human checklist item, disposition every warning,
+   and then accept, reject, or request changes. Only an acceptance tied to the
+   exact current report, output, frame set, and baseline can become a publish
+   candidate.
+
+A failed import, render, or assessment does not replace the last successful
+output. Resolve the typed recovery message and retry the exact current package,
+or author and approve a successor when the creative inputs need to change.
+
+## Clean-machine prerequisites
+
+- Node.js 22 or newer, npm, and repository dependencies installed with
+  `npm install`.
+- The repository-pinned HyperFrames package and its managed browser. If its
+  managed browser is unavailable, install Chrome/Chromium or provide an
+  existing supported `CHROME_PATH` or `CHROME_BIN` configuration.
+- `ffmpeg` and `ffprobe` on `PATH`. FFmpeg must provide `blackdetect`,
+  `freezedetect`, and `ebur128` (including true-peak output).
+- At least 1 GiB (1,073,741,824 bytes) free on the project filesystem.
+- For production narration, the dependencies in
+  [narration-runtime.md](narration-runtime.md).
+
+Check a fresh machine with:
+
+```bash
+ffmpeg -filters
+ffprobe -version
+npm run verify:narration-runtime
+npm run test:render-smoke
+```
+
+Missing binaries, filters, browser support, or disk capacity are reported as
+typed blocked state with setup or retry guidance. The runtime does not silently
+substitute a global HyperFrames installation or a hosted analyzer.
+
+## Version 1 automated thresholds
+
+Every report records the effective `publish-candidate-quality-policy.v1`:
+
+| Check | Required result |
+| --- | --- |
+| Duration | Within 0.25 seconds of the package duration |
+| Streams | At least one video stream and one audio stream |
+| Render profile | Exact package width, height, and FPS |
+| Unexpected black content | No span longer than 0.25 seconds |
+| Unexpected frozen content | No span longer than 1.5 seconds |
+| Caption coverage | 100% of required cues |
+| Caption safe area | No cue outside 5% insets on any edge |
+| Caption reading speed | At most 20 characters per second |
+| Integrated loudness | From -18 to -14 LUFS, inclusive |
+| True peak | At most -1 dBTP |
+| Assets | Every required asset present and traceable |
+| Representative frames | Every declared review point extracted and readable |
+
+Rights warnings do not fail the automated gate, but each warning must receive
+an explicit human disposition before acceptance.
+
+## Candidate labels and report interpretation
+
+- **Technical render** means the MP4 passed renderer integrity checks. It may
+  still have a quality failure and is not ready to publish.
+- **Review candidate** means every automated policy check and representative
+  frame check passed with no blocking finding. A person must still review it.
+- **Publish candidate** means the exact current review candidate has an active
+  visual baseline, a complete intelligibility/readability checklist, a
+  disposition for every warning, and an accepted review decision.
+
+Read failed measurements together with their recovery action. Package/content
+problems normally require a regenerated successor; a transient execution issue
+may allow an exact-package retry. Tool and attribution sections state what was
+actually measured and traced. They do not replace visual or editorial review.
+
+## Representative sample
+
+The pinned `Path of Exile 2 Representative Sample` is a 24.8-second production
+proof with kinetic typography, a generated diagram/timeline, and approved
+frozen media. Select it in the project browser and use the same Render controls
+described above. The profile panel identifies the fixed scope and roles.
+
+Run the same public production facade from the command line with:
+
+```bash
+npm run sample:production
+```
+
+The opt-in real integration test copies the committed sample to temporary
+storage, renders and assesses it through default startup, verifies its MP4,
+report, frames, captions, checklist, and attribution, and cleans up afterward:
+
+```bash
+npm run test:sample:production
+```
+
+## Baseline updates
+
+Accept a baseline only after viewing every current representative frame at its
+declared scene/review point. Record reviewer, timestamp, and useful notes. A
+changed frame set creates an immutable successor linked to the prior baseline;
+it never overwrites prior evidence. Re-review visual differences before
+accepting the successor. Old review decisions become stale when their output,
+report, frames, inputs, or active baseline no longer match.
+
+## Warnings, rights, rollback, and history
+
+Asset attribution and rights metadata make package inputs traceable. They do
+not decide copyright, fair use, licensing, or legal clearance. Keep uncertain
+rights warnings visible and record the operator's disposition.
+
+Packages, attempts, outputs, reports, baselines, and decisions are immutable
+history. Rejection or **Request changes** preserves all evidence. A meaningful
+package change creates a successor; the prior version remains inspectable. A
+prior package may be activated and reapproved only when its exact upstream
+inputs are still current. An interrupted attempt is recorded as failed and can
+be retried as a new attempt only while the exact package remains current and
+approved.

@@ -7,6 +7,7 @@ import { useEffect, useReducer, useState } from "react";
 import type { FormEvent } from "react";
 import type { ReactElement } from "react";
 
+import { representativeSampleProjectId } from "../production-workflow/representative-sample-profile.js";
 import { initialShellAppState, shellAppReducer } from "./app-state.js";
 import { ShellApiError } from "./api-client.js";
 import type { ShellApiClient } from "./api-client.js";
@@ -1468,6 +1469,20 @@ function RenderTab({
 
   return (
     <section aria-label="Render controls">
+      {projectId === representativeSampleProjectId ? (
+        <section aria-label="Representative sample profile">
+          <h2>Representative sample production proof</h2>
+          <p>
+            This pinned project has a 24.8-second scope and uses the normal production workflow to prove three visual
+            roles:
+          </p>
+          <ul>
+            <li>Kinetic typography</li>
+            <li>Generated diagram or timeline</li>
+            <li>Approved frozen media</li>
+          </ul>
+        </section>
+      ) : null}
       <ProductionPackageWorkflow
         apiClient={apiClient}
         projectId={projectId}

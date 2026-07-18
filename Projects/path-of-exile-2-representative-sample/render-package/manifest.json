@@ -14,18 +14,18 @@
       "approvedAt": "2026-07-18T09:00:00.000Z",
       "artifactId": "storyboard",
       "artifactVersion": 1,
-      "artifactHash": "sha256:a0309b19eaca50dee761770f24f28eaf4305709be162ca4daa64a267c988c139"
+      "artifactHash": "sha256:9eb0fc24a331213debd4d6127f42b54a7d6f4e18c993c9ebf903b5536033f202"
     },
     "productionTimeline": {
       "artifactId": "production-timeline",
       "artifactVersion": 1,
-      "artifactHash": "sha256:5a230bb175638a79adb8e5163ed0e989b2dd27f5a44c9d4ff34cb9afc25c0bd3",
+      "artifactHash": "sha256:9ef24b8b398591617215f298141fcda8c38af20a28b84464a5c99fcc4ddb4140",
       "durationMs": 24800
     },
     "narration": {
       "artifactId": "narration-state",
       "artifactVersion": 1,
-      "artifactHash": "sha256:d3ad7668fead6e6cf39b46e7b660c4afe349c22f171fd23e30f8c60e5dd5b662"
+      "artifactHash": "sha256:f7a556c08eee874b48dcc273792937e568499deaa5c8b69d7d6a3155de881cda"
     },
     "captions": {
       "artifactId": "captions-en",
@@ -35,7 +35,7 @@
     "visualMaterialization": {
       "artifactId": "visual-materialization",
       "artifactVersion": 1,
-      "artifactHash": "sha256:e8f0c16ce3dbab227b85d33bd1f26b22e9e4edd12a9f64dd0e1ed44e0f0b6f61"
+      "artifactHash": "sha256:98ea2ac3eac495d4f0ffd2ff3573ca9d3a295314d6b72b27cc2e9bf57d457d18"
     },
     "assetRegistry": {
       "artifactId": "asset-registry",
@@ -245,8 +245,8 @@
       "path": "render-package/audio/narration.wav",
       "role": "audio",
       "mediaType": "audio/wav",
-      "byteSize": 1190478,
-      "contentHash": "sha256:535df2e619cc8ea51777c99fbcb6f5e3fee79ed048f01cd4ada997f43a7ea555"
+      "byteSize": 2380878,
+      "contentHash": "sha256:bfb69815a8cb9cff101f442b87a112ced6d07878e78bb98d142de6a98f2236c3"
     },
     {
       "path": "render-package/captions/en.vtt",
@@ -308,8 +308,8 @@
       "path": "render-package/index.html",
       "role": "composition-entrypoint",
       "mediaType": "text/html",
-      "byteSize": 13467,
-      "contentHash": "sha256:98fb0c01957524e8b3a5d295d916d4df03033ad895f0960c865ea5b095f237ee"
+      "byteSize": 13887,
+      "contentHash": "sha256:0336850a9db71ef780a4b13be1212ef2570a113c81f6993bd9ae6b93ad4f9b28"
     },
     {
       "path": "render-package/media/representative-sample-map.svg",
@@ -322,29 +322,29 @@
       "path": "render-package/previews/contact-sheet.jpg",
       "role": "preview",
       "mediaType": "image/jpeg",
-      "byteSize": 77892,
-      "contentHash": "sha256:c96ed6a33b8f2a34016eba45082d00d89754d832da47af38c3e3a3137950b126"
+      "byteSize": 114254,
+      "contentHash": "sha256:6a6af2ddbfd370b8fa7218e8adcdc3d3c56cd1cdf3947fbf3c20c40decc30c15"
     },
     {
       "path": "render-package/previews/sample-map.png",
       "role": "preview",
       "mediaType": "image/png",
-      "byteSize": 499364,
-      "contentHash": "sha256:4ebad8f47094e2bb39cbbbea4712058ec2ee6d2d08a16bde5275052c26980399"
+      "byteSize": 520250,
+      "contentHash": "sha256:29fb13ef267cab1c3704deb53050441b1767b127631e510ab95014973d028df2"
     },
     {
       "path": "render-package/previews/sample-timeline.png",
       "role": "preview",
       "mediaType": "image/png",
-      "byteSize": 663325,
-      "contentHash": "sha256:ee153106af6c6e3de7e59abbd4e7ead651d5d98fdc9c90741be942d380ecd2e8"
+      "byteSize": 686375,
+      "contentHash": "sha256:5191e81e928f6ed698fef531a6f3a06ef6874d56de3b153024450b5f868c2c50"
     },
     {
       "path": "render-package/previews/sample-title.png",
       "role": "preview",
       "mediaType": "image/png",
-      "byteSize": 679658,
-      "contentHash": "sha256:66e635f6f48f2c344cb8c2f9ebeac3b2538859ad6b1d8677d994c9558cf815cf"
+      "byteSize": 709071,
+      "contentHash": "sha256:dc158d74aafe03471ea2e1eaf45c4844c4c787984dfaf5b14a2cf9b8043b83c2"
     },
     {
       "path": "render-package/report.md",
@@ -354,8 +354,8 @@
       "contentHash": "sha256:3cf1771147ab0d1440c52d70df4f53c57aa6fdb180a3266b0e5b1e83e9dc0431"
     }
   ],
-  "packageVersion": 1,
-  "packageHash": "sha256:931eef406fd48007eed248e218cf6e0527d0dbe0e46b1e3ccf423276d4459ac7",
+  "packageVersion": 8,
+  "packageHash": "sha256:d3cb3a733b84035eb8d688c24f4bf500fd431d85db58af76a30e1bcf831696e5",
   "createdAt": "2026-07-18T10:38:00.002Z",
-  "updatedAt": "2026-07-18T10:38:00.002Z"
+  "updatedAt": "2026-07-18T18:15:50.509Z"
 }

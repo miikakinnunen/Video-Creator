@@ -35,7 +35,10 @@ describe("production render-package upstream reader", () => {
           status: "loaded",
           snapshot: {
             manifest: { artifacts: Object.fromEntries([
-              registration(expected.productionTimeline, "artifacts/production-timeline/active.json"),
+              registration(
+                { ...expected.productionTimeline, artifactHash: `sha256:${"f".repeat(64)}` },
+                "artifacts/production-timeline/active.json"
+              ),
               registration(expected.narration, "artifacts/narration/active.json"),
               registration(expected.captions, "artifacts/narration/captions.json"),
               registration(expected.visualMaterialization, "artifacts/visual-materialization/active.json"),

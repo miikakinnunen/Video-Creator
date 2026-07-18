@@ -6,18 +6,18 @@
       "approvedAt": "2026-07-18T09:00:00.000Z",
       "artifactId": "storyboard",
       "artifactVersion": 1,
-      "artifactHash": "sha256:a0309b19eaca50dee761770f24f28eaf4305709be162ca4daa64a267c988c139"
+      "artifactHash": "sha256:9eb0fc24a331213debd4d6127f42b54a7d6f4e18c993c9ebf903b5536033f202"
     },
     "productionTimeline": {
       "artifactId": "production-timeline",
       "artifactVersion": 1,
-      "artifactHash": "sha256:5a230bb175638a79adb8e5163ed0e989b2dd27f5a44c9d4ff34cb9afc25c0bd3",
+      "artifactHash": "sha256:9ef24b8b398591617215f298141fcda8c38af20a28b84464a5c99fcc4ddb4140",
       "durationMs": 24800
     },
     "narration": {
       "artifactId": "narration-state",
       "artifactVersion": 1,
-      "artifactHash": "sha256:d3ad7668fead6e6cf39b46e7b660c4afe349c22f171fd23e30f8c60e5dd5b662"
+      "artifactHash": "sha256:f7a556c08eee874b48dcc273792937e568499deaa5c8b69d7d6a3155de881cda"
     },
     "captions": {
       "artifactId": "captions-en",
@@ -27,7 +27,7 @@
     "visualMaterialization": {
       "artifactId": "visual-materialization",
       "artifactVersion": 1,
-      "artifactHash": "sha256:e8f0c16ce3dbab227b85d33bd1f26b22e9e4edd12a9f64dd0e1ed44e0f0b6f61"
+      "artifactHash": "sha256:98ea2ac3eac495d4f0ffd2ff3573ca9d3a295314d6b72b27cc2e9bf57d457d18"
     },
     "assetRegistry": {
       "artifactId": "asset-registry",

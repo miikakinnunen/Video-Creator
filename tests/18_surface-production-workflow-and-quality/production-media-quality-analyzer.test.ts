@@ -45,6 +45,7 @@ describe("production media quality analyzer", () => {
     });
     expect(calls).toHaveLength(6);
     expect(calls.every((call) => !call.includes("-y"))).toBe(true);
+    expect(calls).toContainEqual(expect.arrayContaining(["-af", "ebur128=peak=true"]));
   });
 
   it.each([

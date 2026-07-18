@@ -5,7 +5,7 @@
     "stage": "script",
     "artifactId": "script",
     "artifactVersion": 1,
-    "artifactHash": "sha256:a0309b19eaca50dee761770f24f28eaf4305709be162ca4daa64a267c988c139",
+    "artifactHash": "sha256:ab8dc86ac584ad51cb478bf5e6d9575a1944046a30b4afe77bde75e567117cd5",
     "approvalId": "representative-sample-script-approval",
     "approvedAt": "2026-07-18T09:00:00.000Z"
   },
@@ -228,7 +228,7 @@
   "versionHistory": [
     {
       "version": 1,
-      "hash": "sha256:3a8bae4742f30964c0ada8600cad61272208049b64ab135fa6550f822bfc0a0b",
+      "hash": "sha256:214f75efcfe36e556f4ab2002fa6121b9e23a5dc395b908a70972c732feead68",
       "artifactRef": "artifacts/narration/active.json",
       "active": true,
       "createdAt": "2026-07-18T09:00:00.000Z",
@@ -239,7 +239,7 @@
   "updatedAt": "2026-07-18T09:00:00.000Z",
   "version": {
     "version": 1,
-    "hash": "sha256:3a8bae4742f30964c0ada8600cad61272208049b64ab135fa6550f822bfc0a0b",
+    "hash": "sha256:214f75efcfe36e556f4ab2002fa6121b9e23a5dc395b908a70972c732feead68",
     "artifactRef": "artifacts/narration/active.json",
     "active": true,
     "createdAt": "2026-07-18T09:00:00.000Z",

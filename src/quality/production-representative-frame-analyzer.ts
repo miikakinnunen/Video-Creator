@@ -90,7 +90,7 @@ export function createProductionRepresentativeFrameCaptureBoundary(
         const black = await dependencies.executor.execute({
           ...common,
           executable,
-          args: ["-v", "info", "-i", capturePath, "-vf", "blackdetect=d=0.001:pix_th=0.98", "-f", "null", "-"]
+          args: ["-v", "info", "-i", capturePath, "-vf", "blackdetect=d=0.001:pix_th=0.10:pic_th=0.98", "-f", "null", "-"]
         });
         const blackFailure = processFailure(black, "ffmpeg.filter.blackdetect", "FFmpeg black-frame validation failed.");
         if (blackFailure !== undefined) return blackFailure;

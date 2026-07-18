@@ -17,6 +17,7 @@ import {
   validateSpeechTiming,
   validateVisualMaterialization
 } from "../src/index.ts";
+import { hashApprovalStageArtifact } from "../src/artifacts/research-script-storyboard-artifact-service.ts";
 
 const projectId = "8e3a31e8-3a7d-4ffc-b736-84b1e51b2957";
 const now = "2026-07-18T09:00:00.000Z";
@@ -146,7 +147,7 @@ const scriptApproval = {
   stage: "script",
   artifactId: "script",
   artifactVersion: 1,
-  artifactHash: artifactSetHash,
+  artifactHash: hashApprovalStageArtifact(artifactSet, "script"),
   approvalId: "representative-sample-script-approval",
   approvedAt: now
 };
@@ -154,7 +155,7 @@ const storyboardApproval = {
   stage: "storyboard",
   artifactId: "storyboard",
   artifactVersion: 1,
-  artifactHash: artifactSetHash,
+  artifactHash: hashApprovalStageArtifact(artifactSet, "storyboard"),
   approvalId: "representative-sample-storyboard-approval",
   approvedAt: now
 };
@@ -350,12 +351,21 @@ const registrations = {
     artifactVersion: storyboardApproval.artifactVersion,
     artifactHash: storyboardApproval.artifactHash
   },
-  productionTimeline: { ...identity("production-timeline", timelineRaw), durationMs: 24_800 },
+  productionTimeline: {
+    artifactId: "production-timeline",
+    artifactVersion: timelineVersion.version,
+    artifactHash: timelineVersion.hash,
+    durationMs: 24_800
+  },
   narration: identity("narration-state", narrationRaw),
   captions: identity("captions-en", richCaptionsRaw),
   visualMaterialization: identity("visual-materialization", materializationRaw),
   assetRegistry: identity("asset-registry", registryRaw)
 };
+const packageDraftPath = join(projectRoot, ".video-render-package-draft.json");
+const packageDraft = JSON.parse(await readFile(packageDraftPath, "utf8"));
+packageDraft.upstream = registrations;
+await writeFile(packageDraftPath, json(packageDraft));
 const profilePath = join(artifactRoot, "representative-sample/profile.json");
 const profile = JSON.parse(await readFile(profilePath, "utf8"));
 profile.expectedUpstream = registrations;

@@ -1,6 +1,6 @@
 # Video Creator
 
-Video Creator is a local-first TypeScript application for building factual news explainer videos from project-local files. The current MVP focuses on the workflow spine: resumable project folders, source and asset state, AI handoff artifacts, human approvals, narration/subtitle preparation, local render preflight, render attempts, logs, and output discovery.
+Video Creator is a local-first TypeScript application for building factual news explainer videos from project-local files. The current MVP covers the production workflow spine: resumable project folders, source and asset state, AI handoff artifacts, human approvals, narration/subtitle preparation, frozen render packages, deterministic local rendering, automated quality evidence, human review, and output discovery.
 
 The project is intentionally file-based and inspectable. Domain services own durable project state, while the local Fastify/React shell exposes that state through a browser workflow.
 
@@ -21,13 +21,13 @@ The project is intentionally file-based and inspectable. Domain services own dur
 - Generate and FFprobe-verify playable local Kokoro narration, while preserving explicit mock/legacy recovery states.
 - Align phrase/word timing, format shared rich/SRT/VTT captions, and reconcile them into a versioned canonical production timeline.
 - Author a frozen `video-render-package.v1` HyperFrames candidate from a canonical project handoff request through the repo-versioned [`video-render-package`](.codex/skills/video-render-package/SKILL.md) Codex skill.
-- Define and test a renderer boundary that consumes the current canonical production timeline, validates assets and local tools, and reports timeline identity, coverage, duration, warnings, and stale-input diagnostics.
-- Expose render/preflight/output API and frontend contracts, returning an explicit unavailable state when the production renderer is not wired.
-- Run a local operator shell with project browsing, stage tabs, artifact import/editing, approvals, narration controls, render controls, output discovery, and recovery displays.
+- Consume the canonical production timeline through a renderer boundary that validates assets and local tools and reports timeline identity, coverage, duration, warnings, and stale-input diagnostics.
+- Execute approved render packages locally and assess exact outputs with machine checks, representative frames, baselines, and human publish decisions.
+- Run a local operator shell with project browsing, stage tabs, artifact import/editing, approvals, narration controls, package/render/quality controls, output discovery, and recovery displays.
 
 ## Current MVP Shape
 
-The MVP is not a fully automated "type a topic, get a finished published video" product yet. It is a local workflow system where AI-generated research/script/storyboard artifacts can be imported, reviewed, approved, narrated, and prepared through a canonical timeline and renderer preflight. Production rendering is not wired yet.
+The MVP is not a fully automated "type a topic, get a finished published video" product. It is a local workflow system where AI-generated editorial artifacts and externally authored render packages are imported, reviewed, approved, rendered, and quality-assessed on the operator's machine.
 
 The main workflow stages are:
 
@@ -44,13 +44,12 @@ The stage names describe the intended product workflow, not a claim that every p
 - `kokoro-local` generates verified playable WAVs; `mock-tts` and legacy `local-tts` metadata remain non-renderable by design.
 - The narration workflow produces aligned phrase/word timing, formatted cues, exports, and one canonical production timeline.
 - The `video-render-package` skill exists in `.codex/skills/` and is invoked from Codex with a project-local handoff request; the application does not launch the skill automatically.
-- The renderer domain service and shell routes exist, but production renderer dependencies are not wired into `src/backend/start.ts`.
-- Opening the Render tab therefore reports `renderer-unavailable`; it does not currently invoke HyperFrames.
+- Default backend startup wires the local HyperFrames/FFmpeg renderer and production quality analyzers. Missing local prerequisites appear as actionable blocked state.
 - Structured visual requirements are materialized before package authoring; the skill turns their registered assets and composition declarations into reviewed HyperFrames composition bytes.
 
-## Intended Workflow After Sources
+## Current Workflow After Sources
 
-After sources are discovered, captured, and approved in the Sources tab, the next intended step is AI-assisted content generation. The project was designed so Codex or Claude-style agent skills can read the approved source material and produce the core editorial artifacts, while the app validates and stores those artifacts as inspectable project files.
+After sources are discovered, captured, and approved in the Sources tab, the next step is AI-assisted content generation. Codex or Claude-style agent skills can read the approved source material and produce the core editorial artifacts, while the app validates and stores those artifacts as inspectable project files.
 
 The current manual editorial flow is:
 
@@ -60,7 +59,7 @@ The current manual editorial flow is:
 4. Review and approve the Research Brief, Script, and Storyboard stages.
 5. Use the Narration/Subtitles tab to generate narration, timing, caption exports, and the canonical production timeline.
 
-The intended production flow extends that workflow as follows:
+The production flow extends that workflow as follows:
 
 1. Generate verified local Kokoro narration from the approved script.
 2. Generate aligned phrase/word timing, shared caption exports, and the canonical timeline linking the approved script, audio, captions, and storyboard scenes.
@@ -69,7 +68,7 @@ The intended production flow extends that workflow as follows:
 5. Import the declared outputs through the handoff service. The application revalidates current member bytes and upstream identities, activates the immutable package version, and publishes canonical task status/result artifacts.
 6. Review previews and warnings, then explicitly approve the exact active package version and hash.
 7. Click **Start render** in the frontend. The backend runs preflight and executes the exact approved package through HyperFrames and FFmpeg without asking AI to redesign it.
-8. Preserve render progress, logs, failures, and previous successful outputs, then validate the resulting MP4 before presenting it as a review or publish candidate.
+8. Preserve render progress, logs, failures, and previous successful outputs, assess the MP4, inspect representative frames, accept a visual baseline, and record an exact human review decision before presenting it as a publish candidate.
 
 The ownership boundary is intentional:
 
@@ -319,7 +318,7 @@ Active files live under `artifacts/narration/` (`active.json`, segment WAVs, `sp
 
 Measured narration duration is authoritative for the production clock. Storyboard `startSeconds` and `endSeconds` preserve editorial order and provide positive relative weights when spoken time is allocated across linked scenes; they are not renderer timestamps. The renderer consumes canonical scene and cue spans from the current production timeline instead of independently using storyboard seconds.
 
-The stage value `ready-for-render` means that narration, timing, caption exports, and the canonical production timeline are current. A separate current `video-render-package.v1` import and approval is still required, and production renderer startup wiring remains owned by `complete-local-render-runtime`.
+The stage value `ready-for-render` means that narration, timing, caption exports, and the canonical production timeline are current. A separate current `video-render-package.v1` import and approval is still required before the wired local renderer can start.
 
 Regeneration, retiming, re-export, and changed approvals invalidate their dependent artifacts even when historical files remain on disk. Follow the displayed recommended next action; never infer currentness from file existence. Legacy `local-tts` or `mock-tts` projects recover by selecting a verified `kokoro-local` runtime and regenerating audio. Legacy storyboards must be migrated to schema 3 with `scriptSectionIds`, structured `visualRequirement` values, and a fresh approval.
 
@@ -363,7 +362,7 @@ render-package/
   captions/
 ```
 
-`manifest.json` should bind the package to exact approved input hashes and declare its entrypoint, dimensions, frame rate, duration, audio tracks, caption source, local asset members, rights/attribution records, validation results, and generator/skill version. The package receives its own approval and becomes stale when relevant storyboard, narration, timing, or asset inputs change.
+`manifest.json` binds the package to exact approved input hashes and declares its entrypoint, dimensions, frame rate, duration, audio tracks, caption source, local asset members, rights/attribution records, validation results, and generator/skill version. The package receives its own approval and becomes stale when relevant storyboard, narration, timing, or asset inputs change.
 
 The repo-versioned [`video-render-package`](.codex/skills/video-render-package/SKILL.md) skill owns package authoring. Invoke it from Codex with the canonical project-local request, for example:
 
@@ -385,7 +384,7 @@ An unchanged rerun is idempotent; a meaningful creative change becomes a clear s
 
 The skill may run a short sample render as authoring evidence, but it does not promote an operator-facing final video. Production **Start render** remains a deterministic application action against the separately approved package.
 
-Once an approved package exists, the frontend **Start render** action should:
+Once an approved package exists, the frontend **Start render** action:
 
 1. Check package approval/staleness, assets, narration/captions, HyperFrames, Chrome, FFmpeg/FFprobe, and disk space.
 2. Create an isolated durable render attempt.
@@ -394,12 +393,13 @@ Once an approved package exists, the frontend **Start render** action should:
 5. Inspect video/audio streams and duration before promoting the output.
 6. Preserve logs, failed attempts, and previous successful outputs across backend restarts.
 
-## Production Pipeline Status And Work Remaining
+## Production Pipeline Status
 
-The detailed investigation and implementation handoff is recorded in [`planning/issues/2026-07-10-production-video-pipeline-issues.md`](planning/issues/2026-07-10-production-video-pipeline-issues.md). `production-narration-timeline`, `structured-visual-asset-materialization`, `render-package-handoff-lifecycle`, and the repo-versioned `video-render-package` producer skill are complete. The remaining recommended change order is:
-
-1. `complete-local-render-runtime` — production adapters, durable attempts, HyperFrames execution, and validated outputs.
-2. `surface-production-workflow-and-quality` — operator request/import/preview/approval surfaces and publish-candidate quality gates.
+The production workflow now includes the canonical timeline, visual
+materialization, immutable render-package lifecycle and producer skill, local
+HyperFrames execution, operator package controls, automated quality checks,
+representative-frame baselines, and exact human publish decisions. See
+[Production Workflow and Quality Review](docs/production-workflow-quality.md).
 
 The editorial `video-script` handoff integration is intentionally optional/deferred because the current manual skill invocation and JSON import already work. It becomes valuable when repeated projects need stable request files, automatic result discovery/import, provenance, and rerun recovery.
 
@@ -426,6 +426,9 @@ The test suite uses deterministic fake boundaries where appropriate, so not ever
 For clean-machine renderer setup, tool diagnostics, the opt-in technical smoke,
 disk requirements, and interrupted-attempt recovery, follow
 [`docs/render-package.md`](docs/render-package.md#local-render-runtime-setup).
+For operator steps, quality thresholds, the representative sample, baselines,
+and warning/rollback semantics, follow
+[`docs/production-workflow-quality.md`](docs/production-workflow-quality.md).
 
 ## Install
 
@@ -519,8 +522,12 @@ const result = await runRenderPackageCommand({
 ```
 
 This is an injected command boundary rather than a process-argument CLI.
-Production dependency construction and local-shell registration remain owned
-by the planned `complete-local-render-runtime` change.
+Default startup and the local shell use these same production boundaries.
+
+The pinned 24.8-second production proof can be run through the public workflow
+with `npm run sample:production`. Its opt-in real render and quality gate is
+`npm run test:sample:production`; it requires the local rendering prerequisites
+listed above.
 
 ## Project Structure
 
@@ -552,9 +559,20 @@ src/
 - The asset registry records rights metadata and warnings, but it does not make copyright or fair-use decisions.
 - `kokoro-local` is the production narration provider; `mock-tts` is development-only and `local-tts` exists only to diagnose legacy metadata.
 - The intended final render is initiated through the frontend and executed locally by the backend, while Codex skills author the creative render package beforehand.
-- The application validates, versions, imports, approves, and deterministically executes the render-package contract through injected boundaries. The repo-versioned `video-render-package` skill owns authoring; `complete-local-render-runtime` owns production startup; and the Render tab remains honestly unavailable until that wiring exists.
+- The application validates, versions, imports, approves, deterministically executes, and quality-assesses render packages. The repo-versioned `video-render-package` skill owns external creative authoring; the Render tab owns operator-controlled import through review.
 - Publishing is not implemented: no YouTube upload, thumbnails, scheduling, analytics, or public distribution.
 - There is no full video editor or advanced timeline editing UI.
+
+## Improvement Opportunities
+
+These are possible next investments, not currently implemented features:
+
+- Connect the existing editorial handoff contracts to an optional in-app agent workflow, while retaining manual JSON import and explicit external-agent boundaries.
+- Add publishing/export integrations for thumbnails, platform upload, scheduling, and delivery history after publish-candidate acceptance.
+- Add a visual timeline/composition editor for operator adjustments without weakening immutable package approval and successor history.
+- Expand real production fixtures beyond the single 24.8-second sample to cover longer videos, additional aspect ratios, denser captions, and more media combinations.
+- Add optional music and sound-effects authoring only after preserving narration intelligibility, deterministic timing, attribution, and loudness policy.
+- Improve operator comparison tools for baseline successors, including side-by-side or visual-diff review of changed representative frames.
 
 ## Testing
 
@@ -580,6 +598,12 @@ Run only the shell tests:
 
 ```bash
 npm run test:shell
+```
+
+Run the opt-in real representative production proof:
+
+```bash
+npm run test:sample:production
 ```
 
 The tests are organized by OpenSpec slice under `tests/`, matching the project roadmap and archived change history.

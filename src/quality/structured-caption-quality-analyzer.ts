@@ -13,6 +13,7 @@ import type { RenderPackageQualityCaptionRegion } from "../render-package/index.
 
 export interface QualityCaptionCueInput {
   readonly cueId: string;
+  readonly captionId: string;
   readonly sceneId: string;
   readonly startSeconds: number;
   readonly endSeconds: number;
@@ -68,16 +69,16 @@ export function createStructuredCaptionQualityAnalyzer(
       }
 
       const regionByCaption = new Map(regions.map((region) => [region.captionId, region]));
-      const covered = cues.filter((cue) => regionByCaption.has(cue.cueId));
+      const covered = cues.filter((cue) => regionByCaption.has(cue.captionId));
       const coverageRatio = cues.length === 0 ? 1 : covered.length / cues.length;
       const speedByCue = new Map(cues.map((cue) => [cue.cueId, readingSpeed(cue)]));
       const safeAreaViolations = cues.filter((cue) => {
-        const region = regionByCaption.get(cue.cueId);
+        const region = regionByCaption.get(cue.captionId);
         return region !== undefined && !insideSafeArea(region.bounds, input.policy.captionSafeAreaInsetsNormalized);
       });
       const findings: QualityFinding[] = [];
       for (const cue of cues) {
-        if (!regionByCaption.has(cue.cueId)) {
+        if (!regionByCaption.has(cue.captionId)) {
           findings.push(finding(cue, "caption-coverage-incomplete", "Caption cue has no declared placement region.", "regenerate-render-package"));
         }
         if ((speedByCue.get(cue.cueId) ?? 0) > input.policy.maxCaptionReadingSpeedCharactersPerSecond) {

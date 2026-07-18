@@ -22,21 +22,35 @@ describe("production quality analyzer composition", () => {
       executor: mediaExecutor(),
       mediaInputReader: { read: async () => ({ status: "available", value: { outputPath: "/project/output.mp4", workingDirectory: "/project" } }) },
       captionInputReader: { read: async () => ({ status: "available", value: {
-        cues: [{ cueId: "cue-1", sceneId: "scene-1", startSeconds: 0, endSeconds: 2, text: "Readable caption" }],
-        captionRegions: [{ regionId: "region-1", captionId: "cue-1", bounds: { x: 0.1, y: 0.75, width: 0.8, height: 0.15 } }]
+        cues: [{ cueId: "cue-1", captionId: "captions-en", sceneId: "scene-1", startSeconds: 0, endSeconds: 2, text: "Readable caption" }],
+        captionRegions: [{ regionId: "region-1", captionId: "captions-en", bounds: { x: 0.1, y: 0.75, width: 0.8, height: 0.15 } }]
       } }) },
       traceabilityInputReader: { read: async () => ({ status: "available", value: {
         requiredMembers: [{ memberPath: "media/map.png", assetId: "asset-map", contentHash: hash("a") }],
         materializations: [{ memberPath: "media/map.png", assetId: "asset-map", contentHash: hash("a") }],
         assets: [{ assetId: "asset-map", sourceLabel: "Map", rightsStatus: "approved", attributionHash: hash("b") }]
       } }) },
+      representativeFrameAnalyzer: {
+        analyzerId: "representative-frame-fixture",
+        analyze: async () => ({
+          status: "completed",
+          measurements: [{
+            checkId: "representative-frames",
+            status: "passed",
+            value: { required: 3, reviewable: 3 },
+            tool: { name: "ffmpeg", version: "7.1.1", filter: "frame-extraction" }
+          }],
+          findings: []
+        })
+      },
       expectedReader: { read: async () => ({ status: "available", value: { durationSeconds: 24.8, width: 1920, height: 1080, fps: 30 } }) },
       timeoutMs: 30_000
     });
     const result = await analyzer.analyze({ assessment: assessment(), policy: defaultPublishCandidateQualityPolicy });
     expect(result).toMatchObject({ status: "completed", findings: [], attribution: [expect.objectContaining({ assetId: "asset-map" })] });
     if (result.status !== "completed") throw new Error("expected completed analysis");
-    expect(result.measurements).toHaveLength(12);
+    expect(result.measurements).toHaveLength(13);
+    expect(result.measurements.at(-1)).toMatchObject({ checkId: "representative-frames", status: "passed" });
   });
 
   it.each([

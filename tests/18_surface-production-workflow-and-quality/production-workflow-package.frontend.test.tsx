@@ -41,6 +41,38 @@ const preparedRequest = {
 };
 
 describe("production workflow frontend package controls", () => {
+  it("identifies the pinned representative sample scope while retaining normal production controls", async () => {
+    const sampleProjectId = "8e3a31e8-3a7d-4ffc-b736-84b1e51b2957";
+    const sampleProject = {
+      projectId: sampleProjectId,
+      folderName: "path-of-exile-2-representative-sample",
+      title: "Path of Exile 2 Representative Sample",
+      source: { kind: "topic" as const, value: "Path of Exile 2" },
+      updatedAt: "2026-07-18T09:00:00.000Z",
+      lastValidStage: "render" as const,
+      stages: [{ stageId: "render" as const, status: "ready" as const }, { stageId: "outputs" as const, status: "ready" as const }]
+    };
+    render(<App apiClient={client({
+      listProjects: async () => ({ projects: [sampleProject], invalidProjects: [] }),
+      openProject: async () => ({
+        project: sampleProject,
+        selectedStage: "render",
+        providers: { selections: {}, providers: [] },
+        readiness: []
+      }),
+      readProductionWorkflow: async () => workflow({ projectId: sampleProjectId })
+    })} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Path of Exile 2 Representative Sample" }));
+
+    expect(await screen.findByRole("heading", { name: "Representative sample production proof" })).toBeTruthy();
+    expect(screen.getByText(/24\.8-second scope/i)).toBeTruthy();
+    expect(screen.getByText("Kinetic typography")).toBeTruthy();
+    expect(screen.getByText("Generated diagram or timeline")).toBeTruthy();
+    expect(screen.getByText("Approved frozen media")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Request render package" })).toBeTruthy();
+  });
+
   it("guides an exact backend-prepared request into external authoring without claiming the agent runs in-app", async () => {
     const createProductionPackageRequest = vi.fn(async () => ({
       status: "created",

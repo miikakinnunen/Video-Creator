@@ -109,6 +109,31 @@ describe("production workflow facade", () => {
     expect(result.review.state).toBe("empty");
   });
 
+  it("surfaces a failed render attempt instead of leaving output polling empty", async () => {
+    const service = createProductionWorkflowService({
+      renderer: {
+        discoverOutputs: async () => ({ status: "no-outputs-yet", outputs: [] }),
+        readStatus: async () => ({
+          status: "failed",
+          blockingIssues: [{
+            code: "output-integrity-failed",
+            severity: "blocking",
+            message: "Rendered duration exceeded the frame-aware tolerance."
+          }],
+          warnings: [],
+          outputs: []
+        })
+      }
+    } as ProductionWorkflowServiceDependencies);
+
+    await expect(service.read({ projectId })).resolves.toMatchObject({
+      technicalRender: {
+        state: "blocked",
+        issues: [{ code: "output-integrity-failed" }]
+      }
+    });
+  });
+
   it("sanitizes a failed subread while retaining readable sibling resources", async () => {
     const service = createProductionWorkflowService({
       packages: {

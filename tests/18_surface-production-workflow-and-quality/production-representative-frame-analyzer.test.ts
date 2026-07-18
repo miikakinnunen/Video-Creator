@@ -131,6 +131,7 @@ describe("production representative frame analyzer", () => {
         expect.arrayContaining(["ffmpeg", "-version"]),
         expect.arrayContaining(["ffmpeg", "-vf", expect.stringContaining("blackdetect")])
       ]);
+      expect(calls[2]).toContain("blackdetect=d=0.001:pix_th=0.10:pic_th=0.98");
       expect(await readFile(outputPath)).toEqual(outputBytes);
       expect(await readFile(packagePath)).toEqual(packageBytes);
       expect(await readdir(temporaryRoot)).toEqual([]);

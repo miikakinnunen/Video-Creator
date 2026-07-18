@@ -78,7 +78,9 @@ export function createProductionRenderPackageUpstreamReader(
             artifactHash: timeline.timeline.inputs.storyboardApproval.artifactHash
           },
           productionTimeline: {
-            ...identity(timelineRegistration),
+            artifactId: timelineRegistration.artifactId,
+            artifactVersion: timelineVersion.version,
+            artifactHash: timelineVersion.hash,
             durationMs: Math.round(timeline.timeline.coverage.totalDurationSeconds * 1_000)
           },
           narration: identity(narrationRegistration),

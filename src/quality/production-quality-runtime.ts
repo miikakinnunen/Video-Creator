@@ -135,11 +135,14 @@ export function createProductionQualityRuntime(dependencies: ProductionQualityRu
           if (span.kind === "spoken") for (const cueId of span.cueIds) cueScenes.set(cueId, { sceneId: span.sceneId, offset: span.startSeconds });
         }
         const declaration = context.value.readiness.qualityReview;
+        const captionId = context.value.readiness.manifest.captions[0]?.captionId;
+        if (captionId === undefined) return blocked("captions", "The render package has no caption track for rich cue evidence.");
         return {
           status: "available",
           value: {
             cues: cues.map((cue) => ({
               cueId: cue.cueId,
+              captionId,
               sceneId: cueScenes.get(cue.cueId)?.sceneId ?? "unlinked-scene",
               startSeconds: (cueScenes.get(cue.cueId)?.offset ?? 0) + cue.startSeconds,
               endSeconds: (cueScenes.get(cue.cueId)?.offset ?? 0) + cue.endSeconds,

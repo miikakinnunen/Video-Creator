@@ -213,7 +213,17 @@ async function runFilter(
   const result = await execute(executor, {
     ...invocation,
     executable,
-    args: ["-hide_banner", "-nostdin", "-i", outputPath, media === "video" ? "-vf" : "-af", filter, "-f", "null", "-"]
+    args: [
+      "-hide_banner",
+      "-nostdin",
+      "-i",
+      outputPath,
+      media === "video" ? "-vf" : "-af",
+      filter === "ebur128" ? "ebur128=peak=true" : filter,
+      "-f",
+      "null",
+      "-"
+    ]
   }, `ffmpeg.filter.${filter}`, `FFmpeg ${filter}`);
   if (result.status === "failed") return result;
   if (/No such filter|Error initializing filter/i.test(result.value.stderr)) {

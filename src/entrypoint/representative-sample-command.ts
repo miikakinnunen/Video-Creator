@@ -157,7 +157,15 @@ async function pollForAssessment(
       const status = nestedString(result, ["value", "status"]);
       if (status === "succeeded") return { status: "ready", assessmentStatus: status };
       if (status === "failed" || status === "interrupted") {
-        return { status: "blocked", issues: [{ code: `sample-assessment-${status}`, message: `The sample assessment ended as ${status}.` }] };
+        const unknownResult: unknown = result;
+        const value = isRecord(unknownResult) ? unknownResult.value : undefined;
+        const detailedIssues = issuesFromUnknown(value);
+        return {
+          status: "blocked",
+          issues: detailedIssues[0]?.code === "sample-workflow-blocked"
+            ? [{ code: `sample-assessment-${status}`, message: `The sample assessment ended as ${status}.` }]
+            : detailedIssues
+        };
       }
     } else if (recordStatus(result) === "recovery" || recordStatus(result) === "blocked" || recordStatus(result) === "stale" || recordStatus(result) === "unavailable") {
       return { status: "blocked", issues: issuesFromUnknown(result) };

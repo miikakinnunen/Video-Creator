@@ -67,6 +67,47 @@ describe("approval registration", () => {
     }
   });
 
+  it("registers an explicit external identity when its semantic hash differs from the artifact file hash", async () => {
+    const workspace = await createTempWorkspace();
+    try {
+      const service = createWorkspaceService({
+        workspaceRoot: workspace.rootPath,
+        idGenerator: () => "project-approval-external",
+        now: () => "2026-06-25T19:30:00.000Z"
+      });
+      const project = await service.createProject({
+        source: { kind: "topic", value: "External approval identity project" }
+      });
+      await writeFile(join(project.projectPath, "manifest.json"), "file bytes", "utf8");
+      const artifact = await service.registerArtifact({
+        projectId: project.projectId,
+        stageId: "render",
+        artifactId: "render-package-manifest",
+        path: "manifest.json",
+        type: "video-render-package-manifest"
+      });
+      expect(artifact.status).toBe("registered");
+
+      const semanticHash = `sha256:${"a".repeat(64)}`;
+      const approval = await service.registerApproval({
+        projectId: project.projectId,
+        approvalId: "approval-external",
+        stageId: "render_package",
+        artifactId: "render-package-manifest",
+        artifactVersion: 3,
+        artifactHash: semanticHash,
+        approver: "Miika"
+      });
+
+      expect(approval).toMatchObject({
+        status: "registered",
+        approval: { artifactVersion: 3, artifactHash: semanticHash }
+      });
+    } finally {
+      await workspace.cleanup();
+    }
+  });
+
   it("rejects approvals for missing artifacts or mismatched hashes without changing approvals", async () => {
     const workspace = await createTempWorkspace();
     try {

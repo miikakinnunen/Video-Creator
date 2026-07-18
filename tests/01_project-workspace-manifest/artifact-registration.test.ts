@@ -100,6 +100,41 @@ describe("artifact registration", () => {
     }
   });
 
+  it("keeps an unchanged artifact registration idempotent", async () => {
+    const workspace = await createTempWorkspace();
+    try {
+      const service = createWorkspaceService({
+        workspaceRoot: workspace.rootPath,
+        idGenerator: () => "project-artifact-idempotent",
+        now: () => "2026-06-25T17:30:00.000Z"
+      });
+      const project = await service.createProject({
+        source: { kind: "topic", value: "Artifact idempotency project" }
+      });
+      await writeFile(join(project.projectPath, "research.json"), "unchanged", "utf8");
+
+      const first = await service.registerArtifact({
+        projectId: project.projectId,
+        stageId: "source",
+        artifactId: "research",
+        path: "research.json",
+        type: "research"
+      });
+      const second = await service.registerArtifact({
+        projectId: project.projectId,
+        stageId: "source",
+        artifactId: "research",
+        path: "research.json",
+        type: "research"
+      });
+
+      expect(first).toMatchObject({ status: "registered", artifact: { version: 1 } });
+      expect(second).toEqual(first);
+    } finally {
+      await workspace.cleanup();
+    }
+  });
+
   it("preserves the previous artifact reference after invalid registration", async () => {
     const workspace = await createTempWorkspace();
     try {

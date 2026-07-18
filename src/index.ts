@@ -418,6 +418,7 @@ export { createProductionWorkflowService } from "./production-workflow/productio
 export { createProductionPackageRequestBuilder } from "./production-workflow/production-package-request-builder.js";
 export {
   representativeSampleIssueCodes,
+  representativeSampleProjectId,
   representativeSampleProfileSchemaId,
   representativeSampleSceneRoles,
   validateRepresentativeSampleInputs

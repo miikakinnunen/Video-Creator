@@ -4,7 +4,7 @@
       "approvalId": "representative-sample-script-approval",
       "approvedAt": "2026-07-18T09:00:00.000Z",
       "approver": "representative-sample-preparation",
-      "artifactHash": "sha256:a0309b19eaca50dee761770f24f28eaf4305709be162ca4daa64a267c988c139",
+      "artifactHash": "sha256:ab8dc86ac584ad51cb478bf5e6d9575a1944046a30b4afe77bde75e567117cd5",
       "artifactId": "script",
       "artifactVersion": 1,
       "stageId": "script"
@@ -13,7 +13,7 @@
       "approvalId": "representative-sample-storyboard-approval",
       "approvedAt": "2026-07-18T09:00:00.000Z",
       "approver": "representative-sample-preparation",
-      "artifactHash": "sha256:a0309b19eaca50dee761770f24f28eaf4305709be162ca4daa64a267c988c139",
+      "artifactHash": "sha256:9eb0fc24a331213debd4d6127f42b54a7d6f4e18c993c9ebf903b5536033f202",
       "artifactId": "storyboard",
       "artifactVersion": 1,
       "stageId": "storyboard"
@@ -43,7 +43,7 @@
     "narration-state": {
       "artifactId": "narration-state",
       "createdAt": "2026-07-18T09:00:00.000Z",
-      "hash": "sha256:d3ad7668fead6e6cf39b46e7b660c4afe349c22f171fd23e30f8c60e5dd5b662",
+      "hash": "sha256:f7a556c08eee874b48dcc273792937e568499deaa5c8b69d7d6a3155de881cda",
       "path": "artifacts/narration/active.json",
       "stageId": "narration_subtitles",
       "type": "narration-state",
@@ -63,7 +63,7 @@
     "production-timeline": {
       "artifactId": "production-timeline",
       "createdAt": "2026-07-18T09:00:00.000Z",
-      "hash": "sha256:5a230bb175638a79adb8e5163ed0e989b2dd27f5a44c9d4ff34cb9afc25c0bd3",
+      "hash": "sha256:4d4fdca1b04eb12fdb4b33eb419841df24daa90c29310ed9718ba93f5c78d2c3",
       "path": "artifacts/production-timeline/active.json",
       "stageId": "narration_subtitles",
       "type": "production-timeline",
@@ -83,7 +83,7 @@
     "visual-materialization": {
       "artifactId": "visual-materialization",
       "createdAt": "2026-07-18T09:00:00.000Z",
-      "hash": "sha256:e8f0c16ce3dbab227b85d33bd1f26b22e9e4edd12a9f64dd0e1ed44e0f0b6f61",
+      "hash": "sha256:98ea2ac3eac495d4f0ffd2ff3573ca9d3a295314d6b72b27cc2e9bf57d457d18",
       "path": "artifacts/visual-materialization/active.json",
       "stageId": "assets",
       "type": "visual-materialization",
@@ -93,7 +93,7 @@
     "representative-sample-profile": {
       "artifactId": "representative-sample-profile",
       "createdAt": "2026-07-18T09:00:00.000Z",
-      "hash": "sha256:1b256ea4787fa3dabcdf4f814c8ecefb47dadab1b9320418c1b47db401f50f06",
+      "hash": "sha256:197d8cbaa8a8e435c29c7a3d18ceb5d3d0c663fcaabdcc22d8263911263e0d65",
       "path": "artifacts/representative-sample/profile.json",
       "stageId": "render",
       "type": "representative-sample-profile",

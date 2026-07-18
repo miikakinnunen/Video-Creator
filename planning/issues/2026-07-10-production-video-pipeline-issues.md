@@ -658,7 +658,7 @@ Resolution evidence:
 
 ## Issue 14: Publish-Candidate Quality Gates and a Representative Sample Render Are Missing
 
-Status: Unsolved
+Status: Solved
 
 Candidate change: `surface-production-workflow-and-quality`
 
@@ -687,6 +687,11 @@ Solution proposal:
 Acceptance evidence:
 - A repeatable local command and frontend flow produce the sample MP4.
 - Automated checks pass, representative frames are reviewable, narration is intelligible, captions are readable, and all assets are traceable.
+
+Resolution evidence:
+- The pinned 24.8-second Path of Exile sample covers kinetic typography, a generated timeline/diagram, and approved frozen media through the normal production package/render/quality facade and Render-tab controls.
+- `npm run test:sample:production` passed against default startup with a real MP4 containing audio/video, all 13 automated checks passing, three representative PNG frames, complete human checklist availability, readable structured captions, and exact attribution evidence.
+- The operator guide documents clean-machine dependencies, v1 thresholds, candidate terminology, baseline updates, rights-warning boundaries, and immutable rollback/history behavior.
 
 ## Investigation side effects and current project state
 

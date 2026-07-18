@@ -903,7 +903,9 @@ async function runScheduledAttempt(
       attemptId: input.attemptId,
       temporaryVideoPath: workspace.temporaryVideoPath,
       expectedDurationSeconds: revalidated.input.timelineIdentity.durationMs / 1_000,
-      toleranceSeconds: preflight.timeline?.toleranceSeconds ?? 0
+      // Encoded container duration is quantized to complete video frames. A
+      // timeline tolerance narrower than one frame would reject a valid render.
+      toleranceSeconds: Math.max(preflight.timeline?.toleranceSeconds ?? 0, 1 / settings.fps)
     });
     if (inspection.status === "failed" || inspection.sizeBytes <= 0) {
       await failDurableAttempt(

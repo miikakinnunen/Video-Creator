@@ -8,7 +8,7 @@
   "storyboard": {
     "artifactId": "storyboard",
     "artifactVersion": 1,
-    "artifactHash": "sha256:a0309b19eaca50dee761770f24f28eaf4305709be162ca4daa64a267c988c139",
+    "artifactHash": "sha256:9eb0fc24a331213debd4d6127f42b54a7d6f4e18c993c9ebf903b5536033f202",
     "approvalId": "representative-sample-storyboard-approval",
     "approvedAt": "2026-07-18T09:00:00.000Z"
   },
@@ -102,7 +102,7 @@
   "versionHistory": [
     {
       "version": 1,
-      "hash": "sha256:78d9c7c65882c87d3adc9ce28ec566703c2963f2f07616f51b77b12dcd45d8c6",
+      "hash": "sha256:2d778394ea784b9ce406afb3b7196f0eb70abe1ed9ae2c3dfc4c14d7ebe26713",
       "artifactRef": "artifacts/visual-materialization/active.json",
       "active": true,
       "createdAt": "2026-07-18T09:00:00.000Z",
@@ -113,7 +113,7 @@
   "updatedAt": "2026-07-18T09:00:00.000Z",
   "version": {
     "version": 1,
-    "hash": "sha256:78d9c7c65882c87d3adc9ce28ec566703c2963f2f07616f51b77b12dcd45d8c6",
+    "hash": "sha256:2d778394ea784b9ce406afb3b7196f0eb70abe1ed9ae2c3dfc4c14d7ebe26713",
     "artifactRef": "artifacts/visual-materialization/active.json",
     "active": true,
     "createdAt": "2026-07-18T09:00:00.000Z",

@@ -572,13 +572,27 @@ export function createWorkspaceService(options: WorkspaceServiceOptions = { work
 
       const timestamp = now();
       const previous = found.manifest.artifacts[input.artifactId];
+      const artifactHash = hashText(artifactContent);
+      if (
+        previous !== undefined &&
+        previous.stageId === input.stageId &&
+        previous.path === input.path &&
+        previous.type === input.type &&
+        previous.hash === artifactHash
+      ) {
+        return {
+          status: "registered",
+          artifact: previous,
+          manifest: found.manifest
+        };
+      }
       const artifact: ArtifactReference = {
         artifactId: input.artifactId,
         stageId: input.stageId,
         path: input.path,
         type: input.type,
         version: previous === undefined ? 1 : previous.version + 1,
-        hash: hashText(artifactContent),
+        hash: artifactHash,
         createdAt: previous?.createdAt ?? timestamp,
         updatedAt: timestamp
       };
@@ -640,7 +654,7 @@ export function createWorkspaceService(options: WorkspaceServiceOptions = { work
           reason: "artifact-not-found"
         };
       }
-      if (artifact !== undefined && artifact.hash !== input.artifactHash) {
+      if (artifact !== undefined && input.artifactVersion === undefined && artifact.hash !== input.artifactHash) {
         return {
           status: "invalid",
           reason: "artifact-hash-mismatch"
@@ -652,8 +666,8 @@ export function createWorkspaceService(options: WorkspaceServiceOptions = { work
         approvalId: input.approvalId,
         stageId: input.stageId,
         artifactId: input.artifactId,
-        artifactVersion: artifact?.version ?? input.artifactVersion!,
-        artifactHash: artifact?.hash ?? input.artifactHash,
+        artifactVersion: input.artifactVersion ?? artifact!.version,
+        artifactHash: input.artifactVersion === undefined ? artifact!.hash : input.artifactHash,
         approver: input.approver,
         approvedAt: timestamp,
         ...(input.notes === undefined ? {} : { notes: input.notes })

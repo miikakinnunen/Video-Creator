@@ -25,14 +25,14 @@ Every composition-loaded local reference must still resolve to a declared
 member. Absolute paths, traversal, symlink escapes, undeclared files, remote
 render inputs, and changed member bytes are rejected.
 
-## Manual and fixture production
+## Production and import
 
-The repo-versioned `video-render-package` producer skill from Issue 8 does not
-exist yet. Until it is delivered, product code must not imply that package
-authoring or agent invocation is available. A developer can pressure-test the
-contract with the deterministic hand-authored fixture in
-`tests/15_render-package-handoff-lifecycle/fixtures/render-package-fixtures.ts`
-and its end-to-end lifecycle test. For a manual package:
+The repo-versioned `video-render-package` skill authors the package from the
+canonical project-local handoff request. The operator creates that request in
+the Render tab, invokes the skill externally in Codex, refreshes the task,
+imports the returned candidate, reviews its preview/warnings/attribution, and
+approves the exact package version/hash. The application does not launch or
+supervise Codex. For a scripted integration using the same boundaries:
 
 1. Create a canonical `render-package` handoff request that declares
    `render-package/manifest.json` with schema ID `video-render-package.v1`.
@@ -45,10 +45,10 @@ and its end-to-end lifecycle test. For a manual package:
 5. Review preview/warning evidence and explicitly approve the exact active
    package version/hash before resolving execution input.
 
-The Path of Exile sample is intentionally unchanged: adding a package would
-claim reviewed creative composition bytes that the future producer and
-operator workflow have not created. The deterministic test fixture is the
-reviewable repository-safe representative package for this change.
+The committed Path of Exile representative sample contains a sealed production
+package and provides both deterministic contract coverage and an opt-in real
+render/assessment gate. See
+[Production Workflow and Quality Review](production-workflow-quality.md).
 
 ## Scriptable lifecycle
 
@@ -111,10 +111,9 @@ npm run test:render-smoke
 The smoke uses a disposable directory under the operating-system temporary
 root, invokes the repository-pinned HyperFrames runtime and its managed browser,
 and verifies FFprobe-reported video, audio, and duration. Passing it proves only
-technical render integrity. It is not a publish-candidate quality gate; Issue
-14 / `surface-production-workflow-and-quality` owns representative review,
-caption readability and safe-area policy, loudness limits, attribution reports,
-perceptual checks, and publish-candidate thresholds.
+technical render integrity. For the complete assessment, representative-frame,
+human-review, and publish-candidate path, follow
+[Production Workflow and Quality Review](production-workflow-quality.md).
 
 ### Interrupted attempts
 
@@ -130,16 +129,11 @@ current and approved; retry creates a new isolated attempt and preserves any
 previous successful technical render. If the package or approval changed,
 resolve that typed preflight issue before retrying.
 
-## Ownership after this change
+## Ownership
 
 - `video-render-package` (Issue 8) owns package authoring and producer evals.
 - `complete-local-render-runtime` (Issues 11–13) owns production service
   construction, local startup wiring, tool setup, durable attempts, and render
   execution reachability.
-- `surface-production-workflow-and-quality` (Issue 14) owns operator request,
-  import/rerun recovery, preview, package approval UI, and publish-candidate
-  quality surfaces.
-
-The production local runtime and injected command/service boundaries are
-usable. Operator package workflow and publish-candidate quality surfaces remain
-explicitly future-owned as described above.
+- `surface-production-workflow-and-quality` (Issue 14) owns the implemented
+  operator request/import/rerun/preview/approval workflow and quality review.

@@ -91,7 +91,13 @@ export function createPolicyEvaluatingQualityAnalyzer(
       });
       return {
         status: "completed",
-        measurements: policy.measurements,
+        // Policy normalization replaces raw media/caption/traceability checks,
+        // but representative-frame reviewability is already a canonical v1
+        // check and must remain visible to report classification.
+        measurements: [
+          ...policy.measurements,
+          ...rawMeasurements.filter((measurement) => measurement.checkId === "representative-frames")
+        ],
         findings: deduplicateFindings([...rawFindings, ...policy.findings]),
         attribution,
         representativeFrameEvidence

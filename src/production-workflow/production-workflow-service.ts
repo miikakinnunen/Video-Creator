@@ -91,7 +91,7 @@ export interface ProductionWorkflowServiceDependencies {
   >>;
   readonly packages?: Partial<Pick<RenderPackageService, "readState" | "checkReadiness">>;
   readonly approvals?: Partial<Pick<ApprovalWorkflowService, "readApproval" | "approve">>;
-  readonly renderer?: Partial<Pick<StoryboardRendererService, "discoverOutputs" | "startRender">>;
+  readonly renderer?: Partial<Pick<StoryboardRendererService, "discoverOutputs" | "readStatus" | "startRender">>;
   readonly quality?: Partial<Pick<
     PublishCandidateQualityService,
     "readCurrentReport" | "listReviewDecisions" | "readCandidateClassification" |
@@ -297,10 +297,17 @@ async function readTechnicalRender(
 ): Promise<ProductionWorkflowResource<RenderOutputDiscoveryResult>> {
   if (renderer?.discoverOutputs === undefined) return unavailable("Technical render discovery is not configured.");
   return safely("Technical render", async () => {
-    const result = await renderer.discoverOutputs!({ projectId });
-    return result.outputs.length === 0
-      ? empty("No successful technical render exists.")
-      : available(result);
+    const [result, status] = await Promise.all([
+      renderer.discoverOutputs!({ projectId }),
+      renderer.readStatus?.({ projectId })
+    ]);
+    if (result.outputs.length > 0) return available(result);
+    if (status?.status === "failed" || status?.status === "blocked") {
+      return blocked(status.blockingIssues.length > 0
+        ? status.blockingIssues
+        : [{ code: "technical-render-failed", message: "The technical render attempt failed." }]);
+    }
+    return empty("No successful technical render exists.");
   });
 }
 
