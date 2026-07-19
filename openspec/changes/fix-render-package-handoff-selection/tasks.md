@@ -48,6 +48,8 @@ Verification:
 - Focused agent-handoff, production-workflow, backend route/client, frontend navigation/recovery, and restart smoke tests plus full tests, TypeScript build, and `git diff --check`
 - Phase 1 task 1.3: `npm test -- tests/05_agent-skill-handoff tests/19_fix-render-package-handoff-selection` passed 16 files / 25 tests; `npm run build` passed.
 - Phase 1 gate: `npm test` passed 225 files / 746 tests with 2 opt-in real-environment smokes skipped; `npm run build` and `git diff --check` passed.
+- Phase 2 focused gate: `npm test -- tests/05_agent-skill-handoff tests/19_fix-render-package-handoff-selection` passed 17 files / 28 tests; `npm run build` and `git diff --check` passed.
+- Phase 2 gate: `npm test` passed 226 files / 749 tests with 2 opt-in real-environment smokes skipped; `npm run build` and `git diff --check` passed. Boundary discovery is complete; Phase 3 owns aggregate/API/startup consumption and Phases 4–5 own durable operator selection and recovery reachability.
 
 <!-- END-INTEGRATION-CLOSURE-LEDGER -->
 
@@ -92,10 +94,42 @@ Verification:
 
 ## 2. Durable Handoff Discovery
 
-- [ ] 2.1 Add public handoff task summary, per-task discovery issue, filtered list input/result, service method, command operation, and root export contracts
-- [ ] 2.2 Add RED service and command tests for render-package filtering, restart discovery, deterministic ordering, missing projects, and partial results with invalid task metadata
-- [ ] 2.3 Implement domain-owned task enumeration and independent request/status/result validation without exposing private paths or creating storage during reads
-- [ ] 2.4 Run the complete agent-handoff suite and TypeScript build gate
+- [x] 2.1 Add public handoff task summary, per-task discovery issue, filtered list input/result, service method, command operation, and root export contracts
+- [x] 2.2 Add RED service and command tests for render-package filtering, restart discovery, deterministic ordering, missing projects, and partial results with invalid task metadata
+- [x] 2.3 Implement domain-owned task enumeration and independent request/status/result validation without exposing private paths or creating storage during reads
+- [x] 2.4 Run the complete agent-handoff suite and TypeScript build gate
+
+<!-- PHASE-HANDOFF:2 -->
+### ↳ Phase 2 Handoff — Sections 2–2 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 749 tests passing · build clean · branch: fix-render-package-handoff-selection
+**Build check:** `npm run build`
+**Test directory:** tests/19_fix-render-package-handoff-selection/
+
+**Decisions carried forward:**
+- `src/agent-handoff/agent-skill-handoff-service.ts` / `AgentHandoffTaskSummary`: summaries expose `taskId`, `taskKind`, `targetSkill`, `createdAt`, `updatedAt`, optional `taskStatus`, combined `validation`, and `resultAvailable` without storage paths.
+- `ListAgentHandoffTasksResult`: successful discovery uses `status: "listed"`; per-task artifacts are exactly `request | status | result`, issue codes are exactly `missing | invalid | unreadable`, and collection read failure uses dependency `taskDiscovery.read`.
+- `listTasks`: valid requests remain summarized when status or result metadata is damaged; invalid requests yield issues without an untrustworthy summary; ordering is descending `updatedAt`, then descending `createdAt`, then ascending `taskId`.
+- `src/entrypoint/agent-handoff-command.ts`: the public operation is `command: "list-tasks"` and its result code is `agent-handoff-tasks-listed`.
+
+**Patterns established:**
+- Handoff discovery loads the project and reads the domain-owned `agent-handoff/tasks` collection directly; it never calls `ensureTaskWorkspace`, creates storage, exposes private paths, or aborts valid siblings for one damaged task.
+- Request, status, and result artifacts are validated independently through the existing public validators, and task identity must match the durable directory entry.
+
+**Approved contract sketches used by later phases:**
+- `AgentSkillHandoffService.listTasks(ListAgentHandoffTasksInput): Promise<ListAgentHandoffTasksResult>` and the root-exported summary/issue types are the Phase 3 producer boundary for `packageHandoffs` aggregate composition and API contracts.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 3–3 — Production Aggregate and API Selection
+**Focused checks for next phase:**
+- `npm test -- tests/05_agent-skill-handoff tests/19_fix-render-package-handoff-selection` — verifies collision-safe creation plus the complete durable discovery service/command boundary.
+- `npm run build` — verifies handoff, production workflow, shared DTO, route, and client type completeness as Phase 3 consumes the new contracts.
+**Integration closure status:** Project index: 18 Closed, 1 In progress, 1 Deferred; change-local: 1 In progress. High-risk `PIL-17` / `ICL-1` carries to Phase 3 aggregate/API/startup consumption and Phases 4–5 UI selection/recovery. Deferred `PIL-6` remains owned by the future `wire-agent-handoff-local-shell` change and is unchanged. Dependency-surface audit found no declared blockers; Phase 2 introduced no external configuration or package dependency.
+**Resume:** Clear context → `/opsx:apply fix-render-package-handoff-selection`
+<!-- END-PHASE-HANDOFF:2 -->
 
 ## 3. Production Aggregate and API Selection
 

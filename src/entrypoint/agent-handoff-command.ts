@@ -10,6 +10,7 @@ import {
   type AgentSkillHandoffDependencies,
   type CreateAgentHandoffTaskInput,
   type ImportAgentHandoffOutputInput,
+  type ListAgentHandoffTasksInput,
   type RecordAgentHandoffRecoveryChoiceInput
 } from "../agent-handoff/agent-skill-handoff-service.js";
 
@@ -31,6 +32,10 @@ export interface AgentHandoffCommandDependenciesInput {
 
 /** Input accepted by the scriptable agent handoff command entry point. */
 export type AgentHandoffCommandInput =
+  | (AgentHandoffCommandDependenciesInput & {
+      /** Lists validated project-local handoff task summaries. */
+      readonly command: "list-tasks";
+    } & ListAgentHandoffTasksInput)
   | (AgentHandoffCommandDependenciesInput & {
       /** Creates a project-local handoff task request. */
       readonly command: "create-request";
@@ -73,6 +78,8 @@ export async function runAgentHandoffCommand(input?: AgentHandoffCommandInput): 
   const service = createAgentSkillHandoffService(input.dependencies);
 
   switch (input.command) {
+    case "list-tasks":
+      return ok("agent-handoff-tasks-listed", await service.listTasks(input));
     case "create-request":
       return ok("agent-handoff-request-created", await service.createTaskRequest(input));
     case "read-status":

@@ -3,7 +3,8 @@
  * workspace services, invoke AI tools, validate full task-family schemas, or
  * expose callers to the internal task file layout; callers inject boundaries.
  */
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import type { Dirent } from "node:fs";
 import { join } from "node:path";
 
 import type { ArtifactReference } from "../schemas/manifest.js";
@@ -30,6 +31,9 @@ import type {
   AgentHandoffResult,
   AgentHandoffRerunInstruction,
   AgentHandoffStatus,
+  AgentHandoffTargetSkill,
+  AgentHandoffTaskKind,
+  AgentHandoffTaskStatusValue,
   AgentHandoffValidationIssue,
   AgentHandoffValidationState
 } from "./index.js";
@@ -118,6 +122,70 @@ export interface AgentHandoffProjectInput {
   /** Stable project identifier to operate on. */
   readonly projectId: string;
 }
+
+/** Input accepted when discovering project-local handoff tasks. */
+export interface ListAgentHandoffTasksInput extends AgentHandoffProjectInput {
+  /** Optional task-family filter applied by the handoff domain. */
+  readonly taskKind?: AgentHandoffTaskKind;
+}
+
+/** Public validated summary for one durable handoff task. */
+export interface AgentHandoffTaskSummary {
+  /** Stable project-local task identity. */
+  readonly taskId: string;
+  /** Validated downstream task family. */
+  readonly taskKind: AgentHandoffTaskKind;
+  /** Validated AI skill target. */
+  readonly targetSkill: AgentHandoffTargetSkill;
+  /** Request creation timestamp. */
+  readonly createdAt: string;
+  /** Latest validated request or status update timestamp. */
+  readonly updatedAt: string;
+  /** Current independently validated lifecycle status, when readable. */
+  readonly taskStatus?: AgentHandoffTaskStatusValue;
+  /** Combined validation state for the independently read task artifacts. */
+  readonly validation: AgentHandoffValidationState;
+  /** Whether a valid imported result is currently available. */
+  readonly resultAvailable: boolean;
+}
+
+/** Handoff artifact categories that can produce a discovery diagnostic. */
+export type AgentHandoffTaskDiscoveryArtifact = "request" | "status" | "result";
+
+/** Stable issue codes returned for one damaged task entry. */
+export type AgentHandoffTaskDiscoveryIssueCode = "missing" | "invalid" | "unreadable";
+
+/** Safe per-task diagnostic produced without exposing private storage paths. */
+export interface AgentHandoffTaskDiscoveryIssue {
+  /** Directory identity of the affected task entry. */
+  readonly taskId: string;
+  /** Independently inspected artifact that produced the issue. */
+  readonly artifact: AgentHandoffTaskDiscoveryArtifact;
+  /** Machine-readable discovery failure category. */
+  readonly code: AgentHandoffTaskDiscoveryIssueCode;
+  /** Safe operator-facing diagnostic without a filesystem path. */
+  readonly message: string;
+}
+
+/** Result returned when discovering durable project-local handoff tasks. */
+export type ListAgentHandoffTasksResult =
+  | {
+      /** Discriminant indicating discovery completed, possibly with partial issues. */
+      readonly status: "listed";
+      /** Deterministically ordered validated task summaries. */
+      readonly tasks: readonly AgentHandoffTaskSummary[];
+      /** Independently collected diagnostics for damaged task artifacts. */
+      readonly issues: readonly AgentHandoffTaskDiscoveryIssue[];
+    }
+  | {
+      /** Discriminant indicating the private discovery storage could not be read. */
+      readonly status: "dependency-failed";
+      /** Domain-owned persistence boundary that failed during discovery. */
+      readonly dependency: "taskDiscovery.read";
+      /** Safe diagnostic without a private filesystem path. */
+      readonly message: string;
+    }
+  | Extract<EnsureAgentHandoffTaskWorkspaceResult, { readonly status: "not-found" | "dependency-missing" | "dependency-failed" }>;
 
 /** Input accepted when creating a handoff task request. */
 export interface CreateAgentHandoffTaskInput extends AgentHandoffProjectInput {
@@ -360,6 +428,13 @@ export interface AgentSkillHandoffService {
    */
   createTaskRequest(input: CreateAgentHandoffTaskInput): Promise<CreateAgentHandoffTaskResult>;
   /**
+   * Discovers validated project-local handoff task summaries.
+   *
+   * @param input - Project identity and optional task-family filter.
+   * @returns Partial task summaries and safe per-task diagnostics once implemented.
+   */
+  listTasks(input: ListAgentHandoffTasksInput): Promise<ListAgentHandoffTasksResult>;
+  /**
    * Reads the independent status file for one handoff task.
    *
    * @param input - Project identity and task identifier.
@@ -414,6 +489,9 @@ export function createAgentSkillHandoffService(
     async createTaskRequest(input) {
       return createTaskRequest(dependencies, input);
     },
+    async listTasks(input) {
+      return listTasks(dependencies, input);
+    },
     async readTaskStatus(input) {
       return readTaskStatus(dependencies, input);
     },
@@ -440,6 +518,199 @@ const agentHandoffTasksDirectory = `${agentHandoffRootDirectory}/tasks`;
 
 /** Default bound prevents a permanently colliding ID source from hanging creation. */
 const defaultTaskIdentityReservationAttempts = 100;
+
+async function listTasks(
+  dependencies: AgentSkillHandoffDependencies,
+  input: ListAgentHandoffTasksInput
+): Promise<ListAgentHandoffTasksResult> {
+  const loaded = await loadHandoffProject(dependencies, input.projectId);
+  if (loaded.status !== "loaded") {
+    return loaded;
+  }
+
+  const tasksPath = join(loaded.projectPath, agentHandoffTasksDirectory);
+  let entries: Dirent[];
+  try {
+    entries = await readdir(tasksPath, { withFileTypes: true });
+  } catch (error) {
+    if (isNodeError(error) && error.code === "ENOENT") {
+      return { status: "listed", tasks: [], issues: [] };
+    }
+    return {
+      status: "dependency-failed",
+      dependency: "taskDiscovery.read",
+      message: `Unable to enumerate handoff tasks: ${errorMessage(error)}`
+    };
+  }
+
+  const summaries: AgentHandoffTaskSummary[] = [];
+  const issues: AgentHandoffTaskDiscoveryIssue[] = [];
+  const taskEntries = entries.filter((entry) => entry.isDirectory()).sort((left, right) => left.name.localeCompare(right.name));
+
+  for (const entry of taskEntries) {
+    const discovered = await discoverTask(loaded.projectPath, entry.name);
+    issues.push(...discovered.issues);
+    if (discovered.summary !== undefined && (input.taskKind === undefined || discovered.summary.taskKind === input.taskKind)) {
+      summaries.push(discovered.summary);
+    }
+  }
+
+  summaries.sort((left, right) =>
+    right.updatedAt.localeCompare(left.updatedAt)
+      || right.createdAt.localeCompare(left.createdAt)
+      || left.taskId.localeCompare(right.taskId)
+  );
+
+  return {
+    status: "listed",
+    tasks: summaries,
+    issues
+  };
+}
+
+async function discoverTask(
+  projectPath: string,
+  taskId: string
+): Promise<{
+  readonly summary?: AgentHandoffTaskSummary;
+  readonly issues: readonly AgentHandoffTaskDiscoveryIssue[];
+}> {
+  const workspace = createTaskWorkspace(projectPath, taskId);
+  const requestRead = await readDiscoveryArtifact(join(projectPath, workspace.requestPath));
+  if (requestRead.status !== "read") {
+    return {
+      issues: [discoveryIssue(taskId, "request", requestRead.status, requestRead.message)]
+    };
+  }
+
+  const requestValidation = validateAgentHandoffRequest(requestRead.value);
+  if (!requestValidation.valid || requestValidation.artifact.taskId !== taskId) {
+    return {
+      issues: [{
+        taskId,
+        artifact: "request",
+        code: "invalid",
+        message: requestValidation.valid
+          ? "Request task identity does not match its durable task entry."
+          : "Request metadata is invalid."
+      }]
+    };
+  }
+
+  const request = requestValidation.artifact;
+  const taskIssues: AgentHandoffTaskDiscoveryIssue[] = [];
+  const validationIssues: AgentHandoffValidationIssue[] = [];
+  const statusRead = await readDiscoveryArtifact(join(projectPath, workspace.statusPath));
+  let taskStatus: AgentHandoffStatus | undefined;
+  if (statusRead.status === "read") {
+    const statusValidation = validateAgentHandoffStatus(statusRead.value);
+    if (statusValidation.valid && statusValidation.artifact.taskId === taskId) {
+      taskStatus = statusValidation.artifact;
+    } else {
+      taskIssues.push(discoveryIssue(taskId, "status", "invalid", "Status metadata is invalid."));
+      validationIssues.push(...(statusValidation.valid ? [identityIssue("status")] : statusValidation.issues));
+    }
+  } else {
+    taskIssues.push(discoveryIssue(taskId, "status", statusRead.status, statusRead.message));
+    validationIssues.push(discoveryValidationIssue("status", statusRead.status));
+  }
+
+  const resultRead = await readDiscoveryArtifact(join(projectPath, workspace.resultPath));
+  let taskResult: AgentHandoffResult | undefined;
+  if (resultRead.status === "read") {
+    const resultValidation = validateAgentHandoffResult(resultRead.value);
+    if (resultValidation.valid && resultValidation.artifact.taskId === taskId) {
+      taskResult = resultValidation.artifact;
+    } else {
+      taskIssues.push(discoveryIssue(taskId, "result", "invalid", "Result metadata is invalid."));
+      validationIssues.push(...(resultValidation.valid ? [identityIssue("result")] : resultValidation.issues));
+    }
+  } else {
+    taskIssues.push(discoveryIssue(taskId, "result", resultRead.status, resultRead.message));
+    validationIssues.push(discoveryValidationIssue("result", resultRead.status));
+  }
+
+  const artifactValidationStates = [taskStatus?.validation, taskResult?.validation].filter(
+    (state): state is AgentHandoffValidationState => state !== undefined
+  );
+  const validation = combineDiscoveryValidation(validationIssues, artifactValidationStates);
+  const updatedAt = taskStatus !== undefined && taskStatus.updatedAt > request.updatedAt
+    ? taskStatus.updatedAt
+    : request.updatedAt;
+
+  return {
+    summary: {
+      taskId,
+      taskKind: request.taskKind,
+      targetSkill: request.targetSkill,
+      createdAt: request.createdAt,
+      updatedAt,
+      ...(taskStatus === undefined ? {} : { taskStatus: taskStatus.status }),
+      validation,
+      resultAvailable: taskResult?.status === "imported"
+    },
+    issues: taskIssues
+  };
+}
+
+function combineDiscoveryValidation(
+  artifactIssues: readonly AgentHandoffValidationIssue[],
+  states: readonly AgentHandoffValidationState[]
+): AgentHandoffValidationState {
+  const issues = [...artifactIssues, ...states.flatMap((state) => state.issues)];
+  if (artifactIssues.length > 0 || states.some((state) => state.status === "invalid")) {
+    return { status: "invalid", issues };
+  }
+  if (states.some((state) => state.status === "warning")) {
+    return { status: "warning", issues };
+  }
+  return { status: "valid", issues: [] };
+}
+
+async function readDiscoveryArtifact(path: string): Promise<
+  | { readonly status: "read"; readonly value: unknown }
+  | { readonly status: "missing" | "invalid" | "unreadable"; readonly message: string }
+> {
+  try {
+    return { status: "read", value: JSON.parse(await readFile(path, "utf8")) };
+  } catch (error) {
+    if (isNodeError(error) && error.code === "ENOENT") {
+      return { status: "missing", message: "Task artifact is missing." };
+    }
+    if (error instanceof SyntaxError) {
+      return { status: "invalid", message: "Task artifact contains invalid JSON." };
+    }
+    return { status: "unreadable", message: `Task artifact could not be read: ${errorMessage(error)}` };
+  }
+}
+
+function discoveryIssue(
+  taskId: string,
+  artifact: AgentHandoffTaskDiscoveryArtifact,
+  code: AgentHandoffTaskDiscoveryIssueCode,
+  message: string
+): AgentHandoffTaskDiscoveryIssue {
+  return { taskId, artifact, code, message };
+}
+
+function discoveryValidationIssue(
+  artifact: AgentHandoffTaskDiscoveryArtifact,
+  code: AgentHandoffTaskDiscoveryIssueCode
+): AgentHandoffValidationIssue {
+  return {
+    code: "schema-validation-error",
+    field: artifact,
+    message: `${artifact} metadata is ${code}.`
+  };
+}
+
+function identityIssue(artifact: AgentHandoffTaskDiscoveryArtifact): AgentHandoffValidationIssue {
+  return {
+    code: "schema-validation-error",
+    field: "taskId",
+    message: `${artifact} task identity does not match its durable task entry.`
+  };
+}
 
 async function ensureTaskWorkspace(
   dependencies: AgentSkillHandoffDependencies,
