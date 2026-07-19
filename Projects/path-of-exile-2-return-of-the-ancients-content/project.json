@@ -79,6 +79,96 @@
     }
   },
   "artifacts": {
+    "agent-handoff-local-shell-1-request": {
+      "artifactId": "agent-handoff-local-shell-1-request",
+      "createdAt": "2026-07-19T14:36:27.264Z",
+      "hash": "sha256:684d27d64c6f838e5c88b1a913986c85470a5c7fc4ee66b4795a924d19ddf377",
+      "path": "agent-handoff/tasks/local-shell-1/request.json",
+      "stageId": "agent-handoff",
+      "type": "agent-handoff-request",
+      "updatedAt": "2026-07-19T14:36:27.264Z",
+      "version": 1
+    },
+    "agent-handoff-local-shell-1-result": {
+      "artifactId": "agent-handoff-local-shell-1-result",
+      "createdAt": "2026-07-19T14:36:27.267Z",
+      "hash": "sha256:6aa81b19269652779f731dbf8aee1a9a61166427c8e065b08719f76fe89cb6a5",
+      "path": "agent-handoff/tasks/local-shell-1/result.json",
+      "stageId": "agent-handoff",
+      "type": "agent-handoff-result",
+      "updatedAt": "2026-07-19T14:36:27.267Z",
+      "version": 1
+    },
+    "agent-handoff-local-shell-1-status": {
+      "artifactId": "agent-handoff-local-shell-1-status",
+      "createdAt": "2026-07-19T14:36:27.265Z",
+      "hash": "sha256:18ab0ba3398a58983b23e54a5d1f8be779f557b1640ec77d20a67200046c1abd",
+      "path": "agent-handoff/tasks/local-shell-1/status.json",
+      "stageId": "agent-handoff",
+      "type": "agent-handoff-status",
+      "updatedAt": "2026-07-19T14:36:27.265Z",
+      "version": 1
+    },
+    "agent-handoff-local-shell-2-request": {
+      "artifactId": "agent-handoff-local-shell-2-request",
+      "createdAt": "2026-07-19T14:38:28.835Z",
+      "hash": "sha256:4a2e9e1c1ed742b3113acdc7e2500bc871e37a158809330c5cdd444f248f8053",
+      "path": "agent-handoff/tasks/local-shell-2/request.json",
+      "stageId": "agent-handoff",
+      "type": "agent-handoff-request",
+      "updatedAt": "2026-07-19T14:38:28.835Z",
+      "version": 1
+    },
+    "agent-handoff-local-shell-2-result": {
+      "artifactId": "agent-handoff-local-shell-2-result",
+      "createdAt": "2026-07-19T14:38:28.838Z",
+      "hash": "sha256:4cd508160b8cbab430388cd0a815e07f4865753d1ac7147ac6a59fe636c7b3e2",
+      "path": "agent-handoff/tasks/local-shell-2/result.json",
+      "stageId": "agent-handoff",
+      "type": "agent-handoff-result",
+      "updatedAt": "2026-07-19T14:38:28.838Z",
+      "version": 1
+    },
+    "agent-handoff-local-shell-2-status": {
+      "artifactId": "agent-handoff-local-shell-2-status",
+      "createdAt": "2026-07-19T14:38:28.836Z",
+      "hash": "sha256:f394ad658f64a6d1ceeedc05d20957761a024f6288a56a9c8694736cfbf35ec9",
+      "path": "agent-handoff/tasks/local-shell-2/status.json",
+      "stageId": "agent-handoff",
+      "type": "agent-handoff-status",
+      "updatedAt": "2026-07-19T14:38:28.836Z",
+      "version": 1
+    },
+    "agent-handoff-local-shell-3-request": {
+      "artifactId": "agent-handoff-local-shell-3-request",
+      "createdAt": "2026-07-19T15:20:16.545Z",
+      "hash": "sha256:93fda54f18d37f8b849ec448feea7efca3806a3be6a3fd36f14f815acd71d8f5",
+      "path": "agent-handoff/tasks/local-shell-3/request.json",
+      "stageId": "agent-handoff",
+      "type": "agent-handoff-request",
+      "updatedAt": "2026-07-19T15:20:16.545Z",
+      "version": 1
+    },
+    "agent-handoff-local-shell-3-result": {
+      "artifactId": "agent-handoff-local-shell-3-result",
+      "createdAt": "2026-07-19T15:20:16.548Z",
+      "hash": "sha256:d277d32e9e6b274cad549ca14aa1c69a1f1d9ade6a8fd7050dc0dcfc91db5e20",
+      "path": "agent-handoff/tasks/local-shell-3/result.json",
+      "stageId": "agent-handoff",
+      "type": "agent-handoff-result",
+      "updatedAt": "2026-07-19T15:20:16.548Z",
+      "version": 1
+    },
+    "agent-handoff-local-shell-3-status": {
+      "artifactId": "agent-handoff-local-shell-3-status",
+      "createdAt": "2026-07-19T15:20:16.547Z",
+      "hash": "sha256:743a61916ce42ee40a951d1ec67fc6e754a7692f544ff6f7b351c0d510c95fdf",
+      "path": "agent-handoff/tasks/local-shell-3/status.json",
+      "stageId": "agent-handoff",
+      "type": "agent-handoff-status",
+      "updatedAt": "2026-07-19T15:20:16.547Z",
+      "version": 1
+    },
     "asset-registry": {
       "artifactId": "asset-registry",
       "createdAt": "2026-07-15T07:47:32.442Z",
@@ -241,7 +331,7 @@
     }
   },
   "createdAt": "2026-07-08T16:55:27.244Z",
-  "manifestVersion": 813,
+  "manifestVersion": 822,
   "projectId": "6c366483-1251-446e-be40-80c7788c9978",
   "schemaVersion": 1,
   "source": {
@@ -259,5 +349,5 @@
     }
   },
   "title": "Path of Exile 2 - Return of the Ancients content",
-  "updatedAt": "2026-07-16T12:38:52.914Z"
+  "updatedAt": "2026-07-19T15:20:16.548Z"
 }

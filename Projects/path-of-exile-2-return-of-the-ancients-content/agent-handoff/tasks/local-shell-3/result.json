@@ -1,0 +1,14 @@
+{
+  "markdownCompanions": [],
+  "schemaVersion": 1,
+  "status": "missing",
+  "structuredOutputs": [],
+  "targetSkill": "codex",
+  "taskId": "local-shell-3",
+  "taskKind": "render-package",
+  "validation": {
+    "issues": [],
+    "status": "valid"
+  },
+  "versionHistory": []
+}

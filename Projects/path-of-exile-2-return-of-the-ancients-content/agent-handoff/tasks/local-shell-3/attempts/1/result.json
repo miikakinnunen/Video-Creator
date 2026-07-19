@@ -1,0 +1,31 @@
+{
+  "markdownCompanions": [],
+  "schemaVersion": 1,
+  "status": "failed",
+  "structuredOutputs": [],
+  "targetSkill": "codex",
+  "taskId": "local-shell-3",
+  "taskKind": "render-package",
+  "validation": {
+    "issues": [
+      {
+        "actualIdentity": "storyboard@4|sha256:04e490abf59a0db3f44d6fbd6ccca0a2e368b4555399f749bf343fe27c9735c7|structured-visual-1|2026-07-15T10:10:00.000Z",
+        "code": "stale-upstream-input",
+        "expectedIdentity": "storyboard@4|sha256:04e490abf59a0db3f44d6fbd6ccca0a2e368b4555399f749bf343fe27c9735c7|structured-visual-1|2026-07-15T07:43:06.970Z",
+        "message": "Current storyboardApproval identity differs from the package-bound identity",
+        "outputId": "render-package-manifest",
+        "upstream": "storyboardApproval"
+      },
+      {
+        "actualIdentity": "production-timeline@2|sha256:a117e69da8b3241a44a68614994e36d66d7d31144e34d105b8960c977366cc9e|durationMs:208960",
+        "code": "stale-upstream-input",
+        "expectedIdentity": "production-timeline@2|sha256:ede07d0648a0f79216a841e7569c86c7e0b89f865988c3804d767882f8ed4ed0|durationMs:208960",
+        "message": "Current productionTimeline identity differs from the package-bound identity",
+        "outputId": "render-package-manifest",
+        "upstream": "productionTimeline"
+      }
+    ],
+    "status": "invalid"
+  },
+  "versionHistory": []
+}

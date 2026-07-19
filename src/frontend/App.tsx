@@ -7,7 +7,7 @@ import { useEffect, useReducer, useState } from "react";
 import type { FormEvent } from "react";
 import type { ReactElement } from "react";
 
-import { representativeSampleProjectId } from "../production-workflow/representative-sample-profile.js";
+import { representativeSampleProjectId } from "../production-workflow/representative-sample-identity.js";
 import { initialShellAppState, shellAppReducer } from "./app-state.js";
 import { ShellApiError } from "./api-client.js";
 import type { ShellApiClient } from "./api-client.js";

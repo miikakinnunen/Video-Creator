@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Return of the Ancients — evidence-led endgame explainer</title>
+    <script src="composition/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "League Gothic"; src: url("fonts/LeagueGothic.ttf") format("truetype"); font-display: block; }
+      @font-face { font-family: "EB Garamond"; src: url("fonts/EBGaramond.ttf") format("truetype"); font-display: block; }
+      @font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-Regular.ttf") format("truetype"); font-display: block; }
+      :root { --ink:#10100f; --stone:#1c1a17; --paper:#eee5d3; --muted:#a89f90; --ember:#d56a3a; --gold:#c8a96b; --ward:#6bb8aa; --line:rgba(200,169,107,.34); }
+      * { box-sizing:border-box; }
+      html, body { margin:0; width:1920px; height:1080px; overflow:hidden; background:var(--ink); }
+      body { color:var(--paper); font-family:"EB Garamond", serif; }
+      #root { position:relative; width:1920px; height:1080px; overflow:hidden; }
+      .clip { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; }
+      .scene { padding:76px 92px 210px; background:var(--ink); }
+      .scene-fill { position:absolute; inset:0; background:radial-gradient(circle at 82% 24%, rgba(213,106,58,.18), transparent 34%), radial-gradient(circle at 18% 78%, rgba(107,184,170,.1), transparent 30%), #10100f; }
+      .grid { position:absolute; inset:0; opacity:.22; background-image:linear-gradient(var(--line) 1px, transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:96px 96px; }
+      .frame { position:absolute; inset:26px; border:2px solid rgba(200,169,107,.28); }
+      .topline { position:absolute; top:46px; left:92px; right:92px; display:flex; justify-content:space-between; color:var(--muted); font:20px/1 "IBM Plex Mono",monospace; letter-spacing:.12em; text-transform:uppercase; }
+      .scene-index { color:var(--gold); }
+      .content { position:relative; z-index:3; height:100%; display:grid; grid-template-columns:1.05fr .95fr; gap:72px; align-items:center; }
+      .copy { align-self:center; }
+      .kicker { margin:0 0 22px; color:var(--ember); font:22px/1 "IBM Plex Mono",monospace; letter-spacing:.13em; text-transform:uppercase; }
+      h1,h2 { margin:0; font-family:"League Gothic",sans-serif; font-weight:400; letter-spacing:.015em; line-height:.88; text-transform:uppercase; }
+      h1 { font-size:154px; max-width:1050px; }
+      h2 { font-size:112px; max-width:840px; }
+      .deck { margin:30px 0 0; max-width:770px; color:#d6cdbd; font-size:34px; line-height:1.18; }
+      .source { margin-top:28px; color:var(--muted); font:18px/1.4 "IBM Plex Mono",monospace; letter-spacing:.04em; }
+      .visual { position:relative; min-height:560px; border:3px solid var(--gold); background:rgba(23,22,19,.9); box-shadow:18px 20px 0 rgba(213,106,58,.12); padding:42px; overflow:hidden; }
+      .visual::after { content:""; position:absolute; inset:16px; border:1px solid rgba(200,169,107,.2); pointer-events:none; }
+      .visual-title { position:relative; z-index:2; color:var(--muted); font:18px/1 "IBM Plex Mono",monospace; letter-spacing:.12em; text-transform:uppercase; }
+      .big-number { color:var(--paper); font:132px/.8 "League Gothic",sans-serif; }
+      .accent-rule { width:100%; height:5px; margin:26px 0; background:var(--ember); transform-origin:left center; }
+      .chips { display:flex; flex-wrap:wrap; gap:14px; }
+      .chip { padding:12px 18px; border:2px solid rgba(200,169,107,.55); background:rgba(16,16,15,.72); color:var(--paper); font:19px/1 "IBM Plex Mono",monospace; text-transform:uppercase; }
+      .stack { display:grid; gap:14px; margin-top:28px; }
+      .row { display:flex; align-items:center; justify-content:space-between; min-height:64px; padding:14px 20px; border-bottom:2px solid rgba(200,169,107,.34); color:var(--paper); font-size:27px; }
+      .row strong { color:var(--gold); font:44px/1 "League Gothic",sans-serif; }
+      .node-map { position:relative; height:390px; margin-top:30px; }
+      .node { position:absolute; width:42px; height:42px; border:4px solid var(--gold); border-radius:50%; background:var(--ink); box-shadow:0 0 0 10px rgba(200,169,107,.1); }
+      .route { position:absolute; height:4px; background:var(--gold); transform-origin:left center; }
+      .tower { position:absolute; left:50%; top:120px; width:90px; height:190px; margin-left:-45px; border:5px solid var(--ember); clip-path:polygon(50% 0,100% 25%,88% 100%,12% 100%,0 25%); }
+      .meter { margin-top:52px; }
+      .meter-label { display:flex; justify-content:space-between; color:var(--muted); font:20px "IBM Plex Mono",monospace; }
+      .bar { height:46px; margin:12px 0 26px; border:3px solid var(--paper); padding:6px; }
+      .fill { display:block; width:100%; height:100%; background:var(--ember); transform-origin:left center; }
+      .fill.ward { width:78%; background:var(--ward); }
+      .runes { display:flex; justify-content:center; gap:30px; margin:72px 0 48px; }
+      .rune { display:grid; place-items:center; width:112px; height:112px; border:4px solid var(--gold); transform:rotate(45deg); background:#171612; }
+      .rune span { transform:rotate(-45deg); color:var(--ember); font:56px/1 "EB Garamond",serif; }
+      .versus { display:grid; grid-template-columns:1fr 90px 1fr; gap:18px; align-items:center; margin-top:56px; }
+      .choice { padding:28px; border:2px solid var(--line); text-align:center; }
+      .choice b { display:block; color:var(--gold); font:54px/1 "League Gothic",sans-serif; text-transform:uppercase; }
+      .vs { color:var(--ember); font:60px/1 "League Gothic",sans-serif; text-align:center; }
+      .mechanics { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:34px; }
+      .mechanic { padding:22px; border:2px solid rgba(200,169,107,.4); font:25px/1 "IBM Plex Mono",monospace; }
+      .mechanic:last-child { grid-column:1 / -1; }
+      .masters { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:42px; }
+      .master { min-height:250px; padding:26px 14px; border:2px solid var(--line); text-align:center; }
+      .master.active { border-color:var(--ember); background:rgba(213,106,58,.1); }
+      .sigil { display:grid; place-items:center; width:96px; height:96px; margin:0 auto 28px; border:3px solid var(--gold); border-radius:50%; font:52px "League Gothic",sans-serif; }
+      .master b { font:40px "League Gothic",sans-serif; text-transform:uppercase; }
+      .characters { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:36px; }
+      .character { min-height:390px; padding:28px; border:2px solid var(--line); }
+      .character .silhouette { width:110px; height:170px; margin:12px auto 24px; background:var(--gold); clip-path:polygon(35% 0,65% 0,72% 24%,91% 48%,75% 100%,25% 100%,9% 48%,28% 24%); opacity:.72; }
+      .character b { display:block; font:40px "League Gothic",sans-serif; text-transform:uppercase; text-align:center; }
+      .tiers { margin-top:38px; }
+      .tier { display:grid; grid-template-columns:70px 1fr 122px; align-items:center; gap:16px; padding:20px 0; border-bottom:2px solid var(--line); font-size:27px; }
+      .tier span:first-child { color:var(--gold); font:38px "League Gothic",sans-serif; }
+      .tier em { color:var(--muted); font:17px "IBM Plex Mono",monospace; text-align:right; }
+      .recap { display:grid; gap:18px; margin-top:38px; }
+      .recap-item { display:grid; grid-template-columns:64px 1fr; gap:20px; align-items:center; padding:22px; border:2px solid var(--line); }
+      .check { display:grid; place-items:center; width:54px; height:54px; border:3px solid var(--ward); color:var(--ward); font:34px sans-serif; }
+      .recap-item b { font:36px "League Gothic",sans-serif; text-transform:uppercase; }
+      .documents { display:flex; align-items:flex-end; justify-content:center; gap:18px; height:390px; padding-top:35px; }
+      .doc { width:150px; height:230px; padding:22px; border:3px solid var(--gold); background:#171612; transform-origin:center bottom; }
+      .doc:nth-child(2) { height:280px; }
+      .doc:nth-child(3) { height:330px; border-color:var(--ember); }
+      .doc-line { height:7px; margin:13px 0; background:rgba(238,229,211,.38); }
+      .caption-layer { z-index:30; pointer-events:none; }
+      .caption-cue { position:absolute; left:8%; bottom:6.5%; width:84%; min-height:112px; display:flex; align-items:center; justify-content:center; padding:20px 46px; border-top:3px solid var(--ember); background:rgba(10,10,9,.92); color:var(--paper); font:42px/1.15 "EB Garamond",serif; text-align:center; visibility:hidden; opacity:0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="return-of-the-ancients" data-start="0" data-width="1920" data-height="1080" data-duration="208.96">
+      <section id="scene-1" class="clip scene" data-start="0" data-duration="25.813" data-track-index="1"><div class="scene-fill"></div><div class="grid ambient"></div><div class="frame"></div><div class="topline"><span class="scene-index">01 / 12</span><span>Evidence-led field guide · Atlas reset</span></div><div class="content"><div class="copy"><p class="kicker">The governing question</p><h1 class="hero">Endgame,<br />redrawn</h1><p class="deck">A rebuilt Atlas promises a directed journey through early access endgame.</p><p class="source">SOURCE GROUNDING · local-shell-9</p></div><div class="visual"><div class="visual-title">Route model / generated locally</div><div class="node-map motion-subject"><div class="route" style="left:80px;top:250px;width:420px;transform:rotate(-24deg)"></div><div class="route" style="left:460px;top:86px;width:250px;transform:rotate(30deg)"></div><div class="node" style="left:60px;top:230px"></div><div class="node" style="left:430px;top:70px"></div><div class="node" style="left:650px;top:205px"></div><div class="tower"></div></div></div></div></section>
+      <section id="scene-2" class="clip scene" data-start="25.813" data-duration="17.223" data-track-index="2"><div class="scene-fill"></div><div class="grid ambient"></div><div class="frame"></div><div class="topline"><span class="scene-index">02 / 12</span><span>Version 0.5.0 · release route</span></div><div class="content"><div class="copy"><p class="kicker">Reveal to release</p><h2 class="hero">May 07 → May 29</h2><p class="deck">Twenty-two days from announcement to launch across every named platform.</p><p class="source">SOURCES · local-shell-9 · local-shell-15</p></div><div class="visual"><div class="visual-title">Launch timeline</div><div class="big-number">22 DAYS</div><div class="accent-rule"></div><div class="row"><span>Reveal</span><strong>07 MAY</strong></div><div class="row"><span>Launch</span><strong>29 MAY</strong></div><div class="chips"><span class="chip">PC</span><span class="chip">Steam</span><span class="chip">PlayStation</span><span class="chip">Xbox</span><span class="chip">Epic</span></div></div></div></section>
+      <section id="scene-3" class="clip scene" data-start="43.036" data-duration="19.684" data-track-index="3"><div class="scene-fill"></div><div class="grid ambient"></div><div class="frame"></div><div class="topline"><span class="scene-index">03 / 12</span><span>Scope scan · repeated claims</span></div><div class="content"><div class="copy"><p class="kicker">One of the largest updates</p><h2 class="hero">The scope</h2><p class="deck">New storylines, bosses, Pinnacles, an Atlas Tree, Ascendancies, and a challenge system.</p><p class="source">SOURCE · local-shell-9</p></div><div class="visual"><div class="visual-title">Content inventory</div><div class="stack"><div class="row"><span>Storylines</span><strong>05</strong></div><div class="row"><span>Bosses</span><strong>15</strong></div><div class="row"><span>Pinnacles</span><strong>04</strong></div><div class="row"><span>Ascendancies</span><strong>02</strong></div><div class="row"><span>Atlas Tree + challenges</span><strong>NEW</strong></div></div></div></div></section>
+      <section id="scene-4" class="clip scene" data-start="62.72" data-duration="10.324" data-track-index="4"><div class="scene-fill"></div><div class="grid ambient"></div><div class="frame"></div><div class="topline"><span class="scene-index">04 / 12</span><span>Runes of Aldur · mechanic model</span></div><div class="content"><div class="copy"><p class="kicker">Craft, then survive</p><h2 class="hero">Choose the rune</h2><p class="deck">Reward choices empower what rises next. The craft is also the risk.</p><p class="source">SOURCES · local-shell-9 · local-shell-12</p></div><div class="visual"><div class="visual-title">Ezomyte Remnant / schematic</div><div class="runes motion-subject"><div class="rune"><span>ᚨ</span></div><div class="rune"><span>ᚱ</span></div><div class="rune"><span>ᛟ</span></div></div><div class="versus"><div class="choice"><b>Reward</b><span>shaped by runes</span></div><div class="vs">↔</div><div class="choice"><b>Undead</b><span>empowered wave</span></div></div></div></div></section>
+      <section id="scene-5" class="clip scene" data-start="73.044" data-duration="8.85" data-track-index="5"><div class="scene-fill"></div><div class="grid ambient"></div><div class="frame"></div><div class="topline"><span class="scene-index">05 / 12</span><span>Resource model · not game UI</span></div><div class="content"><div class="copy"><p class="kicker">A second life layer</p><h2 class="hero">Runic Ward</h2><p class="deck">Armour can gain Ward; Kalguuran skills can spend it instead of mana.</p><p class="source">SOURCES · local-shell-9 · local-shell-6</p></div><div class="visual"><div class="visual-title">Layered resource schematic</div><div class="meter motion-subject"><div class="meter-label"><span>Life</span><span>100%</span></div><div class="bar"><span class="fill"></span></div><div class="meter-label"><span>Runic Ward</span><span>78%</span></div><div class="bar"><span class="fill ward"></span></div><div class="chips"><span class="chip">Skill cost → Ward</span><span class="chip">Mana preserved</span></div></div></div></div></section>
+      <section id="scene-6" class="clip scene" data-start="81.894" data-duration="10.324" data-track-index="6"><div class="scene-fill"></div><div class="grid ambient"></div><div class="frame"></div><div class="topline"><span class="scene-index">06 / 12</span><span>Atlas route · schematic evidence</span></div><div class="content"><div class="copy"><p class="kicker">Progression becomes a route</p><h2 class="hero">Tower to fortress</h2><p class="deck">Early Atlas movement points toward a Precursor Fortress instead of open-ended drift.</p><p class="source">SOURCES · local-shell-9 · local-shell-12</p></div><div class="visual"><div class="visual-title">Atlas node abstraction</div><div class="node-map motion-subject"><div class="route" style="left:70px;top:295px;width:260px;transform:rotate(-15deg)"></div><div class="route" style="left:315px;top:225px;width:250px;transform:rotate(-28deg)"></div><div class="route" style="left:535px;top:110px;width:170px;transform:rotate(22deg)"></div><div class="node" style="left:50px;top:270px"></div><div class="node" style="left:295px;top:205px"></div><div class="node" style="left:520px;top:92px"></div><div class="node" style="left:670px;top:150px"></div><div class="tower"></div></div></div></div></section>
+      <section id="scene-7" class="clip scene" data-start="92.218" data-duration="9.734" data-track-index="7"><div class="scene-fill"></div><div class="grid ambient"></div><div class="frame"></div><div class="topline"><span class="scene-index">07 / 12</span><span>Legacy mechanics · explicit paths</span></div><div class="content"><div class="copy"><p class="kicker">Familiar systems, clearer purpose</p><h2 class="hero">Old mechanics, new quests</h2><p class="deck">Questlines, bosses, progression trees, and crafting give recurring mechanics a destination.</p><p class="source">SOURCES · local-shell-12 · local-shell-15</p></div><div class="visual"><div class="visual-title">Mechanic route matrix</div><div class="mechanics motion-subject"><div class="mechanic">DELIRIUM → QUEST</div><div class="mechanic">BREACH → BOSS</div><div class="mechanic">RITUAL → TREE</div><div class="mechanic">EXPEDITION → CRAFT</div><div class="mechanic">ABYSS → PROGRESSION</div></div></div></div></section>
+      <section id="scene-8" class="clip scene" data-start="101.952" data-duration="16.366" data-track-index="8"><div class="scene-fill"></div><div class="grid ambient"></div><div class="frame"></div><div class="topline"><span class="scene-index">08 / 12</span><span>Map agency · interface abstraction</span></div><div class="content"><div class="copy"><p class="kicker">Direction and agency</p><h2 class="hero">Masters of the Atlas</h2><p class="deck">Three progression paths let players shape maps before the run begins.</p><p class="source">SOURCES · local-shell-9 · local-shell-12</p></div><div class="visual"><div class="visual-title">Master selection / conceptual UI</div><div class="masters motion-subject"><div class="master active"><div class="sigil">D</div><b>Doryani</b></div><div class="master"><div class="sigil">H</div><b>Hilda</b></div><div class="master"><div class="sigil">J</div><b>Jado</b></div></div><div class="accent-rule"></div><div class="chips"><span class="chip">Configure map</span><span class="chip">Launch route</span></div></div></div></section>
+      <section id="scene-9" class="clip scene" data-start="118.318" data-duration="18.002" data-track-index="9"><div class="scene-fill"></div><div class="grid ambient"></div><div class="frame"></div><div class="topline"><span class="scene-index">09 / 12</span><span>Build identity · paired roles</span></div><div class="content"><div class="copy"><p class="kicker">Two new identities</p><h2 class="hero">Spirit and stone</h2><p class="deck">Spirit Walker and Martial Artist widen how Huntress and Monk can be built.</p><p class="source">SOURCES · local-shell-9 · local-shell-6</p></div><div class="visual"><div class="visual-title">Ascendancy silhouette study</div><div class="characters motion-subject"><div class="character"><div class="silhouette"></div><b>Spirit Walker</b><div class="chips"><span class="chip">Stag</span><span class="chip">Owl</span><span class="chip">Bear</span></div></div><div class="character"><div class="silhouette"></div><b>Martial Artist</b><div class="chips"><span class="chip">Mirror</span><span class="chip">Bell</span><span class="chip">Fist</span></div></div></div></div></div></section>
+      <section id="scene-10" class="clip scene" data-start="136.32" data-duration="35.861" data-track-index="10"><div class="scene-fill"></div><div class="grid ambient"></div><div class="frame"></div><div class="topline"><span class="scene-index">10 / 12</span><span>Editorial confidence · source ladder</span></div><div class="content"><div class="copy"><p class="kicker">One important caveat</p><h2 class="hero">Confidence follows evidence</h2><p class="deck">Broad claims repeat across sources. Granular mechanics still need official capture.</p><p class="source">SOURCE REVIEW · local-shell-12 · commercial modules excluded</p></div><div class="visual"><div class="visual-title">Source tier ladder</div><div class="tiers motion-subject"><div class="tier"><span>01</span><b>Press release style</b><em>STRONGEST LOCAL</em></div><div class="tier"><span>02</span><b>Editorial coverage</b><em>SUPPORTING</em></div><div class="tier"><span>03</span><b>Community guide</b><em>REVIEW NEEDED</em></div><div class="tier"><span>04</span><b>Official patch notes</b><em>NOT CAPTURED</em></div></div></div></div></section>
+      <section id="scene-11" class="clip scene" data-start="172.181" data-duration="23.874" data-track-index="11"><div class="scene-fill"></div><div class="grid ambient"></div><div class="frame"></div><div class="topline"><span class="scene-index">11 / 12</span><span>Responsible takeaway · supported core</span></div><div class="content"><div class="copy"><p class="kicker">What the evidence supports</p><h2 class="hero">A genuine endgame overhaul</h2><p class="deck">The repeated core is stronger than any one granular number.</p><p class="source">SOURCE SYNTHESIS · local-shell-9</p></div><div class="visual"><div class="visual-title">Supported conclusion matrix</div><div class="recap motion-subject"><div class="recap-item"><span class="check">✓</span><b>Directed endgame</b></div><div class="recap-item"><span class="check">✓</span><b>Risk–reward crafting</b></div><div class="recap-item"><span class="check">✓</span><b>New build identities</b></div><div class="recap-item"><span class="check">✓</span><b>Reworked league paths</b></div></div></div></div></section>
+      <section id="scene-12" class="clip scene" data-start="196.055" data-duration="12.905" data-track-index="12"><div class="scene-fill"></div><div class="grid ambient"></div><div class="frame"></div><div class="topline"><span class="scene-index">12 / 12</span><span>Review boundary · source lock</span></div><div class="content"><div class="copy"><p class="kicker">Before final lock</p><h2 class="hero">Capture official sources</h2><p class="deck">Keep confidence high on repeated claims; flag exact numbers for direct review.</p><p class="source">NEXT ACTION · official page or patch notes</p></div><div class="visual"><div class="visual-title">Evidence stack / neutral documents</div><div class="documents motion-subject"><div class="doc"><div class="doc-line"></div><div class="doc-line"></div><div class="doc-line"></div></div><div class="doc"><div class="doc-line"></div><div class="doc-line"></div><div class="doc-line"></div><div class="doc-line"></div></div><div class="doc"><div class="doc-line"></div><div class="doc-line"></div><div class="doc-line"></div><div class="doc-line"></div><div class="doc-line"></div></div></div><div class="chips"><span class="chip">Official capture recommended</span></div></div></div></section>
+
+      <section id="captions" class="clip caption-layer" data-start="0" data-duration="208.96" data-track-index="20"></section>
+      <audio id="audio-hook" src="audio/script-hook.wav" data-start="0" data-duration="25.813333" data-track-index="30" data-volume="1"></audio>
+      <audio id="audio-context" src="audio/script-context.wav" data-start="25.813" data-duration="36.906667" data-track-index="31" data-volume="1"></audio>
+      <audio id="audio-timeline" src="audio/script-timeline.wav" data-start="62.72" data-duration="39.232" data-track-index="32" data-volume="1"></audio>
+      <audio id="audio-why" src="audio/script-why-it-matters.wav" data-start="101.952" data-duration="34.368" data-track-index="33" data-volume="1"></audio>
+      <audio id="audio-caveat" src="audio/script-competing-interpretations.wav" data-start="136.32" data-duration="35.861333" data-track-index="34" data-volume="1"></audio>
+      <audio id="audio-conclusion" src="audio/script-grounded-conclusion.wav" data-start="172.181" data-duration="36.778667" data-track-index="35" data-volume="1"></audio>
+    </div>
+    <script>
+      function parseTime(value) {
+        const parts = value.split(":");
+        return Number(parts[0]) * 3600 + Number(parts[1]) * 60 + Number(parts[2]);
+      }
+      function loadCues() {
+        const request = new XMLHttpRequest();
+        request.open("GET", "captions/en.vtt", false);
+        request.send(null);
+        if (request.status !== 0 && request.status !== 200) throw new Error("Unable to load package-local captions");
+        return request.responseText.trim().split(/\n\s*\n/).slice(1).map(function (block) {
+          const lines = block.trim().split(/\n/);
+          const timingIndex = lines.findIndex(function (line) { return line.includes(" --> "); });
+          const timing = lines[timingIndex].split(" --> ");
+          return { id: lines[0], start: parseTime(timing[0]), end: parseTime(timing[1]), text: lines.slice(timingIndex + 1).join(" ") };
+        });
+      }
+      const cues = loadCues();
+      const captionLayer = document.getElementById("captions");
+      cues.forEach(function (cue, index) {
+        const element = document.createElement("div");
+        element.id = "caption-cue-" + index;
+        element.className = "caption-cue";
+        element.textContent = cue.text;
+        captionLayer.appendChild(element);
+      });
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const spans = [
+        ["scene-1",0,25.813],["scene-2",25.813,17.223],["scene-3",43.036,19.684],["scene-4",62.72,10.324],
+        ["scene-5",73.044,8.85],["scene-6",81.894,10.324],["scene-7",92.218,9.734],["scene-8",101.952,16.366],
+        ["scene-9",118.318,18.002],["scene-10",136.32,35.861],["scene-11",172.181,23.874],["scene-12",196.055,12.905]
+      ];
+      spans.forEach(function (span, index) {
+        const id = "#" + span[0];
+        const start = span[1];
+        const duration = span[2];
+        tl.fromTo(id + " .hero", { x:-70, opacity:0, scaleX:.88 }, { x:0, opacity:1, scaleX:1, duration:.75, ease:"expo.out", immediateRender:false }, start + .2);
+        tl.fromTo(id + " .deck", { y:42, opacity:0 }, { y:0, opacity:1, duration:.62, ease:"power3.out", immediateRender:false }, start + .55);
+        tl.fromTo(id + " .visual", { x:88, opacity:0, rotationY:-6, transformPerspective:1200 }, { x:0, opacity:1, rotationY:0, duration:.82, ease:"back.out(1.18)", immediateRender:false }, start + .32);
+        tl.fromTo(id + " .source", { opacity:0 }, { opacity:1, duration:.5, ease:"sine.out", immediateRender:false }, start + 1.05);
+        const accentRule = document.querySelector(id + " .accent-rule");
+        const motionSubject = document.querySelector(id + " .motion-subject");
+        if (accentRule) tl.fromTo(accentRule, { scaleX:0 }, { scaleX:1, duration:.8, ease:"power2.inOut", immediateRender:false }, start + .8);
+        if (motionSubject && index !== 5) tl.to(motionSubject, { keyframes:[{ scale:1, rotation:0, duration:.2 },{ scale:1.025, rotation:index % 2 ? -.45 : .45, duration:Math.max(1,duration * .42), ease:"sine.inOut" },{ scale:1, rotation:0, duration:Math.max(1,duration * .42), ease:"sine.inOut" }], ease:"none" }, start + 1.1);
+      });
+      tl.to("#scene-6 .motion-subject", { keyframes:[{ scale:1, rotation:0, duration:.2 },{ scale:1.025, rotation:-.45, duration:4.33, ease:"sine.inOut" },{ scale:1, rotation:0, duration:4.33, ease:"sine.inOut" }], ease:"none" }, 82.994);
+      cues.forEach(function (cue, index) {
+        const element = document.getElementById("caption-cue-" + index);
+        tl.set(element, { visibility:"visible", opacity:0 }, cue.start);
+        tl.fromTo(element, { y:20, opacity:0 }, { y:0, opacity:1, duration:.18, ease:"power3.out", immediateRender:false, overwrite:"auto" }, cue.start);
+        tl.to(element, { y:-10, opacity:0, duration:.14, ease:"power2.in", overwrite:"auto" }, Math.max(cue.start + .18, cue.end - .14));
+        tl.set(element, { opacity:0, visibility:"hidden" }, cue.end);
+      });
+      tl.seek(0);
+      window.__timelines["return-of-the-ancients"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,199 @@
+{
+  "schemaId": "video-render-package.v1",
+  "schemaVersion": 1,
+  "projectId": "6c366483-1251-446e-be40-80c7788c9978",
+  "packageId": "path-of-exile-2-return-of-the-ancients-content",
+  "packageRoot": "render-package",
+  "generator": { "skillId": "video-render-package", "skillVersion": "1.0.0" },
+  "upstream": {
+    "storyboardApproval": {
+      "approvalId": "structured-visual-1",
+      "approvedAt": "2026-07-15T07:43:06.970Z",
+      "artifactId": "storyboard",
+      "artifactVersion": 4,
+      "artifactHash": "sha256:04e490abf59a0db3f44d6fbd6ccca0a2e368b4555399f749bf343fe27c9735c7"
+    },
+    "productionTimeline": {
+      "artifactId": "production-timeline",
+      "artifactVersion": 2,
+      "artifactHash": "sha256:ede07d0648a0f79216a841e7569c86c7e0b89f865988c3804d767882f8ed4ed0",
+      "durationMs": 208960
+    },
+    "narration": {
+      "artifactId": "narration-state",
+      "artifactVersion": 15,
+      "artifactHash": "sha256:792e5b09d3bd4f9c9145318fd8c8cd08b3b0cd50a746c19d3431b00184e42cf3"
+    },
+    "captions": {
+      "artifactId": "narration-subtitles-rich",
+      "artifactVersion": 3,
+      "artifactHash": "sha256:584334d589366302564b395d3cda49f66dc9505f0a296cb65f7c75216d2017e8"
+    },
+    "visualMaterialization": {
+      "artifactId": "visual-materialization",
+      "artifactVersion": 12,
+      "artifactHash": "sha256:858ca7ad1e9198eda09cbaadfd586980f07688d9a98f5c73b788872004f178c0"
+    },
+    "assetRegistry": {
+      "artifactId": "asset-registry",
+      "artifactVersion": 11,
+      "artifactHash": "sha256:31bec4783bc4ee3e1b006d28b784cb024393e0a4f44f3474ee44b2d5b31b482f"
+    }
+  },
+  "renderSettings": {
+    "entrypoint": "render-package/index.html",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "durationMs": 208960,
+    "background": "#10100f",
+    "audioMixPolicy": "replace"
+  },
+  "audioTracks": [
+    { "trackId": "narration-hook", "order": 0, "path": "render-package/audio/script-hook.wav", "gainDb": 0 },
+    { "trackId": "narration-context", "order": 1, "path": "render-package/audio/script-context.wav", "gainDb": 0 },
+    { "trackId": "narration-timeline", "order": 2, "path": "render-package/audio/script-timeline.wav", "gainDb": 0 },
+    { "trackId": "narration-why-it-matters", "order": 3, "path": "render-package/audio/script-why-it-matters.wav", "gainDb": 0 },
+    { "trackId": "narration-competing-interpretations", "order": 4, "path": "render-package/audio/script-competing-interpretations.wav", "gainDb": 0 },
+    { "trackId": "narration-grounded-conclusion", "order": 5, "path": "render-package/audio/script-grounded-conclusion.wav", "gainDb": 0 }
+  ],
+  "captions": [
+    { "captionId": "captions-en", "order": 0, "path": "render-package/captions/en.vtt", "format": "vtt", "language": "en" }
+  ],
+  "compositionFiles": [
+    "render-package/index.html",
+    "render-package/composition/gsap.min.js",
+    "render-package/fonts/LeagueGothic.ttf",
+    "render-package/fonts/EBGaramond.ttf",
+    "render-package/fonts/IBMPlexMono-Regular.ttf"
+  ],
+  "generatedVisuals": [
+    { "declarationId": "composition-scene-1", "declarationHash": "sha256:a32033caadd6b2572c00c8377ec2d43ce525d94ea8dbe0aed1390b27cecf1d96" },
+    { "declarationId": "composition-scene-2", "declarationHash": "sha256:60163d480e04174249c7d2a75a3e982013c32fa1554bfff90b0f9f44609c88d8" },
+    { "declarationId": "composition-scene-3", "declarationHash": "sha256:911970169dfa6b132eaa49ac734d0ee4947d7f40a0dbb0c6d07b2c015e828c10" },
+    { "declarationId": "composition-scene-4", "declarationHash": "sha256:9f2b9ddd0b94edde893a12c3f857d0cdf50eca9e281846db63dc03ba295290e5" },
+    { "declarationId": "composition-scene-5", "declarationHash": "sha256:3636e56035d47c8d34fd9409e3bf9a483c9459fd466bf156eb7a7dbe31158b2a" },
+    { "declarationId": "composition-scene-6", "declarationHash": "sha256:47bf089f4e7f904ff3ef562f40e97f6fb85e05f4f570f96fd670420b3cde61c5" },
+    { "declarationId": "composition-scene-7", "declarationHash": "sha256:b8b953c30a7df074b728bde22275e120a622dd07902beebf86727e8704549104" },
+    { "declarationId": "composition-scene-8", "declarationHash": "sha256:a3e2b03a28cae998d1f34bfe5fd336c4ed13929e3ac7b3172748f7edd0a6c65d" },
+    { "declarationId": "composition-scene-9", "declarationHash": "sha256:6cbddfb79d50744707f37e69b419405ad1f9ba86bf4f2e48d430cd0113e6ae30" },
+    { "declarationId": "composition-scene-10", "declarationHash": "sha256:a956c71dae8dbe9146d1f096f7f52b864e0e7697ffaf0c319b3a3f0c559bbdb9" },
+    { "declarationId": "composition-scene-11", "declarationHash": "sha256:8c1e2ef106f1439e96bb6e6de6bd68029109f73538e00082dd15f182aeae9179" },
+    { "declarationId": "composition-scene-12", "declarationHash": "sha256:d67b660612f380d6c78c76b6fed903649b9672db9066e9996f0d50df3c903b3e" }
+  ],
+  "frozenMedia": [],
+  "previews": [
+    { "previewId": "first-frame", "kind": "snapshot", "path": "render-package/snapshots/frame-00-at-0.0s.png", "timelineMs": 0 },
+    { "previewId": "scene-1-review", "kind": "snapshot", "path": "render-package/snapshots/frame-01-at-12.9s.png", "timelineMs": 12906 },
+    { "previewId": "scene-2-review", "kind": "snapshot", "path": "render-package/snapshots/frame-02-at-34.4s.png", "timelineMs": 34425 },
+    { "previewId": "scene-3-review", "kind": "snapshot", "path": "render-package/snapshots/frame-03-at-52.9s.png", "timelineMs": 52878 },
+    { "previewId": "scene-4-review", "kind": "snapshot", "path": "render-package/snapshots/frame-04-at-67.9s.png", "timelineMs": 67882 },
+    { "previewId": "scene-5-review", "kind": "snapshot", "path": "render-package/snapshots/frame-05-at-77.5s.png", "timelineMs": 77469 },
+    { "previewId": "scene-6-review", "kind": "snapshot", "path": "render-package/snapshots/frame-06-at-87.1s.png", "timelineMs": 87056 },
+    { "previewId": "scene-7-review", "kind": "snapshot", "path": "render-package/snapshots/frame-07-at-97.1s.png", "timelineMs": 97085 },
+    { "previewId": "scene-8-review", "kind": "snapshot", "path": "render-package/snapshots/frame-08-at-110.1s.png", "timelineMs": 110135 },
+    { "previewId": "scene-9-review", "kind": "snapshot", "path": "render-package/snapshots/frame-09-at-127.3s.png", "timelineMs": 127319 },
+    { "previewId": "scene-10-review", "kind": "snapshot", "path": "render-package/snapshots/frame-10-at-154.3s.png", "timelineMs": 154251 },
+    { "previewId": "scene-11-review", "kind": "snapshot", "path": "render-package/snapshots/frame-11-at-184.1s.png", "timelineMs": 184118 },
+    { "previewId": "scene-12-review", "kind": "snapshot", "path": "render-package/snapshots/frame-12-at-202.5s.png", "timelineMs": 202507 },
+    { "previewId": "final-minus-hold", "kind": "snapshot", "path": "render-package/snapshots/frame-13-at-208.8s.png", "timelineMs": 208800 },
+    { "previewId": "exact-final", "kind": "snapshot", "path": "render-package/snapshots/frame-14-at-209.0s.png", "timelineMs": 208960 },
+    { "previewId": "contact-sheet-1", "kind": "contact-sheet", "path": "render-package/snapshots/contact-sheet-1.jpg" },
+    { "previewId": "contact-sheet-2", "kind": "contact-sheet", "path": "render-package/snapshots/contact-sheet-2.jpg" },
+    { "previewId": "scene-6-motion-proof", "kind": "snapshot", "path": "render-package/previews/scene-6-motion.png", "timelineMs": 87056 }
+  ],
+  "qualityReview": {
+    "captionRegions": [
+      { "regionId": "captions-main", "captionId": "captions-en", "bounds": { "x": 0.08, "y": 0.77, "width": 0.84, "height": 0.17 } }
+    ],
+    "sceneRoles": [
+      { "sceneId": "scene-1", "role": "kinetic-title-and-route-question" },
+      { "sceneId": "scene-2", "role": "generated-release-timeline" },
+      { "sceneId": "scene-3", "role": "generated-scope-inventory" },
+      { "sceneId": "scene-4", "role": "generated-risk-reward-diagram" },
+      { "sceneId": "scene-5", "role": "generated-resource-meter" },
+      { "sceneId": "scene-6", "role": "generated-atlas-route-map" },
+      { "sceneId": "scene-7", "role": "generated-mechanic-matrix" },
+      { "sceneId": "scene-8", "role": "generated-selection-interface" },
+      { "sceneId": "scene-9", "role": "generated-character-identity-pair" },
+      { "sceneId": "scene-10", "role": "editorial-source-caveat" },
+      { "sceneId": "scene-11", "role": "supported-conclusion-recap" },
+      { "sceneId": "scene-12", "role": "official-source-review-boundary" }
+    ],
+    "visualRequirementRoles": [
+      { "visualRequirementId": "visual-scene-1", "sceneId": "scene-1", "role": "kinetic-typography-and-generated-route" },
+      { "visualRequirementId": "visual-scene-2", "sceneId": "scene-2", "role": "generated-timeline" },
+      { "visualRequirementId": "visual-scene-3", "sceneId": "scene-3", "role": "generated-chart" },
+      { "visualRequirementId": "visual-scene-4", "sceneId": "scene-4", "role": "generated-diagram" },
+      { "visualRequirementId": "visual-scene-5", "sceneId": "scene-5", "role": "generated-chart" },
+      { "visualRequirementId": "visual-scene-6", "sceneId": "scene-6", "role": "generated-map" },
+      { "visualRequirementId": "visual-scene-7", "sceneId": "scene-7", "role": "generated-diagram" },
+      { "visualRequirementId": "visual-scene-8", "sceneId": "scene-8", "role": "generated-layout" },
+      { "visualRequirementId": "visual-scene-9", "sceneId": "scene-9", "role": "generated-layout" },
+      { "visualRequirementId": "visual-scene-10", "sceneId": "scene-10", "role": "generated-editorial-layout" },
+      { "visualRequirementId": "visual-scene-11", "sceneId": "scene-11", "role": "generated-chart" },
+      { "visualRequirementId": "visual-scene-12", "sceneId": "scene-12", "role": "generated-typography" }
+    ],
+    "attributions": [
+      { "attributionId": "project-source-attribution", "memberPath": "render-package/attribution.md", "assetIds": [] }
+    ],
+    "reviewPoints": [
+      { "reviewPointId": "scene-1-review", "timestampMs": 12906, "sceneId": "scene-1", "visualRequirementId": "visual-scene-1", "role": "representative-frame", "expectedEvidenceMemberPaths": ["render-package/snapshots/frame-01-at-12.9s.png"], "attributionIds": ["project-source-attribution"] },
+      { "reviewPointId": "scene-2-review", "timestampMs": 34425, "sceneId": "scene-2", "visualRequirementId": "visual-scene-2", "role": "representative-frame", "expectedEvidenceMemberPaths": ["render-package/snapshots/frame-02-at-34.4s.png"], "attributionIds": ["project-source-attribution"] },
+      { "reviewPointId": "scene-3-review", "timestampMs": 52878, "sceneId": "scene-3", "visualRequirementId": "visual-scene-3", "role": "representative-frame", "expectedEvidenceMemberPaths": ["render-package/snapshots/frame-03-at-52.9s.png"], "attributionIds": ["project-source-attribution"] },
+      { "reviewPointId": "scene-4-review", "timestampMs": 67882, "sceneId": "scene-4", "visualRequirementId": "visual-scene-4", "role": "representative-frame", "expectedEvidenceMemberPaths": ["render-package/snapshots/frame-04-at-67.9s.png"], "attributionIds": ["project-source-attribution"] },
+      { "reviewPointId": "scene-5-review", "timestampMs": 77469, "sceneId": "scene-5", "visualRequirementId": "visual-scene-5", "role": "representative-frame", "expectedEvidenceMemberPaths": ["render-package/snapshots/frame-05-at-77.5s.png"], "attributionIds": ["project-source-attribution"] },
+      { "reviewPointId": "scene-6-review", "timestampMs": 87056, "sceneId": "scene-6", "visualRequirementId": "visual-scene-6", "role": "representative-frame-and-motion-proof", "expectedEvidenceMemberPaths": ["render-package/snapshots/frame-06-at-87.1s.png", "render-package/previews/scene-6-motion.png"], "attributionIds": ["project-source-attribution"] },
+      { "reviewPointId": "scene-7-review", "timestampMs": 97085, "sceneId": "scene-7", "visualRequirementId": "visual-scene-7", "role": "representative-frame", "expectedEvidenceMemberPaths": ["render-package/snapshots/frame-07-at-97.1s.png"], "attributionIds": ["project-source-attribution"] },
+      { "reviewPointId": "scene-8-review", "timestampMs": 110135, "sceneId": "scene-8", "visualRequirementId": "visual-scene-8", "role": "representative-frame", "expectedEvidenceMemberPaths": ["render-package/snapshots/frame-08-at-110.1s.png"], "attributionIds": ["project-source-attribution"] },
+      { "reviewPointId": "scene-9-review", "timestampMs": 127319, "sceneId": "scene-9", "visualRequirementId": "visual-scene-9", "role": "representative-frame", "expectedEvidenceMemberPaths": ["render-package/snapshots/frame-09-at-127.3s.png"], "attributionIds": ["project-source-attribution"] },
+      { "reviewPointId": "scene-10-review", "timestampMs": 154251, "sceneId": "scene-10", "visualRequirementId": "visual-scene-10", "role": "representative-frame", "expectedEvidenceMemberPaths": ["render-package/snapshots/frame-10-at-154.3s.png"], "attributionIds": ["project-source-attribution"] },
+      { "reviewPointId": "scene-11-review", "timestampMs": 184118, "sceneId": "scene-11", "visualRequirementId": "visual-scene-11", "role": "representative-frame", "expectedEvidenceMemberPaths": ["render-package/snapshots/frame-11-at-184.1s.png"], "attributionIds": ["project-source-attribution"] },
+      { "reviewPointId": "scene-12-review", "timestampMs": 202507, "sceneId": "scene-12", "visualRequirementId": "visual-scene-12", "role": "representative-frame", "expectedEvidenceMemberPaths": ["render-package/snapshots/frame-12-at-202.5s.png"], "attributionIds": ["project-source-attribution"] }
+    ]
+  },
+  "attributionRefs": ["render-package/attribution.md"],
+  "warnings": [
+    { "code": "official-source-capture-recommended", "severity": "warning", "message": "Granular claims should be reviewed against captured official sources before final editorial lock.", "memberPath": "render-package/attribution.md" },
+    { "code": "contrast-sampler-inactive-elements", "severity": "warning", "message": "Producer validation reported contrast notices only for inactive future-scene headings; all representative painted frames were visually reviewed.", "memberPath": "render-package/report.md" },
+    { "code": "rights-review-recommended", "severity": "warning", "message": "Source and attribution evidence does not imply legal clearance.", "memberPath": "render-package/attribution.md" }
+  ],
+  "validation": { "status": "valid", "issues": [] },
+  "members": [
+    { "path": "render-package/attribution.md", "role": "attribution", "mediaType": "text/markdown" },
+    { "path": "render-package/audio/script-competing-interpretations.wav", "role": "audio", "mediaType": "audio/wav" },
+    { "path": "render-package/audio/script-context.wav", "role": "audio", "mediaType": "audio/wav" },
+    { "path": "render-package/audio/script-grounded-conclusion.wav", "role": "audio", "mediaType": "audio/wav" },
+    { "path": "render-package/audio/script-hook.wav", "role": "audio", "mediaType": "audio/wav" },
+    { "path": "render-package/audio/script-timeline.wav", "role": "audio", "mediaType": "audio/wav" },
+    { "path": "render-package/audio/script-why-it-matters.wav", "role": "audio", "mediaType": "audio/wav" },
+    { "path": "render-package/captions/en.vtt", "role": "captions", "mediaType": "text/vtt" },
+    { "path": "render-package/composition/gsap.min.js", "role": "composition-source", "mediaType": "text/javascript" },
+    { "path": "render-package/fonts/EBGaramond.ttf", "role": "composition-source", "mediaType": "font/ttf" },
+    { "path": "render-package/fonts/IBMPlexMono-Regular.ttf", "role": "composition-source", "mediaType": "font/ttf" },
+    { "path": "render-package/fonts/LeagueGothic.ttf", "role": "composition-source", "mediaType": "font/ttf" },
+    { "path": "render-package/fonts/OFL-EBGaramond.txt", "role": "attribution", "mediaType": "text/plain" },
+    { "path": "render-package/fonts/OFL-IBMPlexMono.txt", "role": "attribution", "mediaType": "text/plain" },
+    { "path": "render-package/fonts/OFL-LeagueGothic.txt", "role": "attribution", "mediaType": "text/plain" },
+    { "path": "render-package/index.html", "role": "composition-entrypoint", "mediaType": "text/html" },
+    { "path": "render-package/previews/scene-6-motion.png", "role": "preview", "mediaType": "image/png" },
+    { "path": "render-package/report.md", "role": "report", "mediaType": "text/markdown" },
+    { "path": "render-package/snapshots/contact-sheet-1.jpg", "role": "preview", "mediaType": "image/jpeg" },
+    { "path": "render-package/snapshots/contact-sheet-2.jpg", "role": "preview", "mediaType": "image/jpeg" },
+    { "path": "render-package/snapshots/frame-00-at-0.0s.png", "role": "preview", "mediaType": "image/png" },
+    { "path": "render-package/snapshots/frame-01-at-12.9s.png", "role": "preview", "mediaType": "image/png" },
+    { "path": "render-package/snapshots/frame-02-at-34.4s.png", "role": "preview", "mediaType": "image/png" },
+    { "path": "render-package/snapshots/frame-03-at-52.9s.png", "role": "preview", "mediaType": "image/png" },
+    { "path": "render-package/snapshots/frame-04-at-67.9s.png", "role": "preview", "mediaType": "image/png" },
+    { "path": "render-package/snapshots/frame-05-at-77.5s.png", "role": "preview", "mediaType": "image/png" },
+    { "path": "render-package/snapshots/frame-06-at-87.1s.png", "role": "preview", "mediaType": "image/png" },
+    { "path": "render-package/snapshots/frame-07-at-97.1s.png", "role": "preview", "mediaType": "image/png" },
+    { "path": "render-package/snapshots/frame-08-at-110.1s.png", "role": "preview", "mediaType": "image/png" },
+    { "path": "render-package/snapshots/frame-09-at-127.3s.png", "role": "preview", "mediaType": "image/png" },
+    { "path": "render-package/snapshots/frame-10-at-154.3s.png", "role": "preview", "mediaType": "image/png" },
+    { "path": "render-package/snapshots/frame-11-at-184.1s.png", "role": "preview", "mediaType": "image/png" },
+    { "path": "render-package/snapshots/frame-12-at-202.5s.png", "role": "preview", "mediaType": "image/png" },
+    { "path": "render-package/snapshots/frame-13-at-208.8s.png", "role": "preview", "mediaType": "image/png" },
+    { "path": "render-package/snapshots/frame-14-at-209.0s.png", "role": "preview", "mediaType": "image/png" }
+  ]
+}

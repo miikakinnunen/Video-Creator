@@ -1,0 +1,838 @@
+{
+  "schemaId": "video-render-package.v1",
+  "schemaVersion": 1,
+  "projectId": "6c366483-1251-446e-be40-80c7788c9978",
+  "packageId": "path-of-exile-2-return-of-the-ancients-content",
+  "packageRoot": "render-package",
+  "generator": {
+    "skillId": "video-render-package",
+    "skillVersion": "1.0.0"
+  },
+  "upstream": {
+    "storyboardApproval": {
+      "approvalId": "structured-visual-1",
+      "approvedAt": "2026-07-15T07:43:06.970Z",
+      "artifactId": "storyboard",
+      "artifactVersion": 4,
+      "artifactHash": "sha256:04e490abf59a0db3f44d6fbd6ccca0a2e368b4555399f749bf343fe27c9735c7"
+    },
+    "productionTimeline": {
+      "artifactId": "production-timeline",
+      "artifactVersion": 2,
+      "artifactHash": "sha256:ede07d0648a0f79216a841e7569c86c7e0b89f865988c3804d767882f8ed4ed0",
+      "durationMs": 208960
+    },
+    "narration": {
+      "artifactId": "narration-state",
+      "artifactVersion": 15,
+      "artifactHash": "sha256:792e5b09d3bd4f9c9145318fd8c8cd08b3b0cd50a746c19d3431b00184e42cf3"
+    },
+    "captions": {
+      "artifactId": "narration-subtitles-rich",
+      "artifactVersion": 3,
+      "artifactHash": "sha256:584334d589366302564b395d3cda49f66dc9505f0a296cb65f7c75216d2017e8"
+    },
+    "visualMaterialization": {
+      "artifactId": "visual-materialization",
+      "artifactVersion": 12,
+      "artifactHash": "sha256:858ca7ad1e9198eda09cbaadfd586980f07688d9a98f5c73b788872004f178c0"
+    },
+    "assetRegistry": {
+      "artifactId": "asset-registry",
+      "artifactVersion": 11,
+      "artifactHash": "sha256:31bec4783bc4ee3e1b006d28b784cb024393e0a4f44f3474ee44b2d5b31b482f"
+    }
+  },
+  "renderSettings": {
+    "entrypoint": "render-package/index.html",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "durationMs": 208960,
+    "background": "#10100f",
+    "audioMixPolicy": "replace"
+  },
+  "audioTracks": [
+    {
+      "trackId": "narration-hook",
+      "order": 0,
+      "path": "render-package/audio/script-hook.wav",
+      "gainDb": 0
+    },
+    {
+      "trackId": "narration-context",
+      "order": 1,
+      "path": "render-package/audio/script-context.wav",
+      "gainDb": 0
+    },
+    {
+      "trackId": "narration-timeline",
+      "order": 2,
+      "path": "render-package/audio/script-timeline.wav",
+      "gainDb": 0
+    },
+    {
+      "trackId": "narration-why-it-matters",
+      "order": 3,
+      "path": "render-package/audio/script-why-it-matters.wav",
+      "gainDb": 0
+    },
+    {
+      "trackId": "narration-competing-interpretations",
+      "order": 4,
+      "path": "render-package/audio/script-competing-interpretations.wav",
+      "gainDb": 0
+    },
+    {
+      "trackId": "narration-grounded-conclusion",
+      "order": 5,
+      "path": "render-package/audio/script-grounded-conclusion.wav",
+      "gainDb": 0
+    }
+  ],
+  "captions": [
+    {
+      "captionId": "captions-en",
+      "order": 0,
+      "path": "render-package/captions/en.vtt",
+      "format": "vtt",
+      "language": "en"
+    }
+  ],
+  "compositionFiles": [
+    "render-package/index.html",
+    "render-package/composition/gsap.min.js",
+    "render-package/fonts/LeagueGothic.ttf",
+    "render-package/fonts/EBGaramond.ttf",
+    "render-package/fonts/IBMPlexMono-Regular.ttf"
+  ],
+  "generatedVisuals": [
+    {
+      "declarationId": "composition-scene-1",
+      "declarationHash": "sha256:a32033caadd6b2572c00c8377ec2d43ce525d94ea8dbe0aed1390b27cecf1d96"
+    },
+    {
+      "declarationId": "composition-scene-2",
+      "declarationHash": "sha256:60163d480e04174249c7d2a75a3e982013c32fa1554bfff90b0f9f44609c88d8"
+    },
+    {
+      "declarationId": "composition-scene-3",
+      "declarationHash": "sha256:911970169dfa6b132eaa49ac734d0ee4947d7f40a0dbb0c6d07b2c015e828c10"
+    },
+    {
+      "declarationId": "composition-scene-4",
+      "declarationHash": "sha256:9f2b9ddd0b94edde893a12c3f857d0cdf50eca9e281846db63dc03ba295290e5"
+    },
+    {
+      "declarationId": "composition-scene-5",
+      "declarationHash": "sha256:3636e56035d47c8d34fd9409e3bf9a483c9459fd466bf156eb7a7dbe31158b2a"
+    },
+    {
+      "declarationId": "composition-scene-6",
+      "declarationHash": "sha256:47bf089f4e7f904ff3ef562f40e97f6fb85e05f4f570f96fd670420b3cde61c5"
+    },
+    {
+      "declarationId": "composition-scene-7",
+      "declarationHash": "sha256:b8b953c30a7df074b728bde22275e120a622dd07902beebf86727e8704549104"
+    },
+    {
+      "declarationId": "composition-scene-8",
+      "declarationHash": "sha256:a3e2b03a28cae998d1f34bfe5fd336c4ed13929e3ac7b3172748f7edd0a6c65d"
+    },
+    {
+      "declarationId": "composition-scene-9",
+      "declarationHash": "sha256:6cbddfb79d50744707f37e69b419405ad1f9ba86bf4f2e48d430cd0113e6ae30"
+    },
+    {
+      "declarationId": "composition-scene-10",
+      "declarationHash": "sha256:a956c71dae8dbe9146d1f096f7f52b864e0e7697ffaf0c319b3a3f0c559bbdb9"
+    },
+    {
+      "declarationId": "composition-scene-11",
+      "declarationHash": "sha256:8c1e2ef106f1439e96bb6e6de6bd68029109f73538e00082dd15f182aeae9179"
+    },
+    {
+      "declarationId": "composition-scene-12",
+      "declarationHash": "sha256:d67b660612f380d6c78c76b6fed903649b9672db9066e9996f0d50df3c903b3e"
+    }
+  ],
+  "frozenMedia": [],
+  "previews": [
+    {
+      "previewId": "first-frame",
+      "kind": "snapshot",
+      "path": "render-package/snapshots/frame-00-at-0.0s.png",
+      "timelineMs": 0
+    },
+    {
+      "previewId": "scene-1-review",
+      "kind": "snapshot",
+      "path": "render-package/snapshots/frame-01-at-12.9s.png",
+      "timelineMs": 12906
+    },
+    {
+      "previewId": "scene-2-review",
+      "kind": "snapshot",
+      "path": "render-package/snapshots/frame-02-at-34.4s.png",
+      "timelineMs": 34425
+    },
+    {
+      "previewId": "scene-3-review",
+      "kind": "snapshot",
+      "path": "render-package/snapshots/frame-03-at-52.9s.png",
+      "timelineMs": 52878
+    },
+    {
+      "previewId": "scene-4-review",
+      "kind": "snapshot",
+      "path": "render-package/snapshots/frame-04-at-67.9s.png",
+      "timelineMs": 67882
+    },
+    {
+      "previewId": "scene-5-review",
+      "kind": "snapshot",
+      "path": "render-package/snapshots/frame-05-at-77.5s.png",
+      "timelineMs": 77469
+    },
+    {
+      "previewId": "scene-6-review",
+      "kind": "snapshot",
+      "path": "render-package/snapshots/frame-06-at-87.1s.png",
+      "timelineMs": 87056
+    },
+    {
+      "previewId": "scene-7-review",
+      "kind": "snapshot",
+      "path": "render-package/snapshots/frame-07-at-97.1s.png",
+      "timelineMs": 97085
+    },
+    {
+      "previewId": "scene-8-review",
+      "kind": "snapshot",
+      "path": "render-package/snapshots/frame-08-at-110.1s.png",
+      "timelineMs": 110135
+    },
+    {
+      "previewId": "scene-9-review",
+      "kind": "snapshot",
+      "path": "render-package/snapshots/frame-09-at-127.3s.png",
+      "timelineMs": 127319
+    },
+    {
+      "previewId": "scene-10-review",
+      "kind": "snapshot",
+      "path": "render-package/snapshots/frame-10-at-154.3s.png",
+      "timelineMs": 154251
+    },
+    {
+      "previewId": "scene-11-review",
+      "kind": "snapshot",
+      "path": "render-package/snapshots/frame-11-at-184.1s.png",
+      "timelineMs": 184118
+    },
+    {
+      "previewId": "scene-12-review",
+      "kind": "snapshot",
+      "path": "render-package/snapshots/frame-12-at-202.5s.png",
+      "timelineMs": 202507
+    },
+    {
+      "previewId": "final-minus-hold",
+      "kind": "snapshot",
+      "path": "render-package/snapshots/frame-13-at-208.8s.png",
+      "timelineMs": 208800
+    },
+    {
+      "previewId": "exact-final",
+      "kind": "snapshot",
+      "path": "render-package/snapshots/frame-14-at-209.0s.png",
+      "timelineMs": 208960
+    },
+    {
+      "previewId": "contact-sheet-1",
+      "kind": "contact-sheet",
+      "path": "render-package/snapshots/contact-sheet-1.jpg"
+    },
+    {
+      "previewId": "contact-sheet-2",
+      "kind": "contact-sheet",
+      "path": "render-package/snapshots/contact-sheet-2.jpg"
+    },
+    {
+      "previewId": "scene-6-motion-proof",
+      "kind": "snapshot",
+      "path": "render-package/previews/scene-6-motion.png",
+      "timelineMs": 87056
+    }
+  ],
+  "qualityReview": {
+    "captionRegions": [
+      {
+        "regionId": "captions-main",
+        "captionId": "captions-en",
+        "bounds": {
+          "x": 0.08,
+          "y": 0.77,
+          "width": 0.84,
+          "height": 0.17
+        }
+      }
+    ],
+    "sceneRoles": [
+      {
+        "sceneId": "scene-1",
+        "role": "kinetic-title-and-route-question"
+      },
+      {
+        "sceneId": "scene-2",
+        "role": "generated-release-timeline"
+      },
+      {
+        "sceneId": "scene-3",
+        "role": "generated-scope-inventory"
+      },
+      {
+        "sceneId": "scene-4",
+        "role": "generated-risk-reward-diagram"
+      },
+      {
+        "sceneId": "scene-5",
+        "role": "generated-resource-meter"
+      },
+      {
+        "sceneId": "scene-6",
+        "role": "generated-atlas-route-map"
+      },
+      {
+        "sceneId": "scene-7",
+        "role": "generated-mechanic-matrix"
+      },
+      {
+        "sceneId": "scene-8",
+        "role": "generated-selection-interface"
+      },
+      {
+        "sceneId": "scene-9",
+        "role": "generated-character-identity-pair"
+      },
+      {
+        "sceneId": "scene-10",
+        "role": "editorial-source-caveat"
+      },
+      {
+        "sceneId": "scene-11",
+        "role": "supported-conclusion-recap"
+      },
+      {
+        "sceneId": "scene-12",
+        "role": "official-source-review-boundary"
+      }
+    ],
+    "visualRequirementRoles": [
+      {
+        "visualRequirementId": "visual-scene-1",
+        "sceneId": "scene-1",
+        "role": "kinetic-typography-and-generated-route"
+      },
+      {
+        "visualRequirementId": "visual-scene-2",
+        "sceneId": "scene-2",
+        "role": "generated-timeline"
+      },
+      {
+        "visualRequirementId": "visual-scene-3",
+        "sceneId": "scene-3",
+        "role": "generated-chart"
+      },
+      {
+        "visualRequirementId": "visual-scene-4",
+        "sceneId": "scene-4",
+        "role": "generated-diagram"
+      },
+      {
+        "visualRequirementId": "visual-scene-5",
+        "sceneId": "scene-5",
+        "role": "generated-chart"
+      },
+      {
+        "visualRequirementId": "visual-scene-6",
+        "sceneId": "scene-6",
+        "role": "generated-map"
+      },
+      {
+        "visualRequirementId": "visual-scene-7",
+        "sceneId": "scene-7",
+        "role": "generated-diagram"
+      },
+      {
+        "visualRequirementId": "visual-scene-8",
+        "sceneId": "scene-8",
+        "role": "generated-layout"
+      },
+      {
+        "visualRequirementId": "visual-scene-9",
+        "sceneId": "scene-9",
+        "role": "generated-layout"
+      },
+      {
+        "visualRequirementId": "visual-scene-10",
+        "sceneId": "scene-10",
+        "role": "generated-editorial-layout"
+      },
+      {
+        "visualRequirementId": "visual-scene-11",
+        "sceneId": "scene-11",
+        "role": "generated-chart"
+      },
+      {
+        "visualRequirementId": "visual-scene-12",
+        "sceneId": "scene-12",
+        "role": "generated-typography"
+      }
+    ],
+    "attributions": [
+      {
+        "attributionId": "project-source-attribution",
+        "memberPath": "render-package/attribution.md",
+        "assetIds": []
+      }
+    ],
+    "reviewPoints": [
+      {
+        "reviewPointId": "scene-1-review",
+        "timestampMs": 12906,
+        "sceneId": "scene-1",
+        "visualRequirementId": "visual-scene-1",
+        "role": "representative-frame",
+        "expectedEvidenceMemberPaths": [
+          "render-package/snapshots/frame-01-at-12.9s.png"
+        ],
+        "attributionIds": [
+          "project-source-attribution"
+        ]
+      },
+      {
+        "reviewPointId": "scene-2-review",
+        "timestampMs": 34425,
+        "sceneId": "scene-2",
+        "visualRequirementId": "visual-scene-2",
+        "role": "representative-frame",
+        "expectedEvidenceMemberPaths": [
+          "render-package/snapshots/frame-02-at-34.4s.png"
+        ],
+        "attributionIds": [
+          "project-source-attribution"
+        ]
+      },
+      {
+        "reviewPointId": "scene-3-review",
+        "timestampMs": 52878,
+        "sceneId": "scene-3",
+        "visualRequirementId": "visual-scene-3",
+        "role": "representative-frame",
+        "expectedEvidenceMemberPaths": [
+          "render-package/snapshots/frame-03-at-52.9s.png"
+        ],
+        "attributionIds": [
+          "project-source-attribution"
+        ]
+      },
+      {
+        "reviewPointId": "scene-4-review",
+        "timestampMs": 67882,
+        "sceneId": "scene-4",
+        "visualRequirementId": "visual-scene-4",
+        "role": "representative-frame",
+        "expectedEvidenceMemberPaths": [
+          "render-package/snapshots/frame-04-at-67.9s.png"
+        ],
+        "attributionIds": [
+          "project-source-attribution"
+        ]
+      },
+      {
+        "reviewPointId": "scene-5-review",
+        "timestampMs": 77469,
+        "sceneId": "scene-5",
+        "visualRequirementId": "visual-scene-5",
+        "role": "representative-frame",
+        "expectedEvidenceMemberPaths": [
+          "render-package/snapshots/frame-05-at-77.5s.png"
+        ],
+        "attributionIds": [
+          "project-source-attribution"
+        ]
+      },
+      {
+        "reviewPointId": "scene-6-review",
+        "timestampMs": 87056,
+        "sceneId": "scene-6",
+        "visualRequirementId": "visual-scene-6",
+        "role": "representative-frame-and-motion-proof",
+        "expectedEvidenceMemberPaths": [
+          "render-package/snapshots/frame-06-at-87.1s.png",
+          "render-package/previews/scene-6-motion.png"
+        ],
+        "attributionIds": [
+          "project-source-attribution"
+        ]
+      },
+      {
+        "reviewPointId": "scene-7-review",
+        "timestampMs": 97085,
+        "sceneId": "scene-7",
+        "visualRequirementId": "visual-scene-7",
+        "role": "representative-frame",
+        "expectedEvidenceMemberPaths": [
+          "render-package/snapshots/frame-07-at-97.1s.png"
+        ],
+        "attributionIds": [
+          "project-source-attribution"
+        ]
+      },
+      {
+        "reviewPointId": "scene-8-review",
+        "timestampMs": 110135,
+        "sceneId": "scene-8",
+        "visualRequirementId": "visual-scene-8",
+        "role": "representative-frame",
+        "expectedEvidenceMemberPaths": [
+          "render-package/snapshots/frame-08-at-110.1s.png"
+        ],
+        "attributionIds": [
+          "project-source-attribution"
+        ]
+      },
+      {
+        "reviewPointId": "scene-9-review",
+        "timestampMs": 127319,
+        "sceneId": "scene-9",
+        "visualRequirementId": "visual-scene-9",
+        "role": "representative-frame",
+        "expectedEvidenceMemberPaths": [
+          "render-package/snapshots/frame-09-at-127.3s.png"
+        ],
+        "attributionIds": [
+          "project-source-attribution"
+        ]
+      },
+      {
+        "reviewPointId": "scene-10-review",
+        "timestampMs": 154251,
+        "sceneId": "scene-10",
+        "visualRequirementId": "visual-scene-10",
+        "role": "representative-frame",
+        "expectedEvidenceMemberPaths": [
+          "render-package/snapshots/frame-10-at-154.3s.png"
+        ],
+        "attributionIds": [
+          "project-source-attribution"
+        ]
+      },
+      {
+        "reviewPointId": "scene-11-review",
+        "timestampMs": 184118,
+        "sceneId": "scene-11",
+        "visualRequirementId": "visual-scene-11",
+        "role": "representative-frame",
+        "expectedEvidenceMemberPaths": [
+          "render-package/snapshots/frame-11-at-184.1s.png"
+        ],
+        "attributionIds": [
+          "project-source-attribution"
+        ]
+      },
+      {
+        "reviewPointId": "scene-12-review",
+        "timestampMs": 202507,
+        "sceneId": "scene-12",
+        "visualRequirementId": "visual-scene-12",
+        "role": "representative-frame",
+        "expectedEvidenceMemberPaths": [
+          "render-package/snapshots/frame-12-at-202.5s.png"
+        ],
+        "attributionIds": [
+          "project-source-attribution"
+        ]
+      }
+    ]
+  },
+  "attributionRefs": [
+    "render-package/attribution.md"
+  ],
+  "warnings": [
+    {
+      "code": "official-source-capture-recommended",
+      "severity": "warning",
+      "message": "Granular claims should be reviewed against captured official sources before final editorial lock.",
+      "memberPath": "render-package/attribution.md"
+    },
+    {
+      "code": "contrast-sampler-inactive-elements",
+      "severity": "warning",
+      "message": "Producer validation reported contrast notices only for inactive future-scene headings; all representative painted frames were visually reviewed.",
+      "memberPath": "render-package/report.md"
+    },
+    {
+      "code": "rights-review-recommended",
+      "severity": "warning",
+      "message": "Source and attribution evidence does not imply legal clearance.",
+      "memberPath": "render-package/attribution.md"
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "issues": []
+  },
+  "members": [
+    {
+      "path": "render-package/attribution.md",
+      "role": "attribution",
+      "mediaType": "text/markdown",
+      "byteSize": 1415,
+      "contentHash": "sha256:c7dd797484f1aba2acbda7aff0e3b8a8771c90d90add522bdbe48513ed0e2365"
+    },
+    {
+      "path": "render-package/audio/script-competing-interpretations.wav",
+      "role": "audio",
+      "mediaType": "audio/wav",
+      "byteSize": 1721388,
+      "contentHash": "sha256:86c1a5bd7e7391b1ef4f8889bbf25eac3e91f56ac1b72fe7a0aec52fe85cfd4f"
+    },
+    {
+      "path": "render-package/audio/script-context.wav",
+      "role": "audio",
+      "mediaType": "audio/wav",
+      "byteSize": 1771564,
+      "contentHash": "sha256:53d6f027d58c5a73653b3315fd43020222ea1a1c82bd6e95aeb5434b190d8732"
+    },
+    {
+      "path": "render-package/audio/script-grounded-conclusion.wav",
+      "role": "audio",
+      "mediaType": "audio/wav",
+      "byteSize": 1765420,
+      "contentHash": "sha256:f5c67e77ccc408354805ea94aadb3ce1a5bb616bd4b28a62f3892a4207649ca5"
+    },
+    {
+      "path": "render-package/audio/script-hook.wav",
+      "role": "audio",
+      "mediaType": "audio/wav",
+      "byteSize": 1239084,
+      "contentHash": "sha256:b41b9e4e0dfe75b51d4ce4b94c7f9c419215bd422e419e671b1d5045d901351f"
+    },
+    {
+      "path": "render-package/audio/script-timeline.wav",
+      "role": "audio",
+      "mediaType": "audio/wav",
+      "byteSize": 1883180,
+      "contentHash": "sha256:dbad1a5a9eb22ccab0c89fa2c6364384392dc624da223c88969a5d7f4f048f11"
+    },
+    {
+      "path": "render-package/audio/script-why-it-matters.wav",
+      "role": "audio",
+      "mediaType": "audio/wav",
+      "byteSize": 1649708,
+      "contentHash": "sha256:280b7596d722f3faf1e06b60c5c68dd025350da6a739c8bfd72bf41c343b70c5"
+    },
+    {
+      "path": "render-package/captions/en.vtt",
+      "role": "captions",
+      "mediaType": "text/vtt",
+      "byteSize": 8499,
+      "contentHash": "sha256:2ffc14961fee7b7fe9e11591094d28ecc0aa9baf4fc3e1e731bcfa190a96edcc"
+    },
+    {
+      "path": "render-package/composition/gsap.min.js",
+      "role": "composition-source",
+      "mediaType": "text/javascript",
+      "byteSize": 72779,
+      "contentHash": "sha256:c174bfce53a729418d57a8ad8625e7247c793a22fef8e2851e3cfa3de9cd8280"
+    },
+    {
+      "path": "render-package/fonts/EBGaramond.ttf",
+      "role": "composition-source",
+      "mediaType": "font/ttf",
+      "byteSize": 851176,
+      "contentHash": "sha256:ef9512f92f6d579e5dc75af59a5a4b1b8b47d2eda89e00b954d44520e5369027"
+    },
+    {
+      "path": "render-package/fonts/IBMPlexMono-Regular.ttf",
+      "role": "composition-source",
+      "mediaType": "font/ttf",
+      "byteSize": 135580,
+      "contentHash": "sha256:6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46"
+    },
+    {
+      "path": "render-package/fonts/LeagueGothic.ttf",
+      "role": "composition-source",
+      "mediaType": "font/ttf",
+      "byteSize": 65972,
+      "contentHash": "sha256:3b0e998c9a0034222394ffecdd383e6948259ad037b95555b139a217629ce1d0"
+    },
+    {
+      "path": "render-package/fonts/OFL-EBGaramond.txt",
+      "role": "attribution",
+      "mediaType": "text/plain",
+      "byteSize": 4398,
+      "contentHash": "sha256:0985066662eb755ed3683ae5482a81a9195b49ce3f7e165cc2388b3dbece7dd7"
+    },
+    {
+      "path": "render-package/fonts/OFL-IBMPlexMono.txt",
+      "role": "attribution",
+      "mediaType": "text/plain",
+      "byteSize": 4456,
+      "contentHash": "sha256:7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+    },
+    {
+      "path": "render-package/fonts/OFL-LeagueGothic.txt",
+      "role": "attribution",
+      "mediaType": "text/plain",
+      "byteSize": 4400,
+      "contentHash": "sha256:44778c339892f79188c60b7471485dd5af92c59351c7f9629a00fc625c6cae5d"
+    },
+    {
+      "path": "render-package/index.html",
+      "role": "composition-entrypoint",
+      "mediaType": "text/html",
+      "byteSize": 27309,
+      "contentHash": "sha256:c8615fefe8803c8d6cd89a34c4584e4fc15fce182611b11c7c0f2cd1ad9b2b4e"
+    },
+    {
+      "path": "render-package/previews/scene-6-motion.png",
+      "role": "preview",
+      "mediaType": "image/png",
+      "byteSize": 485473,
+      "contentHash": "sha256:018e6d7b0f7e14a93dfc577afe5e874f35b2df32cf7aac1c82d2477dd7676cec"
+    },
+    {
+      "path": "render-package/report.md",
+      "role": "report",
+      "mediaType": "text/markdown",
+      "byteSize": 7912,
+      "contentHash": "sha256:a0403ee1444fa5ef56943bb946cd079b78fe85b2c1b111da35f6aa5750ebaceb"
+    },
+    {
+      "path": "render-package/snapshots/contact-sheet-1.jpg",
+      "role": "preview",
+      "mediaType": "image/jpeg",
+      "byteSize": 244646,
+      "contentHash": "sha256:f98b73c65396799c1e3397dce1dac5eb67c05b60abc5c149cddbb4bab3f9432f"
+    },
+    {
+      "path": "render-package/snapshots/contact-sheet-2.jpg",
+      "role": "preview",
+      "mediaType": "image/jpeg",
+      "byteSize": 170523,
+      "contentHash": "sha256:eae4574f53f6a3b0fbfa3084643bfa6fb01c7d6dc8865019eb86944ba425aca9"
+    },
+    {
+      "path": "render-package/snapshots/frame-00-at-0.0s.png",
+      "role": "preview",
+      "mediaType": "image/png",
+      "byteSize": 494540,
+      "contentHash": "sha256:f6d50d5f21727b666635fdfbd68a130ce51843b7369c54a05bc6a6e2cc002cd2"
+    },
+    {
+      "path": "render-package/snapshots/frame-01-at-12.9s.png",
+      "role": "preview",
+      "mediaType": "image/png",
+      "byteSize": 490284,
+      "contentHash": "sha256:7e6f5379930c219e7d8aa76d17c2ee1703d82b2ed9183f0c343fc265a9ac9cfc"
+    },
+    {
+      "path": "render-package/snapshots/frame-02-at-34.4s.png",
+      "role": "preview",
+      "mediaType": "image/png",
+      "byteSize": 480258,
+      "contentHash": "sha256:b6f2efc465d18cf3f2f2db201715260fb1de557b5a8cf018ae943812cb726eeb"
+    },
+    {
+      "path": "render-package/snapshots/frame-03-at-52.9s.png",
+      "role": "preview",
+      "mediaType": "image/png",
+      "byteSize": 474945,
+      "contentHash": "sha256:37afad5822e17c3b0f1a00ff53b88f4fb0b453db1d0b3aa56b9b25213dfae11a"
+    },
+    {
+      "path": "render-package/snapshots/frame-04-at-67.9s.png",
+      "role": "preview",
+      "mediaType": "image/png",
+      "byteSize": 489206,
+      "contentHash": "sha256:03d8c18ce45e344e22552bc040bf245691245718df70e73c181d561f5daf4918"
+    },
+    {
+      "path": "render-package/snapshots/frame-05-at-77.5s.png",
+      "role": "preview",
+      "mediaType": "image/png",
+      "byteSize": 487465,
+      "contentHash": "sha256:41d8704f4c7b736411f38de98cc3d6a432ee53e35c8b422a4779515bd39ab1d7"
+    },
+    {
+      "path": "render-package/snapshots/frame-06-at-87.1s.png",
+      "role": "preview",
+      "mediaType": "image/png",
+      "byteSize": 507623,
+      "contentHash": "sha256:bc1157cf4e80c24847dff84e310da48634955913f5eb7f2d4b996fb2078332cc"
+    },
+    {
+      "path": "render-package/snapshots/frame-07-at-97.1s.png",
+      "role": "preview",
+      "mediaType": "image/png",
+      "byteSize": 506140,
+      "contentHash": "sha256:04aaabae5d2fafb65a095488ef93e5d4edbba8a675e5f787f07507d32a55bac5"
+    },
+    {
+      "path": "render-package/snapshots/frame-08-at-110.1s.png",
+      "role": "preview",
+      "mediaType": "image/png",
+      "byteSize": 496484,
+      "contentHash": "sha256:531a2476e1866284c0f1ce2114682f7f4a0fdaddca34d7f9b5952f2546b5bb4a"
+    },
+    {
+      "path": "render-package/snapshots/frame-09-at-127.3s.png",
+      "role": "preview",
+      "mediaType": "image/png",
+      "byteSize": 499515,
+      "contentHash": "sha256:c9e61d9cadb169784399f62404bc0be3a2dcd1956a91f16646884e871ff84998"
+    },
+    {
+      "path": "render-package/snapshots/frame-10-at-154.3s.png",
+      "role": "preview",
+      "mediaType": "image/png",
+      "byteSize": 522393,
+      "contentHash": "sha256:a33dc6b45dd3752b83452b696675c721d896965975e8c9ad859cb1289ed2fd25"
+    },
+    {
+      "path": "render-package/snapshots/frame-11-at-184.1s.png",
+      "role": "preview",
+      "mediaType": "image/png",
+      "byteSize": 507836,
+      "contentHash": "sha256:c349198984ba0da41ec48cf287ddc50da211d4f1e75954fce4ddca9d17aa3585"
+    },
+    {
+      "path": "render-package/snapshots/frame-12-at-202.5s.png",
+      "role": "preview",
+      "mediaType": "image/png",
+      "byteSize": 484350,
+      "contentHash": "sha256:82562b59f70b6315d8fcbb86cca03f9d23adbc4f490d3b27f8bef32d53cc39b0"
+    },
+    {
+      "path": "render-package/snapshots/frame-13-at-208.8s.png",
+      "role": "preview",
+      "mediaType": "image/png",
+      "byteSize": 486652,
+      "contentHash": "sha256:1d60758232ce6edc6fe61990b6a7a7b7d36a51fe0db4954dfc4220768cc5c34f"
+    },
+    {
+      "path": "render-package/snapshots/frame-14-at-209.0s.png",
+      "role": "preview",
+      "mediaType": "image/png",
+      "byteSize": 482286,
+      "contentHash": "sha256:2a784171c21cc7a373a73f3a7a91523eaf394a8e99661d97ebcf0fb623051341"
+    }
+  ],
+  "packageVersion": 1,
+  "packageHash": "sha256:23d80cdfaef6f77c9673b3c325b5e20d5e60fda2e32ac8e2cfbfc85252d95c14",
+  "createdAt": "2026-07-19T15:03:01.800Z",
+  "updatedAt": "2026-07-19T15:03:01.800Z"
+}

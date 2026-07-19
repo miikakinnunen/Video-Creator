@@ -14,12 +14,10 @@ import type {
   RenderPackageUpstreamIdentities
 } from "../render-package/index.js";
 import { validateRenderPackageManifest } from "../render-package/render-package-manifest.js";
+export { representativeSampleProjectId } from "./representative-sample-identity.js";
 
 /** Stable schema identifier for persisted representative sample profiles. */
 export const representativeSampleProfileSchemaId = "representative-sample-profile.v1" as const;
-
-/** Stable project identity used by the pinned representative production proof. */
-export const representativeSampleProjectId = "8e3a31e8-3a7d-4ffc-b736-84b1e51b2957" as const;
 
 /** Visual roles that every v1 representative production proof must cover. */
 export const representativeSampleSceneRoles = [
