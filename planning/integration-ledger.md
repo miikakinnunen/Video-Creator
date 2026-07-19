@@ -24,7 +24,7 @@ local integration closure ledgers to relevant records here.
 | PIL-14 | Closed | Repo-versioned producer skill must author the canonical render-package contract | `surface-production-workflow-and-quality` quality-review package extension | archive |
 | PIL-15 | Closed | Production render-package and renderer adapters must be wired into local startup | `complete-local-render-runtime` | archive |
 | PIL-16 | Closed | Operator render-package request, import, preview, and approval reachability needs a confirmed owner | Ownership split recorded in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | archive |
-| PIL-17 | Closed | Operator render-package lifecycle must be reachable through the local shell | `surface-production-workflow-and-quality` from Issue 14 in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | archive |
+| PIL-17 | Open | Operator render-package lifecycle must be reachable through the local shell | `fix-render-package-handoff-selection` | active |
 | PIL-18 | Closed | Technical renders need explicit review-candidate and publish-candidate quality gates | `surface-production-workflow-and-quality` from Issue 14 in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | archive |
 | PIL-19 | Closed | Quality analyzers must have actionable local-tool capability checks and setup documentation | Fresh local environments assessing technical renders | archive |
 | PIL-20 | Closed | Representative sample must exercise the public production workflow reproducibly | Issue 14 acceptance through `surface-production-workflow-and-quality` | archive |
@@ -40,3 +40,23 @@ Required closure:
 Verification:
 - `npm test -- tests/12_surface-artifact-review-shell/active-artifact-route.test.ts` verifies the current manual workflow returns `handoffs: []` without a transport failure or false pending state.
 - `surface-production-workflow-and-quality` Task 6.5 smoke evidence: the package-specific UI says authoring is external, explicitly states the application does not run or supervise Codex, and asserts no in-app running claim. Production render delegation does not add research/script/storyboard handoff behavior, so PIL-6 remains Deferred to its named owner.
+
+## PIL-17: Operator render-package lifecycle must be reachable through the local shell
+
+Status: Open
+Introduced by: complete-local-render-runtime dependency-surface audit; reopened by `fix-render-package-handoff-selection` proposal audit
+Needed by: `fix-render-package-handoff-selection`
+Required closure:
+- Preserve the previously verified request/import/rerun/preview/approval path while adding collision-safe task creation and validated project-scoped render-package handoff discovery.
+- Wire the collection and exact selected task through default startup, production aggregate, typed route/client contracts, URL-backed frontend navigation, and every status/import/rerun refresh.
+- Display structured domain-invalid import outcomes and exact-task recovery without losing selection, creating an implicit replacement request, or discarding prior package/render/quality evidence.
+Verification:
+- Prior `surface-production-workflow-and-quality` Tasks 5.1–5.6, 6.1–6.5, and 7.5 evidence established startup/facade/route integration, frontend workflow reachability, command reachability, partial-state preservation, and final public-surface gates.
+- Task 5.1 passed `npm test -- tests/18_surface-production-workflow-and-quality` twice at 22 files / 94 tests plus build/diff gates, proving independent aggregate siblings and sanitized subread failures.
+- Task 5.2 passed the 22-file / 96-test focused gate and build, proving exact package request/status/import/rerun, approval, render, assessment, baseline, and review delegation with typed optional-dependency absence.
+- Task 5.3 passed 24 files / 99 tests plus build/diff gates, proving default startup constructs the package handoff/package/renderer/quality/facade graph and exact-task status round trips.
+- Tasks 5.4–5.6 passed route/client and lifecycle gates through 27 files / 114 tests, covering exact identities, failed-import prior-state preservation, partial readable siblings, safe diagnostics, optional dependencies, and durable review history.
+- The corrective request-builder gate passed 3 files / 10 tests plus build after the backend began deriving the canonical current-project request instead of React reconstructing paths or schemas.
+- Task 6.5 passed 32 files / 150 tests plus build/diff gates, proving production render delegation, typed quality failure with prior-output preservation, safe diagnostics, and terminal polling cleanup.
+- The original final closure passed the 211-test focused gate and 742-test full gate for default startup, typed routes/client, and Render-tab request/import/rerun/preview/exact-approval controls; this record is reopened because those gates did not cover durable task discovery, restart collision safety, or selection restoration.
+- New closure requires the focused agent-handoff, production-workflow, route/client, frontend restart/reload/recovery suites, full tests, TypeScript build, and `git diff --check` defined by `fix-render-package-handoff-selection`.
