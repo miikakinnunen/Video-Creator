@@ -51,6 +51,7 @@ Verification:
 - Phase 2 focused gate: `npm test -- tests/05_agent-skill-handoff tests/19_fix-render-package-handoff-selection` passed 17 files / 28 tests; `npm run build` and `git diff --check` passed.
 - Phase 2 gate: `npm test` passed 226 files / 749 tests with 2 opt-in real-environment smokes skipped; `npm run build` and `git diff --check` passed. Boundary discovery is complete; Phase 3 owns aggregate/API/startup consumption and Phases 4–5 own durable operator selection and recovery reachability.
 - Phase 3 focused gate: 4 production-workflow facade/route/client/startup files passed 19 tests; the full gate passed 227 files / 755 tests with 2 opt-in real-environment smokes skipped, plus `npm run build` and `git diff --check`. Aggregate/API/startup consumption is complete; Phases 4–5 own URL-backed operator selection and persistent exact-task mutation recovery.
+- Phase 4 focused gate: 4 app-state/navigation/package-workflow/shell files passed 37 tests; the full gate passed 229 files / 763 tests with 2 opt-in real-environment smokes skipped, plus `npm run build` and `git diff --check`. URL-backed selection, recommendation adoption, project switching, Render/Outputs refreshes, and the accessible selector are complete; Phase 5 owns persistent exact-task mutation feedback and final closure.
 
 <!-- END-INTEGRATION-CLOSURE-LEDGER -->
 
@@ -175,10 +176,42 @@ Verification:
 
 ## 4. URL-Backed Operator Selection
 
-- [ ] 4.1 Add RED reducer/navigation tests for reading, adopting, replacing, and clearing project-scoped `packageTaskId` URL state across stage actions, project switches, remounts, and browser reloads
-- [ ] 4.2 Add RED frontend tests for rendering all valid render-package task summaries, explicit selection, recommended default adoption, invalid-task diagnostics, and missing explicit selection
-- [ ] 4.3 Lift selected task ownership to the shell, synchronize it with the URL, pass it through every Render/Outputs aggregate refresh, and implement the accessible handoff selector without implicit request creation
-- [ ] 4.4 Run focused app-state, frontend package-workflow, project-switch, and browser-restoration tests plus the TypeScript build gate
+- [x] 4.1 Add RED reducer/navigation tests for reading, adopting, replacing, and clearing project-scoped `packageTaskId` URL state across stage actions, project switches, remounts, and browser reloads
+- [x] 4.2 Add RED frontend tests for rendering all valid render-package task summaries, explicit selection, recommended default adoption, invalid-task diagnostics, and missing explicit selection
+- [x] 4.3 Lift selected task ownership to the shell, synchronize it with the URL, pass it through every Render/Outputs aggregate refresh, and implement the accessible handoff selector without implicit request creation
+- [x] 4.4 Run focused app-state, frontend package-workflow, project-switch, and browser-restoration tests plus the TypeScript build gate
+
+<!-- PHASE-HANDOFF:4 -->
+### ↳ Phase 4 Handoff — Sections 4–4 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 763 tests passing · build clean · branch: fix-render-package-handoff-selection
+**Build check:** `npm run build`
+**Test directory:** tests/19_fix-render-package-handoff-selection/
+
+**Decisions carried forward:**
+- `src/frontend/app-state.ts` / `ShellAppState.packageTaskSelection`: selected task identity is stored as the exact `{ projectId, taskId }` pair and is cleared by project-open and return-to-browser transitions.
+- `src/frontend/App.tsx`: the URL query key is exactly `packageTaskId`; explicit selector changes use browser history navigation, while aggregate recommendations adopt with replacement navigation and never create a request.
+- `src/frontend/App.tsx` / `loadStageData`: every Render and Outputs aggregate read accepts and forwards the shell-owned selected task ID to `readProductionWorkflow(projectId, packageTaskId)`.
+- `src/frontend/App.tsx` / `ProductionPackageWorkflow`: the handoff selector is controlled by shell selection when the validated collection exists; a partial legacy aggregate without the collection retains its backend-selected `packageHandoff` fallback.
+
+**Patterns established:**
+- Keep mutation status, import, rerun, and recovery refreshes bound to the shell-owned project/task pair; preserve the URL selection and independently readable package/render/quality siblings across structured domain failures.
+- Treat automatic recommendation as replace-navigation and explicit operator choice as authoritative navigation; neither path may invoke request creation.
+
+**Approved contract sketches used by later phases:**
+- `ShellAppState.packageTaskSelection`, the `select-package-task` reducer action, the exact `packageTaskId` URL key, and the controlled `selectedTaskId`/`onSelectTask` package-workflow seam are the Phase 5 ownership boundary for persistent mutation feedback and exact-task recovery.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 5–5 — Selected-Task Mutation Feedback and Final Gates
+**Focused checks for next phase:**
+- `npm test -- tests/19_fix-render-package-handoff-selection/frontend-package-selection-navigation.test.tsx tests/19_fix-render-package-handoff-selection/frontend-package-handoff-selector.test.tsx tests/18_surface-production-workflow-and-quality/production-workflow-package.frontend.test.tsx tests/08_local-frontend-backend-shell/app-shell.frontend.test.tsx` — verifies shell-owned URL selection, selector behavior, package actions, project switching, and browser restoration before recovery feedback changes.
+- `npm run build` — verifies reducer, React prop, shared DTO, and API-client type completeness.
+**Integration closure status:** Project index: 18 Closed, 1 In progress, 1 Deferred; change-local: 1 In progress. High-risk `PIL-17` / `ICL-1` now has URL/UI selection reachability evidence and carries only persistent exact-task mutation recovery plus final gates to Phase 5. Deferred `PIL-6` remains owned by the future `wire-agent-handoff-local-shell` change and is unchanged. Dependency/configuration resweep found no declared blockers, new packages, services, environment variables, credentials, tools, ports, or configuration keys.
+**Resume:** Clear context → `/opsx:apply fix-render-package-handoff-selection`
+<!-- END-PHASE-HANDOFF:4 -->
 
 ## 5. Selected-Task Mutation Feedback and Final Gates
 

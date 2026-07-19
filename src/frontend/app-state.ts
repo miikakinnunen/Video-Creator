@@ -20,6 +20,8 @@ export interface ShellAppState {
   readonly recovery?: ShellRecoveryDto;
   /** Latest selected-stage payload returned by a backend route. */
   readonly stageData?: unknown;
+  /** Render-package task selected for one exact project. */
+  readonly packageTaskSelection?: { readonly projectId: string; readonly taskId: string };
   /** Human-readable error returned by the latest failed route. */
   readonly routeError?: string;
   /** Async work slots currently disabling related controls. */
@@ -36,6 +38,7 @@ export type ShellAppAction =
   | { readonly type: "open-project-success"; readonly dashboard: ShellDashboardDto }
   | { readonly type: "project-created"; readonly dashboard: ShellDashboardDto }
   | { readonly type: "return-to-browser" }
+  | { readonly type: "select-package-task"; readonly projectId: string; readonly taskId: string }
   | { readonly type: "select-stage"; readonly stageId: ShellStageId }
   | { readonly type: "set-recovery"; readonly recovery?: ShellRecoveryDto }
   | { readonly type: "stage-action-start" }
@@ -76,6 +79,7 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
         dashboard: undefined,
         recovery: undefined,
         stageData: undefined,
+        packageTaskSelection: undefined,
         routeError: undefined,
         selectedStage: "sources",
         pendingActions: addPending(state.pendingActions, "project-open")
@@ -105,7 +109,16 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
         pendingActions: removePending(state.pendingActions, "project-create")
       };
     case "return-to-browser":
-      return { ...state, dashboard: undefined, recovery: undefined, routeError: undefined, pendingActions: new Set() };
+      return {
+        ...state,
+        dashboard: undefined,
+        recovery: undefined,
+        packageTaskSelection: undefined,
+        routeError: undefined,
+        pendingActions: new Set()
+      };
+    case "select-package-task":
+      return { ...state, packageTaskSelection: { projectId: action.projectId, taskId: action.taskId } };
     case "select-stage":
       return { ...state, selectedStage: action.stageId, stageData: undefined, routeError: undefined };
     case "set-recovery":

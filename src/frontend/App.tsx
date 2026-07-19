@@ -73,6 +73,10 @@ export function App({ apiClient, renderPollIntervalMs = 1_000 }: AppProps): Reac
   }, [apiClient]);
 
   const selectedProjectId = state.dashboard?.project.projectId;
+  const packageTaskSelection = state.packageTaskSelection;
+  const selectedPackageTaskId = packageTaskSelection !== undefined && packageTaskSelection.projectId === selectedProjectId
+    ? packageTaskSelection.taskId
+    : undefined;
 
   useEffect(() => {
     if (selectedProjectId === undefined) {
@@ -81,7 +85,7 @@ export function App({ apiClient, renderPollIntervalMs = 1_000 }: AppProps): Reac
 
     let active = true;
     dispatch({ type: "stage-action-start" });
-    void loadStageData(apiClient, selectedProjectId, state.selectedStage)
+    void loadStageData(apiClient, selectedProjectId, state.selectedStage, selectedPackageTaskId)
       .then((stageData) => {
         if (active) {
           dispatch({ type: "stage-load-success", stageData });
@@ -96,7 +100,27 @@ export function App({ apiClient, renderPollIntervalMs = 1_000 }: AppProps): Reac
     return () => {
       active = false;
     };
-  }, [apiClient, selectedProjectId, state.selectedStage]);
+  }, [apiClient, selectedPackageTaskId, selectedProjectId, state.selectedStage]);
+
+  useEffect(() => {
+    if (selectedProjectId === undefined) return;
+    const handleNavigation = (): void => {
+      const taskId = readPackageTaskIdFromUrl();
+      if (taskId !== undefined && taskId !== selectedPackageTaskId) {
+        dispatch({ type: "select-package-task", projectId: selectedProjectId, taskId });
+      }
+    };
+    window.addEventListener("popstate", handleNavigation);
+    return () => window.removeEventListener("popstate", handleNavigation);
+  }, [selectedPackageTaskId, selectedProjectId]);
+
+  useEffect(() => {
+    if (selectedProjectId === undefined || selectedPackageTaskId !== undefined) return;
+    const recommendedTaskId = readRecommendedPackageTaskId(state.stageData);
+    if (recommendedTaskId === undefined) return;
+    dispatch({ type: "select-package-task", projectId: selectedProjectId, taskId: recommendedTaskId });
+    writePackageTaskIdToUrl(recommendedTaskId, "replace");
+  }, [selectedPackageTaskId, selectedProjectId, state.stageData]);
 
   useEffect(() => {
     if (
@@ -109,7 +133,7 @@ export function App({ apiClient, renderPollIntervalMs = 1_000 }: AppProps): Reac
 
     let active = true;
     const timer = setTimeout(() => {
-      void loadStageData(apiClient, selectedProjectId, "render")
+      void loadStageData(apiClient, selectedProjectId, "render", selectedPackageTaskId)
         .then((stageData) => {
           if (active) {
             dispatch({ type: "stage-load-success", stageData });
@@ -126,7 +150,7 @@ export function App({ apiClient, renderPollIntervalMs = 1_000 }: AppProps): Reac
       active = false;
       clearTimeout(timer);
     };
-  }, [apiClient, renderPollIntervalMs, selectedProjectId, state.selectedStage, state.stageData]);
+  }, [apiClient, renderPollIntervalMs, selectedPackageTaskId, selectedProjectId, state.selectedStage, state.stageData]);
 
   const projects = state.projectList?.projects ?? [];
   const loading = state.pendingActions.has("project-list");
@@ -155,6 +179,10 @@ export function App({ apiClient, renderPollIntervalMs = 1_000 }: AppProps): Reac
     dispatch({ type: "open-project-start" });
     try {
       dispatch({ type: "open-project-success", dashboard: await apiClient.openProject(projectId) });
+      const packageTaskId = readPackageTaskIdFromUrl();
+      if (packageTaskId !== undefined) {
+        dispatch({ type: "select-package-task", projectId, taskId: packageTaskId });
+      }
     } catch (error) {
       dispatch({ type: "route-error", message: error instanceof Error ? error.message : String(error) });
     }
@@ -179,10 +207,10 @@ export function App({ apiClient, renderPollIntervalMs = 1_000 }: AppProps): Reac
     }
   }
 
-  async function refreshStageData(projectId: string, stageId: ShellStageId): Promise<void> {
+  async function refreshStageData(projectId: string, stageId: ShellStageId, packageTaskId = selectedPackageTaskId): Promise<void> {
     dispatch({ type: "stage-action-start" });
     try {
-      dispatch({ type: "stage-load-success", stageData: await loadStageData(apiClient, projectId, stageId) });
+      dispatch({ type: "stage-load-success", stageData: await loadStageData(apiClient, projectId, stageId, packageTaskId) });
     } catch (error) {
       dispatch({ type: "route-error", message: safeShellErrorMessage(error) });
     }
@@ -196,7 +224,10 @@ export function App({ apiClient, renderPollIntervalMs = 1_000 }: AppProps): Reac
 
     return (
       <main>
-        <button type="button" onClick={() => dispatch({ type: "return-to-browser" })}>
+        <button type="button" onClick={() => {
+          writePackageTaskIdToUrl(undefined, "replace");
+          dispatch({ type: "return-to-browser" });
+        }}>
           Projects
         </button>
         <section aria-labelledby="dashboard-heading">
@@ -243,6 +274,11 @@ export function App({ apiClient, renderPollIntervalMs = 1_000 }: AppProps): Reac
               stageData={state.stageData}
               stageLoadFailed={state.routeError !== undefined && state.stageData === undefined}
               actionDisabled={recoveryActive}
+              selectedPackageTaskId={selectedPackageTaskId}
+              onPackageTaskSelect={(taskId) => {
+                dispatch({ type: "select-package-task", projectId: dashboard.project.projectId, taskId });
+                writePackageTaskIdToUrl(taskId, "push");
+              }}
               onActionStart={() => dispatch({ type: "stage-action-start" })}
               onActionComplete={() => void refreshStageData(dashboard.project.projectId, state.selectedStage)}
               onActionError={(message) => dispatch({ type: "route-error", message })}
@@ -327,6 +363,8 @@ interface StageContentProps {
   readonly stageData: unknown;
   readonly stageLoadFailed: boolean;
   readonly actionDisabled: boolean;
+  readonly selectedPackageTaskId?: string;
+  readonly onPackageTaskSelect: (taskId: string) => void;
   readonly onActionStart: () => void;
   readonly onActionComplete: () => void;
   readonly onActionError: (message: string) => void;
@@ -1460,7 +1498,9 @@ function RenderTab({
   onActionStart,
   onActionComplete,
   onActionError,
-  onRecovery
+  onRecovery,
+  selectedPackageTaskId,
+  onPackageTaskSelect
 }: StageContentProps): ReactElement {
   const data = readRenderStageData(stageData);
   const blockingIssues = data.preflight.status === "unavailable" ? [] : data.preflight.blockingIssues;
@@ -1488,6 +1528,8 @@ function RenderTab({
         projectId={projectId}
         stageData={stageData}
         disabled={actionDisabled}
+        selectedTaskId={selectedPackageTaskId}
+        onSelectTask={onPackageTaskSelect}
         onActionStart={onActionStart}
         onActionComplete={onActionComplete}
         onActionError={onActionError}
@@ -1560,6 +1602,8 @@ interface ProductionPackageWorkflowProps {
   readonly projectId: string;
   readonly stageData: unknown;
   readonly disabled: boolean;
+  readonly selectedTaskId?: string;
+  readonly onSelectTask: (taskId: string) => void;
   readonly onActionStart: () => void;
   readonly onActionComplete: () => void;
   readonly onActionError: (message: string) => void;
@@ -1577,6 +1621,8 @@ function ProductionPackageWorkflow({
   projectId,
   stageData,
   disabled,
+  selectedTaskId,
+  onSelectTask,
   onActionStart,
   onActionComplete,
   onActionError
@@ -1592,12 +1638,20 @@ function ProductionPackageWorkflow({
   const readiness = workflow?.packageReadiness.state === "available" && isRecord(workflow.packageReadiness.value)
     ? workflow.packageReadiness.value
     : undefined;
-  const [taskId, setTaskId] = useState<string | undefined>();
   const [taskStatus, setTaskStatus] = useState<string | undefined>();
   const [instruction, setInstruction] = useState<string | undefined>();
   const [operation, setOperation] = useState<PackageOperation | undefined>();
   const [issues, setIssues] = useState<readonly ValidationIssueView[]>([]);
-  const displayedTaskId = taskId ?? readString(handoff, "taskId");
+  const packageHandoffs = workflow?.packageHandoffs;
+  const collection = packageHandoffs?.state === "available"
+    ? packageHandoffs.value
+    : packageHandoffs?.state === "blocked"
+      ? packageHandoffs.value
+      : undefined;
+  const aggregateTaskId = readString(handoff, "taskId");
+  const displayedTaskId = collection === undefined
+    ? aggregateTaskId ?? selectedTaskId
+    : selectedTaskId ?? aggregateTaskId;
   const displayedTaskStatus = taskStatus ?? readString(handoff, "status");
   const identity = readPackageIdentity(readiness) ?? readPackageIdentity(preview);
   const manifest = readRecord(preview, "manifest") ?? readRecord(readiness, "manifest");
@@ -1607,9 +1661,7 @@ function ProductionPackageWorkflow({
   const controlsDisabled = disabled || operation !== undefined;
 
   useEffect(() => {
-    const aggregateTaskId = readString(handoff, "taskId");
     const aggregateStatus = readString(handoff, "status");
-    if (aggregateTaskId !== undefined) setTaskId(aggregateTaskId);
     if (aggregateStatus !== undefined) setTaskStatus(aggregateStatus);
   }, [handoff]);
 
@@ -1622,6 +1674,27 @@ function ProductionPackageWorkflow({
       <h2>Render package</h2>
       <p>External authoring: use Codex with the video-render-package skill.</p>
       <p>The application does not run Codex or supervise the external authoring task.</p>
+      {collection === undefined ? null : (
+        <div>
+          <label htmlFor="render-package-handoff">Render package handoff</label>
+          <select
+            id="render-package-handoff"
+            value={collection.tasks.some((task) => task.taskId === displayedTaskId) ? displayedTaskId : ""}
+            disabled={controlsDisabled}
+            onChange={(event) => {
+              if (event.currentTarget.value.length > 0) onSelectTask(event.currentTarget.value);
+            }}
+          >
+            <option value="">Select a handoff</option>
+            {collection.tasks.map((task) => (
+              <option key={task.taskId} value={task.taskId}>
+                {formatPackageTaskSummary(task.taskId, task.taskStatus)}
+              </option>
+            ))}
+          </select>
+          {collection.issues.map((issue) => <p key={`${issue.taskId}-${issue.artifact}-${issue.code}`}>{issue.message}</p>)}
+        </div>
+      )}
       {preparedRequest === undefined ? null : (
         <section aria-label="Prepared render package request">
           <h3>Backend-prepared request</h3>
@@ -1690,7 +1763,7 @@ function ProductionPackageWorkflow({
       const resultRecord = isRecord(result) ? result : undefined;
       const createdTaskId = readString(readRecord(resultRecord, "taskStatus"), "taskId")
         ?? readString(readRecord(resultRecord, "request"), "taskId");
-      if (createdTaskId !== undefined) setTaskId(createdTaskId);
+      if (createdTaskId !== undefined) onSelectTask(createdTaskId);
       setTaskStatus(readString(readRecord(resultRecord, "taskStatus"), "status"));
     });
   }
@@ -1832,6 +1905,10 @@ function formatPackageOperation(operation: PackageOperation): string {
   if (operation === "instructions") return "Preparing external authoring instructions";
   if (operation === "import") return "Importing render package";
   return "Approving current render package";
+}
+
+function formatPackageTaskSummary(taskId: string, taskStatus?: string): string {
+  return `${taskId} — ${taskStatus ?? "status unavailable"}`;
 }
 
 interface ProductionQualityWorkflowProps {
@@ -2579,7 +2656,12 @@ function readRecoveryFromError(error: unknown): ShellRecoveryDto | undefined {
   };
 }
 
-async function loadStageData(apiClient: ShellApiClient, projectId: string, stageId: ShellStageId): Promise<unknown> {
+async function loadStageData(
+  apiClient: ShellApiClient,
+  projectId: string,
+  stageId: ShellStageId,
+  packageTaskId?: string
+): Promise<unknown> {
   if (stageId === "sources") {
     return apiClient.readSourceIssues(projectId);
   }
@@ -2595,7 +2677,7 @@ async function loadStageData(apiClient: ShellApiClient, projectId: string, stage
   if (stageId === "render") {
     const [renderStage, productionWorkflow] = await Promise.all([
       apiClient.readRenderStage(projectId),
-      apiClient.readProductionWorkflow(projectId)
+      apiClient.readProductionWorkflow(projectId, packageTaskId)
     ]);
     return { ...renderStage, productionWorkflow };
   }
@@ -2603,12 +2685,36 @@ async function loadStageData(apiClient: ShellApiClient, projectId: string, stage
   if (stageId === "outputs") {
     const [renderStage, productionWorkflow] = await Promise.all([
       apiClient.readRenderStage(projectId),
-      apiClient.readProductionWorkflow(projectId)
+      apiClient.readProductionWorkflow(projectId, packageTaskId)
     ]);
     return { ...renderStage, productionWorkflow };
   }
 
   return apiClient.readReadiness(projectId);
+}
+
+function readPackageTaskIdFromUrl(): string | undefined {
+  const value = new URL(window.location.href).searchParams.get("packageTaskId")?.trim();
+  return value === undefined || value.length === 0 ? undefined : value;
+}
+
+function writePackageTaskIdToUrl(taskId: string | undefined, mode: "push" | "replace"): void {
+  const url = new URL(window.location.href);
+  if (taskId === undefined) url.searchParams.delete("packageTaskId");
+  else url.searchParams.set("packageTaskId", taskId);
+  if (mode === "push") window.history.pushState(null, "", url);
+  else window.history.replaceState(null, "", url);
+}
+
+function readRecommendedPackageTaskId(stageData: unknown): string | undefined {
+  const workflow = readProductionWorkflowStageData(stageData);
+  const packageHandoffs = workflow?.packageHandoffs;
+  const collection = packageHandoffs?.state === "available"
+    ? packageHandoffs.value
+    : packageHandoffs?.state === "blocked"
+      ? packageHandoffs.value
+      : undefined;
+  return collection?.selection.state === "recommended" ? collection.selection.taskId : undefined;
 }
 
 function isActiveRenderStageData(value: unknown): boolean {
