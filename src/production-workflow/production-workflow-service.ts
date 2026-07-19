@@ -7,7 +7,9 @@
  * project file access.
  */
 import type {
+  AgentHandoffTaskDiscoveryIssue,
   AgentHandoffTaskInput,
+  AgentHandoffTaskSummary,
   AgentSkillHandoffService,
   CreateAgentHandoffTaskInput,
   ImportAgentHandoffOutputInput
@@ -46,9 +48,23 @@ export interface ProductionWorkflowReviewResource {
   readonly decisions: readonly QualityReviewDecision[];
 }
 
+/** How the aggregate resolved the render-package handoff selected for this read. */
+export type ProductionPackageHandoffSelection =
+  | { readonly state: "none" }
+  | { readonly state: "explicit"; readonly taskId: string }
+  | { readonly state: "recommended"; readonly taskId: string };
+
+/** Validated render-package choices and safe diagnostics from durable discovery. */
+export interface ProductionPackageHandoffCollection {
+  readonly tasks: readonly AgentHandoffTaskSummary[];
+  readonly issues: readonly AgentHandoffTaskDiscoveryIssue[];
+  readonly selection: ProductionPackageHandoffSelection;
+}
+
 export interface ProductionWorkflowReadModel {
   readonly projectId: string;
   readonly packageRequest: ProductionWorkflowResource<ProductionPackageRequest>;
+  readonly packageHandoffs: ProductionWorkflowResource<ProductionPackageHandoffCollection>;
   readonly packageHandoff: ProductionWorkflowResource<unknown>;
   readonly packagePreview: ProductionWorkflowResource<RenderPackageStateResult>;
   readonly packageReadiness: ProductionWorkflowResource<RenderPackageReadinessResult>;
@@ -87,7 +103,7 @@ export type ProductionWorkflowMutationResult<T> = T | ProductionWorkflowUnavaila
 export interface ProductionWorkflowServiceDependencies {
   readonly packageRequests?: Pick<ProductionPackageRequestBuilder, "prepare">;
   readonly handoffs?: Partial<Pick<AgentSkillHandoffService,
-    "createTaskRequest" | "readTaskStatus" | "importTaskOutput" | "generateRerunInstruction"
+    "createTaskRequest" | "listTasks" | "readTaskStatus" | "importTaskOutput" | "generateRerunInstruction"
   >>;
   readonly packages?: Partial<Pick<RenderPackageService, "readState" | "checkReadiness">>;
   readonly approvals?: Partial<Pick<ApprovalWorkflowService, "readApproval" | "approve">>;
@@ -136,9 +152,11 @@ export function createProductionWorkflowService(
       const currentOutput = technicalRender.state === "available"
         ? technicalRender.value.outputs.find(hasOutputHash)
         : undefined;
+      const packageHandoffs = await readPackageHandoffs(dependencies.handoffs, input);
+      const packageTaskId = selectedPackageTaskId(packageHandoffs) ?? input.packageTaskId;
       const [packageRequest, packageHandoff, packagePreview, packageReadiness, packageApproval, quality] = await Promise.all([
         readPackageRequest(dependencies.packageRequests, input.projectId),
-        readPackageHandoff(dependencies.handoffs, input),
+        readPackageHandoff(dependencies.handoffs, input, packageHandoffs, packageTaskId),
         readPackagePreview(dependencies.packages, input.projectId),
         readPackageReadiness(dependencies.packages, input.projectId),
         readPackageApproval(dependencies.approvals, input.projectId),
@@ -147,6 +165,7 @@ export function createProductionWorkflowService(
       return {
         projectId: input.projectId,
         packageRequest,
+        packageHandoffs,
         packageHandoff,
         packagePreview,
         packageReadiness,
@@ -219,6 +238,35 @@ export function createProductionWorkflowService(
   };
 }
 
+async function readPackageHandoffs(
+  handoffs: ProductionWorkflowServiceDependencies["handoffs"],
+  input: ProductionWorkflowReadInput
+): Promise<ProductionWorkflowResource<ProductionPackageHandoffCollection>> {
+  if (handoffs?.listTasks === undefined) return unavailable("Package handoff discovery is not configured.");
+  return safely("Package handoff discovery", async () => {
+    const result = await handoffs.listTasks!({ projectId: input.projectId, taskKind: "render-package" });
+    if (result.status !== "listed") {
+      const code = "dependency" in result ? result.dependency : result.status;
+      return blocked([{ code, message: "message" in result ? result.message : "Package handoff discovery is blocked." }]);
+    }
+
+    const recommended = result.tasks.find((task) => !task.resultAvailable) ?? result.tasks[0];
+    const selection: ProductionPackageHandoffSelection = input.packageTaskId !== undefined
+      ? { state: "explicit", taskId: input.packageTaskId }
+      : recommended === undefined
+        ? { state: "none" }
+        : { state: "recommended", taskId: recommended.taskId };
+    const collection: ProductionPackageHandoffCollection = {
+      tasks: result.tasks,
+      issues: result.issues,
+      selection
+    };
+    return result.issues.length === 0
+      ? available(collection)
+      : blocked(result.issues.map(issueFromUnknown), collection);
+  });
+}
+
 async function readPackageRequest(
   packageRequests: ProductionWorkflowServiceDependencies["packageRequests"],
   projectId: string
@@ -238,17 +286,40 @@ async function readPackageRequest(
 
 async function readPackageHandoff(
   handoffs: ProductionWorkflowServiceDependencies["handoffs"],
-  input: ProductionWorkflowReadInput
+  input: ProductionWorkflowReadInput,
+  collection: ProductionWorkflowResource<ProductionPackageHandoffCollection>,
+  packageTaskId: string | undefined
 ): Promise<ProductionWorkflowResource<unknown>> {
   if (handoffs?.readTaskStatus === undefined) return unavailable("Package handoff is not configured.");
-  if (input.packageTaskId === undefined) return empty("No render-package handoff task has been selected.");
+  if (packageTaskId === undefined) return empty("No render-package handoff task has been selected.");
+  if (input.packageTaskId !== undefined && collectionHasValue(collection) &&
+      !collection.value.tasks.some((task) => task.taskId === input.packageTaskId)) {
+    return blocked([{
+      code: "package-handoff-task-not-found",
+      message: "The selected render-package handoff task was not found."
+    }]);
+  }
   return safely("Package handoff", async () => {
-    const result = await handoffs.readTaskStatus!({ projectId: input.projectId, taskId: input.packageTaskId! });
+    const result = await handoffs.readTaskStatus!({ projectId: input.projectId, taskId: packageTaskId });
     if (result.status === "read") return available(result.taskStatus);
     if (result.status === "not-found") return empty("No render-package handoff task status exists.");
     if (result.status === "dependency-missing") return unavailable("Package handoff is not configured.");
     return blocked(issuesFrom(result));
   });
+}
+
+function selectedPackageTaskId(
+  collection: ProductionWorkflowResource<ProductionPackageHandoffCollection>
+): string | undefined {
+  if (!collectionHasValue(collection)) return undefined;
+  return collection.value.selection.state === "none" ? undefined : collection.value.selection.taskId;
+}
+
+function collectionHasValue(
+  collection: ProductionWorkflowResource<ProductionPackageHandoffCollection>
+): collection is Extract<typeof collection, { readonly state: "available" }> |
+  (Extract<typeof collection, { readonly state: "blocked" }> & { readonly value: ProductionPackageHandoffCollection }) {
+  return "value" in collection && collection.value !== undefined;
 }
 
 async function readPackagePreview(

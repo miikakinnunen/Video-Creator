@@ -27,7 +27,11 @@ import type {
 } from "../render/index.js";
 import type { ManifestInvalidReason, ManifestRecoveryOption, ProjectSource, StageStatus } from "../schemas/manifest.js";
 import type { AcceptQualityFrameBaselineInput, SubmitQualityReviewDecisionInput } from "../quality/index.js";
-import type { ProductionWorkflowReadModel } from "../production-workflow/production-workflow-service.js";
+import type {
+  ProductionPackageHandoffCollection,
+  ProductionPackageHandoffSelection,
+  ProductionWorkflowReadModel
+} from "../production-workflow/production-workflow-service.js";
 import type {
   SourceArtifactKind,
   SourceCaptureStatus,
@@ -915,6 +919,12 @@ export interface ChooseRecoveryRequestBody {
 
 /** Aggregate production workflow response consumed by Render and Outputs. */
 export type ShellProductionWorkflowDto = ProductionWorkflowReadModel;
+
+/** Render-package handoff choices exposed by the aggregate shell route. */
+export type ShellProductionPackageHandoffCollectionDto = ProductionPackageHandoffCollection;
+
+/** Explicit, recommended, or absent handoff selection exposed to navigation state. */
+export type ShellProductionPackageHandoffSelectionDto = ProductionPackageHandoffSelection;
 
 /** Exact render-package request body; project identity comes from the route. */
 export interface CreateProductionPackageRequestBody {

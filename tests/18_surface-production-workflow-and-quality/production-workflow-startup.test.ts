@@ -43,6 +43,14 @@ describe("default production workflow startup", () => {
           state: "blocked",
           issues: [{ code: "production-timeline-missing" }]
         },
+        packageHandoffs: {
+          state: "available",
+          value: {
+            tasks: [{ taskId: packageTaskId, taskKind: "render-package" }],
+            issues: [],
+            selection: { state: "explicit", taskId: packageTaskId }
+          }
+        },
         packageHandoff: { state: "available", value: { taskKind: "render-package" } },
         packagePreview: { state: "empty" },
         packageApproval: { state: "empty" },

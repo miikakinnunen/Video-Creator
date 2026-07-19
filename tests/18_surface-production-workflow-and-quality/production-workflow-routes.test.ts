@@ -11,7 +11,16 @@ describe("production workflow routes", () => {
     const workflow = workflowFixture();
     workflow.read.mockResolvedValueOnce({
       projectId,
-      packageRequest: { state: "available", value: packageRequest() }
+      packageRequest: { state: "available", value: packageRequest() },
+      packageHandoffs: {
+        state: "available",
+        value: {
+          tasks: [{ taskId: "package-task", taskKind: "render-package" }],
+          issues: [],
+          selection: { state: "recommended", taskId: "package-task" }
+        }
+      },
+      packageHandoff: { state: "available", value: { taskId: "package-task" } }
     } as never);
     const server = createLocalShellServer(dependencies(workflow));
 
@@ -28,7 +37,15 @@ describe("production workflow routes", () => {
           taskKind: "render-package",
           expectedOutputs: [{ path: "render-package/manifest.json" }]
         }
-      }
+      },
+      packageHandoffs: {
+        state: "available",
+        value: {
+          tasks: [{ taskId: "package-task" }],
+          selection: { state: "recommended", taskId: "package-task" }
+        }
+      },
+      packageHandoff: { state: "available", value: { taskId: "package-task" } }
     });
   });
 
@@ -91,17 +108,19 @@ describe("production workflow routes", () => {
       }
     });
 
+    await client.readProductionWorkflow(projectId);
     await client.readProductionWorkflow(projectId, "package task");
     await client.approveProductionPackage(projectId, { packageVersion: 3, packageHash: "package-hash-3", approver: "operator@example.com" });
     await client.submitProductionReview(projectId, reviewBody());
 
     expect(calls.map((call) => call.input)).toEqual([
+      `/api/projects/${projectId}/production-workflow`,
       `/api/projects/${projectId}/production-workflow?packageTaskId=package%20task`,
       `/api/projects/${projectId}/production-workflow/package/approve`,
       `/api/projects/${projectId}/production-workflow/quality/reviews`
     ]);
-    expect(JSON.parse(String(calls[1]?.init?.body))).toEqual({ packageVersion: 3, packageHash: "package-hash-3", approver: "operator@example.com" });
-    expect(JSON.parse(String(calls[2]?.init?.body))).toEqual(reviewBody());
+    expect(JSON.parse(String(calls[2]?.init?.body))).toEqual({ packageVersion: 3, packageHash: "package-hash-3", approver: "operator@example.com" });
+    expect(JSON.parse(String(calls[3]?.init?.body))).toEqual(reviewBody());
   });
 
   it("preserves readable siblings across stale mutations, failed import, and safe diagnostic recovery", async () => {

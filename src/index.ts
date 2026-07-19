@@ -441,6 +441,8 @@ export type {
 export type {
   ApproveProductionPackageInput,
   CreateProductionPackageRequestInput,
+  ProductionPackageHandoffCollection,
+  ProductionPackageHandoffSelection,
   ProductionWorkflowIssue,
   ProductionWorkflowMutationResult,
   ProductionWorkflowReadInput,
