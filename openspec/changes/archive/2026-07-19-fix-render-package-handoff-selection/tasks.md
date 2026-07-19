@@ -36,7 +36,7 @@ Why not an even split:
 
 #### ICL-1: Durable render-package handoff selection must be reachable through the default local shell
 
-Status: In progress
+Status: Closed
 Project row: PIL-17
 Source: Proposal, design Decisions 2–5, and dependency-surface audit reopening prior reachability closure
 Needed by: —
@@ -52,6 +52,8 @@ Verification:
 - Phase 2 gate: `npm test` passed 226 files / 749 tests with 2 opt-in real-environment smokes skipped; `npm run build` and `git diff --check` passed. Boundary discovery is complete; Phase 3 owns aggregate/API/startup consumption and Phases 4–5 own durable operator selection and recovery reachability.
 - Phase 3 focused gate: 4 production-workflow facade/route/client/startup files passed 19 tests; the full gate passed 227 files / 755 tests with 2 opt-in real-environment smokes skipped, plus `npm run build` and `git diff --check`. Aggregate/API/startup consumption is complete; Phases 4–5 own URL-backed operator selection and persistent exact-task mutation recovery.
 - Phase 4 focused gate: 4 app-state/navigation/package-workflow/shell files passed 37 tests; the full gate passed 229 files / 763 tests with 2 opt-in real-environment smokes skipped, plus `npm run build` and `git diff --check`. URL-backed selection, recommendation adoption, project switching, Render/Outputs refreshes, and the accessible selector are complete; Phase 5 owns persistent exact-task mutation feedback and final closure.
+- Phase 5 focused gate: `npm test -- tests/05_agent-skill-handoff tests/18_surface-production-workflow-and-quality tests/19_fix-render-package-handoff-selection` passed 54 files / 173 tests with one opt-in real-local smoke skipped. Restart HTTP and mounted-App smokes prove durable discovery, earlier-task reopening beside a newer failed task, persistent structured feedback, successful same-task retry, prior evidence preservation, and no replacement request.
+- Final gate: `npm test` passed 231 files / 767 tests with 2 opt-in real-environment smokes skipped; `npm run build` and `git diff --check` passed. Whole-change startup, route/client, command/export, URL/UI, dependency, configuration, and public-surface audits were clean; PIL-17 is Closed and archived.
 
 <!-- END-INTEGRATION-CLOSURE-LEDGER -->
 
@@ -215,7 +217,7 @@ Verification:
 
 ## 5. Selected-Task Mutation Feedback and Final Gates
 
-- [ ] 5.1 Add RED frontend tests proving resolved `invalid` and `recovery-required` import bodies remain visible, preserve prior package evidence, fetch exact-task rerun guidance, and refresh without losing selection
-- [ ] 5.2 Implement persistent project-scoped mutation feedback and selected-task status/import/rerun recovery handling while retaining transport-error behavior and exact task identity
-- [ ] 5.3 Add backend/frontend smoke coverage for restart discovery, reopening an authored earlier task beside a newer failed task, failed and successful selected-task import, and no replacement request side effect
-- [ ] 5.4 Run the complete handoff and production-workflow suites, full test suite, TypeScript build, and `git diff --check`
+- [x] 5.1 Add RED frontend tests proving resolved `invalid` and `recovery-required` import bodies remain visible, preserve prior package evidence, fetch exact-task rerun guidance, and refresh without losing selection
+- [x] 5.2 Implement persistent project-scoped mutation feedback and selected-task status/import/rerun recovery handling while retaining transport-error behavior and exact task identity
+- [x] 5.3 Add backend/frontend smoke coverage for restart discovery, reopening an authored earlier task beside a newer failed task, failed and successful selected-task import, and no replacement request side effect
+- [x] 5.4 Run the complete handoff and production-workflow suites, full test suite, TypeScript build, and `git diff --check`

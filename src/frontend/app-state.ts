@@ -8,6 +8,14 @@ import type { ShellDashboardDto, ShellProjectListDto, ShellRecoveryDto, ShellSta
 /** Named async work slots used to disable controls while route actions run. */
 export type ShellActionKey = "project-list" | "project-create" | "project-open" | "stage-action";
 
+/** Resolved package mutation evidence retained across aggregate refreshes. */
+export interface ShellPackageMutationFeedback {
+  readonly projectId: string;
+  readonly taskId: string;
+  readonly result: unknown;
+  readonly instruction?: string;
+}
+
 /** State container consumed by the top-level React app. */
 export interface ShellAppState {
   /** Project browser data returned by `/api/projects`. */
@@ -22,6 +30,8 @@ export interface ShellAppState {
   readonly stageData?: unknown;
   /** Render-package task selected for one exact project. */
   readonly packageTaskSelection?: { readonly projectId: string; readonly taskId: string };
+  /** Latest structured package mutation outcome for the exact selected task. */
+  readonly packageMutationFeedback?: ShellPackageMutationFeedback;
   /** Human-readable error returned by the latest failed route. */
   readonly routeError?: string;
   /** Async work slots currently disabling related controls. */
@@ -39,6 +49,7 @@ export type ShellAppAction =
   | { readonly type: "project-created"; readonly dashboard: ShellDashboardDto }
   | { readonly type: "return-to-browser" }
   | { readonly type: "select-package-task"; readonly projectId: string; readonly taskId: string }
+  | { readonly type: "set-package-mutation-feedback"; readonly feedback?: ShellPackageMutationFeedback }
   | { readonly type: "select-stage"; readonly stageId: ShellStageId }
   | { readonly type: "set-recovery"; readonly recovery?: ShellRecoveryDto }
   | { readonly type: "stage-action-start" }
@@ -80,6 +91,7 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
         recovery: undefined,
         stageData: undefined,
         packageTaskSelection: undefined,
+        packageMutationFeedback: undefined,
         routeError: undefined,
         selectedStage: "sources",
         pendingActions: addPending(state.pendingActions, "project-open")
@@ -114,11 +126,22 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
         dashboard: undefined,
         recovery: undefined,
         packageTaskSelection: undefined,
+        packageMutationFeedback: undefined,
         routeError: undefined,
         pendingActions: new Set()
       };
     case "select-package-task":
-      return { ...state, packageTaskSelection: { projectId: action.projectId, taskId: action.taskId } };
+      return {
+        ...state,
+        packageTaskSelection: { projectId: action.projectId, taskId: action.taskId },
+        packageMutationFeedback:
+          state.packageMutationFeedback?.projectId === action.projectId &&
+          state.packageMutationFeedback.taskId === action.taskId
+            ? state.packageMutationFeedback
+            : undefined
+      };
+    case "set-package-mutation-feedback":
+      return { ...state, packageMutationFeedback: action.feedback };
     case "select-stage":
       return { ...state, selectedStage: action.stageId, stageData: undefined, routeError: undefined };
     case "set-recovery":

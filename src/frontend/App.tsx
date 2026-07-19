@@ -9,6 +9,7 @@ import type { ReactElement } from "react";
 
 import { representativeSampleProjectId } from "../production-workflow/representative-sample-identity.js";
 import { initialShellAppState, shellAppReducer } from "./app-state.js";
+import type { ShellPackageMutationFeedback } from "./app-state.js";
 import { ShellApiError } from "./api-client.js";
 import type { ShellApiClient } from "./api-client.js";
 import {
@@ -76,6 +77,11 @@ export function App({ apiClient, renderPollIntervalMs = 1_000 }: AppProps): Reac
   const packageTaskSelection = state.packageTaskSelection;
   const selectedPackageTaskId = packageTaskSelection !== undefined && packageTaskSelection.projectId === selectedProjectId
     ? packageTaskSelection.taskId
+    : undefined;
+  const packageMutationFeedback = state.packageMutationFeedback !== undefined &&
+    state.packageMutationFeedback.projectId === selectedProjectId &&
+    state.packageMutationFeedback.taskId === selectedPackageTaskId
+    ? state.packageMutationFeedback
     : undefined;
 
   useEffect(() => {
@@ -275,10 +281,12 @@ export function App({ apiClient, renderPollIntervalMs = 1_000 }: AppProps): Reac
               stageLoadFailed={state.routeError !== undefined && state.stageData === undefined}
               actionDisabled={recoveryActive}
               selectedPackageTaskId={selectedPackageTaskId}
+              packageMutationFeedback={packageMutationFeedback}
               onPackageTaskSelect={(taskId) => {
                 dispatch({ type: "select-package-task", projectId: dashboard.project.projectId, taskId });
                 writePackageTaskIdToUrl(taskId, "push");
               }}
+              onPackageMutationFeedback={(feedback) => dispatch({ type: "set-package-mutation-feedback", feedback })}
               onActionStart={() => dispatch({ type: "stage-action-start" })}
               onActionComplete={() => void refreshStageData(dashboard.project.projectId, state.selectedStage)}
               onActionError={(message) => dispatch({ type: "route-error", message })}
@@ -364,7 +372,9 @@ interface StageContentProps {
   readonly stageLoadFailed: boolean;
   readonly actionDisabled: boolean;
   readonly selectedPackageTaskId?: string;
+  readonly packageMutationFeedback?: ShellPackageMutationFeedback;
   readonly onPackageTaskSelect: (taskId: string) => void;
+  readonly onPackageMutationFeedback: (feedback?: ShellPackageMutationFeedback) => void;
   readonly onActionStart: () => void;
   readonly onActionComplete: () => void;
   readonly onActionError: (message: string) => void;
@@ -1080,6 +1090,10 @@ interface EditableFieldView {
 interface ValidationIssueView {
   readonly code: string;
   readonly message: string;
+  readonly memberPath?: string;
+  readonly upstream?: string;
+  readonly field?: string;
+  readonly outputId?: string;
 }
 
 interface ApprovalSummaryView {
@@ -1500,7 +1514,9 @@ function RenderTab({
   onActionError,
   onRecovery,
   selectedPackageTaskId,
-  onPackageTaskSelect
+  onPackageTaskSelect,
+  packageMutationFeedback,
+  onPackageMutationFeedback
 }: StageContentProps): ReactElement {
   const data = readRenderStageData(stageData);
   const blockingIssues = data.preflight.status === "unavailable" ? [] : data.preflight.blockingIssues;
@@ -1529,7 +1545,9 @@ function RenderTab({
         stageData={stageData}
         disabled={actionDisabled}
         selectedTaskId={selectedPackageTaskId}
+        mutationFeedback={packageMutationFeedback}
         onSelectTask={onPackageTaskSelect}
+        onMutationFeedback={onPackageMutationFeedback}
         onActionStart={onActionStart}
         onActionComplete={onActionComplete}
         onActionError={onActionError}
@@ -1603,7 +1621,9 @@ interface ProductionPackageWorkflowProps {
   readonly stageData: unknown;
   readonly disabled: boolean;
   readonly selectedTaskId?: string;
+  readonly mutationFeedback?: ShellPackageMutationFeedback;
   readonly onSelectTask: (taskId: string) => void;
+  readonly onMutationFeedback: (feedback?: ShellPackageMutationFeedback) => void;
   readonly onActionStart: () => void;
   readonly onActionComplete: () => void;
   readonly onActionError: (message: string) => void;
@@ -1622,7 +1642,9 @@ function ProductionPackageWorkflow({
   stageData,
   disabled,
   selectedTaskId,
+  mutationFeedback,
   onSelectTask,
+  onMutationFeedback,
   onActionStart,
   onActionComplete,
   onActionError
@@ -1653,6 +1675,8 @@ function ProductionPackageWorkflow({
     ? aggregateTaskId ?? selectedTaskId
     : selectedTaskId ?? aggregateTaskId;
   const displayedTaskStatus = taskStatus ?? readString(handoff, "status");
+  const persistedIssues = readValidationIssues(mutationFeedback?.result);
+  const displayedInstruction = instruction ?? mutationFeedback?.instruction;
   const identity = readPackageIdentity(readiness) ?? readPackageIdentity(preview);
   const manifest = readRecord(preview, "manifest") ?? readRecord(readiness, "manifest");
   const packageId = readString(manifest, "packageId") ?? identity?.packageId;
@@ -1704,10 +1728,15 @@ function ProductionPackageWorkflow({
       )}
       {displayedTaskId === undefined ? null : <p>{displayedTaskId}</p>}
       {displayedTaskStatus === undefined ? null : <p>{displayedTaskStatus}</p>}
-      {instruction === undefined ? null : <p>{instruction}</p>}
+      {displayedInstruction === undefined ? null : <p>{displayedInstruction}</p>}
       {operation === undefined ? null : <p role="status">{formatPackageOperation(operation)}</p>}
       {productionResourceMessages(workflow).map((message) => <p key={message}>{message}</p>)}
-      {issues.map((issue) => <p key={`${issue.code}-${issue.message}`}>{issue.message}</p>)}
+      {[...persistedIssues, ...issues].map((issue) => (
+        <div key={`${issue.code}-${issue.message}`}>
+          <p>{issue.message}</p>
+          {packageIssueSubject(issue) === undefined ? null : <p>{packageIssueSubject(issue)}</p>}
+        </div>
+      ))}
       <button
         type="button"
         disabled={controlsDisabled || preparedRequest === undefined}
@@ -1790,10 +1819,24 @@ function ProductionPackageWorkflow({
 
   async function importPackage(): Promise<void> {
     if (displayedTaskId === undefined || preparedRequest === undefined) return;
-    await runPackageOperation("import", () => apiClient.importProductionPackage(projectId, {
-      taskId: displayedTaskId,
-      outputRefs: preparedRequest.expectedOutputs.map((output) => output.path)
-    }));
+    await runPackageOperation("import", async () => {
+      const result = await apiClient.importProductionPackage(projectId, {
+        taskId: displayedTaskId,
+        outputRefs: preparedRequest.expectedOutputs.map((output) => output.path)
+      });
+      if (!isPackageRecoveryResult(result)) return;
+      const rerun = await apiClient.generateProductionPackageRerun(projectId, displayedTaskId);
+      const rerunRecord = isRecord(rerun) ? rerun : undefined;
+      const instructionRecord = readRecord(rerunRecord, "instruction") ?? rerunRecord;
+      onMutationFeedback({
+        projectId,
+        taskId: displayedTaskId,
+        result,
+        ...(readString(instructionRecord, "instructionText") === undefined
+          ? {}
+          : { instruction: readString(instructionRecord, "instructionText") })
+      });
+    });
   }
 
   async function approvePackage(): Promise<void> {
@@ -1810,6 +1853,7 @@ function ProductionPackageWorkflow({
     action: () => Promise<unknown>,
     refresh = true
   ): Promise<void> {
+    onMutationFeedback(undefined);
     setOperation(nextOperation);
     setIssues([]);
     onActionStart();
@@ -1887,6 +1931,14 @@ function productionResourceMessages(workflow: ShellProductionWorkflowDto): reado
 function readPackageActionIssues(error: unknown): readonly ValidationIssueView[] {
   const payload = error instanceof ShellApiError ? error.payload : error;
   return readValidationIssues(payload);
+}
+
+function isPackageRecoveryResult(value: unknown): boolean {
+  return isRecord(value) && (value.status === "invalid" || value.status === "recovery-required");
+}
+
+function packageIssueSubject(issue: ValidationIssueView): string | undefined {
+  return issue.memberPath ?? issue.upstream ?? issue.field ?? issue.outputId;
 }
 
 function readRecord(value: Record<string, unknown> | undefined, key: string): Record<string, unknown> | undefined {
