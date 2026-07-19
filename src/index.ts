@@ -660,6 +660,8 @@ export type {
   AgentHandoffSchemaValidationInput,
   AgentHandoffSchemaValidator,
   AgentHandoffTaskInput,
+  AgentHandoffTaskIdentityCollisionResult,
+  AgentHandoffTaskIdentityReservationFailure,
   AgentHandoffTaskWorkspace,
   AgentSkillHandoffDependencies,
   AgentSkillHandoffService,

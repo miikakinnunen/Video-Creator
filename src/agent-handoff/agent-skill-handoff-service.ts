@@ -79,6 +79,8 @@ export interface AgentHandoffSchemaValidationInput {
 export interface AgentSkillHandoffDependencies {
   /** Supplies stable task and artifact IDs. */
   readonly createId: () => string;
+  /** Maximum unique task identity candidates creation may try before failing. */
+  readonly taskIdentityReservationAttempts?: number;
   /** Supplies ISO timestamps for deterministic handoff records. */
   readonly now: () => string;
   /** Workspace service that owns project loading and manifest updates. */
@@ -91,6 +93,24 @@ export interface AgentSkillHandoffDependencies {
   readonly renderPackageService?: Pick<RenderPackageService, "importCandidate" | "rollbackImport">;
   /** Optional fault checkpoint around active handoff result publication. */
   readonly resultPublicationCheckpoint?: () => void | Promise<void>;
+}
+
+/** Typed failure returned after every bounded task identity candidate collides. */
+export interface AgentHandoffTaskIdentityCollisionResult {
+  /** Discriminant indicating no candidate task directory could be reserved. */
+  readonly status: "collision-exhausted";
+  /** Number of candidate identities that collided during this creation call. */
+  readonly attempts: number;
+}
+
+/** Typed failure returned when the task identity storage boundary cannot reserve. */
+export interface AgentHandoffTaskIdentityReservationFailure {
+  /** Discriminant shared by injected and persistence dependency failures. */
+  readonly status: "dependency-failed";
+  /** Reservation boundary that failed before task artifact publication. */
+  readonly dependency: "taskIdentity.reserve";
+  /** Safe filesystem diagnostic for operator recovery. */
+  readonly message: string;
 }
 
 /** Input used by handoff operations that target one project. */
@@ -199,6 +219,8 @@ export type CreateAgentHandoffTaskResult =
       /** Machine-readable validation issues explaining why creation was rejected. */
       readonly issues: readonly AgentHandoffValidationIssue[];
     }
+  | AgentHandoffTaskIdentityCollisionResult
+  | AgentHandoffTaskIdentityReservationFailure
   | Extract<EnsureAgentHandoffTaskWorkspaceResult, { readonly status: "not-found" | "dependency-missing" | "dependency-failed" }>;
 
 /** Result returned when reading an independent handoff status. */
@@ -416,6 +438,9 @@ const agentHandoffRootDirectory = "agent-handoff";
 /** Project-relative task collection directory used by all handoff operations. */
 const agentHandoffTasksDirectory = `${agentHandoffRootDirectory}/tasks`;
 
+/** Default bound prevents a permanently colliding ID source from hanging creation. */
+const defaultTaskIdentityReservationAttempts = 100;
+
 async function ensureTaskWorkspace(
   dependencies: AgentSkillHandoffDependencies,
   input: AgentHandoffTaskInput
@@ -473,70 +498,108 @@ async function createTaskRequest(
   }
 
   const timestamp = dependencies.now();
-  const taskId = dependencies.createId();
-  const workspace = createTaskWorkspace(loaded.snapshot.projectPath, taskId);
-  const request: AgentHandoffRequest = {
-    schemaVersion: agentHandoffSchemaVersion,
-    taskId,
-    taskKind: input.request.taskKind,
-    targetSkill: input.request.targetSkill,
-    expectedInputs: input.request.expectedInputs,
-    expectedOutputs: input.request.expectedOutputs,
-    projectArtifacts: input.request.projectArtifacts,
-    ...(input.request.instructions === undefined ? {} : { instructions: input.request.instructions }),
-    createdAt: timestamp,
-    updatedAt: timestamp,
-    statusRef: workspace.statusPath
-  };
-  const requestValidation = validateAgentHandoffRequest(request);
-  const projectArtifactIssues = validateProjectArtifactReferences(loaded.snapshot.manifest.artifacts, request);
-  if (!requestValidation.valid || projectArtifactIssues.length > 0) {
+  const reservationAttempts = dependencies.taskIdentityReservationAttempts ?? defaultTaskIdentityReservationAttempts;
+  for (let attempt = 1; attempt <= reservationAttempts; attempt += 1) {
+    const taskId = dependencies.createId();
+    const workspace = createTaskWorkspace(loaded.snapshot.projectPath, taskId);
+    const request: AgentHandoffRequest = {
+      schemaVersion: agentHandoffSchemaVersion,
+      taskId,
+      taskKind: input.request.taskKind,
+      targetSkill: input.request.targetSkill,
+      expectedInputs: input.request.expectedInputs,
+      expectedOutputs: input.request.expectedOutputs,
+      projectArtifacts: input.request.projectArtifacts,
+      ...(input.request.instructions === undefined ? {} : { instructions: input.request.instructions }),
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      statusRef: workspace.statusPath
+    };
+    const requestValidation = validateAgentHandoffRequest(request);
+    const projectArtifactIssues = validateProjectArtifactReferences(loaded.snapshot.manifest.artifacts, request);
+    if (!requestValidation.valid || projectArtifactIssues.length > 0) {
+      return {
+        status: "invalid",
+        issues: [...(requestValidation.valid ? [] : requestValidation.issues), ...projectArtifactIssues]
+      };
+    }
+
+    const reserved = await reserveTaskIdentity(workspace);
+    if (reserved.status === "collision") {
+      continue;
+    }
+    if (reserved.status === "dependency-failed") {
+      return reserved;
+    }
+
+    const taskStatus: AgentHandoffStatus = {
+      schemaVersion: agentHandoffSchemaVersion,
+      taskId,
+      taskKind: request.taskKind,
+      targetSkill: request.targetSkill,
+      status: "pending",
+      createdAt: timestamp,
+      updatedAt: timestamp
+    };
+    const result: AgentHandoffResult = {
+      schemaVersion: agentHandoffSchemaVersion,
+      taskId,
+      taskKind: request.taskKind,
+      targetSkill: request.targetSkill,
+      status: "missing",
+      structuredOutputs: [],
+      markdownCompanions: [],
+      versionHistory: [],
+      validation: {
+        status: "valid",
+        issues: []
+      }
+    };
+
+    await writeFile(join(workspace.projectPath, workspace.requestPath), serializeAgentHandoffArtifact(request), "utf8");
+    await writeFile(join(workspace.projectPath, workspace.statusPath), serializeAgentHandoffArtifact(taskStatus), "utf8");
+    await writeFile(join(workspace.projectPath, workspace.resultPath), serializeAgentHandoffArtifact(result), "utf8");
+
+    const registered = await registerExistingTaskArtifacts(dependencies, input.projectId, workspace);
+    if (registered.status === "dependency-failed") {
+      return registered;
+    }
+
     return {
-      status: "invalid",
-      issues: [...(requestValidation.valid ? [] : requestValidation.issues), ...projectArtifactIssues]
+      status: "created",
+      request,
+      taskStatus,
+      result
     };
   }
 
-  const taskStatus: AgentHandoffStatus = {
-    schemaVersion: agentHandoffSchemaVersion,
-    taskId,
-    taskKind: request.taskKind,
-    targetSkill: request.targetSkill,
-    status: "pending",
-    createdAt: timestamp,
-    updatedAt: timestamp
-  };
-  const result: AgentHandoffResult = {
-    schemaVersion: agentHandoffSchemaVersion,
-    taskId,
-    taskKind: request.taskKind,
-    targetSkill: request.targetSkill,
-    status: "missing",
-    structuredOutputs: [],
-    markdownCompanions: [],
-    versionHistory: [],
-    validation: {
-      status: "valid",
-      issues: []
-    }
-  };
-
-  await mkdir(join(workspace.projectPath, workspace.taskDirectory), { recursive: true });
-  await writeFile(join(workspace.projectPath, workspace.requestPath), serializeAgentHandoffArtifact(request), "utf8");
-  await writeFile(join(workspace.projectPath, workspace.statusPath), serializeAgentHandoffArtifact(taskStatus), "utf8");
-  await writeFile(join(workspace.projectPath, workspace.resultPath), serializeAgentHandoffArtifact(result), "utf8");
-
-  const registered = await registerExistingTaskArtifacts(dependencies, input.projectId, workspace);
-  if (registered.status === "dependency-failed") {
-    return registered;
-  }
-
   return {
-    status: "created",
-    request,
-    taskStatus,
-    result
+    status: "collision-exhausted",
+    attempts: reservationAttempts
   };
+}
+
+async function reserveTaskIdentity(
+  workspace: AgentHandoffTaskWorkspace
+): Promise<
+  | { readonly status: "reserved" }
+  | { readonly status: "collision" }
+  | AgentHandoffTaskIdentityReservationFailure
+> {
+  try {
+    await mkdir(join(workspace.projectPath, agentHandoffTasksDirectory), { recursive: true });
+    await mkdir(join(workspace.projectPath, workspace.taskDirectory));
+    return { status: "reserved" };
+  } catch (error) {
+    if (isNodeError(error) && error.code === "EEXIST") {
+      return { status: "collision" };
+    }
+    return {
+      status: "dependency-failed",
+      dependency: "taskIdentity.reserve",
+      message: errorMessage(error)
+    };
+  }
 }
 
 async function readTaskStatus(

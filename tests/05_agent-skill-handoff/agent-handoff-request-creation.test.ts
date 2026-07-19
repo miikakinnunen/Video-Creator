@@ -83,14 +83,15 @@ describe("agent handoff request creation", () => {
         if (result.status !== "created") {
           throw new Error(`unexpected creation status ${result.status}`);
         }
+        const expectedTaskNumber = taskCases.indexOf(taskKind) + 2;
         expect(result.request).toMatchObject({
           schemaVersion: 1,
-          taskId: `task-${taskCases.indexOf(taskKind) + 1}`,
+          taskId: `task-${expectedTaskNumber}`,
           taskKind,
           targetSkill: "codex",
           createdAt: fixtureNow,
           updatedAt: fixtureNow,
-          statusRef: `agent-handoff/tasks/task-${taskCases.indexOf(taskKind) + 1}/status.json`
+          statusRef: `agent-handoff/tasks/task-${expectedTaskNumber}/status.json`
         });
         expect(result.taskStatus.status).toBe("pending");
         expect(result.result.status).toBe("missing");
@@ -111,9 +112,6 @@ describe("agent handoff request creation", () => {
       }
 
       expect(registeredArtifacts).toEqual([
-        "agent-handoff-task-1-request",
-        "agent-handoff-task-1-status",
-        "agent-handoff-task-1-result",
         "agent-handoff-task-2-request",
         "agent-handoff-task-2-status",
         "agent-handoff-task-2-result",
@@ -122,7 +120,10 @@ describe("agent handoff request creation", () => {
         "agent-handoff-task-3-result",
         "agent-handoff-task-4-request",
         "agent-handoff-task-4-status",
-        "agent-handoff-task-4-result"
+        "agent-handoff-task-4-result",
+        "agent-handoff-task-5-request",
+        "agent-handoff-task-5-status",
+        "agent-handoff-task-5-result"
       ]);
     } finally {
       await project.cleanup();

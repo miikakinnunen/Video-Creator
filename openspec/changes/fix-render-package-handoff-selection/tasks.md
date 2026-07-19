@@ -36,7 +36,7 @@ Why not an even split:
 
 #### ICL-1: Durable render-package handoff selection must be reachable through the default local shell
 
-Status: Open
+Status: In progress
 Project row: PIL-17
 Source: Proposal, design Decisions 2–5, and dependency-surface audit reopening prior reachability closure
 Needed by: —
@@ -46,15 +46,49 @@ Required closure:
 - Keep the separately deferred research/script/storyboard local-shell workflow in PIL-6 honest and unchanged.
 Verification:
 - Focused agent-handoff, production-workflow, backend route/client, frontend navigation/recovery, and restart smoke tests plus full tests, TypeScript build, and `git diff --check`
+- Phase 1 task 1.3: `npm test -- tests/05_agent-skill-handoff tests/19_fix-render-package-handoff-selection` passed 16 files / 25 tests; `npm run build` passed.
+- Phase 1 gate: `npm test` passed 225 files / 746 tests with 2 opt-in real-environment smokes skipped; `npm run build` and `git diff --check` passed.
 
 <!-- END-INTEGRATION-CLOSURE-LEDGER -->
 
 ## 1. Collision-Safe Handoff Creation
 
-- [ ] 1.1 Add RED service/startup tests proving restart-local and concurrent candidate ID collisions cannot alter existing request, status, result, attempt, or version bytes
-- [ ] 1.2 Add typed collision/exhaustion contracts and deterministic fixtures for bounded unique task reservation
-- [ ] 1.3 Implement exclusive task identity reservation and bounded retry in handoff creation while preserving existing validation, registration, and dependency-failure behavior
-- [ ] 1.4 Run the focused agent-handoff collision/preservation suite and TypeScript build gate
+- [x] 1.1 Add RED service/startup tests proving restart-local and concurrent candidate ID collisions cannot alter existing request, status, result, attempt, or version bytes
+- [x] 1.2 Add typed collision/exhaustion contracts and deterministic fixtures for bounded unique task reservation
+- [x] 1.3 Implement exclusive task identity reservation and bounded retry in handoff creation while preserving existing validation, registration, and dependency-failure behavior
+- [x] 1.4 Run the focused agent-handoff collision/preservation suite and TypeScript build gate
+
+<!-- PHASE-HANDOFF:1 -->
+### ↳ Phase 1 Handoff — Sections 1–1 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 746 tests passing · build clean · branch: fix-render-package-handoff-selection
+**Build check:** `npm run build`
+**Test directory:** tests/19_fix-render-package-handoff-selection/
+
+**Decisions carried forward:**
+- `src/agent-handoff/agent-skill-handoff-service.ts` / `AgentSkillHandoffDependencies.taskIdentityReservationAttempts`: creation tries at most the injected positive test bound or the service default of 100 candidates.
+- `CreateAgentHandoffTaskResult`: bounded collisions return `{ status: "collision-exhausted", attempts }`; reservation I/O failures return `{ status: "dependency-failed", dependency: "taskIdentity.reserve", message }`.
+- `createTaskRequest`: task directories under `agent-handoff/tasks/<taskId>` are reserved by exclusive directory creation before any artifact write; only `EEXIST` retries and pre-existing bytes are never mutated.
+- `src/backend/start.ts` continues using restart-local `local-shell-N` candidates; collision safety belongs to the handoff service and requires no startup allocator migration.
+
+**Patterns established:**
+- Keep task layout private to the handoff domain, preserve independently valid task bytes, and return typed partial/dependency state rather than exposing filesystem errors or paths.
+- Read-only discovery in Phase 2 must not call `ensureTaskWorkspace`, because that boundary intentionally creates storage and registers artifacts.
+
+**Approved contract sketches used by later phases:**
+- The public service and root export preserve `createTaskRequest` while exposing typed collision/exhaustion results; Phase 2 extends this same service/root-export surface with filtered list input, summaries, per-task issues, and a list result.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 2–2 — Durable Handoff Discovery
+**Focused checks for next phase:**
+- `npm test -- tests/05_agent-skill-handoff tests/19_fix-render-package-handoff-selection` — verifies the complete handoff service plus collision contracts and preservation behavior.
+- `npm run build` — verifies public service/root-export type completeness.
+**Integration closure status:** Project index: 18 Closed, 1 In progress, 1 Deferred; change-local: 1 In progress. High-risk `PIL-17` / `ICL-1` carries to Phase 2 discovery and Phases 3–5 reachability. Deferred `PIL-6` remains owned by the future `wire-agent-handoff-local-shell` change and is unchanged.
+**Resume:** Clear context → `/opsx:apply fix-render-package-handoff-selection`
+<!-- END-PHASE-HANDOFF:1 -->
 
 ## 2. Durable Handoff Discovery
 
