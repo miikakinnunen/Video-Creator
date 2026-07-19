@@ -12,7 +12,7 @@
 | Capability | Artifact | Version | Hash | Additional identity |
 |---|---|---:|---|---|
 | Storyboard approval | storyboard | 4 | `sha256:04e490abf59a0db3f44d6fbd6ccca0a2e368b4555399f749bf343fe27c9735c7` | `structured-visual-1`, approved 2026-07-15 |
-| Production timeline | production-timeline | 2 | `sha256:ede07d0648a0f79216a841e7569c86c7e0b89f865988c3804d767882f8ed4ed0` | 208.96 seconds, 12 contiguous spoken spans |
+| Production timeline | production-timeline | 2 | `sha256:a117e69da8b3241a44a68614994e36d66d7d31144e34d105b8960c977366cc9e` | 208.96 seconds, 12 contiguous spoken spans |
 | Narration | narration-state | 15 | `sha256:792e5b09d3bd4f9c9145318fd8c8cd08b3b0cd50a746c19d3431b00184e42cf3` | Six verified PCM WAV segments |
 | Captions | narration-subtitles-rich | 3 | `sha256:584334d589366302564b395d3cda49f66dc9505f0a296cb65f7c75216d2017e8` | 85 cues; package uses current VTT export |
 | Visual materialization | visual-materialization | 12 | `sha256:858ca7ad1e9198eda09cbaadfd586980f07688d9a98f5c73b788872004f178c0` | 12 fulfilled composition-generated requirements |

@@ -2,7 +2,7 @@
 
 This handoff records the upstream-identity mismatch discovered while importing the render package authored for `Projects/path-of-exile-2-return-of-the-ancients-content/agent-handoff/tasks/local-shell-2/request.json`. It is intentionally separate from `fix-render-package-handoff-selection`, which addresses task discovery, durable selection, collision safety, and frontend mutation feedback.
 
-No package, project, approval, timeline, handoff, or manifest metadata was repaired as part of this issue capture. The one-off metadata band-aid discussed during investigation remains unimplemented pending explicit operator approval.
+The issue capture itself did not mutate project state. After explicit operator approval later on 2026-07-19, the `local-shell-2` candidate alone was repaired to the current approval/timeline identities and resealed as package version 2 with hash `sha256:7c6e77822cd94c54abfb2d34047576f086fd44d98ce90f17eeff9b5f3e650f9c`. A second finalizer run was idempotent. Current approval/timeline state and handoff status/result files were not edited, and application import remains pending. The systemic producer/importer ambiguity remains unsolved.
 
 ## Issue 1: Render-Package Producer and Importer Can Resolve Different Upstream Identities
 
@@ -39,5 +39,4 @@ Solution proposal:
 4. Update `video-render-package` producer guidance to consume the supplied snapshot, cross-check readable project artifacts against it, and stop with `refresh-upstream-inputs` when any source contradicts the snapshot. The producer must not choose one conflicting source and mark validation valid.
 5. Add a producer preflight or optional finalizer currentness check that calls the public snapshot boundary before expensive creative authoring and again immediately before sealing. Keep application import as the final authority.
 6. Add tests covering conflicting `project.json` versus active-timeline identity values, approval timestamp drift, timeline registration-versus-embedded hash semantics, a clean newly created project, the existing long-form project, and the representative sample.
-7. For one-off candidate recovery, update only the candidate manifest/report to the application's current canonical identities and rerun the repository finalizer so member hashes and `packageHash` are recomputed. Do not rewrite current approval or timeline state backward to match stale candidate metadata. Perform this recovery only with explicit operator authorization and verify it through the existing `local-shell-2` import.
-
+7. For one-off candidate recovery, update only the candidate manifest/report to the application's current canonical identities and rerun the repository finalizer so member hashes and `packageHash` are recomputed. Do not rewrite current approval or timeline state backward to match stale candidate metadata. This repair has now been performed with explicit operator authorization for `local-shell-2`; application import remains the final pending verification.

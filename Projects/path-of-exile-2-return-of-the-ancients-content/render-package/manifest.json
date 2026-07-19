@@ -11,7 +11,7 @@
   "upstream": {
     "storyboardApproval": {
       "approvalId": "structured-visual-1",
-      "approvedAt": "2026-07-15T07:43:06.970Z",
+      "approvedAt": "2026-07-15T10:10:00.000Z",
       "artifactId": "storyboard",
       "artifactVersion": 4,
       "artifactHash": "sha256:04e490abf59a0db3f44d6fbd6ccca0a2e368b4555399f749bf343fe27c9735c7"
@@ -19,7 +19,7 @@
     "productionTimeline": {
       "artifactId": "production-timeline",
       "artifactVersion": 2,
-      "artifactHash": "sha256:ede07d0648a0f79216a841e7569c86c7e0b89f865988c3804d767882f8ed4ed0",
+      "artifactHash": "sha256:a117e69da8b3241a44a68614994e36d66d7d31144e34d105b8960c977366cc9e",
       "durationMs": 208960
     },
     "narration": {
@@ -709,7 +709,7 @@
       "role": "report",
       "mediaType": "text/markdown",
       "byteSize": 7912,
-      "contentHash": "sha256:a0403ee1444fa5ef56943bb946cd079b78fe85b2c1b111da35f6aa5750ebaceb"
+      "contentHash": "sha256:76e9e10da930cac71bd45359be2fd9806ea3471300380890a40df61c9326133f"
     },
     {
       "path": "render-package/snapshots/contact-sheet-1.jpg",
@@ -831,8 +831,8 @@
       "contentHash": "sha256:2a784171c21cc7a373a73f3a7a91523eaf394a8e99661d97ebcf0fb623051341"
     }
   ],
-  "packageVersion": 1,
-  "packageHash": "sha256:23d80cdfaef6f77c9673b3c325b5e20d5e60fda2e32ac8e2cfbfc85252d95c14",
+  "packageVersion": 2,
+  "packageHash": "sha256:7c6e77822cd94c54abfb2d34047576f086fd44d98ce90f17eeff9b5f3e650f9c",
   "createdAt": "2026-07-19T15:03:01.800Z",
-  "updatedAt": "2026-07-19T15:03:01.800Z"
+  "updatedAt": "2026-07-19T16:31:55.233Z"
 }
