@@ -14,7 +14,10 @@ import {
   type QualityAssessmentScheduler,
   type QualityCurrentInputReader,
   type QualityPackageEvidence,
-  type QualityReviewDecisionKind
+  type QualityReviewDecisionKind,
+  type SubmitAcceptedQualityReviewDecisionInput,
+  type SubmitNegativeQualityReviewDecisionInput,
+  type SubmitQualityReviewDecisionInput
 } from "../../src/index.js";
 import {
   createCurrentQualityPackageEvidenceFixture,
@@ -90,7 +93,7 @@ describe("quality review candidacy", () => {
           outputHash: published.value.inputs.output.outputHash,
           reportId: published.value.reportId,
           reportHash: published.value.reportHash,
-          baselineId: baseline.baseline.baselineId,
+          ...(decision === "accepted" ? { baselineId: baseline.baseline.baselineId } : {}),
           reviewer: "human-reviewer",
           decidedAt: expect.any(String)
         }
@@ -160,15 +163,21 @@ function serviceFixture(
   });
 }
 
-function decisionInput(decision: QualityReviewDecisionKind, report: PublishCandidateQualityReport, baselineId: string) {
-  return {
+function decisionInput(decision: "accepted", report: PublishCandidateQualityReport, baselineId: string): SubmitAcceptedQualityReviewDecisionInput;
+function decisionInput(decision: "rejected" | "request-changes", report: PublishCandidateQualityReport, baselineId: string): SubmitNegativeQualityReviewDecisionInput;
+function decisionInput(decision: QualityReviewDecisionKind, report: PublishCandidateQualityReport, baselineId: string): SubmitQualityReviewDecisionInput;
+function decisionInput(decision: QualityReviewDecisionKind, report: PublishCandidateQualityReport, baselineId: string): SubmitQualityReviewDecisionInput {
+  const identity = {
     projectId: qualityFixtureProjectId,
     outputHash: report.inputs.output.outputHash,
     reportId: report.reportId,
     reportHash: report.reportHash,
-    baselineId,
+    reviewer: "human-reviewer"
+  };
+  return decision === "accepted" ? {
+    ...identity,
     decision,
-    reviewer: "human-reviewer",
+    baselineId,
     checklist: {
       narrationIntelligible: true,
       captionsReadable: true,
@@ -180,7 +189,7 @@ function decisionInput(decision: QualityReviewDecisionKind, report: PublishCandi
       .filter((finding) => finding.severity === "warning")
       .map((finding) => ({ findingId: finding.findingId, disposition: "reviewed-and-accepted" })),
     notes: `${decision} after review.`
-  };
+  } : { ...identity, decision, reason: `${decision} after review.` };
 }
 
 function frameEvidence() {

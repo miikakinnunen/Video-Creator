@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createLocalShellServer, type LocalShellServerDependencies } from "../../src/backend/server.js";
 import { createShellApiClient } from "../../src/frontend/api-client.js";
 import type { ProductionWorkflowService } from "../../src/index.js";
+import type { SubmitProductionReviewRequestBody } from "../../src/shared/index.js";
 
 const projectId = "project-production-routes";
 
@@ -96,6 +97,41 @@ describe("production workflow routes", () => {
       status: "unavailable",
       code: "representative-sample-unavailable",
       message: "Representative sample execution is not configured."
+    });
+  });
+
+  it("preserves typed decision-specific prerequisite outcomes through the review route", async () => {
+    const workflow = workflowFixture();
+    workflow.submitReviewDecision.mockResolvedValueOnce({
+      status: "blocked",
+      issues: [{
+        code: "missing-prerequisite",
+        decision: "request-changes",
+        prerequisite: "reason",
+        field: "reason",
+        message: "Requested changes require a non-blank reason."
+      }]
+    } as never);
+    const server = createLocalShellServer(dependencies(workflow));
+    const body = negativeReviewBody();
+
+    const response = await server.inject({
+      method: "POST",
+      url: `/api/projects/${projectId}/production-workflow/quality/reviews`,
+      payload: body
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(workflow.submitReviewDecision).toHaveBeenCalledWith({ projectId, ...body });
+    expect(response.json()).toEqual({
+      status: "blocked",
+      issues: [{
+        code: "missing-prerequisite",
+        decision: "request-changes",
+        prerequisite: "reason",
+        field: "reason",
+        message: "Requested changes require a non-blank reason."
+      }]
     });
   });
 
@@ -252,4 +288,15 @@ function reviewBody() {
     warningDispositions: [],
     notes: "Accepted."
   };
+}
+
+function negativeReviewBody() {
+  return {
+    outputHash: "output-hash",
+    reportId: "report-1",
+    reportHash: "report-hash",
+    decision: "request-changes",
+    reviewer: "reviewer@example.com",
+    reason: "Increase the closing caption duration."
+  } satisfies SubmitProductionReviewRequestBody;
 }

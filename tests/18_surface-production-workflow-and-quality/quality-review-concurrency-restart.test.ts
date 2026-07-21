@@ -12,7 +12,10 @@ import {
   type QualityCurrentInputReader,
   type QualityCurrentInputResult,
   type QualityPackageEvidence,
-  type QualityReviewDecisionKind
+  type QualityReviewDecisionKind,
+  type SubmitAcceptedQualityReviewDecisionInput,
+  type SubmitNegativeQualityReviewDecisionInput,
+  type SubmitQualityReviewDecisionInput
 } from "../../src/index.js";
 import {
   createCurrentQualityPackageEvidenceFixture,
@@ -143,15 +146,21 @@ function acceptBaseline(service: ReturnType<typeof serviceFixture>, report: Publ
   });
 }
 
-function decisionInput(decision: QualityReviewDecisionKind, report: PublishCandidateQualityReport, baselineId: string) {
-  return {
+function decisionInput(decision: "accepted", report: PublishCandidateQualityReport, baselineId: string): SubmitAcceptedQualityReviewDecisionInput;
+function decisionInput(decision: "rejected" | "request-changes", report: PublishCandidateQualityReport, baselineId: string): SubmitNegativeQualityReviewDecisionInput;
+function decisionInput(decision: QualityReviewDecisionKind, report: PublishCandidateQualityReport, baselineId: string): SubmitQualityReviewDecisionInput;
+function decisionInput(decision: QualityReviewDecisionKind, report: PublishCandidateQualityReport, baselineId: string): SubmitQualityReviewDecisionInput {
+  const identity = {
     projectId: qualityFixtureProjectId,
     outputHash: report.inputs.output.outputHash,
     reportId: report.reportId,
     reportHash: report.reportHash,
-    baselineId,
+    reviewer: "publish-reviewer"
+  };
+  return decision === "accepted" ? {
+    ...identity,
     decision,
-    reviewer: "publish-reviewer",
+    baselineId,
     checklist: {
       narrationIntelligible: true,
       captionsReadable: true,
@@ -163,7 +172,7 @@ function decisionInput(decision: QualityReviewDecisionKind, report: PublishCandi
       .filter((finding) => finding.severity === "warning")
       .map((finding) => ({ findingId: finding.findingId, disposition: "reviewed-no-legal-conclusion" })),
     notes: `${decision} current evidence.`
-  };
+  } : { ...identity, decision, reason: `${decision} current evidence.` };
 }
 
 function frames(report: PublishCandidateQualityReport) {

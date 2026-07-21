@@ -29,7 +29,7 @@ local integration closure ledgers to relevant records here.
 | PIL-19 | Closed | Quality analyzers must have actionable local-tool capability checks and setup documentation | Fresh local environments assessing technical renders | archive |
 | PIL-20 | Closed | Representative sample must exercise the public production workflow reproducibly | Issue 14 acceptance through `surface-production-workflow-and-quality` | archive |
 | PIL-21 | Open | Discovered render outputs must be safely reachable through the local backend and Outputs UI | `improve-render-outputs-workflow` | active |
-| PIL-22 | Open | Decision-specific quality review and authoritative assessment refresh must align across service and shell | `improve-render-outputs-workflow` | active |
+| PIL-22 | In progress | Decision-specific quality review and authoritative assessment refresh must align across service and shell | `improve-render-outputs-workflow` | active |
 
 ## PIL-6: Agent handoff local-shell workflow remains intentionally unwired
 
@@ -57,7 +57,7 @@ Verification:
 
 ## PIL-22: Decision-specific quality review and authoritative assessment refresh must align across service and shell
 
-Status: Open
+Status: In progress
 Introduced by: `improve-render-outputs-workflow` proposal integration audit
 Needed by: `improve-render-outputs-workflow`
 Required closure:
@@ -66,3 +66,4 @@ Required closure:
 - Preserve startup reachability, partial availability, immutable decision history, and honest candidate classification through focused and browser-level workflows.
 Verification:
 - Quality decision matrix tests, production workflow route/client tests, immediate/delayed assessment frontend tests, Playwright review-outcome smoke, build/typecheck, and final integration audit.
+- Phase 1 boundary evidence: `npm test -- tests/20_improve-render-outputs-workflow tests/18_surface-production-workflow-and-quality/quality-review-candidacy.test.ts tests/18_surface-production-workflow-and-quality/quality-review-concurrency-restart.test.ts tests/18_surface-production-workflow-and-quality/quality-contracts.test.ts tests/18_surface-production-workflow-and-quality/production-workflow-routes.test.ts` passed 5 files / 26 tests; `npm test` passed 232 files / 777 tests with 2 opt-in environment smokes skipped; `npm run build` and `git diff --check` passed. The decision-discriminated service, DTO, client, and route boundary is verified; Render prerequisite controls, assessment reconciliation, and browser proof remain owned by Phases 3–4.

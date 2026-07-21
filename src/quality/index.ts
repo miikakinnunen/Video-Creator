@@ -228,18 +228,48 @@ export interface QualityReviewDecision {
   readonly notes: string;
 }
 
-export interface SubmitQualityReviewDecisionInput {
+export interface SubmitQualityReviewDecisionCommonInput {
   readonly projectId: string;
   readonly outputHash: string;
   readonly reportId: string;
   readonly reportHash: string;
-  readonly baselineId: string;
-  readonly decision: QualityReviewDecisionKind;
   readonly reviewer: string;
+}
+
+export interface SubmitAcceptedQualityReviewDecisionInput extends SubmitQualityReviewDecisionCommonInput {
+  readonly decision: "accepted";
+  readonly baselineId: string;
   readonly checklist: QualityHumanChecklist;
   readonly warningDispositions: readonly QualityWarningDisposition[];
-  readonly notes: string;
+  readonly notes?: string;
 }
+
+export interface SubmitNegativeQualityReviewDecisionInput extends SubmitQualityReviewDecisionCommonInput {
+  readonly decision: "rejected" | "request-changes";
+  readonly reason: string;
+}
+
+export type SubmitQualityReviewDecisionInput =
+  | SubmitAcceptedQualityReviewDecisionInput
+  | SubmitNegativeQualityReviewDecisionInput;
+
+export type QualityReviewPrerequisite =
+  | "current-report"
+  | "passing-report"
+  | "baseline"
+  | "checklist"
+  | "warning-dispositions"
+  | "reason";
+
+export interface QualityReviewPrerequisiteIssue {
+  readonly code: "missing-prerequisite";
+  readonly decision: QualityReviewDecisionKind;
+  readonly prerequisite: QualityReviewPrerequisite;
+  readonly field: string;
+  readonly message: string;
+}
+
+export type QualityReviewIssue = QualityContractIssue | QualityReviewPrerequisiteIssue;
 
 export type SubmitQualityReviewDecisionResult =
   | {
@@ -248,7 +278,7 @@ export type SubmitQualityReviewDecisionResult =
       readonly candidateClassification: "review-candidate" | "publish-candidate";
       readonly recovery: "none" | "regenerate-render-package";
     }
-  | { readonly status: "stale" | "blocked"; readonly issues: readonly QualityContractIssue[] };
+  | { readonly status: "stale" | "blocked"; readonly issues: readonly QualityReviewIssue[] };
 
 export type ReadQualityCandidateClassificationResult =
   | {
@@ -448,11 +478,14 @@ export function validateQualityReviewDecision(value: unknown): QualityValidation
   const record = asRecord(value);
   const issues: QualityContractIssue[] = [];
   requireLiteral(record, "schemaId", qualityReviewDecisionSchemaId, issues);
-  requireStrings(record, ["decisionId", "reportId", "reviewer", "decidedAt", "notes"], issues);
+  requireStrings(record, ["decisionId", "reportId", "reviewer", "decidedAt"], issues);
   requireHash(record, "decisionHash", issues);
   requireHash(record, "outputHash", issues);
   requireHash(record, "reportHash", issues);
   if (!qualityReviewDecisions.includes(record?.decision as QualityReviewDecisionKind)) issues.push(issue("decision", "Expected accepted, rejected, or request-changes."));
+  if (typeof record?.notes !== "string" || (record.decision !== "accepted" && record.notes.trim() === "")) {
+    issues.push(issue("notes", "Expected a string, with a non-blank explanation for rejection or requested changes."));
+  }
   const checklist = asRecord(record?.checklist);
   const checklistFields = ["narrationIntelligible", "captionsReadable", "visualIntentionSatisfied", "representativeFramesReviewed", "attributionReviewed"];
   if (checklist === undefined || checklistFields.some((field) => typeof checklist[field] !== "boolean")) {

@@ -948,7 +948,11 @@ export interface StartProductionAssessmentRequestBody {
 }
 
 export type AcceptProductionBaselineRequestBody = Omit<AcceptQualityFrameBaselineInput, "projectId">;
-export type SubmitProductionReviewRequestBody = Omit<SubmitQualityReviewDecisionInput, "projectId">;
+export type SubmitProductionReviewRequestBody = SubmitQualityReviewDecisionInput extends infer Input
+  ? Input extends { readonly projectId: string }
+    ? Omit<Input, "projectId">
+    : never
+  : never;
 
 export interface ShellProductionWorkflowUnavailableDto {
   readonly status: "unavailable";

@@ -2206,23 +2206,30 @@ function ProductionQualityWorkflow({
   }
 
   async function submitDecision(decision: QualityDecisionKind): Promise<void> {
-    if (outputHash === undefined || reportId === undefined || reportHash === undefined || baselineId === undefined) return;
+    if (outputHash === undefined || reportId === undefined || reportHash === undefined || (decision === "accepted" && baselineId === undefined)) return;
     setMutationPending(true);
     onActionStart();
     try {
-      const result = await apiClient.submitProductionReview(projectId, {
+      const identity = {
         outputHash,
         reportId,
         reportHash,
-        baselineId,
+        reviewer: "local-operator"
+      };
+      const result = await apiClient.submitProductionReview(projectId, decision === "accepted" ? {
+        ...identity,
         decision,
-        reviewer: "local-operator",
+        baselineId: baselineId!,
         checklist,
         warningDispositions: warningFindings.map((finding) => ({
           findingId: readString(finding, "findingId") ?? "unknown-warning",
           disposition: warningDispositions[readString(finding, "findingId") ?? ""] ?? ""
         })),
-        notes: decision === "accepted" ? "Accepted in the local shell." : "Reviewed in the local shell."
+        notes: "Accepted in the local shell."
+      } : {
+        ...identity,
+        decision,
+        reason: "Reviewed in the local shell."
       });
       setDecisionResult(isRecord(result) ? result : undefined);
       setMutationPending(false);

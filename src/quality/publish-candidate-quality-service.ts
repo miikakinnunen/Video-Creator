@@ -9,7 +9,15 @@ import type {
   QualityAttributionEvidence,
   QualityContractIssue,
   QualityEvidenceRepository,
-  QualityRepresentativeFrameEvidence
+  QualityFrameBaseline,
+  QualityHumanChecklist,
+  QualityRepositoryReadResult,
+  QualityRepresentativeFrameEvidence,
+  QualityReviewIssue,
+  QualityWarningDisposition,
+  SubmitAcceptedQualityReviewDecisionInput,
+  SubmitNegativeQualityReviewDecisionInput,
+  SubmitQualityReviewDecisionInput
 } from "./index.js";
 import type { QualityCurrentInputReader } from "./revalidating-quality-evidence-repository.js";
 
@@ -236,7 +244,7 @@ export function createPublishCandidateQualityService(
       if (reportResult.status !== "found") {
         return reportResult.status === "recovery"
           ? { status: "blocked", issues: reportResult.issues }
-          : { status: "blocked", issues: [unavailableIssue("reportId", "No current review-candidate report is available.")] };
+          : { status: "blocked", issues: [missingReviewPrerequisite(input.decision, "current-report", "reportId", "No current quality report is available for this review decision.")] };
       }
       const report = reportResult.value;
       if (report.reportId !== input.reportId || report.reportHash !== input.reportHash || report.inputs.output.outputHash !== input.outputHash) {
@@ -247,34 +255,15 @@ export function createPublishCandidateQualityService(
       if (JSON.stringify(currentInput.identity.input) !== JSON.stringify(report.inputs) || currentInput.identity.policyId !== report.policy.policyId) {
         return { status: "stale", issues: [staleIssue("reportInputs", "Current production evidence changed before review submission.")] };
       }
-      if (report.candidateClassification !== "review-candidate" || report.findings.some((finding) => finding.severity === "blocking")) {
-        return { status: "blocked", issues: [unavailableIssue("candidateClassification", "Only a current passing review candidate can receive a human decision.")] };
+      let prerequisites: ReviewDecisionPrerequisiteResult;
+      if (input.decision === "accepted") {
+        const baselineResult = await dependencies.repository.readCurrentBaseline(input);
+        if (baselineResult.status === "recovery") return { status: "blocked", issues: baselineResult.issues };
+        prerequisites = acceptancePrerequisites(input, report, baselineResult);
+      } else {
+        prerequisites = negativeDecisionPrerequisites(input);
       }
-      const baselineResult = await dependencies.repository.readCurrentBaseline(input);
-      if (baselineResult.status !== "found") {
-        return baselineResult.status === "recovery"
-          ? { status: "blocked", issues: baselineResult.issues }
-          : { status: "blocked", issues: [unavailableIssue("baselineId", "A current accepted frame baseline is required.")] };
-      }
-      const baseline = baselineResult.value;
-      const reportFrames = report.representativeFrames.map(({ frameId, contentHash }) => ({ frameId, contentHash }));
-      if (baseline.baselineId !== input.baselineId || !sameFrameIdentities(baseline.frames, reportFrames)) {
-        return { status: "stale", issues: [staleIssue("baselineId", "The accepted frame baseline no longer matches the current report.")] };
-      }
-
-      const issues: QualityContractIssue[] = [];
-      if (input.decision === "accepted" && Object.values(input.checklist).some((value) => value !== true)) {
-        issues.push({ code: "inconsistent-evidence", field: "checklist", message: "Publish acceptance requires every human-review checklist confirmation." });
-      }
-      const warningIds = report.findings.filter((finding) => finding.severity === "warning").map((finding) => finding.findingId).sort();
-      const disposedIds = input.warningDispositions
-        .filter((entry) => entry.disposition.trim() !== "")
-        .map((entry) => entry.findingId)
-        .sort();
-      if (JSON.stringify(warningIds) !== JSON.stringify(disposedIds)) {
-        issues.push({ code: "inconsistent-evidence", field: "warningDispositions", message: "Every current warning requires exactly one explicit reviewer disposition." });
-      }
-      if (issues.length > 0) return { status: "blocked", issues };
+      if (prerequisites.status !== "ready") return prerequisites;
       const decisionId = dependencies.createDecisionId?.();
       if (decisionId === undefined) {
         return { status: "blocked", issues: [unavailableIssue("decisionId", "Review decision identity generation is not configured.")] };
@@ -289,12 +278,12 @@ export function createPublishCandidateQualityService(
           outputHash: input.outputHash,
           reportId: report.reportId,
           reportHash: report.reportHash,
-          baselineId: baseline.baselineId,
+          ...(prerequisites.baselineId === undefined ? {} : { baselineId: prerequisites.baselineId }),
           reviewer: input.reviewer,
           decidedAt: dependencies.now(),
-          checklist: input.checklist,
-          warningDispositions: input.warningDispositions,
-          notes: input.notes
+          checklist: prerequisites.checklist,
+          warningDispositions: prerequisites.warningDispositions,
+          notes: prerequisites.notes
         }
       });
       return stored.status === "found"
@@ -356,6 +345,82 @@ export function createPublishCandidateQualityService(
         ...(decision === undefined ? {} : { decisionId: decision.decisionId })
       };
     }
+  };
+}
+
+type ReviewDecisionPrerequisiteResult =
+  | {
+      readonly status: "ready";
+      readonly baselineId?: string;
+      readonly checklist: QualityHumanChecklist;
+      readonly warningDispositions: readonly QualityWarningDisposition[];
+      readonly notes: string;
+    }
+  | { readonly status: "stale" | "blocked"; readonly issues: readonly QualityReviewIssue[] };
+
+function acceptancePrerequisites(
+  input: SubmitAcceptedQualityReviewDecisionInput,
+  report: PublishCandidateQualityReport,
+  baselineResult: Exclude<QualityRepositoryReadResult<QualityFrameBaseline>, { readonly status: "recovery" }>
+): ReviewDecisionPrerequisiteResult {
+  const issues: QualityReviewIssue[] = [];
+  if (report.candidateClassification !== "review-candidate" || report.findings.some((finding) => finding.severity === "blocking")) {
+    issues.push(missingReviewPrerequisite(input.decision, "passing-report", "candidateClassification", "Only a current passing review candidate can be accepted."));
+  }
+  let baselineId: string | undefined;
+  if (baselineResult.status === "missing" || input.baselineId === undefined) {
+    issues.push(missingReviewPrerequisite(input.decision, "baseline", "baselineId", "A current accepted frame baseline is required for acceptance."));
+  } else {
+    const reportFrames = report.representativeFrames.map(({ frameId, contentHash }) => ({ frameId, contentHash }));
+    if (baselineResult.value.baselineId !== input.baselineId || !sameFrameIdentities(baselineResult.value.frames, reportFrames)) {
+      return { status: "stale", issues: [staleIssue("baselineId", "The accepted frame baseline no longer matches the current report.")] };
+    }
+    baselineId = baselineResult.value.baselineId;
+  }
+  if (input.checklist === undefined || Object.values(input.checklist).some((value) => value !== true)) {
+    issues.push(missingReviewPrerequisite(input.decision, "checklist", "checklist", "Publish acceptance requires every human-review checklist confirmation."));
+  }
+  const warningIds = report.findings.filter((finding) => finding.severity === "warning").map((finding) => finding.findingId).sort();
+  const disposedIds = (input.warningDispositions ?? [])
+    .filter((entry) => entry.disposition.trim() !== "")
+    .map((entry) => entry.findingId)
+    .sort();
+  if (JSON.stringify(warningIds) !== JSON.stringify(disposedIds)) {
+    issues.push(missingReviewPrerequisite(input.decision, "warning-dispositions", "warningDispositions", "Every current warning requires exactly one explicit reviewer disposition."));
+  }
+  return issues.length > 0
+    ? { status: "blocked", issues }
+    : {
+        status: "ready",
+        baselineId,
+        checklist: input.checklist,
+        warningDispositions: input.warningDispositions,
+        notes: input.notes ?? ""
+      };
+}
+
+function negativeDecisionPrerequisites(input: SubmitNegativeQualityReviewDecisionInput): ReviewDecisionPrerequisiteResult {
+  return input.reason.trim() === ""
+    ? { status: "blocked", issues: [missingReviewPrerequisite(input.decision, "reason", "reason", "Rejection and change requests require a non-blank reason.")] }
+    : { status: "ready", checklist: emptyChecklist(), warningDispositions: [], notes: input.reason.trim() };
+}
+
+function missingReviewPrerequisite(
+  decision: SubmitQualityReviewDecisionInput["decision"],
+  prerequisite: import("./index.js").QualityReviewPrerequisite,
+  field: string,
+  message: string
+): import("./index.js").QualityReviewPrerequisiteIssue {
+  return { code: "missing-prerequisite", decision, prerequisite, field, message };
+}
+
+function emptyChecklist() {
+  return {
+    narrationIntelligible: false,
+    captionsReadable: false,
+    visualIntentionSatisfied: false,
+    representativeFramesReviewed: false,
+    attributionReviewed: false
   };
 }
 

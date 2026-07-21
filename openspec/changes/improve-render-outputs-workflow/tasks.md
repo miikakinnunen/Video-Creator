@@ -46,7 +46,7 @@ Verification:
 
 #### ICL-2: Align decision eligibility across quality and shell boundaries
 
-Status: Open
+Status: In progress
 Project row: PIL-22
 Source: Modified `publish-candidate-quality` and `local-frontend-backend-shell` requirements
 Needed by: —
@@ -55,6 +55,7 @@ Required closure:
 - Preserve immutable evidence and candidate classification for every outcome.
 Verification:
 - Table-driven quality service, route/client, frontend prerequisite, and browser review-outcome tests.
+- Phase 1 boundary evidence: the 5-file / 26-test focused decision/service/contract/route gate passed; the full gate passed 232 files / 777 tests with 2 opt-in environment smokes skipped; `npm run build` and `git diff --check` passed. Render prerequisite controls and browser review-outcome proof remain owned by Tasks 4.4 and 6.2.
 
 #### ICL-3: Reconcile assessment mutations with authoritative workflow state
 
@@ -86,9 +87,39 @@ Dependency-surface audit: this corrective issue file declares no formal `blocked
 
 ## 1. Decision Eligibility Contract
 
-- [ ] 1.1 Add table-driven quality-service tests for accepted, rejected, and request-changes decisions, covering each decision's required evidence, non-blank negative-decision reasons, and stale exact identities.
-- [ ] 1.2 Refactor publish-review validation into decision-specific prerequisite helpers while preserving immutable decision persistence and accepted publish-candidate classification.
-- [ ] 1.3 Extend typed quality and shell DTOs with structured decision prerequisites/reasons and update route tests for typed validation outcomes.
+- [x] 1.1 Add table-driven quality-service tests for accepted, rejected, and request-changes decisions, covering each decision's required evidence, non-blank negative-decision reasons, and stale exact identities.
+- [x] 1.2 Refactor publish-review validation into decision-specific prerequisite helpers while preserving immutable decision persistence and accepted publish-candidate classification.
+- [x] 1.3 Extend typed quality and shell DTOs with structured decision prerequisites/reasons and update route tests for typed validation outcomes.
+
+<!-- PHASE-HANDOFF:1 -->
+### ↳ Phase 1 Handoff — Sections 1–1 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 777 tests passing · build clean · branch: improve-render-outputs-workflow
+**Build check:** `npm run build`
+**Test directory:** tests/20_improve-render-outputs-workflow/
+
+**Decisions carried forward:**
+- `src/quality/index.ts:231`: `SubmitQualityReviewDecisionInput` is discriminated by `accepted`, `rejected`, and `request-changes`; acceptance carries baseline/checklist/warning evidence, while either negative decision carries `reason`.
+- `src/quality/index.ts:256`: `QualityReviewPrerequisite` exhaustively contains `current-report`, `passing-report`, `baseline`, `checklist`, `warning-dispositions`, and `reason`.
+- `src/backend/server.ts:153`: review submissions remain registered at `/api/projects/:projectId/production-workflow/quality/reviews` and delegate the typed body with the route-owned project identity.
+
+**Patterns established:**
+- Later Render controls must branch on the decision discriminant and render structured `missing-prerequisite` issues; they must not apply acceptance-only baseline, checklist, or warning requirements to negative decisions.
+- Exact report/output identity validation remains common to every outcome, and immutable `publish-candidate-review-decision.v1` persistence stores negative reasons in the existing `notes` field.
+
+**Approved contract sketches used by later phases:**
+- `PublishCandidateQualityService.submitReviewDecision` and `SubmitProductionReviewRequestBody` use the decision-discriminated input and return `QualityReviewIssue` for stale or blocked outcomes.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 2–2 — Output Delivery Boundary
+**Focused checks for next phase:**
+- `npm test -- tests/20_improve-render-outputs-workflow tests/17_complete-local-render-runtime/durable-render-output-discovery.test.ts tests/10_storyboard-renderer-output/renderer-output-discovery.test.ts` — verifies the new delivery boundary against renderer-owned output discovery while retaining Phase 1 contracts.
+**Integration closure status:** Project index: 1 Open, 1 In progress, 1 Deferred, 19 Closed; change ledger: 3 Open, 1 In progress. High risk: PIL-21/ICL-1 remain Open for Phase 2 delivery and later Outputs wiring; PIL-22/ICL-2 remain In progress for Tasks 4.4 and 6.2; ICL-3 and ICL-4 remain Open for Phase 3. PIL-6 remains validly Deferred to `wire-agent-handoff-local-shell` and is unrelated to this phase.
+**Resume:** Clear context → `/opsx:apply improve-render-outputs-workflow`
+<!-- END-PHASE-HANDOFF:1 -->
 
 ## 2. Output Delivery Boundary
 
