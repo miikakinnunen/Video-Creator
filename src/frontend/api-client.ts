@@ -187,7 +187,12 @@ export interface ShellApiClient {
   startProductionRender(projectId: string): Promise<ShellActionResponse>;
   startProductionAssessment(projectId: string, body: StartProductionAssessmentRequestBody): Promise<ShellActionResponse>;
   readProductionAssessment(projectId: string, assessmentId: string): Promise<ShellActionResponse>;
-  readProductionFrame(projectId: string, assessmentId: string, frameId: string): Promise<ShellActionResponse>;
+  readProductionFrame(
+    projectId: string,
+    assessmentId: string,
+    frameId: string,
+    options?: { readonly signal?: AbortSignal }
+  ): Promise<ShellActionResponse>;
   acceptProductionBaseline(projectId: string, body: AcceptProductionBaselineRequestBody): Promise<ShellActionResponse>;
   listProductionBaselines(projectId: string, outputHash: string): Promise<ShellActionResponse>;
   submitProductionReview(projectId: string, body: SubmitProductionReviewRequestBody): Promise<ShellActionResponse>;
@@ -309,7 +314,7 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
     startProductionRender: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/render/start`, { method: "POST" }),
     startProductionAssessment: (projectId, body) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/quality/assessments`, { method: "POST", body }),
     readProductionAssessment: (projectId, assessmentId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/quality/assessments/${encodeURIComponent(assessmentId)}`),
-    readProductionFrame: (projectId, assessmentId, frameId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/quality/frames/${encodeURIComponent(assessmentId)}/${encodeURIComponent(frameId)}`),
+    readProductionFrame: (projectId, assessmentId, frameId, options) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/quality/frames/${encodeURIComponent(assessmentId)}/${encodeURIComponent(frameId)}`, { signal: options?.signal }),
     acceptProductionBaseline: (projectId, body) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/quality/baselines`, { method: "POST", body }),
     listProductionBaselines: (projectId, outputHash) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/quality/baselines?outputHash=${encodeURIComponent(outputHash)}`),
     submitProductionReview: (projectId, body) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/quality/reviews`, { method: "POST", body }),
@@ -332,13 +337,15 @@ function outputDeliveryUrl(
 interface RequestOptions {
   readonly method?: "GET" | "POST";
   readonly body?: unknown;
+  readonly signal?: AbortSignal;
 }
 
 async function request<T>(fetchImpl: ShellFetch, baseUrl: string, route: string, options: RequestOptions = {}): Promise<T> {
   const response = await fetchImpl(`${baseUrl}${route}`, {
     method: options.method ?? "GET",
     headers: options.body === undefined ? undefined : { "content-type": "application/json" },
-    body: options.body === undefined ? undefined : JSON.stringify(options.body)
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    signal: options.signal
   });
 
   const payload = (await response.json()) as T;

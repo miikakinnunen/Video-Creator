@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 /** Public React specifications for quality assessment and publish review. */
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { App } from "../../src/frontend/App.js";
@@ -15,6 +15,7 @@ import {
 
 const projectId = "project-quality-frontend";
 const report = createQualityReportFixture();
+const reportFrames = report.representativeFrames as readonly Record<string, unknown>[];
 const output = createTechnicalOutputIdentityFixture();
 
 describe("production workflow frontend quality controls", () => {
@@ -59,7 +60,12 @@ describe("production workflow frontend quality controls", () => {
     expect(screen.getByText("Path of Exile reference map")).toBeTruthy();
     expect(await screen.findByRole("img", { name: "frame-intro representative frame" })).toBeTruthy();
     expect(screen.getByRole("img", { name: "frame-diagram representative frame" })).toBeTruthy();
-    expect(readProductionFrame).toHaveBeenCalledWith(projectId, report.assessmentId, "frame-intro");
+    expect(readProductionFrame).toHaveBeenCalledWith(
+      projectId,
+      report.assessmentId,
+      "frame-intro",
+      expect.objectContaining({ signal: expect.any(AbortSignal) })
+    );
   });
 
   it("starts assessment for the exact output and keeps technical evidence visible through queued and failed states", async () => {
@@ -75,7 +81,7 @@ describe("production workflow frontend quality controls", () => {
     expect(await screen.findByText("Technical render")).toBeTruthy();
     expect(screen.getByText("outputs/current.mp4")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Assess technical render" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Assess technical render" }));
     expect(await screen.findByText("Quality assessment queued")).toBeTruthy();
     expect(screen.getByText("outputs/current.mp4")).toBeTruthy();
     expect(startProductionAssessment).toHaveBeenCalledWith(projectId, { outputHash: output.outputHash });
@@ -90,6 +96,188 @@ describe("production workflow frontend quality controls", () => {
     });
     expect(await screen.findByText("FFmpeg ebur128 is unavailable; install the supported local FFmpeg build.")).toBeTruthy();
     expect(screen.getByText("Technical render")).toBeTruthy();
+  });
+
+  it("keeps assessment pending until an immediately published authoritative report is applied", async () => {
+    const refreshedWorkflow = deferred<ReturnType<typeof qualityWorkflow>>();
+    let workflowRead = 0;
+    const readProductionWorkflow = vi.fn(() => {
+      workflowRead += 1;
+      return workflowRead === 1
+        ? Promise.resolve(qualityWorkflow())
+        : refreshedWorkflow.promise;
+    });
+    const startProductionAssessment = vi.fn(async () => ({
+      status: "started",
+      assessment: { assessmentId: "assessment-new", status: "queued", issues: [] }
+    }));
+    const readProductionAssessment = vi.fn(async () => ({
+      status: "found",
+      value: { assessmentId: "assessment-new", status: "succeeded", issues: [] }
+    }));
+
+    render(<App
+      apiClient={qualityClient({ readProductionWorkflow, startProductionAssessment, readProductionAssessment })}
+      assessmentPollIntervalMs={0}
+      assessmentPollAttempts={3}
+    />);
+    await openRender();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Assess technical render" }));
+    expect(await screen.findByText("Quality assessment queued")).toBeTruthy();
+    await waitFor(() => expect(readProductionAssessment).toHaveBeenCalledWith(projectId, "assessment-new"));
+    expect(screen.getByText("Quality assessment queued")).toBeTruthy();
+
+    await act(async () => {
+      refreshedWorkflow.resolve(workflowWithReport("assessment-new"));
+      await refreshedWorkflow.promise;
+    });
+    expect(await screen.findByText("Review candidate")).toBeTruthy();
+    await waitFor(() => expect(screen.queryByText("Quality assessment queued")).toBeNull());
+  });
+
+  it("polls the exact succeeded assessment until delayed report publication becomes authoritative", async () => {
+    const secondAssessmentRead = deferred<unknown>();
+    let workflowRead = 0;
+    const readProductionWorkflow = vi.fn(async () => {
+      workflowRead += 1;
+      return workflowRead < 3 ? qualityWorkflow() : workflowWithReport("assessment-delayed");
+    });
+    const readProductionAssessment = vi.fn()
+      .mockResolvedValueOnce({ status: "found", value: { assessmentId: "assessment-delayed", status: "succeeded", issues: [] } })
+      .mockImplementationOnce(() => secondAssessmentRead.promise);
+
+    render(<App
+      apiClient={qualityClient({
+        readProductionWorkflow,
+        startProductionAssessment: vi.fn(async () => ({
+          status: "started",
+          assessment: { assessmentId: "assessment-delayed", status: "queued", issues: [] }
+        })),
+        readProductionAssessment
+      })}
+      assessmentPollIntervalMs={0}
+      assessmentPollAttempts={3}
+    />);
+    await openRender();
+    fireEvent.click(await screen.findByRole("button", { name: "Assess technical render" }));
+
+    await waitFor(() => expect(readProductionAssessment).toHaveBeenCalledTimes(2));
+    expect(screen.getByText("Quality assessment queued")).toBeTruthy();
+    expect(screen.getByText("Technical render")).toBeTruthy();
+
+    await act(async () => {
+      secondAssessmentRead.resolve({ status: "found", value: { assessmentId: "assessment-delayed", status: "succeeded", issues: [] } });
+      await secondAssessmentRead.promise;
+    });
+    expect(await screen.findByText("Review candidate")).toBeTruthy();
+    expect(screen.queryByText("Quality assessment queued")).toBeNull();
+    expect(readProductionWorkflow).toHaveBeenCalledTimes(3);
+  });
+
+  it("ends bounded reconciliation with typed delayed-publication recovery", async () => {
+    const readProductionAssessment = vi.fn(async () => ({
+      status: "found",
+      value: { assessmentId: "assessment-timeout", status: "succeeded", issues: [] }
+    }));
+
+    render(<App
+      apiClient={qualityClient({
+        readProductionWorkflow: vi.fn(async () => qualityWorkflow()),
+        startProductionAssessment: vi.fn(async () => ({
+          status: "started",
+          assessment: { assessmentId: "assessment-timeout", status: "queued", issues: [] }
+        })),
+        readProductionAssessment
+      })}
+      assessmentPollIntervalMs={0}
+      assessmentPollAttempts={2}
+    />);
+    await openRender();
+    fireEvent.click(await screen.findByRole("button", { name: "Assess technical render" }));
+
+    expect(await screen.findByText(/assessment-timeout succeeded, but its authoritative report is not available yet/i)).toBeTruthy();
+    expect(readProductionAssessment).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText("Quality assessment queued")).toBeNull();
+    expect(screen.getByText("Technical render")).toBeTruthy();
+  });
+
+  it("deduplicates staggered frame reads across rerenders, commits them together, and revokes object URLs", async () => {
+    const frameReads = new Map<string, ReturnType<typeof deferred<unknown>>>(reportFrames.map((frame) => [String(frame["frameId"]), deferred<unknown>()]));
+    const { createObjectURL, revokeObjectURL } = installObjectUrlMocks((blob, callIndex) => `blob:frame-${blob.size}-${callIndex}`);
+    const readProductionWorkflow = vi.fn(async () => workflowWithReport(String(report.assessmentId)));
+    const readProductionFrame = vi.fn((_projectId: string, _assessmentId: string, frameId: string) => frameReads.get(frameId)!.promise);
+
+    const view = render(<App apiClient={qualityClient({ readProductionWorkflow, readProductionFrame })} />);
+    await openRender();
+    await waitFor(() => expect(readProductionFrame).toHaveBeenCalledTimes(2));
+
+    const firstFrame = reportFrames[0];
+    const secondFrame = reportFrames[1];
+    await act(async () => {
+      frameReads.get(String(firstFrame["frameId"]))!.resolve(frameResponse(firstFrame));
+      await frameReads.get(String(firstFrame["frameId"]))!.promise;
+    });
+    expect(createObjectURL).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Refresh Render" }));
+    await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledTimes(2));
+    expect(readProductionFrame).toHaveBeenCalledTimes(2);
+
+    await act(async () => {
+      frameReads.get(String(secondFrame["frameId"]))!.resolve(frameResponse(secondFrame));
+      await frameReads.get(String(secondFrame["frameId"]))!.promise;
+    });
+    await waitFor(() => expect(createObjectURL).toHaveBeenCalledTimes(2));
+    expect(screen.getByRole("img", { name: `${String(firstFrame["frameId"])} representative frame` }).getAttribute("src")).toMatch(/^blob:/u);
+    expect(screen.getByRole("img", { name: `${String(secondFrame["frameId"])} representative frame` }).getAttribute("src")).toMatch(/^blob:/u);
+
+    view.unmount();
+    expect(revokeObjectURL).toHaveBeenCalledTimes(2);
+  });
+
+  it("aborts replaced-report reads, ignores late results, and retries only failed current frames", async () => {
+    const reportA = { ...report, assessmentId: "assessment-a" };
+    const reportB = { ...report, assessmentId: "assessment-b" };
+    const oldReads = new Map<string, ReturnType<typeof deferred<unknown>>>(reportFrames.map((frame) => [String(frame["frameId"]), deferred<unknown>()]));
+    const { createObjectURL, revokeObjectURL } = installObjectUrlMocks((_blob, callIndex) => `blob:current-${callIndex}`);
+    let workflowRead = 0;
+    let failedCurrentFrame = true;
+    const readProductionWorkflow = vi.fn(async () => {
+      workflowRead += 1;
+      return workflowRead === 1 ? workflowWithCustomReport(reportA) : workflowWithCustomReport(reportB);
+    });
+    const readProductionFrame = vi.fn((_projectId: string, assessmentId: string, frameId: string, options?: { readonly signal?: AbortSignal }) => {
+      if (assessmentId === "assessment-a") return oldReads.get(frameId)!.promise;
+      if (frameId === reportFrames[0]["frameId"] && failedCurrentFrame) {
+        failedCurrentFrame = false;
+        return Promise.reject(new Error("temporary frame failure"));
+      }
+      const frame = reportFrames.find((candidate) => candidate["frameId"] === frameId)!;
+      return Promise.resolve(frameResponse(frame));
+    });
+
+    render(<App apiClient={qualityClient({ readProductionWorkflow, readProductionFrame })} />);
+    await openRender();
+    await waitFor(() => expect(readProductionFrame).toHaveBeenCalledTimes(2));
+    const oldSignals = readProductionFrame.mock.calls.map((call) => call[3]?.signal);
+
+    fireEvent.click(screen.getByRole("button", { name: "Refresh Render" }));
+    expect(await screen.findByRole("button", { name: "Retry representative frames" })).toBeTruthy();
+    expect(oldSignals.every((signal) => signal?.aborted)).toBe(true);
+    expect(readProductionFrame).toHaveBeenCalledTimes(4);
+
+    await act(async () => {
+      for (const frame of reportFrames) oldReads.get(String(frame["frameId"]))!.resolve(frameResponse(frame));
+      await Promise.all([...oldReads.values()].map((entry) => entry.promise));
+    });
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry representative frames" }));
+    await waitFor(() => expect(readProductionFrame).toHaveBeenCalledTimes(5));
+    await waitFor(() => expect(createObjectURL).toHaveBeenCalledTimes(2));
+    expect(screen.queryByRole("button", { name: "Retry representative frames" })).toBeNull();
+    expect(revokeObjectURL).not.toHaveBeenCalled();
   });
 
   it("shows stale evidence and prior decisions while submitting exact baseline and publish-review identities", async () => {
@@ -252,4 +440,52 @@ function technicalOutput() {
     sourceStoryboardVersion: 3,
     subtitleArtifactRefs: []
   };
+}
+
+function workflowWithReport(assessmentId: string) {
+  const publishedReport: Record<string, unknown> = { ...report, assessmentId };
+  return workflowWithCustomReport(publishedReport);
+}
+
+function workflowWithCustomReport(publishedReport: Record<string, unknown>) {
+  return qualityWorkflow({
+    qualityReport: { state: "available", value: publishedReport },
+    frames: { state: "available", value: publishedReport["representativeFrames"] },
+    review: {
+      state: "available",
+      value: {
+        classification: {
+          status: "current",
+          candidateClassification: "review-candidate",
+          outputHash: output.outputHash,
+          reportId: publishedReport["reportId"],
+          reportHash: publishedReport["reportHash"]
+        },
+        decisions: []
+      }
+    }
+  });
+}
+
+function frameResponse(frame: Record<string, unknown>) {
+  return {
+    status: "found",
+    value: { frame, evidenceMember: { memberId: frame["frameId"], mediaType: "image/png" }, pngBytes: [137, 80, 78, 71] }
+  };
+}
+
+function deferred<T>(): { readonly promise: Promise<T>; readonly resolve: (value: T) => void } {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((resolvePromise) => {
+    resolve = resolvePromise;
+  });
+  return { promise, resolve };
+}
+
+function installObjectUrlMocks(urlFor: (blob: Blob, callIndex: number) => string) {
+  const createObjectURL = vi.fn((blob: Blob) => urlFor(blob, createObjectURL.mock.calls.length));
+  const revokeObjectURL = vi.fn((_url: string) => undefined);
+  Object.defineProperty(URL, "createObjectURL", { configurable: true, value: createObjectURL });
+  Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: revokeObjectURL });
+  return { createObjectURL, revokeObjectURL };
 }

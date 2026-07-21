@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "../../src/frontend/App.js";
@@ -87,6 +87,92 @@ describe("render-package handoff selector", () => {
     expect(selector.value).toBe("");
     expect(createProductionPackageRequest).not.toHaveBeenCalled();
   });
+
+  it("clears handoff A instruction and operation state when B is selected before A resolves", async () => {
+    window.history.replaceState(null, "", "/?packageTaskId=authored-earlier");
+    const instruction = deferred<unknown>();
+    const readProductionWorkflow = vi.fn(async (_projectId: string, packageTaskId?: string) => workflow({
+      selection: { state: "explicit", taskId: packageTaskId ?? "authored-earlier" },
+      selectedTaskId: packageTaskId ?? "authored-earlier"
+    }));
+    const apiClient = Object.assign(client(readProductionWorkflow), {
+      generateProductionPackageRerun: vi.fn(() => instruction.promise)
+    });
+
+    render(<App apiClient={apiClient} />);
+    await openProject();
+    fireEvent.click(await screen.findByRole("button", { name: "Get external authoring instructions" }));
+    expect(await screen.findByText("Preparing external authoring instructions")).toBeTruthy();
+
+    await selectTaskThroughNavigation("newer-failed");
+    await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledWith(projectId, "newer-failed"));
+    expect(screen.queryByText("Preparing external authoring instructions")).toBeNull();
+
+    await act(async () => {
+      instruction.resolve({ instruction: { taskId: "authored-earlier", instructionText: "A-only instruction" } });
+      await instruction.promise;
+    });
+    await waitFor(() => expect(apiClient.generateProductionPackageRerun).toHaveBeenCalledWith(projectId, "authored-earlier"));
+    expect(screen.queryByText("A-only instruction")).toBeNull();
+  });
+
+  it("ignores handoff A status and issue completions after B becomes authoritative", async () => {
+    window.history.replaceState(null, "", "/?packageTaskId=authored-earlier");
+    const status = deferred<unknown>();
+    const readProductionWorkflow = vi.fn(async (_projectId: string, packageTaskId?: string) => workflow({
+      selection: { state: "explicit", taskId: packageTaskId ?? "authored-earlier" },
+      selectedTaskId: packageTaskId ?? "authored-earlier"
+    }));
+    const apiClient = Object.assign(client(readProductionWorkflow), {
+      readProductionPackageTask: vi.fn(() => status.promise)
+    });
+
+    render(<App apiClient={apiClient} />);
+    await openProject();
+    fireEvent.click(await screen.findByRole("button", { name: "Refresh package task status" }));
+    await selectTaskThroughNavigation("newer-failed");
+    await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledWith(projectId, "newer-failed"));
+
+    await act(async () => {
+      status.reject({ issues: [{ code: "a-only-issue", message: "A-only issue" }] });
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(apiClient.readProductionPackageTask).toHaveBeenCalledWith(projectId, "authored-earlier"));
+    expect(screen.queryByText("A-only issue")).toBeNull();
+    expect(screen.queryByText("Refreshing package task status")).toBeNull();
+    expect(screen.getByText("failed")).toBeTruthy();
+  });
+
+  it("does not expose late handoff A mutation feedback under B", async () => {
+    window.history.replaceState(null, "", "/?packageTaskId=authored-earlier");
+    const imported = deferred<unknown>();
+    const readProductionWorkflow = vi.fn(async (_projectId: string, packageTaskId?: string) => workflow({
+      selection: { state: "explicit", taskId: packageTaskId ?? "authored-earlier" },
+      selectedTaskId: packageTaskId ?? "authored-earlier",
+      requestAvailable: true
+    }));
+    const apiClient = Object.assign(client(readProductionWorkflow), {
+      importProductionPackage: vi.fn(() => imported.promise),
+      generateProductionPackageRerun: vi.fn(async () => ({
+        instruction: { taskId: "authored-earlier", instructionText: "Rerun A only" }
+      }))
+    });
+
+    render(<App apiClient={apiClient} />);
+    await openProject();
+    fireEvent.click(await screen.findByRole("button", { name: "Import render package" }));
+    await selectTaskThroughNavigation("newer-failed");
+    await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledWith(projectId, "newer-failed"));
+
+    await act(async () => {
+      imported.resolve({ status: "recovery-required", issues: [{ code: "a-only-recovery", message: "Repair A only" }] });
+      await imported.promise;
+    });
+    expect(apiClient.generateProductionPackageRerun).not.toHaveBeenCalled();
+    expect(screen.queryByText("Repair A only")).toBeNull();
+    expect(screen.queryByText("Rerun A only")).toBeNull();
+    expect(screen.queryByText("Importing render package")).toBeNull();
+  });
 });
 
 const projectId = "project-selector";
@@ -134,6 +220,7 @@ interface WorkflowOptions {
   readonly collectionState?: "available" | "blocked";
   readonly issues?: readonly Record<string, unknown>[];
   readonly handoffIssue?: string;
+  readonly requestAvailable?: boolean;
 }
 
 function workflow(options: WorkflowOptions) {
@@ -147,7 +234,9 @@ function workflow(options: WorkflowOptions) {
   };
   return {
     projectId,
-    packageRequest: { state: "blocked", issues: [] },
+    packageRequest: options.requestAvailable
+      ? { state: "available", value: { expectedInputs: [], expectedOutputs: [{ outputId: "manifest", path: "render-package/manifest.json" }] } }
+      : { state: "blocked", issues: [] },
     packageHandoffs: options.collectionState === "blocked"
       ? { state: "blocked", issues: options.issues ?? [], value: collection }
       : { state: "available", value: collection },
@@ -162,6 +251,27 @@ function workflow(options: WorkflowOptions) {
     frames: { state: "empty", message: "No frames." },
     review: { state: "empty", message: "No review." }
   } as never;
+}
+
+async function selectTaskThroughNavigation(taskId: string): Promise<void> {
+  await act(async () => {
+    window.history.pushState(null, "", `/?packageTaskId=${taskId}`);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+}
+
+function deferred<T>(): {
+  readonly promise: Promise<T>;
+  readonly resolve: (value: T) => void;
+  readonly reject: (reason: unknown) => void;
+} {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: unknown) => void;
+  const promise = new Promise<T>((resolvePromise, rejectPromise) => {
+    resolve = resolvePromise;
+    reject = rejectPromise;
+  });
+  return { promise, resolve, reject };
 }
 
 function summary(taskId: string, taskStatus: string, updatedAt: string, resultAvailable: boolean) {

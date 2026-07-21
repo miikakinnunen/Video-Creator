@@ -63,7 +63,7 @@ Verification:
 
 #### ICL-3: Reconcile assessment mutations with authoritative workflow state
 
-Status: Open
+Status: In progress
 Project row: PIL-22
 Source: Issue 2 and design decision 2
 Needed by: —
@@ -71,10 +71,11 @@ Required closure:
 - Await shared refresh, reconcile the exact assessment/report across immediate and delayed publication, and surface bounded recovery while preserving partial readable state.
 Verification:
 - Immediate/delayed assessment frontend integration tests and Playwright no-manual-refresh scenario.
+- Tasks 3.3–3.4 runtime evidence: public RED proved the shell performed no exact assessment reads, cleared pending before authoritative refresh, and exposed no bounded recovery. GREEN passed 8 files / 54 tests with `npm run build` and `git diff --check`. Shared completion is awaitable; assessment actions poll the exact assessment identity, apply immediate or delayed authoritative reports before clearing pending, preserve prior readable evidence, and end exhausted polling with typed `assessment-publication-delayed` recovery. Task 6.2 still owns browser no-manual-refresh proof, so ICL-3 remains In progress.
 
 #### ICL-4: Preserve selected-task and report identity across React state
 
-Status: Open
+Status: Closed
 Project row: none
 Source: Issues 1 and 6 plus design decision 1
 Needed by: —
@@ -82,6 +83,8 @@ Required closure:
 - Scope package feedback and frame caches to durable project/task/assessment identities, ignore or abort obsolete completions, batch frame commits, and clean up object URLs.
 Verification:
 - Handoff A/B late-response tests and staggered frame loading/replacement/cleanup component tests.
+- Tasks 3.1–3.2 runtime evidence: public RED exposed late A issues and retained A operation state under B; GREEN passed 3 files / 14 tests with `npm run build` and `git diff --check`. Package instruction, status override, operation, local issues, and mutation feedback now reset by exact project/task identity, and obsolete async completions are ignored.
+- Task 3.5 closure evidence: public RED proved representative frames were refetched after an unrelated rerender and exposed no failed-frame retry. GREEN passed the 3-file / 18-test package-and-quality component gate with `npm run build` and `git diff --check`. The runtime-reachable Render surface now owns one assessment-scoped frame session, deduplicates in-flight reads, batches staggered results, aborts and ignores replaced reports, retries only failed current frames, and revokes created object URLs on replacement and unmount. No external configuration or newly exposed dependency capability was introduced; the browser-native `AbortController`, `Blob`, and object-URL capabilities have a data-URL fallback where object URLs are unavailable. The required package and frame identity closure is fully observed, so ICL-4 is Closed.
 
 External dependency and configuration audit: no new environment variable, credential, local binary, port, provider, feature flag, storage service, or webhook is introduced. Media playback/range delivery uses browser and Node capabilities already required by the local shell; existing FFmpeg/FFprobe documentation and checks remain unchanged.
 
@@ -167,11 +170,53 @@ Dependency-surface audit: this corrective issue file declares no formal `blocked
 
 ## 3. Identity-Scoped Workflow State
 
-- [ ] 3.1 Add frontend regressions that load handoff A feedback, select handoff B, resolve A late, and assert that no A instruction, status override, issue, or operation feedback appears under B.
-- [ ] 3.2 Key or reset package transient state by project/task identity, capture the initiating identity for async operations, and ignore obsolete completions.
-- [ ] 3.3 Make shared stage action completion awaitable and add immediate/delayed assessment-publication tests proving the new authoritative report appears before pending state clears.
-- [ ] 3.4 Implement exact-assessment reconciliation with bounded polling and typed delayed-publication recovery, removing duplicate pending-state transitions.
-- [ ] 3.5 Add frame-loader tests for staggered resolution, rerenders, report replacement, failures, and cleanup; implement assessment-scoped in-flight deduplication, cancellation, batched commits, and object-URL revocation.
+- [x] 3.1 Add frontend regressions that load handoff A feedback, select handoff B, resolve A late, and assert that no A instruction, status override, issue, or operation feedback appears under B.
+- [x] 3.2 Key or reset package transient state by project/task identity, capture the initiating identity for async operations, and ignore obsolete completions.
+- [x] 3.3 Make shared stage action completion awaitable and add immediate/delayed assessment-publication tests proving the new authoritative report appears before pending state clears.
+- [x] 3.4 Implement exact-assessment reconciliation with bounded polling and typed delayed-publication recovery, removing duplicate pending-state transitions.
+- [x] 3.5 Add frame-loader tests for staggered resolution, rerenders, report replacement, failures, and cleanup; implement assessment-scoped in-flight deduplication, cancellation, batched commits, and object-URL revocation.
+
+<!-- MID-PHASE-HANDOFF:3 -->
+### ↳ Phase 3 Section Handoff — INCOMPLETE
+> User-selected section-boundary handoff. Resume this phase; do not treat it as phase completion.
+
+**Trigger:** Section 3 completed · recommendation: handoff because the session had already compacted after loading substantial React, contract, test, and ledger context, while Section 4 is a separable four-task presentation/gating unit · user chose: handoff
+**Boundary assessment:** No platform context meter was available, so no percentage is claimed; the session has loaded the full apply protocol, change artifacts, App/API state seams, component regressions, and project/change ledgers and has already crossed one context compaction. Section 4 contains four medium tasks covering pure lifecycle tables, package action gating, duplicate-log view identity, and the decision-specific review form across the large `App.tsx` surface and related component/contract tests. Handoff recoverability is high because all identity/reconciliation decisions are encoded in code and tests, exact verification is recorded below, ledger ownership is explicit, and Task 4.1 is an unambiguous table-driven starting point; reorientation cost is lower than the current context-quality risk.
+**Progress:** 12/23 overall · Phase 3: 5/9
+**Completed section:** Section 3 — Identity-Scoped Workflow State
+**Next section:** Section 4 — Lifecycle Presentation and Gating
+**Last completed task:** 3.5 — Assessment-scoped frame loading, cancellation, batching, retry, and object-URL cleanup
+**Next task:** 4.1 — Pure/table-driven presentation tests for package lifecycle next actions and render-attempt states
+**Test directory:** `tests/20_improve-render-outputs-workflow/` with frontend regressions in `tests/18_surface-production-workflow-and-quality/` and `tests/19_fix-render-package-handoff-selection/`
+
+**Focused verification:**
+- `npm test -- --run tests/19_fix-render-package-handoff-selection/frontend-package-handoff-selector.test.tsx tests/19_fix-render-package-handoff-selection/frontend-package-mutation-recovery.test.tsx tests/18_surface-production-workflow-and-quality/production-workflow-quality.frontend.test.tsx` → 3 files / 18 tests passed
+- `npm run build` → TypeScript build passed
+- `git diff --check` → passed with no whitespace errors
+
+**RED/GREEN evidence since previous handoff:**
+- Tasks 3.1–3.2: RED late handoff A issues and operation state appeared under selected handoff B; GREEN package identity regressions contributed to the passing 3-file / 18-test handoff gate above.
+- Tasks 3.3–3.4: RED the shell made no exact-assessment reads, cleared pending before authoritative refresh, and had no bounded delayed-publication recovery; GREEN previously passed 8 files / 54 tests plus build/diff checks, and the assessment regressions remain green in the handoff gate.
+- Task 3.5: RED representative frames refetched after an unrelated rerender and failed frames had no explicit retry; GREEN proves per-assessment in-flight deduplication, batched staggered resolution, report-replacement abort/stale suppression, failed-current-frame retry, and object-URL revocation in the handoff gate.
+
+**Changed public surfaces and carried decisions:**
+- `src/frontend/App.tsx`: shared stage action completion is awaitable; package transient state is scoped to exact project/task identity; assessment reconciliation polls the exact assessment with injected bounds; frame sessions are scoped to project/assessment identity and clean up obsolete resources.
+- `src/frontend/api-client.ts`: `readProductionFrame` accepts an optional `AbortSignal` and forwards it to the request boundary.
+- Section 4 must preserve the identity-scoped state and authoritative-refresh behavior while extracting pure lifecycle presentation/action eligibility; it must not reintroduce fire-and-forget completion or duplicate quality mutation state.
+
+**Required artifacts and evidence:**
+- `openspec/changes/improve-render-outputs-workflow/design.md` and `specs/local-frontend-backend-shell/spec.md`: lifecycle labels, one-primary-action rules, terminal-attempt semantics, duplicate-log identity, and decision-control requirements.
+- `src/frontend/App.tsx`: current package, render-attempt, diagnostic-log, and quality-review presentation seams consumed by Tasks 4.1–4.4.
+- `tests/20_improve-render-outputs-workflow/quality-review-decision-matrix.test.ts` and existing frontend quality/package suites: service contract and regression fixtures that the Section 4 UI must match.
+
+**Integration ledger state:** Project index: 0 Open, 2 In progress, 1 Deferred, 19 Closed; change ledger: 0 Open, 3 In progress, 1 Closed. PIL-22/ICL-2 remain In progress for Task 4.4 and Task 6.2 decision-control/browser proof; PIL-22/ICL-3 remain In progress for Task 6.2 no-manual-refresh browser proof; PIL-21/ICL-1 remain In progress for Tasks 5.3 and 6.2 Outputs consumption. ICL-4 is Closed by Section 3 component/runtime evidence. PIL-6 remains validly Deferred to `wire-agent-handoff-local-shell` and is unrelated to this change.
+**Unresolved obligations:**
+- Task 4.4 must render and submit the accepted/rejected/request-changes prerequisite matrix without applying acceptance-only evidence to negative decisions.
+- Task 6.2 must supply browser proof for authoritative assessment refresh and each review outcome before ICL-2, ICL-3, and PIL-22 can close.
+- Tasks 5.3 and 6.2 must consume output identity URLs in the Outputs player/captions/download flow before ICL-1 and PIL-21 can close.
+
+**Resume:** Clear context → `/opsx:apply improve-render-outputs-workflow`
+<!-- END-MID-PHASE-HANDOFF:3 -->
 
 ## 4. Lifecycle Presentation and Gating
 
