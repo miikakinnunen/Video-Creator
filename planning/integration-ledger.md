@@ -28,7 +28,7 @@ local integration closure ledgers to relevant records here.
 | PIL-18 | Closed | Technical renders need explicit review-candidate and publish-candidate quality gates | `surface-production-workflow-and-quality` from Issue 14 in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | archive |
 | PIL-19 | Closed | Quality analyzers must have actionable local-tool capability checks and setup documentation | Fresh local environments assessing technical renders | archive |
 | PIL-20 | Closed | Representative sample must exercise the public production workflow reproducibly | Issue 14 acceptance through `surface-production-workflow-and-quality` | archive |
-| PIL-21 | Open | Discovered render outputs must be safely reachable through the local backend and Outputs UI | `improve-render-outputs-workflow` | active |
+| PIL-21 | In progress | Discovered render outputs must be safely reachable through the local backend and Outputs UI | `improve-render-outputs-workflow` | active |
 | PIL-22 | In progress | Decision-specific quality review and authoritative assessment refresh must align across service and shell | `improve-render-outputs-workflow` | active |
 
 ## PIL-6: Agent handoff local-shell workflow remains intentionally unwired
@@ -45,7 +45,7 @@ Verification:
 
 ## PIL-21: Discovered render outputs must be safely reachable through the local backend and Outputs UI
 
-Status: Open
+Status: In progress
 Introduced by: `improve-render-outputs-workflow` proposal integration audit
 Needed by: `improve-render-outputs-workflow`
 Required closure:
@@ -54,6 +54,10 @@ Required closure:
 - Wire identity URLs through the frontend client into the Outputs player, caption tracks, download control, and copy-project-relative-path feedback.
 Verification:
 - Focused containment/range route tests, frontend Outputs tests, browser MP4 metadata/caption/download smoke, build/typecheck, and final integration audit.
+- `improve-render-outputs-workflow` Tasks 2.1–2.2 boundary evidence: public RED failed 1 file / 9 tests because the root-public delivery factory was absent; GREEN and the focused renderer-discovery gate passed 4 files / 25 tests with `npm run build` and `git diff --check` clean. The exported service now resolves exact discovered attempt/output identities, validates MP4/VTT/SRT as contained canonical regular files, hides absolute paths behind a stream closure, and rejects missing, unsupported, traversal, symlink-escape, stale, and cross-project access. Fastify registration/ranges remain Task 2.3, client URL construction remains Task 2.4, and Outputs reachability remains Task 5.3.
+- `improve-render-outputs-workflow` Task 2.3 runtime evidence: public RED failed 1 file / 14 tests with absent routes/startup delivery; GREEN passed the 7-file / 44-test output, renderer, route, and startup gate with `npm run build` and `git diff --check`. Default local startup constructs the delivery adapter, Fastify registers typed `GET`/`HEAD` media/download routes, full and single-range MP4 responses return correct length/range/disposition metadata, VTT uses text MIME without range advertisement, malformed/unsatisfiable ranges return typed `400`/`416`, and safe delivery failures return `404`/`409`. Client URL construction remains Task 2.4 and Outputs/browser reachability remains Tasks 5.3 and 6.2.
+- `improve-render-outputs-workflow` Task 2.4 boundary evidence: the typed client/Fastify contract smoke passed 1 file / 3 tests, and the Phase 2 focused gate passed 8 files / 47 tests with `npm run build` and `git diff --check`. Video media, VTT/SRT caption, and generic download builders encode only project/attempt/output identities and artifact selectors; generated URLs reach the registered route with exact decoded identities. Outputs UI/browser consumption remains Tasks 5.3 and 6.2, so PIL-21 remains In progress.
+- `improve-render-outputs-workflow` Phase 2 gate: `npm test` passed 235 files / 805 tests with 2 opt-in real-environment smokes skipped; `npm run build` and `git diff --check` passed. The public/startup/route/client sweep found no design divergence, declared blocker, or newly introduced env var, credential, binary, port, provider, feature flag, or hosted service. Backend delivery is runtime-reachable and client URL construction is verified; PIL-21 remains In progress solely for Tasks 5.3 and 6.2 Outputs UI/browser consumption.
 
 ## PIL-22: Decision-specific quality review and authoritative assessment refresh must align across service and shell
 

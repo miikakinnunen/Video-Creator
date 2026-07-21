@@ -305,6 +305,7 @@ export type {
 } from "./render/ffprobe-render-output-inspector.js";
 export type { ProductionRenderOutputPromoterDependencies } from "./render/production-render-output-promoter.js";
 export { createDurableRenderOutputDiscovery } from "./render/durable-render-output-discovery.js";
+export { createOutputDeliveryService, outputArtifactKinds } from "./backend/output-delivery-service.js";
 export { generateSubtitleCues, serializeSrt, serializeVtt } from "./narration/subtitle-export.js";
 export { createAssetRightsRegistryService } from "./assets/asset-rights-registry-service.js";
 export {
@@ -1029,6 +1030,16 @@ export type {
   DurableRenderOutputDiscovery,
   DurableRenderOutputDiscoveryDependencies
 } from "./render/durable-render-output-discovery.js";
+export type {
+  OutputArtifactKind,
+  OutputArtifactStreamRange,
+  OutputDeliveryFileSystem,
+  OutputDeliveryService,
+  OutputDeliveryServiceDependencies,
+  ResolveOutputArtifactInput,
+  ResolveOutputArtifactResult,
+  ResolvedOutputArtifactMetadata
+} from "./backend/output-delivery-service.js";
 export type {
   RenderAssetUsageReader,
   RenderAssetWarningReader,

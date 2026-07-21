@@ -83,6 +83,16 @@ export type ShellActiveArtifactsResponse = unknown;
 /** Generic mutation response for route-backed workflow actions. */
 export type ShellActionResponse = unknown;
 
+/** Stable output identity used to construct server-owned delivery URLs. */
+export interface ShellOutputIdentity {
+  readonly projectId: string;
+  readonly attemptId: string;
+  readonly outputHash: string;
+}
+
+export type ShellOutputCaptionKind = "captions-vtt" | "captions-srt";
+export type ShellOutputDownloadKind = "video" | ShellOutputCaptionKind;
+
 /** Public client contract consumed by the React app and frontend smoke tests. */
 export interface ShellApiClient {
   /** Lists valid and invalid projects for the first-screen browser. */
@@ -162,6 +172,12 @@ export interface ShellApiClient {
   readRenderLogs(projectId: string): Promise<ShellRenderLogsDto>;
   /** Discovers current storyboard render outputs for the Outputs tab. */
   discoverRenderOutputs(projectId: string): Promise<ShellRenderOutputDiscoveryDto>;
+  /** Builds an identity-based URL for browser MP4 playback. */
+  buildOutputMediaUrl(identity: ShellOutputIdentity): string;
+  /** Builds an identity-based URL for one associated caption track. */
+  buildOutputCaptionUrl(identity: ShellOutputIdentity & { readonly captionKind: ShellOutputCaptionKind }): string;
+  /** Builds an identity-based attachment URL for a discovered artifact. */
+  buildOutputDownloadUrl(identity: ShellOutputIdentity & { readonly artifactKind: ShellOutputDownloadKind }): string;
   readProductionWorkflow(projectId: string, packageTaskId?: string): Promise<ShellProductionWorkflowDto>;
   createProductionPackageRequest(projectId: string, body: CreateProductionPackageRequestBody): Promise<ShellActionResponse>;
   readProductionPackageTask(projectId: string, taskId: string): Promise<ShellActionResponse>;
@@ -280,6 +296,9 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
     readRenderStatus: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/status`),
     readRenderLogs: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/logs`),
     discoverRenderOutputs: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/outputs`),
+    buildOutputMediaUrl: (identity) => outputDeliveryUrl(baseUrl, identity, "video", "media"),
+    buildOutputCaptionUrl: ({ captionKind, ...identity }) => outputDeliveryUrl(baseUrl, identity, captionKind, "media"),
+    buildOutputDownloadUrl: ({ artifactKind, ...identity }) => outputDeliveryUrl(baseUrl, identity, artifactKind, "download"),
     readProductionWorkflow: (projectId, packageTaskId) => request(fetchImpl, baseUrl,
       `/api/projects/${encodeURIComponent(projectId)}/production-workflow${packageTaskId === undefined ? "" : `?packageTaskId=${encodeURIComponent(packageTaskId)}`}`),
     createProductionPackageRequest: (projectId, body) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/package/request`, { method: "POST", body }),
@@ -299,6 +318,15 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
     chooseRecovery: (projectId, body) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/recovery`, { method: "POST", body })
   };
+}
+
+function outputDeliveryUrl(
+  baseUrl: string,
+  identity: ShellOutputIdentity,
+  artifactKind: ShellOutputDownloadKind,
+  deliveryMode: "media" | "download"
+): string {
+  return `${baseUrl}/api/projects/${encodeURIComponent(identity.projectId)}/outputs/${encodeURIComponent(identity.attemptId)}/${encodeURIComponent(identity.outputHash)}/${artifactKind}/${deliveryMode}`;
 }
 
 interface RequestOptions {

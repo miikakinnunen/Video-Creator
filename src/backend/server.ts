@@ -23,6 +23,7 @@ import type { RenderPackageService } from "../render-package/index.js";
 import type { PublishCandidateQualityService } from "../quality/index.js";
 import type { ProductionWorkflowService } from "../production-workflow/production-workflow-service.js";
 import type { ProductionTimelineService } from "../timeline/production-timeline-service.js";
+import type { OutputArtifactKind, OutputDeliveryService } from "./output-delivery-service.js";
 import type { ProjectManifest } from "../schemas/manifest.js";
 import { reviewableArtifactStageIds } from "../shared/index.js";
 import type {
@@ -91,6 +92,8 @@ export interface LocalShellServerDependencies {
   readonly quality?: Partial<PublishCandidateQualityService>;
   /** Aggregate production workflow facade; absent in focused shells by design. */
   readonly productionWorkflow?: Partial<ProductionWorkflowService>;
+  /** Project-contained renderer artifact delivery used by media/download routes. */
+  readonly outputDelivery?: Partial<OutputDeliveryService>;
   /** Supplies ISO timestamps for deterministic route tests and diagnostics. */
   readonly now?: () => string;
 }
@@ -667,6 +670,72 @@ export function createLocalShellServer(
     return dependencies.renderer.discoverOutputs({ projectId: request.params.projectId });
   });
 
+  server.route<{
+    Params: {
+      projectId: string;
+      attemptId: string;
+      outputHash: string;
+      artifactKind: OutputArtifactKind;
+      deliveryMode: "media" | "download";
+    };
+  }>({
+    method: "GET",
+    url: "/api/projects/:projectId/outputs/:attemptId/:outputHash/:artifactKind/:deliveryMode",
+    exposeHeadRoute: true,
+    async handler(request, reply) {
+      if (request.params.deliveryMode !== "media" && request.params.deliveryMode !== "download") {
+        return reply.code(404).send({ status: "not-found", code: "output-route-not-found", message: "The requested output route was not found." });
+      }
+      if (dependencies.outputDelivery?.resolveArtifact === undefined) {
+        return reply.code(503).send({ status: "unavailable", code: "output-delivery-unavailable", message: "Output delivery is not configured." });
+      }
+
+      const result = await dependencies.outputDelivery.resolveArtifact({
+        projectId: request.params.projectId,
+        attemptId: request.params.attemptId,
+        outputHash: request.params.outputHash,
+        artifactKind: request.params.artifactKind
+      });
+      if (result.status !== "resolved") {
+        return reply.code(result.status === "stale" ? 409 : 404).send(result);
+      }
+
+      const range = parseOutputByteRange(request.headers.range, result.metadata.contentLength, result.metadata.acceptsByteRanges);
+      if (range.status === "malformed") {
+        return reply.code(400).send({ status: "invalid-range", code: "malformed-range", message: "The request must contain one valid byte range." });
+      }
+      if (range.status === "unsatisfiable") {
+        return reply
+          .header("content-range", `bytes */${result.metadata.contentLength}`)
+          .code(416)
+          .send({ status: "invalid-range", code: "unsatisfiable-range", message: "The requested byte range is outside the current artifact." });
+      }
+
+      const contentLength = range.status === "partial"
+        ? range.end - range.start + 1
+        : result.metadata.contentLength;
+      reply
+        .header("content-type", result.metadata.contentType)
+        .header("content-length", String(contentLength))
+        .header("content-disposition", outputContentDisposition(request.params.deliveryMode, result.metadata.fileName));
+      if (result.metadata.acceptsByteRanges) reply.header("accept-ranges", "bytes");
+      if (range.status === "partial") reply.header("content-range", `bytes ${range.start}-${range.end}/${result.metadata.contentLength}`);
+
+      const statusCode = range.status === "partial" ? 206 : 200;
+      if (request.method === "HEAD") {
+        reply.code(statusCode);
+        reply.raw.statusCode = statusCode;
+        for (const [name, value] of Object.entries(reply.getHeaders())) {
+          if (value !== undefined) reply.raw.setHeader(name, value);
+        }
+        reply.hijack();
+        reply.raw.end();
+        return reply;
+      }
+      return reply.code(statusCode).send(result.openStream(range.status === "partial" ? { start: range.start, end: range.end } : undefined));
+    }
+  });
+
   server.post<{ Params: { projectId: string }; Body: ChooseRecoveryRequestBody }>(
     "/api/projects/:projectId/recovery",
     async (request, reply) => {
@@ -969,4 +1038,41 @@ function projectSummaryFromManifest(folderName: string, projectPath: string, man
     updatedAt: manifest.updatedAt,
     stageState: Object.fromEntries(Object.entries(manifest.stages).map(([stageId, stage]) => [stageId, stage.status]))
   };
+}
+
+type ParsedOutputByteRange =
+  | { readonly status: "complete" }
+  | { readonly status: "partial"; readonly start: number; readonly end: number }
+  | { readonly status: "malformed" }
+  | { readonly status: "unsatisfiable" };
+
+function parseOutputByteRange(
+  header: string | undefined,
+  contentLength: number,
+  acceptsByteRanges: boolean
+): ParsedOutputByteRange {
+  if (header === undefined) return { status: "complete" };
+  if (!acceptsByteRanges || header.includes(",")) return { status: "malformed" };
+  const match = /^bytes=(\d*)-(\d*)$/u.exec(header);
+  if (match === null || (match[1] === "" && match[2] === "")) return { status: "malformed" };
+
+  const startText = match[1]!;
+  const endText = match[2]!;
+  if (startText === "") {
+    const suffixLength = Number(endText);
+    if (!Number.isSafeInteger(suffixLength)) return { status: "malformed" };
+    if (suffixLength <= 0 || contentLength <= 0) return { status: "unsatisfiable" };
+    return { status: "partial", start: Math.max(contentLength - suffixLength, 0), end: contentLength - 1 };
+  }
+
+  const start = Number(startText);
+  const requestedEnd = endText === "" ? contentLength - 1 : Number(endText);
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(requestedEnd)) return { status: "malformed" };
+  if (start >= contentLength || requestedEnd < start || contentLength <= 0) return { status: "unsatisfiable" };
+  return { status: "partial", start, end: Math.min(requestedEnd, contentLength - 1) };
+}
+
+function outputContentDisposition(mode: "media" | "download", fileName: string): string {
+  const safeFileName = fileName.replace(/["\\\r\n]/gu, "_");
+  return `${mode === "download" ? "attachment" : "inline"}; filename="${safeFileName}"`;
 }

@@ -69,6 +69,7 @@ import { createProductionTimelineService } from "../timeline/production-timeline
 import type { ProductionTimelineIssueCode } from "../timeline/index.js";
 import { createLocalShellServer } from "./server.js";
 import type { LocalShellServerDependencies } from "./server.js";
+import { createOutputDeliveryService, type OutputDeliveryService } from "./output-delivery-service.js";
 import { homedir, tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 
@@ -98,6 +99,8 @@ export interface LocalShellServerDependencyOptions {
   readonly renderer?: Partial<StoryboardRendererService> | null;
   /** Aggregate workflow override; `null` intentionally preserves focused-shell absence. */
   readonly productionWorkflow?: Partial<ProductionWorkflowService> | null;
+  /** Output delivery override; `null` intentionally preserves focused-shell absence. */
+  readonly outputDelivery?: Partial<OutputDeliveryService> | null;
   /** Deterministic render adapter overrides used by startup integration tests. */
   readonly renderRuntimeOverrides?: ProductionRenderRuntimeOverrides;
   /** Repository root that owns the pinned HyperFrames installation. */
@@ -667,6 +670,11 @@ export function createLocalShellServerDependencies(
       }) : undefined;
   renderPackages = renderRuntime?.packages;
   const renderer = options.renderer === null ? undefined : options.renderer ?? renderRuntime?.renderer;
+  const outputDelivery = options.outputDelivery === null
+    ? undefined
+    : options.outputDelivery ?? (renderer?.discoverOutputs === undefined
+        ? undefined
+        : createOutputDeliveryService({ workspace, outputDiscovery: { discoverOutputs: renderer.discoverOutputs.bind(renderer) } }));
   const handoffs = renderPackages === undefined ? undefined : createAgentSkillHandoffService({
     createId,
     now,
@@ -720,6 +728,7 @@ export function createLocalShellServerDependencies(
     ...(handoffs === undefined ? {} : { handoffs }),
     ...(renderPackages === undefined ? {} : { renderPackages }),
     ...(renderer === undefined ? {} : { renderer }),
+    ...(outputDelivery === undefined ? {} : { outputDelivery }),
     ...(qualityRuntime === undefined ? {} : { quality: qualityRuntime.service }),
     ...(productionWorkflow === undefined ? {} : { productionWorkflow }),
     now

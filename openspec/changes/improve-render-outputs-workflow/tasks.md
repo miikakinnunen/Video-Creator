@@ -34,7 +34,7 @@ Why not an even split:
 
 #### ICL-1: Wire safe discovered-output delivery end to end
 
-Status: Open
+Status: In progress
 Project row: PIL-21
 Source: Proposal/design output-delivery boundary and dependency-surface audit
 Needed by: —
@@ -43,6 +43,10 @@ Required closure:
 - Prove range delivery and rejection of unsafe, stale, unsupported, and cross-project identities without absolute-path disclosure.
 Verification:
 - Output-delivery service/route integration tests and Playwright MP4 metadata, caption, and download scenarios.
+- Tasks 2.1–2.2 boundary evidence: public RED failed 1 file / 9 tests before the delivery factory existed; GREEN plus renderer discovery passed 4 files / 25 tests, `npm run build`, and `git diff --check`. The root-public service resolves exact discovered MP4/VTT/SRT identities, validates canonical project-contained regular files, exposes no absolute path, and rejects missing, unsupported, traversal, symlink-escape, stale, and cross-project access. Task 2.3 owns Fastify/runtime wiring, Task 2.4 owns client URLs, and Task 5.3 owns Outputs controls, so ICL-1 remains In progress.
+- Task 2.3 runtime evidence: public RED failed 1 file / 14 tests before route/startup registration; GREEN passed 7 files / 44 tests, `npm run build`, and `git diff --check`. Default local startup constructs delivery and reaches the registered Fastify route; MP4 full/range/HEAD/download, VTT media/download, safe typed failures, and malformed/unsatisfiable range behavior are verified. Task 2.4 still owns typed client URLs and Tasks 5.3/6.2 own UI/browser reachability, so ICL-1 remains In progress.
+- Task 2.4 boundary evidence: the client/Fastify contract smoke passed 1 file / 3 tests, and the Phase 2 focused gate passed 8 files / 47 tests with `npm run build` and `git diff --check`. Typed media, caption, and download URL builders accept only exact identities/selectors and reach the registered route with the exact decoded identity. Tasks 5.3/6.2 still own Outputs/browser consumption, so ICL-1 remains In progress.
+- Phase 2 gate: `npm test` passed 235 files / 805 tests with 2 opt-in real-environment smokes skipped; `npm run build` and `git diff --check` passed. Public/startup/route/client, dependency-surface, and external-configuration audits were clean. No env var, credential, binary, port, provider, feature flag, hosted service, declared blocker, or design divergence was introduced. ICL-1 remains In progress only for Tasks 5.3/6.2 Outputs UI/browser consumption.
 
 #### ICL-2: Align decision eligibility across quality and shell boundaries
 
@@ -123,10 +127,43 @@ Dependency-surface audit: this corrective issue file declares no formal `blocked
 
 ## 2. Output Delivery Boundary
 
-- [ ] 2.1 Add failing service tests for resolving only renderer-discovered MP4 and associated caption identities, including missing files, unsupported kinds, traversal, symlink escape, stale identity, and project isolation.
-- [ ] 2.2 Implement the project-contained output-delivery service using renderer-owned discovery and canonical regular-file validation without exposing absolute paths.
-- [ ] 2.3 Add Fastify `GET`/`HEAD` media and download routes with typed metadata, MIME/disposition headers, MP4 byte ranges, and malformed/unsatisfiable-range handling.
-- [ ] 2.4 Extend the frontend API client with identity-based media, caption, and download URL builders and cover route contracts with integration tests.
+- [x] 2.1 Add failing service tests for resolving only renderer-discovered MP4 and associated caption identities, including missing files, unsupported kinds, traversal, symlink escape, stale identity, and project isolation.
+- [x] 2.2 Implement the project-contained output-delivery service using renderer-owned discovery and canonical regular-file validation without exposing absolute paths.
+- [x] 2.3 Add Fastify `GET`/`HEAD` media and download routes with typed metadata, MIME/disposition headers, MP4 byte ranges, and malformed/unsatisfiable-range handling.
+- [x] 2.4 Extend the frontend API client with identity-based media, caption, and download URL builders and cover route contracts with integration tests.
+
+<!-- PHASE-HANDOFF:2 -->
+### ↳ Phase 2 Handoff — Sections 2–2 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 805 tests passing · build clean · branch: improve-render-outputs-workflow
+**Build check:** `npm run build`
+**Test directory:** tests/20_improve-render-outputs-workflow/
+
+**Decisions carried forward:**
+- `src/backend/output-delivery-service.ts:14`: `OutputArtifactKind` exhaustively contains `video`, `captions-vtt`, and `captions-srt`; callers select a server-discovered artifact by project, attempt, output hash, and this fixed kind rather than by path.
+- `src/backend/output-delivery-service.ts:43`: delivery results are discriminated as `resolved`, `not-found`, `stale`, `unsafe`, or `unsupported`; resolved results expose caller-safe metadata and an `openStream` closure without an absolute path.
+- `src/backend/server.ts:683`: the registered `GET`/automatic `HEAD` route literal is `/api/projects/:projectId/outputs/:attemptId/:outputHash/:artifactKind/:deliveryMode`, where delivery mode is `media` or `download`.
+- `src/frontend/api-client.ts:176`: `buildOutputMediaUrl`, `buildOutputCaptionUrl`, and `buildOutputDownloadUrl` encode exact identities into that route contract and never accept an artifact reference.
+
+**Patterns established:**
+- Later Outputs code must construct media, caption, and download sources through `ShellApiClient` builders; it must not concatenate filesystem paths or route strings in React.
+- Each HTTP request re-runs discovery and canonical regular-file containment. Stale identities return `409`; unknown, unsafe, or unsupported identities return typed `404` responses without bytes or absolute paths.
+- MP4 advertises and serves one closed, open-ended, or suffix byte range; caption delivery uses its supported text MIME without MP4 range advertising.
+
+**Approved contract sketches used by later phases:**
+- `createOutputDeliveryService` is the injected deep boundary: renderer discovery + workspace lookup + filesystem canonicalization in, typed metadata + path-hiding stream closure out.
+- `ShellOutputIdentity` is `{ projectId, attemptId, outputHash }`; client builders add only the fixed artifact selector and `media`/`download` mode.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 3–4 — Identity-Scoped Workflow State and Lifecycle Presentation and Gating
+**Focused checks for next phase:**
+- `npm test -- tests/20_improve-render-outputs-workflow tests/19_fix-render-package-handoff-selection/frontend-package-handoff-selector.test.tsx tests/19_fix-render-package-handoff-selection/frontend-package-mutation-recovery.test.tsx tests/18_surface-production-workflow-and-quality/production-workflow-quality.frontend.test.tsx` — verifies the new identity/lifecycle work against delivery contracts and the existing selected-handoff and quality UI boundaries.
+**Integration closure status:** Project index: 0 Open, 2 In progress, 1 Deferred, 19 Closed; change ledger: 2 Open, 2 In progress. PIL-21/ICL-1 remain In progress for Tasks 5.3 and 6.2 Outputs UI/browser consumption. PIL-22/ICL-2 remain In progress for Phase 3 reconciliation and Phase 4 controls/proof; ICL-3 and ICL-4 remain Open for Phase 3. PIL-6 remains validly Deferred to `wire-agent-handoff-local-shell` and is unrelated to this change.
+**Resume:** Clear context → `/opsx:apply improve-render-outputs-workflow`
+<!-- END-PHASE-HANDOFF:2 -->
 
 ## 3. Identity-Scoped Workflow State
 
