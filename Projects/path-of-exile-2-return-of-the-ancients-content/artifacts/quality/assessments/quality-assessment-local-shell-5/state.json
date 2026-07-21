@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "projectId": "6c366483-1251-446e-be40-80c7788c9978",
+  "assessmentId": "quality-assessment-local-shell-5",
+  "status": "succeeded",
+  "input": {
+    "status": "current",
+    "packageId": "path-of-exile-2-return-of-the-ancients-content",
+    "packageVersion": 2,
+    "packageHash": "sha256:7c6e77822cd94c54abfb2d34047576f086fd44d98ce90f17eeff9b5f3e650f9c",
+    "approvalId": "local-shell-2",
+    "upstreamHash": "sha256:e32d1db04a5a46b31b31650b518648ff242f73a996dbc64daf8da42e54ee6c82",
+    "attributionHash": "sha256:86cefb42ca1c4db5ef4036c9d9cb0700e8b1b07165efd84918875632ea48e91c",
+    "output": {
+      "projectId": "6c366483-1251-446e-be40-80c7788c9978",
+      "artifactId": "render-video-current",
+      "attemptId": "local-shell-3",
+      "outputHash": "sha256:7ead2de56e1463e92bf79289cc6df9a02ac4530ea232d2ad2ed7ba28d058085b",
+      "sizeBytes": 25870642,
+      "renderedAt": "2026-07-21T06:50:54.497Z"
+    }
+  },
+  "policyId": "publish-candidate-quality-policy.v1",
+  "queuedAt": "2026-07-21T06:53:14.374Z",
+  "issues": [],
+  "startedAt": "2026-07-21T06:53:14.441Z",
+  "completedAt": "2026-07-21T06:53:25.031Z"
+}

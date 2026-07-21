@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "outputs": {
+    "sha256:7ead2de56e1463e92bf79289cc6df9a02ac4530ea232d2ad2ed7ba28d058085b": {
+      "currentAssessmentId": "quality-assessment-local-shell-11",
+      "assessmentIds": [
+        "quality-assessment-local-shell-11",
+        "quality-assessment-local-shell-7",
+        "quality-assessment-local-shell-5"
+      ]
+    }
+  }
+}

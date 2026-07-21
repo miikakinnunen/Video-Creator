@@ -1,0 +1,126 @@
+<!-- PHASE-PLAN sections=6 tasks=23 -->
+### Phase Plan
+> Generated at proposal time. Confirm before starting apply.
+> Re-run propose to regenerate if tasks change significantly.
+
+Phase 1 — Review decision contract (Section 1 · medium · 3 tasks)
+  · Section 1: Decision Eligibility Contract (3 tasks, medium)
+
+Phase 2 — Secure output delivery (Section 2 · heavy · 4 tasks)
+  · Section 2: Output Delivery Boundary (4 tasks, heavy)
+
+Phase 3 — Identity and lifecycle correctness (Sections 3–4 · heavy · 9 tasks)
+  · Section 3: Identity-Scoped Workflow State (5 tasks, heavy)
+  · Section 4: Lifecycle Presentation and Gating (4 tasks, medium)
+
+Phase 4 — Outputs experience and proof (Sections 5–6 · heavy · 7 tasks)
+  · Section 5: Deliverable-Oriented Outputs (4 tasks, heavy)
+  · Section 6: Integrated Verification (3 tasks, medium)
+
+Boundary reasoning:
+- Phase 1 → Phase 2: Weak cohesion; review-decision semantics can be verified independently of filesystem/media delivery.
+- Phase 2 → Phase 3: Moderate cohesion; delivery establishes client-facing identities, while the next phase owns broader React identity and refresh correctness.
+- Phase 3 → Phase 4: Moderate cohesion; stable state and lifecycle helpers are the prerequisite presentation model consumed by the final Outputs surface and browser proof.
+
+Why not an even split:
+- The output adapter has concentrated security/range risk, while identity scoping and lifecycle presentation share state-model decisions and Outputs verification is strongest when kept with its consuming UI.
+<!-- END-PHASE-PLAN -->
+
+<!-- INTEGRATION-CLOSURE-LEDGER -->
+### Integration Closure Ledger
+> Maintained by apply runs. Project ledger: `planning/integration-ledger.md`.
+> Track this change's runtime wiring, external dependencies, configuration
+> obligations, and links to project-level PIL records.
+
+#### ICL-1: Wire safe discovered-output delivery end to end
+
+Status: Open
+Project row: PIL-21
+Source: Proposal/design output-delivery boundary and dependency-surface audit
+Needed by: —
+Required closure:
+- Connect renderer-owned discovery to the contained output-delivery adapter, default startup, Fastify routes, frontend client, and Outputs media/download controls.
+- Prove range delivery and rejection of unsafe, stale, unsupported, and cross-project identities without absolute-path disclosure.
+Verification:
+- Output-delivery service/route integration tests and Playwright MP4 metadata, caption, and download scenarios.
+
+#### ICL-2: Align decision eligibility across quality and shell boundaries
+
+Status: Open
+Project row: PIL-22
+Source: Modified `publish-candidate-quality` and `local-frontend-backend-shell` requirements
+Needed by: —
+Required closure:
+- Implement one decision matrix across quality validation, production facade, routes, DTO/client, and Render controls, including reasons for negative decisions and exact-identity rejection.
+- Preserve immutable evidence and candidate classification for every outcome.
+Verification:
+- Table-driven quality service, route/client, frontend prerequisite, and browser review-outcome tests.
+
+#### ICL-3: Reconcile assessment mutations with authoritative workflow state
+
+Status: Open
+Project row: PIL-22
+Source: Issue 2 and design decision 2
+Needed by: —
+Required closure:
+- Await shared refresh, reconcile the exact assessment/report across immediate and delayed publication, and surface bounded recovery while preserving partial readable state.
+Verification:
+- Immediate/delayed assessment frontend integration tests and Playwright no-manual-refresh scenario.
+
+#### ICL-4: Preserve selected-task and report identity across React state
+
+Status: Open
+Project row: none
+Source: Issues 1 and 6 plus design decision 1
+Needed by: —
+Required closure:
+- Scope package feedback and frame caches to durable project/task/assessment identities, ignore or abort obsolete completions, batch frame commits, and clean up object URLs.
+Verification:
+- Handoff A/B late-response tests and staggered frame loading/replacement/cleanup component tests.
+
+External dependency and configuration audit: no new environment variable, credential, local binary, port, provider, feature flag, storage service, or webhook is introduced. Media playback/range delivery uses browser and Node capabilities already required by the local shell; existing FFmpeg/FFprobe documentation and checks remain unchanged.
+
+Dependency-surface audit: this corrective issue file declares no formal `blocked-by` changes. Relevant archived PIL-17 through PIL-20 closures remain valid; this change consumes their existing handoff selection, render discovery, quality evidence, and representative workflow surfaces rather than leaving a newly exposed dependency capability unowned.
+
+<!-- END-INTEGRATION-CLOSURE-LEDGER -->
+
+## 1. Decision Eligibility Contract
+
+- [ ] 1.1 Add table-driven quality-service tests for accepted, rejected, and request-changes decisions, covering each decision's required evidence, non-blank negative-decision reasons, and stale exact identities.
+- [ ] 1.2 Refactor publish-review validation into decision-specific prerequisite helpers while preserving immutable decision persistence and accepted publish-candidate classification.
+- [ ] 1.3 Extend typed quality and shell DTOs with structured decision prerequisites/reasons and update route tests for typed validation outcomes.
+
+## 2. Output Delivery Boundary
+
+- [ ] 2.1 Add failing service tests for resolving only renderer-discovered MP4 and associated caption identities, including missing files, unsupported kinds, traversal, symlink escape, stale identity, and project isolation.
+- [ ] 2.2 Implement the project-contained output-delivery service using renderer-owned discovery and canonical regular-file validation without exposing absolute paths.
+- [ ] 2.3 Add Fastify `GET`/`HEAD` media and download routes with typed metadata, MIME/disposition headers, MP4 byte ranges, and malformed/unsatisfiable-range handling.
+- [ ] 2.4 Extend the frontend API client with identity-based media, caption, and download URL builders and cover route contracts with integration tests.
+
+## 3. Identity-Scoped Workflow State
+
+- [ ] 3.1 Add frontend regressions that load handoff A feedback, select handoff B, resolve A late, and assert that no A instruction, status override, issue, or operation feedback appears under B.
+- [ ] 3.2 Key or reset package transient state by project/task identity, capture the initiating identity for async operations, and ignore obsolete completions.
+- [ ] 3.3 Make shared stage action completion awaitable and add immediate/delayed assessment-publication tests proving the new authoritative report appears before pending state clears.
+- [ ] 3.4 Implement exact-assessment reconciliation with bounded polling and typed delayed-publication recovery, removing duplicate pending-state transitions.
+- [ ] 3.5 Add frame-loader tests for staggered resolution, rerenders, report replacement, failures, and cleanup; implement assessment-scoped in-flight deduplication, cancellation, batched commits, and object-URL revocation.
+
+## 4. Lifecycle Presentation and Gating
+
+- [ ] 4.1 Add pure/table-driven presentation tests for package lifecycle next actions and queued, rendering, promoting, succeeded, failed, interrupted, and recovered render attempts.
+- [ ] 4.2 Implement labeled render status and package-step presentation helpers, show one primary next action, rename/remove duplicate external-authoring controls, and display unmet prerequisites for secondary actions.
+- [ ] 4.3 Give append-ordered render log rows unique view identities and add a component test proving identical log entries both render without React key errors.
+- [ ] 4.4 Render decision-specific acceptance, rejection, and request-changes prerequisites and reason inputs, then submit exact identities and structured reasons through the updated client contract.
+
+## 5. Deliverable-Oriented Outputs
+
+- [ ] 5.1 Add Outputs component tests for honest classification/history and labeled attempt, storyboard version, render time, duration, size, path, caption, and quality/publish metadata.
+- [ ] 5.2 Remove the duplicate quality mutation workflow from Outputs and add selected-output history/retrieval presentation while retaining assessment and review actions on Render.
+- [ ] 5.3 Add the HTML video player and VTT tracks using identity routes, plus Download and Copy path controls with accessible labels and visible action feedback.
+- [ ] 5.4 Update frontend styles and responsive/accessibility behavior for workflow steps, prerequisite summaries, metadata, player, and diagnostic disclosure.
+
+## 6. Integrated Verification
+
+- [ ] 6.1 Run focused quality, backend route, renderer-output, production-workflow, and frontend test suites and fix regressions without weakening exact-identity or partial-availability behavior.
+- [ ] 6.2 Add Playwright coverage that switches handoffs, completes an assessment without manual refresh, verifies terminal render status, exercises each review outcome, loads MP4 metadata/captions, and validates a download response.
+- [ ] 6.3 Run the full automated test/typecheck/build gates and document any local-browser or media-tool prerequisites needed to repeat the browser verification.

@@ -28,6 +28,8 @@ local integration closure ledgers to relevant records here.
 | PIL-18 | Closed | Technical renders need explicit review-candidate and publish-candidate quality gates | `surface-production-workflow-and-quality` from Issue 14 in `planning/issues/2026-07-10-production-video-pipeline-issues.md` | archive |
 | PIL-19 | Closed | Quality analyzers must have actionable local-tool capability checks and setup documentation | Fresh local environments assessing technical renders | archive |
 | PIL-20 | Closed | Representative sample must exercise the public production workflow reproducibly | Issue 14 acceptance through `surface-production-workflow-and-quality` | archive |
+| PIL-21 | Open | Discovered render outputs must be safely reachable through the local backend and Outputs UI | `improve-render-outputs-workflow` | active |
+| PIL-22 | Open | Decision-specific quality review and authoritative assessment refresh must align across service and shell | `improve-render-outputs-workflow` | active |
 
 ## PIL-6: Agent handoff local-shell workflow remains intentionally unwired
 
@@ -40,3 +42,27 @@ Required closure:
 Verification:
 - `npm test -- tests/12_surface-artifact-review-shell/active-artifact-route.test.ts` verifies the current manual workflow returns `handoffs: []` without a transport failure or false pending state.
 - `surface-production-workflow-and-quality` Task 6.5 smoke evidence: the package-specific UI says authoring is external, explicitly states the application does not run or supervise Codex, and asserts no in-app running claim. Production render delegation does not add research/script/storyboard handoff behavior, so PIL-6 remains Deferred to its named owner.
+
+## PIL-21: Discovered render outputs must be safely reachable through the local backend and Outputs UI
+
+Status: Open
+Introduced by: `improve-render-outputs-workflow` proposal integration audit
+Needed by: `improve-render-outputs-workflow`
+Required closure:
+- Construct and inject an output-delivery adapter that resolves server-discovered output/caption identities, canonicalizes them beneath the selected project, and rejects unknown, stale, unsupported, traversal, symlink-escape, and cross-project access.
+- Register typed `GET`/`HEAD` media and download routes with MP4 range handling, safe MIME/disposition metadata, and no absolute-path disclosure.
+- Wire identity URLs through the frontend client into the Outputs player, caption tracks, download control, and copy-project-relative-path feedback.
+Verification:
+- Focused containment/range route tests, frontend Outputs tests, browser MP4 metadata/caption/download smoke, build/typecheck, and final integration audit.
+
+## PIL-22: Decision-specific quality review and authoritative assessment refresh must align across service and shell
+
+Status: Open
+Introduced by: `improve-render-outputs-workflow` proposal integration audit
+Needed by: `improve-render-outputs-workflow`
+Required closure:
+- Keep accepted, rejected, and request-changes prerequisite contracts aligned across the quality service, production facade, routes, DTO/client validation, and Render controls while preserving exact-identity concurrency checks.
+- Make assessment completion await authoritative exact-assessment/report reconciliation through immediate and delayed publication without hiding prior readable evidence or leaving stale evidence marked current.
+- Preserve startup reachability, partial availability, immutable decision history, and honest candidate classification through focused and browser-level workflows.
+Verification:
+- Quality decision matrix tests, production workflow route/client tests, immediate/delayed assessment frontend tests, Playwright review-outcome smoke, build/typecheck, and final integration audit.

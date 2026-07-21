@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "projectId": "6c366483-1251-446e-be40-80c7788c9978",
+  "attempt": {
+    "attemptId": "local-shell-3",
+    "status": "succeeded",
+    "queuedAt": "2026-07-21T06:49:07.777Z",
+    "renderPackage": {
+      "packageId": "path-of-exile-2-return-of-the-ancients-content",
+      "packageVersion": 2,
+      "packageHash": "sha256:7c6e77822cd94c54abfb2d34047576f086fd44d98ce90f17eeff9b5f3e650f9c",
+      "approvalId": "local-shell-2",
+      "entrypoint": "index.html",
+      "renderSettings": {
+        "entrypoint": "render-package/index.html",
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "durationMs": 208960,
+        "background": "#10100f",
+        "audioMixPolicy": "replace"
+      },
+      "timelineIdentity": {
+        "artifactId": "production-timeline",
+        "artifactVersion": 2,
+        "artifactHash": "sha256:a117e69da8b3241a44a68614994e36d66d7d31144e34d105b8960c977366cc9e",
+        "durationMs": 208960
+      },
+      "storyboardIdentity": {
+        "approvalId": "structured-visual-1",
+        "approvedAt": "2026-07-15T10:10:00.000Z",
+        "artifactId": "storyboard",
+        "artifactVersion": 4,
+        "artifactHash": "sha256:04e490abf59a0db3f44d6fbd6ccca0a2e368b4555399f749bf343fe27c9735c7"
+      },
+      "memberValidation": {
+        "status": "valid",
+        "members": [
+          {
+            "path": "render-package/attribution.md",
+            "byteSize": 1415,
+            "contentHash": "sha256:c7dd797484f1aba2acbda7aff0e3b8a8771c90d90add522bdbe48513ed0e2365"
+          },
+          {
+            "path": "render-package/audio/script-competing-interpretations.wav",
+            "byteSize": 1721388,
+            "contentHash": "sha256:86c1a5bd7e7391b1ef4f8889bbf25eac3e91f56ac1b72fe7a0aec52fe85cfd4f"
+          },
+          {
+            "path": "render-package/audio/script-context.wav",
+            "byteSize": 1771564,
+            "contentHash": "sha256:53d6f027d58c5a73653b3315fd43020222ea1a1c82bd6e95aeb5434b190d8732"
+          },
+          {
+            "path": "render-package/audio/script-grounded-conclusion.wav",
+            "byteSize": 1765420,
+            "contentHash": "sha256:f5c67e77ccc408354805ea94aadb3ce1a5bb616bd4b28a62f3892a4207649ca5"
+          },
+          {
+            "path": "render-package/audio/script-hook.wav",
+            "byteSize": 1239084,
+            "contentHash": "sha256:b41b9e4e0dfe75b51d4ce4b94c7f9c419215bd422e419e671b1d5045d901351f"
+          },
+          {
+            "path": "render-package/audio/script-timeline.wav",
+            "byteSize": 1883180,
+            "contentHash": "sha256:dbad1a5a9eb22ccab0c89fa2c6364384392dc624da223c88969a5d7f4f048f11"
+          },
+          {
+            "path": "render-package/audio/script-why-it-matters.wav",
+            "byteSize": 1649708,
+            "contentHash": "sha256:280b7596d722f3faf1e06b60c5c68dd025350da6a739c8bfd72bf41c343b70c5"
+          },
+          {
+            "path": "render-package/captions/en.vtt",
+            "byteSize": 8499,
+            "contentHash": "sha256:2ffc14961fee7b7fe9e11591094d28ecc0aa9baf4fc3e1e731bcfa190a96edcc"
+          },
+          {
+            "path": "render-package/composition/gsap.min.js",
+            "byteSize": 72779,
+            "contentHash": "sha256:c174bfce53a729418d57a8ad8625e7247c793a22fef8e2851e3cfa3de9cd8280"
+          },
+          {
+            "path": "render-package/fonts/EBGaramond.ttf",
+            "byteSize": 851176,
+            "contentHash": "sha256:ef9512f92f6d579e5dc75af59a5a4b1b8b47d2eda89e00b954d44520e5369027"
+          },
+          {
+            "path": "render-package/fonts/IBMPlexMono-Regular.ttf",
+            "byteSize": 135580,
+            "contentHash": "sha256:6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46"
+          },
+          {
+            "path": "render-package/fonts/LeagueGothic.ttf",
+            "byteSize": 65972,
+            "contentHash": "sha256:3b0e998c9a0034222394ffecdd383e6948259ad037b95555b139a217629ce1d0"
+          },
+          {
+            "path": "render-package/fonts/OFL-EBGaramond.txt",
+            "byteSize": 4398,
+            "contentHash": "sha256:0985066662eb755ed3683ae5482a81a9195b49ce3f7e165cc2388b3dbece7dd7"
+          },
+          {
+            "path": "render-package/fonts/OFL-IBMPlexMono.txt",
+            "byteSize": 4456,
+            "contentHash": "sha256:7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+          },
+          {
+            "path": "render-package/fonts/OFL-LeagueGothic.txt",
+            "byteSize": 4400,
+            "contentHash": "sha256:44778c339892f79188c60b7471485dd5af92c59351c7f9629a00fc625c6cae5d"
+          },
+          {
+            "path": "render-package/index.html",
+            "byteSize": 27309,
+            "contentHash": "sha256:c8615fefe8803c8d6cd89a34c4584e4fc15fce182611b11c7c0f2cd1ad9b2b4e"
+          },
+          {
+            "path": "render-package/previews/scene-6-motion.png",
+            "byteSize": 485473,
+            "contentHash": "sha256:018e6d7b0f7e14a93dfc577afe5e874f35b2df32cf7aac1c82d2477dd7676cec"
+          },
+          {
+            "path": "render-package/report.md",
+            "byteSize": 7912,
+            "contentHash": "sha256:76e9e10da930cac71bd45359be2fd9806ea3471300380890a40df61c9326133f"
+          },
+          {
+            "path": "render-package/snapshots/contact-sheet-1.jpg",
+            "byteSize": 244646,
+            "contentHash": "sha256:f98b73c65396799c1e3397dce1dac5eb67c05b60abc5c149cddbb4bab3f9432f"
+          },
+          {
+            "path": "render-package/snapshots/contact-sheet-2.jpg",
+            "byteSize": 170523,
+            "contentHash": "sha256:eae4574f53f6a3b0fbfa3084643bfa6fb01c7d6dc8865019eb86944ba425aca9"
+          },
+          {
+            "path": "render-package/snapshots/frame-00-at-0.0s.png",
+            "byteSize": 494540,
+            "contentHash": "sha256:f6d50d5f21727b666635fdfbd68a130ce51843b7369c54a05bc6a6e2cc002cd2"
+          },
+          {
+            "path": "render-package/snapshots/frame-01-at-12.9s.png",
+            "byteSize": 490284,
+            "contentHash": "sha256:7e6f5379930c219e7d8aa76d17c2ee1703d82b2ed9183f0c343fc265a9ac9cfc"
+          },
+          {
+            "path": "render-package/snapshots/frame-02-at-34.4s.png",
+            "byteSize": 480258,
+            "contentHash": "sha256:b6f2efc465d18cf3f2f2db201715260fb1de557b5a8cf018ae943812cb726eeb"
+          },
+          {
+            "path": "render-package/snapshots/frame-03-at-52.9s.png",
+            "byteSize": 474945,
+            "contentHash": "sha256:37afad5822e17c3b0f1a00ff53b88f4fb0b453db1d0b3aa56b9b25213dfae11a"
+          },
+          {
+            "path": "render-package/snapshots/frame-04-at-67.9s.png",
+            "byteSize": 489206,
+            "contentHash": "sha256:03d8c18ce45e344e22552bc040bf245691245718df70e73c181d561f5daf4918"
+          },
+          {
+            "path": "render-package/snapshots/frame-05-at-77.5s.png",
+            "byteSize": 487465,
+            "contentHash": "sha256:41d8704f4c7b736411f38de98cc3d6a432ee53e35c8b422a4779515bd39ab1d7"
+          },
+          {
+            "path": "render-package/snapshots/frame-06-at-87.1s.png",
+            "byteSize": 507623,
+            "contentHash": "sha256:bc1157cf4e80c24847dff84e310da48634955913f5eb7f2d4b996fb2078332cc"
+          },
+          {
+            "path": "render-package/snapshots/frame-07-at-97.1s.png",
+            "byteSize": 506140,
+            "contentHash": "sha256:04aaabae5d2fafb65a095488ef93e5d4edbba8a675e5f787f07507d32a55bac5"
+          },
+          {
+            "path": "render-package/snapshots/frame-08-at-110.1s.png",
+            "byteSize": 496484,
+            "contentHash": "sha256:531a2476e1866284c0f1ce2114682f7f4a0fdaddca34d7f9b5952f2546b5bb4a"
+          },
+          {
+            "path": "render-package/snapshots/frame-09-at-127.3s.png",
+            "byteSize": 499515,
+            "contentHash": "sha256:c9e61d9cadb169784399f62404bc0be3a2dcd1956a91f16646884e871ff84998"
+          },
+          {
+            "path": "render-package/snapshots/frame-10-at-154.3s.png",
+            "byteSize": 522393,
+            "contentHash": "sha256:a33dc6b45dd3752b83452b696675c721d896965975e8c9ad859cb1289ed2fd25"
+          },
+          {
+            "path": "render-package/snapshots/frame-11-at-184.1s.png",
+            "byteSize": 507836,
+            "contentHash": "sha256:c349198984ba0da41ec48cf287ddc50da211d4f1e75954fce4ddca9d17aa3585"
+          },
+          {
+            "path": "render-package/snapshots/frame-12-at-202.5s.png",
+            "byteSize": 484350,
+            "contentHash": "sha256:82562b59f70b6315d8fcbb86cca03f9d23adbc4f490d3b27f8bef32d53cc39b0"
+          },
+          {
+            "path": "render-package/snapshots/frame-13-at-208.8s.png",
+            "byteSize": 486652,
+            "contentHash": "sha256:1d60758232ce6edc6fe61990b6a7a7b7d36a51fe0db4954dfc4220768cc5c34f"
+          },
+          {
+            "path": "render-package/snapshots/frame-14-at-209.0s.png",
+            "byteSize": 482286,
+            "contentHash": "sha256:2a784171c21cc7a373a73f3a7a91523eaf394a8e99661d97ebcf0fb623051341"
+          }
+        ]
+      }
+    },
+    "blockingIssues": [],
+    "warnings": [
+      {
+        "code": "rights-warning",
+        "severity": "warning",
+        "message": "Granular claims should be reviewed against captured official sources before final editorial lock.",
+        "memberPath": "render-package/attribution.md"
+      },
+      {
+        "code": "rights-warning",
+        "severity": "warning",
+        "message": "Producer validation reported contrast notices only for inactive future-scene headings; all representative painted frames were visually reviewed.",
+        "memberPath": "render-package/report.md"
+      },
+      {
+        "code": "rights-warning",
+        "severity": "warning",
+        "message": "Source and attribution evidence does not imply legal clearance.",
+        "memberPath": "render-package/attribution.md"
+      }
+    ],
+    "runtimeOwner": {
+      "ownerId": "local-render-runtime-4284-2026-07-21T06:46:58.054Z",
+      "processId": 4284,
+      "claimedAt": "2026-07-21T06:46:58.054Z",
+      "leaseUpdatedAt": "2026-07-21T06:46:58.054Z"
+    },
+    "stage": "promoting",
+    "lastStage": "promoting",
+    "startedAt": "2026-07-21T06:49:07.784Z",
+    "inspection": {
+      "sizeBytes": 25870642,
+      "measuredDurationSeconds": 208.982,
+      "expectedDurationSeconds": 208.96,
+      "toleranceSeconds": 0.03333333333333333,
+      "streams": [
+        {
+          "index": 0,
+          "type": "video",
+          "codecName": "h264",
+          "durationSeconds": 208.966667
+        },
+        {
+          "index": 1,
+          "type": "audio",
+          "codecName": "aac",
+          "durationSeconds": 208.981333
+        }
+      ]
+    },
+    "completedAt": "2026-07-21T06:50:54.497Z",
+    "successfulOutputs": [
+      {
+        "artifactId": "render-video-current",
+        "artifactRef": "artifacts/render/outputs/local-shell-3.mp4",
+        "outputHash": "sha256:7ead2de56e1463e92bf79289cc6df9a02ac4530ea232d2ad2ed7ba28d058085b",
+        "sizeBytes": 25870642,
+        "renderedAt": "2026-07-21T06:50:54.497Z",
+        "sourceStoryboardVersion": 4,
+        "sourceStoryboardHash": "sha256:04e490abf59a0db3f44d6fbd6ccca0a2e368b4555399f749bf343fe27c9735c7",
+        "subtitleArtifactRefs": [
+          "render-package/captions/en.vtt"
+        ]
+      }
+    ]
+  }
+}

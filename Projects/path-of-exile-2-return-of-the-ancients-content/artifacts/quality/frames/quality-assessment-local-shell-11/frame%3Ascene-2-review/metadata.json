@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "frame": {
+    "frameId": "frame:scene-2-review",
+    "timestampMs": 34425,
+    "sceneId": "scene-2",
+    "visualRequirementId": "visual-scene-2",
+    "role": "representative-frame",
+    "mediaType": "image/png",
+    "width": 1920,
+    "height": 1080,
+    "byteSize": 365014,
+    "contentHash": "sha256:6b7aecccd8954b6577f2d4af1274def01d4d66d64ea88fb22684ec69ca21c96d"
+  },
+  "evidenceMember": {
+    "memberId": "frame:scene-2-review",
+    "kind": "representative-frame",
+    "mediaType": "image/png",
+    "byteSize": 365014,
+    "contentHash": "sha256:6b7aecccd8954b6577f2d4af1274def01d4d66d64ea88fb22684ec69ca21c96d"
+  }
+}

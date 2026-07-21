@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "identity": {
+    "projectId": "6c366483-1251-446e-be40-80c7788c9978",
+    "packageId": "path-of-exile-2-return-of-the-ancients-content",
+    "packageVersion": 2,
+    "packageHash": "sha256:7c6e77822cd94c54abfb2d34047576f086fd44d98ce90f17eeff9b5f3e650f9c"
+  },
+  "manifestPath": "artifacts/render-packages/versions/v2/manifest.json",
+  "activatedAt": "2026-07-21T06:48:15.087Z"
+}
