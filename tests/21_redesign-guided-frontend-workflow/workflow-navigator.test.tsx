@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { App, type ShellApiClient } from "../../src/frontend/index.js";
@@ -73,6 +73,17 @@ describe("guided workflow navigator", () => {
       },
       async readNarrationPreview() {
         return { status: "blocked" as const, issues: [{ code: "missing-script", message: "Approve Script first." }] };
+      },
+      async readRenderStage() {
+        return {
+          preflight: { state: "available", data: { status: "blocked", blockingIssues: [], warnings: [], tools: [] } },
+          attempt: { state: "empty", data: { status: "none", blockingIssues: [], warnings: [], outputs: [] } },
+          logs: { state: "empty", data: { status: "no-render-attempt", entries: [] } },
+          outputs: { state: "empty", data: { status: "no-outputs-yet", outputs: [] } }
+        };
+      },
+      async readProductionWorkflow() {
+        return {} as never;
       }
     } as unknown as ShellApiClient;
 
@@ -94,6 +105,17 @@ describe("guided workflow navigator", () => {
     fireEvent.click(screen.getByRole("tab", { name: "5 Narration & Subtitles Blocked" }));
     await waitFor(() => expect(screen.getByRole("tab", { name: "5 Narration & Subtitles Blocked" }).getAttribute("aria-selected")).toBe("true"));
     expect(screen.getByRole("region", { name: "Narration & Subtitles stage" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "5 Narration & Subtitles" })).toBeTruthy();
+    expect(screen.getByText("Approve Script first.")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: "6 Render Needs attention" }));
+    const renderComposition = await screen.findByRole("region", { name: "6 Render" });
+    expect(within(renderComposition).getByRole("region", { name: "Render package workflow" })).toBeTruthy();
+    expect(within(renderComposition).getByRole("button", { name: "Start render" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: "7 Review & Publish Stale" }));
+    const outputsComposition = await screen.findByRole("region", { name: "7 Review & Publish" });
+    expect(within(outputsComposition).getByRole("region", { name: "Render outputs" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Projects" }));
     fireEvent.click(screen.getByRole("button", { name: "Resume Sources" }));
@@ -101,5 +123,61 @@ describe("guided workflow navigator", () => {
     expect(await screen.findByRole("heading", { name: "Project Two" })).toBeTruthy();
     expect(screen.getByRole("tab", { name: "1 Sources In progress" }).getAttribute("aria-selected")).toBe("true");
     expect(screen.queryByRole("region", { name: "Narration & Subtitles stage" })).toBeNull();
+  });
+
+  it("uses the shared guided composition for Sources and editorial stages without hiding route-backed controls", async () => {
+    const apiClient = {
+      async listProjects() {
+        return { projects: [projectOne], invalidProjects: [] };
+      },
+      async openProject() {
+        return dashboard(projectOne);
+      },
+      async readSourceIssues() {
+        return {
+          status: "ready" as const,
+          projectId: "project-1",
+          readiness: {
+            readyCount: 0,
+            pendingCount: 0,
+            issueCount: 0,
+            readySourceIds: [],
+            activeSourceIds: [],
+            issueBuckets: {}
+          },
+          approval: { status: "missing" as const },
+          sources: [],
+          issues: []
+        };
+      },
+      async readActiveArtifacts() {
+        return { status: "not-found" as const };
+      }
+    } as unknown as ShellApiClient;
+
+    render(<App apiClient={apiClient} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Resume Script" }));
+    await screen.findByRole("heading", { name: "Project One" });
+
+    const editorialStages = [
+      { tab: "2 Research Brief Complete", region: "2 Research Brief" },
+      { tab: "3 Script In progress", region: "3 Script" },
+      { tab: "4 Storyboard Upcoming", region: "4 Storyboard" }
+    ] as const;
+
+    for (const stage of editorialStages) {
+      fireEvent.click(screen.getByRole("tab", { name: stage.tab }));
+      const composition = await screen.findByRole("region", { name: stage.region });
+      expect(within(composition).getByRole("region", { name: "Recommended next action" })).toBeTruthy();
+      expect(within(composition).getByRole("region", { name: "Completion condition" })).toBeTruthy();
+      expect(within(composition).getByRole("button", { name: "Import artifacts" })).toBeTruthy();
+      expect(within(composition).getByRole("button", { name: "Save stage note" })).toBeTruthy();
+    }
+
+    fireEvent.click(screen.getByRole("tab", { name: "1 Sources Complete" }));
+    const sources = await screen.findByRole("region", { name: "1 Sources" });
+    expect(within(sources).getByRole("button", { name: "Discover sources" })).toBeTruthy();
+    expect(within(sources).getByRole("button", { name: "Add source URL" })).toBeTruthy();
+    expect(within(sources).getByRole("button", { name: "Approve sources" })).toBeTruthy();
   });
 });

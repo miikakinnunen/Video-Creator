@@ -210,6 +210,28 @@ export function RecoveryNotice({ summary, children }: RecoveryNoticeProps): Reac
   );
 }
 
+export interface ActionableFeedbackProps {
+  readonly summary: string;
+  readonly action: string;
+  readonly technicalDetail?: string;
+}
+
+/** Keeps operator impact and recovery primary while retaining exact diagnostics on demand. */
+export function ActionableFeedback({ summary, action, technicalDetail }: ActionableFeedbackProps): ReactElement {
+  return (
+    <section className="vc-actionable-feedback" role="alert" aria-label={summary}>
+      <div className="vc-actionable-feedback__summary">
+        <StatusBadge status="needs-attention" />
+        <strong>{summary}</strong>
+      </div>
+      <p>{action}</p>
+      {technicalDetail === undefined ? null : (
+        <InspectorRegion summary="Technical details"><code>{technicalDetail}</code></InspectorRegion>
+      )}
+    </section>
+  );
+}
+
 export interface InspectorRegionProps {
   readonly summary: string;
   readonly children: ReactNode;
@@ -245,6 +267,68 @@ export function MediaEvidenceCard({ title, status, children }: EvidenceCardProps
       <div className="vc-media-evidence-card__media">{children}</div>
       <figcaption><strong>{title}</strong><StatusBadge status={status} /></figcaption>
     </figure>
+  );
+}
+
+export interface SelectedStageCompositionProps {
+  readonly step: WorkflowStepPresentation;
+  readonly purpose: string;
+  readonly guidance: WorkflowGuidancePresentation;
+  readonly prerequisites?: readonly PrerequisiteItem[];
+  readonly primaryAction?: ReactNode;
+  readonly workingContent: ReactNode;
+  readonly diagnostics?: ReactNode;
+}
+
+/**
+ * Establishes the shared operator-facing hierarchy for a selected stage.
+ * Route-backed stage owners supply controls and content; this boundary only
+ * positions them and never infers action validity or performs mutations.
+ */
+export function SelectedStageComposition({
+  step,
+  purpose,
+  guidance,
+  prerequisites,
+  primaryAction,
+  workingContent,
+  diagnostics
+}: SelectedStageCompositionProps): ReactElement {
+  const headingId = `vc-selected-stage-${step.stageId}`;
+  const prerequisiteItems = prerequisites
+    ?? guidance.blockers.map((label) => ({ label, resolved: false }));
+
+  return (
+    <section className="vc-selected-stage" aria-labelledby={headingId}>
+      <header className="vc-selected-stage__header">
+        <p className="vc-selected-stage__eyebrow">Step {step.number}</p>
+        <div className="vc-selected-stage__title">
+          <h2 id={headingId}>{step.number} {step.label}</h2>
+          <StatusBadge status={guidance.status} />
+        </div>
+        <p>{purpose}</p>
+      </header>
+
+      <section className="vc-selected-stage__guidance" aria-label="Recommended next action">
+        <p>{guidance.summary}</p>
+        {primaryAction === undefined ? null : <div className="vc-selected-stage__primary-action">{primaryAction}</div>}
+      </section>
+
+      {prerequisiteItems.length === 0 ? null : <PrerequisiteList items={prerequisiteItems} />}
+
+      <section className="vc-selected-stage__working" aria-label={`${step.label} working content`}>
+        {workingContent}
+      </section>
+
+      <section className="vc-selected-stage__completion" aria-label="Completion condition">
+        <h3>Complete when</h3>
+        <p>{guidance.completion}</p>
+      </section>
+
+      {diagnostics === undefined ? null : (
+        <InspectorRegion summary="Technical diagnostics">{diagnostics}</InspectorRegion>
+      )}
+    </section>
   );
 }
 

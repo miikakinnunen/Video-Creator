@@ -45,7 +45,7 @@ Verification:
 
 #### ICL-2: Shared presentation boundaries must become reachable through the production workspace
 
-Status: In progress
+Status: Closed
 Project row: none
 Source: Phase 2 Task 3.2 boundary implementation
 Needed by: Tasks 4.2 and 4.4 for project-browser and workspace reachability; Tasks 5.1–5.5 for stage-surface adoption
@@ -57,6 +57,11 @@ Verification:
 - Focused public component tests for the boundary; later App workflow tests and browser smoke for runtime closure
 - Tasks 4.1–4.4 public App tests pass for structured project cards, authoritative post-create dashboard refresh, semantic navigator state, inspectable future/blocked stages, and project switching.
 - Real backend/Vite smoke against a disposable workspace reached the structured card and seven-step workspace; desktop measured `scrollWidth === clientWidth === 1280` and narrow measured `scrollWidth === clientWidth === 390` while an upcoming selected stage remained distinct from lifecycle-current Sources.
+- Task 5.1 public frontend RED/GREEN proves `SelectedStageComposition` presents purpose, semantic state, route-owner-supplied primary action, prerequisites, working content, completion condition, and collapsed diagnostics without owning mutations; the focused redesign suite passes 25/25 and `npm run build` is clean.
+- Task 5.2 public App RED/GREEN proves Sources, Research Brief, Script, and Storyboard adopt the shared composition while preserving source and artifact controls; 55 focused redesign/source/artifact tests pass and `npm run build` is clean. Real backend/Vite smoke created a project in a disposable `/tmp` workspace, reached all four composed stage regions, retained source/import/note controls, and reported no document overflow before complete browser/server/workspace cleanup.
+- Task 5.3 public App RED/GREEN proves Narration & Subtitles and Render adopt the shared composition while retaining blocked/next-action controls and the package/render workflow; 192 focused tests pass (1 opt-in real-sample skip) across narration, polling, partial reads, package selection/recovery, and quality review, and `npm run build` is clean. Real backend/Vite smoke reached both composed regions with gated narration controls and the render package/start controls, with no route alert or overflow before complete cleanup.
+- Task 5.4 public App RED/GREEN proves the internal `outputs` route adopts the shared `7 Review & Publish` composition while retaining its deliverable-consumption surface; 99 focused output/quality/selection tests pass and `npm run build` is clean. Real backend/Vite smoke reached the composed Review & Publish surface with no route alert or overflow before complete cleanup.
+- Task 5.5 public App RED/GREEN proves actionable operator feedback precedes collapsed transport detail while readable evidence and typed validation remain available; 160 focused tests pass across 30 files and `npm run build` is clean. Real backend/Vite smoke intentionally stopped the backend after a successful read, then verified concise recovery guidance, preserved stage controls, collapsed retained fetch detail, and no overflow before complete cleanup. Together Tasks 5.1–5.5 and their real startup smokes make every shared presentation boundary reachable across all seven stages.
 
 <!-- END-INTEGRATION-CLOSURE-LEDGER -->
 
@@ -212,11 +217,59 @@ Verification:
 
 ## 5. Guided Stage Surfaces
 
-- [ ] 5.1 Introduce the shared selected-stage composition for purpose, current state, recommended next action, prerequisites or blockers, working content, completion condition, and secondary diagnostics.
-- [ ] 5.2 Migrate Sources, Research Brief, Script, and Storyboard to the shared composition while preserving source recovery, artifact import/edit, approval, notes, regeneration, and accessible action labels.
-- [ ] 5.3 Migrate Narration & Subtitles and Render to the shared composition while preserving their machine-readable next actions, async progress, package handoff selection, partial reads, polling, recovery, quality review, and mutation prerequisites.
-- [ ] 5.4 Migrate Outputs to the operator-facing Review & Publish composition while preserving its distinct deliverable-consumption boundary, output selection, video/caption playback, download, path copy, stale evidence, and decision history.
-- [ ] 5.5 Replace raw transport-first alerts and visually undifferentiated diagnostics with concise action-oriented feedback plus expandable technical detail, preserving typed validation issues and readable partial evidence.
+- [x] 5.1 Introduce the shared selected-stage composition for purpose, current state, recommended next action, prerequisites or blockers, working content, completion condition, and secondary diagnostics.
+- [x] 5.2 Migrate Sources, Research Brief, Script, and Storyboard to the shared composition while preserving source recovery, artifact import/edit, approval, notes, regeneration, and accessible action labels.
+- [x] 5.3 Migrate Narration & Subtitles and Render to the shared composition while preserving their machine-readable next actions, async progress, package handoff selection, partial reads, polling, recovery, quality review, and mutation prerequisites.
+- [x] 5.4 Migrate Outputs to the operator-facing Review & Publish composition while preserving its distinct deliverable-consumption boundary, output selection, video/caption playback, download, path copy, stale evidence, and decision history.
+- [x] 5.5 Replace raw transport-first alerts and visually undifferentiated diagnostics with concise action-oriented feedback plus expandable technical detail, preserving typed validation issues and readable partial evidence.
+
+<!-- MID-PHASE-HANDOFF:3 -->
+### ↳ Phase 3 Section Handoff — INCOMPLETE
+> User-selected section-boundary handoff. Resume this phase; do not treat it as phase completion.
+
+**Trigger:** Section 5 completed · recommendation: handoff because this session loaded the complete change and ledger context, implemented five stage-surface tasks, exercised broad regression suites, and ran four real backend/browser smoke cycles while Section 6 is a distinct acceptance workload · user chose: handoff
+**Boundary assessment:** No platform context meter was available. Section 6 contains three acceptance tasks: headed desktop/narrow browser coverage, comparison with the accepted Open Design bundle and review-loop resolution, and final build/regression/Playwright gates. No new public implementation seam or runtime integration obligation is known. Handoff recoverability is high because the route-preservation decisions, RED/GREEN evidence, smoke results, Open Design retrieval contract, and exact next task are durable in repository artifacts; a fresh session can begin directly with browser acceptance rather than retaining implementation-session detail.
+**Progress:** 21/24 · Phase 3: 5/8
+**Completed section:** Section 5 — Guided Stage Surfaces
+**Next section:** Section 6 — Regression and Browser Validation
+**Last completed task:** 5.5 — Layer actionable operator feedback above expandable technical diagnostics while preserving typed issues and partial evidence
+**Next task:** 6.2 — Add headed desktop/narrow browser coverage for the project browser, a representative mid-pipeline stage, and Review & Publish
+**Test directory:** tests/21_redesign-guided-frontend-workflow/
+
+**Focused verification:**
+- `npm test -- tests/21_redesign-guided-frontend-workflow` → 9 files passed, 27 tests passed
+- `npm run build` → clean TypeScript build
+- `git diff --check` → passed
+- `openspec instructions apply --change "redesign-guided-frontend-workflow" --json` → ready; 21/24 complete; tasks 6.2–6.4 remain
+
+**RED/GREEN evidence since previous handoff:**
+- 5.1 behavior boundary: RED proved `SelectedStageComposition` was absent and could not render; GREEN proved its public purpose, state, owner-supplied primary action, prerequisites, working content, completion condition, and collapsed diagnostics contract. The focused redesign suite passed 25/25 and the build was clean.
+- 5.2 runtime behavior: RED proved Sources and editorial routes lacked the shared selected-stage region; GREEN covered Sources, Research Brief, Script, and Storyboard while preserving their controls. Fifty-five focused tests and the build passed; a disposable real backend/Vite smoke reached all four regions with controls intact and no overflow.
+- 5.3 runtime behavior: RED proved Narration & Subtitles lacked the shared region; GREEN covered Narration & Subtitles and Render while retaining gating, package selection, polling, recovery, partial reads, and quality behavior. The 192-test focused batch passed with one opt-in skip and the build was clean; real runtime smoke reached both stages with controls intact and no alerts or overflow.
+- 5.4 runtime behavior: RED proved Review & Publish lacked the shared region; GREEN preserved the distinct deliverable-consumption surface. Ninety-nine focused tests and the build passed; real runtime smoke reached the composed route with no alert or overflow.
+- 5.5 runtime behavior: RED exposed a raw transport string as the primary unnamed alert after a refresh failure; GREEN presents concise actionable feedback first and retains transport detail in a collapsed diagnostic region. The 160-test focused batch and build passed; real runtime smoke stopped the backend after a successful read and verified recovery guidance, preserved controls, collapsed fetch detail, and no overflow.
+
+**Changed public surfaces and carried decisions:**
+- `src/frontend/presentation-components.tsx`: `SelectedStageComposition` and `ActionableFeedback` are exported display-only boundaries; `InspectorRegion` and `RecoveryNotice` support layered diagnostic and recovery presentation.
+- `src/frontend/App.tsx`: all seven route-backed stages use the shared guided composition; route owners still supply valid actions and retain mutation authority. The internal `outputs` ID remains operator-facing Review & Publish.
+- `src/frontend/styles.css`: selected-stage and actionable-feedback styling extends the repository-owned `--vc-*` design system without adding a runtime UI framework.
+- Operator guidance is concise and action-oriented; typed validation, readable partial evidence, and technical transport detail remain available. Presentation must not manufacture action validity or bypass recovery gates.
+- Existing URL-backed render-package selection, route loading, polling, project switching, artifact operations, media/output consumption, and keyboard behavior remain owned by their existing application paths.
+
+**Required artifacts and evidence:**
+- `openspec/changes/redesign-guided-frontend-workflow/open-design-handoff.md`: retrieve project `video-creator-guided-frontend`, entry `video-creator-prototype.html`, before Task 6.3; the daemon remains a development prerequisite only.
+- `tests/21_redesign-guided-frontend-workflow/selected-stage-composition.test.tsx`, `feedback-layering.test.tsx`, and `workflow-navigator.test.tsx`: focused contracts for shared composition, feedback hierarchy, and all seven stages.
+- `tests/08_local-frontend-backend-shell/app-shell.frontend.test.tsx`: intentional regression adjustment for the layered safe error message; preserve the underlying recovery behavior.
+- Phase 2's recorded design divergence remains for Task 6.3: compare the exact backend ISO timestamp shown in semantic `<time>` markup with the accepted design's conversational last-activity treatment without weakening exact `dateTime` evidence.
+
+**Integration ledger state:** Project index: 22 Closed, 1 Deferred, 0 Open, 0 In progress; change-local: ICL-1 Closed, ICL-2 Closed. PIL-23 remains archived Closed and cross-linked to the Open Design dependency. PIL-6 remains validly Deferred to `wire-agent-handoff-local-shell` and is unrelated. Section 5 added no package, environment, credential, port, provider/model, persistence, backend route, or runtime registration obligation.
+**Unresolved obligations:**
+- Task 6.2 must prove headed desktop/narrow behavior, keyboard navigation, primary-action visibility, media containment, and absence of horizontal overflow on the three representative surfaces.
+- Task 6.3 must retrieve and compare the accepted Open Design bundle, run review for material deviations, resolve relevant inconsistencies, and explicitly settle the recorded timestamp-presentation divergence.
+- Task 6.4 must run and record the final TypeScript, focused frontend, relevant regression, and Playwright gates; any unrelated finding may be deferred only with explicit documentation and without weakening acceptance.
+
+**Resume:** Clear context → `/opsx:apply redesign-guided-frontend-workflow`
+<!-- END-MID-PHASE-HANDOFF:3 -->
 
 ## 6. Regression and Browser Validation
 

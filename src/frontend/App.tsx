@@ -12,14 +12,26 @@ import { initialShellAppState, shellAppReducer } from "./app-state.js";
 import type { ShellPackageMutationFeedback } from "./app-state.js";
 import { ShellApiError } from "./api-client.js";
 import type { ShellApiClient } from "./api-client.js";
-import { ProjectCard, WorkflowStep, WorkspaceShell } from "./presentation-components.js";
+import {
+  ActionableFeedback,
+  InspectorRegion,
+  ProjectCard,
+  RecoveryNotice,
+  SelectedStageComposition,
+  WorkflowStep,
+  WorkspaceShell
+} from "./presentation-components.js";
 import {
   presentPackageLifecycle,
   presentRenderAttempt,
   type PackagePresentationAction,
   type PackagePresentationActionId
 } from "./production-workflow-presentation.js";
-import { presentWorkflow, type WorkflowDisplayStatus } from "./workflow-presentation.js";
+import {
+  presentWorkflow,
+  type WorkflowDisplayStatus,
+  type WorkflowPresentation
+} from "./workflow-presentation.js";
 import {
   reviewableArtifactStageIds,
   placeholderStageIds,
@@ -285,7 +297,15 @@ export function App({
                 onChoose={(choice) => void handleRecoveryChoice(state.recovery as ShellRecoveryDto, choice)}
               />
             )}
-            {state.routeError === undefined ? null : <p role="alert">{state.routeError}</p>}
+            {state.routeError === undefined ? null : (
+              <ActionableFeedback
+                summary={`${stageLabel} could not be ${state.stageData === undefined ? "loaded" : "updated"}.`}
+                action={state.stageData === undefined
+                  ? "Retry when the backend is available."
+                  : "Visible stage evidence is preserved. Retry when the backend is available."}
+                technicalDetail={state.routeError}
+              />
+            )}
             <section aria-label={`${stageLabel} stage`}>
               {stageLoading ? <p role="status">Loading {stageLabel}</p> : null}
               <button
@@ -302,6 +322,7 @@ export function App({
                 stageData={state.stageData}
                 stageLoadFailed={state.routeError !== undefined && state.stageData === undefined}
                 actionDisabled={recoveryActive}
+                workflow={workflow}
                 selectedPackageTaskId={selectedPackageTaskId}
                 packageMutationFeedback={packageMutationFeedback}
                 assessmentPollIntervalMs={assessmentPollIntervalMs}
@@ -332,8 +353,13 @@ export function App({
       <section aria-labelledby="projects-heading">
         <h1 id="projects-heading">Projects</h1>
         {loading ? <p role="status">Loading projects</p> : null}
-        {browserValidation === undefined && state.routeError === undefined ? null : (
-          <p role="alert">{browserValidation ?? state.routeError}</p>
+        {browserValidation === undefined ? null : <p role="alert">{browserValidation}</p>}
+        {browserValidation !== undefined || state.routeError === undefined ? null : (
+          <ActionableFeedback
+            summary="Projects could not be updated."
+            action="Check the local backend, then retry the project operation."
+            technicalDetail={state.routeError}
+          />
         )}
         <form onSubmit={(event) => void handleCreateProject(event)}>
           <label htmlFor="project-query">Project topic or recent-news query</label>
@@ -384,6 +410,7 @@ interface StageContentProps {
   readonly stageData: unknown;
   readonly stageLoadFailed: boolean;
   readonly actionDisabled: boolean;
+  readonly workflow: WorkflowPresentation;
   readonly selectedPackageTaskId?: string;
   readonly packageMutationFeedback?: ShellPackageMutationFeedback;
   readonly assessmentPollIntervalMs: number;
@@ -440,14 +467,14 @@ interface RecoveryControlsProps {
 
 function RecoveryControls({ recovery, disabled, onChoose }: RecoveryControlsProps): ReactElement {
   return (
-    <section aria-label="Recovery choices">
-      <p role="alert">{recovery.message}</p>
+    <RecoveryNotice summary={recovery.message}>
+      <p>Choose how to resolve the interrupted project state.</p>
       {recovery.choices.map((choice) => (
         <button key={choice} type="button" disabled={disabled} onClick={() => onChoose(choice)}>
           {formatRecoveryChoiceLabel(choice)}
         </button>
       ))}
-    </section>
+    </RecoveryNotice>
   );
 }
 
@@ -477,23 +504,23 @@ function projectDisplayStatus(project: ShellProjectSummaryDto): WorkflowDisplayS
 
 function StageContent(props: StageContentProps): ReactElement {
   if (props.stageId === "sources") {
-    return <SourcesTab {...props} />;
+    return guidedStageContent(props, <SourcesTab {...props} />);
   }
 
   if (isReviewableStageId(props.stageId)) {
-    return <ArtifactTab {...props} stageId={props.stageId} />;
+    return guidedStageContent(props, <ArtifactTab {...props} stageId={props.stageId} />);
   }
 
   if (props.stageId === "narration_subtitles") {
-    return <NarrationTab {...props} />;
+    return guidedStageContent(props, <NarrationTab {...props} />);
   }
 
   if (props.stageId === "render") {
-    return <RenderTab {...props} />;
+    return guidedStageContent(props, <RenderTab {...props} />);
   }
 
   if (props.stageId === "outputs") {
-    return <OutputsTab {...props} />;
+    return guidedStageContent(props, <OutputsTab {...props} />);
   }
 
   if (isPlaceholderStageId(props.stageId)) {
@@ -501,6 +528,35 @@ function StageContent(props: StageContentProps): ReactElement {
   }
 
   return <p>Stage data loaded</p>;
+}
+
+function guidedStageContent(props: StageContentProps, workingContent: ReactElement): ReactElement {
+  const step = props.workflow.steps.find((candidate) => candidate.stageId === props.stageId);
+  if (step === undefined) {
+    return workingContent;
+  }
+
+  return (
+    <SelectedStageComposition
+      step={step}
+      purpose={stagePurpose(props.stageId)}
+      guidance={props.workflow.guidance}
+      workingContent={workingContent}
+    />
+  );
+}
+
+function stagePurpose(stageId: ShellStageId): string {
+  const purposes: Record<ShellStageId, string> = {
+    sources: "Collect, recover, and approve the evidence that grounds this production.",
+    research_brief: "Turn approved sources into a focused, reviewable research brief.",
+    script: "Shape approved research into narration-ready copy.",
+    storyboard: "Plan the visual sequence that supports the approved script.",
+    narration_subtitles: "Generate narration, timing, subtitles, and production-ready media evidence.",
+    render: "Prepare, validate, render, and review the production package.",
+    outputs: "Inspect and consume the finished technical, review, and publish deliverables."
+  };
+  return purposes[stageId];
 }
 
 function SourcesTab({
@@ -1627,12 +1683,11 @@ function RenderTab({
       )}
       {data.resourceMessages.map((message) => <p key={message}>{message}</p>)}
       {data.logs === undefined ? null : (
-        <details aria-label="Render logs">
-          <summary>Raw diagnostics</summary>
+        <InspectorRegion summary="Raw diagnostics">
           {data.logs.entries.map((entry, index) => (
             <p key={`${data.status?.attempt?.attemptId ?? "render-log"}-${index}`}>{entry.message}</p>
           ))}
-        </details>
+        </InspectorRegion>
       )}
       {data.outputs.length === 0 ? null : (
         <section aria-label="Previous successful technical renders">
@@ -2252,12 +2307,11 @@ function ProductionQualityWorkflow({
             const attributionId = readString(attribution, "attributionId") ?? "unknown-attribution";
             return <p key={attributionId}>{readString(attribution, "sourceLabel") ?? attributionId}</p>;
           })}
-          <details aria-label="Quality raw diagnostics">
-            <summary>Raw quality diagnostics</summary>
+          <InspectorRegion summary="Raw quality diagnostics">
             {readReportArray(report, "measurements").map((measurement) => (
               <pre key={`raw-${readString(measurement, "checkId")}`}>{JSON.stringify(measurement.value)}</pre>
             ))}
-          </details>
+          </InspectorRegion>
         </section>
       )}
       {frames.length === 0 ? null : (
@@ -2882,10 +2936,9 @@ function OutputsTab({
         <section aria-label="Render attempt history" className="diagnostic-summary">
           <p>Attempt: <span>{discovery.latestAttempt.attemptId}</span></p>
           <p>Status: {formatMetadataValue(discovery.latestAttempt.status)}</p>
-          <details aria-label="Attempt raw diagnostics">
-            <summary>Raw attempt diagnostics</summary>
+          <InspectorRegion summary="Raw attempt diagnostics">
             <p>{discovery.latestAttempt.status}</p>
-          </details>
+          </InspectorRegion>
         </section>
       )}
       {selectedOutput === undefined ? null : (

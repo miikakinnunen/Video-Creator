@@ -1708,7 +1708,10 @@ describe("App", () => {
 
     fireEvent.click(await findProjectResumeButton("Project One"));
 
-    expect((await screen.findByRole("alert")).textContent).toBe("Renderer is unavailable.");
+    const feedback = await screen.findByRole("alert", { name: "Render could not be loaded." });
+    expect(feedback.textContent).toContain("Retry when the backend is available.");
+    expect(feedback.textContent).toContain("Renderer is unavailable.");
+    expect(screen.getByText("Technical details").closest("details")?.hasAttribute("open")).toBe(false);
     expect(screen.queryByText(/Shell API .* failed with 503/)).toBeNull();
   });
 });
