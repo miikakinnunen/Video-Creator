@@ -31,7 +31,7 @@ Why not an even split:
 
 #### ICL-1: Open Design artifacts must remain available as the implementation source of truth
 
-Status: Open
+Status: Closed
 Project row: PIL-23
 Source: Proposal external dependency and configuration audit
 Needed by: —
@@ -41,14 +41,57 @@ Required closure:
 - Record the project ID, artifact entry path, retrieval procedure, and development prerequisite in `open-design-handoff.md`, and confirm no Open Design runtime dependency is added to the application.
 Verification:
 - Open Design run/artifact evidence, critique and browser-preview results, retrievability check, handoff-file inspection, and `package.json`/build dependency inspection
+- Runs `cc90c40c-4d99-4256-ab06-7fdc87e0d116`, `6152845e-5cd9-402b-8ce9-40561871005b`, `f22b48d6-6256-4193-90c1-883f6757188b`, and `5ff2f21e-04c9-473b-9e5d-e4c54e17fa09` succeeded; explicit `get_artifact` retrieval returned the complete bundle without truncation; browser validation passed at 1440x900 and 390x844 with zero document overflow; `open-design-handoff.md` records setup and retrieval; repository dependency inspection found no Open Design runtime package.
 
 <!-- END-INTEGRATION-CLOSURE-LEDGER -->
 
 ## 1. Open Design Source of Truth
 
-- [ ] 1.1 Verify the Open Design MCP daemon exposes an available generation agent plus the required design and browser-validation capabilities, provide actionable connect/install guidance if unavailable, then create a dedicated project and generate a structured design brief from the accepted persona, visual direction, workflow sequence, responsive constraints, semantic states, and repository behavior.
-- [ ] 1.2 Use Open Design to produce retrievable project-browser, representative Script or Storyboard workspace, and Review & Publish artifacts covering normal, blocked or needs-attention, and completed states plus narrow-width behavior.
-- [ ] 1.3 Run Open Design critique and browser-preview validation, resolve material hierarchy, workflow, accessibility, and overflow findings in the Open Design project, and write `open-design-handoff.md` with the development prerequisite, project ID, artifact entry path, and retrieval procedure.
+- [x] 1.1 Verify the Open Design MCP daemon exposes an available generation agent plus the required design and browser-validation capabilities, provide actionable connect/install guidance if unavailable, then create a dedicated project and generate a structured design brief from the accepted persona, visual direction, workflow sequence, responsive constraints, semantic states, and repository behavior.
+- [x] 1.2 Use Open Design to produce retrievable project-browser, representative Script or Storyboard workspace, and Review & Publish artifacts covering normal, blocked or needs-attention, and completed states plus narrow-width behavior.
+- [x] 1.3 Run Open Design critique and browser-preview validation, resolve material hierarchy, workflow, accessibility, and overflow findings in the Open Design project, and write `open-design-handoff.md` with the development prerequisite, project ID, artifact entry path, and retrieval procedure.
+
+<!-- MID-PHASE-HANDOFF:1 -->
+### ↳ Phase 1 Section Handoff — INCOMPLETE
+> User-selected section-boundary handoff. Resume this phase; do not treat it as phase completion.
+
+**Trigger:** Section 1 completed · recommendation: handoff because the current session loaded extensive Open Design generation/review/browser evidence while Section 2 requires four focused public-interface TDD tasks · user chose: handoff
+**Boundary assessment:** No platform context meter was available; the current session loaded the complete change artifacts, ledger protocols, frontend seams, four Open Design runs, and live desktop/narrow browser evidence. Section 2 contains four behavior tasks covering a pure presentation model, its scenario matrix, action-validity constraints, partial-data preservation, and reusable fixtures, with no new runtime wiring seam identified. Handoff recoverability is high because the accepted design, exact run IDs, retrieval procedure, task/ledger state, and next public RED are durable and independently verifiable; reloading the complete capability spec and focused frontend contracts is cheaper and safer than retaining unrelated generation logs.
+**Progress:** 3/24 · Phase 1: 3/7
+**Completed section:** Section 1 — Open Design Source of Truth
+**Next section:** Section 2 — Guided Workflow Presentation Model
+**Last completed task:** 1.3 — Open Design critique, browser validation, and durable handoff
+**Next task:** 2.1 — Add failing frontend tests for ordered complete, current, needs-attention, blocked, stale, and upcoming display states
+**Test directory:** tests/21_redesign-guided-frontend-workflow/
+
+**Focused verification:**
+- `openspec instructions apply --change "redesign-guided-frontend-workflow" --json` → ready; 3/24 tasks complete; task 2.1 is the first pending task
+- Open Design `get_artifact({ project: "video-creator-guided-frontend", entry: "video-creator-prototype.html", include: "all" })` → 5 files returned without truncation
+- `/home/miika/.nvm/versions/node/v24.18.0/bin/agent-browser --version` → `agent-browser 0.32.3`
+- `test -s openspec/changes/redesign-guided-frontend-workflow/open-design-handoff.md && jq -e '([(.dependencies // {}), (.devDependencies // {})] | add | keys | map(select(test("open.?design|agent-browser"; "i"))) | length) == 0' package.json` → passed; handoff exists and no Open Design/browser runtime dependency was added
+- `git diff --check` → passed
+
+**RED/GREEN evidence since previous handoff:**
+- 1.1–1.3: not RED/GREEN behavior tasks; Open Design generation, explicit artifact retrieval, design critique, and live browser validation supplied the selected exploratory/design proof. Browser validation passed at 1440x900 (`scrollWidth === clientWidth === 1425`) and 390x844 (`scrollWidth === clientWidth === 375`) after focused fixes.
+
+**Changed public surfaces and carried decisions:**
+- `openspec/changes/redesign-guided-frontend-workflow/open-design-handoff.md`: Open Design project `video-creator-guided-frontend`, entry `video-creator-prototype.html`, fixed-port startup, retrieval contract, accepted production-ledger direction, and run evidence.
+- Open Design `DESIGN.md` and artifact bundle: exact seven-stage order remains authoritative; `outputs` is presented as Review & Publish; blocked/upcoming stages remain inspectable; frontend guidance never authorizes mutations; narrow order is navigation, stage, action, evidence, health, diagnostics.
+- No application public surface or backend contract changed in Section 1.
+- Section 2 interface approval remains carried: add a pure frontend presentation boundary that consumes existing `ShellDashboardDto`, readiness, last-valid-stage, selection, and exposed stage action data, then returns display-only ordered step states and guidance without enabling mutations.
+
+**Required artifacts and evidence:**
+- `openspec/changes/redesign-guided-frontend-workflow/specs/local-frontend-backend-shell/spec.md`: load the complete capability spec before deriving task 2.1 scenarios.
+- `openspec/changes/redesign-guided-frontend-workflow/open-design-handoff.md`: accepted labels, states, hierarchy, and retrieval evidence; do not rerun Open Design unless the artifact or handoff is stale.
+- `src/shared/shell-contracts.ts`, `src/backend/workflow-summaries.ts`, `src/frontend/app-state.ts`, and `src/frontend/production-workflow-presentation.ts`: focused current interfaces for the public RED and pure presenter boundary.
+- Existing frontend tests under `tests/08_local-frontend-backend-shell/` and later workflow frontend suites: behavioral conventions and reusable shell fixtures to inspect before adding the new test directory.
+
+**Integration ledger state:** Project index: 22 Closed, 1 Deferred, 0 Open, 0 In progress; change-local: ICL-1 Closed. PIL-23 is archived Closed and cross-linked to ICL-1. PIL-6 remains Deferred to the named future `wire-agent-handoff-local-shell` change and is unrelated to this redesign section.
+**Unresolved obligations:**
+- None from Section 1. Section 2 must preserve the carried rule that presentation guidance selects only route-exposed valid operations and never becomes mutation authority.
+
+**Resume:** Clear context → `/opsx:apply redesign-guided-frontend-workflow`
+<!-- END-MID-PHASE-HANDOFF:1 -->
 
 ## 2. Guided Workflow Presentation Model
 

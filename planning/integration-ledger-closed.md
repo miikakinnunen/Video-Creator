@@ -386,3 +386,18 @@ Verification:
 - Task 4.4 passed the 10-file / 63-test service/contract/route/package/quality/identity frontend gate with build/diff clean, proving decision-specific prerequisites and typed submissions.
 - Phase 3 passed 237 files / 833 tests with 2 opt-in real-environment smokes skipped, `npm run build`, and `git diff --check`.
 - Closure evidence: `npm run test:e2e` passed 2 Google Chrome scenarios. The mounted browser switched exact handoffs, applied a delayed authoritative report before pending cleared without manual refresh, preserved terminal render presentation, and submitted rejected, request-changes, and accepted outcomes through the typed client. Combined with the service/route/startup and partial-availability evidence, every required runtime path is implemented, reachable, verified, configuration-safe, and dependency-complete.
+
+## PIL-23: Open Design must produce and retain the frontend visual source of truth
+
+Status: Closed
+Introduced by: redesign-guided-frontend-workflow
+Needed by: `redesign-guided-frontend-workflow`
+Required closure:
+- Verify the Open Design MCP daemon exposes an available generation agent plus the required design and browser-validation capabilities, and fail with an actionable connect/install instruction if the development dependency is unavailable.
+- Create and review the representative design artifacts before production frontend translation, resolving material hierarchy, responsive, accessibility, and overflow findings in Open Design.
+- Record the Open Design project ID, artifact entry path, retrieval instructions, and development-time setup prerequisite in `openspec/changes/redesign-guided-frontend-workflow/open-design-handoff.md` while keeping Open Design out of runtime dependencies.
+Verification:
+- Open Design runs `cc90c40c-4d99-4256-ab06-7fdc87e0d116`, `6152845e-5cd9-402b-8ce9-40561871005b`, `f22b48d6-6256-4193-90c1-883f6757188b`, and `5ff2f21e-04c9-473b-9e5d-e4c54e17fa09` succeeded.
+- Explicit MCP `get_artifact` retrieval for project `video-creator-guided-frontend` and entry `video-creator-prototype.html` returned the complete local bundle without truncation.
+- Browser validation passed at 1440x900 and 390x844 with all representative views/states exercised and `scrollWidth === clientWidth` after focused accessibility and overflow fixes.
+- `openspec/changes/redesign-guided-frontend-workflow/open-design-handoff.md` records the development prerequisite, project identity, artifact entry, retrieval procedure, and evidence; `package.json` and lockfile inspection found no Open Design runtime dependency.
