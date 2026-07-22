@@ -60,6 +60,8 @@ Required closure:
 Verification:
 - Table-driven quality service, route/client, frontend prerequisite, and browser review-outcome tests.
 - Phase 1 boundary evidence: the 5-file / 26-test focused decision/service/contract/route gate passed; the full gate passed 232 files / 777 tests with 2 opt-in environment smokes skipped; `npm run build` and `git diff --check` passed. Render prerequisite controls and browser review-outcome proof remain owned by Tasks 4.4 and 6.2.
+- Task 4.4 runtime evidence: public RED showed all review outcomes shared acceptance-only gating and exposed no decision-specific reason/prerequisite controls. GREEN passed the 10-file / 63-test service/contract/route/package/quality/identity frontend gate with `npm run build` and `git diff --check`. Render now requires current exact report/output evidence for every decision, lists acceptance-only baseline/checklist/warning requirements only for acceptance, requires a non-blank outcome-specific reason for rejection or request-changes, and submits the existing discriminated typed payload. Task 6.2 still owns browser proof for all outcomes, so ICL-2 remains In progress.
+- Phase 3 gate: `npm test` passed 237 files / 833 tests with 2 opt-in real-environment smokes skipped; `npm run build` and `git diff --check` passed. Public-surface, runtime-reachability, dependency, and external-configuration audits found no divergence or newly unowned obligation. Task 6.2 still owns browser proof, so ICL-2 remains In progress.
 
 #### ICL-3: Reconcile assessment mutations with authoritative workflow state
 
@@ -72,6 +74,7 @@ Required closure:
 Verification:
 - Immediate/delayed assessment frontend integration tests and Playwright no-manual-refresh scenario.
 - Tasks 3.3–3.4 runtime evidence: public RED proved the shell performed no exact assessment reads, cleared pending before authoritative refresh, and exposed no bounded recovery. GREEN passed 8 files / 54 tests with `npm run build` and `git diff --check`. Shared completion is awaitable; assessment actions poll the exact assessment identity, apply immediate or delayed authoritative reports before clearing pending, preserve prior readable evidence, and end exhausted polling with typed `assessment-publication-delayed` recovery. Task 6.2 still owns browser no-manual-refresh proof, so ICL-3 remains In progress.
+- Phase 3 gate: the full 237-file / 833-test gate, build, and diff check passed with 2 opt-in real-environment smokes skipped. The mounted reconciliation path remains runtime-reachable and no new configuration or dependency capability was introduced. Task 6.2 still owns browser no-manual-refresh proof, so ICL-3 remains In progress.
 
 #### ICL-4: Preserve selected-task and report identity across React state
 
@@ -220,10 +223,43 @@ Dependency-surface audit: this corrective issue file declares no formal `blocked
 
 ## 4. Lifecycle Presentation and Gating
 
-- [ ] 4.1 Add pure/table-driven presentation tests for package lifecycle next actions and queued, rendering, promoting, succeeded, failed, interrupted, and recovered render attempts.
-- [ ] 4.2 Implement labeled render status and package-step presentation helpers, show one primary next action, rename/remove duplicate external-authoring controls, and display unmet prerequisites for secondary actions.
-- [ ] 4.3 Give append-ordered render log rows unique view identities and add a component test proving identical log entries both render without React key errors.
-- [ ] 4.4 Render decision-specific acceptance, rejection, and request-changes prerequisites and reason inputs, then submit exact identities and structured reasons through the updated client contract.
+- [x] 4.1 Add pure/table-driven presentation tests for package lifecycle next actions and queued, rendering, promoting, succeeded, failed, interrupted, and recovered render attempts.
+- [x] 4.2 Implement labeled render status and package-step presentation helpers, show one primary next action, rename/remove duplicate external-authoring controls, and display unmet prerequisites for secondary actions.
+- [x] 4.3 Give append-ordered render log rows unique view identities and add a component test proving identical log entries both render without React key errors.
+- [x] 4.4 Render decision-specific acceptance, rejection, and request-changes prerequisites and reason inputs, then submit exact identities and structured reasons through the updated client contract.
+
+<!-- PHASE-HANDOFF:3 -->
+### ↳ Phase 3 Handoff — Sections 3–4 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 833 tests passing · build clean · branch: improve-render-outputs-workflow
+**Build check:** `npm run build`
+**Test directory:** tests/20_improve-render-outputs-workflow/
+
+**Decisions carried forward:**
+- `src/frontend/production-workflow-presentation.ts`: package lifecycle presentation exposes one primary enabled action plus explicit unmet prerequisites; render attempts distinguish active current stage from terminal status, completion metadata, output, recovery, and diagnostic last stage.
+- `src/frontend/App.tsx`: the Render quality form uses current exact report/output evidence for every decision, acceptance-only baseline/checklist/warning evidence for acceptance, and decision-specific non-blank reasons for rejection or request-changes.
+- Append-ordered render diagnostics use attempt-and-index view identities so identical log entries remain distinct without changing their domain payload.
+
+**Patterns established:**
+- Later Outputs presentation should consume honest render/classification metadata without recreating the Render quality mutation workflow; terminal stages are diagnostics, not active progress.
+- Project/task/assessment-scoped state, obsolete-completion rejection, assessment reconciliation, frame-session cleanup, and typed delayed-publication recovery remain the required identity model.
+- External-authoring workflow exposes one context-sensitive instructions control rather than competing normal/rerun controls.
+
+**Approved contract sketches used by later phases:**
+- `presentPackageLifecycle` returns the current step and fixed action IDs `request`, `status`, `instructions`, `import`, and `approve`, with exactly one primary action for an actionable lifecycle state.
+- `presentRenderAttempt` accepts aggregate attempt metadata and returns labeled active/terminal presentation fields without changing backend DTOs or routes.
+- `SubmitProductionReviewRequestBody` remains the existing decision-discriminated client contract with exact identities and structured negative-decision reasons.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 5–6 — Deliverable-Oriented Outputs and Integrated Verification
+**Focused checks for next phase:**
+- `npm test -- --run tests/20_improve-render-outputs-workflow tests/18_surface-production-workflow-and-quality/production-workflow-package.frontend.test.tsx tests/18_surface-production-workflow-and-quality/production-workflow-quality.frontend.test.tsx tests/19_fix-render-package-handoff-selection/frontend-package-handoff-selector.test.tsx` — preserves lifecycle, review, identity, and delivery contracts while the Outputs surface begins consuming them.
+**Integration closure status:** Project index: 0 Open, 2 In progress, 1 Deferred, 19 Closed; change ledger: 0 Open, 3 In progress, 1 Closed. PIL-21/ICL-1 remain In progress for Tasks 5.3/6.2 Outputs UI and browser consumption. PIL-22/ICL-2/ICL-3 remain In progress only for Task 6.2 browser proof. ICL-4 is Closed. PIL-6 remains validly Deferred to `wire-agent-handoff-local-shell` and is unrelated.
+**Resume:** Clear context → `/opsx:apply improve-render-outputs-workflow`
+<!-- END-PHASE-HANDOFF:3 -->
 
 ## 5. Deliverable-Oriented Outputs
 

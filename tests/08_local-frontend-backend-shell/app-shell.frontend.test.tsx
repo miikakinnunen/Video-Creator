@@ -1419,7 +1419,7 @@ describe("App", () => {
 
     expect(await screen.findByText("Asset asset-bus-1 is missing.")).toBeTruthy();
     expect(screen.getByText("Review rights before rendering.")).toBeTruthy();
-    expect(screen.getByText("failed")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Render status" }).textContent).toContain("Status: Render failed");
     expect(screen.getByText("CLI render failed.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Start render" }).hasAttribute("disabled")).toBe(true);
     expect(startRender).not.toHaveBeenCalled();
@@ -1624,7 +1624,7 @@ describe("App", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
 
     expect(await screen.findByText("Render preflight is temporarily unavailable.")).toBeTruthy();
-    expect(screen.getByText("rendering")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Render status" }).textContent).toContain("Final step completed: Rendering");
     expect(screen.getByText("Retry the exact approved package.")).toBeTruthy();
     expect(screen.getByText("artifacts/render/outputs/previous.mp4")).toBeTruthy();
     expect(screen.getByText("Raw diagnostics")).toBeTruthy();
@@ -1674,7 +1674,9 @@ describe("App", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
 
-    expect(await screen.findByText("succeeded")).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.getByRole("region", { name: "Render status" }).textContent).toContain("Status: Render complete");
+    });
     await waitFor(() => expect(readRenderStage).toHaveBeenCalledTimes(2));
   });
 

@@ -180,7 +180,7 @@ describe("production workflow frontend package controls", () => {
       outputRefs: ["render-package/manifest.json", "render-package/report.md"]
     }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Rerun external authoring" }));
+    fireEvent.click(screen.getByRole("button", { name: "Get external authoring instructions" }));
     await waitFor(() => expect(generateProductionPackageRerun).toHaveBeenCalledWith(projectId, "package-task-2"));
 
     fireEvent.click(screen.getByRole("button", { name: "Approve current render package" }));

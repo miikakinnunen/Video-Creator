@@ -280,7 +280,7 @@ describe("production workflow frontend quality controls", () => {
     expect(revokeObjectURL).not.toHaveBeenCalled();
   });
 
-  it("shows stale evidence and prior decisions while submitting exact baseline and publish-review identities", async () => {
+  it("shows stale evidence and prior decisions while blocking a new review until current evidence loads", async () => {
     const baseline = createQualityBaselineFixture();
     const priorDecision = createPublishReviewDecisionFixture();
     const acceptProductionBaseline = vi.fn(async () => ({ status: "accepted", baseline }));
@@ -342,17 +342,99 @@ describe("production workflow frontend quality controls", () => {
     fireEvent.change(screen.getByLabelText("Warning disposition for finding-rights-review"), {
       target: { value: "accepted-for-review" }
     });
-    fireEvent.click(screen.getByRole("button", { name: "Accept publish candidate" }));
+    expect((screen.getByRole("button", { name: "Accept publish candidate" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getAllByText("Load a current passing quality report.").length).toBeGreaterThan(0);
+    expect(submitProductionReview).not.toHaveBeenCalled();
+  });
 
-    await waitFor(() => expect(submitProductionReview).toHaveBeenCalledWith(projectId, expect.objectContaining({
+  it.each([
+    {
+      decision: "rejected" as const,
+      button: "Reject publish candidate",
+      reasonLabel: "Rejection reason",
+      reason: "The visual treatment does not meet the brief."
+    },
+    {
+      decision: "request-changes" as const,
+      button: "Request publish changes",
+      reasonLabel: "Requested changes",
+      reason: "Replace the unreadable closing caption."
+    }
+  ])("submits $decision with exact current identities and its own reason only", async ({ decision, button, reasonLabel, reason }) => {
+    const submitProductionReview = vi.fn(async () => ({
+      status: "recorded",
+      decision: { decisionId: `decision-${decision}`, decision },
+      candidateClassification: "review-candidate"
+    }));
+    render(<App apiClient={qualityClient({
+      readProductionWorkflow: vi.fn(async () => workflowWithReport(String(report.assessmentId))),
+      submitProductionReview
+    })} />);
+    await openRender();
+
+    expect(await screen.findByText("Acceptance prerequisites")).toBeTruthy();
+    expect(screen.getByText("Accept the current representative frame baseline.")).toBeTruthy();
+    expect(screen.getByText(`${decision === "rejected" ? "Rejection" : "Request changes"} prerequisites`)).toBeTruthy();
+    expect(screen.getByText(decision === "rejected" ? "Enter a rejection reason." : "Describe the requested changes.")).toBeTruthy();
+    expect((screen.getByRole("button", { name: button }) as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.change(screen.getByLabelText(reasonLabel), { target: { value: reason } });
+    expect((screen.getByRole("button", { name: button }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole("button", { name: "Accept publish candidate" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: button }));
+
+    await waitFor(() => expect(submitProductionReview).toHaveBeenCalledWith(projectId, {
       outputHash: output.outputHash,
       reportId: report.reportId,
       reportHash: report.reportHash,
-      baselineId: baseline.baselineId,
-      decision: "accepted",
       reviewer: "local-operator",
-      warningDispositions: [{ findingId: "finding-rights-review", disposition: "accepted-for-review" }]
-    })));
+      decision,
+      reason
+    }));
+  });
+
+  it("submits acceptance with exact identities and acceptance-only evidence", async () => {
+    const baseline = createQualityBaselineFixture();
+    const acceptProductionBaseline = vi.fn(async () => ({ status: "accepted", baseline }));
+    const submitProductionReview = vi.fn(async () => ({
+      status: "recorded",
+      decision: createPublishReviewDecisionFixture(),
+      candidateClassification: "publish-candidate"
+    }));
+    render(<App apiClient={qualityClient({
+      readProductionWorkflow: vi.fn(async () => workflowWithReport(String(report.assessmentId))),
+      acceptProductionBaseline,
+      submitProductionReview
+    })} />);
+    await openRender();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Accept representative frame baseline" }));
+    await waitFor(() => expect(acceptProductionBaseline).toHaveBeenCalled());
+    for (const name of ["Narration intelligible", "Captions readable", "Visual intention satisfied", "Representative frames reviewed", "Attribution reviewed"]) {
+      fireEvent.click(screen.getByRole("checkbox", { name }));
+    }
+    fireEvent.change(screen.getByLabelText("Warning disposition for finding-rights-review"), {
+      target: { value: "accepted-for-review" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Accept publish candidate" }));
+
+    await waitFor(() => expect(submitProductionReview).toHaveBeenCalledWith(projectId, {
+      outputHash: output.outputHash,
+      reportId: report.reportId,
+      reportHash: report.reportHash,
+      reviewer: "local-operator",
+      decision: "accepted",
+      baselineId: baseline.baselineId,
+      checklist: {
+        narrationIntelligible: true,
+        captionsReadable: true,
+        visualIntentionSatisfied: true,
+        representativeFramesReviewed: true,
+        attributionReviewed: true
+      },
+      warningDispositions: [{ findingId: "finding-rights-review", disposition: "accepted-for-review" }],
+      notes: "Accepted in the local shell."
+    }));
   });
 });
 

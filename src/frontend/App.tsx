@@ -13,6 +13,12 @@ import type { ShellPackageMutationFeedback } from "./app-state.js";
 import { ShellApiError } from "./api-client.js";
 import type { ShellApiClient } from "./api-client.js";
 import {
+  presentPackageLifecycle,
+  presentRenderAttempt,
+  type PackagePresentationAction,
+  type PackagePresentationActionId
+} from "./production-workflow-presentation.js";
+import {
   reviewableArtifactStageIds,
   placeholderStageIds,
   shellStageIds,
@@ -1540,6 +1546,16 @@ function RenderTab({
   const blockingIssues = data.preflight.status === "unavailable" ? [] : data.preflight.blockingIssues;
   const warnings = data.preflight.status === "unavailable" ? [] : data.preflight.warnings;
   const canStart = data.preflight.status === "ready" && !data.attemptActive && !actionDisabled;
+  const renderPresentation = data.status === undefined ? undefined : presentRenderAttempt({
+    status: data.status.status,
+    ...(data.status.attempt === undefined ? {} : { attemptId: data.status.attempt.attemptId }),
+    ...(data.status.stage === undefined ? {} : { stage: data.status.stage }),
+    ...(data.status.lastStage === undefined ? {} : { lastStage: data.status.lastStage }),
+    ...(data.status.completedAt === undefined ? {} : { completedAt: data.status.completedAt }),
+    ...(data.status.outputRef === undefined ? {} : { outputRef: data.status.outputRef }),
+    ...(data.status.recoveryMessage === undefined ? {} : { recoveryMessage: data.status.recoveryMessage }),
+    blockingIssueCodes: data.status.blockingIssues.map((issue) => issue.code)
+  });
 
   return (
     <section aria-label="Render controls">
@@ -1588,13 +1604,18 @@ function RenderTab({
       {warnings.map((issue) => (
         <p key={`warning-${issue.code}-${issue.message}`}>{issue.message}</p>
       ))}
-      {data.status === undefined ? null : (
+      {renderPresentation === undefined ? null : (
         <section aria-label="Render status">
-          <p>{data.status.status}</p>
-          {data.status.attempt === undefined ? null : <p>{data.status.attempt.attemptId}</p>}
-          {data.status.stage === undefined ? null : <p>{data.status.stage}</p>}
-          {data.status.recoveryMessage === undefined ? null : <p>{data.status.recoveryMessage}</p>}
-          {data.status.blockingIssues.map((issue) => (
+          <p>Status: {renderPresentation.label}</p>
+          {renderPresentation.attemptId === undefined ? null : <p>Attempt: {renderPresentation.attemptId}</p>}
+          {renderPresentation.currentStage === undefined ? null : <p>Current stage: {renderPresentation.currentStage}</p>}
+          {renderPresentation.completedAt === undefined ? null : <p>Completed at: {renderPresentation.completedAt}</p>}
+          {renderPresentation.outputRef === undefined ? null : <p>Output: {renderPresentation.outputRef}</p>}
+          {renderPresentation.diagnosticLastStage === undefined ? null : (
+            <p>Final step completed: {renderPresentation.diagnosticLastStage}</p>
+          )}
+          {renderPresentation.recoveryMessage === undefined ? null : <p>{renderPresentation.recoveryMessage}</p>}
+          {data.status?.blockingIssues.map((issue) => (
             <p key={`status-${issue.code}-${issue.message}`}>{issue.message}</p>
           ))}
         </section>
@@ -1603,8 +1624,8 @@ function RenderTab({
       {data.logs === undefined ? null : (
         <details aria-label="Render logs">
           <summary>Raw diagnostics</summary>
-          {data.logs.entries.map((entry) => (
-            <p key={`${entry.timestamp}-${entry.stage}-${entry.message}`}>{entry.message}</p>
+          {data.logs.entries.map((entry, index) => (
+            <p key={`${data.status?.attempt?.attemptId ?? "render-log"}-${index}`}>{entry.message}</p>
           ))}
         </details>
       )}
@@ -1706,6 +1727,15 @@ function ProductionPackageWorkflow({
   const warningMessages = readPackageWarningMessages(preview, readiness, manifest);
   const attributionIds = readPackageAttributionIds(manifest);
   const controlsDisabled = disabled || operation !== undefined;
+  const packagePresentation = presentPackageLifecycle({
+    preparedRequestAvailable: preparedRequest !== undefined,
+    ...(displayedTaskId === undefined ? {} : { taskId: displayedTaskId }),
+    ...(displayedTaskStatus === undefined ? {} : { taskStatus: displayedTaskStatus }),
+    packageReady: readiness?.status === "ready",
+    packageApproved: workflow?.packageApproval.state === "available"
+  });
+  const actionsById = new Map(packagePresentation.actions.map((action) => [action.id, action]));
+  const primaryAction = packagePresentation.actions.find((action) => action.primary);
 
   useEffect(() => {
     const aggregateStatus = readString(handoff, "status");
@@ -1728,6 +1758,8 @@ function ProductionPackageWorkflow({
       <h2>Render package</h2>
       <p>External authoring: use Codex with the video-render-package skill.</p>
       <p>The application does not run Codex or supervise the external authoring task.</p>
+      <p>Current package step: {packagePresentation.currentStep}</p>
+      {primaryAction === undefined ? null : <p>Primary next action: {primaryAction.label}</p>}
       {collection === undefined ? null : (
         <div>
           <label htmlFor="render-package-handoff">Render package handoff</label>
@@ -1769,49 +1801,47 @@ function ProductionPackageWorkflow({
       ))}
       <button
         type="button"
-        disabled={controlsDisabled || preparedRequest === undefined}
+        disabled={isPackageActionDisabled(actionsById, "request", controlsDisabled)}
         onClick={() => void createRequest()}
       >
-        Request render package
+        {actionsById.get("request")?.label}
       </button>
       <button
         type="button"
-        disabled={controlsDisabled || displayedTaskId === undefined}
+        disabled={isPackageActionDisabled(actionsById, "status", controlsDisabled)}
         onClick={() => void refreshTaskStatus()}
       >
-        Refresh package task status
+        {actionsById.get("status")?.label}
       </button>
       <button
         type="button"
-        disabled={controlsDisabled || displayedTaskId === undefined}
+        disabled={isPackageActionDisabled(actionsById, "instructions", controlsDisabled)}
         onClick={() => void loadInstructions("instructions")}
       >
-        Get external authoring instructions
+        {actionsById.get("instructions")?.label}
       </button>
       <button
         type="button"
-        disabled={controlsDisabled || displayedTaskId === undefined || preparedRequest === undefined}
+        disabled={isPackageActionDisabled(actionsById, "import", controlsDisabled)}
         onClick={() => void importPackage()}
       >
-        Import render package
-      </button>
-      <button
-        type="button"
-        disabled={controlsDisabled || displayedTaskId === undefined}
-        onClick={() => void loadInstructions("instructions")}
-      >
-        Rerun external authoring
+        {actionsById.get("import")?.label}
       </button>
       {packageId === undefined ? null : <p>{packageId}</p>}
       {warningMessages.map((message) => <p key={message}>{message}</p>)}
       {attributionIds.map((attributionId) => <p key={attributionId}>{attributionId}</p>)}
       <button
         type="button"
-        disabled={controlsDisabled || identity === undefined || readiness?.status !== "ready"}
+        disabled={isPackageActionDisabled(actionsById, "approve", controlsDisabled)}
         onClick={() => void approvePackage()}
       >
-        Approve current render package
+        {actionsById.get("approve")?.label}
       </button>
+      {packagePresentation.actions.flatMap((action) => action.enabled ? [] : [
+        <section key={`${action.id}-prerequisites`} aria-label={`${action.label} prerequisites`}>
+          {action.unmetPrerequisites.map((prerequisite) => <p key={prerequisite}>{prerequisite}</p>)}
+        </section>
+      ])}
     </section>
   );
 
@@ -1917,6 +1947,14 @@ function ProductionPackageWorkflow({
     // use the same completion path; component state remains mounted.
     onActionComplete();
   }
+}
+
+function isPackageActionDisabled(
+  actions: ReadonlyMap<PackagePresentationActionId, PackagePresentationAction>,
+  actionId: PackagePresentationActionId,
+  controlsDisabled: boolean
+): boolean {
+  return controlsDisabled || actions.get(actionId)?.enabled !== true;
 }
 
 function packageWorkflowIdentity(projectId: string, taskId: string | undefined): string {
@@ -2070,6 +2108,10 @@ function ProductionQualityWorkflow({
     attributionReviewed: false
   });
   const [warningDispositions, setWarningDispositions] = useState<Readonly<Record<string, string>>>({});
+  const [decisionReasons, setDecisionReasons] = useState<Readonly<Record<"rejected" | "request-changes", string>>>({
+    rejected: "",
+    "request-changes": ""
+  });
   const [decisionResult, setDecisionResult] = useState<Record<string, unknown> | undefined>();
   const [mutationPending, setMutationPending] = useState(false);
   const qualityIdentity = qualityWorkflowIdentity(projectId, readString(output, "outputHash"));
@@ -2159,7 +2201,16 @@ function ProductionQualityWorkflow({
     ...decisions,
     ...(decisionResult === undefined ? [] : [readRecord(decisionResult, "decision") ?? decisionResult])
   ]);
+  const exactReviewIdentityAvailable = outputHash !== undefined && reportId !== undefined && reportHash !== undefined;
   const exactEvidenceAvailable = outputHash !== undefined && reportId !== undefined && reportHash !== undefined && frames.length > 0;
+  const currentReviewEvidenceAvailable =
+    exactReviewIdentityAvailable &&
+    workflow.qualityReport.state === "available" &&
+    readString(classification, "status") === "current" &&
+    ["review-candidate", "publish-candidate"].includes(readString(classification, "candidateClassification") ?? "");
+  const acceptancePrerequisites = reviewPrerequisites("accepted");
+  const rejectionPrerequisites = reviewPrerequisites("rejected");
+  const requestChangesPrerequisites = reviewPrerequisites("request-changes");
 
   return (
     <section aria-label="Production quality workflow">
@@ -2260,9 +2311,32 @@ function ProductionQualityWorkflow({
           );
         })}
       </fieldset>
-      <button type="button" disabled={!canSubmitReview()} onClick={() => void submitDecision("accepted")}>Accept publish candidate</button>
-      <button type="button" disabled={!canSubmitReview()} onClick={() => void submitDecision("rejected")}>Reject publish candidate</button>
-      <button type="button" disabled={!canSubmitReview()} onClick={() => void submitDecision("request-changes")}>Request publish changes</button>
+      <label htmlFor="quality-rejection-reason">Rejection reason</label>
+      <textarea
+        id="quality-rejection-reason"
+        value={decisionReasons.rejected}
+        disabled={disabled || mutationPending || report === undefined}
+        onChange={(event) => {
+          const reason = event.currentTarget.value;
+          setDecisionReasons((current) => ({ ...current, rejected: reason }));
+        }}
+      />
+      <label htmlFor="quality-requested-changes">Requested changes</label>
+      <textarea
+        id="quality-requested-changes"
+        value={decisionReasons["request-changes"]}
+        disabled={disabled || mutationPending || report === undefined}
+        onChange={(event) => {
+          const reason = event.currentTarget.value;
+          setDecisionReasons((current) => ({ ...current, "request-changes": reason }));
+        }}
+      />
+      <ReviewPrerequisiteSummary title="Acceptance prerequisites" prerequisites={acceptancePrerequisites} />
+      <ReviewPrerequisiteSummary title="Rejection prerequisites" prerequisites={rejectionPrerequisites} />
+      <ReviewPrerequisiteSummary title="Request changes prerequisites" prerequisites={requestChangesPrerequisites} />
+      <button type="button" disabled={!canSubmitReview("accepted")} onClick={() => void submitDecision("accepted")}>Accept publish candidate</button>
+      <button type="button" disabled={!canSubmitReview("rejected")} onClick={() => void submitDecision("rejected")}>Reject publish candidate</button>
+      <button type="button" disabled={!canSubmitReview("request-changes")} onClick={() => void submitDecision("request-changes")}>Request publish changes</button>
       {displayedDecisions.length === 0 ? null : (
         <section aria-label="Publish review history">
           <h3>Publish review history</h3>
@@ -2387,7 +2461,7 @@ function ProductionQualityWorkflow({
       } : {
         ...identity,
         decision,
-        reason: "Reviewed in the local shell."
+        reason: decisionReasons[decision].trim()
       });
       setDecisionResult(isRecord(result) ? result : undefined);
       setMutationPending(false);
@@ -2398,14 +2472,42 @@ function ProductionQualityWorkflow({
     }
   }
 
-  function canSubmitReview(): boolean {
-    return !disabled && !mutationPending && baselineId !== undefined &&
-      Object.values(checklist).every(Boolean) &&
-      warningFindings.every((finding) => {
+  function canSubmitReview(decision: QualityDecisionKind): boolean {
+    return !disabled && !mutationPending && reviewPrerequisites(decision).length === 0;
+  }
+
+  function reviewPrerequisites(decision: QualityDecisionKind): readonly string[] {
+    const prerequisites: string[] = [];
+    if (!currentReviewEvidenceAvailable) prerequisites.push("Load a current passing quality report.");
+    if (decision === "accepted") {
+      if (baselineId === undefined) prerequisites.push("Accept the current representative frame baseline.");
+      if (!Object.values(checklist).every(Boolean)) prerequisites.push("Complete every positive publish checklist item.");
+      if (!warningFindings.every((finding) => {
         const findingId = readString(finding, "findingId");
         return findingId !== undefined && (warningDispositions[findingId]?.trim().length ?? 0) > 0;
-      });
+      })) prerequisites.push("Disposition every quality warning.");
+    } else if (decisionReasons[decision].trim().length === 0) {
+      prerequisites.push(decision === "rejected" ? "Enter a rejection reason." : "Describe the requested changes.");
+    }
+    return prerequisites;
   }
+}
+
+function ReviewPrerequisiteSummary({
+  title,
+  prerequisites
+}: {
+  readonly title: string;
+  readonly prerequisites: readonly string[];
+}): ReactElement {
+  return (
+    <section aria-label={title}>
+      <h3>{title}</h3>
+      {prerequisites.length === 0
+        ? <p>All prerequisites are met.</p>
+        : prerequisites.map((prerequisite) => <p key={prerequisite}>{prerequisite}</p>)}
+    </section>
+  );
 }
 
 type AssessmentReconciliationResult =
@@ -2589,6 +2691,9 @@ interface RenderStageDataView {
     readonly status: string;
     readonly attempt?: { readonly attemptId: string };
     readonly stage?: string;
+    readonly lastStage?: string;
+    readonly completedAt?: string;
+    readonly outputRef?: string;
     readonly recoveryMessage?: string;
     readonly blockingIssues: readonly ValidationIssueView[];
   };
@@ -2646,6 +2751,7 @@ function readRenderStageData(value: unknown): RenderStageDataView {
   const attemptActive = ["queued", "preparing", "rendering", "inspecting", "promoting"].includes(attemptStatus ?? "");
   const resourceMessages = [attemptResource, logsResource, outputsResource]
     .flatMap((resource) => resource?.state === "unavailable" && resource.message !== undefined ? [resource.message] : []);
+  const outputs = outputsData !== undefined && Array.isArray(outputsData.outputs) ? outputsData.outputs.filter(isOutputSummaryView) : [];
 
   return {
     preflight,
@@ -2659,6 +2765,13 @@ function readRenderStageData(value: unknown): RenderStageDataView {
             ...(attempt !== undefined && typeof (attempt.stage ?? attempt.lastStage) === "string"
               ? { stage: (attempt.stage ?? attempt.lastStage) as string }
               : {}),
+            ...(attempt !== undefined && typeof attempt.lastStage === "string"
+              ? { lastStage: attempt.lastStage }
+              : {}),
+            ...(attempt !== undefined && typeof attempt.completedAt === "string"
+              ? { completedAt: attempt.completedAt }
+              : {}),
+            ...(outputs[0] === undefined ? {} : { outputRef: outputs[0].artifactRef }),
             ...(attempt !== undefined && isRecord(attempt.recovery) && typeof attempt.recovery.message === "string"
               ? { recoveryMessage: attempt.recovery.message }
               : {}),
@@ -2673,7 +2786,7 @@ function readRenderStageData(value: unknown): RenderStageDataView {
           }
         }
       : {}),
-    outputs: outputsData !== undefined && Array.isArray(outputsData.outputs) ? outputsData.outputs.filter(isOutputSummaryView) : [],
+    outputs,
     resourceMessages,
     attemptActive
   };
