@@ -1,5 +1,10 @@
 # Render and Outputs Workflow Issues - 2026-07-21
 
+Resolution: Solved by the archived `improve-render-outputs-workflow` change on
+2026-07-22. Its component, service, route, and Playwright verification covers
+all eight issues recorded below. The original descriptions and proposals are
+retained as investigation history.
+
 This handoff captures issues found while exercising the local frontend at `http://localhost:5173` with Playwright MCP. The inspected project was `Path of Exile 2 - Return of the Ancients content` (`6c366483-1251-446e-be40-80c7788c9978`), with particular attention to the Render and Outputs tabs.
 
 Investigation side effects:
@@ -12,7 +17,7 @@ Investigation side effects:
 
 ## Issue 1: Render-Package Instructions Remain Stale After Handoff Selection Changes
 
-Status: Unsolved
+Status: Solved
 
 Description:
 After loading external-authoring instructions for `local-shell-3 — recovery-required`, selecting `local-shell-2 — imported` changed the URL and selected task but left the `local-shell-3` recovery instruction visible. The text continued to say `Run codex for render-package task local-shell-3` while the selector and adjacent task status showed `local-shell-2` and `imported`.
@@ -34,7 +39,7 @@ Reset task-scoped local state whenever `displayedTaskId` changes. Clear `instruc
 
 ## Issue 2: Completed Quality Assessment Is Not Reflected Until Manual Refresh
 
-Status: Unsolved
+Status: Solved
 
 Description:
 Clicking `Assess technical render` successfully posted a new assessment and created `quality-report-local-shell-12`, but the Render page continued to display `Stale assessment` and the prior `quality-assessment-local-shell-7` evidence. A separate manual click on `Refresh Render` was required before the classification changed to `Technical render` and the new current report became visible.
@@ -56,7 +61,7 @@ Make assessment completion return or await the authoritative updated workflow/re
 
 ## Issue 3: Successful Render Displays `promoting` as if It Were the Current Stage
 
-Status: Unsolved
+Status: Solved
 
 Description:
 The Render status region displayed three bare values: `succeeded`, `local-shell-9`, and `promoting`. The render had already completed successfully at `2026-07-21T07:03:04.889Z`, and its MP4 was available, so `promoting` was the last internal processing stage rather than a current in-progress state.
@@ -78,7 +83,7 @@ Derive a user-facing status model instead of rendering raw backend fields. For a
 
 ## Issue 4: Publish Decisions Have Hidden and Over-Restrictive Prerequisites
 
-Status: Unsolved
+Status: Solved
 
 Description:
 Checking all five `Human publish checklist` boxes did not enable `Accept publish candidate`, `Reject publish candidate`, or `Request publish changes`. The hidden remaining prerequisite was accepting the representative-frame baseline. `canSubmitReview` also requires every checklist value and every warning disposition for all three decision types.
@@ -100,7 +105,7 @@ Define decision-specific eligibility. Acceptance can require a current report, a
 
 ## Issue 5: Outputs Does Not Provide Access to the Rendered Video
 
-Status: Unsolved
+Status: Solved
 
 Description:
 The Outputs tab lists the successful technical render only as plain paragraph text: artifact path, timestamp, source storyboard version, and caption artifact path. There is no video player, open action, download link, reveal-in-folder action, or copy-path control. The value `4` is displayed without identifying it as a storyboard version.
@@ -122,7 +127,7 @@ Give Outputs a distinct deliverable-oriented design. Add a backend endpoint that
 
 ## Issue 6: Representative Frames Are Fetched Repeatedly During Refresh and Rerender
 
-Status: Unsolved
+Status: Solved
 
 Description:
 The same 12 representative-frame endpoints were requested repeatedly in multiple batches while loading, refreshing, switching handoffs, and moving between Render and Outputs. The initial Render refresh took roughly 20 seconds during the investigation.
@@ -143,7 +148,7 @@ Key frame loading by assessment ID and frame content identity. Track requested/i
 
 ## Issue 7: Duplicate Render-Log Keys Produce React Errors
 
-Status: Unsolved
+Status: Solved
 
 Description:
 The browser console repeatedly reported React's duplicate-key error for render log rows:
@@ -170,7 +175,7 @@ Expose a stable unique log-entry ID from the backend if logs have durable identi
 
 ## Issue 8: Render and Outputs Expose Ambiguous, Redundant, and Poorly Gated Controls
 
-Status: Unsolved
+Status: Solved
 
 Description:
 The Render tab combines external package authoring, technical rendering, quality assessment, and publish review without a visible step sequence. `Get external authoring instructions` and `Rerun external authoring` invoke the same `loadInstructions("instructions")` operation. The application correctly says that it does not run or supervise Codex, but the `Rerun` label suggests an execution that does not occur.
