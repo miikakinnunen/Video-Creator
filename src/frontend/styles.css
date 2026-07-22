@@ -17,7 +17,8 @@ body {
 
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
 }
 
@@ -37,7 +38,10 @@ button:disabled {
 
 button:focus-visible,
 input:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+select:focus-visible,
+a:focus-visible,
+summary:focus-visible {
   outline: 3px solid #2f7f75;
   outline-offset: 2px;
 }
@@ -119,6 +123,99 @@ article {
   color: #4f5d59;
 }
 
+.workflow-panel,
+.outputs-workflow,
+.selected-deliverable {
+  display: grid;
+  gap: 1rem;
+}
+
+.workflow-step-summary,
+.workflow-next-action {
+  margin: 0;
+  border-left: 4px solid #2f7f75;
+  padding: 0.7rem 0.9rem;
+  background: #eaf5f3;
+}
+
+.workflow-next-action {
+  font-weight: 700;
+}
+
+.prerequisite-summary {
+  border: 1px solid #e0cdb8;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  background: #fffaf4;
+}
+
+.prerequisite-summary > :first-child,
+.prerequisite-summary > :last-child,
+.output-metadata > :first-child,
+.output-metadata > :last-child {
+  margin-block: 0;
+}
+
+.output-card[aria-label] {
+  align-content: start;
+}
+
+.output-card button[aria-pressed="true"] {
+  border-color: #2f7f75;
+  background: #dcefed;
+}
+
+.output-metadata {
+  display: grid;
+  gap: 0.4rem;
+  overflow-wrap: anywhere;
+}
+
+.output-metadata p {
+  margin-block: 0;
+}
+
+.selected-deliverable {
+  min-width: 0;
+  border-top: 2px solid #2f7f75;
+  padding-top: 1rem;
+}
+
+.selected-deliverable video {
+  display: block;
+  width: 100%;
+  max-height: min(70vh, 44rem);
+  border-radius: 8px;
+  background: #0c1110;
+}
+
+.selected-deliverable a {
+  width: fit-content;
+  color: #17665e;
+  font-weight: 700;
+}
+
+details {
+  max-width: 100%;
+  border: 1px solid #d1d8d5;
+  border-radius: 8px;
+  padding: 0.75rem;
+  overflow: auto;
+  background: #ffffff;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 @media (min-width: 760px) {
   main {
     padding-top: 1.5rem;
@@ -130,6 +227,18 @@ article {
   }
 
   form label {
+    grid-column: 1 / -1;
+  }
+
+  .outputs-workflow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .outputs-workflow > h2,
+  .outputs-workflow > [aria-label="Render attempt history"],
+  .outputs-workflow > .selected-deliverable,
+  .outputs-workflow > p {
     grid-column: 1 / -1;
   }
 }

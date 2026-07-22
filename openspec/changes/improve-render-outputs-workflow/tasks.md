@@ -34,7 +34,7 @@ Why not an even split:
 
 #### ICL-1: Wire safe discovered-output delivery end to end
 
-Status: In progress
+Status: Closed
 Project row: PIL-21
 Source: Proposal/design output-delivery boundary and dependency-surface audit
 Needed by: —
@@ -47,10 +47,14 @@ Verification:
 - Task 2.3 runtime evidence: public RED failed 1 file / 14 tests before route/startup registration; GREEN passed 7 files / 44 tests, `npm run build`, and `git diff --check`. Default local startup constructs delivery and reaches the registered Fastify route; MP4 full/range/HEAD/download, VTT media/download, safe typed failures, and malformed/unsatisfiable range behavior are verified. Task 2.4 still owns typed client URLs and Tasks 5.3/6.2 own UI/browser reachability, so ICL-1 remains In progress.
 - Task 2.4 boundary evidence: the client/Fastify contract smoke passed 1 file / 3 tests, and the Phase 2 focused gate passed 8 files / 47 tests with `npm run build` and `git diff --check`. Typed media, caption, and download URL builders accept only exact identities/selectors and reach the registered route with the exact decoded identity. Tasks 5.3/6.2 still own Outputs/browser consumption, so ICL-1 remains In progress.
 - Phase 2 gate: `npm test` passed 235 files / 805 tests with 2 opt-in real-environment smokes skipped; `npm run build` and `git diff --check` passed. Public/startup/route/client, dependency-surface, and external-configuration audits were clean. No env var, credential, binary, port, provider, feature flag, hosted service, declared blocker, or design divergence was introduced. ICL-1 remains In progress only for Tasks 5.3/6.2 Outputs UI/browser consumption.
+- Task 5.1 runtime evidence: public RED failed because Outputs exposed only raw path/time/version values. GREEN passed 1 file / 1 component test with `npm run build` and `git diff --check`. Outputs now labels technical, review, publish, and stale-assessment history plus attempt, storyboard, render time, duration, size, path, captions, report, decision, and stale-reason metadata. Tasks 5.3/6.2 still own media-control and browser reachability, so ICL-1 remains In progress.
+- Task 5.2 runtime evidence: public RED showed Outputs still mounted the Render quality mutation workflow and had no selected-deliverable view. GREEN passed 1 file / 2 component tests with `npm run build` and `git diff --check`. Outputs now keeps read-only history, selects the current-first output by default, and lets operators choose a historical deliverable for retrieval; assessment and review mutations remain on Render. ICL-1 remains In progress for Tasks 5.3/6.2.
+- Task 5.3 runtime evidence: public RED found no selected video, caption track, download, or copy-path feedback. GREEN passed the 3-file / 21-test Outputs/client/route gate with `npm run build` and `git diff --check`. The selected exact project/attempt/output identity now feeds the typed MP4, VTT, and download builders; incomplete historical identities degrade visibly, and clipboard success/failure is scoped to the selected artifact. Task 6.2 still owns real-browser metadata/caption/download proof, so ICL-1 remains In progress.
+- Task 6.2 closure evidence: `npm run test:e2e` passed 2 Google Chrome scenarios. The browser loaded MP4 metadata, fetched VTT captions, and received a non-empty `video/mp4` attachment response through the selected identity URLs. Combined with the default-startup, Fastify containment/range, typed-client, and mounted-component gates, ICL-1 is implemented, reachable, verified, configuration-safe, dependency-complete, and Closed; PIL-21 is archived Closed.
 
 #### ICL-2: Align decision eligibility across quality and shell boundaries
 
-Status: In progress
+Status: Closed
 Project row: PIL-22
 Source: Modified `publish-candidate-quality` and `local-frontend-backend-shell` requirements
 Needed by: —
@@ -62,10 +66,11 @@ Verification:
 - Phase 1 boundary evidence: the 5-file / 26-test focused decision/service/contract/route gate passed; the full gate passed 232 files / 777 tests with 2 opt-in environment smokes skipped; `npm run build` and `git diff --check` passed. Render prerequisite controls and browser review-outcome proof remain owned by Tasks 4.4 and 6.2.
 - Task 4.4 runtime evidence: public RED showed all review outcomes shared acceptance-only gating and exposed no decision-specific reason/prerequisite controls. GREEN passed the 10-file / 63-test service/contract/route/package/quality/identity frontend gate with `npm run build` and `git diff --check`. Render now requires current exact report/output evidence for every decision, lists acceptance-only baseline/checklist/warning requirements only for acceptance, requires a non-blank outcome-specific reason for rejection or request-changes, and submits the existing discriminated typed payload. Task 6.2 still owns browser proof for all outcomes, so ICL-2 remains In progress.
 - Phase 3 gate: `npm test` passed 237 files / 833 tests with 2 opt-in real-environment smokes skipped; `npm run build` and `git diff --check` passed. Public-surface, runtime-reachability, dependency, and external-configuration audits found no divergence or newly unowned obligation. Task 6.2 still owns browser proof, so ICL-2 remains In progress.
+- Task 6.2 closure evidence: `npm run test:e2e` passed 2 Google Chrome scenarios and submitted rejected, request-changes, and accepted outcomes through the mounted typed client after exact current evidence appeared. Combined with the service/route/frontend decision-matrix gates, ICL-2 is implemented, reachable, verified, configuration-safe, dependency-complete, and Closed; PIL-22 is archived Closed.
 
 #### ICL-3: Reconcile assessment mutations with authoritative workflow state
 
-Status: In progress
+Status: Closed
 Project row: PIL-22
 Source: Issue 2 and design decision 2
 Needed by: —
@@ -75,6 +80,7 @@ Verification:
 - Immediate/delayed assessment frontend integration tests and Playwright no-manual-refresh scenario.
 - Tasks 3.3–3.4 runtime evidence: public RED proved the shell performed no exact assessment reads, cleared pending before authoritative refresh, and exposed no bounded recovery. GREEN passed 8 files / 54 tests with `npm run build` and `git diff --check`. Shared completion is awaitable; assessment actions poll the exact assessment identity, apply immediate or delayed authoritative reports before clearing pending, preserve prior readable evidence, and end exhausted polling with typed `assessment-publication-delayed` recovery. Task 6.2 still owns browser no-manual-refresh proof, so ICL-3 remains In progress.
 - Phase 3 gate: the full 237-file / 833-test gate, build, and diff check passed with 2 opt-in real-environment smokes skipped. The mounted reconciliation path remains runtime-reachable and no new configuration or dependency capability was introduced. Task 6.2 still owns browser no-manual-refresh proof, so ICL-3 remains In progress.
+- Task 6.2 closure evidence: `npm run test:e2e` passed 2 Google Chrome scenarios; the browser observed the exact assessment, required two authoritative workflow reads to expose delayed publication, displayed the new Review candidate without manual refresh, and cleared pending only afterward. Combined with immediate/delayed component coverage, ICL-3 is implemented, reachable, verified, configuration-safe, dependency-complete, and Closed; PIL-22 is archived Closed.
 
 #### ICL-4: Preserve selected-task and report identity across React state
 
@@ -90,6 +96,8 @@ Verification:
 - Task 3.5 closure evidence: public RED proved representative frames were refetched after an unrelated rerender and exposed no failed-frame retry. GREEN passed the 3-file / 18-test package-and-quality component gate with `npm run build` and `git diff --check`. The runtime-reachable Render surface now owns one assessment-scoped frame session, deduplicates in-flight reads, batches staggered results, aborts and ignores replaced reports, retries only failed current frames, and revokes created object URLs on replacement and unmount. No external configuration or newly exposed dependency capability was introduced; the browser-native `AbortController`, `Blob`, and object-URL capabilities have a data-URL fallback where object URLs are unavailable. The required package and frame identity closure is fully observed, so ICL-4 is Closed.
 
 External dependency and configuration audit: no new environment variable, credential, local binary, port, provider, feature flag, storage service, or webhook is introduced. Media playback/range delivery uses browser and Node capabilities already required by the local shell; existing FFmpeg/FFprobe documentation and checks remain unchanged.
+
+Final integration audit: `npm test` passed 238 files / 837 tests with 2 opt-in real-environment files / 2 tests skipped; `npm run test:e2e` passed 2 Google Chrome scenarios; `npm run build:shell` completed TypeScript and the production Vite build; and `git diff --check` passed. The documented Playwright dependency uses installed Chrome, port 4173, `/tmp` results, and committed media fixtures; it introduces no runtime credential, provider, hosted service, or FFmpeg requirement. The whole-change blocker, dependency, configuration, startup, route/client, UI, exact-identity, and public-surface sweeps found no unowned obligation or design divergence. All four ICL records are Closed.
 
 Dependency-surface audit: this corrective issue file declares no formal `blocked-by` changes. Relevant archived PIL-17 through PIL-20 closures remain valid; this change consumes their existing handoff selection, render discovery, quality evidence, and representative workflow surfaces rather than leaving a newly exposed dependency capability unowned.
 
@@ -263,13 +271,13 @@ Dependency-surface audit: this corrective issue file declares no formal `blocked
 
 ## 5. Deliverable-Oriented Outputs
 
-- [ ] 5.1 Add Outputs component tests for honest classification/history and labeled attempt, storyboard version, render time, duration, size, path, caption, and quality/publish metadata.
-- [ ] 5.2 Remove the duplicate quality mutation workflow from Outputs and add selected-output history/retrieval presentation while retaining assessment and review actions on Render.
-- [ ] 5.3 Add the HTML video player and VTT tracks using identity routes, plus Download and Copy path controls with accessible labels and visible action feedback.
-- [ ] 5.4 Update frontend styles and responsive/accessibility behavior for workflow steps, prerequisite summaries, metadata, player, and diagnostic disclosure.
+- [x] 5.1 Add Outputs component tests for honest classification/history and labeled attempt, storyboard version, render time, duration, size, path, caption, and quality/publish metadata.
+- [x] 5.2 Remove the duplicate quality mutation workflow from Outputs and add selected-output history/retrieval presentation while retaining assessment and review actions on Render.
+- [x] 5.3 Add the HTML video player and VTT tracks using identity routes, plus Download and Copy path controls with accessible labels and visible action feedback.
+- [x] 5.4 Update frontend styles and responsive/accessibility behavior for workflow steps, prerequisite summaries, metadata, player, and diagnostic disclosure.
 
 ## 6. Integrated Verification
 
-- [ ] 6.1 Run focused quality, backend route, renderer-output, production-workflow, and frontend test suites and fix regressions without weakening exact-identity or partial-availability behavior.
-- [ ] 6.2 Add Playwright coverage that switches handoffs, completes an assessment without manual refresh, verifies terminal render status, exercises each review outcome, loads MP4 metadata/captions, and validates a download response.
-- [ ] 6.3 Run the full automated test/typecheck/build gates and document any local-browser or media-tool prerequisites needed to repeat the browser verification.
+- [x] 6.1 Run focused quality, backend route, renderer-output, production-workflow, and frontend test suites and fix regressions without weakening exact-identity or partial-availability behavior.
+- [x] 6.2 Add Playwright coverage that switches handoffs, completes an assessment without manual refresh, verifies terminal render status, exercises each review outcome, loads MP4 metadata/captions, and validates a download response.
+- [x] 6.3 Run the full automated test/typecheck/build gates and document any local-browser or media-tool prerequisites needed to repeat the browser verification.

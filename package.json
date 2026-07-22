@@ -13,6 +13,7 @@
     "dev:frontend": "vite --config vite.config.ts",
     "build:shell": "npm run build && vite build --config vite.config.ts",
     "test:shell": "vitest run tests/08_local-frontend-backend-shell",
+    "test:e2e": "playwright test",
     "test:render-smoke": "VIDEO_CREATOR_REAL_RENDER_SMOKE=1 vitest run tests/17_complete-local-render-runtime/real-local-render-smoke.test.ts",
     "test:sample:production": "VIDEO_CREATOR_REPRESENTATIVE_SAMPLE_REAL_GATE=1 vitest run tests/18_surface-production-workflow-and-quality/representative-sample-real-local.test.ts",
     "sample:production": "tsx scripts/run-representative-sample.ts",
@@ -22,6 +23,7 @@
     "check": "npm run build && npm test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.61.1",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.1",
     "@types/node": "^22.15.29",

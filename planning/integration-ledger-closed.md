@@ -351,3 +351,38 @@ Verification:
 - Phase 4 passed 4 focused app-state/navigation/package-workflow/shell files / 37 tests, then 229 files / 763 tests with 2 opt-in real-environment smokes skipped, plus `npm run build` and `git diff --check`, proving project-scoped URL restoration, explicit/recommended selection, project switching, and exact Render/Outputs reads without implicit request creation.
 - Phase 5 focused handoff/production coverage passed 54 files / 173 tests with one opt-in real-local smoke skipped. The restart HTTP and mounted-App smokes prove durable discovery, explicit reopening of an earlier task beside a newer failed task, persistent structured mutation recovery, successful same-task retry, prior evidence preservation, and no replacement-request side effect.
 - Final gate: `npm test` passed 231 files / 767 tests with 2 opt-in real-environment smokes skipped; `npm run build` and `git diff --check` passed. Whole-change startup, route/client, command/export, URL/UI, dependency, configuration, and public-surface audits were clean.
+
+## PIL-21: Discovered render outputs must be safely reachable through the local backend and Outputs UI
+
+Status: Closed
+Introduced by: `improve-render-outputs-workflow` proposal integration audit
+Needed by: `improve-render-outputs-workflow`
+Required closure:
+- Construct and inject an output-delivery adapter that resolves server-discovered output/caption identities, canonicalizes them beneath the selected project, and rejects unknown, stale, unsupported, traversal, symlink-escape, and cross-project access.
+- Register typed `GET`/`HEAD` media and download routes with MP4 range handling, safe MIME/disposition metadata, and no absolute-path disclosure.
+- Wire identity URLs through the frontend client into the Outputs player, caption tracks, download control, and copy-project-relative-path feedback.
+Verification:
+- Focused containment/range route tests, frontend Outputs tests, browser MP4 metadata/caption/download smoke, build/typecheck, and final integration audit.
+- `improve-render-outputs-workflow` Tasks 2.1–2.2 boundary evidence: public RED failed 1 file / 9 tests because the root-public delivery factory was absent; GREEN and the focused renderer-discovery gate passed 4 files / 25 tests with `npm run build` and `git diff --check` clean. The exported service resolves exact discovered attempt/output identities, validates MP4/VTT/SRT as contained canonical regular files, hides absolute paths behind a stream closure, and rejects missing, unsupported, traversal, symlink-escape, stale, and cross-project access.
+- `improve-render-outputs-workflow` Task 2.3 runtime evidence: public RED failed 1 file / 14 tests with absent routes/startup delivery; GREEN passed the 7-file / 44-test output, renderer, route, and startup gate with `npm run build` and `git diff --check`. Default local startup constructs the delivery adapter and reaches registered typed `GET`/`HEAD` media/download routes with full/range behavior and safe typed failures.
+- `improve-render-outputs-workflow` Task 2.4 passed the client/Fastify contract smoke at 1 file / 3 tests and the Phase 2 focused gate at 8 files / 47 tests with build/diff clean, proving exact identity URL construction reaches the registered route.
+- `improve-render-outputs-workflow` Phase 2 gate passed 235 files / 805 tests with 2 opt-in real-environment smokes skipped, `npm run build`, and `git diff --check`.
+- `improve-render-outputs-workflow` Task 5.3 passed 3 files / 21 tests with build/diff clean, proving the mounted Outputs surface consumes typed MP4/VTT/download URLs and artifact-scoped copy feedback.
+- Closure evidence: `npm run test:e2e` passed 2 Google Chrome scenarios. The real browser loaded MP4 metadata from the selected identity URL, fetched VTT captions, and received a non-empty `video/mp4` attachment response. Combined with default-startup and Fastify containment/range evidence, every required route/UI path is implemented, reachable, verified, configuration-safe, and dependency-complete.
+
+## PIL-22: Decision-specific quality review and authoritative assessment refresh must align across service and shell
+
+Status: Closed
+Introduced by: `improve-render-outputs-workflow` proposal integration audit
+Needed by: `improve-render-outputs-workflow`
+Required closure:
+- Keep accepted, rejected, and request-changes prerequisite contracts aligned across the quality service, production facade, routes, DTO/client validation, and Render controls while preserving exact-identity concurrency checks.
+- Make assessment completion await authoritative exact-assessment/report reconciliation through immediate and delayed publication without hiding prior readable evidence or leaving stale evidence marked current.
+- Preserve startup reachability, partial availability, immutable decision history, and honest candidate classification through focused and browser-level workflows.
+Verification:
+- Quality decision matrix tests, production workflow route/client tests, immediate/delayed assessment frontend tests, Playwright review-outcome smoke, build/typecheck, and final integration audit.
+- Phase 1 passed the 5-file / 26-test decision/service/contract/route gate and the 232-file / 777-test full gate with build/diff clean.
+- Tasks 3.3–3.4 passed 8 files / 54 tests with build/diff clean, proving exact-assessment bounded reconciliation, prior-evidence preservation, and typed delayed-publication recovery.
+- Task 4.4 passed the 10-file / 63-test service/contract/route/package/quality/identity frontend gate with build/diff clean, proving decision-specific prerequisites and typed submissions.
+- Phase 3 passed 237 files / 833 tests with 2 opt-in real-environment smokes skipped, `npm run build`, and `git diff --check`.
+- Closure evidence: `npm run test:e2e` passed 2 Google Chrome scenarios. The mounted browser switched exact handoffs, applied a delayed authoritative report before pending cleared without manual refresh, preserved terminal render presentation, and submitted rejected, request-changes, and accepted outcomes through the typed client. Combined with the service/route/startup and partial-availability evidence, every required runtime path is implemented, reachable, verified, configuration-safe, and dependency-complete.

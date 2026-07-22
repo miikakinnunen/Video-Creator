@@ -57,6 +57,25 @@ Missing binaries, filters, browser support, or disk capacity are reported as
 typed blocked state with setup or retry guidance. The runtime does not silently
 substitute a global HyperFrames installation or a hosted analyzer.
 
+## Browser workflow verification
+
+Install repository dependencies with `npm install`, make Google Chrome
+available on `PATH`, and run:
+
+```bash
+npm run test:e2e
+```
+
+The Playwright configuration uses the installed Chrome channel; it does not
+download a separate browser. The deterministic smoke serves the frontend on
+`127.0.0.1:4173`, keeps test artifacts under `/tmp`, uses the committed MP4 and
+VTT fixtures, and verifies handoff switching, assessment reconciliation,
+terminal render presentation, all three review outcomes, media metadata,
+captions, and download response metadata. FFmpeg and FFprobe are not required
+for this browser-only smoke because it consumes existing media. Run the focused
+Fastify output-delivery tests or the full suite alongside it to verify the
+contained filesystem and byte-range boundary.
+
 ## Version 1 automated thresholds
 
 Every report records the effective `publish-candidate-quality-policy.v1`:

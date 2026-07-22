@@ -1754,12 +1754,12 @@ function ProductionPackageWorkflow({
   }
 
   return (
-    <section aria-label="Render package workflow">
+    <section aria-label="Render package workflow" className="workflow-panel">
       <h2>Render package</h2>
       <p>External authoring: use Codex with the video-render-package skill.</p>
       <p>The application does not run Codex or supervise the external authoring task.</p>
-      <p>Current package step: {packagePresentation.currentStep}</p>
-      {primaryAction === undefined ? null : <p>Primary next action: {primaryAction.label}</p>}
+      <p className="workflow-step-summary">Current package step: {packagePresentation.currentStep}</p>
+      {primaryAction === undefined ? null : <p className="workflow-next-action">Primary next action: {primaryAction.label}</p>}
       {collection === undefined ? null : (
         <div>
           <label htmlFor="render-package-handoff">Render package handoff</label>
@@ -1838,7 +1838,7 @@ function ProductionPackageWorkflow({
         {actionsById.get("approve")?.label}
       </button>
       {packagePresentation.actions.flatMap((action) => action.enabled ? [] : [
-        <section key={`${action.id}-prerequisites`} aria-label={`${action.label} prerequisites`}>
+        <section key={`${action.id}-prerequisites`} aria-label={`${action.label} prerequisites`} className="prerequisite-summary">
           {action.unmetPrerequisites.map((prerequisite) => <p key={prerequisite}>{prerequisite}</p>)}
         </section>
       ])}
@@ -2501,7 +2501,7 @@ function ReviewPrerequisiteSummary({
   readonly prerequisites: readonly string[];
 }): ReactElement {
   return (
-    <section aria-label={title}>
+    <section aria-label={title} className="prerequisite-summary">
       <h3>{title}</h3>
       {prerequisites.length === 0
         ? <p>All prerequisites are met.</p>
@@ -2816,67 +2816,122 @@ function isRenderLogView(value: unknown): value is { readonly timestamp: string;
 function OutputsTab({
   apiClient,
   projectId,
-  stageData,
-  actionDisabled,
-  onActionStart,
-  onActionComplete,
-  onActionError,
-  assessmentPollIntervalMs,
-  assessmentPollAttempts
+  stageData
 }: StageContentProps): ReactElement {
   const discovery = readOutputsStageData(stageData);
+  const [selectedArtifactId, setSelectedArtifactId] = useState<string | undefined>();
+  const [copyFeedback, setCopyFeedback] = useState<{ readonly artifactId: string; readonly message: string } | undefined>();
+  const selectedOutput = discovery.outputs.find((output) => output.artifactId === selectedArtifactId) ?? discovery.outputs[0];
+  const selectedIdentity = selectedOutput?.attemptId === undefined || selectedOutput.outputHash === undefined
+    ? undefined
+    : { projectId, attemptId: selectedOutput.attemptId, outputHash: selectedOutput.outputHash };
+  const selectedVtt = selectedOutput?.subtitleArtifactRefs.find((artifactRef) => artifactRef.toLowerCase().endsWith(".vtt"));
   if (discovery.status === "unavailable") {
     return (
       <section aria-label="Render outputs">
-        <ProductionQualityWorkflow
-          apiClient={apiClient}
-          projectId={projectId}
-          stageData={stageData}
-          disabled={actionDisabled}
-          onActionStart={onActionStart}
-          onActionComplete={onActionComplete}
-          onActionError={onActionError}
-          assessmentPollIntervalMs={assessmentPollIntervalMs}
-          assessmentPollAttempts={assessmentPollAttempts}
-        />
         <p>{discovery.message}</p>
       </section>
     );
   }
 
   return (
-    <section aria-label="Render outputs">
-      <ProductionQualityWorkflow
-        apiClient={apiClient}
-        projectId={projectId}
-        stageData={stageData}
-        disabled={actionDisabled}
-        onActionStart={onActionStart}
-        onActionComplete={onActionComplete}
-        onActionError={onActionError}
-        assessmentPollIntervalMs={assessmentPollIntervalMs}
-        assessmentPollAttempts={assessmentPollAttempts}
-      />
+    <section aria-label="Render outputs" className="outputs-workflow">
       <p>{discovery.status}</p>
       {discovery.outputs.length === 0 ? null : <h2>Successful technical renders</h2>}
       {discovery.outputs.map((output) => (
-        <article key={output.artifactId} aria-label={`${output.artifactId} output`}>
-          <p>{output.artifactRef}</p>
-          <p>{output.renderedAt}</p>
-          <p>{String(output.sourceStoryboardVersion)}</p>
-          {output.subtitleArtifactRefs.map((subtitleRef) => (
-            <p key={subtitleRef}>{subtitleRef}</p>
-          ))}
+        <article key={output.artifactId} aria-label={`${output.artifactId} output`} className="output-card">
+          <button
+            type="button"
+            aria-label={`Select ${output.artifactId}`}
+            aria-pressed={selectedOutput?.artifactId === output.artifactId}
+            onClick={() => setSelectedArtifactId(output.artifactId)}
+          >
+            View output
+          </button>
+          <div role="group" aria-label="Output metadata" className="output-metadata">
+            <p>Classification: {formatOutputClassification(output)}</p>
+            {output.attemptId === undefined ? null : <p>Attempt: {output.attemptId}</p>}
+            <p>Storyboard version: {output.sourceStoryboardVersion}</p>
+            <p>Rendered at: {output.renderedAt}</p>
+            {output.inspection?.measuredDurationSeconds === undefined ? null : (
+              <p>Duration: {formatDuration(output.inspection.measuredDurationSeconds)}</p>
+            )}
+            {output.sizeBytes === undefined ? null : <p>Size: {formatFileSize(output.sizeBytes)}</p>}
+            <p>Path: <span>{output.artifactRef}</span></p>
+            {output.subtitleArtifactRefs.map((subtitleRef) => (
+              <p key={subtitleRef}>Caption: <span>{subtitleRef}</span></p>
+            ))}
+            {output.qualityAssessment?.reportId === undefined ? null : (
+              <p>Quality report: {output.qualityAssessment.reportId}</p>
+            )}
+            {output.qualityAssessment?.decisionId === undefined ? null : (
+              <p>Publish decision: {output.qualityAssessment.decisionId}</p>
+            )}
+            {output.qualityAssessment?.staleReasons?.map((reason) => (
+              <p key={reason}>Stale reason: {reason}</p>
+            ))}
+          </div>
         </article>
       ))}
       {discovery.latestAttempt === undefined ? null : (
-        <section aria-label="Retry history">
-          <p>{discovery.latestAttempt.attemptId}</p>
-          <p>{discovery.latestAttempt.status}</p>
+        <section aria-label="Render attempt history" className="diagnostic-summary">
+          <p>Attempt: <span>{discovery.latestAttempt.attemptId}</span></p>
+          <p>Status: {formatMetadataValue(discovery.latestAttempt.status)}</p>
+          <details aria-label="Attempt raw diagnostics">
+            <summary>Raw attempt diagnostics</summary>
+            <p>{discovery.latestAttempt.status}</p>
+          </details>
+        </section>
+      )}
+      {selectedOutput === undefined ? null : (
+        <section aria-label="Selected deliverable" className="selected-deliverable">
+          <h2>Selected deliverable</h2>
+          <p>Selected classification: {formatOutputClassification(selectedOutput)}</p>
+          <p>Selected path: {selectedOutput.artifactRef}</p>
+          {selectedIdentity === undefined ? (
+            <p>This historical output does not have a complete delivery identity.</p>
+          ) : (
+            <>
+              <video
+                aria-label="Selected output video"
+                controls
+                playsInline
+                preload="metadata"
+                src={apiClient.buildOutputMediaUrl(selectedIdentity)}
+              >
+                {selectedVtt === undefined ? null : (
+                  <track
+                    default
+                    kind="captions"
+                    label="Captions"
+                    srcLang="en"
+                    src={apiClient.buildOutputCaptionUrl({ ...selectedIdentity, captionKind: "captions-vtt" })}
+                  />
+                )}
+              </video>
+              <a href={apiClient.buildOutputDownloadUrl({ ...selectedIdentity, artifactKind: "video" })} download>
+                Download video
+              </a>
+            </>
+          )}
+          <button type="button" onClick={() => void copySelectedPath(selectedOutput)}>
+            Copy project-relative path
+          </button>
+          {copyFeedback?.artifactId === selectedOutput.artifactId ? <p role="status">{copyFeedback.message}</p> : null}
         </section>
       )}
     </section>
   );
+
+  async function copySelectedPath(output: OutputSummaryView): Promise<void> {
+    try {
+      if (navigator.clipboard?.writeText === undefined) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(output.artifactRef);
+      setCopyFeedback({ artifactId: output.artifactId, message: "Path copied" });
+    } catch {
+      setCopyFeedback({ artifactId: output.artifactId, message: "Could not copy path; select the displayed path manually." });
+    }
+  }
 }
 
 interface OutputsStageDataView {
@@ -2889,9 +2944,21 @@ interface OutputsStageDataView {
 interface OutputSummaryView {
   readonly artifactId: string;
   readonly artifactRef: string;
+  readonly outputHash?: string;
+  readonly attemptId?: string;
+  readonly sizeBytes?: number;
   readonly renderedAt: string;
   readonly sourceStoryboardVersion: number;
   readonly subtitleArtifactRefs: readonly string[];
+  readonly candidateClassification?: "technical-render" | "review-candidate" | "publish-candidate";
+  readonly inspection?: { readonly measuredDurationSeconds?: number };
+  readonly qualityAssessment?: {
+    readonly currency?: "not-assessed" | "current" | "stale";
+    readonly candidateClassification?: "technical-render" | "review-candidate" | "publish-candidate";
+    readonly reportId?: string;
+    readonly decisionId?: string;
+    readonly staleReasons?: readonly string[];
+  };
 }
 
 function readOutputsStageData(value: unknown): OutputsStageDataView {
@@ -2926,11 +2993,39 @@ function isOutputSummaryView(value: unknown): value is OutputSummaryView {
     isRecord(value) &&
     typeof value.artifactId === "string" &&
     typeof value.artifactRef === "string" &&
+    (value.outputHash === undefined || typeof value.outputHash === "string") &&
     typeof value.renderedAt === "string" &&
     typeof value.sourceStoryboardVersion === "number" &&
+    (value.attemptId === undefined || typeof value.attemptId === "string") &&
+    (value.sizeBytes === undefined || typeof value.sizeBytes === "number") &&
     Array.isArray(value.subtitleArtifactRefs) &&
-    value.subtitleArtifactRefs.every((subtitleRef) => typeof subtitleRef === "string")
+    value.subtitleArtifactRefs.every((subtitleRef) => typeof subtitleRef === "string") &&
+    (value.candidateClassification === undefined || ["technical-render", "review-candidate", "publish-candidate"].includes(String(value.candidateClassification))) &&
+    (value.inspection === undefined || isRecord(value.inspection)) &&
+    (value.qualityAssessment === undefined || isRecord(value.qualityAssessment))
   );
+}
+
+function formatOutputClassification(output: OutputSummaryView): string {
+  if (output.qualityAssessment?.currency === "stale") return "Technical render — stale assessment";
+  const classification = output.qualityAssessment?.candidateClassification ?? output.candidateClassification ?? "technical-render";
+  const words = classification.replaceAll("-", " ");
+  return `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
+}
+
+function formatDuration(durationSeconds: number): string {
+  return `${Number.isInteger(durationSeconds) ? durationSeconds : durationSeconds.toFixed(1)} seconds`;
+}
+
+function formatFileSize(sizeBytes: number): string {
+  return `${(sizeBytes / 1_000_000).toFixed(1)} MB`;
+}
+
+function formatMetadataValue(value: string): string {
+  return value
+    .split("-")
+    .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`)
+    .join(" ");
 }
 
 function readNarrationIssuesFromError(error: unknown): readonly ValidationIssueView[] {
