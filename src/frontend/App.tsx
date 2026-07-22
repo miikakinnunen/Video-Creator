@@ -80,6 +80,7 @@ export function App({
   const [state, dispatch] = useReducer(shellAppReducer, initialShellAppState);
   const [projectQuery, setProjectQuery] = useState("");
   const [browserValidation, setBrowserValidation] = useState<string | undefined>();
+  const [workflowNavigationOpen, setWorkflowNavigationOpen] = useState(isWideViewport);
 
   useEffect(() => {
     let active = true;
@@ -275,15 +276,24 @@ export function App({
               Projects
             </button>
             <h2>Production workflow</h2>
-            <div role="tablist" aria-label="Production steps">
-              {workflow.steps.map((step) => (
-                <WorkflowStep
-                  key={step.stageId}
-                  step={step}
-                  onSelect={(stageId) => dispatch({ type: "select-stage", stageId })}
-                />
-              ))}
-            </div>
+            <details
+              className="vc-workflow-disclosure"
+              open={workflowNavigationOpen}
+              onToggle={(event) => setWorkflowNavigationOpen(event.currentTarget.open)}
+            >
+              <summary>Choose production step: {workflow.steps.find((step) => step.selected)?.label ?? stageLabel}</summary>
+              <div role="tablist" aria-label="Production steps">
+                {workflow.steps.map((step) => (
+                  <WorkflowStep
+                    key={step.stageId}
+                    step={step}
+                    onSelect={(stageId) => {
+                      dispatch({ type: "select-stage", stageId });
+                    }}
+                  />
+                ))}
+              </div>
+            </details>
           </>
         )}
         content={(
@@ -306,15 +316,13 @@ export function App({
                 technicalDetail={state.routeError}
               />
             )}
-            <section aria-label={`${stageLabel} stage`}>
+            <section
+              id={`vc-stage-panel-${state.selectedStage}`}
+              role="tabpanel"
+              aria-labelledby={`vc-workflow-tab-${state.selectedStage}`}
+              aria-label={`${stageLabel} stage`}
+            >
               {stageLoading ? <p role="status">Loading {stageLabel}</p> : null}
-              <button
-                type="button"
-                disabled={stageLoading || recoveryActive}
-                onClick={() => void refreshStageData(dashboard.project.projectId, state.selectedStage)}
-              >
-                Refresh {stageLabel}
-              </button>
               <StageContent
                 apiClient={apiClient}
                 projectId={dashboard.project.projectId}
@@ -340,10 +348,18 @@ export function App({
                   dispatch({ type: "stage-action-complete" });
                 }}
               />
+              <button
+                type="button"
+                className="vc-secondary-action vc-stage-refresh"
+                disabled={stageLoading || recoveryActive}
+                onClick={() => void refreshStageData(dashboard.project.projectId, state.selectedStage)}
+              >
+                Refresh {stageLabel}
+              </button>
             </section>
           </section>
         )}
-        health={<ProviderSummary dashboard={dashboard} />}
+        health={<ProjectHealth dashboard={dashboard} selectedStage={state.selectedStage} />}
       />
     );
   }
@@ -399,6 +415,10 @@ interface DashboardChildProps {
   readonly dashboard: ShellDashboardDto;
 }
 
+interface ProjectHealthProps extends DashboardChildProps {
+  readonly selectedStage: ShellStageId;
+}
+
 interface InvalidProjectListProps {
   readonly invalidProjects: readonly ShellInvalidProjectDto[];
 }
@@ -443,6 +463,25 @@ function InvalidProjectList({ invalidProjects }: InvalidProjectListProps): React
   );
 }
 
+function ProjectHealth({ dashboard, selectedStage }: ProjectHealthProps): ReactElement {
+  const attentionCount = dashboard.project.stages.filter((stage) => ["failed", "blocked", "unavailable"].includes(stage.status)).length;
+  const staleCount = dashboard.project.stages.filter((stage) => stage.status === "stale").length;
+  const selectedReadiness = dashboard.readiness.find((item) => item.stageId === selectedStage);
+  return (
+    <section aria-label="Workflow health summary" className="vc-project-health">
+      <h2>Project health</h2>
+      <dl>
+        <div><dt>Selected stage</dt><dd>{formatStageLabel(selectedStage)}</dd></div>
+        <div><dt>Last valid stage</dt><dd>{formatStageLabel(dashboard.project.lastValidStage ?? "sources")}</dd></div>
+        <div><dt>Needs attention</dt><dd>{attentionCount}</dd></div>
+        <div><dt>Stale</dt><dd>{staleCount}</dd></div>
+      </dl>
+      {selectedReadiness === undefined ? null : <p>{selectedReadiness.summary}</p>}
+      <ProviderSummary dashboard={dashboard} />
+    </section>
+  );
+}
+
 function ProviderSummary({ dashboard }: DashboardChildProps): ReactElement {
   const providers = dashboard.providers.providers;
   return (
@@ -481,6 +520,10 @@ function RecoveryControls({ recovery, disabled, onChoose }: RecoveryControlsProp
 function formatRecoveryChoiceLabel(choice: string): string {
   const words = choice.split("-");
   return words.map((part, index) => (index === 0 ? `${part.charAt(0).toUpperCase()}${part.slice(1)}` : part)).join(" ");
+}
+
+function isWideViewport(): boolean {
+  return typeof window.matchMedia !== "function" || window.matchMedia("(min-width: 1024px)").matches;
 }
 
 function formatStageLabel(stageId: ShellStageId): string {
@@ -541,9 +584,45 @@ function guidedStageContent(props: StageContentProps, workingContent: ReactEleme
       step={step}
       purpose={stagePurpose(props.stageId)}
       guidance={props.workflow.guidance}
+      primaryAction={stagePrimaryAction(props)}
       workingContent={workingContent}
     />
   );
+}
+
+function stagePrimaryAction(props: StageContentProps): ReactElement | undefined {
+  if (props.actionDisabled) return undefined;
+  if (props.stageId === "sources") {
+    return <a className="vc-primary-action" href="#source-discovery-query">Discover sources</a>;
+  }
+  if (isReviewableStageId(props.stageId)) {
+    const artifact = readArtifactSummaries(props.stageData).find((candidate) => candidate.stageId === props.stageId);
+    const approval = readApprovalSummaries(props.stageData).find((candidate) => candidate.stage === props.stageId);
+    if (artifact?.readiness === "ready" && approval?.canApprove === true) {
+      return <a className="vc-primary-action" href={`#approve-${props.stageId}`}>Approve {formatStageLabel(props.stageId)}</a>;
+    }
+    return <a className="vc-primary-action" href="#artifact-import-json">Import artifacts</a>;
+  }
+  if (props.stageId === "narration_subtitles") {
+    const action = readNarrationPreview(props.stageData).stage?.recommendedNextAction;
+    const target = action === "generate-timing" ? "generate-subtitle-timing"
+      : action === "export-subtitles" ? "export-subtitles"
+        : action === "generate-timeline" ? "generate-production-timeline"
+          : "generate-narration";
+    return action === "ready-for-render"
+      ? undefined
+      : <a className="vc-primary-action" href={`#${target}`}>{action === undefined ? "Generate narration" : formatNarrationNextAction(action)}</a>;
+  }
+  if (props.stageId === "render") {
+    const render = readRenderStageData(props.stageData);
+    return render.preflight.status === "ready" && !render.attemptActive
+      ? <a className="vc-primary-action" href="#start-render">Start render</a>
+      : undefined;
+  }
+  if (props.stageId === "outputs" && readOutputsStageData(props.stageData).outputs.length > 0) {
+    return <a className="vc-primary-action" href="#selected-deliverable">Review selected deliverable</a>;
+  }
+  return undefined;
 }
 
 function stagePurpose(stageId: ShellStageId): string {
@@ -1099,7 +1178,7 @@ function ArtifactImportControls({
     <section aria-label="Artifact import">
       <label htmlFor="artifact-import-json">Import artifact JSON</label>
       <textarea id="artifact-import-json" value={importPayload} onChange={(event) => onPayloadChange(event.currentTarget.value)} />
-      <button type="button" disabled={disabled} onClick={onImport}>
+      <button id="import-artifacts" type="button" disabled={disabled} onClick={onImport}>
         Import artifacts
       </button>
       {importStatus === undefined ? null : <p>{importStatus}</p>}
@@ -1144,7 +1223,7 @@ function ApprovalControls({ approval, handoffs, artifact, stageId, onApprove, on
   return (
     <section aria-label="Approval controls">
       {handoffs.map((handoff) => (handoff.nextAction === undefined ? null : <p key={handoff.taskId ?? handoff.status}>{handoff.nextAction}</p>))}
-      <button type="button" disabled={disabled || approval?.canApprove !== true || artifact.readiness !== "ready"} onClick={onApprove}>
+      <button id={`approve-${stageId}`} type="button" disabled={disabled || approval?.canApprove !== true || artifact.readiness !== "ready"} onClick={onApprove}>
         Approve {stageLabel}
       </button>
       <button type="button" disabled={disabled || approval?.canRequestRegeneration !== true} onClick={onRegenerate}>
@@ -1421,16 +1500,16 @@ interface NarrationActionsProps {
 function NarrationActions({ disabled, nextAction, onGenerate, onTiming, onExport, onTimeline, onReadiness }: NarrationActionsProps): ReactElement {
   return (
     <div>
-      <button type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "generate-audio")} onClick={onGenerate}>
+      <button id="generate-narration" type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "generate-audio")} onClick={onGenerate}>
         Generate narration
       </button>
-      <button type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "generate-timing")} onClick={onTiming}>
+      <button id="generate-subtitle-timing" type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "generate-timing")} onClick={onTiming}>
         Generate subtitle timing
       </button>
-      <button type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "export-subtitles")} onClick={onExport}>
+      <button id="export-subtitles" type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "export-subtitles")} onClick={onExport}>
         Export subtitles
       </button>
-      <button type="button" disabled={disabled || nextAction !== "generate-timeline"} onClick={onTimeline}>
+      <button id="generate-production-timeline" type="button" disabled={disabled || nextAction !== "generate-timeline"} onClick={onTimeline}>
         Generate production timeline
       </button>
       <button type="button" disabled={disabled} onClick={onReadiness}>
@@ -1695,7 +1774,7 @@ function RenderTab({
           {data.outputs.map((output) => <p key={output.artifactId}>{output.artifactRef}</p>)}
         </section>
       )}
-      <button type="button" disabled={!canStart} onClick={() => void runRenderAction()}>
+      <button id="start-render" type="button" disabled={!canStart} onClick={() => void runRenderAction()}>
         Start render
       </button>
     </section>
@@ -2896,6 +2975,47 @@ function OutputsTab({
   return (
     <section aria-label="Render outputs" className="outputs-workflow">
       <p>{discovery.status}</p>
+      {selectedOutput === undefined ? null : (
+        <section id="selected-deliverable" aria-label="Selected deliverable" className="selected-deliverable">
+          <h2>Selected deliverable</h2>
+          <p>Selected classification: {formatOutputClassification(selectedOutput)}</p>
+          <p>Selected path: {selectedOutput.artifactRef}</p>
+          {selectedIdentity === undefined ? (
+            <p>This historical output does not have a complete delivery identity.</p>
+          ) : (
+            <>
+              <video
+                aria-label="Selected output video"
+                controls
+                playsInline
+                preload="metadata"
+                src={apiClient.buildOutputMediaUrl(selectedIdentity)}
+              >
+                {selectedVtt === undefined ? null : (
+                  <track
+                    default
+                    kind="captions"
+                    label="Captions"
+                    srcLang="en"
+                    src={apiClient.buildOutputCaptionUrl({ ...selectedIdentity, captionKind: "captions-vtt" })}
+                  />
+                )}
+              </video>
+              <a
+                className="vc-primary-action"
+                href={apiClient.buildOutputDownloadUrl({ ...selectedIdentity, artifactKind: "video" })}
+                download
+              >
+                Download video
+              </a>
+            </>
+          )}
+          <button type="button" className="vc-secondary-action" onClick={() => void copySelectedPath(selectedOutput)}>
+            Copy project-relative path
+          </button>
+          {copyFeedback?.artifactId === selectedOutput.artifactId ? <p role="status">{copyFeedback.message}</p> : null}
+        </section>
+      )}
       {discovery.outputs.length === 0 ? null : <h2>Successful technical renders</h2>}
       {discovery.outputs.map((output) => (
         <article key={output.artifactId} aria-label={`${output.artifactId} output`} className="output-card">
@@ -2939,43 +3059,6 @@ function OutputsTab({
           <InspectorRegion summary="Raw attempt diagnostics">
             <p>{discovery.latestAttempt.status}</p>
           </InspectorRegion>
-        </section>
-      )}
-      {selectedOutput === undefined ? null : (
-        <section aria-label="Selected deliverable" className="selected-deliverable">
-          <h2>Selected deliverable</h2>
-          <p>Selected classification: {formatOutputClassification(selectedOutput)}</p>
-          <p>Selected path: {selectedOutput.artifactRef}</p>
-          {selectedIdentity === undefined ? (
-            <p>This historical output does not have a complete delivery identity.</p>
-          ) : (
-            <>
-              <video
-                aria-label="Selected output video"
-                controls
-                playsInline
-                preload="metadata"
-                src={apiClient.buildOutputMediaUrl(selectedIdentity)}
-              >
-                {selectedVtt === undefined ? null : (
-                  <track
-                    default
-                    kind="captions"
-                    label="Captions"
-                    srcLang="en"
-                    src={apiClient.buildOutputCaptionUrl({ ...selectedIdentity, captionKind: "captions-vtt" })}
-                  />
-                )}
-              </video>
-              <a href={apiClient.buildOutputDownloadUrl({ ...selectedIdentity, artifactKind: "video" })} download>
-                Download video
-              </a>
-            </>
-          )}
-          <button type="button" onClick={() => void copySelectedPath(selectedOutput)}>
-            Copy project-relative path
-          </button>
-          {copyFeedback?.artifactId === selectedOutput.artifactId ? <p role="status">{copyFeedback.message}</p> : null}
         </section>
       )}
     </section>

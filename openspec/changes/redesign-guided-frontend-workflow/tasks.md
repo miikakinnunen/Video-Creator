@@ -273,6 +273,52 @@ Verification:
 
 ## 6. Regression and Browser Validation
 
-- [ ] 6.2 Add headed browser coverage for the project browser, representative mid-pipeline stage, and Review & Publish at desktop and narrow widths, including keyboard navigation, primary-action visibility, media containment, and horizontal-overflow checks.
+- [x] 6.2 Add headed browser coverage for the project browser, representative mid-pipeline stage, and Review & Publish at desktop and narrow widths, including keyboard navigation, primary-action visibility, media containment, and horizontal-overflow checks.
 - [ ] 6.3 Compare the implemented representative screens against the accepted Open Design artifacts, run the Open Design review loop for material deviations, and resolve design-system or interaction inconsistencies.
 - [ ] 6.4 Run the TypeScript build, focused frontend suites, full relevant regression suite, and Playwright workflow; document any intentionally deferred non-redesign findings without weakening the acceptance gates.
+
+<!-- MID-PHASE-HANDOFF:3 -->
+### ↳ Phase 3 Mid-Task Handoff — Task 6.3 INCOMPLETE
+> Quota-preservation handoff requested by the user. Resume Task 6.3; do not mark it complete or begin Task 6.4 until its remaining review and verification gates pass.
+
+**Trigger:** Weekly quota fell to 4% while Task 6.3 was in its verification loop. The user requested a recoverable handoff rather than risking interruption mid-run.
+**Progress:** 22/24 tasks complete · Phase 3: 6/8 complete · Task 6.3 implementation changes are present but unaccepted
+**Last completed task:** 6.2 — headed desktop/narrow representative workflow coverage
+**Current task:** 6.3 — Open Design comparison, material-deviation resolution, and review loop
+**Next task after acceptance:** 6.4 — final build, focused, regression, and Playwright gates
+**Branch:** `redesign-guided-frontend-workflow-2` (the user explicitly approved proceeding on this branch)
+**Test directory:** `tests/21_redesign-guided-frontend-workflow/`
+
+**Task 6.3 state and design-review evidence:**
+- Retrieved Open Design project `video-creator-guided-frontend`, entry `video-creator-prototype.html`; retrieval was complete (`truncated: false`).
+- Initial Open Design design-review run `19029225-a722-4845-a8c1-bec282e7c0af` succeeded. Its studio URL was `http://127.0.0.1:44461/projects/video-creator-guided-frontend/conversations/2aaaf5bf-1f33-4ec7-bf8a-4cc7f04fefcf`; the generated report is `/home/miika/tools/open-design/.od/projects/video-creator-guided-frontend/implementation-review.md`.
+- The initial review recommended FAIL pending seven observable corrections: a prominent route-valid selected-stage action; compact narrow navigation; complete ARIA tab semantics; project health beyond provider summary; selected Review & Publish deliverable before the catalogue; clearer heading/control hierarchy; and human-readable visible activity time while preserving machine-readable time.
+- Changes addressing all seven findings are in the working tree, but they have **not** received the required post-fix Open Design re-review. No new product/design choice was opened: the accepted design and change design already prescribe these corrections.
+
+**Working-tree implementation awaiting acceptance:**
+- `src/frontend/presentation-components.tsx`: conversational visible activity time with exact `<time dateTime>`, primary Resume styling, and numbered workflow tabs with IDs, `aria-controls`, roving `tabIndex`, and Arrow/Home/End keyboard focus.
+- `src/frontend/App.tsx`: responsive `<details>` workflow disclosure; selected stage as a tab-labelled `tabpanel`; route-valid recommended-action links that point to existing owner controls; expanded project-health summary; selected Review & Publish deliverable before the output catalogue; and primary Download styling hook. Route owners retain mutation and validity authority.
+- `src/frontend/styles.css`: heading/control hierarchy, primary/secondary actions, compact disclosure styles, project-health layout, and selected-deliverable styling.
+- `tests/21_redesign-guided-frontend-workflow/guided-workflow.playwright.ts`: public assertions for conversational time, route-valid primary action, project health, compact narrow disclosure, keyboard focus/selection, deliverable ordering, Download emphasis, media containment, and no horizontal overflow.
+- `tests/21_redesign-guided-frontend-workflow/workflow-navigator.test.tsx`: expectations aligned to the intentional `tab`/`tabpanel` relationship.
+
+**Latest verification:**
+- `npm test -- tests/21_redesign-guided-frontend-workflow` → **PASS**, 9 files and 27/27 tests, after the latest disclosure adjustment.
+- `npm run build` → previously clean after the substantive 6.3 changes; it has not been rerun after the final small disclosure-state adjustment and must be rerun before completion.
+- First post-change headed Playwright run: desktop passed; narrow failed because selection auto-collapsed the controlled disclosure and a later focus attempt could not reach the hidden Script tab.
+- The narrow failure was corrected by keeping an opened disclosure open across stage selection and removing obsolete reopen clicks from the test. Focused Vitest remained 27/27 green.
+- The headed rerun command below was started, then intentionally aborted by the user after 14.4 seconds to preserve quota. It produced no acceptance result and must be treated as **unverified**, not passing.
+
+**Exact resume sequence:**
+1. Cross-check this handoff against the working tree and rerun `npm test -- tests/21_redesign-guided-frontend-workflow`.
+2. Run `npx playwright test tests/21_redesign-guided-frontend-workflow/guided-workflow.playwright.ts --headed`. The previous user's blanket approval for `npx playwright` commands was explicitly session-scoped; obtain/observe the permissions applicable to the new session.
+3. If headed desktop and narrow pass, run `npm run build` and `git diff --check`.
+4. Commission a fresh Open Design `design-review` run against the current repository implementation and the same accepted project/entry. Ask it to re-evaluate the seven findings above and write a final report. Poll without cancelling; share the studio URL.
+5. Resolve any remaining **material** deviation. If the reviewer introduces a genuinely new design decision, pause for the user instead of guessing. System-font fallbacks are intentional; do not add a network font dependency merely to mimic a hosted prototype unless the accepted artifacts require it.
+6. Only after the headed checks and post-fix review are satisfactory, check Task 6.3, record its exact evidence, and ask the user whether to continue to 6.4 or create another handoff, as explicitly requested for every remaining task boundary.
+
+**Integration closure:** No new package, environment variable, credential, backend route, persistence path, provider/model, port, or runtime registration obligation was introduced. Project index remains 22 Closed, 1 Deferred, 0 Open, 0 In progress; change-local ICL-1 and ICL-2 remain Closed. PIL-23 is archived Closed; PIL-6 remains unrelated and validly Deferred.
+**Do not infer completion:** Task 6.3 is unchecked because the corrected headed browser run and required Open Design re-review remain outstanding. Task 6.4 has not started.
+
+**Resume:** Clear context → `/opsx:apply redesign-guided-frontend-workflow`
+<!-- END-MID-PHASE-HANDOFF:3 -->

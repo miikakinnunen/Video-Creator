@@ -91,8 +91,8 @@ export function ProjectCard({
         <progress value={completedSteps} max={totalSteps} aria-label={`${completedSteps} of ${totalSteps} steps complete`} />
         <span>{completedSteps} of {totalSteps} steps complete</span>
       </div>
-      <time dateTime={updatedAt}>{updatedAt}</time>
-      <button type="button" onClick={onResume}>{resumeLabel}</button>
+      <time dateTime={updatedAt}>{formatActivityTime(updatedAt)}</time>
+      <button type="button" className="vc-primary-action" onClick={onResume}>{resumeLabel}</button>
     </article>
   );
 }
@@ -106,13 +106,19 @@ export function WorkflowStep({ step, onSelect }: WorkflowStepProps): ReactElemen
   const stateLabel = statusLabels[step.status];
   return (
     <button
+      id={`vc-workflow-tab-${step.stageId}`}
       type="button"
       role="tab"
       className="vc-workflow-step"
       aria-label={`${step.number} ${step.label} ${stateLabel}`}
       aria-selected={step.selected}
+      aria-controls={`vc-stage-panel-${step.stageId}`}
+      tabIndex={step.selected ? 0 : -1}
       data-status={step.status}
       onClick={() => onSelect(step.stageId)}
+      onKeyDown={(event) => {
+        if (moveWorkflowFocus(event.currentTarget, event.key)) event.preventDefault();
+      }}
     >
       <span className="vc-workflow-step__number" aria-hidden="true">{String(step.number).padStart(2, "0")}</span>
       <span>
@@ -121,6 +127,29 @@ export function WorkflowStep({ step, onSelect }: WorkflowStepProps): ReactElemen
       </span>
     </button>
   );
+}
+
+function moveWorkflowFocus(current: HTMLButtonElement, key: string): boolean {
+  if (!["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft", "Home", "End"].includes(key)) return false;
+  const tabs = [...(current.closest('[role="tablist"]')?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [])];
+  if (tabs.length === 0) return false;
+  const currentIndex = tabs.indexOf(current);
+  const nextIndex = key === "Home"
+    ? 0
+    : key === "End"
+      ? tabs.length - 1
+      : (currentIndex + (["ArrowDown", "ArrowRight"].includes(key) ? 1 : -1) + tabs.length) % tabs.length;
+  tabs[nextIndex]?.focus();
+  return true;
+}
+
+function formatActivityTime(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.valueOf())) return value;
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short"
+  }).format(date);
 }
 
 export interface PrerequisiteItem {

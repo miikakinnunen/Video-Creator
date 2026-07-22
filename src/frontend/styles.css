@@ -86,6 +86,48 @@ button {
   letter-spacing: 0.02em;
 }
 
+h1,
+.vc-selected-stage__title h2,
+.vc-project-card h3,
+.vc-workspace-shell__health h2 {
+  font-family: var(--vc-font-display);
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.05;
+}
+
+.vc-primary-action,
+.vc-secondary-action {
+  min-height: var(--vc-layout-touch-target);
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--vc-radius-control);
+  padding: 0 var(--vc-space-4);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.vc-primary-action {
+  border: 1px solid var(--vc-color-accent-hover);
+  background: var(--vc-color-accent);
+  color: var(--vc-color-text-inverse);
+}
+
+.vc-primary-action:hover {
+  background: var(--vc-color-accent-hover);
+}
+
+.vc-secondary-action {
+  border: 1px solid var(--vc-color-border-strong);
+  background: transparent;
+  color: var(--vc-color-text);
+}
+
 button:disabled {
   cursor: wait;
   opacity: 0.64;
@@ -477,6 +519,18 @@ article {
   overflow: visible;
 }
 
+.vc-workflow-disclosure {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+}
+
+.vc-workflow-disclosure > summary {
+  display: none;
+}
+
 .vc-workspace-shell__workflow .vc-workflow-step {
   border-color: color-mix(in srgb, var(--vc-color-text-inverse) 18%, transparent);
   background: transparent;
@@ -510,6 +564,29 @@ article {
   grid-area: health;
   padding: var(--vc-space-content-narrow);
   background: var(--vc-color-surface);
+}
+
+.vc-project-health dl {
+  margin: var(--vc-space-6) 0;
+}
+
+.vc-project-health dl > div {
+  border-top: 1px solid var(--vc-color-border);
+  padding: var(--vc-space-3) 0;
+}
+
+.vc-project-health dt {
+  color: var(--vc-color-text-muted);
+  font-size: 0.75rem;
+}
+
+.vc-project-health dd {
+  margin: var(--vc-space-1) 0 0;
+  font-weight: 700;
+}
+
+.vc-stage-refresh {
+  margin-top: var(--vc-space-6);
 }
 
 .vc-workspace-shell__diagnostics {
@@ -583,7 +660,7 @@ article {
   background: var(--vc-color-navigation);
 }
 
-.selected-deliverable a {
+.selected-deliverable a:not(.vc-primary-action) {
   width: fit-content;
   color: var(--vc-color-accent-hover);
   font-weight: 700;
@@ -642,6 +719,22 @@ pre {
 @media (max-width: 759px) {
   .vc-project-card {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1023px) {
+  .vc-workflow-disclosure > summary {
+    min-height: var(--vc-layout-touch-target);
+    display: flex;
+    align-items: center;
+    border: 1px solid color-mix(in srgb, var(--vc-color-text-inverse) 28%, transparent);
+    border-radius: var(--vc-radius-control);
+    padding: var(--vc-space-2) var(--vc-space-3);
+    color: var(--vc-color-text-inverse);
+  }
+
+  .vc-workflow-disclosure:not([open]) > [role="tablist"] {
+    display: none;
   }
 }
 

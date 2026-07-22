@@ -100,11 +100,11 @@ describe("guided workflow navigator", () => {
 
     fireEvent.click(screen.getByRole("tab", { name: "4 Storyboard Upcoming" }));
     await waitFor(() => expect(screen.getByRole("tab", { name: "4 Storyboard Upcoming" }).getAttribute("aria-selected")).toBe("true"));
-    expect(screen.getByRole("region", { name: "Storyboard stage" })).toBeTruthy();
+    expect(screen.getByRole("tabpanel", { name: "4 Storyboard Upcoming" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("tab", { name: "5 Narration & Subtitles Blocked" }));
     await waitFor(() => expect(screen.getByRole("tab", { name: "5 Narration & Subtitles Blocked" }).getAttribute("aria-selected")).toBe("true"));
-    expect(screen.getByRole("region", { name: "Narration & Subtitles stage" })).toBeTruthy();
+    expect(screen.getByRole("tabpanel", { name: "5 Narration & Subtitles Blocked" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "5 Narration & Subtitles" })).toBeTruthy();
     expect(screen.getByText("Approve Script first.")).toBeTruthy();
 
@@ -122,7 +122,7 @@ describe("guided workflow navigator", () => {
     await waitFor(() => expect(openProject).toHaveBeenLastCalledWith("project-2"));
     expect(await screen.findByRole("heading", { name: "Project Two" })).toBeTruthy();
     expect(screen.getByRole("tab", { name: "1 Sources In progress" }).getAttribute("aria-selected")).toBe("true");
-    expect(screen.queryByRole("region", { name: "Narration & Subtitles stage" })).toBeNull();
+    expect(screen.queryByRole("tabpanel", { name: /Narration & Subtitles/ })).toBeNull();
   });
 
   it("uses the shared guided composition for Sources and editorial stages without hiding route-backed controls", async () => {

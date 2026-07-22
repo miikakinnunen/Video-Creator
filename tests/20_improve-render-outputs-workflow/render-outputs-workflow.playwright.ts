@@ -75,7 +75,7 @@ test("loads selected MP4 metadata and captions and receives a download response"
 
 async function openProject(page: Page): Promise<void> {
   await page.goto("/");
-  await page.getByRole("button", { name: "Browser Proof Project", exact: true }).click();
+  await page.getByRole("button", { name: "Resume Render", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Browser Proof Project" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Render controls" })).toBeVisible();
 }

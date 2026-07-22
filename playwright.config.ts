@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
-  testDir: "tests/20_improve-render-outputs-workflow",
+  testDir: "tests",
   testMatch: "**/*.playwright.ts",
   fullyParallel: false,
   workers: 1,
