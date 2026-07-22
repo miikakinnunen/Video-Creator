@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { findProjectResumeButton } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
 import { describe, expect, it, vi } from "vitest";
 
 import { App } from "../../src/frontend/App.js";
@@ -11,7 +12,7 @@ const projectId = "project-workflow-presentation";
 describe("Render lifecycle presentation", () => {
   it("shows one recovery action with prerequisites and presents terminal success as complete", async () => {
     render(<App apiClient={client()} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Workflow Presentation" }));
+    fireEvent.click(await findProjectResumeButton("Workflow Presentation"));
 
     expect(await screen.findByText("Current package step: Recover render package authoring")).toBeTruthy();
     const packageWorkflow = screen.getByRole("region", { name: "Render package workflow" });
@@ -44,7 +45,7 @@ describe("Render lifecycle presentation", () => {
           }
         }
       })} />);
-      fireEvent.click(await screen.findByRole("button", { name: "Workflow Presentation" }));
+      fireEvent.click(await findProjectResumeButton("Workflow Presentation"));
 
       expect(await screen.findAllByText("Frame batch completed.")).toHaveLength(2);
       expect(consoleError.mock.calls.flat().join(" ")).not.toContain("same key");

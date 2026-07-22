@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { findProjectResumeButton } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "../../src/frontend/App.js";
@@ -178,7 +179,7 @@ describe("render-package handoff selector", () => {
 const projectId = "project-selector";
 
 async function openProject(): Promise<void> {
-  fireEvent.click(await screen.findByRole("button", { name: "Selector Project" }));
+  fireEvent.click(await findProjectResumeButton("Selector Project"));
   expect(await screen.findByRole("heading", { name: "Selector Project" })).toBeTruthy();
 }
 

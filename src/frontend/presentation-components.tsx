@@ -1,0 +1,282 @@
+/**
+ * Semantic, display-only building blocks for the guided production workspace.
+ * They render authoritative presentation data and delegate actions to owners;
+ * they do not load routes or decide whether a workflow mutation is valid.
+ */
+import type { ReactElement, ReactNode } from "react";
+
+import type { ShellStageId } from "../shared/index.js";
+import type {
+  WorkflowDisplayStatus,
+  WorkflowGuidancePresentation,
+  WorkflowStepPresentation
+} from "./workflow-presentation.js";
+
+export type PresentationStatus = WorkflowDisplayStatus | "empty" | "loading" | "recovery" | "partial-data";
+
+const statusLabels: Record<PresentationStatus, string> = {
+  complete: "Complete",
+  current: "In progress",
+  "needs-attention": "Needs attention",
+  blocked: "Blocked",
+  stale: "Stale",
+  upcoming: "Upcoming",
+  empty: "Nothing here yet",
+  loading: "Loading",
+  recovery: "Recovery available",
+  "partial-data": "Some details unavailable"
+};
+
+export interface StatusBadgeProps {
+  readonly status: PresentationStatus;
+}
+
+export function StatusBadge({ status }: StatusBadgeProps): ReactElement {
+  const label = statusLabels[status];
+  return <span className="vc-status-badge" data-status={status} aria-label={`${label} status`}>{label}</span>;
+}
+
+export interface StatusRegionProps {
+  readonly status: PresentationStatus;
+  readonly message: string;
+  readonly urgency?: "polite" | "assertive";
+}
+
+export function StatusRegion({ status, message, urgency = "polite" }: StatusRegionProps): ReactElement {
+  return (
+    <div
+      className="vc-status-region"
+      role={urgency === "assertive" ? "alert" : "status"}
+      aria-label={message}
+      aria-live={urgency}
+    >
+      <StatusBadge status={status} />
+      <span>{message}</span>
+    </div>
+  );
+}
+
+export interface ProjectCardProps {
+  readonly title: string;
+  readonly currentStep: string;
+  readonly status: WorkflowDisplayStatus;
+  readonly completedSteps: number;
+  readonly totalSteps: number;
+  readonly updatedAt: string;
+  readonly resumeLabel: string;
+  readonly onResume: () => void;
+}
+
+export function ProjectCard({
+  title,
+  currentStep,
+  status,
+  completedSteps,
+  totalSteps,
+  updatedAt,
+  resumeLabel,
+  onResume
+}: ProjectCardProps): ReactElement {
+  return (
+    <article className="vc-project-card" aria-label={title}>
+      <div className="vc-project-card__identity">
+        <h3>{title}</h3>
+        <StatusBadge status={status} />
+      </div>
+      <div className="vc-project-card__step">
+        <span>Current step</span>
+        <strong>{currentStep}</strong>
+      </div>
+      <div className="vc-project-card__progress">
+        <progress value={completedSteps} max={totalSteps} aria-label={`${completedSteps} of ${totalSteps} steps complete`} />
+        <span>{completedSteps} of {totalSteps} steps complete</span>
+      </div>
+      <time dateTime={updatedAt}>{updatedAt}</time>
+      <button type="button" onClick={onResume}>{resumeLabel}</button>
+    </article>
+  );
+}
+
+export interface WorkflowStepProps {
+  readonly step: WorkflowStepPresentation;
+  readonly onSelect: (stageId: ShellStageId) => void;
+}
+
+export function WorkflowStep({ step, onSelect }: WorkflowStepProps): ReactElement {
+  const stateLabel = statusLabels[step.status];
+  return (
+    <button
+      type="button"
+      role="tab"
+      className="vc-workflow-step"
+      aria-label={`${step.number} ${step.label} ${stateLabel}`}
+      aria-selected={step.selected}
+      data-status={step.status}
+      onClick={() => onSelect(step.stageId)}
+    >
+      <span className="vc-workflow-step__number" aria-hidden="true">{String(step.number).padStart(2, "0")}</span>
+      <span>
+        <strong>{step.label}</strong>
+        <small>{stateLabel}</small>
+      </span>
+    </button>
+  );
+}
+
+export interface PrerequisiteItem {
+  readonly label: string;
+  readonly resolved: boolean;
+}
+
+export interface PrerequisiteListProps {
+  readonly items: readonly PrerequisiteItem[];
+  readonly label?: string;
+}
+
+export function PrerequisiteList({ items, label = "Prerequisites" }: PrerequisiteListProps): ReactElement {
+  return (
+    <ul className="vc-prerequisite-list" aria-label={label}>
+      {items.map((item) => (
+        <li key={item.label} data-resolved={item.resolved}>
+          <span aria-hidden="true">{item.resolved ? "✓" : "—"}</span>
+          <span>{item.label}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export interface GuidancePanelProps {
+  readonly guidance: WorkflowGuidancePresentation;
+  readonly onAction?: (actionId: string) => void;
+}
+
+export function GuidancePanel({ guidance, onAction }: GuidancePanelProps): ReactElement {
+  const action = guidance.recommendedAction;
+  return (
+    <section className="vc-guidance-panel" aria-label="Recommended next action">
+      <StatusBadge status={guidance.status} />
+      <p>{guidance.summary}</p>
+      {guidance.blockers.length === 0 ? null : (
+        <PrerequisiteList items={guidance.blockers.map((label) => ({ label, resolved: false }))} />
+      )}
+      <p className="vc-guidance-panel__completion">{guidance.completion}</p>
+      {action === undefined || onAction === undefined ? null : (
+        <button type="button" onClick={() => onAction(action.id)}>
+          {action.label}
+        </button>
+      )}
+    </section>
+  );
+}
+
+export interface ActionGroupProps {
+  readonly label: string;
+  readonly children: ReactNode;
+}
+
+export function ActionGroup({ label, children }: ActionGroupProps): ReactElement {
+  return <div className="vc-action-group" role="group" aria-label={label}>{children}</div>;
+}
+
+export interface EmptyStateProps {
+  readonly title: string;
+  readonly description: string;
+  readonly action?: ReactNode;
+}
+
+export function EmptyState({ title, description, action }: EmptyStateProps): ReactElement {
+  return (
+    <section className="vc-empty-state" aria-label={title}>
+      <StatusBadge status="empty" />
+      <h2>{title}</h2>
+      <p>{description}</p>
+      {action}
+    </section>
+  );
+}
+
+export interface RecoveryNoticeProps {
+  readonly summary: string;
+  readonly children: ReactNode;
+}
+
+export function RecoveryNotice({ summary, children }: RecoveryNoticeProps): ReactElement {
+  return (
+    <section className="vc-recovery-notice" role="alert" aria-label={summary}>
+      <strong>{summary}</strong>
+      <div>{children}</div>
+    </section>
+  );
+}
+
+export interface InspectorRegionProps {
+  readonly summary: string;
+  readonly children: ReactNode;
+}
+
+export function InspectorRegion({ summary, children }: InspectorRegionProps): ReactElement {
+  return (
+    <details className="vc-inspector-region">
+      <summary>{summary}</summary>
+      <div className="vc-inspector-region__content">{children}</div>
+    </details>
+  );
+}
+
+export interface EvidenceCardProps {
+  readonly title: string;
+  readonly status: PresentationStatus;
+  readonly children: ReactNode;
+}
+
+export function EvidenceCard({ title, status, children }: EvidenceCardProps): ReactElement {
+  return (
+    <article className="vc-evidence-card" aria-label={title}>
+      <header><h3>{title}</h3><StatusBadge status={status} /></header>
+      <div>{children}</div>
+    </article>
+  );
+}
+
+export function MediaEvidenceCard({ title, status, children }: EvidenceCardProps): ReactElement {
+  return (
+    <figure className="vc-media-evidence-card" aria-label={title}>
+      <div className="vc-media-evidence-card__media">{children}</div>
+      <figcaption><strong>{title}</strong><StatusBadge status={status} /></figcaption>
+    </figure>
+  );
+}
+
+export interface WorkspaceShellProps {
+  readonly navigation: ReactNode;
+  readonly content: ReactNode;
+  readonly health: ReactNode;
+  readonly diagnostics?: ReactNode;
+  readonly navigationLabel?: string;
+  readonly contentLabel?: string;
+  readonly healthLabel?: string;
+  readonly diagnosticsLabel?: string;
+}
+
+export function WorkspaceShell({
+  navigation,
+  content,
+  health,
+  diagnostics,
+  navigationLabel = "Production workflow",
+  contentLabel = "Selected production stage",
+  healthLabel = "Project health",
+  diagnosticsLabel = "Technical diagnostics"
+}: WorkspaceShellProps): ReactElement {
+  return (
+    <div className="vc-workspace-shell">
+      <nav className="vc-workspace-shell__workflow" aria-label={navigationLabel}>{navigation}</nav>
+      <main className="vc-workspace-shell__stage" aria-label={contentLabel}>{content}</main>
+      <aside className="vc-workspace-shell__health" aria-label={healthLabel}>{health}</aside>
+      {diagnostics === undefined ? null : (
+        <section className="vc-workspace-shell__diagnostics" aria-label={diagnosticsLabel}>{diagnostics}</section>
+      )}
+    </div>
+  );
+}

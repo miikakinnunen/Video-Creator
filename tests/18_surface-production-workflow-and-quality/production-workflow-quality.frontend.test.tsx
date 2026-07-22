@@ -2,6 +2,7 @@
 
 /** Public React specifications for quality assessment and publish review. */
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { findProjectResumeButton } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
 import { describe, expect, it, vi } from "vitest";
 
 import { App } from "../../src/frontend/App.js";
@@ -439,7 +440,7 @@ describe("production workflow frontend quality controls", () => {
 });
 
 async function openRender(): Promise<void> {
-  fireEvent.click(await screen.findByRole("button", { name: "Quality Project" }));
+  fireEvent.click(await findProjectResumeButton("Quality Project"));
   expect(await screen.findByRole("heading", { name: "Quality Project" })).toBeTruthy();
 }
 

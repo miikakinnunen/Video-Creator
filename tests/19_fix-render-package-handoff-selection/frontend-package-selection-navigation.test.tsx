@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { findProjectResumeButton, getWorkflowTab } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "../../src/frontend/App.js";
@@ -46,18 +47,18 @@ describe("render-package selection navigation", () => {
     const apiClient = client(readProductionWorkflow);
 
     const first = render(<App apiClient={apiClient} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
     await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledWith("project-1", "authored-task"));
 
     fireEvent.click(screen.getByRole("button", { name: "Refresh Render" }));
     await waitFor(() => expect(readProductionWorkflow.mock.calls.filter((call) => call[1] === "authored-task")).toHaveLength(2));
 
-    fireEvent.click(screen.getByRole("tab", { name: "Outputs" }));
+    fireEvent.click(getWorkflowTab("Review & Publish"));
     await waitFor(() => expect(readProductionWorkflow.mock.calls.filter((call) => call[1] === "authored-task")).toHaveLength(3));
 
     first.unmount();
     render(<App apiClient={apiClient} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
     await waitFor(() => expect(readProductionWorkflow.mock.calls.filter((call) => call[1] === "authored-task")).toHaveLength(4));
   });
 
@@ -67,11 +68,11 @@ describe("render-package selection navigation", () => {
     const apiClient = client(readProductionWorkflow, true);
 
     render(<App apiClient={apiClient} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
     await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledWith("project-1", "project-1-task"));
 
     fireEvent.click(screen.getByRole("button", { name: "Projects" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Project Two" }));
+    fireEvent.click(await findProjectResumeButton("Project Two"));
 
     await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledWith("project-2", undefined));
     expect(new URL(window.location.href).searchParams.has("packageTaskId")).toBe(false);

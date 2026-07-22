@@ -2,6 +2,7 @@
 
 /** Composed frontend smoke for the production workflow and polling lifecycle. */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { findProjectResumeButton } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
 import { describe, expect, it, vi } from "vitest";
 
 import { App } from "../../src/frontend/App.js";
@@ -38,7 +39,7 @@ describe("production workflow frontend smoke", () => {
     });
     const view = render(<App apiClient={client} renderPollIntervalMs={5} />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Production Smoke" }));
+    fireEvent.click(await findProjectResumeButton("Production Smoke"));
     expect(await screen.findByText("Technical render")).toBeTruthy();
     expect(screen.getByText("outputs/prior-success.mp4")).toBeTruthy();
     expect(screen.getByText(/^External authoring:/)).toBeTruthy();

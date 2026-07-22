@@ -4,6 +4,7 @@
  * injected API client; they do not inspect component internals or project files.
  */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { findProjectResumeButton, getWorkflowTab } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
 import { describe, expect, it, vi } from "vitest";
 
 import { App } from "../../src/frontend/App.js";
@@ -185,8 +186,8 @@ describe("App", () => {
     render(<App apiClient={createApiClient()} />);
 
     expect(await screen.findByRole("heading", { name: "Projects" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Project One" })).toBeTruthy();
-    expect(screen.getByText("research_brief")).toBeTruthy();
+    expect(await findProjectResumeButton("Project One")).toBeTruthy();
+    expect(screen.getByText("Research Brief")).toBeTruthy();
   });
 
   it("supports empty, validation, create, select, and reopen project browser states", async () => {
@@ -240,7 +241,7 @@ describe("App", () => {
     expect(await screen.findByRole("heading", { name: "New Project" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Projects" }));
-    fireEvent.click(screen.getByRole("button", { name: "Reopen New Project" }));
+    fireEvent.click(await findProjectResumeButton("New Project"));
     await waitFor(() => expect(openProject).toHaveBeenCalledWith("project-2"));
   });
 
@@ -293,14 +294,14 @@ describe("App", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
 
     expect(await screen.findByRole("heading", { name: "Project One" })).toBeTruthy();
     expect(screen.getByText("brave-search")).toBeTruthy();
     expect(screen.getByRole("alert").textContent).toContain("Project metadata changed on disk.");
-    expect(screen.getByRole("tab", { name: "Script" }).getAttribute("aria-selected")).toBe("true");
-    expect(screen.getByRole("tab", { name: "Sources" })).toBeTruthy();
-    expect(screen.getByRole("tab", { name: "Outputs" })).toBeTruthy();
+    expect(getWorkflowTab("Script").getAttribute("aria-selected")).toBe("true");
+    expect(getWorkflowTab("Sources")).toBeTruthy();
+    expect(getWorkflowTab("Review & Publish")).toBeTruthy();
   });
 
   it("opens narration subtitles tab and runs narration generation regeneration export and refresh actions", async () => {
@@ -358,7 +359,7 @@ describe("App", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
 
     expect(await screen.findByRole("heading", { name: "Project One" })).toBeTruthy();
     expect(await screen.findByText("A city budget vote could change how often buses arrive.")).toBeTruthy();
@@ -427,7 +428,7 @@ describe("App", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
     fireEvent.click(await screen.findByRole("button", { name: "Generate narration" }));
 
     expect(await screen.findByText("Select an available TTS provider before generation.")).toBeTruthy();
@@ -502,15 +503,15 @@ describe("App", () => {
     );
 
     expect(await screen.findByText("Resume Storyboard")).toBeTruthy();
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
     expect(await screen.findByRole("heading", { name: "Project One" })).toBeTruthy();
-    expect(screen.getByRole("tab", { name: "Storyboard" }).getAttribute("aria-selected")).toBe("true");
+    expect(getWorkflowTab("Storyboard").getAttribute("aria-selected")).toBe("true");
     expect(screen.getByRole("alert").textContent).toContain("Script changed.");
 
     fireEvent.click(screen.getByRole("button", { name: "Projects" }));
-    fireEvent.click(screen.getByRole("button", { name: "Project Two" }));
+    fireEvent.click(await findProjectResumeButton("Project Two"));
     expect(await screen.findByRole("heading", { name: "Project Two" })).toBeTruthy();
-    expect(screen.getByRole("tab", { name: "Sources" }).getAttribute("aria-selected")).toBe("true");
+    expect(getWorkflowTab("Sources").getAttribute("aria-selected")).toBe("true");
     expect(screen.queryByText("Script changed.")).toBeNull();
   });
 
@@ -547,7 +548,7 @@ describe("App", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
     const refreshButton = (await screen.findByRole("button", { name: "Refresh Sources" })) as HTMLButtonElement;
     await waitFor(() => expect(refreshButton.disabled).toBe(true));
     expect(screen.getByRole("status").textContent).toBe("Loading Sources");
@@ -606,7 +607,7 @@ describe("App", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
     expect(await screen.findByRole("heading", { name: "Example Story" })).toBeTruthy();
     expect(screen.getByText("Readable text could not be captured.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Retry source" })).toBeTruthy();
@@ -660,7 +661,7 @@ describe("App", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
 
     expect(await screen.findByRole("button", { name: "Discover sources" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Add source URL" })).toBeTruthy();
@@ -749,7 +750,7 @@ describe("App", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
 
     expect(await screen.findByText("1 ready, 1 pending, 1 issue")).toBeTruthy();
     expect(screen.getByText("Approved by local-operator")).toBeTruthy();
@@ -839,7 +840,7 @@ describe("App", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
 
     fireEvent.change(await screen.findByLabelText("Discovery query override"), { target: { value: "renewable funding" } });
     fireEvent.click(screen.getByRole("button", { name: "Discover sources" }));
@@ -932,7 +933,7 @@ describe("App", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
     fireEvent.click(await screen.findByRole("button", { name: "Discover sources" }));
 
     expect(await screen.findByText("Missing required provider setting BRAVE_SEARCH_API_KEY. Set BRAVE_SEARCH_API_KEY before discovery.")).toBeTruthy();
@@ -999,7 +1000,7 @@ describe("App", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
     const retryButton = (await screen.findByRole("button", { name: "Retry source" })) as HTMLButtonElement;
 
     expect(screen.getByRole("alert").textContent).toContain("Project metadata changed on disk.");
@@ -1101,7 +1102,7 @@ describe("App", () => {
     expect(screen.getByText("Import backup")).toBeTruthy();
     expect(screen.getByText("Create repaired copy")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
     fireEvent.click(await screen.findByRole("button", { name: "Retry source" }));
 
     expect(await screen.findByRole("button", { name: "Use latest" })).toBeTruthy();
@@ -1157,7 +1158,7 @@ describe("App", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
     fireEvent.click(await screen.findByRole("button", { name: "Retry source" }));
 
     await waitFor(() => expect(retrySource).toHaveBeenCalledWith("project-1", "source-1"));
@@ -1213,7 +1214,7 @@ describe("App", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
     expect(await screen.findByDisplayValue("Original hook")).toBeTruthy();
     expect(screen.getByText("Add citation to the hook.")).toBeTruthy();
 
@@ -1295,7 +1296,7 @@ describe("App", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
     expect(await screen.findByText("Wait for agent output.")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Approve Script" }));
@@ -1349,10 +1350,10 @@ describe("App", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
     await waitFor(() => expect(calls).toEqual(["stage:project-1"]));
 
-    fireEvent.click(screen.getByRole("tab", { name: "Outputs" }));
+    fireEvent.click(getWorkflowTab("Review & Publish"));
     await waitFor(() => expect(calls).toEqual(["stage:project-1", "stage:project-1"]));
   });
 
@@ -1415,7 +1416,7 @@ describe("App", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
 
     expect(await screen.findByText("Asset asset-bus-1 is missing.")).toBeTruthy();
     expect(screen.getByText("Review rights before rendering.")).toBeTruthy();
@@ -1455,7 +1456,7 @@ describe("App", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
     const startRenderButton = (await screen.findByRole("button", { name: "Start render" })) as HTMLButtonElement;
     await waitFor(() => expect(startRenderButton.disabled).toBe(false));
     fireEvent.click(startRenderButton);
@@ -1507,7 +1508,7 @@ describe("App", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
 
     expect(await screen.findByRole("heading", { name: "Successful technical renders" })).toBeTruthy();
     expect(await screen.findByText("artifacts/render/outputs/current.mp4")).toBeTruthy();
@@ -1549,7 +1550,7 @@ describe("App", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
 
     expect(await screen.findByText("no-outputs-yet")).toBeTruthy();
   });
@@ -1621,7 +1622,7 @@ describe("App", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
 
     expect(await screen.findByText("Render preflight is temporarily unavailable.")).toBeTruthy();
     expect(screen.getByRole("region", { name: "Render status" }).textContent).toContain("Final step completed: Rendering");
@@ -1672,7 +1673,7 @@ describe("App", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
 
     await waitFor(() => {
       expect(screen.getByRole("region", { name: "Render status" }).textContent).toContain("Status: Render complete");
@@ -1705,7 +1706,7 @@ describe("App", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
 
     expect((await screen.findByRole("alert")).textContent).toBe("Renderer is unavailable.");
     expect(screen.queryByText(/Shell API .* failed with 503/)).toBeNull();

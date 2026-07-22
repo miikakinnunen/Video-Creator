@@ -8,6 +8,7 @@
  * package requests or imply that the external authoring agent runs in-app.
  */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { findProjectResumeButton, getWorkflowTab } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
 import { describe, expect, it, vi } from "vitest";
 
 import { App } from "../../src/frontend/App.js";
@@ -63,7 +64,7 @@ describe("production workflow frontend package controls", () => {
       readProductionWorkflow: async () => workflow({ projectId: sampleProjectId })
     })} />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Path of Exile 2 Representative Sample" }));
+    fireEvent.click(await findProjectResumeButton("Path of Exile 2 Representative Sample"));
 
     expect(await screen.findByRole("heading", { name: "Representative sample production proof" })).toBeTruthy();
     expect(screen.getByText(/24\.8-second scope/i)).toBeTruthy();
@@ -242,9 +243,9 @@ describe("production workflow frontend package controls", () => {
 });
 
 async function openRenderTab(): Promise<void> {
-  fireEvent.click(await screen.findByRole("button", { name: "Production Project" }));
+  fireEvent.click(await findProjectResumeButton("Production Project"));
   expect(await screen.findByRole("heading", { name: "Production Project" })).toBeTruthy();
-  expect(screen.getByRole("tab", { name: "Render" }).getAttribute("aria-selected")).toBe("true");
+  expect(getWorkflowTab("Render").getAttribute("aria-selected")).toBe("true");
 }
 
 function client(overrides: Partial<ShellApiClient>): ShellApiClient {

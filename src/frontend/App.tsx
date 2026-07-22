@@ -12,12 +12,14 @@ import { initialShellAppState, shellAppReducer } from "./app-state.js";
 import type { ShellPackageMutationFeedback } from "./app-state.js";
 import { ShellApiError } from "./api-client.js";
 import type { ShellApiClient } from "./api-client.js";
+import { ProjectCard, WorkflowStep, WorkspaceShell } from "./presentation-components.js";
 import {
   presentPackageLifecycle,
   presentRenderAttempt,
   type PackagePresentationAction,
   type PackagePresentationActionId
 } from "./production-workflow-presentation.js";
+import { presentWorkflow, type WorkflowDisplayStatus } from "./workflow-presentation.js";
 import {
   reviewableArtifactStageIds,
   placeholderStageIds,
@@ -189,7 +191,8 @@ export function App({
     dispatch({ type: "create-project-start" });
     try {
       const created = await apiClient.createProject({ source: { kind: "topic", value } });
-      dispatch({ type: "project-created", dashboard: createDashboardFromProject(created.project) });
+      const dashboard = await apiClient.openProject(created.project.projectId);
+      dispatch({ type: "project-created", dashboard });
       setProjectQuery("");
     } catch (error) {
       dispatch({ type: "route-error", message: error instanceof Error ? error.message : String(error) });
@@ -245,79 +248,82 @@ export function App({
     const stageLabel = formatStageLabel(state.selectedStage);
     const stageLoading = state.pendingActions.has("stage-action");
     const recoveryActive = state.recovery !== undefined;
+    const workflow = presentWorkflow({
+      dashboard: { ...dashboard, selectedStage: state.selectedStage }
+    });
 
     return (
-      <main>
-        <button type="button" onClick={() => {
-          writePackageTaskIdToUrl(undefined, "replace");
-          dispatch({ type: "return-to-browser" });
-        }}>
-          Projects
-        </button>
-        <section aria-labelledby="dashboard-heading">
-          <h1 id="dashboard-heading">{state.dashboard.project.title}</h1>
-          <p>{dashboard.project.folderName}</p>
-          <ProviderSummary dashboard={dashboard} />
-          {state.recovery === undefined ? null : (
-            <RecoveryControls
-              recovery={state.recovery}
-              disabled={stageLoading}
-              onChoose={(choice) => void handleRecoveryChoice(state.recovery as ShellRecoveryDto, choice)}
-            />
-          )}
-          {state.routeError === undefined ? null : <p role="alert">{state.routeError}</p>}
-          <nav aria-label="Workflow stages">
-            <div role="tablist">
-              {shellStageIds.map((stageId) => (
-                <button
-                  key={stageId}
-                  type="button"
-                  role="tab"
-                  aria-selected={state.selectedStage === stageId}
-                  onClick={() => dispatch({ type: "select-stage", stageId })}
-                >
-                  {formatStageLabel(stageId)}
-                </button>
+      <WorkspaceShell
+        navigation={(
+          <>
+            <button type="button" className="vc-workspace-back" onClick={() => {
+              writePackageTaskIdToUrl(undefined, "replace");
+              dispatch({ type: "return-to-browser" });
+            }}>
+              Projects
+            </button>
+            <h2>Production workflow</h2>
+            <div role="tablist" aria-label="Production steps">
+              {workflow.steps.map((step) => (
+                <WorkflowStep
+                  key={step.stageId}
+                  step={step}
+                  onSelect={(stageId) => dispatch({ type: "select-stage", stageId })}
+                />
               ))}
             </div>
-          </nav>
-          <section aria-label={`${stageLabel} stage`}>
-            <p>{state.selectedStage}</p>
-            {stageLoading ? <p role="status">Loading {stageLabel}</p> : null}
-            <button
-              type="button"
-              disabled={stageLoading || recoveryActive}
-              onClick={() => void refreshStageData(dashboard.project.projectId, state.selectedStage)}
-            >
-              Refresh {stageLabel}
-            </button>
-            <StageContent
-              apiClient={apiClient}
-              projectId={dashboard.project.projectId}
-              stageId={state.selectedStage}
-              stageData={state.stageData}
-              stageLoadFailed={state.routeError !== undefined && state.stageData === undefined}
-              actionDisabled={recoveryActive}
-              selectedPackageTaskId={selectedPackageTaskId}
-              packageMutationFeedback={packageMutationFeedback}
-              assessmentPollIntervalMs={assessmentPollIntervalMs}
-              assessmentPollAttempts={assessmentPollAttempts}
-              onPackageTaskSelect={(taskId) => {
-                dispatch({ type: "select-package-task", projectId: dashboard.project.projectId, taskId });
-                writePackageTaskIdToUrl(taskId, "push");
-              }}
-              onPackageMutationFeedback={(feedback) => dispatch({ type: "set-package-mutation-feedback", feedback })}
-              onActionStart={() => dispatch({ type: "stage-action-start" })}
-              onActionComplete={() => refreshStageData(dashboard.project.projectId, state.selectedStage)}
-              onActionError={(message) => dispatch({ type: "route-error", message })}
-              onRecovery={(recovery) => {
-                dispatch({ type: "set-recovery", recovery });
-                dispatch({ type: "stage-action-complete" });
-              }}
-            />
+          </>
+        )}
+        content={(
+          <section aria-labelledby="dashboard-heading">
+            <h1 id="dashboard-heading">{dashboard.project.title}</h1>
+            <p>{dashboard.project.folderName}</p>
+            {state.recovery === undefined ? null : (
+              <RecoveryControls
+                recovery={state.recovery}
+                disabled={stageLoading}
+                onChoose={(choice) => void handleRecoveryChoice(state.recovery as ShellRecoveryDto, choice)}
+              />
+            )}
+            {state.routeError === undefined ? null : <p role="alert">{state.routeError}</p>}
+            <section aria-label={`${stageLabel} stage`}>
+              {stageLoading ? <p role="status">Loading {stageLabel}</p> : null}
+              <button
+                type="button"
+                disabled={stageLoading || recoveryActive}
+                onClick={() => void refreshStageData(dashboard.project.projectId, state.selectedStage)}
+              >
+                Refresh {stageLabel}
+              </button>
+              <StageContent
+                apiClient={apiClient}
+                projectId={dashboard.project.projectId}
+                stageId={state.selectedStage}
+                stageData={state.stageData}
+                stageLoadFailed={state.routeError !== undefined && state.stageData === undefined}
+                actionDisabled={recoveryActive}
+                selectedPackageTaskId={selectedPackageTaskId}
+                packageMutationFeedback={packageMutationFeedback}
+                assessmentPollIntervalMs={assessmentPollIntervalMs}
+                assessmentPollAttempts={assessmentPollAttempts}
+                onPackageTaskSelect={(taskId) => {
+                  dispatch({ type: "select-package-task", projectId: dashboard.project.projectId, taskId });
+                  writePackageTaskIdToUrl(taskId, "push");
+                }}
+                onPackageMutationFeedback={(feedback) => dispatch({ type: "set-package-mutation-feedback", feedback })}
+                onActionStart={() => dispatch({ type: "stage-action-start" })}
+                onActionComplete={() => refreshStageData(dashboard.project.projectId, state.selectedStage)}
+                onActionError={(message) => dispatch({ type: "route-error", message })}
+                onRecovery={(recovery) => {
+                  dispatch({ type: "set-recovery", recovery });
+                  dispatch({ type: "stage-action-complete" });
+                }}
+              />
+            </section>
           </section>
-        </section>
-      </main>
+        )}
+        health={<ProviderSummary dashboard={dashboard} />}
+      />
     );
   }
 
@@ -342,38 +348,25 @@ export function App({
           </button>
         </form>
         {state.projectList !== undefined && projects.length === 0 ? <p>No projects yet</p> : null}
-        <div>
+        <div className="vc-project-list">
           {projects.map((project) => (
-            <button
+            <ProjectCard
               key={project.projectId}
-              type="button"
-              aria-label={project.title}
-              onClick={() => void handleOpenProject(project.projectId)}
-            >
-              <span>{project.title}</span>
-              <span>{project.lastValidStage ?? "sources"}</span>
-              <span>Resume {formatStageLabel(project.lastValidStage ?? "sources")}</span>
-            </button>
-          ))}
-          {projects.map((project) => (
-            <button key={`${project.projectId}-reopen`} type="button" onClick={() => void handleOpenProject(project.projectId)}>
-              Reopen {project.title}
-            </button>
+              title={project.title}
+              currentStep={formatStageLabel(project.lastValidStage ?? "sources")}
+              status={projectDisplayStatus(project)}
+              completedSteps={project.stages.filter((stage) => stage.status === "completed").length}
+              totalSteps={shellStageIds.length}
+              updatedAt={project.updatedAt}
+              resumeLabel={`Resume ${formatStageLabel(project.lastValidStage ?? "sources")}`}
+              onResume={() => void handleOpenProject(project.projectId)}
+            />
           ))}
         </div>
         <InvalidProjectList invalidProjects={state.projectList?.invalidProjects ?? []} />
       </section>
     </main>
   );
-}
-
-function createDashboardFromProject(project: ShellProjectSummaryDto): ShellDashboardDto {
-  return {
-    project,
-    selectedStage: project.lastValidStage ?? "sources",
-    providers: { selections: {}, providers: [] },
-    readiness: []
-  };
 }
 
 interface DashboardChildProps {
@@ -464,10 +457,22 @@ function formatRecoveryChoiceLabel(choice: string): string {
 }
 
 function formatStageLabel(stageId: ShellStageId): string {
+  if (stageId === "narration_subtitles") return "Narration & Subtitles";
+  if (stageId === "outputs") return "Review & Publish";
   return stageId
     .split("_")
     .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`)
     .join(" ");
+}
+
+function projectDisplayStatus(project: ShellProjectSummaryDto): WorkflowDisplayStatus {
+  const stageId = project.lastValidStage ?? "sources";
+  const status = project.stages.find((stage) => stage.stageId === stageId)?.status;
+  if (status === "completed") return "complete";
+  if (status === "failed") return "needs-attention";
+  if (status === "blocked" || status === "unavailable") return "blocked";
+  if (status === "stale") return "stale";
+  return project.lastValidStage === null ? "upcoming" : "current";
 }
 
 function StageContent(props: StageContentProps): ReactElement {

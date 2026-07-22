@@ -73,7 +73,7 @@ export function presentWorkflow(input: WorkflowPresentationInput): WorkflowPrese
     const readiness = input.dashboard.readiness.find((candidate) => candidate.stageId === stageId);
     const selected = input.dashboard.selectedStage === stageId;
     const current = input.dashboard.project.lastValidStage === stageId
-      || (input.dashboard.project.lastValidStage === null && selected);
+      || (input.dashboard.project.lastValidStage === null && stageId === "sources");
     const status = displayStatus(badge, readiness, current);
     const blockers = blockerMessages(badge, readiness);
     return {

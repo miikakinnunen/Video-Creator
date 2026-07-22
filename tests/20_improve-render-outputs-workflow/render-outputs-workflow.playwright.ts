@@ -47,7 +47,7 @@ test("switches handoffs, reconciles assessment, presents terminal render, and su
 test("loads selected MP4 metadata and captions and receives a download response", async ({ page }) => {
   await installWorkflowFixture(page, { reportInitiallyPublished: true });
   await openProject(page);
-  await page.getByRole("tab", { name: "Outputs" }).click();
+  await page.getByRole("tab", { name: /Review & Publish/ }).click();
 
   const selected = page.getByRole("region", { name: "Selected deliverable" });
   const video = selected.getByLabel("Selected output video");

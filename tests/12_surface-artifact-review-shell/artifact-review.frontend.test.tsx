@@ -6,6 +6,7 @@
  * not inspect React component internals or backend persistence details.
  */
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { findProjectResumeButton, findWorkflowTab, getWorkflowTab } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
 import { describe, expect, it, vi } from "vitest";
 
 import { App } from "../../src/frontend/App.js";
@@ -63,7 +64,7 @@ describe("active artifact review tabs", () => {
     const editArtifact = vi.fn(async () => ({ status: "edited" }));
     render(<App apiClient={createApiClient({ editArtifact })} />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
 
     await editVisibleField("Research summary 1", "Updated research finding");
     await waitFor(() =>
@@ -76,7 +77,7 @@ describe("active artifact review tabs", () => {
     );
     await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
 
-    fireEvent.click(screen.getByRole("tab", { name: "Script" }));
+    fireEvent.click(getWorkflowTab("Script"));
     await editVisibleField("Hook", "Updated opening hook");
     await waitFor(() =>
       expect(editArtifact).toHaveBeenLastCalledWith("project-1", {
@@ -88,7 +89,7 @@ describe("active artifact review tabs", () => {
     );
     await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
 
-    fireEvent.click(screen.getByRole("tab", { name: "Storyboard" }));
+    fireEvent.click(getWorkflowTab("Storyboard"));
     await editVisibleField("Scene 7 On Screen Text", "Updated on-screen claim");
     await waitFor(() =>
       expect(editArtifact).toHaveBeenLastCalledWith("project-1", {
@@ -110,7 +111,7 @@ describe("active artifact review tabs", () => {
     const importArtifacts = vi.fn(async () => ({ status: "imported", version: { version: 5, hash: "bundle-hash-5" } }));
     render(<App apiClient={createApiClient({ readActiveArtifacts, importArtifacts })} />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
     await screen.findByDisplayValue("Research finding");
     fireEvent.change(screen.getByLabelText("Import artifact JSON"), { target: { value: '{"schemaVersion":1}' } });
     fireEvent.click(screen.getByRole("button", { name: "Import artifacts" }));
@@ -136,8 +137,8 @@ describe("narration preview tab", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
-    fireEvent.click(await screen.findByRole("tab", { name: "Narration Subtitles" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
+    fireEvent.click(await findWorkflowTab("Narration & Subtitles"));
 
     expect(await screen.findByText("Narration has not been generated for this project.")).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
@@ -165,8 +166,8 @@ describe("narration preview tab", () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
-    fireEvent.click(await screen.findByRole("tab", { name: "Narration Subtitles" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
+    fireEvent.click(await findWorkflowTab("Narration & Subtitles"));
     fireEvent.click(await screen.findByRole("button", { name: "Generate narration" }));
 
     expect(await screen.findByText("Current script approval is required before narration generation.")).toBeTruthy();

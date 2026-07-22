@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { findProjectResumeButton } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "../../src/frontend/App.js";
@@ -39,7 +40,7 @@ describe("selected render-package mutation recovery", () => {
       generateProductionPackageRerun
     })} />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Recovery Project" }));
+    fireEvent.click(await findProjectResumeButton("Recovery Project"));
     expect(await screen.findByText("prior-package")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Import render package" }));
@@ -79,7 +80,7 @@ describe("selected render-package mutation recovery", () => {
       createProductionPackageRequest
     })} />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Recovery Project" }));
+    fireEvent.click(await findProjectResumeButton("Recovery Project"));
     const importButton = await screen.findByRole("button", { name: "Import render package" });
     fireEvent.click(importButton);
     expect(await screen.findByText("Repair the unsafe member before retrying.")).toBeTruthy();

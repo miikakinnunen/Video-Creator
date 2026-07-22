@@ -7,13 +7,13 @@ Phase 1 — Design and guidance contract (Sections 1–2 · medium · 7 tasks)
   · Section 1: Open Design Source of Truth (3 tasks, medium)
   · Section 2: Guided Workflow Presentation Model (4 tasks, medium)
 
-Phase 2 — Visual foundation and application shell (Sections 3–4 · heavy · 8 tasks)
+Phase 2 — Visual foundation and application shell (Sections 3–4 plus regression alignment · heavy · 9 tasks)
   · Section 3: Production-Studio Design System (4 tasks, heavy)
-  · Section 4: Project Browser and Workspace Navigation (4 tasks, heavy)
+  · Section 4: Project Browser and Workspace Navigation (5 tasks, heavy)
 
-Phase 3 — Stage migration and acceptance (Sections 5–6 · heavy · 9 tasks)
+Phase 3 — Stage migration and acceptance (Sections 5–6 · heavy · 8 tasks)
   · Section 5: Guided Stage Surfaces (5 tasks, heavy)
-  · Section 6: Regression and Browser Validation (4 tasks, medium)
+  · Section 6: Regression and Browser Validation (3 tasks, medium)
 
 Boundary reasoning:
 - Phase 1 → Phase 2: Moderate cohesion; the accepted Open Design system and tested presentation model form a stable handoff before shared components and shell composition change.
@@ -42,6 +42,21 @@ Required closure:
 Verification:
 - Open Design run/artifact evidence, critique and browser-preview results, retrievability check, handoff-file inspection, and `package.json`/build dependency inspection
 - Runs `cc90c40c-4d99-4256-ab06-7fdc87e0d116`, `6152845e-5cd9-402b-8ce9-40561871005b`, `f22b48d6-6256-4193-90c1-883f6757188b`, and `5ff2f21e-04c9-473b-9e5d-e4c54e17fa09` succeeded; explicit `get_artifact` retrieval returned the complete bundle without truncation; browser validation passed at 1440x900 and 390x844 with zero document overflow; `open-design-handoff.md` records setup and retrieval; repository dependency inspection found no Open Design runtime package.
+
+#### ICL-2: Shared presentation boundaries must become reachable through the production workspace
+
+Status: In progress
+Project row: none
+Source: Phase 2 Task 3.2 boundary implementation
+Needed by: Tasks 4.2 and 4.4 for project-browser and workspace reachability; Tasks 5.1–5.5 for stage-surface adoption
+Required closure:
+- Export and verify the semantic presentation components through the public frontend module.
+- Wire project-card and workflow-navigation boundaries into the live application in Tasks 4.2 and 4.4.
+- Carry the shared stage, feedback, inspector, and evidence boundaries into every stage surface in Tasks 5.1–5.5.
+Verification:
+- Focused public component tests for the boundary; later App workflow tests and browser smoke for runtime closure
+- Tasks 4.1–4.4 public App tests pass for structured project cards, authoritative post-create dashboard refresh, semantic navigator state, inspectable future/blocked stages, and project switching.
+- Real backend/Vite smoke against a disposable workspace reached the structured card and seven-step workspace; desktop measured `scrollWidth === clientWidth === 1280` and narrow measured `scrollWidth === clientWidth === 390` while an upcoming selected stage remained distinct from lifecycle-current Sources.
 
 <!-- END-INTEGRATION-CLOSURE-LEDGER -->
 
@@ -136,17 +151,64 @@ Verification:
 
 ## 3. Production-Studio Design System
 
-- [ ] 3.1 Translate the accepted Open Design tokens into repository-owned CSS custom properties for color, typography, spacing, radius, elevation, focus, status, and responsive layout without adding a runtime UI framework.
-- [ ] 3.2 Add reusable semantic presentation components for project cards, workflow steps, status badges, guidance panels, prerequisite lists, action groups, empty states, recovery notices, inspector/details regions, and media/evidence cards.
-- [ ] 3.3 Add component tests for accessible names, semantic status text, focusable controls, non-color state communication, loading announcements, and layered operator-versus-diagnostic feedback.
-- [ ] 3.4 Establish the responsive workspace primitives for wide navigation/content/health composition and narrow navigation/content-first reflow without horizontal page overflow.
+- [x] 3.1 Translate the accepted Open Design tokens into repository-owned CSS custom properties for color, typography, spacing, radius, elevation, focus, status, and responsive layout without adding a runtime UI framework.
+- [x] 3.2 Add reusable semantic presentation components for project cards, workflow steps, status badges, guidance panels, prerequisite lists, action groups, empty states, recovery notices, inspector/details regions, and media/evidence cards.
+- [x] 3.3 Add component tests for accessible names, semantic status text, focusable controls, non-color state communication, loading announcements, and layered operator-versus-diagnostic feedback.
+- [x] 3.4 Establish the responsive workspace primitives for wide navigation/content/health composition and narrow navigation/content-first reflow without horizontal page overflow.
 
 ## 4. Project Browser and Workspace Navigation
 
-- [ ] 4.1 Add failing workflow tests for structured non-duplicated project cards containing title, current or last-valid step, progress, update time, and one unambiguous resume action.
-- [ ] 4.2 Replace the duplicated project controls with the Open Design-authored browser and refresh the complete dashboard after project creation so current provider and readiness state is shown.
-- [ ] 4.3 Add failing workflow tests for the numbered accessible navigator, inspectable blocked/upcoming stages, semantic stage states, selected-stage persistence, project switching, and the `outputs` to Review & Publish presentation label.
-- [ ] 4.4 Implement the responsive workspace shell and guided navigator while preserving the seven internal stage identifiers, existing route loads, URL-backed render-package selection, recovery gating, and keyboard behavior.
+- [x] 4.1 Add failing workflow tests for structured non-duplicated project cards containing title, current or last-valid step, progress, update time, and one unambiguous resume action.
+- [x] 4.2 Replace the duplicated project controls with the Open Design-authored browser and refresh the complete dashboard after project creation so current provider and readiness state is shown.
+- [x] 4.3 Add failing workflow tests for the numbered accessible navigator, inspectable blocked/upcoming stages, semantic stage states, selected-stage persistence, project switching, and the `outputs` to Review & Publish presentation label.
+- [x] 4.4 Implement the responsive workspace shell and guided navigator while preserving the seven internal stage identifiers, existing route loads, URL-backed render-package selection, recovery gating, and keyboard behavior.
+- [x] 6.1 Update existing frontend tests only where intentional labels or hierarchy changed, retaining behavior assertions for every existing route-backed workflow and recovery path.
+
+<!-- PHASE-HANDOFF:2 -->
+### ↳ Phase 2 Handoff — Sections 3–4 plus regression alignment complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 861 tests passing (2 opt-in skips) · build clean · branch: redesign-guided-frontend-workflow
+**Build check:** `npm run build`
+**Test directory:** tests/21_redesign-guided-frontend-workflow/
+
+**Decisions carried forward:**
+- `src/frontend/styles.css`: the repository-owned `--vc-*` token families are the production visual contract for color, status, typography, spacing, radius, elevation, focus, and responsive layout; no runtime UI framework was added.
+- `src/frontend/presentation-components.tsx`: semantic presentation components are display-only boundaries. They render authoritative presentation data and delegate callbacks; they do not load routes, enable invalid actions, or decide mutation validity.
+- `src/frontend/App.tsx`: project cards expose one `Resume <stage>` control, project creation refreshes through `openProject`, and the workspace consumes `presentWorkflow`, `WorkflowStep`, and `WorkspaceShell` without replacing route loaders, URL-backed package selection, polling, recovery gates, or mutation owners.
+- `src/frontend/workflow-presentation.ts`: a new project with no last-valid stage keeps Sources lifecycle-current even while a future stage is selected; selection remains inspection state rather than lifecycle authority.
+- Task 6.1 was moved into this phase with user approval because intentional project-card and navigator labels made the mandatory Phase 2 full-suite gate red. Existing route tests now locate a named project card's sole Resume action and semantic numbered workflow tabs, preserving their downstream behavior assertions.
+
+**Patterns established:**
+- Project cards are named articles containing identity, semantic status, current/last-valid step, progress, an exact update time, and one unambiguous resume action.
+- Workflow tabs retain all seven internal IDs while exposing numbered operator labels and non-color semantic states. The final internal `outputs` stage is presented as Review & Publish.
+- Wide composition is navigation/content/health with optional diagnostics; narrow composition reflows navigation then content, actions/evidence within content, health, and diagnostics without horizontal page overflow.
+- Existing frontend regression tests share `tests/21_redesign-guided-frontend-workflow/helpers/project-browser.ts` for the intentional card and navigator hierarchy rather than coupling route behavior to fixture-specific lifecycle labels.
+
+**Approved contract sketches used by the next phase:**
+- `PresentationStatus` extends the six workflow states with `empty | loading | recovery | partial-data`; the exported components and prop interfaces in `src/frontend/presentation-components.tsx` are the shared stage-surface vocabulary.
+- `WorkspaceShell({ navigation, content, health, diagnostics? })` owns semantic layout only. Stage composition and data ownership remain with `App` and its route-backed stage surfaces.
+- `WorkflowStep` accessible names follow `<number> <operator label> <semantic state>` and expose selection separately through `aria-selected`.
+- `presentWorkflow` remains pure and may recommend only an enabled action already supplied by the owning stage model.
+
+**Runtime and regression evidence:**
+- Real backend/Vite smoke against a disposable workspace reached the structured project browser and all seven workflow steps. Desktop measured `scrollWidth === clientWidth === 1280`; narrow measured `scrollWidth === clientWidth === 390`; selecting upcoming Research Brief preserved Sources as lifecycle-current.
+- Focused redesign and migrated regression batch: 105/105 passing.
+- Full suite: 861 passing, 2 opt-in skips, 0 failures.
+- `npm run build`: clean TypeScript build.
+- `git diff --check`: clean.
+
+**Design divergence (if any):**
+- Project cards currently render the exact backend ISO timestamp inside semantic `<time>` markup; the accepted design describes this more conversationally as last activity. Task 6.3 should compare and resolve the presentation without weakening the exact `dateTime` evidence.
+
+**Next phase covers:** Tasks 5.1–5.5 and 6.2–6.4 — shared guided stage composition, migration of all seven route-backed stage surfaces, layered operator/diagnostic feedback, headed browser coverage, Open Design comparison, and final acceptance.
+**Focused checks for next phase:**
+- `npm test -- tests/21_redesign-guided-frontend-workflow` — verifies tokens, presentation components, project browser, workflow presenter, and responsive shell contracts.
+- `npm test -- tests/08_local-frontend-backend-shell/app-shell.frontend.test.tsx tests/12_surface-artifact-review-shell/artifact-review.frontend.test.tsx tests/13_production-narration-timeline/narration-operator-workflow.test.tsx tests/18_surface-production-workflow-and-quality tests/19_fix-render-package-handoff-selection tests/20_improve-render-outputs-workflow` — verifies preserved route, recovery, package, quality, and output behavior through the new navigation hierarchy.
+- `npm run build` — verifies public component, presenter, and application contracts.
+**Integration closure status:** Project index: 22 Closed, 1 Deferred, 0 Open, 0 In progress; change-local: ICL-1 Closed, ICL-2 In progress. PIL-23 remains archived Closed and Open Design remains a development-only source of truth. PIL-6 remains validly Deferred to `wire-agent-handoff-local-shell` and unrelated. Phase 2 added no package, environment, credential, port, provider/model, persistence, backend route, or runtime registration obligation. ICL-2 is now proven reachable through the project browser and navigator; Tasks 5.1–5.5 remain its exact owners for stage-wide adoption.
+**Resume:** Clear context → `/opsx:apply redesign-guided-frontend-workflow`
+<!-- END-PHASE-HANDOFF:2 -->
 
 ## 5. Guided Stage Surfaces
 
@@ -158,7 +220,6 @@ Verification:
 
 ## 6. Regression and Browser Validation
 
-- [ ] 6.1 Update existing frontend tests only where intentional labels or hierarchy changed, retaining behavior assertions for every existing route-backed workflow and recovery path.
 - [ ] 6.2 Add headed browser coverage for the project browser, representative mid-pipeline stage, and Review & Publish at desktop and narrow widths, including keyboard navigation, primary-action visibility, media containment, and horizontal-overflow checks.
 - [ ] 6.3 Compare the implemented representative screens against the accepted Open Design artifacts, run the Open Design review loop for material deviations, and resolve design-system or interaction inconsistencies.
 - [ ] 6.4 Run the TypeScript build, focused frontend suites, full relevant regression suite, and Playwright workflow; document any intentionally deferred non-redesign findings without weakening the acceptance gates.

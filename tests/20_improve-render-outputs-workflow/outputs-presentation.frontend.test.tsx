@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { findProjectResumeButton } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
 import { describe, expect, it, vi } from "vitest";
 
 import { App } from "../../src/frontend/App.js";
@@ -11,7 +12,7 @@ const projectId = "project-deliverable-outputs";
 describe("Outputs deliverable presentation", () => {
   it("labels output history and its attempt, storyboard, media, caption, and quality evidence", async () => {
     render(<App apiClient={client()} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Deliverable Outputs" }));
+    fireEvent.click(await findProjectResumeButton("Deliverable Outputs"));
 
     const publishOutput = await screen.findByRole("article", { name: "render-publish output" });
     expect(within(publishOutput).getByText("Classification: Publish candidate")).toBeTruthy();
@@ -40,7 +41,7 @@ describe("Outputs deliverable presentation", () => {
 
   it("keeps quality mutations on Render and selects a historical output for retrieval", async () => {
     render(<App apiClient={client()} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Deliverable Outputs" }));
+    fireEvent.click(await findProjectResumeButton("Deliverable Outputs"));
 
     const selected = await screen.findByRole("region", { name: "Selected deliverable" });
     expect(within(selected).getByText("Selected path: artifacts/render/outputs/publish.mp4")).toBeTruthy();
@@ -58,7 +59,7 @@ describe("Outputs deliverable presentation", () => {
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
     const apiClient = client();
     const view = render(<App apiClient={apiClient} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Deliverable Outputs" }));
+    fireEvent.click(await findProjectResumeButton("Deliverable Outputs"));
 
     const selected = await screen.findByRole("region", { name: "Selected deliverable" });
     const video = within(selected).getByLabelText("Selected output video") as HTMLVideoElement;
@@ -83,7 +84,7 @@ describe("Outputs deliverable presentation", () => {
 
   it("groups output metadata and exposes the selected history row to assistive technology", async () => {
     render(<App apiClient={client()} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Deliverable Outputs" }));
+    fireEvent.click(await findProjectResumeButton("Deliverable Outputs"));
 
     const publishOutput = await screen.findByRole("article", { name: "render-publish output" });
     expect(within(publishOutput).getByRole("group", { name: "Output metadata" })).toBeTruthy();

@@ -51,6 +51,22 @@ describe("guided workflow presentation", () => {
     });
   });
 
+  it("keeps Sources current when a new project inspects a future stage", () => {
+    const dashboard = workflowFixtureBuilders.empty();
+    const presentation = presentWorkflow({
+      dashboard: { ...dashboard, selectedStage: "research_brief" }
+    });
+
+    expect(presentation.steps.find((step) => step.stageId === "sources")).toMatchObject({
+      status: "current",
+      selected: false
+    });
+    expect(presentation.steps.find((step) => step.stageId === "research_brief")).toMatchObject({
+      status: "upcoming",
+      selected: true
+    });
+  });
+
   it("recommends only an enabled operation already exposed by the selected stage", () => {
     const actions = [
       { id: "approve", label: "Approve script", enabled: false, primary: true },

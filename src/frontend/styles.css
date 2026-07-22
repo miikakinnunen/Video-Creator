@@ -4,15 +4,69 @@
  * workflow state, or project persistence.
  */
 :root {
-  color: #17211f;
-  background: #f7f8f5;
-  font-family:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  line-height: 1.5;
+  --vc-color-canvas: #fffbeb;
+  --vc-color-surface: #fef3c7;
+  --vc-color-navigation: #451a03;
+  --vc-color-text: #451a03;
+  --vc-color-text-inverse: #fffbeb;
+  --vc-color-text-muted: #92400e;
+  --vc-color-accent: #3b82f6;
+  --vc-color-accent-hover: #2563eb;
+  --vc-color-warning: #92400e;
+  --vc-color-border: color-mix(in srgb, var(--vc-color-text) 14%, transparent);
+  --vc-color-border-strong: color-mix(in srgb, var(--vc-color-text) 28%, transparent);
+  --vc-color-status-complete: var(--vc-color-text);
+  --vc-color-status-current: var(--vc-color-accent);
+  --vc-color-status-attention: var(--vc-color-warning);
+  --vc-color-status-blocked: var(--vc-color-warning);
+  --vc-color-status-stale: var(--vc-color-warning);
+  --vc-color-status-upcoming: color-mix(in srgb, var(--vc-color-text) 58%, transparent);
+
+  --vc-font-display: "Playfair Display", Georgia, serif;
+  --vc-font-body: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --vc-font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  --vc-font-size-body: 1rem;
+  --vc-line-height-body: 1.6;
+
+  --vc-space-1: 0.25rem;
+  --vc-space-2: 0.5rem;
+  --vc-space-3: 0.75rem;
+  --vc-space-4: 1rem;
+  --vc-space-6: 1.5rem;
+  --vc-space-10: 2.5rem;
+  --vc-space-section: 4.5rem;
+  --vc-space-content-narrow: 1.5rem;
+  --vc-space-content-wide: 2.5rem;
+
+  --vc-radius-control: 0.375rem;
+  --vc-radius-surface: 0.75rem;
+  --vc-elevation-surface: none;
+  --vc-focus-color: var(--vc-color-accent);
+  --vc-focus-width: 0.1875rem;
+  --vc-focus-offset: 0.1875rem;
+
+  --vc-layout-content-max: 75rem;
+  --vc-layout-navigation-width: 16.25rem;
+  --vc-layout-health-width: 16.25rem;
+  --vc-layout-touch-target: 2.75rem;
+  --vc-layout-reading-width: 65ch;
+
+  color: var(--vc-color-text);
+  background: var(--vc-color-canvas);
+  font-family: var(--vc-font-body);
+  font-size: var(--vc-font-size-body);
+  line-height: var(--vc-line-height-body);
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  background: var(--vc-color-canvas);
 }
 
 button,
@@ -23,12 +77,13 @@ select {
 }
 
 button {
-  min-height: 2.5rem;
-  border: 1px solid #8a9793;
-  border-radius: 6px;
-  background: #ffffff;
-  color: #17211f;
+  min-height: var(--vc-layout-touch-target);
+  border: 1px solid var(--vc-color-border-strong);
+  border-radius: var(--vc-radius-control);
+  background: var(--vc-color-canvas);
+  color: var(--vc-color-text);
   cursor: pointer;
+  letter-spacing: 0.02em;
 }
 
 button:disabled {
@@ -42,14 +97,14 @@ textarea:focus-visible,
 select:focus-visible,
 a:focus-visible,
 summary:focus-visible {
-  outline: 3px solid #2f7f75;
-  outline-offset: 2px;
+  outline: var(--vc-focus-width) solid var(--vc-focus-color);
+  outline-offset: var(--vc-focus-offset);
 }
 
 main {
-  width: min(1180px, calc(100% - 2rem));
+  width: min(var(--vc-layout-content-max), calc(100% - (2 * var(--vc-space-content-narrow))));
   margin: 0 auto;
-  padding: 1rem 0 2rem;
+  padding: var(--vc-space-content-narrow) 0 var(--vc-space-section);
 }
 
 section {
@@ -61,19 +116,20 @@ form,
 [aria-label="Stage notes"],
 [aria-label="Approval controls"] {
   display: grid;
-  gap: 0.5rem;
+  gap: var(--vc-space-2);
   max-width: 42rem;
 }
 
 input,
 textarea {
-  box-sizing: border-box;
   width: 100%;
-  border: 1px solid #9aa6a2;
-  border-radius: 6px;
-  padding: 0.65rem 0.75rem;
-  background: #ffffff;
-  color: #17211f;
+  min-height: var(--vc-layout-touch-target);
+  border: 0;
+  border-bottom: 1px solid var(--vc-color-text);
+  border-radius: 0;
+  padding: 0.65rem 0;
+  background: transparent;
+  color: var(--vc-color-text);
 }
 
 textarea {
@@ -83,59 +139,333 @@ textarea {
 
 [role="tablist"] {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--vc-space-2);
   overflow-x: auto;
-  padding: 0.5rem 0;
+  padding: var(--vc-space-2) 0;
 }
 
 [role="tab"] {
   flex: 0 0 auto;
-  padding: 0.45rem 0.75rem;
+  padding: 0.45rem var(--vc-space-3);
 }
 
 [role="tab"][aria-selected="true"] {
-  border-color: #2f7f75;
-  background: #dcefed;
+  border-color: var(--vc-color-accent);
+  background: var(--vc-color-surface);
 }
 
 article,
 [aria-label$="stage"],
 [aria-label$="readiness"] {
   display: grid;
-  gap: 0.75rem;
-  margin-top: 1rem;
+  gap: var(--vc-space-3);
+  margin-top: var(--vc-space-4);
 }
 
 article {
-  border: 1px solid #d1d8d5;
-  border-radius: 8px;
-  padding: 1rem;
-  background: #ffffff;
+  border: 1px solid var(--vc-color-border);
+  border-radius: var(--vc-radius-surface);
+  padding: var(--vc-space-4);
+  background: var(--vc-color-surface);
+  box-shadow: var(--vc-elevation-surface);
 }
 
 [role="alert"] {
-  border-left: 4px solid #b55e19;
-  padding: 0.75rem 1rem;
-  background: #fff3e8;
+  border-left: 4px solid var(--vc-color-warning);
+  padding: var(--vc-space-3) var(--vc-space-4);
+  background: var(--vc-color-surface);
 }
 
 [role="status"] {
-  color: #4f5d59;
+  color: var(--vc-color-text-muted);
+}
+
+.vc-status-badge {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: var(--vc-space-2);
+  color: var(--vc-color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.vc-status-badge::before {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  content: "";
+}
+
+.vc-status-badge[data-status="complete"] {
+  color: var(--vc-color-status-complete);
+}
+
+.vc-status-badge[data-status="complete"]::before {
+  background: currentcolor;
+}
+
+.vc-status-badge[data-status="current"] {
+  color: var(--vc-color-status-current);
+}
+
+.vc-status-badge[data-status="needs-attention"],
+.vc-status-badge[data-status="partial-data"] {
+  color: var(--vc-color-status-attention);
+}
+
+.vc-status-badge[data-status="blocked"],
+.vc-status-badge[data-status="recovery"] {
+  color: var(--vc-color-status-blocked);
+}
+
+.vc-status-badge[data-status="stale"] {
+  color: var(--vc-color-status-stale);
+}
+
+.vc-status-badge[data-status="upcoming"],
+.vc-status-badge[data-status="empty"],
+.vc-status-badge[data-status="loading"] {
+  color: var(--vc-color-status-upcoming);
+}
+
+.vc-status-region {
+  display: flex;
+  align-items: center;
+  gap: var(--vc-space-2);
+  color: var(--vc-color-text);
+}
+
+.vc-project-card {
+  grid-template-columns: minmax(12rem, 1.3fr) minmax(8rem, 0.8fr) minmax(10rem, 0.8fr) auto auto;
+  align-items: center;
+  gap: var(--vc-space-6);
+}
+
+.vc-project-list {
+  display: grid;
+  gap: var(--vc-space-4);
+  margin-top: var(--vc-space-6);
+}
+
+.vc-project-card h3,
+.vc-evidence-card h3 {
+  margin: 0;
+  font-family: var(--vc-font-display);
+}
+
+.vc-project-card__identity,
+.vc-project-card__step,
+.vc-project-card__progress {
+  display: grid;
+  gap: var(--vc-space-1);
+}
+
+.vc-project-card__step span,
+.vc-project-card__progress span,
+.vc-project-card time {
+  color: var(--vc-color-text-muted);
+  font-size: 0.75rem;
+}
+
+.vc-project-card progress {
+  width: 100%;
+  accent-color: var(--vc-color-accent);
+}
+
+.vc-workflow-step {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: var(--vc-space-2);
+  align-items: start;
+  border-width: 1px 0 0;
+  border-radius: 0;
+  text-align: left;
+}
+
+.vc-workflow-step__number {
+  font-family: var(--vc-font-mono);
+  font-size: 0.75rem;
+}
+
+.vc-workflow-step strong,
+.vc-workflow-step small {
+  display: block;
+}
+
+.vc-workflow-step small {
+  color: var(--vc-color-text-muted);
+}
+
+.vc-guidance-panel,
+.vc-empty-state,
+.vc-recovery-notice {
+  display: grid;
+  gap: var(--vc-space-3);
+  padding: var(--vc-space-6);
+  border: 1px solid var(--vc-color-border-strong);
+  background: var(--vc-color-surface);
+}
+
+.vc-guidance-panel > p,
+.vc-empty-state > p,
+.vc-recovery-notice p {
+  margin: 0;
+}
+
+.vc-guidance-panel__completion {
+  color: var(--vc-color-text-muted);
+}
+
+.vc-prerequisite-list {
+  display: grid;
+  gap: var(--vc-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vc-prerequisite-list li {
+  display: flex;
+  gap: var(--vc-space-2);
+}
+
+.vc-action-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vc-space-2);
+}
+
+.vc-empty-state {
+  place-items: start;
+}
+
+.vc-empty-state h2 {
+  margin: 0;
+  font-family: var(--vc-font-display);
+}
+
+.vc-inspector-region__content {
+  padding-top: var(--vc-space-3);
+}
+
+.vc-evidence-card > header,
+.vc-media-evidence-card > figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vc-space-4);
+}
+
+.vc-media-evidence-card {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--vc-color-border);
+  background: var(--vc-color-surface);
+}
+
+.vc-media-evidence-card__media {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--vc-color-navigation);
+}
+
+.vc-media-evidence-card__media > :is(video, audio, img) {
+  display: block;
+  max-width: 100%;
+}
+
+.vc-media-evidence-card > figcaption {
+  padding: var(--vc-space-4);
+}
+
+.vc-workspace-shell {
+  width: 100%;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "workflow" "stage" "health" "diagnostics";
+  min-height: 100vh;
+}
+
+.vc-workspace-shell > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.vc-workspace-shell__workflow {
+  grid-area: workflow;
+  padding: var(--vc-space-content-narrow);
+  background: var(--vc-color-navigation);
+  color: var(--vc-color-text-inverse);
+}
+
+.vc-workspace-shell__workflow h2 {
+  color: var(--vc-color-text-inverse);
+  font-family: var(--vc-font-display);
+}
+
+.vc-workspace-shell__workflow [role="tablist"] {
+  display: grid;
+  overflow: visible;
+}
+
+.vc-workspace-shell__workflow .vc-workflow-step {
+  border-color: color-mix(in srgb, var(--vc-color-text-inverse) 18%, transparent);
+  background: transparent;
+  color: color-mix(in srgb, var(--vc-color-text-inverse) 72%, transparent);
+}
+
+.vc-workspace-shell__workflow .vc-workflow-step small {
+  color: inherit;
+}
+
+.vc-workspace-shell__workflow .vc-workflow-step[aria-selected="true"] {
+  background: var(--vc-color-canvas);
+  color: var(--vc-color-text);
+}
+
+.vc-workspace-back {
+  margin-bottom: var(--vc-space-6);
+  border-color: color-mix(in srgb, var(--vc-color-text-inverse) 28%, transparent);
+  background: transparent;
+  color: var(--vc-color-text-inverse);
+}
+
+.vc-workspace-shell__stage {
+  width: auto;
+  grid-area: stage;
+  margin: 0;
+  padding: var(--vc-space-content-narrow);
+}
+
+.vc-workspace-shell__health {
+  grid-area: health;
+  padding: var(--vc-space-content-narrow);
+  background: var(--vc-color-surface);
+}
+
+.vc-workspace-shell__diagnostics {
+  grid-area: diagnostics;
+  padding: 0 var(--vc-space-content-narrow) var(--vc-space-section);
 }
 
 .workflow-panel,
 .outputs-workflow,
 .selected-deliverable {
   display: grid;
-  gap: 1rem;
+  gap: var(--vc-space-4);
 }
 
 .workflow-step-summary,
 .workflow-next-action {
   margin: 0;
-  border-left: 4px solid #2f7f75;
+  border-left: 4px solid var(--vc-color-accent);
   padding: 0.7rem 0.9rem;
-  background: #eaf5f3;
+  background: var(--vc-color-surface);
 }
 
 .workflow-next-action {
@@ -143,10 +473,10 @@ article {
 }
 
 .prerequisite-summary {
-  border: 1px solid #e0cdb8;
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-  background: #fffaf4;
+  border: 1px solid var(--vc-color-warning);
+  border-radius: var(--vc-radius-surface);
+  padding: var(--vc-space-3) var(--vc-space-4);
+  background: var(--vc-color-surface);
 }
 
 .prerequisite-summary > :first-child,
@@ -161,8 +491,8 @@ article {
 }
 
 .output-card button[aria-pressed="true"] {
-  border-color: #2f7f75;
-  background: #dcefed;
+  border-color: var(--vc-color-accent);
+  background: var(--vc-color-surface);
 }
 
 .output-metadata {
@@ -177,31 +507,32 @@ article {
 
 .selected-deliverable {
   min-width: 0;
-  border-top: 2px solid #2f7f75;
-  padding-top: 1rem;
+  border-top: 2px solid var(--vc-color-accent);
+  padding-top: var(--vc-space-4);
 }
 
 .selected-deliverable video {
   display: block;
   width: 100%;
   max-height: min(70vh, 44rem);
-  border-radius: 8px;
-  background: #0c1110;
+  border-radius: var(--vc-radius-surface);
+  background: var(--vc-color-navigation);
 }
 
 .selected-deliverable a {
   width: fit-content;
-  color: #17665e;
+  color: var(--vc-color-accent-hover);
   font-weight: 700;
 }
 
 details {
   max-width: 100%;
-  border: 1px solid #d1d8d5;
-  border-radius: 8px;
-  padding: 0.75rem;
+  border: 1px solid var(--vc-color-border);
+  border-radius: var(--vc-radius-surface);
+  padding: var(--vc-space-3);
   overflow: auto;
-  background: #ffffff;
+  background: var(--vc-color-surface);
+  box-shadow: var(--vc-elevation-surface);
 }
 
 summary {
@@ -218,7 +549,8 @@ pre {
 
 @media (min-width: 760px) {
   main {
-    padding-top: 1.5rem;
+    width: min(var(--vc-layout-content-max), calc(100% - (2 * var(--vc-space-content-wide))));
+    padding-top: var(--vc-space-content-wide);
   }
 
   form {
@@ -240,5 +572,33 @@ pre {
   .outputs-workflow > .selected-deliverable,
   .outputs-workflow > p {
     grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 759px) {
+  .vc-project-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 1024px) {
+  .vc-workspace-shell {
+    grid-template-columns: var(--vc-layout-navigation-width) minmax(0, 1fr) var(--vc-layout-health-width);
+    grid-template-areas:
+      "workflow stage health"
+      "workflow diagnostics health";
+  }
+
+  .vc-workspace-shell__workflow,
+  .vc-workspace-shell__health {
+    padding: var(--vc-space-content-wide) var(--vc-space-content-narrow);
+  }
+
+  .vc-workspace-shell__stage {
+    padding: var(--vc-space-content-wide);
+  }
+
+  .vc-workspace-shell__diagnostics {
+    padding: 0 var(--vc-space-content-wide) var(--vc-space-section);
   }
 }

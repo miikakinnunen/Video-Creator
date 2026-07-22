@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { findProjectResumeButton, findWorkflowTab } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
 import { describe, expect, it, vi } from "vitest";
 
 import { App } from "../../src/frontend/App.js";
@@ -90,8 +91,8 @@ describe("narration operator workflow", () => {
 });
 
 async function openNarrationTab(): Promise<void> {
-  fireEvent.click(await screen.findByRole("button", { name: "Project One" }));
-  fireEvent.click(await screen.findByRole("tab", { name: "Narration Subtitles" }));
+  fireEvent.click(await findProjectResumeButton("Project One"));
+  fireEvent.click(await findWorkflowTab("Narration & Subtitles"));
   await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
 }
 
