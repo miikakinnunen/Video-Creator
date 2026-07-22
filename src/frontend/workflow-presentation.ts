@@ -1,0 +1,167 @@
+/**
+ * Pure presentation boundary for the guided seven-stage workflow.
+ * It translates existing shell evidence into operator-facing labels and
+ * guidance; it neither performs mutations nor decides route validity.
+ */
+import type {
+  ShellDashboardDto,
+  ShellStageBadgeDto,
+  ShellStageId,
+  ShellStageReadinessDto
+} from "../shared/index.js";
+
+export type WorkflowDisplayStatus =
+  | "complete"
+  | "current"
+  | "needs-attention"
+  | "blocked"
+  | "stale"
+  | "upcoming";
+
+export interface WorkflowPresentationAction {
+  readonly id: string;
+  readonly label: string;
+  readonly enabled: boolean;
+  readonly primary?: boolean;
+}
+
+export interface WorkflowPresentationInput {
+  readonly dashboard: ShellDashboardDto;
+  readonly actions?: readonly WorkflowPresentationAction[];
+  readonly recommendedActionId?: string;
+}
+
+export interface WorkflowStepPresentation {
+  readonly number: number;
+  readonly stageId: ShellStageId;
+  readonly label: string;
+  readonly status: WorkflowDisplayStatus;
+  readonly selected: boolean;
+  readonly summary: string;
+  readonly blockers: readonly string[];
+  readonly completion: string;
+}
+
+export interface WorkflowGuidancePresentation {
+  readonly stageId: ShellStageId;
+  readonly status: WorkflowDisplayStatus;
+  readonly summary: string;
+  readonly blockers: readonly string[];
+  readonly completion: string;
+  readonly recommendedAction?: WorkflowPresentationAction;
+}
+
+export interface WorkflowPresentation {
+  readonly steps: readonly WorkflowStepPresentation[];
+  readonly guidance: WorkflowGuidancePresentation;
+}
+
+const stageDefinitions: readonly { readonly stageId: ShellStageId; readonly label: string }[] = [
+  { stageId: "sources", label: "Sources" },
+  { stageId: "research_brief", label: "Research Brief" },
+  { stageId: "script", label: "Script" },
+  { stageId: "storyboard", label: "Storyboard" },
+  { stageId: "narration_subtitles", label: "Narration & Subtitles" },
+  { stageId: "render", label: "Render" },
+  { stageId: "outputs", label: "Review & Publish" }
+];
+
+/** Derives display-only workflow steps and selected-stage guidance. */
+export function presentWorkflow(input: WorkflowPresentationInput): WorkflowPresentation {
+  const steps = stageDefinitions.map(({ stageId, label }, index) => {
+    const badge = input.dashboard.project.stages.find((candidate) => candidate.stageId === stageId);
+    const readiness = input.dashboard.readiness.find((candidate) => candidate.stageId === stageId);
+    const selected = input.dashboard.selectedStage === stageId;
+    const current = input.dashboard.project.lastValidStage === stageId
+      || (input.dashboard.project.lastValidStage === null && selected);
+    const status = displayStatus(badge, readiness, current);
+    const blockers = blockerMessages(badge, readiness);
+    return {
+      number: index + 1,
+      stageId,
+      label,
+      status,
+      selected,
+      summary: readiness?.summary ?? badge?.issueMessage ?? defaultSummary(label, status),
+      blockers,
+      completion: ""
+    };
+  });
+
+  const completedSteps = steps.map((step, index) => ({
+    ...step,
+    completion: completionGuidance(step, steps.slice(index + 1))
+  }));
+  const selectedStep = completedSteps.find((step) => step.selected) ?? completedSteps[0];
+  const action = recommendedAction(input);
+
+  return {
+    steps: completedSteps,
+    guidance: {
+      stageId: selectedStep.stageId,
+      status: selectedStep.status,
+      summary: selectedStep.summary,
+      blockers: selectedStep.blockers,
+      completion: selectedStep.completion,
+      ...(action === undefined ? {} : { recommendedAction: action })
+    }
+  };
+}
+
+function displayStatus(
+  badge: ShellStageBadgeDto | undefined,
+  readiness: ShellStageReadinessDto | undefined,
+  current: boolean
+): WorkflowDisplayStatus {
+  const statuses = [readiness?.status, badge?.status];
+  if (statuses.includes("stale")) return "stale";
+  if (statuses.includes("failed")) return "needs-attention";
+  if (statuses.includes("blocked") || statuses.includes("unavailable")) return "blocked";
+  if (statuses.includes("completed")) return "complete";
+  if (statuses.includes("in-progress") || current) return "current";
+  return "upcoming";
+}
+
+function blockerMessages(
+  badge: ShellStageBadgeDto | undefined,
+  readiness: ShellStageReadinessDto | undefined
+): readonly string[] {
+  return [...new Set([
+    ...(badge?.issueMessage === undefined ? [] : [badge.issueMessage]),
+    ...(readiness?.issues.map((issue) => issue.message) ?? [])
+  ])];
+}
+
+function defaultSummary(label: string, status: WorkflowDisplayStatus): string {
+  const summaries: Record<WorkflowDisplayStatus, string> = {
+    complete: `${label} is complete.`,
+    current: `${label} is the current production step.`,
+    "needs-attention": `${label} needs attention before the workflow can continue.`,
+    blocked: `${label} is blocked by unmet prerequisites.`,
+    stale: `${label} contains stale evidence that must be refreshed.`,
+    upcoming: `${label} is available for inspection and has not started.`
+  };
+  return summaries[status];
+}
+
+function completionGuidance(
+  step: WorkflowStepPresentation,
+  laterSteps: readonly WorkflowStepPresentation[]
+): string {
+  if (step.status === "complete") {
+    const nextStep = laterSteps.find((candidate) => candidate.status !== "complete");
+    return nextStep === undefined ? "Production workflow complete." : `Continue to ${nextStep.label}.`;
+  }
+  if (step.status === "blocked") return `Resolve the ${step.label} blockers to continue.`;
+  if (step.status === "needs-attention") return `Review and recover ${step.label} before continuing.`;
+  if (step.status === "stale") return `Refresh ${step.label} against current upstream evidence.`;
+  if (step.status === "upcoming") return `Complete the preceding production steps before ${step.label}.`;
+  return `Complete ${step.label} to continue.`;
+}
+
+function recommendedAction(input: WorkflowPresentationInput): WorkflowPresentationAction | undefined {
+  const actions = input.actions ?? [];
+  return actions.find((action) => action.id === input.recommendedActionId && action.enabled)
+    ?? actions.find((action) => action.primary === true && action.enabled)
+    ?? actions.find((action) => action.enabled);
+}

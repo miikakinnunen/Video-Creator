@@ -95,10 +95,44 @@ Verification:
 
 ## 2. Guided Workflow Presentation Model
 
-- [ ] 2.1 Add failing frontend tests for deriving ordered complete, current, needs-attention, blocked, stale, and upcoming display states from existing dashboard stage badges, readiness summaries, last-valid-stage state, and selection.
-- [ ] 2.2 Implement pure frontend workflow presentation helpers for stage number, operator-facing label, summary, blockers, completion guidance, and optional lifecycle-valid recommended action without changing backend contracts.
-- [ ] 2.3 Add tests proving guidance selects only operations exposed by current stage models, treats complete stages as continuation guidance, preserves partial readable state, and never enables mutations through presentation heuristics.
-- [ ] 2.4 Add reusable fixtures/builders for normal, empty, blocked, stale, recovery, partial-data, in-progress, and completed project-workflow states without weakening existing domain fixtures.
+- [x] 2.1 Add failing frontend tests for deriving ordered complete, current, needs-attention, blocked, stale, and upcoming display states from existing dashboard stage badges, readiness summaries, last-valid-stage state, and selection.
+- [x] 2.2 Implement pure frontend workflow presentation helpers for stage number, operator-facing label, summary, blockers, completion guidance, and optional lifecycle-valid recommended action without changing backend contracts.
+- [x] 2.3 Add tests proving guidance selects only operations exposed by current stage models, treats complete stages as continuation guidance, preserves partial readable state, and never enables mutations through presentation heuristics.
+- [x] 2.4 Add reusable fixtures/builders for normal, empty, blocked, stale, recovery, partial-data, in-progress, and completed project-workflow states without weakening existing domain fixtures.
+
+<!-- PHASE-HANDOFF:1 -->
+### ↳ Phase 1 Handoff — Sections 1–2 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ 845 tests passing (2 opt-in skips) · build clean · branch: redesign-guided-frontend-workflow
+**Build check:** `npm run build`
+**Test directory:** tests/21_redesign-guided-frontend-workflow/
+
+**Decisions carried forward:**
+- `openspec/changes/redesign-guided-frontend-workflow/open-design-handoff.md`: Open Design project `video-creator-guided-frontend` and entry `video-creator-prototype.html` remain the retrievable visual source of truth; the daemon is a documented development prerequisite, not a runtime dependency.
+- `src/frontend/workflow-presentation.ts:13`: `WorkflowDisplayStatus` is exactly `complete | current | needs-attention | blocked | stale | upcoming`.
+- `src/frontend/workflow-presentation.ts:59`: the public step sequence is Sources, Research Brief, Script, Storyboard, Narration & Subtitles, Render, Review & Publish while the last step retains internal ID `outputs`.
+- `src/frontend/workflow-presentation.ts:70`: `presentWorkflow` is a boundary implementation only; Tasks 4.4 and 5.1 own UI reachability.
+
+**Patterns established:**
+- Lifecycle currentness comes from explicit in-progress evidence or `lastValidStage`; `selected` remains a separate inspection marker so selecting future work does not falsify its state.
+- Guidance may return only an enabled action already supplied by the stage model and never changes action availability or performs a mutation.
+- Readiness summaries remain primary readable content while issue messages are separately retained as blockers, including partial-data and stale states.
+
+**Approved contract sketches used by later phases:**
+- `presentWorkflow({ dashboard, actions?, recommendedActionId? })` returns ordered `steps` plus selected-stage `guidance`; the public types and export are fixed by `src/frontend/workflow-presentation.ts` and `src/frontend/index.ts`.
+- Normalized actions contain `id`, `label`, `enabled`, and optional `primary`; the presenter may select among them but route-backed stage components remain mutation authority.
+
+**Design divergence (if any):**
+- None.
+
+**Next phase covers:** Sections 3–4 — Production-Studio Design System and Project Browser and Workspace Navigation
+**Focused checks for next phase:**
+- `npm test -- tests/21_redesign-guided-frontend-workflow/workflow-presentation.test.ts` — verifies the carried presentation boundary, action-validity rule, and fixture families.
+- `npm run build` — verifies the public frontend types and export remain importable.
+**Integration closure status:** Project index: 22 Closed, 1 Deferred, 0 Open, 0 In progress; change-local: ICL-1 Closed. PIL-23 remains archived Closed with current Open Design retrievability/setup evidence. PIL-6 remains validly Deferred to `wire-agent-handoff-local-shell` and is unrelated to this redesign. Phase 1 introduced no runtime registration, route, persistence, package, environment, credential, port, or provider obligation.
+**Resume:** Clear context → `/opsx:apply redesign-guided-frontend-workflow`
+<!-- END-PHASE-HANDOFF:1 -->
 
 ## 3. Production-Studio Design System
 
