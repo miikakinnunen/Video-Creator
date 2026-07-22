@@ -30,6 +30,7 @@ local integration closure ledgers to relevant records here.
 | PIL-20 | Closed | Representative sample must exercise the public production workflow reproducibly | Issue 14 acceptance through `surface-production-workflow-and-quality` | archive |
 | PIL-21 | Closed | Discovered render outputs must be safely reachable through the local backend and Outputs UI | `improve-render-outputs-workflow` | archive |
 | PIL-22 | Closed | Decision-specific quality review and authoritative assessment refresh must align across service and shell | `improve-render-outputs-workflow` | archive |
+| PIL-23 | Open | Open Design must produce and retain the frontend visual source of truth | `redesign-guided-frontend-workflow` | active |
 
 ## PIL-6: Agent handoff local-shell workflow remains intentionally unwired
 
@@ -42,3 +43,15 @@ Required closure:
 Verification:
 - `npm test -- tests/12_surface-artifact-review-shell/active-artifact-route.test.ts` verifies the current manual workflow returns `handoffs: []` without a transport failure or false pending state.
 - `surface-production-workflow-and-quality` Task 6.5 smoke evidence: the package-specific UI says authoring is external, explicitly states the application does not run or supervise Codex, and asserts no in-app running claim. Production render delegation does not add research/script/storyboard handoff behavior, so PIL-6 remains Deferred to its named owner.
+
+## PIL-23: Open Design must produce and retain the frontend visual source of truth
+
+Status: Open
+Introduced by: redesign-guided-frontend-workflow
+Needed by: `redesign-guided-frontend-workflow`
+Required closure:
+- Verify the Open Design MCP daemon exposes an available generation agent plus the required design and browser-validation capabilities, and fail with an actionable connect/install instruction if the development dependency is unavailable.
+- Create and review the representative design artifacts before production frontend translation, resolving material hierarchy, responsive, accessibility, and overflow findings in Open Design.
+- Record the Open Design project ID, artifact entry path, retrieval instructions, and development-time setup prerequisite in `openspec/changes/redesign-guided-frontend-workflow/open-design-handoff.md` while keeping Open Design out of runtime dependencies.
+Verification:
+- Open Design project/run evidence, retrievable artifact bundle, critique result, browser-preview validation, and repository dependency inspection during apply
