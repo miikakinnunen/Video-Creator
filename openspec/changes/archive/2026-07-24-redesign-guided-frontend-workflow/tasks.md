@@ -275,7 +275,7 @@ Verification:
 
 - [x] 6.2 Add headed browser coverage for the project browser, representative mid-pipeline stage, and Review & Publish at desktop and narrow widths, including keyboard navigation, primary-action visibility, media containment, and horizontal-overflow checks.
 - [x] 6.3 Compare the implemented representative screens against the accepted Open Design artifacts, run the Open Design review loop for material deviations, and resolve design-system or interaction inconsistencies.
-- [ ] 6.4 Run the TypeScript build, focused frontend suites, full relevant regression suite, and Playwright workflow; document any intentionally deferred non-redesign findings without weakening the acceptance gates.
+- [x] 6.4 Run the TypeScript build, focused frontend suites, full relevant regression suite, and Playwright workflow; document any intentionally deferred non-redesign findings without weakening the acceptance gates.
 
 <!-- MID-PHASE-HANDOFF:3 -->
 ### ↳ Phase 3 Paused — Task Boundary Handoff after 6.3
