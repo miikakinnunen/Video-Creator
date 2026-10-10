@@ -4,4 +4,5 @@
  * but it does not own durable project persistence or domain service behavior.
  */
 export * from "./workflow-summaries.js";
+export * from "./workflow-projection.js";
 export * from "./server.js";

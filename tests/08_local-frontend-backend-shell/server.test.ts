@@ -383,15 +383,15 @@ describe("createLocalShellServer", () => {
     const resume = await server.inject({ method: "POST", url: "/api/projects/project-1/resume", payload: {} });
 
     expect(list.statusCode).toBe(200);
-    expect(list.json().projects[0].lastValidStage).toBe("research_brief");
+    expect(list.json().projects[0].lastValidStage).toBe("sources");
     expect(create.statusCode).toBe(201);
     expect(create.json().project.projectId).toBe("project-2");
     expect(open.statusCode).toBe(200);
-    expect(open.json().selectedStage).toBe("research_brief");
+    expect(open.json().selectedStage).toBe("sources");
     expect(select.statusCode).toBe(200);
     expect(select.json().project.projectId).toBe("project-1");
     expect(resume.statusCode).toBe(200);
-    expect(resume.json()).toEqual({ projectId: "project-1", stageId: "research_brief" });
+    expect(resume.json()).toEqual({ projectId: "project-1", stageId: "sources" });
   });
 
   it("serves provider and stage-readiness read routes", async () => {
@@ -406,18 +406,22 @@ describe("createLocalShellServer", () => {
       providers: []
     });
     expect(readiness.statusCode).toBe(200);
-    expect(readiness.json()).toEqual({
+    expect(readiness.json()).toMatchObject({
       projectId: "project-1",
       readiness: [
-        { stageId: "sources", status: "completed" },
-        { stageId: "research_brief", status: "in-progress" },
-        { stageId: "script", status: "ready" },
-        { stageId: "storyboard", status: "ready" },
-        { stageId: "narration_subtitles", status: "ready" },
-        { stageId: "render", status: "ready" },
-        { stageId: "outputs", status: "ready" }
+        { stageId: "sources", status: "ready", actionable: true },
+        { stageId: "research_brief", status: "blocked", actionable: false },
+        { stageId: "script", status: "blocked", actionable: false },
+        { stageId: "storyboard", status: "blocked", actionable: false },
+        { stageId: "narration_subtitles", status: "unavailable", actionable: false },
+        { stageId: "render", status: "unavailable", actionable: false },
+        { stageId: "outputs", status: "unavailable", actionable: false }
       ]
     });
+    for (const entry of readiness.json().readiness) {
+      expect(entry.summary).toEqual(expect.any(String));
+      expect(entry.issues).toEqual(expect.any(Array));
+    }
   });
 
   it("serves source issue and recovery action routes", async () => {

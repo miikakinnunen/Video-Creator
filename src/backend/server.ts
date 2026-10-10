@@ -12,6 +12,9 @@ import {
   createShellArtifactReviewSummaries,
   createShellProjectSummary
 } from "./workflow-summaries.js";
+import { projectShellWorkflow } from "./workflow-projection.js";
+import type { ArtifactReadinessResult } from "../artifacts/index.js";
+import type { ProductionWorkflowResource } from "../production-workflow/production-workflow-service.js";
 import type { AgentSkillHandoffService } from "../agent-handoff/agent-skill-handoff-service.js";
 import type { ApprovalWorkflowService } from "../approvals/approval-workflow-service.js";
 import type { ResearchScriptStoryboardArtifactService } from "../artifacts/research-script-storyboard-artifact-service.js";
@@ -166,7 +169,7 @@ export function createLocalShellServer(
   server.get("/api/projects", async () => {
     const discovery = await dependencies.workspace.discoverProjects();
     return {
-      projects: discovery.projects.map(createShellProjectSummary),
+      projects: await Promise.all(discovery.projects.map(async (project) => (await readProjectedProject(dependencies, project)).project)),
       invalidProjects: discovery.invalidProjects.map((project) => ({
         folderName: project.folderName,
         reason: project.reason,
@@ -183,7 +186,7 @@ export function createLocalShellServer(
     }
 
     const created = await dependencies.workspace.createProject({ source: request.body.source });
-    const project = createShellProjectSummary(projectSummaryFromManifest(created.folderName, created.projectPath, created.manifest));
+    const { project } = await readProjectedProject(dependencies, projectSummaryFromManifest(created.folderName, created.projectPath, created.manifest));
     return reply.code(201).send({ project });
   });
 
@@ -199,7 +202,7 @@ export function createLocalShellServer(
 
     return {
       projectId: request.params.projectId,
-      readiness: dashboard.project.stages
+      readiness: dashboard.readiness
     };
   });
 
@@ -997,15 +1000,87 @@ async function readProjectDashboard(
   }
 
   const folderName = result.snapshot.projectPath.split("/").at(-1) ?? result.snapshot.manifest.projectId;
-  const project = createShellProjectSummary(
-    projectSummaryFromManifest(folderName, result.snapshot.projectPath, result.snapshot.manifest)
-  );
+  const [projected, providers] = await Promise.all([
+    readProjectedProject(dependencies, projectSummaryFromManifest(folderName, result.snapshot.projectPath, result.snapshot.manifest)),
+    readProviderSummary(dependencies)
+  ]);
+  return { ...projected, providers };
+}
 
+/** All project routes use one read composition; only the domain services touch project files. */
+async function readProjectedProject(
+  dependencies: LocalShellServerDependencies,
+  discovered: ProjectSummary
+): Promise<Pick<ShellDashboardDto, "project" | "selectedStage" | "readiness">> {
+  const input = { projectId: discovered.projectId };
+  // Source reads may create/register the collection. Finish that before consumers read its evidence.
+  const sources = await readWorkflowResource(dependencies.sources?.readReadiness === undefined
+    ? undefined : () => dependencies.sources!.readReadiness!(input), "sources");
+  const [artifacts, approvalEntries, narration, production, rendererStatus] = await Promise.all([
+    readArtifactProjectionEvidence(dependencies, input.projectId),
+    readEditorialApprovalEvidence(dependencies, input.projectId),
+    readWorkflowResource(dependencies.narration?.readStage === undefined
+      ? undefined : () => dependencies.narration!.readStage!(input), "narration"),
+    readWorkflowResource(dependencies.productionWorkflow?.read === undefined
+      ? undefined : () => dependencies.productionWorkflow!.read!(input), "production"),
+    readWorkflowResource(dependencies.renderer?.readStatus === undefined
+      ? undefined : () => dependencies.renderer!.readStatus!(input), "render-status")
+  ]);
+  // Domain "ensure" reads can register metadata. Return the current manifest summary, not the pre-read snapshot.
+  const loaded = await dependencies.workspace.loadProject?.(input);
+  const project = loaded?.status === "loaded"
+    ? projectSummaryFromManifest(discovered.folderName, loaded.snapshot.projectPath, loaded.snapshot.manifest)
+    : discovered;
+  const projection = projectShellWorkflow({ project, sources, artifacts, approvals: approvalEntries, narration, production, rendererStatus });
   return {
-    project,
-    selectedStage: project.lastValidStage ?? "sources",
-    providers: await readProviderSummary(dependencies),
-    readiness: []
+    project: createShellProjectSummary(project, projection),
+    selectedStage: projection.lastValidStage,
+    readiness: projection.readiness
+  };
+}
+
+async function readEditorialApprovalEvidence(dependencies: LocalShellServerDependencies, projectId: string) {
+  const entries = {} as Record<typeof reviewableArtifactStageIds[number], ProductionWorkflowResource<Awaited<ReturnType<ApprovalWorkflowService["readApproval"]>>>>;
+  // First-use approval reads share one state file; serial reads avoid competing initialization writes.
+  for (const stage of reviewableArtifactStageIds) {
+    entries[stage] = await readWorkflowResource(dependencies.approvals?.readApproval === undefined
+      ? undefined : () => dependencies.approvals!.readApproval!({ projectId, stage }), `${stage}-approval`);
+  }
+  return entries;
+}
+
+async function readArtifactProjectionEvidence(
+  dependencies: LocalShellServerDependencies, projectId: string
+): Promise<ProductionWorkflowResource<ArtifactReadinessResult>> {
+  if (dependencies.artifacts?.loadActiveArtifactSet === undefined) return workflowUnavailable("artifacts");
+  try {
+    const loaded = await dependencies.artifacts.loadActiveArtifactSet({ projectId });
+    if (loaded.status === "not-found") return { state: "empty", message: "No active editorial bundle." };
+    if (loaded.status === "invalid") return { state: "blocked", issues: loaded.issues };
+    if (loaded.status !== "loaded") return workflowUnavailable("artifacts");
+    return readWorkflowResource(dependencies.artifacts.readReadiness === undefined
+      ? undefined : () => dependencies.artifacts!.readReadiness!({ projectId }), "artifacts");
+  } catch {
+    return workflowUnavailable("artifacts", true);
+  }
+}
+
+/** Failure recovery is scoped to one resource and never includes private transport/error text. */
+async function readWorkflowResource<T>(read: (() => Promise<T>) | undefined, label: string): Promise<ProductionWorkflowResource<T>> {
+  if (read === undefined) return workflowUnavailable(label);
+  try {
+    return { state: "available", value: await read() };
+  } catch {
+    return workflowUnavailable(label, true);
+  }
+}
+
+function workflowUnavailable(label: string, temporary = false) {
+  return {
+    state: "unavailable" as const,
+    code: `workflow-${label}-unavailable`,
+    message: temporary ? `${label} state is temporarily unavailable; retry or reload the project.`
+      : `${label} service is not configured; start the complete local backend and reload the project.`
   };
 }
 

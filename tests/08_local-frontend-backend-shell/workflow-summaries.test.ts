@@ -13,7 +13,7 @@ import {
 import type { ProjectSummary } from "../../src/index.js";
 
 describe("createShellProjectSummary", () => {
-  it("opens the deepest valid stage and exposes dashboard stage badges", () => {
+  it("copies canonical projection evidence into the project browser summary", () => {
     const project: ProjectSummary = {
       projectId: "project-1",
       folderName: "project-1-folder",
@@ -29,7 +29,17 @@ describe("createShellProjectSummary", () => {
       }
     };
 
-    expect(createShellProjectSummary(project)).toEqual({
+    expect(createShellProjectSummary(project, {
+      lastValidStage: "script", readiness: [], stages: [
+        { stageId: "sources", status: "completed" },
+        { stageId: "research_brief", status: "completed" },
+        { stageId: "script", status: "in-progress" },
+        { stageId: "storyboard", status: "stale" },
+        { stageId: "narration_subtitles", status: "ready" },
+        { stageId: "render", status: "ready" },
+        { stageId: "outputs", status: "ready" }
+      ]
+    })).toEqual({
       projectId: "project-1",
       folderName: "project-1-folder",
       title: "Project One",

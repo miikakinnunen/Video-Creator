@@ -17,22 +17,17 @@ import type { ReadApprovalResult } from "../approvals/approval-workflow-service.
 import type { ReadAgentHandoffStatusResult } from "../agent-handoff/agent-skill-handoff-service.js";
 import {
   reviewableArtifactStageIds,
-  shellStageIds,
   type ShellApprovalSummaryDto,
   type ShellArtifactSummaryDto,
   type ShellHandoffSummaryDto,
   type ShellPlaceholderDto,
   type ShellProjectSummaryDto,
   type ShellProviderSummaryDto,
-  type ShellStageBadgeDto,
-  type ShellStageId,
   type ShellStageReadinessDto,
   type ShellValidationIssueDto,
-  type ShellWorkflowSummariesDto
+  type ShellWorkflowSummariesDto,
+  type ShellWorkflowProjectionDto
 } from "../shared/index.js";
-
-/** Stage statuses that are safe resume targets for the operator dashboard. */
-const resumableStageStatuses = new Set(["ready", "in-progress", "completed"]);
 
 /** Inputs from existing services used to produce dashboard workflow summaries. */
 export interface ShellWorkflowSummaryInput {
@@ -56,28 +51,28 @@ export interface ShellWorkflowSummaryInput {
  * Converts a workspace project summary into the project browser/dashboard DTO.
  *
  * @param project - Valid project discovered by the workspace service.
- * @returns Shell-safe project summary with tab badges and last valid stage.
+ * @param projection - Canonical domain-derived progression; manifest keys cannot substitute for it.
+ * @returns Shell-safe project summary with authoritative badges and resume target.
  */
-export function createShellProjectSummary(project: ProjectSummary): ShellProjectSummaryDto {
-  const stages = shellStageIds.map((stageId) => createStageBadge(project, stageId));
-
+export function createShellProjectSummary(project: ProjectSummary, projection: ShellWorkflowProjectionDto): ShellProjectSummaryDto {
   return {
     projectId: project.projectId,
     folderName: project.folderName,
     title: project.title,
     source: project.source,
     updatedAt: project.updatedAt,
-    lastValidStage: findLastValidStage(project),
-    stages
+    lastValidStage: projection.lastValidStage,
+    stages: projection.stages
   };
 }
 
 /**
- * Composes domain service outputs into dashboard workflow summaries.
+ * Composes legacy per-resource provider/review summaries. This adapter does
+ * not own canonical dashboard progression; use projectShellWorkflow for it.
  *
  * @param input - Already-read outputs from provider, source, artifact,
  * approval, and handoff services.
- * @returns Shell DTOs for dashboard headers, tabs, approval controls, and handoff state.
+ * @returns Provider, review-readiness, approval-control, and handoff summaries.
  */
 export function createShellWorkflowSummaries(input: ShellWorkflowSummaryInput): ShellWorkflowSummariesDto {
   return {
@@ -343,13 +338,4 @@ function createValidationIssue(issue: { readonly code: string; readonly message:
 
 function formatCount(count: number, singular: string): string {
   return `${count} ${count === 1 ? singular : `${singular}s`}`;
-}
-
-function createStageBadge(project: ProjectSummary, stageId: ShellStageId): ShellStageBadgeDto {
-  return { stageId, status: project.stageState[stageId] ?? "ready" };
-}
-
-function findLastValidStage(project: ProjectSummary): ShellStageId | null {
-  const validStages = shellStageIds.filter((stageId) => resumableStageStatuses.has(project.stageState[stageId] ?? ""));
-  return validStages.at(-1) ?? null;
 }

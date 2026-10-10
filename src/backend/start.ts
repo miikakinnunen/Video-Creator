@@ -124,6 +124,8 @@ export function createLocalShellServerDependencies(
   const now = options.now ?? (() => new Date().toISOString());
   const environment = options.environment ?? process.env;
   const fetch = options.fetch ?? globalThis.fetch.bind(globalThis);
+  // Registrations retain producer stage IDs. Domain freshness reads and the shell
+  // projection own progression; no parallel workspace downstream graph is required.
   const workspace = createWorkspaceService({ workspaceRoot });
   const cacheRoot = join(environment.XDG_CACHE_HOME ?? join(homedir(), ".cache"), "video-creator", "narration");
   const narrationPython = environment.NARRATION_PYTHON ?? join(process.cwd(), "runtime/narration/.venv/bin/python");

@@ -1,0 +1,171 @@
+<!-- PHASE-PLAN sections=5 tasks=20 -->
+### Phase Plan
+> Generated at proposal time. Confirm before starting apply.
+> Re-run propose to regenerate if tasks change significantly.
+
+Phase 1 — Authoritative workflow projection (Sections 1–2 · heavy · 8 tasks)
+  · Section 1: Canonical Workflow Projection (4 tasks, heavy)
+  · Section 2: Dashboard and Route Wiring (4 tasks, heavy)
+
+Phase 2 — Operator recovery surfaces (Sections 3–4 · medium · 8 tasks)
+  · Section 3: Pre-capture Source Curation (4 tasks, medium)
+  · Section 4: Review-flag Recovery (4 tasks, medium)
+
+Phase 3 — State reconciliation and proof (Section 5 · heavy · 4 tasks)
+  · Section 5: Mutation Reconciliation and End-to-End Regression (4 tasks, heavy)
+
+Boundary reasoning:
+- Phase 1 → Phase 2: moderate cohesion; recovery surfaces consume the authoritative projection but can be implemented after its route contract is stable.
+- Phase 2 → Phase 3: strong integration dependency but a clean verification boundary; final reconciliation must exercise both new recovery paths together against persisted state.
+
+Why not an even split:
+- Projection and route wiring form one inseparable backend state model, while the final phase needs enough room for cross-surface reducer behavior and a real-service restart regression.
+<!-- END-PHASE-PLAN -->
+
+### Apply preparation and Section 1 evidence (2026-10-10)
+
+- User approved the three-phase plan and Phase 1 interface approach, then explicitly approved the bounded batch 1.1–1.4.
+- Stable test directory for all phases: `tests/22_repair-workflow-progression-and-source-curation/`.
+- Approved public boundary: `projectShellWorkflow(ShellWorkflowProjectionInput): ShellWorkflowProjectionDto`, exported from `src/backend/index.ts`. Inputs are independently available/empty/blocked/unavailable public service results; approval reads retain their editorial stage keys. The pure projection owns no persistence or service calls.
+- Shared contract supplies all seven stage badges, readiness entries, and compatible `lastValidStage` together. The latter means earliest stage requiring operator work. Completed producer manifest stages do not substitute for domain approvals; explicit blocked/stale/failed manifest evidence is preserved through producer-key aliases.
+- Completion level for 1.2–1.4: boundary implementation. Section 2 (2.2–2.4) owns default-startup/project route composition and partial-read recovery; Phase 3 (5.1–5.3) owns frontend mutation reconciliation and whole-workflow persistence proof.
+- RED: `npm test -- tests/22_repair-workflow-progression-and-source-curation/workflow-projection.test.ts` initially failed all 23 scenarios because the public projection did not exist. Additional public RED exposed bundle-wide approval gating (ready/actionable instead of blocked) and lost failed/active technical attempt status (blocked instead of failed/in-progress).
+- GREEN: `npm test -- tests/22_repair-workflow-progression-and-source-curation tests/08_local-frontend-backend-shell tests/12_surface-artifact-review-shell` passed 7 files / 81 tests, including all 31 projection scenarios. `npm run build` and `git diff --check` passed.
+- Scenario mapping: approved sources without artifacts → external generation/import test; imported bundle and sequential editorial approvals → four-row approval matrix; unresolved flags → three affected-stage scenarios plus bundle-wide gating; unavailable downstream services → narration/production and stage-keyed approval scenarios; stale/failed/blocked evidence → source/artifact/approval/manifest/technical-attempt scenarios; narration and output handoff → timeline and publish-candidate scenarios.
+- No new external configuration or runtime dependencies. Next task is 2.1, pending the required section-continuation choice. This records verified Section 1 evidence, not a phase-completion handoff.
+
+<!-- INTEGRATION-CLOSURE-LEDGER -->
+### Integration Closure Ledger
+> Maintained by apply runs. Project ledger: `planning/integration-ledger.md`.
+> Track this change's runtime wiring, external dependencies, configuration
+> obligations, and links to project-level PIL records.
+
+#### ICL-1: Canonical workflow projection reaches all dashboard and resume consumers
+
+Status: In progress
+Project row: PIL-24
+Source: Proposal/design dependency-surface audit
+Needed by: Phase 3 tasks 5.1–5.3 for frontend reconciliation and whole-workflow persistence proof; Section 2 route wiring is verified
+Required closure:
+- Wire one service-derived projection through default startup, project list/open/select/resume/readiness routes, and frontend mutation reconciliation.
+- Preserve partial availability and explicit inspection navigation.
+Verification:
+- Projection, route, restart, reducer, and frontend workflow tests plus TypeScript build and full suite.
+- Section 1 boundary proof: `npm test -- tests/22_repair-workflow-progression-and-source-curation tests/08_local-frontend-backend-shell tests/12_surface-artifact-review-shell` passed 7 files / 81 tests; all 31 projection scenarios passed. `npm run build` and `git diff --check` passed. Route/startup/reconciliation closure remains with the named later tasks.
+- Section 2 runtime route proof: the same focused command passed 8 files / 90 tests, including 9 default-service project-route scenarios using disposable workspaces and restarted dependency graphs. List/open/select/resume/readiness agree after source approval, import, and ordered approvals; source changes, missing/throwing services, keyed approval failures, and direct renderer failure/active state remain visible. `npm run build` and `git diff --check` passed. Phase 3 still owns frontend mutation reconciliation and the combined curation/review-flag regression.
+- Phase 1 gate: the focused command passed 8 files / 92 tests, including stale package/review resources. `npm test` passed 249 files / 906 tests with 2 opt-in tests skipped; `npm run build` and `git diff --check` passed. Runtime route/startup/configuration and public-surface audits are recorded in the Phase 1 handoff; Phase 3 tasks 5.1–5.3 remain the exact owner of this record's unfinished closure.
+
+#### ICL-2: Pending-source removal is reachable before capture
+
+Status: Open
+Project row: PIL-25
+Source: User-reported source-curation gap and proposal dependency-surface audit
+Needed by: —
+Required closure:
+- Expose existing non-destructive removal on every active pending source row through route/client/UI wiring.
+- Prove removed candidates remain auditable and are excluded from capture/readiness after reload.
+Verification:
+- Source-service, route/client, Sources-tab, and persisted integration tests.
+
+#### ICL-3: Review-flag resolution is reachable from editorial review
+
+Status: Open
+Project row: PIL-26
+Source: Diagnosed artifact-recovery reachability gap and proposal dependency-surface audit
+Needed by: —
+Required closure:
+- Carry review flags through shell DTOs and register route/client/UI resolution wiring to the artifact service.
+- Prove version, readiness, approval, and projected progression refresh after resolution.
+Verification:
+- Artifact-summary, route/client, editorial-tab, and real-service integration tests.
+
+<!-- END-INTEGRATION-CLOSURE-LEDGER -->
+
+## 1. Canonical Workflow Projection
+
+- [x] 1.1 Add failing projection tests for approved sources without artifacts, imported artifacts with missing approvals, unresolved blocking flags, sequential editorial approvals, and unavailable downstream services.
+- [x] 1.2 Extend shared shell contracts so one projected result carries canonical stage badges, readiness summaries, and a deterministic compatible resume stage.
+- [x] 1.3 Implement the backend workflow projection from source, artifact, approval, narration, render/output, and relevant manifest evidence without relying on raw manifest keys matching shell IDs.
+- [x] 1.4 Preserve explicit blocked, stale, failed, and unavailable evidence while selecting the earliest stage that requires operator work.
+
+## 2. Dashboard and Route Wiring
+
+- [x] 2.1 Add failing route tests proving project list, open, select, resume, and readiness return mutually consistent projected workflow state from real service-shaped inputs.
+- [x] 2.2 Replace raw manifest-stage/default-empty dashboard composition with the canonical projection across project routes.
+- [x] 2.3 Make projection reads partial-failure tolerant so an unavailable downstream service does not hide readable earlier stages.
+- [x] 2.4 Configure or remove legacy workspace-stage dependency assumptions so artifact registration and shell projection cannot publish contradictory progression.
+
+<!-- PHASE-HANDOFF:1 -->
+### ↳ Phase 1 Handoff — Sections 1–2 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ `npm test` passed 249 files / 906 tests, with 2 opt-in real-environment tests skipped · build clean · branch: `repair-workflow-progression-and-source-curation`
+**Build check:** `npm run build`
+**Test directory:** tests/22_repair-workflow-progression-and-source-curation/
+**Progress:** 8/20 tasks complete · Phase 1: 8/8
+
+**Decisions carried forward:**
+- `src/backend/workflow-projection.ts:20` exports `ShellWorkflowProjectionInput`; `projectShellWorkflow` is the pure canonical progression boundary. It accepts source/artifact/approval/narration/production resources plus optional direct `rendererStatus` evidence. It owns no service calls or persistence.
+- `src/shared/shell-contracts.ts:417` exports `ShellWorkflowProjectionDto` with `lastValidStage`, `stages`, and `readiness`. `lastValidStage` retains its legacy name but means the earliest stage requiring operator work; projection results always supply a canonical stage, including `outputs` when every stage is complete. The existing project DTO retains its nullable type for compatibility.
+- `src/backend/workflow-summaries.ts:57` requires `createShellProjectSummary(project, projection)`. Raw manifest statuses can no longer independently choose project progression. `createShellWorkflowSummaries` remains a legacy per-resource adapter and must not replace canonical dashboard composition.
+- `src/backend/server.ts:1011` composes public domain reads once per project request and reuses the result for summary, selected stage, and readiness. List/create/open/select/resume/readiness all use this composition. Explicit resume `stageId` continues to support inspection without changing the projection.
+- `src/backend/start.ts:129` retains producer-oriented workspace registration IDs and intentionally needs no parallel downstream stage graph for shell progression. Domain source currency, artifact readiness, and stage-specific approval hashes remain authoritative. Negative manifest evidence supplements them through canonical/producer aliases.
+- A stale current source approval also marks available editorial evidence stale before source reapproval, because artifact reads can still reference the stored approved source hash. This is shell evidence composition, not a change to source hashing, artifact validation, or approval rules.
+- Direct renderer status preserves failed/active attempts that the production facade summarizes as blocked/empty. Blocked package/review resources retain their typed stale values so stale package and quality badges are not flattened to generic blocked state.
+
+**Patterns established:**
+- Resources are recovered independently. Missing and throwing dependencies produce actionable unavailable diagnostics without private exception text; later failures never erase readable earlier progression. Future mutation responses must refresh this same dashboard projection.
+- Source initialization finishes before its consumers; independent artifact/narration/production/renderer groups then run concurrently. Editorial approval reads are sequential within their group because first-use reads share a state file. A final workspace read refreshes metadata registered by domain "ensure" reads.
+- Preserve explicit inspection navigation. Automatic advancement after import/current-stage approval remains Phase 3 work; do not persist another shell workflow or introduce an agent execution claim.
+- Runtime tests use the default dependency factory and disposable `/tmp` workspaces, close Fastify instances, and clean up project files. No repository project data, servers, PID files, or logs were created by the phase smoke.
+
+**Approved contract sketches used by later phases:**
+- Canonical stage order: `sources`, `research_brief`, `script`, `storyboard`, `narration_subtitles`, `render`, `outputs` (`src/shared/shell-contracts.ts:44`). Stage statuses: `ready`, `blocked`, `in-progress`, `completed`, `failed`, `stale`, `unavailable`.
+- Resource states: `available`, `blocked`, `empty`, `unavailable`. `blocked` may retain a typed `value`; preserve its evidence instead of assuming the wrapper contains no readable state.
+- Source read statuses: `ready`, `not-found`, `invalid`, `dependency-missing`, `dependency-failed`; source approval: `missing`, `approved`, `stale`. Artifact readiness: `ready`, `blocked`, `stale`.
+- Editorial approval read statuses: `current`, `missing`, `stale`, `invalidated`, `superseded`, `not-found`, `dependency-missing`, `dependency-failed`; keep results keyed to `research_brief`, `script`, and `storyboard` even on failure. Bundle-wide readiness gates approval; stage-relevant blockers remain on the affected review stage.
+- Narration readiness: `ready`, `blocked`, `stale`, `warning`. Recommended actions: `generate-audio`, `generate-timing`, `export-subtitles`, `generate-timeline`, `ready-for-render`. Only the canonical ready-for-render handoff completes this shell stage.
+- Renderer statuses: `none`, `queued`, `preparing`, `rendering`, `inspecting`, `promoting`, `succeeded`, `failed`, `cancelled`, `blocked`. Output discovery: `available`, `no-outputs-yet`. Package readiness: `ready`, `stale`, `blocked`. Quality classification read statuses: `current`, `stale`, `blocked`; candidate values: `technical-render`, `review-candidate`, `publish-candidate`. Outputs complete only for a current publish classification matching the current output hash.
+- Exact project routes remain `GET /api/projects`, `POST /api/projects`, `GET /api/projects/:projectId`, `POST /api/projects/:projectId/select`, `POST /api/projects/:projectId/resume`, and `GET /api/projects/:projectId/readiness`. Dashboard/readiness cards contain `stageId`, `status`, `actionable`, `summary`, `issues`; `/readiness` returns these full cards rather than badge-only entries.
+
+**Design divergence (if any):**
+- None. Dependency-aware read ordering, direct renderer evidence, and source-currency composition implement design decisions 1–2 and their partial-availability/freshness requirements. Shared route URLs and compatibility DTO fields are preserved; no project migration was introduced.
+
+**Verification and public-surface audit:**
+- User approved the Section 2 continuation and bounded batch 2.1–2.4. Initial public route RED failed all 7 scenarios: incorrect/missing resume targets and raw manifest-based summary selection. Further RED exposed lost renderer failure/active states and blocked wrappers losing stale package/review values.
+- `npm test -- tests/22_repair-workflow-progression-and-source-curation tests/08_local-frontend-backend-shell tests/12_surface-artifact-review-shell` → 8 files / 92 tests passed (33 projection scenarios and 9 default-service route scenarios).
+- Default-service Fastify smoke returned HTTP 201 on creation and HTTP 200 for source fallback/approval, bundle import, editorial approvals, list/open/select/resume/readiness, and explicit inspection resume. Reconstructed dependency graphs read the same persisted stage after import and every approval. Missing/throwing services preserve earlier stages; source edits expose source/editorial staleness; direct renderer reads preserve failed/in-progress badges.
+- `npm test` → 249 files / 906 tests passed, 2 opt-in tests skipped. `npm run build` and `git diff --check` passed. No unrelated environmental failures.
+- Public/startup sweep covered backend/shared exports, projection input/output types, project summary adapter, every project route registration, default factory, and existing frontend client contracts. Later phases must consume refreshed `ShellDashboardDto`; the existing client `readReadiness` return type remains `unknown`, so it is not a second typed source of progression.
+- No declared `blocked-by` changes. Consumed source/artifact/approval/narration/production/renderer read capabilities are exposed by the composition. Pending source removal and flag resolution surfaces are recorded in ICL-2/3 and PIL-25/26; frontend reconciliation remains ICL-1/PIL-24.
+- No new env var, credential, binary, port, provider/model selection, feature flag, persistence format, or hosted dependency. Missing/throwing downstream resources were verified without external requests. Existing setup remains discoverable in `README.md`, `.env.example`, `docs/narration-runtime.md`, `docs/render-package.md`, and `docs/production-workflow-quality.md`; missing-provider/tool recovery checks passed in the full suite.
+
+**Next phase covers:** Sections 3–4 — Pre-capture Source Curation and Review-flag Recovery
+**Focused checks for next phase:**
+- `npm test -- tests/22_repair-workflow-progression-and-source-curation tests/03_source-discovery-capture tests/06_research-script-storyboard-artifacts tests/07_approval-workflow tests/08_local-frontend-backend-shell tests/12_surface-artifact-review-shell` — verifies recovery behavior against the canonical projection and existing public service/UI contracts.
+- `npm run build` — verifies public DTO, client, route, and UI type compatibility.
+
+**Integration closure status:** Project index: 22 Closed, 1 Deferred, 1 In progress, 2 Open. Change-local: 1 In progress, 2 Open. PIL-24/ICL-1 remains In progress solely for Phase 3 tasks 5.1–5.3 (frontend mutation reconciliation and combined persisted recovery proof); all Phase 1 runtime route tasks are verified. PIL-25/ICL-2 is Open for Phase 2 Section 3, with combined regression in 5.3. PIL-26/ICL-3 is Open for Phase 2 Section 4, with combined regression in 5.3. PIL-6 stays Deferred to `wire-agent-handoff-local-shell`; manual artifact import and empty editorial handoffs still passed their existing route/UI tests. Index/local/archive links and relevant Closed dependency records were cross-checked; no phase-owned runtime obligation lacks an exact later owner.
+**Resume:** Clear context → `/opsx:apply repair-workflow-progression-and-source-curation`
+<!-- END-PHASE-HANDOFF:1 -->
+
+## 3. Pre-capture Source Curation
+
+- [ ] 3.1 Add source-service tests proving a pending candidate can be removed, remains auditable, is excluded from capture/readiness, and makes a prior source approval non-current.
+- [ ] 3.2 Harden source removal for active and already-removed records with an explicit idempotent or no-op result while preserving unrelated records and artifacts.
+- [ ] 3.3 Add a Remove source control to every active source row, including healthy pending discovery candidates, and hide or disable it for removed rows.
+- [ ] 3.4 Add frontend and route tests for pending removal, action-pending state, refreshed counts, preserved sibling rows, and reload behavior.
+
+## 4. Review-flag Recovery
+
+- [ ] 4.1 Extend shell DTOs and artifact summary tests with stage-relevant review-flag identity, kind, message, blocking state, resolution state, notes, and timestamps.
+- [ ] 4.2 Add a typed review-flag resolution route that requires non-empty notes, delegates to the artifact service, and returns refreshed version/readiness/approval evidence.
+- [ ] 4.3 Render unresolved flags and explicit resolution-note controls on affected editorial tabs, including source-update/regeneration guidance for source-grounding flags.
+- [ ] 4.4 Add service-route and frontend tests proving resolution advances artifact identity, refreshes approval eligibility, and does not silently dismiss other blockers.
+
+## 5. Mutation Reconciliation and End-to-End Regression
+
+- [ ] 5.1 Add reducer/client tests for refreshing the full dashboard after source, artifact, approval, regeneration, review-flag, and narration mutations while preserving explicit inspection selection.
+- [ ] 5.2 Reconcile dashboard plus selected-stage state after workflow-changing actions; advance successful import to Research Brief and successful recommended-stage approvals to the newly projected stage.
+- [ ] 5.3 Add a temporary-workspace real-service integration test covering pending-source removal, source approval, artifact import, reload/resume, review-flag resolution, ordered editorial approvals, and narration handoff progression.
+- [ ] 5.4 Run focused source/artifact/approval/shell tests, the real-service regression, TypeScript build, and the full test suite; document any unrelated environmental failures.

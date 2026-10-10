@@ -151,7 +151,7 @@ export interface ShellProjectSummaryDto {
   readonly source: ProjectSource;
   /** Last manifest update timestamp for sorting and freshness display. */
   readonly updatedAt: string;
-  /** Last stage the backend considers safe to resume, if any. */
+  /** Earliest stage requiring operator work, derived from current domain evidence. */
   readonly lastValidStage: ShellStageId | null;
   /** Compact status map for dashboard stage badges. */
   readonly stages: readonly ShellStageBadgeDto[];
@@ -403,7 +403,7 @@ export interface ShellHandoffSummaryDto {
 export interface ShellStageReadinessDto {
   /** Dashboard stage represented by this readiness response. */
   readonly stageId: ShellStageId;
-  /** Workspace stage status or unavailable for placeholder-only stages. */
+  /** Domain-derived stage status, or unavailable when service evidence could not be read. */
   readonly status: StageStatus | "unavailable";
   /** Whether the frontend should enable primary actions for this stage. */
   readonly actionable: boolean;
@@ -411,6 +411,14 @@ export interface ShellStageReadinessDto {
   readonly summary: string;
   /** Blocking or warning issues that explain the state. */
   readonly issues: readonly ShellValidationIssueDto[];
+}
+
+/** One canonical projection supplies badges, guidance, and a compatible resume target. */
+export interface ShellWorkflowProjectionDto {
+  /** Retains the legacy field name; this is the next operator stage, not the deepest completed stage. */
+  readonly lastValidStage: ShellStageId;
+  readonly stages: readonly ShellStageBadgeDto[];
+  readonly readiness: readonly ShellStageReadinessDto[];
 }
 
 /** Placeholder state for future render and output stages. */
