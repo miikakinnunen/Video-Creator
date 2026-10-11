@@ -34,6 +34,9 @@ local integration closure ledgers to relevant records here.
 | PIL-24 | Closed | Canonical workflow projection must drive every project dashboard and resume route | `repair-workflow-progression-and-source-curation` | archive |
 | PIL-25 | Closed | Pending-source curation must be reachable through the default Sources workflow | `repair-workflow-progression-and-source-curation` | archive |
 | PIL-26 | Closed | Review-flag resolution must be reachable through artifact routes and editorial tabs | `repair-workflow-progression-and-source-curation` | archive |
+| PIL-27 | Open | Explicit package creation must prepare complete current authoring inputs | `repair-render-package-input-preparation` | active |
+| PIL-28 | Open | External producer needs a runnable authorized composition-recording boundary | `repair-render-package-input-preparation` | active |
+| PIL-29 | Open | Producer guidance and local setup must match prepared graphics authoring | `repair-render-package-input-preparation` | active |
 
 ## PIL-6: Agent handoff local-shell workflow remains intentionally unwired
 
@@ -46,3 +49,37 @@ Required closure:
 Verification:
 - `npm test -- tests/12_surface-artifact-review-shell/active-artifact-route.test.ts` verifies the current manual workflow returns `handoffs: []` without a transport failure or false pending state.
 - `surface-production-workflow-and-quality` Task 6.5 smoke evidence: the package-specific UI says authoring is external, explicitly states the application does not run or supervise Codex, and asserts no in-app running claim. Production render delegation does not add research/script/storyboard handoff behavior, so PIL-6 remains Deferred to its named owner.
+
+## PIL-27: Explicit package creation must prepare complete current authoring inputs
+
+Status: Open
+Introduced by: repair-render-package-input-preparation proposal
+Needed by: `repair-render-package-input-preparation`
+Required closure:
+- Connect nonmutating inspection and explicit preparation to current editorial/approval/timeline reads, registry initialization, materialization initialization, fresh complete declarations, and facade creation-time revalidation.
+- Wire default startup, route/client/UI resources and preserve exact task selection, valid visual entries, prior packages, and recovery on failure.
+Verification:
+- Planned proof: tasks 1.1–2.4 and 4.1–4.2; focused request-preparation/default-startup/API/client/UI tests and persisted first-run/import regression. Not executed during proposal.
+
+## PIL-28: External producer needs a runnable authorized composition-recording boundary
+
+Status: Open
+Introduced by: repair-render-package-input-preparation proposal
+Needed by: `repair-render-package-input-preparation`
+Required closure:
+- Construct narrow real production materialization/asset dependencies with an explicit project root and expose a repository CLI through public commands/exports.
+- Validate request/project/approval/requirement authorization and path safety; return refreshed identities and prove idempotency/conflict handling without editing task status, importing, approving, or rendering.
+Verification:
+- Planned proof: tasks 3.1–3.3 and 4.2; subprocess CLI tests and restart integration through real persistence/finalizer/import. Not executed during proposal.
+
+## PIL-29: Producer guidance and local setup must match prepared graphics authoring
+
+Status: Open
+Introduced by: repair-render-package-input-preparation proposal
+Needed by: `repair-render-package-input-preparation`
+Required closure:
+- Update producer skill/references/evaluation fixtures and request/rerun guidance with actual command and post-resolution identity refresh, preserving six-field/finalizer/import validation.
+- Document Node/tsx invocation, writable project root, scope, missing-runtime/path diagnostics, and legacy timeline-only request recovery in README and render-package docs.
+- Run universal producer cases and realistic creative smoke with existing HyperFrames tool checks; preserve missing-media blocking rather than implying new automatic media intake.
+Verification:
+- Planned proof: tasks 3.4 and 4.3–4.4; producer four-case evaluation, local command setup/error tests, optional creative proof, strict spec validation/build/regression gates. Not executed during proposal.
