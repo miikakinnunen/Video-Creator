@@ -42,10 +42,10 @@ Why not an even split:
 
 #### ICL-1: Canonical workflow projection reaches all dashboard and resume consumers
 
-Status: In progress
+Status: Closed
 Project row: PIL-24
 Source: Proposal/design dependency-surface audit
-Needed by: Phase 3 tasks 5.1–5.3 for frontend reconciliation and whole-workflow persistence proof; Section 2 route wiring is verified
+Needed by: Completed Phase 3 tasks 5.1–5.4; final closure audit verified
 Required closure:
 - Wire one service-derived projection through default startup, project list/open/select/resume/readiness routes, and frontend mutation reconciliation.
 - Preserve partial availability and explicit inspection navigation.
@@ -54,13 +54,14 @@ Verification:
 - Section 1 boundary proof: `npm test -- tests/22_repair-workflow-progression-and-source-curation tests/08_local-frontend-backend-shell tests/12_surface-artifact-review-shell` passed 7 files / 81 tests; all 31 projection scenarios passed. `npm run build` and `git diff --check` passed. Route/startup/reconciliation closure remains with the named later tasks.
 - Section 2 runtime route proof: the same focused command passed 8 files / 90 tests, including 9 default-service project-route scenarios using disposable workspaces and restarted dependency graphs. List/open/select/resume/readiness agree after source approval, import, and ordered approvals; source changes, missing/throwing services, keyed approval failures, and direct renderer failure/active state remain visible. `npm run build` and `git diff --check` passed. Phase 3 still owns frontend mutation reconciliation and the combined curation/review-flag regression.
 - Phase 1 gate: the focused command passed 8 files / 92 tests, including stale package/review resources. `npm test` passed 249 files / 906 tests with 2 opt-in tests skipped; `npm run build` and `git diff --check` passed. Runtime route/startup/configuration and public-surface audits are recorded in the Phase 1 handoff; Phase 3 tasks 5.1–5.3 remain the exact owner of this record's unfinished closure.
+- Final closure (2026-10-11): focused recovery/projection/reconciliation/default-service checks passed 53 files / 215 tests; `npm test -- --maxWorkers=2` outside the sandbox passed 257 files / 940 tests with 2 opt-in tests skipped; final `npm run build` and `git diff --check` passed. Combined persisted regression reaches removal, reapproval, import, two flag resolutions, ordered approvals, and the narration-to-Render handoff across restarted default dependency graphs through the production API client. UI/reducer tests verify refreshed dashboards and preserved explicit inspection. Startup/route/client/UI/export/configuration and dependency audits passed; no remaining runtime wiring owner or new external dependency.
 
 #### ICL-2: Pending-source removal is reachable before capture
 
-Status: In progress
+Status: Closed
 Project row: PIL-25
 Source: User-reported source-curation gap and proposal dependency-surface audit
-Needed by: Phase 3 tasks 5.1–5.3 for full dashboard reconciliation and combined persisted regression; Section 3 runtime removal is verified
+Needed by: Completed Phase 3 tasks 5.1–5.4; final closure audit verified
 Required closure:
 - Expose existing non-destructive removal on every active pending source row through route/client/UI wiring.
 - Prove removed candidates remain auditable and are excluded from capture/readiness after reload.
@@ -68,13 +69,14 @@ Verification:
 - Source-service, route/client, Sources-tab, and persisted integration tests.
 
 - Section 3 evidence (2026-10-11): focused source/shell/change/artifact-review tests passed 28 files / 123 tests; `npm run build` and `git diff --check` passed. Public service RED/GREEN proves idempotent removal; UI RED/GREEN proves pending removal and pending controls; real client/default-service route smoke proves persistence/restart/capture exclusion. Full dashboard reconciliation remains owned by 5.1–5.3.
+- Final closure (2026-10-11): focused recovery/projection/reconciliation/default-service checks passed 53 files / 215 tests; `npm test -- --maxWorkers=2` outside the sandbox passed 257 files / 940 tests with 2 opt-in tests skipped; final `npm run build` and `git diff --check` passed. Combined persisted regression reaches removal, reapproval, import, two flag resolutions, ordered approvals, and the narration-to-Render handoff across restarted default dependency graphs through the production API client. UI/reducer tests verify refreshed dashboards and preserved explicit inspection. Startup/route/client/UI/export/configuration and dependency audits passed; no remaining runtime wiring owner or new external dependency.
 
 #### ICL-3: Review-flag resolution is reachable from editorial review
 
-Status: In progress
+Status: Closed
 Project row: PIL-26
 Source: Diagnosed artifact-recovery reachability gap and proposal dependency-surface audit
-Needed by: Phase 3 tasks 5.1–5.3 for full dashboard reconciliation and combined persisted regression; Section 4 resolution route/client/UI is verified
+Needed by: Completed Phase 3 tasks 5.1–5.4; final closure audit verified
 Required closure:
 - Carry review flags through shell DTOs and register route/client/UI resolution wiring to the artifact service.
 - Prove version, readiness, approval, and projected progression refresh after resolution.
@@ -82,6 +84,7 @@ Verification:
 - Artifact-summary, route/client, editorial-tab, and real-service integration tests.
 
 - Section 4 evidence (2026-10-11): focused command across change/source/artifact/approval/shell tests passed 51 files / 194 tests; `npm run build` and `git diff --check` passed. Real client/default-service resolution advances persisted bundle version/hash, returns domain stage metadata, preserves other blockers, and enables approval after the final blocker. Three-tab UI coverage includes notes, grounding guidance, pending controls, error preservation, and refreshed approval identity. Combined workflow regression and full dashboard reconciliation remain owned by Phase 3 tasks 5.1–5.3.
+- Final closure (2026-10-11): focused recovery/projection/reconciliation/default-service checks passed 53 files / 215 tests; `npm test -- --maxWorkers=2` outside the sandbox passed 257 files / 940 tests with 2 opt-in tests skipped; final `npm run build` and `git diff --check` passed. Combined persisted regression reaches removal, reapproval, import, two flag resolutions, ordered approvals, and the narration-to-Render handoff across restarted default dependency graphs through the production API client. UI/reducer tests verify refreshed dashboards and preserved explicit inspection. Startup/route/client/UI/export/configuration and dependency audits passed; no remaining runtime wiring owner or new external dependency.
 
 <!-- END-INTEGRATION-CLOSURE-LEDGER -->
 
@@ -244,7 +247,41 @@ Verification:
 
 ## 5. Mutation Reconciliation and End-to-End Regression
 
-- [ ] 5.1 Add reducer/client tests for refreshing the full dashboard after source, artifact, approval, regeneration, review-flag, and narration mutations while preserving explicit inspection selection.
-- [ ] 5.2 Reconcile dashboard plus selected-stage state after workflow-changing actions; advance successful import to Research Brief and successful recommended-stage approvals to the newly projected stage.
-- [ ] 5.3 Add a temporary-workspace real-service integration test covering pending-source removal, source approval, artifact import, reload/resume, review-flag resolution, ordered editorial approvals, and narration handoff progression.
-- [ ] 5.4 Run focused source/artifact/approval/shell tests, the real-service regression, TypeScript build, and the full test suite; document any unrelated environmental failures.
+- [x] 5.1 Add reducer/client tests for refreshing the full dashboard after source, artifact, approval, regeneration, review-flag, and narration mutations while preserving explicit inspection selection.
+- [x] 5.2 Reconcile dashboard plus selected-stage state after workflow-changing actions; advance successful import to Research Brief and successful recommended-stage approvals to the newly projected stage.
+- [x] 5.3 Add a temporary-workspace real-service integration test covering pending-source removal, source approval, artifact import, reload/resume, review-flag resolution, ordered editorial approvals, and narration handoff progression.
+- [x] 5.4 Run focused source/artifact/approval/shell tests, the real-service regression, TypeScript build, and the full test suite; document any unrelated environmental failures.
+
+### Phase 3 batch 5.1–5.2 evidence (2026-10-11)
+
+- User approved the Phase 3 interface and bounded batch 5.1–5.2. Both tasks are behavior work. App/reducer/client public boundaries use one service-derived dashboard refresh plus selected-stage evidence; no new persistence, configuration, or service dependency.
+- Public RED: reconciliation tests failed for stale dashboard guidance after source/field/regeneration/flag/narration mutations, absent import/ordered-approval advancement, and missing reducer reconciliation. Additional RED proved dropped dashboard evidence after a selected-stage read failure or inspection during a pending read. Fixture/query corrections preceded meaningful assertions; no correct implementation was removed to manufacture RED.
+- GREEN: `npm test -- tests/22_repair-workflow-progression-and-source-curation tests/03_source-discovery-capture tests/06_research-script-storyboard-artifacts tests/07_approval-workflow tests/08_local-frontend-backend-shell tests/12_surface-artifact-review-shell` passed 52 files / 214 tests, including 20 new reconciliation scenarios. `npm run build` passed before the final focused test additions; build and full suite remain task 5.4 gates.
+- Scenario mapping: source approval/removal → two source rows; artifact edit/regeneration → two editorial rows; narration/audio/timing/export/segment regeneration → four narration rows; flag resolution → refreshed exact approval identity with explicit inspection; ordered approvals → three advancement rows; successful import → Research Brief; rejected import → no advancement; pending approval/read navigation → inspection preservation; dashboard/stage failure → retained readable evidence and actionable feedback; reducer → atomic state, package feedback, and project/selection guards.
+- Existing shell test now explicitly returns to Script after asserting import selects Research Brief, preserving its original Script-note contract.
+- Public surfaces: `src/frontend/App.tsx` action completion consumes optional `import` / `approval` advancement; `src/frontend/app-state.ts` adds `workflow-refresh-success` with authoritative dashboard and optional selected-stage evidence. Dashboard-only success retains readable state when a stage read fails or becomes obsolete. Source/artifact/approval/narration mutations all use existing injected API methods and domain metadata.
+- Completion: frontend runtime wiring is implemented and focused UI/client/reducer paths are verified; combined real-default-service reachability and persistence proof remains exactly task 5.3. ICL-1–3 / PIL-24–26 remain In progress until that proof and final gates. No new or ownerless integration obligation.
+
+### Task 5.3 persisted runtime proof (2026-10-11)
+
+- Classification: mechanical test-only addition for existing public behavior; completion level: runtime capability evidence. No production behavior changed and no artificial RED was manufactured. If this classification were wrong, the default-service/client regression would fail at an HTTP status, domain result, persisted identity, or projected stage assertion.
+- `npm test -- tests/22_repair-workflow-progression-and-source-curation/persisted-workflow-integration.test.ts` passed 1 test. `npm run build` passed after type/fixture corrections; the final fixture and focused/full suites remain task 5.4 checks.
+- Default dependency graphs and the production API client reach source discovery/removal/capture/reapproval, import, explicit flag resolutions, ordered approvals, narration audio/timing/export/timeline, list/open/readiness/resume. Creation returned 201 and all following operations 200. External search, speech generation, and alignment alone use deterministic adapters; real source/artifact/approval/narration/timeline/projection services persist to a disposable workspace and are reconstructed repeatedly.
+- Removal preserves siblings and provider provenance, survives restart, excludes the candidate from capture/readiness, and makes source approval stale. Two note-bearing flag resolutions advance bundle versions, preserve the other blocker, and expose current exact stage approval metadata. Every editorial approval survives dependency-graph restart with the expected next stage. Audio, word timings, subtitles, and timeline reach ready-for-render and the shell resumes at Render after restart.
+- Scope: the narration handoff regression uses a fully spoken script. Exploration also reproduced an existing domain mismatch for a valid empty competing_interpretations section: narration speaks its absenceReason while timeline allocation omits that section, then correctly blocks with incomplete-audio/caption-coverage and duration-mismatch. This is unrelated to shell reconciliation/projection and no narration generation or allocation behavior was changed. Follow-up evidence is in `planning/issues/2026-10-11-narration-absence-reason-timeline-mismatch.md`.
+- Hygiene: test instances close in finally and disposable project/audio files are removed. No repository project data, network requests, listening servers, PID files, or logs were generated. Ledger delta: combined persistence/reachability proof now satisfies the runtime obligations; PIL-24–26 / ICL-1–3 await task 5.4/final closure audit before archival.
+
+### Final implementation gate — Phase 3 complete (2026-10-11)
+
+- Progress: 20/20 tasks complete; Phase 3 Section 5: 4/4. This is whole-change completion evidence, not a phase handoff.
+- Task 5.4 classification: verification; not runtime-facing. Exact focused command: `npm test -- tests/22_repair-workflow-progression-and-source-curation tests/03_source-discovery-capture tests/06_research-script-storyboard-artifacts tests/07_approval-workflow tests/08_local-frontend-backend-shell tests/12_surface-artifact-review-shell` passed 53 files / 215 tests, including 20 frontend/reducer reconciliation scenarios and the combined persisted workflow test.
+- Sandbox full run: `npm test -- --maxWorkers=2` passed 937 tests, failed 3 process-boundary tests, skipped 2. The finalizer subprocess returned empty stdout/stderr; the media process test returned empty output. A standalone Node spawn probe succeeded, so no unsupported EPERM diagnosis is claimed for this session. The user-approved unrestricted rerun of the identical command cleared all three failures without code changes: 257 files / 940 tests passed, 2 opt-in tests skipped. No unresolved environmental failure.
+- Final post-suite `npm run build` and `git diff --check` passed. Optional real-environment render/tool smokes remain opt-in; this run does not claim external model inference or rendering. Default service persistence and runtime registration were exercised through Fastify injection and the production client with deterministic adapters only at external search/speech/alignment boundaries.
+- Whole-change public surface set: backend/shared/frontend exports; `projectShellWorkflow` and its resource/approval inputs; canonical project summary adapter; list/create/open/select/resume/readiness registrations; source removal service/route/client/UI; review-flag DTO, summary mapping, resolution registration/client/UI; frontend entry point, action completion callback, reducer reconciliation, and stage loader; default startup/provider registry/configuration; existing setup in README.md, .env.example, docs/narration-runtime.md, docs/render-package.md, and docs/production-workflow-quality.md. All were re-read and cross-checked against current proof.
+- Complete status/value sets were reviewed: seven canonical shell IDs; ready/blocked/in-progress/completed/failed/stale/unavailable stage states; available/blocked/empty/unavailable resources; all seven flag kinds and unresolved/resolved/accepted_risk audit states; existing source/artifact/approval/narration/renderer unions recorded in prior handoffs. New frontend advancement values are exactly `import` and `approval`; generic completion refreshes without advancement. `workflow-refresh-success` accepts dashboard-only evidence when selected-stage evidence is unavailable or obsolete; provided stage evidence is applied only for the same project and unchanged inspected tab. Domain hashes/versions remain authoritative.
+- Public conventions: future mutation actions must await/consume the canonical dashboard refresh rather than synthesize badges or call project-open reducer transitions. Preserve package-task selection/feedback and explicit inspection. Only a successful imported response selects Research Brief; only a successful approval on the prior recommended stage selects the new recommendation. Route failures preserve readable evidence and actionable errors. No migration or persisted shell workflow was introduced.
+- Dependency audit: no declared blocked-by changes. The consumed source discovery/capture/removal/readiness, artifact import/edit/resolution/readiness/metadata, editorial approval/regeneration, narration progression/timeline, and production/renderer evidence surfaces relevant to this change are exposed. Editorial agent execution/result-import remains intentionally outside scope under PIL-6, whose empty readable handoffs/manual import behavior and named owner `wire-agent-handoff-local-shell` were reconfirmed by current focused/full tests and the original issue record.
+- Configuration audit: no introduced env vars, credentials, binaries, ports, flags, provider/model selections, storage endpoints, hosted dependencies, or persistence formats. Existing Brave/provider/tool prerequisites retain actionable missing/invalid/unavailable behavior and discoverable setup. Current missing/throwing downstream, absent resolution service/client, provider validation, runtime verifier, and renderer recovery tests pass.
+- Closure checklist for ICL-1–3 / PIL-24–26: implemented, default-startup reachable, verified at UI/client/service persistence boundaries, configuration-safe, dependency-complete, and current exact Verification fields. Closed project blocks moved to planning/integration-ledger-closed.md with index/local links preserved. Audited project index: 25 Closed / 1 Deferred / 0 Open / 0 In progress. Change-local: 3 Closed / 0 unresolved. Existing PIL-2/PIL-4 archive evidence remains current; PIL-6 retains verified manual import/readable empty editorial handoffs with its exact future owner.
+- Design divergence: none in scoped runtime behavior. An unrelated existing narration absenceReason/timeline mismatch is documented at `planning/issues/2026-10-11-narration-absence-reason-timeline-mismatch.md`; the handoff regression uses a fully spoken, valid bundle with matching storyboard narration. This change preserves actionable blocked state for the unsupported combination and changes no narration policy.
+- Hygiene: no repository project data, listening servers, PID files, or smoke artifacts were generated. Test workspaces/audio files are removed by finally cleanup. Diagnostic logs are under /tmp. All requested implementation tasks and in-scope integration obligations are verified; `/opsx:verify` and `/opsx:archive` may follow.

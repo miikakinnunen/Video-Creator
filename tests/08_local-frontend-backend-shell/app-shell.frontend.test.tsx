@@ -1244,6 +1244,10 @@ describe("App", () => {
     );
     expect(await screen.findByText("Artifacts imported. Active version: 7.")).toBeTruthy();
 
+    await waitFor(() => expect(getWorkflowTab("Research Brief").getAttribute("aria-selected")).toBe("true"));
+    fireEvent.click(getWorkflowTab("Script"));
+    await screen.findByLabelText("Hook");
+
     fireEvent.change(screen.getByLabelText("Stage note"), { target: { value: "Needs a tighter ending." } });
     fireEvent.click(screen.getByRole("button", { name: "Save stage note" }));
     await waitFor(() => expect(editStageNote).toHaveBeenCalledWith("project-1", { stageId: "script", note: "Needs a tighter ending." }));

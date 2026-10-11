@@ -79,6 +79,9 @@ export function App({
   assessmentPollAttempts = 8
 }: AppProps): ReactElement {
   const [state, dispatch] = useReducer(shellAppReducer, initialShellAppState);
+  const currentState = useRef(state);
+  currentState.current = state;
+  const stageReadSequence = useRef(0);
   const [projectQuery, setProjectQuery] = useState("");
   const [browserValidation, setBrowserValidation] = useState<string | undefined>();
   const [workflowNavigationOpen, setWorkflowNavigationOpen] = useState(isWideViewport);
@@ -121,15 +124,16 @@ export function App({
     }
 
     let active = true;
+    const readSequence = ++stageReadSequence.current;
     dispatch({ type: "stage-action-start" });
     void loadStageData(apiClient, selectedProjectId, state.selectedStage, selectedPackageTaskId)
       .then((stageData) => {
-        if (active) {
+        if (active && readSequence === stageReadSequence.current) {
           dispatch({ type: "stage-load-success", stageData });
         }
       })
       .catch((error: unknown) => {
-        if (active) {
+        if (active && readSequence === stageReadSequence.current) {
           dispatch({ type: "route-error", message: safeShellErrorMessage(error) });
         }
       });
@@ -245,14 +249,35 @@ export function App({
     }
   }
 
-  async function refreshStageData(projectId: string, stageId: ShellStageId, packageTaskId = selectedPackageTaskId): Promise<unknown> {
+  // Refreshes the service-owned projection and visible evidence as one state transition.
+  // Late mutations may update their project's badges, but cannot reclaim an inspected tab.
+  async function refreshWorkflow(projectId: string, actionStage: ShellStageId, advance?: "import" | "approval"): Promise<unknown> {
+    if (currentState.current.dashboard?.project.projectId !== projectId) return undefined;
+    const recommendedAtAction = state.dashboard?.project.lastValidStage;
     dispatch({ type: "stage-action-start" });
+    let dashboard: ShellDashboardDto | undefined;
     try {
+      dashboard = await apiClient.openProject(projectId);
+      const latest = currentState.current;
+      if (latest.dashboard?.project.projectId !== projectId) return undefined;
+      const expectedStage = latest.selectedStage;
+      const stageId = expectedStage !== actionStage ? expectedStage
+        : advance === "import" ? "research_brief"
+          : advance === "approval" && recommendedAtAction === actionStage
+            ? dashboard.project.lastValidStage ?? dashboard.selectedStage : expectedStage;
+      const readSequence = ++stageReadSequence.current;
+      const packageTaskId = latest.packageTaskSelection?.projectId === projectId ? latest.packageTaskSelection.taskId : undefined;
       const stageData = await loadStageData(apiClient, projectId, stageId, packageTaskId);
-      dispatch({ type: "stage-load-success", stageData });
+      if (currentState.current.dashboard?.project.projectId !== projectId) return undefined;
+      dispatch(readSequence === stageReadSequence.current
+        ? { type: "workflow-refresh-success", dashboard, expectedStage, stageId, stageData }
+        : { type: "workflow-refresh-success", dashboard });
       return stageData;
     } catch (error) {
-      dispatch({ type: "route-error", message: safeShellErrorMessage(error) });
+      if (currentState.current.dashboard?.project.projectId === projectId) {
+        if (dashboard !== undefined) dispatch({ type: "workflow-refresh-success", dashboard });
+        dispatch({ type: "route-error", message: safeShellErrorMessage(error) });
+      }
       return undefined;
     }
   }
@@ -342,7 +367,7 @@ export function App({
                 }}
                 onPackageMutationFeedback={(feedback) => dispatch({ type: "set-package-mutation-feedback", feedback })}
                 onActionStart={() => dispatch({ type: "stage-action-start" })}
-                onActionComplete={() => refreshStageData(dashboard.project.projectId, state.selectedStage)}
+                onActionComplete={(advance) => refreshWorkflow(dashboard.project.projectId, state.selectedStage, advance)}
                 onActionError={(message) => dispatch({ type: "route-error", message })}
                 onRecovery={(recovery) => {
                   dispatch({ type: "set-recovery", recovery });
@@ -353,7 +378,7 @@ export function App({
                 type="button"
                 className="vc-secondary-action vc-stage-refresh"
                 disabled={stageLoading || recoveryActive}
-                onClick={() => void refreshStageData(dashboard.project.projectId, state.selectedStage)}
+                onClick={() => void refreshWorkflow(dashboard.project.projectId, state.selectedStage)}
               >
                 Refresh {stageLabel}
               </button>
@@ -439,7 +464,7 @@ interface StageContentProps {
   readonly onPackageTaskSelect: (taskId: string) => void;
   readonly onPackageMutationFeedback: (feedback?: ShellPackageMutationFeedback) => void;
   readonly onActionStart: () => void;
-  readonly onActionComplete: () => Promise<unknown>;
+  readonly onActionComplete: (advance?: "import" | "approval") => Promise<unknown>;
   readonly onActionError: (message: string) => void;
   readonly onRecovery: (recovery: ShellRecoveryDto) => void;
 }
@@ -1129,7 +1154,7 @@ function ArtifactTab({
     onActionStart();
     try {
       await apiClient.editArtifact(projectId, { stageId, path: field.path, kind: field.kind, value });
-      onActionComplete();
+      await onActionComplete();
     } catch (error) {
       handleStageActionError(error, onActionError, onRecovery);
     }
@@ -1144,12 +1169,12 @@ function ArtifactTab({
       const validationIssues = readValidationIssues(result);
       setImportIssues(validationIssues);
       setImportStatus(validationIssues.length > 0 ? undefined : readImportStatusMessage(result));
-      onActionComplete();
+      await onActionComplete(validationIssues.length === 0 && isRecord(result) && result.status === "imported" ? "import" : undefined);
     } catch (error) {
       if (error instanceof SyntaxError) {
         setImportIssues([{ code: "invalid-json", message: "Artifact JSON is invalid." }]);
         setImportStatus(undefined);
-        onActionComplete();
+        await onActionComplete();
         return;
       }
       handleStageActionError(error, onActionError, onRecovery);
@@ -1166,7 +1191,7 @@ function ArtifactTab({
     onActionStart();
     try {
       await apiClient.editStageNote(projectId, { stageId, note: stageNote });
-      onActionComplete();
+      await onActionComplete();
     } catch (error) {
       handleStageActionError(error, onActionError, onRecovery);
     }
@@ -1175,13 +1200,13 @@ function ArtifactTab({
   async function runApproval(): Promise<void> {
     onActionStart();
     try {
-      await apiClient.approveStage(projectId, {
+      const result = await apiClient.approveStage(projectId, {
         stage: stageId,
         artifactVersion: artifact?.artifactVersion ?? 1,
         artifactHash: artifact?.artifactHash ?? "unknown",
         approver: "local-operator"
       });
-      onActionComplete();
+      await onActionComplete(isRecord(result) && result.status === "approved" ? "approval" : undefined);
     } catch (error) {
       handleStageActionError(error, onActionError, onRecovery);
     }
@@ -1191,7 +1216,7 @@ function ArtifactTab({
     onActionStart();
     try {
       await apiClient.requestRegeneration(projectId, { stage: stageId, requestedBy: "local-operator" });
-      onActionComplete();
+      await onActionComplete();
     } catch (error) {
       handleStageActionError(error, onActionError, onRecovery);
     }

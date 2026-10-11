@@ -53,6 +53,9 @@ export type ShellAppAction =
   | { readonly type: "select-stage"; readonly stageId: ShellStageId }
   | { readonly type: "set-recovery"; readonly recovery?: ShellRecoveryDto }
   | { readonly type: "stage-action-start" }
+  /** Applies authoritative workflow evidence without reopening the project or losing inspection state. */
+  | { readonly type: "workflow-refresh-success"; readonly dashboard: ShellDashboardDto;
+      readonly expectedStage?: ShellStageId; readonly stageId?: ShellStageId; readonly stageData?: unknown }
   | { readonly type: "stage-load-success"; readonly stageData: unknown }
   | { readonly type: "stage-action-complete" };
 
@@ -148,6 +151,24 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
       return { ...state, recovery: action.recovery };
     case "stage-action-start":
       return { ...state, routeError: undefined, pendingActions: addPending(state.pendingActions, "stage-action") };
+    case "workflow-refresh-success": {
+      if (state.dashboard?.project.projectId !== action.dashboard.project.projectId) return state;
+      // A tab chosen while the read was pending owns its content and selection.
+      const stillSelected = state.selectedStage === action.expectedStage && action.stageId !== undefined;
+      return {
+        ...state,
+        dashboard: action.dashboard,
+        projectList: state.projectList === undefined ? undefined : {
+          ...state.projectList,
+          projects: state.projectList.projects.map((project) => project.projectId === action.dashboard.project.projectId
+            ? action.dashboard.project : project)
+        },
+        ...(stillSelected ? { selectedStage: action.stageId, stageData: action.stageData } : {}),
+        recovery: action.dashboard.recovery,
+        routeError: undefined,
+        pendingActions: removePending(state.pendingActions, "stage-action")
+      };
+    }
     case "stage-load-success":
       return {
         ...state,
