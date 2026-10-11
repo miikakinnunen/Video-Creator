@@ -227,7 +227,9 @@ describe("production workflow frontend package controls", () => {
     })} />);
 
     await openRenderTab();
-    fireEvent.click(await screen.findByRole("button", { name: "Import render package" }));
+    const importButton = await screen.findByRole("button", { name: "Import render package" });
+    await waitFor(() => expect((importButton as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(importButton);
 
     expect(await screen.findByText("Importing render package")).toBeTruthy();
     expect(screen.getByText("prior-package")).toBeTruthy();

@@ -226,6 +226,8 @@ function createArtifactSummary(
       : { artifactVersion: stageMetadata.artifactVersion, artifactHash: stageMetadata.artifactHash }),
     readiness: validationIssues.length === 0 ? "ready" : readiness.status,
     editableFields: [],
+    reviewFlags: artifactSet.reviewFlags.filter((flag) => flag.artifactKind === stageId ||
+      (stageId === "research_brief" && flag.artifactKind === "source_claims_map")),
     validationIssues
   };
 }

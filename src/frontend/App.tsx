@@ -43,6 +43,7 @@ import {
   type ShellNarrationStageDto,
   type ShellDashboardDto,
   type ShellEditableFieldDto,
+  type ShellReviewFlagDto,
   type ShellInvalidProjectDto,
   type ShellProjectSummaryDto,
   type ShellProductionWorkflowDto,
@@ -749,28 +750,28 @@ function SourcesTab({
               ))}
             </ul>
           )}
+          {source.status !== "removed" ? (
+            <button
+              type="button"
+              disabled={sourceControlsDisabled}
+              onClick={() => void runSourceAction(() => apiClient.removeSource(projectId, source.sourceId))}
+            >
+              Remove source
+            </button>
+          ) : null}
           {source.issues.map((issue) => (
             <section key={`${source.sourceId}-${issue.code}-${issue.recordedAt}`} aria-label={`${source.sourceId} issue`}>
               <p>{issue.message}</p>
-              {issue.actions.includes("retry") ? (
+              {source.status !== "removed" && issue.actions.includes("retry") ? (
                 <button
                   type="button"
-                  disabled={actionDisabled}
+                  disabled={sourceControlsDisabled}
                   onClick={() => void runSourceAction(() => apiClient.retrySource(projectId, source.sourceId))}
                 >
                   Retry source
                 </button>
               ) : null}
-              {issue.actions.includes("remove") ? (
-                <button
-                  type="button"
-                  disabled={actionDisabled}
-                  onClick={() => void runSourceAction(() => apiClient.removeSource(projectId, source.sourceId))}
-                >
-                  Remove source
-                </button>
-              ) : null}
-              {issue.actions.includes("paste-text") ? (
+              {source.status !== "removed" && issue.actions.includes("paste-text") ? (
                 <div>
                   <label htmlFor={`paste-text-${source.sourceId}`}>Pasted source text</label>
                   <textarea
@@ -780,14 +781,14 @@ function SourcesTab({
                   />
                   <button
                     type="button"
-                    disabled={actionDisabled}
+                    disabled={sourceControlsDisabled}
                     onClick={() => void runSourceAction(() => apiClient.pasteSourceText(projectId, source.sourceId, pastedSourceText))}
                   >
                     Paste text
                   </button>
                 </div>
               ) : null}
-              {issue.actions.includes("attach-screenshot") ? (
+              {source.status !== "removed" && issue.actions.includes("attach-screenshot") ? (
                 <div>
                   <label htmlFor={`screenshot-filename-${source.sourceId}`}>Screenshot filename</label>
                   <input
@@ -811,7 +812,7 @@ function SourcesTab({
                   />
                   <button
                     type="button"
-                    disabled={actionDisabled}
+                    disabled={sourceControlsDisabled}
                     onClick={() =>
                       void runSourceAction(() =>
                         apiClient.uploadSourceScreenshot(projectId, source.sourceId, {
@@ -827,10 +828,10 @@ function SourcesTab({
                   </button>
                 </div>
               ) : null}
-              {issue.actions.includes("continue-without-source") ? (
+              {source.status !== "removed" && issue.actions.includes("continue-without-source") ? (
                 <button
                   type="button"
-                  disabled={actionDisabled}
+                  disabled={sourceControlsDisabled}
                   onClick={() => void runSourceAction(() => apiClient.continueSourceWithWarning(projectId, source.sourceId))}
                 >
                   Continue with warning
@@ -850,7 +851,7 @@ function SourcesTab({
     try {
       const result = await action();
       setSourceOperationIssues(readSourceOperationIssues(result));
-      onActionComplete();
+      await onActionComplete();
     } catch (error) {
       handleStageActionError(error, onActionError, onRecovery);
     } finally {
@@ -1012,6 +1013,8 @@ function ArtifactTab({
   const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
   const [importPayload, setImportPayload] = useState("");
   const [stageNote, setStageNote] = useState("");
+  const [resolutionNotes, setResolutionNotes] = useState<Record<string, string>>({});
+  const [resolutionPending, setResolutionPending] = useState(false);
   const [importIssues, setImportIssues] = useState<readonly ValidationIssueView[]>([]);
   const [importStatus, setImportStatus] = useState<string | undefined>();
 
@@ -1041,6 +1044,29 @@ function ArtifactTab({
       <p>{artifact.readiness}</p>
       {artifact.validationIssues.map((issue) => (
         <p key={`${issue.code}-${issue.message}`}>{issue.message}</p>
+      ))}
+      {(artifact.reviewFlags ?? []).map((flag) => (
+        <section key={flag.flagId} aria-label={`Review flag ${flag.flagId}`}>
+          <p>{flag.flagId} · {flag.kind}</p>
+          <p>{flag.message}</p>
+          <p>{flag.blocking ? "Blocking" : "Advisory"} · {flag.resolution.status}</p>
+          {flag.resolution.notes === undefined ? null : <p>{flag.resolution.notes}</p>}
+          {flag.resolution.resolvedAt === undefined ? null : <p>Resolved at: {flag.resolution.resolvedAt}</p>}
+          {flag.kind === "ungrounded_claim" || flag.kind === "unsupported_claim" || flag.artifactKind === "source_claims_map" ? (
+            <p>Update sources, reapprove sources, and regenerate the artifact bundle when source evidence is stale or conflicting. Resolution notes record your review; they do not update source evidence.</p>
+          ) : null}
+          {flag.resolution.status !== "unresolved" ? null : (
+            <div>
+              <label htmlFor={`resolution-${flag.flagId}`}>Resolution notes for {flag.flagId}</label>
+              <textarea id={`resolution-${flag.flagId}`} value={resolutionNotes[flag.flagId] ?? ""}
+                disabled={actionDisabled || resolutionPending}
+                onChange={(event) => setResolutionNotes({ ...resolutionNotes, [flag.flagId]: event.currentTarget.value })} />
+              {apiClient.resolveReviewFlag === undefined ? <p>Review-flag resolution is unavailable; reload with the complete local shell.</p> : null}
+              <button type="button" disabled={actionDisabled || resolutionPending || apiClient.resolveReviewFlag === undefined || (resolutionNotes[flag.flagId] ?? "").trim().length === 0}
+                onClick={() => void runFlagResolution(flag.flagId)}>Resolve review flag</button>
+            </div>
+          )}
+        </section>
       ))}
       {artifact.editableFields.map((field) => {
         const currentValue = fieldValues[field.path] ?? field.value;
@@ -1083,6 +1109,21 @@ function ArtifactTab({
       />
     </div>
   );
+
+  async function runFlagResolution(flagId: string): Promise<void> {
+    const notes = (resolutionNotes[flagId] ?? "").trim();
+    if (notes.length === 0 || apiClient.resolveReviewFlag === undefined) return;
+    setResolutionPending(true);
+    onActionStart();
+    try {
+      await apiClient.resolveReviewFlag(projectId, flagId, { notes });
+      await onActionComplete();
+    } catch (error) {
+      handleStageActionError(error, onActionError, onRecovery);
+    } finally {
+      setResolutionPending(false);
+    }
+  }
 
   async function runFieldSave(field: EditableFieldView, value: string): Promise<void> {
     onActionStart();
@@ -1234,6 +1275,7 @@ function ApprovalControls({ approval, handoffs, artifact, stageId, onApprove, on
 }
 
 interface ArtifactSummaryView {
+  readonly reviewFlags?: readonly ShellReviewFlagDto[];
   readonly stageId: ReviewableArtifactStageId;
   readonly readiness: string;
   readonly artifactVersion?: number;
@@ -1282,6 +1324,7 @@ function isArtifactSummaryView(value: unknown): value is ArtifactSummaryView {
   return (
     isRecord(value) &&
     isReviewableStageId(value.stageId) &&
+    (value.reviewFlags === undefined || (Array.isArray(value.reviewFlags) && value.reviewFlags.every(isReviewFlagView))) &&
     typeof value.readiness === "string" &&
     (value.artifactVersion === undefined || typeof value.artifactVersion === "number") &&
     (value.artifactHash === undefined || typeof value.artifactHash === "string") &&
@@ -1290,6 +1333,14 @@ function isArtifactSummaryView(value: unknown): value is ArtifactSummaryView {
     Array.isArray(value.validationIssues) &&
     value.validationIssues.every(isValidationIssueView)
   );
+}
+
+function isReviewFlagView(value: unknown): value is ShellReviewFlagDto {
+  return isRecord(value) && typeof value.flagId === "string" && typeof value.kind === "string" &&
+    typeof value.message === "string" && typeof value.blocking === "boolean" && typeof value.artifactKind === "string" &&
+    isRecord(value.resolution) && typeof value.resolution.status === "string" &&
+    (value.resolution.notes === undefined || typeof value.resolution.notes === "string") &&
+    (value.resolution.resolvedAt === undefined || typeof value.resolution.resolvedAt === "string");
 }
 
 function isEditableFieldView(value: unknown): value is EditableFieldView {

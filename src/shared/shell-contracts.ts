@@ -7,7 +7,7 @@
 import type { AgentHandoffTaskStatusValue } from "../agent-handoff/index.js";
 import type { CreateAgentHandoffTaskInput } from "../agent-handoff/agent-skill-handoff-service.js";
 import type { ApprovalReadStatus, ApprovalStage, UnlockTarget } from "../approvals/index.js";
-import type { ArtifactKind, ArtifactReadinessStatus, EditableFieldKind } from "../artifacts/index.js";
+import type { ArtifactKind, ArtifactReadinessStatus, EditableFieldKind, ReviewFlag } from "../artifacts/index.js";
 import type { ApprovalStatus, AssetIntendedUsage, AssetType, RightsStatus } from "../assets/index.js";
 import type {
   NarrationGenerationStatus,
@@ -343,6 +343,8 @@ export interface ShellAssetSummaryDto {
 
 /** Artifact summary for research/script/storyboard tabs. */
 export interface ShellArtifactSummaryDto {
+  /** Stage-relevant review concerns, including retained resolution history. */
+  readonly reviewFlags?: readonly ShellReviewFlagDto[];
   /** Artifact-backed dashboard stage. */
   readonly stageId: ReviewableArtifactStageId;
   /** Domain artifact kind represented by the stage. */
@@ -359,6 +361,22 @@ export interface ShellArtifactSummaryDto {
   readonly editableFields: readonly ShellEditableFieldDto[];
   /** Validation issues that block or qualify active content. */
   readonly validationIssues: readonly ShellValidationIssueDto[];
+}
+
+/** Review concern identity and audit metadata exposed by editorial tabs. */
+export interface ShellReviewFlagDto extends ReviewFlag {}
+
+/** Notes are required to record an explicit, versioned review decision. */
+export interface ResolveReviewFlagRequestBody { readonly notes: string; }
+
+/** Successful resolution includes authoritative review and workflow evidence. */
+export interface ResolveReviewFlagResponseDto {
+  readonly status: "resolved";
+  readonly flagId: string;
+  readonly artifactVersion: number;
+  readonly artifacts: readonly ShellArtifactSummaryDto[];
+  readonly approvals: readonly ShellApprovalSummaryDto[];
+  readonly dashboard: ShellDashboardDto;
 }
 
 /** Editable artifact field exposed to the frontend without leaking file structure. */

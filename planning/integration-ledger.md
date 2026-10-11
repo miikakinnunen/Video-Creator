@@ -32,8 +32,8 @@ local integration closure ledgers to relevant records here.
 | PIL-22 | Closed | Decision-specific quality review and authoritative assessment refresh must align across service and shell | `improve-render-outputs-workflow` | archive |
 | PIL-23 | Closed | Open Design must produce and retain the frontend visual source of truth | `redesign-guided-frontend-workflow` | archive |
 | PIL-24 | In progress | Canonical workflow projection must drive every project dashboard and resume route | `repair-workflow-progression-and-source-curation` | active |
-| PIL-25 | Open | Pending-source curation must be reachable through the default Sources workflow | `repair-workflow-progression-and-source-curation` | active |
-| PIL-26 | Open | Review-flag resolution must be reachable through artifact routes and editorial tabs | `repair-workflow-progression-and-source-curation` | active |
+| PIL-25 | In progress | Pending-source curation must be reachable through the default Sources workflow | `repair-workflow-progression-and-source-curation` | active |
+| PIL-26 | In progress | Review-flag resolution must be reachable through artifact routes and editorial tabs | `repair-workflow-progression-and-source-curation` | active |
 
 ## PIL-6: Agent handoff local-shell workflow remains intentionally unwired
 
@@ -61,10 +61,12 @@ Verification:
 - Section 1 boundary evidence (2026-10-10): `npm test -- tests/22_repair-workflow-progression-and-source-curation tests/08_local-frontend-backend-shell tests/12_surface-artifact-review-shell` passed 7 files / 81 tests, including 31 projection scenarios; `npm run build` and `git diff --check` passed. Tasks 2.2–2.4 own route/default-startup wiring; tasks 5.1–5.3 own frontend reconciliation and persisted workflow proof. Runtime closure remains In progress.
 - Section 2 route/default-startup evidence (2026-10-10): the same focused command passed 8 files / 90 tests, including 9 persisted default-service route scenarios. Project list/open/select/resume/readiness agree after source approval/import/ordered approvals and dependency-graph restart. Partial failures preserve earlier stages and direct renderer status retains failed/active attempts. `npm run build` and `git diff --check` passed. Tasks 2.2–2.4 are runtime-capability complete; tasks 5.1–5.3 remain the exact frontend reconciliation and combined-regression owner, so this record stays In progress.
 - Phase 1 gate (2026-10-10): the focused command passed 8 files / 92 tests after preserving stale package/review values inside blocked resources. `npm test` passed 249 files / 906 tests with 2 opt-in smokes skipped; `npm run build` and `git diff --check` passed. Public/startup, declared-blocker, dependency/configuration, and project/local/archive-link audits passed. No new configuration or dependency obligation. PIL-24 remains In progress for the exact Phase 3 owner above; PIL-25/26 remain Open for Phase 2 recovery surfaces.
+- Phase 2 gate (2026-10-11): `npm test -- --maxWorkers=2` outside sandbox passed 255 files / 919 tests, 2 opt-in tests skipped; `npm run build` and `git diff --check` passed. Phase-owned recovery routes/client/UI and persistence checks are verified. Public/startup, declared-blocker, external configuration, and relevant index/local/archive-link audits passed. Phase 3 tasks 5.1–5.3 remain the exact full-dashboard reconciliation and combined-regression owner; this record remains In progress.
+
 
 ## PIL-25: Pending-source curation must be reachable through the default Sources workflow
 
-Status: Open
+Status: In progress
 Introduced by: `repair-workflow-progression-and-source-curation` proposal integration audit
 Needed by: `repair-workflow-progression-and-source-curation`
 Required closure:
@@ -74,9 +76,13 @@ Required closure:
 Verification:
 - Source-service pending-removal tests, backend route/client tests, Sources-tab tests, persisted reload/capture integration test, and full test suite.
 
+- Section 3 evidence (2026-10-11): `npm test -- tests/22_repair-workflow-progression-and-source-curation tests/03_source-discovery-capture tests/08_local-frontend-backend-shell tests/12_surface-artifact-review-shell` passed 28 files / 123 tests; `npm run build` and `git diff --check` passed. Source removal is idempotent, audit/captured evidence and siblings are retained, UI exposes every active row with pending-state protection, and real API client/default-service routes preserve removal across restart and exclude it from capture. No new configuration requirements. In progress remains solely for Phase 3 tasks 5.1–5.3: full dashboard reconciliation and combined persisted recovery proof.
+- Phase 2 gate (2026-10-11): `npm test -- --maxWorkers=2` outside sandbox passed 255 files / 919 tests, 2 opt-in tests skipped; `npm run build` and `git diff --check` passed. Phase-owned recovery routes/client/UI and persistence checks are verified. Public/startup, declared-blocker, external configuration, and relevant index/local/archive-link audits passed. Phase 3 tasks 5.1–5.3 remain the exact full-dashboard reconciliation and combined-regression owner; this record remains In progress.
+
+
 ## PIL-26: Review-flag resolution must be reachable through artifact routes and editorial tabs
 
-Status: Open
+Status: In progress
 Introduced by: `repair-workflow-progression-and-source-curation` proposal integration audit
 Needed by: `repair-workflow-progression-and-source-curation`
 Required closure:
@@ -85,3 +91,6 @@ Required closure:
 - Surface resolution controls and resulting readiness/approval/progression changes in the editorial tabs under default startup.
 Verification:
 - Artifact-summary tests, route/client tests, editorial-tab tests, real-service resolution/reload integration test, TypeScript build, and full test suite.
+
+- Section 4 evidence (2026-10-11): `npm test -- tests/22_repair-workflow-progression-and-source-curation tests/03_source-discovery-capture tests/06_research-script-storyboard-artifacts tests/07_approval-workflow tests/08_local-frontend-backend-shell tests/12_surface-artifact-review-shell` passed 51 files / 194 tests; `npm run build` and `git diff --check` passed. Flag DTO/route/client/UI is reachable under existing startup injection. Default-service resolution/restart tests verify bundle version/hash and notes/timestamp persistence, refreshed approval metadata, other-blocker preservation, and final-blocker eligibility. UI covers all review tabs, pending state, failed-operation note preservation, and source-grounding guidance. Missing service returns actionable 501; no new configuration dependency. In progress remains solely for Phase 3 tasks 5.1–5.3: full dashboard reconciliation and the combined persisted recovery proof.
+- Phase 2 gate (2026-10-11): `npm test -- --maxWorkers=2` outside sandbox passed 255 files / 919 tests, 2 opt-in tests skipped; `npm run build` and `git diff --check` passed. Phase-owned recovery routes/client/UI and persistence checks are verified. Public/startup, declared-blocker, external configuration, and relevant index/local/archive-link audits passed. Phase 3 tasks 5.1–5.3 remain the exact full-dashboard reconciliation and combined-regression owner; this record remains In progress.

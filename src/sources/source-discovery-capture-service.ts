@@ -313,7 +313,7 @@ export type RetrySourceResult =
 /** Result returned after a single source recovery state update. */
 export type SourceUpdateResult =
   | {
-      /** Discriminant indicating one source was updated and persisted. */
+      /** Source updated and persisted, or returned unchanged for an idempotent removal. */
       readonly status: "updated";
       /** Updated source record. */
       readonly source: SourceRecord;
@@ -433,10 +433,11 @@ export interface SourceDiscoveryCaptureService {
    */
   retrySource(input: RetrySourceInput): Promise<RetrySourceResult>;
   /**
-   * Removes a source from active readiness calculations.
+   * Removes a source from active readiness while retaining audit and captured
+   * evidence. Repeating removal returns the unchanged source and collection.
    *
    * @param input - Project and source identity.
-   * @returns Updated source state once implemented.
+   * @returns Updated or unchanged source state, or a structured lookup failure.
    */
   removeSource(input: SourceMutationInput): Promise<SourceUpdateResult>;
   /**
@@ -504,7 +505,7 @@ export function createSourceDiscoveryCaptureService(
       return retrySource(dependencies, input);
     },
     async removeSource(input) {
-      return updateSource(dependencies, input, (source, context) => ({
+      return updateSource(dependencies, input, (source, context) => source.status === "removed" ? source : ({
         ...source,
         status: "removed",
         issues: [
@@ -964,6 +965,10 @@ async function updateSource(
     timestamp,
     projectPath: ensured.projectPath
   });
+  // An idempotent transition preserves audit timestamps and approval currency.
+  if (updatedSource === source) {
+    return { status: "updated", source, collection: ensured.collection };
+  }
   const collection: SourceCollection = {
     ...ensured.collection,
     sources: {

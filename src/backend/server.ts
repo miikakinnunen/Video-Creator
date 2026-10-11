@@ -47,6 +47,8 @@ import type {
   ImportProductionPackageRequestBody,
   PasteSourceTextRequestBody,
   RequestRegenerationBody,
+  ResolveReviewFlagRequestBody,
+  ResolveReviewFlagResponseDto,
   StartProductionAssessmentRequestBody,
   SubmitProductionReviewRequestBody,
   ShellDashboardDto,
@@ -387,41 +389,36 @@ export function createLocalShellServer(
       return reply.code(501).send({ kind: "not-found", message: "artifact read routes are not available.", choices: [] });
     }
 
-    const loaded = await dependencies.artifacts.loadActiveArtifactSet({ projectId: request.params.projectId });
-    if (loaded.status !== "loaded") {
-      return loaded;
-    }
-
-    const readiness =
-      dependencies.artifacts.readReadiness === undefined
-        ? { status: "ready" as const, issues: [], unresolvedBlockingFlags: [] }
-        : await dependencies.artifacts.readReadiness({ projectId: request.params.projectId });
-    const metadataResults =
-      dependencies.artifacts.readApprovalMetadata === undefined
-        ? []
-        : await Promise.all(
-            reviewableArtifactStageIds.map((stage) =>
-              dependencies.artifacts!.readApprovalMetadata!({ projectId: request.params.projectId, stage })
-            )
-          );
-    const approvalMetadata = metadataResults.flatMap((result) =>
-      result.status === "available" ? [result.metadata] : []
-    );
-    const approvalResults =
-      dependencies.approvals?.readApproval === undefined
-        ? []
-        : await Promise.all(
-            reviewableArtifactStageIds.map((stage) =>
-              dependencies.approvals!.readApproval!({ projectId: request.params.projectId, stage })
-            )
-          );
-
-    return {
-      artifacts: createShellArtifactReviewSummaries(loaded.artifactSet, readiness, approvalMetadata),
-      approvals: createShellApprovalSummaries(approvalResults, readiness.status),
-      handoffs: []
-    };
+    return readArtifactReview(dependencies, request.params.projectId);
   });
+
+  server.post<{ Params: { projectId: string; flagId: string }; Body: ResolveReviewFlagRequestBody }>(
+    "/api/projects/:projectId/artifacts/review-flags/:flagId/resolve",
+    async (request, reply) => {
+      const notes = typeof request.body?.notes === "string" ? request.body.notes.trim() : "";
+      if (notes.length === 0) return reply.code(400).send({ status: "invalid", issues: [{ code: "resolution-notes-required", message: "Provide non-empty resolution notes." }] });
+      const artifacts = dependencies.artifacts;
+      if (artifacts?.loadActiveArtifactSet === undefined || artifacts.editArtifact === undefined) {
+        return reply.code(501).send({ status: "unavailable", message: "Review-flag resolution is unavailable; start the complete local backend." });
+      }
+      const { projectId, flagId } = request.params;
+      const loaded = await artifacts.loadActiveArtifactSet({ projectId });
+      if (loaded.status !== "loaded") return reply.code(loaded.status === "not-found" ? 404 : 503).send(loaded);
+      const flag = loaded.artifactSet.reviewFlags.find((candidate) => candidate.flagId === flagId);
+      if (flag === undefined) return reply.code(404).send({ status: "not-found", message: "Review flag not found; refresh the active artifact bundle." });
+      const edited = await artifacts.editArtifact({ projectId, edit: {
+        field: "review_flag_resolution_notes", artifactKind: flag.artifactKind, path: flagId, value: notes
+      } });
+      if (edited.status !== "edited") return reply.code(edited.status === "invalid" ? 400 : 503).send(edited);
+      const review = await readArtifactReview(dependencies, projectId);
+      if (!("artifacts" in review)) return reply.code(503).send(review);
+      const dashboard = await readProjectDashboard(dependencies, projectId);
+      if (dashboard === undefined) return reply.code(503).send({ status: "unavailable", message: "Project dashboard is unavailable; reload the project." });
+      const response: ResolveReviewFlagResponseDto = { status: "resolved", flagId,
+        artifactVersion: edited.artifactSet.version!.version, artifacts: review.artifacts, approvals: review.approvals, dashboard };
+      return response;
+    }
+  );
 
   server.post<{ Params: { projectId: string }; Body: ImportArtifactRequestBody }>(
     "/api/projects/:projectId/artifacts/import",
@@ -1150,4 +1147,40 @@ function parseOutputByteRange(
 function outputContentDisposition(mode: "media" | "download", fileName: string): string {
   const safeFileName = fileName.replace(/["\\\r\n]/gu, "_");
   return `${mode === "download" ? "attachment" : "inline"}; filename="${safeFileName}"`;
+}
+
+/** Shared review composition keeps read and mutation responses on the same domain evidence. */
+async function readArtifactReview(dependencies: LocalShellServerDependencies, projectId: string) {
+  const loaded = await dependencies.artifacts!.loadActiveArtifactSet!({ projectId });
+  if (loaded.status !== "loaded") {
+    return loaded;
+  }
+
+  const readiness =
+    dependencies.artifacts!.readReadiness === undefined
+      ? { status: "ready" as const, issues: [], unresolvedBlockingFlags: [] }
+      : await dependencies.artifacts!.readReadiness({ projectId });
+  const metadataResults =
+    dependencies.artifacts!.readApprovalMetadata === undefined
+      ? []
+      : await Promise.all(
+          reviewableArtifactStageIds.map((stage) =>
+            dependencies.artifacts!.readApprovalMetadata!({ projectId, stage })
+          )
+        );
+  const approvalMetadata = metadataResults.flatMap((result) =>
+    result.status === "available" ? [result.metadata] : []
+  );
+  const approvalResults = [];
+  if (dependencies.approvals?.readApproval !== undefined) {
+    for (const stage of reviewableArtifactStageIds) {
+      approvalResults.push(await dependencies.approvals.readApproval({ projectId, stage }));
+    }
+  }
+
+  return {
+    artifacts: createShellArtifactReviewSummaries(loaded.artifactSet, readiness, approvalMetadata),
+    approvals: createShellApprovalSummaries(approvalResults, readiness.status),
+    handoffs: []
+  };
 }

@@ -4,6 +4,8 @@
  * but it does not read project files or implement workflow domain decisions.
  */
 import type {
+  ResolveReviewFlagRequestBody,
+  ResolveReviewFlagResponseDto,
   AddManualSourceUrlRequestBody,
   AddManualSourceUrlResponseDto,
   ApproveStageRequestBody,
@@ -95,6 +97,8 @@ export type ShellOutputDownloadKind = "video" | ShellOutputCaptionKind;
 
 /** Public client contract consumed by the React app and frontend smoke tests. */
 export interface ShellApiClient {
+  /** Optional for compatibility with older shell integrations. */
+  resolveReviewFlag?(projectId: string, flagId: string, body: ResolveReviewFlagRequestBody): Promise<ResolveReviewFlagResponseDto>;
   /** Lists valid and invalid projects for the first-screen browser. */
   listProjects(): Promise<ShellProjectListDto>;
   /** Creates a project and returns the backend creation response. */
@@ -221,6 +225,8 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
   const fetchImpl = options.fetch ?? globalThis.fetch.bind(globalThis);
 
   return {
+    resolveReviewFlag: (projectId, flagId, body) => request(fetchImpl, baseUrl,
+      `/api/projects/${encodeURIComponent(projectId)}/artifacts/review-flags/${encodeURIComponent(flagId)}/resolve`, { method: "POST", body }),
     listProjects: () => request(fetchImpl, baseUrl, "/api/projects"),
     createProject: (body) => request(fetchImpl, baseUrl, "/api/projects", { method: "POST", body }),
     openProject: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}`),

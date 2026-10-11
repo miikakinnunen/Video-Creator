@@ -57,27 +57,31 @@ Verification:
 
 #### ICL-2: Pending-source removal is reachable before capture
 
-Status: Open
+Status: In progress
 Project row: PIL-25
 Source: User-reported source-curation gap and proposal dependency-surface audit
-Needed by: —
+Needed by: Phase 3 tasks 5.1–5.3 for full dashboard reconciliation and combined persisted regression; Section 3 runtime removal is verified
 Required closure:
 - Expose existing non-destructive removal on every active pending source row through route/client/UI wiring.
 - Prove removed candidates remain auditable and are excluded from capture/readiness after reload.
 Verification:
 - Source-service, route/client, Sources-tab, and persisted integration tests.
 
+- Section 3 evidence (2026-10-11): focused source/shell/change/artifact-review tests passed 28 files / 123 tests; `npm run build` and `git diff --check` passed. Public service RED/GREEN proves idempotent removal; UI RED/GREEN proves pending removal and pending controls; real client/default-service route smoke proves persistence/restart/capture exclusion. Full dashboard reconciliation remains owned by 5.1–5.3.
+
 #### ICL-3: Review-flag resolution is reachable from editorial review
 
-Status: Open
+Status: In progress
 Project row: PIL-26
 Source: Diagnosed artifact-recovery reachability gap and proposal dependency-surface audit
-Needed by: —
+Needed by: Phase 3 tasks 5.1–5.3 for full dashboard reconciliation and combined persisted regression; Section 4 resolution route/client/UI is verified
 Required closure:
 - Carry review flags through shell DTOs and register route/client/UI resolution wiring to the artifact service.
 - Prove version, readiness, approval, and projected progression refresh after resolution.
 Verification:
 - Artifact-summary, route/client, editorial-tab, and real-service integration tests.
+
+- Section 4 evidence (2026-10-11): focused command across change/source/artifact/approval/shell tests passed 51 files / 194 tests; `npm run build` and `git diff --check` passed. Real client/default-service resolution advances persisted bundle version/hash, returns domain stage metadata, preserves other blockers, and enables approval after the final blocker. Three-tab UI coverage includes notes, grounding guidance, pending controls, error preservation, and refreshed approval identity. Combined workflow regression and full dashboard reconciliation remain owned by Phase 3 tasks 5.1–5.3.
 
 <!-- END-INTEGRATION-CLOSURE-LEDGER -->
 
@@ -149,19 +153,94 @@ Verification:
 **Resume:** Clear context → `/opsx:apply repair-workflow-progression-and-source-curation`
 <!-- END-PHASE-HANDOFF:1 -->
 
+### Phase 2 preparation and task evidence (2026-10-11)
+
+- User approved Phase 2 interface checkpoint. Existing source route/service remains authoritative; proposed review-flag resolution route requires notes and delegates versioning to the artifact service.
+- Task 3.1: regression-test-only mechanical work; existing public service already implements pending removal, audit identity, capture/readiness exclusion, and approval staleness. No RED manufactured by removing correct code. `npm test -- tests/22_repair-workflow-progression-and-source-curation/source-curation.test.ts` passed 1 test. If classification were wrong, these public service assertions would fail. No ledger status change; ICL-2/PIL-25 remains Open until runtime UI wiring and reload proof.
+
+- Task 3.2: behavior, boundary implementation (runtime UI proof: 3.3–3.4). Public RED showed repeated removal changed source audit timestamps; GREEN preserves the existing source and collection on repeated removal. `npm test -- tests/22_repair-workflow-progression-and-source-curation/source-curation.test.ts tests/03_source-discovery-capture` passed 18 files / 28 tests; `npm run build` passed. ICL-2/PIL-25 moved to In progress.
+
+- Task 3.3: behavior, boundary implementation (default-service route/client proof: 3.4). Public UI RED: healthy pending candidate had no Remove control. GREEN: every active row offers removal, removed rows have no recovery controls, conflicting source controls are disabled through awaited refresh. Frontend scenario covers counts, sibling preservation, and reload. `npm test -- tests/22_repair-workflow-progression-and-source-curation/source-curation.frontend.test.tsx tests/08_local-frontend-backend-shell/app-shell.frontend.test.tsx` passed 2 files / 26 tests; `npm run build` passed. ICL-2/PIL-25 remains In progress.
+
+- Task 3.4: mechanical regression-test work, runtime capability proof for Section 3. No new behavior RED: client/route reachability already exists and UI behavior was proved RED/GREEN in 3.3. If classification were wrong, default-service client/route/restart assertions and the UI pending-state test would fail. Temporary workspace smoke uses the real default dependency factory and real API client with Fastify injection transport: creation 201, intake/fallback/approval/removal/read/reopen/capture/dashboard 200; no external fetch occurs after removed pending candidate; removed and sibling records persist across restart. Tests clean up server instances and workspace files. Final focused check: `npm test -- tests/22_repair-workflow-progression-and-source-curation tests/03_source-discovery-capture tests/08_local-frontend-backend-shell tests/12_surface-artifact-review-shell` passed 28 files / 123 tests; `npm run build` and `git diff --check` passed. Captured-removal regression also preserves local content/artifact references and siblings. Task 3.3's runtime wiring owner 3.4 is fulfilled.
+- Section 3 complete: 12/20 overall, Phase 2 4/8. Section-continuation decision pending before 4.1. No phase-completion claim. ICL-2/PIL-25 carries only full dashboard mutation reconciliation and combined integration proof to Phase 3 tasks 5.1–5.3; source state/readiness/approval currency refresh and runtime removal are verified.
+
 ## 3. Pre-capture Source Curation
 
-- [ ] 3.1 Add source-service tests proving a pending candidate can be removed, remains auditable, is excluded from capture/readiness, and makes a prior source approval non-current.
-- [ ] 3.2 Harden source removal for active and already-removed records with an explicit idempotent or no-op result while preserving unrelated records and artifacts.
-- [ ] 3.3 Add a Remove source control to every active source row, including healthy pending discovery candidates, and hide or disable it for removed rows.
-- [ ] 3.4 Add frontend and route tests for pending removal, action-pending state, refreshed counts, preserved sibling rows, and reload behavior.
+- [x] 3.1 Add source-service tests proving a pending candidate can be removed, remains auditable, is excluded from capture/readiness, and makes a prior source approval non-current.
+- [x] 3.2 Harden source removal for active and already-removed records with an explicit idempotent or no-op result while preserving unrelated records and artifacts.
+- [x] 3.3 Add a Remove source control to every active source row, including healthy pending discovery candidates, and hide or disable it for removed rows.
+- [x] 3.4 Add frontend and route tests for pending removal, action-pending state, refreshed counts, preserved sibling rows, and reload behavior.
+
+### Section 4 task evidence (2026-10-11)
+
+- User explicitly approved continuing into Section 4 in this session.
+- 4.1 behavior, boundary implementation (runtime owner 4.2–4.4): public adapter RED returned no review flags; GREEN preserves complete flags and resolution metadata, filters matching editorial stages, and places source-claims-map flags on Research Brief. Optional DTO field preserves compatibility with existing clients/fixtures; backend always emits the array. `npm test -- tests/22_repair-workflow-progression-and-source-curation/review-flag-summary.test.ts tests/12_surface-artifact-review-shell` passed 4 files / 13 tests; `npm run build` passed. ICL-3/PIL-26 → In progress.
+
+- 4.2 behavior, runtime capability: public route RED returned 404 for the missing operation; GREEN validates trimmed notes (400), finds flags (404), delegates to `editArtifact` using the canonical review flag edit, and returns typed refreshed summaries/approvals/dashboard. Real API client/default-service temporary workspace smoke verifies persisted version increase and resolved notes/timestamp. `npm test -- tests/22_repair-workflow-progression-and-source-curation/review-flag-routes.test.ts` passed 1 test; `npm run build` passed. Existing startup injects artifact/approval services; no new runtime configuration. ICL-3/PIL-26 remains In progress for UI and additional blocker/reload proof.
+
+- 4.3 behavior, boundary implementation (default-service mutation proof 4.2 and integration extension 4.4): UI RED lacked review flag message/controls. GREEN displays stable identity/kind/blocking/resolution/history, requires trimmed notes, awaits stage refresh, preserves source-grounding guidance, and uses resulting approval version/hash. `npm test -- tests/22_repair-workflow-progression-and-source-curation/review-flag.frontend.test.tsx` passed 1 test; `npm run build` passed. Client method is optional for older injected clients; absent clients receive disabled controls and actionable guidance. Full dashboard reconciliation remains Phase 3 owner 5.1–5.3.
+
+- 4.4 mechanical regression-test work, runtime capability evidence for Section 4: existing 4.1–4.3 RED/GREEN implements the behavior; new real-service one/two-blocker and three-tab UI scenarios verify resolution preserves other blockers, final resolution enables approval, bundle version/hash advances, stage hash matches domain metadata, and resolved state survives dependency-graph restart. Failure retains unresolved concern and notes; pending disables all flag controls; missing service returns actionable 501. `npm test -- tests/22_repair-workflow-progression-and-source-curation tests/03_source-discovery-capture tests/06_research-script-storyboard-artifacts tests/07_approval-workflow tests/08_local-frontend-backend-shell tests/12_surface-artifact-review-shell` passed 51 files / 194 tests; `npm run build` and `git diff --check` passed. No RED manufactured for already implemented regression scenarios; these public assertions protect against misclassification. ICL-3/PIL-26 remains In progress solely for Phase 3 tasks 5.1–5.3 (full dashboard reconciliation and combined persisted regression).
 
 ## 4. Review-flag Recovery
 
-- [ ] 4.1 Extend shell DTOs and artifact summary tests with stage-relevant review-flag identity, kind, message, blocking state, resolution state, notes, and timestamps.
-- [ ] 4.2 Add a typed review-flag resolution route that requires non-empty notes, delegates to the artifact service, and returns refreshed version/readiness/approval evidence.
-- [ ] 4.3 Render unresolved flags and explicit resolution-note controls on affected editorial tabs, including source-update/regeneration guidance for source-grounding flags.
-- [ ] 4.4 Add service-route and frontend tests proving resolution advances artifact identity, refreshes approval eligibility, and does not silently dismiss other blockers.
+- [x] 4.1 Extend shell DTOs and artifact summary tests with stage-relevant review-flag identity, kind, message, blocking state, resolution state, notes, and timestamps.
+- [x] 4.2 Add a typed review-flag resolution route that requires non-empty notes, delegates to the artifact service, and returns refreshed version/readiness/approval evidence.
+- [x] 4.3 Render unresolved flags and explicit resolution-note controls on affected editorial tabs, including source-update/regeneration guidance for source-grounding flags.
+- [x] 4.4 Add service-route and frontend tests proving resolution advances artifact identity, refreshes approval eligibility, and does not silently dismiss other blockers.
+
+<!-- PHASE-HANDOFF:2 -->
+### ↳ Phase 2 Handoff — Sections 3–4 complete
+> Read this block before implementing the next phase. Do not edit manually.
+
+**Gate:** ✓ `npm test -- --maxWorkers=2` passed 255 files / 919 tests, with 2 opt-in tests skipped · build clean · branch: `repair-workflow-progression-and-source-curation`
+**Build check:** `npm run build`
+**Test directory:** tests/22_repair-workflow-progression-and-source-curation/
+**Progress:** 16/20 overall · Phase 2: 8/8
+
+**Decisions carried forward:**
+- `src/sources/source-discovery-capture-service.ts:436`: `removeSource` preserves identity, provenance, captured artifact references and local evidence. Repeated removal returns the existing `updated` result with unchanged source/collection and no persistence write; its public documentation explicitly defines idempotence. `updateSource` returns without persisting when the updater returns the same source object.
+- `src/frontend/App.tsx` SourcesTab offers exactly one Remove source button per non-removed row independently of issue actions. Removed rows retain readable history but have no active recovery controls. All source action buttons share `sourceControlsDisabled`; source actions await their refresh so pending controls cover the read as well as mutation.
+- `src/shared/shell-contracts.ts:347` adds optional `ShellArtifactSummaryDto.reviewFlags` for older consumers; the backend always supplies an array. `ShellReviewFlagDto` preserves the domain flag shape including the required affected `path`, optional `claimId`, and optional resolution notes/timestamp/actor as defined by `ReviewFlag`.
+- `src/backend/workflow-summaries.ts:229` includes matching artifact flags on each editorial tab and source-claims-map flags on Research Brief. Resolved and accepted-risk flags remain in the audit read model.
+- `src/shared/shell-contracts.ts:370` exports `ResolveReviewFlagRequestBody` (`notes: string`) and `ResolveReviewFlagResponseDto` (`status: "resolved"`, `flagId`, `artifactVersion`, `artifacts`, `approvals`, `dashboard`). `src/frontend/api-client.ts:101` adds optional `resolveReviewFlag(projectId, flagId, body)` for compatibility with older injected clients; the production factory always implements it.
+- `src/backend/server.ts:395` registers `POST /api/projects/:projectId/artifacts/review-flags/:flagId/resolve`. Notes are trimmed and required (400 / `resolution-notes-required`); unknown flags return 404; unavailable artifact service returns actionable 501; failed domain reads/edits or dashboard refresh return non-success transport status. Success delegates the domain `review_flag_resolution_notes` edit with the flag's actual artifactKind and ID, and returns fresh review/approval/dashboard evidence.
+- `src/backend/server.ts:1153` shares `readArtifactReview` between the active GET and resolution response. Approval reads are sequential to preserve first-use state initialization safety. Routes do not write project files.
+- `src/frontend/App.tsx:1113` submits explicit note-bearing resolution, awaits selected-stage refresh, retains notes/concerns after errors, and disables flag controls during the operation. Unresolved flags offer resolution controls; resolved/accepted-risk flags show history. Grounding concerns keep source update/reapproval/regeneration guidance visible. Absent legacy client capability shows disabled controls with setup guidance.
+- Resolution advances the bundle version/hash; stage-specific approval hashes still derive from stage artifact content and may remain unchanged. Always use domain `readApprovalMetadata`/summary metadata; do not synthesize stage hashes from flag history or change the approval hashing rules.
+
+**Patterns established:**
+- Mutations preserve domain ownership of persistence, readiness, hashes, versions, and approval eligibility. No optimistic dismissal or manually invented workflow state.
+- Phase 2 refreshes stage state; `App`'s existing `onActionComplete` callback still refreshes only the selected stage. Phase 3 must reconcile full dashboards for all workflow-changing actions and preserve explicit inspection selection. The resolution response already contains fresh dashboard evidence but the UI does not consume it yet.
+- Temporary workspaces and Fastify injection exercise real default dependency graphs and the production API client, with no external requests, repository project data, servers, or PID files. Each smoke closes server instances and removes its workspace.
+
+**Approved contract sketches used by later phases:**
+- Review flag kind values (`src/artifacts/index.ts:34`): `unsupported_claim`, `hype`, `sensational_phrasing`, `political_dunking`, `fake_certainty`, `ungrounded_claim`, `tone_concern`.
+- Resolution values (`src/artifacts/index.ts:45`): `unresolved`, `resolved`, `accepted_risk`. Resolution submits only the existing domain transition to `resolved`; do not drop retained accepted-risk history.
+- Flag artifact kinds (`src/artifacts/index.ts:21`): `research_brief`, `script`, `storyboard`, `source_claims_map`. Existing canonical stage/resource/approval/renderer enums remain as recorded in Phase 1.
+- Public exports remain `src/shared/index.ts` and `src/backend/index.ts`; typed resolution method URL and response fields above are the Phase 3 consumption seam.
+
+**Design divergence (if any):**
+- None in runtime behavior. Optional DTO/client additions preserve backward compatibility. Source-claims-map flags appear in Research Brief to make non-tab grounding evidence reachable. Bundle/version and stage-hash rules stay with existing services.
+- Gate-only test correction: `tests/18_surface-production-workflow-and-quality/production-workflow-package.frontend.test.tsx` now waits for Import to become enabled before clicking. An initial full run found the pre-existing initial-read timing race; the corrected test retains every pending-state/conflict assertion and changes no runtime behavior.
+
+**Verification and integration audit:**
+- Source idempotence RED changed audit timestamps on repeated removal; UI RED lacked healthy pending removal. Review-summary RED lacked flags; resolution route RED returned 404; editorial UI RED lacked flag messages/controls. All mapped GREEN tests pass.
+- Focused command: `npm test -- tests/22_repair-workflow-progression-and-source-curation tests/03_source-discovery-capture tests/06_research-script-storyboard-artifacts tests/07_approval-workflow tests/08_local-frontend-backend-shell tests/12_surface-artifact-review-shell` → 51 files / 194 tests passed. `npm run build` and `git diff --check` passed.
+- Default-service/client smoke: creation 201; intake/fallback/approval/removal/capture/reopen/resolution/review reads 200; invalid/blank resolution notes 400; absent flag 404; missing artifact service 501. Source removal survives restart, retains captured evidence and siblings, is excluded from capture/readiness, and reports stale approval. One/two-blocker resolution persists notes/timestamps and new bundle versions, preserves other flags, and enables approval only after the final blocker. UI tests cover all editorial tabs, pending/failure controls, retained notes, and refreshed approval identity.
+- Initial sandbox full suite: 915 passed / 4 failed / 2 skipped. Minimal Node spawn diagnosed `EPERM` causing three empty-output process failures; workflow integration timeout passed in isolation. User-approved unrestricted execution with two workers cleared those failures; first unrestricted run exposed the gate-only disabled-button timing race above. Final `npm test -- --maxWorkers=2` outside sandbox → 255 files / 919 tests passed, 2 opt-in tests skipped. Final `npm run build` and `git diff --check` passed. No unresolved environmental failure.
+- Public/startup sweep covered source operation contract, source route/client/UI wiring, flag DTO and shared exports, summary mapping, resolution registration/client/UI, default service factory, existing provider setup and backend configuration. Startup already injects sources/artifacts/approvals. No new env var, credential, binary, port, feature flag, provider/model, persistence format, or hosted dependency. Missing service/client states are actionable; existing setup is in README.md and .env.example. No declared blocked-by changes; all newly consumed source/artifact read/edit/approval boundaries relevant to this phase are exposed, with full dashboard reconciliation and combined proof assigned below.
+- Project index/local links and relevant Closed archive records PIL-2/PIL-4 cross-check successfully. PIL-6 still has verified manual import / readable empty handoffs and its named future owner; focused and full tests retain that graceful behavior. No archive transition occurred.
+
+**Next phase covers:** Section 5 — Mutation Reconciliation and End-to-End Regression
+**Focused checks for next phase:**
+- `npm test -- tests/22_repair-workflow-progression-and-source-curation tests/03_source-discovery-capture tests/06_research-script-storyboard-artifacts tests/07_approval-workflow tests/08_local-frontend-backend-shell tests/12_surface-artifact-review-shell` — recovery contracts, projection, route/client/UI and persisted service evidence.
+- `npm run build` — shared contracts, client, reducer and UI compatibility.
+**Integration closure status:** Project index: 22 Closed, 1 Deferred, 3 In progress. Change-local: 3 In progress. PIL-24/ICL-1, PIL-25/ICL-2, and PIL-26/ICL-3 remain In progress solely for Phase 3 tasks 5.1–5.3: full dashboard mutation reconciliation, explicit-inspection-safe advancement, and combined persisted workflow proof. Section 3/4 route/client/UI capability is verified; unfinished dashboard behavior is boundary-only with this exact owner. PIL-6 remains Deferred to `wire-agent-handoff-local-shell`. No ownerless runtime obligation or configuration dependency.
+**Resume:** Clear context → `/opsx:apply repair-workflow-progression-and-source-curation`
+<!-- END-PHASE-HANDOFF:2 -->
+
 
 ## 5. Mutation Reconciliation and End-to-End Regression
 
