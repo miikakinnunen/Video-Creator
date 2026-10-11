@@ -418,6 +418,8 @@ export type {
 export { createProductionWorkflowService } from "./production-workflow/production-workflow-service.js";
 export { createProductionPackageRequestBuilder } from "./production-workflow/production-package-request-builder.js";
 export { createProductionPackagePreparationInspector } from "./production-workflow/production-package-preparation-inspector.js";
+export { formatRenderPackageVisualAuthorization, parseRenderPackageVisualAuthorization, renderPackageVisualAuthorizationSchemaId } from "./production-workflow/render-package-visual-authorization.js";
+export type { RenderPackageVisualAuthorization } from "./production-workflow/render-package-visual-authorization.js";
 export type {
   InspectProductionPackagePreparationResult,
   ProductionPackagePreparationInspector,
@@ -443,12 +445,15 @@ export type {
 export type {
   PrepareProductionPackageRequestResult,
   ProductionPackageRequest,
+  ProductionPackagePreparationSummary,
   ProductionPackageRequestBuilder,
   ProductionPackageRequestBuilderDependencies
 } from "./production-workflow/production-package-request-builder.js";
 export type {
   ApproveProductionPackageInput,
   CreateProductionPackageRequestInput,
+  CreateProductionPackageRequestResult,
+  ProductionPackageRequestResource,
   ProductionPackageHandoffCollection,
   ProductionPackageHandoffSelection,
   ProductionWorkflowIssue,

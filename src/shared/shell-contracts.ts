@@ -32,6 +32,7 @@ import type {
   ProductionPackageHandoffSelection,
   ProductionWorkflowReadModel
 } from "../production-workflow/production-workflow-service.js";
+import type { CreateProductionPackageRequestResult } from "../production-workflow/production-workflow-service.js";
 import type {
   SourceArtifactKind,
   SourceCaptureStatus,
@@ -956,6 +957,9 @@ export type ShellProductionPackageHandoffSelectionDto = ProductionPackageHandoff
 export interface CreateProductionPackageRequestBody {
   readonly request: CreateAgentHandoffTaskInput["request"] & { readonly taskKind: "render-package" };
 }
+
+/** Includes HTTP-success preparation blockers/conflicts; callers must inspect status. */
+export type ShellCreateProductionPackageRequestResponseDto = CreateProductionPackageRequestResult | ShellProductionWorkflowUnavailableDto;
 
 export interface ImportProductionPackageRequestBody {
   readonly taskId: string;

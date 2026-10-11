@@ -1317,6 +1317,9 @@ interface EditableFieldView {
 }
 
 interface ValidationIssueView {
+  readonly sceneId?: string;
+  readonly requirementId?: string;
+  readonly recovery?: string;
   readonly code: string;
   readonly message: string;
   readonly memberPath?: string;
@@ -1907,6 +1910,7 @@ function ProductionPackageWorkflow({
 }: ProductionPackageWorkflowProps): ReactElement {
   const workflow = readProductionWorkflowStageData(stageData);
   const preparedRequest = workflow?.packageRequest.state === "available" ? workflow.packageRequest.value : undefined;
+  const preparation = workflow?.packageRequest.preparation;
   const handoff = workflow?.packageHandoff.state === "available" && isRecord(workflow.packageHandoff.value)
     ? workflow.packageHandoff.value
     : undefined;
@@ -1943,6 +1947,7 @@ function ProductionPackageWorkflow({
   const attributionIds = readPackageAttributionIds(manifest);
   const controlsDisabled = disabled || operation !== undefined;
   const packagePresentation = presentPackageLifecycle({
+    inputPreparationRequired: preparation?.required,
     preparedRequestAvailable: preparedRequest !== undefined,
     ...(displayedTaskId === undefined ? {} : { taskId: displayedTaskId }),
     ...(displayedTaskStatus === undefined ? {} : { taskStatus: displayedTaskStatus }),
@@ -2003,6 +2008,19 @@ function ProductionPackageWorkflow({
           {preparedRequest.expectedOutputs.map((output) => <p key={output.outputId}>{output.path}</p>)}
         </section>
       )}
+      {preparation === undefined ? null : (
+        <section aria-label="Visual authoring preparation">
+          {preparation.required ? <p>Creating a request prepares the missing visual records for external authoring.</p> : null}
+          {preparation.pendingGraphics.length === 0 ? null : <p>{preparation.pendingGraphics.length} original {preparation.pendingGraphics.length === 1 ? "graphic" : "graphics"} pending external authoring.</p>}
+          {preparation.visualReadiness === "blocked" ? <p>Package sealing, import and rendering require completed visual fulfillment.</p> : null}
+        </section>
+      )}
+      {workflow.packageRequest.state === "blocked" ? workflow.packageRequest.issues.map((issue) => (
+        <div key={`preparation-${issue.code}-${issue.sceneId}-${issue.requirementId}`}>
+          {packageIssueSubject(issue) === undefined ? null : <p>{packageIssueSubject(issue)}</p>}
+          {issue.recovery === undefined ? null : <p>Recovery: {issue.recovery}</p>}
+        </div>
+      )) : null}
       {displayedTaskId === undefined ? null : <p>{displayedTaskId}</p>}
       {displayedTaskStatus === undefined ? null : <p>{displayedTaskStatus}</p>}
       {displayedInstruction === undefined ? null : <p>{displayedInstruction}</p>}
@@ -2065,6 +2083,10 @@ function ProductionPackageWorkflow({
     await runPackageOperation("request", async (initiatingIdentity) => {
       const result = await apiClient.createProductionPackageRequest(projectId, { request: preparedRequest });
       if (!isCurrentIdentity(initiatingIdentity)) return;
+      if (isRecord(result) && result.status !== "created") {
+        onMutationFeedback({ projectId, ...(displayedTaskId === undefined ? {} : { taskId: displayedTaskId }), result });
+        return;
+      }
       const resultRecord = isRecord(result) ? result : undefined;
       const createdTaskId = readString(readRecord(resultRecord, "taskStatus"), "taskId")
         ?? readString(readRecord(resultRecord, "request"), "taskId");
@@ -2236,7 +2258,8 @@ function isPackageRecoveryResult(value: unknown): boolean {
 }
 
 function packageIssueSubject(issue: ValidationIssueView): string | undefined {
-  return issue.memberPath ?? issue.upstream ?? issue.field ?? issue.outputId;
+  return issue.memberPath ?? issue.upstream ?? issue.field ?? issue.outputId ??
+    (issue.sceneId === undefined ? undefined : `${issue.sceneId}${issue.requirementId === undefined ? "" : ` / ${issue.requirementId}`}`);
 }
 
 function readRecord(value: Record<string, unknown> | undefined, key: string): Record<string, unknown> | undefined {

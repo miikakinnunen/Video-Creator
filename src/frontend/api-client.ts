@@ -18,6 +18,7 @@ import type {
   ChooseRecoveryRequestBody,
   CreateShellProjectRequestBody,
   CreateProductionPackageRequestBody,
+  ShellCreateProductionPackageRequestResponseDto,
   DiscoverSourcesRequestBody,
   DiscoverSourcesResponseDto,
   EditArtifactRequestBody,
@@ -183,7 +184,7 @@ export interface ShellApiClient {
   /** Builds an identity-based attachment URL for a discovered artifact. */
   buildOutputDownloadUrl(identity: ShellOutputIdentity & { readonly artifactKind: ShellOutputDownloadKind }): string;
   readProductionWorkflow(projectId: string, packageTaskId?: string): Promise<ShellProductionWorkflowDto>;
-  createProductionPackageRequest(projectId: string, body: CreateProductionPackageRequestBody): Promise<ShellActionResponse>;
+  createProductionPackageRequest(projectId: string, body: CreateProductionPackageRequestBody): Promise<ShellCreateProductionPackageRequestResponseDto>;
   readProductionPackageTask(projectId: string, taskId: string): Promise<ShellActionResponse>;
   importProductionPackage(projectId: string, body: ImportProductionPackageRequestBody): Promise<ShellActionResponse>;
   generateProductionPackageRerun(projectId: string, taskId: string): Promise<ShellActionResponse>;

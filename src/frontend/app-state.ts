@@ -11,7 +11,8 @@ export type ShellActionKey = "project-list" | "project-create" | "project-open" 
 /** Resolved package mutation evidence retained across aggregate refreshes. */
 export interface ShellPackageMutationFeedback {
   readonly projectId: string;
-  readonly taskId: string;
+  /** Absent for request-creation failure before any task was allocated. */
+  readonly taskId?: string;
   readonly result: unknown;
   readonly instruction?: string;
 }

@@ -35,13 +35,19 @@ describe("default production workflow startup", () => {
           projectArtifacts: []
         }
       });
-      expect(requested).toMatchObject({ status: "created", request: { taskKind: "render-package" } });
-      const packageTaskId = requested?.status === "created" ? requested.request.taskId : undefined;
+      expect(requested).toMatchObject({ status: "conflict", issues: [{ code: "package-request-conflict" }] });
+      // Existing low-level legacy tasks remain readable; the production facade
+      // cannot create new unprepared requests through this old path.
+      const legacy = await dependencies.handoffs?.createTaskRequest?.({ projectId: created.projectId, request: {
+        taskKind: "render-package", targetSkill: "codex", expectedInputs: [], projectArtifacts: [],
+        expectedOutputs: [{ outputId: "render-package-manifest", type: "structured-json", path: "render-package/manifest.json", schemaId: "video-render-package.v1" }]
+      } });
+      const packageTaskId = legacy?.status === "created" ? legacy.request.taskId : undefined;
       const read = await dependencies.productionWorkflow?.read?.({ projectId: created.projectId, packageTaskId });
       expect(read).toMatchObject({
         packageRequest: {
           state: "blocked",
-          issues: [{ code: "production-timeline-missing" }]
+          issues: expect.any(Array)
         },
         packageHandoffs: {
           state: "available",

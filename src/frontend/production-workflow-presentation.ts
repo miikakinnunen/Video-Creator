@@ -13,6 +13,7 @@ export type PackagePresentationActionId =
 
 export interface PackageLifecyclePresentationInput {
   readonly preparedRequestAvailable: boolean;
+  readonly inputPreparationRequired?: boolean;
   readonly taskId?: string;
   readonly taskStatus?: string;
   readonly packageReady?: boolean;
@@ -38,7 +39,7 @@ export function presentPackageLifecycle(input: PackageLifecyclePresentationInput
   return {
     currentStep: packageCurrentStep(input),
     actions: [
-      packageAction("request", "Request render package", primaryAction, requestPrerequisites(input)),
+      packageAction("request", input.inputPreparationRequired ? "Prepare inputs and request external authoring" : "Request render package", primaryAction, requestPrerequisites(input)),
       packageAction("status", "Refresh package task status", primaryAction, selectedTaskPrerequisites(input)),
       packageAction(
         "instructions",

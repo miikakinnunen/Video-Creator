@@ -5,14 +5,17 @@ import { createProductionWorkflowService, type ProductionWorkflowServiceDependen
 import type { PublishCandidateQualityReport, QualityReviewDecision } from "../../src/quality/index.js";
 import { createValidRenderPackageManifestFixture } from "../15_render-package-handoff-lifecycle/fixtures/render-package-fixtures.js";
 import { createQualityReportFixture } from "./fixtures/quality-fixtures.js";
+import { requestProject } from "../23_repair-render-package-input-preparation/helpers/request-project.js";
 
-const projectId = "project-backend-lifecycle";
+let projectId = "project-backend-lifecycle";
 const outputHash = `sha256:${"1".repeat(64)}`;
 
 describe("production workflow backend lifecycle", () => {
   it("runs request through accepted and rejected publish review using deterministic boundaries", async () => {
+    const p = await requestProject();
+    projectId = p.projectId;
     const state = lifecycleState();
-    const productionWorkflow = createProductionWorkflowService(state.dependencies);
+    const productionWorkflow = createProductionWorkflowService({ ...state.dependencies, packageRequests: p.builder, assets: p.assets, materialization: p.service });
     const server = createLocalShellServer({
       workspace: { capability: "project-workspace-manifest", discoverProjects: async () => ({ projects: [], invalidProjects: [] }) },
       providerConfiguration: {
@@ -23,7 +26,10 @@ describe("production workflow backend lifecycle", () => {
       productionWorkflow
     });
 
-    const requested = await post(server, `/api/projects/${projectId}/production-workflow/package/request`, { request: packageRequest() });
+    try {
+    const prepared = await p.builder.prepare({ projectId });
+    if (prepared.status !== "ready") throw new Error(JSON.stringify(prepared));
+    const requested = await post(server, `/api/projects/${projectId}/production-workflow/package/request`, { request: prepared.request });
     expect(requested).toMatchObject({ status: "created", request: { taskId: "package-task-1", taskKind: "render-package" } });
 
     const imported = await post(server, `/api/projects/${projectId}/production-workflow/package/import`, {
@@ -71,6 +77,7 @@ describe("production workflow backend lifecycle", () => {
     expect(rejected).toMatchObject({ status: "recorded", candidateClassification: "review-candidate", recovery: "regenerate-render-package" });
     const history = await get(server, `/api/projects/${projectId}/production-workflow/quality/reviews?outputHash=${encodeURIComponent(outputHash)}`) as readonly QualityReviewDecision[];
     expect(history.map((decision) => decision.decision)).toEqual(["accepted", "rejected"]);
+    } finally { await server.close(); await p.cleanup(); }
   });
 });
 
@@ -166,10 +173,6 @@ function output() {
     subtitleArtifactRefs: [],
     candidateClassification: "technical-render" as const
   };
-}
-
-function packageRequest() {
-  return { taskKind: "render-package", targetSkill: "codex", expectedInputs: [], expectedOutputs: [], projectArtifacts: [] };
 }
 
 function baselineBody() {

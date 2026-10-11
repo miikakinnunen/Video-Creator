@@ -76,10 +76,10 @@ describe("production workflow frontend package controls", () => {
 
   it("guides an exact backend-prepared request into external authoring without claiming the agent runs in-app", async () => {
     const createProductionPackageRequest = vi.fn(async () => ({
-      status: "created",
-      request: { ...preparedRequest, taskId: "package-task-1" },
-      taskStatus: { taskId: "package-task-1", status: "pending" },
-      result: { taskId: "package-task-1", status: "missing" }
+      status: "created" as const,
+      request: { ...preparedRequest, schemaVersion: 1 as const, taskId: "package-task-1", statusRef: "handoff/package-task-1/status.json", createdAt: "2026-10-11T12:00:00.000Z", updatedAt: "2026-10-11T12:00:00.000Z" },
+      taskStatus: { schemaVersion: 1 as const, taskKind: "render-package" as const, targetSkill: "codex" as const, taskId: "package-task-1", status: "pending" as const, createdAt: "2026-10-11T12:00:00.000Z", updatedAt: "2026-10-11T12:00:00.000Z" },
+      result: { schemaVersion: 1 as const, taskKind: "render-package" as const, targetSkill: "codex" as const, taskId: "package-task-1", status: "missing" as const, structuredOutputs: [], markdownCompanions: [], versionHistory: [], validation: { status: "valid" as const, issues: [] as [] } }
     }));
     const readProductionPackageTask = vi.fn(async () => ({
       status: "read",

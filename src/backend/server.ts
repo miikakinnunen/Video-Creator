@@ -34,6 +34,8 @@ import type {
   ApproveProductionPackageRequestBody,
   CreateShellProjectRequestBody,
   CreateProductionPackageRequestBody,
+  ShellCreateProductionPackageRequestResponseDto,
+  ShellProductionWorkflowUnavailableDto,
   ContinueSourceWithWarningRequestBody,
   AddManualSourceUrlRequestBody,
   ApproveStageRequestBody,
@@ -136,7 +138,7 @@ export function createLocalShellServer(
       projectId: request.params.projectId,
       ...(request.query.packageTaskId === undefined ? {} : { packageTaskId: request.query.packageTaskId })
     })));
-  server.post<{ Params: { projectId: string }; Body: CreateProductionPackageRequestBody }>("/api/projects/:projectId/production-workflow/package/request", async (request) =>
+  server.post<{ Params: { projectId: string }; Body: CreateProductionPackageRequestBody; Reply: ShellCreateProductionPackageRequestResponseDto }>("/api/projects/:projectId/production-workflow/package/request", async (request) =>
     runProductionOperation(dependencies, "Package handoff is not configured.", (workflow) => workflow.createPackageRequest?.({ projectId: request.params.projectId, request: request.body.request })));
   server.get<{ Params: { projectId: string; taskId: string } }>("/api/projects/:projectId/production-workflow/package/tasks/:taskId", async (request) =>
     runProductionOperation(dependencies, "Package handoff is not configured.", (workflow) => workflow.readPackageTaskStatus?.({ projectId: request.params.projectId, taskId: request.params.taskId })));
@@ -833,11 +835,11 @@ function createRendererUnavailableResponse(): ShellRendererUnavailableDto {
   };
 }
 
-async function runProductionOperation(
+async function runProductionOperation<T>(
   dependencies: LocalShellServerDependencies,
   message: string,
-  operation: (workflow: Partial<ProductionWorkflowService>) => Promise<unknown> | undefined
-): Promise<unknown> {
+  operation: (workflow: Partial<ProductionWorkflowService>) => Promise<T> | undefined
+): Promise<T | ShellProductionWorkflowUnavailableDto> {
   if (dependencies.productionWorkflow === undefined) return productionWorkflowUnavailable(message);
   try {
     return await operation(dependencies.productionWorkflow) ?? productionWorkflowUnavailable(message);

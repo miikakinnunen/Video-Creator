@@ -7,7 +7,7 @@ import { createApprovalWorkflowService } from "../approvals/approval-workflow-se
 import { createAgentSkillHandoffService } from "../agent-handoff/agent-skill-handoff-service.js";
 import type { ApprovalRecord } from "../approvals/index.js";
 import { createHash } from "node:crypto";
-import { access, mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, rename, realpath, stat, writeFile } from "node:fs/promises";
 import {
   createResearchScriptStoryboardArtifactService,
   hashApprovalStageArtifact
@@ -53,6 +53,7 @@ import {
 } from "../sources/runtime-adapters.js";
 import { hashSourceCollectionContent } from "../sources/source-collection.js";
 import { createWorkspaceService } from "../workspace/workspace-service.js";
+import type { AssetFileReferenceChecker } from "../assets/asset-rights-registry-service.js";
 import { createAssetRightsRegistryService } from "../assets/asset-rights-registry-service.js";
 import { createVisualMaterializationInputReader } from "../visual-materialization/materialization-input-reader.js";
 import { createVisualMaterializationPersistence } from "../visual-materialization/materialization-persistence.js";
@@ -62,6 +63,7 @@ import type { StoryboardRendererService } from "../render/storyboard-renderer-se
 import type { RenderPackageReferenceInspection, RenderPackageService } from "../render-package/index.js";
 import { createProductionQualityRuntime } from "../quality/production-quality-runtime.js";
 import { createProductionWorkflowService, type ProductionWorkflowService } from "../production-workflow/production-workflow-service.js";
+import { createProductionPackagePreparationInspector, type ProductionPackagePreparationInspectorDependencies } from "../production-workflow/production-package-preparation-inspector.js";
 import { createProductionPackageRequestBuilder } from "../production-workflow/production-package-request-builder.js";
 import { createProductionTimelineInputReader } from "../timeline/timeline-input-reader.js";
 import { createProductionTimelinePersistence } from "../timeline/timeline-persistence.js";
@@ -542,63 +544,53 @@ export function createLocalShellServerDependencies(
     inputReader: timelineInputReader,
     persistence: timelinePersistence
   });
+  const fileReferences: AssetFileReferenceChecker = {
+    async exists(input) {
+      if (!isContainedPath(input.projectPath, input.path)) return false;
+      try { await access(resolve(input.projectPath, input.path)); return true; } catch { return false; }
+    },
+    inspectIdentity: (input) => inspectProjectFileIdentity(input)
+  };
   const assets = createAssetRightsRegistryService({
     createId,
     now,
     workspace,
-    fileReferences: {
-      async exists(input) {
-        if (!isContainedPath(input.projectPath, input.path)) return false;
-        try { await access(resolve(input.projectPath, input.path)); return true; } catch { return false; }
-      },
-      async inspectIdentity(input) {
-        if (!isContainedPath(input.projectPath, input.path)) {
-          return { status: "unsafe", message: "Asset reference escapes the project workspace." };
-        }
-        try {
-          const filePath = resolve(input.projectPath, input.path);
-          const details = await stat(filePath);
-          if (!details.isFile()) return { status: "unsupported", message: "Asset reference is not a regular file." };
-          return { status: "verified", contentHash: hashBuffer(await readFile(filePath)), byteSize: details.size };
-        } catch {
-          return { status: "missing", message: "Asset reference is missing or unreadable." };
-        }
-      }
-    }
+    fileReferences
   });
-  const materializationInputReader = createVisualMaterializationInputReader({
-    storyboard: {
-      async readCurrent(input) {
-        const [artifact, metadata, approval] = await Promise.all([
-          artifacts.loadActiveArtifactSet(input),
-          artifacts.readApprovalMetadata({ ...input, stage: "storyboard" }),
-          approvals.readApproval({ ...input, stage: "storyboard" })
-        ]);
-        if (artifact.status !== "loaded" || metadata.status !== "available" || approval.status !== "current") {
-          return {
-            status: "blocked",
-            issues: [{ code: "stale-storyboard-approval", message: "Current approved storyboard inputs are unavailable." }]
-          };
-        }
+  const storyboardReader: ProductionPackagePreparationInspectorDependencies["storyboard"] = {
+    async readCurrent(input) {
+      const [artifact, metadata, approval] = await Promise.all([
+        artifacts.loadActiveArtifactSet(input),
+        artifacts.readApprovalMetadata({ ...input, stage: "storyboard" }),
+        approvals.readApproval({ ...input, stage: "storyboard" })
+      ]);
+      if (artifact.status !== "loaded" || metadata.status !== "available" || approval.status !== "current") {
         return {
-          status: "current",
-          value: {
-            identity: {
-              artifactId: metadata.metadata.artifactId,
-              artifactVersion: metadata.metadata.artifactVersion,
-              artifactHash: metadata.metadata.artifactHash,
-              approvalId: approval.approval.approvalId,
-              approvedAt: approval.approval.approvedAt
-            },
-            requirements: artifact.artifactSet.storyboard.scenes.map((scene) => ({
-              sceneId: scene.sceneId,
-              requirementId: scene.visualRequirement.requirementId,
-              kind: scene.visualRequirement.kind
-            }))
-          }
+          status: "blocked",
+          issues: [{ code: "stale-storyboard-approval", message: "Current approved storyboard inputs are unavailable." }]
         };
       }
-    },
+      return {
+        status: "current",
+        value: {
+          identity: {
+            artifactId: metadata.metadata.artifactId,
+            artifactVersion: metadata.metadata.artifactVersion,
+            artifactHash: metadata.metadata.artifactHash,
+            approvalId: approval.approval.approvalId,
+            approvedAt: approval.approval.approvedAt
+          },
+          requirements: artifact.artifactSet.storyboard.scenes.map((scene) => ({
+            sceneId: scene.sceneId,
+            requirementId: scene.visualRequirement.requirementId,
+            kind: scene.visualRequirement.kind
+          }))
+        }
+      };
+    }
+  };
+  const materializationInputReader = createVisualMaterializationInputReader({
+    storyboard: storyboardReader,
     registry: {
       async readCurrent(input) {
         const result = await assets.ensureAssetRegistry(input);
@@ -706,11 +698,20 @@ export function createLocalShellServerDependencies(
         createId
       })
     : undefined;
+  const preparationInspector = createProductionPackagePreparationInspector({
+    workspace, storyboard: storyboardReader, timeline, assets, materialization: materializationPersistence, fileReferences
+  });
+  const packageRequests = createProductionPackageRequestBuilder({
+    workspace, inspector: preparationInspector,
+    fileReferences: { inspectIdentity: (input) => inspectProjectFileIdentity(input, true) }
+  });
   const productionWorkflow = options.productionWorkflow === null
     ? undefined
     : options.productionWorkflow ?? (renderPackages !== undefined && renderer !== undefined
         ? createProductionWorkflowService({
-            packageRequests: createProductionPackageRequestBuilder({ workspace }),
+            packageRequests,
+            assets,
+            materialization,
             ...(handoffs === undefined ? {} : { handoffs }),
             packages: renderPackages,
             approvals,
@@ -801,6 +802,23 @@ function hashBuffer(value: Uint8Array): string {
 function isContainedPath(projectPath: string, candidatePath: string): boolean {
   const contained = relative(resolve(projectPath), resolve(projectPath, candidatePath));
   return contained.length > 0 && !contained.startsWith("..") && !isAbsolute(contained);
+}
+
+/** Workspace registrations hash UTF-8 text; frozen asset identities hash raw bytes. */
+async function inspectProjectFileIdentity(
+  input: { readonly projectPath: string; readonly path: string },
+  registrationIdentity = false
+): Promise<Awaited<ReturnType<NonNullable<AssetFileReferenceChecker["inspectIdentity"]>>>> {
+  if (!isContainedPath(input.projectPath, input.path)) return { status: "unsafe", message: "Input reference escapes the project workspace." };
+  try {
+    const rootPath = await realpath(input.projectPath);
+    const filePath = await realpath(resolve(input.projectPath, input.path));
+    if (!isContainedPath(rootPath, filePath)) return { status: "unsafe", message: "Input reference escapes the project workspace through a symbolic link." };
+    const details = await stat(filePath);
+    if (!details.isFile()) return { status: "unsupported", message: "Input reference is not a regular file." };
+    const bytes = await readFile(filePath);
+    return { status: "verified", contentHash: hashBuffer(registrationIdentity ? Buffer.from(bytes.toString("utf8")) : bytes), byteSize: bytes.length };
+  } catch { return { status: "missing", message: "Input reference is missing or unreadable." }; }
 }
 
 async function inspectRenderPackageReferences(

@@ -208,7 +208,8 @@ describe("production workflow facade", () => {
       notes: "Ready for publication review."
     };
 
-    await expect(service.createPackageRequest(packageRequest)).resolves.toEqual(await createTaskRequest.mock.results[0]?.value);
+    await expect(service.createPackageRequest(packageRequest)).resolves.toMatchObject({ status: "unavailable", code: "production-workflow-dependency-unavailable" });
+    expect(createTaskRequest).not.toHaveBeenCalled();
     await expect(service.readPackageTaskStatus({ projectId, taskId: "package-task" })).resolves.toEqual(await readTaskStatus.mock.results[0]?.value);
     await expect(service.importPackageOutput({ projectId, taskId: "package-task", outputRefs: ["render-package/manifest.json"] })).resolves.toEqual(await importTaskOutput.mock.results[0]?.value);
     await expect(service.generatePackageRerun({ projectId, taskId: "package-task" })).resolves.toEqual(await generateRerunInstruction.mock.results[0]?.value);
@@ -218,7 +219,6 @@ describe("production workflow facade", () => {
     await expect(service.acceptFrameBaseline(baselineInput)).resolves.toEqual(await acceptFrameBaseline.mock.results[0]?.value);
     await expect(service.submitReviewDecision(reviewInput)).resolves.toEqual(await submitReviewDecision.mock.results[0]?.value);
 
-    expect(createTaskRequest).toHaveBeenCalledWith(packageRequest);
     expect(approve).toHaveBeenCalledWith({
       projectId,
       stage: "render_package",

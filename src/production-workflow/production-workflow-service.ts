@@ -2,8 +2,8 @@
  * Production workflow orchestration.
  *
  * This facade composes public domain reads into independently recoverable
- * resources and delegates explicit mutations unchanged to their owning
- * services. It owns no domain validation, persistence, process execution, or
+ * resources, revalidates and prepares explicit package requests, and delegates
+ * other mutations to their owning services. It owns no domain validation, persistence, process execution, or
  * project file access.
  */
 import type {
@@ -15,6 +15,11 @@ import type {
   ImportAgentHandoffOutputInput
 } from "../agent-handoff/agent-skill-handoff-service.js";
 import type { ApprovalWorkflowService } from "../approvals/approval-workflow-service.js";
+import type { AssetRightsRegistryService } from "../assets/asset-rights-registry-service.js";
+import type { VisualMaterializationService } from "../visual-materialization/visual-materialization-service.js";
+import type { ProductionPackagePreparationIssue } from "./production-package-preparation-inspector.js";
+import { serializeAgentHandoffArtifact } from "../agent-handoff/agent-handoff-artifact.js";
+import { parseRenderPackageVisualAuthorization } from "./render-package-visual-authorization.js";
 import type {
   PublishCandidateQualityReport,
   PublishCandidateQualityService,
@@ -29,13 +34,15 @@ import type { RenderOutputDiscoveryResult, RenderOutputSummary } from "../render
 import type { StoryboardRendererService } from "../render/storyboard-renderer-service.js";
 import type {
   ProductionPackageRequest,
+  ProductionPackagePreparationSummary,
   ProductionPackageRequestBuilder
 } from "./production-package-request-builder.js";
 
-export interface ProductionWorkflowIssue {
-  readonly code: string;
-  readonly message: string;
-}
+export interface ProductionWorkflowIssue extends ProductionPackagePreparationIssue {}
+
+export type ProductionPackageRequestResource = ProductionWorkflowResource<ProductionPackageRequest> & {
+  readonly preparation?: ProductionPackagePreparationSummary;
+};
 
 export type ProductionWorkflowResource<T> =
   | { readonly state: "available"; readonly value: T }
@@ -63,7 +70,7 @@ export interface ProductionPackageHandoffCollection {
 
 export interface ProductionWorkflowReadModel {
   readonly projectId: string;
-  readonly packageRequest: ProductionWorkflowResource<ProductionPackageRequest>;
+  readonly packageRequest: ProductionPackageRequestResource;
   readonly packageHandoffs: ProductionWorkflowResource<ProductionPackageHandoffCollection>;
   readonly packageHandoff: ProductionWorkflowResource<unknown>;
   readonly packagePreview: ProductionWorkflowResource<RenderPackageStateResult>;
@@ -100,8 +107,14 @@ export interface ProductionWorkflowUnavailableMutation {
 
 export type ProductionWorkflowMutationResult<T> = T | ProductionWorkflowUnavailableMutation;
 
+/** Creation failures are actionable refresh/recovery results; prior tasks are never upgraded. */
+export type CreateProductionPackageRequestResult = ProductionWorkflowMutationResult<Awaited<ReturnType<AgentSkillHandoffService["createTaskRequest"]>>> |
+  { readonly status: "blocked" | "conflict"; readonly issues: readonly ProductionPackagePreparationIssue[] };
+
 export interface ProductionWorkflowServiceDependencies {
   readonly packageRequests?: Pick<ProductionPackageRequestBuilder, "prepare">;
+  readonly assets?: Pick<AssetRightsRegistryService, "ensureAssetRegistry">;
+  readonly materialization?: Pick<VisualMaterializationService, "prepareForAuthoring">;
   readonly handoffs?: Partial<Pick<AgentSkillHandoffService,
     "createTaskRequest" | "listTasks" | "readTaskStatus" | "importTaskOutput" | "generateRerunInstruction"
   >>;
@@ -120,7 +133,7 @@ export interface ProductionWorkflowServiceDependencies {
 export interface ProductionWorkflowService {
   readonly capability: "production-workflow";
   read(input: ProductionWorkflowReadInput): Promise<ProductionWorkflowReadModel>;
-  createPackageRequest(input: CreateProductionPackageRequestInput): Promise<ProductionWorkflowMutationResult<Awaited<ReturnType<AgentSkillHandoffService["createTaskRequest"]>>>>;
+  createPackageRequest(input: CreateProductionPackageRequestInput): Promise<CreateProductionPackageRequestResult>;
   readPackageTaskStatus(input: AgentHandoffTaskInput): Promise<ProductionWorkflowMutationResult<Awaited<ReturnType<AgentSkillHandoffService["readTaskStatus"]>>>>;
   importPackageOutput(input: ImportAgentHandoffOutputInput): Promise<ProductionWorkflowMutationResult<Awaited<ReturnType<AgentSkillHandoffService["importTaskOutput"]>>>>;
   generatePackageRerun(input: AgentHandoffTaskInput): Promise<ProductionWorkflowMutationResult<Awaited<ReturnType<AgentSkillHandoffService["generateRerunInstruction"]>>>>;
@@ -145,6 +158,7 @@ type ProductionWorkflowQualityResources = {
 export function createProductionWorkflowService(
   dependencies: ProductionWorkflowServiceDependencies
 ): ProductionWorkflowService {
+  const preparingRequests = new Set<string>();
   return {
     capability: "production-workflow",
     async read(input) {
@@ -177,8 +191,17 @@ export function createProductionWorkflowService(
       };
     },
     async createPackageRequest(input) {
-      return mutate(dependencies.handoffs?.createTaskRequest, "Package handoff is not configured.", () =>
-        dependencies.handoffs!.createTaskRequest!(input));
+      if (dependencies.handoffs?.createTaskRequest === undefined) return unavailableMutation("Package handoff is not configured.");
+      if (dependencies.packageRequests?.prepare === undefined || dependencies.assets?.ensureAssetRegistry === undefined || dependencies.materialization?.prepareForAuthoring === undefined) return unavailableMutation("Package preparation is not configured. Configure packageRequests, assets.ensureAssetRegistry and materialization.prepareForAuthoring in default startup, then refresh and retry.");
+      if (preparingRequests.has(input.projectId)) return packageRequestConflict();
+      preparingRequests.add(input.projectId);
+      try {
+        return await createPreparedPackageRequest(dependencies, structuredClone(input));
+      } catch {
+        return { status: "blocked", issues: [{ code: "package-preparation-failed", message: "Package preparation failed. Restore current inputs and preparation dependencies, refresh the request and retry; valid prepared records and prior tasks remain available.", recovery: "refresh-package-request" }] };
+      } finally {
+        preparingRequests.delete(input.projectId);
+      }
     },
     async readPackageTaskStatus(input) {
       return mutate(dependencies.handoffs?.readTaskStatus, "Package handoff is not configured.", () =>
@@ -238,6 +261,42 @@ export function createProductionWorkflowService(
   };
 }
 
+/** Revalidation and sequential preparation across public boundaries, not a cross-service transaction. */
+async function createPreparedPackageRequest(
+  dependencies: ProductionWorkflowServiceDependencies,
+  input: CreateProductionPackageRequestInput
+): Promise<CreateProductionPackageRequestResult> {
+  const authorization = parseRenderPackageVisualAuthorization(input.request?.instructions);
+  if (authorization === undefined || authorization.projectId !== input.projectId) return packageRequestConflict();
+  const inspectInput = { projectId: input.projectId, operatorConstraints: authorization.operatorConstraints };
+  const initial = await dependencies.packageRequests!.prepare(inspectInput);
+  if (initial.status === "blocked") return initial;
+  if (serializeAgentHandoffArtifact(initial.request) !== serializeAgentHandoffArtifact(input.request)) return packageRequestConflict();
+
+  const registry = await dependencies.assets!.ensureAssetRegistry({ projectId: input.projectId });
+  if (registry.status !== "ready") return { status: "blocked", issues: [{ code: "package-registry-preparation-failed", message: "Asset registry preparation failed. Inspect the current registry and workspace registration, restore valid evidence, then refresh and retry.", recovery: "inspect-registered-asset" }] };
+  const ledger = await dependencies.materialization!.prepareForAuthoring({ projectId: input.projectId });
+  if (ledger.status !== "saved" && ledger.status !== "unchanged") return { status: "blocked", issues: "issues" in ledger ? ledger.issues : [{ code: "package-materialization-preparation-failed", message: "Visual preparation failed. Restore current storyboard and workspace registration, then refresh and retry.", recovery: "retry-materialization-save" }] };
+
+  const prepared = await dependencies.packageRequests!.prepare(inspectInput);
+  if (prepared.status === "blocked") return prepared;
+  if (prepared.preparation?.required !== false) return { status: "blocked", issues: [{ code: "package-preparation-incomplete", message: "Preparation did not register complete current ledger and registry evidence. Restore the domain registration boundaries, refresh and retry.", recovery: "restore-current-registration" }] };
+  const currentAuthorization = parseRenderPackageVisualAuthorization(prepared.request.instructions);
+  if (currentAuthorization === undefined) return packageRequestConflict();
+  // Only newly prepared registry/ledger registrations may differ. Every prior
+  // identity, approval and authorized requirement must still match.
+  const priorIds = new Set(authorization.registrations.map((entry) => entry.artifactId));
+  if (serializeAgentHandoffArtifact({ ...currentAuthorization, registrations: currentAuthorization.registrations.filter((entry) => priorIds.has(entry.artifactId)) }) !== serializeAgentHandoffArtifact(authorization)) return packageRequestConflict();
+  const latest = await dependencies.packageRequests!.prepare(inspectInput);
+  if (latest.status === "blocked") return latest;
+  if (latest.preparation?.required !== false || serializeAgentHandoffArtifact(latest.request) !== serializeAgentHandoffArtifact(prepared.request)) return packageRequestConflict();
+  return dependencies.handoffs!.createTaskRequest!({ projectId: input.projectId, request: latest.request });
+}
+
+function packageRequestConflict(): Extract<CreateProductionPackageRequestResult, { readonly status: "blocked" | "conflict" }> {
+  return { status: "conflict", issues: [{ code: "package-request-conflict", message: "Current package inputs or bounded instructions differ from the submitted request. Refresh the production workflow and explicitly create a new prepared request; existing task history remains unchanged.", recovery: "refresh-package-request" }] };
+}
+
 async function readPackageHandoffs(
   handoffs: ProductionWorkflowServiceDependencies["handoffs"],
   input: ProductionWorkflowReadInput
@@ -270,7 +329,7 @@ async function readPackageHandoffs(
 async function readPackageRequest(
   packageRequests: ProductionWorkflowServiceDependencies["packageRequests"],
   projectId: string
-): Promise<ProductionWorkflowResource<ProductionPackageRequest>> {
+): Promise<ProductionPackageRequestResource> {
   if (packageRequests?.prepare === undefined) {
     return {
       state: "unavailable",
@@ -280,7 +339,7 @@ async function readPackageRequest(
   }
   return safely("Render-package request preparation", async () => {
     const result = await packageRequests.prepare!({ projectId });
-    return result.status === "ready" ? available(result.request) : blocked(result.issues);
+    return result.status === "ready" ? { ...available(result.request), ...(result.preparation === undefined ? {} : { preparation: result.preparation }) } : blocked(result.issues);
   });
 }
 
@@ -502,10 +561,14 @@ function issuesFrom(value: unknown): readonly ProductionWorkflowIssue[] {
 
 function issueFromUnknown(value: unknown): ProductionWorkflowIssue {
   if (typeof value !== "object" || value === null) return { code: "workflow-blocked", message: "The workflow resource is blocked." };
-  const record = value as { readonly code?: unknown; readonly message?: unknown };
+  const record = value as { readonly code?: unknown; readonly message?: unknown; readonly sceneId?: unknown; readonly requirementId?: unknown; readonly recovery?: unknown; readonly field?: unknown };
   return {
     code: typeof record.code === "string" ? record.code : "workflow-blocked",
-    message: typeof record.message === "string" ? record.message : "The workflow resource is blocked."
+    message: typeof record.message === "string" ? record.message : "The workflow resource is blocked.",
+    ...(typeof record.sceneId === "string" ? { sceneId: record.sceneId } : {}),
+    ...(typeof record.requirementId === "string" ? { requirementId: record.requirementId } : {}),
+    ...(typeof record.recovery === "string" ? { recovery: record.recovery } : {}),
+    ...(typeof record.field === "string" ? { field: record.field } : {})
   };
 }
 
