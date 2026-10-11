@@ -417,6 +417,13 @@ export type {
 } from "./quality/production-quality-runtime.js";
 export { createProductionWorkflowService } from "./production-workflow/production-workflow-service.js";
 export { createProductionPackageRequestBuilder } from "./production-workflow/production-package-request-builder.js";
+export { createProductionPackagePreparationInspector } from "./production-workflow/production-package-preparation-inspector.js";
+export type {
+  InspectProductionPackagePreparationResult,
+  ProductionPackagePreparationInspector,
+  ProductionPackagePreparationInspectorDependencies,
+  ProductionPackagePreparationIssue
+} from "./production-workflow/production-package-preparation-inspector.js";
 export {
   representativeSampleIssueCodes,
   representativeSampleProjectId,
@@ -838,6 +845,7 @@ export type {
   CheckAssetUsageInput,
   CheckAssetUsageResult,
   EnsureAssetRegistryResult,
+  InspectAssetRegistryResult,
   ReadAssetAttributionInput,
   ReadAssetAttributionResult,
   ReadAssetWarningsInput,

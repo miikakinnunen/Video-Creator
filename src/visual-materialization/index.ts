@@ -38,7 +38,9 @@ export const visualMaterializationIssueCodes = [
   "invalid-composition-declaration",
   "declaration-hash-mismatch",
   "rights-warning",
-  "persistence-failed"
+  "persistence-failed",
+  "materialization-conflict",
+  "preparation-input-failed"
 ] as const;
 export const visualMaterializationRecoveryActions = [
   "resolve-visual-requirement",

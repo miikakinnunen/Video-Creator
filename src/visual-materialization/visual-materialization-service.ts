@@ -63,6 +63,12 @@ export type VisualMaterializationMutationResult =
   | { readonly status: "invalid"; readonly issues: readonly VisualMaterializationIssue[] };
 
 export interface VisualMaterializationService {
+  /**
+   * Explicitly initializes complete unresolved coverage, preserving current entries
+   * and versions. Stale/corrupt or concurrently changed evidence requires recovery;
+   * overlapping preparation on this service is rejected with retry guidance.
+   */
+  prepareForAuthoring(input: VisualMaterializationProjectInput): Promise<VisualMaterializationMutationResult>;
   readState(input: VisualMaterializationProjectInput): Promise<VisualMaterializationReadinessResult>;
   recordCompositionDeclaration(input: RecordCompositionDeclarationInput): Promise<VisualMaterializationMutationResult>;
   recordUnresolved(input: RecordUnresolvedVisualInput): Promise<VisualMaterializationMutationResult>;
@@ -73,7 +79,24 @@ export interface VisualMaterializationService {
 export function createVisualMaterializationService(
   dependencies: VisualMaterializationServiceDependencies
 ): VisualMaterializationService {
+  const preparing = new Set<string>();
   return {
+    async prepareForAuthoring(input) {
+      if (preparing.has(input.projectId)) return preparationConflict();
+      preparing.add(input.projectId);
+      try {
+        return await prepareForAuthoring(dependencies, input);
+      } catch (error) {
+        return { status: "blocked", issues: [{
+          code: "preparation-input-failed",
+          message: `Preparation dependency failed: ${error instanceof Error ? error.message : String(error)}. Restore current input access and retry.`,
+          recovery: "retry-materialization-save"
+        }] };
+      } finally {
+        preparing.delete(input.projectId);
+      }
+    },
+
     async readState(input) {
       const [current, persisted] = await Promise.all([dependencies.inputReader.read(input), dependencies.persistence.read(input)]);
       if (current.status === "blocked") return { status: "blocked", issues: current.issues, warnings: [] };
@@ -145,6 +168,52 @@ export function createVisualMaterializationService(
       });
     }
   };
+}
+
+/** Revalidates inputs and persisted authority before saving or returning unchanged evidence. */
+async function prepareForAuthoring(
+  dependencies: VisualMaterializationServiceDependencies,
+  input: VisualMaterializationProjectInput
+): Promise<VisualMaterializationMutationResult> {
+  const [current, persisted] = await Promise.all([dependencies.inputReader.read(input), dependencies.persistence.read(input)]);
+  if (current.status === "blocked") return { status: "blocked", issues: current.issues };
+  if (persisted.status === "invalid") return { status: "invalid", issues: persisted.issues };
+  if (persisted.status === "current") {
+    if (persisted.materialization.projectId !== input.projectId) return {
+      status: "invalid",
+      issues: [{ code: "malformed-field", field: "projectId", message: "Restore the current project's visual ledger; this ledger belongs to a different project.", recovery: "rematerialize-current-storyboard" }]
+    };
+    const readiness = deriveVisualMaterializationReadiness({ ...current.value, materialization: persisted.materialization });
+    if (readiness.status === "stale") return { status: "blocked", issues: readiness.issues };
+  }
+  const [refreshed, latest] = await Promise.all([dependencies.inputReader.read(input), dependencies.persistence.read(input)]);
+  if (refreshed.status === "blocked") return { status: "blocked", issues: refreshed.issues };
+  if (latest.status === "invalid") return { status: "invalid", issues: latest.issues };
+  const initialStoryboard = current.value.storyboard;
+  const latestStoryboard = refreshed.value.storyboard;
+  if (Object.entries(initialStoryboard.identity).some(([key, value]) => latestStoryboard.identity[key as keyof typeof latestStoryboard.identity] !== value) ||
+      JSON.stringify(initialStoryboard.requirements) !== JSON.stringify(latestStoryboard.requirements) ||
+      persisted.status !== latest.status ||
+      (persisted.status === "current" && latest.status === "current" && persisted.materialization.version?.hash !== latest.materialization.version?.hash)) return preparationConflict();
+  if (persisted.status === "current") return { status: "unchanged", materialization: persisted.materialization };
+  const timestamp = dependencies.now();
+  const candidate: VisualMaterializationFile = {
+    schemaVersion: 1,
+    projectId: input.projectId,
+    generator: { service: visualMaterializationServiceName, version: visualMaterializationServiceVersion },
+    storyboard: current.value.storyboard.identity,
+    entries: current.value.storyboard.requirements.map(({ sceneId, requirementId }) => unresolvedEntry(sceneId, requirementId)),
+    versionHistory: [],
+    createdAt: timestamp,
+    updatedAt: timestamp
+  };
+  const validation = validateVisualMaterialization(candidate, { expectedRequirements: current.value.storyboard.requirements });
+  if (!validation.valid) return { status: "invalid", issues: validation.issues };
+  return dependencies.persistence.save({ projectId: input.projectId, materialization: validation.materialization });
+}
+
+function preparationConflict(): VisualMaterializationMutationResult {
+  return { status: "blocked", issues: [{ code: "materialization-conflict", message: "Current storyboard, approval, coverage, or visual state changed during preparation, or preparation is already active. Refresh current inputs and retry; existing fulfillment was preserved.", recovery: "retry-materialization-save" }] };
 }
 
 async function mutate(

@@ -34,7 +34,7 @@ local integration closure ledgers to relevant records here.
 | PIL-24 | Closed | Canonical workflow projection must drive every project dashboard and resume route | `repair-workflow-progression-and-source-curation` | archive |
 | PIL-25 | Closed | Pending-source curation must be reachable through the default Sources workflow | `repair-workflow-progression-and-source-curation` | archive |
 | PIL-26 | Closed | Review-flag resolution must be reachable through artifact routes and editorial tabs | `repair-workflow-progression-and-source-curation` | archive |
-| PIL-27 | Open | Explicit package creation must prepare complete current authoring inputs | `repair-render-package-input-preparation` | active |
+| PIL-27 | In progress | Explicit package creation must prepare complete current authoring inputs | `repair-render-package-input-preparation` | active |
 | PIL-28 | Open | External producer needs a runnable authorized composition-recording boundary | `repair-render-package-input-preparation` | active |
 | PIL-29 | Open | Producer guidance and local setup must match prepared graphics authoring | `repair-render-package-input-preparation` | active |
 
@@ -52,7 +52,7 @@ Verification:
 
 ## PIL-27: Explicit package creation must prepare complete current authoring inputs
 
-Status: Open
+Status: In progress
 Introduced by: repair-render-package-input-preparation proposal
 Needed by: `repair-render-package-input-preparation`
 Required closure:
@@ -60,6 +60,10 @@ Required closure:
 - Wire default startup, route/client/UI resources and preserve exact task selection, valid visual entries, prior packages, and recovery on failure.
 Verification:
 - Planned proof: tasks 1.1–2.4 and 4.1–4.2; focused request-preparation/default-startup/API/client/UI tests and persisted first-run/import regression. Not executed during proposal.
+- Tasks 1.1–1.2 verified domain/command boundary: `npm test -- tests/23_repair-render-package-input-preparation/materialization-preparation.test.ts tests/14_structured-visual-asset-materialization/visual-materialization-command.test.ts tests/14_structured-visual-asset-materialization/visual-materialization-service.test.ts` passed 3 files / 22 tests and `npm run build` passed. Explicit preparation initializes complete unresolved coverage and preserves current decisions/versions; stale/corrupt evidence blocks. Tasks 2.2–2.3 own application wiring and tasks 4.1–4.2 own persisted final closure; PIL-27 remains In progress.
+- Task 1.3 verified read-only inspection and registry boundary: `npm test -- tests/23_repair-render-package-input-preparation tests/04_asset-rights-registry tests/14_structured-visual-asset-materialization` passed 29 files / 139 tests; `npm run build` passed. Missing first-run records are explicit preparation opportunities, pending graphics remain visually blocked, and stale/failed/unsupported/tampered/registration-loss evidence requires recovery. Task 2.3 owns default construction and application reachability.
+- Task 1.4 verified failure/retry/conflict boundary: `npm test -- tests/23_repair-render-package-input-preparation tests/04_asset-rights-registry tests/13_production-narration-timeline tests/14_structured-visual-asset-materialization` passed 57 files / 230 tests; `npm run build` passed; final isolated inspection fixture passed 1 file / 19 tests. Registry/ledger registration failures preserve valid state, retry is idempotent, mid-operation changes/intervening fulfillment and overlapping preparation block with refresh guidance, and wrong-project/frozen-byte-size evidence is rejected. No new external/configuration dependency. This is verified boundary staging: tasks 2.2–2.3 still own facade/runtime reachability; task 3.2 owns cross-process producer serialization; tasks 4.1–4.2 still own persisted final package closure.
+- User-selected Section 1 mid-phase handoff: `npm test -- tests/23_repair-render-package-input-preparation tests/14_structured-visual-asset-materialization/visual-materialization-command.test.ts` passed 4 files / 49 tests; `npm run build` and `git diff --check` passed. Current public symbols and active/index/change links reconcile. `tasks.md` records `MID-PHASE-HANDOFF:1`, 4/16 overall and 4/8 in Phase 1, with task 2.1 next; runtime ownership above remains incomplete and PIL-27 stays In progress.
 
 ## PIL-28: External producer needs a runnable authorized composition-recording boundary
 

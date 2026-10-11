@@ -133,6 +133,7 @@ function rejectedIntake(): VisualMaterializationCandidateIntakeService {
 
 function createService(): VisualMaterializationService {
   return {
+    prepareForAuthoring: vi.fn(async () => ({ status: "saved" as const, materialization: materialization() })),
     readState: vi.fn(async () => ({ status: "blocked" as const, issues: [] as const, warnings: [] as const })),
     recordCompositionDeclaration: vi.fn(async () => ({ status: "saved" as const, materialization: materialization() })),
     recordUnresolved: vi.fn(async () => ({ status: "blocked" as const, issues: [] as const })),

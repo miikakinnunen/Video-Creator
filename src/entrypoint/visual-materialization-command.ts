@@ -27,6 +27,7 @@ interface CommandDependenciesInput {
 
 export type VisualMaterializationCommandInput =
   | (CommandDependenciesInput & { readonly command: "resolve-candidate" } & ResolveVisualMediaCandidateInput)
+  | (CommandDependenciesInput & { readonly command: "prepare-for-authoring"; readonly projectId: string })
   | (CommandDependenciesInput & { readonly command: "read-state"; readonly projectId: string })
   | (CommandDependenciesInput & { readonly command: "record-composition" } & RecordCompositionDeclarationInput)
   | (CommandDependenciesInput & { readonly command: "record-unresolved" } & RecordUnresolvedVisualInput)
@@ -49,6 +50,12 @@ export async function runVisualMaterializationCommand(
   if (input === undefined) return { ok: false, code: "command-not-provided" };
 
   switch (input.command) {
+    case "prepare-for-authoring": {
+      const result = await input.dependencies.service.prepareForAuthoring(input);
+      return result.status === "saved" || result.status === "unchanged"
+        ? success("visual-authoring-prepared", result)
+        : { ok: false, code: `visual-authoring-${result.status}`, data: sanitize(result) };
+    }
     case "resolve-candidate": {
       const result = await input.dependencies.candidateIntake.resolveCandidate(input);
       return candidateResult(result);

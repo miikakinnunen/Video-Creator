@@ -8,6 +8,7 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 import type { ProjectManifest } from "../schemas/manifest.js";
+import { hashText } from "../schemas/manifest-serialization.js";
 import type { WorkspaceService } from "../workspace/workspace-service.js";
 import { inspectAssetRegistry, serializeAssetRegistry, validateAssetRegistry } from "./asset-registry.js";
 import type { LegacyAssetRegistry } from "./asset-registry.js";
@@ -326,12 +327,20 @@ export type EnsureAssetRegistryResult =
       readonly message: string;
     };
 
+/** Existing registry evidence and its registration snapshot; inspection never registers it. */
+export type InspectAssetRegistryResult =
+  | (Extract<EnsureAssetRegistryResult, { readonly status: "ready" }> & { readonly contentHash: string })
+  | { readonly status: "missing" }
+  | Exclude<EnsureAssetRegistryResult, { readonly status: "ready" }>;
+
 /** Public asset rights registry service surface. */
 export interface AssetRightsRegistryService {
   /** Capability name exposed for diagnostics and integration smoke tests. */
   readonly capability: "asset-rights-registry";
   /** Injected dependency bundle retained for deterministic tests and adapters. */
   readonly dependencies: AssetRightsRegistryDependencies;
+  /** Reads existing registry evidence without initializing files or registering artifacts. */
+  inspectAssetRegistry(input: AssetProjectInput): Promise<InspectAssetRegistryResult>;
   /**
    * Ensures the project has a valid asset registry artifact registered.
    *
@@ -397,6 +406,16 @@ export function createAssetRightsRegistryService(
   return {
     capability: "asset-rights-registry",
     dependencies,
+    async inspectAssetRegistry(input) {
+      if (dependencies.workspace.loadProject === undefined) return { status: "dependency-missing", dependency: "workspace.loadProject" };
+      const loaded = await runWorkspaceDependency("workspace.loadProject", () => dependencies.workspace.loadProject!(input));
+      if (loaded.status === "dependency-failed") return loaded;
+      if (loaded.status !== "loaded") return { status: "not-found", projectId: input.projectId };
+      const existing = await readAssetRegistry(join(loaded.snapshot.projectPath, assetRegistryPath));
+      if (existing.status !== "ready") return existing;
+      if (existing.registry.projectId !== input.projectId) return { status: "invalid", issues: ["Asset registry belongs to a different project; restore the current project's registry."] };
+      return { status: "ready", registry: existing.registry, contentHash: existing.contentHash, path: assetRegistryPath, projectPath: loaded.snapshot.projectPath, manifest: loaded.snapshot.manifest };
+    },
     async ensureAssetRegistry(input) {
       return ensureAssetRegistry(dependencies, input);
     },
@@ -1172,6 +1191,7 @@ async function readAssetRegistry(
   | {
       readonly status: "ready";
       readonly registry: AssetRegistry;
+      readonly contentHash: string;
     }
   | {
       readonly status: "missing";
@@ -1207,7 +1227,8 @@ async function readAssetRegistry(
 
     return {
       status: "ready",
-      registry: validation.registry
+      registry: validation.registry,
+      contentHash: hashText(raw)
     };
   } catch (error) {
     return {
