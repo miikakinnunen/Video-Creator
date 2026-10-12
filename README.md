@@ -393,6 +393,12 @@ npm run render-package:visuals -- \
 
 Use the actual registered request path. To fulfill one authorized pending typography/generated graphic, use `--operation record-composition --declaration producer-work/TASK-ID/scene.json`, containing `sceneId`, `requirementId` and a `declaration`. Inspect again after recording and bind the refreshed six identities before sealing. The command supports mounted/outside-repository roots with readable inputs and writable recording paths, requires no backend/provider/network, and returns JSON success or exact recovery issues. It rejects unsafe/symlinked paths, stale scope, replacements and conflicting producer writes. Missing Node/tsx/command/project setup has explicit diagnostics. The application owns import, approval and rendering. Legacy timeline-only tasks need explicit preparation and a new request; their history is retained. See [command setup, declaration shape, lock recovery and identity rules](docs/render-package.md#prepared-graphics-and-local-producer-command).
 
+The [optional prepared-graphics browser smoke](docs/render-package.md#local-render-runtime-setup)
+checks first-run and legacy recovery through real producer processes, browser
+snapshots, finalization and selected-task import in disposable projects. It
+retains review evidence under `/tmp`, using disclosed synthetic source/speech
+fixtures and leaving operator projects untouched.
+
 The skill may run a short sample render as authoring evidence, but it does not promote an operator-facing final video. Production **Start render** remains a deterministic application action against the separately approved package.
 
 Once an approved package exists, the frontend **Start render** action:

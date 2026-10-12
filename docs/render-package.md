@@ -207,6 +207,27 @@ technical render integrity. For the complete assessment, representative-frame,
 human-review, and publish-candidate path, follow
 [Production Workflow and Quality Review](production-workflow-quality.md).
 
+For first-run prepared graphics and legacy-request recovery, run the optional
+browser/package smoke from the repository:
+
+```bash
+VIDEO_CREATOR_PACKAGE_CREATIVE_SMOKE=1 npm test -- tests/23_repair-render-package-input-preparation/real-package-creative-smoke.test.ts
+```
+
+It uses the same tool capability checks, isolated approved six-scene projects,
+the actual producer command, HyperFrames lint/validate/inspect/snapshots,
+finalization and selected-task import. Sources and silent PCM speech are
+synthetic; this is real browser proof of static graphic layouts and timed
+captions, without a TTS or motion-quality claim. It preserves legacy history
+and never approves or renders. Test-owned projects/servers are cleaned up;
+command logs, tool results, nine PNGs and the manifest remain in the printed
+`/tmp/video-creator-package-creative-*` evidence directory for visual review.
+The ordinary integration test uses a labelled structural SVG and provides no
+creative proof. Missing tools fail with the existing actionable setup
+diagnostics; the smoke is skipped unless its test-only environment flag is `1`.
+In restricted execution environments, captured Node output and local browser
+binding may require approved execution outside the sandbox.
+
 ### Interrupted attempts
 
 Attempt state and chronological logs are durable under the project. On startup
