@@ -33,6 +33,7 @@ Required closure:
 - Connect nonmutating inspection and explicit preparation to current editorial/approval/timeline reads, registry initialization, materialization initialization, fresh complete declarations, and facade creation-time revalidation.
 - Wire default startup, route/client/UI resources and preserve exact task selection, valid visual entries, prior packages, and recovery on failure.
 Verification:
+- User-selected Section 3 mid-phase handoff (2026-10-12): `MID-PHASE-HANDOFF:2` in the change tasks records 12/16 overall and 4/8 in Phase 2, exact next task 4.1, public surfaces/decisions, focused 65-file/293-test passing evidence, four independently reviewed producer cases and unresolved Section 4 owners. No Section 4 task began and no integration closure is claimed. Active/index/local statuses remain In progress; handoff documentation, strict OpenSpec validation and diff/ledger consistency checks pass.
 - Planned proof: tasks 1.1–2.4 and 4.1–4.2; focused request-preparation/default-startup/API/client/UI tests and persisted first-run/import regression. Not executed during proposal.
 - Tasks 1.1–1.2 boundary proof: public `prepareForAuthoring` and `prepare-for-authoring` command passed first-run unresolved initialization/registration, unchanged bytes/versions/registrations, fulfilled/failed/context preservation, changed storyboard/approval/coverage rejection, corrupt/tampered recovery, and missing approval. `npm test -- tests/23_repair-render-package-input-preparation/materialization-preparation.test.ts tests/14_structured-visual-asset-materialization/visual-materialization-command.test.ts tests/14_structured-visual-asset-materialization/visual-materialization-service.test.ts` passed 3 files / 22 tests; `npm run build` passed. Application wiring remains tasks 2.2–2.3; persisted final closure remains tasks 4.1–4.2.
 - Task 1.3 boundary proof: root-public `createProductionPackagePreparationInspector` and public `assets.inspectAssetRegistry` distinguish authorability/preparation from fulfilled visual readiness without writes; block unsupported/failed/tampered/stale evidence and missing registered records with exact recovery. `npm test -- tests/23_repair-render-package-input-preparation tests/04_asset-rights-registry tests/14_structured-visual-asset-materialization` passed 29 files / 139 tests; `npm run build` passed. Task 2.3 owns production construction from current editorial/approval services and route/client/UI reachability.
@@ -52,7 +53,7 @@ Verification:
 
 #### ICL-2: External producer needs a runnable authorized composition-recording boundary
 
-Status: Open
+Status: In progress
 Project row: PIL-28
 Source: Public injected visual command exists, but current startup does not provide a ready-to-run production producer bridge.
 Needed by: `repair-render-package-input-preparation`
@@ -60,11 +61,15 @@ Required closure:
 - Construct narrow real production materialization/asset dependencies with an explicit project root and expose a repository CLI through public commands/exports.
 - Validate request/project/approval/requirement authorization and path safety; return refreshed identities and prove idempotency/conflict handling without editing task status, importing, approving, or rendering.
 Verification:
+- User-selected Section 3 mid-phase handoff (2026-10-12): `MID-PHASE-HANDOFF:2` in the change tasks records 12/16 overall and 4/8 in Phase 2, exact next task 4.1, public surfaces/decisions, focused 65-file/293-test passing evidence, four independently reviewed producer cases and unresolved Section 4 owners. No Section 4 task began and no integration closure is claimed. Active/index/local statuses remain In progress; handoff documentation, strict OpenSpec validation and diff/ledger consistency checks pass.
+- Task 3.3 runtime regression proof: expanded actual-launcher coverage passed 16 subprocess scenarios for mounted-style roots, missing command/tsx/Node-version/project setup, bounded authorization and wrong project/task/requirement rejection, stale approval, unsupported declaration, symlinked input, changed pinned registrations, sequential/idempotent/conflicting recordings, simultaneous producer processes with no lost accepted update, foreign-lock preservation, and legacy timeline-only recovery without creating preparation files or editing task history. Rejection scenarios compare all test-project bytes and paths after introducing the invalid input; sequential recording retains unrelated candidate/task/request bytes. Classification: mechanical regression-artifact extension because the runtime behavior was implemented by tasks 3.1–3.2; no artificial RED and no production behavior changes. If classification were wrong, these public subprocess assertions would fail and require behavior reclassification before a fix. One fixture snapshot followed its symlink into /tmp and failed before application execution; the target was corrected to an isolated empty directory. `npm test -- tests/23_repair-render-package-input-preparation/render-package-visual-command.test.ts` passed 1 file / 16 tests; `npm run build` and `git diff --check` passed. Completion level: runtime capability. Setup guidance remains task 3.4/PIL-29; persisted finalizer/import closure remains task 4.2; PIL-28 remains In progress.
+- Task 3.2 runtime proof: repository `scripts/render-package-visuals.mjs` and `npm run render-package:visuals` invoke root-public `runRenderPackageVisualCommand` for explicit project/request/inspect or record-composition/declaration inputs. The command validates normalized containment, canonical registered task/project identity, writable root and symlink-free project paths; constructs provider-free read-only source/editorial/approval/speech-timing adapters plus the shared production timeline/visual factories; and delegates authorization and mutation to the public producer. An atomic project-local `.render-package-visuals.lock` rejects overlapping producer processes with recovery and releases only its acquired lock. No task status/result, import, approval or render operation is exposed. Four actual-launcher tests passed for mounted-style /tmp roots with no server/provider environment, current unresolved inspection without writes, saved/unchanged recordings with task preservation, unsupported operation/path rejection, and preservation of a foreign active lock. Public RED: all four scenarios failed at the missing launcher; GREEN: all passed. A dependency-construction failure exposed required source IDs; production read-only source evidence was wired rather than bypassing editorial validation. `npm test -- tests/23_repair-render-package-input-preparation tests/03_source-discovery-capture tests/06_research-script-storyboard-artifacts tests/07_approval-workflow tests/13_production-narration-timeline tests/17_complete-local-render-runtime` passed 89 files / 305 tests with one opt-in test skipped. Full outside-sandbox `npm test -- --maxWorkers=2` passed 266 files / 1,032 tests with two opt-in tests skipped; log `/tmp/repair-render-package-task32-tests-unsandboxed.log`. `npm run build` and `git diff --check` passed. Missing required npm command flags returned `visual-producer-command-invalid` with exact usage. Completion level: runtime capability for the CLI; task 3.3 retains expanded subprocess/setup/authorization/conflict proof, task 3.4 owns discoverable setup/lock/legacy guidance and task 4.2 owns persisted finalizer/import closure. Existing Node >=22, repository tsx, and writable project paths remain dependencies tracked by PIL-29; no provider, network, binary or credential was introduced. PIL-28 remains In progress.
+- Task 3.1 boundary proof: root-public `createProductionVisualRuntime` shares production storyboard/approval, read-only registry and frozen-file inspection, materialization persistence/registration and service construction with default startup using an explicit locator cross-checked against workspace location. Root-public `createRenderPackageVisualProducer` verifies the stored registered task, schema-1 canonical declarations, versioned graphic scope, current approval, current registered bytes and pinned non-ledger registrations; permits validated ledger evolution; returns refreshed six-field identities and registrations; preserves task/status and unrelated visual entries. Identical composition declarations are unchanged and replacements conflict. Optional domain `expectedStoryboard`/`expectedMaterializationHash` guards reject mismatches at initial read and before save, preserving prior evidence. Public RED: nine missing-factory scenarios failed, followed by two guard scenarios that incorrectly saved. GREEN: 12 producer/domain scenarios passed, including mid-operation approval change; focused startup/asset/materialization/render checks passed 52 files / 249 tests before the final additional guard scenario. `npm test -- --maxWorkers=2`, outside the sandbox, passed 265 files / 1,028 tests with two opt-in tests skipped; `npm run build` and `git diff --check` passed. The sandbox run reproduced the same three documented empty-stdio failures (1,025 tests passed); no code was changed for that execution-mode failure. Logs: `/tmp/repair-render-package-task31-tests.log` and `/tmp/repair-render-package-task31-tests-unsandboxed.log`. Completion level: boundary implementation; tasks 3.2–3.3 own standalone CLI construction/path/runtime/serialization proof and task 4.2 owns persisted command/finalizer/import closure. No new provider, binary, credential or configuration dependency. PIL-28 remains In progress.
 - Planned proof: tasks 3.1–3.3 and 4.2; subprocess CLI tests and restart integration through real persistence/finalizer/import. Not executed during proposal.
 
 #### ICL-3: Producer guidance and local setup must match prepared graphics authoring
 
-Status: Open
+Status: In progress
 Project row: PIL-29
 Source: Skill stops on missing preparation and requires a public recording boundary; new bounded path needs exact usable instructions and recovery.
 Needed by: `repair-render-package-input-preparation`
@@ -73,6 +78,8 @@ Required closure:
 - Document Node/tsx invocation, writable project root, scope, missing-runtime/path diagnostics, and legacy timeline-only request recovery in README and render-package docs.
 - Run universal producer cases and realistic creative smoke with existing HyperFrames tool checks; preserve missing-media blocking rather than implying new automatic media intake.
 Verification:
+- User-selected Section 3 mid-phase handoff (2026-10-12): `MID-PHASE-HANDOFF:2` in the change tasks records 12/16 overall and 4/8 in Phase 2, exact next task 4.1, public surfaces/decisions, focused 65-file/293-test passing evidence, four independently reviewed producer cases and unresolved Section 4 owners. No Section 4 task began and no integration closure is claimed. Active/index/local statuses remain In progress; handoff documentation, strict OpenSpec validation and diff/ledger consistency checks pass.
+- Task 3.4 producer/guidance proof: prepared-task instructions now name the actual npm/project/request command and refresh all six current identities; legacy timeline-only tasks explicitly require Render-tab preparation and a new request without rewriting history. Public RED: both guidance/recovery tests failed before implementation; GREEN: both passed. Updated repository skill, contract/recovery/command references, four evaluation cases, README and render-package docs describe Node >=22/tsx setup, writable contained roots, scoped graphics, pinned registrations, cooperative lock recovery and application-owned lifecycle. Four fresh agents executed typography, diagram, source-screenshot and mixed-media cases through real production CLI recording/inspection, pinned HyperFrames 0.7.26 browser checks, and finalizer lifecycle controls. Parent review independently passed public schema/hash, exhaustive inventory/member bytes, all six current identities and ready/empty-pending state for all four; real contact sheets are readable. Missing registered source PNG blocked with exact subject-specific restore guidance while preserving the manifest. Synthetic source/speech provenance and two density advisories per case are disclosed. Durable exact identities, commands, temporary artifacts, preservation and controls: `producer-evaluation-notes.md` in this change. Section focused suite passed 65 files / 293 tests with one opt-in test skipped (outside sandbox; `/tmp/repair-render-package-section3-focused.log`); build, strict OpenSpec validation and diff checks passed. Completion level: runtime capability for producer/guidance; no import, approval or final render occurred. Tasks 4.1–4.2 retain persisted restart/selected-import closure; 4.3–4.4 retain realistic opt-in smoke/final audits. PIL-29/ICL-3 remain In progress.
 - Planned proof: tasks 3.4 and 4.3–4.4; producer four-case evaluation, local command setup/error tests, optional creative proof, strict spec validation/build/regression gates. Not executed during proposal.
 
 <!-- END-INTEGRATION-CLOSURE-LEDGER -->
@@ -175,10 +182,182 @@ Verification:
 
 ## 3. Runnable producer composition boundary
 
-- [ ] 3.1 Extract/reuse a narrow production visual dependency factory with an explicit project locator; expose authorized current identity inspection and composition recording without server, provider, or fixture-only dependencies.
-- [ ] 3.2 Add a repository CLI/npm invocation accepting project/request/operation/declaration input; validate containment, task/project/current approval and scoped authorization before delegating to the root-public composition boundary.
-- [ ] 3.3 Add subprocess tests for mounted-style project roots, missing command/runtime/path setup, unauthorized/stale/unsupported requests, sequential/idempotent/conflicting recordings, and preservation of unrelated visual/task/package state.
-- [ ] 3.4 Update video-render-package skill/references/evaluations, README, and docs/render-package.md with exact invocation, refreshed identity rules, supported graphics scope, legacy-task recovery, and unchanged application ownership; run the four universal producer cases.
+- [x] 3.1 Extract/reuse a narrow production visual dependency factory with an explicit project locator; expose authorized current identity inspection and composition recording without server, provider, or fixture-only dependencies.
+- [x] 3.2 Add a repository CLI/npm invocation accepting project/request/operation/declaration input; validate containment, task/project/current approval and scoped authorization before delegating to the root-public composition boundary.
+- [x] 3.3 Add subprocess tests for mounted-style project roots, missing command/runtime/path setup, unauthorized/stale/unsupported requests, sequential/idempotent/conflicting recordings, and preservation of unrelated visual/task/package state.
+- [x] 3.4 Update video-render-package skill/references/evaluations, README, and docs/render-package.md with exact invocation, refreshed identity rules, supported graphics scope, legacy-task recovery, and unchanged application ownership; run the four universal producer cases.
+
+<!-- MID-PHASE-HANDOFF:2 -->
+### ↳ Phase 2 Section Handoff — INCOMPLETE
+> User-selected section-boundary handoff. Resume this phase; do not treat it as phase completion.
+
+**Trigger:** Section 3 completed · recommendation: handoff because this session
+combined domain guards, shared runtime extraction, provider-free CLI wiring,
+subprocess diagnostics, guidance contracts and four independent browser
+evaluations · user chose: handoff ("write the handoff", 2026-10-12).
+**Boundary assessment:** Current context spans production visual/timeline,
+source/editorial/approval/timing readers, authorization and registration/hash
+contracts, CLI containment/locking, RED/GREEN evidence, sandbox restrictions,
+and three active integration obligations. No context percentage is asserted.
+The next section contains four substantial persisted-integration, creative-smoke
+and final-audit tasks involving API/client/default services, restart, actual
+producer processes, finalizer, selected-task import and full regression gates.
+A fresh session reduces verification/reasoning risk. Handoff recovery is strong:
+public decisions are in code/docs, exact results and identities are recorded
+below and in producer-evaluation-notes.md, ledger owners are explicit, and task
+4.1 is the unambiguous next task. Temporary evaluation files may expire; their
+durable summary and reusable fixture helper prevent dependence on tacit context.
+**Progress:** 12/16 overall · Phase 2: 4/8
+**Completed section:** 3 — Runnable producer composition boundary
+**Next section:** 4 — Persisted closure and completion gate
+**Last completed task:** 3.4 — Producer skill/references/evaluations, exact
+invocation and identity/recovery guidance, four universal producer cases.
+**Next task:** 4.1 — Add a temporary-project integration test beginning with
+approved graphics, narration/captions/timeline, and no preparation files;
+inspect, request through production API/client/default services, restart, and
+verify registered unresolved coverage plus empty registry.
+**Test directory:** `tests/23_repair-render-package-input-preparation/`
+
+**Focused verification:**
+- `npm test -- tests/23_repair-render-package-input-preparation tests/05_agent-skill-handoff tests/16_video-render-package-skill tests/18_surface-production-workflow-and-quality tests/19_fix-render-package-handoff-selection`
+  → 65 files / 293 tests passed, one opt-in test skipped; approved execution
+  outside the sandbox, `/tmp/repair-render-package-section3-focused.log`.
+- `node --import tsx /tmp/repair-render-package-parent-review.mts`
+  → all four sealed packages passed public schema/semantic hash, complete
+  member inventories and byte hashes, fresh current six identities, ready
+  visual status and empty pending graphics. Results:
+  `/tmp/repair-render-package-parent-review.json`.
+- `npm run build` → passed after final fixture/helper and guidance changes.
+- `openspec validate repair-render-package-input-preparation --type change --strict --no-interactive`
+  and `git diff --check` → passed. Handoff-only documentation/ledger edits are
+  checked again with these commands and ledger/marker consistency checks.
+- `python3 /tmp/repair-render-package-handoff-check.py` → passed: all 29
+  project index records resolve to matching active/archive status, the three
+  local links match, 12/16 checkboxes and exact Section 4 pending tasks match,
+  the handoff is correctly placed, public files exist, and evaluation/npm JSON
+  remains valid. This temporary check can be reconstructed from these assertions.
+- Earlier Section 3 full checks passed outside the sandbox: task 3.1,
+  `npm test -- --maxWorkers=2` → 265 files / 1,028 tests, two opt-in tests skipped;
+  task 3.2, same command → 266 files / 1,032 tests, two opt-in tests skipped.
+  These are historical supporting checks, not the final task 4.4 gate.
+
+**RED/GREEN evidence since previous handoff:**
+- 3.1 (behavior): nine public producer cases failed at missing factory;
+  two domain guard cases initially saved conflicting evidence. Twelve final
+  producer/domain cases pass, including authority change before save.
+- 3.2 (behavior): four actual-launcher cases failed at the missing command;
+  all passed with provider-free production construction and real locking.
+- 3.3 (mechanical regression extension): no artificial RED. Sixteen actual
+  subprocess cases pass for setup, authority, containment, stale inputs,
+  sequential/idempotent/conflicting and simultaneous recordings, unrelated
+  state preservation and legacy recovery. A test snapshot initially followed
+  a symlink into `/tmp`; its isolated target was corrected before runtime proof.
+- 3.4 (behavior plus contract/evaluation work): both public prepared-guidance
+  and legacy-recovery tests failed before implementation and pass afterward.
+  All four fresh-agent universal cases passed actual CLI/browser/finalizer
+  execution and independent parent review; exact provenance, warnings and
+  preservation/lifecycle controls are in `producer-evaluation-notes.md`.
+
+**Changed public surfaces and carried decisions:**
+- `src/index.ts` exports `createProductionVisualRuntime`,
+  `createProductionTimelineRuntime`, `createRenderPackageVisualProducer`,
+  `runRenderPackageVisualCommand`, and provider-free source/editorial/approval/
+  speech-timing readers. `src/backend/start.ts` shares the real timeline/visual
+  construction; its default-service return type now preserves concrete services.
+- `src/production-workflow/render-package-visual-producer.ts`: `inspect` and
+  `recordComposition` verify the registered stored task, canonical declarations,
+  bounded versioned authorization, current approval, current bytes and pinned
+  non-ledger registrations. Only authorized ledger evolution is accepted;
+  recording does not change registry. Return all six refreshed identities plus
+  current registrations/readiness/pending graphics. Identical declarations
+  are unchanged; replacement conflicts; malformed declarations cause no writes.
+- `src/visual-materialization/visual-materialization-service.ts`: optional
+  `expectedStoryboard`/`expectedMaterializationHash` guard composition recording
+  at initial read and before save. Existing unguarded callers retain behavior.
+- `src/entrypoint/render-package-visual-command.ts` and
+  `scripts/render-package-visuals.mjs`: actual `npm run render-package:visuals --
+  --project <root> --request <contained-request> --operation inspect` or
+  `record-composition --declaration <contained-json>`; JSON is
+  `{sceneId, requirementId, declaration}`. Node >=22 and installed repository
+  tsx are required. Success JSON goes to stdout/exit 0; failures to stderr/exit 1.
+- Explicit existing real project root, unique workspace identity, canonical
+  contained registrations/inputs and symlink-free project contents are required.
+  Record uses atomic `.render-package-visuals.lock` directory creation, preserves
+  foreign locks and releases only its acquired lock. This serializes cooperative
+  producers; no transaction against arbitrary concurrent app/manual writers is
+  claimed. Domain guards and final import freshness remain necessary.
+- CLI reads construct no server/providers and do not implicitly prepare old
+  tasks. Legacy timeline-only tasks require explicit preparation and a new
+  request. Supported unresolved scope is typography/generated graphics; fulfilled
+  media is reused and missing media remains blocked. Request/status/result,
+  import, package approval and render stay application-owned.
+- Workspace registration hashes retain existing UTF-8 text semantics; raw
+  frozen/media/member hashes use bytes. Refresh all six current identities after
+  each recording and immediately before sealing. A ledger change does not
+  authorize changes to pinned registry/editorial/narration/caption/timeline inputs.
+- `src/agent-handoff/agent-skill-handoff-service.ts`, authorization formatter,
+  README, `docs/render-package.md`, and repository producer skill/references
+  expose actual command/setup, refreshed identities, legacy and lock recovery.
+
+**Required artifacts and evidence:**
+- Read this latest block first; `MID-PHASE-HANDOFF:1` and
+  `PHASE-VERIFICATION:1` are historical Phase 1 boundaries superseded for current
+  progress by this block. Phase 1 remains verified; Phase 2 interfaces were
+  user-approved ("it does"). Resume within Phase 2, after code/evidence cross-check.
+- `proposal.md`, `design.md`, all three `specs/*/spec.md`, current tasks/ledgers
+  and `producer-evaluation-notes.md`: acceptance, ownership and exact case results.
+- `verification-notes.md`: known sandbox Node child stdout/stderr loss caused by
+  denied socket-type inspection. Subprocess-sensitive final checks need approved
+  outside-sandbox execution. Keep tests enabled and product code unchanged for
+  this environment issue; IPC/local browser binding may also require escalation.
+- `tests/23_repair-render-package-input-preparation/helpers/default-project.ts`:
+  reusable actual default services/API/client fixture with optional visual
+  requirements; no real external provider calls. Reuse for persisted integration.
+- `helpers/producer-evaluation-projects.ts`: standalone synthetic evaluation
+  fixture preparation, six approved 32-second scenes, real PNG browser capture,
+  four profiles and actual request preparation. Test-owned servers/browser close;
+  standalone runner exits after saving its summary. Media seeding uses the real
+  asset API; call `ensureAssetRegistry` after `registerAsset` to publish the updated
+  registry registration before canonical package request creation.
+- Producer/domain, actual subprocess and guidance tests in the stable test
+  directory cover Section 3 boundaries. Existing finalizer/import, production
+  workflow/quality, local-render runtime and selected-task suites supply Section
+  4 patterns; keep structural proof distinct from browser creative validation.
+- `.codex/skills/video-render-package/SKILL.md` and references (especially
+  `producer-command.md` and `evaluation.md`) describe the actual authoring
+  contract. Protected `.codex` edits may need approval; do not bypass sandbox rules.
+
+**Integration ledger state:** Project index and active/archive reconcile:
+25 Closed, 1 Deferred (PIL-6, separately owned future
+`wire-agent-handoff-local-shell`), 3 In progress (PIL-27/28/29), 0 Open or Not
+applicable. All three local ICL-1/2/3 remain In progress, linked respectively to
+PIL-27/28/29. Relevant archived PIL-11/12/14/15 stay Closed; no new closure or
+deferral is asserted. Project files: `planning/integration-ledger.md` and
+`planning/integration-ledger-closed.md`; local records are above.
+**Unresolved obligations:**
+- PIL-27/ICL-1: task 4.1 persisted first-run/preparation/restart proof; task 4.2
+  current selected-task package import/readiness/approval eligibility.
+- PIL-28/ICL-2: task 4.2 complete persisted actual CLI → refreshed identities →
+  finalizer → selected import, with failures preserving prior valid state.
+- PIL-29/ICL-3: task 4.3 opt-in realistic graphics-only first-run and legacy
+  recovery creative smoke, then task 4.4 setup/surface/configuration/ledger and
+  final verification audit. Universal evaluations do not replace these tasks.
+- Task 4.4 must run focused regressions, full `npm test` once using an execution
+  mode that preserves Node child output, build, strict validation and diff check;
+  close only obligations with actual evidence. No required final gate is waived.
+- No material design divergence or new external provider/configuration dependency
+  was introduced. The legacy generic editorial handoff's PIL-6 remains separate.
+
+**Workspace:** Branch `repair-render-package-input-preparation`, latest commit
+`e691f28` (Phase 1 sandbox diagnosis). Section 3 implementation and this handoff
+are uncommitted. Preserve existing changes. All smoke/evaluation work stayed in
+isolated `/tmp` projects; four case roots are retained in evaluation notes.
+Operator project/workflow processes were not changed. No import, package approval
+or final render was performed. Section 4 has not been started.
+
+**Resume:** Clear context → `$openspec-apply-change repair-render-package-input-preparation`
+(equivalent workflow entry: `/opsx:apply repair-render-package-input-preparation`).
+<!-- END-MID-PHASE-HANDOFF:2 -->
 
 ## 4. Persisted closure and completion gate
 

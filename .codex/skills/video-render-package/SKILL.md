@@ -23,6 +23,8 @@ Accept the request only when all of these hold:
 
 Treat `instructions` as operator constraints inside this contract. Treat `statusRef` and existing handoff result files as application-owned, read-only context.
 
+Inspect the registered request using the production command in [references/producer-command.md](references/producer-command.md). Modern requests contain bounded `render-package-visual-authorization.v1` intent. Prose or a legacy timeline-only request grants no recording scope. Missing preparation/scope requires explicit application preparation and a new request; preserve old request/status/result history and prior candidates.
+
 **Complete when:** the project root, exact declared inputs, exact outputs, and any previous package candidate are known without inventing a path or field.
 
 ## 2. Freeze current upstream evidence
@@ -50,11 +52,11 @@ Author one structured `qualityReview` declaration while directing the compositio
 
 Resolve an explicitly unresolved requirement only when its structured kind and operator instructions authorize the treatment:
 
-- For a reproducible typography/layout/diagram/chart/timeline/map treatment, author a `VisualCompositionDeclaration` and record it through the root-public visual-materialization `record-composition` boundary.
-- For permitted media, use `media-use` to obtain frozen local bytes, then pass those bytes and rights/attribution metadata through the root-public `resolve-candidate` intake boundary.
-- Treat an unavailable intake boundary, remote-only candidate, unsupported intent, or failed resolution as blocking recovery evidence.
+- Only current scoped `typography-only` and `generated-graphic` requirements may be authored here. Write a contained declaration JSON for the approved typography/layout/diagram/chart/timeline/map treatment, then run `npm run render-package:visuals -- --project <absolute-project-root> --request <registered-request-path> --operation record-composition --declaration <contained-json>` from the repository. Follow [references/producer-command.md](references/producer-command.md); this constructs production dependencies and delegates to the root-public composition boundary.
+- Reuse fulfilled frozen media with exact identity, usage, attribution and warnings. Missing source captures, images or footage must use the existing application media workflow before a refreshed request; this command does not acquire media or replace fulfilled evidence.
+- Missing command/runtime setup, absent scope, conflicting declaration, unsupported intent, failed/tampered evidence or failed recording blocks with exact recovery. Do not repair upstream JSON directly.
 
-After any successful resolution, re-read visual materialization, asset registry, workspace metadata, and their new versions/hashes. Those refreshed identities—not the pre-resolution snapshot—are the package inputs. Use public boundaries for these mutations; direct JSON edits cannot satisfy this branch.
+After each successful recording, rerun `--operation inspect` and reread the declared ledger, registry and workspace evidence. Seal its refreshed six-field `data.identities`. The task stays unchanged: its initial ledger registration is authorization context, not the post-recording package identity. Other upstream registration changes require a refreshed request. Continue only with `visualReadiness: "ready"` and empty `pendingGraphics`; unresolved entries cannot establish sealing/import/render eligibility.
 
 Delegate mechanics to the installed skills instead of restating them:
 
@@ -62,7 +64,7 @@ Delegate mechanics to the installed skills instead of restating them:
 2. Use `hyperframes-creative` for design direction and adherence. Operator design/brand constraints are normative.
 3. Use `hyperframes-animation` for motion and transitions; use `hyperframes-keyframes` when visible pose/keyframe proof is needed.
 4. Use `hyperframes-media` only for placement/styling of supplied audio and captions or explicitly requested non-narration media. Preserve supplied narration bytes and timing.
-5. Use `media-use` only when the approved materialization/operator instructions authorize resolving additional package media. Freeze the result locally and retain its ledger/provenance evidence.
+5. Copy/place supplied frozen media with retained provenance. Prepared graphics scope excludes additional media acquisition; use application media recovery rather than expanding it through another skill.
 
 Choose visual language from the current project content and constraints. Evaluation examples are patterns, never topic defaults. Do not embed Path of Exile names, aesthetics, paths, or assumptions in reusable output.
 

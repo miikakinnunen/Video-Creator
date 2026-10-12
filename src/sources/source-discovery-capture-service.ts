@@ -1463,6 +1463,12 @@ function isLowQualityText(text: string): boolean {
   return text.trim().length < 20;
 }
 
+/** Reads existing source evidence without discovery providers, initialization or registration. */
+export async function readProjectSourceCollection(dependencies: { readonly workspace: Pick<WorkspaceService, "loadProject"> }, input: SourceProjectInput) {
+  const loaded = await dependencies.workspace.loadProject(input);
+  return loaded.status === "loaded" ? readSourceCollection(join(loaded.snapshot.projectPath, sourceCollectionPath)) : { status: "missing" as const };
+}
+
 async function readSourceCollection(
   collectionPath: string
 ): Promise<

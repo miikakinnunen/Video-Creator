@@ -17,6 +17,7 @@
     "test:render-smoke": "VIDEO_CREATOR_REAL_RENDER_SMOKE=1 vitest run tests/17_complete-local-render-runtime/real-local-render-smoke.test.ts",
     "test:sample:production": "VIDEO_CREATOR_REPRESENTATIVE_SAMPLE_REAL_GATE=1 vitest run tests/18_surface-production-workflow-and-quality/representative-sample-real-local.test.ts",
     "sample:production": "tsx scripts/run-representative-sample.ts",
+    "render-package:visuals": "node scripts/render-package-visuals.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "verify:narration-runtime": "uv run --project runtime/narration python scripts/verify_narration_runtime.py --json",

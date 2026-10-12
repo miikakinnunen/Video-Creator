@@ -10,6 +10,7 @@ import { join } from "node:path";
 import type { ArtifactReference } from "../schemas/manifest.js";
 import { hashText } from "../schemas/manifest-serialization.js";
 import type { WorkspaceService } from "../workspace/workspace-service.js";
+import { parseRenderPackageVisualAuthorization } from "../production-workflow/render-package-visual-authorization.js";
 import type {
   RenderPackageIssue,
   RenderPackageManifest,
@@ -1181,6 +1182,9 @@ async function generateRerunInstruction(
   const structuredOutputIds = expectedStructuredJsonOutputs.map((output) => output.outputId).join(", ");
   const markdownOutputIds = expectedMarkdownCompanions.map((output) => output.outputId).join(", ");
   const packageRecovery = formatRenderPackageRecovery(request.request, status.taskStatus.validation);
+  const producerGuide = request.request.taskKind !== "render-package" ? "" : parseRenderPackageVisualAuthorization(request.request.instructions) === undefined
+    ? " Legacy request: explicitly prepare inputs in the Render tab and create a new render-package request with current declarations and bounded authorization; existing task history remains unchanged. Do not record graphics using this legacy request."
+    : ` From the Video Creator repository, inspect current authoring inputs with npm run render-package:visuals -- --project ${shellQuote(workspace.projectPath)} --request ${shellQuote(workspace.requestPath)} --operation inspect. Record only scoped unresolved graphics through record-composition, then reread all six current identities before finalization. The application owns import, approval and rendering.`;
   const instruction: AgentHandoffRerunInstruction = {
     taskId: request.request.taskId,
     taskKind: request.request.taskKind,
@@ -1189,7 +1193,7 @@ async function generateRerunInstruction(
     expectedStructuredJsonOutputs,
     expectedMarkdownCompanions,
     projectArtifacts: request.request.projectArtifacts,
-    instructionText: `Run ${request.request.targetSkill} for ${request.request.taskKind} task ${request.request.taskId} using ${workspace.requestPath}; produce structured JSON outputs ${structuredOutputIds} and Markdown companions ${markdownOutputIds}.${packageRecovery}`,
+    instructionText: `Run ${request.request.targetSkill} for ${request.request.taskKind} task ${request.request.taskId} using ${workspace.requestPath}; produce structured JSON outputs ${structuredOutputIds} and Markdown companions ${markdownOutputIds}.${packageRecovery}${producerGuide}`,
     ...(status.taskStatus.validation === undefined ? {} : { validation: status.taskStatus.validation })
   };
 
@@ -1198,6 +1202,8 @@ async function generateRerunInstruction(
     instruction
   };
 }
+
+function shellQuote(value: string): string { return `'${value.replaceAll("'", "'\"'\"'")}'`; }
 
 function formatRenderPackageRecovery(
   request: AgentHandoffRequest,

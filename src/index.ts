@@ -18,6 +18,8 @@ export { runRenderCommand } from "./entrypoint/render-command.js";
 export { runNarrationCommand } from "./entrypoint/narration-command.js";
 export { runTimelineCommand } from "./entrypoint/timeline-command.js";
 export { runVisualMaterializationCommand } from "./entrypoint/visual-materialization-command.js";
+export { runRenderPackageVisualCommand } from "./entrypoint/render-package-visual-command.js";
+export type { RenderPackageVisualCommandInput, RenderPackageVisualCommandResult } from "./entrypoint/render-package-visual-command.js";
 export { runSourceCommand } from "./entrypoint/source-command.js";
 export { runWorkspaceCommand } from "./entrypoint/workspace-command.js";
 export { validateRenderPackageManifest } from "./render-package/render-package-manifest.js";
@@ -57,6 +59,7 @@ export {
 } from "./agent-handoff/agent-handoff-artifact.js";
 export { createAgentSkillHandoffService } from "./agent-handoff/agent-skill-handoff-service.js";
 export { createApprovalWorkflowService } from "./approvals/approval-workflow-service.js";
+export { createApprovalWorkflowReader } from "./approvals/approval-workflow-service.js";
 export {
   hashArtifactSet,
   proposeLegacyVisualRequirements,
@@ -64,6 +67,7 @@ export {
   validateArtifactSet
 } from "./artifacts/artifact-set.js";
 export { createResearchScriptStoryboardArtifactService } from "./artifacts/research-script-storyboard-artifact-service.js";
+export { createEditorialArtifactReader } from "./artifacts/research-script-storyboard-artifact-service.js";
 export {
   agentHandoffOutputTypes,
   agentHandoffRecoveryChoiceKinds,
@@ -163,6 +167,10 @@ export type {
   VisualMaterializationRegistry
 } from "./visual-materialization/materialization-persistence.js";
 export { createVisualMaterializationService } from "./visual-materialization/visual-materialization-service.js";
+export { createProductionVisualRuntime } from "./visual-materialization/production-visual-runtime.js";
+export type { ProductionVisualRuntime, ProductionVisualRuntimeDependencies } from "./visual-materialization/production-visual-runtime.js";
+export { createRenderPackageVisualProducer } from "./production-workflow/render-package-visual-producer.js";
+export type { RenderPackageVisualProducer, RenderPackageVisualProducerDependencies, RenderPackageVisualProducerInput, RecordRenderPackageVisualInput, CurrentRenderPackageVisualInputs, InspectRenderPackageVisualResult, RecordRenderPackageVisualResult } from "./production-workflow/render-package-visual-producer.js";
 export type {
   RecordCompositionDeclarationInput,
   RecordFailedVisualInput,
@@ -198,6 +206,8 @@ export type {
 } from "./timeline/timeline-allocation.js";
 export { validateProductionTimelineCoverage } from "./timeline/timeline-coverage.js";
 export { createProductionTimelineService } from "./timeline/production-timeline-service.js";
+export { createProductionTimelineRuntime } from "./timeline/production-timeline-runtime.js";
+export type { ProductionTimelineRuntimeDependencies } from "./timeline/production-timeline-runtime.js";
 export type {
   GenerateProductionTimelineInput,
   GenerateProductionTimelineResult,
@@ -226,6 +236,7 @@ export type {
   SpeechTimingAdapter
 } from "./narration/speech-alignment-adapter.js";
 export { createProductionSpeechTimingService } from "./narration/production-speech-timing-service.js";
+export { createProductionSpeechTimingReader } from "./narration/production-speech-timing-service.js";
 export type {
   GenerateProductionSpeechTimingResult,
   ProductionSpeechTimingInput,
@@ -532,6 +543,7 @@ export {
   createRuntimeSourceFetcher
 } from "./sources/runtime-adapters.js";
 export { createSourceDiscoveryCaptureService } from "./sources/source-discovery-capture-service.js";
+export { readProjectSourceCollection } from "./sources/source-discovery-capture-service.js";
 export { sourceArtifactKinds, sourceCaptureStatuses, sourceCollectionSchemaVersion, sourceRecoveryActions } from "./sources/index.js";
 export { validateNodeRuntime } from "./providers/runtime-validation.js";
 export { loadProjectManifest } from "./workspace/project-loader.js";

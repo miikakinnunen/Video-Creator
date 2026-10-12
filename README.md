@@ -88,7 +88,7 @@ Codex skills make creative decisions such as layouts, diagrams, motion, media se
 
 The handoff layer has task kinds for `research-brief`, `script`, `storyboard`, `source-claims-map`, and `render-package`. Editorial import still expects one complete JSON bundle containing the first four logical artifacts together. Render-package handoff is specialized: its manifest owns the complete multi-file package inventory. The local shell does not yet provide a fully automated in-app "run Codex/Claude now" flow.
 
-The existing `video-script` skill supplies the editorial generation instructions. The `video-render-package` skill starts after storyboard approval, narration/caption/timeline reconciliation, and visual materialization; it does not recreate editorial artifacts. Render-package requests already provide declared inputs/outputs, validation, rerun guidance, and provenance, but Codex invocation remains external to the application.
+The existing `video-script` skill supplies editorial generation instructions. After storyboard approval and narration/caption/timeline reconciliation, explicit Render-tab request creation prepares missing registry/ledger records without inventing visual fulfillment. The external `video-render-package` skill can author scoped pending original graphics; other missing media requires its existing workflow. Requests declare complete inputs/outputs, bounded authorization and recovery guidance. Codex invocation remains external.
 
 The imported bundle is persisted as:
 
@@ -381,6 +381,17 @@ The skill follows this boundary:
 6. Return only the request-declared candidate outputs. The application owns import, status/result publication, activation, approval, final rendering, and output promotion.
 
 An unchanged rerun is idempotent; a meaningful creative change becomes a clear successor version. Missing or stale upstream inputs, unresolved visual requirements that cannot be materialized, remote-only media, or failed package validation preserve the previous candidate and return exact recovery evidence. See [the render-package contract and recovery guide](docs/render-package.md) for the consumer lifecycle.
+
+Prepared graphics have a production-backed local command. Install Node >=22 and repository dependencies (`npm ci`), then run from this repository:
+
+```bash
+npm run render-package:visuals -- \
+  --project /absolute/path/to/project \
+  --request agent-handoff/tasks/TASK-ID/request.json \
+  --operation inspect
+```
+
+Use the actual registered request path. To fulfill one authorized pending typography/generated graphic, use `--operation record-composition --declaration producer-work/TASK-ID/scene.json`, containing `sceneId`, `requirementId` and a `declaration`. Inspect again after recording and bind the refreshed six identities before sealing. The command supports mounted/outside-repository roots with readable inputs and writable recording paths, requires no backend/provider/network, and returns JSON success or exact recovery issues. It rejects unsafe/symlinked paths, stale scope, replacements and conflicting producer writes. Missing Node/tsx/command/project setup has explicit diagnostics. The application owns import, approval and rendering. Legacy timeline-only tasks need explicit preparation and a new request; their history is retained. See [command setup, declaration shape, lock recovery and identity rules](docs/render-package.md#prepared-graphics-and-local-producer-command).
 
 The skill may run a short sample render as authoring evidence, but it does not promote an operator-facing final video. Production **Start render** remains a deterministic application action against the separately approved package.
 

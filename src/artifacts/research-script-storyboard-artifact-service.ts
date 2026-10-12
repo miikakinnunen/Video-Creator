@@ -446,9 +446,18 @@ const artifactStageId = "artifacts";
 /** Domain artifact type stored for the active artifact bundle in the workspace manifest. */
 const artifactSetArtifactType = "research-script-storyboard-artifact-set";
 
+/** Read-only production editorial access without source providers or handoff import dependencies. */
+export function createEditorialArtifactReader(dependencies: Pick<ResearchScriptStoryboardArtifactDependencies, "workspace" | "sourceCollectionReader">): Pick<ResearchScriptStoryboardArtifactService, "loadActiveArtifactSet" | "readApprovalMetadata"> {
+  return {
+    loadActiveArtifactSet: (input) => loadActiveArtifactSet(dependencies, input, false),
+    readApprovalMetadata: (input) => readApprovalMetadata(dependencies, input, false)
+  };
+}
+
 async function ensureArtifactWorkspace(
-  dependencies: ResearchScriptStoryboardArtifactDependencies,
-  input: ArtifactProjectInput
+  dependencies: Pick<ResearchScriptStoryboardArtifactDependencies, "workspace">,
+  input: ArtifactProjectInput,
+  initialize = true
 ): Promise<EnsureArtifactWorkspaceResult> {
   if (dependencies.workspace.loadProject === undefined) {
     return {
@@ -469,8 +478,10 @@ async function ensureArtifactWorkspace(
     };
   }
 
-  await mkdir(join(loaded.snapshot.projectPath, artifactVersionsDirectory), { recursive: true });
-  await mkdir(join(loaded.snapshot.projectPath, artifactFailedAttemptsDirectory), { recursive: true });
+  if (initialize) {
+    await mkdir(join(loaded.snapshot.projectPath, artifactVersionsDirectory), { recursive: true });
+    await mkdir(join(loaded.snapshot.projectPath, artifactFailedAttemptsDirectory), { recursive: true });
+  }
 
   return {
     status: "ready",
@@ -627,10 +638,11 @@ async function importFromHandoff(
 }
 
 async function loadActiveArtifactSet(
-  dependencies: ResearchScriptStoryboardArtifactDependencies,
-  input: ArtifactProjectInput
+  dependencies: Pick<ResearchScriptStoryboardArtifactDependencies, "workspace" | "sourceCollectionReader">,
+  input: ArtifactProjectInput,
+  initialize = true
 ): Promise<LoadActiveArtifactSetResult> {
-  const workspace = await ensureArtifactWorkspace(dependencies, input);
+  const workspace = await ensureArtifactWorkspace(dependencies, input, initialize);
   if (workspace.status !== "ready") {
     return workspace.status === "not-found" ? { status: "not-found", projectId: input.projectId } : workspace;
   }
@@ -838,10 +850,11 @@ async function readReadiness(
 }
 
 async function readApprovalMetadata(
-  dependencies: ResearchScriptStoryboardArtifactDependencies,
-  input: ReadArtifactApprovalMetadataInput
+  dependencies: Pick<ResearchScriptStoryboardArtifactDependencies, "workspace" | "sourceCollectionReader">,
+  input: ReadArtifactApprovalMetadataInput,
+  initialize = true
 ): Promise<ReadArtifactApprovalMetadataResult> {
-  const loaded = await loadActiveArtifactSet(dependencies, input);
+  const loaded = await loadActiveArtifactSet(dependencies, input, initialize);
   if (loaded.status === "dependency-missing" || loaded.status === "dependency-failed") {
     return loaded;
   }

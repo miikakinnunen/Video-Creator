@@ -23,6 +23,7 @@ import {
   type VisualMaterializationIssue,
   type VisualMaterializationIssueCode,
   type VisualMaterializationReadinessResult,
+  type VisualMaterializationStoryboardIdentity,
   type VisualMaterializationRecoveryAction,
   type VisualMaterializationValidationResult
 } from "./index.js";
@@ -45,6 +46,9 @@ export interface VisualMaterializationEntryMutationInput extends VisualMateriali
 export interface RecordCompositionDeclarationInput extends VisualMaterializationEntryMutationInput {
   readonly declaration: VisualCompositionDeclaration;
   readonly context?: VisualMaterializationEntryContext;
+  /** Optional producer guard; mismatches reject without rebinding fulfillment. */
+  readonly expectedStoryboard?: VisualMaterializationStoryboardIdentity;
+  readonly expectedMaterializationHash?: string;
 }
 
 export interface RecordUnresolvedVisualInput extends VisualMaterializationEntryMutationInput {
@@ -134,7 +138,7 @@ export function createVisualMaterializationService(
             ...(input.context === undefined ? {} : { context: input.context })
           }
         };
-      });
+      }, input);
     },
 
     async recordUnresolved(input) {
@@ -222,11 +226,17 @@ async function mutate(
   create: (requirement: VisualMaterializationStoryboardRequirementInput) => {
     readonly entry?: VisualMaterializationEntry;
     readonly issue?: VisualMaterializationIssue;
-  }
+  },
+  expectation?: Pick<RecordCompositionDeclarationInput, "expectedStoryboard" | "expectedMaterializationHash">
 ): Promise<VisualMaterializationMutationResult> {
   const [current, persisted] = await Promise.all([dependencies.inputReader.read(input), dependencies.persistence.read(input)]);
   if (current.status === "blocked") return { status: "blocked", issues: current.issues };
   if (persisted.status === "invalid") return { status: "invalid", issues: persisted.issues };
+  const guarded = expectation?.expectedStoryboard !== undefined || expectation?.expectedMaterializationHash !== undefined;
+  const mismatch = (storyboard: VisualMaterializationStoryboardIdentity, state: ReadPersistedVisualMaterializationResult) =>
+    (expectation?.expectedStoryboard !== undefined && Object.entries(expectation.expectedStoryboard).some(([key, value]) => storyboard[key as keyof typeof storyboard] !== value)) ||
+    (expectation?.expectedMaterializationHash !== undefined && (state.status !== "current" || state.materialization.version?.hash !== expectation.expectedMaterializationHash));
+  if (guarded && mismatch(current.value.storyboard.identity, persisted)) return preparationConflict();
   const requirement = current.value.storyboard.requirements.find(
     (candidate) => candidate.sceneId === input.sceneId && candidate.requirementId === input.requirementId
   );
@@ -261,6 +271,12 @@ async function mutate(
     previousValidVersion: existing?.version
   });
   if (!validation.valid) return { status: "invalid", issues: validation.issues };
+  if (guarded) {
+    const [latestInputs, latestState] = await Promise.all([dependencies.inputReader.read(input), dependencies.persistence.read(input)]);
+    if (latestInputs.status === "blocked") return latestInputs;
+    if (latestState.status === "invalid") return { status: "invalid", issues: latestState.issues };
+    if (mismatch(latestInputs.value.storyboard.identity, latestState)) return preparationConflict();
+  }
   return dependencies.persistence.save({ projectId: input.projectId, materialization: validation.materialization });
 }
 

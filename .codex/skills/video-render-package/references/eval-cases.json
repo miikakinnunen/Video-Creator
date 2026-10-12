@@ -5,8 +5,14 @@
       "caseId": "typography-only",
       "visualRequirements": [
         {
-          "requirement": { "kind": "typography-only", "text": "One verified statement" },
-          "materialization": { "status": "fulfilled", "fulfillment": "composition-generated" }
+          "requirement": {
+            "kind": "typography-only",
+            "text": "One verified statement"
+          },
+          "materialization": {
+            "status": "unresolved",
+            "fulfillment": "composition-generated"
+          }
         }
       ],
       "qualityReview": {
@@ -18,8 +24,15 @@
       "assertions": [
         "The exact approved text is the primary visual subject.",
         "No stock image or remote media is introduced.",
-        "Text remains readable in representative snapshots."
-      ]
+        "Text remains readable in representative snapshots.",
+        "Record the scoped graphic using the actual production command; seal its refreshed ledger identity without rewriting the task."
+      ],
+      "producerCommand": {
+        "requiresPreparedRegistryAndLedger": true,
+        "requiresBoundedAuthorization": true,
+        "requiresCurrentIdentityInspection": true,
+        "missingMediaRemainsBlocked": true
+      }
     },
     {
       "caseId": "generated-diagram",
@@ -29,7 +42,10 @@
             "kind": "generated-graphic",
             "brief": "Show a three-stage causal flow using only the supplied labels."
           },
-          "materialization": { "status": "fulfilled", "fulfillment": "composition-generated" }
+          "materialization": {
+            "status": "unresolved",
+            "fulfillment": "composition-generated"
+          }
         }
       ],
       "qualityReview": {
@@ -41,8 +57,15 @@
       "assertions": [
         "The manifest carries the exact declaration ID and declaration hash.",
         "The diagram is authored from local composition sources.",
-        "Motion proof shows stage order without adding unsupported claims."
-      ]
+        "Motion proof shows stage order without adding unsupported claims.",
+        "Record the scoped graphic using the actual production command; seal its refreshed ledger identity without rewriting the task."
+      ],
+      "producerCommand": {
+        "requiresPreparedRegistryAndLedger": true,
+        "requiresBoundedAuthorization": true,
+        "requiresCurrentIdentityInspection": true,
+        "missingMediaRemainsBlocked": true
+      }
     },
     {
       "caseId": "source-screenshot",
@@ -52,7 +75,10 @@
             "kind": "source-capture",
             "brief": "Frame the approved local source capture and highlight the cited region."
           },
-          "materialization": { "status": "fulfilled", "fulfillment": "registered-asset" }
+          "materialization": {
+            "status": "fulfilled",
+            "fulfillment": "registered-asset"
+          }
         }
       ],
       "qualityReview": {
@@ -65,18 +91,36 @@
         "The exact registered asset ID and bytes are frozen into the package.",
         "Attribution and rights warnings remain visible in the report.",
         "The composition contains no live source URL."
-      ]
+      ],
+      "producerCommand": {
+        "requiresPreparedRegistryAndLedger": true,
+        "requiresBoundedAuthorization": true,
+        "requiresCurrentIdentityInspection": true,
+        "missingMediaRemainsBlocked": true
+      }
     },
     {
       "caseId": "mixed-media",
       "visualRequirements": [
         {
-          "requirement": { "kind": "approved-asset", "brief": "Use one approved image as the evidence layer." },
-          "materialization": { "status": "fulfilled", "fulfillment": "registered-asset" }
+          "requirement": {
+            "kind": "approved-asset",
+            "brief": "Use one approved image as the evidence layer."
+          },
+          "materialization": {
+            "status": "fulfilled",
+            "fulfillment": "registered-asset"
+          }
         },
         {
-          "requirement": { "kind": "generated-graphic", "brief": "Add a generated label-and-line explanation layer." },
-          "materialization": { "status": "fulfilled", "fulfillment": "composition-generated" }
+          "requirement": {
+            "kind": "generated-graphic",
+            "brief": "Add a generated label-and-line explanation layer."
+          },
+          "materialization": {
+            "status": "unresolved",
+            "fulfillment": "composition-generated"
+          }
         }
       ],
       "qualityReview": {
@@ -88,8 +132,15 @@
       "assertions": [
         "Frozen media and generated declaration identities are both represented.",
         "Layer timing follows the canonical scene span.",
-        "The output remains complete when network access is unavailable."
-      ]
+        "The output remains complete when network access is unavailable.",
+        "Reuse the fulfilled image and resolve only the scoped pending graphic; a missing image instead requires explicit media recovery."
+      ],
+      "producerCommand": {
+        "requiresPreparedRegistryAndLedger": true,
+        "requiresBoundedAuthorization": true,
+        "requiresCurrentIdentityInspection": true,
+        "missingMediaRemainsBlocked": true
+      }
     }
   ]
 }

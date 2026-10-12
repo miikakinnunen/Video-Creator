@@ -18,11 +18,14 @@ Every run ends in one of two honest states:
 | Extra package-root file | `remove-undeclared-package-file` | Remove the unintended file or declare it with its true role. |
 | Remote/absolute render reference | `freeze-external-render-input` | Resolve/copy permitted media locally and declare it. |
 | Missing/stale upstream input | `refresh-upstream-inputs` | Stop authoring and request a current handoff. |
+| Legacy request, absent preparation or bounded scope | `refresh-package-request` | Explicitly prepare in the application and create a new request; retain request/status/result history. |
+| Missing Node/tsx/command or project access | `configure-producer-command` | Restore Node >=22, repository `npm ci`, and contained readable/writable project paths; see producer-command.md. |
+| Active producer lock or changed fulfilled declaration | `refresh-package-request` | Wait/inspect/retry or reuse fulfillment; do not overwrite another producer's lock or evidence. |
 | Missing active package | `import-render-package` | Candidate may be authored; application performs import. |
 | Missing package approval | `approve-render-package` | Return review evidence; operator/application owns approval. |
 | Failed activation/publication | `inspect-failed-package-attempt` | Preserve candidate and prior active version; surface application evidence. |
 
-An unresolved visual requirement enters one bounded recovery attempt when its structured kind and operator instructions authorize a treatment. Record composition declarations or frozen media only through the public visual-materialization boundaries, then re-read the new ledger/registry identities. If the boundary is unavailable or resolution fails, report the scene ID, requirement ID, ledger status, issue, and materialization recovery as blocking.
+Only current typography-only/generated-graphic requirements named by the versioned scope enter bounded authoring. Record through [producer-command.md](producer-command.md), then inspect all six refreshed identities. Missing media uses the existing application workflow before a new request; no acquisition/intake adapter is added here. Unavailable or failed recording returns exact scene/requirement/ledger/recovery evidence. Unresolved or failed coverage keeps sealing blocked.
 
 ## Report shape
 
@@ -64,7 +67,7 @@ Keep report bytes deterministic for unchanged inputs. Because the report is itse
 
 ## Mutation boundary
 
-Writable producer-owned paths are task-specific staging/backup data and the request-declared package outputs. Upstream editorial, approval, narration, timeline, and caption artifacts remain read-only. Visual-materialization and asset-registry state may change only through an authorized public `record-composition` or `resolve-candidate` operation; direct edits remain outside the producer boundary.
+Writable producer-owned paths are task-specific staging/backup data, declaration JSON and request-declared outputs. Editorial, approval, narration, timeline and captions remain read-only. Visual-materialization changes only through scoped production recording. Additional media/registry mutations remain in the existing application workflow before a refreshed request; direct edits remain outside the producer boundary.
 
 Application-owned paths include the request's `statusRef`, imported handoff results, active/version package persistence, approval records, render attempts, and promoted video outputs.
 

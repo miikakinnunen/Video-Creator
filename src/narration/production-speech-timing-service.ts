@@ -141,7 +141,20 @@ export function createProductionSpeechTimingService(dependencies: ProductionSpee
       return { status: "generated", timing };
     },
 
-    async readiness(input) {
+    readiness: (input) => readProductionSpeechTiming(dependencies, input)
+  };
+}
+
+/** Provider-free production timing reads using the same freshness validation as generation service. */
+export function createProductionSpeechTimingReader(dependencies: {
+  readonly narrationReader: ProductionTimingNarrationReader;
+  readonly audioHasher: ProductionTimingAudioHasher;
+  readonly timingStore: Pick<ProductionSpeechTimingStore, "readCurrent">;
+}): Pick<ProductionSpeechTimingService, "readiness"> {
+  return { readiness: (input) => readProductionSpeechTiming(dependencies, input) };
+}
+
+async function readProductionSpeechTiming(dependencies: Parameters<typeof createProductionSpeechTimingReader>[0], input: ProductionSpeechTimingInput): Promise<ProductionSpeechTimingReadinessResult> {
       const narration = await dependencies.narrationReader.readCurrent(input);
       const eligible = eligibleSegments(narration);
       if (eligible.status === "blocked") return eligible;
@@ -154,8 +167,6 @@ export function createProductionSpeechTimingService(dependencies: ProductionSpee
       const validation = validateSpeechTiming(timing, { currentAudioHashes });
       if (!validation.valid) return { status: "stale", timing, issues: validation.issues };
       return { status: "ready", timing, issues: [] };
-    }
-  };
 }
 
 type VerifiedSegment = NarrationStateFile["segments"][number] & { readonly media: Extract<NonNullable<NarrationStateFile["segments"][number]["media"]>, { readonly kind: "verified-audio" }> };

@@ -20,7 +20,7 @@ export interface RenderPackageVisualAuthorization {
 }
 
 export function formatRenderPackageVisualAuthorization(value: RenderPackageVisualAuthorization): string {
-  return `Author only approved original graphics in the scoped requirements below. Reuse fulfilled evidence.\nNo media acquisition, editorial/audio edits, task publication, import, approval, or final rendering.\nAfter recording, reread all current identities before sealing the six-field package snapshot.\n${opening}\n${serializeAgentHandoffArtifact(value)}${closing}`;
+  return `Author only approved original graphics in the scoped requirements below. Reuse fulfilled evidence.\nNo media acquisition, editorial/audio edits, task publication, import, approval, or final rendering.\nFrom the Video Creator repository, inspect with npm run render-package:visuals -- --project <absolute-project-root> --request <registered-request-path> --operation inspect.\nRecord a scoped declaration with --operation record-composition --declaration <contained-json>.\nAfter recording, reread all six current identities before sealing the six-field package snapshot.\n${opening}\n${serializeAgentHandoffArtifact(value)}${closing}`;
 }
 
 /** Legacy, malformed, duplicate or unsupported scope never grants mutation intent. */

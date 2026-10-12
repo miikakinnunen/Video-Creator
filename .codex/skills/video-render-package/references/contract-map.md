@@ -22,6 +22,9 @@ Normative repository sources:
 - `src/entrypoint/render-package-command.ts`
 - `src/visual-materialization/index.ts`
 - `src/entrypoint/visual-materialization-command.ts`
+- `src/entrypoint/render-package-visual-command.ts`
+- `src/production-workflow/render-package-visual-producer.ts`
+- `src/production-workflow/render-package-visual-authorization.ts`
 - `openspec/specs/agent-skill-handoff/spec.md`
 - `openspec/specs/render-package-lifecycle/spec.md`
 
@@ -39,7 +42,7 @@ Consume `AgentHandoffRequest` schema version 1:
 | `expectedInputs[]` | Read each exact `inputId`, `artifactId`, `path`, and `type`. |
 | `expectedOutputs[]` | Write the exact declared paths only. |
 | `projectArtifacts[]` | Cross-check declared inputs against workspace artifact IDs. |
-| `instructions` | Apply operator-specific design and recovery constraints. |
+| `instructions` | Apply compatible constraints and bounded `render-package-visual-authorization.v1` intent; prose grants no recording scope. |
 | `statusRef` | Application-owned; do not edit. |
 
 The primary output declaration is fixed:
@@ -70,7 +73,9 @@ Resolve these from `expectedInputs` and workspace artifact metadata rather than 
 | Asset registry | Current registry version/hash, frozen paths/content hashes, usage, attribution, approval, and rights warnings. |
 | Optional direction | Operator brief, brand/style constraints, dimensions, or other request-declared context. |
 
-The package copies render inputs into its own root but binds the current upstream artifact identities from workspace metadata. Authorized `record-composition` or `resolve-candidate` operations change visual-materialization and possibly asset-registry identities; re-read both after the operation. Never derive an identity by hashing an arbitrary prose file when the application supplies a version/hash.
+The application explicitly prepares missing registry/ledger records before publishing a complete request. Legacy missing preparation requires application preparation and a new request. Only scoped pending typography/generated graphics use the [production command](producer-command.md); other missing media remains blocked for its existing workflow. Reuse fulfilled media.
+
+The package copies render inputs into its own root and binds current identities. Recording changes the ledger while retaining the request; inspect all six current identities after recording and before sealing. The initial task ledger registration is not the post-recording package identity. Other registrations remain pinned; changes require a refreshed request. Workspace hashes use existing UTF-8 hashing while frozen media hashes use raw bytes. Do not substitute a domain semantic ledger hash for its workspace registration hash.
 
 ## 4. Manifest contract
 

@@ -53,24 +53,17 @@ import {
 } from "../sources/runtime-adapters.js";
 import { hashSourceCollectionContent } from "../sources/source-collection.js";
 import { createWorkspaceService } from "../workspace/workspace-service.js";
-import type { AssetFileReferenceChecker } from "../assets/asset-rights-registry-service.js";
-import { createAssetRightsRegistryService } from "../assets/asset-rights-registry-service.js";
-import { createVisualMaterializationInputReader } from "../visual-materialization/materialization-input-reader.js";
-import { createVisualMaterializationPersistence } from "../visual-materialization/materialization-persistence.js";
-import { createVisualMaterializationService } from "../visual-materialization/visual-materialization-service.js";
+import { createProductionVisualRuntime, inspectProductionVisualFile } from "../visual-materialization/production-visual-runtime.js";
 import { createProductionRenderRuntime, type ProductionRenderRuntimeOverrides } from "../render/production-render-runtime.js";
 import type { StoryboardRendererService } from "../render/storyboard-renderer-service.js";
 import type { RenderPackageReferenceInspection, RenderPackageService } from "../render-package/index.js";
 import { createProductionQualityRuntime } from "../quality/production-quality-runtime.js";
 import { createProductionWorkflowService, type ProductionWorkflowService } from "../production-workflow/production-workflow-service.js";
-import { createProductionPackagePreparationInspector, type ProductionPackagePreparationInspectorDependencies } from "../production-workflow/production-package-preparation-inspector.js";
+import { createProductionPackagePreparationInspector } from "../production-workflow/production-package-preparation-inspector.js";
 import { createProductionPackageRequestBuilder } from "../production-workflow/production-package-request-builder.js";
-import { createProductionTimelineInputReader } from "../timeline/timeline-input-reader.js";
-import { createProductionTimelinePersistence } from "../timeline/timeline-persistence.js";
 import { createProductionTimelineService } from "../timeline/production-timeline-service.js";
-import type { ProductionTimelineIssueCode } from "../timeline/index.js";
+import { createProductionTimelineRuntime } from "../timeline/production-timeline-runtime.js";
 import { createLocalShellServer } from "./server.js";
-import type { LocalShellServerDependencies } from "./server.js";
 import { createOutputDeliveryService, type OutputDeliveryService } from "./output-delivery-service.js";
 import { homedir, tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
@@ -119,7 +112,7 @@ export interface LocalShellServerDependencyOptions {
  */
 export function createLocalShellServerDependencies(
   options: LocalShellServerDependencyOptions = {}
-): LocalShellServerDependencies {
+) {
   const workspaceRoot = options.workspaceRoot ?? process.env.VIDEO_CREATOR_WORKSPACE_ROOT ?? process.cwd();
   let idCounter = 0;
   const createId = options.createId ?? (() => `local-shell-${++idCounter}`);
@@ -388,265 +381,17 @@ export function createLocalShellServerDependencies(
       }
     }
   });
-  const timelineInputReader = createProductionTimelineInputReader({
-    editorial: {
-      async readCurrent(input) {
-        const projectPath = await locateProject(input.projectId);
-        if (projectPath === undefined) return timelineBlocked("missing-script-approval", "Current editorial artifacts are unavailable.");
-        const [artifactValue, approvalValue] = await Promise.all([
-          readJsonOptional(join(projectPath, "artifacts/research-script-storyboard/active.json")),
-          readJsonOptional(join(projectPath, "approvals/approval-workflow/state.json"))
-        ]);
-        const loaded = validateArtifactSet(artifactValue);
-        const activeApprovals = isRecord(approvalValue) && isRecord(approvalValue.activeApprovals)
-          ? approvalValue.activeApprovals
-          : {};
-        const scriptApproval = activeApprovals.script;
-        const storyboardApproval = activeApprovals.storyboard;
-        const issues = [];
-        if (!loaded.valid) issues.push({ code: "missing-script-approval" as const, message: "Current editorial artifacts are unavailable." });
-        if (!isCurrentApproval(scriptApproval, artifactValue, "script")) issues.push({ code: "stale-script-approval" as const, message: "Current script approval is required." });
-        if (!isCurrentApproval(storyboardApproval, artifactValue, "storyboard")) issues.push({ code: "stale-storyboard-approval" as const, message: "Current storyboard approval is required." });
-        if (!loaded.valid || !isApprovalRecord(scriptApproval) || !isApprovalRecord(storyboardApproval) || issues.length > 0) {
-          return { status: "blocked" as const, issues };
-        }
-        return {
-          status: "current" as const,
-          value: {
-            scriptApproval: approvalIdentity(scriptApproval, "script"),
-            storyboardApproval: approvalIdentity(storyboardApproval, "storyboard"),
-            scriptSections: loaded.artifactSet.script.sections,
-            storyboardScenes: loaded.artifactSet.storyboard.scenes
-          }
-        };
-      }
-    },
-    narration: {
-      async readCurrent(input) {
-        const projectPath = await locateProject(input.projectId);
-        if (projectPath === undefined) return timelineBlocked("missing-narration", "Current narration is unavailable.");
-        const value = await readJsonOptional(join(projectPath, narrationActivePath));
-        const validation = validateNarrationState(value);
-        if (!validation.valid || validation.state.version === undefined) return timelineBlocked("missing-narration", "Current narration is unavailable.");
-        const segments = [];
-        for (const segment of validation.state.segments) {
-          if (segment.media?.kind !== "verified-audio") return timelineBlocked("non-renderable-audio", "Every narration segment must have verified audio.");
-          segments.push({
-            segmentId: segment.segmentId,
-            scriptSectionId: segment.sourceKind as ScriptSectionKind,
-            text: segment.text,
-            audioArtifactRef: segment.media.artifactRef,
-            inputAudioHash: hashBuffer(await readFile(resolve(projectPath, segment.media.artifactRef))),
-            durationSeconds: segment.media.durationSeconds
-          });
-        }
-        return {
-          status: "current" as const,
-          value: {
-            identity: {
-              artifactId: "narration-state",
-              artifactRef: narrationActivePath,
-              schemaVersion: validation.state.schemaVersion,
-              version: validation.state.version.version,
-              hash: validation.state.version.hash
-            },
-            segments
-          }
-        };
-      }
-    },
-    speechTiming: {
-      async readCurrent(input) {
-        const readiness = await productionTiming.readiness(input);
-        if (readiness.status !== "ready") return timelineBlocked("missing-speech-timing", "Current production speech timing is required.");
-        return {
-          status: "current" as const,
-          value: {
-            identity: {
-              artifactId: "speech-timing",
-              artifactRef: narrationSpeechTimingPath,
-              schemaVersion: readiness.timing.schemaVersion,
-              version: 1,
-              hash: hashSpeechTiming(readiness.timing)
-            },
-            segments: readiness.timing.segments.map((segment) => ({
-              segmentId: segment.segmentId,
-              durationSeconds: segment.durationSeconds,
-              inputAudioHash: segment.inputAudioHash
-            }))
-          }
-        };
-      }
-    },
-    captions: {
-      async readCurrent(input) {
-        const projectPath = await locateProject(input.projectId);
-        if (projectPath === undefined) return timelineBlocked("missing-caption-cues", "Current formatted captions are required.");
-        const [rich, state] = await Promise.all([
-          readJsonOptional(join(projectPath, narrationRichCaptionPath)),
-          readJsonOptional(join(projectPath, narrationActivePath))
-        ]);
-        const validation = validateNarrationState(state);
-        if (!isRichCaptionFile(rich) || !validation.valid || validation.state.exports.length < 2) {
-          return timelineBlocked("missing-caption-cues", "Current formatted caption exports are required.");
-        }
-        const offsets = narrationSegmentOffsets(validation.state);
-        return {
-          status: "current" as const,
-          value: {
-            identity: {
-              richJsonArtifactRef: narrationRichCaptionPath,
-              srtArtifactRef: narrationSrtExportPath,
-              vttArtifactRef: narrationVttExportPath,
-              cueSetHash: hashBuffer(Buffer.from(JSON.stringify(rich.cues)))
-            },
-            cues: rich.cues.map((cue) => ({
-              cueId: cue.cueId,
-              segmentId: cue.segmentId,
-              startSeconds: Number((cue.startSeconds - (offsets.get(cue.segmentId) ?? 0)).toFixed(3)),
-              endSeconds: Number((cue.endSeconds - (offsets.get(cue.segmentId) ?? 0)).toFixed(3))
-            }))
-          }
-        };
-      }
-    }
+  timeline = createProductionTimelineRuntime({ workspace, artifacts, approvals, productionTiming, now, createId });
+  const visualRuntime = createProductionVisualRuntime({
+    workspace, artifacts, approvals, now, createId,
+    projectLocator: { async resolve(input) {
+      const projectPath = await locateProject(input.projectId);
+      return projectPath === undefined ? { status: "not-found" as const } : { status: "ready" as const, projectPath };
+    } }
   });
-  const timelinePersistence = createProductionTimelinePersistence({
-    now,
-    createAttemptId: createId,
-    projectLocator: {
-      async resolve(input) {
-        const projectPath = await locateProject(input.projectId);
-        return projectPath === undefined ? { status: "not-found" as const } : { status: "ready" as const, projectPath };
-      }
-    },
-    registry: {
-      async registerActive(input) {
-        const result = await workspace.registerArtifact({
-          projectId: input.projectId,
-          stageId: "narration_subtitles",
-          artifactId: input.artifactId,
-          path: input.path,
-          type: input.type
-        });
-        if (result.status !== "registered") throw new Error("Timeline registration failed.");
-      },
-      async unregisterActive(input) {
-        const result = await workspace.unregisterArtifacts(input);
-        if (result.status !== "unregistered") throw new Error("Timeline unregistration failed.");
-      }
-    }
-  });
-  timeline = createProductionTimelineService({
-    now,
-    precision: 3,
-    toleranceSeconds: 0.01,
-    inputReader: timelineInputReader,
-    persistence: timelinePersistence
-  });
-  const fileReferences: AssetFileReferenceChecker = {
-    async exists(input) {
-      if (!isContainedPath(input.projectPath, input.path)) return false;
-      try { await access(resolve(input.projectPath, input.path)); return true; } catch { return false; }
-    },
-    inspectIdentity: (input) => inspectProjectFileIdentity(input)
-  };
-  const assets = createAssetRightsRegistryService({
-    createId,
-    now,
-    workspace,
-    fileReferences
-  });
-  const storyboardReader: ProductionPackagePreparationInspectorDependencies["storyboard"] = {
-    async readCurrent(input) {
-      const [artifact, metadata, approval] = await Promise.all([
-        artifacts.loadActiveArtifactSet(input),
-        artifacts.readApprovalMetadata({ ...input, stage: "storyboard" }),
-        approvals.readApproval({ ...input, stage: "storyboard" })
-      ]);
-      if (artifact.status !== "loaded" || metadata.status !== "available" || approval.status !== "current") {
-        return {
-          status: "blocked",
-          issues: [{ code: "stale-storyboard-approval", message: "Current approved storyboard inputs are unavailable." }]
-        };
-      }
-      return {
-        status: "current",
-        value: {
-          identity: {
-            artifactId: metadata.metadata.artifactId,
-            artifactVersion: metadata.metadata.artifactVersion,
-            artifactHash: metadata.metadata.artifactHash,
-            approvalId: approval.approval.approvalId,
-            approvedAt: approval.approval.approvedAt
-          },
-          requirements: artifact.artifactSet.storyboard.scenes.map((scene) => ({
-            sceneId: scene.sceneId,
-            requirementId: scene.visualRequirement.requirementId,
-            kind: scene.visualRequirement.kind
-          }))
-        }
-      };
-    }
-  };
-  const materializationInputReader = createVisualMaterializationInputReader({
-    storyboard: storyboardReader,
-    registry: {
-      async readCurrent(input) {
-        const result = await assets.ensureAssetRegistry(input);
-        return result.status === "ready"
-          ? { status: "current", value: result.registry }
-          : { status: "blocked", issues: [{ code: "missing-asset", message: "Current asset registry is unavailable." }] };
-      }
-    },
-    assetFiles: {
-      async readCurrent(input) {
-        const result = await assets.ensureAssetRegistry(input);
-        if (result.status !== "ready") {
-          return { status: "blocked", issues: [{ code: "missing-asset", message: "Current asset files are unavailable." }] };
-        }
-        const files = await Promise.all(Object.values(result.registry.assets).map(async (asset) => {
-          const filePath = resolve(result.projectPath, asset.reference.path);
-          if (!isContainedPath(result.projectPath, asset.reference.path)) {
-            return { assetId: asset.assetId, status: "unsafe" as const, message: "Asset reference escapes the project workspace." };
-          }
-          try {
-            const details = await stat(filePath);
-            const contentHash = hashBuffer(await readFile(filePath));
-            return details.isFile() && details.size === asset.byteSize && contentHash === asset.contentHash
-              ? { assetId: asset.assetId, status: "verified" as const, contentHash, byteSize: details.size, ...(asset.mediaType === undefined ? {} : { mediaType: asset.mediaType }) }
-              : { assetId: asset.assetId, status: "unsupported" as const, message: "Asset file identity no longer matches the registry." };
-          } catch {
-            return { assetId: asset.assetId, status: "missing" as const, message: "Asset file is missing or unreadable." };
-          }
-        }));
-        return { status: "current", value: files };
-      }
-    }
-  });
-  const materializationPersistence = createVisualMaterializationPersistence({
-    now,
-    createAttemptId: createId,
-    projectLocator: {
-      async resolve(input) {
-        const projectPath = await locateProject(input.projectId);
-        return projectPath === undefined ? { status: "not-found" } : { status: "ready", projectPath };
-      }
-    },
-    registry: {
-      async registerActive(input) {
-        const registered = await workspace.registerArtifact({
-          projectId: input.projectId,
-          stageId: "storyboard",
-          artifactId: input.artifactId,
-          path: input.path,
-          type: input.type
-        });
-        if (registered.status !== "registered") throw new Error("Visual materialization registration failed.");
-      }
-    }
-  });
-  const materialization = createVisualMaterializationService({ now, inputReader: materializationInputReader, persistence: materializationPersistence });
+  const { assets, materialization, fileReferences } = visualRuntime;
+  const storyboardReader = visualRuntime.storyboard;
+  const materializationPersistence = visualRuntime.persistence;
   const renderRuntime = options.renderer === undefined ? createProductionRenderRuntime({
         repositoryRoot: options.repositoryRoot ?? process.cwd(),
         now,
@@ -703,7 +448,7 @@ export function createLocalShellServerDependencies(
   });
   const packageRequests = createProductionPackageRequestBuilder({
     workspace, inspector: preparationInspector,
-    fileReferences: { inspectIdentity: (input) => inspectProjectFileIdentity(input, true) }
+    fileReferences: { inspectIdentity: (input) => inspectProductionVisualFile(input, true) }
   });
   const productionWorkflow = options.productionWorkflow === null
     ? undefined
@@ -743,56 +488,8 @@ function isCompleteRenderer(renderer: Partial<StoryboardRendererService> | undef
     typeof renderer.discoverOutputs === "function" && typeof renderer.startRender === "function";
 }
 
-function approvalIdentity<TStage extends "script" | "storyboard">(approval: ApprovalRecord, stage: TStage) {
-  return {
-    stage,
-    artifactId: approval.artifactId,
-    artifactVersion: approval.artifactVersion,
-    artifactHash: approval.artifactHash,
-    approvalId: approval.approvalId,
-    approvedAt: approval.approvedAt
-  };
-}
-
-function isApprovalRecord(value: unknown): value is ApprovalRecord {
-  return isRecord(value) &&
-    typeof value.approvalId === "string" &&
-    typeof value.artifactId === "string" &&
-    typeof value.artifactVersion === "number" &&
-    typeof value.artifactHash === "string" &&
-    typeof value.approvedAt === "string";
-}
-
-function isCurrentApproval(value: unknown, artifactValue: unknown, stage: "script" | "storyboard"): value is ApprovalRecord {
-  if (!isApprovalRecord(value)) return false;
-  const validation = validateArtifactSet(artifactValue);
-  return validation.valid && validation.artifactSet.version !== undefined &&
-    value.artifactVersion === validation.artifactSet.version.version &&
-    value.artifactHash === hashApprovalStageArtifact(validation.artifactSet, stage);
-}
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function timelineBlocked(code: ProductionTimelineIssueCode, message: string) {
-  return { status: "blocked" as const, issues: [{ code, message }] };
-}
-
-function isRichCaptionFile(value: unknown): value is { readonly schemaVersion: 1; readonly cues: readonly FormattedCaptionCue[] } {
-  return typeof value === "object" && value !== null &&
-    (value as { schemaVersion?: unknown }).schemaVersion === 1 &&
-    Array.isArray((value as { cues?: unknown }).cues);
-}
-
-function narrationSegmentOffsets(state: NarrationStateFile): ReadonlyMap<string, number> {
-  const offsets = new Map<string, number>();
-  let cursor = 0;
-  for (const segment of state.segments) {
-    offsets.set(segment.segmentId, cursor);
-    cursor += segment.durationSeconds ?? 0;
-  }
-  return offsets;
 }
 
 function hashBuffer(value: Uint8Array): string {
@@ -802,23 +499,6 @@ function hashBuffer(value: Uint8Array): string {
 function isContainedPath(projectPath: string, candidatePath: string): boolean {
   const contained = relative(resolve(projectPath), resolve(projectPath, candidatePath));
   return contained.length > 0 && !contained.startsWith("..") && !isAbsolute(contained);
-}
-
-/** Workspace registrations hash UTF-8 text; frozen asset identities hash raw bytes. */
-async function inspectProjectFileIdentity(
-  input: { readonly projectPath: string; readonly path: string },
-  registrationIdentity = false
-): Promise<Awaited<ReturnType<NonNullable<AssetFileReferenceChecker["inspectIdentity"]>>>> {
-  if (!isContainedPath(input.projectPath, input.path)) return { status: "unsafe", message: "Input reference escapes the project workspace." };
-  try {
-    const rootPath = await realpath(input.projectPath);
-    const filePath = await realpath(resolve(input.projectPath, input.path));
-    if (!isContainedPath(rootPath, filePath)) return { status: "unsafe", message: "Input reference escapes the project workspace through a symbolic link." };
-    const details = await stat(filePath);
-    if (!details.isFile()) return { status: "unsupported", message: "Input reference is not a regular file." };
-    const bytes = await readFile(filePath);
-    return { status: "verified", contentHash: hashBuffer(registrationIdentity ? Buffer.from(bytes.toString("utf8")) : bytes), byteSize: bytes.length };
-  } catch { return { status: "missing", message: "Input reference is missing or unreadable." }; }
 }
 
 async function inspectRenderPackageReferences(

@@ -50,6 +50,98 @@ package and provides both deterministic contract coverage and an opt-in real
 render/assessment gate. See
 [Production Workflow and Quality Review](production-workflow-quality.md).
 
+## Prepared graphics and local producer command
+
+Workflow inspection reports eligible pending graphics without preparing files.
+Explicit Render-tab request creation revalidates current approvals, timeline,
+narration/captions/audio and submitted intent, ensures the registry and complete
+unresolved visual coverage, then rereads registrations before allocating the
+canonical task. Existing fulfillment, failed-entry diagnostics, task selection
+and previous packages remain intact. Preparation does not imply render readiness.
+Missing/unsupported media, failed/tampered evidence and stale approval remain blocked.
+
+Use Node >=22 (`.nvmrc`) and run `npm ci` in the Video Creator repository. No
+server, browser, provider credential or network service is required by this
+command. Recording requires a writable project; inspection needs readable files.
+Mounted roots and projects outside the repository are supported:
+
+```bash
+npm run render-package:visuals -- \
+  --project /absolute/path/to/project \
+  --request agent-handoff/tasks/TASK-ID/request.json \
+  --operation inspect
+```
+
+Use the actual registered request path. From elsewhere, prefix with
+`npm --prefix /absolute/path/to/video_creator run render-package:visuals -- ...`.
+For JSON-only output invoke the repository's `scripts/render-package-visuals.mjs`
+with `node` and the same flags. Missing launcher/tsx requires restoring the
+repository and `npm ci`; old Node requires switching via `.nvmrc`; path/access
+errors require restoring the exact existing root, contained files and permissions.
+
+Only versioned request scope naming current `typography-only` or
+`generated-graphic` scene/requirement IDs authorizes recording. Write a contained
+producer-owned JSON declaration outside the package root:
+
+```json
+{
+  "sceneId": "scene-1",
+  "requirementId": "graphic-1",
+  "declaration": {
+    "declarationId": "graphic-1-diagram",
+    "kind": "diagram",
+    "sourceRefs": [],
+    "dataIdentities": [],
+    "parameters": { "labels": ["Input", "Process", "Result"] }
+  }
+}
+```
+
+Use approved labels/identities, then run:
+
+```bash
+npm run render-package:visuals -- \
+  --project /absolute/path/to/project \
+  --request agent-handoff/tasks/TASK-ID/request.json \
+  --operation record-composition \
+  --declaration producer-work/TASK-ID/scene-1.json
+```
+
+Supported declaration kinds are typography, layout, diagram, chart, timeline
+and map. Identical recording is unchanged; replacements of fulfilled evidence
+conflict. Success exits 0 with `{ok:true, code, data}`; failure exits 1 with
+structured issues on stderr. Inspection exposes `data.identities`, current
+registrations, pending graphics and visual readiness. Recording exposes updated
+evidence under `data.current`. It delegates to root-public domain boundaries;
+no persistence JSON editing is required.
+
+Inspect after every recording and immediately before finalization. Seal all six
+current identities, including the updated ledger registration. Original task
+registrations remain historical authorization context; the request/status/result
+files are unchanged. Other task-bound registrations stay pinned, including reused
+registry evidence; changed upstream input requires a refreshed request. Workspace
+hashes retain UTF-8 semantics while frozen-media hashes use raw bytes. A domain
+ledger's semantic hash is not interchangeable with its registration hash.
+All coverage must be fulfilled before sealing/import eligibility; qualityReview,
+member closure and creative checks remain mandatory. No import/approval/render
+action is performed by this command.
+
+Paths must be normalized and contained; symlinked contents are rejected. Missing
+media uses the existing application media workflow, then a refreshed request.
+Legacy timeline-only tasks or absent bounded authorization require explicit
+Render-tab preparation and a new request; keep their request/status/result
+history and prior candidates unchanged. Missing preparation is never fabricated
+by the producer. Valid partial preparation survives failed task allocation and
+refreshed retry is idempotent.
+
+`.render-package-visuals.lock` rejects overlapping producer writes. Wait, inspect
+and retry. For a crashed producer, confirm it stopped before removing its empty
+lock directory with `rmdir`. A foreign lock is never removed automatically.
+This serializes cooperative producer processes, not arbitrary application or
+external writers; current authority and expected-ledger/approval guards reject
+detected changes. Read the producer's
+[exact command reference](../.codex/skills/video-render-package/references/producer-command.md).
+
 ## Scriptable lifecycle
 
 `runRenderPackageCommand` supports `validate-candidate`, `import-candidate`,

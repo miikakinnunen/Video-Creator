@@ -8,6 +8,7 @@ import type { NarrationProviderFactory } from "../../../src/narration/narration-
 import type { SpeechTimingAdapter } from "../../../src/narration/speech-alignment-adapter.js";
 import type { ShellArtifactSummaryDto } from "../../../src/shared/index.js";
 import type { ProductionWorkflowService } from "../../../src/production-workflow/production-workflow-service.js";
+import type { VisualRequirement } from "../../../src/artifacts/index.js";
 import { createTempWorkspace } from "../../01_project-workspace-manifest/helpers/temp-workspace.js";
 import { createArtifactSetFixture } from "../../06_research-script-storyboard-artifacts/fixtures/artifact-fixtures.js";
 // The speech boundary returns real PCM fixtures, not a claim that a model ran.
@@ -45,7 +46,7 @@ const speechTimingAdapter: SpeechTimingAdapter = {
   }
 };
 
-export async function defaultProject() {
+export async function defaultProject(optionsForFixture: { readonly visualRequirements?: readonly VisualRequirement[] } = {}) {
   const temporary = await createTempWorkspace();
   let sequence = 0;
   const options: LocalShellServerDependencyOptions = {
@@ -77,7 +78,7 @@ export async function defaultProject() {
       ...fixture.storyboard.scenes[0], sceneId: `scene-${index + 1}`, order: index + 1,
       scriptSectionIds: [section.kind], narration: section.text,
       startSeconds: index * 2, endSeconds: (index + 1) * 2,
-      visualDescription: "Approved original graphic", visualRequirement: { requirementId: `graphic-${index + 1}`, kind: "generated-graphic" as const, brief: "Approved original graphic" }
+      visualDescription: "Approved original graphic", visualRequirement: optionsForFixture.visualRequirements?.[index] ?? { requirementId: `graphic-${index + 1}`, kind: "generated-graphic" as const, brief: "Approved original graphic" }
     })) } };
     const imported = await client.importArtifacts(projectId, { source: "manual-json", artifactSet });
     if ((imported as { status?: string }).status !== "imported") throw new Error(JSON.stringify(imported));

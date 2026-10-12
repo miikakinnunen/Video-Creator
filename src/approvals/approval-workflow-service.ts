@@ -601,11 +601,17 @@ async function readStaleApprovalWarnings(
   return warnings;
 }
 
+/** Read-only current approval access; absent approval storage remains absent. */
+export function createApprovalWorkflowReader(dependencies: Pick<ApprovalWorkflowServiceDependencies, "workspace" | "now" | "artifactMetadataReader" | "renderPackageMetadataReader">): Pick<ApprovalWorkflowService, "readApproval"> {
+  return { readApproval: (input) => readApproval(dependencies, input, false) };
+}
+
 async function readApproval(
-  dependencies: ApprovalWorkflowServiceDependencies,
-  input: ReadApprovalInput
+  dependencies: Pick<ApprovalWorkflowServiceDependencies, "workspace" | "now" | "artifactMetadataReader" | "renderPackageMetadataReader">,
+  input: ReadApprovalInput,
+  initialize = true
 ): Promise<ReadApprovalResult> {
-  const workspace = await ensureApprovalWorkspace(dependencies, input);
+  const workspace = await ensureApprovalWorkspace(dependencies, input, initialize);
   if (workspace.status !== "ready") {
     return workspace;
   }
@@ -787,8 +793,9 @@ async function approve(
 }
 
 async function ensureApprovalWorkspace(
-  dependencies: ApprovalWorkflowServiceDependencies,
-  input: EnsureApprovalWorkspaceInput
+  dependencies: Pick<ApprovalWorkflowServiceDependencies, "workspace" | "now">,
+  input: EnsureApprovalWorkspaceInput,
+  initialize = true
 ): Promise<EnsureApprovalWorkspaceResult> {
   if (dependencies.workspace.loadProject === undefined) {
     return {
@@ -820,11 +827,14 @@ async function ensureApprovalWorkspace(
   const invalidationDiagnosticsDirectory = `${approvalRootDirectory}/invalidation-diagnostics`;
   const projectPath = loaded.snapshot.projectPath;
 
-  await mkdir(join(projectPath, approvalRootDirectory), { recursive: true });
-  await mkdir(join(projectPath, invalidationDiagnosticsDirectory), { recursive: true });
+  if (initialize) {
+    await mkdir(join(projectPath, approvalRootDirectory), { recursive: true });
+    await mkdir(join(projectPath, invalidationDiagnosticsDirectory), { recursive: true });
+  }
 
   const absoluteStatePath = join(projectPath, statePath);
   const existingState = await readApprovalState(absoluteStatePath);
+  if (existingState === undefined && !initialize) return { status: "not-found", projectId: input.projectId };
   const state =
     existingState ??
     ({
@@ -959,7 +969,7 @@ function validateCurrentMetadata(
 }
 
 async function readCurrentApprovalMetadata(
-  dependencies: ApprovalWorkflowServiceDependencies,
+  dependencies: Pick<ApprovalWorkflowServiceDependencies, "artifactMetadataReader" | "renderPackageMetadataReader">,
   input: ArtifactProjectInput & { readonly stage: ApprovalStage }
 ): Promise<ReadApprovalArtifactMetadataResult> {
   if (input.stage !== "render_package") {
