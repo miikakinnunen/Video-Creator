@@ -2,3 +2,6 @@
 > video-creator@0.1.0 dev:backend
 > tsx watch src/backend/start.ts
 
+11:48:30 AM [tsx] unlink in ./src/visual-materialization/visual-materialization-service.ts Restarting...
+c11:48:53 AM [tsx] unlink in ./src/production-workflow/production-workflow-service.ts Restarting...
+c

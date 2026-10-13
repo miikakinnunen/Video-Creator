@@ -370,23 +370,6 @@ Verification:
 - `improve-render-outputs-workflow` Task 5.3 passed 3 files / 21 tests with build/diff clean, proving the mounted Outputs surface consumes typed MP4/VTT/download URLs and artifact-scoped copy feedback.
 - Closure evidence: `npm run test:e2e` passed 2 Google Chrome scenarios. The real browser loaded MP4 metadata from the selected identity URL, fetched VTT captions, and received a non-empty `video/mp4` attachment response. Combined with default-startup and Fastify containment/range evidence, every required route/UI path is implemented, reachable, verified, configuration-safe, and dependency-complete.
 
-## PIL-22: Decision-specific quality review and authoritative assessment refresh must align across service and shell
-
-Status: Closed
-Introduced by: `improve-render-outputs-workflow` proposal integration audit
-Needed by: `improve-render-outputs-workflow`
-Required closure:
-- Keep accepted, rejected, and request-changes prerequisite contracts aligned across the quality service, production facade, routes, DTO/client validation, and Render controls while preserving exact-identity concurrency checks.
-- Make assessment completion await authoritative exact-assessment/report reconciliation through immediate and delayed publication without hiding prior readable evidence or leaving stale evidence marked current.
-- Preserve startup reachability, partial availability, immutable decision history, and honest candidate classification through focused and browser-level workflows.
-Verification:
-- Quality decision matrix tests, production workflow route/client tests, immediate/delayed assessment frontend tests, Playwright review-outcome smoke, build/typecheck, and final integration audit.
-- Phase 1 passed the 5-file / 26-test decision/service/contract/route gate and the 232-file / 777-test full gate with build/diff clean.
-- Tasks 3.3–3.4 passed 8 files / 54 tests with build/diff clean, proving exact-assessment bounded reconciliation, prior-evidence preservation, and typed delayed-publication recovery.
-- Task 4.4 passed the 10-file / 63-test service/contract/route/package/quality/identity frontend gate with build/diff clean, proving decision-specific prerequisites and typed submissions.
-- Phase 3 passed 237 files / 833 tests with 2 opt-in real-environment smokes skipped, `npm run build`, and `git diff --check`.
-- Closure evidence: `npm run test:e2e` passed 2 Google Chrome scenarios. The mounted browser switched exact handoffs, applied a delayed authoritative report before pending cleared without manual refresh, preserved terminal render presentation, and submitted rejected, request-changes, and accepted outcomes through the typed client. Combined with the service/route/startup and partial-availability evidence, every required runtime path is implemented, reachable, verified, configuration-safe, and dependency-complete.
-
 ## PIL-23: Open Design must produce and retain the frontend visual source of truth
 
 Status: Closed

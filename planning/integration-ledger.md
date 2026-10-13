@@ -29,7 +29,7 @@ local integration closure ledgers to relevant records here.
 | PIL-19 | Closed | Quality analyzers must have actionable local-tool capability checks and setup documentation | Fresh local environments assessing technical renders | archive |
 | PIL-20 | Closed | Representative sample must exercise the public production workflow reproducibly | Issue 14 acceptance through `surface-production-workflow-and-quality` | archive |
 | PIL-21 | Closed | Discovered render outputs must be safely reachable through the local backend and Outputs UI | `improve-render-outputs-workflow` | archive |
-| PIL-22 | Closed | Decision-specific quality review and authoritative assessment refresh must align across service and shell | `improve-render-outputs-workflow` | archive |
+| PIL-22 | Open | Decision-specific quality review and authoritative assessment refresh must align across service and shell | `repair-quality-assessment-tracking` | active |
 | PIL-23 | Closed | Open Design must produce and retain the frontend visual source of truth | `redesign-guided-frontend-workflow` | archive |
 | PIL-24 | Closed | Canonical workflow projection must drive every project dashboard and resume route | `repair-workflow-progression-and-source-curation` | archive |
 | PIL-25 | Closed | Pending-source curation must be reachable through the default Sources workflow | `repair-workflow-progression-and-source-curation` | archive |
@@ -37,6 +37,9 @@ local integration closure ledgers to relevant records here.
 | PIL-27 | Closed | Explicit package creation must prepare complete current authoring inputs | `repair-render-package-input-preparation` | archive |
 | PIL-28 | Closed | External producer needs a runnable authorized composition-recording boundary | `repair-render-package-input-preparation` | archive |
 | PIL-29 | Closed | Producer guidance and local setup must match prepared graphics authoring | `repair-render-package-input-preparation` | archive |
+| PIL-30 | Open | Quality findings must reach scoped recovery and quality-aware operator guidance | `surface-actionable-quality-review` | active |
+| PIL-31 | Open | Production captions must share publication readability and one global quality clock | `align-caption-quality-contracts` | active |
+
 
 ## PIL-6: Agent handoff local-shell workflow remains intentionally unwired
 
@@ -49,3 +52,50 @@ Required closure:
 Verification:
 - `npm test -- tests/12_surface-artifact-review-shell/active-artifact-route.test.ts` verifies the current manual workflow returns `handoffs: []` without a transport failure or false pending state.
 - `surface-production-workflow-and-quality` Task 6.5 smoke evidence: the package-specific UI says authoring is external, explicitly states the application does not run or supervise Codex, and asserts no in-app running claim. Production render delegation does not add research/script/storyboard handoff behavior, so PIL-6 remains Deferred to its named owner.
+
+## PIL-22: Decision-specific quality review and authoritative assessment refresh must align across service and shell
+
+Status: Open
+Introduced by: `improve-render-outputs-workflow` proposal integration audit
+Needed by: `repair-quality-assessment-tracking`
+Required closure:
+- Keep accepted, rejected, and request-changes prerequisite contracts aligned across the quality service, production facade, routes, DTO/client validation, and Render controls while preserving exact-identity concurrency checks.
+- Make assessment completion await authoritative exact-assessment/report reconciliation through immediate and delayed publication without hiding prior readable evidence or leaving stale evidence marked current.
+- Preserve startup reachability, partial availability, immutable decision history, and honest candidate classification through focused and browser-level workflows.
+Verification:
+- Quality decision matrix tests, production workflow route/client tests, immediate/delayed assessment frontend tests, Playwright review-outcome smoke, build/typecheck, and final integration audit.
+- Phase 1 passed the 5-file / 26-test decision/service/contract/route gate and the 232-file / 777-test full gate with build/diff clean.
+- Tasks 3.3–3.4 passed 8 files / 54 tests with build/diff clean, proving exact-assessment bounded reconciliation, prior-evidence preservation, and typed delayed-publication recovery.
+- Task 4.4 passed the 10-file / 63-test service/contract/route/package/quality/identity frontend gate with build/diff clean, proving decision-specific prerequisites and typed submissions.
+- Phase 3 passed 237 files / 833 tests with 2 opt-in real-environment smokes skipped, `npm run build`, and `git diff --check`.
+- Closure evidence: `npm run test:e2e` passed 2 Google Chrome scenarios. The mounted browser switched exact handoffs, applied a delayed authoritative report before pending cleared without manual refresh, preserved terminal render presentation, and submitted rejected, request-changes, and accepted outcomes through the typed client. Combined with the service/route/startup and partial-availability evidence, every required runtime path is implemented, reachable, verified, configuration-safe, and dependency-complete.
+
+Reopened at proposal time: 2026-10-13. Issues 1–3 in `planning/issues/2026-10-13-quality-assessment-issues.md` reproduce false success during running execution, stuck parent loading and blocked negative review on current failed reports. Prior verification above is preserved as historical evidence, not proof of current closure.
+Additional required closure:
+- Separate real execution tracking from terminal-success publication, balance token-owned global busy state on every exit, provide exact-assessment resume, and align failed-report negative decisions with the quality service.
+Additional verification:
+- Planned proof, not yet run: 30-second fake-timer frontend/reducer tests, failed-current-report decision matrix, and real browser report replacement/recovery/negative-decision smoke.
+
+## PIL-30: Quality findings must reach scoped recovery and quality-aware operator guidance
+
+Status: Open
+Introduced by: `surface-actionable-quality-review` proposal audits against the 2026-10-13 quality issue handoff
+Needed by: `surface-actionable-quality-review`
+Required closure:
+- Wire exact-evidence correction-guidance reads through production facade, backend route, DTO/client validation and Render controls with stale and mismatched-task guards.
+- Use current quality/report/review evidence in canonical projection, next action and project health; retain Review & Publish navigation to Render and exact-output frame seeking.
+- Preserve individual grouped finding evidence, frame context/baseline comparisons and actionable partial/unavailable recovery.
+Verification:
+- Planned proof, not yet run: production workflow route/client/frontend fixtures for repeated failures, stale guidance and decision/navigation state; projection/presentation tests and desktop/narrow browser smoke.
+
+## PIL-31: Production captions must share publication readability and one global quality clock
+
+Status: Open
+Introduced by: `align-caption-quality-contracts` proposal audits against the 2026-10-13 quality issue handoff
+Needed by: `align-caption-quality-contracts`
+Required closure:
+- Inject one explicit production readability contract into narration defaults and quality policy without relaxing 20 cps; validate final serialized cue intervals or return actionable unsatisfied timing.
+- Wire registered rich cues and canonical timeline into the real quality runtime without scene offsets or invented scene fallbacks; validate current clock/link evidence.
+- Use normal upstream caption regeneration, export registration, timeline invalidation/regeneration and refreshed package-request inputs while preserving prior history and WAV identities.
+Verification:
+- Planned proof, not yet run: formatter/service-to-quality threshold-edge tests, production runtime multi-scene/later-segment mapping tests, and current-project export/timeline/request identity evidence.
