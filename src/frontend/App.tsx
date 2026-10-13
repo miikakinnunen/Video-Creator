@@ -10,6 +10,7 @@ import type { ReactElement } from "react";
 import { representativeSampleProjectId } from "../production-workflow/representative-sample-identity.js";
 import { initialShellAppState, shellAppReducer } from "./app-state.js";
 import type { ShellPackageMutationFeedback } from "./app-state.js";
+import { assessmentRecord, isAssessmentStatus, trackAssessment, defaultAssessmentTrackingOptions, type AssessmentObservation, type AssessmentTrackingOptions } from "./assessment-tracker.js";
 import { ShellApiError } from "./api-client.js";
 import type { ShellApiClient } from "./api-client.js";
 import {
@@ -62,8 +63,9 @@ export interface AppProps {
   readonly renderPollIntervalMs?: number;
   /** Assessment/report reconciliation cadence; injectable for deterministic tests. */
   readonly assessmentPollIntervalMs?: number;
-  /** Maximum exact-assessment reads before delayed-publication recovery. */
-  readonly assessmentPollAttempts?: number;
+  /** Elapsed execution and publication budgets; injectable for deterministic tests. */
+  readonly assessmentExecutionBudgetMs?: number;
+  readonly assessmentPublicationBudgetMs?: number;
 }
 
 /**
@@ -75,13 +77,18 @@ export interface AppProps {
 export function App({
   apiClient,
   renderPollIntervalMs = 1_000,
-  assessmentPollIntervalMs = 250,
-  assessmentPollAttempts = 8
+  assessmentPollIntervalMs = 500,
+  assessmentExecutionBudgetMs = 120_000,
+  assessmentPublicationBudgetMs = 30_000
 }: AppProps): ReactElement {
   const [state, dispatch] = useReducer(shellAppReducer, initialShellAppState);
   const currentState = useRef(state);
   currentState.current = state;
   const stageReadSequence = useRef(0);
+  const assessmentActionSequence = useRef(0);
+  const assessmentHistory = useRef(new Map<string, AssessmentObservation>());
+  const assessmentResume = useRef<(() => Promise<void>) | undefined>(undefined);
+  const assessmentTrackingOptions: AssessmentTrackingOptions = { ...defaultAssessmentTrackingOptions, initialIntervalMs: assessmentPollIntervalMs, executionBudgetMs: assessmentExecutionBudgetMs, publicationBudgetMs: assessmentPublicationBudgetMs };
   const [projectQuery, setProjectQuery] = useState("");
   const [browserValidation, setBrowserValidation] = useState<string | undefined>();
   const [workflowNavigationOpen, setWorkflowNavigationOpen] = useState(isWideViewport);
@@ -251,15 +258,16 @@ export function App({
 
   // Refreshes the service-owned projection and visible evidence as one state transition.
   // Late mutations may update their project's badges, but cannot reclaim an inspected tab.
-  async function refreshWorkflow(projectId: string, actionStage: ShellStageId, advance?: "import" | "approval"): Promise<unknown> {
+  async function refreshWorkflow(projectId: string, actionStage: ShellStageId, advance?: "import" | "approval", observer?: { readonly token: string; readonly signal: AbortSignal }): Promise<unknown> {
     if (currentState.current.dashboard?.project.projectId !== projectId) return undefined;
     const recommendedAtAction = state.dashboard?.project.lastValidStage;
-    dispatch({ type: "stage-action-start" });
+    if (observer === undefined) dispatch({ type: "stage-action-start" });
+    const observerCurrent = () => observer === undefined || (!observer.signal.aborted && currentState.current.stageActionToken === observer.token && currentState.current.selectedStage === actionStage);
     let dashboard: ShellDashboardDto | undefined;
     try {
       dashboard = await apiClient.openProject(projectId);
       const latest = currentState.current;
-      if (latest.dashboard?.project.projectId !== projectId) return undefined;
+      if (latest.dashboard?.project.projectId !== projectId || !observerCurrent()) return undefined;
       const expectedStage = latest.selectedStage;
       const stageId = expectedStage !== actionStage ? expectedStage
         : advance === "import" ? "research_brief"
@@ -268,13 +276,14 @@ export function App({
       const readSequence = ++stageReadSequence.current;
       const packageTaskId = latest.packageTaskSelection?.projectId === projectId ? latest.packageTaskSelection.taskId : undefined;
       const stageData = await loadStageData(apiClient, projectId, stageId, packageTaskId);
-      if (currentState.current.dashboard?.project.projectId !== projectId) return undefined;
+      if (currentState.current.dashboard?.project.projectId !== projectId || !observerCurrent()) return undefined;
       dispatch(readSequence === stageReadSequence.current
         ? { type: "workflow-refresh-success", dashboard, expectedStage, stageId, stageData }
         : { type: "workflow-refresh-success", dashboard });
       return stageData;
     } catch (error) {
-      if (currentState.current.dashboard?.project.projectId === projectId) {
+      if (currentState.current.dashboard?.project.projectId === projectId && observerCurrent()) {
+        if (observer !== undefined) throw error;
         if (dashboard !== undefined) dispatch({ type: "workflow-refresh-success", dashboard });
         dispatch({ type: "route-error", message: safeShellErrorMessage(error) });
       }
@@ -359,8 +368,16 @@ export function App({
                 workflow={workflow}
                 selectedPackageTaskId={selectedPackageTaskId}
                 packageMutationFeedback={packageMutationFeedback}
-                assessmentPollIntervalMs={assessmentPollIntervalMs}
-                assessmentPollAttempts={assessmentPollAttempts}
+                assessmentTrackingOptions={assessmentTrackingOptions}
+                assessmentHistory={assessmentHistory.current}
+                assessmentResume={assessmentResume}
+                onAssessmentStart={() => {
+                  const token = `quality-${++assessmentActionSequence.current}`;
+                  dispatch({ type: "stage-action-start", token });
+                  return token;
+                }}
+                onAssessmentRelease={(token) => dispatch({ type: "stage-action-complete", token })}
+                onAssessmentRefresh={(token, signal) => refreshWorkflow(dashboard.project.projectId, state.selectedStage, undefined, { token, signal })}
                 onPackageTaskSelect={(taskId) => {
                   dispatch({ type: "select-package-task", projectId: dashboard.project.projectId, taskId });
                   writePackageTaskIdToUrl(taskId, "push");
@@ -378,7 +395,7 @@ export function App({
                 type="button"
                 className="vc-secondary-action vc-stage-refresh"
                 disabled={stageLoading || recoveryActive}
-                onClick={() => void refreshWorkflow(dashboard.project.projectId, state.selectedStage)}
+                onClick={() => void (assessmentResume.current?.() ?? refreshWorkflow(dashboard.project.projectId, state.selectedStage))}
               >
                 Refresh {stageLabel}
               </button>
@@ -459,8 +476,12 @@ interface StageContentProps {
   readonly workflow: WorkflowPresentation;
   readonly selectedPackageTaskId?: string;
   readonly packageMutationFeedback?: ShellPackageMutationFeedback;
-  readonly assessmentPollIntervalMs: number;
-  readonly assessmentPollAttempts: number;
+  readonly assessmentTrackingOptions: AssessmentTrackingOptions;
+  readonly assessmentHistory: Map<string, AssessmentObservation>;
+  readonly assessmentResume: { current: (() => Promise<void>) | undefined };
+  readonly onAssessmentStart: () => string;
+  readonly onAssessmentRelease: (token: string) => void;
+  readonly onAssessmentRefresh: (token: string, signal: AbortSignal) => Promise<unknown>;
   readonly onPackageTaskSelect: (taskId: string) => void;
   readonly onPackageMutationFeedback: (feedback?: ShellPackageMutationFeedback) => void;
   readonly onActionStart: () => void;
@@ -1758,8 +1779,12 @@ function RenderTab({
   onPackageTaskSelect,
   packageMutationFeedback,
   onPackageMutationFeedback,
-  assessmentPollIntervalMs,
-  assessmentPollAttempts
+  assessmentTrackingOptions,
+  assessmentHistory,
+  assessmentResume,
+  onAssessmentStart,
+  onAssessmentRelease,
+  onAssessmentRefresh
 }: StageContentProps): ReactElement {
   const data = readRenderStageData(stageData);
   const blockingIssues = data.preflight.status === "unavailable" ? [] : data.preflight.blockingIssues;
@@ -1813,8 +1838,12 @@ function RenderTab({
         onActionStart={onActionStart}
         onActionComplete={onActionComplete}
         onActionError={onActionError}
-        assessmentPollIntervalMs={assessmentPollIntervalMs}
-        assessmentPollAttempts={assessmentPollAttempts}
+        assessmentTrackingOptions={assessmentTrackingOptions}
+        assessmentHistory={assessmentHistory}
+        assessmentResume={assessmentResume}
+        onAssessmentStart={onAssessmentStart}
+        onAssessmentRelease={onAssessmentRelease}
+        onAssessmentRefresh={onAssessmentRefresh}
       />
       {data.preflight.status === "unavailable" ? <p>{data.preflight.message}</p> : <p>{data.preflight.status}</p>}
       {blockingIssues.map((issue) => (
@@ -2292,8 +2321,12 @@ interface ProductionQualityWorkflowProps {
   readonly onActionStart: () => void;
   readonly onActionComplete: () => Promise<unknown>;
   readonly onActionError: (message: string) => void;
-  readonly assessmentPollIntervalMs: number;
-  readonly assessmentPollAttempts: number;
+  readonly assessmentTrackingOptions: AssessmentTrackingOptions;
+  readonly assessmentHistory: Map<string, AssessmentObservation>;
+  readonly assessmentResume: { current: (() => Promise<void>) | undefined };
+  readonly onAssessmentStart: () => string;
+  readonly onAssessmentRelease: (token: string) => void;
+  readonly onAssessmentRefresh: (token: string, signal: AbortSignal) => Promise<unknown>;
 }
 
 const qualityChecklistLabels = {
@@ -2315,8 +2348,12 @@ function ProductionQualityWorkflow({
   onActionStart,
   onActionComplete,
   onActionError,
-  assessmentPollIntervalMs,
-  assessmentPollAttempts
+  assessmentTrackingOptions,
+  assessmentHistory,
+  assessmentResume,
+  onAssessmentStart,
+  onAssessmentRelease,
+  onAssessmentRefresh
 }: ProductionQualityWorkflowProps): ReactElement {
   const workflow = readProductionWorkflowStageData(stageData);
   const output = readCurrentTechnicalOutput(workflow);
@@ -2329,6 +2366,7 @@ function ProductionQualityWorkflow({
     readonly identity: string;
     readonly pending: boolean;
     readonly issues: readonly ValidationIssueView[];
+    readonly observation?: AssessmentObservation;
   }>({ identity: "", pending: false, issues: [] });
   const [frameUi, setFrameUi] = useState<{
     readonly identity: string;
@@ -2355,8 +2393,31 @@ function ProductionQualityWorkflow({
   const qualityIdentity = qualityWorkflowIdentity(projectId, readString(output, "outputHash"));
   const qualityIdentityRef = useRef(qualityIdentity);
   qualityIdentityRef.current = qualityIdentity;
+  const assessmentSession = useRef<{ controller: AbortController; release: () => void; identity: string } | undefined>(undefined);
+  useEffect(() => () => {
+    const session = assessmentSession.current;
+    if (session?.identity !== qualityIdentity) return;
+    session.controller.abort();
+    session.release();
+    assessmentSession.current = undefined;
+    const prior = assessmentHistory.get(qualityIdentity);
+    if (prior !== undefined && ["execution", "publication"].includes(prior.phase)) {
+      assessmentHistory.set(qualityIdentity, { ...prior, phase: "suspended" });
+    }
+  }, [qualityIdentity, assessmentHistory]);
+  const observation = assessmentUi.identity === qualityIdentity ? assessmentUi.observation ?? assessmentHistory.get(qualityIdentity) : assessmentHistory.get(qualityIdentity);
   const assessmentPending = assessmentUi.identity === qualityIdentity && assessmentUi.pending;
-  const assessmentIssues = assessmentUi.identity === qualityIdentity ? assessmentUi.issues : [];
+  const assessmentIssues = assessmentUi.identity === qualityIdentity ? assessmentUi.issues : observation?.issues ?? [];
+  const historicalEvidence = assessmentPending || (observation !== undefined && observation.phase !== "applied");
+  const resumable = observation !== undefined && !["applied", "terminal"].includes(observation.phase);
+  const resumeLatest = useRef<(() => Promise<void>) | undefined>(undefined);
+  resumeLatest.current = resumable ? () => observeAssessment(observation) : undefined;
+  useEffect(() => {
+    if (!resumable) return;
+    const resume = async () => { await resumeLatest.current?.(); };
+    assessmentResume.current = resume;
+    return () => { if (assessmentResume.current === resume) assessmentResume.current = undefined; };
+  }, [qualityIdentity, resumable, assessmentResume]);
   const reportAssessmentId = readString(report, "assessmentId");
   const frameIdentity = qualityFrameIdentity(projectId, reportAssessmentId);
   const frameSources = frameUi.identity === frameIdentity ? frameUi.sources : {};
@@ -2442,7 +2503,7 @@ function ProductionQualityWorkflow({
   const exactReviewIdentityAvailable = outputHash !== undefined && reportId !== undefined && reportHash !== undefined;
   const exactEvidenceAvailable = outputHash !== undefined && reportId !== undefined && reportHash !== undefined && frames.length > 0;
   const currentReviewEvidenceAvailable =
-    exactReviewIdentityAvailable &&
+    exactReviewIdentityAvailable && !historicalEvidence &&
     workflow.qualityReport.state === "available" &&
     readString(classification, "status") === "current" &&
     ["review-candidate", "publish-candidate"].includes(readString(classification, "candidateClassification") ?? "");
@@ -2453,20 +2514,26 @@ function ProductionQualityWorkflow({
   return (
     <section aria-label="Production quality workflow">
       <h2>Quality and publish review</h2>
-      <p>{classificationLabel}</p>
+      <p>{historicalEvidence && report !== undefined ? "Prior evidence — " : ""}{classificationLabel}</p>
       {qualityResourceMessages(workflow).map((message) => <p key={message}>{message}</p>)}
-      {assessmentPending ? <p role="status">Quality assessment queued</p> : null}
+      {assessmentPending || observation !== undefined ? <p role="status">{observation === undefined ? "Quality assessment queued"
+        : observation.phase === "publication" ? "Quality assessment succeeded — awaiting report publication"
+        : `Quality assessment ${observation.status}`}</p> : null}
       {assessmentIssues.map((issue) => <p key={`${issue.code}-${issue.message}`}>{issue.message}</p>)}
+      {observation?.diagnostic === undefined ? null : (
+        <InspectorRegion summary="Assessment read diagnostics"><pre>{observation.diagnostic}</pre></InspectorRegion>
+      )}
       <button
         type="button"
-        disabled={disabled || assessmentPending || outputHash === undefined}
+        disabled={disabled || assessmentPending || resumable || outputHash === undefined}
         onClick={() => void startAssessment()}
       >
         Assess technical render
       </button>
+      {resumable ? <button type="button" disabled={disabled || assessmentPending} onClick={() => void observeAssessment(observation)}>Resume assessment tracking</button> : null}
       {report === undefined ? null : (
-        <section aria-label="Current quality report">
-          <h3>Current quality report</h3>
+        <section aria-label={historicalEvidence ? "Prior quality report" : "Current quality report"}>
+          <h3>{historicalEvidence ? "Prior quality report" : "Current quality report"}</h3>
           {readReportArray(report, "measurements").map((measurement) => {
             const checkId = readString(measurement, "checkId") ?? "unknown-check";
             const tool = readRecord(measurement, "tool");
@@ -2589,50 +2656,65 @@ function ProductionQualityWorkflow({
   );
 
   async function startAssessment(): Promise<void> {
-    if (outputHash === undefined) return;
-    const initiatingIdentity = qualityIdentityRef.current;
-    setAssessmentUi({ identity: initiatingIdentity, pending: true, issues: [] });
-    onActionStart();
+    if (outputHash === undefined || assessmentSession.current !== undefined) return;
+    // Re-read a suspended job before considering another start. Backend duplicate suppression remains authoritative.
+    const prior = assessmentHistory.get(qualityIdentity);
+    if (prior !== undefined && !["applied", "terminal"].includes(prior.phase)) {
+      await observeAssessment(prior);
+      return;
+    }
+    await observeAssessment();
+  }
+
+  async function observeAssessment(prior?: AssessmentObservation): Promise<void> {
+    if (outputHash === undefined || assessmentSession.current !== undefined) return;
+    const initiatingIdentity = qualityIdentity;
+    const controller = new AbortController();
+    const token = onAssessmentStart();
+    let released = false;
+    const release = () => { if (!released) { released = true; onAssessmentRelease(token); } };
+    const session = { controller, release, identity: initiatingIdentity };
+    assessmentSession.current = session;
+    const current = () => assessmentSession.current === session && qualityIdentityRef.current === initiatingIdentity && !controller.signal.aborted;
+    setAssessmentUi({ identity: initiatingIdentity, pending: true, issues: [], observation: prior });
     try {
-      const result = await apiClient.startProductionAssessment(projectId, { outputHash });
-      if (qualityIdentityRef.current !== initiatingIdentity) return;
-      const assessment = readRecord(isRecord(result) ? result : undefined, "assessment");
-      setAssessmentUi({ identity: initiatingIdentity, pending: true, issues: readValidationIssues(assessment) });
-      const assessmentId = readString(assessment, "assessmentId");
-      const assessmentStatus = readString(assessment, "status");
-      if (assessmentId === undefined || assessmentStatus === "failed" || assessmentStatus === "interrupted") {
-        await onActionComplete();
-        if (qualityIdentityRef.current === initiatingIdentity) {
-          setAssessmentUi({ identity: initiatingIdentity, pending: false, issues: readValidationIssues(assessment) });
+      let initial = prior;
+      if (initial === undefined) {
+        const result = await apiClient.startProductionAssessment(projectId, { outputHash });
+        const assessment = assessmentRecord(result);
+        if (assessment === undefined || !isAssessmentStatus(assessment.status)) {
+          if (current()) setAssessmentUi({ identity: initiatingIdentity, pending: false, issues: readValidationIssues(isRecord(result) ? result : undefined) });
+          return;
         }
+        initial = { assessmentId: String(assessment.assessmentId), status: assessment.status, phase: "execution", issues: readValidationIssues(assessment) };
+        // Retain an allocated job even when observation detached while its start response was pending.
+        assessmentHistory.set(initiatingIdentity, { ...initial, phase: current() ? "execution" : "suspended" });
+      }
+      if (!current()) return;
+      if (initial.status === "failed" || initial.status === "interrupted") {
+        const terminal: AssessmentObservation = { ...initial, phase: "terminal" };
+        assessmentHistory.set(initiatingIdentity, terminal);
+        setAssessmentUi({ identity: initiatingIdentity, pending: false, issues: terminal.issues, observation: terminal });
         return;
       }
-
-      const reconciliation = await reconcileAssessmentPublication({
-        apiClient,
-        projectId,
-        outputHash,
-        assessmentId,
-        attempts: assessmentPollAttempts,
-        intervalMs: assessmentPollIntervalMs,
-        refresh: onActionComplete
-      });
-      if (qualityIdentityRef.current !== initiatingIdentity) return;
-      setAssessmentUi({
-        identity: initiatingIdentity,
-        pending: false,
-        issues: reconciliation.status === "delayed"
-          ? [reconciliation.issue]
-          : reconciliation.status === "terminal"
-            ? reconciliation.issues
-            : []
+      await trackAssessment({
+        initial, projectId, outputHash, controller, options: assessmentTrackingOptions,
+        read: signal => apiClient.readProductionAssessment(projectId, initial.assessmentId, { signal }),
+        refresh: signal => onAssessmentRefresh(token, signal),
+        matchesReport: value => hasExactAssessmentReport(value, initial.assessmentId, outputHash),
+        observe: value => {
+          if (!current()) return;
+          assessmentHistory.set(initiatingIdentity, value);
+          setAssessmentUi({ identity: initiatingIdentity, pending: ["execution", "publication"].includes(value.phase), issues: value.issues, observation: value });
+        }
       });
     } catch (error) {
-      if (qualityIdentityRef.current !== initiatingIdentity) return;
-      const actionIssues = readPackageActionIssues(error);
-      setAssessmentUi({ identity: initiatingIdentity, pending: false, issues: actionIssues });
-      if (actionIssues.length === 0) onActionError(safeShellErrorMessage(error));
-      else await onActionComplete();
+      if (!current()) return;
+      const issues = readPackageActionIssues(error);
+      setAssessmentUi({ identity: initiatingIdentity, pending: false, issues: issues.length > 0 ? issues : [{ code: "assessment-start-failed", message: safeShellErrorMessage(error) }] });
+    } finally {
+      release();
+      if (assessmentSession.current === session) assessmentSession.current = undefined;
     }
   }
 
@@ -2747,65 +2829,14 @@ function ReviewPrerequisiteSummary({
   );
 }
 
-type AssessmentReconciliationResult =
-  | { readonly status: "applied" }
-  | { readonly status: "terminal"; readonly issues: readonly ValidationIssueView[] }
-  | { readonly status: "delayed"; readonly issue: ValidationIssueView };
-
-async function reconcileAssessmentPublication(input: {
-  readonly apiClient: ShellApiClient;
-  readonly projectId: string;
-  readonly outputHash: string;
-  readonly assessmentId: string;
-  readonly attempts: number;
-  readonly intervalMs: number;
-  readonly refresh: () => Promise<unknown>;
-}): Promise<AssessmentReconciliationResult> {
-  const attempts = Math.max(1, input.attempts);
-  for (let index = 0; index < attempts; index += 1) {
-    if (index > 0) await waitForAssessmentPoll(input.intervalMs);
-    const response = await input.apiClient.readProductionAssessment(input.projectId, input.assessmentId);
-    const assessment = readAssessmentResponse(response);
-    if (assessment !== undefined && readString(assessment, "assessmentId") === input.assessmentId) {
-      const status = readString(assessment, "status");
-      if (status === "failed" || status === "interrupted") {
-        await input.refresh();
-        return { status: "terminal", issues: readValidationIssues(assessment) };
-      }
-      if (status === "succeeded") {
-        const stageData = await input.refresh();
-        if (hasExactAssessmentReport(stageData, input.assessmentId, input.outputHash)) return { status: "applied" };
-      }
-    }
-  }
-
-  return {
-    status: "delayed",
-    issue: {
-      code: "assessment-publication-delayed",
-      field: "qualityReport",
-      message: `Assessment ${input.assessmentId} succeeded, but its authoritative report is not available yet. Use Refresh Render to retry.`
-    }
-  };
-}
-
-function readAssessmentResponse(value: unknown): Record<string, unknown> | undefined {
-  if (!isRecord(value)) return undefined;
-  const candidate = readRecord(value, "value") ?? readRecord(value, "assessment") ?? value;
-  return typeof candidate.assessmentId === "string" ? candidate : undefined;
-}
-
 function hasExactAssessmentReport(stageData: unknown, assessmentId: string, outputHash: string): boolean {
   const workflow = readProductionWorkflowStageData(stageData);
   const report = readQualityReport(workflow);
   const output = readCurrentTechnicalOutput(workflow);
-  return readString(report, "assessmentId") === assessmentId && readString(output, "outputHash") === outputHash;
+  const reportOutput = readRecord(readRecord(report, "inputs"), "output");
+  return workflow?.qualityReport.state === "available" && readString(report, "assessmentId") === assessmentId &&
+    readString(output, "outputHash") === outputHash && readString(reportOutput, "outputHash") === outputHash;
 }
-
-function waitForAssessmentPoll(intervalMs: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, Math.max(0, intervalMs)));
-}
-
 function qualityWorkflowIdentity(projectId: string, outputHash: string | undefined): string {
   return `${projectId}\u0000${outputHash ?? ""}`;
 }

@@ -29,7 +29,7 @@ local integration closure ledgers to relevant records here.
 | PIL-19 | Closed | Quality analyzers must have actionable local-tool capability checks and setup documentation | Fresh local environments assessing technical renders | archive |
 | PIL-20 | Closed | Representative sample must exercise the public production workflow reproducibly | Issue 14 acceptance through `surface-production-workflow-and-quality` | archive |
 | PIL-21 | Closed | Discovered render outputs must be safely reachable through the local backend and Outputs UI | `improve-render-outputs-workflow` | archive |
-| PIL-22 | Open | Decision-specific quality review and authoritative assessment refresh must align across service and shell | `repair-quality-assessment-tracking` | active |
+| PIL-22 | In progress | Decision-specific quality review and authoritative assessment refresh must align across service and shell | `repair-quality-assessment-tracking` | active |
 | PIL-23 | Closed | Open Design must produce and retain the frontend visual source of truth | `redesign-guided-frontend-workflow` | archive |
 | PIL-24 | Closed | Canonical workflow projection must drive every project dashboard and resume route | `repair-workflow-progression-and-source-curation` | archive |
 | PIL-25 | Closed | Pending-source curation must be reachable through the default Sources workflow | `repair-workflow-progression-and-source-curation` | archive |
@@ -55,7 +55,7 @@ Verification:
 
 ## PIL-22: Decision-specific quality review and authoritative assessment refresh must align across service and shell
 
-Status: Open
+Status: In progress
 Introduced by: `improve-render-outputs-workflow` proposal integration audit
 Needed by: `repair-quality-assessment-tracking`
 Required closure:
@@ -74,7 +74,9 @@ Reopened at proposal time: 2026-10-13. Issues 1–3 in `planning/issues/2026-10-
 Additional required closure:
 - Separate real execution tracking from terminal-success publication, balance token-owned global busy state on every exit, provide exact-assessment resume, and align failed-report negative decisions with the quality service.
 Additional verification:
-- Planned proof, not yet run: 30-second fake-timer frontend/reducer tests, failed-current-report decision matrix, and real browser report replacement/recovery/negative-decision smoke.
+- Phase 1 boundary implementation: `npm test -- tests/24_repair-quality-assessment-tracking tests/18_surface-production-workflow-and-quality/production-workflow-quality.frontend.test.tsx tests/18_surface-production-workflow-and-quality/production-workflow-routes.test.ts` passed 5 files / 37 tests, including 30-second mounted fake-time execution, separate publication budgets, abort/late-response protection, token-owned completion and read-only recovery; `npm run build` passed.
+- Phase 1 full gate: `npm test -- --maxWorkers=2` passed 271 files / 1,068 tests with 3 opt-in files / 4 tests skipped; `npm run build` and `git diff --check` passed. Runtime closure remains unclaimed.
+- Remaining exact owners: `repair-quality-assessment-tracking` tasks 2.1–2.2 for failed-current-report decision parity, task 3.2 for real browser report replacement/recovery/loading/negative-decision proof, and task 3.3 for whole-path integration closure. This boundary evidence does not replace historical browser proof or claim runtime closure.
 
 ## PIL-30: Quality findings must reach scoped recovery and quality-aware operator guidance
 

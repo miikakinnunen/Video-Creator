@@ -120,14 +120,14 @@ describe("production workflow frontend quality controls", () => {
     render(<App
       apiClient={qualityClient({ readProductionWorkflow, startProductionAssessment, readProductionAssessment })}
       assessmentPollIntervalMs={0}
-      assessmentPollAttempts={3}
+      assessmentPublicationBudgetMs={1_000}
     />);
     await openRender();
 
     fireEvent.click(await screen.findByRole("button", { name: "Assess technical render" }));
     expect(await screen.findByText("Quality assessment queued")).toBeTruthy();
-    await waitFor(() => expect(readProductionAssessment).toHaveBeenCalledWith(projectId, "assessment-new"));
-    expect(screen.getByText("Quality assessment queued")).toBeTruthy();
+    await waitFor(() => expect(readProductionAssessment).toHaveBeenCalledWith(projectId, "assessment-new", expect.objectContaining({ signal: expect.any(AbortSignal) })));
+    expect(screen.getByText("Quality assessment succeeded — awaiting report publication")).toBeTruthy();
 
     await act(async () => {
       refreshedWorkflow.resolve(workflowWithReport("assessment-new"));
@@ -158,13 +158,13 @@ describe("production workflow frontend quality controls", () => {
         readProductionAssessment
       })}
       assessmentPollIntervalMs={0}
-      assessmentPollAttempts={3}
+      assessmentPublicationBudgetMs={1_000}
     />);
     await openRender();
     fireEvent.click(await screen.findByRole("button", { name: "Assess technical render" }));
 
     await waitFor(() => expect(readProductionAssessment).toHaveBeenCalledTimes(2));
-    expect(screen.getByText("Quality assessment queued")).toBeTruthy();
+    expect(screen.getByText("Quality assessment succeeded — awaiting report publication")).toBeTruthy();
     expect(screen.getByText("Technical render")).toBeTruthy();
 
     await act(async () => {
@@ -192,13 +192,13 @@ describe("production workflow frontend quality controls", () => {
         readProductionAssessment
       })}
       assessmentPollIntervalMs={0}
-      assessmentPollAttempts={2}
+      assessmentPublicationBudgetMs={5}
     />);
     await openRender();
     fireEvent.click(await screen.findByRole("button", { name: "Assess technical render" }));
 
     expect(await screen.findByText(/assessment-timeout succeeded, but its authoritative report is not available yet/i)).toBeTruthy();
-    expect(readProductionAssessment).toHaveBeenCalledTimes(2);
+    expect(readProductionAssessment.mock.calls.length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText("Quality assessment queued")).toBeNull();
     expect(screen.getByText("Technical render")).toBeTruthy();
   });

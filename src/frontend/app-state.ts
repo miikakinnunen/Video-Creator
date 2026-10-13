@@ -37,6 +37,8 @@ export interface ShellAppState {
   readonly routeError?: string;
   /** Async work slots currently disabling related controls. */
   readonly pendingActions: ReadonlySet<ShellActionKey>;
+  /** Only this observer may release its stage action; unowned reads preserve it. */
+  readonly stageActionToken?: string;
 }
 
 /** User or route event applied to the shell state model. */
@@ -53,12 +55,12 @@ export type ShellAppAction =
   | { readonly type: "set-package-mutation-feedback"; readonly feedback?: ShellPackageMutationFeedback }
   | { readonly type: "select-stage"; readonly stageId: ShellStageId }
   | { readonly type: "set-recovery"; readonly recovery?: ShellRecoveryDto }
-  | { readonly type: "stage-action-start" }
+  | { readonly type: "stage-action-start"; readonly token?: string }
   /** Applies authoritative workflow evidence without reopening the project or losing inspection state. */
   | { readonly type: "workflow-refresh-success"; readonly dashboard: ShellDashboardDto;
       readonly expectedStage?: ShellStageId; readonly stageId?: ShellStageId; readonly stageData?: unknown }
   | { readonly type: "stage-load-success"; readonly stageData: unknown }
-  | { readonly type: "stage-action-complete" };
+  | { readonly type: "stage-action-complete"; readonly token?: string };
 
 /** Initial state used before project discovery completes. */
 export const initialShellAppState: ShellAppState = {
@@ -85,7 +87,7 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
         pendingActions: removePending(state.pendingActions, "project-list")
       };
     case "route-error":
-      return { ...state, routeError: action.message, pendingActions: new Set() };
+      return { ...state, routeError: action.message, pendingActions: state.stageActionToken === undefined ? new Set() : new Set(["stage-action"]) };
     case "create-project-start":
       return { ...state, routeError: undefined, pendingActions: addPending(state.pendingActions, "project-create") };
     case "open-project-start":
@@ -127,6 +129,7 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
     case "return-to-browser":
       return {
         ...state,
+        stageActionToken: undefined,
         dashboard: undefined,
         recovery: undefined,
         packageTaskSelection: undefined,
@@ -151,7 +154,7 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
     case "set-recovery":
       return { ...state, recovery: action.recovery };
     case "stage-action-start":
-      return { ...state, routeError: undefined, pendingActions: addPending(state.pendingActions, "stage-action") };
+      return { ...state, stageActionToken: action.token, routeError: undefined, pendingActions: addPending(state.pendingActions, "stage-action") };
     case "workflow-refresh-success": {
       if (state.dashboard?.project.projectId !== action.dashboard.project.projectId) return state;
       // A tab chosen while the read was pending owns its content and selection.
@@ -167,7 +170,7 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
         ...(stillSelected ? { selectedStage: action.stageId, stageData: action.stageData } : {}),
         recovery: action.dashboard.recovery,
         routeError: undefined,
-        pendingActions: removePending(state.pendingActions, "stage-action")
+        pendingActions: state.stageActionToken === undefined ? removePending(state.pendingActions, "stage-action") : state.pendingActions
       };
     }
     case "stage-load-success":
@@ -175,10 +178,11 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
         ...state,
         stageData: action.stageData,
         routeError: undefined,
-        pendingActions: removePending(state.pendingActions, "stage-action")
+        pendingActions: state.stageActionToken === undefined ? removePending(state.pendingActions, "stage-action") : state.pendingActions
       };
     case "stage-action-complete":
-      return { ...state, pendingActions: removePending(state.pendingActions, "stage-action") };
+      if (state.stageActionToken !== action.token) return state;
+      return { ...state, stageActionToken: undefined, pendingActions: removePending(state.pendingActions, "stage-action") };
   }
 }
 
