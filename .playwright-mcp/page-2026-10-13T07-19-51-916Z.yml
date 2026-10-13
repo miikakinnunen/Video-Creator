@@ -1,0 +1,456 @@
+- generic [ref=e36]:
+  - navigation "Production workflow" [ref=e37]:
+    - button "Projects" [ref=e38] [cursor=pointer]
+    - heading "Production workflow" [level=2] [ref=e39]
+    - group [ref=e40]:
+      - 'generic "Choose production step: Render" [ref=e147] [cursor=pointer]'
+      - tablist "Production steps" [ref=e111]:
+        - tab "1 Sources Complete" [ref=e112] [cursor=pointer]:
+          - generic [aria-hidden] [ref=e113]: "01"
+          - generic [ref=e114]:
+            - strong [ref=e115]: Sources
+            - generic [ref=e116]: Complete
+        - tab "2 Research Brief Complete" [ref=e117] [cursor=pointer]:
+          - generic [aria-hidden] [ref=e118]: "02"
+          - generic [ref=e119]:
+            - strong [ref=e120]: Research Brief
+            - generic [ref=e121]: Complete
+        - tab "3 Script Complete" [ref=e122] [cursor=pointer]:
+          - generic [aria-hidden] [ref=e123]: "03"
+          - generic [ref=e124]:
+            - strong [ref=e125]: Script
+            - generic [ref=e126]: Complete
+        - tab "4 Storyboard Complete" [ref=e127] [cursor=pointer]:
+          - generic [aria-hidden] [ref=e128]: "04"
+          - generic [ref=e129]:
+            - strong [ref=e130]: Storyboard
+            - generic [ref=e131]: Complete
+        - tab "5 Narration & Subtitles Complete" [ref=e132] [cursor=pointer]:
+          - generic [aria-hidden] [ref=e133]: "05"
+          - generic [ref=e134]:
+            - strong [ref=e135]: Narration & Subtitles
+            - generic [ref=e136]: Complete
+        - tab "6 Render Complete" [active] [selected] [ref=e137] [cursor=pointer]:
+          - generic [aria-hidden] [ref=e138]: "06"
+          - generic [ref=e139]:
+            - strong [ref=e140]: Render
+            - generic [ref=e141]: Complete
+        - tab "7 Review & Publish In progress" [ref=e142] [cursor=pointer]:
+          - generic [aria-hidden] [ref=e143]: "07"
+          - generic [ref=e144]:
+            - strong [ref=e145]: Review & Publish
+            - generic [ref=e146]: In progress
+  - main "Selected production stage" [ref=e42]:
+    - region [ref=e43]:
+      - heading "World of Warcraft Forever" [level=1] [ref=e44]
+      - paragraph [ref=e45]: world-of-warcraft-forever
+      - tabpanel "6 Render Complete" [ref=e148]:
+        - region [ref=e149]:
+          - generic [ref=e49]:
+            - paragraph [ref=e50]: Step 6
+            - generic [ref=e51]:
+              - heading "6 Render" [level=2] [ref=e150]
+              - generic "Complete status" [ref=e151]: Complete
+            - paragraph [ref=e54]: Prepare, validate, render, and review the production package.
+          - region "Recommended next action" [ref=e55]:
+            - paragraph [ref=e56]: A technical render is available.
+            - link "Start render" [ref=e153] [cursor=pointer]:
+              - /url: "#start-render"
+          - region "Render working content" [ref=e154]:
+            - region "Render controls" [ref=e155]:
+              - region "Render package workflow" [ref=e156]:
+                - heading "Render package" [level=2] [ref=e157]
+                - paragraph [ref=e158]: "External authoring: use Codex with the video-render-package skill."
+                - paragraph [ref=e159]: The application does not run Codex or supervise the external authoring task.
+                - paragraph [ref=e160]: "Current package step: Render package approved"
+                - generic [ref=e161]:
+                  - text: Render package handoff
+                  - combobox "Render package handoff" [ref=e162]:
+                    - option "Select a handoff"
+                    - option "local-shell-2 — imported" [selected]
+                    - option "local-shell-1 — pending"
+                    - option "local-shell-42 — pending"
+                - region "Prepared render package request" [ref=e163]:
+                  - heading "Backend-prepared request" [level=3] [ref=e164]
+                  - paragraph [ref=e165]: assets/asset-registry.json
+                  - paragraph [ref=e166]: artifacts/narration/audio/script-competing-interpretations.wav
+                  - paragraph [ref=e167]: artifacts/narration/audio/script-context.wav
+                  - paragraph [ref=e168]: artifacts/narration/audio/script-grounded-conclusion.wav
+                  - paragraph [ref=e169]: artifacts/narration/audio/script-hook.wav
+                  - paragraph [ref=e170]: artifacts/narration/audio/script-timeline.wav
+                  - paragraph [ref=e171]: artifacts/narration/audio/script-why-it-matters.wav
+                  - paragraph [ref=e172]: artifacts/narration/speech-timing.json
+                  - paragraph [ref=e173]: artifacts/narration/active.json
+                  - paragraph [ref=e174]: artifacts/narration/subtitles.json
+                  - paragraph [ref=e175]: artifacts/narration/subtitles.srt
+                  - paragraph [ref=e176]: artifacts/narration/subtitles.vtt
+                  - paragraph [ref=e177]: artifacts/production-timeline/active.json
+                  - paragraph [ref=e178]: artifacts/research-script-storyboard/active.json
+                  - paragraph [ref=e179]: artifacts/visual-materialization/active.json
+                  - paragraph [ref=e180]: render-package/manifest.json
+                  - paragraph [ref=e181]: render-package/report.md
+                - region "Visual authoring preparation"
+                - paragraph [ref=e182]: local-shell-2
+                - paragraph [ref=e183]: imported
+                - button "Request render package" [ref=e184] [cursor=pointer]
+                - button "Refresh package task status" [ref=e185] [cursor=pointer]
+                - button "Generate rerun instructions" [ref=e186] [cursor=pointer]
+                - button "Import render package" [ref=e187] [cursor=pointer]
+                - paragraph [ref=e188]: world-of-warcraft-forever-editorial
+                - paragraph [ref=e189]: This HTML composition file has 332 lines. Smaller sub-compositions are easier to read, iterate on, and diff.
+                - paragraph [ref=e190]: Track 1 has 15 timed elements in this HTML file. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.
+                - paragraph [ref=e191]: Track 20 has 121 timed elements in this HTML file. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.
+                - paragraph [ref=e192]: Approved editorial claims retain the October 11, 2026 cutoff; announced launch and model dates are plans, not availability guarantees.
+                - paragraph [ref=e193]: All original diagrams are conceptual; gauges, swatches and grouping flow do not represent actual interface, models, floor plans or measured outcomes.
+                - paragraph [ref=e194]: original-graphics-and-dependencies
+                - button "Approve current render package" [ref=e195] [cursor=pointer]
+              - region "Production quality workflow" [ref=e196]:
+                - heading "Quality and publish review" [level=2] [ref=e197]
+                - paragraph [ref=e198]: Technical render
+                - button "Assess technical render" [ref=e199] [cursor=pointer]
+                - region "Current quality report" [ref=e200]:
+                  - heading "Current quality report" [level=3] [ref=e201]
+                  - article "duration measurement" [ref=e202]:
+                    - paragraph [ref=e203]: duration
+                    - paragraph [ref=e204]: publish-candidate-quality-policy 1
+                  - article "video-stream measurement" [ref=e205]:
+                    - paragraph [ref=e206]: video-stream
+                    - paragraph [ref=e207]: publish-candidate-quality-policy 1
+                  - article "audio-stream measurement" [ref=e208]:
+                    - paragraph [ref=e209]: audio-stream
+                    - paragraph [ref=e210]: publish-candidate-quality-policy 1
+                  - article "render-profile measurement" [ref=e211]:
+                    - paragraph [ref=e212]: render-profile
+                    - paragraph [ref=e213]: publish-candidate-quality-policy 1
+                  - article "black-span measurement" [ref=e214]:
+                    - paragraph [ref=e215]: black-span
+                    - paragraph [ref=e216]: publish-candidate-quality-policy 1
+                  - article "frozen-span measurement" [ref=e217]:
+                    - paragraph [ref=e218]: frozen-span
+                    - paragraph [ref=e219]: publish-candidate-quality-policy 1
+                  - article "caption-coverage measurement" [ref=e220]:
+                    - paragraph [ref=e221]: caption-coverage
+                    - paragraph [ref=e222]: publish-candidate-quality-policy 1
+                  - article "caption-safe-area measurement" [ref=e223]:
+                    - paragraph [ref=e224]: caption-safe-area
+                    - paragraph [ref=e225]: publish-candidate-quality-policy 1
+                  - article "caption-reading-speed measurement" [ref=e226]:
+                    - paragraph [ref=e227]: caption-reading-speed
+                    - paragraph [ref=e228]: publish-candidate-quality-policy 1
+                  - article "integrated-loudness measurement" [ref=e229]:
+                    - paragraph [ref=e230]: integrated-loudness
+                    - paragraph [ref=e231]: publish-candidate-quality-policy 1
+                  - article "true-peak measurement" [ref=e232]:
+                    - paragraph [ref=e233]: true-peak
+                    - paragraph [ref=e234]: publish-candidate-quality-policy 1
+                  - article "asset-traceability measurement" [ref=e235]:
+                    - paragraph [ref=e236]: asset-traceability
+                    - paragraph [ref=e237]: publish-candidate-quality-policy 1
+                  - article "representative-frames measurement" [ref=e238]:
+                    - paragraph [ref=e239]: representative-frames
+                    - paragraph [ref=e240]: ffmpeg 4.4.2-0ubuntu0.22.04.1
+                  - paragraph [ref=e241]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e242]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e243]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e244]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e245]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e246]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e247]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e248]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e249]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e250]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e251]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e252]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e253]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e254]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e255]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e256]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e257]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e258]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e259]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e260]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e261]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e262]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e263]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e264]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e265]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e266]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e267]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e268]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e269]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e270]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e271]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e272]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e273]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e274]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e275]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e276]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e277]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e278]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e279]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e280]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e281]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e282]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e283]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e284]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e285]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e286]: Caption cue exceeds the v1 reading-speed threshold.
+                  - paragraph [ref=e287]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e288]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e289]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e290]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e291]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e292]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e293]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e294]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e295]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e296]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e297]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e298]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e299]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e300]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e301]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e302]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e303]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e304]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e305]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e306]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e307]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e308]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e309]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e310]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e311]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e312]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e313]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e314]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e315]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e316]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e317]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e318]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e319]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e320]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e321]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e322]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e323]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e324]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e325]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e326]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e327]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e328]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e329]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e330]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e331]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e332]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e333]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e334]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e335]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e336]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e337]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e338]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e339]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e340]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e341]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e342]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e343]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e344]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e345]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e346]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e347]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e348]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e349]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e350]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e351]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e352]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e353]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e354]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e355]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e356]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e357]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e358]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e359]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e360]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e361]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e362]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e363]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e364]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e365]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e366]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e367]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e368]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e369]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e370]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e371]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e372]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e373]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e374]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e375]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e376]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e377]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e378]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e379]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e380]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e381]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e382]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e383]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e384]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e385]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e386]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e387]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e388]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e389]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e390]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e391]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e392]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e393]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e394]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e395]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e396]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e397]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e398]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e399]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e400]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e401]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e402]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e403]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e404]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e405]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e406]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e407]: Caption region extends beyond the v1 normalized safe area.
+                  - paragraph [ref=e408]: Unexpected frozen content exceeds the v1 threshold.
+                  - paragraph [ref=e409]: A caption enters a prohibited frame region.
+                  - paragraph [ref=e410]: Caption reading speed exceeds the v1 threshold.
+                  - paragraph [ref=e411]: Integrated loudness is outside the v1 range.
+                  - group [ref=e412]:
+                    - generic "Raw quality diagnostics" [ref=e413] [cursor=pointer]
+                - region "Representative frames" [ref=e414]:
+                  - heading "Representative frames" [level=3] [ref=e415]
+                  - article [ref=e416]:
+                    - img "frame:review-scene-1 representative frame" [ref=e417]
+                    - paragraph [ref=e418]: representative-frame
+                  - article [ref=e419]:
+                    - img "frame:review-scene-2 representative frame" [ref=e420]
+                    - paragraph [ref=e421]: representative-frame
+                  - article [ref=e422]:
+                    - img "frame:review-scene-3 representative frame" [ref=e423]
+                    - paragraph [ref=e424]: representative-frame
+                  - article [ref=e425]:
+                    - img "frame:review-scene-4 representative frame" [ref=e426]
+                    - paragraph [ref=e427]: representative-frame
+                  - article [ref=e428]:
+                    - img "frame:review-scene-5 representative frame" [ref=e429]
+                    - paragraph [ref=e430]: representative-frame
+                  - article [ref=e431]:
+                    - img "frame:review-scene-6 representative frame" [ref=e432]
+                    - paragraph [ref=e433]: representative-frame
+                  - article [ref=e434]:
+                    - img "frame:review-scene-7 representative frame" [ref=e435]
+                    - paragraph [ref=e436]: representative-frame
+                  - article [ref=e437]:
+                    - img "frame:review-scene-8 representative frame" [ref=e438]
+                    - paragraph [ref=e439]: representative-frame
+                  - article [ref=e440]:
+                    - img "frame:review-scene-9 representative frame" [ref=e441]
+                    - paragraph [ref=e442]: representative-frame
+                  - article [ref=e443]:
+                    - img "frame:review-scene-10 representative frame" [ref=e444]
+                    - paragraph [ref=e445]: representative-frame
+                  - article [ref=e446]:
+                    - img "frame:review-scene-11 representative frame" [ref=e447]
+                    - paragraph [ref=e448]: representative-frame
+                  - article [ref=e449]:
+                    - img "frame:review-scene-12 representative frame" [ref=e450]
+                    - paragraph [ref=e451]: representative-frame
+                  - article [ref=e452]:
+                    - img "frame:review-scene-13 representative frame" [ref=e453]
+                    - paragraph [ref=e454]: representative-frame
+                  - article [ref=e455]:
+                    - img "frame:review-scene-14 representative frame" [ref=e456]
+                    - paragraph [ref=e457]: representative-frame
+                  - article [ref=e458]:
+                    - img "frame:review-scene-15 representative frame" [ref=e459]
+                    - paragraph [ref=e460]: representative-frame
+                  - button "Accept representative frame baseline" [ref=e461] [cursor=pointer]
+                - group "Human publish checklist" [ref=e462]:
+                  - generic [ref=e464]:
+                    - checkbox "Narration intelligible" [ref=e465]
+                    - text: Narration intelligible
+                  - generic [ref=e466]:
+                    - checkbox "Captions readable" [ref=e467]
+                    - text: Captions readable
+                  - generic [ref=e468]:
+                    - checkbox "Visual intention satisfied" [ref=e469]
+                    - text: Visual intention satisfied
+                  - generic [ref=e470]:
+                    - checkbox "Representative frames reviewed" [ref=e471]
+                    - text: Representative frames reviewed
+                  - generic [ref=e472]:
+                    - checkbox "Attribution reviewed" [ref=e473]
+                    - text: Attribution reviewed
+                - text: Rejection reason
+                - textbox "Rejection reason" [ref=e474]
+                - text: Requested changes
+                - textbox "Requested changes" [ref=e475]
+                - region "Acceptance prerequisites" [ref=e476]:
+                  - heading "Acceptance prerequisites" [level=3] [ref=e477]
+                  - paragraph [ref=e478]: Load a current passing quality report.
+                  - paragraph [ref=e479]: Accept the current representative frame baseline.
+                  - paragraph [ref=e480]: Complete every positive publish checklist item.
+                - region "Rejection prerequisites" [ref=e481]:
+                  - heading "Rejection prerequisites" [level=3] [ref=e482]
+                  - paragraph [ref=e483]: Load a current passing quality report.
+                  - paragraph [ref=e484]: Enter a rejection reason.
+                - region "Request changes prerequisites" [ref=e485]:
+                  - heading "Request changes prerequisites" [level=3] [ref=e486]
+                  - paragraph [ref=e487]: Load a current passing quality report.
+                  - paragraph [ref=e488]: Describe the requested changes.
+                - button "Accept publish candidate" [disabled] [ref=e489]
+                - button "Reject publish candidate" [disabled] [ref=e490]
+                - button "Request publish changes" [disabled] [ref=e491]
+              - paragraph [ref=e492]: ready
+              - paragraph [ref=e493]: This HTML composition file has 332 lines. Smaller sub-compositions are easier to read, iterate on, and diff.
+              - paragraph [ref=e494]: Track 1 has 15 timed elements in this HTML file. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.
+              - paragraph [ref=e495]: Track 20 has 121 timed elements in this HTML file. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.
+              - paragraph [ref=e496]: Approved editorial claims retain the October 11, 2026 cutoff; announced launch and model dates are plans, not availability guarantees.
+              - paragraph [ref=e497]: All original diagrams are conceptual; gauges, swatches and grouping flow do not represent actual interface, models, floor plans or measured outcomes.
+              - region "Render status" [ref=e498]:
+                - paragraph [ref=e499]: "Status: Render complete"
+                - paragraph [ref=e500]: "Attempt: local-shell-5"
+                - paragraph [ref=e501]: "Completed at: 2026-10-13T06:12:31.877Z"
+                - paragraph [ref=e502]: "Output: artifacts/render/outputs/local-shell-5.mp4"
+                - paragraph [ref=e503]: "Final step completed: Promoting"
+              - group [ref=e504]:
+                - generic "Raw diagnostics" [ref=e505] [cursor=pointer]
+              - region "Previous successful technical renders" [ref=e506]:
+                - heading "Successful technical renders" [level=2] [ref=e507]
+                - paragraph [ref=e508]: artifacts/render/outputs/local-shell-5.mp4
+              - button "Start render" [ref=e509] [cursor=pointer]
+          - region "Completion condition" [ref=e60]:
+            - heading "Complete when" [level=3] [ref=e61]
+            - paragraph [ref=e62]: Continue to Review & Publish.
+        - button "Refresh Render" [ref=e510] [cursor=pointer]
+  - complementary "Project health" [ref=e64]:
+    - region "Workflow health summary" [ref=e65]:
+      - heading "Project health" [level=2] [ref=e66]
+      - generic [ref=e67]:
+        - generic [ref=e68]:
+          - term [ref=e69]: Selected stage
+          - definition [ref=e70]: Render
+        - generic [ref=e71]:
+          - term [ref=e72]: Last valid stage
+          - definition [ref=e73]: Review & Publish
+        - generic [ref=e74]:
+          - term [ref=e75]: Needs attention
+          - definition [ref=e76]: "0"
+        - generic [ref=e77]:
+          - term [ref=e78]: Stale
+          - definition [ref=e79]: "0"
+      - paragraph [ref=e80]: A technical render is available.
+      - region "Provider summary" [ref=e81]:
+        - article [ref=e82]:
+          - heading "discovery" [level=2] [ref=e83]
+          - paragraph [ref=e84]: brave-search
+          - paragraph [ref=e85]: Configured
+        - article [ref=e86]:
+          - heading "tts" [level=2] [ref=e87]
+          - paragraph [ref=e88]: kokoro-local
+          - paragraph [ref=e89]: Configured

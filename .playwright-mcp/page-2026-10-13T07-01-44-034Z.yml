@@ -1,0 +1,8 @@
+- main [ref=e3]:
+  - region [ref=e4]:
+    - heading "Projects" [level=1] [ref=e5]
+    - status [ref=e6]: Loading projects
+    - generic [ref=e7]:
+      - generic [ref=e8]: Project topic or recent-news query
+      - textbox "Project topic or recent-news query" [ref=e9]
+      - button "Create project" [ref=e10] [cursor=pointer]

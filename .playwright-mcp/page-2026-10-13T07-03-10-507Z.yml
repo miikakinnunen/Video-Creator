@@ -1,0 +1,54 @@
+- generic [ref=e36]:
+  - navigation "Production workflow" [ref=e37]:
+    - button "Projects" [ref=e38] [cursor=pointer]
+    - heading "Production workflow" [level=2] [ref=e39]
+    - group [ref=e40]:
+      - 'generic "Choose production step: Review & Publish" [ref=e41] [cursor=pointer]'
+  - main "Selected production stage" [ref=e42]:
+    - region [ref=e43]:
+      - heading "World of Warcraft Forever" [level=1] [ref=e44]
+      - paragraph [ref=e45]: world-of-warcraft-forever
+      - tabpanel "7 Review & Publish In progress" [ref=e46]:
+        - status [ref=e47]: Loading Review & Publish
+        - region [ref=e48]:
+          - generic [ref=e49]:
+            - paragraph [ref=e50]: Step 7
+            - generic [ref=e51]:
+              - heading "7 Review & Publish" [level=2] [ref=e52]
+              - generic "In progress status" [ref=e53]: In progress
+            - paragraph [ref=e54]: Inspect and consume the finished technical, review, and publish deliverables.
+          - region "Recommended next action" [ref=e55]:
+            - paragraph [ref=e56]: Review the technical output and complete its quality and publish gates.
+          - region "Review & Publish working content" [ref=e57]:
+            - region "Render outputs" [ref=e58]:
+              - paragraph [ref=e59]: Output discovery is unavailable.
+          - region "Completion condition" [ref=e60]:
+            - heading "Complete when" [level=3] [ref=e61]
+            - paragraph [ref=e62]: Complete Review & Publish to continue.
+        - button "Refresh Review & Publish" [disabled] [ref=e63]
+  - complementary "Project health" [ref=e64]:
+    - region "Workflow health summary" [ref=e65]:
+      - heading "Project health" [level=2] [ref=e66]
+      - generic [ref=e67]:
+        - generic [ref=e68]:
+          - term [ref=e69]: Selected stage
+          - definition [ref=e70]: Review & Publish
+        - generic [ref=e71]:
+          - term [ref=e72]: Last valid stage
+          - definition [ref=e73]: Review & Publish
+        - generic [ref=e74]:
+          - term [ref=e75]: Needs attention
+          - definition [ref=e76]: "0"
+        - generic [ref=e77]:
+          - term [ref=e78]: Stale
+          - definition [ref=e79]: "0"
+      - paragraph [ref=e80]: Review the technical output and complete its quality and publish gates.
+      - region "Provider summary" [ref=e81]:
+        - article [ref=e82]:
+          - heading "discovery" [level=2] [ref=e83]
+          - paragraph [ref=e84]: brave-search
+          - paragraph [ref=e85]: Configured
+        - article [ref=e86]:
+          - heading "tts" [level=2] [ref=e87]
+          - paragraph [ref=e88]: kokoro-local
+          - paragraph [ref=e89]: Configured

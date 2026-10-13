@@ -1,0 +1,111 @@
+- generic [ref=e36]:
+  - navigation "Production workflow" [ref=e37]:
+    - button "Projects" [ref=e38] [cursor=pointer]
+    - heading "Production workflow" [level=2] [ref=e39]
+    - group [ref=e40]:
+      - 'generic "Choose production step: Review & Publish" [active] [ref=e41] [cursor=pointer]'
+      - tablist "Production steps" [ref=e111]:
+        - tab "1 Sources Complete" [ref=e112] [cursor=pointer]:
+          - generic [aria-hidden] [ref=e113]: "01"
+          - generic [ref=e114]:
+            - strong [ref=e115]: Sources
+            - generic [ref=e116]: Complete
+        - tab "2 Research Brief Complete" [ref=e117] [cursor=pointer]:
+          - generic [aria-hidden] [ref=e118]: "02"
+          - generic [ref=e119]:
+            - strong [ref=e120]: Research Brief
+            - generic [ref=e121]: Complete
+        - tab "3 Script Complete" [ref=e122] [cursor=pointer]:
+          - generic [aria-hidden] [ref=e123]: "03"
+          - generic [ref=e124]:
+            - strong [ref=e125]: Script
+            - generic [ref=e126]: Complete
+        - tab "4 Storyboard Complete" [ref=e127] [cursor=pointer]:
+          - generic [aria-hidden] [ref=e128]: "04"
+          - generic [ref=e129]:
+            - strong [ref=e130]: Storyboard
+            - generic [ref=e131]: Complete
+        - tab "5 Narration & Subtitles Complete" [ref=e132] [cursor=pointer]:
+          - generic [aria-hidden] [ref=e133]: "05"
+          - generic [ref=e134]:
+            - strong [ref=e135]: Narration & Subtitles
+            - generic [ref=e136]: Complete
+        - tab "6 Render Complete" [ref=e137] [cursor=pointer]:
+          - generic [aria-hidden] [ref=e138]: "06"
+          - generic [ref=e139]:
+            - strong [ref=e140]: Render
+            - generic [ref=e141]: Complete
+        - tab "7 Review & Publish In progress" [selected] [ref=e142] [cursor=pointer]:
+          - generic [aria-hidden] [ref=e143]: "07"
+          - generic [ref=e144]:
+            - strong [ref=e145]: Review & Publish
+            - generic [ref=e146]: In progress
+  - main "Selected production stage" [ref=e42]:
+    - region [ref=e43]:
+      - heading "World of Warcraft Forever" [level=1] [ref=e44]
+      - paragraph [ref=e45]: world-of-warcraft-forever
+      - tabpanel "7 Review & Publish In progress" [ref=e46]:
+        - region [ref=e48]:
+          - generic [ref=e49]:
+            - paragraph [ref=e50]: Step 7
+            - generic [ref=e51]:
+              - heading "7 Review & Publish" [level=2] [ref=e52]
+              - generic "In progress status" [ref=e53]: In progress
+            - paragraph [ref=e54]: Inspect and consume the finished technical, review, and publish deliverables.
+          - region "Recommended next action" [ref=e55]:
+            - paragraph [ref=e56]: Review the technical output and complete its quality and publish gates.
+            - link "Review selected deliverable" [ref=e91] [cursor=pointer]:
+              - /url: "#selected-deliverable"
+          - region "Review & Publish working content" [ref=e57]:
+            - region "Render outputs" [ref=e58]:
+              - paragraph [ref=e59]: available
+              - region "Selected deliverable" [ref=e92]:
+                - heading "Selected deliverable" [level=2] [ref=e93]
+                - paragraph [ref=e94]: "Selected classification: Technical render"
+                - paragraph [ref=e95]: "Selected path: artifacts/render/outputs/local-shell-5.mp4"
+                - generic "Selected output video" [ref=e96]
+                - link "Download video" [ref=e97] [cursor=pointer]:
+                  - /url: /api/projects/fa082b56-c36b-4c1e-9336-df2b5c2689e0/outputs/local-shell-5/sha256%3Aecb20b321fda61b75d5e97f9bb6f79481a18558508147cfa7ceb888c9f70d7f5/video/download
+                - button "Copy project-relative path" [ref=e98] [cursor=pointer]
+              - heading "Successful technical renders" [level=2] [ref=e99]
+              - article "render-video-current output" [ref=e100]:
+                - button "Select render-video-current" [pressed] [ref=e101] [cursor=pointer]: View output
+                - group "Output metadata" [ref=e102]:
+                  - paragraph [ref=e103]: "Classification: Technical render"
+                  - paragraph [ref=e104]: "Attempt: local-shell-5"
+                  - paragraph [ref=e105]: "Storyboard version: 2"
+                  - paragraph [ref=e106]: "Rendered at: 2026-10-13T06:12:31.877Z"
+                  - paragraph [ref=e107]: "Duration: 304.9 seconds"
+                  - paragraph [ref=e108]: "Size: 26.7 MB"
+                  - paragraph [ref=e109]: "Path: artifacts/render/outputs/local-shell-5.mp4"
+                  - paragraph [ref=e110]: "Caption: render-package/captions/subtitles.vtt"
+          - region "Completion condition" [ref=e60]:
+            - heading "Complete when" [level=3] [ref=e61]
+            - paragraph [ref=e62]: Complete Review & Publish to continue.
+        - button "Refresh Review & Publish" [ref=e63] [cursor=pointer]
+  - complementary "Project health" [ref=e64]:
+    - region "Workflow health summary" [ref=e65]:
+      - heading "Project health" [level=2] [ref=e66]
+      - generic [ref=e67]:
+        - generic [ref=e68]:
+          - term [ref=e69]: Selected stage
+          - definition [ref=e70]: Review & Publish
+        - generic [ref=e71]:
+          - term [ref=e72]: Last valid stage
+          - definition [ref=e73]: Review & Publish
+        - generic [ref=e74]:
+          - term [ref=e75]: Needs attention
+          - definition [ref=e76]: "0"
+        - generic [ref=e77]:
+          - term [ref=e78]: Stale
+          - definition [ref=e79]: "0"
+      - paragraph [ref=e80]: Review the technical output and complete its quality and publish gates.
+      - region "Provider summary" [ref=e81]:
+        - article [ref=e82]:
+          - heading "discovery" [level=2] [ref=e83]
+          - paragraph [ref=e84]: brave-search
+          - paragraph [ref=e85]: Configured
+        - article [ref=e86]:
+          - heading "tts" [level=2] [ref=e87]
+          - paragraph [ref=e88]: kokoro-local
+          - paragraph [ref=e89]: Configured
