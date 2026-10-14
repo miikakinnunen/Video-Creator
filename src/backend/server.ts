@@ -28,7 +28,9 @@ import type { ProductionWorkflowService } from "../production-workflow/productio
 import type { ProductionTimelineService } from "../timeline/production-timeline-service.js";
 import type { OutputArtifactKind, OutputDeliveryService } from "./output-delivery-service.js";
 import type { ProjectManifest } from "../schemas/manifest.js";
-import { reviewableArtifactStageIds } from "../shared/index.js";
+import { reviewableArtifactStageIds, isReadCorrectionGuidanceRequestBody } from "../shared/index.js";
+import { correctionGuidanceSchemaId } from "../production-workflow/correction-guidance.js";
+import type { ReadCorrectionGuidanceRequestBody, ShellCorrectionGuidanceResponseDto } from "../shared/index.js";
 import type {
   AcceptProductionBaselineRequestBody,
   ApproveProductionPackageRequestBody,
@@ -150,6 +152,15 @@ export function createLocalShellServer(
     runProductionOperation(dependencies, "Package approval is not configured.", (workflow) => workflow.approvePackage?.({ projectId: request.params.projectId, ...request.body })));
   server.post<{ Params: { projectId: string } }>("/api/projects/:projectId/production-workflow/render/start", async (request) =>
     runProductionOperation(dependencies, "Technical rendering is not configured.", (workflow) => workflow.startRender?.({ projectId: request.params.projectId })));
+  // POST carries the expected identity tuple; this operation performs reads only.
+  server.post<{ Params: { projectId: string }; Body: ReadCorrectionGuidanceRequestBody; Reply: ShellCorrectionGuidanceResponseDto }>("/api/projects/:projectId/production-workflow/quality/correction-guidance", async (request, reply) => {
+    if (!isReadCorrectionGuidanceRequestBody(request.body)) return reply.code(400).send({
+      schemaId: correctionGuidanceSchemaId, status: "blocked", issues: [{ code: "correction-guidance-invalid-request",
+        message: "Provide the selected task, package version/hash, output/attempt, report/hash, assessment and policy identities. Refresh exact quality evidence and retry.", recovery: "refresh-quality-evidence" }]
+    });
+    return runProductionOperation(dependencies, "Correction guidance is not configured. Restore default production startup and retry.",
+      workflow => workflow.readCorrectionGuidance?.({ ...request.body, projectId: request.params.projectId }));
+  });
   server.post<{ Params: { projectId: string }; Body: StartProductionAssessmentRequestBody }>("/api/projects/:projectId/production-workflow/quality/assessments", async (request) =>
     runProductionOperation(dependencies, "Quality assessment is not configured.", (workflow) => workflow.startAssessment?.({ projectId: request.params.projectId, outputHash: request.body.outputHash })));
   server.get<{ Params: { projectId: string; assessmentId: string } }>("/api/projects/:projectId/production-workflow/quality/assessments/:assessmentId", async (request) =>

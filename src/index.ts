@@ -427,6 +427,8 @@ export type {
   ProductionQualityRuntimeDependencies
 } from "./quality/production-quality-runtime.js";
 export { createProductionWorkflowService } from "./production-workflow/production-workflow-service.js";
+export { correctionGuidanceSchemaId } from "./production-workflow/correction-guidance.js";
+export type { CorrectionGuidanceScope, CorrectionGuidanceResult, CorrectionGuidanceIssue, CorrectionRecoveryAction, CorrectionRecoveryKind } from "./production-workflow/correction-guidance.js";
 export { createProductionPackageRequestBuilder } from "./production-workflow/production-package-request-builder.js";
 export { createProductionPackagePreparationInspector } from "./production-workflow/production-package-preparation-inspector.js";
 export { formatRenderPackageVisualAuthorization, parseRenderPackageVisualAuthorization, renderPackageVisualAuthorizationSchemaId } from "./production-workflow/render-package-visual-authorization.js";

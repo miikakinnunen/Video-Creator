@@ -18,6 +18,7 @@ import type { ApprovalWorkflowService } from "../approvals/approval-workflow-ser
 import type { AssetRightsRegistryService } from "../assets/asset-rights-registry-service.js";
 import type { VisualMaterializationService } from "../visual-materialization/visual-materialization-service.js";
 import type { ProductionPackagePreparationIssue } from "./production-package-preparation-inspector.js";
+import { createCorrectionGuidance, correctionGuidanceSchemaId, type CorrectionGuidanceScope, type CorrectionGuidanceResult } from "./correction-guidance.js";
 import { serializeAgentHandoffArtifact } from "../agent-handoff/agent-handoff-artifact.js";
 import { parseRenderPackageVisualAuthorization } from "./render-package-visual-authorization.js";
 import type {
@@ -116,7 +117,7 @@ export interface ProductionWorkflowServiceDependencies {
   readonly assets?: Pick<AssetRightsRegistryService, "ensureAssetRegistry">;
   readonly materialization?: Pick<VisualMaterializationService, "prepareForAuthoring">;
   readonly handoffs?: Partial<Pick<AgentSkillHandoffService,
-    "createTaskRequest" | "listTasks" | "readTaskStatus" | "importTaskOutput" | "generateRerunInstruction"
+    "createTaskRequest" | "listTasks" | "readTaskStatus" | "readTaskResult" | "importTaskOutput" | "generateRerunInstruction"
   >>;
   readonly packages?: Partial<Pick<RenderPackageService, "readState" | "checkReadiness">>;
   readonly approvals?: Partial<Pick<ApprovalWorkflowService, "readApproval" | "approve">>;
@@ -133,6 +134,8 @@ export interface ProductionWorkflowServiceDependencies {
 export interface ProductionWorkflowService {
   readonly capability: "production-workflow";
   read(input: ProductionWorkflowReadInput): Promise<ProductionWorkflowReadModel>;
+  /** Revalidates exact selection and returns correction instructions without writes. */
+  readCorrectionGuidance(input: CorrectionGuidanceScope): Promise<CorrectionGuidanceResult>;
   createPackageRequest(input: CreateProductionPackageRequestInput): Promise<CreateProductionPackageRequestResult>;
   readPackageTaskStatus(input: AgentHandoffTaskInput): Promise<ProductionWorkflowMutationResult<Awaited<ReturnType<AgentSkillHandoffService["readTaskStatus"]>>>>;
   importPackageOutput(input: ImportAgentHandoffOutputInput): Promise<ProductionWorkflowMutationResult<Awaited<ReturnType<AgentSkillHandoffService["importTaskOutput"]>>>>;
@@ -148,6 +151,60 @@ export interface ProductionWorkflowService {
   listReviewDecisions(input: { readonly projectId: string; readonly outputHash: string }): Promise<ProductionWorkflowMutationResult<Awaited<ReturnType<PublishCandidateQualityService["listReviewDecisions"]>>>>;
 }
 
+async function readCorrectionGuidance(dependencies: ProductionWorkflowServiceDependencies, input: CorrectionGuidanceScope): Promise<CorrectionGuidanceResult> {
+  const blocked = (code: "correction-guidance-stale" | "correction-guidance-task-mismatch" | "correction-guidance-evidence-unavailable", message: string): CorrectionGuidanceResult => ({
+    schemaId: correctionGuidanceSchemaId, status: "blocked", issues: [{ code, message,
+      recovery: code === "correction-guidance-task-mismatch" ? "select-assessed-package-task" : "refresh-quality-evidence" }]
+  });
+  if (!dependencies.quality?.readCurrentReport || !dependencies.quality.readCandidateClassification || !dependencies.renderer?.discoverOutputs || !dependencies.packages?.readState ||
+      !dependencies.handoffs?.readTaskResult || !dependencies.handoffs.generateRerunInstruction) {
+    return { schemaId: correctionGuidanceSchemaId, status: "unavailable", code: "correction-guidance-dependency-unavailable",
+      message: "Correction guidance requires quality.readCurrentReport/readCandidateClassification, renderer.discoverOutputs, packages.readState and handoffs.readTaskResult/generateRerunInstruction. Restore default production startup dependencies, refresh and retry." };
+  }
+  try {
+    const readEvidence = async () => {
+      const [report, packages, outputs, classification] = await Promise.all([
+        dependencies.quality!.readCurrentReport!({ projectId: input.projectId, outputHash: input.outputHash }),
+        dependencies.packages!.readState!({ projectId: input.projectId }),
+        dependencies.renderer!.discoverOutputs!({ projectId: input.projectId }),
+        dependencies.quality!.readCandidateClassification!({ projectId: input.projectId, outputHash: input.outputHash })
+      ]);
+      if (report.status !== "found" || packages.status !== "active") return undefined;
+      const r = report.value;
+      const output = outputs.outputs.find(o => o.outputHash === input.outputHash && o.attemptId === input.attemptId && o.artifactId === input.artifactId);
+      const identity = packages.identity;
+      if (classification.status !== "current" || classification.outputHash !== input.outputHash ||
+          classification.reportId !== input.reportId || classification.reportHash !== input.reportHash ||
+          !output || r.inputs.output.projectId !== input.projectId || r.inputs.output.outputHash !== input.outputHash ||
+          r.inputs.output.attemptId !== input.attemptId || r.inputs.output.artifactId !== input.artifactId ||
+          r.reportId !== input.reportId || r.reportHash !== input.reportHash || r.assessmentId !== input.assessmentId || r.policy.policyId !== input.policyId ||
+          r.inputs.packageId !== input.packageId || r.inputs.packageVersion !== input.packageVersion || r.inputs.packageHash !== input.packageHash ||
+          identity.projectId !== input.projectId || identity.packageId !== input.packageId || identity.packageVersion !== input.packageVersion || identity.packageHash !== input.packageHash) return undefined;
+      return r;
+    };
+    const report = await readEvidence();
+    if (!report) return blocked("correction-guidance-stale", "The selected report, policy, output or package is missing or stale. Refresh exact quality evidence and reassess the current output before requesting guidance.");
+    const taskMatches = async (): Promise<boolean> => {
+      const task = await dependencies.handoffs!.readTaskResult!({ projectId: input.projectId, taskId: input.taskId });
+      if (task.status !== "read" || task.result.taskId !== input.taskId || task.result.taskKind !== "render-package" || task.result.status !== "imported") return false;
+      const identity = task.result.renderPackage?.identity;
+      return identity?.projectId === input.projectId && identity.packageId === input.packageId &&
+        identity.packageVersion === input.packageVersion && identity.packageHash === input.packageHash;
+    };
+    if (!await taskMatches()) return blocked("correction-guidance-task-mismatch", "The selected task did not import the assessed package. Select its exact render-package task; guidance will not switch tasks automatically.");
+    const rerun = await dependencies.handoffs.generateRerunInstruction({ projectId: input.projectId, taskId: input.taskId });
+    if (rerun.status !== "generated" || rerun.instruction.taskId !== input.taskId || rerun.instruction.taskKind !== "render-package") {
+      return blocked("correction-guidance-task-mismatch", "The selected render-package request is unavailable. Restore its request and status or select the task that imported the assessed package.");
+    }
+    // Reads can race authoring/assessment completion; never publish mixed scope.
+    if (!await readEvidence()) return blocked("correction-guidance-stale", "Quality evidence changed while reading guidance. Refresh exact evidence and retry.");
+    if (!await taskMatches()) return blocked("correction-guidance-task-mismatch", "The selected task result changed while reading guidance. Select the assessed package task and retry.");
+    return createCorrectionGuidance(input, report, rerun.instruction);
+  } catch {
+    return blocked("correction-guidance-evidence-unavailable", "Correction guidance evidence is temporarily unreadable. Restore the report/package/task resources, refresh and retry; prior readable evidence remains available.");
+  }
+}
+
 type ProductionWorkflowQualityResources = {
   readonly report: ProductionWorkflowReadModel["qualityReport"];
   readonly frames: ProductionWorkflowReadModel["frames"];
@@ -161,6 +218,7 @@ export function createProductionWorkflowService(
   const preparingRequests = new Set<string>();
   return {
     capability: "production-workflow",
+    readCorrectionGuidance: input => readCorrectionGuidance(dependencies, structuredClone(input)),
     async read(input) {
       const technicalRender = await readTechnicalRender(dependencies.renderer, input.projectId);
       const currentOutput = technicalRender.state === "available"

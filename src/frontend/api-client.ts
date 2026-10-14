@@ -48,6 +48,7 @@ import type {
   SubmitProductionReviewRequestBody,
   UploadSourceScreenshotRequestBody
 } from "../shared/index.js";
+import { isReadCorrectionGuidanceRequestBody, isShellCorrectionGuidanceResponse, type ReadCorrectionGuidanceRequestBody, type ShellCorrectionGuidanceResponseDto } from "../shared/correction-guidance-contracts.js";
 
 /** Transport function injected for tests or supplied by the browser runtime. */
 export type ShellFetch = (input: string, init?: RequestInit) => Promise<Response>;
@@ -184,6 +185,7 @@ export interface ShellApiClient {
   /** Builds an identity-based attachment URL for a discovered artifact. */
   buildOutputDownloadUrl(identity: ShellOutputIdentity & { readonly artifactKind: ShellOutputDownloadKind }): string;
   readProductionWorkflow(projectId: string, packageTaskId?: string): Promise<ShellProductionWorkflowDto>;
+  readProductionCorrectionGuidance(projectId: string, body: ReadCorrectionGuidanceRequestBody, options?: { readonly signal?: AbortSignal }): Promise<ShellCorrectionGuidanceResponseDto>;
   createProductionPackageRequest(projectId: string, body: CreateProductionPackageRequestBody): Promise<ShellCreateProductionPackageRequestResponseDto>;
   readProductionPackageTask(projectId: string, taskId: string): Promise<ShellActionResponse>;
   importProductionPackage(projectId: string, body: ImportProductionPackageRequestBody): Promise<ShellActionResponse>;
@@ -313,6 +315,16 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
     buildOutputDownloadUrl: ({ artifactKind, ...identity }) => outputDeliveryUrl(baseUrl, identity, artifactKind, "download"),
     readProductionWorkflow: (projectId, packageTaskId) => request(fetchImpl, baseUrl,
       `/api/projects/${encodeURIComponent(projectId)}/production-workflow${packageTaskId === undefined ? "" : `?packageTaskId=${encodeURIComponent(packageTaskId)}`}`),
+    async readProductionCorrectionGuidance(projectId, body, options) {
+      if (!isReadCorrectionGuidanceRequestBody(body)) throw new Error("Invalid correction guidance request. Refresh exact quality evidence and select its package task.");
+      // Freeze selection before awaiting transport so a caller cannot rebind it.
+      const expected = structuredClone({ ...body, projectId });
+      const { projectId: _projectId, ...requestBody } = expected;
+      const payload: unknown = await request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/quality/correction-guidance`,
+        { method: "POST", body: requestBody, signal: options?.signal });
+      if (!isShellCorrectionGuidanceResponse(payload, expected)) throw new Error("Invalid correction guidance response. Refresh exact quality evidence before requesting guidance again.");
+      return payload;
+    },
     createProductionPackageRequest: (projectId, body) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/package/request`, { method: "POST", body }),
     readProductionPackageTask: (projectId, taskId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/package/tasks/${encodeURIComponent(taskId)}`),
     importProductionPackage: (projectId, body) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow/package/import`, { method: "POST", body }),

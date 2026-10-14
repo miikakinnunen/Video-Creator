@@ -4,3 +4,4 @@
  * client code, and smoke tests, but it does not perform runtime persistence.
  */
 export * from "./shell-contracts.js";
+export * from "./correction-guidance-contracts.js";
