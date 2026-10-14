@@ -11,7 +11,7 @@ was changed. Earlier solved issue history remains intact.
 | Suggested order | Change | Issues | Phases | Tasks | Local obligations |
 |---|---|---|---|---|---|
 | 1 | [repair-quality-assessment-tracking](../../openspec/changes/archive/2026-10-14-repair-quality-assessment-tracking/proposal.md) | 1, 2, 3 | 2 | 9 | PIL-22 |
-| 2 | [surface-actionable-quality-review](../../openspec/changes/surface-actionable-quality-review/proposal.md) | 4, 5, 6, 7 | 2 | 11 | PIL-30 |
+| 2 | [surface-actionable-quality-review](../../openspec/changes/archive/2026-10-14-surface-actionable-quality-review/proposal.md) | 4, 5, 6, 7 | 2 | 11 | PIL-30 |
 | 3 | [align-caption-quality-contracts](../../openspec/changes/align-caption-quality-contracts/proposal.md) | 8, 11 | 2 | 10 | PIL-31 |
 
 Every change contains `proposal.md`, `design.md`, capability delta specs and
