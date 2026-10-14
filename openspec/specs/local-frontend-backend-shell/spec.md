@@ -368,11 +368,11 @@ The system SHALL provide typed routes for aggregate production-workflow state, r
 The system SHALL guide the operator through discovery and durable selection of existing handoffs, request creation, external skill invocation, selected-task status/import, rerun recovery, manifest-owned preview, and explicit approval of the exact current ready package without launching an AI agent, reading project files in the browser, or displaying transient state from another handoff.
 
 #### Scenario: Backend prepares the exact package request
-- **WHEN** the current project manifest contains the canonical registered production timeline
-- **THEN** the aggregate workflow returns an exact backend-prepared `render-package` request containing that timeline declaration and the canonical `video-render-package.v1` manifest/report outputs for the frontend to submit unchanged
+- **WHEN** current approved editorial, narration, caption, audio, and timeline inputs are eligible and explicit preparation has ensured current registry and ledger records
+- **THEN** the aggregate workflow returns an exact backend-prepared `render-package` request containing exact registered editorial, timeline, narration, rich caption/export, verified audio, visual ledger, and asset registry declarations, bounded original-composition authorization, and the canonical `video-render-package.v1` manifest/report outputs for the frontend to submit unchanged
 
 #### Scenario: Package request preparation is independently blocked
-- **WHEN** the current production timeline is missing or its active registration is noncanonical
+- **WHEN** required upstream evidence is missing, stale, failed, corrupt, unsupported for bounded authoring, or noncanonical
 - **THEN** the aggregate workflow returns typed blocked request-preparation guidance while preserving other readable package, render, and quality resources
 
 #### Scenario: Discover and select existing render-package handoff
@@ -414,6 +414,30 @@ The system SHALL guide the operator through discovery and durable selection of e
 #### Scenario: Replacement package prevents stale approval
 - **WHEN** package identity changes between preview and approval submission
 - **THEN** the UI displays a typed conflict and requires refreshed preview rather than approving the replacement implicitly
+
+#### Scenario: Workflow inspection does not perform preparation
+- **WHEN** an operator opens or refreshes the production-workflow request resource for a project with missing preparable ledger/registry records
+- **THEN** request inspection explains the explicit preparation action without initializing those records, mutating visual entries, or reserving a task
+
+#### Scenario: Explicit creation prepares and revalidates
+- **WHEN** the operator submits package-request creation for an eligible graphics-only project
+- **THEN** the backend validates current approvals/timeline and submitted constraints, initializes missing records through domain services, rereads registrations, and creates only the resulting canonical complete handoff
+
+#### Scenario: Stale browser request cannot bypass preparation
+- **WHEN** submitted canonical input declarations or upstream context no longer match current project evidence
+- **THEN** creation returns typed refresh/conflict guidance without publishing a misleading task or overwriting existing tasks
+
+#### Scenario: Unresolved original graphics are authorable but not render-ready
+- **WHEN** the ledger has current fulfilled evidence plus explicitly unresolved typography-only or generated-graphic requirements authorized by the approved storyboard
+- **THEN** the shell allows explicit external authoring request creation and explains pending graphics while package sealing/import/render eligibility still requires complete current fulfillment
+
+#### Scenario: Unsupported or failed visual work blocks authoring
+- **WHEN** a required entry is failed, has invalid/tampered fulfillment, or is unresolved without a supported authorized original-composition treatment
+- **THEN** request preparation returns the exact scene/requirement and public recovery action without silently substituting graphics or dropping coverage
+
+#### Scenario: Default startup exposes preparation failures actionably
+- **WHEN** domain preparation, dependency construction, or artifact registration is unavailable or fails
+- **THEN** the default route/client/UI path returns typed preparation diagnostics and preserves independent prior package and task resources
 
 ### Requirement: Render-package handoff collection remains partially available
 The local shell SHALL expose render-package handoff discovery and selected-task state as independently readable production-workflow resources so damaged task metadata cannot hide valid tasks or prior package evidence.
