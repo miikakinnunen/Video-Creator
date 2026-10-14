@@ -4,6 +4,7 @@
  * approval currency, persistence, and mutations. Reading services and
  * recovering transport failures belong to the route composition boundary.
  */
+import { presentQualityOutput } from "../production-workflow/quality-output-presentation.js";
 import type { ProjectSummary } from "../workspace/workspace-service.js";
 import type { ReadSourceReadinessResult } from "../sources/source-discovery-capture-service.js";
 import type { ArtifactReadinessResult } from "../artifacts/index.js";
@@ -175,14 +176,13 @@ function productionCards(resource: ShellWorkflowProjectionInput["production"], r
       : packageProblem ?? card("render", "blocked", "Prepare and approve a render package, then start rendering.", [], true));
     return [render, card("outputs", "blocked", "No technical render outputs exist yet.")];
   }
-  const reviewProblem = resourceProblem("outputs", value.review);
-  const classification = value.review.state === "available" || value.review.state === "blocked" ? value.review.value?.classification : undefined;
-  const published = value.review.state === "available" && classification?.status === "current" && classification.candidateClassification === "publish-candidate" &&
-    classification.outputHash === outputs[0].outputHash;
-  return [attemptCard ?? card("render", "completed", "A technical render is available."),
-    classification?.status === "stale"
-      ? card("outputs", "stale", "Output assessment is stale; assess and review the current output again.", classification.issues)
-      : reviewProblem ?? card("outputs", published ? "completed" : "ready", published ? "Current output is a publish candidate." : "Review the technical output and complete its quality and publish gates.", [], true)];
+  const quality = presentQualityOutput(value);
+  const status = quality.state === "accepted" ? "completed" : quality.state === "active" ? "in-progress"
+    : quality.state === "failed" ? "failed" : quality.state === "stale" ? "stale"
+      : quality.state === "unavailable" ? "unavailable" : "ready";
+  return [attemptCard ?? { ...card("render", status, quality.summary, [], true), quality },
+    card("outputs", quality.state === "accepted" ? "completed" : "ready",
+      quality.state === "accepted" ? quality.summary : `Technical output available. ${quality.label} in Render before publication.`, [], quality.state === "accepted")];
 }
 
 /** Only explicit negative manifest evidence supplements domain state; producer completion never advances approvals. */

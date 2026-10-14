@@ -79,6 +79,10 @@ export interface ProductionWorkflowReadModel {
   readonly packageApproval: ProductionWorkflowResource<unknown>;
   readonly technicalRender: ProductionWorkflowResource<RenderOutputDiscoveryResult>;
   readonly qualityReport: ProductionWorkflowResource<PublishCandidateQualityReport>;
+  /** Optional for older/focused shells; default startup supplies exact current execution evidence. */
+  readonly qualityAssessment?: ProductionWorkflowResource<import("../quality/index.js").QualityAssessment>;
+  /** Read-only domain comparison; absence never implies a matching baseline. */
+  readonly frameComparison?: ProductionWorkflowResource<import("../quality/index.js").CompareQualityFrameBaselineResult>;
   readonly frames: ProductionWorkflowResource<PublishCandidateQualityReport["representativeFrames"]>;
   readonly review: ProductionWorkflowResource<ProductionWorkflowReviewResource>;
 }
@@ -125,10 +129,10 @@ export interface ProductionWorkflowServiceDependencies {
   readonly quality?: Partial<Pick<
     PublishCandidateQualityService,
     "readCurrentReport" | "listReviewDecisions" | "readCandidateClassification" |
-    "startAssessment" | "readAssessment" | "acceptFrameBaseline" | "listFrameBaselines" |
+    "startAssessment" | "readAssessment" | "acceptFrameBaseline" | "listFrameBaselines" | "compareCurrentFrameBaseline" |
     "submitReviewDecision"
   >>;
-  readonly qualityEvidence?: Partial<Pick<QualityEvidenceRepository, "readRepresentativeFrame">>;
+  readonly qualityEvidence?: Partial<Pick<QualityEvidenceRepository, "readRepresentativeFrame" | "readCurrentAssessment">>;
 }
 
 export interface ProductionWorkflowService {
@@ -234,7 +238,22 @@ export function createProductionWorkflowService(
         readPackageApproval(dependencies.approvals, input.projectId),
         readQualityResources(dependencies.quality, input.projectId, currentOutput)
       ]);
+      const qualityAssessment = currentOutput && dependencies.qualityEvidence?.readCurrentAssessment
+        ? await safely<import("../quality/index.js").QualityAssessment>("Current quality assessment", async () => {
+            const read = await dependencies.qualityEvidence!.readCurrentAssessment!({ projectId: input.projectId, outputHash: currentOutput.outputHash });
+            return read.status === "found" ? available(read.value) : read.status === "missing" ? empty("No current assessment.") : blocked<import("../quality/index.js").QualityAssessment>(read.issues, read.lastKnown);
+          }) : undefined;
+      const currentReport = quality.report.state === "available" ? quality.report.value : undefined;
+      const frameComparison = currentOutput && currentReport
+        ? await safely<import("../quality/index.js").CompareQualityFrameBaselineResult>("Frame baseline comparison", async () => {
+            if (!dependencies.quality?.compareCurrentFrameBaseline) return unavailable("Frame baseline comparison is not configured. Restore the default quality service and refresh Render.");
+            const comparison = await dependencies.quality.compareCurrentFrameBaseline({ projectId: input.projectId,
+              outputHash: currentOutput.outputHash, reportId: currentReport.reportId, reportHash: currentReport.reportHash });
+            return comparison.status === "stale" || comparison.status === "blocked" ? blocked(comparison.issues, comparison) : available(comparison);
+          }) : undefined;
       return {
+        ...(frameComparison === undefined ? {} : { frameComparison }),
+        ...(qualityAssessment === undefined ? {} : { qualityAssessment }),
         projectId: input.projectId,
         packageRequest,
         packageHandoffs,

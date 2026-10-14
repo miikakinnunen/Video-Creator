@@ -7,6 +7,7 @@ import { useEffect, useReducer, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { ReactElement } from "react";
 
+import { QualityReportPanel } from "./quality-report-panel.js";
 import { representativeSampleProjectId } from "../production-workflow/representative-sample-identity.js";
 import { initialShellAppState, shellAppReducer } from "./app-state.js";
 import type { ShellPackageMutationFeedback } from "./app-state.js";
@@ -23,6 +24,7 @@ import {
   WorkspaceShell
 } from "./presentation-components.js";
 import {
+  presentQualityOutput,
   presentPackageLifecycle,
   presentRenderAttempt,
   type PackagePresentationAction,
@@ -85,6 +87,16 @@ export function App({
   const currentState = useRef(state);
   currentState.current = state;
   const stageReadSequence = useRef(0);
+  const navigationTarget = useRef<{ projectId: string; stageId: ShellStageId; targetId: string } | undefined>(undefined);
+  useEffect(() => {
+    const target = navigationTarget.current;
+    if (!target || target.projectId !== state.dashboard?.project.projectId || target.stageId !== state.selectedStage || state.stageData === undefined) return;
+    const element = document.getElementById(target.targetId);
+    if (!element) return;
+    element.focus();
+    element.scrollIntoView?.({ block: "start" });
+    navigationTarget.current = undefined;
+  }, [state.selectedStage, state.stageData, state.dashboard]);
   const assessmentActionSequence = useRef(0);
   const assessmentHistory = useRef(new Map<string, AssessmentObservation>());
   const assessmentResume = useRef<(() => Promise<void>) | undefined>(undefined);
@@ -366,6 +378,10 @@ export function App({
                 stageLoadFailed={state.routeError !== undefined && state.stageData === undefined}
                 actionDisabled={recoveryActive}
                 workflow={workflow}
+                onNavigate={(stageId, targetId) => {
+                  navigationTarget.current = targetId === undefined ? undefined : { projectId: dashboard.project.projectId, stageId, targetId };
+                  dispatch({ type: "select-stage", stageId });
+                }}
                 selectedPackageTaskId={selectedPackageTaskId}
                 packageMutationFeedback={packageMutationFeedback}
                 assessmentTrackingOptions={assessmentTrackingOptions}
@@ -467,6 +483,7 @@ interface InvalidProjectListProps {
 }
 
 interface StageContentProps {
+  readonly onNavigate: (stageId: ShellStageId, targetId?: string) => void;
   readonly apiClient: ShellApiClient;
   readonly projectId: string;
   readonly stageId: ShellStageId;
@@ -511,7 +528,9 @@ function InvalidProjectList({ invalidProjects }: InvalidProjectListProps): React
 }
 
 function ProjectHealth({ dashboard, selectedStage }: ProjectHealthProps): ReactElement {
-  const attentionCount = dashboard.project.stages.filter((stage) => ["failed", "blocked", "unavailable"].includes(stage.status)).length;
+  const attentionCount = dashboard.project.stages.filter((stage) =>
+    dashboard.readiness.find(item => item.stageId === stage.stageId)?.quality?.needsAttention === true ||
+    ["failed", "blocked", "unavailable"].includes(stage.status)).length;
   const staleCount = dashboard.project.stages.filter((stage) => stage.status === "stale").length;
   const selectedReadiness = dashboard.readiness.find((item) => item.stageId === selectedStage);
   return (
@@ -661,6 +680,18 @@ function stagePrimaryAction(props: StageContentProps): ReactElement | undefined 
       : <a className="vc-primary-action" href={`#${target}`}>{action === undefined ? "Generate narration" : formatNarrationNextAction(action)}</a>;
   }
   if (props.stageId === "render") {
+    const quality = readProductionWorkflowStageData(props.stageData);
+    if (quality !== undefined) {
+      const next = presentQualityOutput(quality);
+      if (next.action === "download" && quality.technicalRender.state === "available") {
+        const output = quality.technicalRender.value.outputs[0];
+        if (output?.attemptId && output.outputHash && typeof props.apiClient.buildOutputDownloadUrl === "function") {
+          return <a className="vc-primary-action" download href={props.apiClient.buildOutputDownloadUrl({ projectId: props.projectId, attemptId: output.attemptId, outputHash: output.outputHash, artifactKind: "video" })}>{next.label}</a>;
+        }
+        return undefined;
+      }
+      if (next.technicalRenderAvailable) return <a className="vc-primary-action" href={next.action === "correct" ? "#quality-correction" : next.action === "review" ? "#quality-review" : "#quality-assessment"}>{next.label}</a>;
+    }
     const render = readRenderStageData(props.stageData);
     return render.preflight.status === "ready" && !render.attemptActive
       ? <a className="vc-primary-action" href="#start-render">Start render</a>
@@ -1784,7 +1815,8 @@ function RenderTab({
   assessmentResume,
   onAssessmentStart,
   onAssessmentRelease,
-  onAssessmentRefresh
+  onAssessmentRefresh,
+  onNavigate
 }: StageContentProps): ReactElement {
   const data = readRenderStageData(stageData);
   const blockingIssues = data.preflight.status === "unavailable" ? [] : data.preflight.blockingIssues;
@@ -1838,6 +1870,8 @@ function RenderTab({
         onActionStart={onActionStart}
         onActionComplete={onActionComplete}
         onActionError={onActionError}
+        selectedTaskId={selectedPackageTaskId}
+        onNavigate={onNavigate}
         assessmentTrackingOptions={assessmentTrackingOptions}
         assessmentHistory={assessmentHistory}
         assessmentResume={assessmentResume}
@@ -2314,6 +2348,8 @@ function formatPackageTaskSummary(taskId: string, taskStatus?: string): string {
 }
 
 interface ProductionQualityWorkflowProps {
+  readonly selectedTaskId?: string;
+  readonly onNavigate: (stageId: ShellStageId, targetId?: string) => void;
   readonly apiClient: ShellApiClient;
   readonly projectId: string;
   readonly stageData: unknown;
@@ -2353,9 +2389,13 @@ function ProductionQualityWorkflow({
   assessmentResume,
   onAssessmentStart,
   onAssessmentRelease,
-  onAssessmentRefresh
+  onAssessmentRefresh,
+  selectedTaskId,
+  onNavigate
 }: ProductionQualityWorkflowProps): ReactElement {
   const workflow = readProductionWorkflowStageData(stageData);
+  const frameVideo = useRef<HTMLVideoElement | null>(null);
+  const pendingFrameSeek = useRef<number | undefined>(undefined);
   const output = readCurrentTechnicalOutput(workflow);
   const report = readQualityReport(workflow);
   const frames = readQualityFrames(workflow, report);
@@ -2391,6 +2431,14 @@ function ProductionQualityWorkflow({
   const [decisionResult, setDecisionResult] = useState<Record<string, unknown> | undefined>();
   const [mutationPending, setMutationPending] = useState(false);
   const qualityIdentity = qualityWorkflowIdentity(projectId, readString(output, "outputHash"));
+  const reviewIdentity = JSON.stringify([qualityIdentity, readString(report, "reportId"), readString(report, "reportHash")]);
+  useEffect(() => {
+    setBaselineId(readString(classification, "baselineId"));
+    setChecklist({ narrationIntelligible: false, captionsReadable: false, visualIntentionSatisfied: false, representativeFramesReviewed: false, attributionReviewed: false });
+    setWarningDispositions({});
+    setDecisionResult(undefined);
+    pendingFrameSeek.current = undefined;
+  }, [reviewIdentity, readString(classification, "baselineId")]);
   const qualityIdentityRef = useRef(qualityIdentity);
   qualityIdentityRef.current = qualityIdentity;
   const assessmentSession = useRef<{ controller: AbortController; release: () => void; identity: string } | undefined>(undefined);
@@ -2405,7 +2453,17 @@ function ProductionQualityWorkflow({
       assessmentHistory.set(qualityIdentity, { ...prior, phase: "suspended" });
     }
   }, [qualityIdentity, assessmentHistory]);
-  const observation = assessmentUi.identity === qualityIdentity ? assessmentUi.observation ?? assessmentHistory.get(qualityIdentity) : assessmentHistory.get(qualityIdentity);
+  const aggregateAssessment = workflow?.qualityAssessment?.state === "available" ? workflow.qualityAssessment.value : undefined;
+  const aggregateObservation: AssessmentObservation | undefined = aggregateAssessment && aggregateAssessment.input.output.outputHash === readString(output, "outputHash") &&
+    ["queued", "running"].includes(aggregateAssessment.status)
+    ? { assessmentId: aggregateAssessment.assessmentId, status: aggregateAssessment.status as "queued" | "running", phase: "suspended", issues: aggregateAssessment.issues } : undefined;
+  const localObservation = assessmentUi.identity === qualityIdentity ? assessmentUi.observation ?? assessmentHistory.get(qualityIdentity) : assessmentHistory.get(qualityIdentity);
+  // A completed observer belongs to one assessment, not every future assessment
+  // of the same output. Preserve an active local observer during its own reads.
+  const observation = aggregateObservation && localObservation &&
+    ["applied", "terminal"].includes(localObservation.phase) &&
+    aggregateObservation.assessmentId !== localObservation.assessmentId
+    ? aggregateObservation : localObservation ?? aggregateObservation;
   const assessmentPending = assessmentUi.identity === qualityIdentity && assessmentUi.pending;
   const assessmentIssues = assessmentUi.identity === qualityIdentity ? assessmentUi.issues : observation?.issues ?? [];
   const historicalEvidence = assessmentPending || (observation !== undefined && observation.phase !== "applied");
@@ -2495,6 +2553,11 @@ function ProductionQualityWorkflow({
   const reportId = readString(report, "reportId");
   const reportHash = readString(report, "reportHash");
   const classificationLabel = formatQualityClassification(workflow, classification, decisionResult);
+  const frameComparison = workflow.frameComparison?.state === "available" ? workflow.frameComparison.value : undefined;
+  const comparisonRows = frameComparison && "comparisons" in frameComparison && frameComparison.reportId === reportId && !historicalEvidence ? frameComparison.comparisons : [];
+  const exactFrameOutput = readString(output, "attemptId") !== undefined && readString(output, "outputHash") === readString(readRecord(readRecord(report, "inputs"), "output"), "outputHash") && typeof apiClient.buildOutputMediaUrl === "function"
+    ? { projectId, attemptId: readString(output, "attemptId")!, outputHash: readString(output, "outputHash")! } : undefined;
+  const frameMediaUrl = exactFrameOutput === undefined ? undefined : apiClient.buildOutputMediaUrl(exactFrameOutput);
   const warningFindings = readReportArray(report, "findings").filter((finding) => readString(finding, "severity") === "warning");
   const displayedDecisions = deduplicateQualityDecisions([
     ...decisions,
@@ -2518,7 +2581,7 @@ function ProductionQualityWorkflow({
 
   return (
     <section aria-label="Production quality workflow">
-      <h2>Quality and publish review</h2>
+      <h2 id="quality-review" tabIndex={-1}>Quality and publish review</h2>
       <p>{historicalEvidence && report !== undefined ? "Prior evidence — " : ""}{classificationLabel}</p>
       {qualityResourceMessages(workflow).map((message) => <p key={message}>{message}</p>)}
       {assessmentPending || observation !== undefined ? <p role="status">{observation === undefined ? "Quality assessment queued"
@@ -2532,6 +2595,7 @@ function ProductionQualityWorkflow({
         type="button"
         disabled={disabled || assessmentPending || resumable || outputHash === undefined}
         onClick={() => void startAssessment()}
+        id="quality-assessment"
       >
         Assess technical render
       </button>
@@ -2539,40 +2603,59 @@ function ProductionQualityWorkflow({
       {report === undefined ? null : (
         <section aria-label={historicalEvidence ? "Prior quality report" : "Current quality report"}>
           <h3>{historicalEvidence ? "Prior quality report" : "Current quality report"}</h3>
-          {readReportArray(report, "measurements").map((measurement) => {
-            const checkId = readString(measurement, "checkId") ?? "unknown-check";
-            const tool = readRecord(measurement, "tool");
-            return (
-              <article key={checkId} aria-label={`${checkId} measurement`}>
-                <p>{checkId}</p>
-                {tool === undefined ? null : <p>{`${readString(tool, "name") ?? "unknown-tool"} ${readString(tool, "version") ?? "unknown-version"}`}</p>}
-              </article>
-            );
-          })}
-          {readReportArray(report, "findings").map((finding) => {
-            const findingId = readString(finding, "findingId") ?? "unknown-finding";
-            return <p key={findingId}>{readString(finding, "message") ?? findingId}</p>;
-          })}
-          {readReportArray(report, "attribution").map((attribution) => {
-            const attributionId = readString(attribution, "attributionId") ?? "unknown-attribution";
-            return <p key={attributionId}>{readString(attribution, "sourceLabel") ?? attributionId}</p>;
-          })}
-          <InspectorRegion summary="Raw quality diagnostics">
-            {readReportArray(report, "measurements").map((measurement) => (
-              <pre key={`raw-${readString(measurement, "checkId")}`}>{JSON.stringify(measurement.value)}</pre>
-            ))}
-          </InspectorRegion>
+          <QualityReportPanel
+            key={JSON.stringify([projectId, selectedTaskId ?? readDisplayedPackageTaskId(stageData), outputHash, reportId, reportHash])}
+            apiClient={apiClient}
+            report={report as unknown as import("../quality/index.js").PublishCandidateQualityReport}
+            eligible={currentReviewEvidenceAvailable}
+            scope={(() => {
+              const taskId = selectedTaskId ?? readDisplayedPackageTaskId(stageData);
+              const typed = report as unknown as import("../quality/index.js").PublishCandidateQualityReport;
+              if (!taskId || !typed.inputs?.output || !typed.policy) return undefined;
+              return { projectId, taskId, packageId: typed.inputs.packageId, packageVersion: typed.inputs.packageVersion,
+                packageHash: typed.inputs.packageHash, artifactId: typed.inputs.output.artifactId, attemptId: typed.inputs.output.attemptId,
+                outputHash: typed.inputs.output.outputHash, reportId: typed.reportId, reportHash: typed.reportHash,
+                assessmentId: typed.assessmentId, policyId: typed.policy.policyId };
+            })()}
+            onNavigate={onNavigate}
+          />
         </section>
       )}
       {frames.length === 0 ? null : (
         <section aria-label="Representative frames">
           <h3>Representative frames</h3>
+          <p>Baseline acceptance records reviewed frames for this exact report. Publish acceptance is a separate human decision. Successor frames require explicit review; they are never automatically accepted.</p>
+          {frameMediaUrl === undefined ? <p>Exact-output playback is unavailable. Restore the output delivery identity to seek these frames.</p> : <video
+            key={JSON.stringify(exactFrameOutput)} ref={frameVideo} aria-label="Exact output for frame review" src={frameMediaUrl}
+            controls playsInline preload="metadata" onLoadedMetadata={() => {
+              if (pendingFrameSeek.current !== undefined && frameVideo.current) { frameVideo.current.currentTime = pendingFrameSeek.current; pendingFrameSeek.current = undefined; }
+            }} />}
+          {workflow.frameComparison?.state === "unavailable" ? <p>{workflow.frameComparison.message}</p> : null}
+          {workflow.frameComparison?.state === "blocked" ? workflow.frameComparison.issues.map(issue => <p key={issue.code}>{issue.message}</p>) : null}
+          {frameComparison === undefined || historicalEvidence ? <p>Baseline comparison unavailable for the displayed current evidence.</p> : <p>Baseline comparison: {frameComparison.status}{"baselineId" in frameComparison && frameComparison.baselineId ? ` · ${frameComparison.baselineId}` : ""}</p>}
+          {comparisonRows.length === 0 ? null : <section aria-label="Frame baseline comparison">
+            {comparisonRows.map(entry => <article key={entry.frameId}>
+              <p>{entry.frameId} · {entry.status} · {entry.sceneId} · {entry.role}</p>
+              {entry.acceptedHash ? <p>Accepted hash: {entry.acceptedHash}</p> : null}
+              {entry.currentHash ? <p>Current hash: {entry.currentHash}</p> : null}
+              {entry.reviewRequired ? <p>Explicit frame review required.</p> : null}
+            </article>)}
+          </section>}
           {frames.map((frame) => {
             const frameId = readString(frame, "frameId") ?? "unknown-frame";
             return (
               <article key={frameId}>
                 <img src={frameSources[frameId] ?? transparentPngDataUrl} alt={`${frameId} representative frame`} />
                 <p>{readString(frame, "role") ?? frameId}</p>
+                <p>Scene {readString(frame, "sceneId") ?? "unavailable"} · {readString(frame, "role") ?? "unavailable"} · {formatFrameTimestamp(frame.timestampMs)} · {String(frame.width ?? "?")} × {String(frame.height ?? "?")}</p>
+                {frameMediaUrl === undefined || typeof frame.timestampMs !== "number" ? null : <>
+                  <button type="button" onClick={() => {
+                    const seconds = Number(frame.timestampMs) / 1000;
+                    pendingFrameSeek.current = seconds;
+                    if (frameVideo.current) { frameVideo.current.currentTime = seconds; frameVideo.current.focus(); }
+                  }}>Seek {frameId} to {formatFrameTimestamp(frame.timestampMs)}</button>
+                  <a href={`${frameMediaUrl}#t=${frame.timestampMs / 1000}`} target="_blank" rel="noreferrer">Open {frameId} at {formatFrameTimestamp(frame.timestampMs)}</a>
+                </>}
               </article>
             );
           })}
@@ -2861,6 +2944,14 @@ function readQualityReport(workflow: ShellProductionWorkflowDto | undefined): Re
   return undefined;
 }
 
+function formatFrameTimestamp(value: unknown): string {
+  if (typeof value !== "number" || value < 0 || !Number.isFinite(value)) return "Time unavailable";
+  const minutes = Math.floor(value / 60000);
+  const seconds = Math.floor(value % 60000 / 1000);
+  const milliseconds = Math.floor(value % 1000);
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}.${String(milliseconds).padStart(3, "0")}`;
+}
+
 function readQualityFrames(workflow: ShellProductionWorkflowDto | undefined, report: Record<string, unknown> | undefined): readonly Record<string, unknown>[] {
   if (workflow?.frames.state === "available" && Array.isArray(workflow.frames.value)) return workflow.frames.value.filter(isRecord);
   if (workflow?.frames.state === "blocked" && Array.isArray(workflow.frames.value)) return workflow.frames.value.filter(isRecord);
@@ -3090,9 +3181,14 @@ function isRenderLogView(value: unknown): value is { readonly timestamp: string;
 function OutputsTab({
   apiClient,
   projectId,
-  stageData
+  stageData,
+  onNavigate
 }: StageContentProps): ReactElement {
   const discovery = readOutputsStageData(stageData);
+  const workflow = readProductionWorkflowStageData(stageData);
+  const quality = workflow === undefined ? undefined : presentQualityOutput(workflow);
+  const target = quality?.action === "correct" ? "quality-correction" : quality?.action === "review" ? "quality-review" : "quality-assessment";
+  const navigationLabel = quality?.action === "correct" ? "Open Render correction guidance" : quality?.action === "review" ? "Open Render human review" : "Open Render quality assessment";
   const [selectedArtifactId, setSelectedArtifactId] = useState<string | undefined>();
   const [copyFeedback, setCopyFeedback] = useState<{ readonly artifactId: string; readonly message: string } | undefined>();
   const selectedOutput = discovery.outputs.find((output) => output.artifactId === selectedArtifactId) ?? discovery.outputs[0];
@@ -3111,6 +3207,10 @@ function OutputsTab({
   return (
     <section aria-label="Render outputs" className="outputs-workflow">
       <p>{discovery.status}</p>
+      {quality === undefined || !quality.technicalRenderAvailable || quality.state === "accepted" ? null : <section aria-label="Outstanding publication gate">
+        <h2>Quality review required</h2><p>{quality.summary}</p>
+        <button type="button" onClick={() => onNavigate("render", target)}>{navigationLabel}</button>
+      </section>}
       {selectedOutput === undefined ? null : (
         <section id="selected-deliverable" aria-label="Selected deliverable" className="selected-deliverable">
           <h2>Selected deliverable</h2>
@@ -3509,6 +3609,12 @@ function writePackageTaskIdToUrl(taskId: string | undefined, mode: "push" | "rep
   else url.searchParams.set("packageTaskId", taskId);
   if (mode === "push") window.history.pushState(null, "", url);
   else window.history.replaceState(null, "", url);
+}
+
+function readDisplayedPackageTaskId(stageData: unknown): string | undefined {
+  const resource = readProductionWorkflowStageData(stageData)?.packageHandoffs;
+  const collection = resource?.state === "available" || resource?.state === "blocked" ? resource.value : undefined;
+  return collection?.selection.state === "explicit" || collection?.selection.state === "recommended" ? collection.selection.taskId : undefined;
 }
 
 function readRecommendedPackageTaskId(stageData: unknown): string | undefined {

@@ -759,3 +759,14 @@ pre {
     padding: 0 var(--vc-space-content-wide) var(--vc-space-section);
   }
 }
+
+.vc-quality-table { overflow-x: auto; }
+.vc-quality-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.vc-quality-table th, .vc-quality-table td { padding: .65rem; border-bottom: 1px solid var(--vc-border, #ccc); vertical-align: top; }
+.vc-quality-finding { margin-block: .75rem; }
+.vc-quality-finding summary { cursor: pointer; overflow-wrap: anywhere; }
+[aria-label="Quality report evidence"] pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 28rem; overflow: auto; }
+[aria-label="Finding recovery"] textarea { width: 100%; box-sizing: border-box; }
+
+[aria-label="Representative frames"] video, [aria-label="Representative frames"] img { width: 100%; max-width: 48rem; height: auto; display: block; }
+[aria-label="Representative frames"] article { margin-block: 1rem; overflow-wrap: anywhere; }

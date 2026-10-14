@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { reportFixture } from "../25_surface-actionable-quality-review/fixtures.js";
 
 const projectId = "project-browser-proof";
 const outputHash = `sha256:${"a".repeat(64)}`;
@@ -248,16 +249,15 @@ function productionWorkflow(selectedTaskId: string, published: boolean) {
 }
 
 function qualityReport() {
+  const base = reportFixture({ findings: [], attribution: [] });
   return {
+    ...base,
     reportId: "report-browser",
     reportHash,
     assessmentId: "assessment-browser",
     candidateClassification: "review-candidate",
-    inputs: { output: { outputHash } },
-    measurements: [{ checkId: "stream-properties", status: "passed", tool: { name: "ffprobe", version: "7.1" }, value: { durationSeconds: 24.8 } }],
-    findings: [],
-    attribution: [],
-    representativeFrames: [{ frameId: "frame-browser", contentHash: `sha256:${"d".repeat(64)}`, role: "browser-proof" }]
+    inputs: { ...base.inputs, output: { ...base.inputs.output, projectId, artifactId: output().artifactId, attemptId: output().attemptId, outputHash } },
+    representativeFrames: [{ ...base.representativeFrames[0], frameId: "frame-browser", contentHash: `sha256:${"d".repeat(64)}`, role: "browser-proof" }]
   };
 }
 

@@ -48,6 +48,50 @@ allows read-only resumption. Failed/interrupted jobs show their actual recovery
 message. Prior, missing, stale, or mismatched reports cannot receive a new
 publish-review decision.
 
+If another assessment starts for the same output after the previous one was
+applied, refresh Render and resume the new assessment. The completed observer
+does not override the new backend job.
+
+## Findings and correction guidance
+
+Render shows a concise outcome, report/assessment identity and creation time,
+followed by checks with measured values, units and recorded policy thresholds.
+Failed checks are counted once per check, independently of repeated cue
+findings. Passed, warning and unavailable checks remain distinct.
+
+Expand each finding group to inspect every finding ID, cue/scene ID, message,
+severity and recovery value. Aggregate findings stay separate from individual
+cue findings. **Recorded tools and measurements** and **Raw quality diagnostics**
+retain the full evidence, including unknown check values.
+
+Select the render-package handoff that imported the assessed package, then use
+**Prepare correction guidance**. This read-only operation binds the selected
+task, package version/hash, exact output/attempt, report/hash, assessment and
+policy. It never changes a package or silently selects a different task. If the
+scope is stale or mismatched, refresh the evidence or select the matching task;
+the technical output and readable report remain available.
+
+Review and copy the **Scoped correction brief** for external authoring. If the
+clipboard is unavailable, select and copy the displayed text manually. The
+subsequent steps remain explicit: **Import corrected package → Approve current
+package → Render approved package → Reassess exact output**. Navigating away,
+changing the task, or replacing the report clears the old brief and discards
+late guidance responses.
+
+Caption-timing findings offer **Open Narration & Subtitles**. Regenerate the
+upstream captions/exports and timeline, then prepare a new package request with
+refreshed identities. Package layout/motion findings use scoped successor
+authoring while preserving supplied approved input bytes. Loudness/true-peak
+findings may need application audio mastering; package editing alone does not
+promise a repair. Unknown recovery codes receive manual guidance.
+
+Technical render success remains visible while quality work needs attention.
+The next action distinguishes assess, track/resume, correct findings, restore
+stale/unavailable evidence, complete human review and download accepted output.
+Project health counts unresolved quality work once. **Review & Publish** keeps
+deliverables available and links to the owning Render assessment, correction
+or human-review section; assessment and review controls stay in Render.
+
 ## Clean-machine prerequisites
 
 - Node.js 22 or newer, npm, and repository dependencies installed with
@@ -152,6 +196,17 @@ npm run test:sample:production
 ```
 
 ## Baseline updates
+
+Each representative frame shows its scene, semantic role, timestamp and
+dimensions. **Seek** positions the displayed exact-output video at that moment;
+**Open** uses the same identity-bound media route in a new tab.
+
+The available comparison lists changed, missing, added and matched frames with
+their current/accepted hashes. With no baseline, frames require explicit review;
+unavailable comparison is shown as unavailable, never assumed matched.
+Baseline acceptance records frame review for this exact report and is separate
+from publish acceptance. A successor report resets the current review checklist
+and requires explicit review rather than inheriting acceptance.
 
 Accept a baseline only after viewing every current representative frame at its
 declared scene/review point. Record reviewer, timestamp, and useful notes. A

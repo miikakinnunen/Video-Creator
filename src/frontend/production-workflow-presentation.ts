@@ -3,6 +3,7 @@
  * lifecycle state. This module owns labels and action eligibility only; it
  * does not perform mutations, infer domain validity, or persist workflow data.
  */
+export { presentQualityOutput } from "../production-workflow/quality-output-presentation.js";
 export { presentQualityReport } from "../production-workflow/quality-report-presentation.js";
 
 export type PackagePresentationActionId =

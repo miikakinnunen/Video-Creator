@@ -1,3 +1,4 @@
+import { reportFixture } from "../25_surface-actionable-quality-review/fixtures.js";
 import { describe, expect, it } from "vitest";
 import { projectShellWorkflow, type ShellWorkflowProjectionInput } from "../../src/backend/index.js";
 import { shellStageIds, type ReviewableArtifactStageId, type ShellNarrationStageDto } from "../../src/shared/index.js";
@@ -174,18 +175,20 @@ describe("canonical workflow projection", () => {
     expect(stage(result, "render").status).toBe("unavailable");
   });
 
-  it("resumes technical outputs at Review & Publish and completes only a current publish candidate", () => {
+  it("resumes unassessed outputs at Render and completes only a current exact publish candidate", () => {
     const workflow = production();
     const output = { artifactId: "video", artifactRef: "outputs/video.mp4", outputHash: "sha256:video", renderedAt: "2026-10-10T12:00:00Z",
       sourceStoryboardVersion: 1, sourceStoryboardHash: "sha256:storyboard", subtitleArtifactRefs: [] };
     const evidence = { ...input(["research_brief", "script", "storyboard"]), narration: available(narration(true)),
       production: { state: "available" as const, value: { ...workflow, technicalRender: available({ status: "available" as const, outputs: [output] }) } } };
     const result = projectShellWorkflow(evidence);
-    expect(result.lastValidStage).toBe("outputs");
-    expect(stage(result, "render").status).toBe("completed");
+    expect(result.lastValidStage).toBe("render");
+    expect(stage(result, "render").status).toBe("ready");
     expect(stage(result, "outputs").status).toBe("ready");
+    const report = reportFixture();
     const published = projectShellWorkflow({ ...evidence, production: available({ ...evidence.production.value,
-      review: available({ decisions: [], classification: { status: "current", candidateClassification: "publish-candidate", outputHash: "sha256:video" } }) }) });
+      qualityReport: available({ ...report, inputs: { ...report.inputs, output: { ...report.inputs.output, outputHash: "sha256:video" } } }),
+      review: available({ decisions: [], classification: { status: "current", candidateClassification: "publish-candidate", outputHash: "sha256:video", reportId: report.reportId, reportHash: report.reportHash } }) }) });
     expect(stage(published, "outputs").status).toBe("completed");
   });
 
@@ -272,8 +275,8 @@ describe("canonical workflow projection", () => {
             issues: [{ code: "stale-input", field: "outputHash", message: "Output assessment is stale." }] }
         }
       } }) });
-    expect(result.lastValidStage).toBe("outputs");
-    expect(stage(result, "render").status).toBe("completed");
-    expect(stage(result, "outputs")).toMatchObject({ status: "stale", actionable: false });
+    expect(result.lastValidStage).toBe("render");
+    expect(stage(result, "render")).toMatchObject({ status: "stale", quality: { technicalRenderAvailable: true } });
+    expect(stage(result, "outputs")).toMatchObject({ status: "ready", actionable: false });
   });
 });

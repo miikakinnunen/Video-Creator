@@ -37,7 +37,7 @@ local integration closure ledgers to relevant records here.
 | PIL-27 | Closed | Explicit package creation must prepare complete current authoring inputs | `repair-render-package-input-preparation` | archive |
 | PIL-28 | Closed | External producer needs a runnable authorized composition-recording boundary | `repair-render-package-input-preparation` | archive |
 | PIL-29 | Closed | Producer guidance and local setup must match prepared graphics authoring | `repair-render-package-input-preparation` | archive |
-| PIL-30 | In progress | Quality findings must reach scoped recovery and quality-aware operator guidance | `surface-actionable-quality-review` | active |
+| PIL-30 | Closed | Quality findings must reach scoped recovery and quality-aware operator guidance | `surface-actionable-quality-review` | archive |
 | PIL-31 | Open | Production captions must share publication readability and one global quality clock | `align-caption-quality-contracts` | active |
 
 
@@ -52,23 +52,6 @@ Required closure:
 Verification:
 - `npm test -- tests/12_surface-artifact-review-shell/active-artifact-route.test.ts` verifies the current manual workflow returns `handoffs: []` without a transport failure or false pending state.
 - `surface-production-workflow-and-quality` Task 6.5 smoke evidence: the package-specific UI says authoring is external, explicitly states the application does not run or supervise Codex, and asserts no in-app running claim. Production render delegation does not add research/script/storyboard handoff behavior, so PIL-6 remains Deferred to its named owner.
-
-## PIL-30: Quality findings must reach scoped recovery and quality-aware operator guidance
-
-Status: In progress
-Introduced by: `surface-actionable-quality-review` proposal audits against the 2026-10-13 quality issue handoff
-Needed by: `surface-actionable-quality-review`
-Boundary evidence:
-- Phase 1 gate (2026-10-14): outside-sandbox `npm test -- --maxWorkers=2` passed 276 files / 1,137 tests, 3 opt-in files / 4 skipped tests; `npm run build` and diff check passed. Public/startup/dependency/configuration and ledger/link audits passed. No new external requirement or design divergence. Verified report/guidance/facade/route/client boundaries carry to exact Phase 2 tasks 2.1–3.3 for UI/projection/frame and operator runtime/browser closure. See `openspec/changes/surface-actionable-quality-review/phase-1-verification.md` and inline Phase 1 handoff; PIL-30 remains In progress.
-- Task 1.4: focused facade/route/client/startup/tracking gate passed 11 files / 94 tests; `npm run build` passed. Registered guidance route plus validated client preserve exact scope, immutable bytes, stale/upstream/task guards, partial readability and actionable unavailable/manual recovery. Default startup injects full required services; tasks 2.1–3.3 own operator UI/projection and final runtime/browser closure. No new dependency/configuration requirement.
-- Task 1.3: persisted facade scope/task/read-only proof passed within 3 files / 31 tests (`npm test -- tests/25_surface-actionable-quality-review`); build passed. Task 1.4 owns route/client wiring; tasks 2.2–3.3 retain UI/runtime closure. No new external dependency/configuration.
-- Tasks 1.1–1.2: `npm test -- tests/25_surface-actionable-quality-review` passed 2 files / 18 tests; `npm run build` passed. Exact grouped report presentation is verified; task 1.4 owns route/client wiring and Phase 2 tasks 2.1–3.3 own UI/projection/runtime closure.
-Required closure:
-- Wire exact-evidence correction-guidance reads through production facade, backend route, DTO/client validation and Render controls with stale and mismatched-task guards.
-- Use current quality/report/review evidence in canonical projection, next action and project health; retain Review & Publish navigation to Render and exact-output frame seeking.
-- Preserve individual grouped finding evidence, frame context/baseline comparisons and actionable partial/unavailable recovery.
-Verification:
-- Planned proof, not yet run: production workflow route/client/frontend fixtures for repeated failures, stale guidance and decision/navigation state; projection/presentation tests and desktop/narrow browser smoke.
 
 ## PIL-31: Production captions must share publication readability and one global quality clock
 

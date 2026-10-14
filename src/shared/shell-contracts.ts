@@ -420,6 +420,8 @@ export interface ShellHandoffSummaryDto {
 
 /** Stage readiness summary for tabs and dashboard refreshes. */
 export interface ShellStageReadinessDto {
+  /** Exact-output quality work, separate from technical encoder completion. */
+  readonly quality?: import("../production-workflow/quality-output-presentation.js").QualityOutputPresentation;
   /** Dashboard stage represented by this readiness response. */
   readonly stageId: ShellStageId;
   /** Domain-derived stage status, or unavailable when service evidence could not be read. */
