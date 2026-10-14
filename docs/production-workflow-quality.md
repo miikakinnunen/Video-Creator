@@ -21,15 +21,32 @@ repo-versioned `video-render-package` skill author the package outside the app.
 6. When the technical MP4 succeeds, select **Assess technical render**. Inspect
    all measurements and findings, detected tool versions, attribution evidence,
    and the representative frame thumbnails.
-7. After visually reviewing those frames, accept the exact current set as the
-   baseline. Complete every human checklist item, disposition every warning,
-   and then accept, reject, or request changes. Only an acceptance tied to the
-   exact current report, output, frame set, and baseline can become a publish
-   candidate.
+7. Reject or request changes on any current exact report, including a failed
+   report, with a non-blank explanation. These decisions preserve the output
+   and its quality classification and do not require acceptance evidence.
+8. To accept a passing report, visually review its frames and accept the exact
+   current set as the baseline. Complete every human checklist item, disposition
+   every warning, and then accept. Only an acceptance tied to the exact current
+   report, output, frame set, and baseline can become a publish candidate.
 
 A failed import, render, or assessment does not replace the last successful
 output. Resolve the typed recovery message and retry the exact current package,
 or author and approve a successor when the creative inputs need to change.
+
+Assessment tracks the real queued/running job for up to 120 seconds, polling
+from 500 ms with backoff capped at 2 seconds. Only genuine success starts a
+separate 30-second wait for that assessment's exact published report. The new
+report replaces prior evidence automatically; success alone does not mean the
+video passed quality checks.
+
+If tracking runs out of time or a read fails, Render releases its loading state,
+keeps the last-known assessment identity and status, and marks the old report as
+prior evidence. Use **Resume assessment tracking** or **Refresh Render** to
+observe the same job again without starting another assessment. Navigating away
+detaches observation without cancelling the backend job; returning to Render
+allows read-only resumption. Failed/interrupted jobs show their actual recovery
+message. Prior, missing, stale, or mismatched reports cannot receive a new
+publish-review decision.
 
 ## Clean-machine prerequisites
 

@@ -52,6 +52,7 @@ The frontend SHALL track execution and successful report publication as distinct
 #### Scenario: Failed current report permits negative review
 - **WHEN** the current exact technical-render report has blocking findings and the reviewer supplies a non-blank rejection or change-request reason
 - **THEN** the corresponding negative control is eligible and submits exact evidence while acceptance remains unavailable
+- **AND** the recorded negative-decision response retains the failed report's `technical-render` classification rather than promoting it to `review-candidate`
 
 #### Scenario: Negative review still guards missing and stale evidence
 - **WHEN** a report is missing or stale, or a negative decision reason is blank

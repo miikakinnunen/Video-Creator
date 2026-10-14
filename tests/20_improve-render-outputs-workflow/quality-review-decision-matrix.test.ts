@@ -19,6 +19,32 @@ import {
 } from "../18_surface-production-workflow-and-quality/fixtures/quality-fixtures.js";
 
 describe("publish review decision eligibility", () => {
+  it.each(["rejected", "request-changes"] as const)("records %s on current failed evidence but blocks acceptance", async (decision) => {
+    const fixture = await reviewFixture(`failed-${decision}`, { candidateClassification: "technical-render" });
+    try {
+      const identity = exactIdentity(fixture.report);
+      const negative = await fixture.service.submitReviewDecision({ ...identity, decision, reviewer: "human-reviewer", reason: "  Fix unreadable captions.  " });
+      expect(negative).toMatchObject({ status: "recorded", candidateClassification: "technical-render",
+        decision: { decision, reportId: identity.reportId, reportHash: identity.reportHash, outputHash: identity.outputHash, notes: "Fix unreadable captions." } });
+      const baselineId = await acceptCurrentBaseline(fixture);
+      expect(await fixture.service.submitReviewDecision({ ...identity, decision: "accepted", reviewer: "human-reviewer",
+        baselineId, checklist: acceptedChecklist(), warningDispositions: acceptedWarnings() })).toMatchObject({
+        status: "blocked", issues: expect.arrayContaining([expect.objectContaining({ prerequisite: "passing-report" })])
+      });
+      expect(await fixture.repository.listReviewDecisions(identity)).toHaveLength(1);
+    } finally { await fixture.cleanup(); }
+  });
+
+  it.each(["rejected", "request-changes"] as const)("blocks %s when its current report is missing", async (decision) => {
+    const fixture = await reviewFixture(`missing-${decision}`);
+    try {
+      const identity = { ...exactIdentity(fixture.report), outputHash: `sha256:${"d".repeat(64)}` };
+      expect(await fixture.service.submitReviewDecision({ ...identity, decision, reviewer: "human-reviewer", reason: "Fix captions." })).toMatchObject({
+        status: "blocked", issues: expect.arrayContaining([expect.objectContaining({ prerequisite: "current-report" })])
+      });
+      expect(await fixture.repository.listReviewDecisions(identity)).toEqual([]);
+    } finally { await fixture.cleanup(); }
+  });
   it.each([
     {
       decision: "accepted" as const,
@@ -67,8 +93,10 @@ describe("publish review decision eligibility", () => {
     }
   });
 
-  it.each(["rejected", "request-changes"] as const)("rejects %s without a non-blank reason and records no decision", async (decision) => {
-    const fixture = await reviewFixture(`missing-reason-${decision}`);
+  it.each((["review-candidate", "technical-render"] as const).flatMap(candidateClassification =>
+    (["rejected", "request-changes"] as const).map(decision => ({ decision, candidateClassification }))
+  ))("rejects $decision without a non-blank reason on $candidateClassification evidence", async ({ decision, candidateClassification }) => {
+    const fixture = await reviewFixture(`missing-reason-${decision}`, { candidateClassification });
     try {
       const result = await fixture.service.submitReviewDecision({
         ...exactIdentity(fixture.report),
@@ -92,8 +120,10 @@ describe("publish review decision eligibility", () => {
     }
   });
 
-  it.each(["accepted", "rejected", "request-changes"] as const)("rejects stale exact report identity for %s", async (decision) => {
-    const fixture = await reviewFixture(`stale-${decision}`);
+  it.each((["review-candidate", "technical-render"] as const).flatMap(candidateClassification =>
+    (["accepted", "rejected", "request-changes"] as const).map(decision => ({ decision, candidateClassification }))
+  ))("rejects stale exact report identity for $decision on $candidateClassification evidence", async ({ decision, candidateClassification }) => {
+    const fixture = await reviewFixture(`stale-${decision}`, { candidateClassification });
     try {
       const baselineId = decision === "accepted" ? await acceptCurrentBaseline(fixture) : undefined;
       const result = await fixture.service.submitReviewDecision({
@@ -142,10 +172,10 @@ describe("publish review decision eligibility", () => {
   });
 });
 
-async function reviewFixture(id: string) {
+async function reviewFixture(id: string, reportOverrides: Record<string, unknown> = {}) {
   const projectPath = await mkdtemp(join(tmpdir(), "video-creator-decision-matrix-"));
   const repository = createProjectLocalQualityEvidenceRepository({ projectLocator: { resolveProjectPath: async () => projectPath } });
-  const published = await repository.publishReport(createQualityReportFixture({ reportId: `report-${id}` }) as unknown as PublishCandidateQualityReport);
+  const published = await repository.publishReport(createQualityReportFixture({ reportId: `report-${id}`, ...reportOverrides }) as unknown as PublishCandidateQualityReport);
   if (published.status !== "found") throw new Error("Expected the quality report fixture to publish.");
   const service = createPublishCandidateQualityService({
     repository,

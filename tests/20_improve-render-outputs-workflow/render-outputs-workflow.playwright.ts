@@ -253,6 +253,7 @@ function qualityReport() {
     reportHash,
     assessmentId: "assessment-browser",
     candidateClassification: "review-candidate",
+    inputs: { output: { outputHash } },
     measurements: [{ checkId: "stream-properties", status: "passed", tool: { name: "ffprobe", version: "7.1" }, value: { durationSeconds: 24.8 } }],
     findings: [],
     attribution: [],

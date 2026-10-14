@@ -290,7 +290,7 @@ export function createPublishCandidateQualityService(
         ? {
             status: "recorded",
             decision: stored.value,
-            candidateClassification: stored.value.decision === "accepted" ? "publish-candidate" : "review-candidate",
+            candidateClassification: stored.value.decision === "accepted" ? "publish-candidate" : report.candidateClassification,
             recovery: stored.value.decision === "accepted" ? "none" : "regenerate-render-package"
           }
         : { status: "blocked", issues: stored.status === "recovery" ? stored.issues : [unavailableIssue("decision", "The review decision was not persisted.")] };

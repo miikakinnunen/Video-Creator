@@ -275,7 +275,7 @@ export type SubmitQualityReviewDecisionResult =
   | {
       readonly status: "recorded";
       readonly decision: QualityReviewDecision;
-      readonly candidateClassification: "review-candidate" | "publish-candidate";
+      readonly candidateClassification: QualityCandidateClassification;
       readonly recovery: "none" | "regenerate-render-package";
     }
   | { readonly status: "stale" | "blocked"; readonly issues: readonly QualityReviewIssue[] };

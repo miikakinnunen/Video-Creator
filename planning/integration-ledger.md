@@ -29,7 +29,7 @@ local integration closure ledgers to relevant records here.
 | PIL-19 | Closed | Quality analyzers must have actionable local-tool capability checks and setup documentation | Fresh local environments assessing technical renders | archive |
 | PIL-20 | Closed | Representative sample must exercise the public production workflow reproducibly | Issue 14 acceptance through `surface-production-workflow-and-quality` | archive |
 | PIL-21 | Closed | Discovered render outputs must be safely reachable through the local backend and Outputs UI | `improve-render-outputs-workflow` | archive |
-| PIL-22 | In progress | Decision-specific quality review and authoritative assessment refresh must align across service and shell | `repair-quality-assessment-tracking` | active |
+| PIL-22 | Closed | Decision-specific quality review and authoritative assessment refresh must align across service and shell | `repair-quality-assessment-tracking` | archive |
 | PIL-23 | Closed | Open Design must produce and retain the frontend visual source of truth | `redesign-guided-frontend-workflow` | archive |
 | PIL-24 | Closed | Canonical workflow projection must drive every project dashboard and resume route | `repair-workflow-progression-and-source-curation` | archive |
 | PIL-25 | Closed | Pending-source curation must be reachable through the default Sources workflow | `repair-workflow-progression-and-source-curation` | archive |
@@ -52,31 +52,6 @@ Required closure:
 Verification:
 - `npm test -- tests/12_surface-artifact-review-shell/active-artifact-route.test.ts` verifies the current manual workflow returns `handoffs: []` without a transport failure or false pending state.
 - `surface-production-workflow-and-quality` Task 6.5 smoke evidence: the package-specific UI says authoring is external, explicitly states the application does not run or supervise Codex, and asserts no in-app running claim. Production render delegation does not add research/script/storyboard handoff behavior, so PIL-6 remains Deferred to its named owner.
-
-## PIL-22: Decision-specific quality review and authoritative assessment refresh must align across service and shell
-
-Status: In progress
-Introduced by: `improve-render-outputs-workflow` proposal integration audit
-Needed by: `repair-quality-assessment-tracking`
-Required closure:
-- Keep accepted, rejected, and request-changes prerequisite contracts aligned across the quality service, production facade, routes, DTO/client validation, and Render controls while preserving exact-identity concurrency checks.
-- Make assessment completion await authoritative exact-assessment/report reconciliation through immediate and delayed publication without hiding prior readable evidence or leaving stale evidence marked current.
-- Preserve startup reachability, partial availability, immutable decision history, and honest candidate classification through focused and browser-level workflows.
-Verification:
-- Quality decision matrix tests, production workflow route/client tests, immediate/delayed assessment frontend tests, Playwright review-outcome smoke, build/typecheck, and final integration audit.
-- Phase 1 passed the 5-file / 26-test decision/service/contract/route gate and the 232-file / 777-test full gate with build/diff clean.
-- Tasks 3.3–3.4 passed 8 files / 54 tests with build/diff clean, proving exact-assessment bounded reconciliation, prior-evidence preservation, and typed delayed-publication recovery.
-- Task 4.4 passed the 10-file / 63-test service/contract/route/package/quality/identity frontend gate with build/diff clean, proving decision-specific prerequisites and typed submissions.
-- Phase 3 passed 237 files / 833 tests with 2 opt-in real-environment smokes skipped, `npm run build`, and `git diff --check`.
-- Closure evidence: `npm run test:e2e` passed 2 Google Chrome scenarios. The mounted browser switched exact handoffs, applied a delayed authoritative report before pending cleared without manual refresh, preserved terminal render presentation, and submitted rejected, request-changes, and accepted outcomes through the typed client. Combined with the service/route/startup and partial-availability evidence, every required runtime path is implemented, reachable, verified, configuration-safe, and dependency-complete.
-
-Reopened at proposal time: 2026-10-13. Issues 1–3 in `planning/issues/2026-10-13-quality-assessment-issues.md` reproduce false success during running execution, stuck parent loading and blocked negative review on current failed reports. Prior verification above is preserved as historical evidence, not proof of current closure.
-Additional required closure:
-- Separate real execution tracking from terminal-success publication, balance token-owned global busy state on every exit, provide exact-assessment resume, and align failed-report negative decisions with the quality service.
-Additional verification:
-- Phase 1 boundary implementation: `npm test -- tests/24_repair-quality-assessment-tracking tests/18_surface-production-workflow-and-quality/production-workflow-quality.frontend.test.tsx tests/18_surface-production-workflow-and-quality/production-workflow-routes.test.ts` passed 5 files / 37 tests, including 30-second mounted fake-time execution, separate publication budgets, abort/late-response protection, token-owned completion and read-only recovery; `npm run build` passed.
-- Phase 1 full gate: `npm test -- --maxWorkers=2` passed 271 files / 1,068 tests with 3 opt-in files / 4 tests skipped; `npm run build` and `git diff --check` passed. Runtime closure remains unclaimed.
-- Remaining exact owners: `repair-quality-assessment-tracking` tasks 2.1–2.2 for failed-current-report decision parity, task 3.2 for real browser report replacement/recovery/loading/negative-decision proof, and task 3.3 for whole-path integration closure. This boundary evidence does not replace historical browser proof or claim runtime closure.
 
 ## PIL-30: Quality findings must reach scoped recovery and quality-aware operator guidance
 

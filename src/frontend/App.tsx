@@ -2506,6 +2506,11 @@ function ProductionQualityWorkflow({
     exactReviewIdentityAvailable && !historicalEvidence &&
     workflow.qualityReport.state === "available" &&
     readString(classification, "status") === "current" &&
+    readString(readRecord(readRecord(report, "inputs"), "output"), "outputHash") === outputHash &&
+    readString(classification, "outputHash") === outputHash &&
+    readString(classification, "reportId") === reportId &&
+    readString(classification, "reportHash") === reportHash;
+  const passingReviewEvidenceAvailable = currentReviewEvidenceAvailable &&
     ["review-candidate", "publish-candidate"].includes(readString(classification, "candidateClassification") ?? "");
   const acceptancePrerequisites = reviewPrerequisites("accepted");
   const rejectionPrerequisites = reviewPrerequisites("rejected");
@@ -2797,8 +2802,9 @@ function ProductionQualityWorkflow({
 
   function reviewPrerequisites(decision: QualityDecisionKind): readonly string[] {
     const prerequisites: string[] = [];
-    if (!currentReviewEvidenceAvailable) prerequisites.push("Load a current passing quality report.");
+    if (!currentReviewEvidenceAvailable) prerequisites.push("Load a current quality report for this exact output.");
     if (decision === "accepted") {
+      if (!passingReviewEvidenceAvailable) prerequisites.push("Load a current passing quality report.");
       if (baselineId === undefined) prerequisites.push("Accept the current representative frame baseline.");
       if (!Object.values(checklist).every(Boolean)) prerequisites.push("Complete every positive publish checklist item.");
       if (!warningFindings.every((finding) => {

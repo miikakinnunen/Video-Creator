@@ -429,6 +429,8 @@ The local shell SHALL expose render-package handoff discovery and selected-task 
 ### Requirement: Operator can assess and review candidate quality
 The system SHALL show the strongest honest candidate classification for each output and provide assessment, representative-frame review, warning disposition, baseline decision, and decision-specific publish-review controls derived from current backend evidence on the Render tab.
 
+The frontend SHALL track execution and successful report publication as distinct states, SHALL bound tracking by elapsed time with capped backoff, and SHALL release only its owning parent action on every exit. Rejection and change requests SHALL use current exact report/output evidence and a non-blank explanation without imposing acceptance-only prerequisites.
+
 #### Scenario: Technical render is not overstated
 - **WHEN** a successful output has no current passing quality report
 - **THEN** Render and Outputs label it as a technical render, show assessment status or recovery, and do not present publish acceptance as available
@@ -452,6 +454,35 @@ The system SHALL show the strongest honest candidate classification for each out
 #### Scenario: Representative frames load once per assessment
 - **WHEN** frame responses for one assessment resolve at different times while the component rerenders
 - **THEN** each unique frame endpoint is requested at most once until explicit retry, resolved frames are committed in a batch, and requests for a replaced report are cancelled or ignored
+
+#### Scenario: Production-duration running assessment remains truthful
+- **WHEN** a selected exact assessment remains queued or running for 30 seconds within the execution budget
+- **THEN** Render continues tracking its actual state, suppresses duplicate start, and automatically applies only the authoritative report bound to that assessment when it succeeds
+
+#### Scenario: Tracking budget exhausts before execution finishes
+- **WHEN** execution tracking reaches its elapsed budget with the assessment still queued or running
+- **THEN** the UI reports the last-known state without claiming success, marks any previous report as prior evidence, clears its owned parent busy state, and enables resume or refresh without starting another job
+
+#### Scenario: Publication budget starts after genuine success
+- **WHEN** an assessment is succeeded but its exact authoritative report is not yet readable
+- **THEN** a separate bounded publication reconciliation starts, retains truthful publication-pending state, and either applies the matching report or exposes enabled delayed-publication recovery with the assessment identity
+
+#### Scenario: Terminal failure releases owned loading
+- **WHEN** the tracked assessment fails, is interrupted, or its read fails
+- **THEN** the UI shows the actual terminal or read-failure recovery, releases its owned global and local busy state, and preserves prior readable technical output and evidence
+
+#### Scenario: Obsolete action cannot clear or overwrite newer work
+- **WHEN** navigation, unmount, project/output replacement, or a newer action supersedes tracking before an old response completes
+- **THEN** old reads are aborted or ignored, their owner is released without clearing a newer busy token, and they cannot apply stale report or classification state
+
+#### Scenario: Failed current report permits negative review
+- **WHEN** the current exact technical-render report has blocking findings and the reviewer supplies a non-blank rejection or change-request reason
+- **THEN** the corresponding negative control is eligible and submits exact evidence while acceptance remains unavailable
+- **AND** the recorded negative-decision response retains the failed report's `technical-render` classification rather than promoting it to `review-candidate`
+
+#### Scenario: Negative review still guards missing and stale evidence
+- **WHEN** a report is missing or stale, or a negative decision reason is blank
+- **THEN** the UI identifies those specific missing prerequisites and submits no decision regardless of candidate classification
 
 ### Requirement: Render attempt presentation distinguishes progress from outcome
 The system SHALL derive labeled operator-facing render status from attempt lifecycle state and SHALL treat internal stages as live progress only while an attempt is non-terminal.
