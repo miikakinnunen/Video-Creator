@@ -65,7 +65,7 @@ describe("caption formatter", () => {
       phrases: [{
         ...segment.phrases[0],
         words: [
-          { wordId: "word-1", text: "Overlapping", startSeconds: 0, endSeconds: 0.2, confidence: 0.9, provenance: "transcribed" },
+          { wordId: "word-1", text: "Overlap", startSeconds: 0, endSeconds: 0.2, confidence: 0.9, provenance: "transcribed" },
           { wordId: "word-2", text: "timing", startSeconds: 0.1, endSeconds: 0.25, confidence: 0.9, provenance: "transcribed" }
         ]
       }]

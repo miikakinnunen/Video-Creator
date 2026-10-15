@@ -14,10 +14,11 @@ import type { WorkspaceService } from "../workspace/workspace-service.js";
 import type { ShellNarrationStageDto } from "../shared/shell-contracts.js";
 import { composeNarrationStage } from "./narration-stage.js";
 import { formatCaptionCues, type CaptionFormatterOptions } from "./caption-formatter.js";
+import { productionCaptionReadability } from "../shared/caption-readability.js";
 import { createMockTtsProvider, type TtsProviderAdapter, type TtsProviderSegmentResult } from "./mock-tts-provider.js";
 import { hashNarrationState, serializeNarrationState, validateNarrationState } from "./narration-state.js";
 import type { ProductionSpeechTimingService, ProductionSpeechTimingIssue } from "./production-speech-timing-service.js";
-import { generateSubtitleExportBundle } from "./subtitle-export-bundle.js";
+import { generateSubtitleExportBundle, type SubtitleExportBundleIssue } from "./subtitle-export-bundle.js";
 import { generateSubtitleCues, serializeSrt, serializeVtt } from "./subtitle-export.js";
 import type {
   NarrationReadinessResult,
@@ -28,6 +29,7 @@ import type {
   NarrationValidationIssue,
   NarrationWarning,
   FormattedCaptionCue,
+  SpeechTimingSegment,
   SubtitleCue,
   SubtitleExportRecord
 } from "./index.js";
@@ -406,7 +408,7 @@ async function readStage(
       const record = exports.find((candidate) => candidate.format === format);
       return { kind: `subtitle-${format}` as const, current: record !== undefined, ...(record === undefined ? {} : { artifactRef: record.artifactRef }) };
     }),
-    { kind: "production-timeline" as const, current: timelineReadiness?.status === "ready" }
+    { kind: "production-timeline" as const, current: timelineReadiness?.status === "ready" && !state?.captionFormattingIssues?.length }
   ];
   return composeNarrationStage({
     projectId: input.projectId,
@@ -650,24 +652,38 @@ async function generateSubtitleTiming(
     if (generated.status === "blocked") {
       return { status: "blocked", issues: generated.issues.map(productionTimingIssueToNarrationIssue) };
     }
-    const formatted = formatCaptionCues(
-      generated.timing.segments,
-      dependencies.captionFormatterOptions ?? defaultCaptionFormatterOptions
-    );
+    const options = { ...(dependencies.captionFormatterOptions ?? defaultCaptionFormatterOptions),
+      maxCharactersPerSecond: Math.min(dependencies.captionFormatterOptions?.maxCharactersPerSecond ?? productionCaptionReadability.maxCharactersPerSecond,
+        productionCaptionReadability.maxCharactersPerSecond) };
+    const formatted = formatCaptionCues(generated.timing.segments, options);
     if (formatted.status === "failed") {
-      return {
-        status: "blocked",
-        issues: formatted.issues.map((issue) => ({
-          code: "malformed-field" as const,
-          segmentId: issue.segmentId,
-          message: issue.message
-        }))
-      };
+      return recordCaptionFailure(dependencies, workspace.projectPath, state, formatted.issues.map((issue) => ({
+        ...issue, code: "caption-timing-unsatisfied" as const,
+        remediation: issue.remediation ?? "Correct caption options or regenerate speech timing upstream before retrying."
+      })));
     }
-    const globalCues = globalizeFormattedCues(formatted.cues, generated.timing.segments);
+    const globalCues = globalizeFormattedCues(formatted.cues, generated.timing.segments, options);
+    const gapViolation = globalCues.find((cue, index) => index > 0 &&
+      Math.round(cue.startSeconds * 1000) - Math.round(globalCues[index - 1].endSeconds * 1000) < Math.ceil(options.safeGapSeconds * 1000));
+    if (gapViolation !== undefined) {
+      return recordCaptionFailure(dependencies, workspace.projectPath, state, [{ code: "caption-timing-unsatisfied",
+        cueId: gapViolation.cueId, segmentId: gapViolation.segmentId,
+        measuredDurationSeconds: gapViolation.endSeconds - gapViolation.startSeconds,
+        requiredDurationSeconds: Math.max(options.minimumCueDurationSeconds, gapViolation.text.length / options.maxCharactersPerSecond) + options.safeGapSeconds,
+        message: "Caption segment boundary cannot preserve the configured safe gap within measured speech and audio bounds.",
+        remediation: "Regenerate timing or revise narration upstream to provide sufficient separation between caption segments." }]);
+    }
+    const bundle = generateSubtitleExportBundle(globalCues, {
+      totalAudioDurationSeconds: generated.timing.segments.reduce((sum, segment) => sum + segment.durationSeconds, 0)
+    });
+    if (bundle.status === "failed") {
+      return recordCaptionFailure(dependencies, workspace.projectPath, state, captionExportIssues(bundle.issues, globalCues));
+    }
+    const snapshot = await preserveCaptionHistory(workspace.projectPath, state);
+    if (snapshot.status === "blocked") return snapshot;
     await writeFile(
       join(workspace.projectPath, narrationRichCaptionPath),
-      `${JSON.stringify({ schemaVersion: 1, cues: globalCues }, null, 2)}\n`,
+      bundle.richJson,
       "utf8"
     );
     const cues: SubtitleCue[] = globalCues.map(({ cueId, segmentId, index, startSeconds, endSeconds, text }) => ({
@@ -678,7 +694,7 @@ async function generateSubtitleTiming(
       endSeconds,
       text
     }));
-    const updated = buildStateFromExisting(dependencies, state, { cues, exports: [] });
+    const updated = buildStateFromExisting(dependencies, state, { cues, exports: [], captionFormattingIssues: [] });
     const persisted = await persistStateAndManifest(dependencies, workspace.projectPath, updated, state);
     if (persisted.status === "blocked") return persisted;
     if (dependencies.workspace.registerArtifact !== undefined) {
@@ -727,6 +743,7 @@ async function exportSubtitles(
     };
   }
   const state = await readActiveState(workspace.projectPath);
+  if (state?.captionFormattingIssues?.length) return { status: "blocked", issues: state.captionFormattingIssues };
   if (state === undefined || state.cues.length === 0) {
     return {
       status: "blocked",
@@ -749,11 +766,10 @@ async function exportSubtitles(
       totalAudioDurationSeconds: state.segments.reduce((sum, segment) => sum + (segment.durationSeconds ?? 0), 0)
     });
     if (bundle.status === "failed") {
-      return {
-        status: "blocked",
-        issues: bundle.issues.map((issue) => ({ code: "malformed-field" as const, message: issue.message }))
-      };
+      return recordCaptionFailure(dependencies, workspace.projectPath, state, captionExportIssues(bundle.issues, rich.cues));
     }
+    const snapshot = await preserveCaptionHistory(workspace.projectPath, state);
+    if (snapshot.status === "blocked") return snapshot;
     srt = bundle.srt;
     vtt = bundle.vtt;
     await writeFile(join(workspace.projectPath, narrationRichCaptionPath), bundle.richJson, "utf8");
@@ -849,6 +865,7 @@ async function readReadiness(
       }
     ]);
   }
+  if (state.captionFormattingIssues?.length) return { ...blockedReadiness(state.captionFormattingIssues, state), subtitleExportRefs: [] };
 
   const script = await dependencies.scriptReader.readApprovedScript(input);
   if (script.status === "read" && isStateStaleForScript(state, script.metadata)) {
@@ -926,7 +943,7 @@ async function readReadiness(
 function buildStateFromExisting(
   dependencies: NarrationSubtitleServiceDependencies,
   previous: NarrationStateFile,
-  overrides: Partial<Pick<NarrationStateFile, "cues" | "exports">>
+  overrides: Partial<Pick<NarrationStateFile, "cues" | "exports" | "captionFormattingIssues">>
 ): NarrationStateFile {
   const timestamp = dependencies.now();
   const draft: NarrationStateFile = {
@@ -1109,12 +1126,17 @@ async function persistStateAndManifest(
 ): Promise<{ readonly status: "persisted" } | { readonly status: "blocked"; readonly issues: readonly NarrationValidationIssue[] }> {
   const activePath = join(projectPath, narrationActivePath);
   try {
+    if (previous !== undefined) {
+      const snapshot = await preserveCaptionHistory(projectPath, previous);
+      if (snapshot.status === "blocked") return snapshot;
+    }
     await mkdir(dirname(activePath), { recursive: true });
     await writeFile(activePath, serializeNarrationState(state), "utf8");
 
     const supersededExportIds = previous?.exports
       .filter((record) => !state.exports.some((current) => current.artifactId === record.artifactId))
       .map((record) => record.artifactId) ?? [];
+    if (state.captionFormattingIssues?.length && previous?.cues.length) supersededExportIds.push("narration-subtitles-rich");
     if (supersededExportIds.length > 0 && dependencies.workspace.unregisterArtifacts !== undefined) {
       const unregistered = await dependencies.workspace.unregisterArtifacts({ projectId: state.projectId, artifactIds: supersededExportIds });
       if (unregistered.status !== "unregistered") throw new Error("Narration export registrations could not be superseded.");
@@ -1163,6 +1185,52 @@ async function persistStateAndManifest(
       ]
     };
   }
+}
+
+/** Retains complete successful export bytes before mutation; existing snapshots are immutable. */
+async function preserveCaptionHistory(projectPath: string, state: NarrationStateFile): Promise<
+  { readonly status: "preserved" } | { readonly status: "blocked"; readonly issues: readonly NarrationValidationIssue[] }
+> {
+  if (state.version === undefined || state.exports.length === 0 || state.captionFormattingIssues?.length) return { status: "preserved" };
+  try {
+    const archive = join(projectPath, narrationVersionsDirectory, `v${state.version.version}`);
+    await mkdir(archive, { recursive: true });
+    const files = [
+      { name: "active.json", content: serializeNarrationState(state) },
+      ...await Promise.all([narrationRichCaptionPath, narrationSrtExportPath, narrationVttExportPath].map(async (path) => {
+        try { return { name: path.split("/").at(-1)!, content: await readFile(join(projectPath, path), "utf8") }; }
+        catch (error) { if (isNodeError(error) && error.code === "ENOENT") return undefined; throw error; }
+      }))
+    ];
+    for (const file of files) {
+      if (file === undefined) continue;
+      try { await writeFile(join(archive, file.name), file.content, { encoding: "utf8", flag: "wx" }); }
+      catch (error) { if (!isNodeError(error) || error.code !== "EEXIST") throw error; }
+    }
+    return { status: "preserved" };
+  } catch {
+    return { status: "blocked", issues: [{ code: "malformed-field", message: "Could not preserve prior caption exports. Check the narration versions directory before retrying.",
+      remediation: "Restore write access to artifacts/narration/versions before regenerating captions." }] };
+  }
+}
+
+async function recordCaptionFailure(
+  dependencies: NarrationSubtitleServiceDependencies, projectPath: string, state: NarrationStateFile,
+  issues: readonly NarrationValidationIssue[]
+): Promise<{ readonly status: "blocked"; readonly issues: readonly NarrationValidationIssue[] }> {
+  const updated = buildStateFromExisting(dependencies, state, { cues: [], exports: [], captionFormattingIssues: issues });
+  const persisted = await persistStateAndManifest(dependencies, projectPath, updated, state);
+  return persisted.status === "blocked" ? persisted : { status: "blocked", issues };
+}
+
+function captionExportIssues(issues: readonly SubtitleExportBundleIssue[], cues: readonly FormattedCaptionCue[]): readonly NarrationValidationIssue[] {
+  return issues.map((issue) => {
+    const cue = cues.find((candidate) => candidate.cueId === issue.cueId)!;
+    return { code: "caption-timing-unsatisfied", cueId: issue.cueId, segmentId: cue.segmentId,
+      measuredDurationSeconds: Math.max(0, Math.round(cue.endSeconds * 1000) / 1000 - Math.round(cue.startSeconds * 1000) / 1000),
+      requiredDurationSeconds: cue.text.length / productionCaptionReadability.maxCharactersPerSecond,
+      message: issue.message, remediation: "Regenerate caption timing upstream; preserve source narration and audio bounds." };
+  });
 }
 
 async function readActiveState(projectPath: string): Promise<NarrationStateFile | undefined> {
@@ -1256,7 +1324,7 @@ function metadataOnlyIssues(segments: readonly NarrationSegmentState[]): readonl
 const defaultCaptionFormatterOptions: CaptionFormatterOptions = {
   maxCharactersPerLine: 42,
   maxLines: 2,
-  maxCharactersPerSecond: 24,
+  maxCharactersPerSecond: productionCaptionReadability.maxCharactersPerSecond,
   minimumCueDurationSeconds: 0.4,
   maximumCueDurationSeconds: 7,
   safeGapSeconds: 0.04
@@ -1264,15 +1332,18 @@ const defaultCaptionFormatterOptions: CaptionFormatterOptions = {
 
 function globalizeFormattedCues(
   cues: readonly FormattedCaptionCue[],
-  segments: readonly { readonly segmentId: string; readonly durationSeconds: number }[]
+  segments: readonly SpeechTimingSegment[],
+  options: CaptionFormatterOptions
 ): readonly FormattedCaptionCue[] {
   const offsets = new Map<string, number>();
+  const ends = new Map<string, number>();
   let cursor = 0;
   for (const segment of segments) {
     offsets.set(segment.segmentId, cursor);
     cursor += segment.durationSeconds;
+    ends.set(segment.segmentId, cursor);
   }
-  return cues.map((cue) => {
+  const globalCues = cues.map((cue) => {
     const offset = offsets.get(cue.segmentId) ?? 0;
     return {
       ...cue,
@@ -1280,6 +1351,66 @@ function globalizeFormattedCues(
       endSeconds: Number((cue.endSeconds + offset).toFixed(3))
     };
   });
+  for (const [index, cue] of globalCues.entries()) {
+    const previous = globalCues[index - 1];
+    if (previous === undefined || previous.segmentId === cue.segmentId) continue;
+    const minimumStart = (Math.round(previous.endSeconds * 1000) + Math.ceil(options.safeGapSeconds * 1000)) / 1000;
+    if (cue.startSeconds >= minimumStart) continue;
+    const gapMilliseconds = Math.ceil(options.safeGapSeconds * 1000);
+    const needed = gapMilliseconds - (Math.round(cue.startSeconds * 1000) - Math.round(previous.endSeconds * 1000));
+    const required = (value: FormattedCaptionCue) => Math.ceil(Math.max(options.minimumCueDurationSeconds,
+      value.text.length / options.maxCharactersPerSecond) * 1000);
+    let latestStart = Math.round(cue.endSeconds * 1000) - required(cue);
+    if (cue.text.length / (cue.endSeconds - latestStart / 1000) > options.maxCharactersPerSecond) latestStart -= 1;
+    let earliestPreviousEnd = Math.round(previous.startSeconds * 1000) + required(previous);
+    if (previous.text.length / (earliestPreviousEnd / 1000 - previous.startSeconds) > options.maxCharactersPerSecond) earliestPreviousEnd += 1;
+    let startSlack = Math.max(0, latestStart - Math.round(cue.startSeconds * 1000));
+    const endSlack = Math.max(0, Math.round(previous.endSeconds * 1000) - earliestPreviousEnd);
+    const next = globalCues[index + 1];
+    const endLimit = Math.min(Math.floor(ends.get(cue.segmentId)! * 1000),
+      next === undefined ? Number.POSITIVE_INFINITY : Math.round(next.startSeconds * 1000) - gapMilliseconds);
+    const originalEnd = Math.round(cue.endSeconds * 1000);
+    let extendedEnd = originalEnd;
+    const missingSlack = Math.max(0, needed - startSlack - endSlack);
+    if (missingSlack > 0) {
+      extendedEnd = Math.min(endLimit, originalEnd + missingSlack);
+      latestStart = extendedEnd - required(cue);
+      if (cue.text.length / (extendedEnd / 1000 - latestStart / 1000) > options.maxCharactersPerSecond) latestStart -= 1;
+      startSlack = Math.max(0, latestStart - Math.round(cue.startSeconds * 1000));
+      if (startSlack + endSlack < needed && extendedEnd < endLimit) {
+        extendedEnd += 1;
+        latestStart = extendedEnd - required(cue);
+        if (cue.text.length / (extendedEnd / 1000 - latestStart / 1000) > options.maxCharactersPerSecond) latestStart -= 1;
+        startSlack = Math.max(0, latestStart - Math.round(cue.startSeconds * 1000));
+      }
+    }
+    if (startSlack + endSlack >= needed) {
+      // Caption display intervals may use less than the full speech span.
+      // Reserve the gap from readable display slack without altering word
+      // evidence, audio bounds or either segment's canonical duration.
+      const startShift = Math.min(needed, startSlack);
+      globalCues[index] = { ...cue, startSeconds: (Math.round(cue.startSeconds * 1000) + startShift) / 1000, endSeconds: extendedEnd / 1000 };
+      globalCues[index - 1] = { ...previous, endSeconds: (Math.round(previous.endSeconds * 1000) - (needed - startShift)) / 1000 };
+    }
+  }
+  // Addition of the global offset can change floating-point subtraction at
+  // an exact speed threshold. Borrow only a real spare millisecond, retaining
+  // segment bounds and the formatter's safe separation from neighboring cues.
+  for (const [index, cue] of globalCues.entries()) {
+    if (cue.text.length / (cue.endSeconds - cue.startSeconds) <= options.maxCharactersPerSecond) continue;
+    const next = globalCues[index + 1];
+    const end = Number((cue.endSeconds + 0.001).toFixed(3));
+    const start = Number((cue.startSeconds - 0.001).toFixed(3));
+    const previous = globalCues[index - 1];
+    if (end <= ends.get(cue.segmentId)! && end - cue.startSeconds <= options.maximumCueDurationSeconds &&
+        (next === undefined || Math.round(next.startSeconds * 1000) - Math.round(end * 1000) >= Math.ceil(options.safeGapSeconds * 1000))) {
+      globalCues[index] = { ...cue, endSeconds: end };
+    } else if (start >= offsets.get(cue.segmentId)! && cue.endSeconds - start <= options.maximumCueDurationSeconds &&
+        (previous === undefined || Math.round(start * 1000) - Math.round(previous.endSeconds * 1000) >= Math.ceil(options.safeGapSeconds * 1000))) {
+      globalCues[index] = { ...cue, startSeconds: start };
+    }
+  }
+  return globalCues;
 }
 
 function productionTimingIssueToNarrationIssue(issue: ProductionSpeechTimingIssue): NarrationValidationIssue {

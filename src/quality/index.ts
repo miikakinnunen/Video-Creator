@@ -315,6 +315,10 @@ export interface QualityContractIssue {
   readonly code: "unsupported-schema" | "malformed-field" | "inconsistent-evidence" | "stale-input" | "unavailable-input";
   readonly field: string;
   readonly message: string;
+  /** Current caption identity when input validation can identify the offending cue. */
+  readonly cueId?: string;
+  readonly segmentId?: string;
+  readonly recovery?: string;
 }
 
 export type QualityValidationResult<T> =

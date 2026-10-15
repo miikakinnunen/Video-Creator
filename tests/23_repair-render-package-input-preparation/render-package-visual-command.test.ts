@@ -111,7 +111,8 @@ it.each(["missing-authorization", "wrong-project", "unknown-task", "unknown-requ
   expect(JSON.parse(result.stderr)).toMatchObject({ ok: false, data: { issues: expect.any(Array) } });
   expect(await readdir(p.projectPath, { recursive: true })).toEqual(paths);
   for (const [path, bytes] of before) if (bytes !== undefined) expect(await readFile(join(p.projectPath, path)), path).toEqual(bytes);
-});
+// Includes a full production project, real subprocess, and byte-preservation checks.
+}, 20_000);
 
 it("fulfills sequential graphics, rejects conflicting replacement, and retains unrelated task/package bytes", async () => {
   const p = await project();

@@ -464,6 +464,11 @@ export interface ShellNarrationIssueDto {
   readonly field?: string;
   /** Segment affected by a single-segment issue, when applicable. */
   readonly segmentId?: string;
+  /** Cue-level formatting failure and available/required display seconds. */
+  readonly cueId?: string;
+  readonly measuredDurationSeconds?: number;
+  readonly requiredDurationSeconds?: number;
+  readonly remediation?: string;
   /** Segments affected by readiness, timing, or preflight issues. */
   readonly segmentIds?: readonly string[];
   /** Provider affected by a generation issue or warning. */

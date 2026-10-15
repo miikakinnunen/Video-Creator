@@ -7,10 +7,12 @@ import type { AssetRightsRegistryService } from "../assets/asset-rights-registry
 import type { FormattedCaptionCue } from "../narration/index.js";
 import type { RenderPackageReadinessResult, RenderPackageService } from "../render-package/index.js";
 import type { StoryboardRendererService } from "../render/storyboard-renderer-service.js";
+import type { ProductionTimelineSpokenSpan } from "../timeline/index.js";
 import type { ProductionTimelineService } from "../timeline/production-timeline-service.js";
 import type { VisualMaterializationService } from "../visual-materialization/visual-materialization-service.js";
 import type { WorkspaceService } from "../workspace/workspace-service.js";
 import type { QualityContractIssue, QualityPackageEvidence, PublishCandidateQualityService, QualityEvidenceRepository } from "./index.js";
+import type { StructuredCaptionQualityInputReader } from "./structured-caption-quality-analyzer.js";
 import { defaultPublishCandidateQualityPolicy } from "./policy.js";
 import { createNodeQualityMediaProcessExecutor } from "./production-media-quality-analyzer.js";
 import { createProductionQualityAnalyzer } from "./production-quality-analyzer.js";
@@ -120,39 +122,7 @@ export function createProductionQualityRuntime(dependencies: ProductionQualityRu
           : { status: "available", value: { outputPath, workingDirectory: context.value.projectPath } };
       }
     },
-    captionInputReader: {
-      async read({ assessment }) {
-        const context = await contextForAssessment(assessment);
-        if (context.status === "blocked") return context;
-        const timeline = await dependencies.timeline.read({ projectId: assessment.projectId });
-        if (timeline.status !== "current") return blocked("timeline", "Current production timeline caption evidence is unavailable.");
-        const captionPath = safeOutputPath(context.value.projectPath, timeline.timeline.inputs.captions.richJsonArtifactRef);
-        if (captionPath === undefined) return blocked("captions", "Rich caption evidence is not a safe project-local path.");
-        const cues = await readCaptionCues(captionPath);
-        if (cues === undefined) return blocked("captions", "Rich caption evidence is missing or invalid; regenerate captions and retry.");
-        const cueScenes = new Map<string, { readonly sceneId: string; readonly offset: number }>();
-        for (const span of timeline.timeline.spans) {
-          if (span.kind === "spoken") for (const cueId of span.cueIds) cueScenes.set(cueId, { sceneId: span.sceneId, offset: span.startSeconds });
-        }
-        const declaration = context.value.readiness.qualityReview;
-        const captionId = context.value.readiness.manifest.captions[0]?.captionId;
-        if (captionId === undefined) return blocked("captions", "The render package has no caption track for rich cue evidence.");
-        return {
-          status: "available",
-          value: {
-            cues: cues.map((cue) => ({
-              cueId: cue.cueId,
-              captionId,
-              sceneId: cueScenes.get(cue.cueId)?.sceneId ?? "unlinked-scene",
-              startSeconds: (cueScenes.get(cue.cueId)?.offset ?? 0) + cue.startSeconds,
-              endSeconds: (cueScenes.get(cue.cueId)?.offset ?? 0) + cue.endSeconds,
-              text: cue.text
-            })),
-            ...(declaration?.status === "available" ? { captionRegions: declaration.declaration.captionRegions } : {})
-          }
-        };
-      }
-    },
+    captionInputReader: createProductionCaptionQualityInputReader(dependencies),
     traceabilityInputReader: {
       async read({ assessment }) {
         const context = await contextForAssessment(assessment);
@@ -208,6 +178,79 @@ export function createProductionQualityRuntime(dependencies: ProductionQualityRu
     createDecisionId: () => `quality-decision-${dependencies.createId()}`
   });
   return { repository, service };
+}
+
+/** Resolves registered global captions and canonical scene membership for the production analyzer. */
+export function createProductionCaptionQualityInputReader(
+  dependencies: ProductionQualityRuntimeDependencies
+): StructuredCaptionQualityInputReader {
+  return {
+    async read({ assessment }) {
+      const context = await resolveContext(dependencies, { projectId: assessment.projectId, outputHash: assessment.input.output.outputHash });
+      if (context.status === "blocked") return context;
+      const timeline = await dependencies.timeline.read({ projectId: assessment.projectId });
+      if (timeline.status !== "current") return blocked("timeline", "Current production timeline caption evidence is unavailable.");
+      const captionPath = safeOutputPath(context.value.projectPath, timeline.timeline.inputs.captions.richJsonArtifactRef);
+      if (captionPath === undefined) return blocked("captions", "Rich caption evidence is not a safe project-local path.");
+      const cues = await readCaptionCues(captionPath);
+      if (cues === undefined) return blocked("captions", "Rich caption evidence is missing or invalid; regenerate captions and retry.");
+      const spans = timeline.timeline.spans.filter((span): span is ProductionTimelineSpokenSpan => span.kind === "spoken");
+      const cueSpans = new Map<string, ProductionTimelineSpokenSpan[]>();
+      for (const span of spans) {
+        for (const cueId of span.cueIds) cueSpans.set(cueId, [...(cueSpans.get(cueId) ?? []), span]);
+      }
+      const known = new Set<string>();
+      const duration = timeline.timeline.coverage.totalDurationSeconds;
+      const tolerance = timeline.timeline.coverage.toleranceSeconds;
+      for (const [index, cue] of cues.entries()) {
+        if (cue === null || typeof cue !== "object" || typeof cue.cueId !== "string" || cue.cueId.length === 0 || typeof cue.text !== "string") {
+          return blocked(`captions.cues.${index}`, "Rich caption cue identity or text is invalid; regenerate captions and the timeline.");
+        }
+        if (known.has(cue.cueId)) return invalidCaptionInput(cue.cueId, "Rich caption cue identity is duplicated.", cue.segmentId);
+        known.add(cue.cueId);
+        if (!Number.isFinite(cue.startSeconds) || !Number.isFinite(cue.endSeconds) || cue.endSeconds <= cue.startSeconds || cue.startSeconds < 0 || cue.endSeconds > duration + tolerance) {
+          return invalidCaptionInput(cue.cueId, "Rich caption interval must be finite, positive and within the canonical video clock.", cue.segmentId);
+        }
+        const linked = cueSpans.get(cue.cueId);
+        if (linked?.length !== 1) return invalidCaptionInput(cue.cueId, "Current caption must link to exactly one canonical spoken span.", cue.segmentId);
+        const span = linked[0];
+        // Canonical allocation assigns scene membership by midpoint, so valid cues may cross scene boundaries.
+        const midpoint = (cue.startSeconds + cue.endSeconds) / 2;
+        if (cue.segmentId !== span.segmentId || midpoint < span.startSeconds - tolerance || midpoint > span.endSeconds + tolerance) {
+          return invalidCaptionInput(cue.cueId, "Caption segment or midpoint does not match its linked canonical spoken span.", cue.segmentId);
+        }
+      }
+      for (const cueId of cueSpans.keys()) {
+        if (!known.has(cueId)) return invalidCaptionInput(cueId, "Canonical timeline links to an unknown current rich caption cue.");
+      }
+      const declaration = context.value.readiness.qualityReview;
+      const captionId = context.value.readiness.manifest.captions[0]?.captionId;
+      if (captionId === undefined) return blocked("captions", "The render package has no caption track for rich cue evidence.");
+      return {
+        status: "available",
+        value: {
+          cues: cues.map((cue) => ({
+            cueId: cue.cueId,
+            captionId,
+            sceneId: cueSpans.get(cue.cueId)![0].sceneId,
+            startSeconds: cue.startSeconds,
+            endSeconds: cue.endSeconds,
+            text: cue.text
+          })),
+          ...(declaration?.status === "available" ? { captionRegions: declaration.declaration.captionRegions } : {})
+        }
+      };
+    }
+  };
+}
+
+function invalidCaptionInput(cueId: string, message: string, segmentId?: string) {
+  return { status: "blocked" as const, issues: [{
+    code: "inconsistent-evidence" as const, field: `captions.cues.${cueId}`, cueId,
+    ...(segmentId === undefined ? {} : { segmentId }),
+    message: `${message} Regenerate captions and the canonical timeline before retrying assessment.`,
+    recovery: "regenerate-caption-timeline"
+  }] };
 }
 
 async function resolveContext(

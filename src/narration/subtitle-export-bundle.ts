@@ -4,6 +4,7 @@
  * artifacts, or determine active-export supersession.
  */
 import type { FormattedCaptionCue } from "./index.js";
+import { productionCaptionReadability } from "../shared/caption-readability.js";
 
 /** Audio bound required before serializing production subtitle exports. */
 export interface SubtitleExportBundleOptions {
@@ -14,7 +15,7 @@ export interface SubtitleExportBundleOptions {
 /** Structured export validation issue. */
 export interface SubtitleExportBundleIssue {
   /** Stable export failure category. */
-  readonly code: "cue-outside-audio" | "cue-order-invalid";
+  readonly code: "cue-outside-audio" | "cue-order-invalid" | "timing-limits-unsatisfied";
   /** Cue that violates the export contract. */
   readonly cueId: string;
   /** Safe caller-facing explanation. */
@@ -34,13 +35,16 @@ export type SubtitleExportBundleResult =
  * @returns Synchronized serialized outputs or structured bound/order issues.
  */
 export function generateSubtitleExportBundle(cues: readonly FormattedCaptionCue[], options: SubtitleExportBundleOptions): SubtitleExportBundleResult {
+  cues = cues.map((cue) => ({ ...cue, startSeconds: Math.round(cue.startSeconds * 1000) / 1000, endSeconds: Math.round(cue.endSeconds * 1000) / 1000 }));
   const issues: SubtitleExportBundleIssue[] = [];
   let previousEnd = 0;
   for (const [index, cue] of cues.entries()) {
-    if (cue.endSeconds > options.totalAudioDurationSeconds) {
+    if (cue.endSeconds > options.totalAudioDurationSeconds || cue.startSeconds < 0) {
       issues.push({ code: "cue-outside-audio", cueId: cue.cueId, message: "Caption cue exceeds the final measured audio duration." });
-    } else if (cue.index !== index + 1 || cue.startSeconds < previousEnd || cue.endSeconds <= cue.startSeconds) {
+    } else if (!Number.isFinite(cue.startSeconds) || !Number.isFinite(cue.endSeconds) || cue.index !== index + 1 || cue.startSeconds < previousEnd || cue.endSeconds <= cue.startSeconds) {
       issues.push({ code: "cue-order-invalid", cueId: cue.cueId, message: "Caption cues must be positively timed, ordered, and non-overlapping." });
+    } else if (cue.text.length / (cue.endSeconds - cue.startSeconds) > productionCaptionReadability.maxCharactersPerSecond) {
+      issues.push({ code: "timing-limits-unsatisfied", cueId: cue.cueId, message: "Serialized caption interval exceeds publication reading speed; regenerate timing or revise narration upstream." });
     }
     previousEnd = cue.endSeconds;
   }

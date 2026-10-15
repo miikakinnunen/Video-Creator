@@ -50,6 +50,7 @@ export const narrationValidationIssueCodes = [
   "missing-audio",
   "missing-timing",
   "missing-export",
+  "caption-timing-unsatisfied",
   "unsupported-schema-version",
   "malformed-field"
 ] as const;
@@ -245,6 +246,12 @@ export interface NarrationValidationIssue {
   readonly field?: string;
   /** Script segment affected by the issue, when applicable. */
   readonly segmentId?: string;
+  /** First affected cue (or deterministic prospective cue when formatting failed). */
+  readonly cueId?: string;
+  /** Real available display duration, in seconds, for the affected timing. */
+  readonly measuredDurationSeconds?: number;
+  /** Minimum required display duration, in seconds, under effective readability limits. */
+  readonly requiredDurationSeconds?: number;
   /** Multiple script segments affected by a readiness or preflight issue. */
   readonly segmentIds?: readonly string[];
   /** Provider affected by the issue, when applicable. */
@@ -410,6 +417,8 @@ export interface NarrationStateFile {
   readonly cues: readonly SubtitleCue[];
   /** Subtitle export records generated from current cues. */
   readonly exports: readonly SubtitleExportRecord[];
+  /** Durable failed caption attempt; absent/empty means no recorded failure. Cleared by successful regeneration. */
+  readonly captionFormattingIssues?: readonly NarrationValidationIssue[];
   /** Non-blocking warnings that apply to the full narration state. */
   readonly warnings: readonly NarrationWarning[];
   /** Active version metadata, when the bundle has been persisted. */

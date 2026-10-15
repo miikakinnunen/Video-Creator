@@ -96,6 +96,20 @@ export function validateNarrationState(
   validateExports(candidate.exports, issues);
   validateArray(candidate.warnings, "warnings", issues);
   validateArray(candidate.versionHistory, "versionHistory", issues);
+  if (candidate.captionFormattingIssues !== undefined) {
+    if (!Array.isArray(candidate.captionFormattingIssues)) {
+      issues.push({ code: "malformed-field", field: "captionFormattingIssues", message: "Caption formatting issues must be an array." });
+    } else for (const [index, entry] of candidate.captionFormattingIssues.entries()) {
+      const field = `captionFormattingIssues.${index}`;
+      if (!isRecord(entry) || entry.code !== "caption-timing-unsatisfied" || typeof entry.message !== "string" || entry.message.length === 0 ||
+          typeof entry.segmentId !== "string" || !Array.isArray(candidate.segments) || !candidate.segments.some((segment) => isRecord(segment) && segment.segmentId === entry.segmentId) ||
+          typeof entry.remediation !== "string" || entry.remediation.length === 0 ||
+          ["cueId"].some((key) => entry[key] !== undefined && (typeof entry[key] !== "string" || entry[key].length === 0)) ||
+          ["measuredDurationSeconds", "requiredDurationSeconds"].some((key) => entry[key] !== undefined && (typeof entry[key] !== "number" || !Number.isFinite(entry[key]) || entry[key] < 0))) {
+        issues.push({ code: "malformed-field", field, message: "Caption failure evidence requires a known segment, recovery and finite nonnegative duration evidence when present." });
+      }
+    }
+  }
 
   if (issues.length > 0) {
     return invalid(issues, options);
