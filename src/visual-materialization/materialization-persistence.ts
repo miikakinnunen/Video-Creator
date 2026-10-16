@@ -57,7 +57,8 @@ export type ReadPersistedVisualMaterializationResult =
   | { readonly status: "invalid"; readonly issues: readonly VisualMaterializationIssue[] };
 
 export interface VisualMaterializationPersistence {
-  save(input: { readonly projectId: string; readonly materialization: VisualMaterializationFile }): Promise<SaveVisualMaterializationResult>;
+  /** expectedHash checks observed active state; runtime callers need the shared project lock across writes. */
+  save(input: { readonly projectId: string; readonly materialization: VisualMaterializationFile; readonly expectedHash?: string }): Promise<SaveVisualMaterializationResult>;
   read(input: { readonly projectId: string }): Promise<ReadPersistedVisualMaterializationResult>;
 }
 
@@ -72,6 +73,9 @@ export function createVisualMaterializationPersistence(
       const activePath = join(located.projectPath, visualMaterializationActivePath);
       const activeRaw = await readOptional(activePath);
       const active = parseStored(activeRaw);
+      if (input.expectedHash !== undefined && (active.status !== "current" || active.materialization.version?.hash !== input.expectedHash)) {
+        return { status: "invalid", issues: [{ code: "materialization-conflict", message: "The visual ledger changed before this reviewed update could be saved. Refresh and review assignments again; newer state was preserved.", recovery: "rematerialize-current-storyboard" }] };
+      }
       const historical = active.status === "current" ? undefined : await readLatestValidVersion(located.projectPath);
       const previous = active.status === "current" ? active.materialization : historical;
       const previousValidVersion = previous?.version;

@@ -573,7 +573,7 @@ function validateStoryboardVisualRequirements(
       seenRequirementIds.add(requirementId);
     }
 
-    if (typeof requirement.brief !== "string" || requirement.brief.length === 0) {
+    if (typeof requirement.brief !== "string" || requirement.brief.trim().length === 0) {
       malformedVisualRequirement(issues, sceneId, requirementId, `${field}.brief`, "visual brief must be non-empty");
     }
     if (!visualRequirementKinds.includes(requirement.kind as (typeof visualRequirementKinds)[number])) {

@@ -39,8 +39,8 @@ local integration closure ledgers to relevant records here.
 | PIL-29 | Closed | Producer guidance and local setup must match prepared graphics authoring | `repair-render-package-input-preparation` | archive |
 | PIL-30 | Closed | Quality findings must reach scoped recovery and quality-aware operator guidance | `surface-actionable-quality-review` | archive |
 | PIL-31 | In progress | Production captions must share publication readability and one global quality clock | `align-caption-quality-contracts` | active |
-| PIL-32 | Open | Production scene image intake must activate durable verified state | `add-scene-image-intake` | active |
-| PIL-33 | Open | Storyboard image controls must preserve reviewed editorial authority | `add-scene-image-intake` | active |
+| PIL-32 | In progress | Production scene image intake must activate durable verified state | `add-scene-image-intake` | active |
+| PIL-33 | In progress | Storyboard image controls must preserve reviewed editorial authority | `add-scene-image-intake` | active |
 | PIL-34 | Open | Uploaded scene images must reach frozen package composition and final render | `add-scene-image-intake` | active |
 | PIL-35 | Open | Image runtime dependencies and limits need actionable setup and failure handling | `add-scene-image-intake` | active |
 | PIL-36 | Open | Video intake and narration-exclusive clip audio remain future scope | `When implementing operator video intake after the image-first delivery` | active |
@@ -83,24 +83,30 @@ Verification:
 
 ## PIL-32: Production scene image intake must activate durable verified state
 
-Status: Open
+Status: In progress
 Introduced by: `add-scene-image-intake` proposal and dependency/configuration audits
 Needed by: `add-scene-image-intake`
 Required closure:
 - Construct production candidate store, bounded decoder, current-authority repository and shared lock; coordinate media, registry, ledger and workspace registrations.
 - Verify source/destination containment, activation-time guards, rollback, shared-byte preservation, interrupted-transaction restart recovery and default-startup actual byte uploads.
 Verification:
+- User-selected Section 1 mid-phase handoff: `MID-PHASE-HANDOFF:1` inline after task 1.4 in `openspec/changes/add-scene-image-intake/tasks.md`; 4/28 tasks, Phase 1 incomplete (4/8), next task 2.1. Handoff rerun `npm test -- tests/27_scene-image-intake` → 57 passed; strict validation/diff passed. No Section 2 work or runtime closure claimed.
+- Task 1.3 image contract/policy boundary: presentation suite 13 passed; relevant image/materialization/registry selection 143 passed before the final legacy-default case; build/diff passed. Generic intake stays compatible. Full decoding, persisted optimistic guards/transactions and runtime startup remain tasks 2.1–3.4; no production image capability claimed.
 - Planned, not executed: Tasks 2.1–3.4 and 6.1/6.3; planned tests/27_scene-image-intake production intake, transaction fault-injection, HTTP and restart cases.
 
 ## PIL-33: Storyboard image controls must preserve reviewed editorial authority
 
-Status: Open
+Status: In progress
 Introduced by: `add-scene-image-intake` proposal and dependency/configuration audits
 Needed by: `add-scene-image-intake`
 Required closure:
 - Expose supplied-image intent, guarded guided edit/reapproval, explicit reviewed ledger reconciliation, fit/preview/Attach/Replace and current per-scene state through default API/client/UI.
 - Retain accepted Open Design provenance and reviewed new interactions before React translation; refresh dashboard/request recovery without bypassing approval or timeline gates.
 Verification:
+- User-selected Section 1 mid-phase handoff: `MID-PHASE-HANDOFF:1` inline after task 1.4 in `openspec/changes/add-scene-image-intake/tasks.md`; 4/28 tasks, Phase 1 incomplete (4/8), next task 2.1. Handoff rerun `npm test -- tests/27_scene-image-intake` → 57 passed; strict validation/diff passed. No Section 2 work or runtime closure claimed.
+- Task 1.4 boundary proof: `npm test -- tests/27_scene-image-intake` → 4 files / 57 passed (24 reconciliation, 15 presentation, 10 intent, 8 baseline). Broader artifact/approval/registry/materialization/package-preparation selection outside sandbox → 62 files / 340 passed, 2 opt-in skipped (before the last positive graphic carry-forward case); final focused rerun covers that addition. Build, strict OpenSpec validation and diff check passed. Review/reconcile uses full historical semantics, explicit selected assignments, fresh file/declaration checks, storyboard/registry/ledger guards and real versioned filesystem persistence; stale attachment/mutation/preparation preserves old coverage. Tasks 2.2–2.4 own real history/current-authority reads, shared locking, transactional registrations and restart proof; tasks 3/4 own HTTP/UI reachability. No runtime closure claimed.
+- Task 1.2 boundary proof (user chose existing shared-version approval rules): `npm test -- tests/27_scene-image-intake tests/06_research-script-storyboard-artifacts tests/07_approval-workflow tests/14_structured-visual-asset-materialization/artifact-visual-requirement-schema.test.ts tests/14_structured-visual-asset-materialization/artifact-visual-requirement-service.test.ts` → 24 files / 95 tests passed; `npm run build`, strict OpenSpec validation and diff check passed. Schema-3 image intent roundtrip, blank/obsolete/missing-guard/changed-ID rejection, coherent brief/description, shared-version stale approvals, no-op and intervening-edit preservation are verified. Tasks 3/4 own runtime/API/UI wiring.
+- Task 1.2 partial public proof: `npm test -- tests/27_scene-image-intake/supplied-image-intent.test.ts` → 8 passed / 1 failed. Historical RED: shared bundle-version approval semantics stale Script after a Storyboard-only edit; user subsequently chose to preserve these rules (see executed GREEN evidence above). No closure claimed.
 - Planned, not executed: Tasks 1.1–1.4, 3.3–4.5 and 6.4; planned tests/27_scene-image-intake artifact/approval/reconciliation/frontend/browser workflow cases and retained Open Design review evidence.
 
 ## PIL-34: Uploaded scene images must reach frozen package composition and final render

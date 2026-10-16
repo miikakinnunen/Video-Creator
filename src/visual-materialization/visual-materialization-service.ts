@@ -252,6 +252,10 @@ async function mutate(
 
   const timestamp = dependencies.now();
   const existing = persisted.status === "current" ? persisted.materialization : undefined;
+  if (existing !== undefined && (existing.projectId !== input.projectId ||
+      Object.entries(existing.storyboard).some(([key, value]) => current.value.storyboard.identity[key as keyof typeof current.value.storyboard.identity] !== value))) {
+    return { status: "blocked", issues: [{ code: "stale-storyboard", message: "Review visual assignments after storyboard reapproval before changing fulfillment; historical assignments were preserved.", recovery: "rematerialize-current-storyboard" }] };
+  }
   const entries = current.value.storyboard.requirements.map(({ sceneId, requirementId }) => {
     if (sceneId === input.sceneId && requirementId === input.requirementId) return created.entry!;
     return existing?.entries.find((entry) => entry.sceneId === sceneId && entry.requirementId === requirementId) ?? unresolvedEntry(sceneId, requirementId);

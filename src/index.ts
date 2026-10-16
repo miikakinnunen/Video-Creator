@@ -127,12 +127,23 @@ export type {
   VisualMediaPromotionResult
 } from "./visual-materialization/media-candidate-store.js";
 export { createVisualMaterializationCandidateIntakeService } from "./visual-materialization/visual-media-candidate-intake-service.js";
+export { createVisualReconciliationService } from "./visual-materialization/visual-reconciliation-service.js";
+export type {
+  ReconcileVisualAssignmentsInput,
+  VisualReconciliationDependencies,
+  VisualReconciliationExpected,
+  VisualReconciliationReviewEntry,
+  VisualReconciliationReviewResult,
+  VisualReconciliationService
+} from "./visual-materialization/visual-reconciliation-service.js";
 export type {
   ActivateVisualMaterializationIntakeResult,
   MaterializedVisualAssetIdentity,
   ReadVisualMaterializationIntakeResult,
   ResolveVisualMediaAssetMetadata,
   ResolveVisualMediaCandidateInput,
+  ResolveSceneImageCandidateInput,
+  SceneImageCandidateIntakeService,
   ResolveVisualMediaCandidateResult,
   VisualMaterializationCandidateIntakeDependencies,
   VisualMaterializationCandidateIntakeService,
@@ -766,6 +777,7 @@ export type {
   EditableFieldKind,
   EditableStoryboardSceneField,
   ApprovedAssetVisualRequirement,
+  SuppliedImageVisualRequirement,
   FootagePlaceholderVisualRequirement,
   GeneratedGraphicVisualRequirement,
   LegacyVisualRequirementProposalOptions,
@@ -948,6 +960,7 @@ export type {
   FailedVisualMaterializationEntry,
   FulfilledVisualMaterializationEntry,
   RegisteredAssetFulfillment,
+  ImagePresentation,
   UnresolvedVisualMaterializationEntry,
   VisualCompositionDeclaration,
   VisualCompositionSourceReference,

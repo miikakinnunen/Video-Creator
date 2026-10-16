@@ -26,6 +26,7 @@ export const visualMaterializationIssueCodes = [
   "unknown-requirement",
   "fulfillment-required",
   "candidate-inspection-failed",
+  "image-requirement-mismatch",
   "missing-materialization",
   "materialization-hash-mismatch",
   "stale-storyboard",
@@ -110,6 +111,12 @@ export interface RegisteredAssetFulfillment {
   readonly kind: "registered-asset";
   readonly assetId: string;
   readonly contentHash: string;
+  /** Per-scene framing. Absence means contain; reads must preserve legacy hashes. */
+  readonly presentation?: ImagePresentation;
+}
+
+export interface ImagePresentation {
+  readonly fit: "contain" | "cover";
 }
 
 export interface CompositionGeneratedFulfillment {

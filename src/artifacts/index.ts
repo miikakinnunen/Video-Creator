@@ -13,6 +13,7 @@ export const visualRequirementKinds = [
   "generated-graphic",
   "source-capture",
   "approved-asset",
+  "supplied-image",
   "footage-placeholder",
   "typography-only"
 ] as const;
@@ -85,6 +86,7 @@ export const artifactValidationIssueCodes = [
   "unknown-visual-source",
   "legacy-visual-requirement-required",
   "unsupported-edit-path",
+  "artifact-edit-conflict",
   "stale-source-readiness"
 ] as const;
 
@@ -303,6 +305,11 @@ export interface FootagePlaceholderVisualRequirement extends VisualRequirementBa
   readonly kind: "footage-placeholder";
 }
 
+/** Reviewed static-image intent; asset identity is assigned later by image intake. */
+export interface SuppliedImageVisualRequirement extends VisualRequirementBase {
+  readonly kind: "supplied-image";
+}
+
 /** Composition-owned text that requires no synthetic external media asset. */
 export interface TypographyOnlyVisualRequirement extends VisualRequirementBase {
   readonly kind: "typography-only";
@@ -314,6 +321,7 @@ export type VisualRequirement =
   | GeneratedGraphicVisualRequirement
   | SourceCaptureVisualRequirement
   | ApprovedAssetVisualRequirement
+  | SuppliedImageVisualRequirement
   | FootagePlaceholderVisualRequirement
   | TypographyOnlyVisualRequirement;
 

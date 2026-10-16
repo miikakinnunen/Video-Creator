@@ -83,6 +83,8 @@ export interface ImportArtifactSetFromHandoffInput extends ArtifactProjectInput 
 export interface EditArtifactInput extends ArtifactProjectInput {
   /** Supported inline edit operation to apply to the active artifact set. */
   readonly edit: ArtifactEditOperation;
+  /** Loaded bundle identity; required for supplied-image intent and rechecked before persistence. */
+  readonly expectedVersion?: Pick<ArtifactSetVersion, "version" | "hash">;
 }
 
 /** Input accepted when resolving one claim to source records. */
@@ -498,7 +500,8 @@ async function ensureArtifactWorkspace(
 
 async function importArtifactSet(
   dependencies: ResearchScriptStoryboardArtifactDependencies,
-  input: ImportArtifactSetInput
+  input: ImportArtifactSetInput,
+  expectedVersion?: Pick<ArtifactSetVersion, "version" | "hash">
 ): Promise<ImportArtifactSetResult> {
   if (dependencies.workspace.registerArtifact === undefined) {
     return {
@@ -528,6 +531,9 @@ async function importArtifactSet(
 
   const previousValidVersion = (await readActiveVersion(workspace)) ?? readActiveVersionFromCandidate(input.artifactSet);
   const previousActiveArtifactSet = await readActiveArtifactSetForApprovalChanges(workspace);
+  if (expectedVersion !== undefined && !matchesExpectedVersion(previousActiveArtifactSet, expectedVersion)) {
+    return artifactEditConflict();
+  }
   const validation = validateArtifactSet(input.artifactSet, {
     knownSourceIds: sourceState.sourceIds,
     ...(previousValidVersion === undefined ? {} : { previousValidVersion })
@@ -703,6 +709,18 @@ async function editArtifact(
     return loaded;
   }
 
+  const imageEdit = input.edit.field === "storyboard_scene_visual_requirement" && input.edit.value.kind === "supplied-image";
+  if ((imageEdit && input.expectedVersion === undefined) ||
+      (input.expectedVersion !== undefined && !matchesExpectedVersion(loaded.artifactSet, input.expectedVersion))) {
+    return artifactEditConflict();
+  }
+  if (imageEdit && input.edit.field === "storyboard_scene_visual_requirement") {
+    const scene = loaded.artifactSet.storyboard.scenes.find(candidate => candidate.sceneId === input.edit.path);
+    if (scene !== undefined && scene.visualRequirement.requirementId !== input.edit.value.requirementId) {
+      return { status: "invalid", issues: [{ code: "malformed-visual-requirement", sceneId: scene.sceneId, field: "visualRequirement.requirementId", message: "An image intent edit must preserve the scene's stable requirement identity." }] };
+    }
+  }
+
   const editResult = applyArtifactEdit(loaded.artifactSet, input.edit, dependencies.now());
   if (!editResult.valid) {
     return {
@@ -712,10 +730,17 @@ async function editArtifact(
     };
   }
 
+  if (input.expectedVersion !== undefined && hashArtifactSet(editResult.artifactSet) === hashArtifactSet(loaded.artifactSet)) {
+    if (dependencies.workspace.loadProject === undefined) return { status: "dependency-missing", dependency: "workspace.loadProject" };
+    const project = await dependencies.workspace.loadProject(input);
+    if (project.status !== "loaded") return { status: "not-found", projectId: input.projectId };
+    return { status: "edited", artifactSet: loaded.artifactSet, approvalChanges: [], manifest: project.snapshot.manifest };
+  }
+
   const imported = await importArtifactSet(dependencies, {
     projectId: input.projectId,
     artifactSet: editResult.artifactSet
-  });
+  }, input.expectedVersion);
   if (imported.status === "imported") {
     return {
       status: "edited",
@@ -725,6 +750,14 @@ async function editArtifact(
     };
   }
   return imported;
+}
+
+function matchesExpectedVersion(artifactSet: ResearchScriptStoryboardArtifactSet | undefined, expected: Pick<ArtifactSetVersion, "version" | "hash">): boolean {
+  return artifactSet?.version?.version === expected.version && artifactSet.version.hash === expected.hash && hashArtifactSet(artifactSet) === expected.hash;
+}
+
+function artifactEditConflict(): Extract<EditArtifactResult, { status: "invalid" }> {
+  return { status: "invalid", issues: [{ code: "artifact-edit-conflict", field: "expectedVersion", message: "Artifact identity is missing or changed since this edit was loaded. Refresh the storyboard and review the edit again; current content and approvals were preserved." }] };
 }
 
 async function lookupClaimSources(
@@ -939,6 +972,7 @@ function applyArtifactEdit(
     const scene = next.storyboard.scenes.find((candidate) => candidate.sceneId === edit.path);
     if (scene === undefined) return unsupported();
     (scene as { visualRequirement: typeof edit.value }).visualRequirement = structuredClone(edit.value);
+    if (edit.value.kind === "supplied-image") (scene as { visualDescription: string }).visualDescription = edit.value.brief;
   } else if (edit.field === "claim_text" && edit.artifactKind === "source_claims_map") {
     const claim = next.sourceClaimsMap.claims.find((candidate) => candidate.claimId === edit.path);
     if (claim === undefined) {

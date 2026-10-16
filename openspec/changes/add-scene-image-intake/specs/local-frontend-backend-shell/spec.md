@@ -21,7 +21,7 @@ The local shell SHALL expose scene-bound Change visual to image, image selection
 
 #### Scenario: Guided intent change requires review
 - **WHEN** an operator saves Change visual to image for an approved graphic scene
-- **THEN** the shell explains approval/downstream effects, exposes storyboard review and reapproval, and enables the file picker only after the new approval is current
+- **THEN** the shell explains actual approval/downstream effects including shared-version Research/Script reapproval when stale, exposes storyboard review and reapproval, and enables the file picker only after the new approval is current
 
 #### Scenario: Attach supplied image
 - **WHEN** an operator chooses a supported image for a current supplied-image scene, previews fit, enters metadata and confirms attachment

@@ -2,7 +2,7 @@
  * Composes current visual-materialization inputs from injected domain readers.
  * It does not know upstream file layouts or consume the production timeline.
  */
-import type { VisualRequirementKind } from "../artifacts/index.js";
+import type { VisualRequirement, VisualRequirementKind } from "../artifacts/index.js";
 import type { AssetRegistry } from "../assets/index.js";
 import type {
   VisualMaterializationIssue,
@@ -17,6 +17,8 @@ export interface VisualMaterializationStoryboardRequirementInput {
   readonly sceneId: string;
   readonly requirementId: string;
   readonly kind: VisualRequirementKind;
+  /** Full editorial evidence is mandatory for image source/asset constraints and reconciliation. */
+  readonly definition?: VisualRequirement;
 }
 
 export interface VisualMaterializationStoryboardInput {

@@ -5,7 +5,7 @@ Operators cannot attach their own screenshots or images to storyboard scenes thr
 ## What Changes
 
 - Add scene-bound upload of actual static PNG, JPEG, and WebP bytes, preview, fit/fill framing, rights/attribution entry, attachment, and replacement on the Storyboard surface.
-- Add an explicit `supplied-image` storyboard requirement that can be approved before an asset exists. Provide a guided **Change visual to image** action that saves revised visual intent through normal artifact mutation, requires storyboard reapproval, then enables attachment. Do not silently replace an approved graphic with an image.
+- Add an explicit `supplied-image` storyboard requirement that can be approved before an asset exists. Provide a guided **Change visual to image** action that saves revised visual intent through normal artifact mutation, requires current storyboard reapproval, then enables attachment. Preserve shared bundle-version approval rules and disclose Research/Script reapproval and downstream effects when their existing approvals become stale. Do not silently replace an approved graphic with an image.
 - Wire the real candidate store/intake and coordinated registry, ledger, file, and workspace activation into production startup. Enforce size/decoded-image limits, containment, current approval and optimistic concurrency checks, and typed recovery.
 - Expose persisted per-scene visual state and safe image previews. Preserve replacement history, shared bytes, unrelated scenes, and previous packages.
 - Carry per-scene framing and exact image identities into package authoring, manifest validation, preview evidence, and rendering. Keep external authoring, import, approval, and deterministic rendering as separate existing steps.

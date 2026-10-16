@@ -3,6 +3,7 @@
  * expected-coverage validation for visual-materialization ledgers.
  */
 import { hashText } from "../schemas/manifest-serialization.js";
+import { isImagePresentation } from "./image-fulfillment-policy.js";
 import {
   compositionDeclarationKinds,
   visualMaterializationEntryStatuses,
@@ -192,6 +193,9 @@ function validateFulfillment(
   if (value.kind === "registered-asset") {
     requireEntryString(value, "assetId", `${path}.assetId`, entry, issues);
     requireSha256(value, "contentHash", `${path}.contentHash`, entry, issues);
+    if (value.presentation !== undefined && !isImagePresentation(value.presentation)) {
+      malformedEntry(issues, entry, `${path}.presentation`, "image presentation must contain only fit: contain or cover");
+    }
     return;
   }
   validateDeclaration(value.declaration, entry, `${path}.declaration`, issues);

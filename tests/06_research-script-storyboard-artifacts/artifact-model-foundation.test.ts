@@ -70,6 +70,7 @@ describe("artifact model foundation", () => {
       "generated-graphic",
       "source-capture",
       "approved-asset",
+      "supplied-image",
       "footage-placeholder",
       "typography-only"
     ]);
@@ -96,6 +97,7 @@ describe("artifact model foundation", () => {
       "unknown-visual-source",
       "legacy-visual-requirement-required",
       "unsupported-edit-path",
+      "artifact-edit-conflict",
       "stale-source-readiness"
     ]);
   });

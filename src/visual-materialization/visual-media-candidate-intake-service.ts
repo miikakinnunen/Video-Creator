@@ -24,10 +24,12 @@ import type {
 import {
   visualMaterializationServiceName,
   visualMaterializationServiceVersion,
+  type ImagePresentation,
   type VisualMaterializationEntry,
   type VisualMaterializationFile,
   type VisualMaterializationIssue
 } from "./index.js";
+import { imageRequirementIssue, isImagePresentation } from "./image-fulfillment-policy.js";
 import { validateVisualMaterialization } from "./visual-materialization.js";
 
 export type VisualMediaCandidate = LocalVisualMediaCandidate | { readonly kind: "remote-url"; readonly url: string };
@@ -49,6 +51,11 @@ export interface ResolveVisualMediaCandidateInput {
   readonly candidate: VisualMediaCandidate;
   readonly asset: ResolveVisualMediaAssetMetadata;
   readonly replaceAssetId?: string;
+}
+
+/** Operator image path; generic media intake retains its existing behavior. */
+export interface ResolveSceneImageCandidateInput extends ResolveVisualMediaCandidateInput {
+  readonly presentation: ImagePresentation;
 }
 
 export interface MaterializedVisualAssetIdentity {
@@ -99,105 +106,137 @@ export interface VisualMaterializationCandidateIntakeService {
   resolveCandidate(input: ResolveVisualMediaCandidateInput): Promise<ResolveVisualMediaCandidateResult>;
 }
 
+export interface SceneImageCandidateIntakeService extends VisualMaterializationCandidateIntakeService {
+  resolveImageCandidate(input: ResolveSceneImageCandidateInput): Promise<ResolveVisualMediaCandidateResult>;
+}
+
 export function createVisualMaterializationCandidateIntakeService(
   dependencies: VisualMaterializationCandidateIntakeDependencies
-): VisualMaterializationCandidateIntakeService {
+): SceneImageCandidateIntakeService {
   return {
-    async resolveCandidate(input) {
-      const current = await dependencies.repository.read({ projectId: input.projectId });
-      if (current.status === "blocked") return current;
-      const requirement = current.storyboard.requirements.find(
-        (candidate) => candidate.sceneId === input.sceneId && candidate.requirementId === input.requirementId
-      );
-      if (requirement === undefined) {
-        return {
-          status: "invalid",
-          issues: [{ code: "unknown-requirement", sceneId: input.sceneId, requirementId: input.requirementId, message: "Scene requirement is not current" }]
-        };
-      }
-      if (input.candidate.kind === "remote-url") {
-        return {
-          status: "rejected",
-          issue: {
-            code: "candidate-inspection-failed",
-            reason: "remote-only",
-            message: "A remote URL may be retained as metadata but cannot satisfy visual readiness without frozen local bytes.",
-            recovery: "supply-readable-media"
-          }
-        };
-      }
-
-      const prepared = await dependencies.mediaStore.prepare({ projectPath: current.projectPath, candidate: input.candidate });
-      if (prepared.status === "rejected") return prepared;
-      const usage = { sceneId: input.sceneId, requirementId: input.requirementId };
-      const existing = findReusableAsset(current.registry, prepared.media, input);
-      const asset = existing ?? createAsset(dependencies, prepared.media, input);
-      const intendedUsages = hasUsage(asset, usage) ? asset.intendedUsages : [...asset.intendedUsages, usage];
-      const updatedAsset: AssetRecord = { ...asset, intendedUsages, updatedAt: dependencies.now() };
-      const existingEntry = current.materialization?.entries.find(
-        (entry) => entry.sceneId === input.sceneId && entry.requirementId === input.requirementId
-      );
-      if (
-        existing !== undefined &&
-        existingEntry?.status === "fulfilled" &&
-        existingEntry.fulfillment.kind === "registered-asset" &&
-        existingEntry.fulfillment.assetId === existing.assetId &&
-        existingEntry.fulfillment.contentHash === existing.contentHash &&
-        hasUsage(existing, usage)
-      ) {
-        await prepared.media.discard();
-        return { status: "unchanged", asset: publicIdentity(existing, prepared.media.mediaType), materialization: current.materialization! };
-      }
-
-      const registry: AssetRegistry = {
-        ...current.registry,
-        assets: { ...current.registry.assets, [updatedAsset.assetId]: updatedAsset },
-        updatedAt: dependencies.now()
-      };
-      const registryValidation = validateAssetRegistry(registry);
-      if (!registryValidation.valid) {
-        await prepared.media.discard();
-        return { status: "invalid", issues: registryValidation.issues.map((message) => ({ code: "malformed-field", message })) };
-      }
-
-      const entry: VisualMaterializationEntry = {
-        sceneId: input.sceneId,
-        requirementId: input.requirementId,
-        status: "fulfilled",
-        fulfillment: { kind: "registered-asset", assetId: updatedAsset.assetId, contentHash: updatedAsset.contentHash },
-        context: {
-          attributionRefs: attributionReferences(updatedAsset),
-          rightsWarningRefs: updatedAsset.warnings.map((warning) => `${warning.code}:${warning.assetId}`),
-          assumptions: []
-        }
-      };
-      const materialization = createMaterialization(current.storyboard, current.materialization, input.projectId, entry, dependencies.now());
-      const materializationValidation = validateVisualMaterialization(materialization, {
-        expectedRequirements: current.storyboard.requirements.map(({ sceneId, requirementId }) => ({ sceneId, requirementId })),
-        ...(current.materialization?.version === undefined ? {} : { previousValidVersion: current.materialization.version })
-      });
-      if (!materializationValidation.valid) {
-        await prepared.media.discard();
-        return { status: "invalid", issues: materializationValidation.issues };
-      }
-
-      const activated = await dependencies.repository.activate({
-        projectId: input.projectId,
-        registry: registryValidation.registry,
-        materialization: materializationValidation.materialization,
-        media: prepared.media
-      });
-      if (activated.status === "failed") {
-        await prepared.media.rollback();
-        return activated;
-      }
-      return {
-        status: "materialized",
-        asset: publicIdentity(updatedAsset, prepared.media.mediaType),
-        materialization: materializationValidation.materialization
-      };
+    resolveCandidate: input => resolveCandidate(input),
+    resolveImageCandidate: async input => {
+      if (!isImagePresentation(input.presentation)) return { status: "invalid", issues: [{ code: "malformed-field", field: "presentation", message: "Choose contain (Fit) or cover (Fill)." }] };
+      return resolveCandidate(input, input.presentation);
     }
   };
+
+  async function resolveCandidate(input: ResolveVisualMediaCandidateInput, presentation?: ImagePresentation): Promise<ResolveVisualMediaCandidateResult> {
+
+    const current = await dependencies.repository.read({ projectId: input.projectId });
+    if (current.status === "blocked") return current;
+    if (current.materialization !== undefined &&
+        (current.materialization.projectId !== input.projectId || Object.entries(current.materialization.storyboard).some(([key, value]) => current.storyboard.identity[key as keyof typeof current.storyboard.identity] !== value))) {
+      return { status: "blocked", issues: [{ code: "stale-storyboard", message: "Review visual assignments after storyboard reapproval before attaching media. Existing assignments were preserved.", recovery: "rematerialize-current-storyboard" }] };
+    }
+    const requirement = current.storyboard.requirements.find(
+      (candidate) => candidate.sceneId === input.sceneId && candidate.requirementId === input.requirementId
+    );
+    if (requirement === undefined) {
+      return {
+        status: "invalid",
+        issues: [{ code: "unknown-requirement", sceneId: input.sceneId, requirementId: input.requirementId, message: "Scene requirement is not current" }]
+      };
+    }
+    if (presentation !== undefined && requirement.kind !== "supplied-image" && requirement.kind !== "source-capture" && requirement.kind !== "approved-asset") {
+      return { status: "invalid", issues: [{ code: "image-requirement-mismatch", sceneId: input.sceneId, requirementId: input.requirementId, message: "Change visual to image and reapprove the storyboard before attachment.", recovery: "resolve-visual-requirement" }] };
+    }
+    if (input.candidate.kind === "remote-url") {
+      return {
+        status: "rejected",
+        issue: {
+          code: "candidate-inspection-failed",
+          reason: "remote-only",
+          message: "A remote URL may be retained as metadata but cannot satisfy visual readiness without frozen local bytes.",
+          recovery: "supply-readable-media"
+        }
+      };
+    }
+
+    const prepared = await dependencies.mediaStore.prepare({ projectPath: current.projectPath, candidate: input.candidate });
+    if (prepared.status === "rejected") return prepared;
+    const usage = { sceneId: input.sceneId, requirementId: input.requirementId };
+    const approvedAssetId = presentation !== undefined && requirement.definition?.kind === "approved-asset" ? requirement.definition.assetId : undefined;
+    const existing = approvedAssetId === undefined ? findReusableAsset(current.registry, prepared.media, input) : current.registry.assets[approvedAssetId];
+    if (presentation !== undefined && requirement.kind === "approved-asset" &&
+        (existing === undefined || existing.contentHash !== prepared.media.contentHash || !sameMetadata(existing, input.asset))) {
+      await prepared.media.discard();
+      return { status: "invalid", issues: [{ code: "image-requirement-mismatch", sceneId: input.sceneId, requirementId: input.requirementId, message: "Approved asset bytes and metadata must match the exact approved identity.", recovery: "inspect-registered-asset" }] };
+    }
+    const asset = existing ?? createAsset(dependencies, prepared.media, input);
+    if (presentation !== undefined) {
+      const issue = imageRequirementIssue(requirement, asset);
+      if (issue !== undefined) {
+        await prepared.media.discard();
+        return { status: "invalid", issues: [issue] };
+      }
+    }
+    const intendedUsages = hasUsage(asset, usage) ? asset.intendedUsages : [...asset.intendedUsages, usage];
+    const updatedAsset: AssetRecord = presentation !== undefined && hasUsage(asset, usage) ? asset : { ...asset, intendedUsages, updatedAt: dependencies.now() };
+    const existingEntry = current.materialization?.entries.find(
+      (entry) => entry.sceneId === input.sceneId && entry.requirementId === input.requirementId
+    );
+    if (
+      existing !== undefined &&
+      existingEntry?.status === "fulfilled" &&
+      existingEntry.fulfillment.kind === "registered-asset" &&
+      existingEntry.fulfillment.assetId === existing.assetId &&
+      existingEntry.fulfillment.contentHash === existing.contentHash &&
+      hasUsage(existing, usage) &&
+      (presentation === undefined || (existingEntry.fulfillment.presentation?.fit ?? "contain") === presentation.fit)
+    ) {
+      await prepared.media.discard();
+      return { status: "unchanged", asset: publicIdentity(existing, prepared.media.mediaType), materialization: current.materialization! };
+    }
+
+    const registry: AssetRegistry = presentation !== undefined && updatedAsset === existing ? current.registry : {
+      ...current.registry,
+      assets: { ...current.registry.assets, [updatedAsset.assetId]: updatedAsset },
+      updatedAt: dependencies.now()
+    };
+    const registryValidation = validateAssetRegistry(registry);
+    if (!registryValidation.valid) {
+      await prepared.media.discard();
+      return { status: "invalid", issues: registryValidation.issues.map((message) => ({ code: "malformed-field", message })) };
+    }
+
+    const entry: VisualMaterializationEntry = {
+      sceneId: input.sceneId,
+      requirementId: input.requirementId,
+      status: "fulfilled",
+      fulfillment: { kind: "registered-asset", assetId: updatedAsset.assetId, contentHash: updatedAsset.contentHash, ...(presentation === undefined ? {} : { presentation }) },
+      context: {
+        attributionRefs: attributionReferences(updatedAsset),
+        rightsWarningRefs: updatedAsset.warnings.map((warning) => `${warning.code}:${warning.assetId}`),
+        assumptions: []
+      }
+    };
+    const materialization = createMaterialization(current.storyboard, current.materialization, input.projectId, entry, dependencies.now());
+    const materializationValidation = validateVisualMaterialization(materialization, {
+      expectedRequirements: current.storyboard.requirements.map(({ sceneId, requirementId }) => ({ sceneId, requirementId })),
+      ...(current.materialization?.version === undefined ? {} : { previousValidVersion: current.materialization.version })
+    });
+    if (!materializationValidation.valid) {
+      await prepared.media.discard();
+      return { status: "invalid", issues: materializationValidation.issues };
+    }
+
+    const activated = await dependencies.repository.activate({
+      projectId: input.projectId,
+      registry: registryValidation.registry,
+      materialization: materializationValidation.materialization,
+      media: prepared.media
+    });
+    if (activated.status === "failed") {
+      await prepared.media.rollback();
+      return activated;
+    }
+    return {
+      status: "materialized",
+      asset: publicIdentity(updatedAsset, prepared.media.mediaType),
+      materialization: materializationValidation.materialization
+    };
+  }
 }
 
 function findReusableAsset(

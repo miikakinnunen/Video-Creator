@@ -43,3 +43,11 @@ The system SHALL provide a guarded structured edit for changing a scene to suppl
 #### Scenario: Cancel or reject visual edit
 - **WHEN** an operator cancels before saving or submits an invalid brief
 - **THEN** the active artifact, approval and downstream state remain unchanged
+
+#### Scenario: Preserve shared-version approval freshness
+- **WHEN** a meaningful image-intent edit changes only Storyboard content and advances the shared artifact-bundle version
+- **THEN** content-change reporting identifies Storyboard only, existing Research/Script/Storyboard approvals follow their existing version-bound freshness rules, and the system does not silently retain approvals against an obsolete bundle version
+
+#### Scenario: Identical guarded intent edit is unchanged
+- **WHEN** the operator repeats the same image intent against current expected bundle identity
+- **THEN** no semantic version, approval freshness or workspace registration changes
