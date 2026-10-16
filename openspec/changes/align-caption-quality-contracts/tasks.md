@@ -1,27 +1,22 @@
-<!-- PHASE-PLAN sections=3 tasks=10 -->
+<!-- PHASE-PLAN sections=2 tasks=7 -->
 ### Phase Plan
-> Generated at proposal time. Confirm before starting apply.
-> Re-run propose to regenerate if tasks change significantly.
 
-Phase 1 — Canonical caption contracts (Sections 1–2 · heavy · 7 tasks)
-  · Section 1: Global caption quality clock (3 tasks, heavy)
-  · Section 2: Publication-compatible caption formatting (4 tasks, heavy)
+Phase 1 — Canonical caption contracts (Sections 1–2 · 7 tasks, complete)
+  · Section 1: Global caption quality clock (3 tasks)
+  · Section 2: Publication-compatible caption formatting (4 tasks)
 
-Phase 2 — Current-project regeneration and proof (Sections 3–3 · medium · 3 tasks)
-  · Section 3: Current production caption recovery (3 tasks, medium)
+### User-approved scope revision — 2026-10-16
 
-Boundary reasoning:
-- Weak: production-project regeneration consumes the completed clock and formatter contracts and exercises invalidation rather than implementing the algorithms.
+The user cancelled former Phase 2 (Section 3, tasks 3.1–3.3): the World of Warcraft project is disposable test data. Application fixes and future application behavior are the acceptance scope. No live caption regeneration, timeline/package-request refresh or test-video quality remediation is required. Removed tasks were cancelled, not executed or marked successfully complete.
 
-Why not an even split:
-- Splitting the two caption behavior families further would add handoff cost; keep real adapter and formatter integration in one focused contract phase.
+Sections 1–2 are complete: 7/7 application tasks. The verified Phase 1 gate remains historical evidence (1198 passed, 4 opt-in skipped; build passed). Final whole-change verification/audit remains pending; this scope-only edit does not claim that gate or ledger closure. Historical handoffs below describe the former scope and are superseded for task selection by this revision.
 <!-- END-PHASE-PLAN -->
 
 <!-- INTEGRATION-CLOSURE-LEDGER -->
 ### Integration Closure Ledger
 > Maintained by apply runs. Project ledger: `planning/integration-ledger.md`.
-> Current apply state: Phase 1 complete and verified (7/10 overall; Phase 1 7/7). Resume Phase 2 from the PHASE-HANDOFF:1 block after task 2.4. Older Section 1 handoff and issue pause are historical.
-> Phase 1 approved: Sections 1–2 (7 tasks), with existing global-clock and 20 cps contracts. Tests: `tests/26_align-caption-quality-contracts/`. Section 1 production reader/clock boundary proof is complete; live project regeneration remains Phase 2.
+> Current apply state: 7/7 application tasks complete. Former Phase 2 cancelled by user on 2026-10-16; do not resume live test-project recovery. Final whole-change verification/audit remains pending. Historical handoffs and issue pauses are retained as evidence only.
+> Phase 1 approved: Sections 1–2 (7 tasks), with existing global-clock and 20 cps contracts. Tests: `tests/26_align-caption-quality-contracts/`. Section 1 production reader/clock boundary proof is complete; live test-project recovery is out of scope.
 
 #### ICL-1: Production captions must share publication readability and one global quality clock
 
@@ -32,7 +27,7 @@ Needed by: `align-caption-quality-contracts`
 Required closure:
 - Inject one explicit production readability contract into narration defaults and quality policy without relaxing 20 cps; validate final serialized cue intervals or return actionable unsatisfied timing.
 - Wire registered rich cues and canonical timeline into the real quality runtime without scene offsets or invented scene fallbacks; validate current clock/link evidence.
-- Use normal upstream caption regeneration, export registration, timeline invalidation/regeneration and refreshed package-request inputs while preserving prior history and WAV identities.
+- Preserve application-level export history, source WAV identities, truthful readiness and downstream input invalidation through normal registered operations; live test-project recovery is not required.
 Verification:
 - Task 1.1: `npm test -- tests/26_align-caption-quality-contracts/caption-runtime-fixture.test.ts` → 1 passing; `npm run build` → pass. Fixture uses registered rich JSON, canonical timeline, package/output identities and real production runtime assessment/repository; external tool unavailability is intentional.
 - Task 1.2 (boundary implementation; task 3 owns live regeneration): public RED reproduced doubled scene 3/15 intervals and accepted 9 invalid-evidence cases. GREEN: `npm test -- tests/26_align-caption-quality-contracts` → 14 passing; `npm run build` → pass. Production registration uses `createProductionCaptionQualityInputReader`; its real reader-to-analyzer checks preserve global times, reject invalid/duplicate/unknown/missing/ambiguous/segment-mismatched linkage, and accept canonical allocator midpoint scene crossings with the existing 0.01-second tolerance.
@@ -44,7 +39,7 @@ Verification:
 - Phase gate: `npm test` → 1156 passed, 39 failed, 4 skipped (293 files: 282 passed, 8 failed, 3 skipped). 36 failures arise from new cross-segment gap handling rejecting contiguous synthetic speech; 3 process-output/finalizer checks have empty child-process stdout/stderr. Do not claim a completed phase or begin Phase 2.
 - Task 2.4 corrective run (user authorized fixing the failed gate): public RED reproduced next-cue, preceding-cue and shared display slack across full-span contiguous segments. GREEN reserves the global 40 ms gap from available display slack, then measured in-segment tail slack when needed, preserving readability, cue duration limits, source timing evidence, text and canonical/audio bounds. The genuine no-slack blocker still passes. `npm test -- tests/16_video-render-package-skill/finalize-manifest.test.ts tests/18_surface-production-workflow-and-quality/production-media-quality-analyzer.test.ts tests/23_repair-render-package-input-preparation tests/22_repair-workflow-progression-and-source-curation/persisted-workflow-integration.test.ts tests/26_align-caption-quality-contracts` outside sandbox → 149 passed, 2 opt-in skipped (20 files passed, 1 skipped). Same selection inside sandbox had 20 subprocess-output failures; original media and finalizer tests plus real producer subprocess tests all pass outside. Traced original media test outside sandbox confirmed child write(1,"out") and write(2,"err") were captured. Forty concurrent direct executor calls also captured both streams. No process/finalizer code changed; sandbox execution was the cause of the remaining empty-output gate failures. Temporary diagnostic test removed. Full suite/build phase gate follows.
 - Verified Phase 1 gate after user-authorized corrections: `npm test` outside sandbox → 1198 passed, 4 opt-in skipped (290 files passed, 3 skipped); `npm run build` and `git diff --check` → pass. The previous outside-sandbox run passed all caption/output assertions but three real-producer parameter cases exceeded the default 5-second test deadline; their family now uses 20 seconds, matching other persisted integration tests, with all assertions and retry policy unchanged. Final run completed those cases in 6.7–9.4 seconds. Project index/archive/local links and startup/public/config/dependency surfaces audited; no declared blockers or new runtime dependencies; PIL-31/ICL-1 remain In progress solely for exact Phase 2 live-regeneration/request proof.
-- Remaining planned proof: Phase 2 current-project export/timeline/request identities and final whole-change closure.
+- Scope revision 2026-10-16: live test-project export/timeline/request recovery cancelled by the user. Phase 1 application evidence above is retained. ICL-1/PIL-31 remain In progress pending final application-only whole-change verification and closure audit; no current-project runtime recovery is claimed.
 
 <!-- END-INTEGRATION-CLOSURE-LEDGER -->
 
@@ -54,7 +49,7 @@ Verification:
 - [x] 1.2 Remove double-offset transformation; preserve global rich cue intervals, use canonical timeline membership only for scene association, and return typed current-input issues for invalid clock/link evidence.
 - [x] 1.3 Verify real adapter-to-analyzer input and canonical coverage under the existing timeline boundary tolerance rather than testing only a copied transform.
 
-<!-- MID-PHASE-HANDOFF:1 -->
+<!-- HISTORICAL-MID-PHASE-HANDOFF:1 -->
 ### ↳ Phase 1 Section Handoff — INCOMPLETE
 > User-selected section-boundary handoff. Resume this phase; do not treat it as phase completion.
 
@@ -105,7 +100,7 @@ Verification:
 - Full phase suite/build/integration closure audits remain due after Section 2. Overall PIL-31 closure is not established until the required Phase 2 evidence passes or exact remaining blockers are recorded honestly.
 
 **Resume:** Clear context → `/opsx:apply align-caption-quality-contracts` (or invoke `$openspec-apply-change align-caption-quality-contracts`). Cross-check this handoff, rerun its focused checks, and resume task 2.1 in Phase 1; do not skip to Phase 2 or request the unchanged phase/interface approval again.
-<!-- END-MID-PHASE-HANDOFF:1 -->
+<!-- END-HISTORICAL-MID-PHASE-HANDOFF:1 -->
 
 ## 2. Publication-compatible caption formatting
 
@@ -114,7 +109,7 @@ Verification:
 - [x] 2.3 Return cue/segment-linked unsatisfied-timing evidence when real available timing cannot fit; preserve text, narration/audio bounds, prior valid exports and truthful readiness.
 - [x] 2.4 Add formatter/service-to-quality tests for production defaults, threshold-edge rounding, dense speech, punctuation/two-line constraints and multiple segment global SRT/VTT/rich export consistency.
 
-<!-- PHASE-HANDOFF:1 -->
+<!-- HISTORICAL-PHASE-HANDOFF:1 -->
 ### ↳ Phase 1 Handoff — Sections 1–2 complete
 > Read this block before implementing the next phase. Do not edit manually.
 
@@ -155,7 +150,7 @@ Verification:
 
 **Integration closure status:** Project index/active `planning/integration-ledger.md`, archive `planning/integration-ledger-closed.md`; 31 indexed records: 29 Closed, 1 Deferred (PIL-6, named future `wire-agent-handoff-local-shell` owner, unrelated), 1 In progress (PIL-31), 0 Open, 0 Not applicable. Local ICL-1 → PIL-31 remains In progress. Index IDs/statuses/locations and local links resolve. No new Closed/Deferred transitions. Startup/route/command/DTO/schema/export, policy and production timeline consumers inspected; no declared blockers, unexposed consumed capability or introduced provider/env/binary/port. Existing prerequisite/setup and graceful failures remain covered by archived PIL-7/8/9/19 and `docs/narration-runtime.md` / `docs/production-workflow-quality.md`. New history storage is auto-created and its failure recovery is tested. Phase 1 is boundary implementation; Phase 2 tasks 3.1–3.3 own the exact outstanding current-project runtime and closure proof. Whether the current dense speech can fit unchanged audio remains unknown; preserve honest unresolved evidence if it cannot. Public-surface sweep completed; whole-change completion is not claimed.
 **Resume:** Clear context → `/opsx:apply align-caption-quality-contracts` (or `$openspec-apply-change align-caption-quality-contracts`).
-<!-- END-PHASE-HANDOFF:1 -->
+<!-- END-HISTORICAL-PHASE-HANDOFF:1 -->
 
 
 <!-- APPLY-ISSUE-PAUSE -->
@@ -173,9 +168,11 @@ Verification:
 **Integration:** PIL-31/ICL-1 remain In progress. No new env/provider/binary; startup service construction, routes/commands, timeline caption-input rejection via empty exports, policy and optional issue schema were inspected. Existing runtime prerequisites remain PIL-7-owned with setup in `docs/narration-runtime.md`; live regeneration/identity proof remains owned by Phase 2. Project counts unchanged: 29 Closed, 1 Deferred (unrelated PIL-6), 1 In progress. No new closure/deferral claimed.
 <!-- END-APPLY-ISSUE-PAUSE -->
 
-## 3. Current production caption recovery
+### Cancelled work — former Phase 2
 
-- [ ] 3.1 Use the current project's normal Narration & Subtitles operations to regenerate and register caption exports with original source WAV identities; capture any impossible timing as explicit actionable unresolved evidence.
-- [ ] 3.2 Generate the current canonical timeline and a fresh package request; prove old package/approval staleness, preserved historical exports and new input identities for successor authoring.
-- [ ] 3.3 Run focused narration/timeline/quality integration suites and npm run build; update the caption runtime guide and record PIL-31 closure proof or exact remaining caption blocker without requiring unrelated audio or visual repairs.
+Removed by user instruction on 2026-10-16, not performed:
+- Former 3.1: regenerate/register captions for the current World of Warcraft test project.
+- Former 3.2: regenerate its timeline and package request and collect live identity/staleness evidence.
+- Former 3.3: collect test-project recovery/closure evidence and update its recovery guidance.
 
+Application verification and documentation review remain part of the final whole-change gate; no application behavior requirements were removed from the capability specs.
