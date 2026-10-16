@@ -39,6 +39,12 @@ local integration closure ledgers to relevant records here.
 | PIL-29 | Closed | Producer guidance and local setup must match prepared graphics authoring | `repair-render-package-input-preparation` | archive |
 | PIL-30 | Closed | Quality findings must reach scoped recovery and quality-aware operator guidance | `surface-actionable-quality-review` | archive |
 | PIL-31 | In progress | Production captions must share publication readability and one global quality clock | `align-caption-quality-contracts` | active |
+| PIL-32 | Open | Production scene image intake must activate durable verified state | `add-scene-image-intake` | active |
+| PIL-33 | Open | Storyboard image controls must preserve reviewed editorial authority | `add-scene-image-intake` | active |
+| PIL-34 | Open | Uploaded scene images must reach frozen package composition and final render | `add-scene-image-intake` | active |
+| PIL-35 | Open | Image runtime dependencies and limits need actionable setup and failure handling | `add-scene-image-intake` | active |
+| PIL-36 | Open | Video intake and narration-exclusive clip audio remain future scope | `When implementing operator video intake after the image-first delivery` | active |
+| PIL-37 | Open | Actual source screenshot byte upload remains separate from scene images | `When implementing real source-evidence screenshot byte upload` | active |
 
 
 ## PIL-6: Agent handoff local-shell workflow remains intentionally unwired
@@ -74,3 +80,70 @@ Verification:
 - Task 2.4 corrective run (user authorized fixing the failed gate): public RED reproduced next-cue, preceding-cue and shared display slack across full-span contiguous segments. GREEN reserves the global 40 ms gap from available display slack, then measured in-segment tail slack when needed, preserving readability, cue duration limits, source timing evidence, text and canonical/audio bounds. The genuine no-slack blocker still passes. `npm test -- tests/16_video-render-package-skill/finalize-manifest.test.ts tests/18_surface-production-workflow-and-quality/production-media-quality-analyzer.test.ts tests/23_repair-render-package-input-preparation tests/22_repair-workflow-progression-and-source-curation/persisted-workflow-integration.test.ts tests/26_align-caption-quality-contracts` outside sandbox → 149 passed, 2 opt-in skipped (20 files passed, 1 skipped). Same selection inside sandbox had 20 subprocess-output failures; original media and finalizer tests plus real producer subprocess tests all pass outside. Traced original media test outside sandbox confirmed child write(1,"out") and write(2,"err") were captured. Forty concurrent direct executor calls also captured both streams. No process/finalizer code changed; sandbox execution was the cause of the remaining empty-output gate failures. Temporary diagnostic test removed. Full suite/build phase gate follows.
 - Verified Phase 1 gate after user-authorized corrections: `npm test` outside sandbox → 1198 passed, 4 opt-in skipped (290 files passed, 3 skipped); `npm run build` and `git diff --check` → pass. The previous outside-sandbox run passed all caption/output assertions but three real-producer parameter cases exceeded the default 5-second test deadline; their family now uses 20 seconds, matching other persisted integration tests, with all assertions and retry policy unchanged. Final run completed those cases in 6.7–9.4 seconds. Project index/archive/local links and startup/public/config/dependency surfaces audited; no declared blockers or new runtime dependencies; PIL-31/ICL-1 remain In progress solely for exact Phase 2 live-regeneration/request proof.
 - Scope revision 2026-10-16: user cancelled World of Warcraft test-project recovery (former Phase 2). All 7 application tasks remain complete and Phase 1 verification above is retained. PIL-31 remains In progress pending final application-only whole-change verification and closure audit; live project recovery is no longer required or claimed. Archived on 2026-10-16 with specs synced; see `openspec/changes/archive/2026-10-16-align-caption-quality-contracts/tasks.md` for the authoritative revised scope. Archiving does not close the pending final verification/audit obligation.
+
+## PIL-32: Production scene image intake must activate durable verified state
+
+Status: Open
+Introduced by: `add-scene-image-intake` proposal and dependency/configuration audits
+Needed by: `add-scene-image-intake`
+Required closure:
+- Construct production candidate store, bounded decoder, current-authority repository and shared lock; coordinate media, registry, ledger and workspace registrations.
+- Verify source/destination containment, activation-time guards, rollback, shared-byte preservation, interrupted-transaction restart recovery and default-startup actual byte uploads.
+Verification:
+- Planned, not executed: Tasks 2.1–3.4 and 6.1/6.3; planned tests/27_scene-image-intake production intake, transaction fault-injection, HTTP and restart cases.
+
+## PIL-33: Storyboard image controls must preserve reviewed editorial authority
+
+Status: Open
+Introduced by: `add-scene-image-intake` proposal and dependency/configuration audits
+Needed by: `add-scene-image-intake`
+Required closure:
+- Expose supplied-image intent, guarded guided edit/reapproval, explicit reviewed ledger reconciliation, fit/preview/Attach/Replace and current per-scene state through default API/client/UI.
+- Retain accepted Open Design provenance and reviewed new interactions before React translation; refresh dashboard/request recovery without bypassing approval or timeline gates.
+Verification:
+- Planned, not executed: Tasks 1.1–1.4, 3.3–4.5 and 6.4; planned tests/27_scene-image-intake artifact/approval/reconciliation/frontend/browser workflow cases and retained Open Design review evidence.
+
+## PIL-34: Uploaded scene images must reach frozen package composition and final render
+
+Status: Open
+Introduced by: `add-scene-image-intake` proposal and dependency/configuration audits
+Needed by: `add-scene-image-intake`
+Required closure:
+- Carry exact scene image identities and per-use framing through preparation, request, producer/finalizer and package validation; retain external authoring and immutable lifecycle gates.
+- Prove byte-identical frozen members and recognizable assigned images in canonical-time browser snapshots and final rendered-video frames, including fit/orientation and mixed graphics.
+Verification:
+- Planned, not executed: Tasks 5.1–6.4; planned tests/27_scene-image-intake package lifecycle and real-image render smoke plus existing selected-handoff/producer/renderer regressions.
+
+## PIL-35: Image runtime dependencies and limits need actionable setup and failure handling
+
+Status: Open
+Introduced by: `add-scene-image-intake` proposal and dependency/configuration audits
+Needed by: `add-scene-image-intake`
+Required closure:
+- Declare pinned direct parser/decoder dependencies where used; validate configured byte/pixel/dimension/frame limits and inspect local decoding/storage capability without provider credentials.
+- Document install/rebuild, root permissions, lock/transaction recovery, preview serving, existing render tools and design-handoff access; verify missing/invalid prerequisites produce typed recovery.
+Verification:
+- Planned, not executed: Tasks 2.1, 3.1–3.4, 4.2 and 7.1–7.2; planned tests/27_scene-image-intake missing-decoder/config/storage cases, README/setup review and existing tool capability regressions.
+
+## PIL-36: Video intake and narration-exclusive clip audio remain future scope
+
+Status: Open
+Introduced by: `add-scene-image-intake` proposal and dependency/configuration audits
+Needed by: `When implementing operator video intake after the image-first delivery`
+Required closure:
+- In this change verify image-only selection, explicit video rejection and documentation; do not advertise working clip playback or audio controls.
+- Retain the user decision for the future owner: mute permits footage under narration; unmuted footage occupies a separate canonical interval with narration resuming afterward. Future implementation must own timeline/caption offsets, audio sequencing, probing, segment and renderer contracts.
+- Convert to Deferred only after the image-only graceful behavior is verified and this concrete future trigger remains named.
+Verification:
+- Planned, not executed: Tasks 4.5, 6.3 and 7.1; planned image-route video rejection/UI scope tests and future-behavior documentation review. No video runtime proof claimed.
+
+## PIL-37: Actual source screenshot byte upload remains separate from scene images
+
+Status: Open
+Introduced by: `add-scene-image-intake` proposal and dependency/configuration audits
+Needed by: `When implementing real source-evidence screenshot byte upload`
+Required closure:
+- Label the current source screenshot action as metadata-only and explicitly distinguish it from scene image attachment; do not claim selected screenshot bytes are saved.
+- Leave real source-evidence file intake to its named trigger, preserve existing source recovery behavior, and convert to Deferred only after truthful interim labeling is verified.
+Verification:
+- Planned, not executed: Tasks 4.5 and 7.1; planned source-control labeling/frontend regression and unchanged source recovery route tests. No actual source byte upload proof claimed.
