@@ -14,6 +14,8 @@ import type { ShellPackageMutationFeedback } from "./app-state.js";
 import { assessmentRecord, isAssessmentStatus, trackAssessment, defaultAssessmentTrackingOptions, type AssessmentObservation, type AssessmentTrackingOptions } from "./assessment-tracker.js";
 import { ShellApiError } from "./api-client.js";
 import type { ShellApiClient } from "./api-client.js";
+import { loadStoryboardImageResources } from "./scene-image-state.js";
+import { SceneImageIntentPanel } from "./scene-image-intent-panel.js";
 import {
   ActionableFeedback,
   InspectorRegion,
@@ -1084,7 +1086,8 @@ function ArtifactTab({
   onActionStart,
   onActionComplete,
   onActionError,
-  onRecovery
+  onRecovery,
+  onNavigate
 }: ArtifactTabProps): ReactElement {
   const artifact = readArtifactSummaries(stageData).find((candidate) => candidate.stageId === stageId);
   const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
@@ -1119,6 +1122,8 @@ function ArtifactTab({
   return (
     <div>
       <p>{artifact.readiness}</p>
+      {stageId === "storyboard" ? <SceneImageIntentPanel key={projectId} apiClient={apiClient} projectId={projectId} stageData={stageData}
+        disabled={actionDisabled} onRefresh={() => onActionComplete()} onNavigate={onNavigate} /> : null}
       {artifact.validationIssues.map((issue) => (
         <p key={`${issue.code}-${issue.message}`}>{issue.message}</p>
       ))}
@@ -3570,6 +3575,8 @@ async function loadStageData(
   if (stageId === "sources") {
     return apiClient.readSourceIssues(projectId);
   }
+
+  if (stageId === "storyboard") return loadStoryboardImageResources(apiClient, projectId);
 
   if (reviewableArtifactStageIds.includes(stageId as (typeof reviewableArtifactStageIds)[number])) {
     return apiClient.readActiveArtifacts(projectId);

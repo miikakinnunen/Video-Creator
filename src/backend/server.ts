@@ -30,7 +30,7 @@ import type { ProductionWorkflowService } from "../production-workflow/productio
 import type { ProductionTimelineService } from "../timeline/production-timeline-service.js";
 import type { OutputArtifactKind, OutputDeliveryService } from "./output-delivery-service.js";
 import type { ProjectManifest } from "../schemas/manifest.js";
-import { reviewableArtifactStageIds, isReadCorrectionGuidanceRequestBody } from "../shared/index.js";
+import { reviewableArtifactStageIds, isReadCorrectionGuidanceRequestBody, isSceneImageIntentEditBody } from "../shared/index.js";
 import { correctionGuidanceSchemaId } from "../production-workflow/correction-guidance.js";
 import type { ReadCorrectionGuidanceRequestBody, ShellCorrectionGuidanceResponseDto } from "../shared/index.js";
 import type {
@@ -474,6 +474,15 @@ export function createLocalShellServer(
     async (request, reply) => {
       if (dependencies.artifacts?.editArtifact === undefined) {
         return reply.code(501).send({ kind: "not-found", message: "artifact edit routes are not available.", choices: [] });
+      }
+
+      if (request.body?.kind === "storyboard_scene_visual_requirement") {
+        if (!isSceneImageIntentEditBody(request.body)) return reply.code(400).send({ status: "invalid", issues: [{ code: "image-intent-invalid", message: "Review a non-empty image brief and save against the current Storyboard bundle identity. Refresh before retrying." }] });
+        const result = await dependencies.artifacts.editArtifact({ projectId: request.params.projectId,
+          expectedVersion: request.body.expectedVersion,
+          edit: { field: "storyboard_scene_visual_requirement", artifactKind: "storyboard", path: request.body.path, value: request.body.value } });
+        if (result.status === "invalid") return reply.code(result.issues.some(issue => issue.code === "artifact-edit-conflict") ? 409 : 400).send(result);
+        return result;
       }
 
       return dependencies.artifacts.editArtifact({
@@ -1206,6 +1215,9 @@ async function readArtifactReview(dependencies: LocalShellServerDependencies, pr
   }
 
   return {
+    artifactSetVersion: loaded.artifactSet.version === undefined ? undefined : {
+      version: loaded.artifactSet.version.version, hash: loaded.artifactSet.version.hash
+    },
     artifacts: createShellArtifactReviewSummaries(loaded.artifactSet, readiness, approvalMetadata),
     approvals: createShellApprovalSummaries(approvalResults, readiness.status),
     handoffs: []

@@ -1,0 +1,358 @@
+{
+  "runAt": "2026-10-17T14:41:03.940Z",
+  "browser": "agent-browser",
+  "results": [
+    {
+      "name": "Viewport 1440 containment",
+      "pass": true,
+      "measured": {
+        "client": 1440,
+        "scroll": 1440,
+        "width": 1440
+      }
+    },
+    {
+      "name": "Desktop workflow persistent",
+      "pass": true
+    },
+    {
+      "name": "Current route-valid continuation is unique",
+      "pass": true
+    },
+    {
+      "name": "Picker current approval + canAttach",
+      "pass": true
+    },
+    {
+      "name": "Source-capture requires linked source, not upload",
+      "pass": true
+    },
+    {
+      "name": "Approved asset requires exact identity",
+      "pass": true
+    },
+    {
+      "name": "Empty intent rejected",
+      "pass": true
+    },
+    {
+      "name": "Cancel before save leaves graphic unchanged",
+      "pass": true
+    },
+    {
+      "name": "Save intent invalidates bundle approvals",
+      "pass": true
+    },
+    {
+      "name": "Saved identity, script and timing preserved",
+      "pass": true
+    },
+    {
+      "name": "Explicitly saved intent survives page refresh",
+      "pass": true
+    },
+    {
+      "name": "Only explicit approval reviews unlock picker",
+      "pass": true
+    },
+    {
+      "name": "Actual local file creates draft only",
+      "pass": true
+    },
+    {
+      "name": "Picker draft cancel retains saved intent",
+      "pass": true
+    },
+    {
+      "name": "Portrait Fit is centered contain in stable 16:9",
+      "pass": true
+    },
+    {
+      "name": "Fill is centered cover; frame unchanged",
+      "pass": true
+    },
+    {
+      "name": "Explicit replace updates saved framing, stales packages",
+      "pass": true
+    },
+    {
+      "name": "Original bytes preserved on replace",
+      "pass": true,
+      "bytes": 32788
+    },
+    {
+      "name": "Reject rejected.gif, preserve prior image",
+      "pass": true
+    },
+    {
+      "name": "Reject rejected.svg, preserve prior image",
+      "pass": true
+    },
+    {
+      "name": "Reject rejected.mp4, preserve prior image",
+      "pass": true
+    },
+    {
+      "name": "Accept synthetic-portrait.jpg as unsaved static preview",
+      "pass": true
+    },
+    {
+      "name": "Accept synthetic-portrait.webp as unsaved static preview",
+      "pass": true
+    },
+    {
+      "name": "Accept synthetic-oriented.jpg as unsaved static preview",
+      "pass": true
+    },
+    {
+      "name": "EXIF orientation respected by browser preview",
+      "pass": true
+    },
+    {
+      "name": "Reject animated.png before decode",
+      "pass": true
+    },
+    {
+      "name": "Reject animated.webp before decode",
+      "pass": true
+    },
+    {
+      "name": "Reject limit fixture oversize-dimension.png",
+      "pass": true
+    },
+    {
+      "name": "Reject limit fixture oversize-pixels.png",
+      "pass": true
+    },
+    {
+      "name": "Reject limit fixture oversize-encoded.png",
+      "pass": true
+    },
+    {
+      "name": "Stale ledger blocks picker",
+      "pass": true
+    },
+    {
+      "name": "Carry-forward starts unchecked; changed/new disabled",
+      "pass": true
+    },
+    {
+      "name": "Explicit unchanged verified selection retained",
+      "pass": true
+    },
+    {
+      "name": "Missing history blocks carry-forward",
+      "pass": true
+    },
+    {
+      "name": "Reset is explicit and preserves historical bytes",
+      "pass": true
+    },
+    {
+      "name": "Conflict blocks attachment",
+      "pass": true
+    },
+    {
+      "name": "Refresh then review preserves draft for explicit retry",
+      "pass": true
+    },
+    {
+      "name": "Stale review guard rejects commit",
+      "pass": true
+    },
+    {
+      "name": "Storage failure preserves image and retry draft",
+      "pass": true
+    },
+    {
+      "name": "Decoder failure preserves saved image",
+      "pass": true
+    },
+    {
+      "name": "Partial refresh failure preserves readable evidence",
+      "pass": true
+    },
+    {
+      "name": "blocked prevents choosing image",
+      "pass": true
+    },
+    {
+      "name": "denied prevents choosing image",
+      "pass": true
+    },
+    {
+      "name": "missing prevents choosing image",
+      "pass": true
+    },
+    {
+      "name": "tampered prevents choosing image",
+      "pass": true
+    },
+    {
+      "name": "Render blocker navigates exact scene",
+      "pass": true
+    },
+    {
+      "name": "Late scene response ignored without changing selection",
+      "pass": true
+    },
+    {
+      "name": "Late project response ignored",
+      "pass": true
+    },
+    {
+      "name": "Viewport 390 containment",
+      "pass": true,
+      "measured": {
+        "client": 390,
+        "scroll": 390,
+        "width": 390
+      }
+    },
+    {
+      "name": "Narrow workflow collapsed",
+      "pass": true
+    },
+    {
+      "name": "Disclosure keyboard Enter opens stages",
+      "pass": true
+    },
+    {
+      "name": "Disclosure keyboard Enter closes stages",
+      "pass": true
+    },
+    {
+      "name": "Framing radio keyboard updates Fill",
+      "pass": true
+    },
+    {
+      "name": "Viewport 390 containment",
+      "pass": true,
+      "measured": {
+        "client": 390,
+        "scroll": 390,
+        "width": 390
+      }
+    },
+    {
+      "name": "Narrow image contained",
+      "pass": true
+    },
+    {
+      "name": "Visible button/select/summary/input 44px targets",
+      "pass": true,
+      "undersized": []
+    },
+    {
+      "name": "Live status present and no audio/video controls",
+      "pass": true
+    },
+    {
+      "name": "All seven internal stage IDs preserved",
+      "pass": true
+    },
+    {
+      "name": "Viewport 390 containment",
+      "pass": true,
+      "measured": {
+        "client": 390,
+        "scroll": 390,
+        "width": 390
+      }
+    },
+    {
+      "name": "Narrow save keeps picker blocked and approvals stale",
+      "pass": true
+    },
+    {
+      "name": "Viewport 390 containment",
+      "pass": true,
+      "measured": {
+        "client": 390,
+        "scroll": 390,
+        "width": 390
+      }
+    },
+    {
+      "name": "Narrow reviewed carry-forward enables picker",
+      "pass": true
+    },
+    {
+      "name": "Viewport 360 containment",
+      "pass": true,
+      "measured": {
+        "client": 360,
+        "scroll": 360,
+        "width": 360
+      }
+    },
+    {
+      "name": "Viewport 430 containment",
+      "pass": true,
+      "measured": {
+        "client": 430,
+        "scroll": 430,
+        "width": 430
+      }
+    },
+    {
+      "name": "Viewport 600 containment",
+      "pass": true,
+      "measured": {
+        "client": 600,
+        "scroll": 600,
+        "width": 600
+      }
+    },
+    {
+      "name": "Viewport 768 containment",
+      "pass": true,
+      "measured": {
+        "client": 768,
+        "scroll": 768,
+        "width": 768
+      }
+    },
+    {
+      "name": "Viewport 820 containment",
+      "pass": true,
+      "measured": {
+        "client": 820,
+        "scroll": 820,
+        "width": 820
+      }
+    },
+    {
+      "name": "Viewport 1024 containment",
+      "pass": true,
+      "measured": {
+        "client": 1024,
+        "scroll": 1024,
+        "width": 1024
+      }
+    },
+    {
+      "name": "Viewport 1366 containment",
+      "pass": true,
+      "measured": {
+        "client": 1366,
+        "scroll": 1366,
+        "width": 1366
+      }
+    },
+    {
+      "name": "Viewport 1920 containment",
+      "pass": true,
+      "measured": {
+        "client": 1920,
+        "scroll": 1920,
+        "width": 1920
+      }
+    },
+    {
+      "name": "Browser runtime errors",
+      "pass": true,
+      "output": ""
+    }
+  ]
+}

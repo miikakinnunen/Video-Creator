@@ -62,6 +62,23 @@
   box-sizing: border-box;
 }
 
+/* Scene image intent follows the accepted Open Design evidence/draft hierarchy. */
+.vc-scene-image-intent {
+  min-width: 0;
+  margin-block: var(--vc-space-6);
+  padding: var(--vc-space-6);
+  border: 1px solid var(--vc-color-border);
+  border-radius: var(--vc-radius-surface);
+  background: var(--vc-color-surface);
+  overflow-wrap: anywhere;
+}
+.vc-scene-image-intent label { display: grid; gap: var(--vc-space-2); }
+.vc-scene-image-intent :is(input, select, textarea) { width: 100%; min-width: 0; max-width: 100%; }
+.vc-scene-image-intent__draft { margin-block: var(--vc-space-6); padding-block: var(--vc-space-4); border-block: 1px solid var(--vc-color-border-strong); }
+.vc-scene-image-intent__actions { display: flex; flex-wrap: wrap; gap: var(--vc-space-2); }
+.vc-scene-image-intent button { max-width: 100%; white-space: normal; }
+.vc-scene-image-intent .vc-scene-image-intent__save { background: var(--vc-color-accent-hover); color: var(--vc-color-text-inverse); }
+
 body {
   margin: 0;
   min-width: 0;

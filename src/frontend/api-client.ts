@@ -49,6 +49,10 @@ import type {
   UploadSourceScreenshotRequestBody
 } from "../shared/index.js";
 import { isReadCorrectionGuidanceRequestBody, isShellCorrectionGuidanceResponse, type ReadCorrectionGuidanceRequestBody, type ShellCorrectionGuidanceResponseDto } from "../shared/correction-guidance-contracts.js";
+import { isAttachSceneImageMetadata, isChangeSceneImagePresentationBody, isReconcileSceneImagesBody,
+  isSceneVisualStateResponse, isSceneImageReviewResponse, isSceneImageMutationResponse,
+  type AttachSceneImageMetadata, type ChangeSceneImagePresentationBody, type ReconcileSceneImagesBody,
+  type SceneVisualStateResponseDto, type SceneImageReviewResponseDto, type SceneImageMutationResponseDto } from "../shared/scene-image-contracts.js";
 
 /** Transport function injected for tests or supplied by the browser runtime. */
 export type ShellFetch = (input: string, init?: RequestInit) => Promise<Response>;
@@ -99,6 +103,12 @@ export type ShellOutputDownloadKind = "video" | ShellOutputCaptionKind;
 
 /** Public client contract consumed by the React app and frontend smoke tests. */
 export interface ShellApiClient {
+  /** Optional for older injected shell clients; production always provides image routes. */
+  readSceneVisuals?(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<SceneVisualStateResponseDto>;
+  attachSceneImage?(projectId: string, metadata: AttachSceneImageMetadata, image: Blob, options?: { readonly signal?: AbortSignal }): Promise<SceneImageMutationResponseDto>;
+  changeSceneImagePresentation?(projectId: string, body: ChangeSceneImagePresentationBody, options?: { readonly signal?: AbortSignal }): Promise<SceneImageMutationResponseDto>;
+  reviewSceneImages?(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<SceneImageReviewResponseDto>;
+  reconcileSceneImages?(projectId: string, body: ReconcileSceneImagesBody, options?: { readonly signal?: AbortSignal }): Promise<SceneImageMutationResponseDto>;
   /** Optional for compatibility with older shell integrations. */
   resolveReviewFlag?(projectId: string, flagId: string, body: ResolveReviewFlagRequestBody): Promise<ResolveReviewFlagResponseDto>;
   /** Lists valid and invalid projects for the first-screen browser. */
@@ -228,6 +238,37 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
   const fetchImpl = options.fetch ?? globalThis.fetch.bind(globalThis);
 
   return {
+    async readSceneVisuals(projectId, options) {
+      const payload: unknown = await request(fetchImpl, baseUrl, imageRoute(projectId), { signal: options?.signal });
+      if (!isSceneVisualStateResponse(payload, projectId)) throw invalidImageResponse();
+      return payload;
+    },
+    async attachSceneImage(projectId, metadata, image, options) {
+      if (!isAttachSceneImageMetadata(metadata)) throw new Error("Invalid image metadata. Refresh, review the scene and retry.");
+      const body = new FormData();
+      body.append("metadata", JSON.stringify(metadata));
+      body.append("image", image, "scene-image");
+      const payload: unknown = await request(fetchImpl, baseUrl, `${imageRoute(projectId)}/images`, { method: "POST", body, signal: options?.signal });
+      if (!isSceneImageMutationResponse(payload)) throw invalidImageResponse();
+      return payload;
+    },
+    async changeSceneImagePresentation(projectId, body, options) {
+      if (!isChangeSceneImagePresentationBody(body)) throw new Error("Invalid image framing. Refresh, review the scene and retry.");
+      const payload: unknown = await request(fetchImpl, baseUrl, `${imageRoute(projectId)}/presentation`, { method: "POST", body, signal: options?.signal });
+      if (!isSceneImageMutationResponse(payload)) throw invalidImageResponse();
+      return payload;
+    },
+    async reviewSceneImages(projectId, options) {
+      const payload: unknown = await request(fetchImpl, baseUrl, `${imageRoute(projectId)}/reconciliation`, { signal: options?.signal });
+      if (!isSceneImageReviewResponse(payload)) throw invalidImageResponse();
+      return payload;
+    },
+    async reconcileSceneImages(projectId, body, options) {
+      if (!isReconcileSceneImagesBody(body)) throw new Error("Invalid image review. Refresh and review assignments again.");
+      const payload: unknown = await request(fetchImpl, baseUrl, `${imageRoute(projectId)}/reconciliation`, { method: "POST", body, signal: options?.signal });
+      if (!isSceneImageMutationResponse(payload)) throw invalidImageResponse();
+      return payload;
+    },
     resolveReviewFlag: (projectId, flagId, body) => request(fetchImpl, baseUrl,
       `/api/projects/${encodeURIComponent(projectId)}/artifacts/review-flags/${encodeURIComponent(flagId)}/resolve`, { method: "POST", body }),
     listProjects: () => request(fetchImpl, baseUrl, "/api/projects"),
@@ -360,10 +401,11 @@ interface RequestOptions {
 }
 
 async function request<T>(fetchImpl: ShellFetch, baseUrl: string, route: string, options: RequestOptions = {}): Promise<T> {
+  const multipart = options.body instanceof FormData;
   const response = await fetchImpl(`${baseUrl}${route}`, {
     method: options.method ?? "GET",
-    headers: options.body === undefined ? undefined : { "content-type": "application/json" },
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    headers: options.body === undefined || multipart ? undefined : { "content-type": "application/json" },
+    body: multipart ? options.body as FormData : options.body === undefined ? undefined : JSON.stringify(options.body),
     signal: options.signal
   });
 
@@ -374,3 +416,6 @@ async function request<T>(fetchImpl: ShellFetch, baseUrl: string, route: string,
 
   return payload;
 }
+
+function imageRoute(projectId: string): string { return `/api/projects/${encodeURIComponent(projectId)}/visuals`; }
+function invalidImageResponse(): Error { return new Error("Invalid scene image response. Refresh and review current scene assignments before retrying."); }

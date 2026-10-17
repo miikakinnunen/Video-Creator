@@ -7,7 +7,7 @@
 import type { AgentHandoffTaskStatusValue } from "../agent-handoff/index.js";
 import type { CreateAgentHandoffTaskInput } from "../agent-handoff/agent-skill-handoff-service.js";
 import type { ApprovalReadStatus, ApprovalStage, UnlockTarget } from "../approvals/index.js";
-import type { ArtifactKind, ArtifactReadinessStatus, EditableFieldKind, ReviewFlag } from "../artifacts/index.js";
+import type { ArtifactKind, ArtifactReadinessStatus, EditableFieldKind, ReviewFlag, SuppliedImageVisualRequirement } from "../artifacts/index.js";
 import type { ApprovalStatus, AssetIntendedUsage, AssetType, RightsStatus } from "../assets/index.js";
 import type {
   NarrationGenerationStatus,
@@ -896,7 +896,7 @@ export interface ImportArtifactRequestBody {
 }
 
 /** Request body for inline artifact field edits. */
-export interface EditArtifactRequestBody {
+export type EditArtifactRequestBody = {
   /** Artifact-backed stage being edited. */
   readonly stageId: ReviewableArtifactStageId;
   /** Editable field path accepted by the artifact service. */
@@ -905,7 +905,14 @@ export interface EditArtifactRequestBody {
   readonly kind: EditableFieldKind;
   /** Replacement field value. */
   readonly value: string;
-}
+} | {
+  readonly stageId: "storyboard";
+  readonly path: string;
+  readonly kind: "storyboard_scene_visual_requirement";
+  readonly value: SuppliedImageVisualRequirement;
+  /** Exact loaded bundle identity, distinct from stage-specific approval hashes. */
+  readonly expectedVersion: { readonly version: number; readonly hash: string };
+};
 
 /** Request body for editing a review note attached to a stage. */
 export interface EditStageNoteRequestBody {

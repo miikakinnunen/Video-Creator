@@ -150,6 +150,7 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
     case "set-package-mutation-feedback":
       return { ...state, packageMutationFeedback: action.feedback };
     case "select-stage":
+      if (state.selectedStage === action.stageId) return state;
       return { ...state, selectedStage: action.stageId, stageData: undefined, routeError: undefined };
     case "set-recovery":
       return { ...state, recovery: action.recovery };
