@@ -191,6 +191,7 @@ export type {
 export { createVisualMaterializationService } from "./visual-materialization/visual-materialization-service.js";
 export { createProductionVisualRuntime } from "./visual-materialization/production-visual-runtime.js";
 export type { ProductionVisualRuntime, ProductionVisualRuntimeDependencies } from "./visual-materialization/production-visual-runtime.js";
+export type { ProductionSceneImageService } from "./visual-materialization/production-scene-images.js";
 export { createRenderPackageVisualProducer } from "./production-workflow/render-package-visual-producer.js";
 export type { RenderPackageVisualProducer, RenderPackageVisualProducerDependencies, RenderPackageVisualProducerInput, RecordRenderPackageVisualInput, CurrentRenderPackageVisualInputs, InspectRenderPackageVisualResult, RecordRenderPackageVisualResult } from "./production-workflow/render-package-visual-producer.js";
 export type {

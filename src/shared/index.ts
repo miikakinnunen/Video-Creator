@@ -5,3 +5,4 @@
  */
 export * from "./shell-contracts.js";
 export * from "./correction-guidance-contracts.js";
+export * from "./scene-image-contracts.js";

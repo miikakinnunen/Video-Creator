@@ -14,6 +14,8 @@ import { createVisualMaterializationInputReader, type VisualMaterializationStory
 import { createVisualMaterializationPersistence, type VisualMaterializationProjectLocator } from "./materialization-persistence.js";
 import { createVisualMaterializationService } from "./visual-materialization-service.js";
 import { createProjectVisualMutationCoordinator, hasUnfinishedVisualTransaction, ownsProjectVisualLease, type ProjectVisualMutationCoordinator } from "./project-visual-mutation-coordinator.js";
+import { createProductionSceneImages } from "./production-scene-images.js";
+import type { StaticSceneImageDecoderOptions } from "./static-scene-image-decoder.js";
 
 export interface ProductionVisualRuntimeDependencies {
   readonly workspace: Pick<WorkspaceService, "capability" | "loadProject" | "registerArtifact">;
@@ -23,6 +25,8 @@ export interface ProductionVisualRuntimeDependencies {
   readonly now: () => string;
   readonly createId: () => string;
   readonly mutations?: ProjectVisualMutationCoordinator;
+  /** Validated local image limits/native capability; no provider credentials. */
+  readonly sceneImageOptions?: StaticSceneImageDecoderOptions;
 }
 
 export type ProductionVisualRuntime = ReturnType<typeof createProductionVisualRuntime>;
@@ -117,7 +121,8 @@ export function createProductionVisualRuntime(dependencies: ProductionVisualRunt
     recordUnresolved: input => visualMutation(input.projectId, () => rawMaterialization.recordUnresolved(input)),
     recordFailure: input => visualMutation(input.projectId, () => rawMaterialization.recordFailure(input))
   };
-  return { assets, storyboard, persistence, materialization, fileReferences, projectLocator, mutations, inputReader };
+  const sceneImages = createProductionSceneImages({ ...dependencies, assets, storyboard, persistence, projectLocator, mutations, inputReader });
+  return { assets, storyboard, persistence, materialization, fileReferences, projectLocator, mutations, inputReader, sceneImages };
 }
 
 /** Workspace registrations hash UTF-8 text; frozen asset identities hash bytes. */

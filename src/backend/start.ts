@@ -54,6 +54,7 @@ import {
 import { hashSourceCollectionContent } from "../sources/source-collection.js";
 import { createWorkspaceService } from "../workspace/workspace-service.js";
 import { createProductionVisualRuntime, inspectProductionVisualFile } from "../visual-materialization/production-visual-runtime.js";
+import type { StaticSceneImageDecoderOptions } from "../visual-materialization/static-scene-image-decoder.js";
 import { createProductionRenderRuntime, type ProductionRenderRuntimeOverrides } from "../render/production-render-runtime.js";
 import type { StoryboardRendererService } from "../render/storyboard-renderer-service.js";
 import type { RenderPackageReferenceInspection, RenderPackageService } from "../render-package/index.js";
@@ -76,6 +77,8 @@ const defaultPort = 5174;
 
 /** Options used to build local shell dependencies for startup or tests. */
 export interface LocalShellServerDependencyOptions {
+  /** Validated image limits and optional native decoder boundary. */
+  readonly sceneImageOptions?: StaticSceneImageDecoderOptions;
   /** Workspace root used by the local project workspace service. */
   readonly workspaceRoot?: string;
   /** Stable ID generator used by local services. */
@@ -384,6 +387,7 @@ export function createLocalShellServerDependencies(
   timeline = createProductionTimelineRuntime({ workspace, artifacts, approvals, productionTiming, now, createId });
   const visualRuntime = createProductionVisualRuntime({
     workspace, artifacts, approvals, now, createId,
+    sceneImageOptions: options.sceneImageOptions,
     projectLocator: { async resolve(input) {
       const projectPath = await locateProject(input.projectId);
       return projectPath === undefined ? { status: "not-found" as const } : { status: "ready" as const, projectPath };
@@ -472,6 +476,7 @@ export function createLocalShellServerDependencies(
     approvals,
     assets,
     narration,
+    sceneImages: visualRuntime.sceneImages,
     timeline,
     ...(handoffs === undefined ? {} : { handoffs }),
     ...(renderPackages === undefined ? {} : { renderPackages }),

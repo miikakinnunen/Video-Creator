@@ -19,7 +19,16 @@ export async function containedProjectFile(root: string, path: string, createPar
       if (details.isSymbolicLink() || (index < parts.length - 1 && !details.isDirectory())) throw new Error("Unsafe project path component");
     } catch (error) {
       if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) throw error;
-      if (createParents && current !== absolute) await mkdir(current);
+      if (createParents && current !== absolute) {
+        try { await mkdir(current); }
+        catch (creationError) {
+          if (!(creationError instanceof Error && "code" in creationError && creationError.code === "EEXIST")) throw creationError;
+          // A concurrent upload may create this parent after lstat. Accept only
+          // the same safe directory shape, never a link installed in that gap.
+          const concurrent = await lstat(current);
+          if (concurrent.isSymbolicLink() || !concurrent.isDirectory()) throw new Error("Unsafe concurrent project path component");
+        }
+      }
     }
   }
   return absolute;

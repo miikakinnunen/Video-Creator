@@ -5,6 +5,7 @@
  * business rules directly.
  */
 import cors from "@fastify/cors";
+import { registerSceneImageRoutes } from "./scene-image-routes.js";
 import Fastify, { type FastifyInstance } from "fastify";
 
 import {
@@ -19,6 +20,7 @@ import type { AgentSkillHandoffService } from "../agent-handoff/agent-skill-hand
 import type { ApprovalWorkflowService } from "../approvals/approval-workflow-service.js";
 import type { ResearchScriptStoryboardArtifactService } from "../artifacts/research-script-storyboard-artifact-service.js";
 import type { AssetRightsRegistryService } from "../assets/asset-rights-registry-service.js";
+import type { ProductionSceneImageService } from "../visual-materialization/production-scene-images.js";
 import type { NarrationSubtitleService } from "../narration/narration-subtitle-service.js";
 import type { ProviderConfigurationService } from "../providers/provider-configuration-service.js";
 import type { StoryboardRendererService } from "../render/storyboard-renderer-service.js";
@@ -83,6 +85,8 @@ export interface LocalShellServerDependencies {
   readonly sources?: Partial<SourceDiscoveryCaptureService>;
   /** Asset service boundary for route-backed asset registry operations. */
   readonly assets?: Partial<AssetRightsRegistryService>;
+  /** Image mutations own recovery; absent in deliberately focused shells. */
+  readonly sceneImages?: ProductionSceneImageService;
   /** Artifact service boundary for route-backed artifact import/edit operations. */
   readonly artifacts?: Partial<ResearchScriptStoryboardArtifactService>;
   /** Approval service boundary for approval and regeneration operations. */
@@ -126,6 +130,16 @@ export function createLocalShellServer(
 ): FastifyInstance {
   const server = Fastify({ logger: options.logger ?? false });
   void server.register(cors, { origin: true });
+  registerSceneImageRoutes(server, dependencies.sceneImages);
+  server.addHook("onReady", async () => {
+    if (dependencies.sceneImages === undefined) return;
+    const discovered = await dependencies.workspace.discoverProjects();
+    for (const project of discovered.projects) {
+      // A blocked project retains evidence and reports recovery on its image
+      // operation; it must not prevent sibling projects/resources from opening.
+      await dependencies.sceneImages.recover({ projectId: project.projectId });
+    }
+  });
 
   server.get("/api/health", async () => ({
     status: "ok",
