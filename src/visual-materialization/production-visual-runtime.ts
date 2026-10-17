@@ -13,6 +13,7 @@ import type { WorkspaceService } from "../workspace/workspace-service.js";
 import { createVisualMaterializationInputReader, type VisualMaterializationStoryboardInput, type VisualMaterializationUpstreamReader } from "./materialization-input-reader.js";
 import { createVisualMaterializationPersistence, type VisualMaterializationProjectLocator } from "./materialization-persistence.js";
 import { createVisualMaterializationService } from "./visual-materialization-service.js";
+import { createProjectVisualMutationCoordinator, hasUnfinishedVisualTransaction, ownsProjectVisualLease, type ProjectVisualMutationCoordinator } from "./project-visual-mutation-coordinator.js";
 
 export interface ProductionVisualRuntimeDependencies {
   readonly workspace: Pick<WorkspaceService, "capability" | "loadProject" | "registerArtifact">;
@@ -21,11 +22,13 @@ export interface ProductionVisualRuntimeDependencies {
   readonly approvals: Pick<ApprovalWorkflowService, "readApproval">;
   readonly now: () => string;
   readonly createId: () => string;
+  readonly mutations?: ProjectVisualMutationCoordinator;
 }
 
 export type ProductionVisualRuntime = ReturnType<typeof createProductionVisualRuntime>;
 
 export function createProductionVisualRuntime(dependencies: ProductionVisualRuntimeDependencies) {
+  const mutations = dependencies.mutations ?? createProjectVisualMutationCoordinator();
   const projectLocator: VisualMaterializationProjectLocator = {
     async resolve(input) {
       const [located, loaded] = await Promise.all([dependencies.projectLocator.resolve(input), dependencies.workspace.loadProject(input)]);
@@ -38,7 +41,26 @@ export function createProductionVisualRuntime(dependencies: ProductionVisualRunt
     exists: async (input) => (await inspectProductionVisualFile(input)).status === "verified",
     inspectIdentity: inspectProductionVisualFile
   };
-  const assets = createAssetRightsRegistryService({ ...dependencies, fileReferences });
+  const rawAssets = createAssetRightsRegistryService({ ...dependencies, fileReferences });
+  async function leased<T>(projectId: string, operation: () => Promise<T>) {
+    const located = await projectLocator.resolve({ projectId });
+    if (located.status !== "ready") return { status: "blocked" as const, message: "Project is unavailable; restore the project and refresh before visual mutation." };
+    return mutations.run({ projectPath: located.projectPath }, operation);
+  }
+  async function assetMutation<T>(projectId: string, operation: () => Promise<T>) {
+    const result = await leased(projectId, operation);
+    return result.status === "completed" ? result.value : { status: "dependency-failed" as const, dependency: "workspace.registerArtifact" as const, message: result.message };
+  }
+  const assets: typeof rawAssets = { ...rawAssets,
+    ensureAssetRegistry: input => assetMutation(input.projectId, () => rawAssets.ensureAssetRegistry(input)),
+    registerAsset: input => assetMutation(input.projectId, () => rawAssets.registerAsset(input)),
+    upgradeLegacyAssetRegistry: input => assetMutation(input.projectId, () => rawAssets.upgradeLegacyAssetRegistry(input)),
+    updateAssetMetadata: input => assetMutation(input.projectId, () => rawAssets.updateAssetMetadata(input)),
+    updateRights: input => assetMutation(input.projectId, () => rawAssets.updateRights(input)),
+    readAttribution: input => assetMutation(input.projectId, () => rawAssets.readAttribution(input)),
+    readWarnings: input => assetMutation(input.projectId, () => rawAssets.readWarnings(input)),
+    checkUsage: input => assetMutation(input.projectId, () => rawAssets.checkUsage(input))
+  };
   const storyboard: VisualMaterializationUpstreamReader<VisualMaterializationStoryboardInput> = {
     async readCurrent(input) {
       const [artifact, metadata, approval] = await Promise.all([
@@ -51,7 +73,7 @@ export function createProductionVisualRuntime(dependencies: ProductionVisualRunt
       };
       return { status: "current", value: {
         identity: { artifactId: metadata.metadata.artifactId, artifactVersion: metadata.metadata.artifactVersion, artifactHash: metadata.metadata.artifactHash, approvalId: approval.approval.approvalId, approvedAt: approval.approval.approvedAt },
-        requirements: artifact.artifactSet.storyboard.scenes.map((scene) => ({ sceneId: scene.sceneId, requirementId: scene.visualRequirement.requirementId, kind: scene.visualRequirement.kind }))
+        requirements: artifact.artifactSet.storyboard.scenes.map((scene) => ({ sceneId: scene.sceneId, requirementId: scene.visualRequirement.requirementId, kind: scene.visualRequirement.kind, definition: scene.visualRequirement }))
       } };
     }
   };
@@ -72,14 +94,30 @@ export function createProductionVisualRuntime(dependencies: ProductionVisualRunt
       })) };
     } }
   });
-  const persistence = createVisualMaterializationPersistence({ now: dependencies.now, createAttemptId: dependencies.createId, projectLocator,
+  const rawPersistence = createVisualMaterializationPersistence({ now: dependencies.now, createAttemptId: dependencies.createId, projectLocator,
     registry: { async registerActive(input) {
       const result = await dependencies.workspace.registerArtifact({ projectId: input.projectId, stageId: "storyboard", artifactId: input.artifactId, path: input.path, type: input.type });
       if (result.status !== "registered") throw new Error("Visual materialization registration failed.");
     } }
   });
-  const materialization = createVisualMaterializationService({ now: dependencies.now, inputReader, persistence });
-  return { assets, storyboard, persistence, materialization, fileReferences, projectLocator };
+  const lockIssue = (message: string) => [{ code: "materialization-conflict" as const, message, recovery: "retry-materialization-save" as const }];
+  const persistence: typeof rawPersistence = { ...rawPersistence,
+    async save(input) { const result = await leased(input.projectId, () => rawPersistence.save(input)); return result.status === "completed" ? result.value : { status: "invalid", issues: lockIssue(result.message) }; },
+    async read(input) {
+      const located = await projectLocator.resolve(input);
+      if (located.status === "ready" && !ownsProjectVisualLease(located.projectPath) && await hasUnfinishedVisualTransaction(located.projectPath)) return { status: "invalid", issues: lockIssue("An unfinished image activation requires recovery before visual readiness can be established. Recover its journal, then refresh.") };
+      return rawPersistence.read(input);
+    }
+  };
+  const rawMaterialization = createVisualMaterializationService({ now: dependencies.now, inputReader, persistence });
+  async function visualMutation<T>(projectId: string, operation: () => Promise<T>) { const result = await leased(projectId, operation); return result.status === "completed" ? result.value : { status: "blocked" as const, issues: lockIssue(result.message) }; }
+  const materialization: typeof rawMaterialization = { ...rawMaterialization,
+    prepareForAuthoring: input => visualMutation(input.projectId, () => rawMaterialization.prepareForAuthoring(input)),
+    recordCompositionDeclaration: input => visualMutation(input.projectId, () => rawMaterialization.recordCompositionDeclaration(input)),
+    recordUnresolved: input => visualMutation(input.projectId, () => rawMaterialization.recordUnresolved(input)),
+    recordFailure: input => visualMutation(input.projectId, () => rawMaterialization.recordFailure(input))
+  };
+  return { assets, storyboard, persistence, materialization, fileReferences, projectLocator, mutations, inputReader };
 }
 
 /** Workspace registrations hash UTF-8 text; frozen asset identities hash bytes. */

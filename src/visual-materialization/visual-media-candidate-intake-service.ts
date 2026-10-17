@@ -14,7 +14,7 @@ import type {
   RightsStatus
 } from "../assets/index.js";
 import { validateAssetRegistry } from "../assets/asset-registry.js";
-import type { VisualMaterializationStoryboardInput } from "./materialization-input-reader.js";
+import type { VisualMaterializationAssetFileInput, VisualMaterializationStoryboardInput } from "./materialization-input-reader.js";
 import type {
   LocalVisualMediaCandidate,
   PreparedVisualMedia,
@@ -31,6 +31,7 @@ import {
 } from "./index.js";
 import { imageRequirementIssue, isImagePresentation } from "./image-fulfillment-policy.js";
 import { validateVisualMaterialization } from "./visual-materialization.js";
+import { canonicalIdentity, createSceneImageExpectedIdentity, sceneImageConflict, type SceneImageExpected } from "./scene-image-authority.js";
 
 export type VisualMediaCandidate = LocalVisualMediaCandidate | { readonly kind: "remote-url"; readonly url: string };
 
@@ -56,6 +57,7 @@ export interface ResolveVisualMediaCandidateInput {
 /** Operator image path; generic media intake retains its existing behavior. */
 export interface ResolveSceneImageCandidateInput extends ResolveVisualMediaCandidateInput {
   readonly presentation: ImagePresentation;
+  readonly expected: SceneImageExpected;
 }
 
 export interface MaterializedVisualAssetIdentity {
@@ -78,12 +80,24 @@ export type ReadVisualMaterializationIntakeResult =
       readonly storyboard: VisualMaterializationStoryboardInput;
       readonly registry: AssetRegistry;
       readonly materialization?: VisualMaterializationFile;
+      /** Explicit absence for first-image state; no read-time initialization. */
+      readonly registryHash?: string | "absent";
+      readonly activationIdentity?: VisualIntakeActivationIdentity;
+      readonly assetFiles?: readonly VisualMaterializationAssetFileInput[];
     }
   | { readonly status: "blocked"; readonly issues: readonly VisualMaterializationIssue[] };
 
 export type ActivateVisualMaterializationIntakeResult =
-  | { readonly status: "activated" }
+  | { readonly status: "activated"; readonly materialization?: VisualMaterializationFile }
+  | { readonly status: "blocked"; readonly issues: readonly VisualMaterializationIssue[]; readonly preservePreparedMedia?: boolean }
   | { readonly status: "failed"; readonly issue: VisualMediaCandidateIssue };
+
+/** Internal snapshot, never a client-asserted file identity. The commit adapter
+ * must validate this again under the shared lease before promotion/writes. */
+export interface VisualIntakeActivationIdentity {
+  readonly storyboard: VisualMaterializationStoryboardInput["identity"];
+  readonly documents: Readonly<Record<string, string | "absent">>;
+}
 
 export interface VisualMaterializationIntakeRepository {
   read(input: { readonly projectId: string }): Promise<ReadVisualMaterializationIntakeResult>;
@@ -92,6 +106,7 @@ export interface VisualMaterializationIntakeRepository {
     readonly registry: AssetRegistry;
     readonly materialization: VisualMaterializationFile;
     readonly media: PreparedVisualMedia;
+    readonly expected?: VisualIntakeActivationIdentity;
   }): Promise<ActivateVisualMaterializationIntakeResult>;
 }
 
@@ -117,14 +132,15 @@ export function createVisualMaterializationCandidateIntakeService(
     resolveCandidate: input => resolveCandidate(input),
     resolveImageCandidate: async input => {
       if (!isImagePresentation(input.presentation)) return { status: "invalid", issues: [{ code: "malformed-field", field: "presentation", message: "Choose contain (Fit) or cover (Fill)." }] };
-      return resolveCandidate(input, input.presentation);
+      return resolveCandidate(input, input.presentation, input.expected);
     }
   };
 
-  async function resolveCandidate(input: ResolveVisualMediaCandidateInput, presentation?: ImagePresentation): Promise<ResolveVisualMediaCandidateResult> {
+  async function resolveCandidate(input: ResolveVisualMediaCandidateInput, presentation?: ImagePresentation, expected?: SceneImageExpected): Promise<ResolveVisualMediaCandidateResult> {
 
     const current = await dependencies.repository.read({ projectId: input.projectId });
     if (current.status === "blocked") return current;
+    if (presentation !== undefined && (expected === undefined || canonicalIdentity(expected) !== canonicalIdentity(createSceneImageExpectedIdentity(current, input)))) return sceneImageConflict();
     if (current.materialization !== undefined &&
         (current.materialization.projectId !== input.projectId || Object.entries(current.materialization.storyboard).some(([key, value]) => current.storyboard.identity[key as keyof typeof current.storyboard.identity] !== value))) {
       return { status: "blocked", issues: [{ code: "stale-storyboard", message: "Review visual assignments after storyboard reapproval before attaching media. Existing assignments were preserved.", recovery: "rematerialize-current-storyboard" }] };
@@ -155,6 +171,16 @@ export function createVisualMaterializationCandidateIntakeService(
 
     const prepared = await dependencies.mediaStore.prepare({ projectPath: current.projectPath, candidate: input.candidate });
     if (prepared.status === "rejected") return prepared;
+    let observedFiles = current.assetFiles;
+    if (presentation !== undefined) {
+      const latest = await dependencies.repository.read({ projectId: input.projectId });
+      if (latest.status !== "ready" || canonicalIdentity(expected) !== canonicalIdentity(createSceneImageExpectedIdentity(latest, input)) ||
+          canonicalIdentity(current.activationIdentity) !== canonicalIdentity(latest.activationIdentity)) {
+        await prepared.media.discard();
+        return sceneImageConflict();
+      }
+      observedFiles = latest.assetFiles;
+    }
     const usage = { sceneId: input.sceneId, requirementId: input.requirementId };
     const approvedAssetId = presentation !== undefined && requirement.definition?.kind === "approved-asset" ? requirement.definition.assetId : undefined;
     const existing = approvedAssetId === undefined ? findReusableAsset(current.registry, prepared.media, input) : current.registry.assets[approvedAssetId];
@@ -186,6 +212,10 @@ export function createVisualMaterializationCandidateIntakeService(
       (presentation === undefined || (existingEntry.fulfillment.presentation?.fit ?? "contain") === presentation.fit)
     ) {
       await prepared.media.discard();
+      if (presentation !== undefined && observedFiles !== undefined) {
+        const file = observedFiles.find(item => item.assetId === existing.assetId);
+        if (file?.status !== "verified" || file.contentHash !== existing.contentHash || file.byteSize !== existing.byteSize) return { status: "blocked", issues: [{ code: "asset-file-hash-mismatch", assetId: existing.assetId, sceneId: input.sceneId, requirementId: input.requirementId, message: "Registered image bytes are missing, unsafe or changed. Restore the exact registered image, then refresh and retry; unchanged assignment could not be verified.", recovery: "restore-registered-asset" }] };
+      }
       return { status: "unchanged", asset: publicIdentity(existing, prepared.media.mediaType), materialization: current.materialization! };
     }
 
@@ -225,16 +255,18 @@ export function createVisualMaterializationCandidateIntakeService(
       projectId: input.projectId,
       registry: registryValidation.registry,
       materialization: materializationValidation.materialization,
-      media: prepared.media
+      media: prepared.media,
+      ...(current.activationIdentity === undefined ? {} : { expected: current.activationIdentity })
     });
-    if (activated.status === "failed") {
-      await prepared.media.rollback();
+    if (activated.status !== "activated") {
+      if (activated.status === "blocked" && activated.preservePreparedMedia) await prepared.media.discard();
+      else await prepared.media.rollback();
       return activated;
     }
     return {
       status: "materialized",
       asset: publicIdentity(updatedAsset, prepared.media.mediaType),
-      materialization: materializationValidation.materialization
+      materialization: activated.materialization ?? materializationValidation.materialization
     };
   }
 }

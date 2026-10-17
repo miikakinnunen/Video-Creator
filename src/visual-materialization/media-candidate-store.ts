@@ -4,11 +4,13 @@
  * decide attribution and rights.
  */
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
+import { link, mkdir, open, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve } from "node:path";
 
 import type { AssetReference } from "../assets/index.js";
 import type { VisualMaterializationRecoveryAction } from "./index.js";
+import { createStaticSceneImageDecoder, type SceneImageRejectionReason, type StaticSceneImageDecoder, type StaticSceneImageDecoderOptions } from "./static-scene-image-decoder.js";
+import { containedProjectFile } from "../filesystem/contained-project-files.js";
 
 export type LocalVisualMediaCandidate =
   | { readonly kind: "project-file"; readonly path: string }
@@ -20,7 +22,8 @@ export type VisualMediaCandidateRejectionReason =
   | "unsupported"
   | "remote-only"
   | "inspection-failed"
-  | "promotion-failed";
+  | "promotion-failed"
+  | SceneImageRejectionReason;
 
 export interface VisualMediaCandidateIssue {
   readonly code: "candidate-inspection-failed" | "persistence-failed";
@@ -38,6 +41,8 @@ export interface PreparedVisualMedia {
   readonly byteSize: number;
   readonly mediaType: string;
   readonly reference: AssetReference;
+  /** Server-owned relative path used only by recoverable activation journals. */
+  readonly staging?: { readonly partialPath: string };
   promote(): Promise<VisualMediaPromotionResult>;
   discard(): Promise<void>;
   rollback(): Promise<void>;
@@ -70,17 +75,37 @@ interface DetectedMedia {
 export function createLocalVisualMediaCandidateStore(
   options: LocalVisualMediaCandidateStoreOptions
 ): VisualMediaCandidateStore {
+  return createCandidateStore(options);
+}
+
+/** Strict image-only adapter; generic media callers retain their existing allowlist.
+ * Runtime construction owns injecting this store for operator image intake.
+ */
+export function createLocalSceneImageCandidateStore(
+  options: LocalVisualMediaCandidateStoreOptions & StaticSceneImageDecoderOptions
+): VisualMediaCandidateStore {
+  return createCandidateStore(options, createStaticSceneImageDecoder(options));
+}
+
+function createCandidateStore(options: LocalVisualMediaCandidateStoreOptions, decoder?: StaticSceneImageDecoder): VisualMediaCandidateStore {
   const createId = options.createId ?? randomUUID;
   return {
     async prepare(input) {
-      const containment = await containedCandidatePath(input, options.allowedTemporaryRoots);
+      if (decoder?.configurationIssue !== undefined) return rejected(decoder.configurationIssue.reason, decoder.configurationIssue.message);
+      const containment = await containedCandidatePath(input, options.allowedTemporaryRoots, decoder !== undefined);
       if (containment.status === "rejected") return containment;
 
       let bytes: Buffer;
       try {
         const details = await stat(containment.path);
         if (!details.isFile()) return rejected("missing", "Media candidate is missing or not a readable file.");
-        bytes = await readFile(containment.path);
+        if (decoder !== undefined && details.size > decoder.limits.maxEncodedBytes) return rejected("encoded-limit", `Choose an image no larger than ${decoder.limits.maxEncodedBytes} encoded bytes.`);
+        if (decoder === undefined) bytes = await readFile(containment.path);
+        else {
+          const bounded = await readBoundedImage(containment.path, decoder.limits.maxEncodedBytes);
+          if (bounded === undefined) return rejected("encoded-limit", `Choose an image no larger than ${decoder.limits.maxEncodedBytes} encoded bytes.`);
+          bytes = bounded;
+        }
       } catch (error) {
         if (isNodeError(error) && error.code === "ENOENT") {
           return rejected("missing", "Media candidate is missing or not a readable file.");
@@ -88,7 +113,9 @@ export function createLocalVisualMediaCandidateStore(
         return rejected("inspection-failed", "Media candidate could not be inspected.");
       }
 
-      const detected = detectMedia(bytes);
+      const inspection = decoder === undefined ? undefined : await decoder.inspect(bytes);
+      if (inspection?.status === "rejected") return rejected(inspection.reason, inspection.message);
+      const detected = inspection?.status === "verified" ? inspection : detectMedia(bytes);
       if (detected === undefined) {
         return rejected("unsupported", "Media candidate is not a supported image or video format.");
       }
@@ -100,7 +127,16 @@ export function createLocalVisualMediaCandidateStore(
         path: `assets/media/${digest}.${detected.extension}`
       };
       const destination = join(resolve(input.projectPath), reference.path);
-      const partial = join(resolve(input.projectPath), "assets/media", `.${digest}.${createId()}.partial`);
+      const partialId = createId();
+      if (decoder !== undefined && !/^[a-zA-Z0-9_-]+$/.test(partialId)) return rejected("unsafe", "Configure a safe opaque staging identifier before image intake.");
+      const partial = join(resolve(input.projectPath), "assets/media", `.${digest}.${partialId}.partial`);
+      const checkDestination = async (createParents = false) => {
+        if (decoder === undefined) return;
+        await containedProjectFile(input.projectPath, reference.path, createParents);
+        await containedProjectFile(input.projectPath, relative(resolve(input.projectPath), partial), createParents);
+      };
+      try { await checkDestination(true); }
+      catch { return rejected("unsafe", "Image destination must use contained project directories and regular files without symbolic links. Restore the intake/media path and retry."); }
       try {
         await mkdir(join(resolve(input.projectPath), "assets/media"), { recursive: true });
         await writeFile(partial, bytes, { flag: "wx" });
@@ -114,6 +150,11 @@ export function createLocalVisualMediaCandidateStore(
       const discard = async (): Promise<void> => {
         if (settled) return;
         settled = true;
+        if (decoder !== undefined) {
+          // A moved directory can now point elsewhere. Leave private orphan bytes
+          // for contained startup cleanup rather than following a replacement link.
+          try { await containedProjectFile(input.projectPath, relative(resolve(input.projectPath), partial)); } catch { return; }
+        }
         await rm(partial, { force: true });
       };
       const promote = async (): Promise<VisualMediaPromotionResult> => {
@@ -121,6 +162,7 @@ export function createLocalVisualMediaCandidateStore(
           return failedPromotion("Prepared media has already been finalized.");
         }
         try {
+          await checkDestination();
           const existing = await readOptional(destination);
           if (existing !== undefined) {
             const existingDigest = createHash("sha256").update(existing).digest("hex");
@@ -131,7 +173,20 @@ export function createLocalVisualMediaCandidateStore(
             await discard();
             return { status: "existing" };
           }
-          await rename(partial, destination);
+          if (decoder === undefined) await rename(partial, destination);
+          else {
+            try { await link(partial, destination); }
+            catch (error) {
+              if (isNodeError(error) && error.code === "EEXIST") {
+                await checkDestination();
+                const concurrent = await readOptional(destination);
+                if (concurrent !== undefined && createHash("sha256").update(concurrent).digest("hex") === digest) { await discard(); return { status: "existing" }; }
+              }
+              throw error;
+            }
+            promotedNewFile = true;
+            await rm(partial, { force: true });
+          }
           settled = true;
           promotedNewFile = true;
           return { status: "promoted" };
@@ -148,12 +203,14 @@ export function createLocalVisualMediaCandidateStore(
           byteSize: bytes.byteLength,
           mediaType: detected.mediaType,
           reference,
+          staging: { partialPath: relative(resolve(input.projectPath), partial) },
           promote,
           discard,
           rollback: async () => {
             if (!settled) await discard();
             if (promotedNewFile) {
               promotedNewFile = false;
+              await checkDestination();
               await rm(destination, { force: true });
             }
           }
@@ -165,7 +222,8 @@ export function createLocalVisualMediaCandidateStore(
 
 async function containedCandidatePath(
   input: { readonly projectPath: string; readonly candidate: LocalVisualMediaCandidate },
-  allowedTemporaryRoots: readonly string[]
+  allowedTemporaryRoots: readonly string[],
+  rejectLinks = false
 ): Promise<{ readonly status: "ready"; readonly path: string } | { readonly status: "rejected"; readonly issue: VisualMediaCandidateIssue }> {
   const candidatePath =
     input.candidate.kind === "project-file" && !isAbsolute(input.candidate.path)
@@ -177,6 +235,7 @@ async function containedCandidatePath(
 
   try {
     const [canonicalRoot, canonicalCandidate] = await Promise.all([realpath(lexicalRoot), realpath(candidatePath)]);
+    if (rejectLinks && (canonicalRoot !== resolve(lexicalRoot) || canonicalCandidate !== candidatePath)) return rejected("unsafe", "Select original image bytes through a contained intake path without symbolic links.");
     if (!isContained(canonicalRoot, canonicalCandidate)) {
       return rejected("unsafe", "Media candidate resolves outside the allowed intake roots.");
     }
@@ -236,6 +295,21 @@ async function readOptional(path: string): Promise<Buffer | undefined> {
     if (isNodeError(error) && error.code === "ENOENT") return undefined;
     throw error;
   }
+}
+
+/** Bound reads as well as stat: a candidate can grow between metadata and reading. */
+async function readBoundedImage(path: string, maximum: number): Promise<Buffer | undefined> {
+  const handle = await open(path, "r");
+  try {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    for await (const chunk of handle.createReadStream({ highWaterMark: 64 * 1024, autoClose: false })) {
+      size += chunk.length;
+      if (size > maximum) return undefined;
+      chunks.push(chunk);
+    }
+    return Buffer.concat(chunks, size);
+  } finally { await handle.close(); }
 }
 
 function isNodeError(error: unknown): error is NodeJS.ErrnoException {

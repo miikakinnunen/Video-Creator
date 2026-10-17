@@ -5,7 +5,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
-import { access, lstat, mkdir, readFile, readdir, realpath, rmdir } from "node:fs/promises";
+import { access, lstat, readFile, readdir, realpath } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { createWorkspaceService } from "../workspace/workspace-service.js";
 import { loadProjectManifest } from "../workspace/project-loader.js";
@@ -21,6 +21,7 @@ import { createProductionTimelineRuntime } from "../timeline/production-timeline
 import { createProductionVisualRuntime, inspectProductionVisualFile } from "../visual-materialization/production-visual-runtime.js";
 import { createRenderPackageVisualProducer } from "../production-workflow/render-package-visual-producer.js";
 import { canonicalPackageInputPath } from "../production-workflow/render-package-visual-authorization.js";
+import { createProjectVisualMutationCoordinator } from "../visual-materialization/project-visual-mutation-coordinator.js";
 
 export interface RenderPackageVisualCommandInput {
   readonly projectPath: string;
@@ -36,7 +37,14 @@ export interface RenderPackageVisualCommandResult {
 }
 
 export async function runRenderPackageVisualCommand(input: RenderPackageVisualCommandInput): Promise<RenderPackageVisualCommandResult> {
-  let ownedLock: string | undefined;
+  if (input.operation !== "record-composition") return runUnlocked(input);
+  try {
+    const result = await createProjectVisualMutationCoordinator().run({ projectPath: input.projectPath }, () => runUnlocked(input));
+    return result.status === "completed" ? result.value : failure("visual-producer-conflict", result.message, "conflict");
+  } catch (error) { return failure("visual-producer-setup-invalid", `Restore the contained project and writable visual lock: ${error instanceof Error ? error.message : String(error)}`); }
+}
+
+async function runUnlocked(input: RenderPackageVisualCommandInput): Promise<RenderPackageVisualCommandResult> {
   try {
     if (input.operation !== "inspect" && input.operation !== "record-composition") return failure("visual-producer-operation-invalid", "Use --operation inspect or record-composition.");
     const projectPath = resolve(input.projectPath);
@@ -62,12 +70,6 @@ export async function runRenderPackageVisualCommand(input: RenderPackageVisualCo
       if (!record(value) || typeof value.sceneId !== "string" || typeof value.requirementId !== "string" || value.declaration === undefined) return failure("visual-producer-declaration-invalid", "Declaration JSON requires sceneId, requirementId and a supported declaration object.");
       declarationInput = value;
       await access(projectPath, constants.W_OK);
-      const lock = join(projectPath, ".render-package-visuals.lock");
-      try { await mkdir(lock); ownedLock = lock; }
-      catch (error) {
-        if (record(error) && error.code === "EEXIST") return failure("visual-producer-conflict", "Another producer owns .render-package-visuals.lock. Wait for it, refresh and retry. For an interrupted process, confirm it stopped before removing the empty lock directory.", "conflict");
-        throw error;
-      }
       await rejectSymbolicLinks(projectPath);
     }
     const now = () => new Date().toISOString();
@@ -96,8 +98,6 @@ export async function runRenderPackageVisualCommand(input: RenderPackageVisualCo
     return { ok, code: ok ? input.operation === "inspect" ? "visual-producer-inspected" : "visual-producer-recorded" : result.status === "conflict" ? "visual-producer-conflict" : "visual-producer-blocked", data: result };
   } catch (error) {
     return failure("visual-producer-setup-invalid", `Restore the existing readable project, contained JSON inputs and writable output paths, then retry: ${error instanceof Error ? error.message : String(error)}`);
-  } finally {
-    if (ownedLock !== undefined) await rmdir(ownedLock);
   }
 }
 

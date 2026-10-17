@@ -115,7 +115,9 @@ export {
 export type { ValidateVisualMaterializationOptions } from "./visual-materialization/visual-materialization.js";
 export { createVisualMaterializationInputReader } from "./visual-materialization/materialization-input-reader.js";
 export { deriveVisualMaterializationReadiness } from "./visual-materialization/materialization-readiness.js";
-export { createLocalVisualMediaCandidateStore } from "./visual-materialization/media-candidate-store.js";
+export { createLocalVisualMediaCandidateStore, createLocalSceneImageCandidateStore } from "./visual-materialization/media-candidate-store.js";
+export { createStaticSceneImageDecoder, defaultSceneImageLimits } from "./visual-materialization/static-scene-image-decoder.js";
+export type { SceneImageLimits, SceneImageRejectionReason, InspectSceneImageResult, StaticSceneImageDecoder, StaticSceneImageDecoderOptions } from "./visual-materialization/static-scene-image-decoder.js";
 export type {
   LocalVisualMediaCandidate,
   LocalVisualMediaCandidateStoreOptions,
@@ -127,6 +129,14 @@ export type {
   VisualMediaPromotionResult
 } from "./visual-materialization/media-candidate-store.js";
 export { createVisualMaterializationCandidateIntakeService } from "./visual-materialization/visual-media-candidate-intake-service.js";
+export { createProductionVisualIntakeRepository } from "./visual-materialization/production-visual-intake-repository.js";
+export { createProjectVisualMutationCoordinator } from "./visual-materialization/project-visual-mutation-coordinator.js";
+export type { ProjectVisualMutationCoordinator, VisualMutationLeaseResult } from "./visual-materialization/project-visual-mutation-coordinator.js";
+export { createCoordinatedVisualIntakeActivation } from "./visual-materialization/coordinated-visual-intake-activation.js";
+export type { CoordinatedVisualIntakeActivationDependencies, ImageActivationFaultPoint } from "./visual-materialization/coordinated-visual-intake-activation.js";
+export type { ProductionVisualIntakeRepositoryDependencies, VisualIntakeCommitAdapter, VisualIntakeCommitInput } from "./visual-materialization/production-visual-intake-repository.js";
+export { createSceneImageExpectedIdentity } from "./visual-materialization/scene-image-authority.js";
+export type { SceneImageExpected } from "./visual-materialization/scene-image-authority.js";
 export { createVisualReconciliationService } from "./visual-materialization/visual-reconciliation-service.js";
 export type {
   ReconcileVisualAssignmentsInput,
@@ -138,6 +148,7 @@ export type {
 } from "./visual-materialization/visual-reconciliation-service.js";
 export type {
   ActivateVisualMaterializationIntakeResult,
+  VisualIntakeActivationIdentity,
   MaterializedVisualAssetIdentity,
   ReadVisualMaterializationIntakeResult,
   ResolveVisualMediaAssetMetadata,

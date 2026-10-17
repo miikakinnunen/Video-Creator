@@ -21,6 +21,8 @@ import type {
   StageStatus
 } from "../schemas/manifest.js";
 import { loadProjectManifest } from "./project-loader.js";
+import { writeProjectDocument } from "../filesystem/project-document-write.js";
+import { createProjectVisualMutationCoordinator, type ProjectVisualMutationCoordinator } from "../visual-materialization/project-visual-mutation-coordinator.js";
 import type { LoadedManifestVersion } from "./project-loader.js";
 
 /** Dependencies used by the workspace service for deterministic tests. */
@@ -33,6 +35,8 @@ export interface WorkspaceServiceOptions {
   readonly now?: () => string;
   /** Downstream stage dependencies keyed by upstream stage ID. */
   readonly downstreamDependencies?: Record<string, readonly string[]>;
+  /** Shared process/filesystem coordination; nested owned registrations reuse their lease. */
+  readonly mutations?: ProjectVisualMutationCoordinator;
 }
 
 /** Input accepted when creating a new project folder. */
@@ -411,7 +415,7 @@ export function createWorkspaceService(options: WorkspaceServiceOptions = { work
   const idGenerator = options.idGenerator ?? randomUUID;
   const now = options.now ?? (() => new Date().toISOString());
 
-  return {
+  const service: WorkspaceService = {
     capability: "project-workspace-manifest",
     async createProject(input: CreateProjectInput): Promise<CreatedProject> {
       const projectId = idGenerator();
@@ -615,7 +619,7 @@ export function createWorkspaceService(options: WorkspaceServiceOptions = { work
         }
       };
 
-      await writeFile(join(found.projectPath, workspaceManifestFileName), serializeManifest(manifest), "utf8");
+      await writeProjectDocument(join(found.projectPath, workspaceManifestFileName), serializeManifest(manifest));
 
       return {
         status: "registered",
@@ -800,6 +804,31 @@ export function createWorkspaceService(options: WorkspaceServiceOptions = { work
         manifest
       };
     }
+  };
+  const mutations = options.mutations ?? createProjectVisualMutationCoordinator();
+  async function mutate<T>(projectId: string, operation: () => Promise<T>): Promise<T> {
+    const found = await findLoadedProjectById(options.workspaceRoot, projectId);
+    if (found === undefined) return operation();
+    const result = await mutations.run({ projectPath: found.projectPath }, operation);
+    if (result.status === "blocked") throw new Error(result.message);
+    return result.value;
+  }
+  return { ...service,
+    updateStageStatus: input => mutate(input.projectId, () => service.updateStageStatus(input)),
+    async registerArtifact(input) {
+      // Existing source/metadata reads re-register their current evidence. A
+      // verified no-op performs no write and must remain usable beside a lease.
+      const found = await findLoadedProjectById(options.workspaceRoot, input.projectId);
+      const previous = found?.manifest.artifacts[input.artifactId];
+      if (found !== undefined && previous?.stageId === input.stageId && previous.path === input.path && previous.type === input.type) {
+        try {
+          if (previous.hash === hashText(await readFile(join(found.projectPath, input.path), "utf8"))) return { status: "registered", artifact: previous, manifest: found.manifest };
+        } catch { /* The guarded operation supplies the established read/storage result. */ }
+      }
+      return mutate(input.projectId, () => service.registerArtifact(input));
+    },
+    unregisterArtifacts: input => mutate(input.projectId, () => service.unregisterArtifacts(input)),
+    registerApproval: input => mutate(input.projectId, () => service.registerApproval(input))
   };
 }
 

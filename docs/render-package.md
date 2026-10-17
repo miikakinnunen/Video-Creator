@@ -134,12 +134,17 @@ history and prior candidates unchanged. Missing preparation is never fabricated
 by the producer. Valid partial preparation survives failed task allocation and
 refreshed retry is idempotent.
 
-`.render-package-visuals.lock` rejects overlapping producer writes. Wait, inspect
-and retry. For a crashed producer, confirm it stopped before removing its empty
-lock directory with `rmdir`. A foreign lock is never removed automatically.
-This serializes cooperative producer processes, not arbitrary application or
-external writers; current authority and expected-ledger/approval guards reject
-detected changes. Read the producer's
+`.render-package-visuals.lock` now coordinates producer, visual, registry and
+workspace registration mutations. Wait, refresh and retry when busy. The lock's
+`owner.json` identifies its process; legacy empty lock directories also block.
+For an interrupted owner, first confirm its process stopped, then remove only
+its `owner.json` and empty lock directory. A foreign lock is never stolen.
+Preserve `artifacts/visual-materialization/intake-transactions/` journals: an
+unfinished image activation must recover its recognized writes before further
+mutations. Divergent newer documents require explicit recovery and are never
+overwritten automatically. Arbitrary external writers remain outside cooperative
+locking; authority and expected-identity checks reject detected changes.
+Read the producer's
 [exact command reference](../.codex/skills/video-render-package/references/producer-command.md).
 
 ## Scriptable lifecycle

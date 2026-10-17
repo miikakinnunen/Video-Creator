@@ -2,8 +2,9 @@
  * Owns atomic active/version persistence, failed-attempt evidence, workspace
  * registration, idempotency, and recovery from externally changed active data.
  */
-import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { readFile, readdir, rm } from "node:fs/promises";
+import { join } from "node:path";
+import { writeProjectDocument } from "../filesystem/project-document-write.js";
 
 import {
   visualMaterializationActivePath,
@@ -222,10 +223,7 @@ async function readLatestValidVersion(projectPath: string): Promise<VisualMateri
 }
 
 async function atomicWrite(path: string, contents: string): Promise<void> {
-  await mkdir(dirname(path), { recursive: true });
-  const partial = `${path}.partial`;
-  await writeFile(partial, contents, "utf8");
-  await rename(partial, path);
+  await writeProjectDocument(path, contents);
 }
 
 async function recordFailedAttempt(

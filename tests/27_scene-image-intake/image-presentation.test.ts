@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  createLocalVisualMediaCandidateStore, createVisualMaterializationCandidateIntakeService,
+  createSceneImageExpectedIdentity, createLocalVisualMediaCandidateStore, createVisualMaterializationCandidateIntakeService,
   hashVisualMaterialization, serializeVisualMaterialization, validateVisualMaterialization,
   type AssetRegistry, type VisualMaterializationFile, type VisualRequirement
 } from "../../src/index.js";
@@ -42,7 +42,7 @@ describe("per-scene image presentation", () => {
       const repeated = await h.service.resolveImageCandidate(h.input("contain"));
       expect(repeated.status).toBe("unchanged");
       const registryBefore = structuredClone(h.registry());
-      const second = await h.service.resolveImageCandidate({ ...h.input("cover"), sceneId: "scene-2", requirementId: "visual-scene-2" });
+      const second = await h.service.resolveImageCandidate({ ...h.input("cover", "scene-2") });
       expect(second).toMatchObject({ status: "materialized", asset: { assetId: "image-1" } });
       expect(Object.keys(h.registry().assets)).toEqual(["image-1"]);
       expect(h.registry().assets["image-1"].intendedUsages).toHaveLength(2);
@@ -81,8 +81,8 @@ describe("per-scene image presentation", () => {
       const before = structuredClone({ registry: h.registry(), ledger: h.ledger() });
       h.reapprove();
       const result = flow === "image"
-        ? await h.service.resolveImageCandidate({ ...h.input("cover"), sceneId: "scene-2", requirementId: "visual-scene-2" })
-        : await h.service.resolveCandidate({ ...h.input("cover"), sceneId: "scene-2", requirementId: "visual-scene-2" });
+        ? await h.service.resolveImageCandidate({ ...h.input("cover", "scene-2") })
+        : await h.service.resolveCandidate({ ...h.input("cover", "scene-2") });
       expect(result).toMatchObject({ status: "blocked", issues: [expect.objectContaining({ code: "stale-storyboard" })] });
       expect({ registry: h.registry(), ledger: h.ledger() }).toEqual(before);
     } finally { await h.cleanup(); }
@@ -134,17 +134,18 @@ async function harness(initial: VisualRequirement) {
   let requirement = initial;
   let activations = 0, ids = 0, ticks = 0;
   let storyboardIdentity = createImageLedgerFixture().storyboard;
-  const service = createVisualMaterializationCandidateIntakeService({
-    now: () => new Date(Date.parse(imageFixtureNow) + ticks++ * 1000).toISOString(), createAssetId: () => `image-${++ids}`,
-    mediaStore: createLocalVisualMediaCandidateStore({ allowedTemporaryRoots: [imageFixturePath(".")] }),
-    repository: {
-      read: async () => ({ status: "ready", projectPath, registry, materialization: ledger, storyboard: {
+  const snapshot = () => ({ status: "ready" as const, projectPath, registry, materialization: ledger, storyboard: {
         identity: storyboardIdentity,
         requirements: [
           { sceneId: "scene-1", requirementId: requirement.requirementId, kind: requirement.kind, definition: requirement },
           { sceneId: "scene-2", requirementId: "visual-scene-2", kind: "supplied-image", definition: { ...supplied, requirementId: "visual-scene-2" } }
         ] as VisualMaterializationStoryboardRequirementInput[]
-      } }),
+      } });
+  const service = createVisualMaterializationCandidateIntakeService({
+    now: () => new Date(Date.parse(imageFixtureNow) + ticks++ * 1000).toISOString(), createAssetId: () => `image-${++ids}`,
+    mediaStore: createLocalVisualMediaCandidateStore({ allowedTemporaryRoots: [imageFixturePath(".")] }),
+    repository: {
+      read: async () => snapshot(),
       activate: async input => {
         const promoted = await input.media.promote();
         if (promoted.status === "failed") return promoted;
@@ -157,7 +158,7 @@ async function harness(initial: VisualRequirement) {
     service, projectPath, registry: () => registry, ledger: () => ledger, activations: () => activations,
     requirement(value: VisualRequirement) { requirement = value; },
     reapprove() { storyboardIdentity = { ...storyboardIdentity, approvalId: "new-approval" }; },
-    input(fit: "contain" | "cover") { return { projectId: "image-project", sceneId: "scene-1", requirementId: supplied.requirementId, candidate: { kind: "supplied-file" as const, path: imageFixturePath("three-panels.png") }, asset: { type: "uploaded-asset" as const }, presentation: { fit } }; },
+    input(fit: "contain" | "cover", sceneId = "scene-1") { const target = { sceneId, requirementId: `visual-${sceneId}` }; return { projectId: "image-project", ...target, expected: createSceneImageExpectedIdentity(snapshot(), target), candidate: { kind: "supplied-file" as const, path: imageFixturePath("three-panels.png") }, asset: { type: "uploaded-asset" as const }, presentation: { fit } }; },
     cleanup: () => rm(projectPath, { recursive: true, force: true })
   };
 }
