@@ -16,6 +16,7 @@ import { ShellApiError } from "./api-client.js";
 import type { ShellApiClient } from "./api-client.js";
 import { loadStoryboardImageResources } from "./scene-image-state.js";
 import { SceneImageIntentPanel } from "./scene-image-intent-panel.js";
+import { isSceneVisualStateResponse } from "../shared/scene-image-contracts.js";
 import {
   ActionableFeedback,
   InspectorRegion,
@@ -377,6 +378,8 @@ export function App({
                 projectId={dashboard.project.projectId}
                 stageId={state.selectedStage}
                 stageData={state.stageData}
+                initialImageSceneId={navigationTarget.current?.projectId === dashboard.project.projectId && navigationTarget.current.stageId === "storyboard" && navigationTarget.current.targetId.startsWith("scene-image-")
+                  ? navigationTarget.current.targetId.slice("scene-image-".length) : undefined}
                 stageLoadFailed={state.routeError !== undefined && state.stageData === undefined}
                 actionDisabled={recoveryActive}
                 workflow={workflow}
@@ -485,6 +488,7 @@ interface InvalidProjectListProps {
 }
 
 interface StageContentProps {
+  readonly initialImageSceneId?: string;
   readonly onNavigate: (stageId: ShellStageId, targetId?: string) => void;
   readonly apiClient: ShellApiClient;
   readonly projectId: string;
@@ -869,6 +873,7 @@ function SourcesTab({
               ) : null}
               {source.status !== "removed" && issue.actions.includes("attach-screenshot") ? (
                 <div>
+                  <p>This records source screenshot metadata only. It does not upload image bytes or attach final-video scene visuals. Attach final-video images on Storyboard.</p>
                   <label htmlFor={`screenshot-filename-${source.sourceId}`}>Screenshot filename</label>
                   <input
                     id={`screenshot-filename-${source.sourceId}`}
@@ -903,7 +908,7 @@ function SourcesTab({
                       )
                     }
                   >
-                    Upload screenshot
+                    Record screenshot metadata
                   </button>
                 </div>
               ) : null}
@@ -1087,7 +1092,8 @@ function ArtifactTab({
   onActionComplete,
   onActionError,
   onRecovery,
-  onNavigate
+  onNavigate,
+  initialImageSceneId
 }: ArtifactTabProps): ReactElement {
   const artifact = readArtifactSummaries(stageData).find((candidate) => candidate.stageId === stageId);
   const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
@@ -1123,7 +1129,14 @@ function ArtifactTab({
     <div>
       <p>{artifact.readiness}</p>
       {stageId === "storyboard" ? <SceneImageIntentPanel key={projectId} apiClient={apiClient} projectId={projectId} stageData={stageData}
-        disabled={actionDisabled} onRefresh={() => onActionComplete()} onNavigate={onNavigate} /> : null}
+        initialSceneId={initialImageSceneId} disabled={actionDisabled} onRefresh={async () => {
+          const refreshed = await onActionComplete();
+          const images = isRecord(refreshed) && isRecord(refreshed.sceneVisuals) ? refreshed.sceneVisuals : undefined;
+          if (images?.state !== "available" || !isSceneVisualStateResponse(images.value, projectId)) {
+            throw new Error("Image workflow refresh failed. Refresh Storyboard before continuing.");
+          }
+          return refreshed;
+        }} onNavigate={onNavigate} /> : null}
       {artifact.validationIssues.map((issue) => (
         <p key={`${issue.code}-${issue.message}`}>{issue.message}</p>
       ))}
@@ -1866,6 +1879,7 @@ function RenderTab({
         onActionStart={onActionStart}
         onActionComplete={onActionComplete}
         onActionError={onActionError}
+        onNavigate={onNavigate}
       />
       <ProductionQualityWorkflow
         apiClient={apiClient}
@@ -1943,6 +1957,7 @@ function RenderTab({
 }
 
 interface ProductionPackageWorkflowProps {
+  readonly onNavigate: (stageId: ShellStageId, targetId?: string) => void;
   readonly apiClient: ShellApiClient;
   readonly projectId: string;
   readonly stageData: unknown;
@@ -1974,7 +1989,8 @@ function ProductionPackageWorkflow({
   onMutationFeedback,
   onActionStart,
   onActionComplete,
-  onActionError
+  onActionError,
+  onNavigate
 }: ProductionPackageWorkflowProps): ReactElement {
   const workflow = readProductionWorkflowStageData(stageData);
   const preparedRequest = workflow?.packageRequest.state === "available" ? workflow.packageRequest.value : undefined;
@@ -2046,6 +2062,7 @@ function ProductionPackageWorkflow({
       <h2>Render package</h2>
       <p>External authoring: use Codex with the video-render-package skill.</p>
       <p>The application does not run Codex or supervise the external authoring task.</p>
+      <p>After changing an image or framing, preserve prior tasks, packages and outputs. Current inputs require a fresh request → external authoring → import → review and approval → render.</p>
       <p className="workflow-step-summary">Current package step: {packagePresentation.currentStep}</p>
       {primaryAction === undefined ? null : <p className="workflow-next-action">Primary next action: {primaryAction.label}</p>}
       {collection === undefined ? null : (
@@ -2087,6 +2104,7 @@ function ProductionPackageWorkflow({
         <div key={`preparation-${issue.code}-${issue.sceneId}-${issue.requirementId}`}>
           {packageIssueSubject(issue) === undefined ? null : <p>{packageIssueSubject(issue)}</p>}
           {issue.recovery === undefined ? null : <p>Recovery: {issue.recovery}</p>}
+          {issue.sceneId === undefined ? null : <button type="button" onClick={() => onNavigate("storyboard", `scene-image-${issue.sceneId}`)}>Resolve {issue.sceneId} visual on Storyboard</button>}
         </div>
       )) : null}
       {displayedTaskId === undefined ? null : <p>{displayedTaskId}</p>}

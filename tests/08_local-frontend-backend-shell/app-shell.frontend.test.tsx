@@ -613,7 +613,7 @@ describe("App", () => {
     expect(screen.getByRole("button", { name: "Retry source" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Remove source" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Paste text" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Upload screenshot" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Record screenshot metadata" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Continue with warning" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Retry source" }));

@@ -776,6 +776,18 @@ async function approve(
   }
   const state: ApprovalStateFile = {
     ...workspace.state,
+    // Reapproval must retain the exact authority referenced by historical visual ledgers.
+    history: workspace.state.activeApprovals[stage] === undefined ? workspace.state.history : [
+      ...workspace.state.history,
+      {
+        historyId: dependencies.createId(),
+        stage,
+        status: "superseded",
+        record: workspace.state.activeApprovals[stage]!,
+        reason: "artifact-edited",
+        recordedAt: approval.approvedAt
+      }
+    ],
     activeApprovals: {
       ...workspace.state.activeApprovals,
       [stage]: approval
