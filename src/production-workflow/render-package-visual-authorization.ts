@@ -2,6 +2,7 @@
  * Versioned operator intent inside schema-1 handoff instructions, not authentication.
  * Producers must revalidate project, approval, requirement kind and containment.
  */
+import type { RenderPackageSceneImageInput } from "../render-package/index.js";
 import type { VisualMaterializationStoryboardInput } from "../visual-materialization/materialization-input-reader.js";
 import { serializeAgentHandoffArtifact } from "../agent-handoff/agent-handoff-artifact.js";
 
@@ -16,6 +17,8 @@ export interface RenderPackageVisualAuthorization {
   readonly requirements: readonly { readonly sceneId: string; readonly requirementId: string; readonly kind: "typography-only" | "generated-graphic" }[];
   /** Registration identity differs from the domain six-field snapshot. */
   readonly registrations: readonly { readonly artifactId: string; readonly path: string; readonly type: string; readonly version: number; readonly hash: string }[];
+  /** Read-only supplied assignments; this grants no recording or media mutation authority. */
+  readonly sceneImages?: readonly RenderPackageSceneImageInput[];
   readonly operatorConstraints: string;
 }
 
@@ -36,6 +39,12 @@ export function parseRenderPackageVisualAuthorization(instructions: string | und
         !value.registrations.every((entry) => record(entry) && text(entry.artifactId) && canonicalPackageInputPath(entry.path) && text(entry.type) && positive(entry.version) && hash(entry.hash))) return undefined;
     if (new Set(value.requirements.map((entry) => JSON.stringify([entry.sceneId, entry.requirementId]))).size !== value.requirements.length ||
         new Set(value.registrations.map((entry) => entry.artifactId)).size !== value.registrations.length) return undefined;
+    if (value.sceneImages !== undefined && (!Array.isArray(value.sceneImages) || !value.sceneImages.every((entry) =>
+      record(entry) && text(entry.sceneId) && text(entry.requirementId) && text(entry.assetId) && hash(entry.contentHash) &&
+      canonicalPackageInputPath(entry.sourcePath) && positive(entry.byteSize) && text(entry.mediaType) && entry.mediaType.startsWith("image/") &&
+      (entry.fit === "contain" || entry.fit === "cover")) ||
+      new Set(value.sceneImages.map((entry) => entry.sceneId)).size !== value.sceneImages.length ||
+      new Set(value.sceneImages.map((entry) => entry.requirementId)).size !== value.sceneImages.length)) return undefined;
     return value as unknown as RenderPackageVisualAuthorization;
   } catch { return undefined; }
 }

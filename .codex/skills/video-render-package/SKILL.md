@@ -42,6 +42,8 @@ Use the production timeline as the sole clock. Confirm its duration agrees with 
 
 If an input is missing, stale, contradictory, or failed, preserve any prior valid package and follow [references/recovery-and-report.md](references/recovery-and-report.md). Explicitly unresolved requirements continue only into the bounded resolution branch in Step 3. A blocked run ends with precise recovery evidence, not a manifest that claims `validation.status: valid`.
 
+Read the current inspect response's `sceneImages`: each read-only assignment binds sceneId, requirementId, assetId, contentHash, project-relative sourcePath, byteSize, mediaType and fit. Cross-check the handoff's pinned assignments; a replacement or Fit/Fill change requires a fresh application request. Image intake is application-owned and grants no producer mutation authority.
+
 **Complete when:** all six identities are exact and current, timeline coverage is coherent, and every visual requirement has a known fulfillment or explicit unresolved recovery case.
 
 ## 3. Direct the composition
@@ -79,12 +81,13 @@ Freeze into the package:
 - standalone HyperFrames entrypoint and all composition sources;
 - exact narration/audio and caption files used by the composition;
 - registered media and composition-generated visuals;
+- exhaustive `sceneImageUses` for current image assignments: sceneId, requirementId, assetId, contentHash, package member path and fit. Copy original image bytes (including EXIF); never transcode, substitute or infer missing coverage. Reuse one frozen member for shared assets, retaining framing per scene use;
 - attribution or ledger evidence needed for review;
 - representative snapshots or a contact sheet;
 - the declared Markdown report, when requested.
 - the manifest-owned `qualityReview` declaration binding caption regions, scene/visual roles, representative timestamps, expected evidence members, and attribution identities.
 
-Every render-time reference must be project-local, inside the package root, and declared as a member. The composition must be seek-safe and network-independent. Preserve approved upstream files byte-for-byte; copying a required input into the package does not authorize editing its source.
+Every render-time reference must be project-local, inside the package root, and declared as a member. The composition must be seek-safe and network-independent. Display each image in its assigned canonical scene span with centered `object-fit: contain` (Fit) or `cover` (Fill), `object-position: center` and `image-orientation: from-image`. Use orientation-aware dimensions; never retime narration/captions for an image. Preserve approved upstream files byte-for-byte; copying a required input into the package does not authorize editing its source.
 
 **Complete when:** staging contains only intended render/review members, every loaded reference resolves locally, approved editorial/audio/timing inputs remain unchanged, and any prior candidate remains recoverable until checked promotion succeeds.
 
@@ -101,7 +104,7 @@ npx hyperframes snapshot <candidate-root> --at <timeline-proof-times>
 
 Add `hyperframes keyframes` and a focused `--shot` for keyframed or motion-critical subjects. Use snapshots that cover the first frame, each scene midpoint or proof pose, final-minus-hold, and exact final. A short draft/sample render may diagnose the package; it is validation evidence, not the operator-facing final render.
 
-Record commands, outcomes, preview paths, assumptions, warnings, and unresolved review decisions in the declared report using [references/recovery-and-report.md](references/recovery-and-report.md).
+Inspect image-scene snapshots for the exact recognizable image, orientation, contain letterboxing or centered cover crop; declaration validation alone does not prove visible use. Record commands, outcomes, preview paths, assumptions, warnings, and unresolved review decisions in the declared report using [references/recovery-and-report.md](references/recovery-and-report.md).
 
 **Complete when:** lint and runtime validation have zero errors, layout inspection passes, representative frames visibly match the beat map, and motion-specific proof passes where applicable.
 
@@ -116,7 +119,7 @@ npx tsx .codex/skills/video-render-package/scripts/finalize-manifest.ts \
   --output render-package/manifest.json
 ```
 
-The helper refuses producer drafts without structured quality-review evidence, undeclared files, missing files, unsafe paths, symlinks, malformed manifests, and a draft/output collision. When an existing output has identical semantic content it leaves it byte-for-byte unchanged. Meaningful changes—including a changed review declaration—become a versioned successor while preserving the previous package until the new manifest is structurally valid.
+The helper checks current application ledger/registry image assignments and exact original source/member bytes, including before idempotent success. Missing/divergent `sceneImageUses` requires regeneration; a legacy package remains compatible only when no current image fulfillment requires coverage. The helper refuses producer drafts without structured quality-review evidence, undeclared files, missing files, unsafe paths, symlinks, malformed manifests, and a draft/output collision. When an existing output has identical semantic content it leaves it byte-for-byte unchanged. Meaningful changes—including a changed review declaration—become a versioned successor while preserving the previous package until the new manifest is structurally valid.
 
 Producer validation is evidence, not application acceptance. The later import re-inspects current member bytes and upstream identities.
 

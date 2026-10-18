@@ -30,6 +30,8 @@ export function createRenderPackageSemanticProjection(
 
   return {
     ...semantic,
+    ...(semantic.sceneImageUses === undefined ? {} : { sceneImageUses: [...semantic.sceneImageUses].sort((a, b) =>
+      a.sceneId.localeCompare(b.sceneId) || a.requirementId.localeCompare(b.requirementId)) }),
     members: [...semantic.members].sort(
       (left, right) =>
         left.path.localeCompare(right.path) ||

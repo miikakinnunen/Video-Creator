@@ -148,6 +148,23 @@ export interface RenderPackageFrozenMediaReference {
   readonly path: string;
 }
 
+/** Per-scene image declaration. Paths refer to byte-identical frozen package members. */
+export interface RenderPackageSceneImageUse {
+  readonly sceneId: string;
+  readonly requirementId: string;
+  readonly assetId: string;
+  readonly contentHash: string;
+  readonly path: string;
+  readonly fit: "contain" | "cover";
+}
+
+/** Current verified assignment from the ledger/registry; sourcePath is project-relative. */
+export interface RenderPackageSceneImageInput extends Omit<RenderPackageSceneImageUse, "path"> {
+  readonly sourcePath: string;
+  readonly byteSize: number;
+  readonly mediaType: string;
+}
+
 /** Composition-generated visual whose declaration is already reviewed. */
 export interface RenderPackageGeneratedVisualReference {
   readonly declarationId: string;
@@ -270,6 +287,8 @@ export interface RenderPackageManifest {
   readonly compositionFiles: readonly string[];
   readonly generatedVisuals: readonly RenderPackageGeneratedVisualReference[];
   readonly frozenMedia: readonly RenderPackageFrozenMediaReference[];
+  /** Required for current image fulfillments; absence retains legacy semantic identity. */
+  readonly sceneImageUses?: readonly RenderPackageSceneImageUse[];
   readonly previews: readonly RenderPackagePreview[];
   /** Optional for backward-compatible technical rendering of legacy v1 packages. */
   readonly qualityReview?: RenderPackageQualityReviewDeclaration;
@@ -529,7 +548,7 @@ export interface RenderPackageMemberValidator {
 
 /** Current upstream snapshot returned by injected capability adapters. */
 export type RenderPackageUpstreamReadResult =
-  | { readonly status: "current"; readonly identities: RenderPackageUpstreamIdentities }
+  | { readonly status: "current"; readonly identities: RenderPackageUpstreamIdentities; readonly sceneImages?: readonly RenderPackageSceneImageInput[] }
   | { readonly status: "blocked"; readonly issues: readonly RenderPackageIssue[] };
 
 export interface RenderPackageUpstreamReader {

@@ -15,10 +15,15 @@ import { parseArgs } from "node:util";
 
 import {
   hashRenderPackageManifest,
+  validateAssetRegistry,
+  validateVisualMaterialization,
   validateRenderPackageManifest,
   type RenderPackageManifest,
   type RenderPackageMember
 } from "../../../../src/index.ts";
+
+import { containedProjectFile } from "../../../../src/filesystem/contained-project-files.ts";
+import { currentSceneImages, validateCurrentSceneImageUses } from "../../../../src/render-package/scene-image-uses.ts";
 
 type DraftMember = Pick<RenderPackageMember, "path" | "role" | "mediaType">;
 type ManifestDraft = Omit<RenderPackageManifest, "members" | "packageHash" | "packageVersion" | "createdAt" | "updatedAt"> & {
@@ -86,6 +91,9 @@ const candidateBase: RenderPackageManifest = {
   createdAt: draft.createdAt ?? (previous?.packageId === draft.packageId ? previous.createdAt : now),
   updatedAt: now
 };
+// Check live supplied images even before an idempotent return; producer output
+// never substitutes for current application-owned assignments or source bytes.
+await verifySceneImages(candidateBase);
 const packageHash = hashRenderPackageManifest(candidateBase);
 
 if (previous !== undefined && previous.packageId === candidateBase.packageId && previous.packageHash === packageHash) {
@@ -197,4 +205,30 @@ async function readOptionalManifest(path: string): Promise<RenderPackageManifest
 function fail(message: string): never {
   process.stderr.write(`${message}\n`);
   process.exit(1);
+}
+
+async function verifySceneImages(candidate: RenderPackageManifest): Promise<void> {
+  const read = async (path: string) => {
+    try { return JSON.parse(await readFile(await containedProjectFile(projectRoot, path), "utf8")); }
+    catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined; throw error; }
+  };
+  const rawLedger = await read("artifacts/visual-materialization/active.json");
+  if (rawLedger === undefined) {
+    if ((candidate.sceneImageUses?.length ?? 0) > 0) fail("sceneImageUses: restore current application visual ledger, then regenerate");
+    return;
+  }
+  const ledger = validateVisualMaterialization(rawLedger);
+  if (!ledger.valid || ledger.materialization.projectId !== candidate.projectId) fail("sceneImageUses: restore a valid current project visual ledger, then regenerate");
+  const registered = ledger.materialization.entries.some((entry) => entry.status === "fulfilled" && entry.fulfillment.kind === "registered-asset");
+  if (!registered && (candidate.sceneImageUses?.length ?? 0) === 0) return;
+  const registry = validateAssetRegistry(await read("assets/asset-registry.json"));
+  if (!registry.valid || registry.registry.projectId !== candidate.projectId) fail("sceneImageUses: restore the current project asset registry, then regenerate");
+  const images = currentSceneImages(ledger.materialization, registry.registry);
+  const issues = validateCurrentSceneImageUses(candidate, images);
+  if (issues.length > 0) fail(`sceneImageUses: ${JSON.stringify(issues)}`);
+  for (const image of images) {
+    const bytes = await readFile(await containedProjectFile(projectRoot, image.sourcePath));
+    const hash = `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
+    if (hash !== image.contentHash || bytes.byteLength !== image.byteSize) fail(`sceneImageUses: restore exact registered source bytes for ${image.sceneId}/${image.requirementId}, then regenerate`);
+  }
 }

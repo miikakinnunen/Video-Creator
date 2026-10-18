@@ -42,18 +42,19 @@ export async function recordAllGraphics(projectPath: string, requestPath: string
   return { initial, current: (await producer(projectPath, requestPath)).data as CurrentRenderPackageVisualInputs };
 }
 
-export async function structuralPackage(p: Awaited<ReturnType<typeof defaultProject>>, current: CurrentRenderPackageVisualInputs) {
+export async function structuralPackage(p: Awaited<ReturnType<typeof defaultProject>>, current: CurrentRenderPackageVisualInputs, successor?: { readonly prefix: string; readonly retainedMembers: RenderPackageManifest["members"] }) {
+  const localPath = (path: string) => successor === undefined ? path : path.replace(/^render-package\//u, `${successor.prefix}/`);
   const timelineResult = await p.runtime().timeline.readiness({ projectId: p.projectId });
   const editorial = await p.runtime().artifacts.loadActiveArtifactSet({ projectId: p.projectId });
   if (timelineResult.status !== "ready" || editorial.status !== "loaded") throw new Error("Missing current editorial/timeline");
   const timeline = timelineResult.timeline;
   const members: Pick<RenderPackageMember, "path" | "role" | "mediaType">[] = [];
   const put = async (path: string, content: string, role: RenderPackageMember["role"], mediaType: string) => {
-    await mkdir(dirname(join(p.projectPath, path)), { recursive: true }); await writeFile(join(p.projectPath, path), content);
+    await mkdir(dirname(join(p.projectPath, localPath(path))), { recursive: true }); await writeFile(join(p.projectPath, localPath(path)), content);
     members.push({ path, role, mediaType });
   };
   const copy = async (source: string, path: string, role: RenderPackageMember["role"], mediaType: string) => {
-    await mkdir(dirname(join(p.projectPath, path)), { recursive: true }); await copyFile(join(p.projectPath, source), join(p.projectPath, path));
+    await mkdir(dirname(join(p.projectPath, localPath(path))), { recursive: true }); await copyFile(join(p.projectPath, source), join(p.projectPath, localPath(path)));
     members.push({ path, role, mediaType });
   };
   const audioTracks: RenderPackageManifest["audioTracks"][number][] = [];
@@ -68,12 +69,28 @@ export async function structuralPackage(p: Awaited<ReturnType<typeof defaultProj
   await copy(timeline.inputs.captions.vttArtifactRef, "render-package/captions/en.vtt", "captions", "text/vtt");
   const rich = JSON.parse(await readFile(join(p.projectPath, timeline.inputs.captions.richJsonArtifactRef), "utf8"));
   const escape = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
+  const sceneImageUses: NonNullable<RenderPackageManifest["sceneImageUses"]>[number][] = [];
+  const frozenMedia: RenderPackageManifest["frozenMedia"][number][] = [];
+  for (const image of current.sceneImages) {
+    const extension = image.sourcePath.split(".").at(-1)!;
+    const path = `render-package/media/${image.assetId}.${extension}`;
+    if (!frozenMedia.some((member) => member.assetId === image.assetId)) {
+      await copy(image.sourcePath, path, "frozen-media", image.mediaType);
+      frozenMedia.push({ assetId: image.assetId, path });
+    }
+    sceneImageUses.push({ sceneId: image.sceneId, requirementId: image.requirementId, assetId: image.assetId, contentHash: image.contentHash, path, fit: image.fit });
+  }
   const scenes = editorial.artifactSet.storyboard.scenes;
   const sceneSpans = scenes.map((scene) => {
     const spans = timeline.spans.filter((span) => span.kind === "spoken" && span.sceneId === scene.sceneId);
     return { scene, start: Math.min(...spans.map((span) => span.startSeconds)), end: Math.max(...spans.map((span) => span.endSeconds)) };
   });
-  for (const { scene, start, end } of sceneSpans) clips.push(`<section id="${scene.sceneId}" class="clip scene" data-start="${start}" data-duration="${end - start}" data-track-index="1"><p class="label">TRANSIT / SYNTHETIC TEST FIXTURE</p><h1>${escape(scene.narration)}</h1></section>`);
+  for (const { scene, start, end } of sceneSpans) {
+    const image = sceneImageUses.find((image) => image.sceneId === scene.sceneId);
+    const content = image === undefined ? `<p class="label">TRANSIT / SYNTHETIC TEST FIXTURE</p><h1>${escape(scene.narration)}</h1>` :
+      `<img src="${escape(image.path.slice("render-package/".length))}" alt="${escape(scene.visualDescription)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:${image.fit};object-position:center;image-orientation:from-image" />`;
+    clips.push(`<section id="${scene.sceneId}" class="clip scene" data-start="${start}" data-duration="${end - start}" data-track-index="1">${content}</section>`);
+  }
   for (const cue of rich.cues) clips.push(`<div id="caption-${cue.cueId}" class="clip caption" data-start="${cue.startSeconds}" data-duration="${cue.endSeconds - cue.startSeconds}" data-track-index="20">${escape(cue.text)}</div>`);
   const duration = current.identities.productionTimeline.durationMs / 1000;
   await put("render-package/index.html", `<!doctype html><html lang="en"><head><meta charset="UTF-8"><title>Structural transit fixture</title><style>
@@ -90,19 +107,26 @@ export async function structuralPackage(p: Awaited<ReturnType<typeof defaultProj
     generator: { skillId: "video-render-package", skillVersion: "test-fixture" }, upstream: current.identities,
     renderSettings: { entrypoint: "render-package/index.html", width: 1280, height: 720, fps: 30, durationMs: duration * 1000, background: "#172a36", audioMixPolicy: "replace" },
     audioTracks, captions: [{ captionId: "captions-en", order: 0, path: "render-package/captions/en.vtt", format: "vtt", language: "en" }],
-    compositionFiles: ["render-package/index.html"], generatedVisuals: [], frozenMedia: [],
+    compositionFiles: ["render-package/index.html"], generatedVisuals: [], frozenMedia,
+    ...(sceneImageUses.length === 0 ? {} : { sceneImageUses }),
     previews: [{ previewId: "structural", kind: "snapshot", path: "render-package/previews/structural.svg", timelineMs: 1000 }],
     qualityReview: {
       captionRegions: [{ regionId: "main", captionId: "captions-en", bounds: { x: 0.1, y: 0.75, width: 0.8, height: 0.2 } }],
-      sceneRoles: scenes.map((scene) => ({ sceneId: scene.sceneId, role: "original-graphic" })),
-      visualRequirementRoles: scenes.map((scene) => ({ sceneId: scene.sceneId, visualRequirementId: scene.visualRequirement.requirementId, role: "original-graphic" })),
-      attributions: [{ attributionId: "synthetic", memberPath: "render-package/attribution.md", assetIds: [] }],
+      sceneRoles: scenes.map((scene) => ({ sceneId: scene.sceneId, role: sceneImageUses.some((use) => use.sceneId === scene.sceneId) ? "supplied-image" : "original-graphic" })),
+      visualRequirementRoles: scenes.map((scene) => ({ sceneId: scene.sceneId, visualRequirementId: scene.visualRequirement.requirementId, role: sceneImageUses.some((use) => use.sceneId === scene.sceneId) ? "supplied-image" : "original-graphic" })),
+      attributions: [{ attributionId: "synthetic", memberPath: "render-package/attribution.md", assetIds: frozenMedia.map((media) => media.assetId) }],
       reviewPoints: sceneSpans.map(({ scene, start, end }) => ({ reviewPointId: scene.sceneId, sceneId: scene.sceneId, visualRequirementId: scene.visualRequirement.requirementId,
         timestampMs: Math.round((start + end) * 500), role: "representative-frame", expectedEvidenceMemberPaths: ["render-package/previews/structural.svg"], attributionIds: ["synthetic"] }))
     }, attributionRefs: ["render-package/attribution.md"], warnings: [], validation: { status: "valid", issues: [] }, members
   };
-  await writeFile(join(p.projectPath, "producer-work/draft.json"), JSON.stringify(draft));
-  return { draft, timeline, sceneSpans };
+  const remap = (value: unknown): unknown => typeof value === "string" ? localPath(value) : Array.isArray(value) ? value.map(remap) :
+    value !== null && typeof value === "object" ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, remap(item)])) : value;
+  const candidate = remap(draft) as typeof draft;
+  // Immutable historical member bytes stay in the exhaustive inventory. New
+  // composition/media paths belong to this successor's directory.
+  if (successor !== undefined) candidate.members = [...successor.retainedMembers, ...candidate.members];
+  await writeFile(join(p.projectPath, "producer-work/draft.json"), JSON.stringify(candidate));
+  return { draft: candidate, timeline, sceneSpans };
 }
 
 export async function seal(projectPath: string) {

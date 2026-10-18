@@ -3,6 +3,8 @@
  * Missing records are preparation opportunities; this module never initializes
  * files, records fulfillment, allocates tasks, or grants render eligibility.
  */
+import { currentSceneImages } from "../render-package/scene-image-uses.js";
+import type { RenderPackageSceneImageInput } from "../render-package/index.js";
 import type { AssetFileReferenceChecker, AssetRightsRegistryService, InspectAssetRegistryResult } from "../assets/asset-rights-registry-service.js";
 import type { ProductionTimelineService } from "../timeline/production-timeline-service.js";
 import { productionTimelineActivePath, productionTimelineArtifactId, productionTimelineArtifactType, type ProductionTimelineReadinessResult } from "../timeline/index.js";
@@ -43,6 +45,7 @@ export type InspectProductionPackagePreparationResult =
       readonly assets?: Extract<InspectAssetRegistryResult, { readonly status: "ready" }>;
       readonly materialization?: VisualMaterializationFile;
       readonly preparationRequired: { readonly registry: boolean; readonly materialization: boolean };
+      readonly sceneImages: readonly RenderPackageSceneImageInput[];
       readonly pendingGraphics: readonly VisualMaterializationStoryboardRequirementInput[];
       /** Visual readiness alone never establishes package/import/approval/render eligibility. */
       readonly visualReadiness: "ready" | "blocked";
@@ -138,6 +141,7 @@ export function createProductionPackagePreparationInspector(
           status: "authorable", snapshot: loaded.snapshot, storyboard: storyboard.value, timeline,
           ...(assets.status === "ready" ? { assets } : {}), ...(materialization === undefined ? {} : { materialization }),
           preparationRequired: { registry: assets.status === "missing" || registryRegistration === undefined, materialization: materialization === undefined },
+          sceneImages: currentSceneImages(materialization, assets.status === "ready" ? assets.registry : undefined),
           pendingGraphics, visualReadiness: readiness.status === "ready" ? "ready" : "blocked", warnings: readiness.warnings
         };
       } catch (error) {

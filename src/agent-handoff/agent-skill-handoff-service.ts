@@ -10,6 +10,8 @@ import { join } from "node:path";
 import type { ArtifactReference } from "../schemas/manifest.js";
 import { hashText } from "../schemas/manifest-serialization.js";
 import type { WorkspaceService } from "../workspace/workspace-service.js";
+import { validateCurrentSceneImageUses } from "../render-package/scene-image-uses.js";
+import { validateRenderPackageManifest } from "../render-package/render-package-manifest.js";
 import { parseRenderPackageVisualAuthorization } from "../production-workflow/render-package-visual-authorization.js";
 import type {
   RenderPackageIssue,
@@ -1108,6 +1110,21 @@ async function importRenderPackage(
   const manifest = JSON.parse(
     await readFile(join(workspace.projectPath, manifestOutput.path), "utf8")
   ) as RenderPackageManifest;
+  // Graphics recording may evolve the ledger, but a selected task must retain
+  // its supplied image assignments. Current package validity alone cannot prove
+  // that this particular task authorized the candidate's images and framing.
+  const structural = validateRenderPackageManifest(manifest);
+  if (structural.valid) {
+    const scope = parseRenderPackageVisualAuthorization(request.instructions);
+    const imageIssues = validateCurrentSceneImageUses(manifest, scope?.sceneImages);
+    if (imageIssues.length > 0) {
+      const issues = imageIssues.map((issue) => handoffPackageIssue(manifestOutput.outputId, {
+        ...issue, code: "stale-upstream-input", message: `${issue.message} The selected task's image assignments differ; create a fresh package request.`
+      }));
+      await recordFailedImportAttempt(dependencies, workspace, taskStatus, currentResult, issues);
+      return { status: "invalid", issues };
+    }
+  }
   let activated: Awaited<ReturnType<RenderPackageService["importCandidate"]>>;
   try {
     activated = await dependencies.renderPackageService.importCandidate({

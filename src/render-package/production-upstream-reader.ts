@@ -3,6 +3,7 @@
  * snapshot used by render-package freshness checks. Persistence layout stays
  * owned by each upstream service and the workspace manifest.
  */
+import { currentSceneImages } from "./scene-image-uses.js";
 import type { AssetRightsRegistryService } from "../assets/asset-rights-registry-service.js";
 import type { ProductionTimelineService } from "../timeline/production-timeline-service.js";
 import type { VisualMaterializationService } from "../visual-materialization/visual-materialization-service.js";
@@ -69,6 +70,7 @@ export function createProductionRenderPackageUpstreamReader(
 
       return {
         status: "current",
+        sceneImages: currentSceneImages(materialization.materialization, assets.registry),
         identities: {
           storyboardApproval: {
             approvalId: timeline.timeline.inputs.storyboardApproval.approvalId,

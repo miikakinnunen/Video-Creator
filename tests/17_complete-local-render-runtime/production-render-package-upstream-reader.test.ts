@@ -93,6 +93,7 @@ describe("production render-package upstream reader", () => {
 
     await expect(reader.readCurrent(manifest.projectId)).resolves.toEqual({
       status: "current",
+      sceneImages: [],
       identities: expected
     });
   });

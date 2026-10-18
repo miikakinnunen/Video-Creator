@@ -11,6 +11,8 @@ import {
   type RenderPackageValidationResult
 } from "./index.js";
 
+import { canonicalPackageInputPath } from "../production-workflow/render-package-visual-authorization.js";
+
 const hashPattern = /^sha256:[a-f0-9]{64}$/u;
 
 /** Validates structural shape and cross-field invariants for schema v1. */
@@ -46,6 +48,7 @@ export function validateRenderPackageManifest(value: unknown): RenderPackageVali
   validateCompositionFiles(value.compositionFiles, issues);
   validateGeneratedVisuals(value.generatedVisuals, issues);
   validateFrozenMedia(value.frozenMedia, issues);
+  validateSceneImageUses(value, issues);
   validatePreviews(value.previews, issues);
   validateQualityReview(value, issues);
   validateStringArray(value.attributionRefs, "attributionRefs", issues);
@@ -205,6 +208,39 @@ function validateGeneratedVisuals(value: unknown, issues: RenderPackageIssue[]):
 function validateFrozenMedia(value: unknown, issues: RenderPackageIssue[]): void {
   validateIdentityObjects(value, "frozenMedia", "assetId", issues, (item, prefix) => {
     requireString(item, "path", issues, prefix);
+  });
+}
+
+function validateSceneImageUses(manifest: Record<string, unknown>, issues: RenderPackageIssue[]): void {
+  if (manifest.sceneImageUses === undefined) return;
+  if (!Array.isArray(manifest.sceneImageUses)) {
+    issues.push(issue("malformed-field", "sceneImageUses", "sceneImageUses must be an array"));
+    return;
+  }
+  const scenes = new Set<string>();
+  const requirements = new Set<string>();
+  manifest.sceneImageUses.forEach((use, index) => {
+    const field = `sceneImageUses.${index}`;
+    if (!isRecord(use)) { issues.push(issue("malformed-field", field, "Image use must be an object")); return; }
+    for (const key of ["sceneId", "requirementId", "assetId", "path"]) requireString(use, key, issues, `${field}.`);
+    requireHash(use, "contentHash", issues, `${field}.`);
+    if (use.fit !== "contain" && use.fit !== "cover") issues.push(issue("malformed-field", `${field}.fit`, "Image fit must be contain or cover"));
+    for (const [key, seen] of [["sceneId", scenes], ["requirementId", requirements]] as const) {
+      const id = use[key];
+      if (typeof id === "string") {
+        if (seen.has(id)) issues.push(issue("inconsistent-render-contract", `${field}.${key}`, `Duplicate image use for ${key} ${id}`));
+        seen.add(id);
+      }
+    }
+    const path = use.path;
+    if (typeof path !== "string" || !canonicalPackageInputPath(path) || typeof manifest.packageRoot !== "string" || !path.startsWith(`${manifest.packageRoot}/`)) {
+      issues.push(issue("unsafe-member-path", `${field}.path`, "Image path must be a normalized contained package member"));
+    }
+    const member = Array.isArray(manifest.members) ? manifest.members.find((m) => isRecord(m) && m.path === path) : undefined;
+    const frozen = Array.isArray(manifest.frozenMedia) && manifest.frozenMedia.some((m) => isRecord(m) && m.path === path && m.assetId === use.assetId);
+    if (!isRecord(member) || member.role !== "frozen-media" || !String(member.mediaType).startsWith("image/") || member.contentHash !== use.contentHash || !frozen) {
+      issues.push(issue("inconsistent-render-contract", field, `Image use ${String(use.sceneId)}/${String(use.requirementId)} must reference matching frozen image bytes and asset identity`));
+    }
   });
 }
 

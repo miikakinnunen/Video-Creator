@@ -614,6 +614,8 @@ export type {
   RenderPackageFileListingInput,
   RenderPackageFileInspector,
   RenderPackageFrozenMediaReference,
+  RenderPackageSceneImageUse,
+  RenderPackageSceneImageInput,
   RenderPackageGeneratedVisualReference,
   RenderPackageGeneratorIdentity,
   RenderPackageIdentity,

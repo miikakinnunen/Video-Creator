@@ -75,6 +75,8 @@ Resolve these from `expectedInputs` and workspace artifact metadata rather than 
 
 The application explicitly prepares missing registry/ledger records before publishing a complete request. Legacy missing preparation requires application preparation and a new request. Only scoped pending typography/generated graphics use the [production command](producer-command.md); other missing media remains blocked for its existing workflow. Reuse fulfilled media.
 
+Inspect also returns `sceneImages`, a read-only ledger/registry projection containing sceneId, requirementId, assetId, contentHash, sourcePath, byteSize, mediaType and fit. The handoff pins the same assignments. Only graphics-ledger evolution is permitted; a fit-only change also requires a fresh request. Current image uses require exhaustive manifest coverage, matching frozenMedia asset/path and frozen-media member hash/size/MIME. Shared assets may use one member with different fits in different scenes. Original bytes and EXIF are preserved; the composition uses centered orientation-aware contain/cover at canonical scene times. Intake, replacement and framing edits stay in the application.
+
 The package copies render inputs into its own root and binds current identities. Recording changes the ledger while retaining the request; inspect all six current identities after recording and before sealing. The initial task ledger registration is not the post-recording package identity. Other registrations remain pinned; changes require a refreshed request. Workspace hashes use existing UTF-8 hashing while frozen media hashes use raw bytes. Do not substitute a domain semantic ledger hash for its workspace registration hash.
 
 ## 4. Manifest contract
@@ -97,6 +99,7 @@ The package copies render inputs into its own root and binds current identities.
 | `compositionFiles` | Non-empty list containing entrypoint and all authored sources. |
 | `generatedVisuals` | Materialization declaration IDs/hashes and optional member paths. |
 | `frozenMedia` | Registered asset IDs and package-local member paths. |
+| `sceneImageUses` | Required with current image fulfillments: exact `{sceneId, requirementId, assetId, contentHash, path, fit}` for each scene; fit is `contain` or `cover`. |
 | `previews` | Snapshot/video/contact-sheet evidence and optional timeline milliseconds. |
 | `qualityReview` | Required producer declaration for caption regions, semantic scene/visual roles, representative review points, expected evidence members, and attribution identities. |
 | `attributionRefs` | Package-local attribution/ledger member paths. |
@@ -175,7 +178,7 @@ Allowed member roles are:
 
 Every member has a normalized project-relative `path`, role, media type, non-negative byte size, and `sha256:<64 lowercase hex>` content hash. The manifest is not a self-hashed member.
 
-All referenced entrypoints, tracks, composition files, generated visual paths, frozen media, previews, attribution files, and the report must be members. Array order remains semantic except the member inventory, which the canonical hash sorts. Remote render inputs, absolute paths, traversal, symlinks, undeclared files, duplicate paths, and changed bytes invalidate the candidate.
+All referenced entrypoints, tracks, composition files, generated visual paths, frozen media, previews, attribution files, and the report must be members. Array order remains semantic except member inventory and sceneImageUses, which canonical hashing sorts. Absent sceneImageUses retains legacy hashes; do not synthesize declarations for legacy image packages. Remote render inputs, absolute paths, traversal, symlinks, undeclared files, duplicate paths, and changed bytes invalidate the candidate.
 
 Every `qualityReview.expectedEvidenceMemberPaths` and attribution `memberPath` is also a member reference. Every attribution asset ID resolves to `frozenMedia`; every caption region resolves to `captions`; and every review point resolves to declared scene, visual-requirement, and attribution identities.
 

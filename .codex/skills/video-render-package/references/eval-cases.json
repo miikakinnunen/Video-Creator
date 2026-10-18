@@ -90,7 +90,10 @@
       "assertions": [
         "The exact registered asset ID and bytes are frozen into the package.",
         "Attribution and rights warnings remain visible in the report.",
-        "The composition contains no live source URL."
+        "The composition contains no live source URL.",
+        "sceneImageUses exhaustively binds current scene/requirement/asset/hash/member/fit; original frozen image bytes and EXIF are unchanged.",
+        "Canonical-time snapshots show the assigned image with centered orientation-aware contain/cover; shared-image uses retain independent framing.",
+        "Replacement or fit-only changes require a fresh application request; producer recording remains graphics-only."
       ],
       "producerCommand": {
         "requiresPreparedRegistryAndLedger": true,
@@ -133,7 +136,10 @@
         "Frozen media and generated declaration identities are both represented.",
         "Layer timing follows the canonical scene span.",
         "The output remains complete when network access is unavailable.",
-        "Reuse the fulfilled image and resolve only the scoped pending graphic; a missing image instead requires explicit media recovery."
+        "Reuse the fulfilled image and resolve only the scoped pending graphic; a missing image instead requires explicit media recovery.",
+        "sceneImageUses exhaustively binds current scene/requirement/asset/hash/member/fit; original frozen image bytes and EXIF are unchanged.",
+        "Canonical-time snapshots show the assigned image with centered orientation-aware contain/cover; shared-image uses retain independent framing.",
+        "Replacement or fit-only changes require a fresh application request; producer recording remains graphics-only."
       ],
       "producerCommand": {
         "requiresPreparedRegistryAndLedger": true,

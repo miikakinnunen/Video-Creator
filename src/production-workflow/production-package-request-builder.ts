@@ -89,6 +89,7 @@ export function createProductionPackageRequestBuilder(dependencies: ProductionPa
               schemaId: renderPackageVisualAuthorizationSchemaId, projectId: input.projectId, storyboard: inspected.storyboard.identity,
               requirements: pendingGraphics.map((entry) => ({ ...entry, kind: entry.kind as "typography-only" | "generated-graphic" })),
               registrations: required.map((entry) => ({ ...entry, version: artifacts[entry.artifactId].version, hash: artifacts[entry.artifactId].hash })),
+              ...(inspected.sceneImages.length === 0 ? {} : { sceneImages: inspected.sceneImages }),
               operatorConstraints
             })
           }

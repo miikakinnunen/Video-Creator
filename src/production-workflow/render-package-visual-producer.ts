@@ -6,7 +6,7 @@
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { serializeAgentHandoffArtifact, validateAgentHandoffRequest } from "../agent-handoff/agent-handoff-artifact.js";
-import type { RenderPackageUpstreamIdentities } from "../render-package/index.js";
+import type { RenderPackageUpstreamIdentities, RenderPackageSceneImageInput } from "../render-package/index.js";
 import type { WorkspaceService } from "../workspace/workspace-service.js";
 import type { ProductionTimelineService } from "../timeline/production-timeline-service.js";
 import { hashVisualCompositionDeclaration, validateVisualMaterialization } from "../visual-materialization/visual-materialization.js";
@@ -35,6 +35,7 @@ export interface CurrentRenderPackageVisualInputs {
   readonly status: "current";
   readonly identities: RenderPackageUpstreamIdentities;
   readonly registrations: readonly { readonly artifactId: string; readonly path: string; readonly type: string; readonly version: number; readonly hash: string }[];
+  readonly sceneImages: readonly RenderPackageSceneImageInput[];
   readonly visualReadiness: "ready" | "blocked";
   readonly pendingGraphics: readonly { readonly sceneId: string; readonly requirementId: string; readonly kind: string }[];
 }
@@ -83,6 +84,7 @@ export function createRenderPackageVisualProducer(dependencies: RenderPackageVis
     if (current.status !== "ready") return current;
     if (current.preparation?.required !== false) return fail("visual-producer-preparation-required", "Prepare missing ledger/registry records explicitly in the application and create a refreshed task request.");
     const currentScope = parseRenderPackageVisualAuthorization(current.request.instructions)!;
+    if (serializeAgentHandoffArtifact(scope.sceneImages ?? []) !== serializeAgentHandoffArtifact(currentScope.sceneImages ?? [])) return fail("visual-producer-stale-image-input", "Current scene image identities or framing differ from this task. Create a fresh package request; existing task/package history is preserved.");
     if (serializeAgentHandoffArtifact(scope.storyboard) !== serializeAgentHandoffArtifact(currentScope.storyboard) ||
         serializeAgentHandoffArtifact(request.expectedInputs) !== serializeAgentHandoffArtifact(current.request.expectedInputs) ||
         serializeAgentHandoffArtifact(request.expectedOutputs) !== serializeAgentHandoffArtifact(current.request.expectedOutputs) ||
@@ -103,7 +105,7 @@ export function createRenderPackageVisualProducer(dependencies: RenderPackageVis
       productionTimeline: { artifactId: "production-timeline", artifactVersion: version.version, artifactHash: version.hash, durationMs: Math.round(inspected.timeline.timeline.coverage.totalDurationSeconds * 1000) },
       narration: artifactIdentity("narration-state"), captions: artifactIdentity("narration-subtitles-rich"),
       visualMaterialization: artifactIdentity("visual-materialization"), assetRegistry: artifactIdentity("asset-registry")
-    }, registrations, pendingGraphics: inspected.pendingGraphics, visualReadiness: inspected.visualReadiness };
+    }, registrations, sceneImages: inspected.sceneImages, pendingGraphics: inspected.pendingGraphics, visualReadiness: inspected.visualReadiness };
   }
 
   return {
