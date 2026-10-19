@@ -88,3 +88,7 @@ The user has assigned video to a later delivery. That delivery must expose a mut
 ## Open Questions
 
 No blocking product question remains for image scope. Implementation must verify the exact multipart/decoder APIs against installed or official documentation and record pinned direct dependencies; the behavior and failure contract above are fixed. Future video decisions listed above remain outside this proposal.
+
+### 6a. Renderer-owned execution view for nested packages
+
+User-authorized 2026-10-19 after visible successor proof exposed HyperFrames 0.7.26 resolving top-level HTML assets from package cwd. Add an injected attempt-local execution preparer in the production renderer. Copy only validated declared members, verify their exact original byte identities and containment, and lower static document references against each original HTML member into one package serving root. Preserve external stylesheet/module file-relative semantics. Never rewrite approved package members or metadata. Bind an attempt-local diagnostic record to the source package hash/version/approval and transformed execution documents; exclusively own and clean the execution view on success/failure. Support root/nested entrypoints and package-contained child/sibling image/audio references with decoded-video proof and retained history. This is deterministic execution adaptation, not new authoring, intake or approval authority. Existing package schemas and canonical timeline remain unchanged. See phase-4-render-path-decision.md for investigation, authorization and evidence.

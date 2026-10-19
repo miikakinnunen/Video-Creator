@@ -18,7 +18,7 @@ export interface ProductionRenderPackageUpstreamReaderDependencies {
   readonly workspace: Pick<WorkspaceService, "loadProject">;
   readonly timeline: Pick<ProductionTimelineService, "readiness">;
   readonly materialization: Pick<VisualMaterializationService, "readState">;
-  readonly assets: Pick<AssetRightsRegistryService, "ensureAssetRegistry">;
+  readonly assets: Pick<AssetRightsRegistryService, "ensureAssetRegistry"> & Partial<Pick<AssetRightsRegistryService, "inspectAssetRegistry">>;
 }
 
 /** Creates the production current-upstream adapter used by package readiness. */
@@ -31,7 +31,11 @@ export function createProductionRenderPackageUpstreamReader(
         dependencies.workspace.loadProject({ projectId }),
         dependencies.timeline.readiness({ projectId }),
         dependencies.materialization.readState({ projectId }),
-        dependencies.assets.ensureAssetRegistry({ projectId })
+        // Concurrent renderer readiness/approval reads must not acquire a
+        // mutation lease merely to inspect an already prepared registry.
+        dependencies.assets.inspectAssetRegistry !== undefined
+          ? dependencies.assets.inspectAssetRegistry({ projectId })
+          : dependencies.assets.ensureAssetRegistry({ projectId })
       ]);
       const issues: RenderPackageIssue[] = [];
       if (timeline.status !== "ready") issues.push(missing("productionTimeline", "The canonical production timeline is not current."));

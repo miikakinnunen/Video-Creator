@@ -21,6 +21,7 @@ import {
   type NodeRenderExecutionAdapters
 } from "./node-render-execution-adapters.js";
 import { createProductionRenderOutputPromoter } from "./production-render-output-promoter.js";
+import { createRenderPackageExecutionPreparer, type RenderPackageExecutionPreparer } from "./render-package-execution-preparer.js";
 import {
   createHyperframesRenderCommand,
   createProductionRenderToolAdapters,
@@ -57,6 +58,7 @@ export interface ProductionRenderRuntimeOverrides {
   readonly outputPromoter?: RenderOutputPromoter;
   readonly outputDiscovery?: DurableRenderOutputDiscovery;
   readonly compositionWorkspace?: RenderCompositionWorkspaceWriter;
+  readonly packageExecution?: RenderPackageExecutionPreparer;
   readonly storyboardReader?: RenderStoryboardReader;
   readonly timelineReader?: RenderProductionTimelineReader;
   readonly approvalReader?: RenderStoryboardApprovalReader;
@@ -220,6 +222,7 @@ export function createProductionRenderRuntime(
         });
       }
     },
+    packageExecution: dependencies.overrides?.packageExecution ?? createRenderPackageExecutionPreparer(),
     outputInspector,
     outputPromoter
   });

@@ -41,7 +41,10 @@
   "dependencies": {
     "@fastify/cors": "^11.2.0",
     "@fastify/multipart": "10.1.4",
+    "es-module-lexer": "1.7.0",
     "fastify": "^5.9.0",
+    "parse5": "8.0.1",
+    "postcss-value-parser": "4.2.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "sharp": "0.34.5"

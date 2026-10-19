@@ -1,0 +1,170 @@
+[
+  {
+    "scene": {
+      "endSeconds": 2,
+      "narration": "A city budget vote could change how often buses arrive.",
+      "notes": "Use neutral civic visuals.",
+      "onScreenText": "Transit budget vote",
+      "order": 1,
+      "sceneId": "scene-1",
+      "scriptSectionIds": [
+        "hook"
+      ],
+      "sourceRefs": [
+        {
+          "evidenceRef": "sources/source-1/content.json#paragraph-4",
+          "sourceId": "source-1"
+        }
+      ],
+      "startSeconds": 0,
+      "visualDescription": "Approved original graphic",
+      "visualRequirement": {
+        "brief": "Preserved portrait image",
+        "kind": "supplied-image",
+        "requirementId": "image-1"
+      }
+    },
+    "start": 0,
+    "end": 5
+  },
+  {
+    "scene": {
+      "endSeconds": 4,
+      "narration": "The proposal shifts funding toward frequent service and maintenance.",
+      "notes": "Use neutral civic visuals.",
+      "onScreenText": "Transit budget vote",
+      "order": 2,
+      "sceneId": "scene-2",
+      "scriptSectionIds": [
+        "context"
+      ],
+      "sourceRefs": [
+        {
+          "evidenceRef": "sources/source-1/content.json#paragraph-4",
+          "sourceId": "source-1"
+        }
+      ],
+      "startSeconds": 2,
+      "visualDescription": "Use the operator's wide RGB panels as the scene visual",
+      "visualRequirement": {
+        "brief": "Use the operator's wide RGB panels as the scene visual",
+        "kind": "supplied-image",
+        "requirementId": "graphic-2"
+      }
+    },
+    "start": 5,
+    "end": 10
+  },
+  {
+    "scene": {
+      "endSeconds": 6,
+      "narration": "The change begins with the next fiscal year after council approval.",
+      "notes": "Use neutral civic visuals.",
+      "onScreenText": "Transit budget vote",
+      "order": 3,
+      "sceneId": "scene-3",
+      "scriptSectionIds": [
+        "timeline"
+      ],
+      "sourceRefs": [
+        {
+          "evidenceRef": "sources/source-1/content.json#paragraph-4",
+          "sourceId": "source-1"
+        }
+      ],
+      "startSeconds": 4,
+      "visualDescription": "Approved original graphic",
+      "visualRequirement": {
+        "brief": "Approved original graphic",
+        "kind": "generated-graphic",
+        "requirementId": "graphic-3"
+      }
+    },
+    "start": 10,
+    "end": 16
+  },
+  {
+    "scene": {
+      "endSeconds": 8,
+      "narration": "More frequent buses can reduce wait times for riders on core routes.",
+      "notes": "Use neutral civic visuals.",
+      "onScreenText": "Transit budget vote",
+      "order": 4,
+      "sceneId": "scene-4",
+      "scriptSectionIds": [
+        "why_it_matters"
+      ],
+      "sourceRefs": [
+        {
+          "evidenceRef": "sources/source-1/content.json#paragraph-4",
+          "sourceId": "source-1"
+        }
+      ],
+      "startSeconds": 6,
+      "visualDescription": "Approved original graphic",
+      "visualRequirement": {
+        "brief": "Approved original graphic",
+        "kind": "generated-graphic",
+        "requirementId": "graphic-4"
+      }
+    },
+    "start": 16,
+    "end": 22
+  },
+  {
+    "scene": {
+      "endSeconds": 10,
+      "narration": "The proposal balances frequent service with maintenance needs.",
+      "notes": "Use neutral civic visuals.",
+      "onScreenText": "Transit budget vote",
+      "order": 5,
+      "sceneId": "scene-5",
+      "scriptSectionIds": [
+        "competing_interpretations"
+      ],
+      "sourceRefs": [
+        {
+          "evidenceRef": "sources/source-1/content.json#paragraph-4",
+          "sourceId": "source-1"
+        }
+      ],
+      "startSeconds": 8,
+      "visualDescription": "Approved original graphic",
+      "visualRequirement": {
+        "brief": "Approved original graphic",
+        "kind": "generated-graphic",
+        "requirementId": "graphic-5"
+      }
+    },
+    "start": 22,
+    "end": 26
+  },
+  {
+    "scene": {
+      "endSeconds": 12,
+      "narration": "The concrete impact depends on route-level implementation after funding is allocated.",
+      "notes": "Use neutral civic visuals.",
+      "onScreenText": "Transit budget vote",
+      "order": 6,
+      "sceneId": "scene-6",
+      "scriptSectionIds": [
+        "grounded_conclusion"
+      ],
+      "sourceRefs": [
+        {
+          "evidenceRef": "sources/source-1/content.json#paragraph-4",
+          "sourceId": "source-1"
+        }
+      ],
+      "startSeconds": 10,
+      "visualDescription": "Approved original graphic",
+      "visualRequirement": {
+        "brief": "Approved original graphic",
+        "kind": "generated-graphic",
+        "requirementId": "graphic-6"
+      }
+    },
+    "start": 26,
+    "end": 32
+  }
+]

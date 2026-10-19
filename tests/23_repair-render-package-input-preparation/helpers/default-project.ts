@@ -12,7 +12,7 @@ import type { VisualRequirement } from "../../../src/artifacts/index.js";
 import { createTempWorkspace } from "../../01_project-workspace-manifest/helpers/temp-workspace.js";
 import { createArtifactSetFixture } from "../../06_research-script-storyboard-artifacts/fixtures/artifact-fixtures.js";
 // The speech boundary returns real PCM fixtures, not a claim that a model ran.
-const narrationProviderFactory: NarrationProviderFactory = {
+function fixtureNarrationProvider(audible = false): NarrationProviderFactory { return {
   async create(providerId) {
     return { providerId, async generateSegment(input) {
       const durationSeconds = Math.max(3, Math.ceil(input.text.split(/\s+/).length / 2));
@@ -22,6 +22,11 @@ const narrationProviderFactory: NarrationProviderFactory = {
       audio.writeUInt32LE(16, 16); audio.writeUInt16LE(1, 20); audio.writeUInt16LE(1, 22);
       audio.writeUInt32LE(sampleRate, 24); audio.writeUInt32LE(sampleRate * 2, 28);
       audio.writeUInt16LE(2, 32); audio.writeUInt16LE(16, 34); audio.write("data", 36); audio.writeUInt32LE(audio.length - 44, 40);
+      // Optional timing marker for decoded-video acceptance: first 0.5s of
+      // every supplied narration segment is audible, the remainder is silent.
+      if (audible) for (let sample = 0; sample < sampleRate / 2; sample++) {
+        audio.writeInt16LE(Math.round(6000 * Math.sin(sample * 2 * Math.PI * 440 / sampleRate)), 44 + sample * 2);
+      }
       const audioArtifactRef = `artifacts/narration/audio/${input.segmentId}.wav`;
       await mkdir(dirname(join(input.projectPath, audioArtifactRef)), { recursive: true });
       await writeFile(join(input.projectPath, audioArtifactRef), audio);
@@ -31,7 +36,7 @@ const narrationProviderFactory: NarrationProviderFactory = {
           container: "wav", codec: "pcm_s16le", sampleRate, channels: 1, byteSize: audio.length } };
     } };
   }
-};
+}; }
 const speechTimingAdapter: SpeechTimingAdapter = {
   async align(input) {
     const words = input.approvedText.trim().split(/\s+/);
@@ -46,12 +51,12 @@ const speechTimingAdapter: SpeechTimingAdapter = {
   }
 };
 
-export async function defaultProject(optionsForFixture: { readonly visualRequirements?: readonly VisualRequirement[] } = {}) {
+export async function defaultProject(optionsForFixture: { readonly visualRequirements?: readonly VisualRequirement[]; readonly audibleNarrationFixture?: boolean } = {}) {
   const temporary = await createTempWorkspace();
   let sequence = 0;
   const options: LocalShellServerDependencyOptions = {
     workspaceRoot: temporary.rootPath, environment: { BRAVE_SEARCH_API_KEY: "test-key" }, createId: () => `source-${++sequence}`,
-    narrationProviderFactory, speechTimingAdapter,
+    narrationProviderFactory: fixtureNarrationProvider(optionsForFixture.audibleNarrationFixture), speechTimingAdapter,
     fetch: async () => Response.json({ web: { results: [1, 2, 3].map((i) => ({ url: `https://example.com/transit/${i}`, title: `Evidence ${i}` })) } })
   };
   let runtime = createLocalShellServerDependencies(options);

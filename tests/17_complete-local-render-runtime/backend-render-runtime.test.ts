@@ -84,6 +84,10 @@ describe("default backend render runtime", () => {
         now: () => renderFixtureNow,
         createId: () => idSequence.shift() ?? "backend-render-id",
         renderRuntimeOverrides: {
+          // Package readers below expose virtual source paths; the real adapter
+          // is covered by the filesystem and production browser acceptance tests.
+          packageExecution: { prepare: async ({ package: input }) => ({ cwd: input.packageRoot, entrypoint: input.entrypoint,
+            diagnosticsPath: "/virtual/package-execution.json", cleanup: async () => undefined }) },
           packages: {
             readApprovalMetadata: async () => ({
               status: "ready",

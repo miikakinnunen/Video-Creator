@@ -1,0 +1,146 @@
+{
+  "schemaId": "render-package-execution.v1",
+  "source": {
+    "projectId": "056a8ea7-3cf3-4573-bf5f-f36646227893",
+    "packageId": "persisted-first-run",
+    "packageVersion": 2,
+    "packageHash": "sha256:191d13bb8744bc807025f32ddf148fea8adb65c848a6bffb45f846ea6f446136",
+    "approvalId": "source-20",
+    "entrypoint": "source-18/index.html"
+  },
+  "entrypoint": "__video_creator_execution.html",
+  "members": [
+    {
+      "path": "audio/script-hook.wav",
+      "contentHash": "sha256:5bb8a903d73ccc28723d36faef6ea28a39a51081ff4136c4d84dd93eb2904d0e",
+      "byteSize": 240044
+    },
+    {
+      "path": "audio/script-context.wav",
+      "contentHash": "sha256:5bb8a903d73ccc28723d36faef6ea28a39a51081ff4136c4d84dd93eb2904d0e",
+      "byteSize": 240044
+    },
+    {
+      "path": "audio/script-timeline.wav",
+      "contentHash": "sha256:9df162e01b84cf5bec1af1495661b6c0a63fbe2f2074c624dfab6de112d77612",
+      "byteSize": 288044
+    },
+    {
+      "path": "audio/script-why-it-matters.wav",
+      "contentHash": "sha256:9df162e01b84cf5bec1af1495661b6c0a63fbe2f2074c624dfab6de112d77612",
+      "byteSize": 288044
+    },
+    {
+      "path": "audio/script-competing-interpretations.wav",
+      "contentHash": "sha256:91313dbe015a586b557644c0866f4d0fffd977edbf45c9130316302894671fb1",
+      "byteSize": 192044
+    },
+    {
+      "path": "audio/script-grounded-conclusion.wav",
+      "contentHash": "sha256:9df162e01b84cf5bec1af1495661b6c0a63fbe2f2074c624dfab6de112d77612",
+      "byteSize": 288044
+    },
+    {
+      "path": "captions/en.vtt",
+      "contentHash": "sha256:b86469389b38552b62c83e4fa7710baeac876d5b5a9a3eac07c37ed218714c30",
+      "byteSize": 765
+    },
+    {
+      "path": "media/e6fc478b-a4a2-46b9-bfea-cf3371470d96.jpg",
+      "contentHash": "sha256:a30086b4bba7cb9d7e2d6fb05049358137f35a3196f4726c41f17ea5314587a9",
+      "byteSize": 1078
+    },
+    {
+      "path": "index.html",
+      "contentHash": "sha256:730a42b0811ed62b0c4b62df209b5766fc912e4dd3a20dafeebd2be5a71e74eb",
+      "byteSize": 4907
+    },
+    {
+      "path": "previews/structural.svg",
+      "contentHash": "sha256:c63ddc2f9275258adf78501dbe84ab45548b860a1e76284f5fee46536ce6615e",
+      "byteSize": 150
+    },
+    {
+      "path": "attribution.md",
+      "contentHash": "sha256:2191ebdf4b9e5c8c5c41ca38c832bfef6449ede948250c5014c216827fad071a",
+      "byteSize": 79
+    },
+    {
+      "path": "report.md",
+      "contentHash": "sha256:54a20abacf42347e69a8295709cb0f38c1d8573c105e008726fd32be30666a22",
+      "byteSize": 121
+    },
+    {
+      "path": "source-18/audio/script-hook.wav",
+      "contentHash": "sha256:5bb8a903d73ccc28723d36faef6ea28a39a51081ff4136c4d84dd93eb2904d0e",
+      "byteSize": 240044
+    },
+    {
+      "path": "source-18/audio/script-context.wav",
+      "contentHash": "sha256:5bb8a903d73ccc28723d36faef6ea28a39a51081ff4136c4d84dd93eb2904d0e",
+      "byteSize": 240044
+    },
+    {
+      "path": "source-18/audio/script-timeline.wav",
+      "contentHash": "sha256:9df162e01b84cf5bec1af1495661b6c0a63fbe2f2074c624dfab6de112d77612",
+      "byteSize": 288044
+    },
+    {
+      "path": "source-18/audio/script-why-it-matters.wav",
+      "contentHash": "sha256:9df162e01b84cf5bec1af1495661b6c0a63fbe2f2074c624dfab6de112d77612",
+      "byteSize": 288044
+    },
+    {
+      "path": "source-18/audio/script-competing-interpretations.wav",
+      "contentHash": "sha256:91313dbe015a586b557644c0866f4d0fffd977edbf45c9130316302894671fb1",
+      "byteSize": 192044
+    },
+    {
+      "path": "source-18/audio/script-grounded-conclusion.wav",
+      "contentHash": "sha256:9df162e01b84cf5bec1af1495661b6c0a63fbe2f2074c624dfab6de112d77612",
+      "byteSize": 288044
+    },
+    {
+      "path": "source-18/captions/en.vtt",
+      "contentHash": "sha256:b86469389b38552b62c83e4fa7710baeac876d5b5a9a3eac07c37ed218714c30",
+      "byteSize": 765
+    },
+    {
+      "path": "source-18/media/e6fc478b-a4a2-46b9-bfea-cf3371470d96.jpg",
+      "contentHash": "sha256:a30086b4bba7cb9d7e2d6fb05049358137f35a3196f4726c41f17ea5314587a9",
+      "byteSize": 1078
+    },
+    {
+      "path": "source-18/media/0ebea51e-e138-42bc-8364-f95e3ab2be43.png",
+      "contentHash": "sha256:ede911509b59af00adb807fcf217ad869f19f543bbd54d2733177228a5d71bd9",
+      "byteSize": 251
+    },
+    {
+      "path": "source-18/index.html",
+      "contentHash": "sha256:651d56677452cc12a04a63ec5bdec0e0763a037a3af9e6837855cc3c42765a46",
+      "byteSize": 5032
+    },
+    {
+      "path": "source-18/previews/structural.svg",
+      "contentHash": "sha256:c63ddc2f9275258adf78501dbe84ab45548b860a1e76284f5fee46536ce6615e",
+      "byteSize": 150
+    },
+    {
+      "path": "source-18/attribution.md",
+      "contentHash": "sha256:2191ebdf4b9e5c8c5c41ca38c832bfef6449ede948250c5014c216827fad071a",
+      "byteSize": 79
+    },
+    {
+      "path": "source-18/report.md",
+      "contentHash": "sha256:54a20abacf42347e69a8295709cb0f38c1d8573c105e008726fd32be30666a22",
+      "byteSize": 121
+    }
+  ],
+  "transformations": [
+    {
+      "path": "source-18/index.html",
+      "sourceHash": "sha256:651d56677452cc12a04a63ec5bdec0e0763a037a3af9e6837855cc3c42765a46",
+      "executionHash": "sha256:63363bfe86014d76f8805de96ec94fc7c5dc390ae27163518c9932d729b3fbe1"
+    }
+  ]
+}

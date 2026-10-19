@@ -1,0 +1,23 @@
+
+> video-creator@0.1.0 test:e2e
+> playwright test tests/27_scene-image-intake/image-guided-lifecycle.playwright.ts
+
+
+[WebServer] (node:204425) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+
+(node:204465) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/1] tests/27_scene-image-intake/image-guided-lifecycle.playwright.ts:6:1 › changes an already-rendered graphic to an image through review and reconciliation, then renders a preserved successor
+tests/27_scene-image-intake/image-guided-lifecycle.playwright.ts:6:1 › changes an already-rendered graphic to an image through review and reconciliation, then renders a preserved successor
+Guided lifecycle evidence: /tmp/scene-image-guided-proof-JXZIas
+
+Initial render complete; verifying saved materialization
+
+Opening disposable project in the browser
+
+  1 passed (2.0m)

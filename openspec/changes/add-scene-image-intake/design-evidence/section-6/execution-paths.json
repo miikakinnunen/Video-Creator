@@ -1,0 +1,56 @@
+{
+  "schemaId": "render-package-execution.v1",
+  "source": {
+    "projectId": "proof",
+    "packageId": "package",
+    "packageVersion": 1,
+    "packageHash": "sha256:361bcdf9ef5fc20f41e158b9a8d59d5fb56d5424d8d9efcd414a48d32b498038",
+    "approvalId": "approval",
+    "entrypoint": "nested/index.html"
+  },
+  "entrypoint": "index.html",
+  "members": [
+    {
+      "path": "nested/index.html",
+      "contentHash": "sha256:33984a702c1e6aa8e18412709fb356a974bea6aeefd53b2c5fd7df78c8cafd3b",
+      "byteSize": 1269
+    },
+    {
+      "path": "nested/styles/main.css",
+      "contentHash": "sha256:ba016d7106da6df2d742e3414b7e60b45ba5ab5f5258c53507f949cc44c6e0c2",
+      "byteSize": 164
+    },
+    {
+      "path": "shared/state.js",
+      "contentHash": "sha256:b023b649388cfefa15b6fb4e54b86329d49f3547b4d736ade95b2f1d4399b008",
+      "byteSize": 35
+    },
+    {
+      "path": "shared/color.js",
+      "contentHash": "sha256:9272858b69a0d15a2a40de4c452348505fdf3d2fe72c60e7ac295da95bb1c42f",
+      "byteSize": 31
+    },
+    {
+      "path": "nested/media/panels.png",
+      "contentHash": "sha256:ede911509b59af00adb807fcf217ad869f19f543bbd54d2733177228a5d71bd9",
+      "byteSize": 251
+    },
+    {
+      "path": "shared/portrait.jpg",
+      "contentHash": "sha256:a30086b4bba7cb9d7e2d6fb05049358137f35a3196f4726c41f17ea5314587a9",
+      "byteSize": 1078
+    },
+    {
+      "path": "shared/tone.wav",
+      "contentHash": "sha256:daa30f556c11fb4e3a81e77121335d3cc49c1bec0d36c6899d69f1de1c43199e",
+      "byteSize": 48078
+    }
+  ],
+  "transformations": [
+    {
+      "path": "nested/index.html",
+      "sourceHash": "sha256:33984a702c1e6aa8e18412709fb356a974bea6aeefd53b2c5fd7df78c8cafd3b",
+      "executionHash": "sha256:4c0050700fad4191c3522f81029d7237ab76a6c30df5af40c1cf4a401bc19dba"
+    }
+  ]
+}

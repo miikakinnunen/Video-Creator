@@ -85,6 +85,10 @@ describe("production render runtime", () => {
       },
       referenceInspector: { inspectReferences: async () => ({ sourcePath: "composition/index.html", localReferences: [], remoteReferences: [] }) },
       overrides: {
+        // This factory test uses virtual filesystem paths. Real byte-copy and
+        // production wiring proof lives in the image lifecycle acceptance suite.
+        packageExecution: { prepare: async ({ package: input }: { package: { packageRoot: string; entrypoint: string } }) => ({ cwd: input.packageRoot, entrypoint: input.entrypoint,
+          diagnosticsPath: "/virtual/package-execution.json", cleanup: async () => undefined }) },
         packages: {
           checkReadiness: async () => ({
             status: "ready",

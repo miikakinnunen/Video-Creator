@@ -43,3 +43,7 @@ The package-authoring contract SHALL require supplied scene images to appear usi
 #### Scenario: Image replacement does not retime narration
 - **WHEN** an image or fit changes within current approved image intent
 - **THEN** the successor composition follows the existing canonical timeline and narration/caption identities rather than inserting new time or clip audio
+
+#### Scenario: Render nested successor media without changing approved bytes
+- **WHEN** an approved successor entrypoint lives in a nested package directory and references declared child or sibling image/audio members
+- **THEN** production rendering resolves those references against the original source document, preserves approved package and previous output bytes, records source-bound attempt execution evidence, and cleans its temporary execution view on success or failure

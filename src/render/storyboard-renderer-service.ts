@@ -56,6 +56,7 @@ import type {
   RenderScheduledAttempt
 } from "./render-attempt-repository.js";
 import type { DurableRenderOutputDiscovery } from "./durable-render-output-discovery.js";
+import type { RenderPackageExecutionPreparer } from "./render-package-execution-preparer.js";
 
 /** Boundary that reads the current storyboard without exposing artifact file layout. */
 export interface RenderStoryboardReader {
@@ -375,6 +376,8 @@ export interface StoryboardRendererServiceDependencies {
   readonly commandExecutor: RenderCommandExecutor;
   /** Production command builder; absent only for compatibility fixtures with injected executors. */
   readonly renderCommandBuilder?: RenderCommandBuilder;
+  /** Production filesystem boundary for immutable, attempt-local execution views. */
+  readonly packageExecution?: RenderPackageExecutionPreparer;
   /** Output inspector boundary used to validate temporary render results before promotion. */
   readonly outputInspector: RenderOutputInspector;
   /** Output promoter boundary used to publish successful temporary outputs. */
@@ -852,36 +855,54 @@ async function runScheduledAttempt(
     });
     await appendDurableLog(dependencies, input, "rendering", "info", "Launching the approved render package.");
     const settings = revalidated.input.renderSettings;
-    const command = dependencies.renderCommandBuilder === undefined
-      ? {
-          command: "hyperframes",
-          args: [
-            "render",
-            revalidated.input.entrypoint,
-            "--output",
-            workspace.temporaryVideoPath,
-            "--width",
-            String(settings.width),
-            "--height",
-            String(settings.height),
-            "--fps",
-            String(settings.fps),
-            "--duration-ms",
-            String(settings.durationMs)
-          ],
-          cwd: revalidated.input.packageRoot
+    const prepared = await dependencies.packageExecution?.prepare({ package: revalidated.input, workspace });
+    let execution;
+    try {
+      if (prepared !== undefined) {
+        await appendDurableLog(dependencies, input, "preparing", "info", `Prepared immutable execution view for ${revalidated.input.packageHash}; source evidence: ${prepared.diagnosticsPath}`);
+        // Copying is asynchronous. Approval/current-input authority must still
+        // match the queued package after the snapshot is ready, before launch.
+        const launchInput = await dependencies.executionInputReader.resolveExecutionInput(input);
+        if (launchInput.status === "blocked") {
+          await failDurableAttempt(dependencies, input, attempt, launchInput.issues.map(issue => packageIssueToRenderIssue(issue, "blocked")));
+          return;
         }
-      : await dependencies.renderCommandBuilder.build({
-          projectId: input.projectId,
-          entrypoint: revalidated.input.entrypoint,
-          outputPath: workspace.temporaryVideoPath,
-          cwd: revalidated.input.packageRoot,
-          width: settings.width,
-          height: settings.height,
-          fps: settings.fps,
-          durationMs: settings.durationMs
-        });
-    const execution = await dependencies.commandExecutor.run(command);
+        if (!sameExecutionIdentity(preflight.renderPackage, launchInput.input)) {
+          await failDurableAttempt(dependencies, input, attempt, [{ code: "stale-render-package", severity: "blocking", message: "Approved package identity changed while preparing its execution view. Refresh and explicitly approve current inputs before rendering." }]);
+          return;
+        }
+      }
+      const command = dependencies.renderCommandBuilder === undefined
+        ? {
+            command: "hyperframes",
+            args: [
+              "render",
+              prepared?.entrypoint ?? revalidated.input.entrypoint,
+              "--output",
+              workspace.temporaryVideoPath,
+              "--width",
+              String(settings.width),
+              "--height",
+              String(settings.height),
+              "--fps",
+              String(settings.fps),
+              "--duration-ms",
+              String(settings.durationMs)
+            ],
+            cwd: prepared?.cwd ?? revalidated.input.packageRoot
+          }
+        : await dependencies.renderCommandBuilder.build({
+            projectId: input.projectId,
+            entrypoint: prepared?.entrypoint ?? revalidated.input.entrypoint,
+            outputPath: workspace.temporaryVideoPath,
+            cwd: prepared?.cwd ?? revalidated.input.packageRoot,
+            width: settings.width,
+            height: settings.height,
+            fps: settings.fps,
+            durationMs: settings.durationMs
+          });
+      execution = await dependencies.commandExecutor.run(command);
+    } finally { await prepared?.cleanup(); }
     await appendCommandLogsDurably(dependencies, input, execution);
     if (execution.exitCode !== 0) {
       await failDurableAttempt(dependencies, input, attempt, [{

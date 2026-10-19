@@ -1,0 +1,181 @@
+
+> video-creator@0.1.0 test
+> vitest run tests/27_scene-image-intake tests/10_storyboard-renderer-output tests/15_render-package-handoff-lifecycle tests/16_video-render-package-skill tests/17_complete-local-render-runtime tests/19_fix-render-package-handoff-selection tests/23_repair-render-package-input-preparation --maxWorkers=2
+
+
+ RUN  v3.2.6 /home/miika/GitHub/video_creator
+
+ ↓ |node| tests/27_scene-image-intake/render-package-execution-browser.test.ts (1 test | 1 skipped)
+ ✓ |node| tests/27_scene-image-intake/package-image-lifecycle.test.ts (1 test) 15126ms
+   ✓ binds selected imports to pinned images, preserves approved package history and recovers fit/replacement only with fresh tasks  15125ms
+ ✓ |node| tests/23_repair-render-package-input-preparation/persisted-package-integration.test.ts (2 tests) 10243ms
+   ✓ persists complete unresolved first-run preparation and exact registered request inputs across default-service restart  682ms
+   ✓ records every authorized graphic in real producer processes, seals refreshed identities and imports the exact selected package across restart  9560ms
+ ✓ |node| tests/23_repair-render-package-input-preparation/render-package-visual-command.test.ts (16 tests) 33394ms
+   ✓ inspects a prepared mounted-style project with the actual launcher and no server/provider dependencies  930ms
+   ✓ records and repeats a declaration through the actual command while preserving task history  1248ms
+   ✓ rejects unsupported operation and escaped input paths before recording  1020ms
+   ✓ rejects an active producer lock without removing it or changing evidence  713ms
+   ✓ rejects missing-authorization through a subprocess and preserves project evidence  3473ms
+   ✓ rejects wrong-project through a subprocess and preserves project evidence  3148ms
+   ✓ rejects unknown-task through a subprocess and preserves project evidence  3032ms
+   ✓ rejects unknown-requirement through a subprocess and preserves project evidence  3077ms
+   ✓ rejects stale-approval through a subprocess and preserves project evidence  3007ms
+   ✓ rejects unsupported-declaration through a subprocess and preserves project evidence  3065ms
+   ✓ rejects symlink through a subprocess and preserves project evidence  2990ms
+   ✓ rejects registered-input-change through a subprocess and preserves project evidence  3360ms
+   ✓ fulfills sequential graphics, rejects conflicting replacement, and retains unrelated task/package bytes  1772ms
+   ✓ serializes or rejects simultaneous producer processes without losing either accepted update  1043ms
+   ✓ reports absent runtime/command/project setup without touching the project  853ms
+   ✓ keeps a legacy timeline-only task and missing preparation unchanged while directing explicit recovery  662ms
+ ✓ |node| tests/27_scene-image-intake/package-image-authoring.test.ts (1 test) 7222ms
+   ✓ finalizes exact supplied-image bytes and framing; rejects omitted, forged, stale and altered uses before replacing a valid manifest  7222ms
+ ✓ |node| tests/23_repair-render-package-input-preparation/production-visual-producer.test.ts (12 tests) 5526ms
+   ✓ inspects authorized unresolved inputs without writes and exposes the current six-field snapshot  734ms
+   ✓ records through production persistence, refreshes identities, reuses identical declarations and rejects replacement  837ms
+   ✓ rejects wrong-project without changing visual or task evidence  450ms
+   ✓ rejects missing-authorization without changing visual or task evidence  465ms
+   ✓ rejects unregistered-task without changing visual or task evidence  471ms
+   ✓ rejects changed-authorization without changing visual or task evidence  427ms
+   ✓ rejects immutable registered input changes even when the new bytes are registered  431ms
+   ✓ rejects unknown requirements and malformed declarations before domain writes  520ms
+   ✓ rejects a changed expected storyboard at the domain recording boundary  437ms
+   ✓ rejects a changed expected ledger at the domain recording boundary  452ms
+ ✓ |node| tests/27_scene-image-intake/package-image-inputs.test.ts (1 test) 5397ms
+   ✓ carries exact shared-image uses through preparation, stored handoff, standalone producer and production reader after restart; rejects stale fit requests  5397ms
+ ✓ |node| tests/27_scene-image-intake/default-image-http.test.ts (9 tests) 4396ms
+   ✓ default startup actual-byte image HTTP capability > uploads real bytes without image-service injection, reloads exact registry/ledger/registration identities and serves a safe preview  649ms
+   ✓ default startup actual-byte image HTTP capability > returns typed invalid-limits recovery in default services while sibling reads remain available  466ms
+   ✓ default startup actual-byte image HTTP capability > returns typed missing-decoder recovery in default services while sibling reads remain available  545ms
+   ✓ default startup actual-byte image HTTP capability > returns typed byte-limit recovery in default services while sibling reads remain available  434ms
+   ✓ default startup actual-byte image HTTP capability > returns typed pixel-limit recovery in default services while sibling reads remain available  446ms
+   ✓ default startup actual-byte image HTTP capability > returns typed storage recovery in default services while sibling reads remain available  443ms
+   ✓ default startup actual-byte image HTTP capability > returns typed lock recovery in default services while sibling reads remain available  432ms
+   ✓ default startup actual-byte image HTTP capability > serializes or rejects concurrent uploads from the same saved-state snapshot without losing an accepted assignment  451ms
+   ✓ default startup actual-byte image HTTP capability > rejects authority made obsolete during a streamed request and preserves the newer HTTP assignment  528ms
+ ✓ |node| tests/27_scene-image-intake/image-lifecycle-recovery.test.ts (2 tests) 6227ms
+   ✓ rejects invalid/corrupt/animated/video replacement bytes through normal HTTP without replacing any accepted assignment  1740ms
+   ✓ blocks a tampered or missing frozen image with exact member recovery while retaining the active package and original uploads  4487ms
+ ✓ |node| tests/27_scene-image-intake/coordinated-image-activation.test.ts (17 tests) 3643ms
+   ✓ coordinated production image activation > activates first-image bytes, registry, versioned ledger and registrations without a package request  310ms
+   ✓ coordinated production image activation > recovers a real process interrupted at after-promotion after explicit stopped-owner lock recovery  449ms
+   ✓ coordinated production image activation > recovers a real process interrupted at after-registry-write after explicit stopped-owner lock recovery  479ms
+   ✓ coordinated production image activation > recovers a real process interrupted at after-ledger-write after explicit stopped-owner lock recovery  499ms
+   ✓ coordinated production image activation > recovers a real process interrupted at after-registration after explicit stopped-owner lock recovery  508ms
+   ✓ coordinated production image activation > rejects a separate production process while another operation owns the shared lease  362ms
+ ✓ |node| tests/23_repair-render-package-input-preparation/default-request-runtime.test.ts (4 tests) 2380ms
+   ✓ reaches read-only authoring inspection and explicit preparation through default startup, routes and the real client  713ms
+   ✓ rejects a stale browser snapshot and recovers through refreshed default API declarations without rewriting selected legacy history  651ms
+   ✓ keeps package and task resources readable when one current declaration is invalid and recovers after restoring its bytes  619ms
+   ✓ returns actionable missing preparation dependencies through the actual route/client without allocating a task  397ms
+ ✓ |node| tests/27_scene-image-intake/production-intake-repository.test.ts (23 tests) 1427ms
+ ✓ |node| tests/27_scene-image-intake/persisted-image-lifecycle.test.ts (8 tests) 1473ms
+   ✓ persisted image assignments after reconstructed services > reuses shared images, preserves fit-only registry identity and keeps replacement history  652ms
+   ✓ persisted image assignments after reconstructed services > reconciles exact real historical scenes after reapproval, then attaches without losing selected unrelated images  504ms
+ ✓ |node| tests/27_scene-image-intake/image-mutation-routes.test.ts (14 tests) 1434ms
+   ✓ guarded production image mutation routes > streams actual bytes and delegates framing and explicit reconciliation without exposing private paths  337ms
+ ✓ |node| tests/23_repair-render-package-input-preparation/canonical-request.test.ts (18 tests) 1356ms
+ ✓ |node| tests/23_repair-render-package-input-preparation/package-request-creation.test.ts (12 tests) 1339ms
+ ✓ |node| tests/27_scene-image-intake/image-full-lifecycle.test.ts (1 test) 1590ms
+   ✓ reloads distinct HTTP-uploaded images and shared different-fit uses with exact registered bytes into a mixed handoff  1589ms
+ ✓ |node| tests/23_repair-render-package-input-preparation/producer-guidance.test.ts (2 tests) 1316ms
+   ✓ provides a runnable inspection command and refresh rules for a prepared graphics task  798ms
+   ✓ directs legacy tasks to explicit preparation and a new request while leaving their history unchanged  517ms
+ ✓ |node| tests/27_scene-image-intake/image-read-routes.test.ts (7 tests) 1285ms
+   ✓ registered image preview and scene state routes > shows unresolved first-image state and retains prior assignment while approval and reconciliation are pending  335ms
+ ✓ |node| tests/27_scene-image-intake/production-image-runtime.test.ts (9 tests) 1379ms
+   ✓ production scene image runtime > recovers a real interrupted activation before admitting another image mutation  542ms
+ ✓ |node| tests/16_video-render-package-skill/finalize-manifest.test.ts (2 tests) 1451ms
+   ✓ video-render-package manifest finalizer > creates, reuses, versions, and preserves a structurally valid package  1207ms
+ ✓ |node| tests/27_scene-image-intake/image-intent-route.test.ts (2 tests) 1145ms
+   ✓ guides a guarded scene image intent save through the existing production artifact route with honest reapproval effects  666ms
+   ✓ rejects missing guards, wrong stage, changed IDs and invalid image intent without writing  478ms
+ ✓ |node| tests/27_scene-image-intake/image-browser-client-http.test.ts (1 test) 1029ms
+   ✓ uses browser multipart and validates persisted production image state, framing, review and preview bytes  1028ms
+ ✓ |node| tests/27_scene-image-intake/image-reapproval-history.test.ts (1 test) 889ms
+   ✓ retains exact superseded approval history through normal HTTP reapproval for reviewed carry-forward  888ms
+ ✓ |node| tests/23_repair-render-package-input-preparation/preparation-inspection.test.ts (19 tests) 959ms
+ ✓ |node| tests/27_scene-image-intake/visual-reconciliation.test.ts (24 tests) 675ms
+ ✓ |node| tests/23_repair-render-package-input-preparation/preparation-failure-retry.test.ts (12 tests) 428ms
+ ✓ |node| tests/23_repair-render-package-input-preparation/materialization-preparation.test.ts (9 tests) 378ms
+ ✓ |node| tests/27_scene-image-intake/supplied-image-intent.test.ts (10 tests) 203ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-representative-lifecycle.test.ts (1 test) 154ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-approval-unlock.test.ts (5 tests) 126ms
+ ✓ |node| tests/19_fix-render-package-handoff-selection/render-package-handoff-restart.smoke.test.ts (1 test) 146ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-member-validation.test.ts (9 tests) 91ms
+ ✓ |node| tests/17_complete-local-render-runtime/backend-render-runtime.test.ts (1 test) 115ms
+ ✓ |node| tests/17_complete-local-render-runtime/production-render-package-adapters.test.ts (1 test) 95ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-persistence.test.ts (6 tests) 95ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-approval-lifecycle.test.ts (5 tests) 66ms
+ ✓ |node| tests/27_scene-image-intake/render-package-execution.test.ts (7 tests) 133ms
+ ✓ |node| tests/17_complete-local-render-runtime/render-stage-route.test.ts (3 tests) 63ms
+ ✓ |node| tests/27_scene-image-intake/static-image-decoder.test.ts (29 tests) 70ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-failure-preservation.test.ts (5 tests) 75ms
+ ✓ |node| tests/27_scene-image-intake/image-presentation.test.ts (15 tests) 54ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-command.test.ts (2 tests) 56ms
+ ✓ |node| tests/19_fix-render-package-handoff-selection/agent-handoff-task-identity-collision.test.ts (3 tests) 66ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-service.test.ts (3 tests) 44ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-handoff-import.test.ts (3 tests) 36ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-handoff-request.test.ts (6 tests) 35ms
+ ✓ |node| tests/17_complete-local-render-runtime/ffprobe-render-output-inspector.test.ts (8 tests) 33ms
+ ✓ |node| tests/17_complete-local-render-runtime/render-attempt-recovery.test.ts (4 tests) 32ms
+ ✓ |node| tests/27_scene-image-intake/image-baseline.test.ts (8 tests) 34ms
+ ✓ |node| tests/17_complete-local-render-runtime/render-attempt-repository.test.ts (3 tests) 25ms
+ ✓ |node| tests/17_complete-local-render-runtime/renderer-durable-lifecycle.test.ts (5 tests) 35ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-member-fixtures.test.ts (4 tests) 24ms
+ ✓ |node| tests/19_fix-render-package-handoff-selection/agent-handoff-task-discovery.test.ts (3 tests) 30ms
+ ✓ |node| tests/17_complete-local-render-runtime/production-render-output-promoter.test.ts (4 tests) 20ms
+ ✓ |node| tests/17_complete-local-render-runtime/durable-render-output-discovery.test.ts (2 tests) 17ms
+ ✓ |node| tests/10_storyboard-renderer-output/renderer-timeline-validation.test.ts (6 tests) 14ms
+ ✓ |node| tests/10_storyboard-renderer-output/renderer-execution.test.ts (3 tests) 12ms
+ ✓ |node| tests/27_scene-image-intake/package-image-contract.test.ts (20 tests) 13ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-approval-contract.test.ts (2 tests) 14ms
+ ✓ |node| tests/27_scene-image-intake/image-client-state.test.ts (16 tests) 16ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-handoff-recovery.test.ts (1 test) 15ms
+ ✓ |node| tests/10_storyboard-renderer-output/renderer-failure-preservation.test.ts (3 tests) 13ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/renderer-package-preflight.test.ts (14 tests) 11ms
+ ✓ |node| tests/10_storyboard-renderer-output/renderer-preflight.test.ts (7 tests) 13ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/renderer-package-start.test.ts (3 tests) 13ms
+ ✓ |node| tests/10_storyboard-renderer-output/renderer-output-discovery.test.ts (4 tests) 14ms
+ ✓ |node| tests/10_storyboard-renderer-output/renderer-start.test.ts (3 tests) 11ms
+ ✓ |node| tests/10_storyboard-renderer-output/renderer-approval-preflight.test.ts (4 tests) 11ms
+ ✓ |node| tests/27_scene-image-intake/render-execution-launch.test.ts (4 tests) 11ms
+ ✓ |node| tests/17_complete-local-render-runtime/production-render-tool-adapters.test.ts (4 tests) 12ms
+ ✓ |node| tests/10_storyboard-renderer-output/renderer-command.test.ts (2 tests) 10ms
+ ✓ |node| tests/17_complete-local-render-runtime/production-render-package-upstream-reader.test.ts (2 tests) 8ms
+ ✓ |node| tests/17_complete-local-render-runtime/production-render-runtime.test.ts (1 test) 10ms
+ ✓ |node| tests/10_storyboard-renderer-output/renderer-public-exports.test.ts (1 test) 8ms
+ ✓ |node| tests/17_complete-local-render-runtime/node-render-execution-adapters.test.ts (3 tests) 12ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/renderer-package-boundary.test.ts (1 test) 9ms
+ ✓ |node| tests/10_storyboard-renderer-output/renderer-output-registration.test.ts (1 test) 11ms
+ ✓ |node| tests/10_storyboard-renderer-output/renderer-service-foundation.test.ts (1 test) 8ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-hashing.test.ts (6 tests) 8ms
+ ✓ |node| tests/17_complete-local-render-runtime/local-render-runtime-startup.test.ts (1 test) 7ms
+ ✓ |node| tests/19_fix-render-package-handoff-selection/production-workflow-handoff-selection.test.ts (6 tests) 5ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-manifest-validation.test.ts (8 tests) 5ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-readiness.test.ts (4 tests) 4ms
+ ✓ |node| tests/17_complete-local-render-runtime/render-runtime-test-fixtures.test.ts (3 tests) 4ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-test-fixtures.test.ts (4 tests) 6ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-handoff-contract.test.ts (2 tests) 3ms
+ ✓ |node| tests/17_complete-local-render-runtime/production-renderer-package-adapters.test.ts (2 tests) 3ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-public-contract.test.ts (1 test) 2ms
+ ✓ |node| tests/19_fix-render-package-handoff-selection/agent-handoff-collision-contract.test.ts (1 test) 2ms
+ ↓ |node| tests/17_complete-local-render-runtime/real-local-render-smoke.test.ts (1 test | 1 skipped)
+ ↓ |node| tests/23_repair-render-package-input-preparation/real-package-creative-smoke.test.ts (2 tests | 2 skipped)
+ ↓ |node| tests/27_scene-image-intake/image-real-render.test.ts (1 test | 1 skipped)
+ ✓ |node| tests/27_scene-image-intake/image-attachment-ui.test.tsx (9 tests) 294ms
+ ✓ |node| tests/19_fix-render-package-handoff-selection/frontend-package-handoff-selector.test.tsx (7 tests) 477ms
+ ✓ |node| tests/19_fix-render-package-handoff-selection/frontend-package-mutation-recovery.test.tsx (3 tests) 286ms
+ ✓ |node| tests/27_scene-image-intake/image-reconciliation-ui.test.tsx (5 tests) 225ms
+ ✓ |node| tests/27_scene-image-intake/image-intent-ui.test.tsx (7 tests) 213ms
+ ✓ |node| tests/23_repair-render-package-input-preparation/preparation-presentation.frontend.test.tsx (2 tests) 203ms
+ ✓ |node| tests/19_fix-render-package-handoff-selection/frontend-package-selection-navigation.test.tsx (4 tests) 267ms
+ ✓ |node| tests/27_scene-image-intake/image-workflow-refresh.test.tsx (1 test) 175ms
+ ✓ |node| tests/27_scene-image-intake/image-render-navigation.test.tsx (1 test) 186ms
+ ✓ |node| tests/27_scene-image-intake/image-scope-ui.test.tsx (1 test) 189ms
+
+ Test Files  99 passed | 4 skipped (103)
+      Tests  569 passed | 5 skipped (574)
+   Start at  18:31:03
+   Duration  74.79s (transform 1.64s, setup 0ms, collect 13.63s, tests 117.91s, environment 4.20s, prepare 4.30s)
+

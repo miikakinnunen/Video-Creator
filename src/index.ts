@@ -311,6 +311,8 @@ export {
   createProductionRenderToolAdapters
 } from "./render/production-render-tool-adapters.js";
 export { createNodeRenderExecutionAdapters } from "./render/node-render-execution-adapters.js";
+export { createRenderPackageExecutionPreparer } from "./render/render-package-execution-preparer.js";
+export type { RenderPackageExecutionPreparer, PreparedRenderPackageExecution } from "./render/render-package-execution-preparer.js";
 export { createFfprobeRenderOutputInspector } from "./render/ffprobe-render-output-inspector.js";
 export { createProductionRenderOutputPromoter } from "./render/production-render-output-promoter.js";
 export { createProductionRenderRuntime } from "./render/production-render-runtime.js";
