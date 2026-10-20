@@ -15,6 +15,8 @@ materialization, and asset-registry identities. It declares:
 - the project-local HyperFrames entrypoint and deterministic width, height,
   FPS, duration, background, and audio-mix policy;
 - ordered audio and caption tracks;
+- `sceneImageUses` for every current image assignment: scene/requirement/asset,
+  exact content hash, frozen member path, and `contain` or `cover` fit;
 - composition sources, generated declarations, frozen media, previews,
   attribution references, warnings, and generator identity; and
 - every render-relevant member's normalized path, role, media type, byte size,
@@ -147,6 +149,212 @@ locking; authority and expected-identity checks reject detected changes.
 Read the producer's
 [exact command reference](../.codex/skills/video-render-package/references/producer-command.md).
 
+## Scene image intake and package consumption
+
+### Setup and limits
+
+Use Node >=22 and `npm ci` from the repository, including optional native
+dependencies. Direct runtime dependencies are pinned in package.json/lockfile:
+`sharp@0.34.5` (full raster decoding), `@fastify/multipart@10.1.4` (bounded
+streaming), and `parse5@8.0.1`, `postcss-value-parser@4.2.0`,
+`es-module-lexer@1.7.0` (renderer execution references). Keep these installed
+with the application; install/rebuild on the target platform rather than copying
+another platform's node_modules. If image inspection reports decoder unavailable,
+run `npm ci` with optional dependencies enabled, then `npm rebuild sharp` and
+restart. Missing parser/module imports require restoring dependencies with
+`npm ci` before restarting. There is no signature-only decoder fallback.
+
+Image intake accepts fully decoded static PNG/JPEG/WebP, preserves encoded
+originals including EXIF orientation, and rejects GIF, APNG/animated WebP, SVG,
+video and corrupt/truncated images. Browser filenames and MIME claims are not
+format authority. Limits default to:
+
+| Option | Default |
+|---|---|
+| `maxEncodedBytes` | 20 × 1024 × 1024 (20 MiB) |
+| `maxPixels` | 40,000,000 decoded pixels |
+| `maxDimension` | 16384 pixels per dimension |
+| `maxFrames` | 1 (only supported value) |
+
+Embedded startup can pass `sceneImageOptions: { limits: { ... } }` to
+`createLocalShellServerDependencies`, or to `createProductionVisualRuntime`.
+Omitted keys retain defaults; all values must be positive safe integers and
+maxFrames must remain 1. Invalid configuration returns typed unavailable state
+with correction/restart guidance while sibling project reads remain available.
+Normal local startup uses defaults; there is no image-limit environment variable
+or settings-file switch. Scene visual-state reads report the configured limits.
+The HTTP adapter bounds streaming and accepts one file plus one JSON metadata
+field of at most 16 KiB. Decoding also checks encoded, pixel and dimension bounds.
+
+Default startup constructs the candidate store, decoder, authority repository,
+coordinated activation, registered-image reader and reconciliation service.
+No provider credential, model, remote bucket, extra port or daemon is required
+for image attachment. Use the existing `VIDEO_CREATOR_WORKSPACE_ROOT` to select
+the workspace; it must identify the intended readable/writable project root.
+Image previews use the existing backend origin.
+
+### Operator and HTTP workflow
+
+Use Storyboard → Scene images. For a graphic, review/save **Change visual to
+image**, complete current editorial approvals, then choose an image. A save
+advances the shared bundle version, so unchanged Research/Script content may
+also require reapproval. Cancel before save does not mutate; cancel after save
+leaves the edited, unapproved storyboard. Attachment failure does not undo a
+successful save. After reapproval, **Review visual assignments** carries only
+explicitly reviewed semantically unchanged requirements with freshly verified
+fulfillment. Changed/new requirements remain unresolved; missing historical
+evidence permits explicit reset to unresolved, preserving all prior versions.
+
+Preview the chosen file, enter rights/attribution and explicitly attach or
+replace. **Fit** maps to centered `contain`; **Fill** maps to centered `cover`.
+Preview and composition honor image orientation. Saved assignment framing is
+distinct from an unsaved framing preview. The server's refreshed state is the
+saved authority; local selection alone is not attachment. A stale request must
+refresh/review/retry, preserving newer assignments. Rights warnings remain
+non-blocking review evidence and upload never grants a license.
+
+The operator picker serves supplied-image intent. The lower-level image flow
+also preserves source-capture's source linkage and approved-asset's exact ID
+constraint. It cannot silently fulfill generated-graphic, typography-only or
+footage-placeholder intent. Change intent explicitly first.
+
+All paths below are under `/api/projects/:projectId`:
+
+| Method/path | Boundary |
+|---|---|
+| GET `visuals` | Current scene state, warnings, limits and expected identities |
+| POST `visuals/images` | Multipart `image` bytes plus `metadata` JSON |
+| GET `visuals/images/:assetId` | Verified project-registered image preview |
+| POST `visuals/presentation` | Guarded per-scene framing change |
+| GET/POST `visuals/reconciliation` | Review, then explicit carry-forward/reset |
+
+Clients echo server-issued expected storyboard artifact/approval, registry,
+ledger and previous-fulfillment identities, including explicit absent sentinels.
+Replacement also names the current asset. No caller path/hash is accepted as
+file evidence. Preview resolves registered project/asset IDs, verifies current
+bytes and containment, and returns inspected MIME, `nosniff` and private no-store
+headers. Arbitrary-path queries and foreign assets are rejected. Missing or
+tampered bytes require restore or explicit replacement, not editing stored hashes.
+
+### Storage, recovery and retention
+
+The backend stages opaque files under `tmp/image-intake/`; accepted original
+bytes are content-addressed under `assets/media/` and recorded in
+`assets/asset-registry.json`. Activation coordinates the registry, versioned
+materialization ledger and workspace registrations. First attachment can
+initialize missing registry/coverage without a package request; it never resets
+existing valid state. Identical attachment is unchanged; different-fit scene
+uses can share the same bytes. Replacement retains prior assets and versions.
+
+For permission/storage errors, restore writable contained project, intake,
+media, transaction and render-attempt directories for the backend user; restore
+space and remove symlinked path components by restoring the intended real
+directories. Refresh and retry after recovery. Never point these directories
+outside the project or change byte hashes to conceal missing data.
+
+For a busy shared `.render-package-visuals.lock`, wait and refresh. For a stopped
+owner, inspect owner.json, confirm that backend/producer process and its child
+writers have stopped, then remove only that owner file and empty lock directory.
+Legacy empty locks also require confirming there is no writer. Do not steal a
+live lock. Restarting the backend runs image recovery for discovered projects;
+image mutations also run recovery. Preserve transaction journals/backups under
+`artifacts/visual-materialization/intake-transactions/`: recognized interrupted
+writes recover the last consistent state. Malformed journals or divergent newer
+documents block mutation; stop writers, preserve a backup and reconcile/restore
+the consistent project from backup before retrying. Do not delete journals to
+force activation or overwrite newer documents manually.
+
+Abort/rejection cleans owned upload partials. Recovery removes only recognized
+private partials older than 24 hours under the shared lease, preserving recent,
+unknown and promoted files. There is no asset garbage collector or delete-media
+UI. Retain original assets, ledger/registry history, old package members and
+outputs while any history references them; back up the project as a unit.
+
+### Package freshness, execution and compatibility
+
+Image replacement or framing changes stale existing requests/packages through
+current registry/ledger identities, without changing storyboard approval solely
+for fulfillment. Whole-registry freshness remains coarse: another registry
+mutation can stale a package too. Use a fresh Render request → external
+`video-render-package` authoring → selected import → review/explicit approval →
+render. No image action launches authoring or rewrites an immutable package.
+The producer copies exact original image bytes and consumes per-scene framing;
+its recording authority remains limited to scoped pending original graphics.
+Canonical timeline, narration and captions remain authoritative.
+
+The v1 manifest's sceneImageUses must cover exact current assignments and
+declared frozen members; omitted, divergent or forged uses are rejected.
+Legacy non-image packages may omit the field. Legacy image packages requiring
+it must be regenerated; coverage is never invented. Existing schema-3
+storyboards remain readable unchanged. Older binaries may reject supplied-image,
+presentation or sceneImageUses: roll back only with a compatible application or
+consistent project backup, and never let an old binary rewrite unfamiliar data.
+Do not delete frozen assets as a rollback step.
+
+Production rendering verifies declared member hashes/sizes and uses an isolated
+attempt-local execution view for root/nested HTML and contained child/sibling
+image/audio paths. Approved package bytes remain unchanged. Static HTML/inline
+CSS/module references are lowered against original document paths; external
+CSS/modules keep their layout. Unsafe/unsupported references receive
+restore/regenerate guidance. Diagnostics at
+`artifacts/render/attempts/<attemptId>/workspace/package-execution.json` bind
+source package/version/hash/approval and members to transformed HTML hashes.
+The owned `workspace/package-execution/` copy is removed after launch success,
+failure or authority rejection, before output inspection/promotion.
+
+A hard process termination can retain that copy; startup marks the orphaned
+attempt failed and a retry uses a fresh isolated attempt. After confirming the
+attempt's backend and all encoder/browser children are stopped, preserve logs,
+package-execution.json and desired failed-output evidence, then remove only the
+stopped attempt's `workspace/package-execution/` directory to reclaim its copy.
+Check the exact attempt path and absence of symlink components first. Do not
+remove the source package, frozen media, active attempt or prior output. This is
+manual stopped-owner cleanup; automatic cleanup after a hard kill is not claimed.
+
+### Verification and design provenance
+
+After the render-tool setup below, run these opt-in proofs separately:
+
+```bash
+VIDEO_CREATOR_SCENE_IMAGE_RENDER_PROOF=1 npm test -- tests/27_scene-image-intake/image-real-render.test.ts tests/27_scene-image-intake/render-package-execution-browser.test.ts --maxWorkers=2
+VIDEO_CREATOR_SCENE_IMAGE_RENDER_PROOF=1 npm run test:e2e -- tests/27_scene-image-intake/image-guided-lifecycle.playwright.ts
+```
+
+These use disposable projects, real upload/producer/finalizer/import/approval
+and rendered pixels/audio, preserving historical members/outputs. They retain
+printed `/tmp/scene-image-*` review artifacts and clean owned projects/servers.
+Source/speech/alignment are deterministic fixtures, not a TTS or publish-quality
+claim. The small CSS/module probe explicitly uses screenshot capture
+(`--low-memory-mode`); the root and guided lifecycle use the application's
+default profile. Ordinary `npm test` skips these opt-in cases. Localhost/browser
+restrictions may require approved execution outside a sandbox.
+
+Open Design is a development prerequisite for UI changes, not image runtime
+setup. Retrieve project `video-creator-guided-frontend`, original entry
+`video-creator-prototype.html` or image extension `scene-image-intake.html`,
+with `get_artifact` and `include: all`. See the retained
+[daemon/access setup and retrieval procedure](../openspec/changes/archive/2026-07-24-redesign-guided-frontend-workflow/open-design-handoff.md)
+and [image extension provenance/recovery](../openspec/changes/add-scene-image-intake/scene-image-design-provenance.md).
+If unavailable, restore the recorded local Open Design daemon/access. For a
+model-not-supported error, verify the configured Codex executable/version and
+model discovery; the recorded repair used supported `agentCliEnv.codex.CODEX_BIN`
+configuration rather than changing the account or bypassing design review.
+
+### Future media boundaries
+
+Sources → **Record screenshot metadata** saves metadata only, with no selected
+screenshot bytes or final-video assignment. Actual source-evidence screenshot
+upload is owned by the concrete trigger **implement real source-evidence
+screenshot byte upload**. Use Storyboard for final-video image attachment.
+
+Video upload/playback and audio controls await **operator video intake after the
+image-first delivery**. That delivery must offer mute: muted footage can run
+under narration; audible footage owns a separate canonical interval and narration
+resumes afterward. It must extend timeline/caption offsets, audio sequencing,
+probing and package/renderer contracts together. Codec/transcoding, segment
+boundaries and short-clip behavior remain decisions for that delivery. Current
+image intake rejects video and animation and exposes no clip-audio controls.
+
 ## Scriptable lifecycle
 
 `runRenderPackageCommand` supports `validate-candidate`, `import-candidate`,
@@ -179,7 +387,7 @@ The default local backend constructs the production render-package and renderer
 services. A clean machine needs the following before **Start render** can pass
 preflight:
 
-1. Install the repository dependencies with `npm install`. HyperFrames is
+1. Install the repository dependencies with `npm ci`. HyperFrames is
    resolved only from this repository's `node_modules/hyperframes` package and
    bin metadata; the runtime never silently substitutes a global
    `hyperframes` executable.

@@ -1,0 +1,403 @@
+
+> video-creator@0.1.0 test
+> vitest run --maxWorkers=2
+
+
+ RUN  v3.2.6 /home/miika/GitHub/video_creator
+
+ ✓ |node| tests/27_scene-image-intake/package-image-lifecycle.test.ts (1 test) 13484ms
+   ✓ binds selected imports to pinned images, preserves approved package history and recovers fit/replacement only with fresh tasks  13483ms
+ ✓ |node| tests/23_repair-render-package-input-preparation/persisted-package-integration.test.ts (2 tests) 9377ms
+   ✓ persists complete unresolved first-run preparation and exact registered request inputs across default-service restart  625ms
+   ✓ records every authorized graphic in real producer processes, seals refreshed identities and imports the exact selected package across restart  8751ms
+ ✓ |node| tests/27_scene-image-intake/package-image-authoring.test.ts (1 test) 5666ms
+   ✓ finalizes exact supplied-image bytes and framing; rejects omitted, forged, stale and altered uses before replacing a valid manifest  5665ms
+ ✓ |node| tests/23_repair-render-package-input-preparation/render-package-visual-command.test.ts (16 tests) 29536ms
+   ✓ inspects a prepared mounted-style project with the actual launcher and no server/provider dependencies  789ms
+   ✓ records and repeats a declaration through the actual command while preserving task history  1137ms
+   ✓ rejects unsupported operation and escaped input paths before recording  779ms
+   ✓ rejects an active producer lock without removing it or changing evidence  626ms
+   ✓ rejects missing-authorization through a subprocess and preserves project evidence  2934ms
+   ✓ rejects wrong-project through a subprocess and preserves project evidence  2913ms
+   ✓ rejects unknown-task through a subprocess and preserves project evidence  2917ms
+   ✓ rejects unknown-requirement through a subprocess and preserves project evidence  2851ms
+   ✓ rejects stale-approval through a subprocess and preserves project evidence  2731ms
+   ✓ rejects unsupported-declaration through a subprocess and preserves project evidence  2935ms
+   ✓ rejects symlink through a subprocess and preserves project evidence  2809ms
+   ✓ rejects registered-input-change through a subprocess and preserves project evidence  2762ms
+   ✓ fulfills sequential graphics, rejects conflicting replacement, and retains unrelated task/package bytes  1381ms
+   ✓ serializes or rejects simultaneous producer processes without losing either accepted update  787ms
+   ✓ reports absent runtime/command/project setup without touching the project  677ms
+   ✓ keeps a legacy timeline-only task and missing preparation unchanged while directing explicit recovery  507ms
+ ✓ |node| tests/27_scene-image-intake/image-lifecycle-recovery.test.ts (2 tests) 4868ms
+   ✓ rejects invalid/corrupt/animated/video replacement bytes through normal HTTP without replacing any accepted assignment  1341ms
+   ✓ blocks a tampered or missing frozen image with exact member recovery while retaining the active package and original uploads  3526ms
+ ✓ |node| tests/23_repair-render-package-input-preparation/production-visual-producer.test.ts (12 tests) 4888ms
+   ✓ inspects authorized unresolved inputs without writes and exposes the current six-field snapshot  600ms
+   ✓ records through production persistence, refreshes identities, reuses identical declarations and rejects replacement  703ms
+   ✓ rejects wrong-project without changing visual or task evidence  404ms
+   ✓ rejects missing-authorization without changing visual or task evidence  393ms
+   ✓ rejects unregistered-task without changing visual or task evidence  404ms
+   ✓ rejects changed-authorization without changing visual or task evidence  400ms
+   ✓ rejects immutable registered input changes even when the new bytes are registered  380ms
+   ✓ rejects unknown requirements and malformed declarations before domain writes  481ms
+   ✓ rejects a changed expected storyboard at the domain recording boundary  400ms
+   ✓ rejects a changed expected ledger at the domain recording boundary  460ms
+ ✓ |node| tests/27_scene-image-intake/default-image-http.test.ts (9 tests) 3579ms
+   ✓ default startup actual-byte image HTTP capability > uploads real bytes without image-service injection, reloads exact registry/ledger/registration identities and serves a safe preview  543ms
+   ✓ default startup actual-byte image HTTP capability > returns typed invalid-limits recovery in default services while sibling reads remain available  342ms
+   ✓ default startup actual-byte image HTTP capability > returns typed missing-decoder recovery in default services while sibling reads remain available  445ms
+   ✓ default startup actual-byte image HTTP capability > returns typed byte-limit recovery in default services while sibling reads remain available  368ms
+   ✓ default startup actual-byte image HTTP capability > returns typed pixel-limit recovery in default services while sibling reads remain available  391ms
+   ✓ default startup actual-byte image HTTP capability > returns typed storage recovery in default services while sibling reads remain available  342ms
+   ✓ default startup actual-byte image HTTP capability > returns typed lock recovery in default services while sibling reads remain available  308ms
+   ✓ default startup actual-byte image HTTP capability > serializes or rejects concurrent uploads from the same saved-state snapshot without losing an accepted assignment  381ms
+   ✓ default startup actual-byte image HTTP capability > rejects authority made obsolete during a streamed request and preserves the newer HTTP assignment  458ms
+ ✓ |node| tests/27_scene-image-intake/package-image-inputs.test.ts (1 test) 4809ms
+   ✓ carries exact shared-image uses through preparation, stored handoff, standalone producer and production reader after restart; rejects stale fit requests  4808ms
+ ✓ |node| tests/22_repair-workflow-progression-and-source-curation/project-workflow-routes.test.ts (9 tests) 1624ms
+   ✓ project workflow routes through default services > resumes source approval and imported producer artifacts consistently across reopen and ordered editorial approvals  743ms
+ ✓ |node| tests/27_scene-image-intake/coordinated-image-activation.test.ts (17 tests) 2858ms
+   ✓ coordinated production image activation > recovers a real process interrupted at after-promotion after explicit stopped-owner lock recovery  353ms
+   ✓ coordinated production image activation > recovers a real process interrupted at after-registry-write after explicit stopped-owner lock recovery  369ms
+   ✓ coordinated production image activation > recovers a real process interrupted at after-ledger-write after explicit stopped-owner lock recovery  384ms
+   ✓ coordinated production image activation > recovers a real process interrupted at after-registration after explicit stopped-owner lock recovery  389ms
+ ✓ |node| tests/22_repair-workflow-progression-and-source-curation/persisted-workflow-integration.test.ts (1 test) 1359ms
+   ✓ curates discovered sources and progresses persisted editorial and narration state across dependency-graph restarts  1358ms
+ ✓ |node| tests/23_repair-render-package-input-preparation/default-request-runtime.test.ts (4 tests) 1923ms
+   ✓ reaches read-only authoring inspection and explicit preparation through default startup, routes and the real client  551ms
+   ✓ rejects a stale browser snapshot and recovers through refreshed default API declarations without rewriting selected legacy history  535ms
+   ✓ keeps package and task resources readable when one current declaration is invalid and recovers after restoring its bytes  521ms
+   ✓ returns actionable missing preparation dependencies through the actual route/client without allocating a task  314ms
+ ✓ |node| tests/25_surface-actionable-quality-review/guidance-routes-client.test.ts (21 tests) 1019ms
+ ✓ |node| tests/27_scene-image-intake/image-full-lifecycle.test.ts (1 test) 1252ms
+   ✓ reloads distinct HTTP-uploaded images and shared different-fit uses with exact registered bytes into a mixed handoff  1251ms
+ ✓ |node| tests/16_video-render-package-skill/finalize-manifest.test.ts (2 tests) 1274ms
+   ✓ video-render-package manifest finalizer > creates, reuses, versions, and preserves a structurally valid package  1051ms
+ ✓ |node| tests/27_scene-image-intake/image-mutation-routes.test.ts (14 tests) 1173ms
+ ✓ |node| tests/27_scene-image-intake/persisted-image-lifecycle.test.ts (8 tests) 1163ms
+   ✓ persisted image assignments after reconstructed services > reuses shared images, preserves fit-only registry identity and keeps replacement history  484ms
+   ✓ persisted image assignments after reconstructed services > reconciles exact real historical scenes after reapproval, then attaches without losing selected unrelated images  419ms
+ ✓ |node| tests/27_scene-image-intake/production-intake-repository.test.ts (23 tests) 1107ms
+ ✓ |node| tests/23_repair-render-package-input-preparation/canonical-request.test.ts (18 tests) 1013ms
+ ✓ |node| tests/25_surface-actionable-quality-review/correction-guidance.test.ts (13 tests) 530ms
+ ✓ |node| tests/23_repair-render-package-input-preparation/package-request-creation.test.ts (12 tests) 983ms
+ ✓ |node| tests/27_scene-image-intake/production-image-runtime.test.ts (9 tests) 891ms
+   ✓ production scene image runtime > recovers a real interrupted activation before admitting another image mutation  333ms
+ ✓ |node| tests/23_repair-render-package-input-preparation/producer-guidance.test.ts (2 tests) 813ms
+   ✓ provides a runnable inspection command and refresh rules for a prepared graphics task  504ms
+   ✓ directs legacy tasks to explicit preparation and a new request while leaving their history unchanged  308ms
+ ✓ |node| tests/27_scene-image-intake/image-read-routes.test.ts (7 tests) 759ms
+ ✓ |node| tests/27_scene-image-intake/image-intent-route.test.ts (2 tests) 737ms
+   ✓ guides a guarded scene image intent save through the existing production artifact route with honest reapproval effects  446ms
+ ✓ |node| tests/22_repair-workflow-progression-and-source-curation/review-flag-routes.test.ts (2 tests) 428ms
+ ✓ |node| tests/27_scene-image-intake/image-browser-client-http.test.ts (1 test) 694ms
+   ✓ uses browser multipart and validates persisted production image state, framing, review and preview bytes  693ms
+ ✓ |node| tests/27_scene-image-intake/image-reapproval-history.test.ts (1 test) 612ms
+   ✓ retains exact superseded approval history through normal HTTP reapproval for reviewed carry-forward  612ms
+ ✓ |node| tests/25_surface-actionable-quality-review/quality-output-state.test.ts (9 tests) 328ms
+ ✓ |node| tests/13_production-narration-timeline/sample-narration-runtime.test.ts (1 test) 445ms
+   ✓ Path of Exile sample production narration > registers six contained Kokoro WAVs that FFprobe reads with measured nonzero duration  444ms
+ ✓ |node| tests/23_repair-render-package-input-preparation/preparation-inspection.test.ts (19 tests) 430ms
+ ✓ |node| tests/26_align-caption-quality-contracts/caption-publication-integration.test.ts (5 tests) 198ms
+ ✓ |node| tests/09_narration-subtitle-pipeline/narration-service-regeneration.test.ts (5 tests) 206ms
+ ✓ |node| tests/09_narration-subtitle-pipeline/subtitle-timing-export-readiness.test.ts (3 tests) 174ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/production-package-request-builder.test.ts (3 tests) 202ms
+ ✓ |node| tests/26_align-caption-quality-contracts/caption-failure-recovery.test.ts (5 tests) 178ms
+ ✓ |node| tests/27_scene-image-intake/visual-reconciliation.test.ts (24 tests) 265ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/production-workflow-backend-lifecycle.test.ts (1 test) 166ms
+ ✓ |node| tests/22_repair-workflow-progression-and-source-curation/source-curation-routes.test.ts (1 test) 164ms
+ ✓ |node| tests/20_improve-render-outputs-workflow/output-delivery-routes.test.ts (15 tests) 150ms
+ ✓ |node| tests/08_local-frontend-backend-shell/server.test.ts (10 tests) 129ms
+ ✓ |node| tests/06_research-script-storyboard-artifacts/artifact-service-edit.test.ts (4 tests) 125ms
+ ✓ |node| tests/09_narration-subtitle-pipeline/narration-shell-integration.test.ts (1 test) 137ms
+ ✓ |node| tests/25_surface-actionable-quality-review/frame-comparison.test.ts (3 tests) 141ms
+ ✓ |node| tests/09_narration-subtitle-pipeline/narration-command.test.ts (1 test) 97ms
+ ✓ |node| tests/23_repair-render-package-input-preparation/preparation-failure-retry.test.ts (12 tests) 188ms
+ ✓ |node| tests/20_improve-render-outputs-workflow/quality-review-decision-matrix.test.ts (18 tests) 143ms
+ ✓ |node| tests/03_source-discovery-capture/source-recovery-actions.test.ts (3 tests) 105ms
+ ✓ |node| tests/09_narration-subtitle-pipeline/narration-service-generation.test.ts (4 tests) 123ms
+ ✓ |node| tests/07_approval-workflow/approval-artifact-integration.test.ts (2 tests) 110ms
+ ✓ |node| tests/03_source-discovery-capture/source-capture-issues.test.ts (4 tests) 108ms
+ ✓ |node| tests/22_repair-workflow-progression-and-source-curation/source-curation.test.ts (3 tests) 104ms
+ ✓ |node| tests/23_repair-render-package-input-preparation/materialization-preparation.test.ts (9 tests) 187ms
+ ✓ |node| tests/03_source-discovery-capture/source-entrypoint-integration.test.ts (1 test) 95ms
+ ✓ |node| tests/12_surface-artifact-review-shell/active-artifact-route.test.ts (7 tests) 88ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/production-workflow-routes.test.ts (6 tests) 97ms
+ ✓ |node| tests/13_production-narration-timeline/narration-runtime-verification.test.ts (1 test) 100ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/production-workflow-startup.test.ts (2 tests) 44ms
+ ✓ |node| tests/27_scene-image-intake/supplied-image-intent.test.ts (10 tests) 142ms
+ ✓ |node| tests/27_scene-image-intake/render-package-execution.test.ts (7 tests) 135ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-representative-lifecycle.test.ts (1 test) 125ms
+ ✓ |node| tests/11_fix-source-workflow-local-runtime/local-startup-source-service.test.ts (4 tests) 73ms
+ ✓ |node| tests/07_approval-workflow/approval-service-invalidation.test.ts (2 tests) 71ms
+ ✓ |node| tests/19_fix-render-package-handoff-selection/render-package-handoff-restart.smoke.test.ts (1 test) 115ms
+ ✓ |node| tests/07_approval-workflow/approval-service-approve.test.ts (10 tests) 77ms
+ ✓ |node| tests/06_research-script-storyboard-artifacts/artifact-service-import.test.ts (5 tests) 70ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-approval-unlock.test.ts (5 tests) 112ms
+ ✓ |node| tests/06_research-script-storyboard-artifacts/artifact-command.test.ts (2 tests) 52ms
+ ✓ |node| tests/13_production-narration-timeline/narration-stage-contract.test.ts (4 tests) 67ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/quality-review-candidacy.test.ts (5 tests) 64ms
+ ✓ |node| tests/17_complete-local-render-runtime/backend-render-runtime.test.ts (1 test) 107ms
+ ✓ |node| tests/07_approval-workflow/artifact-approval-metadata-bridge.test.ts (2 tests) 51ms
+ ✓ |node| tests/06_research-script-storyboard-artifacts/artifact-integration.test.ts (3 tests) 55ms
+ ✓ |node| tests/14_structured-visual-asset-materialization/asset-registry-legacy-migration.test.ts (6 tests) 63ms
+ ✓ |node| tests/05_agent-skill-handoff/agent-handoff-output-import.test.ts (3 tests) 62ms
+ ✓ |node| tests/25_surface-actionable-quality-review/quality-projection.test.ts (1 test) 57ms
+ ✓ |node| tests/04_asset-rights-registry/asset-registration.test.ts (2 tests) 56ms
+ ✓ |node| tests/14_structured-visual-asset-materialization/visual-media-candidate-intake.test.ts (14 tests) 59ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/quality-evidence-repository.test.ts (7 tests) 51ms
+ ✓ |node| tests/14_structured-visual-asset-materialization/visual-materialization-persistence.test.ts (4 tests) 55ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/quality-service-lifecycle.test.ts (5 tests) 48ms
+ ✓ |node| tests/20_improve-render-outputs-workflow/output-delivery-client.test.ts (3 tests) 47ms
+ ✓ |node| tests/26_align-caption-quality-contracts/caption-allocation.test.ts (7 tests) 55ms
+ ✓ |node| tests/17_complete-local-render-runtime/render-attempt-repository.test.ts (3 tests) 23ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-member-validation.test.ts (9 tests) 83ms
+ ✓ |node| tests/14_structured-visual-asset-materialization/artifact-visual-requirement-migration.test.ts (4 tests) 56ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-persistence.test.ts (6 tests) 82ms
+ ✓ |node| tests/04_asset-rights-registry/asset-warnings.test.ts (5 tests) 32ms
+ ✓ |node| tests/06_research-script-storyboard-artifacts/artifact-service-lookup-readiness.test.ts (2 tests) 46ms
+ ✓ |node| tests/03_source-discovery-capture/source-discovery.test.ts (3 tests) 46ms
+ ✓ |node| tests/17_complete-local-render-runtime/production-render-package-adapters.test.ts (1 test) 83ms
+ ✓ |node| tests/07_approval-workflow/approval-service-unlock.test.ts (3 tests) 42ms
+ ✓ |node| tests/12_surface-artifact-review-shell/narration-preview-route.test.ts (1 test) 44ms
+ ✓ |node| tests/03_source-discovery-capture/source-manual-url-intake.test.ts (3 tests) 41ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-failure-preservation.test.ts (5 tests) 69ms
+ ✓ |node| tests/19_fix-render-package-handoff-selection/agent-handoff-task-identity-collision.test.ts (3 tests) 53ms
+ ✓ |node| tests/26_align-caption-quality-contracts/caption-runtime-fixture.test.ts (1 test) 63ms
+ ✓ |node| tests/03_source-discovery-capture/source-retry.test.ts (1 test) 47ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-approval-lifecycle.test.ts (5 tests) 59ms
+ ✓ |node| tests/07_approval-workflow/approval-service-read.test.ts (4 tests) 43ms
+ ✓ |node| tests/03_source-discovery-capture/source-readiness-approval.test.ts (1 test) 40ms
+ ✓ |node| tests/01_project-workspace-manifest/artifact-registration.test.ts (4 tests) 45ms
+ ✓ |node| tests/01_project-workspace-manifest/approval-registration.test.ts (3 tests) 40ms
+ ✓ |node| tests/14_structured-visual-asset-materialization/sample-project-materialization.test.ts (2 tests) 43ms
+ ✓ |node| tests/05_agent-skill-handoff/agent-handoff-rerun-recovery.test.ts (2 tests) 40ms
+ ✓ |node| tests/26_align-caption-quality-contracts/global-caption-quality-clock.test.ts (13 tests) 40ms
+ ✓ |node| tests/04_asset-rights-registry/asset-command.test.ts (1 test) 46ms
+ ✓ |node| tests/27_scene-image-intake/static-image-decoder.test.ts (29 tests) 63ms
+ ✓ |node| tests/01_project-workspace-manifest/stale-stage.test.ts (2 tests) 37ms
+ ✓ |node| tests/17_complete-local-render-runtime/render-stage-route.test.ts (3 tests) 64ms
+ ✓ |node| tests/01_project-workspace-manifest/recovery-operations.test.ts (5 tests) 21ms
+ ✓ |node| tests/04_asset-rights-registry/asset-metadata-updates.test.ts (2 tests) 42ms
+ ✓ |node| tests/03_source-discovery-capture/source-capture-success.test.ts (1 test) 33ms
+ ✓ |node| tests/04_asset-rights-registry/asset-entrypoint-integration.test.ts (1 test) 38ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/quality-review-concurrency-restart.test.ts (1 test) 34ms
+ ✓ |node| tests/03_source-discovery-capture/source-collection-persistence.test.ts (1 test) 20ms
+ ✓ |node| tests/05_agent-skill-handoff/agent-handoff-status-result-reads.test.ts (2 tests) 32ms
+ ✓ |node| tests/20_improve-render-outputs-workflow/output-delivery-service.test.ts (10 tests) 32ms
+ ✓ |node| tests/01_project-workspace-manifest/workspace-command.test.ts (1 test) 32ms
+ ✓ |node| tests/14_structured-visual-asset-materialization/artifact-visual-requirement-service.test.ts (1 test) 30ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-command.test.ts (2 tests) 47ms
+ ✓ |node| tests/26_align-caption-quality-contracts/production-readability-defaults.test.ts (1 test) 29ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/production-media-quality-analyzer.test.ts (6 tests) 34ms
+ ✓ |node| tests/27_scene-image-intake/image-presentation.test.ts (15 tests) 49ms
+ ✓ |node| tests/05_agent-skill-handoff/agent-handoff-request-creation.test.ts (2 tests) 24ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-handoff-import.test.ts (3 tests) 43ms
+ ✓ |node| tests/03_source-discovery-capture/source-command.test.ts (1 test) 25ms
+ ✓ |node| tests/01_project-workspace-manifest/conflict-detection.test.ts (3 tests) 26ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/quality-baseline-lifecycle.test.ts (1 test) 27ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/representative-sample-contract.test.ts (1 test) 31ms
+ ✓ |node| tests/03_source-discovery-capture/source-readiness.test.ts (1 test) 20ms
+ ✓ |node| tests/05_agent-skill-handoff/agent-handoff-preservation.test.ts (2 tests) 21ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-service.test.ts (3 tests) 43ms
+ ✓ |node| tests/13_production-narration-timeline/media-inspector.test.ts (9 tests) 25ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/production-representative-frame-analyzer.test.ts (1 test) 22ms
+ ✓ |node| tests/13_production-narration-timeline/mock-legacy-narration-readiness.test.ts (3 tests) 22ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-handoff-request.test.ts (6 tests) 33ms
+ ✓ |node| tests/13_production-narration-timeline/narration-process-protocol.test.ts (6 tests) 24ms
+ ✓ |node| tests/17_complete-local-render-runtime/ffprobe-render-output-inspector.test.ts (8 tests) 36ms
+ ✓ |node| tests/05_agent-skill-handoff/agent-handoff-command.test.ts (1 test) 23ms
+ ✓ |node| tests/27_scene-image-intake/image-baseline.test.ts (8 tests) 32ms
+ ✓ |node| tests/17_complete-local-render-runtime/renderer-durable-lifecycle.test.ts (5 tests) 37ms
+ ✓ |node| tests/04_asset-rights-registry/asset-registry-persistence.test.ts (1 test) 18ms
+ ✓ |node| tests/17_complete-local-render-runtime/render-attempt-recovery.test.ts (4 tests) 32ms
+ ✓ |node| tests/02_provider-configuration/provider-selection.test.ts (4 tests) 17ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/quality-input-revalidation.test.ts (2 tests) 19ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/integrated-quality-policy-analyzer.test.ts (2 tests) 17ms
+ ✓ |node| tests/19_fix-render-package-handoff-selection/agent-handoff-task-discovery.test.ts (3 tests) 26ms
+ ✓ |node| tests/01_project-workspace-manifest/project-discovery.test.ts (3 tests) 18ms
+ ✓ |node| tests/01_project-workspace-manifest/project-loading.test.ts (2 tests) 17ms
+ ✓ |node| tests/01_project-workspace-manifest/manifest-validation.test.ts (5 tests) 19ms
+ ✓ |node| tests/04_asset-rights-registry/asset-usage.test.ts (2 tests) 17ms
+ ✓ |node| tests/07_approval-workflow/approval-service-workspace.test.ts (1 test) 15ms
+ ✓ |node| tests/01_project-workspace-manifest/project-creation.test.ts (3 tests) 16ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-member-fixtures.test.ts (4 tests) 22ms
+ ✓ |node| tests/13_production-narration-timeline/timeline-persistence.test.ts (1 test) 18ms
+ ✓ |node| tests/04_asset-rights-registry/asset-registry-preservation.test.ts (2 tests) 16ms
+ ✓ |node| tests/06_research-script-storyboard-artifacts/artifact-service-foundation.test.ts (2 tests) 14ms
+ ✓ |node| tests/05_agent-skill-handoff/agent-handoff-test-fixtures.test.ts (2 tests) 14ms
+ ✓ |node| tests/25_surface-actionable-quality-review/report-presentation.test.ts (14 tests) 13ms
+ ✓ |node| tests/02_provider-configuration/provider-validation.test.ts (6 tests) 8ms
+ ✓ |node| tests/17_complete-local-render-runtime/production-render-output-promoter.test.ts (4 tests) 25ms
+ ✓ |node| tests/04_asset-rights-registry/asset-attribution.test.ts (1 test) 13ms
+ ✓ |node| tests/14_structured-visual-asset-materialization/artifact-visual-requirement-schema.test.ts (13 tests) 11ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/representative-sample-profile.test.ts (8 tests) 12ms
+ ✓ |node| tests/11_fix-source-workflow-local-runtime/source-runtime-adapters.test.ts (10 tests) 9ms
+ ✓ |node| tests/05_agent-skill-handoff/agent-handoff-manifest-registration.test.ts (1 test) 12ms
+ ✓ |node| tests/03_source-discovery-capture/source-test-fixtures.test.ts (1 test) 11ms
+ ✓ |node| tests/14_structured-visual-asset-materialization/visual-materialization-readiness.test.ts (13 tests) 14ms
+ ✓ |node| tests/05_agent-skill-handoff/agent-handoff-task-workspace.test.ts (1 test) 13ms
+ ✓ |node| tests/22_repair-workflow-progression-and-source-curation/workflow-projection.test.ts (33 tests) 10ms
+ ✓ |node| tests/04_asset-rights-registry/asset-test-fixtures.test.ts (1 test) 10ms
+ ✓ |node| tests/13_production-narration-timeline/sample-project-migration.test.ts (1 test) 9ms
+ ✓ |node| tests/03_source-discovery-capture/source-collection-preservation.test.ts (1 test) 10ms
+ ✓ |node| tests/13_production-narration-timeline/storyboard-script-linkage.test.ts (9 tests) 10ms
+ ✓ |node| tests/17_complete-local-render-runtime/durable-render-output-discovery.test.ts (2 tests) 20ms
+ ✓ |node| tests/13_production-narration-timeline/production-provider-startup.test.ts (2 tests) 8ms
+ ✓ |node| tests/14_structured-visual-asset-materialization/visual-materialization-schema.test.ts (10 tests) 10ms
+ ✓ |node| tests/27_scene-image-intake/package-image-contract.test.ts (20 tests) 15ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-approval-contract.test.ts (2 tests) 13ms
+ ✓ |node| tests/09_narration-subtitle-pipeline/narration-state-validation.test.ts (2 tests) 9ms
+ ✓ |node| tests/06_research-script-storyboard-artifacts/artifact-public-exports.test.ts (1 test) 8ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-handoff-recovery.test.ts (1 test) 14ms
+ ✓ |node| tests/06_research-script-storyboard-artifacts/artifact-serialization.test.ts (1 test) 9ms
+ ✓ |node| tests/04_asset-rights-registry/asset-registry-runtime-validation.test.ts (1 test) 7ms
+ ✓ |node| tests/13_production-narration-timeline/provider-production-selection.test.ts (3 tests) 9ms
+ ✓ |node| tests/27_scene-image-intake/image-client-state.test.ts (16 tests) 13ms
+ ✓ |node| tests/14_structured-visual-asset-materialization/asset-registry-identity-schema.test.ts (7 tests) 8ms
+ ✓ |node| tests/10_storyboard-renderer-output/renderer-output-discovery.test.ts (4 tests) 12ms
+ ✓ |node| tests/10_storyboard-renderer-output/renderer-timeline-validation.test.ts (6 tests) 14ms
+ ✓ |node| tests/05_agent-skill-handoff/agent-handoff-public-exports.test.ts (1 test) 7ms
+ ✓ |node| tests/13_production-narration-timeline/timeline-serialization.test.ts (2 tests) 8ms
+ ✓ |node| tests/10_storyboard-renderer-output/renderer-execution.test.ts (3 tests) 13ms
+ ✓ |node| tests/09_narration-subtitle-pipeline/narration-public-exports.test.ts (1 test) 7ms
+ ✓ |node| tests/06_research-script-storyboard-artifacts/artifact-set-validation.test.ts (5 tests) 6ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/production-workflow-facade.test.ts (6 tests) 7ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/render-package-quality-review.test.ts (8 tests) 5ms
+ ✓ |node| tests/03_source-discovery-capture/source-collection-runtime-validation.test.ts (1 test) 7ms
+ ✓ |node| tests/10_storyboard-renderer-output/renderer-preflight.test.ts (7 tests) 16ms
+ ✓ |node| tests/10_storyboard-renderer-output/renderer-approval-preflight.test.ts (4 tests) 10ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/renderer-package-start.test.ts (3 tests) 10ms
+ ✓ |node| tests/14_structured-visual-asset-materialization/visual-materialization-service.test.ts (4 tests) 8ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/renderer-package-preflight.test.ts (14 tests) 11ms
+ ✓ |node| tests/27_scene-image-intake/render-execution-launch.test.ts (4 tests) 10ms
+ ✓ |node| tests/10_storyboard-renderer-output/renderer-failure-preservation.test.ts (3 tests) 11ms
+ ✓ |node| tests/10_storyboard-renderer-output/renderer-start.test.ts (3 tests) 10ms
+ ✓ |node| tests/13_production-narration-timeline/sample-production-timeline.test.ts (1 test) 8ms
+ ✓ |node| tests/10_storyboard-renderer-output/renderer-command.test.ts (2 tests) 10ms
+ ✓ |node| tests/17_complete-local-render-runtime/production-render-tool-adapters.test.ts (4 tests) 11ms
+ ✓ |node| tests/13_production-narration-timeline/speech-alignment-adapter.test.ts (4 tests) 6ms
+ ✓ |node| tests/01_project-workspace-manifest/manifest-serialization.test.ts (2 tests) 6ms
+ ✓ |node| tests/17_complete-local-render-runtime/node-render-execution-adapters.test.ts (3 tests) 10ms
+ ✓ |node| tests/21_redesign-guided-frontend-workflow/workflow-presentation.test.ts (9 tests) 4ms
+ ✓ |node| tests/17_complete-local-render-runtime/production-render-runtime.test.ts (1 test) 9ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/quality-policy.test.ts (17 tests) 6ms
+ ✓ |node| tests/14_structured-visual-asset-materialization/visual-materialization-command.test.ts (9 tests) 6ms
+ ✓ |node| tests/05_agent-skill-handoff/agent-handoff-serialization.test.ts (1 test) 5ms
+ ✓ |node| tests/02_provider-configuration/provider-command.test.ts (1 test) 6ms
+ ✓ |node| tests/10_storyboard-renderer-output/renderer-output-registration.test.ts (1 test) 9ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-hashing.test.ts (6 tests) 8ms
+ ✓ |node| tests/13_production-narration-timeline/speech-timing-contract.test.ts (1 test) 2ms
+ ✓ |node| tests/02_provider-configuration/runtime-validation.test.ts (2 tests) 4ms
+ ✓ |node| tests/13_production-narration-timeline/kokoro-provider-adapter.test.ts (1 test) 5ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/renderer-package-boundary.test.ts (1 test) 10ms
+ ✓ |node| tests/10_storyboard-renderer-output/renderer-service-foundation.test.ts (1 test) 8ms
+ ✓ |node| tests/14_structured-visual-asset-materialization/renderer-materialization-integration.test.ts (4 tests) 5ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/production-quality-analyzer-composition.test.ts (3 tests) 5ms
+ ✓ |node| tests/17_complete-local-render-runtime/local-render-runtime-startup.test.ts (1 test) 7ms
+ ✓ |node| tests/10_storyboard-renderer-output/renderer-public-exports.test.ts (1 test) 10ms
+ ✓ |node| tests/20_improve-render-outputs-workflow/workflow-presentation.test.ts (15 tests) 4ms
+ ✓ |node| tests/17_complete-local-render-runtime/production-render-package-upstream-reader.test.ts (2 tests) 10ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/quality-test-fixtures.test.ts (2 tests) 4ms
+ ✓ |node| tests/13_production-narration-timeline/timeline-command-integration.test.ts (3 tests) 5ms
+ ✓ |node| tests/01_project-workspace-manifest/temp-workspace-helper.test.ts (1 test) 5ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/quality-contracts.test.ts (5 tests) 3ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/asset-traceability-quality-analyzer.test.ts (2 tests) 3ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/quality-media-output-parsers.test.ts (9 tests) 4ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/representative-frame-evidence.test.ts (6 tests) 3ms
+ ✓ |node| tests/24_repair-quality-assessment-tracking/assessment-client.test.ts (1 test) 3ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/quality-command.test.ts (2 tests) 4ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/representative-sample-command.test.ts (2 tests) 3ms
+ ✓ |node| tests/07_approval-workflow/approval-command.test.ts (9 tests) 4ms
+ ✓ |node| tests/13_production-narration-timeline/narration-stage-composition.test.ts (7 tests) 3ms
+ ✓ |node| tests/25_surface-actionable-quality-review/report-fixtures.test.ts (4 tests) 4ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-manifest-validation.test.ts (8 tests) 4ms
+ ✓ |node| tests/13_production-narration-timeline/production-speech-timing-service.test.ts (4 tests) 3ms
+ ✓ |node| tests/13_production-narration-timeline/caption-formatter.test.ts (2 tests) 3ms
+ ✓ |node| tests/03_source-discovery-capture/source-data-contract.test.ts (1 test) 2ms
+ ✓ |node| tests/13_production-narration-timeline/timeline-coverage-validation.test.ts (2 tests) 3ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/structured-caption-quality-analyzer.test.ts (3 tests) 4ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/render-output-quality-evidence.test.ts (3 tests) 3ms
+ ✓ |node| tests/19_fix-render-package-handoff-selection/production-workflow-handoff-selection.test.ts (6 tests) 5ms
+ ✓ |node| tests/13_production-narration-timeline/timeline-input-reader.test.ts (2 tests) 2ms
+ ✓ |node| tests/07_approval-workflow/approval-model-foundation.test.ts (2 tests) 2ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/video-render-package-producer-contract.test.ts (1 test) 3ms
+ ✓ |node| tests/06_research-script-storyboard-artifacts/artifact-model-foundation.test.ts (2 tests) 3ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-test-fixtures.test.ts (4 tests) 4ms
+ ✓ |node| tests/02_provider-configuration/provider-exports.test.ts (1 test) 2ms
+ ✓ |node| tests/17_complete-local-render-runtime/render-runtime-test-fixtures.test.ts (3 tests) 3ms
+ ✓ |node| tests/08_local-frontend-backend-shell/workflow-summaries.test.ts (3 tests) 3ms
+ ✓ |node| tests/13_production-narration-timeline/timeline-allocation.test.ts (2 tests) 3ms
+ ✓ |node| tests/05_agent-skill-handoff/agent-handoff-data-contract.test.ts (1 test) 2ms
+ ✓ |node| tests/02_provider-configuration/provider-registry.test.ts (3 tests) 2ms
+ ✓ |node| tests/13_production-narration-timeline/narration-v1-migration.test.ts (1 test) 3ms
+ ✓ |node| tests/13_production-narration-timeline/subtitle-export-bundle.test.ts (2 tests) 2ms
+ ✓ |node| tests/07_approval-workflow/approval-service-foundation.test.ts (1 test) 2ms
+ ✓ |node| tests/13_production-narration-timeline/timeline-contract.test.ts (1 test) 3ms
+ ✓ |node| tests/05_agent-skill-handoff/agent-handoff-service-foundation.test.ts (1 test) 2ms
+ ✓ |node| tests/03_source-discovery-capture/source-service-foundation.test.ts (1 test) 1ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-readiness.test.ts (4 tests) 4ms
+ ✓ |node| tests/04_asset-rights-registry/asset-data-contract.test.ts (1 test) 2ms
+ ✓ |node| tests/04_asset-rights-registry/asset-exports.test.ts (1 test) 2ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-handoff-contract.test.ts (2 tests) 3ms
+ ✓ |node| tests/09_narration-subtitle-pipeline/narration-model-foundation.test.ts (2 tests) 3ms
+ ✓ |node| tests/21_redesign-guided-frontend-workflow/design-tokens.test.ts (2 tests) 2ms
+ ✓ |node| tests/04_asset-rights-registry/asset-service-foundation.test.ts (1 test) 1ms
+ ✓ |node| tests/01_project-workspace-manifest/module-layout.test.ts (1 test) 2ms
+ ✓ |node| tests/05_agent-skill-handoff/agent-handoff-runtime-validation.test.ts (1 test) 2ms
+ ✓ |node| tests/03_source-discovery-capture/source-exports.test.ts (1 test) 2ms
+ ✓ |node| tests/17_complete-local-render-runtime/production-renderer-package-adapters.test.ts (2 tests) 2ms
+ ✓ |node| tests/24_repair-quality-assessment-tracking/action-ownership.test.ts (2 tests) 2ms
+ ✓ |node| tests/22_repair-workflow-progression-and-source-curation/review-flag-summary.test.ts (1 test) 2ms
+ ✓ |node| tests/15_render-package-handoff-lifecycle/render-package-public-contract.test.ts (1 test) 2ms
+ ✓ |node| tests/19_fix-render-package-handoff-selection/agent-handoff-collision-contract.test.ts (1 test) 2ms
+ ✓ |node| tests/01_project-workspace-manifest/project-setup.test.ts (1 test) 1ms
+ ↓ |node| tests/17_complete-local-render-runtime/real-local-render-smoke.test.ts (1 test | 1 skipped)
+ ↓ |node| tests/18_surface-production-workflow-and-quality/representative-sample-real-local.test.ts (1 test | 1 skipped)
+ ↓ |node| tests/23_repair-render-package-input-preparation/real-package-creative-smoke.test.ts (2 tests | 2 skipped)
+ ↓ |node| tests/27_scene-image-intake/render-package-execution-browser.test.ts (1 test | 1 skipped)
+ ↓ |node| tests/27_scene-image-intake/image-real-render.test.ts (1 test | 1 skipped)
+ ✓ |node| tests/25_surface-actionable-quality-review/correction-panel.frontend.test.tsx (5 tests) 1169ms
+   ✓ scoped correction panel > replaces a copyable brief with the successor report scope on refresh  523ms
+ ✓ |node| tests/24_repair-quality-assessment-tracking/assessment-tracking.frontend.test.tsx (17 tests) 1220ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/production-workflow-quality.frontend.test.tsx (11 tests) 974ms
+ ✓ |frontend| tests/08_local-frontend-backend-shell/app-shell.frontend.test.tsx (25 tests) 1026ms
+ ✓ |node| tests/22_repair-workflow-progression-and-source-curation/workflow-reconciliation.frontend.test.tsx (20 tests) 1035ms
+ ✓ |node| tests/24_repair-quality-assessment-tracking/decision-eligibility.frontend.test.tsx (8 tests) 873ms
+ ✓ |node| tests/25_surface-actionable-quality-review/assessment-successor.frontend.test.tsx (1 test) 499ms
+   ✓ resumes a new backend assessment after applying a previous assessment on the same output  498ms
+ ✓ |node| tests/25_surface-actionable-quality-review/output-quality-navigation.frontend.test.tsx (6 tests) 583ms
+ ✓ |node| tests/22_repair-workflow-progression-and-source-curation/review-flag.frontend.test.tsx (5 tests) 479ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/production-workflow-package.frontend.test.tsx (4 tests) 450ms
+ ✓ |node| tests/21_redesign-guided-frontend-workflow/workflow-navigator.test.tsx (2 tests) 383ms
+ ✓ |node| tests/12_surface-artifact-review-shell/artifact-review.frontend.test.tsx (4 tests) 378ms
+ ✓ |node| tests/25_surface-actionable-quality-review/frame-review.frontend.test.tsx (2 tests) 291ms
+ ✓ |node| tests/20_improve-render-outputs-workflow/outputs-presentation.frontend.test.tsx (4 tests) 265ms
+ ✓ |node| tests/13_production-narration-timeline/narration-operator-workflow.test.tsx (2 tests) 255ms
+ ✓ |node| tests/19_fix-render-package-handoff-selection/frontend-package-handoff-selector.test.tsx (7 tests) 439ms
+ ✓ |node| tests/25_surface-actionable-quality-review/quality-health.frontend.test.tsx (2 tests) 227ms
+ ✓ |node| tests/18_surface-production-workflow-and-quality/production-workflow-smoke.frontend.test.tsx (1 test) 239ms
+ ✓ |node| tests/22_repair-workflow-progression-and-source-curation/source-curation.frontend.test.tsx (1 test) 216ms
+ ✓ |node| tests/27_scene-image-intake/image-attachment-ui.test.tsx (9 tests) 295ms
+ ✓ |node| tests/20_improve-render-outputs-workflow/workflow-presentation.frontend.test.tsx (2 tests) 201ms
+ ✓ |node| tests/21_redesign-guided-frontend-workflow/feedback-layering.test.tsx (1 test) 176ms
+ ✓ |node| tests/19_fix-render-package-handoff-selection/frontend-package-mutation-recovery.test.tsx (3 tests) 277ms
+ ✓ |node| tests/21_redesign-guided-frontend-workflow/project-browser.test.tsx (2 tests) 154ms
+ ✓ |node| tests/19_fix-render-package-handoff-selection/frontend-package-selection-navigation.test.tsx (4 tests) 222ms
+ ✓ |node| tests/27_scene-image-intake/image-reconciliation-ui.test.tsx (5 tests) 219ms
+ ✓ |node| tests/21_redesign-guided-frontend-workflow/presentation-components.test.tsx (4 tests) 125ms
+ ✓ |node| tests/27_scene-image-intake/image-intent-ui.test.tsx (7 tests) 201ms
+ ✓ |node| tests/27_scene-image-intake/image-workflow-refresh.test.tsx (1 test) 180ms
+ ✓ |node| tests/23_repair-render-package-input-preparation/preparation-presentation.frontend.test.tsx (2 tests) 203ms
+ ✓ |node| tests/27_scene-image-intake/image-scope-ui.test.tsx (1 test) 162ms
+ ✓ |node| tests/27_scene-image-intake/image-render-navigation.test.tsx (1 test) 163ms
+ ✓ |node| tests/21_redesign-guided-frontend-workflow/presentation-accessibility.test.tsx (4 tests) 94ms
+ ✓ |node| tests/21_redesign-guided-frontend-workflow/selected-stage-composition.test.tsx (1 test) 93ms
+ ✓ |node| tests/21_redesign-guided-frontend-workflow/workspace-shell.test.tsx (2 tests) 68ms
+
+ Test Files  320 passed | 5 skipped (325)
+      Tests  1452 passed | 6 skipped (1458)
+   Start at  09:26:46
+   Duration  100.13s (transform 2.33s, setup 0ms, collect 25.95s, tests 122.65s, environment 13.84s, prepare 11.64s)
+

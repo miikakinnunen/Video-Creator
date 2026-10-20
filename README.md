@@ -10,6 +10,7 @@ The project is intentionally file-based and inspectable. Domain services own dur
 - Track project manifests, artifact hashes, approval records, stale stages, conflicts, and recovery paths.
 - Capture source state and preserve source-related issues for guided recovery.
 - Track media assets, attribution, rights review state, and non-blocking rights warnings.
+- Attach static PNG/JPEG/WebP scene images, preview Fit/Fill framing, and preserve their original bytes through approved packages and rendering.
 - Store bounded AI handoff request/status/result artifacts for Codex or Claude-style work.
 - Import and validate a complete research/script/storyboard artifact bundle:
   - `research_brief`
@@ -324,7 +325,7 @@ Regeneration, retiming, re-export, and changed approvals invalidate their depend
 
 ## Visual Materialization Workflow
 
-Every approved storyboard scene has one stable visual requirement identity. Author `generated-graphic` for a structured local composition, `source-capture` for source-derived frozen media, `approved-asset` for a known registry asset, `footage-placeholder` when replacement media is still required, or `typography-only` for an explicit text composition. Keep `visualDescription` as creative direction; neither readiness nor rendering infers fulfillment from its words.
+Every approved storyboard scene has one stable visual requirement identity. Author `generated-graphic` for a structured local composition, `supplied-image` for image intent before selecting a file, `source-capture` for source-derived frozen media, `approved-asset` for a known registry asset, `footage-placeholder` when replacement media is still required, or `typography-only` for an explicit text composition. Keep `visualDescription` as creative direction; neither readiness nor rendering infers fulfillment from its words.
 
 Fulfill each requirement through the public visual-materialization operations:
 
@@ -337,12 +338,24 @@ The active ledger is `artifacts/visual-materialization/active.json`; inspectable
 
 Readiness is bound to the exact storyboard version/hash and current approval, complete scene/requirement coverage, registry usage and content hashes, current frozen file bytes, and composition declaration hashes. Recover as follows:
 
-- Changed storyboard, requirement, or approval: review and approve the current storyboard, then rematerialize its requirements.
+- Changed storyboard, requirement, or approval: complete the reported editorial reapprovals, then use **Review visual assignments** to carry forward only reviewed, unchanged, verified requirements. Changed/new requirements remain unresolved. If historical evidence is missing, explicitly reset current coverage to unresolved; history is preserved.
 - Missing or changed frozen bytes: restore the registered content or resolve the requirement with newly inspected media; do not edit stored hashes by hand.
 - Incomplete, malformed, unresolved, or failed ledger entry: use the reported scene/requirement recovery action and rerun validation.
 - Rights or attribution uncertainty: keep the warning visible for operator review. A `rights-warning` is non-blocking when the required bytes/declaration are otherwise current, and it never claims that use is legal, illegal, licensed, or fair use.
 
 Renderer preflight and the implemented render-package lifecycle consume this ledger and the canonical production timeline: the timeline remains the only clock, while materialization supplies portable asset/content-hash or composition/declaration-hash identity. Packages must bind those exact identities rather than reconstructing intent from prose, remote URLs, evidence prefixes, or machine-local paths. Default production startup constructs the local renderer; missing package or tool prerequisites remain typed, actionable workflow state.
+
+### Attach scene images
+
+On **Storyboard**, select the scene under **Scene images**. For a graphic scene, choose **Change visual to image**, edit/review the brief, then explicitly **Save image intent**. This changes the shared editorial bundle version: review and reapprove Research Brief, Script and Storyboard as reported, even where Research/Script content did not change. Regenerate narration/timing when their current-input checks require it. On an already-materialized project, review visual assignments after reapproval before attaching the changed scene's image.
+
+Once approval is current, choose a static PNG, JPEG or WebP, inspect its local preview, enter rights/attribution, select **Fit** (contain the whole image) or **Fill** (center crop), then explicitly attach. **Replace** changes fulfillment within the approved brief; edit the brief separately when intent changes. Saved assignment and unsaved framing previews are labeled separately. Refresh/reopen reconstructs saved state from verified bytes. Upload alone does not establish rights approval.
+
+Cancel before saving leaves intent unchanged; cancel after saving leaves the visible edited storyboard requiring review. Cancelling file selection or a failed upload preserves the previous assignment. A successful editorial save is retained if later attachment fails. Framing is per scene, so the same image can be reused with different Fit/Fill choices. Replacement or framing changes stale downstream packages; create a fresh Render request, author externally, import, review/approve, then render. Existing packages and outputs remain available.
+
+Defaults are **20 MiB encoded**, **40 million decoded pixels**, **16384 pixels per dimension**, and **one frame**. Full decoding verifies original bytes and EXIF orientation. Animated PNG/WebP, GIF, SVG and video are rejected. Images need no provider credentials or additional service. Install with Node >=22 and `npm ci` including optional native dependencies; decoder failures direct you to `npm rebuild sharp` and a restart. See [image setup, configuration, recovery and retention](docs/render-package.md#scene-image-intake-and-package-consumption).
+
+The Sources action **Record screenshot metadata** records evidence metadata only; it uploads no screenshot bytes and assigns no final-video image. Actual source screenshot upload has its own future delivery. Video intake is also future scope: muted footage may accompany narration, while audible footage must own a separate canonical interval with narration resuming afterward. Timeline/caption offsets, audio sequencing, codecs and clip boundaries belong to that delivery; this image workflow exposes no clip audio controls.
 
 ## Render Package And Final Rendering
 

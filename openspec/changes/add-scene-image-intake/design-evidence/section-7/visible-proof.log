@@ -1,0 +1,23 @@
+
+> video-creator@0.1.0 test
+> vitest run tests/27_scene-image-intake/image-real-render.test.ts tests/27_scene-image-intake/render-package-execution-browser.test.ts --maxWorkers=2
+
+
+ RUN  v3.2.6 /home/miika/GitHub/video_creator
+
+stdout | tests/27_scene-image-intake/render-package-execution-browser.test.ts > renders nested child CSS/media, sibling image/audio and file-relative modules from a source-bound execution copy
+Execution adapter browser evidence: /tmp/scene-image-execution-browser-evidence-99mfLk
+
+stdout | tests/27_scene-image-intake/image-real-render.test.ts > shows exact assigned images and framing at canonical times in browser snapshots and the production video
+Scene image render evidence: /tmp/scene-image-render-proof-maSlPX
+
+ ✓ |node| tests/27_scene-image-intake/render-package-execution-browser.test.ts (1 test) 3183ms
+   ✓ renders nested child CSS/media, sibling image/audio and file-relative modules from a source-bound execution copy  3182ms
+ ✓ |node| tests/27_scene-image-intake/image-real-render.test.ts (1 test) 63081ms
+   ✓ shows exact assigned images and framing at canonical times in browser snapshots and the production video  63081ms
+
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+   Start at  09:33:16
+   Duration  63.83s (transform 640ms, setup 0ms, collect 1.22s, tests 66.26s, environment 0ms, prepare 80ms)
+
