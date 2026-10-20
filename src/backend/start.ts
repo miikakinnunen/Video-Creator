@@ -297,7 +297,7 @@ export function createLocalShellServerDependencies(
           speed: 1,
           language: "en-us",
           temporaryRoot: tmpdir(),
-          timeoutMs: 120_000,
+          timeoutMs: 600_000,
           createRequestId: createId,
           executor: processExecutor,
           mediaPromotion: createKokoroMediaPromotionBoundary({

@@ -12,7 +12,7 @@ The app handles approvals, narration, rendering and quality review. You invoke a
 
 3. **Generate and import the content.** In your agent session, use the installed `video-script` skill with the project folder. Give it your audience, desired length, tone and angle. It produces one JSON bundle containing the research brief, script, storyboard and source-claims map. Paste that bundle into **Import artifact JSON** in an editorial tab, then select **Import artifacts**.
 
-4. **Review the editorial stages and scene images.** Review and approve **Research Brief**, **Script** and **Storyboard**, resolving blocking review flags. In Storyboard, you can attach static PNG, JPEG or WebP images and choose **Fit** or **Fill**. If a scene needs different visual intent, use **Change visual to image**, save and complete the requested editorial reapprovals before attaching. Use **Review visual assignments** when prompted to reconcile previous assignments.
+4. **Review the editorial stages and scene images.** Review and approve **Research Brief**, **Script** and **Storyboard**. Follow the instructions below for [review flags](#resolving-review-flags) and [uploading your own screenshots](#uploading-your-own-screenshots).
 
 5. **Generate narration and subtitles.** In **Narration & Subtitles**, use the production `kokoro-local` provider and run these controls in order:
 
@@ -33,6 +33,27 @@ The app handles approvals, narration, rendering and quality review. You invoke a
 A successful render is a technical output; acceptance records your decision that it is ready to publish. Uploading to YouTube or another platform happens separately.
 
 If you change approved content, images or framing, follow the app’s stale-input guidance. Regenerate affected steps and create a fresh package request when needed. Previous versions and successful outputs remain available.
+
+### Resolving review flags
+
+Correct the affected content, then enter **Resolution notes** and click **Resolve review flag**. For unsupported claims, check the evidence; add/capture better sources and reapprove them if needed. Remove or qualify unsupported statements. For tone, hype or fake certainty, revise the wording. If the flag is mistaken, record why the existing content is justified.
+
+**Resolution notes record your decision; they do not change the content.** Writing “fixed” or “do not use this” clears that flag’s blocker when you click Resolve, but does not remove the claim or instruct later stages to skip it. Narration uses the approved script text. Later agents are not guaranteed to apply these notes.
+
+Editing a Research Brief summary does not update the already-generated script or storyboard. For a correction spanning multiple artifacts, ask the agent to update all affected text and claim references and return a consistent bundle. Reimport, review and reapprove it. Inline edits are available, but script/storyboard mismatches can be rejected. Correcting text alone does not automatically resolve its flag.
+
+### Uploading your own screenshots
+
+Upload final-video screenshots in **Storyboard → Scene images**, before requesting the render package. The screenshot control on **Sources** currently records metadata only.
+
+1. Select the scene. If its intent is already **supplied image**, skip to choosing a file once approvals are current. Otherwise, click **Change visual to image**.
+2. Edit **Image brief** to describe your screenshot, then click **Review image intent**. This enables **Save image intent**; editing the brief again requires another review click.
+3. Click **Save image intent**. This saves the scene’s intended visual, not an uploaded file.
+4. Follow **Review Research Brief**, **Review Script** and **Review Storyboard**, explicitly approving their current versions. Saving image intent can stale all three approvals even when other text is unchanged. Opening a review does not approve it.
+5. Return to **Scene images** and refresh its state. Use **Review visual assignments** if prompted, then **Choose a static image** (PNG, JPEG or WebP).
+6. Preview **Fit** or **Fill**, enter rights/attribution details and click **Attach image**. Selecting a local file alone does not save it.
+
+“Current approved storyboard inputs are unavailable” means the app cannot use current approval evidence; review approvals and refresh. Image attachment stays blocked until that evidence is current. Later image or framing changes require a fresh package request and the authoring/import/approval/render cycle.
 
 ## Setup and launch
 

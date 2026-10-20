@@ -2,3 +2,5 @@
 > video-creator@0.1.0 dev:backend
 > tsx watch src/backend/start.ts
 
+5:00:22 PM [tsx] change in ./src/backend/start.ts Restarting...
+c
