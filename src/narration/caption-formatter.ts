@@ -19,6 +19,12 @@ export interface CaptionFormatterOptions {
   readonly maximumCueDurationSeconds: number;
   /** Minimum silent separation preserved between adjacent cues. */
   readonly safeGapSeconds: number;
+  /**
+   * Allowed display-edge displacement into adjacent speech, in seconds.
+   * Defaults to 0.3. Actual neighboring silence remains available beyond this
+   * tolerance; displays must intersect their own speech and stay in the audio.
+   */
+  readonly synchronizationToleranceSeconds?: number;
 }
 
 /** Structured reason caption timing cannot satisfy configured limits. */
@@ -49,11 +55,13 @@ export type CaptionFormattingResult =
  * @returns Formatted cues or structured unsatisfied-constraint issues.
  */
 export function formatCaptionCues(segments: readonly SpeechTimingSegment[], options: CaptionFormatterOptions): CaptionFormattingResult {
-  if (Object.values(options).some((value) => !Number.isFinite(value)) ||
+  const tolerance = options.synchronizationToleranceSeconds ?? 0.3;
+  if (Object.entries(options).some(([key, value]) => key !== "synchronizationToleranceSeconds" && !Number.isFinite(value)) ||
+      !Number.isFinite(tolerance) || tolerance < 0 ||
       options.maxCharactersPerLine < 1 || options.maxLines < 1 || options.maxCharactersPerSecond <= 0 ||
       options.minimumCueDurationSeconds <= 0 || options.maximumCueDurationSeconds < options.minimumCueDurationSeconds || options.safeGapSeconds < 0) {
     return { status: "failed", issues: segments.map((segment) => ({ code: "timing-limits-unsatisfied", segmentId: segment.segmentId,
-      message: "Caption options require finite positive line, speed and duration limits and a nonnegative safe gap." })) };
+      message: "Caption options require finite positive line, speed and duration limits and nonnegative safe-gap and synchronization tolerance values." })) };
   }
   const cues: FormattedCaptionCue[] = [];
   const issues: CaptionFormattingIssue[] = [];
@@ -65,83 +73,132 @@ export function formatCaptionCues(segments: readonly SpeechTimingSegment[], opti
     const words = segment.phrases.flatMap((phrase) => phrase.words!.map((word) => ({ ...word, phraseId: phrase.phraseId })));
     const gap = Math.ceil(options.safeGapSeconds * 1000);
     const audioEnd = Math.floor(segment.durationSeconds * 1000);
-    const candidates: AllocationCandidate[][] = words.map(() => []);
-    // Backward feasibility retains alternate word boundaries when a preferred
-    // punctuation split would consume the only slack needed by the next cue.
-    const latest = Array<number>(words.length + 1).fill(Number.NEGATIVE_INFINITY);
-    latest[words.length] = audioEnd + gap;
-    for (let offset = words.length - 1; offset >= 0; offset -= 1) {
-      for (let end = offset; end < words.length && words[end].phraseId === words[offset].phraseId; end += 1) {
-        const selected = words.slice(offset, end + 1);
-        const lines = layoutLines(selected.map((word) => word.text), options.maxCharactersPerLine);
-        const text = selected.map((word) => word.text).join(" ");
-        const required = Math.ceil(Math.max(options.minimumCueDurationSeconds, text.length / options.maxCharactersPerSecond) * 1000);
-        if (selected.some((word) => word.text.length > options.maxCharactersPerLine) || lines.length > options.maxLines || required > options.maximumCueDurationSeconds * 1000) break;
-        const speechEnd = Math.ceil(Math.max(...selected.map((word) => word.endSeconds)) * 1000);
-        if (speechEnd - Math.floor(words[offset].startSeconds * 1000) > options.maximumCueDurationSeconds * 1000) break;
-        const endLimit = Math.min(audioEnd, latest[end + 1] - gap);
-        const latestStart = Math.min(Math.floor(words[offset].startSeconds * 1000), endLimit - required);
-        if (speechEnd > endLimit || latestStart < 0 || !Number.isFinite(latestStart)) continue;
-        const candidate = { end, text, lines, required, speechEnd, endLimit, latestStart };
-        candidates[offset].push(candidate);
-        latest[offset] = Math.max(latest[offset], latestStart);
+    const maximumDuration = Math.floor(options.maximumCueDurationSeconds * 1000);
+    const toleranceMs = tolerance * 1000;
+    const completion = Array<number>(words.length + 1).fill(Number.POSITIVE_INFINITY);
+    const paths = Array<Allocation | undefined>(words.length + 1).fill(undefined);
+    completion[0] = -gap;
+    let reached = 0;
+    // Earlier completion dominates every later completion at a word boundary:
+    // its successor can wait. Keep the actual predecessor schedule, so selection
+    // cannot discard the only feasible continuation. Prune only by line capacity.
+    for (let offset = 0; offset < words.length; offset += 1) {
+      if (!Number.isFinite(completion[offset])) continue;
+      let text = "";
+      const lines: string[] = [];
+      let speechEnd = Number.NEGATIVE_INFINITY;
+      const speechStart = words[offset].startSeconds * 1000;
+      for (let last = offset; last < words.length && words[last].phraseId === words[offset].phraseId; last += 1) {
+        const word = words[last];
+        if (word.text.length > options.maxCharactersPerLine) break;
+        text = text === "" ? word.text : `${text} ${word.text}`;
+        const line = lines[lines.length - 1];
+        if (line === undefined || `${line} ${word.text}`.length > options.maxCharactersPerLine) lines.push(word.text);
+        else lines[lines.length - 1] = `${line} ${word.text}`;
+        if (lines.length > options.maxLines) break;
+        // Start at the lower integer bound, then check the analyzer's actual
+        // division. Ceil of an intermediate float can falsely add a whole ms.
+        const required = Math.max(Math.ceil(options.minimumCueDurationSeconds * 1000),
+          Math.floor(text.length / options.maxCharactersPerSecond * 1000));
+        if (required > maximumDuration) break;
+        speechEnd = Math.max(speechEnd, word.endSeconds * 1000);
+        const candidate: AllocationCandidate = {
+          text, lines: [...lines], required, phraseId: words[offset].phraseId,
+          speechStart, speechEnd,
+          startLower: Math.max(0, Math.ceil(Math.min(speechStart - toleranceMs,
+            offset === 0 ? 0 : words[offset - 1].endSeconds * 1000))),
+          startUpper: Math.min(audioEnd, Math.floor(speechStart + toleranceMs), Math.ceil(speechEnd) - 1),
+          endLower: Math.max(0, Math.ceil(speechEnd - toleranceMs), Math.floor(speechStart) + 1),
+          endUpper: Math.min(audioEnd, Math.floor(Math.max(speechEnd + toleranceMs,
+            last + 1 === words.length ? segment.durationSeconds * 1000 : words[last + 1].startSeconds * 1000)))
+        };
+        const interval = earliestInterval(candidate, completion[offset], gap, maximumDuration, options.maxCharactersPerSecond);
+        if (interval === undefined) continue;
+        const previous = paths[offset];
+        const punctuation = (previous?.punctuation ?? 0) + Number(/[.!?,;:]$/.test(text));
+        const count = (previous?.count ?? 0) + 1;
+        const existing = paths[last + 1];
+        if (interval.end < completion[last + 1] || (interval.end === completion[last + 1] &&
+            (punctuation > (existing?.punctuation ?? 0) ||
+             (punctuation === existing?.punctuation && count < existing.count)))) {
+          completion[last + 1] = interval.end;
+          paths[last + 1] = { ...interval, candidate, previous, punctuation, count };
+          reached = Math.max(reached, last + 1);
+        }
       }
     }
-    let offset = 0;
+    if (words.length > 0 && paths[words.length] === undefined) {
+      const remainingText = words.slice(reached).map((word) => word.text).join(" ");
+      issues.push({ code: words[reached].text.length > options.maxCharactersPerLine ? "word-too-long" : "timing-limits-unsatisfied",
+        segmentId: segment.segmentId, cueId: `cue-${segment.segmentId}-${cues.length + (paths[reached]?.count ?? 0) + 1}`,
+        measuredDurationSeconds: Math.max(0, audioEnd - Math.max(0, completion[reached] + gap)) / 1000,
+        requiredDurationSeconds: Math.max(options.minimumCueDurationSeconds, remainingText.length / options.maxCharactersPerSecond),
+        remediation: "Regenerate speech timing or revise narration upstream to fit the unchanged audio and readability limits.",
+        message: "Caption text cannot fit reading-speed, line, duration and safe-gap limits within measured audio. Regenerate timing or revise narration upstream." });
+      continue;
+    }
+    const schedule: Allocation[] = [];
+    for (let node = paths[words.length]; node !== undefined; node = node.previous) schedule.push(node);
+    schedule.reverse();
     let previousEnd = -gap;
-    while (offset < words.length) {
-      const ordered = candidates[offset].sort((a, b) => Number(/[.!?,;:]$/.test(b.text)) - Number(/[.!?,;:]$/.test(a.text)) || b.end - a.end);
-      let allocated = false;
-      for (const candidate of ordered) {
-        let start = Math.max(previousEnd + gap, Math.min(Math.floor(words[offset].startSeconds * 1000), candidate.speechEnd - candidate.required));
-        let end = Math.max(candidate.speechEnd, start + candidate.required);
-        // The analyzer divides JS string length by floating-point seconds.
-        // Protect even exact millisecond thresholds from subtraction rounding.
-        if (candidate.text.length / (end / 1000 - start / 1000) > options.maxCharactersPerSecond) {
-          if (end + 1 <= candidate.endLimit) end += 1;
-          else if (start - 1 >= previousEnd + gap) start -= 1;
-          else continue;
-        }
-        if (start > candidate.latestStart || end > candidate.endLimit || end - start > options.maximumCueDurationSeconds * 1000) continue;
-        cues.push({ cueId: `cue-${segment.segmentId}-${cues.length + 1}`, segmentId: segment.segmentId,
-          phraseIds: [words[offset].phraseId], index: cues.length + 1, startSeconds: start / 1000,
-          endSeconds: end / 1000, lines: candidate.lines, text: candidate.text });
-        previousEnd = end;
-        offset = candidate.end + 1;
-        allocated = true;
-        break;
-      }
-      if (!allocated) {
-        const remainingText = words.slice(offset).map((word) => word.text).join(" ");
-        issues.push({ code: words[offset].text.length > options.maxCharactersPerLine ? "word-too-long" : "timing-limits-unsatisfied",
-          segmentId: segment.segmentId, cueId: `cue-${segment.segmentId}-${cues.length + 1}`,
-          measuredDurationSeconds: Math.max(0, audioEnd - Math.max(0, previousEnd + gap)) / 1000,
-          requiredDurationSeconds: Math.max(options.minimumCueDurationSeconds, remainingText.length / options.maxCharactersPerSecond),
-          remediation: "Regenerate speech timing or revise narration upstream to fit the unchanged audio and readability limits.",
-          message: "Caption text cannot fit reading-speed, line, duration and safe-gap limits within measured audio. Regenerate timing or revise narration upstream." });
-        break;
-      }
+    for (const [index, node] of schedule.entries()) {
+      // Preferences are applied only after a complete witness exists. Reserve
+      // the next witness's start, so moving closer to speech cannot lose suffixes.
+      const candidate = { ...node.candidate, endUpper: Math.min(node.candidate.endUpper,
+        schedule[index + 1] === undefined ? audioEnd : schedule[index + 1].start - gap) };
+      const preferredStart = Math.max(candidate.startLower, Math.min(Math.floor(candidate.speechStart),
+        candidate.startUpper, candidate.endUpper - candidate.required));
+      const preferred = earliestInterval({ ...candidate, startLower: preferredStart }, previousEnd,
+        gap, maximumDuration, options.maxCharactersPerSecond);
+      const start = preferred?.start ?? node.start;
+      const end = preferred === undefined ? node.end : Math.max(preferred.end,
+        Math.min(Math.ceil(candidate.speechEnd), candidate.endUpper, start + maximumDuration));
+      cues.push({ cueId: `cue-${segment.segmentId}-${cues.length + 1}`, segmentId: segment.segmentId,
+        phraseIds: [candidate.phraseId], index: cues.length + 1,
+        startSeconds: start / 1000, endSeconds: end / 1000, lines: candidate.lines, text: candidate.text });
+      previousEnd = end;
     }
   }
   return issues.length > 0 ? { status: "failed", issues } : { status: "formatted", cues };
 }
 
 interface AllocationCandidate {
-  readonly end: number;
   readonly text: string;
   readonly lines: readonly string[];
+  readonly phraseId: string;
   readonly required: number;
+  readonly speechStart: number;
   readonly speechEnd: number;
-  readonly endLimit: number;
-  readonly latestStart: number;
+  readonly startLower: number;
+  readonly startUpper: number;
+  readonly endLower: number;
+  readonly endUpper: number;
 }
 
-function layoutLines(words: readonly string[], maxCharactersPerLine: number): readonly string[] {
-  const lines: string[] = [];
-  for (const word of words) {
-    const current = lines[lines.length - 1];
-    if (current === undefined || `${current} ${word}`.length > maxCharactersPerLine) lines.push(word);
-    else lines[lines.length - 1] = `${current} ${word}`;
+interface Allocation {
+  readonly start: number;
+  readonly end: number;
+  readonly candidate: AllocationCandidate;
+  readonly previous: Allocation | undefined;
+  readonly punctuation: number;
+  readonly count: number;
+}
+
+function earliestInterval(
+  candidate: AllocationCandidate, previousEnd: number, gap: number,
+  maximumDuration: number, speed: number
+): { readonly start: number; readonly end: number } | undefined {
+  const firstStart = Math.max(previousEnd + gap, candidate.startLower, candidate.endLower - maximumDuration);
+  const lastStart = Math.min(candidate.startUpper, candidate.endUpper - candidate.required);
+  for (let start = firstStart; start <= lastStart; start += 1) {
+    let end = Math.max(candidate.endLower, start + candidate.required);
+    const limit = Math.min(candidate.endUpper, start + maximumDuration);
+    while (end <= limit && candidate.text.length / (end / 1000 - start / 1000) > speed) end += 1;
+    if (end <= limit) return { start, end };
+    // With a fixed upper end, a later start can only reduce readable time.
+    if (end > candidate.endUpper) return undefined;
+    // At an exact maximum-duration threshold, subtraction can round differently
+    // at the next start. Search the actual window, never a heuristic budget.
   }
-  return lines;
+  return undefined;
 }

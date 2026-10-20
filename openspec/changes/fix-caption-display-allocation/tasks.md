@@ -20,10 +20,10 @@ Why not an even split:
 
 ## 1. Bounded deterministic caption allocation
 
-- [ ] 1.1 Add public `formatCaptionCues` regressions under `tests/26_align-caption-quality-contracts/` for the durable touching-phrase example, delayed display starts, early display ends, and a compact synthetic forward-choice/suffix failure derived without requiring mounted media; prove these fail before the correction.
-- [ ] 1.2 Implement documented default 300 ms synchronization windows with adjacent-silence borrowing, positive speech intersection, optional source-compatible settings and validation; preserve aligned text/timing, phrase identity, audio bounds and unchanged production limits. Cover both window edges, genuine silence, missing timing, long words and impossible inputs.
-- [ ] 1.3 Replace disconnected feasibility/preferred-forward selection with constructive deterministic allocation over candidate word groups, retaining a complete feasible continuation; add independent tiny-input exhaustive comparison, punctuation/split alternatives, rounding thresholds and a long-input regression without arbitrary feasibility cutoffs.
-- [ ] 1.4 Run focused formatter/export tests plus the TypeScript build; record the actual synchronization policy, allocation invariant, complexity and any remaining global-boundary assumptions for service integration.
+- [x] 1.1 Add public `formatCaptionCues` regressions under `tests/26_align-caption-quality-contracts/` for the durable touching-phrase example, delayed display starts, early display ends, and a compact synthetic forward-choice/suffix failure derived without requiring mounted media; prove these fail before the correction.
+- [x] 1.2 Implement documented default 300 ms synchronization windows with adjacent-silence borrowing, positive speech intersection, optional source-compatible settings and validation; preserve aligned text/timing, phrase identity, audio bounds and unchanged production limits. Cover both window edges, genuine silence, missing timing, long words and impossible inputs.
+- [x] 1.3 Replace disconnected feasibility/preferred-forward selection with constructive deterministic allocation over candidate word groups, retaining a complete feasible continuation; add independent tiny-input exhaustive comparison, punctuation/split alternatives, rounding thresholds and a long-input regression without arbitrary feasibility cutoffs.
+- [x] 1.4 Run focused formatter/export tests plus the TypeScript build; record the actual synchronization policy, allocation invariant, complexity and any remaining global-boundary assumptions for service integration.
 
 ## 2. Production timing, exports and readiness
 

@@ -1,10 +1,10 @@
 # Integration Closure Ledger
 > Maintained by apply runs. Project ledger: [planning/integration-ledger.md](../../../planning/integration-ledger.md#pil-31-production-captions-must-share-publication-readability-and-one-global-quality-clock).
-> New records below are Open planning obligations; no implementation check has executed for this correction.
+> Current proof and approvals: [Phase 1 evidence](evidence/phase-1.md). Runtime closure remains unverified.
 
 #### ICL-1: Bounded allocation must reach current exports and canonical timeline
 
-Status: Open
+Status: In progress
 Project row: PIL-31
 Source: Issue 1; narration delta; design decisions 1–4; tasks 1.1–2.3
 Needed by: `fix-caption-display-allocation`, Phase 1
@@ -13,7 +13,11 @@ Required closure:
 - Verify exact rich/SRT/VTT intervals through the actual caption analyzer and timeline boundaries, plus current registrations, downstream invalidation, historical preservation, durable failure after restart and successful recovery.
 - Preserve PIL-31's earlier clock/publication/history requirements; local correction checks alone do not close its outstanding whole-application audit.
 Verification:
-- Planned, unexecuted: public synthetic allocator/oracle tests, `tests/26_align-caption-quality-contracts/`, narration/timeline suites, production caption-analyzer integration, and `npm run build` in tasks 1.4/2.3.
+- Section 1 verification (1.4): focused formatter/export/caption selection 10 files / 52 passed and TypeScript build passed. Local allocation only; service still adjusts global joins without source windows. ICL-1 stays In progress with exact remaining owners 2.1–2.3. [Current integration assumptions](evidence/phase-1.md#task-1-4).
+- Task 1.3 boundary implementation: constructive predecessor allocation, exact float-threshold handling, independent 256-input exhaustive oracle and deterministic 5000-word regression pass. Broader narration/timeline/caption selection 43 files / 144 passed; build passed. Global joins and constrained diagnostics remain tasks 2.1–2.3. [Exact proof/invariant/limits](evidence/phase-1.md#task-1-3).
+- Task 1.2 boundary implementation: default/optional 300 ms synchronization windows, real adjacent-silence borrowing and positive speech intersection verified; 9 focused files / 47 passed, build passed. Constructive allocation remains task 1.3 and global/runtime closure remains 2.1–2.3. [Exact evidence](evidence/phase-1.md#task-1-2).
+- Task 1.1: four public formatter regressions fail as expected, one independent feasible-witness check passes, and TypeScript build passes. Test-authoring proof only; allocation and runtime closure remain tasks 1.2–2.3. [Exact evidence](evidence/phase-1.md#task-1-1).
+- Remaining, unexecuted: new globally constrained join/recovery/analyzer/timeline scenarios and phase gate in tasks 2.1–2.3. Existing Section 1 checks above do not close these runtime obligations.
 
 #### ICL-2: Durable formatting blockers must reach typed shell recovery
 
