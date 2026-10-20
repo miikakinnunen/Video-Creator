@@ -662,16 +662,14 @@ async function generateSubtitleTiming(
         remediation: issue.remediation ?? "Correct caption options or regenerate speech timing upstream before retrying."
       })));
     }
-    const globalCues = globalizeFormattedCues(formatted.cues, generated.timing.segments, options);
+    const globalCues = globalizeFormattedCues(formatted.cues, generated.timing.segments);
     const gapViolation = globalCues.find((cue, index) => index > 0 &&
       Math.round(cue.startSeconds * 1000) - Math.round(globalCues[index - 1].endSeconds * 1000) < Math.ceil(options.safeGapSeconds * 1000));
     if (gapViolation !== undefined) {
       return recordCaptionFailure(dependencies, workspace.projectPath, state, [{ code: "caption-timing-unsatisfied",
         cueId: gapViolation.cueId, segmentId: gapViolation.segmentId,
-        measuredDurationSeconds: gapViolation.endSeconds - gapViolation.startSeconds,
-        requiredDurationSeconds: Math.max(options.minimumCueDurationSeconds, gapViolation.text.length / options.maxCharactersPerSecond) + options.safeGapSeconds,
         message: "Caption segment boundary cannot preserve the configured safe gap within measured speech and audio bounds.",
-        remediation: "Regenerate timing or revise narration upstream to provide sufficient separation between caption segments." }]);
+        remediation: "Review the segment-join synchronization and safe gap constraints upstream. An unchanged timing retry may repeat this failure." }]);
     }
     const bundle = generateSubtitleExportBundle(globalCues, {
       totalAudioDurationSeconds: generated.timing.segments.reduce((sum, segment) => sum + segment.durationSeconds, 0)
@@ -1227,9 +1225,11 @@ function captionExportIssues(issues: readonly SubtitleExportBundleIssue[], cues:
   return issues.map((issue) => {
     const cue = cues.find((candidate) => candidate.cueId === issue.cueId)!;
     return { code: "caption-timing-unsatisfied", cueId: issue.cueId, segmentId: cue.segmentId,
-      measuredDurationSeconds: Math.max(0, Math.round(cue.endSeconds * 1000) / 1000 - Math.round(cue.startSeconds * 1000) / 1000),
-      requiredDurationSeconds: cue.text.length / productionCaptionReadability.maxCharactersPerSecond,
-      message: issue.message, remediation: "Regenerate caption timing upstream; preserve source narration and audio bounds." };
+      ...(issue.code === "timing-limits-unsatisfied" ? {
+        measuredDurationSeconds: Math.max(0, Math.round(cue.endSeconds * 1000) / 1000 - Math.round(cue.startSeconds * 1000) / 1000),
+        requiredDurationSeconds: cue.text.length / productionCaptionReadability.maxCharactersPerSecond
+      } : {}),
+      message: issue.message, remediation: "Review the exported cue and its source timing; correct the upstream constraint before retrying. Preserve narration and audio bounds. An unchanged retry may repeat this failure." };
   });
 }
 
@@ -1330,20 +1330,18 @@ const defaultCaptionFormatterOptions: CaptionFormatterOptions = {
   safeGapSeconds: 0.04
 };
 
+/** Allocation already reserved joins and checked readability on this clock. */
 function globalizeFormattedCues(
   cues: readonly FormattedCaptionCue[],
-  segments: readonly SpeechTimingSegment[],
-  options: CaptionFormatterOptions
+  segments: readonly SpeechTimingSegment[]
 ): readonly FormattedCaptionCue[] {
   const offsets = new Map<string, number>();
-  const ends = new Map<string, number>();
   let cursor = 0;
   for (const segment of segments) {
     offsets.set(segment.segmentId, cursor);
     cursor += segment.durationSeconds;
-    ends.set(segment.segmentId, cursor);
   }
-  const globalCues = cues.map((cue) => {
+  return cues.map((cue) => {
     const offset = offsets.get(cue.segmentId) ?? 0;
     return {
       ...cue,
@@ -1351,66 +1349,6 @@ function globalizeFormattedCues(
       endSeconds: Number((cue.endSeconds + offset).toFixed(3))
     };
   });
-  for (const [index, cue] of globalCues.entries()) {
-    const previous = globalCues[index - 1];
-    if (previous === undefined || previous.segmentId === cue.segmentId) continue;
-    const minimumStart = (Math.round(previous.endSeconds * 1000) + Math.ceil(options.safeGapSeconds * 1000)) / 1000;
-    if (cue.startSeconds >= minimumStart) continue;
-    const gapMilliseconds = Math.ceil(options.safeGapSeconds * 1000);
-    const needed = gapMilliseconds - (Math.round(cue.startSeconds * 1000) - Math.round(previous.endSeconds * 1000));
-    const required = (value: FormattedCaptionCue) => Math.ceil(Math.max(options.minimumCueDurationSeconds,
-      value.text.length / options.maxCharactersPerSecond) * 1000);
-    let latestStart = Math.round(cue.endSeconds * 1000) - required(cue);
-    if (cue.text.length / (cue.endSeconds - latestStart / 1000) > options.maxCharactersPerSecond) latestStart -= 1;
-    let earliestPreviousEnd = Math.round(previous.startSeconds * 1000) + required(previous);
-    if (previous.text.length / (earliestPreviousEnd / 1000 - previous.startSeconds) > options.maxCharactersPerSecond) earliestPreviousEnd += 1;
-    let startSlack = Math.max(0, latestStart - Math.round(cue.startSeconds * 1000));
-    const endSlack = Math.max(0, Math.round(previous.endSeconds * 1000) - earliestPreviousEnd);
-    const next = globalCues[index + 1];
-    const endLimit = Math.min(Math.floor(ends.get(cue.segmentId)! * 1000),
-      next === undefined ? Number.POSITIVE_INFINITY : Math.round(next.startSeconds * 1000) - gapMilliseconds);
-    const originalEnd = Math.round(cue.endSeconds * 1000);
-    let extendedEnd = originalEnd;
-    const missingSlack = Math.max(0, needed - startSlack - endSlack);
-    if (missingSlack > 0) {
-      extendedEnd = Math.min(endLimit, originalEnd + missingSlack);
-      latestStart = extendedEnd - required(cue);
-      if (cue.text.length / (extendedEnd / 1000 - latestStart / 1000) > options.maxCharactersPerSecond) latestStart -= 1;
-      startSlack = Math.max(0, latestStart - Math.round(cue.startSeconds * 1000));
-      if (startSlack + endSlack < needed && extendedEnd < endLimit) {
-        extendedEnd += 1;
-        latestStart = extendedEnd - required(cue);
-        if (cue.text.length / (extendedEnd / 1000 - latestStart / 1000) > options.maxCharactersPerSecond) latestStart -= 1;
-        startSlack = Math.max(0, latestStart - Math.round(cue.startSeconds * 1000));
-      }
-    }
-    if (startSlack + endSlack >= needed) {
-      // Caption display intervals may use less than the full speech span.
-      // Reserve the gap from readable display slack without altering word
-      // evidence, audio bounds or either segment's canonical duration.
-      const startShift = Math.min(needed, startSlack);
-      globalCues[index] = { ...cue, startSeconds: (Math.round(cue.startSeconds * 1000) + startShift) / 1000, endSeconds: extendedEnd / 1000 };
-      globalCues[index - 1] = { ...previous, endSeconds: (Math.round(previous.endSeconds * 1000) - (needed - startShift)) / 1000 };
-    }
-  }
-  // Addition of the global offset can change floating-point subtraction at
-  // an exact speed threshold. Borrow only a real spare millisecond, retaining
-  // segment bounds and the formatter's safe separation from neighboring cues.
-  for (const [index, cue] of globalCues.entries()) {
-    if (cue.text.length / (cue.endSeconds - cue.startSeconds) <= options.maxCharactersPerSecond) continue;
-    const next = globalCues[index + 1];
-    const end = Number((cue.endSeconds + 0.001).toFixed(3));
-    const start = Number((cue.startSeconds - 0.001).toFixed(3));
-    const previous = globalCues[index - 1];
-    if (end <= ends.get(cue.segmentId)! && end - cue.startSeconds <= options.maximumCueDurationSeconds &&
-        (next === undefined || Math.round(next.startSeconds * 1000) - Math.round(end * 1000) >= Math.ceil(options.safeGapSeconds * 1000))) {
-      globalCues[index] = { ...cue, endSeconds: end };
-    } else if (start >= offsets.get(cue.segmentId)! && cue.endSeconds - start <= options.maximumCueDurationSeconds &&
-        (previous === undefined || Math.round(start * 1000) - Math.round(previous.endSeconds * 1000) >= Math.ceil(options.safeGapSeconds * 1000))) {
-      globalCues[index] = { ...cue, startSeconds: start };
-    }
-  }
-  return globalCues;
 }
 
 function productionTimingIssueToNarrationIssue(issue: ProductionSpeechTimingIssue): NarrationValidationIssue {

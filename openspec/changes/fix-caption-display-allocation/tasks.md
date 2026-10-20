@@ -27,9 +27,9 @@ Why not an even split:
 
 ## 2. Production timing, exports and readiness
 
-- [ ] 2.1 Apply the same allocation policy across segment joins through normal `generateSubtitleTiming` and global cue composition; cover previous/next/shared slack, suffix-sensitive joins, exact global millisecond thresholds, genuine no-slack failures, source bounds and offsets applied once.
-- [ ] 2.2 Verify rich JSON/SRT/VTT equality and actual production caption-analyzer acceptance, current cue-to-scene linkage, timeline generation/readiness and downstream staleness through real service boundaries. Preserve prior export snapshots and WAV identities, durable blocked state after restart, current manifest registrations, and successful recovery that clears failure.
-- [ ] 2.3 Correct constrained-group diagnostics and recovery wording without inventing local duration deficits; exercise missing alignment versus allocation failure. Run focused narration/timeline/export/quality suites and build, auditing current startup/routes and PIL-31 obligations before the phase gate.
+- [x] 2.1 Apply the same allocation policy across segment joins through normal `generateSubtitleTiming` and global cue composition; cover previous/next/shared slack, suffix-sensitive joins, exact global millisecond thresholds, genuine no-slack failures, source bounds and offsets applied once.
+- [x] 2.2 Verify rich JSON/SRT/VTT equality and actual production caption-analyzer acceptance, current cue-to-scene linkage, timeline generation/readiness and downstream staleness through real service boundaries. Preserve prior export snapshots and WAV identities, durable blocked state after restart, current manifest registrations, and successful recovery that clears failure.
+- [x] 2.3 Correct constrained-group diagnostics and recovery wording without inventing local duration deficits; exercise missing alignment versus allocation failure. Run focused narration/timeline/export/quality suites and build, auditing current startup/routes and PIL-31 obligations before the phase gate.
 
 ## 3. Operator failure and recovery presentation
 

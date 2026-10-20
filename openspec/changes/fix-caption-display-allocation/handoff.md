@@ -1,62 +1,121 @@
-<!-- MID-PHASE-HANDOFF:1 -->
-# Phase 1 Section Handoff — INCOMPLETE
-> User-selected section-boundary handoff. Resume Phase 1; this is not phase completion.
+<!-- PHASE-HANDOFF:1 -->
+# Phase 1 Handoff — Sections 1–2 complete
 
 **Change/schema/branch:** `fix-caption-display-allocation` / `spec-driven` / `fix-caption-display-allocation`
-**Trigger:** Section 1 completed; user reported 185k context usage and chose a fresh-session handoff.
-**Boundary assessment:** Common-clock service integration needs careful reasoning; durable approvals, code, oracle fixtures and evidence make a fresh session recoverable. [Assessment and user choice](evidence/phase-1.md#section-1-handoff).
-**Progress:** 4/13 overall · Phase 1: 4/7
-**Completed section:** 1. Bounded deterministic caption allocation (tasks 1.1–1.4)
-**Next section:** 2. Production timing, exports and readiness
-**Last completed task:** 1.4 focused formatter/export verification and integration notes
-**Next task:** 2.1 apply the same allocation policy across segment joins through normal `generateSubtitleTiming` and global cue composition; prove previous/next/shared slack, suffix-sensitive joins, exact global thresholds, no-slack failure, source bounds and offsets once.
-**Test directory:** `tests/26_align-caption-quality-contracts/` (reuse existing directory as tasks require)
-**Build check:** `npm run build` — approved initially; last passed in [task 1.4](evidence/phase-1.md#task-1-4).
+**Progress:** 7/13 overall · Phase 1: 7/7.
+**Gate:** 324 passing files / 1,488 passed / six opt-in skipped; post-suite build, strict OpenSpec validation and diff clean. [Exact current gate](evidence/phase-1.md#phase-gate).
+**Build check:** `npm run build`.
+**Test directory:** `tests/26_align-caption-quality-contracts/` (retain existing approved directory).
+**User workflow requirement:** Ask whether to continue after every completed task, then wait. The user manages a five-hour quota whose balance is not exposed. No unattended Phase 2 implementation is authorized by this handoff.
 
-**User workflow requirement:** Ask whether to continue **after every completed task**, then wait. The user is managing a limited five-hour quota; the agent cannot see its balance. A resume authorizes task 2.1 only, not unattended completion of Section 2.
+**Decisions carried forward:**
+- `formatCaptionCues(segments, options)` still returns segment-relative cues or
+  structured issues. `synchronizationToleranceSeconds?: number` defaults to 0.3,
+  is finite/nonnegative, and adds no machine/UI setting.
+- Bounded synchronization borrows actual adjacent silence, positively intersects
+  own speech and stays inside the cue's measured segment and phrase. Text, word
+  evidence and WAVs remain unchanged. Limits stay 42 characters × two lines,
+  20 cps, 0.4–7 s and 40 ms gaps.
+- One global integer-ms predecessor DP retains a complete feasible continuation;
+  display preference reserves the next witness. Fractional cumulative offsets
+  can produce fractional-ms *relative* values: do not round them before adding
+  the original offset exactly once. Service globalization translates/serializes;
+  it no longer repairs joins using a separate timing policy.
+- Failure identifies a named constrained candidate, not the whole remaining
+  suffix or a supposedly unique impossible grouping. Optional seconds represent
+  a proven candidate-window upper bound or an actual serialized speed failure.
+  Synchronization/layout/missing word timing/audio-bound issues can omit them.
+  Recovery says unchanged retries may fail again and does not promise re-alignment.
+- Existing persisted schema, routes, registry keys and issue discriminants remain.
+  The service maps formatter/export failures to `caption-timing-unsatisfied` and
+  persists optional `captionFormattingIssues`. Current captions/exports withdraw
+  on failure; history/WAVs survive; only a successful successor clears failure.
 
-**Focused verification:**
-- `npm test -- tests/26_align-caption-quality-contracts tests/13_production-narration-timeline/caption-formatter.test.ts tests/13_production-narration-timeline/subtitle-export-bundle.test.ts` → 10 files / 52 passed, no skips.
-- `npm run build` → passed.
-- `git diff --check` → passed.
-- Rerun the focused test selection before implementation on incomplete-phase resume.
+**Patterns established:**
+- Treat current readiness separately from prior successful operations/history.
+- Render diagnostics safely without optional numeric fields. Preserve the named
+  candidate/upper-bound meaning when displaying measurements.
+- Rich/SRT/VTT and the quality reader share final global timestamps. Scene linkage
+  is canonical midpoint linkage; no containing-scene offset is added.
 
-**RED/GREEN evidence:**
-- [Task 1.1](evidence/phase-1.md#task-1-1): four public regressions failed before correction; independent feasible witnesses passed. Test-authoring task only.
-- [Task 1.2](evidence/phase-1.md#task-1-2): bounded windows/optional validation RED → GREEN; preserves word evidence, text, phrase membership and audio.
-- [Task 1.3](evidence/phase-1.md#task-1-3): independent 256-input oracle and compact suffix/window RED → GREEN; 5000-word deterministic regression; broader narration/timeline selection 43 files / 144 passed.
-- [Task 1.4](evidence/phase-1.md#task-1-4): current focused/build proof and remaining global assumptions. Whole-phase and whole-change gates remain unexecuted.
+**Approved contract sketches used by later phases:**
+- [Initial Phase 1 scope/interfaces](evidence/phase-1.md#approved-scope-and-interfaces).
+- [Complete current contracts, discriminants, literals and integration sweep](evidence/phase-1-public-surface-audit.md).
+  Existing recommended actions still are `generate-audio`, `generate-timing`,
+  `export-subtitles`, `generate-timeline`, `ready-for-render`. Phase 2 owns the
+  approved distinct failure-review addition and must get its normal new-phase
+  interface approval before editing. No new action has been implemented here.
 
-**Changed public surfaces and carried decisions:**
-- [caption-formatter.ts](../../../src/narration/caption-formatter.ts): `formatCaptionCues(segments, options)` still returns segment-relative cues or existing structured issues. `CaptionFormatterOptions.synchronizationToleranceSeconds?: number` defaults to 0.3 and must be finite/nonnegative; undefined equals omission.
-- Start/end windows permit bounded displacement across neighboring speech, borrow actual adjacent silence, positively intersect own speech, and remain within measured segment audio. Production limits stay 42 characters × two lines, 20 cps, 0.4–7 seconds, 40 ms gaps. Source words/text/audio remain unchanged.
-- Current DP enumerates contiguous groups within a phrase, retains earliest completion with an actual predecessor schedule, and reconstructs a complete witness. Equal completions favor punctuation then fewer cues. Display preferences preserve the next witness's start.
-- Window arithmetic is in milliseconds before rounding; reading speed uses actual floating-point division on serialized seconds without an epsilon. Exact maximum-duration rounding may search the whole actual start window; no heuristic feasibility cutoff.
-- [Public exports](../../../src/index.ts) retain existing formatter exports; no new route, dependency, schema version or machine configuration.
-- Existing service/persistence/startup surfaces were not changed. No Section 2 tests or implementation have begun.
-- Preserve unrelated existing deletions `.dev-server/backend.pid` and `.dev-server/frontend.pid`. All implementation/evidence changes are uncommitted.
+**Design divergence:** None for Phase 1 decisions 1–4; see the audit for exact
+candidate-bound wording and fractional-offset implementation details.
+
+**Next phase covers:** Phase 2, Sections 3–4, six tasks — operator failure/recovery
+presentation and disposable media verification/completion. Next task is **3.1**:
+extend typed narration action with distinct caption-failure review, backend and
+guided action mappings, labels/button gates, retaining secondary timing retry.
+Do not begin it in the Phase 1 context.
+
+**Focused checks for next phase:**
+- `npm test -- tests/26_align-caption-quality-contracts tests/13_production-narration-timeline/narration-stage-contract.test.ts tests/13_production-narration-timeline/narration-operator-workflow.test.tsx` — current caption/service and stage/mounted baseline.
+- `node --import tsx tests/26_align-caption-quality-contracts/verify-caption-service-chain.ts` — disposable normal startup/typed-route timing/export/analyzer/timeline and blocked/restart/history/recovery proof; synthetic PCM/alignment and package/output context, no real model/render run. Uses the existing test guard and no network listener; cleans its workspace.
 
 **Required context:**
-- [tasks.md](tasks.md): complete plan and checkboxes; resume incomplete Phase 1, Sections 1–2, with 2.1 next.
-- [proposal.md](proposal.md), [design.md](design.md): complete scope/design; especially bounded windows, constructive allocation, common global clock and persistence ownership.
-- Complete [narration capability delta](specs/narration-subtitle-pipeline/spec.md) and [shell capability delta](specs/local-frontend-backend-shell/spec.md): acceptance contracts and later UI ownership.
-- [Approved interfaces](evidence/phase-1.md#approved-scope-and-interfaces): initial user approval, stable build/test decisions and task checkpoints. Reuse on resume unless materially changed.
-- [Task 1.3 invariant/complexity](evidence/phase-1.md#task-1-3) and [task 1.4 integration assumptions](evidence/phase-1.md#task-1-4): complete allocation contract and precise remaining service gaps.
-- [Local integration ledger](integration-ledger.md): all three current obligations and dependency/configuration audits.
-- [Project ledger PIL-31](../../../planning/integration-ledger.md#pil-31-production-captions-must-share-publication-readability-and-one-global-quality-clock): original unfinished clock/publication/history obligations plus this correction. Preserve unique prior evidence.
-- [Formatter](../../../src/narration/caption-formatter.ts), [service](../../../src/narration/narration-subtitle-service.ts): cross-check DP and `generateSubtitleTiming`/`globalizeFormattedCues` before editing.
-- [Display regressions](../../../tests/26_align-caption-quality-contracts/caption-display-allocation.test.ts), [oracle](../../../tests/26_align-caption-quality-contracts/caption-allocation-oracle.test.ts), [service fixture](../../../tests/26_align-caption-quality-contracts/fixtures/narration-caption-fixture.ts): durable cases and public-boundary integration setup.
+- Complete [tasks/phase plan](tasks.md), [proposal](proposal.md), [design](design.md),
+  [narration delta](specs/narration-subtitle-pipeline/spec.md) and
+  [shell delta](specs/local-frontend-backend-shell/spec.md).
+- [Public-surface audit](evidence/phase-1-public-surface-audit.md): full relevant
+  enum/status sets, optional-field semantics, exact files/registration literals,
+  startup/dependency/configuration findings and completion levels.
+- [Approved interfaces](evidence/phase-1.md#approved-scope-and-interfaces),
+  [global allocation invariant/complexity](evidence/phase-1.md#task-1-3),
+  [join/offset contract](evidence/phase-1.md#task-2-1),
+  [diagnostic contract](evidence/phase-1.md#task-2-3).
+- [Local ledger](integration-ledger.md) and
+  [PIL-31](../../../planning/integration-ledger.md#pil-31-production-captions-must-share-publication-readability-and-one-global-quality-clock).
+- [Formatter](../../../src/narration/caption-formatter.ts),
+  [narration service](../../../src/narration/narration-subtitle-service.ts),
+  [shared contracts](../../../src/shared/shell-contracts.ts) and
+  [narration stage](../../../src/narration/narration-stage.ts): exact consumer
+  contracts. Stage still recommends generic timing for a formatting blocker;
+  changing that presentation is the next phase's task.
+- [Diagnostic regressions](../../../tests/26_align-caption-quality-contracts/caption-failure-diagnostics.test.ts),
+  [join regressions](../../../tests/26_align-caption-quality-contracts/caption-segment-joins.test.ts),
+  [service smoke](../../../tests/26_align-caption-quality-contracts/verify-caption-service-chain.ts).
 
-**Supporting evidence:** The task-specific links above substantiate all implementation and passing-check claims. [Handoff decision](evidence/phase-1.md#section-1-handoff) supersedes the earlier continue recommendation after the user's 185k context report.
+**Supporting evidence:**
+- [Task 2.1](evidence/phase-1.md#task-2-1): public join/synchronization RED, complete
+  suffix/shared-slack/global rounding/source-bound proof.
+- [Task 2.2](evidence/phase-1.md#task-2-2): normal runtime construction, exact exports,
+  actual caption reader/analyzer/timeline, current registrations, durable failure,
+  unchanged history/WAV hashes and recovery; synthetic limitations explicit.
+- [Task 2.3](evidence/phase-1.md#task-2-3): six diagnostic regressions and current
+  typed-route missing-timing versus allocation evidence.
+- [Phase gate](evidence/phase-1.md#phase-gate): final-code suite/build/audit and
+  ICL-1 closure checklist. Earlier task checkpoints are historical only.
 
-**Integration ledger state:** [Project active/index](../../../planning/integration-ledger.md): 33 Closed / 3 Deferred / 1 In progress; [archive](../../../planning/integration-ledger-closed.md) exists, read relevant blocks only. [Change-local](integration-ledger.md): ICL-1 In progress, ICL-2/3 Open. All three link to active PIL-31, whose reciprocal link targets ICL-1. Unrelated Deferred PIL-6/36/37 retain existing owners.
+**Integration closure status:** Project active/index
+`planning/integration-ledger.md`: **33 Closed / 3 Deferred / 1 In progress**;
+archive `planning/integration-ledger-closed.md` unchanged. Local:
+**ICL-1 Closed / ICL-2 Open / ICL-3 Open**. All link to active PIL-31; reciprocal
+link targets ICL-1. PIL-31 stays In progress and its current Needed by owner is
+`fix-caption-display-allocation`; earlier introduction and unique proof remain.
+- ICL-2: tasks 3.1–3.3 own distinct typed failure review, UI IDs/meaningful numbers/
+  remediation, explicit retry/reload and earlier named audio success versus current
+  subtitle failure. Current optional-field absence is deliberate.
+- ICL-3: tasks 4.1–4.3 own documented existing-runtime/source preflight, opt-in
+  double-slit disposable-copy acceptance and whole-change audit. Missing media or
+  runtime is unexecuted evidence and stays Open. No implicit model download,
+  forced approval/current state or original-project mutation is authorized.
+- Six existing opt-in tests were skipped, not passed. Saved-media/model/render
+  acceptance is not claimed by Phase 1. Unrelated Deferred PIL-6/36/37 retain
+  their existing named owners/triggers. No unowned runtime path or new dependency.
 
-**Unresolved obligations:**
-- ICL-1/PIL-31, tasks 2.1–2.3: formatter still solves segments separately. Existing service join/rounding adjustment lacks synchronization windows and constructive global continuation. Allocate on one common final millisecond clock, preserve segment bounds and local return contract, add offsets once, validate final analyzer speed. No global closure is claimed from local formatter tests.
-- Task 2.2: exact rich/SRT/VTT equality, actual analyzer/current cue-scene/timeline readiness and registration/staleness proof, history/WAV preservation, restart blocking and successful recovery.
-- Task 2.3: replace aggregate remaining-text measurements with accurate constrained-content diagnostics; distinguish missing alignment; audit startup/routes and PIL-31 at the Phase 1 gate.
-- ICL-2, Phase 2 tasks 3.1–3.3: typed failure-review action, UI recovery, explicit retry, reload and named prior audio success.
-- ICL-3, Phase 2 tasks 4.1–4.3: existing-runtime/source preflight, explicit disposable-copy media acceptance and final whole-application audits. Do not modify original double-slit media or force approval/current state. Unavailable media/runtime leaves acceptance open.
+**Workspace:** Current work is uncommitted; no original project/media was edited.
+Disposable smoke workspaces were removed. No owned listener or new repository
+PID/log artifact remains. Preserve all existing changes.
 
-**Resume:** Clear context/start a fresh session, then run `$openspec-apply-change fix-caption-display-allocation` (or `/opsx:apply fix-caption-display-allocation`). Cross-check required context, ledgers and focused checks, retain the approved interface, and resume task 2.1.
-<!-- END-MID-PHASE-HANDOFF:1 -->
+**Resume:** Clear context, then run `$openspec-apply-change fix-caption-display-allocation`
+(or `/opsx:apply fix-caption-display-allocation`). Cross-check this completed-phase
+handoff, retain exact build/test decisions, and obtain the Phase 2 interface
+checkpoint approval before starting task 3.1.
+<!-- END-PHASE-HANDOFF:1 -->

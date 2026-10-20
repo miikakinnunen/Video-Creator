@@ -248,7 +248,7 @@ export interface NarrationValidationIssue {
   readonly segmentId?: string;
   /** First affected cue (or deterministic prospective cue when formatting failed). */
   readonly cueId?: string;
-  /** Real available display duration, in seconds, for the affected timing. */
+  /** Available display seconds: a proven upper bound for a named candidate, or the measured serialized cue duration. */
   readonly measuredDurationSeconds?: number;
   /** Minimum required display duration, in seconds, under effective readability limits. */
   readonly requiredDurationSeconds?: number;

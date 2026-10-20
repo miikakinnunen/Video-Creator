@@ -10,13 +10,16 @@ const limits = () => ({ maxCharactersPerLine: 42, maxLines: 2, maxCharactersPerS
 const captionFiles = ["subtitles.json", "subtitles.srt", "subtitles.vtt"];
 
 describe("durable caption failure and recovery", () => {
-  it("returns cue/segment-linked measured and required timing for dense speech", () => {
+  it("returns cue/segment-linked synchronization evidence without inventing a dense-speech duration deficit", () => {
     const result = formatCaptionCues([timedSegment("Twenty characters!!!", 0.5)], limits());
     expect(result).toMatchObject({ status: "failed", issues: [expect.objectContaining({
       code: "timing-limits-unsatisfied", cueId: expect.any(String), segmentId: "script-hook",
-      measuredDurationSeconds: expect.any(Number), requiredDurationSeconds: expect.any(Number),
+      message: expect.stringContaining("synchronization window"),
       remediation: expect.stringContaining("upstream")
     })] });
+    if (result.status !== "failed") throw new Error("Expected synchronization failure");
+    expect(result.issues[0].measuredDurationSeconds).toBeUndefined();
+    expect(result.issues[0].requiredDurationSeconds).toBeUndefined();
   });
 
   it("blocks after restart, preserves successful history and source audio, and clears failure only after regeneration", async () => {
