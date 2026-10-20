@@ -215,7 +215,7 @@ The system SHALL require every storyboard scene to declare one or more stable sc
 - **THEN** the system preserves it for review, reports required linkage edits, and requires current storyboard approval after migration
 
 ### Requirement: Storyboard scenes declare structured visual requirements
-The system SHALL require every storyboard scene to declare one stable structured visual requirement while retaining prose visual description only as a creative brief.
+The system SHALL require every storyboard scene to declare one stable structured visual requirement while retaining prose visual description only as a creative brief. The supported kinds SHALL include `supplied-image`, which declares image intent without requiring a pre-existing asset ID.
 
 #### Scenario: Accept generated graphic requirement
 - **WHEN** a storyboard scene declares a stable requirement ID, `generated-graphic` kind, and non-empty brief with valid source/data identities when supplied
@@ -233,6 +233,14 @@ The system SHALL require every storyboard scene to declare one stable structured
 - **WHEN** a current-schema storyboard scene has visual prose but lacks a valid structured visual requirement
 - **THEN** artifact validation reports the scene-specific malformed or missing requirement and does not treat words such as chart, map, screenshot, generated, or approved as structured readiness
 
+#### Scenario: Approve image intent before uploading
+- **WHEN** a scene declares a unique stable requirement ID, `supplied-image` kind and non-empty brief without an asset ID
+- **THEN** validation accepts its editorial structure while downstream visual readiness remains unresolved until an image is attached
+
+#### Scenario: Existing storyboard remains readable
+- **WHEN** a supported existing schema-3 storyboard uses only previously supported kinds
+- **THEN** it loads without automatic migration, reapproval or identity changes caused solely by the new kind
+
 ### Requirement: Legacy visual requirements migrate through review
 The system SHALL preserve legacy prose-only storyboards for inspection and guide callers to add structured visual requirements through normal versioned artifact mutation and approval behavior.
 
@@ -247,3 +255,26 @@ The system SHALL preserve legacy prose-only storyboards for inspection and guide
 #### Scenario: Failed migration preserves previous artifact
 - **WHEN** a migration candidate has unknown sources, invalid asset identities, duplicate requirement IDs, or malformed kind-specific details
 - **THEN** the system rejects the candidate and preserves the previous readable artifact version
+
+### Requirement: Image intent changes are explicit versioned storyboard edits
+The system SHALL provide a guarded structured edit for changing a scene to supplied-image, preserving scene/requirement identities, script linkage, ordering and timing, updating the visual brief and description coherently, and using normal artifact versioning and approval invalidation.
+
+#### Scenario: Change graphic to image intent
+- **WHEN** an operator explicitly saves a revised image brief for a generated-graphic scene against current artifact identity
+- **THEN** the system saves a supplied-image requirement and coherent visual description, invalidates storyboard approval through normal workflow behavior, and requires current reapproval before image attachment
+
+#### Scenario: Reject obsolete edit
+- **WHEN** the storyboard changed after the operator loaded the intent editor
+- **THEN** the edit returns refresh guidance without overwriting newer content or approvals
+
+#### Scenario: Cancel or reject visual edit
+- **WHEN** an operator cancels before saving or submits an invalid brief
+- **THEN** the active artifact, approval and downstream state remain unchanged
+
+#### Scenario: Preserve shared-version approval freshness
+- **WHEN** a meaningful image-intent edit changes only Storyboard content and advances the shared artifact-bundle version
+- **THEN** content-change reporting identifies Storyboard only, existing Research/Script/Storyboard approvals follow their existing version-bound freshness rules, and the system does not silently retain approvals against an obsolete bundle version
+
+#### Scenario: Identical guarded intent edit is unchanged
+- **WHEN** the operator repeats the same image intent against current expected bundle identity
+- **THEN** no semantic version, approval freshness or workspace registration changes
