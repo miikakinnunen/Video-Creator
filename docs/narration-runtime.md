@@ -140,13 +140,31 @@ Caption display intervals may differ from source word spans. The default permits
 up to 300 ms displacement at each edge into neighboring speech, including a
 delayed start or early end. Actual adjacent silence can supply additional display
 time. Every cue still intersects its own speech, stays inside its measured
-segment and phrase, and retains every aligned word in order. Source alignment,
+segment, and retains every aligned word in order. A cue can span adjacent
+artificial transcription phrases in that segment and retains their ordered
+`phraseIds`; it never combines narration segments. Source alignment,
 text, WAV bytes and total audio duration do not change to fit captions.
 
 Publication limits remain 42 characters per line, two lines, 20 characters per
 second, 0.4–7 second cue durations and a 40 ms gap. Allocation reserves a complete
 feasible continuation across segment joins and validates the final millisecond
 clock shared by rich JSON, SRT, VTT and the caption analyzer.
+
+Grouping prefers at least five whitespace-delimited words and one second of
+display time when feasible. These are soft preferences: natural sentence endings
+and aligned pauses of at least 500 ms take priority, then the formatter reduces
+short-word deficit, short-dwell deficit and unnecessary cue changes. Clause
+punctuation and display-edge displacement break remaining ties deterministically.
+A coherent longer phrase can stay together; five words is not a fixed cue size.
+
+A short sentence such as “Yes.”, a genuinely paused date, a segment tail, or a
+cue constrained by layout/synchronization can legitimately miss either target.
+The hard floor remains 0.4 seconds. Missing a soft target alone does not block
+readiness, trigger a new quality finding or justify changing speech speed. The
+formatter's optional injected `preferredMinimumWords` (positive integer, default
+5) and `preferredMinimumCueDurationSeconds` (finite positive seconds, default 1)
+retain the same hard limits; even a preferred dwell above the hard maximum is
+only an unattainable preference. There is no new operator setting.
 
 When audio is verified but formatting fails, **Review caption failure** is the
 primary guidance. Review the named segment/cue, constraint and remediation.
@@ -189,6 +207,16 @@ remain unchanged, preserves existing history, checks exact exported timestamps,
 production analyzer limits, current coverage/registrations and representative
 tight synchronization boundaries. The temporary copy is removed in cleanup.
 
+The report compares the source's persisted rich-caption baseline with current
+pure formatting of the same saved alignment. Supply a source with current saved
+speech timing, verified WAVs and matching `artifacts/narration/subtitles.json`;
+missing or mismatched comparison evidence is unavailable, never a passing result.
+It includes every cue's text, global timestamps, whitespace word count and dwell,
+per-segment totals and the passage intersecting 19–26 seconds. Short cues retain
+natural/segment boundary context. Adjacent merge witnesses count concrete
+hard-valid merges without crossing a natural boundary; this diagnostic is a
+lower bound on avoidability, not a publication threshold.
+
 Saved alignment is checked separately from normal timing generation, which can
 regenerate alignment from unchanged audio. The report identifies which evidence
 was used, text differences and any approved-text/storyboard-linkage blocker.
@@ -202,11 +230,26 @@ omitting `--run` reports an unexecuted skipped check. Missing source media or
 runtime produces actionable setup guidance and remains **unexecuted**, never a
 passing real-media result. Preserve the report when collecting acceptance evidence.
 
-## Render-package boundary
+## Updating captions on an existing project
 
-This workflow stops at a validated canonical production timeline. It does not
-author the creative HyperFrames composition or make the default renderer
-available. The later `agent-render-package-handoff` change owns the frozen,
-versioned agent-authored render package that consumes the timeline, narration,
-captions, and registered assets. Until then, the shell intentionally retains
-its typed renderer/package-unavailable response.
+Installing a new formatter does not rewrite saved captions or existing videos.
+For unchanged verified narration, keep the WAVs and use these explicit operations:
+
+1. **Generate subtitle timing** to apply the new grouping. The normal service may
+   re-align the existing audio; it does not regenerate TTS or change speech speed.
+2. **Export subtitles** to register matching rich JSON, SRT and VTT successors.
+3. **Generate production timeline** to bind the current cue identities and clock.
+4. Prepare a new render-package request, author/import its successor package,
+   review it and approve that version through the existing
+   [render-package workflow](render-package.md). Changed caption/timeline bindings
+   make the prior package stale; do not edit its approved frozen files in place.
+5. Render the approved current successor, then assess/reassess that new output
+   through the existing [quality workflow](production-workflow-quality.md).
+   Inspect playback for viewing comfort.
+
+Prior approved packages, outputs and caption history remain available. Until a
+successor is rendered, an existing video continues to show its original captions.
+The disposable acceptance check stops at exports/timeline and diagnostic caption
+analysis; it does not author/approve a package, render video or establish human
+playback acceptance. Package authoring and rendering retain their own prerequisites
+and quality gates described in [render-package setup](render-package.md).

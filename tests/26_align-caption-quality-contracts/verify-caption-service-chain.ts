@@ -15,6 +15,7 @@ import type { NarrationStateFile, FormattedCaptionCue } from "../../src/narratio
 import { createArtifactSetFixture } from "../06_research-script-storyboard-artifacts/fixtures/artifact-fixtures.js";
 import { createCurrentQualityPackageEvidenceFixture } from "../18_surface-production-workflow-and-quality/fixtures/quality-fixtures.js";
 import { registeredCaptionRuntimeFixture } from "./fixtures/caption-runtime-fixture.js";
+import { assertCaptionSuccessor } from "../28_improve-caption-phrase-grouping/assert-caption-successor.js";
 
 // Import the default graph without starting the entry point listener.
 process.env.NODE_ENV = "test";
@@ -23,7 +24,12 @@ const root = await mkdtemp(join(tmpdir(), "caption-service-chain-"));
 let sequence = 0;
 let dense = false;
 let audioCalls = 0;
-const duration = 1.0006;
+let alignmentShift = 0;
+const grouping = process.argv.includes("--grouping");
+const apparatus = "Keep three parts of the apparatus in view,";
+const scriptText = grouping ? `${apparatus} then watch the screen. ${apparatus} One. Two.`
+  : "Electroencephalography. Counterrevolutionaries. Incomprehensibilities.";
+const duration = grouping ? 8.0006 : 4.0006;
 const options: LocalShellServerDependencyOptions = {
   workspaceRoot: root, environment: { BRAVE_SEARCH_API_KEY: "fixture-key" }, createId: () => `source-${++sequence}`,
   fetch: async () => Response.json({ web: { results: [1, 2, 3].map(index => ({ url: `https://example.com/${index}`, title: `Evidence ${index}` })) } }),
@@ -47,8 +53,8 @@ const options: LocalShellServerDependencyOptions = {
     return { status: "aligned", segment: { segmentId: input.segmentId, audioArtifactRef: input.audioArtifactRef,
       inputAudioHash: input.inputAudioHash, durationSeconds: input.durationSeconds,
       phrases: words.map((text, index) => {
-        const startSeconds = dense ? duration - .02 : index * duration / words.length;
-        const endSeconds = dense ? duration : (index + 1) * duration / words.length;
+        const startSeconds = dense ? duration - .02 : index * duration / words.length + alignmentShift;
+        const endSeconds = dense ? duration : Math.min(duration, (index + 1) * duration / words.length + alignmentShift);
         return { phraseId: `${input.segmentId}-${index}`, text, startSeconds, endSeconds, confidence: 1, provenance: "forced-aligned",
           words: [{ wordId: `${input.segmentId}-word-${index}`, text, startSeconds, endSeconds, confidence: 1, provenance: "forced-aligned" }] };
       }) } };
@@ -83,7 +89,7 @@ try {
   const sourceCollectionHash = (approval.result as { approval: { collectionHash: string } }).approval.collectionHash;
   const base = createArtifactSetFixture({ projectId, sourceCollectionHash, reviewFlags: [] });
   // Intentional synthetic editorial input, imported and approved through normal operations.
-  const script = { ...base.script, sections: base.script.sections.map(section => ({ ...section, text: "One. Two.", claimIds: ["claim-1"], absenceReason: undefined })) };
+  const script = { ...base.script, sections: base.script.sections.map(section => ({ ...section, text: scriptText, claimIds: ["claim-1"], absenceReason: undefined })) };
   const artifactSet = { ...base, script, storyboard: { ...base.storyboard, scenes: base.storyboard.scenes.map(scene => ({ ...scene,
     scriptSectionIds: script.sections.map(section => section.kind), narration: script.sections.map(section => section.text).join(" ") })) } };
   assert.equal((await client.importArtifacts(projectId, { source: "manual-json", artifactSet }) as { status: string }).status, "imported");
@@ -127,6 +133,26 @@ try {
   const initialState = await state();
   const initialBytes = await captionBytes();
   const rich: { cues: FormattedCaptionCue[] } = JSON.parse(initialBytes[0].toString());
+  if (grouping) {
+    for (const segment of initialState.segments) {
+      const cues = rich.cues.filter(cue => cue.segmentId === segment.segmentId);
+      assert.equal(cues.map(cue => cue.text).join(" "), scriptText);
+      assert.ok(cues.some(cue => cue.text.includes(apparatus)), "The apparatus phrase stays coherent");
+      let wordIndex = 0;
+      for (const cue of cues) {
+        const count = cue.text.split(/\s+/u).length;
+        assert.deepEqual(cue.phraseIds, Array.from({ length: count }, (_, i) => `${segment.segmentId}-${wordIndex + i}`));
+        wordIndex += count;
+      }
+    }
+  }
+  for (const [index, cue] of rich.cues.entries()) {
+    assert.ok(cue.text.length / (cue.endSeconds - cue.startSeconds) <= 20);
+    const dwell = Math.round(cue.endSeconds * 1000) - Math.round(cue.startSeconds * 1000);
+    assert.ok(dwell >= 400 && dwell <= 7000);
+    assert.ok(cue.lines.length <= 2 && cue.lines.every(line => line.length <= 42));
+    if (index) assert.ok(Math.round(cue.startSeconds * 1000) - Math.round(rich.cues[index - 1].endSeconds * 1000) >= 40);
+  }
   const expected = rich.cues.map(cue => [cue.startSeconds, cue.endSeconds]);
   assert.deepEqual(intervals(initialBytes[1].toString()), expected);
   assert.deepEqual(intervals(initialBytes[2].toString()), expected);
@@ -160,7 +186,7 @@ try {
     assert.equal(error.statusCode, 409);
     const payload = error.payload as { issues: { message: string; measuredDurationSeconds?: number; requiredDurationSeconds?: number; remediation: string }[] };
     assert.match(payload.issues[0].message, /synchronization window/);
-    assert.ok(payload.issues[0].message.includes('"Two."'));
+    if (!grouping) assert.ok(scriptText.split(" ").some(word => payload.issues[0].message.includes(JSON.stringify(word))));
     assert.equal(payload.issues[0].measuredDurationSeconds, undefined);
     assert.equal(payload.issues[0].requiredDurationSeconds, undefined);
     assert.match(payload.issues[0].remediation, /unchanged.*retry/i);
@@ -195,9 +221,22 @@ try {
   assert.equal(audioCalls, ttsCalls);
   assert.deepEqual(await Promise.all((await state()).segments.map(async s => hash(await readFile(join(projectPath, s.audioArtifactRef!))))), audioHashes);
   for (const [i, name] of captionPaths.entries()) assert.deepEqual(await readFile(join(history, name)), initialBytes[i]);
+  const successor = grouping ? await assertCaptionSuccessor({ projectId, projectPath, timeline: dependencies.timeline,
+    regenerate: async () => {
+      alignmentShift = .04;
+      assert.equal((await client.generateSubtitleTiming(projectId)).status, "succeeded");
+      assert.notEqual((await dependencies.timeline.readiness(input)).status, "ready");
+      assert.equal((await client.exportSubtitles(projectId)).status, "succeeded");
+      assert.equal((await client.generateProductionTimeline(projectId)).status, "succeeded");
+      await restart();
+      assert.equal((await dependencies.timeline.readiness(input)).status, "ready");
+      assert.equal((await client.readNarrationReadiness(projectId)).status, "ready");
+    } }) : undefined;
+  assert.equal(audioCalls, ttsCalls);
+  assert.deepEqual(await Promise.all((await state()).segments.map(async s => hash(await readFile(join(projectPath, s.audioArtifactRef!))))), audioHashes);
   assert.ok(statuses.every(code => code === 200 || code === 201 || code === 409));
-  console.log(JSON.stringify({ status: "verified", routes: statuses.length, cues: rich.cues.length,
-    analyzer: analyzed.status, findings: analyzed.findings.length, timeline: "ready after restart and recovery",
+  console.log(JSON.stringify({ status: "verified", profile: grouping ? "phrase-grouping" : "allocation", routes: statuses.length, cues: rich.cues.length,
+    analyzer: analyzed.status, findings: analyzed.findings.length, timeline: "ready after restart and recovery", successor,
     history: "byte-identical", audio: "sha256 unchanged; no additional TTS", root, cleanup: "removed in finally",
     limitation: "synthetic PCM/alignment and package/output context; no real model or render run" }, null, 2));
 } finally {

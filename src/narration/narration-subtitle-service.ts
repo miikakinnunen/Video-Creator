@@ -1327,7 +1327,9 @@ const defaultCaptionFormatterOptions: CaptionFormatterOptions = {
   maxCharactersPerSecond: productionCaptionReadability.maxCharactersPerSecond,
   minimumCueDurationSeconds: 0.4,
   maximumCueDurationSeconds: 7,
-  safeGapSeconds: 0.04
+  safeGapSeconds: 0.04,
+  preferredMinimumWords: 5,
+  preferredMinimumCueDurationSeconds: 1
 };
 
 /** Allocation already reserved joins and checked readability on this clock. */

@@ -87,8 +87,7 @@ function auditCues(cues: readonly FormattedCaptionCue[], timing: SpeechTimingFil
       }
       assert.equal(text, cue.text);
       assert.ok(cursor > first);
-      assert.deepEqual(cue.phraseIds, [words[first].phraseId]);
-      assert.ok(words.slice(first, cursor).every(word => word.phraseId === words[first].phraseId));
+      assert.deepEqual(cue.phraseIds, [...new Set(words.slice(first, cursor).map(word => word.phraseId))]);
       const start = Math.round(cue.startSeconds * 1000), end = Math.round(cue.endSeconds * 1000);
       const speechStart = (offset + words[first].startSeconds) * 1000;
       const speechEnd = Math.max(...words.slice(first, cursor).map(word => (offset + word.endSeconds) * 1000));
@@ -114,6 +113,71 @@ function auditCues(cues: readonly FormattedCaptionCue[], timing: SpeechTimingFil
   return { cueCount: cues.length, totalDurationSeconds: offset,
     maximumReadingSpeed: Math.max(0, ...cues.map(cue => cue.text.length / (cue.endSeconds - cue.startSeconds))),
     tightBoundarySamples: tight, playbackReview: "not performed; numeric synchronization inspection only" };
+}
+/** Descriptive acceptance evidence; does not reuse the allocator's quality scorer. */
+function groupingSummary(cues: readonly FormattedCaptionCue[], timing: SpeechTimingFile) {
+  let offset = 0;
+  const rows = timing.segments.flatMap(segment => {
+    const words = segment.phrases.flatMap(phrase => phrase.words!);
+    let cursor = 0;
+    const segmentRows = cues.filter(cue => cue.segmentId === segment.segmentId).map(cue => {
+      const first = cursor;
+      let text = "";
+      while (cursor < words.length && text !== cue.text) {
+        text += (text ? " " : "") + words[cursor++].text;
+        assert.ok(cue.text.startsWith(text), `Comparison changed word order in ${cue.cueId}`);
+      }
+      assert.equal(text, cue.text);
+      const sentenceEnd = (text: string) => /[.!?]["'’”\])}]*$/.test(text);
+      const naturalBefore = first > 0 && (sentenceEnd(words[first - 1].text) || words[first].startSeconds - words[first - 1].endSeconds >= .5);
+      const naturalAfter = cursor < words.length && (sentenceEnd(words[cursor - 1].text) || words[cursor].startSeconds - words[cursor - 1].endSeconds >= .5);
+      const dwellMilliseconds = Math.round(cue.endSeconds * 1000) - Math.round(cue.startSeconds * 1000);
+      const wordCount = cue.text.trim().split(/\s+/).length;
+      return { cueId: cue.cueId, segmentId: cue.segmentId, text: cue.text, startSeconds: cue.startSeconds, endSeconds: cue.endSeconds,
+        wordCount, dwellMilliseconds, phraseIds: cue.phraseIds,
+        short: wordCount < 5 || dwellMilliseconds < 1000,
+        boundaryContext: { segmentStart: first === 0, segmentEnd: cursor === words.length, naturalBefore, naturalAfter },
+        speechStartSeconds: offset + words[first].startSeconds,
+        speechEndSeconds: offset + Math.max(...words.slice(first, cursor).map(word => word.endSeconds)) };
+    });
+    assert.equal(cursor, words.length, `Comparison lost words in ${segment.segmentId}`);
+    offset += segment.durationSeconds;
+    return segmentRows;
+  });
+  // Each pair is a concrete hard-valid merge witness on the same display envelope,
+  // with no sentence/pause boundary crossed. This is a lower bound on avoidability.
+  const mergeableShortPairs = rows.flatMap((left, i) => {
+    const right = rows[i + 1];
+    if (!right || left.segmentId !== right.segmentId || left.boundaryContext.naturalAfter || !(left.short || right.short)) return [];
+    const text = `${left.text} ${right.text}`;
+    let lines = 1, lineLength = 0;
+    for (const word of text.split(/\s+/)) {
+      if (word.length > 42) return [];
+      if (lineLength && lineLength + 1 + word.length > 42) { lines++; lineLength = word.length; }
+      else lineLength += (lineLength ? 1 : 0) + word.length;
+    }
+    const dwell = right.endSeconds - left.startSeconds;
+    return lines <= 2 && dwell <= 7 && text.length / dwell <= 20
+      ? [{ cueIds: [left.cueId, right.cueId], text, startSeconds: left.startSeconds, endSeconds: right.endSeconds }] : [];
+  });
+  const counts = (selected: typeof rows) => ({ cues: selected.length,
+    belowOneSecond: selected.filter(c => c.dwellMilliseconds < 1000).length,
+    oneOrTwoWords: selected.filter(c => c.wordCount <= 2).length,
+    belowFiveWords: selected.filter(c => c.wordCount < 5).length,
+    minimumDwellMilliseconds: Math.min(...selected.map(c => c.dwellMilliseconds)) });
+  return { totals: counts(rows), segments: timing.segments.map(segment => ({ segmentId: segment.segmentId,
+      ...counts(rows.filter(c => c.segmentId === segment.segmentId)) })),
+    passage19To26Seconds: rows.filter(c => c.endSeconds > 19 && c.startSeconds < 26),
+    shortCues: rows.filter(c => c.short), mergeableShortPairs, cues: rows };
+}
+function compareGrouping(baseline: readonly FormattedCaptionCue[], improved: readonly FormattedCaptionCue[], timing: SpeechTimingFile) {
+  const before = groupingSummary(baseline, timing), after = groupingSummary(improved, timing);
+  return { mode: "same saved alignment; persisted source captions versus current pure formatter; no re-alignment",
+    baseline: before, improved: after,
+    reduction: { cues: before.totals.cues - after.totals.cues,
+      belowOneSecond: before.totals.belowOneSecond - after.totals.belowOneSecond,
+      oneOrTwoWords: before.totals.oneOrTwoWords - after.totals.oneOrTwoWords,
+      mergeableShortPairs: before.mergeableShortPairs.length - after.mergeableShortPairs.length } };
 }
 function intervals(text: string) {
   return [...text.matchAll(/(\d\d):(\d\d):(\d\d)[,.](\d{3}) --> (\d\d):(\d\d):(\d\d)[,.](\d{3})/g)]
@@ -146,11 +210,15 @@ async function main() {
   let original: Record<string, string>;
   let sourceState: NarrationStateFile;
   let saved: SpeechTimingFile;
+  let baseline: readonly FormattedCaptionCue[];
   try {
     original = await inventory(source);
     assert.ok(Object.keys(original).some(path => /\.wav$/i.test(path)), "Source contains no WAV media.");
     sourceState = validatedNarration(await json(join(source, narrationPath)));
     saved = validatedTiming(await json(join(source, timingPath)), sourceState, original);
+    baseline = (await json(join(source, "artifacts/narration/subtitles.json")) as { cues: FormattedCaptionCue[] }).cues;
+    assert.ok(Array.isArray(baseline) && baseline.length, "Source requires persisted baseline rich captions for comparison.");
+    groupingSummary(baseline, saved);
     for (const segment of sourceState.segments) assert.ok(segment.audioArtifactRef && inside(source, resolve(source, segment.audioArtifactRef)));
     assert.equal((await json(join(source, "project.json")) as { projectId: string }).projectId, sourceState.projectId);
   } catch (error) { report.code = "source-media-unavailable"; report.remediation = `${String(error)} Supply a complete project with verified WAVs and current saved speech timing; see ${setupDocument}.`; emit("unavailable", 2); return; }
@@ -173,6 +241,11 @@ async function main() {
     report.savedAlignment = { status: savedResult.status, originalTimingHash: original[timingPath],
       ...(savedResult.status === "failed" ? { issues: savedResult.issues } : { ...auditCues(globalize(savedResult.cues, saved), saved) }) };
     assert.equal(savedResult.status, "formatted", "Saved alignment reproduction must allocate without source changes");
+    if (savedResult.status !== "formatted") throw new Error("Saved alignment cannot be formatted");
+    const savedCues = globalize(savedResult.cues, saved);
+    report.groupingComparison = compareGrouping(baseline, savedCues, saved);
+    report.savedAlignmentPreservation = { timingBytesUnchanged: hash(await readFile(join(copy, timingPath))) === original[timingPath],
+      sourceTimingHash: original[timingPath], baselineRichHash: original["artifacts/narration/subtitles.json"] };
 
     // Keep normal worker-owned temporary files inside this verifier's disposable root.
     process.env.TMPDIR = root;
@@ -217,6 +290,7 @@ async function main() {
     assert.deepEqual(intervals(srt), expected); assert.deepEqual(intervals(vtt), expected);
     const bundle = generateSubtitleExportBundle(cues, { totalAudioDurationSeconds: timing.segments.reduce((sum, segment) => sum + segment.durationSeconds, 0) });
     assert.equal(bundle.status, "generated");
+    report.normalOperationGrouping = groupingSummary(cues, timing);
     report.exported = { ...auditCues(cues, timing), exactIntervals: expected, richHash: hash(richBytes), srtHash: hash(srt), vttHash: hash(vtt), formatsEqual: true };
 
     const timelineOutcome = await client.generateProductionTimeline(projectId);

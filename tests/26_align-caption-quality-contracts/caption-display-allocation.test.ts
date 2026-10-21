@@ -32,13 +32,13 @@ const cases = [
   {
     name: "delays a display start when its predecessor needs the available reading time",
     input: segment(1.44, [[["12345678901234567890", 0, 1]], [["Two.", 1, 1.44]]]),
-    options: limits,
+    options: { ...limits, maxCharactersPerLine: 20, maxLines: 1 },
     witness: [[0, 1], [1.04, 1.44]]
   },
   {
     name: "ends a display early when its successor needs the available reading time",
     input: segment(2, [[["One.", 0, 1]], [["12345678901234567890", 1, 2]]]),
-    options: limits,
+    options: { ...limits, maxCharactersPerLine: 20, maxLines: 1 },
     witness: [[0, 0.96], [1, 2]]
   },
   {
@@ -56,7 +56,9 @@ describe("bounded caption display allocation", () => {
       [segment(1.44, [[["12345678901234567890", 0, 1]], [["Two.", 0.739, 1.44]]]), "failed"],
       [segment(2.04, [[["One.", 0, 1.3]], [["12345678901234567890", 1.04, 2.04]]]), "formatted"],
       [segment(2.04, [[["One.", 0, 1.301]], [["12345678901234567890", 1.04, 2.04]]]), "failed"]
-    ] as const) expect(formatCaptionCues([input], limits).status).toBe(expected);
+    // Force separate cues so cross-phrase grouping cannot remove the join
+    // whose exact synchronization bound this fixture is intended to test.
+    ] as const) expect(formatCaptionCues([input], { ...limits, maxCharactersPerLine: 20, maxLines: 1 }).status).toBe(expected);
   });
 
   it("borrows more than 300 ms of actual preceding and trailing silence", () => {
@@ -77,8 +79,8 @@ describe("bounded caption display allocation", () => {
 
   it("accepts optional finite nonnegative tolerance and applies it without changing defaults", () => {
     const touching = cases[0].input;
-    const tolerance = (value: number | undefined) => ({ ...limits, synchronizationToleranceSeconds: value });
-    expect(formatCaptionCues([touching], tolerance(undefined))).toEqual(formatCaptionCues([touching], limits));
+    const tolerance = (value: number | undefined) => ({ ...limits, maxCharactersPerLine: 4, maxLines: 1, synchronizationToleranceSeconds: value });
+    expect(formatCaptionCues([touching], tolerance(undefined))).toEqual(formatCaptionCues([touching], tolerance(0.3)));
     expect(formatCaptionCues([touching], tolerance(0.3)).status).toBe("formatted");
     expect(formatCaptionCues([touching], tolerance(0)).status).toBe("failed");
     for (const invalid of [-0.001, NaN, Infinity]) expect(formatCaptionCues([touching], tolerance(invalid))).toMatchObject({
@@ -87,7 +89,7 @@ describe("bounded caption display allocation", () => {
   });
 
   it("requires positive intersection with its own speech even with a wide tolerance", () => {
-    const options = { ...limits, synchronizationToleranceSeconds: 1 };
+    const options = { ...limits, maxCharactersPerLine: 4, maxLines: 1, synchronizationToleranceSeconds: 1 };
     expect(formatCaptionCues([segment(1, [[["One.", 0, 0.1]], [["Two.", 0, 0.1]]])], options).status).toBe("failed");
   });
 
@@ -95,7 +97,8 @@ describe("bounded caption display allocation", () => {
     // The middle cue needs 1 s, but its start cannot precede 0.7 and its end
     // cannot exceed 1.7: neighboring speech is not arbitrary spare silence.
     const bounded = segment(3, [[["One.", 0, 0.96]], [["12345678901234567890", 1, 1.4]], [["Two.", 1.44, 2]]]);
-    const feasible = formatCaptionCues([bounded], limits);
+    const separate = { ...limits, maxCharactersPerLine: 20, maxLines: 1 };
+    const feasible = formatCaptionCues([bounded], separate);
     expect(feasible.status).toBe("formatted");
     if (feasible.status === "formatted") {
       expect(feasible.cues[1].startSeconds).toBeGreaterThanOrEqual(0.7);
@@ -104,7 +107,7 @@ describe("bounded caption display allocation", () => {
     const blocked = { ...bounded, phrases: [{ ...bounded.phrases[0],
       text: "12345678901234567890", words: [{ ...bounded.phrases[0].words![0], text: "12345678901234567890" }]
     }, ...bounded.phrases.slice(1)] };
-    expect(formatCaptionCues([blocked], limits).status).toBe("failed");
+    expect(formatCaptionCues([blocked], separate).status).toBe("failed");
   });
 
   it("retains missing timing, long-word and impossible-audio failures", () => {

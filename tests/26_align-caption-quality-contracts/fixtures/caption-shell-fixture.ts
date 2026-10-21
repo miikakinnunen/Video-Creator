@@ -14,7 +14,7 @@ export async function captionShellFixture() {
   let sequence = 0;
   let dense = false;
   let audioCalls = 0;
-  const duration = 1.0006;
+  const duration = 4.0006;
   const options: LocalShellServerDependencyOptions = {
     workspaceRoot: root, environment: { BRAVE_SEARCH_API_KEY: "fixture-key" }, createId: () => `source-${++sequence}`,
     fetch: async () => Response.json({ web: { results: [1, 2, 3].map(index => ({ url: `https://example.com/${index}`, title: `Evidence ${index}` })) } }),
@@ -68,7 +68,11 @@ export async function captionShellFixture() {
     const sourceCollectionHash = (approval.result as { approval: { collectionHash: string } }).approval.collectionHash;
     const base = createArtifactSetFixture({ projectId, sourceCollectionHash, reviewFlags: [] });
     // Intentional synthetic editorial input, imported and approved through normal operations.
-    const script = { ...base.script, sections: base.script.sections.map(section => ({ ...section, text: "One. Two.", claimIds: ["claim-1"], absenceReason: undefined })) };
+    // Each pair exceeds a 42-character line, so all three words need three
+    // lines. Even cross-phrase grouping cannot put the dense 20 ms overlap in
+    // one two-line cue; separate cues cannot share that speech across a 40 ms gap.
+    const script = { ...base.script, sections: base.script.sections.map(section => ({ ...section,
+      text: "Electroencephalography. Counterrevolutionaries. Incomprehensibilities.", claimIds: ["claim-1"], absenceReason: undefined })) };
     const artifactSet = { ...base, script, storyboard: { ...base.storyboard, scenes: base.storyboard.scenes.map(scene => ({ ...scene,
       scriptSectionIds: script.sections.map(section => section.kind), narration: script.sections.map(section => section.text).join(" ") })) } };
     assert.equal((await client.importArtifacts(projectId, { source: "manual-json", artifactSet }) as { status: string }).status, "imported");

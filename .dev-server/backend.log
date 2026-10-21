@@ -2,6 +2,3 @@
 > video-creator@0.1.0 dev:backend
 > tsx watch src/backend/start.ts
 
-3:12:50 PM [tsx] change in ./src/render/storyboard-renderer-service.ts Restarting...
-c3:13:04 PM [tsx] change in ./src/render/ffprobe-render-output-inspector.ts Restarting...
-c

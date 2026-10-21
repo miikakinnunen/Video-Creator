@@ -1,10 +1,10 @@
 # Integration Closure Ledger
 > Project ledger: [planning/integration-ledger.md](../../../planning/integration-ledger.md#pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline).
-> Proposal seeds only. Verification below describes planned checks; implementation and execution evidence do not exist yet.
+> Production integration, disposable real-media acceptance, documentation and final closure verified.
 
 #### ICL-1: Preferred grouping must reach current exports and timeline
 
-Status: Open
+Status: Closed
 Project row: PIL-38
 Source: Proposal; design decisions 1–4; narration delta; tasks 1.1–2.4
 Needed by: `improve-caption-phrase-grouping`, Phases 1–2
@@ -13,11 +13,13 @@ Required closure:
 - Verify multiple-phrase provenance, exact global rich/SRT/VTT intervals, canonical scene/cue linkage and unchanged structured caption-analyzer thresholds.
 - Verify explicit successor generation, unchanged WAVs, historical exports/output, package staleness, restart reads and truthful impossible-input recovery; no preference-only blocker or implicit project rewrite.
 Verification:
-- Planned, unexecuted: formatter exact-grouping regressions and independent feasibility/quality oracle (1.1–1.4); normal route/service/export/timeline/analyzer/history/reload suites and build (2.1–2.4); whole-change gate (3.4).
+- Production defaults and legacy callers preserve ordered multi-phrase provenance/current alignment and unchanged WAVs: [task 2.1](evidence/phase-2.md#task-2-1). Registered timing/export/timeline/analyzer path has identical global clocks and no findings: [task 2.2](evidence/phase-2.md#task-2-2).
+- Explicit successors stale old package readiness, preserve historical package/approval/export/output evidence and audio, reload ready, and retain durable impossible-input recovery: [task 2.3](evidence/phase-2.md#task-2-3). Synthetic package/output context is explicit; no real-media/render claim.
+- Current section gate: 76 files / 291 tests passed, both registered smoke profiles passed (27/31 calls, 18 cues), TypeScript build and diff checks passed. Startup, existing operator controls, dependency/configuration and all six closure items audited: [task 2.4](evidence/phase-2.md#task-2-4), [closure checklist](evidence/phase-2.md#section-2-integration-and-public-surface-audit). Real-media/setup/docs/final gate remain separately owned by ICL-2/tasks 3.1–3.4.
 
 #### ICL-2: Disposable acceptance must demonstrate viewing improvement without modifying source media
 
-Status: Open
+Status: Closed
 Project row: PIL-38
 Source: Reported double-slit passage; design risks and migration; tasks 3.1–3.4
 Needed by: `improve-caption-phrase-grouping`, Phase 2
@@ -26,11 +28,11 @@ Required closure:
 - Compare saved and improved cue groups around 19–26 seconds and across all six segments, demonstrate fewer avoidable short cues and preserved hard constraints, and distinguish pure formatting comparison from any normal service-triggered re-alignment.
 - Preserve original project documents and audio hashes; prove current exports, analyzer and timeline on the disposable workspace and document the explicit operator regeneration sequence without a live repair/render claim.
 Verification:
-- Planned, unexecuted: disposable-copy harness/preflight and before/after comparison (3.1–3.2); narration setup/regeneration documentation (3.3); final current integration/configuration audit (3.4).
+- Harness comparison/provenance/report extension and existing command preflight checks verified: [task 3.1](evidence/phase-2.md#task-3-1). Actual offline-model disposable acceptance verified: 200 → 115 cues, 73 → 0 below one second, coherent apparatus passage, exact exports/current timeline/analyzer, original 429 files and 18 WAVs unchanged, immutable successor history and cleanup. [Task 3.2](evidence/phase-2.md#task-3-2), [report](evidence/caption-media-copy-report.json). Soft preference/setup/explicit successor regeneration documentation verified: [task 3.3](evidence/phase-2.md#task-3-3). Final full suite 331 files / 1,527 tests passed (six existing opt-in skipped), post-suite build, strict validation and whole-change closure audit passed: [final gate](evidence/phase-2.md#final-gate), [surface audit](evidence/final-public-surface-audit.md). No live repair/render claim.
 
 ## Dependency-surface audit
 
-No formal `blocked-by` change is introduced. The prior `fix-caption-display-allocation` implementation is complete but unarchived; this proposal does not depend on unfinished work, alter that proposal, or treat its unsynced spec delta as the authoritative synced spec. Deployed 300 ms synchronization/constructive-feasibility behavior is explicitly retained and regression-tested here. If its canonical spec is synced before apply/archive, re-read and merge this delta without dropping its requirements.
+No formal `blocked-by` change is introduced. The prior `fix-caption-display-allocation` implementation is archived at `openspec/changes/archive/2026-10-21-fix-caption-display-allocation/`. Apply read the complete shipped narration capability, including its synchronized hard allocation requirements. The deployed 300 ms synchronization, global clock, text conservation and constructive-feasibility behavior is explicitly retained and regression-tested; no earlier change artifact is modified.
 
 The complete project record index and active owners were inspected. PIL-31 is Closed for hard readability/global-clock integration, which remains required and is not weakened; this change adds a different soft grouping obligation, PIL-38, instead of reopening or claiming historical proof as current verification. PIL-6, PIL-36 and PIL-37 retain unrelated named owners. No new ownerless dependency capability was found.
 
