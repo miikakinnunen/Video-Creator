@@ -83,6 +83,14 @@ The system SHALL create versioned production speech timing from verified narrati
 - **WHEN** stored speech timing references a superseded segment audio hash
 - **THEN** the system reports that timing as stale and excludes it from subtitle and timeline readiness
 
+#### Scenario: Distinguish formatting failure from alignment absence
+- **WHEN** alignment exists for verified unchanged audio but bounded caption allocation fails
+- **THEN** the system persists a specific formatting blocker, preserves successful history and audio, withdraws invalid active caption registrations, and keeps export/timeline/render readiness blocked after restart without claiming that alignment is merely absent
+
+#### Scenario: Successful caption successor clears failure
+- **WHEN** normal timing generation subsequently produces valid current captions and export/timeline regeneration completes
+- **THEN** durable formatting failures clear, successor artifacts are registered with matching current identities, previous successful history remains inspectable, and readiness reflects the current successor inputs
+
 ### Requirement: Subtitle exports are written and registered
 The system SHALL generate `.srt`, `.vtt`, and rich timing JSON from the same current formatted cue list and register only current active exports as project artifacts.
 
@@ -143,6 +151,10 @@ The system SHALL format production speech timing into non-overlapping caption cu
 
 Production formatting SHALL consume an explicit shared publication-compatible readability contract, defaulting to the existing 20 characters/second ceiling, and SHALL validate the analyzer-compatible text count against the final millisecond-exported cue intervals after clipping, rounding and safe-gap allocation. It SHALL preserve source text and audio bounds and SHALL return actionable cue/segment timing issues when that contract cannot be satisfied rather than reporting invalid exports ready.
 
+Display intervals SHALL be independent of exact source word spans under a documented synchronization policy. The default SHALL permit up to 300 ms edge displacement into neighboring speech, including delayed starts and early ends, and borrowing of actual adjacent silence within the configured maximum cue duration. Every display SHALL positively intersect its own aligned speech span, remain inside its measured segment, and preserve every aligned word in order without changing source timing or audio. Candidate grouping SHALL retain phrase membership. Existing callers without synchronization options SHALL receive this default.
+
+Allocation SHALL find a complete feasible ordered display allocation whenever one exists within the declared candidate grouping and timing windows, with stable deterministic selection. Punctuation or local display preferences SHALL NOT discard the only feasible continuation. The same synchronization, readability, duration and gap constraints SHALL hold after global offset and cross-segment allocation.
+
 #### Scenario: Split a long phrase
 - **WHEN** a phrase exceeds configured line or reading-speed limits
 - **THEN** the formatter creates ordered cues at deterministic word and punctuation boundaries with at most the configured characters and lines
@@ -166,6 +178,30 @@ Production formatting SHALL consume an explicit shared publication-compatible re
 #### Scenario: Custom production options remain policy compatible
 - **WHEN** injected caption options allow faster reading than the effective publication contract
 - **THEN** the service returns actionable incompatible-option evidence or enforces the compatible limit before marking production exports ready
+
+#### Scenario: Touching phrases remain feasible
+- **WHEN** a two-second segment contains separate phrases `One.` aligned at 0–1 seconds and `Two.` aligned at 1–2 seconds under production limits
+- **THEN** formatting succeeds deterministically with unchanged text/alignment, positive 0.4–7 second display durations and at least a 40 ms gap within the audio, allowing a display such as 0–1 and 1.04–2 seconds
+
+#### Scenario: Earlier display preserves a feasible continuation
+- **WHEN** a later group requires earlier display within its allowed window or an alternative split to leave a readable suffix
+- **THEN** the formatter retains and reconstructs a complete feasible allocation instead of rejecting it after a locally preferred allocation
+
+#### Scenario: Synchronization bounds prevent arbitrary displacement
+- **WHEN** satisfying numeric reading limits would require displacement across speech beyond the 300 ms production tolerance or a display with no intersection with its own speech span
+- **THEN** generation remains blocked with synchronization-specific segment/cue recovery evidence without moving source words, dropping text or increasing the tolerance automatically
+
+#### Scenario: Actual silence remains available
+- **WHEN** a readable cue requires more than 300 ms of genuine preceding or trailing silence and fits configured duration and segment bounds
+- **THEN** formatting can borrow that adjacent silence without shifting across additional neighboring speech
+
+#### Scenario: Segment join preserves a feasible suffix
+- **WHEN** neighboring segments require sharing display slack to reserve a 40 ms gap and a feasible continuation exists within their own segment bounds and synchronization windows
+- **THEN** the final globally timed allocation preserves the gap and every downstream cue's readability without changing audio duration or applying the segment offset twice
+
+#### Scenario: Failure measurements describe the constrained content
+- **WHEN** no permitted allocation exists because of a duration, layout, synchronization or missing-word-timing constraint
+- **THEN** failure identifies affected content and the constraint, includes available/required seconds only when meaningful for that constrained content, and does not represent an aggregate remaining-text estimate as a proven local duration deficit
 
 ### Requirement: Narration operations are scriptable
 The system SHALL expose a minimal scriptable entrypoint for generating narration, regenerating one segment, reading previews, generating timing, exporting subtitles, and reading readiness.

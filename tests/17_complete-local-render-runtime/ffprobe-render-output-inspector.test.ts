@@ -118,6 +118,50 @@ describe("FFprobe render output inspector", () => {
       }]
     });
   });
+
+  it.each([
+    { name: "the double-slit render's AAC rounding tail", video: 379.7, duration: 379.734, packet: "0.021333", status: "passed" },
+    { name: "a substantial overrun", video: 379.7, duration: 380, packet: "0.021333", status: "failed" },
+    { name: "extra video duration", video: 379.734, duration: 379.734, packet: "0.021333", status: "failed" },
+    { name: "a shortened output", video: 379.64, duration: 379.64, packet: "0.021333", status: "failed" },
+    { name: "missing packet duration", video: 379.7, duration: 379.734, packet: undefined, status: "failed" },
+    { name: "invalid packet duration", video: 379.7, duration: 379.734, packet: "NaN", status: "failed" },
+    { name: "an oversized packet", video: 379.7, duration: 379.9, packet: "1", status: "failed" },
+    { name: "a failed packet probe", video: 379.7, duration: 379.734, packet: "0.021333", exitCode: 1, status: "failed" },
+    { name: "malformed packet metadata", video: 379.7, duration: 379.734, packet: "0.021333", malformed: true, status: "failed" },
+    { name: "an unsupported audio codec", video: 379.7, duration: 379.734, packet: "0.021333", codec: "opus", status: "failed" },
+    { name: "missing frame rate evidence", video: 379.7, duration: 379.734, packet: "0.021333", fps: 0, status: "failed" }
+  ])("checks $name without relaxing shortfall or video integrity", async (example) => {
+    const fixture = await outputFixture("rendered bytes");
+    const inspector = createFfprobeRenderOutputInspector({
+      executable: "ffprobe",
+      resolveProjectPath: async () => fixture.projectPath,
+      run: async (input) => input.args.includes("-select_streams")
+        ? {
+          exitCode: example.exitCode ?? 0,
+          stdout: example.malformed ? "not-json" : JSON.stringify({ packets: [{ duration_time: example.packet }] }),
+          stderr: ""
+        }
+        : probe({
+          streams: [
+            { index: 0, codec_type: "video", codec_name: "h264", duration: String(example.video) },
+            { index: 1, codec_type: "audio", codec_name: example.codec ?? "aac", duration: String(example.duration - 0.001) }
+          ],
+          format: { duration: String(example.duration) }
+        })
+    });
+
+    const result = await inspector.inspect({
+      projectId: "project", attemptId: "attempt-1", temporaryVideoPath: fixture.videoPath,
+      expectedDurationSeconds: 379.691, toleranceSeconds: 1 / 30,
+      ...(example.fps === 0 ? {} : { fps: 30 })
+    });
+    expect(result.status).toBe(example.status);
+    if (result.status === "passed") {
+      expect(result.inspection?.measuredDurationSeconds).toBe(379.734);
+      expect(result.inspection?.toleranceSeconds).toBeCloseTo(1 / 30 + 0.021333 + 0.001);
+    }
+  });
 });
 
 async function outputFixture(contents: string | undefined) {

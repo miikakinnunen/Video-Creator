@@ -45,7 +45,21 @@ local integration closure ledgers to relevant records here.
 | PIL-35 | Closed | Image runtime dependencies and limits need actionable setup and failure handling | `add-scene-image-intake` | archive |
 | PIL-36 | Deferred | Video intake and narration-exclusive clip audio remain future scope | `When implementing operator video intake after the image-first delivery` | active |
 | PIL-37 | Deferred | Actual source screenshot byte upload remains separate from scene images | `When implementing real source-evidence screenshot byte upload` | active |
+| PIL-38 | Open | Preferred caption grouping must reach production exports and timeline | `improve-caption-phrase-grouping` | active |
 
+
+## PIL-38: Preferred caption grouping must reach production exports and timeline
+
+Status: Open
+Introduced by: `improve-caption-phrase-grouping` proposal and dependency/configuration audits
+Needed by: `improve-caption-phrase-grouping`
+Change record: [ICL-1](../openspec/changes/improve-caption-phrase-grouping/integration-ledger.md#icl-1-preferred-grouping-must-reach-current-exports-and-timeline), [ICL-2](../openspec/changes/improve-caption-phrase-grouping/integration-ledger.md#icl-2-disposable-acceptance-must-demonstrate-viewing-improvement-without-modifying-source-media)
+Required closure:
+- Reach soft phrase-sized grouping through the default narration timing/route/export path while retaining constructive feasibility, all hard readability/synchronization limits, ordered phrase provenance and the common global cue clock.
+- Verify current rich/SRT/VTT, caption analyzer and canonical timeline, successor/history/audio preservation, package staleness and existing operator reachability.
+- Demonstrate the reported passage improves on an explicitly preflighted disposable copy without changing source documents/audio; document regeneration and any unavailable runtime/media honestly.
+Verification:
+- Planned, unexecuted: tasks 1.1–2.4 cover algorithm/oracle and production lifecycle; tasks 3.1–3.4 cover media-copy/setup/documentation and the final current gate. Existing PIL-31 closure is retained as historical hard-contract evidence, not proof of this new preference behavior.
 
 <a id="pil-31-production-captions-must-share-publication-readability-and-one-global-quality-clock"></a>
 PIL-31 is Closed; its full record and retained evidence are in the [project archive](integration-ledger-closed.md#pil-31-production-captions-must-share-publication-readability-and-one-global-quality-clock).

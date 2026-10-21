@@ -263,6 +263,8 @@ export interface RenderOutputInspectionInput {
   readonly expectedDurationSeconds: number;
   /** Maximum accepted absolute duration drift in seconds. */
   readonly toleranceSeconds: number;
+  /** Approved render frame rate, used to bound encoded-output rounding. */
+  readonly fps?: number;
 }
 
 /** Result returned after FFmpeg/FFprobe-backed temporary output inspection. */
@@ -924,8 +926,9 @@ async function runScheduledAttempt(
       attemptId: input.attemptId,
       temporaryVideoPath: workspace.temporaryVideoPath,
       expectedDurationSeconds: revalidated.input.timelineIdentity.durationMs / 1_000,
-      // Encoded container duration is quantized to complete video frames. A
-      // timeline tolerance narrower than one frame would reject a valid render.
+      fps: settings.fps,
+      // Keep the baseline tolerance for video rounding and shortfalls. The
+      // inspector can separately account for measured audio packet padding.
       toleranceSeconds: Math.max(preflight.timeline?.toleranceSeconds ?? 0, 1 / settings.fps)
     });
     if (inspection.status === "failed" || inspection.sizeBytes <= 0) {

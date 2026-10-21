@@ -66,7 +66,7 @@ describe("renderer execution", () => {
   });
 
   it("checks the temporary video output and preserves HyperFrames and FFmpeg logs", async () => {
-    const checkedOutputs: Array<{ readonly path: string; readonly toleranceSeconds: number }> = [];
+    const checkedOutputs: Array<{ readonly path: string; readonly toleranceSeconds: number; readonly fps?: number }> = [];
     const service = createStoryboardRendererService(
       createStoryboardRendererDependenciesFixture({
         commandExecutor: {
@@ -80,7 +80,7 @@ describe("renderer execution", () => {
         },
         outputInspector: {
           async inspect(input) {
-            checkedOutputs.push({ path: input.temporaryVideoPath, toleranceSeconds: input.toleranceSeconds });
+            checkedOutputs.push({ path: input.temporaryVideoPath, toleranceSeconds: input.toleranceSeconds, fps: input.fps });
             return {
               status: "passed",
               sizeBytes: 4096,
@@ -105,6 +105,7 @@ describe("renderer execution", () => {
     expect(status).toEqual(expect.objectContaining({ status: "succeeded" }));
     expect(checkedOutputs).toEqual([{
       path: "artifacts/render/attempts/render-attempt-1/output.tmp.mp4",
+      fps: 30,
       toleranceSeconds: 1 / 30
     }]);
     expect(logs).toEqual({

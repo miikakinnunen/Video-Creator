@@ -82,11 +82,45 @@ export function createFfprobeRenderOutputInspector(
       if (!Number.isFinite(measuredDurationSeconds) || measuredDurationSeconds <= 0) {
         return failed("Temporary render output has no valid measured duration.");
       }
-      if (Math.abs(measuredDurationSeconds - input.expectedDurationSeconds) > input.toleranceSeconds) {
+      let toleranceSeconds = input.toleranceSeconds;
+      const driftSeconds = measuredDurationSeconds - input.expectedDurationSeconds;
+      const videoStreams = streams.filter((stream) => stream.type === "video");
+      // Only extend the upper bound when the video itself is on time. Audio
+      // packet padding must never excuse missing content or extra video frames.
+      if (driftSeconds > toleranceSeconds && input.fps !== undefined &&
+          Number.isFinite(input.fps) && input.fps > 0 &&
+          videoStreams.every((stream) => stream.durationSeconds !== undefined &&
+            Math.abs(stream.durationSeconds - input.expectedDurationSeconds) <= input.toleranceSeconds) &&
+          streams.filter((stream) => stream.type === "audio").length === 1 &&
+          streams.some((stream) => stream.type === "audio" && stream.codecName === "aac")) {
+        const packet = await dependencies.run({
+          command: dependencies.executable,
+          args: [
+            "-v", "error", "-select_streams", "a:0",
+            "-read_intervals", "%+#1",
+            "-show_entries", "packet=duration_time", "-of", "json",
+            input.temporaryVideoPath
+          ]
+        });
+        if (packet.exitCode === 0) {
+          try {
+            const metadata = JSON.parse(packet.stdout) as { packets?: Array<{ duration_time?: unknown }> };
+            const packetSeconds = Number(metadata.packets?.[0]?.duration_time);
+            // Bound this exception to a small encoding tail even if packet
+            // metadata is corrupt or describes an unusually large packet.
+            if (Number.isFinite(packetSeconds) && packetSeconds > 0 && packetSeconds <= 0.05) {
+              toleranceSeconds = Math.max(toleranceSeconds, 1 / input.fps + packetSeconds + 0.001);
+            }
+          } catch {
+            // Missing or malformed packet evidence retains the strict bound.
+          }
+        }
+      }
+      if (Math.abs(driftSeconds) > toleranceSeconds) {
         return failed("Temporary render output duration is outside the approved tolerance.", {
           expectedDurationSeconds: input.expectedDurationSeconds,
           actualDurationSeconds: measuredDurationSeconds,
-          toleranceSeconds: input.toleranceSeconds
+          toleranceSeconds
         });
       }
 
@@ -94,7 +128,7 @@ export function createFfprobeRenderOutputInspector(
         sizeBytes,
         measuredDurationSeconds,
         expectedDurationSeconds: input.expectedDurationSeconds,
-        toleranceSeconds: input.toleranceSeconds,
+        toleranceSeconds,
         streams
       };
       return {
