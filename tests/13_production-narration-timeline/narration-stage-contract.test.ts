@@ -21,6 +21,7 @@ describe("unified narration-stage shell contract", () => {
     expect(narrationRecommendedNextActions).toEqual([
       "generate-audio",
       "generate-timing",
+      "review-caption-failure",
       "export-subtitles",
       "generate-timeline",
       "ready-for-render"

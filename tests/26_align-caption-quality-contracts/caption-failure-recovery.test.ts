@@ -45,7 +45,7 @@ describe("durable caption failure and recovery", () => {
       expect(await restarted.readRenderPreflight(fixture.input)).toMatchObject({ status: "blocked" });
       const stage = await restarted.readStage(fixture.input);
       expect(stage.readiness.status).toBe("blocked");
-      expect(stage.recommendedNextAction).toBe("generate-timing");
+      expect(stage.recommendedNextAction).toBe("review-caption-failure");
       expect(stage.artifacts.filter((artifact) => artifact.kind !== "production-timeline").every((artifact) => !artifact.current)).toBe(true);
       const archivePath = join(fixture.projectPath, `artifacts/narration/versions/v${before.version.version}`);
       expect(JSON.parse(await readFile(join(archivePath, "active.json"), "utf8"))).toEqual(before);

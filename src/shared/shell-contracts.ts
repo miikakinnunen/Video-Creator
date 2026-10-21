@@ -61,6 +61,7 @@ export const narrationStageIds = ["narration_subtitles"] as const;
 export const narrationRecommendedNextActions = [
   "generate-audio",
   "generate-timing",
+  "review-caption-failure",
   "export-subtitles",
   "generate-timeline",
   "ready-for-render"

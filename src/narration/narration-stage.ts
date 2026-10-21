@@ -26,24 +26,29 @@ export function composeNarrationStage(input: ComposeNarrationStageInput): ShellN
   const invalidations = input.artifacts.filter((artifact) => !artifact.current && artifact.invalidatedAt !== undefined);
   const hasProductionAudio =
     input.segments.length > 0 && input.segments.every((segment) => segment.audioValidity === "verified");
+  const hasCaptionFailure = input.issues.some((issue) => issue.code === "caption-timing-unsatisfied");
   const hasTiming = input.timing.status === "current" && input.timing.cueCount > 0;
   const currentKinds = new Set(input.artifacts.filter((artifact) => artifact.current).map((artifact) => artifact.kind));
   const hasExports = currentKinds.has("rich-captions") && currentKinds.has("subtitle-srt") && currentKinds.has("subtitle-vtt");
   const hasTimeline = currentKinds.has("production-timeline");
   const recommendedNextAction = !hasProductionAudio
     ? "generate-audio"
-    : !hasTiming
-      ? "generate-timing"
-      : !hasExports
-        ? "export-subtitles"
-        : !hasTimeline
-          ? "generate-timeline"
-          : "ready-for-render";
-  const readinessStatus = hasTimeline
-    ? input.warnings.length > 0 ? "warning" : "ready"
-    : input.timing.status === "stale" || invalidations.length > 0
-      ? "stale"
-      : "blocked";
+    : hasCaptionFailure
+      ? "review-caption-failure"
+      : !hasTiming
+        ? "generate-timing"
+        : !hasExports
+          ? "export-subtitles"
+          : !hasTimeline
+            ? "generate-timeline"
+            : "ready-for-render";
+  const readinessStatus = hasCaptionFailure
+    ? "blocked"
+    : hasTimeline
+      ? input.warnings.length > 0 ? "warning" : "ready"
+      : input.timing.status === "stale" || invalidations.length > 0
+        ? "stale"
+        : "blocked";
 
   return {
     projectId: input.projectId,

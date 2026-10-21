@@ -43,6 +43,7 @@ import {
   placeholderStageIds,
   shellStageIds,
   type ShellNarrationReadinessDto,
+  type ShellNarrationIssueDto,
   type ShellNarrationActionOutcomeDto,
   type ShellNarrationMutationResponseDto,
   type ShellNarrationSegmentPreviewDto,
@@ -677,7 +678,8 @@ function stagePrimaryAction(props: StageContentProps): ReactElement | undefined 
   }
   if (props.stageId === "narration_subtitles") {
     const action = readNarrationPreview(props.stageData).stage?.recommendedNextAction;
-    const target = action === "generate-timing" ? "generate-subtitle-timing"
+    const target = action === "review-caption-failure" ? "caption-failure-review"
+      : action === "generate-timing" ? "generate-subtitle-timing"
       : action === "export-subtitles" ? "export-subtitles"
         : action === "generate-timeline" ? "generate-production-timeline"
           : "generate-narration";
@@ -1547,6 +1549,7 @@ function NarrationTab({
         <NarrationActions
           disabled={actionDisabled}
           nextAction={stage?.recommendedNextAction}
+          hasProductionAudio={stage !== undefined && stage.segments.length > 0 && stage.segments.every((segment) => segment.audioValidity === "verified")}
           onGenerate={() => void runNarrationAction(() => apiClient.generateNarration(projectId))}
           onTiming={() => void runNarrationAction(() => apiClient.generateSubtitleTiming(projectId))}
           onExport={() => void runNarrationAction(() => apiClient.exportSubtitles(projectId))}
@@ -1570,6 +1573,7 @@ function NarrationTab({
       <NarrationActions
         disabled={actionDisabled}
         nextAction={stage?.recommendedNextAction}
+        hasProductionAudio={stage !== undefined && stage.segments.length > 0 && stage.segments.every((segment) => segment.audioValidity === "verified")}
         onGenerate={() => void runNarrationAction(() => apiClient.generateNarration(projectId))}
         onTiming={() => void runNarrationAction(() => apiClient.generateSubtitleTiming(projectId))}
         onExport={() => void runNarrationAction(() => apiClient.exportSubtitles(projectId))}
@@ -1615,6 +1619,10 @@ function NarrationTab({
       }
       onActionComplete();
     } catch (error) {
+      const payload = error instanceof ShellApiError ? error.payload : error;
+      if (isNarrationMutationResponse(payload) && payload.status === "blocked") {
+        setStage(payload.stage);
+      }
       const issues = readNarrationIssuesFromError(error);
       if (issues.length > 0) {
         setActionIssues(issues);
@@ -1639,6 +1647,7 @@ function NarrationTab({
 interface NarrationActionsProps {
   readonly disabled: boolean;
   readonly nextAction?: ShellNarrationStageDto["recommendedNextAction"];
+  readonly hasProductionAudio: boolean;
   readonly onGenerate: () => void;
   readonly onTiming: () => void;
   readonly onExport: () => void;
@@ -1646,14 +1655,14 @@ interface NarrationActionsProps {
   readonly onReadiness: () => void;
 }
 
-function NarrationActions({ disabled, nextAction, onGenerate, onTiming, onExport, onTimeline, onReadiness }: NarrationActionsProps): ReactElement {
+function NarrationActions({ disabled, nextAction, hasProductionAudio, onGenerate, onTiming, onExport, onTimeline, onReadiness }: NarrationActionsProps): ReactElement {
   return (
     <div>
       <button id="generate-narration" type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "generate-audio")} onClick={onGenerate}>
         Generate narration
       </button>
-      <button id="generate-subtitle-timing" type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "generate-timing")} onClick={onTiming}>
-        Generate subtitle timing
+      <button id="generate-subtitle-timing" type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "generate-timing" && !(nextAction === "review-caption-failure" && hasProductionAudio))} onClick={onTiming}>
+        {nextAction === "review-caption-failure" ? "Retry subtitle timing" : "Generate subtitle timing"}
       </button>
       <button id="export-subtitles" type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "export-subtitles")} onClick={onExport}>
         Export subtitles
@@ -1680,10 +1689,18 @@ function NarrationStageSummary({
     ? undefined
     : { ...stage.lastSuccess, status: "succeeded" as const, changedSegmentIds: [], invalidated: stage.invalidations });
   const invalidations = outcome?.invalidated ?? stage.invalidations;
+  const captionBlocked = stage.issues.some((issue) => issue.code === "caption-timing-unsatisfied");
+  const successSegmentId = outcome?.changedSegmentIds[0] ?? stage.lastSuccess?.segmentId;
   return (
-    <section aria-label="Narration workflow status">
+    <section aria-label="Narration workflow status" id={stage.recommendedNextAction === "review-caption-failure" ? "caption-failure-review" : undefined}>
       <p>Next action: {formatNarrationNextAction(stage.recommendedNextAction)}</p>
-      {success === undefined ? null : <p>{formatNarrationAction(success.action)} succeeded at {success.completedAt}.</p>}
+      {captionBlocked ? <>
+        <p>Subtitle generation is blocked.</p>
+        <p>An unchanged timing retry may repeat this failure. Review the constraint and remediation before retrying.</p>
+      </> : null}
+      {success === undefined ? null : captionBlocked
+        ? <p>Earlier successful action: {formatNarrationAction(success.action)}{successSegmentId === undefined ? "" : ` (${successSegmentId})`} at {success.completedAt}.</p>
+        : <p>{formatNarrationAction(success.action)} succeeded at {success.completedAt}.</p>}
       {stage.segments.some((segment) => segment.audioValidity === "legacy")
         ? <p>Legacy narration is non-renderable; regenerate production audio.</p>
         : null}
@@ -1692,9 +1709,24 @@ function NarrationStageSummary({
           {formatNarrationArtifactKind(artifact.kind)} invalidated{artifact.reason === undefined ? "." : `: ${artifact.reason}`}
         </p>
       ))}
-      {stage.issues.map((issue) => <p key={`${issue.code}-${issue.message}`}>{issue.message}</p>)}
+      {stage.issues.map((issue) => <NarrationIssueDetails key={`${issue.code}-${issue.cueId ?? issue.segmentId ?? ""}-${issue.message}`} issue={issue} />)}
       {stage.warnings.map((warning) => <p key={`${warning.code}-${warning.message}`}>{warning.message}</p>)}
     </section>
+  );
+}
+
+/** Keeps optional candidate measurements distinct from source audio duration. */
+function NarrationIssueDetails({ issue }: { readonly issue: ShellNarrationIssueDto }): ReactElement {
+  return (
+    <div>
+      <p>{issue.message}</p>
+      {issue.segmentId === undefined ? null : <p>Segment: {issue.segmentId}</p>}
+      {issue.segmentIds === undefined ? null : <p>Segments: {issue.segmentIds.join(", ")}</p>}
+      {issue.cueId === undefined ? null : <p>Cue: {issue.cueId}</p>}
+      {issue.measuredDurationSeconds === undefined ? null : <p>Available display time: at most {issue.measuredDurationSeconds} seconds.</p>}
+      {issue.requiredDurationSeconds === undefined ? null : <p>Required display time: {issue.requiredDurationSeconds} seconds.</p>}
+      {issue.remediation === undefined ? null : <p>{issue.remediation}</p>}
+    </div>
   );
 }
 
@@ -1702,6 +1734,7 @@ function formatNarrationNextAction(action: ShellNarrationStageDto["recommendedNe
   return ({
     "generate-audio": "Generate narration audio",
     "generate-timing": "Generate speech timing",
+    "review-caption-failure": "Review caption failure",
     "export-subtitles": "Export subtitles",
     "generate-timeline": "Generate production timeline",
     "ready-for-render": "Ready for render"

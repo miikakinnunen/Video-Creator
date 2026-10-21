@@ -1,0 +1,1527 @@
+{
+  "status": "verified",
+  "executed": true,
+  "setupDocument": "docs/narration-runtime.md",
+  "invocation": "node --import tsx tests/26_align-caption-quality-contracts/verify-caption-media-copy.ts --run --source-directory <project-directory>",
+  "runtime": {
+    "status": "usable",
+    "issues": []
+  },
+  "sourceDirectory": "/mnt/e/Video_Projects/double-slit-experiment-explained",
+  "originalInventory": {
+    "approvals/approval-workflow/state.json": "sha256:47d81f0b21ca5d94b9cccc1d7a5c8c336578ef040cfb5a5caeec9e283992dfd6",
+    "artifacts/narration/active.json": "sha256:9723a02bf7ec2097f0c2343227cdf68d25270a2f758f3d8d127061bcfcfd5921",
+    "artifacts/narration/audio/script-competing-interpretations.wav": "sha256:eadabd83ce214eabe741587c1d510de2207b38b983a1c0634eb4b70bb6d5b059",
+    "artifacts/narration/audio/script-context.wav": "sha256:1747f8fcb781836eeeb58db68dc09814d60b9ada17aae5dcc4bc4b797fdadea2",
+    "artifacts/narration/audio/script-grounded-conclusion.wav": "sha256:0a0ae299dcfe94a3d8e311c2f5661b35cc13d8edc17be6a775c41d9fc2f03d14",
+    "artifacts/narration/audio/script-hook.wav": "sha256:3c45e92b0a3a542cf7256c76b6578e8cbd695301f7ffa5ab3b7349dc218cf179",
+    "artifacts/narration/audio/script-timeline.wav": "sha256:a8dd93497a78b756f5935ef109a3012549e3ea8cdc74f46d8058efd4d94e2b09",
+    "artifacts/narration/audio/script-why-it-matters.wav": "sha256:38d2b7166d579ffadbf82046bddb409a39d6f113363d4ee36f3bd9863bb6f0d7",
+    "artifacts/narration/speech-timing.json": "sha256:cd99844621739b089f68eb4653e8d4edb4189473b13fa2ed8a1a9aeb30c01137",
+    "artifacts/research-script-storyboard/active.json": "sha256:96af51cbf13080dbae345a701a7479899be21893af7cc757b95ad6405d5b55ca",
+    "artifacts/research-script-storyboard/generated-artifact-set-revised.json": "sha256:3aa4552b7cf9cc679e12f74e5f895c83dbaccf5ec309b87e6b2f6aad2fbbdb4a",
+    "artifacts/research-script-storyboard/generated-artifact-set.json": "sha256:91f1225a7a081452ea1ec22a2a9a8fd8bf8df8ea255b5423b4beffd55efd9401",
+    "artifacts/research-script-storyboard/versions/v1.json": "sha256:649394991db2a4f6ff860dbbdee0931aed9eb9fdbd06cb0a45e10717e6839312",
+    "artifacts/research-script-storyboard/versions/v2.json": "sha256:d53217280db66b97369aae8addad01caf7dc158a700000c9930a7b8213cf6266",
+    "artifacts/research-script-storyboard/versions/v3.json": "sha256:c60122e6917d02d8845de41b2a4e93f5186ae8b7b9168db0bb49c2add31d0c4f",
+    "artifacts/research-script-storyboard/versions/v4.json": "sha256:afdf4d7b79517c6110e4dba5f76c31c4f5b202770cb64ebb7737961c160d792b",
+    "artifacts/research-script-storyboard/versions/v5.json": "sha256:96af51cbf13080dbae345a701a7479899be21893af7cc757b95ad6405d5b55ca",
+    "artifacts/visual-materialization/active.json": "sha256:9b19c1a100020b847b150b7ac87d615ca80f9178cba78164dea3fe5430665bcd",
+    "artifacts/visual-materialization/intake-transactions/29cf9444-de38-47e0-9f4c-eb90413b0d87/journal.json": "sha256:e9195a167f7715b55fb99688234ed7cb3b1091feace4f77f8a5d56d55a174baf",
+    "artifacts/visual-materialization/versions/v1.json": "sha256:9b19c1a100020b847b150b7ac87d615ca80f9178cba78164dea3fe5430665bcd",
+    "assets/asset-registry.json": "sha256:4628b228e8279dd75f36822a166e7fd13443661fca1062803dfde8d9c4fe3b72",
+    "assets/media/89129161350fd26c51829118e7743ba928a763eda8fe336db98ab81c24d28c2f.png": "sha256:89129161350fd26c51829118e7743ba928a763eda8fe336db98ab81c24d28c2f",
+    "project.json": "sha256:0761c73aacbfe6f53fdb3e8ef0594252a75f06385c881b4d24bb1f482a5a3edc",
+    "sources/content/local-shell-1.md": "sha256:61f0a5236d7b9b05aed782a82dcfdccf2d39bf6fed05ad6cd16d4b94df0f00b1",
+    "sources/content/local-shell-10.md": "sha256:ec954089d0b3343b18040ac67d951aedabe9d2e606b99851b161971f27f6db79",
+    "sources/content/local-shell-11.md": "sha256:3399d20d38cebedec563b483ed2e095e45282b2ff3c7ddaaefaa81305fbec778",
+    "sources/content/local-shell-12.md": "sha256:e37b8f55d0912751e00c86bab42bd26514428b1cef006754291ab316aa4eb600",
+    "sources/content/local-shell-13.md": "sha256:1e9d952cefdaebb3e5f5f8a20cbc64a7630522e1f3bbe6ceb62f941b549b62c8",
+    "sources/content/local-shell-14.md": "sha256:f6cbeeb8a50946317d827cdc07b545588416076f4bcbeb47c72f4cd8a873df2b",
+    "sources/content/local-shell-15.md": "sha256:006e1bb337d79088b574abd67879338f93a748b89436f42d69d348e0a4769465",
+    "sources/content/local-shell-16.md": "sha256:afa538286a35bfe082e180f845f7872ccce5c22106f3f703dcf514307c46ab0b",
+    "sources/content/local-shell-17.md": "sha256:11dd1b5620cf167be09a3c13dae200f0fd6e509d3d0f3da791c7303ea531bc62",
+    "sources/content/local-shell-18.md": "sha256:531c55e5ebcb1988d6d42bac6f0dad5d87c756fc8cad8a3449d82ef1179b9880",
+    "sources/content/local-shell-2.md": "sha256:f1d499dc789c0be87aed86a36e708e24e9dfc5a6b3855597758982c1b64d372a",
+    "sources/content/local-shell-4.md": "sha256:67ade30ee64ff86e6c572ff46a8f441d8cc23d1e3dc1f0f142f5b7abe0a7800a",
+    "sources/content/local-shell-5.md": "sha256:b03057070a1cf6d9150b9f2fa07489cb366d9f2cbfccad188cb1078d45084d65",
+    "sources/content/local-shell-6.md": "sha256:ae39c9b9d2a233ce6ea4a244c9e72c112a12326230895c25c2d85d4e01556464",
+    "sources/content/local-shell-8.md": "sha256:a2a0d8fee173c3ec413f717b6448d76dac8967f1c398726b49a89d8b662aa5c4",
+    "sources/content/local-shell-9.md": "sha256:23bf0ed182c3524ff3faa5ed7c325450d19c89e95e3c9d11eef5ef3ee4071b8d",
+    "sources/metadata/local-shell-1.json": "sha256:8a693584a51b282bcddcee7641f21b7ab9a2c05a4f44151b169c938d5ba5d15b",
+    "sources/metadata/local-shell-10.json": "sha256:b815db9e4ad0ff82eb226ca1235c512d906b2cd26dfcca22025242fca51a8b37",
+    "sources/metadata/local-shell-11.json": "sha256:ea7b474bfefc355d47f731e6a209b72d9360b4561331e701e96c694d1184af81",
+    "sources/metadata/local-shell-12.json": "sha256:545f7413214755c95b909b4d03f0d3f785e5ff8b276a82cfb8238d66979ff795",
+    "sources/metadata/local-shell-13.json": "sha256:931e34d09c237380ea752efff8a9b9699a6b0b6ba362bcf45afd55d912591209",
+    "sources/metadata/local-shell-14.json": "sha256:24a30743539020d5ef19c1fdd088c29479310ae9bc19758c3dd06d224a4ee19a",
+    "sources/metadata/local-shell-15.json": "sha256:dd13cee9e7adb3d978f1a5d544ad513f660bb244ed3e48b55c2ee81ccf8ddc01",
+    "sources/metadata/local-shell-16.json": "sha256:4ddaa32e4553c825ee33cea0b6754f1f468cc3989d4c6a730e0ab38495f4a9fe",
+    "sources/metadata/local-shell-17.json": "sha256:4a1135798d3f65f24658b2f633eb1ab80d8b2c726a87b728267c57138ca8a342",
+    "sources/metadata/local-shell-18.json": "sha256:e2146c3d7e1790e5b781ab584b85763354a5a12bde9d0cfc6a51cb6877fd1748",
+    "sources/metadata/local-shell-2.json": "sha256:4fcc4fc6116241cf9efc3dd495ef66254dcfc2564aa8931b5064ee1073a4277b",
+    "sources/metadata/local-shell-4.json": "sha256:b3a487f39cbbf79f0e6e654df807c88bf9c155f61c650370e899564ee13c4dd1",
+    "sources/metadata/local-shell-5.json": "sha256:4a0b1e963cbc58d46b1502c02c49065f0a992279c3bb3df26ac51bd2c1525aee",
+    "sources/metadata/local-shell-6.json": "sha256:6373699f53a0282dfef2308bb19b375c2c28eff02e8982ab531001819ab8bb49",
+    "sources/metadata/local-shell-8.json": "sha256:e3edd4a0a15637f26d4f58a820360173b0b86b29ea4007e9f93cb456531bd0a7",
+    "sources/metadata/local-shell-9.json": "sha256:4645bc76c6c32a7328637789b04a83c180afa663c7f4b85458a6b026d3bbb698",
+    "sources/source-list.json": "sha256:4e04c921213a6ee34a079ca72fb9da7ce43b3c9574985c9cf74f5edbd1ddb7c1"
+  },
+  "copy": {
+    "path": "/tmp/caption-real-media-copy-BfTPAy/double-slit-experiment-explained",
+    "initialBytesEqual": true
+  },
+  "savedAlignment": {
+    "status": "formatted",
+    "originalTimingHash": "sha256:cd99844621739b089f68eb4653e8d4edb4189473b13fa2ed8a1a9aeb30c01137",
+    "cueCount": 200,
+    "totalDurationSeconds": 379.69066599999996,
+    "maximumReadingSpeed": 20,
+    "tightBoundarySamples": [
+      {
+        "cueId": "cue-script-why-it-matters-136",
+        "segmentId": "script-why-it-matters",
+        "startSeconds": 225.436,
+        "endSeconds": 228.136,
+        "speechStartSeconds": 226.59599999999998,
+        "speechEndSeconds": 228.43599999999998,
+        "startDisplacementSeconds": -1.1599999999999708,
+        "endDisplacementSeconds": -0.2999999999999709
+      },
+      {
+        "cueId": "cue-script-timeline-95",
+        "segmentId": "script-timeline",
+        "startSeconds": 158.099,
+        "endSeconds": 160.599,
+        "speechStartSeconds": 159.198667,
+        "speechEndSeconds": 160.898667,
+        "startDisplacementSeconds": -1.0996669999999866,
+        "endDisplacementSeconds": -0.29966699999998675
+      },
+      {
+        "cueId": "cue-script-grounded-conclusion-186",
+        "segmentId": "script-grounded-conclusion",
+        "startSeconds": 349.222,
+        "endSeconds": 352.522,
+        "speechStartSeconds": 350.22133299999996,
+        "speechEndSeconds": 352.821333,
+        "startDisplacementSeconds": -0.9993329999999842,
+        "endDisplacementSeconds": -0.2993329999999842
+      },
+      {
+        "cueId": "cue-script-context-35",
+        "segmentId": "script-context",
+        "startSeconds": 64.355,
+        "endSeconds": 67.115,
+        "speechStartSeconds": 65.094667,
+        "speechEndSeconds": 67.41466700000002,
+        "startDisplacementSeconds": -0.7396670000000013,
+        "endDisplacementSeconds": -0.29966700000001584
+      },
+      {
+        "cueId": "cue-script-timeline-111",
+        "segmentId": "script-timeline",
+        "startSeconds": 190.099,
+        "endSeconds": 192.959,
+        "speechStartSeconds": 190.838667,
+        "speechEndSeconds": 193.258667,
+        "startDisplacementSeconds": -0.7396669999999868,
+        "endDisplacementSeconds": -0.29966700000001584
+      },
+      {
+        "cueId": "cue-script-hook-2",
+        "segmentId": "script-hook",
+        "startSeconds": 3.54,
+        "endSeconds": 5.26,
+        "speechStartSeconds": 4.26,
+        "speechEndSeconds": 5.56,
+        "startDisplacementSeconds": -0.72,
+        "endDisplacementSeconds": -0.3
+      },
+      {
+        "cueId": "cue-script-competing-interpretations-169",
+        "segmentId": "script-competing-interpretations",
+        "startSeconds": 313.612,
+        "endSeconds": 317.092,
+        "speechStartSeconds": 314.332,
+        "speechEndSeconds": 317.39199999999994,
+        "startDisplacementSeconds": -0.72,
+        "endDisplacementSeconds": -0.2999999999999418
+      },
+      {
+        "cueId": "cue-script-competing-interpretations-156",
+        "segmentId": "script-competing-interpretations",
+        "startSeconds": 282.852,
+        "endSeconds": 284.772,
+        "speechStartSeconds": 283.57199999999995,
+        "speechEndSeconds": 285.07199999999995,
+        "startDisplacementSeconds": -0.7199999999999418,
+        "endDisplacementSeconds": -0.2999999999999418
+      }
+    ],
+    "playbackReview": "not performed; numeric synchronization inspection only"
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "url": "/api/projects/de7d6bdf-8c7a-49e6-b3a2-3036c797f79e/narration/preview",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/api/projects/de7d6bdf-8c7a-49e6-b3a2-3036c797f79e/artifacts/active",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "url": "/api/projects/de7d6bdf-8c7a-49e6-b3a2-3036c797f79e/narration/timing",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "url": "/api/projects/de7d6bdf-8c7a-49e6-b3a2-3036c797f79e/narration/export",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "url": "/api/projects/de7d6bdf-8c7a-49e6-b3a2-3036c797f79e/narration/timeline",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "url": "/api/projects/de7d6bdf-8c7a-49e6-b3a2-3036c797f79e/narration/timing",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "url": "/api/projects/de7d6bdf-8c7a-49e6-b3a2-3036c797f79e/narration/export",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "url": "/api/projects/de7d6bdf-8c7a-49e6-b3a2-3036c797f79e/narration/timeline",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/api/projects/de7d6bdf-8c7a-49e6-b3a2-3036c797f79e/artifacts/active",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/api/projects/de7d6bdf-8c7a-49e6-b3a2-3036c797f79e/narration/readiness",
+      "status": 200
+    }
+  ],
+  "before": {
+    "projectId": "de7d6bdf-8c7a-49e6-b3a2-3036c797f79e",
+    "segments": [
+      {
+        "segmentId": "script-hook",
+        "sourceLabel": "hook",
+        "textPreview": "Shine coherent light toward a barrier with two narrow openings. On a screen behind it, the light forms a series of brigh",
+        "status": "generated",
+        "providerId": "kokoro-local",
+        "audioArtifactRef": "artifacts/narration/audio/script-hook.wav",
+        "durationSeconds": 21.354667,
+        "timingQuality": "exact",
+        "warnings": [],
+        "audioValidity": "verified"
+      },
+      {
+        "segmentId": "script-context",
+        "sourceLabel": "context",
+        "textPreview": "Keep three parts of the apparatus in view: a source, a barrier, and a screen. First imagine ordinary pellets passing thr",
+        "status": "generated",
+        "providerId": "kokoro-local",
+        "audioArtifactRef": "artifacts/narration/audio/script-context.wav",
+        "durationSeconds": 98.944,
+        "timingQuality": "exact",
+        "warnings": [],
+        "audioValidity": "verified"
+      },
+      {
+        "segmentId": "script-timeline",
+        "sourceLabel": "timeline",
+        "textPreview": "This distinction took shape over more than a century. In the early nineteenth century, Thomas Young used interference to",
+        "status": "generated",
+        "providerId": "kokoro-local",
+        "audioArtifactRef": "artifacts/narration/audio/script-timeline.wav",
+        "durationSeconds": 82.197333,
+        "timingQuality": "exact",
+        "warnings": [],
+        "audioValidity": "verified"
+      },
+      {
+        "segmentId": "script-why-it-matters",
+        "sourceLabel": "why_it_matters",
+        "textPreview": "The practical distinction is between detecting an arrival and finding out which route produced it. The final screen reco",
+        "status": "generated",
+        "providerId": "kokoro-local",
+        "audioArtifactRef": "artifacts/narration/audio/script-why-it-matters.wav",
+        "durationSeconds": 74.496,
+        "timingQuality": "exact",
+        "warnings": [],
+        "audioValidity": "verified"
+      },
+      {
+        "segmentId": "script-competing-interpretations",
+        "sourceLabel": "competing_interpretations",
+        "textPreview": "The phrase wave-particle duality can make this sound like a photon switches between two familiar objects. That picture i",
+        "status": "generated",
+        "providerId": "kokoro-local",
+        "audioArtifactRef": "artifacts/narration/audio/script-competing-interpretations.wav",
+        "durationSeconds": 53.589333,
+        "timingQuality": "exact",
+        "warnings": [],
+        "audioValidity": "verified"
+      },
+      {
+        "segmentId": "script-grounded-conclusion",
+        "sourceLabel": "grounded_conclusion",
+        "textPreview": "The double-slit experiment brings three observations together. Detections arrive at particular places. With coherent alt",
+        "status": "generated",
+        "providerId": "kokoro-local",
+        "audioArtifactRef": "artifacts/narration/audio/script-grounded-conclusion.wav",
+        "durationSeconds": 49.109333,
+        "timingQuality": "exact",
+        "warnings": [],
+        "audioValidity": "verified"
+      }
+    ],
+    "totalMeasuredDurationSeconds": 379.69066599999996,
+    "timing": {
+      "status": "missing",
+      "cueCount": 0
+    },
+    "artifacts": [
+      {
+        "kind": "speech-timing",
+        "current": false
+      },
+      {
+        "kind": "rich-captions",
+        "current": false
+      },
+      {
+        "kind": "subtitle-srt",
+        "current": false
+      },
+      {
+        "kind": "subtitle-vtt",
+        "current": false
+      },
+      {
+        "kind": "production-timeline",
+        "current": false
+      }
+    ],
+    "invalidations": [],
+    "issues": [
+      {
+        "code": "missing-timing",
+        "message": "Subtitle timing is missing for required narration segments.",
+        "segmentIds": [
+          "script-hook",
+          "script-context",
+          "script-timeline",
+          "script-why-it-matters",
+          "script-competing-interpretations",
+          "script-grounded-conclusion"
+        ]
+      }
+    ],
+    "warnings": [],
+    "readiness": {
+      "status": "blocked",
+      "issues": [
+        {
+          "code": "missing-timing",
+          "message": "Subtitle timing is missing for required narration segments.",
+          "segmentIds": [
+            "script-hook",
+            "script-context",
+            "script-timeline",
+            "script-why-it-matters",
+            "script-competing-interpretations",
+            "script-grounded-conclusion"
+          ]
+        }
+      ],
+      "warnings": [],
+      "audioArtifactRefs": [
+        "artifacts/narration/audio/script-hook.wav",
+        "artifacts/narration/audio/script-context.wav",
+        "artifacts/narration/audio/script-timeline.wav",
+        "artifacts/narration/audio/script-why-it-matters.wav",
+        "artifacts/narration/audio/script-competing-interpretations.wav",
+        "artifacts/narration/audio/script-grounded-conclusion.wav"
+      ],
+      "subtitleExportRefs": []
+    },
+    "recommendedNextAction": "generate-timing"
+  },
+  "editorialBeforeHash": "sha256:7f9db6f9a3a153be7c5852f485e8dd0f28f50ad556832a843595fb49984e6a32",
+  "alignmentGeneration": {
+    "mode": "regenerated by normal timing service; saved reproduction reported separately",
+    "timingBytesChanged": true,
+    "segments": [
+      {
+        "segmentId": "script-hook",
+        "savedText": "shine coherent light toward a barrier with two narrow openings. On a screen behind it, the light forms a series of bright bands separated by dark gaps. Why do two openings produce many bands instead of simply two bright patches? The answer begins with how waves combine and becomes more revealing when we ask what a measurement can tell us about their route.",
+        "regeneratedText": "shine coherent light toward a barrier with two narrow openings. On a screen behind it, the light forms a series of bright bands separated by dark gaps. Why do two openings produce many bands instead of simply two bright patches? The answer begins with how waves combine and becomes more revealing when we ask what a measurement can tell us about their route.",
+        "regeneratedTextEqualsSaved": true,
+        "regeneratedTextEqualsNarration": false,
+        "approvedNarrationText": "Shine coherent light toward a barrier with two narrow openings. On a screen behind it, the light forms a series of bright bands separated by dark gaps. Why do two openings produce many bands instead of simply two bright patches? The answer begins with how waves combine, and becomes more revealing when we ask what a measurement can tell us about their route."
+      },
+      {
+        "segmentId": "script-context",
+        "savedText": "Keep three parts of the apparatus in view, a source, a barrier, and a screen. First imagine ordinary pellets passing through the openings. Each pellet follows one route. Under the same firing conditions, opening both slits combines the arrival patterns from the separate openings. Depending on the geometry, those patterns can overlap. What they do not create is a new sequence of alternating interference bands. Waves follow a different rule. With coherent light, the wave contributions from the two openings maintain a stable relationship in their cycles. At some screen positions, they arrive in step and reinforce each other. At others, they arrive out of step and cancel. A path difference of half a wavelength gives cancellation for equal contributions. A whole wavelength brings them back into step. That changing relationship across the screen creates the bright and dark fringes. There is another detail worth keeping. A single narrow slit also spreads a wave out. That spreading is diffraction, so a realistic double slit image has fine fringes inside a broader intensity envelope. Closing one slit removes the interference between the two openings, but it does not turn the remaining light into a perfectly thin line. Quantum mechanics gives us a rule for calculating the detection pattern. It assigns a probability amplitude to each alternative through the apparatus. When the alternatives remain coherent, those amplitudes combine. The squared size of their sum gives the probability of a detection at each position. Adding amplitudes before calculating probabilities allows reinforcement and cancellation rather than merely adding the separate arrival distributions.",
+        "regeneratedText": "Keep three parts of the apparatus in view, a source, a barrier, and a screen. First imagine ordinary pellets passing through the openings. Each pellet follows one route. Under the same firing conditions, opening both slits combines the arrival patterns from the separate openings. Depending on the geometry, those patterns can overlap. What they do not create is a new sequence of alternating interference bands. Waves follow a different rule. With coherent light, the wave contributions from the two openings maintain a stable relationship in their cycles. At some screen positions, they arrive in step and reinforce each other. At others, they arrive out of step and cancel. A path difference of half a wavelength gives cancellation for equal contributions. A whole wavelength brings them back into step. That changing relationship across the screen creates the bright and dark fringes. There is another detail worth keeping. A single narrow slit also spreads a wave out. That spreading is diffraction, so a realistic double slit image has fine fringes inside a broader intensity envelope. Closing one slit removes the interference between the two openings, but it does not turn the remaining light into a perfectly thin line. Quantum mechanics gives us a rule for calculating the detection pattern. It assigns a probability amplitude to each alternative through the apparatus. When the alternatives remain coherent, those amplitudes combine. The squared size of their sum gives the probability of a detection at each position. Adding amplitudes before calculating probabilities allows reinforcement and cancellation rather than merely adding the separate arrival distributions.",
+        "regeneratedTextEqualsSaved": true,
+        "regeneratedTextEqualsNarration": false,
+        "approvedNarrationText": "Keep three parts of the apparatus in view: a source, a barrier, and a screen. First imagine ordinary pellets passing through the openings. Each pellet follows one route. Under the same firing conditions, opening both slits combines the arrival patterns from the separate openings. Depending on the geometry, those patterns can overlap. What they do not create is a new sequence of alternating interference bands. Waves follow a different rule. With coherent light, the wave contributions from the two openings maintain a stable relationship in their cycles. At some screen positions, they arrive in step and reinforce each other. At others, they arrive out of step and cancel. A path difference of half a wavelength gives cancellation for equal contributions. A whole wavelength brings them back into step. That changing relationship across the screen creates the bright and dark fringes. There is another detail worth keeping: a single narrow slit also spreads a wave out. That spreading is diffraction. So a realistic double-slit image has fine fringes inside a broader intensity envelope. Closing one slit removes the interference between the two openings, but it does not turn the remaining light into a perfectly thin line. Quantum mechanics gives us a rule for calculating the detection pattern. It assigns a probability amplitude to each alternative through the apparatus. When the alternatives remain coherent, those amplitudes combine. The squared size of their sum gives the probability of a detection at each position. Adding amplitudes before calculating probabilities allows reinforcement and cancellation, rather than merely adding the separate arrival distributions."
+      },
+      {
+        "segmentId": "script-timeline",
+        "savedText": "This distinction took shape over more than a century. In the early 19th century, Thomas Young used interference to establish the wave behavior of light. In 1905, Einstein explained the photo-electric effect using discrete light quanta, now called photons. Electron diffraction experiments in 1927 showed wave behavior in matter as well. These were different experiments, building a picture that neither ordinary waves nor ordinary particles could supply alone. In 1927, Einstein and Niels Bohr also debated whether a subtle measurement could expose a photon's route while preserving its interference. Einstein proposed detecting a recoil associated with the path. Bohr argued that the measurement would wash out the interference. The question became precise. How much information about the route can an apparatus acquire? And how much interference can remain? A version reported by researchers at the Massachusetts Institute of Technology in July 2025 approached that question with light scattered from atoms. Pairs of neighboring atoms played the conceptual role of the two openings within a much larger atomic array. By adjusting how tightly the atoms were confined, the team changed how much path information the atoms could retain. More path information meant less visible interference in agreement with quantum predictions.",
+        "regeneratedText": "This distinction took shape over more than a century. In the early 19th century, Thomas Young used interference to establish the wave behavior of light. In 1905, Einstein explained the photo-electric effect using discrete light quanta, now called photons. Electron diffraction experiments in 1927 showed wave behavior in matter as well. These were different experiments, building a picture that neither ordinary waves nor ordinary particles could supply alone. In 1927, Einstein and Niels Bohr also debated whether a subtle measurement could expose a photon's route while preserving its interference. Einstein proposed detecting a recoil associated with the path. Bohr argued that the measurement would wash out the interference. The question became precise. How much information about the route can an apparatus acquire? And how much interference can remain? A version reported by researchers at the Massachusetts Institute of Technology in July 2025 approached that question with light scattered from atoms. Pairs of neighboring atoms played the conceptual role of the two openings within a much larger atomic array. By adjusting how tightly the atoms were confined, the team changed how much path information the atoms could retain. More path information meant less visible interference in agreement with quantum predictions.",
+        "regeneratedTextEqualsSaved": true,
+        "regeneratedTextEqualsNarration": false,
+        "approvedNarrationText": "This distinction took shape over more than a century. In the early nineteenth century, Thomas Young used interference to establish the wave behavior of light. In nineteen oh five, Einstein explained the photoelectric effect using discrete light quanta, now called photons. Electron diffraction experiments in nineteen twenty-seven showed wave behavior in matter as well. These were different experiments, building a picture that neither ordinary waves nor ordinary particles could supply alone. In nineteen twenty-seven, Einstein and Niels Bohr also debated whether a subtle measurement could expose a photon’s route while preserving its interference. Einstein proposed detecting a recoil associated with the path. Bohr argued that the measurement would wash out the interference. The question became precise: how much information about the route can an apparatus acquire, and how much interference can remain? A version reported by researchers at the Massachusetts Institute of Technology in July twenty twenty-five approached that question with light scattered from atoms. Pairs of neighboring atoms played the conceptual role of the two openings within a much larger atomic array. By adjusting how tightly the atoms were confined, the team changed how much path information the atoms could retain. More path information meant less visible interference, in agreement with quantum predictions."
+      },
+      {
+        "segmentId": "script-why-it-matters",
+        "savedText": "The practical distinction is between detecting an arrival and finding out which route produced it. The final screen records positions in every version of the experiment. Those detections can still build up an interference pattern. A which path measurement adds a different record. Information that distinguishes the alternatives at the slits. When that distinction becomes complete, the ordinary two-path interference disappears. Partial information can leave a weaker pattern. Here, observation means a physical measurement interaction. The explanation does not require someone staring at the screen or deciding to read the result. In the atom experiment, the relevant information was carried by the relationship between the scattered light and the atoms. That is why the apparatus matters. A measurement changes what physical information exists about the alternatives, rather than simply adding a spectator. Interference also turns a wave property into something measurable. If the slit separation is known, the angles of the bright fringes can reveal the wavelength of the light. Longer wavelengths produce different fringe angles under the same conditions. So the stripes are more than an illustration of unfamiliar behavior. They provide a way to extract a physical quantity from a pattern on a screen.",
+        "regeneratedText": "The practical distinction is between detecting an arrival and finding out which route produced it. The final screen records positions in every version of the experiment. Those detections can still build up an interference pattern. A which path measurement adds a different record. Information that distinguishes the alternatives at the slits. When that distinction becomes complete, the ordinary two-path interference disappears. Partial information can leave a weaker pattern. Here, observation means a physical measurement interaction. The explanation does not require someone staring at the screen or deciding to read the result. In the atom experiment, the relevant information was carried by the relationship between the scattered light and the atoms. That is why the apparatus matters. A measurement changes what physical information exists about the alternatives, rather than simply adding a spectator. Interference also turns a wave property into something measurable. If the slit separation is known, the angles of the bright fringes can reveal the wavelength of the light. Longer wavelengths produce different fringe angles under the same conditions. So the stripes are more than an illustration of unfamiliar behavior. They provide a way to extract a physical quantity from a pattern on a screen.",
+        "regeneratedTextEqualsSaved": true,
+        "regeneratedTextEqualsNarration": false,
+        "approvedNarrationText": "The practical distinction is between detecting an arrival and finding out which route produced it. The final screen records positions in every version of the experiment. Those detections can still build up an interference pattern. A which-path measurement adds a different record: information that distinguishes the alternatives at the slits. When that distinction becomes complete, the ordinary two-path interference disappears. Partial information can leave a weaker pattern. Here, observation means a physical measurement interaction. The explanation does not require someone staring at the screen or deciding to read the result. In the atom experiment, the relevant information was carried by the relationship between the scattered light and the atoms. That is why the apparatus matters: a measurement changes what physical information exists about the alternatives, rather than simply adding a spectator. Interference also turns a wave property into something measurable. If the slit separation is known, the angles of the bright fringes can reveal the wavelength of the light. Longer wavelengths produce different fringe angles under the same conditions. So the stripes are more than an illustration of unfamiliar behavior. They provide a way to extract a physical quantity from a pattern on a screen."
+      },
+      {
+        "segmentId": "script-competing-interpretations",
+        "savedText": "The phrase wave particle duality can make this sound like a photon switches between two familiar objects. That picture is too restrictive. The particle-like feature is a localized detection. The wave-like feature is interference in the distribution of detections. Quantum mechanics describes both with one framework. Saying the photon interferes with itself summarizes that calculation, it does not give us a slow motion film of a tiny ball dividing at the barrier. It is also too strong to say that every measurement destroys every wave effect. The relevant question here is whether the measurement distinguishes the two routes. Recording the final position is compatible with interference. Learning part of the path information reduces visibility by degrees. These distinctions separate with the experiment actually measures from the more ambitious stories we might tell about what happens between measurements.",
+        "regeneratedText": "The phrase wave particle duality can make this sound like a photon switches between two familiar objects. That picture is too restrictive. The particle-like feature is a localized detection. The wave-like feature is interference in the distribution of detections. Quantum mechanics describes both with one framework. Saying the photon interferes with itself summarizes that calculation, it does not give us a slow motion film of a tiny ball dividing at the barrier. It is also too strong to say that every measurement destroys every wave effect. The relevant question here is whether the measurement distinguishes the two routes. Recording the final position is compatible with interference. Learning part of the path information reduces visibility by degrees. These distinctions separate with the experiment actually measures from the more ambitious stories we might tell about what happens between measurements.",
+        "regeneratedTextEqualsSaved": true,
+        "regeneratedTextEqualsNarration": false,
+        "approvedNarrationText": "The phrase wave-particle duality can make this sound like a photon switches between two familiar objects. That picture is too restrictive. The particle-like feature is a localized detection. The wave-like feature is interference in the distribution of detections. Quantum mechanics describes both with one framework. Saying the photon interferes with itself summarizes that calculation; it does not give us a slow-motion film of a tiny ball dividing at the barrier. It is also too strong to say that every measurement destroys every wave effect. The relevant question here is whether the measurement distinguishes the two routes. Recording the final position is compatible with interference. Learning part of the path information reduces visibility by degrees. These distinctions separate what the experiment actually measures from the more ambitious stories we might tell about what happens between measurements."
+      },
+      {
+        "segmentId": "script-grounded-conclusion",
+        "savedText": "The double slit experiment brings three observations together. Detections arrive at particular places. With coherent alternatives, many detections form an interference pattern. When an interaction makes the routes distinguishable, that interference is reduced or lost. The pattern is statistical, but it is not arbitrary. Quantum amplitudes predict where detections are more likely and where they are suppressed. For anyone interpreting a quantum measurement, the useful habit is to ask what was recorded. A position, a path, or an accumulated distribution. Those are different kinds of evidence. A final dot tells us where a detection happened. The fringes tell us how the alternatives combined. Keeping those questions separate, lets us use the experiment to calculate and measure while being careful about the picture we imagine behind it.",
+        "regeneratedText": "The double slit experiment brings three observations together. Detections arrive at particular places. With coherent alternatives, many detections form an interference pattern. When an interaction makes the routes distinguishable, that interference is reduced or lost. The pattern is statistical, but it is not arbitrary. Quantum amplitudes predict where detections are more likely and where they are suppressed. For anyone interpreting a quantum measurement, the useful habit is to ask what was recorded. A position, a path, or an accumulated distribution. Those are different kinds of evidence. A final dot tells us where a detection happened. The fringes tell us how the alternatives combined. Keeping those questions separate, lets us use the experiment to calculate and measure while being careful about the picture we imagine behind it.",
+        "regeneratedTextEqualsSaved": true,
+        "regeneratedTextEqualsNarration": false,
+        "approvedNarrationText": "The double-slit experiment brings three observations together. Detections arrive at particular places. With coherent alternatives, many detections form an interference pattern. When an interaction makes the routes distinguishable, that interference is reduced or lost. The pattern is statistical, but it is not arbitrary. Quantum amplitudes predict where detections are more likely and where they are suppressed. For anyone interpreting a quantum measurement, the useful habit is to ask what was recorded: a position, a path, or an accumulated distribution. Those are different kinds of evidence. A final dot tells us where a detection happened. The fringes tell us how the alternatives combined. Keeping those questions separate lets us use the experiment to calculate and measure, while being careful about the picture we imagine behind it."
+      }
+    ]
+  },
+  "exported": {
+    "cueCount": 200,
+    "totalDurationSeconds": 379.69066599999996,
+    "maximumReadingSpeed": 20,
+    "tightBoundarySamples": [
+      {
+        "cueId": "cue-script-why-it-matters-136",
+        "segmentId": "script-why-it-matters",
+        "startSeconds": 225.436,
+        "endSeconds": 228.136,
+        "speechStartSeconds": 226.59599999999998,
+        "speechEndSeconds": 228.43599999999998,
+        "startDisplacementSeconds": -1.1599999999999708,
+        "endDisplacementSeconds": -0.2999999999999709
+      },
+      {
+        "cueId": "cue-script-timeline-95",
+        "segmentId": "script-timeline",
+        "startSeconds": 158.099,
+        "endSeconds": 160.599,
+        "speechStartSeconds": 159.198667,
+        "speechEndSeconds": 160.898667,
+        "startDisplacementSeconds": -1.0996669999999866,
+        "endDisplacementSeconds": -0.29966699999998675
+      },
+      {
+        "cueId": "cue-script-grounded-conclusion-186",
+        "segmentId": "script-grounded-conclusion",
+        "startSeconds": 349.222,
+        "endSeconds": 352.522,
+        "speechStartSeconds": 350.22133299999996,
+        "speechEndSeconds": 352.821333,
+        "startDisplacementSeconds": -0.9993329999999842,
+        "endDisplacementSeconds": -0.2993329999999842
+      },
+      {
+        "cueId": "cue-script-context-35",
+        "segmentId": "script-context",
+        "startSeconds": 64.355,
+        "endSeconds": 67.115,
+        "speechStartSeconds": 65.094667,
+        "speechEndSeconds": 67.41466700000002,
+        "startDisplacementSeconds": -0.7396670000000013,
+        "endDisplacementSeconds": -0.29966700000001584
+      },
+      {
+        "cueId": "cue-script-timeline-111",
+        "segmentId": "script-timeline",
+        "startSeconds": 190.099,
+        "endSeconds": 192.959,
+        "speechStartSeconds": 190.838667,
+        "speechEndSeconds": 193.258667,
+        "startDisplacementSeconds": -0.7396669999999868,
+        "endDisplacementSeconds": -0.29966700000001584
+      },
+      {
+        "cueId": "cue-script-hook-2",
+        "segmentId": "script-hook",
+        "startSeconds": 3.54,
+        "endSeconds": 5.26,
+        "speechStartSeconds": 4.26,
+        "speechEndSeconds": 5.56,
+        "startDisplacementSeconds": -0.72,
+        "endDisplacementSeconds": -0.3
+      },
+      {
+        "cueId": "cue-script-competing-interpretations-169",
+        "segmentId": "script-competing-interpretations",
+        "startSeconds": 313.612,
+        "endSeconds": 317.092,
+        "speechStartSeconds": 314.332,
+        "speechEndSeconds": 317.39199999999994,
+        "startDisplacementSeconds": -0.72,
+        "endDisplacementSeconds": -0.2999999999999418
+      },
+      {
+        "cueId": "cue-script-competing-interpretations-156",
+        "segmentId": "script-competing-interpretations",
+        "startSeconds": 282.852,
+        "endSeconds": 284.772,
+        "speechStartSeconds": 283.57199999999995,
+        "speechEndSeconds": 285.07199999999995,
+        "startDisplacementSeconds": -0.7199999999999418,
+        "endDisplacementSeconds": -0.2999999999999418
+      }
+    ],
+    "playbackReview": "not performed; numeric synchronization inspection only",
+    "exactIntervals": [
+      [
+        0,
+        3.5
+      ],
+      [
+        3.54,
+        5.26
+      ],
+      [
+        5.64,
+        9.44
+      ],
+      [
+        10.08,
+        13.88
+      ],
+      [
+        14.64,
+        18.26
+      ],
+      [
+        18.3,
+        19.8
+      ],
+      [
+        19.84,
+        20.241
+      ],
+      [
+        20.281,
+        20.681
+      ],
+      [
+        20.721,
+        21.321
+      ],
+      [
+        21.361,
+        21.861
+      ],
+      [
+        21.901,
+        22.302
+      ],
+      [
+        22.342,
+        22.992
+      ],
+      [
+        23.032,
+        23.433
+      ],
+      [
+        23.473,
+        24.473
+      ],
+      [
+        24.694,
+        25.455
+      ],
+      [
+        25.715,
+        28.715
+      ],
+      [
+        29.235,
+        30.735
+      ],
+      [
+        30.775,
+        32.426
+      ],
+      [
+        32.715,
+        35.235
+      ],
+      [
+        35.275,
+        36.125
+      ],
+      [
+        36.245,
+        36.695
+      ],
+      [
+        36.735,
+        39.595
+      ],
+      [
+        40.025,
+        42.075
+      ],
+      [
+        42.374,
+        44.195
+      ],
+      [
+        44.715,
+        46.215
+      ],
+      [
+        46.255,
+        46.906
+      ],
+      [
+        46.946,
+        48.396
+      ],
+      [
+        48.555,
+        51.155
+      ],
+      [
+        51.195,
+        51.996
+      ],
+      [
+        52.805,
+        54.055
+      ],
+      [
+        54.425,
+        56.675
+      ],
+      [
+        57.154,
+        59.595
+      ],
+      [
+        59.845,
+        62.695
+      ],
+      [
+        62.994,
+        64.315
+      ],
+      [
+        64.355,
+        67.115
+      ],
+      [
+        67.415,
+        69.835
+      ],
+      [
+        70.134,
+        72.155
+      ],
+      [
+        72.195,
+        72.595
+      ],
+      [
+        72.635,
+        73.635
+      ],
+      [
+        73.735,
+        74.135
+      ],
+      [
+        74.585,
+        76.835
+      ],
+      [
+        77.134,
+        78.995
+      ],
+      [
+        79.554,
+        82.395
+      ],
+      [
+        82.694,
+        84.915
+      ],
+      [
+        85.365,
+        87.415
+      ],
+      [
+        87.455,
+        88.205
+      ],
+      [
+        88.405,
+        88.855
+      ],
+      [
+        88.895,
+        89.446
+      ],
+      [
+        89.487,
+        90.087
+      ],
+      [
+        90.127,
+        90.877
+      ],
+      [
+        91.114,
+        92.895
+      ],
+      [
+        93.065,
+        94.715
+      ],
+      [
+        94.755,
+        95.505
+      ],
+      [
+        95.545,
+        96.196
+      ],
+      [
+        96.237,
+        96.637
+      ],
+      [
+        96.695,
+        98.395
+      ],
+      [
+        98.694,
+        100.815
+      ],
+      [
+        100.855,
+        103.075
+      ],
+      [
+        103.814,
+        105.155
+      ],
+      [
+        105.774,
+        108.455
+      ],
+      [
+        108.754,
+        110.795
+      ],
+      [
+        111.255,
+        113.755
+      ],
+      [
+        114.054,
+        116.575
+      ],
+      [
+        117.094,
+        120.144
+      ],
+      [
+        120.299,
+        121.1
+      ],
+      [
+        121.14,
+        121.64
+      ],
+      [
+        121.68,
+        122.131
+      ],
+      [
+        122.171,
+        122.921
+      ],
+      [
+        123.358,
+        124.879
+      ],
+      [
+        124.919,
+        125.519
+      ],
+      [
+        125.559,
+        126.409
+      ],
+      [
+        126.449,
+        127.049
+      ],
+      [
+        127.089,
+        127.489
+      ],
+      [
+        127.718,
+        128.699
+      ],
+      [
+        129.158,
+        129.999
+      ],
+      [
+        130.489,
+        132.739
+      ],
+      [
+        133.038,
+        134.579
+      ],
+      [
+        134.918,
+        136.019
+      ],
+      [
+        136.798,
+        139.219
+      ],
+      [
+        139.518,
+        142.399
+      ],
+      [
+        142.439,
+        143.439
+      ],
+      [
+        143.479,
+        144.08
+      ],
+      [
+        144.159,
+        144.559
+      ],
+      [
+        144.599,
+        145.049
+      ],
+      [
+        145.089,
+        145.69
+      ],
+      [
+        145.73,
+        146.43
+      ],
+      [
+        146.618,
+        149.079
+      ],
+      [
+        149.378,
+        150.919
+      ],
+      [
+        151.349,
+        152.499
+      ],
+      [
+        152.539,
+        154.589
+      ],
+      [
+        154.629,
+        155.229
+      ],
+      [
+        155.269,
+        156.07
+      ],
+      [
+        156.111,
+        156.911
+      ],
+      [
+        157.178,
+        158.059
+      ],
+      [
+        158.099,
+        160.599
+      ],
+      [
+        160.898,
+        162.559
+      ],
+      [
+        162.599,
+        164.219
+      ],
+      [
+        164.259,
+        165.859
+      ],
+      [
+        166.558,
+        168.039
+      ],
+      [
+        168.219,
+        170.019
+      ],
+      [
+        170.229,
+        171.479
+      ],
+      [
+        171.519,
+        172.12
+      ],
+      [
+        172.16,
+        172.761
+      ],
+      [
+        172.801,
+        173.459
+      ],
+      [
+        173.869,
+        175.519
+      ],
+      [
+        175.659,
+        177.859
+      ],
+      [
+        178.158,
+        181.239
+      ],
+      [
+        181.538,
+        183.339
+      ],
+      [
+        183.909,
+        186.559
+      ],
+      [
+        186.858,
+        190.059
+      ],
+      [
+        190.099,
+        192.959
+      ],
+      [
+        193.259,
+        195.559
+      ],
+      [
+        195.749,
+        196.899
+      ],
+      [
+        197.129,
+        199.779
+      ],
+      [
+        200.078,
+        202.239
+      ],
+      [
+        202.496,
+        203.147
+      ],
+      [
+        203.187,
+        203.738
+      ],
+      [
+        203.778,
+        204.278
+      ],
+      [
+        204.318,
+        204.769
+      ],
+      [
+        204.809,
+        205.309
+      ],
+      [
+        205.349,
+        205.899
+      ],
+      [
+        205.939,
+        206.389
+      ],
+      [
+        206.429,
+        207.329
+      ],
+      [
+        207.369,
+        207.82
+      ],
+      [
+        207.861,
+        208.561
+      ],
+      [
+        208.601,
+        209.052
+      ],
+      [
+        209.286,
+        211.036
+      ],
+      [
+        211.436,
+        214.436
+      ],
+      [
+        214.826,
+        217.276
+      ],
+      [
+        217.316,
+        217.866
+      ],
+      [
+        217.906,
+        218.806
+      ],
+      [
+        218.846,
+        219.647
+      ],
+      [
+        219.855,
+        220.576
+      ],
+      [
+        220.617,
+        221.667
+      ],
+      [
+        221.895,
+        225.396
+      ],
+      [
+        225.436,
+        228.136
+      ],
+      [
+        228.435,
+        231.916
+      ],
+      [
+        232.146,
+        232.896
+      ],
+      [
+        233.195,
+        237.256
+      ],
+      [
+        237.736,
+        240.136
+      ],
+      [
+        240.435,
+        244.216
+      ],
+      [
+        244.256,
+        246.216
+      ],
+      [
+        246.646,
+        248.396
+      ],
+      [
+        248.695,
+        253.156
+      ],
+      [
+        253.196,
+        256.976
+      ],
+      [
+        257.455,
+        259.136
+      ],
+      [
+        259.595,
+        263.296
+      ],
+      [
+        263.956,
+        267.896
+      ],
+      [
+        268.576,
+        272.276
+      ],
+      [
+        273.016,
+        276.867
+      ],
+      [
+        276.992,
+        277.492
+      ],
+      [
+        277.532,
+        278.182
+      ],
+      [
+        278.222,
+        278.772
+      ],
+      [
+        278.812,
+        279.562
+      ],
+      [
+        279.831,
+        282.812
+      ],
+      [
+        282.852,
+        284.772
+      ],
+      [
+        285.651,
+        288.412
+      ],
+      [
+        288.712,
+        290.612
+      ],
+      [
+        290.911,
+        292.892
+      ],
+      [
+        293.412,
+        296.012
+      ],
+      [
+        296.632,
+        298.632
+      ],
+      [
+        298.931,
+        300.372
+      ],
+      [
+        300.412,
+        302.512
+      ],
+      [
+        302.552,
+        304.572
+      ],
+      [
+        304.622,
+        307.172
+      ],
+      [
+        307.471,
+        309.092
+      ],
+      [
+        309.162,
+        311.812
+      ],
+      [
+        312.111,
+        313.572
+      ],
+      [
+        313.612,
+        317.092
+      ],
+      [
+        318.131,
+        320.972
+      ],
+      [
+        321.271,
+        322.152
+      ],
+      [
+        322.522,
+        324.872
+      ],
+      [
+        324.912,
+        327.412
+      ],
+      [
+        327.711,
+        330.412
+      ],
+      [
+        330.582,
+        331.082
+      ],
+      [
+        331.122,
+        331.872
+      ],
+      [
+        331.912,
+        332.512
+      ],
+      [
+        332.552,
+        333.153
+      ],
+      [
+        333.193,
+        333.862
+      ],
+      [
+        333.902,
+        336.022
+      ],
+      [
+        336.801,
+        340.462
+      ],
+      [
+        340.652,
+        343.302
+      ],
+      [
+        343.641,
+        345.802
+      ],
+      [
+        345.842,
+        347.322
+      ],
+      [
+        347.941,
+        349.182
+      ],
+      [
+        349.222,
+        352.522
+      ],
+      [
+        352.762,
+        354.262
+      ],
+      [
+        354.502,
+        356.802
+      ],
+      [
+        356.842,
+        357.342
+      ],
+      [
+        357.382,
+        358.382
+      ],
+      [
+        358.422,
+        359.073
+      ],
+      [
+        359.241,
+        360.342
+      ],
+      [
+        360.662,
+        361.062
+      ],
+      [
+        361.372,
+        362.922
+      ],
+      [
+        363.282,
+        365.182
+      ],
+      [
+        365.222,
+        367.902
+      ],
+      [
+        368.621,
+        371.142
+      ],
+      [
+        371.832,
+        373.482
+      ],
+      [
+        373.522,
+        376.162
+      ],
+      [
+        376.461,
+        379.662
+      ]
+    ],
+    "richHash": "sha256:b386919215a6ef6bb050b560a9a4e8925412738c904eef59ab1be24a705cc64d",
+    "srtHash": "sha256:1c72a0bf75b0d56dce5fb8ae71180f96455a96fb29210be52cc35d92bd91424e",
+    "vttHash": "sha256:ecfbdd067fafc1e8847ba0da180c25dc906e5cf866ff7ca25a7ce5ed560840c8",
+    "formatsEqual": true
+  },
+  "timeline": {
+    "readiness": "ready",
+    "coverage": {
+      "audioArtifactCount": 6,
+      "captionCueCount": 200,
+      "narrationSegmentCount": 6,
+      "nonSpeechDurationSeconds": 0,
+      "sceneCount": 15,
+      "scriptSectionCount": 6,
+      "spokenDurationSeconds": 379.691,
+      "toleranceSeconds": 0.01,
+      "totalDurationSeconds": 379.691
+    },
+    "exactCueLinkage": true
+  },
+  "analyzer": {
+    "status": "completed",
+    "findings": [],
+    "measurements": [
+      {
+        "checkId": "caption-quality",
+        "status": "passed",
+        "value": {
+          "coverageRatio": 1,
+          "maximumReadingSpeedCharactersPerSecond": 20,
+          "safeAreaViolations": [],
+          "safeAreaInsetsNormalized": {
+            "top": 0.05,
+            "right": 0.05,
+            "bottom": 0.05,
+            "left": 0.05
+          }
+        },
+        "tool": {
+          "name": "structured-caption-analyzer",
+          "version": "1"
+        }
+      }
+    ],
+    "limitation": "Real exported cues and canonical scene linkage; synthetic nonpersisted assessment/layout context. No package, human playback or render acceptance."
+  },
+  "successorHistory": {
+    "status": "verified",
+    "stateVersion": 5,
+    "archivedStateAndThreeExportsByteIdentical": true,
+    "successorExportsByteIdentical": true,
+    "successorTimelineReady": true
+  },
+  "approvedTextLinkage": {
+    "status": "accepted-by-normal-alignment-and-timeline-contracts",
+    "exactTranscriptEquality": false,
+    "editorialInputsRewritten": false,
+    "limitation": "Accepted lexical similarity is not exact transcript equality; differences are reported per segment."
+  },
+  "registrations": [
+    "narration-speech-timing",
+    "narration-subtitles-rich",
+    "narration-subtitles-srt",
+    "narration-subtitles-vtt",
+    "production-timeline"
+  ],
+  "currentReadiness": {
+    "status": "ready",
+    "issues": [],
+    "warnings": [],
+    "audioArtifactRefs": [
+      "artifacts/narration/audio/script-hook.wav",
+      "artifacts/narration/audio/script-context.wav",
+      "artifacts/narration/audio/script-timeline.wav",
+      "artifacts/narration/audio/script-why-it-matters.wav",
+      "artifacts/narration/audio/script-competing-interpretations.wav",
+      "artifacts/narration/audio/script-grounded-conclusion.wav"
+    ],
+    "subtitleExportRefs": [
+      "artifacts/narration/subtitles.srt",
+      "artifacts/narration/subtitles.vtt"
+    ],
+    "stage": {
+      "projectId": "de7d6bdf-8c7a-49e6-b3a2-3036c797f79e",
+      "segments": [
+        {
+          "segmentId": "script-hook",
+          "sourceLabel": "hook",
+          "textPreview": "Shine coherent light toward a barrier with two narrow openings. On a screen behind it, the light forms a series of brigh",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-hook.wav",
+          "durationSeconds": 21.354667,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        },
+        {
+          "segmentId": "script-context",
+          "sourceLabel": "context",
+          "textPreview": "Keep three parts of the apparatus in view: a source, a barrier, and a screen. First imagine ordinary pellets passing thr",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-context.wav",
+          "durationSeconds": 98.944,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        },
+        {
+          "segmentId": "script-timeline",
+          "sourceLabel": "timeline",
+          "textPreview": "This distinction took shape over more than a century. In the early nineteenth century, Thomas Young used interference to",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-timeline.wav",
+          "durationSeconds": 82.197333,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        },
+        {
+          "segmentId": "script-why-it-matters",
+          "sourceLabel": "why_it_matters",
+          "textPreview": "The practical distinction is between detecting an arrival and finding out which route produced it. The final screen reco",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-why-it-matters.wav",
+          "durationSeconds": 74.496,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        },
+        {
+          "segmentId": "script-competing-interpretations",
+          "sourceLabel": "competing_interpretations",
+          "textPreview": "The phrase wave-particle duality can make this sound like a photon switches between two familiar objects. That picture i",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-competing-interpretations.wav",
+          "durationSeconds": 53.589333,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        },
+        {
+          "segmentId": "script-grounded-conclusion",
+          "sourceLabel": "grounded_conclusion",
+          "textPreview": "The double-slit experiment brings three observations together. Detections arrive at particular places. With coherent alt",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-grounded-conclusion.wav",
+          "durationSeconds": 49.109333,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        }
+      ],
+      "totalMeasuredDurationSeconds": 379.69066599999996,
+      "timing": {
+        "status": "current",
+        "cueCount": 200
+      },
+      "artifacts": [
+        {
+          "kind": "speech-timing",
+          "current": true
+        },
+        {
+          "kind": "rich-captions",
+          "current": true
+        },
+        {
+          "kind": "subtitle-srt",
+          "current": true,
+          "artifactRef": "artifacts/narration/subtitles.srt"
+        },
+        {
+          "kind": "subtitle-vtt",
+          "current": true,
+          "artifactRef": "artifacts/narration/subtitles.vtt"
+        },
+        {
+          "kind": "production-timeline",
+          "current": true
+        }
+      ],
+      "invalidations": [],
+      "issues": [],
+      "warnings": [],
+      "readiness": {
+        "status": "ready",
+        "issues": [],
+        "warnings": [],
+        "audioArtifactRefs": [
+          "artifacts/narration/audio/script-hook.wav",
+          "artifacts/narration/audio/script-context.wav",
+          "artifacts/narration/audio/script-timeline.wav",
+          "artifacts/narration/audio/script-why-it-matters.wav",
+          "artifacts/narration/audio/script-competing-interpretations.wav",
+          "artifacts/narration/audio/script-grounded-conclusion.wav"
+        ],
+        "subtitleExportRefs": [
+          "artifacts/narration/subtitles.srt",
+          "artifacts/narration/subtitles.vtt"
+        ]
+      },
+      "recommendedNextAction": "ready-for-render"
+    }
+  },
+  "preservation": {
+    "originalAllFilesByteIdentical": true,
+    "originalFiles": 56,
+    "copiedWavsByteIdentical": true,
+    "wavFiles": 6,
+    "priorHistoryByteIdentical": true,
+    "priorHistoryStatus": "no prior caption history in source; generated successor history checked separately",
+    "priorHistoryFiles": 0
+  },
+  "cleanup": "disposable root removed"
+}

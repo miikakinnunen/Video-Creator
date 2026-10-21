@@ -134,6 +134,74 @@ rendered. A schema-1 storyboard must likewise be migrated to ordered
 `scriptSectionIds`, imported as schema 2, reviewed, and freshly approved before
 timeline generation.
 
+## Caption synchronization and blocked recovery
+
+Caption display intervals may differ from source word spans. The default permits
+up to 300 ms displacement at each edge into neighboring speech, including a
+delayed start or early end. Actual adjacent silence can supply additional display
+time. Every cue still intersects its own speech, stays inside its measured
+segment and phrase, and retains every aligned word in order. Source alignment,
+text, WAV bytes and total audio duration do not change to fit captions.
+
+Publication limits remain 42 characters per line, two lines, 20 characters per
+second, 0.4–7 second cue durations and a 40 ms gap. Allocation reserves a complete
+feasible continuation across segment joins and validates the final millisecond
+clock shared by rich JSON, SRT, VTT and the caption analyzer.
+
+When audio is verified but formatting fails, **Review caption failure** is the
+primary guidance. Review the named segment/cue, constraint and remediation.
+Available display time is a candidate-window upper bound (or actual serialized
+interval); required display time appears only when that comparison is meaningful.
+Layout, synchronization or missing-word-timing issues may have no seconds.
+Missing or stale alignment without a formatting blocker still recommends
+**Generate subtitle timing**.
+
+**Retry subtitle timing** remains a secondary action when audio prerequisites
+hold. An unchanged retry may reproduce the failure; re-alignment does not promise
+to fix an allocation constraint. Correct upstream evidence or approved editorial
+inputs through their normal workflow when warranted. A blocked subtitle action
+is separate from an earlier named audio success. Failure survives reload and
+keeps export/timeline/render readiness blocked; prior exports remain historical,
+and WAVs are preserved. Successful timing clears failure, then subtitle export
+and timeline generation restore their current successor artifacts.
+
+## Opt-in disposable caption acceptance
+
+From the repository root, explicitly opt in and supply a source project directory:
+
+```bash
+node --import tsx tests/26_align-caption-quality-contracts/verify-caption-media-copy.ts --run --source-directory "/mnt/e/Video_Projects/double-slit-experiment-explained"
+```
+
+Run `npm run verify:narration-runtime` first. The copy verifier reuses that
+existing offline verifier with the already installed Python environment, without
+running uv synchronization, fetching packages or downloading models. If unavailable,
+follow **Clean-machine setup** and **Offline verification** above, then explicitly
+rerun. Existing `NARRATION_PYTHON`/`XDG_CACHE_HOME` overrides retain their meanings;
+no application setting is added.
+
+The check first inventories source project documents and WAV SHA-256 values,
+then creates an independent writable copy under `/tmp`. Only that copy receives
+normal timing → export → timeline operations through production startup and
+typed routes. It never regenerates audio or forces approvals, narration state,
+linkage or registrations. It verifies original documents/WAVs and copied WAVs
+remain unchanged, preserves existing history, checks exact exported timestamps,
+production analyzer limits, current coverage/registrations and representative
+tight synchronization boundaries. The temporary copy is removed in cleanup.
+
+Saved alignment is checked separately from normal timing generation, which can
+regenerate alignment from unchanged audio. The report identifies which evidence
+was used, text differences and any approved-text/storyboard-linkage blocker.
+An editorial blocker remains blocked until corrected through normal reviewed
+operations; numeric caption feasibility alone does not establish pipeline closure.
+Synchronization measurements are not a claim of human audiovisual playback review.
+
+Output is JSON: `verified` (exit 0), `blocked` (exit 1), or `unavailable`/`skipped`
+(exit 2). `--help` describes the invocation without reading project media;
+omitting `--run` reports an unexecuted skipped check. Missing source media or
+runtime produces actionable setup guidance and remains **unexecuted**, never a
+passing real-media result. Preserve the report when collecting acceptance evidence.
+
 ## Render-package boundary
 
 This workflow stops at a validated canonical production timeline. It does not
