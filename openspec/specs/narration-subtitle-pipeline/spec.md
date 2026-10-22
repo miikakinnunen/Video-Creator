@@ -151,7 +151,11 @@ The system SHALL format production speech timing into non-overlapping caption cu
 
 Production formatting SHALL consume an explicit shared publication-compatible readability contract, defaulting to the existing 20 characters/second ceiling, and SHALL validate the analyzer-compatible text count against the final millisecond-exported cue intervals after clipping, rounding and safe-gap allocation. It SHALL preserve source text and audio bounds and SHALL return actionable cue/segment timing issues when that contract cannot be satisfied rather than reporting invalid exports ready.
 
-Display intervals SHALL be independent of exact source word spans under a documented synchronization policy. The default SHALL permit up to 300 ms edge displacement into neighboring speech, including delayed starts and early ends, and borrowing of actual adjacent silence within the configured maximum cue duration. Every display SHALL positively intersect its own aligned speech span, remain inside its measured segment, and preserve every aligned word in order without changing source timing or audio. Candidate grouping SHALL retain phrase membership. Existing callers without synchronization options SHALL receive this default.
+Production formatting SHALL prefer coherent groups of approximately five or more whitespace-delimited words and display intervals of at least one second when feasible. These SHALL be soft viewing preferences, not additional validity thresholds. Among complete schedules satisfying hard constraints, the formatter SHALL prefer natural sentence/pause boundaries, reduce avoidable short-group word and display-time deficits, and reduce unnecessary cue changes with deterministic ties. An earlier completion time alone SHALL NOT outrank a better complete grouping.
+
+Formatting SHALL retain a complete feasible continuation under the existing hard constraints and SHALL NOT report otherwise feasible speech as unsatisfied merely because preferred grouping cannot be met. The system SHALL preserve source text in order, aligned word timing, measured audio bounds, configured synchronization windows and safe gaps, and final exported-clock readability. It SHALL allow grouping across artificial transcription phrase boundaries within one narration segment, retain all contributing phrase identities in order, and SHALL NOT combine narration segments or invent timing evidence.
+
+Display intervals SHALL be independent of exact source word spans under a documented synchronization policy. The default SHALL permit up to 300 ms edge displacement into neighboring speech, including delayed starts and early ends, and borrowing of actual adjacent silence within the configured maximum cue duration. Every display SHALL positively intersect its own aligned speech span, remain inside its measured segment, and preserve every aligned word in order without changing source timing or audio. Candidate grouping SHALL retain all contributing phrase identities in order. Existing callers without synchronization options SHALL receive this default.
 
 Allocation SHALL find a complete feasible ordered display allocation whenever one exists within the declared candidate grouping and timing windows, with stable deterministic selection. Punctuation or local display preferences SHALL NOT discard the only feasible continuation. The same synchronization, readability, duration and gap constraints SHALL hold after global offset and cross-segment allocation.
 
@@ -202,6 +206,38 @@ Allocation SHALL find a complete feasible ordered display allocation whenever on
 #### Scenario: Failure measurements describe the constrained content
 - **WHEN** no permitted allocation exists because of a duration, layout, synchronization or missing-word-timing constraint
 - **THEN** failure identifies affected content and the constraint, includes available/required seconds only when meaningful for that constrained content, and does not represent an aggregate remaining-text estimate as a proven local duration deficit
+
+#### Scenario: Continuous speech stays in a coherent group
+- **WHEN** the aligned phrase “Keep three parts of the apparatus in view,” has a complete one-cue allocation satisfying hard timing, two-line capacity and reading-speed limits
+- **THEN** production formatting emits that phrase as one cue with a comfortable feasible interval rather than successive “Keep three”, “parts of”, “the apparatus” and “in view,” fragments merely to finish earlier
+
+#### Scenario: Soft word target avoids artificial fragments
+- **WHEN** continuous speech has both a feasible grouping with at least five words per cue and a more fragmented schedule with avoidable one- or two-word cues, without a difference in natural sentence/pause boundary crossings
+- **THEN** the formatter selects the less fragmented complete grouping even if it finishes slightly later
+
+#### Scenario: Genuine short utterance remains valid
+- **WHEN** a short utterance such as “Yes.” is separated from subsequent speech by a sentence boundary and real pause and can satisfy hard timing independently
+- **THEN** formatting preserves a valid short cue rather than joining unrelated speech only to reach five words or rejecting the utterance for missing a soft target
+
+#### Scenario: Timing constraints force a short cue
+- **WHEN** every complete hard-feasible allocation requires a short group or a sub-one-second display due to audio/segment boundaries, line capacity or synchronization constraints
+- **THEN** formatting returns a valid deterministic complete allocation with that exception rather than dropping words, changing audio or returning a preference-only failure
+
+#### Scenario: Comfortable dwell wins when slack exists
+- **WHEN** a cue can be displayed for at least one second within the unchanged hard timing bounds and the complete schedule can reduce its dwell deficit without worsening higher-priority natural-boundary or word-group preferences
+- **THEN** formatting prefers that interval over an unnecessary 0.4-second flash and preserves a feasible suffix
+
+#### Scenario: Artificial phrase boundaries do not force short captions
+- **WHEN** adjacent transcription phrases belong to continuous speech in one narration segment with no natural sentence ending or substantial pause between them and a combined cue satisfies hard limits
+- **THEN** formatting can combine their contiguous words into a preferred readable group and records every contributing phrase ID in order without modifying alignment
+
+#### Scenario: Longer prefix does not hide a feasible suffix
+- **WHEN** a locally attractive long caption would leave no valid allocation for later words but another complete schedule exists
+- **THEN** formatting selects a complete valid schedule using the best feasible grouping rather than committing the local preference or reporting false infeasibility
+
+#### Scenario: Defaults preserve existing production and injected callers
+- **WHEN** production or injected callers omit the new optional grouping preferences
+- **THEN** the formatter applies documented soft defaults without changing existing hard duration, layout, reading-speed, synchronization or safe-gap limits and still handles feasible custom timing scales
 
 ### Requirement: Narration operations are scriptable
 The system SHALL expose a minimal scriptable entrypoint for generating narration, regenerating one segment, reading previews, generating timing, exporting subtitles, and reading readiness.
