@@ -11,11 +11,19 @@ import type {
   ProductionTimelineValidationResult
 } from "./index.js";
 import { validateProductionTimeline } from "./timeline-state.js";
+import { validatePacingCoverage } from "./pacing-validation.js";
+import type { ScenePacingPolicy } from "./scene-pacing-policy.js";
+
+export interface ValidateProductionTimelineCoverageOptions {
+  /** Omit only for legacy callers/history; normal production passes its resolved policy. */
+  readonly pacingPolicy?: ScenePacingPolicy;
+}
 
 /** Validates exact input bindings and synchronized span/media/cue coverage. */
 export function validateProductionTimelineCoverage(
   timeline: ProductionTimelineFile,
-  current: ProductionTimelineCurrentInputs
+  current: ProductionTimelineCurrentInputs,
+  options: ValidateProductionTimelineCoverageOptions = {}
 ): ProductionTimelineValidationResult {
   const structural = validateProductionTimeline(timeline);
   if (!structural.valid) return structural;
@@ -26,7 +34,8 @@ export function validateProductionTimelineCoverage(
   compareIdentity(timeline.inputs.storyboardApproval, current.editorial.storyboardApproval, "inputs.storyboardApproval", issues);
   compareIdentity(timeline.inputs.narration, current.narration.identity, "inputs.narration", issues);
   compareIdentity(timeline.inputs.speechTiming, current.speechTiming.identity, "inputs.speechTiming", issues);
-  compareIdentity(timeline.inputs.captions, current.captions.identity, "inputs.captions", issues);
+  if (!timeline.pacing) compareIdentity(timeline.inputs.captions, current.captions.identity, "inputs.captions", issues);
+  issues.push(...validatePacingCoverage(timeline, current, options.pacingPolicy));
 
   timeline.spans.forEach((span, index) => {
     const previous = timeline.spans[index - 1];
@@ -52,7 +61,7 @@ export function validateProductionTimelineCoverage(
   const spoken = timeline.spans.filter((span): span is ProductionTimelineSpokenSpan => span.kind === "spoken");
   validateSceneSectionCoverage(spoken, current, issues);
   validateAudioCoverage(spoken, current, tolerance, issues);
-  validateCaptionCoverage(spoken, current, issues);
+  if (!timeline.pacing) validateCaptionCoverage(spoken, current, issues);
   validateTimingAudioBindings(current, issues);
   validateDurations(timeline, current, spoken, tolerance, issues);
 

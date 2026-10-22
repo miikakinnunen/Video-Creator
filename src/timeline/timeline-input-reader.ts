@@ -4,6 +4,7 @@
  * approval persistence, media inspection, caption formatting, or startup DI.
  */
 import type { ScriptSection, ScriptSectionKind, StoryboardScene } from "../artifacts/index.js";
+import type { SpeechTimingPhrase } from "../narration/index.js";
 import type {
   ProductionTimelineApprovalIdentity,
   ProductionTimelineArtifactIdentity,
@@ -30,6 +31,9 @@ export interface ProductionTimelineNarrationSegmentInput {
   readonly audioArtifactRef: string;
   readonly inputAudioHash: string;
   readonly durationSeconds: number;
+  /** Optional on legacy readers; pacing requires verified sample-format metadata. */
+  readonly sampleRate?: number;
+  readonly channels?: number;
 }
 
 export interface ProductionTimelineNarrationInput {
@@ -41,6 +45,8 @@ export interface ProductionTimelineTimingSegmentInput {
   readonly segmentId: string;
   readonly durationSeconds: number;
   readonly inputAudioHash?: string;
+  /** Preserve full source-clock alignment; absence is legacy metadata, not safe timing. */
+  readonly phrases?: readonly SpeechTimingPhrase[];
 }
 
 export interface ProductionTimelineSpeechTimingInput {

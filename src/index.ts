@@ -228,8 +228,13 @@ export type {
   ProductionTimelineNonSpeechInput
 } from "./timeline/timeline-allocation.js";
 export { validateProductionTimelineCoverage } from "./timeline/timeline-coverage.js";
+export type { ValidateProductionTimelineCoverageOptions } from "./timeline/timeline-coverage.js";
 export { createProductionTimelineService } from "./timeline/production-timeline-service.js";
-export { createProductionTimelineRuntime } from "./timeline/production-timeline-runtime.js";
+export { createProductionTimelineRuntime, createProductionTimelineRuntimeInputReader } from "./timeline/production-timeline-runtime.js";
+export { defaultScenePacingPolicy, resolveScenePacingPolicy } from "./timeline/scene-pacing-policy.js";
+export type { ScenePacingPolicy, ScenePacingPolicyOverride, ResolveScenePacingPolicyResult } from "./timeline/scene-pacing-policy.js";
+export { scenePacingPlanSchemaVersion } from "./timeline/scene-pacing-plan.js";
+export type { ScenePacingPlan, PacingSourceRange, PacingInsertedSilence, PacingBoundaryDecision, PacingSceneVisibility, PacingCaptionMapping } from "./timeline/scene-pacing-plan.js";
 export type { ProductionTimelineRuntimeDependencies } from "./timeline/production-timeline-runtime.js";
 export type {
   GenerateProductionTimelineInput,

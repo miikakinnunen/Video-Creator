@@ -6,6 +6,7 @@
  */
 import { hashText } from "../schemas/manifest-serialization.js";
 import { scriptSectionKinds } from "../artifacts/index.js";
+import { validatePacingShape } from "./pacing-validation.js";
 import {
   productionTimelineSchemaVersion,
   productionTimelineSpanKinds,
@@ -53,6 +54,10 @@ export function validateProductionTimeline(
   requireIsoTimestamp(value, "createdAt", "createdAt", issues);
   requireIsoTimestamp(value, "updatedAt", "updatedAt", issues);
   validateInputs(value.inputs, issues);
+  if (value.pacing !== undefined) {
+    issues.push(...validatePacingShape(value.pacing));
+    if (isRecord(value.pacing)) validateInputs(value.pacing.sourceInputs, issues);
+  }
   validateSpans(value.spans, issues);
   validateCoverage(value.coverage, issues);
   if (value.version !== undefined) validateVersion(value.version, "version", issues);

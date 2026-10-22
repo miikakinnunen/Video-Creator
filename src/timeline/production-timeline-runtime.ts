@@ -27,9 +27,50 @@ export interface ProductionTimelineRuntimeDependencies {
 }
 
 export function createProductionTimelineRuntime(dependencies: ProductionTimelineRuntimeDependencies) {
-  const { workspace, artifacts, approvals, productionTiming, now, createId } = dependencies;
+  const { workspace, now, createId } = dependencies;
   const locateProject = async (projectId: string) => { const loaded = await workspace.loadProject({ projectId }); return loaded.status === "loaded" ? loaded.snapshot.projectPath : undefined; };
-  const timelineInputReader = createProductionTimelineInputReader({
+  const timelineInputReader = createProductionTimelineRuntimeInputReader(dependencies);
+  const timelinePersistence = createProductionTimelinePersistence({
+    now,
+    createAttemptId: createId,
+    projectLocator: {
+      async resolve(input) {
+        const projectPath = await locateProject(input.projectId);
+        return projectPath === undefined ? { status: "not-found" as const } : { status: "ready" as const, projectPath };
+      }
+    },
+    registry: {
+      async registerActive(input) {
+        const result = await workspace.registerArtifact({
+          projectId: input.projectId,
+          stageId: "narration_subtitles",
+          artifactId: input.artifactId,
+          path: input.path,
+          type: input.type
+        });
+        if (result.status !== "registered") throw new Error("Timeline registration failed.");
+      },
+      async unregisterActive(input) {
+        const result = await workspace.unregisterArtifacts(input);
+        if (result.status !== "unregistered") throw new Error("Timeline unregistration failed.");
+      }
+    }
+  });
+  const timeline = createProductionTimelineService({
+    now,
+    precision: 3,
+    toleranceSeconds: 0.01,
+    inputReader: timelineInputReader,
+    persistence: timelinePersistence
+  });
+  return timeline;
+}
+
+/** Reads full source evidence for planning; owns no media mutation, generation or registration. */
+export function createProductionTimelineRuntimeInputReader(dependencies: ProductionTimelineRuntimeDependencies) {
+  const { workspace, artifacts, approvals, productionTiming } = dependencies;
+  const locateProject = async (projectId: string) => { const loaded = await workspace.loadProject({ projectId }); return loaded.status === "loaded" ? loaded.snapshot.projectPath : undefined; };
+  return createProductionTimelineInputReader({
     editorial: {
       async readCurrent(input) {
         const projectPath = await locateProject(input.projectId);
@@ -67,7 +108,9 @@ export function createProductionTimelineRuntime(dependencies: ProductionTimeline
             text: segment.text,
             audioArtifactRef: segment.media.artifactRef,
             inputAudioHash: hashBuffer(await readFile(resolve(projectPath, segment.media.artifactRef))),
-            durationSeconds: segment.media.durationSeconds
+            durationSeconds: segment.media.durationSeconds,
+            sampleRate: segment.media.sampleRate,
+            channels: segment.media.channels
           });
         }
         return {
@@ -102,7 +145,8 @@ export function createProductionTimelineRuntime(dependencies: ProductionTimeline
             segments: readiness.timing.segments.map((segment) => ({
               segmentId: segment.segmentId,
               durationSeconds: segment.durationSeconds,
-              inputAudioHash: segment.inputAudioHash
+              inputAudioHash: segment.inputAudioHash,
+              phrases: segment.phrases
             }))
           }
         };
@@ -141,40 +185,6 @@ export function createProductionTimelineRuntime(dependencies: ProductionTimeline
       }
     }
   });
-  const timelinePersistence = createProductionTimelinePersistence({
-    now,
-    createAttemptId: createId,
-    projectLocator: {
-      async resolve(input) {
-        const projectPath = await locateProject(input.projectId);
-        return projectPath === undefined ? { status: "not-found" as const } : { status: "ready" as const, projectPath };
-      }
-    },
-    registry: {
-      async registerActive(input) {
-        const result = await workspace.registerArtifact({
-          projectId: input.projectId,
-          stageId: "narration_subtitles",
-          artifactId: input.artifactId,
-          path: input.path,
-          type: input.type
-        });
-        if (result.status !== "registered") throw new Error("Timeline registration failed.");
-      },
-      async unregisterActive(input) {
-        const result = await workspace.unregisterArtifacts(input);
-        if (result.status !== "unregistered") throw new Error("Timeline unregistration failed.");
-      }
-    }
-  });
-  const timeline = createProductionTimelineService({
-    now,
-    precision: 3,
-    toleranceSeconds: 0.01,
-    inputReader: timelineInputReader,
-    persistence: timelinePersistence
-  });
-  return timeline;
 }
 
 function approvalIdentity<TStage extends "script" | "storyboard">(approval: ApprovalRecord, stage: TStage) {

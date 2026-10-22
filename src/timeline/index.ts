@@ -4,6 +4,7 @@
  * or wire runtime commands; dedicated timeline modules own those behaviors.
  */
 import type { ScriptSectionKind } from "../artifacts/index.js";
+import type { ScenePacingPlan } from "./scene-pacing-plan.js";
 
 /** Current persisted production-timeline schema version. */
 export const productionTimelineSchemaVersion = 1;
@@ -37,6 +38,11 @@ export const productionTimelineReadinessStatuses = ["ready", "blocked", "stale"]
 
 /** Stable issue codes shared by timeline validation, readiness, and recovery. */
 export const productionTimelineIssueCodes = [
+  "invalid-pacing-policy",
+  "pacing-regeneration-required",
+  "stale-pacing-policy",
+  "invalid-pacing-plan",
+  "unsafe-scene-boundary",
   "unsupported-schema-version",
   "malformed-field",
   "missing-script-approval",
@@ -171,6 +177,8 @@ export interface ProductionTimelineFile {
   readonly schemaVersion: typeof productionTimelineSchemaVersion;
   readonly projectId: string;
   readonly inputs: ProductionTimelineInputIdentities;
+  /** Versioned extension; absent on legacy timelines, preserved without mutation on read. */
+  readonly pacing?: ScenePacingPlan;
   readonly spans: readonly ProductionTimelineSpan[];
   readonly coverage: ProductionTimelineCoverageSummary;
   readonly version?: ProductionTimelineVersion;

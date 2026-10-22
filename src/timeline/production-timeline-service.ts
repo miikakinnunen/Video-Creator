@@ -5,6 +5,7 @@
  */
 import { allocateProductionTimelineSpans, type ProductionTimelineNonSpeechInput } from "./timeline-allocation.js";
 import { validateProductionTimelineCoverage } from "./timeline-coverage.js";
+import type { ScenePacingPolicy } from "./scene-pacing-policy.js";
 import type { ProductionTimelineInputReader, ProductionTimelineProjectInput } from "./timeline-input-reader.js";
 import type { ProductionTimelinePersistence, ReadPersistedProductionTimelineResult } from "./timeline-persistence.js";
 import {
@@ -17,6 +18,8 @@ import {
 } from "./index.js";
 
 export interface ProductionTimelineServiceDependencies {
+  /** Selected by production startup; absent only for legacy consumers until runtime integration. */
+  readonly pacingPolicy?: ScenePacingPolicy;
   readonly now: () => string;
   readonly precision: number;
   readonly toleranceSeconds: number;
@@ -52,7 +55,7 @@ export function createProductionTimelineService(dependencies: ProductionTimeline
     if (persisted.status === "invalid") return { persisted, validation: { valid: false, issues: persisted.issues } };
     const current = await dependencies.inputReader.read(input);
     if (current.status === "blocked") return { persisted, validation: { valid: false, issues: current.issues } };
-    return { persisted, validation: validateProductionTimelineCoverage(persisted.timeline, current.value) };
+    return { persisted, validation: validateProductionTimelineCoverage(persisted.timeline, current.value, { pacingPolicy: dependencies.pacingPolicy }) };
   };
 
   return {
@@ -89,7 +92,7 @@ export function createProductionTimelineService(dependencies: ProductionTimeline
         createdAt: timestamp,
         updatedAt: timestamp
       };
-      const validation = validateProductionTimelineCoverage(timeline, current.value);
+      const validation = validateProductionTimelineCoverage(timeline, current.value, { pacingPolicy: dependencies.pacingPolicy });
       if (!validation.valid) return { status: "blocked", issues: validation.issues };
       const saved = await dependencies.persistence.save({ projectId: input.projectId, timeline });
       return saved.status === "saved"
@@ -117,6 +120,10 @@ export function createProductionTimelineService(dependencies: ProductionTimeline
         return { status: "stale", timeline: persisted.timeline, issues: validation.valid ? [staleIssue] : [staleIssue, ...validation.issues] };
       }
       if (!validation.valid) return { status: "stale", timeline: persisted.timeline, issues: validation.issues };
+      if (persisted.timeline.pacing && (persisted.timeline.pacing.productionCaptions === undefined
+        || persisted.timeline.pacing.sourceRanges.some((range) => range.derivedMedia === undefined))) {
+        return { status: "blocked", issues: [{ code: "invalid-pacing-plan", field: "pacing", message: "Pacing is planned but derived media or production captions are missing. Regenerate the coordinated production successor before preparing a package." }] };
+      }
       return {
         status: "ready",
         timeline: persisted.timeline,

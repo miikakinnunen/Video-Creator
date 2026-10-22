@@ -1,0 +1,89 @@
+/** Versioned handoff from planning to immutable media/caption publication. All ranges are half-open. */
+import type { ScenePacingPolicy } from "./scene-pacing-policy.js";
+import type { ProductionTimelineCaptionIdentity, ProductionTimelineInputIdentities } from "./index.js";
+
+export const scenePacingPlanSchemaVersion = 1;
+
+/** Frames count all channels together. Source sample frames are never trimmed or resampled. */
+export interface PacingSourceRange {
+  readonly rangeId: string;
+  readonly segmentId: string;
+  readonly sourceAudioArtifactRef: string;
+  readonly sourceAudioHash: string;
+  readonly sampleRate: number;
+  readonly channels: number;
+  readonly sourceStartFrame: number;
+  readonly sourceEndFrame: number;
+  readonly productionStartSeconds: number;
+  readonly productionEndSeconds: number;
+  /** Assigned only after materialization/probing. Plans alone do not prove playable bytes. */
+  readonly derivedMedia?: { readonly artifactRef: string; readonly hash: string; readonly frameCount: number };
+}
+
+export interface PacingInsertedSilence {
+  readonly silenceId: string;
+  readonly afterRangeId: string;
+  readonly sampleRate: number;
+  readonly channels: number;
+  readonly frameCount: number;
+  readonly startSeconds: number;
+  readonly endSeconds: number;
+}
+
+export interface PacingSceneVisibility {
+  readonly sceneId: string;
+  readonly startSeconds: number;
+  readonly endSeconds: number;
+}
+
+export interface PacingBoundaryDecision {
+  readonly outgoingSceneId: string;
+  readonly incomingSceneId: string;
+  readonly outgoingSegmentId: string;
+  readonly incomingSegmentId: string;
+  readonly outgoingPhraseId: string;
+  readonly incomingPhraseId: string;
+  /** Optional word identities when only complete-phrase alignment is available. */
+  readonly outgoingWordId?: string;
+  readonly incomingWordId?: string;
+  readonly sourceSpeechEndSeconds: number;
+  readonly sourceNextSpeechSeconds: number;
+  readonly existingSilenceSeconds: number;
+  readonly insertedSilenceId?: string;
+  readonly productionSpeechEndSeconds: number;
+  readonly productionNextSpeechSeconds: number;
+  readonly visualSwitchSeconds: number;
+  /** Exact detector settings and selected local source insertion point, populated by PCM planning. */
+  readonly quietEvidence: {
+    readonly maximumAbsoluteAmplitude: number;
+    readonly minimumQuietFrames: number;
+    readonly wordGuardFrames: number;
+    readonly segmentId: string;
+    readonly insertionFrame: number;
+  };
+}
+
+export interface PacingCaptionMapping {
+  readonly cueId: string;
+  readonly segmentId: string;
+  readonly sourceWordIds: readonly string[];
+  readonly sourcePhraseIds: readonly string[];
+  readonly sceneId: string;
+  readonly startSeconds: number;
+  readonly endSeconds: number;
+}
+
+export interface ScenePacingPlan {
+  readonly schemaVersion: typeof scenePacingPlanSchemaVersion;
+  readonly policy: ScenePacingPolicy;
+  readonly policyHash: string;
+  /** Immutable source identities; inputs.captions on the timeline binds production outputs. */
+  readonly sourceInputs: ProductionTimelineInputIdentities;
+  readonly sourceRanges: readonly PacingSourceRange[];
+  readonly insertedSilences: readonly PacingInsertedSilence[];
+  readonly boundaries: readonly PacingBoundaryDecision[];
+  readonly sceneVisibility: readonly PacingSceneVisibility[];
+  /** Unset until coordinated successor publication, owned by Phase 2. */
+  readonly productionCaptions?: ProductionTimelineCaptionIdentity;
+  readonly captionMappings: readonly PacingCaptionMapping[];
+}

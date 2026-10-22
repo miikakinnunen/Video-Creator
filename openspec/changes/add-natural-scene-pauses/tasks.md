@@ -27,9 +27,9 @@ Integration obligations: [change-local ledger](integration-ledger.md). Planning 
 
 ## 1. Pacing policy and production clock contract
 
-- [ ] 1.1 Add public failing regressions for the mid-sentence scene 3 → 4 case, 0.62 → 1.0 second silence top-up, longer existing silence, default visual switch and pause-only retuning without TTS/alignment calls.
-- [ ] 1.2 Define the shared typed default policy, effective-policy validation/hash, versioned pacing/source-range/scene-visibility metadata and legacy read compatibility; extend timing/editorial input adapters with full alignment and scene narration.
-- [ ] 1.3 Update canonical coverage/freshness contracts for source sample coverage, separately inserted silence, mapped caption identities, explicit visual intervals and policy changes, including legacy explicit regeneration and section-join compatibility.
+- [x] 1.1 Establish shared source/alignment/PCM fixtures and regression acceptance cases, verified by fixture consistency checks. Own public RED–GREEN regressions with their implementation tasks: 2.1 mid-sentence scene 3 → 4, 2.2 0.62 → 1.0 second silence top-up and longer existing silence, 2.3 default visual switch, and 3.4/4.3 pause-only retuning without TTS/alignment calls.
+- [x] 1.2 Define the shared typed default policy, effective-policy validation/hash, versioned pacing/source-range/scene-visibility metadata and legacy read compatibility; extend timing/editorial input adapters with full alignment and scene narration.
+- [x] 1.3 Update canonical coverage/freshness contracts for source sample coverage, separately inserted silence, mapped caption identities, explicit visual intervals and policy changes, including legacy explicit regeneration and section-join compatibility.
 
 ## 2. Safe boundary selection and silence planning
 

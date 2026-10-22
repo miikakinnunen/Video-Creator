@@ -46,8 +46,8 @@ local integration closure ledgers to relevant records here.
 | PIL-36 | Deferred | Video intake and narration-exclusive clip audio remain future scope | `When implementing operator video intake after the image-first delivery` | active |
 | PIL-37 | Deferred | Actual source screenshot byte upload remains separate from scene images | `When implementing real source-evidence screenshot byte upload` | active |
 | PIL-38 | Closed | Preferred caption grouping must reach production exports and timeline | `improve-caption-phrase-grouping` | archive |
-| PIL-39 | Open | Policy and safe audio pacing must reach canonical production timing | `add-natural-scene-pauses` | active |
-| PIL-40 | Open | Paced audio captions and timeline must activate as one successor | `add-natural-scene-pauses` | active |
+| PIL-39 | In progress | Policy and safe audio pacing must reach canonical production timing | `add-natural-scene-pauses` | active |
+| PIL-40 | In progress | Paced audio captions and timeline must activate as one successor | `add-natural-scene-pauses` | active |
 | PIL-41 | Open | Default shell and commands must expose pacing and recovery | `add-natural-scene-pauses` | active |
 | PIL-42 | Open | Frozen packages must execute paced audio captions and visual boundaries | `add-natural-scene-pauses` | active |
 
@@ -106,7 +106,7 @@ Verification:
 
 ## PIL-39: Policy and safe audio pacing must reach canonical production timing
 
-Status: Open
+Status: In progress
 Introduced by: `add-natural-scene-pauses` proposal and planning audits
 Needed by: `add-natural-scene-pauses`
 Change record: [ICL-1](../openspec/changes/add-natural-scene-pauses/integration-ledger.md#icl-1-policy-and-safe-audio-pacing-must-reach-canonical-production-timing)
@@ -114,11 +114,11 @@ Required closure:
 - Wire one validated production policy to speech-safe scene boundaries, verified quiet intervals and inspected immutable chunks; preserve source samples and establish versioned time/visibility maps with actionable local-tool setup.
 - Owner: Tasks 1.1–2.3, 3.1 and 6.2.
 Verification:
-- Planned, not executed: policy/boundary/sample-coverage regressions and production PCM/FFprobe adapter checks; source hashes and measured silence must agree.
+- Tasks 1.2–1.3 policy/input/coverage boundary verified: full suite 1,565 passed / 6 skipped and build passed. Actual media inspection/setup remains 3.1/6.2. [Current task evidence](../openspec/changes/add-natural-scene-pauses/evidence/phase-1.md#task-1-2).
 
 ## PIL-40: Paced audio captions and timeline must activate as one successor
 
-Status: Open
+Status: In progress
 Introduced by: `add-natural-scene-pauses` proposal and planning audits
 Needed by: `add-natural-scene-pauses`
 Change record: [ICL-2](../openspec/changes/add-natural-scene-pauses/integration-ledger.md#icl-2-paced-audio-captions-and-timeline-must-activate-as-one-successor)
@@ -126,7 +126,7 @@ Required closure:
 - Publish mapped global exports and source-bound timeline/media together; preserve readability, idempotency and source history and recover honestly from concurrency, source races, registration failure and restart.
 - Owner: Tasks 3.2–3.4, 4.3 and 6.3.
 Verification:
-- Planned, not executed: caption three-format/readability tests, production generation failure/restart/concurrency tests and exact policy/source freshness checks.
+- Task 1.3 verified mapped caption/source identities and policy freshness at the public boundary (full suite 1,565 passed / 6 skipped; build passed). Atomic publication/runtime and three-format proof remain tasks 3.2–3.4/4.3/6.3. [Evidence](../openspec/changes/add-natural-scene-pauses/evidence/phase-1.md#task-1-3).
 
 ## PIL-41: Default shell and commands must expose pacing and recovery
 

@@ -3,7 +3,7 @@
 
 #### ICL-1: Policy and safe audio pacing must reach canonical production timing
 
-Status: Open
+Status: In progress
 Project row: PIL-39
 Source: [design](design.md), [delta specs](specs/production-timeline/spec.md) and [planning audits](planning-audit.md)
 Needed by: `add-natural-scene-pauses`
@@ -11,11 +11,11 @@ Required closure:
 - Wire one validated production policy to speech-safe scene boundaries, verified quiet intervals and inspected immutable chunks; preserve source samples and establish versioned time/visibility maps with actionable local-tool setup.
 - Owner: Tasks 1.1–2.3, 3.1 and 6.2.
 Verification:
-- Planned, not executed: policy/boundary/sample-coverage regressions and production PCM/FFprobe adapter checks; source hashes and measured silence must agree.
+- Tasks 1.2–1.3 verified: shared typed policy, alignment adapter and canonical validation boundary. Policy/adapter/coverage GREEN: full suite 1,565 passed / 6 skipped and build passed; no runtime publication claim. Boundary/silence planning remains tasks 2.1–2.3; runtime media and setup remain 3.1/6.2. Evidence: [Phase 1](evidence/phase-1.md#task-1-2).
 
 #### ICL-2: Paced audio captions and timeline must activate as one successor
 
-Status: Open
+Status: In progress
 Project row: PIL-40
 Source: [design](design.md), [delta specs](specs/production-timeline/spec.md) and [planning audits](planning-audit.md)
 Needed by: `add-natural-scene-pauses`
@@ -23,7 +23,7 @@ Required closure:
 - Publish mapped global exports and source-bound timeline/media together; preserve readability, idempotency and source history and recover honestly from concurrency, source races, registration failure and restart.
 - Owner: Tasks 3.2–3.4, 4.3 and 6.3.
 Verification:
-- Planned, not executed: caption three-format/readability tests, production generation failure/restart/concurrency tests and exact policy/source freshness checks.
+- Task 1.3 verified source-versus-production identity and mapped provenance contracts (full suite 1,565 passed / 6 skipped; build passed); no publication claim. Three-format allocation and atomic successor activation remain tasks 3.2–3.4/4.3/6.3. Evidence: [Phase 1](evidence/phase-1.md#task-1-3).
 
 #### ICL-3: Default shell and commands must expose pacing and recovery
 
