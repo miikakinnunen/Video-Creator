@@ -33,9 +33,9 @@ Integration obligations: [change-local ledger](integration-ledger.md). Planning 
 
 ## 2. Safe boundary selection and silence planning
 
-- [ ] 2.1 Implement monotonic approved-scene narration matching to aligned complete thoughts; use duration weights as secondary targets and test repeated text, multiple scenes in one WAV, multi-section scenes, phrase-only alignment, insufficient boundaries and ambiguous/missing timing.
-- [ ] 2.2 Implement bounded PCM quiet verification and sample-index insertion planning with documented thresholds, word guards, existing silence accounting and no leading/trailing pause; test quiet phonemes, conflicting evidence, stereo/sample rates and cross-file boundary silence.
-- [ ] 2.3 Produce deterministic source-to-production maps and independent scene visibility intervals; test default 0.6/0.4 visual ownership, shorter-pause lead-in cap, exact once sample coverage, no intra-scene changes and no double-counted natural silence.
+- [x] 2.1 Implement monotonic approved-scene narration matching to aligned complete thoughts; use duration weights as secondary targets and test repeated text, multiple scenes in one WAV, multi-section scenes, phrase-only alignment, insufficient boundaries and ambiguous/missing timing.
+- [x] 2.2 Implement bounded PCM quiet verification and sample-index insertion planning with documented thresholds, word guards, existing silence accounting and no leading/trailing pause; test quiet phonemes, conflicting evidence, stereo/sample rates and cross-file boundary silence.
+- [x] 2.3 Produce deterministic source-to-production maps and independent scene visibility intervals; test default 0.6/0.4 visual ownership, shorter-pause lead-in cap, exact once sample coverage, no intra-scene changes and no double-counted natural silence.
 
 ## 3. Derived media and production caption successors
 

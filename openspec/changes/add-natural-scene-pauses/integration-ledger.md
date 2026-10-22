@@ -11,7 +11,8 @@ Required closure:
 - Wire one validated production policy to speech-safe scene boundaries, verified quiet intervals and inspected immutable chunks; preserve source samples and establish versioned time/visibility maps with actionable local-tool setup.
 - Owner: Tasks 1.1–2.3, 3.1 and 6.2.
 Verification:
-- Tasks 1.2–1.3 verified: shared typed policy, alignment adapter and canonical validation boundary. Policy/adapter/coverage GREEN: full suite 1,565 passed / 6 skipped and build passed; no runtime publication claim. Boundary/silence planning remains tasks 2.1–2.3; runtime media and setup remain 3.1/6.2. Evidence: [Phase 1](evidence/phase-1.md#task-1-2).
+- Phase 1 boundary implementation verified: policy/full-alignment adapters, exact source/map/visibility contracts, 21 semantic matching cases, 16 injected PCM cases and 10 clock-map cases. Phase selection: 85 passed; full suite: 1,612 passed / 6 opt-in skipped; build passed. [Scenario proofs](evidence/phase-1.md#task-2-3), [public contracts/audit](evidence/phase-1.md#phase-1-public-surface-and-integration-audit), [gate](evidence/phase-1.md#phase-gate).
+- Real source identity/probing/chunk materialization remains task 3.1; runtime generation 3.4/4.1 and tool/setup documentation 6.2. Synthetic quiet evidence does not prove real-speech acceptance (5.3/6.1). Status remains In progress.
 
 #### ICL-2: Paced audio captions and timeline must activate as one successor
 

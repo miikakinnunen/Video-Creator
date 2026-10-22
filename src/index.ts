@@ -1235,3 +1235,9 @@ export type {
   WorkspaceService,
   WorkspaceServiceOptions
 } from "./workspace/workspace-service.js";
+export { matchSceneSpeechBoundaries } from "./timeline/scene-speech-boundaries.js";
+export type { SceneSpeechBoundary, MatchSceneSpeechBoundariesResult } from "./timeline/scene-speech-boundaries.js";
+export { planSceneSilence } from "./timeline/scene-silence-planner.js";
+export type { PacingPcmReader, PlanSceneSilenceInput, PlanSceneSilenceResult, VerifiedSceneSilence } from "./timeline/scene-silence-planner.js";
+export { planScenePacing, mapPacingSourceTime } from "./timeline/scene-pacing-planner.js";
+export type { PlanScenePacingResult } from "./timeline/scene-pacing-planner.js";

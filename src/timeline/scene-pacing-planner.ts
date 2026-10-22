@@ -1,0 +1,83 @@
+/** Builds the canonical clock. Materialization and publication are separate owners. */
+import { planSceneSilence, type PlanSceneSilenceInput } from "./scene-silence-planner.js";
+import type { ProductionTimelineIssue } from "./index.js";
+import type { ScenePacingPlan, PacingSourceRange, PacingInsertedSilence } from "./scene-pacing-plan.js";
+
+export type PlanScenePacingResult =
+  | { readonly status: "planned"; readonly plan: ScenePacingPlan; readonly totalDurationSeconds: number }
+  | { readonly status: "blocked"; readonly issues: readonly ProductionTimelineIssue[] };
+
+/** Resolve source times only through canonical ranges. A split's end belongs to
+ * the outgoing range; its start belongs to the incoming range after insertion.
+ * Out-of-source/unknown/nonfinite values have no mapping. No millisecond rounding.
+ */
+export function mapPacingSourceTime(plan: Pick<ScenePacingPlan, "sourceRanges">, input: {
+  readonly segmentId: string; readonly sourceSeconds: number; readonly edge: "start" | "end";
+}): number | undefined {
+  if (!Number.isFinite(input.sourceSeconds) || input.sourceSeconds < 0) return undefined;
+  const ranges = plan.sourceRanges.filter(r => r.segmentId === input.segmentId);
+  const ordered = input.edge === "end" ? ranges : [...ranges].reverse();
+  const range = ordered.find(r => input.sourceSeconds * r.sampleRate >= r.sourceStartFrame - 1e-7
+    && input.sourceSeconds * r.sampleRate <= r.sourceEndFrame + 1e-7);
+  return range ? range.productionStartSeconds + input.sourceSeconds - range.sourceStartFrame / range.sampleRate : undefined;
+}
+
+/** Deterministic sample-preserving plan from ORIGINAL inputs every time. New
+ * silence is the only duration added. Empty derived media/caption fields are
+ * deliberately not a ready successor; tasks 3.1–3.4 own those bytes and activation.
+ */
+export async function planScenePacing(input: PlanSceneSilenceInput): Promise<PlanScenePacingResult> {
+  const verified = await planSceneSilence(input);
+  if (verified.status === "blocked") return verified;
+  const sourceRanges: PacingSourceRange[] = [];
+  const insertedSilences: PacingInsertedSilence[] = [];
+  const silenceByBoundary = new Map<number, string>();
+  let cursor = 0;
+  for (const segment of input.inputs.narration.segments) {
+    const sampleRate = segment.sampleRate!; const channels = segment.channels!;
+    const endFrame = Math.round(segment.durationSeconds * sampleRate);
+    const splits = verified.boundaries.map((b, index) => ({ ...b, index }))
+      .filter(b => b.quietEvidence.segmentId === segment.segmentId);
+    let sourceStartFrame = 0;
+    const append = (sourceEndFrame: number) => {
+      if (sourceEndFrame === sourceStartFrame) return;
+      const productionStartSeconds = cursor;
+      cursor += (sourceEndFrame - sourceStartFrame) / sampleRate;
+      sourceRanges.push({ rangeId: `source-range-${sourceRanges.length + 1}`, segmentId: segment.segmentId,
+        sourceAudioArtifactRef: segment.audioArtifactRef, sourceAudioHash: segment.inputAudioHash,
+        sampleRate, channels, sourceStartFrame, sourceEndFrame, productionStartSeconds, productionEndSeconds: cursor });
+      sourceStartFrame = sourceEndFrame;
+    };
+    for (const split of splits) {
+      append(split.quietEvidence.insertionFrame);
+      if (split.insertedFrameCount > 0) {
+        const silenceId = `scene-silence-${split.index + 1}`;
+        const startSeconds = cursor;
+        cursor += split.insertedFrameCount / sampleRate;
+        insertedSilences.push({ silenceId, afterRangeId: sourceRanges.at(-1)!.rangeId, sampleRate, channels,
+          frameCount: split.insertedFrameCount, startSeconds, endSeconds: cursor });
+        silenceByBoundary.set(split.index, silenceId);
+      }
+    }
+    append(endFrame);
+  }
+  const source = input.inputs;
+  const draft: ScenePacingPlan = { schemaVersion: 1, policy: verified.policy, policyHash: verified.policyHash,
+    sourceInputs: structuredClone({ scriptApproval: source.editorial.scriptApproval, storyboardApproval: source.editorial.storyboardApproval,
+      narration: source.narration.identity, speechTiming: source.speechTiming.identity, captions: source.captions.identity }),
+    sourceRanges, insertedSilences, boundaries: [], sceneVisibility: [], captionMappings: [] };
+  const boundaries = verified.boundaries.map((boundary, index) => {
+    const { insertedFrameCount: _frames, sampleRate: _rate, channels: _channels, ...decision } = boundary;
+    const productionSpeechEndSeconds = mapPacingSourceTime(draft, { segmentId: boundary.outgoingSegmentId, sourceSeconds: boundary.sourceSpeechEndSeconds, edge: "end" })!;
+    const productionNextSpeechSeconds = mapPacingSourceTime(draft, { segmentId: boundary.incomingSegmentId, sourceSeconds: boundary.sourceNextSpeechSeconds, edge: "start" })!;
+    const gap = productionNextSpeechSeconds - productionSpeechEndSeconds;
+    const insertedSilenceId = silenceByBoundary.get(index);
+    return { ...decision, ...(insertedSilenceId ? { insertedSilenceId } : {}), productionSpeechEndSeconds, productionNextSpeechSeconds,
+      visualSwitchSeconds: productionNextSpeechSeconds - Math.min(verified.policy.sceneVisualLeadInSeconds, gap / 2) };
+  });
+  const scenes = [...source.editorial.storyboardScenes].sort((a, b) => a.order - b.order);
+  const sceneVisibility = scenes.map((scene, index) => ({ sceneId: scene.sceneId,
+    startSeconds: index === 0 ? 0 : boundaries[index - 1].visualSwitchSeconds,
+    endSeconds: boundaries[index]?.visualSwitchSeconds ?? cursor }));
+  return { status: "planned", plan: { ...draft, boundaries, sceneVisibility }, totalDurationSeconds: cursor };
+}
