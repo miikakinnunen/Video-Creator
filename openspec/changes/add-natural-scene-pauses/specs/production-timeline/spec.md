@@ -1,0 +1,92 @@
+## MODIFIED Requirements
+
+### Requirement: Real narration audio is the canonical production clock
+The system SHALL derive spoken spans from measured narration audio and SHALL represent pauses and transitions separately from spoken duration.
+
+#### Scenario: Allocate scene spans within narration
+- **WHEN** one approved script section is linked to one or more ordered storyboard scenes
+- **THEN** the system allocates that section's measured spoken span across those scenes using approved scene narration matched to measured complete-thought boundaries, with deterministic positive editorial timing weights as secondary placement targets
+
+#### Scenario: Preserve explicit non-speech time
+- **WHEN** the production plan includes a pause or transition
+- **THEN** the timeline stores it as an explicit non-speech span rather than extending or falsifying narration duration
+
+#### Scenario: Proportional target falls inside a sentence
+- **WHEN** a target scene cut falls inside “creates the bright and dark fringes” in a continuous section WAV
+- **THEN** the system selects the compatible completed-thought boundary, preserves the entire sentence and source word order, and does not cut at the proportional timestamp
+
+#### Scenario: Boundary cannot be established safely
+- **WHEN** missing or conflicting alignment, silence evidence or scene narration prevents an unambiguous ordered complete-thought boundary
+- **THEN** generation returns scene- and section-specific recovery without publishing a successor or silently inserting silence inside speech
+
+
+### Requirement: Timeline freshness follows every bound input
+The system SHALL mark the active production timeline stale when any bound script, storyboard, narration audio, speech timing, or caption artifact changes, or its effective pacing policy or algorithm version differs from the current production configuration.
+
+#### Scenario: Audio regeneration stales timeline
+- **WHEN** a linked narration segment is regenerated with a new audio hash
+- **THEN** the active production timeline becomes stale and identifies the changed segment
+
+#### Scenario: Editorial change stales timeline
+- **WHEN** the approved script or storyboard version/hash changes
+- **THEN** the active production timeline becomes stale until current approved inputs are linked and regenerated
+
+#### Scenario: Tune pause without changing TTS
+- **WHEN** the runtime-selected scene pause changes from 1.0 to 0.9 seconds
+- **THEN** readiness identifies the old pacing policy as stale and explicit generation rebuilds derived media, captions and timeline from unchanged original WAVs and current alignment without invoking TTS or alignment again
+
+
+## ADDED Requirements
+
+### Requirement: Scene pacing uses configurable total silence
+The system SHALL ensure at least `scenePauseSeconds` of measured usable silence at each inter-scene speech boundary, defaulting to 1.0 seconds, by adding only the missing duration. It SHALL preserve longer existing silence, original audio samples and intra-scene delivery. It SHALL introduce no leading or trailing scene pause. The default policy SHALL be centralized in one typed production configuration consumed by default runtime and scriptable callers.
+
+#### Scenario: Top up an existing pause
+- **WHEN** a scene boundary has 0.62 seconds of usable silence and the configured target is 1.0 seconds
+- **THEN** approximately 0.38 seconds is inserted, rounded up to sample frames, producing at least 1.0 seconds total within the documented measurement tolerance
+
+#### Scenario: Preserve longer silence and scene internals
+- **WHEN** a scene boundary already has 1.2 seconds of silence or an animation changes within a scene
+- **THEN** the system adds no silence at that boundary or animation change and preserves the existing source timing within each uninterrupted source interval
+
+#### Scenario: Scene boundary crosses audio segments
+- **WHEN** consecutive scenes use different section WAVs
+- **THEN** trailing and leading usable silence jointly count toward the same target without an additional duplicate section pause
+
+#### Scenario: Section changes within one scene
+- **WHEN** a scene spans two narration sections
+- **THEN** the section join alone receives no scene pause
+
+#### Scenario: Invalid pacing configuration
+- **WHEN** pause duration is nonfinite or nonpositive or visual lead-in is nonfinite or negative
+- **THEN** generation returns actionable configuration recovery and preserves the previous active successor
+
+### Requirement: Scene visibility changes during boundary silence
+The system SHALL declare scene visibility separately from spoken source coverage. Each incoming scene SHALL become visible before its speech resumes by the lesser of the configured visual lead-in, defaulting to 0.4 seconds, and half the actual boundary silence. Visibility intervals SHALL form complete ordered non-overlapping video coverage.
+
+#### Scenario: Default visual timing
+- **WHEN** outgoing speech ends at 10.0 seconds and incoming speech resumes at 11.0 seconds
+- **THEN** the outgoing scene remains visible until 10.6 seconds and the incoming scene appears at 10.6 seconds
+
+#### Scenario: Shorter configured gap remains safe
+- **WHEN** the target pause is 0.3 seconds and the actual gap is 0.3 seconds
+- **THEN** the effective incoming visual lead-in is 0.15 seconds and the switch remains within the silence
+
+### Requirement: Pacing plan preserves source coverage and coordinated successors
+The system SHALL persist a versioned plan binding source media, alignment, approved editorial identities, effective pacing policy, source sample ranges, inserted silence, derived media, production captions and scene visibility. It SHALL preserve every source sample exactly once and in order and count only newly inserted silence in added duration. Generation SHALL publish a consistent successor set or retain previous state with actionable failure; restart and concurrent mutations SHALL NOT expose mixed current artifacts.
+
+#### Scenario: Coverage and duration agree
+- **WHEN** six source WAVs total 379.691 seconds and inserted silence totals D seconds
+- **THEN** mapped source ranges cover those WAVs exactly once and production duration is 379.691 plus D within explicit sample/millisecond tolerance, without counting natural silence twice
+
+#### Scenario: Repeat generation
+- **WHEN** generation is repeated with identical source inputs and policy
+- **THEN** it reuses the successor or produces equivalent media/timing and adds no further silence
+
+#### Scenario: Activation failure or source race
+- **WHEN** staging, validation, registration or activation fails or bound source inputs change before commit
+- **THEN** no partial successor becomes ready and restart recovery preserves history and reports the exact regeneration prerequisite
+
+#### Scenario: Legacy timeline
+- **WHEN** a project has an older timeline without a pacing plan
+- **THEN** it remains readable as history and current default-policy readiness requests explicit pacing regeneration without rewriting it on read

@@ -46,6 +46,10 @@ local integration closure ledgers to relevant records here.
 | PIL-36 | Deferred | Video intake and narration-exclusive clip audio remain future scope | `When implementing operator video intake after the image-first delivery` | active |
 | PIL-37 | Deferred | Actual source screenshot byte upload remains separate from scene images | `When implementing real source-evidence screenshot byte upload` | active |
 | PIL-38 | Closed | Preferred caption grouping must reach production exports and timeline | `improve-caption-phrase-grouping` | archive |
+| PIL-39 | Open | Policy and safe audio pacing must reach canonical production timing | `add-natural-scene-pauses` | active |
+| PIL-40 | Open | Paced audio captions and timeline must activate as one successor | `add-natural-scene-pauses` | active |
+| PIL-41 | Open | Default shell and commands must expose pacing and recovery | `add-natural-scene-pauses` | active |
+| PIL-42 | Open | Frozen packages must execute paced audio captions and visual boundaries | `add-natural-scene-pauses` | active |
 
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
@@ -99,3 +103,51 @@ Verification:
 - Phase 2 gate verified (2026-10-18): all 9 Section 3–4 tasks complete, 17/28 overall. Final `npm test -- --maxWorkers=2` outside sandbox → 312 files / 1415 passed / 4 opt-in skipped (128.06s), /tmp/scene-image-phase2-full-tests.log; post-suite `npm run build` passed, /tmp/scene-image-phase2-build.log. Final real production Playwright suite → 5 passed (22.8s), /tmp/scene-image-phase2-browser.log. Public/startup/config/dependency and completion-level audits: phase-2-integration-audit.md; original-byte upload, saved/draft framing distinction, reviewed history/reapproval, scene recovery and ownership verified. All 37 index records and six local links agree. No new dependency or Closed/Deferred transition; package Section 5, lifecycle/render Section 6 and setup/deferral/final closure Section 7 remain exact owners.
 - Task 4.5 runtime UI proof: Sources metadata-only public RED 1 failure → passed, existing source recovery expectation updated to Record screenshot metadata; request remains metadata-only. Production browser RED measured rights selector at 23px; existing 44px touch token applied. Full Phase 2 Playwright selection (intent, attachment, reconciliation) → 5 passed at 1440px and 390px, with keyboard ArrowRight framing, supported-file labels, video rejection, no audio/video controls, cancellation, original oriented preview, restart and owned scene recovery. Retained production draft/saved/review screenshots inspected. Strengthened independent old/new upload responses and previous-project completion cases pass; late responses preserve the current draft/busy state. Global capability-blocker public RED 1 failed / 8 passed → final UI scope selection 3 files / 17 passed; global typed recovery now displayed without hiding editorial inspection. `npm run build` passed. Complete phase suite/build/audits follow; no whole-image or render closure. Video/source metadata deferral documentation and final transition remain tasks 7.1/7.3; video lifecycle rejection also 6.3.
 - Planned, not executed: Tasks 4.5 and 7.1; planned source-control labeling/frontend regression and unchanged source recovery route tests. No actual source byte upload proof claimed.
+
+## PIL-39: Policy and safe audio pacing must reach canonical production timing
+
+Status: Open
+Introduced by: `add-natural-scene-pauses` proposal and planning audits
+Needed by: `add-natural-scene-pauses`
+Change record: [ICL-1](../openspec/changes/add-natural-scene-pauses/integration-ledger.md#icl-1-policy-and-safe-audio-pacing-must-reach-canonical-production-timing)
+Required closure:
+- Wire one validated production policy to speech-safe scene boundaries, verified quiet intervals and inspected immutable chunks; preserve source samples and establish versioned time/visibility maps with actionable local-tool setup.
+- Owner: Tasks 1.1–2.3, 3.1 and 6.2.
+Verification:
+- Planned, not executed: policy/boundary/sample-coverage regressions and production PCM/FFprobe adapter checks; source hashes and measured silence must agree.
+
+## PIL-40: Paced audio captions and timeline must activate as one successor
+
+Status: Open
+Introduced by: `add-natural-scene-pauses` proposal and planning audits
+Needed by: `add-natural-scene-pauses`
+Change record: [ICL-2](../openspec/changes/add-natural-scene-pauses/integration-ledger.md#icl-2-paced-audio-captions-and-timeline-must-activate-as-one-successor)
+Required closure:
+- Publish mapped global exports and source-bound timeline/media together; preserve readability, idempotency and source history and recover honestly from concurrency, source races, registration failure and restart.
+- Owner: Tasks 3.2–3.4, 4.3 and 6.3.
+Verification:
+- Planned, not executed: caption three-format/readability tests, production generation failure/restart/concurrency tests and exact policy/source freshness checks.
+
+## PIL-41: Default shell and commands must expose pacing and recovery
+
+Status: Open
+Introduced by: `add-natural-scene-pauses` proposal and planning audits
+Needed by: `add-natural-scene-pauses`
+Change record: [ICL-3](../openspec/changes/add-natural-scene-pauses/integration-ledger.md#icl-3-default-shell-and-commands-must-expose-pacing-and-recovery)
+Required closure:
+- Inject pacing into normal backend startup, timeline route/command and narration-stage/workflow models; surface effective policy, persistent blockers and successor package guidance after tuning without another TTS/alignment run.
+- Owner: Tasks 4.1–4.3 and 6.2.
+Verification:
+- Planned, not executed: normal-startup route/command and mounted UI success/failure/reload tests with TTS/alignment call-count and restart/policy-staleness assertions.
+
+## PIL-42: Frozen packages must execute paced audio captions and visual boundaries
+
+Status: Open
+Introduced by: `add-natural-scene-pauses` proposal and planning audits
+Needed by: `add-natural-scene-pauses`
+Change record: [ICL-4](../openspec/changes/add-natural-scene-pauses/integration-ledger.md#icl-4-frozen-packages-must-execute-paced-audio-captions-and-visual-boundaries)
+Required closure:
+- Carry canonical paced media and visibility through authoring requests, producer tools/guidance, actual composition validation, successor approval and immutable rendering; demonstrate actual silence and scene lead-in on disposable media.
+- Owner: Tasks 5.1–5.3 and 6.1–6.3.
+Verification:
+- Planned, not executed: package placement rejection/import/approval tests, short real render with acoustic/frame checks and disposable double-slit transition previews at 0.9/1.0/1.2 seconds.
