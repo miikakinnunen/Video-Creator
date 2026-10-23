@@ -14,7 +14,7 @@ export async function captionShellFixture() {
   let sequence = 0;
   let dense = false;
   let audioCalls = 0;
-  const duration = 4.0006;
+  const duration = Math.round(4.0006 * 24000) / 24000;
   const options: LocalShellServerDependencyOptions = {
     workspaceRoot: root, environment: { BRAVE_SEARCH_API_KEY: "fixture-key" }, createId: () => `source-${++sequence}`,
     fetch: async () => Response.json({ web: { results: [1, 2, 3].map(index => ({ url: `https://example.com/${index}`, title: `Evidence ${index}` })) } }),

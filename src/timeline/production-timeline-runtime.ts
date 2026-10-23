@@ -1,16 +1,41 @@
+import { containedProjectFile } from "../filesystem/contained-project-files.js";
+import { createPacedTimelineGeneration } from "./paced-timeline-generation.js";
+import { createPacingSuccessorPublication } from "./pacing-successor-publication.js";
+import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
+import {
+  readPacingBlocker,
+  writePacingBlocker,
+  clearPacingBlocker,
+} from "./pacing-blockers.js";
+import {
+  defaultScenePacingPolicy,
+  resolveScenePacingPolicy,
+} from "./scene-pacing-policy.js";
+import type { ProductionTimelineService } from "./production-timeline-service.js";
+import type { ScenePacingPolicy } from "./scene-pacing-policy.js";
+import type { PacingMediaAdapterOptions } from "./pacing-media-adapter.js";
 /** Shared production timeline construction, usable without narration generators or a server. */
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import type { WorkspaceService } from "../workspace/workspace-service.js";
 import type { ApprovalRecord } from "../approvals/index.js";
 import type { ApprovalWorkflowService } from "../approvals/approval-workflow-service.js";
 import type { ResearchScriptStoryboardArtifactService } from "../artifacts/research-script-storyboard-artifact-service.js";
 import type { ScriptSectionKind } from "../artifacts/index.js";
-import type { FormattedCaptionCue, NarrationStateFile } from "../narration/index.js";
+import type {
+  FormattedCaptionCue,
+  NarrationStateFile,
+} from "../narration/index.js";
 import { validateNarrationState } from "../narration/narration-state.js";
 import { hashSpeechTiming } from "../narration/speech-timing.js";
-import { narrationActivePath, narrationRichCaptionPath, narrationSpeechTimingPath, narrationSrtExportPath, narrationVttExportPath } from "../narration/narration-subtitle-service.js";
+import {
+  narrationActivePath,
+  narrationRichCaptionPath,
+  narrationSpeechTimingPath,
+  narrationSrtExportPath,
+  narrationVttExportPath,
+} from "../narration/narration-subtitle-service.js";
 import type { ProductionSpeechTimingService } from "../narration/production-speech-timing-service.js";
 import { createProductionTimelineInputReader } from "./timeline-input-reader.js";
 import { createProductionTimelinePersistence } from "./timeline-persistence.js";
@@ -18,26 +43,46 @@ import { createProductionTimelineService } from "./production-timeline-service.j
 import type { ProductionTimelineIssueCode } from "./index.js";
 
 export interface ProductionTimelineRuntimeDependencies {
-  readonly workspace: Pick<WorkspaceService, "loadProject" | "registerArtifact" | "unregisterArtifacts">;
-  readonly artifacts: Pick<ResearchScriptStoryboardArtifactService, "loadActiveArtifactSet">;
+  readonly pacingPolicy?: ScenePacingPolicy;
+  readonly pacingMediaOptions?: Omit<PacingMediaAdapterOptions, "projectPath">;
+  readonly workspace: Pick<
+    WorkspaceService,
+    "loadProject" | "registerArtifact" | "unregisterArtifacts"
+  >;
+  readonly artifacts: Pick<
+    ResearchScriptStoryboardArtifactService,
+    "loadActiveArtifactSet"
+  >;
   readonly approvals: Pick<ApprovalWorkflowService, "readApproval">;
   readonly productionTiming: Pick<ProductionSpeechTimingService, "readiness">;
   readonly now: () => string;
   readonly createId: () => string;
 }
 
-export function createProductionTimelineRuntime(dependencies: ProductionTimelineRuntimeDependencies) {
+export function createProductionTimelineRuntime(
+  provided: ProductionTimelineRuntimeDependencies,
+) {
+  const dependencies = {
+    ...provided,
+    pacingPolicy: provided.pacingPolicy ?? defaultScenePacingPolicy,
+  };
   const { workspace, now, createId } = dependencies;
-  const locateProject = async (projectId: string) => { const loaded = await workspace.loadProject({ projectId }); return loaded.status === "loaded" ? loaded.snapshot.projectPath : undefined; };
-  const timelineInputReader = createProductionTimelineRuntimeInputReader(dependencies);
+  const locateProject = async (projectId: string) => {
+    const loaded = await workspace.loadProject({ projectId });
+    return loaded.status === "loaded" ? loaded.snapshot.projectPath : undefined;
+  };
+  const timelineInputReader =
+    createProductionTimelineRuntimeInputReader(dependencies);
   const timelinePersistence = createProductionTimelinePersistence({
     now,
     createAttemptId: createId,
     projectLocator: {
       async resolve(input) {
         const projectPath = await locateProject(input.projectId);
-        return projectPath === undefined ? { status: "not-found" as const } : { status: "ready" as const, projectPath };
-      }
+        return projectPath === undefined
+          ? { status: "not-found" as const }
+          : { status: "ready" as const, projectPath };
+      },
     },
     registry: {
       async registerActive(input) {
@@ -46,71 +91,196 @@ export function createProductionTimelineRuntime(dependencies: ProductionTimeline
           stageId: "narration_subtitles",
           artifactId: input.artifactId,
           path: input.path,
-          type: input.type
+          type: input.type,
         });
-        if (result.status !== "registered") throw new Error("Timeline registration failed.");
+        if (result.status !== "registered")
+          throw new Error("Timeline registration failed.");
       },
       async unregisterActive(input) {
         const result = await workspace.unregisterArtifacts(input);
-        if (result.status !== "unregistered") throw new Error("Timeline unregistration failed.");
-      }
-    }
+        if (result.status !== "unregistered")
+          throw new Error("Timeline unregistration failed.");
+      },
+    },
+  });
+  const pacingGeneration = createPacedTimelineGeneration({
+    inputReader: timelineInputReader,
+    locateProject,
+    now,
+    policy: dependencies.pacingPolicy,
+    publication: createPacingSuccessorPublication({ workspace, now, createId }),
+    mediaOptions: dependencies.pacingMediaOptions,
   });
   const timeline = createProductionTimelineService({
+    pacingPolicy: dependencies.pacingPolicy,
+    pacingGeneration,
     now,
     precision: 3,
     toleranceSeconds: 0.01,
     inputReader: timelineInputReader,
-    persistence: timelinePersistence
+    persistence: timelinePersistence,
   });
-  return timeline;
+  const storageIssue = {
+    code: "pacing-storage-failed" as const,
+    message:
+      "Pacing recovery state could not be read or saved. Restore writable project storage and valid pacing-blocker.json, then regenerate the timeline.",
+  };
+  const runtime: ProductionTimelineService = {
+    ...timeline,
+    async generate(input) {
+      const policy = resolveScenePacingPolicy({
+        ...dependencies.pacingPolicy,
+        ...input.pacingPolicyOverride,
+      });
+      if (policy.status === "blocked") return policy;
+      const source = await timelineInputReader.read(input);
+      const result = await timeline.generate(input);
+      const projectPath = await locateProject(input.projectId);
+      if (!projectPath) return result;
+      try {
+        if (result.status === "generated")
+          await clearPacingBlocker(projectPath);
+        else if (
+          source.status === "ready" &&
+          result.issues.some(
+            (i) =>
+              i.code === "unsafe-scene-boundary" ||
+              i.code === "pacing-caption-formatting-failed",
+          )
+        ) {
+          const latest = await timelineInputReader.read(input);
+          if (
+            latest.status === "ready" &&
+            canonicalIdentity(latest.value) === canonicalIdentity(source.value)
+          )
+            await writePacingBlocker(
+              projectPath,
+              source.value,
+              policy.hash,
+              result.issues,
+            );
+        }
+      } catch {
+        return { status: "blocked", issues: [storageIssue] };
+      }
+      return result;
+    },
+    async readiness(input) {
+      const policy = resolveScenePacingPolicy(dependencies.pacingPolicy);
+      if (policy.status === "blocked")
+        return { status: "blocked", issues: policy.issues };
+      const source = await timelineInputReader.read(input);
+      const projectPath = await locateProject(input.projectId);
+      if (source.status === "ready" && projectPath) {
+        try {
+          const issues = await readPacingBlocker(
+            projectPath,
+            source.value,
+            policy.hash,
+          );
+          if (issues.length) return { status: "blocked", issues };
+        } catch {
+          return { status: "blocked", issues: [storageIssue] };
+        }
+      }
+      return timeline.readiness(input);
+    },
+  };
+  return runtime;
 }
 
 /** Reads full source evidence for planning; owns no media mutation, generation or registration. */
-export function createProductionTimelineRuntimeInputReader(dependencies: ProductionTimelineRuntimeDependencies) {
+export function createProductionTimelineRuntimeInputReader(
+  dependencies: ProductionTimelineRuntimeDependencies,
+) {
   const { workspace, artifacts, approvals, productionTiming } = dependencies;
-  const locateProject = async (projectId: string) => { const loaded = await workspace.loadProject({ projectId }); return loaded.status === "loaded" ? loaded.snapshot.projectPath : undefined; };
+  const locateProject = async (projectId: string) => {
+    const loaded = await workspace.loadProject({ projectId });
+    return loaded.status === "loaded" ? loaded.snapshot.projectPath : undefined;
+  };
   return createProductionTimelineInputReader({
     editorial: {
       async readCurrent(input) {
         const projectPath = await locateProject(input.projectId);
-        if (projectPath === undefined) return timelineBlocked("missing-script-approval", "Current editorial artifacts are unavailable.");
+        if (projectPath === undefined)
+          return timelineBlocked(
+            "missing-script-approval",
+            "Current editorial artifacts are unavailable.",
+          );
         const [loaded, script, storyboard] = await Promise.all([
-          artifacts.loadActiveArtifactSet(input), approvals.readApproval({ ...input, stage: "script" }), approvals.readApproval({ ...input, stage: "storyboard" })
+          artifacts.loadActiveArtifactSet(input),
+          approvals.readApproval({ ...input, stage: "script" }),
+          approvals.readApproval({ ...input, stage: "storyboard" }),
         ]);
-        if (loaded.status !== "loaded" || script.status !== "current" || storyboard.status !== "current") return timelineBlocked("stale-storyboard-approval", "Current approved script and storyboard artifacts are required.");
+        if (
+          loaded.status !== "loaded" ||
+          script.status !== "current" ||
+          storyboard.status !== "current"
+        )
+          return timelineBlocked(
+            "stale-storyboard-approval",
+            "Current approved script and storyboard artifacts are required.",
+          );
         const scriptApproval = script.approval;
         const storyboardApproval = storyboard.approval;
         return {
           status: "current" as const,
           value: {
             scriptApproval: approvalIdentity(scriptApproval, "script"),
-            storyboardApproval: approvalIdentity(storyboardApproval, "storyboard"),
+            storyboardApproval: approvalIdentity(
+              storyboardApproval,
+              "storyboard",
+            ),
             scriptSections: loaded.artifactSet.script.sections,
-            storyboardScenes: loaded.artifactSet.storyboard.scenes
-          }
+            storyboardScenes: loaded.artifactSet.storyboard.scenes,
+          },
         };
-      }
+      },
     },
     narration: {
       async readCurrent(input) {
         const projectPath = await locateProject(input.projectId);
-        if (projectPath === undefined) return timelineBlocked("missing-narration", "Current narration is unavailable.");
-        const value = await readJsonOptional(join(projectPath, narrationActivePath));
+        if (projectPath === undefined)
+          return timelineBlocked(
+            "missing-narration",
+            "Current narration is unavailable.",
+          );
+        const value = await readJsonOptional(
+          join(projectPath, narrationActivePath),
+        );
         const validation = validateNarrationState(value);
-        if (!validation.valid || validation.state.version === undefined) return timelineBlocked("missing-narration", "Current narration is unavailable.");
+        if (!validation.valid || validation.state.version === undefined)
+          return timelineBlocked(
+            "missing-narration",
+            "Current narration is unavailable.",
+          );
         const segments = [];
         for (const segment of validation.state.segments) {
-          if (segment.media?.kind !== "verified-audio") return timelineBlocked("non-renderable-audio", "Every narration segment must have verified audio.");
+          if (segment.media?.kind !== "verified-audio")
+            return timelineBlocked(
+              "non-renderable-audio",
+              "Every narration segment must have verified audio.",
+            );
+          const audioBytes = await containedProjectFile(
+            projectPath,
+            segment.media.artifactRef,
+          )
+            .then((path) => readFile(path))
+            .catch(() => undefined);
+          if (audioBytes === undefined)
+            return timelineBlocked(
+              "pacing-media-invalid",
+              "Original source WAV is missing, unreadable or outside the project. Restore verified source media, then regenerate the timeline.",
+            );
           segments.push({
             segmentId: segment.segmentId,
             scriptSectionId: segment.sourceKind as ScriptSectionKind,
             text: segment.text,
             audioArtifactRef: segment.media.artifactRef,
-            inputAudioHash: hashBuffer(await readFile(resolve(projectPath, segment.media.artifactRef))),
+            inputAudioHash: hashBuffer(audioBytes),
             durationSeconds: segment.media.durationSeconds,
             sampleRate: segment.media.sampleRate,
-            channels: segment.media.channels
+            channels: segment.media.channels,
           });
         }
         return {
@@ -121,17 +291,42 @@ export function createProductionTimelineRuntimeInputReader(dependencies: Product
               artifactRef: narrationActivePath,
               schemaVersion: validation.state.schemaVersion,
               version: validation.state.version.version,
-              hash: validation.state.version.hash
+              hash: validation.state.version.hash,
             },
-            segments
-          }
+            segments,
+          },
         };
-      }
+      },
     },
     speechTiming: {
       async readCurrent(input) {
-        const readiness = await productionTiming.readiness(input);
-        if (readiness.status !== "ready") return timelineBlocked("missing-speech-timing", "Current production speech timing is required.");
+        const readiness = await productionTiming
+          .readiness(input)
+          .catch(() => undefined);
+        if (readiness === undefined)
+          return timelineBlocked(
+            "pacing-media-invalid",
+            "Source audio/timing could not be read. Restore readable original source media and current alignment, then regenerate the timeline.",
+          );
+        if (readiness.status !== "ready")
+          return {
+            status: "blocked" as const,
+            issues: readiness.issues.length
+              ? readiness.issues.map((issue) => ({
+                  code:
+                    readiness.status === "stale"
+                      ? ("stale-speech-timing" as const)
+                      : ("missing-speech-timing" as const),
+                  segmentId: issue.segmentId,
+                  message: `${issue.message} Generate current source alignment for the affected segment, then regenerate the paced timeline.`,
+                }))
+              : [
+                  {
+                    code: "missing-speech-timing" as const,
+                    message: "Current production speech timing is required.",
+                  },
+                ],
+          };
         return {
           status: "current" as const,
           value: {
@@ -140,29 +335,62 @@ export function createProductionTimelineRuntimeInputReader(dependencies: Product
               artifactRef: narrationSpeechTimingPath,
               schemaVersion: readiness.timing.schemaVersion,
               version: 1,
-              hash: hashSpeechTiming(readiness.timing)
+              hash: hashSpeechTiming(readiness.timing),
             },
             segments: readiness.timing.segments.map((segment) => ({
               segmentId: segment.segmentId,
               durationSeconds: segment.durationSeconds,
               inputAudioHash: segment.inputAudioHash,
-              phrases: segment.phrases
-            }))
-          }
+              phrases: segment.phrases,
+            })),
+          },
         };
-      }
+      },
     },
     captions: {
       async readCurrent(input) {
         const projectPath = await locateProject(input.projectId);
-        if (projectPath === undefined) return timelineBlocked("missing-caption-cues", "Current formatted captions are required.");
+        if (projectPath === undefined)
+          return timelineBlocked(
+            "missing-caption-cues",
+            "Current formatted captions are required.",
+          );
         const [rich, state] = await Promise.all([
           readJsonOptional(join(projectPath, narrationRichCaptionPath)),
-          readJsonOptional(join(projectPath, narrationActivePath))
+          readJsonOptional(join(projectPath, narrationActivePath)),
         ]);
         const validation = validateNarrationState(state);
-        if (!isRichCaptionFile(rich) || !validation.valid || validation.state.exports.length < 2) {
-          return timelineBlocked("missing-caption-cues", "Current formatted caption exports are required.");
+        if (
+          !isRichCaptionFile(rich) ||
+          !validation.valid ||
+          validation.state.exports.length < 2
+        ) {
+          return timelineBlocked(
+            "missing-caption-cues",
+            "Current formatted caption exports are required.",
+          );
+        }
+        let sourceExportHash: string | undefined;
+        if (dependencies.pacingPolicy !== undefined) {
+          try {
+            const files = await Promise.all(
+              [
+                narrationRichCaptionPath,
+                narrationSrtExportPath,
+                narrationVttExportPath,
+              ].map((path) => readFile(join(projectPath, path))),
+            );
+            sourceExportHash = hashBuffer(
+              Buffer.from(
+                JSON.stringify(files.map((file) => file.toString("base64"))),
+              ),
+            );
+          } catch {
+            return timelineBlocked(
+              "missing-caption-cues",
+              "Source caption JSON/SRT/VTT exports are required. Export current source captions, then generate the paced timeline.",
+            );
+          }
         }
         const offsets = narrationSegmentOffsets(validation.state);
         return {
@@ -172,29 +400,39 @@ export function createProductionTimelineRuntimeInputReader(dependencies: Product
               richJsonArtifactRef: narrationRichCaptionPath,
               srtArtifactRef: narrationSrtExportPath,
               vttArtifactRef: narrationVttExportPath,
-              cueSetHash: hashBuffer(Buffer.from(JSON.stringify(rich.cues)))
+              cueSetHash: hashBuffer(Buffer.from(JSON.stringify(rich.cues))),
+              ...(sourceExportHash === undefined ? {} : { sourceExportHash }),
             },
             cues: rich.cues.map((cue) => ({
               cueId: cue.cueId,
               segmentId: cue.segmentId,
-              startSeconds: Number((cue.startSeconds - (offsets.get(cue.segmentId) ?? 0)).toFixed(3)),
-              endSeconds: Number((cue.endSeconds - (offsets.get(cue.segmentId) ?? 0)).toFixed(3))
-            }))
-          }
+              startSeconds: Number(
+                (cue.startSeconds - (offsets.get(cue.segmentId) ?? 0)).toFixed(
+                  3,
+                ),
+              ),
+              endSeconds: Number(
+                (cue.endSeconds - (offsets.get(cue.segmentId) ?? 0)).toFixed(3),
+              ),
+            })),
+          },
         };
-      }
-    }
+      },
+    },
   });
 }
 
-function approvalIdentity<TStage extends "script" | "storyboard">(approval: ApprovalRecord, stage: TStage) {
+function approvalIdentity<TStage extends "script" | "storyboard">(
+  approval: ApprovalRecord,
+  stage: TStage,
+) {
   return {
     stage,
     artifactId: approval.artifactId,
     artifactVersion: approval.artifactVersion,
     artifactHash: approval.artifactHash,
     approvalId: approval.approvalId,
-    approvedAt: approval.approvedAt
+    approvedAt: approval.approvedAt,
   };
 }
 
@@ -202,13 +440,23 @@ function timelineBlocked(code: ProductionTimelineIssueCode, message: string) {
   return { status: "blocked" as const, issues: [{ code, message }] };
 }
 
-function isRichCaptionFile(value: unknown): value is { readonly schemaVersion: 1; readonly cues: readonly FormattedCaptionCue[] } {
-  return typeof value === "object" && value !== null &&
+function isRichCaptionFile(
+  value: unknown,
+): value is {
+  readonly schemaVersion: 1;
+  readonly cues: readonly FormattedCaptionCue[];
+} {
+  return (
+    typeof value === "object" &&
+    value !== null &&
     (value as { schemaVersion?: unknown }).schemaVersion === 1 &&
-    Array.isArray((value as { cues?: unknown }).cues);
+    Array.isArray((value as { cues?: unknown }).cues)
+  );
 }
 
-function narrationSegmentOffsets(state: NarrationStateFile): ReadonlyMap<string, number> {
+function narrationSegmentOffsets(
+  state: NarrationStateFile,
+): ReadonlyMap<string, number> {
   const offsets = new Map<string, number>();
   let cursor = 0;
   for (const segment of state.segments) {
@@ -218,6 +466,13 @@ function narrationSegmentOffsets(state: NarrationStateFile): ReadonlyMap<string,
   return offsets;
 }
 
-
-function hashBuffer(bytes: Uint8Array) { return `sha256:${createHash("sha256").update(bytes).digest("hex")}`; }
-async function readJsonOptional(path: string): Promise<unknown> { try { return JSON.parse(await readFile(path, "utf8")); } catch { return undefined; } }
+function hashBuffer(bytes: Uint8Array) {
+  return `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
+}
+async function readJsonOptional(path: string): Promise<unknown> {
+  try {
+    return JSON.parse(await readFile(path, "utf8"));
+  } catch {
+    return undefined;
+  }
+}

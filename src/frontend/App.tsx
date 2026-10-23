@@ -678,10 +678,11 @@ function stagePrimaryAction(props: StageContentProps): ReactElement | undefined 
   }
   if (props.stageId === "narration_subtitles") {
     const action = readNarrationPreview(props.stageData).stage?.recommendedNextAction;
+    if (action === "prepare-package") return <button type="button" className="vc-primary-action" onClick={() => props.onNavigate("render")}>Prepare successor package</button>;
     const target = action === "review-caption-failure" ? "caption-failure-review"
       : action === "generate-timing" ? "generate-subtitle-timing"
       : action === "export-subtitles" ? "export-subtitles"
-        : action === "generate-timeline" ? "generate-production-timeline"
+        : (action === "generate-timeline" || action === "review-pacing-failure") ? "generate-production-timeline"
           : "generate-narration";
     return action === "ready-for-render"
       ? undefined
@@ -1667,8 +1668,8 @@ function NarrationActions({ disabled, nextAction, hasProductionAudio, onGenerate
       <button id="export-subtitles" type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "export-subtitles")} onClick={onExport}>
         Export subtitles
       </button>
-      <button id="generate-production-timeline" type="button" disabled={disabled || nextAction !== "generate-timeline"} onClick={onTimeline}>
-        Generate production timeline
+      <button id="generate-production-timeline" type="button" disabled={disabled || (nextAction !== "generate-timeline" && nextAction !== "review-pacing-failure")} onClick={onTimeline}>
+        {nextAction === "review-pacing-failure" ? "Retry production timeline" : "Generate production timeline"}
       </button>
       <button type="button" disabled={disabled} onClick={onReadiness}>
         Refresh readiness
@@ -1690,15 +1691,19 @@ function NarrationStageSummary({
     : { ...stage.lastSuccess, status: "succeeded" as const, changedSegmentIds: [], invalidated: stage.invalidations });
   const invalidations = outcome?.invalidated ?? stage.invalidations;
   const captionBlocked = stage.issues.some((issue) => issue.code === "caption-timing-unsatisfied");
+  const recoveryBlocked = captionBlocked || stage.recommendedNextAction === "review-pacing-failure";
   const successSegmentId = outcome?.changedSegmentIds[0] ?? stage.lastSuccess?.segmentId;
   return (
     <section aria-label="Narration workflow status" id={stage.recommendedNextAction === "review-caption-failure" ? "caption-failure-review" : undefined}>
       <p>Next action: {formatNarrationNextAction(stage.recommendedNextAction)}</p>
+      {stage.pacing ? <p>Scene pause: {stage.pacing.policy.scenePauseSeconds} seconds; visual lead-in: {stage.pacing.policy.sceneVisualLeadInSeconds} seconds.</p> : null}
+      {stage.recommendedNextAction === "prepare-package" ? <p>Prepare and approve a successor package in the Render tab, then render it.</p> : null}
+      {stage.recommendedNextAction === "review-pacing-failure" ? <p>Scene pacing is blocked.</p> : null}
       {captionBlocked ? <>
         <p>Subtitle generation is blocked.</p>
         <p>An unchanged timing retry may repeat this failure. Review the constraint and remediation before retrying.</p>
       </> : null}
-      {success === undefined ? null : captionBlocked
+      {success === undefined ? null : recoveryBlocked
         ? <p>Earlier successful action: {formatNarrationAction(success.action)}{successSegmentId === undefined ? "" : ` (${successSegmentId})`} at {success.completedAt}.</p>
         : <p>{formatNarrationAction(success.action)} succeeded at {success.completedAt}.</p>}
       {stage.segments.some((segment) => segment.audioValidity === "legacy")
@@ -1720,6 +1725,7 @@ function NarrationIssueDetails({ issue }: { readonly issue: ShellNarrationIssueD
   return (
     <div>
       <p>{issue.message}</p>
+      {issue.sceneId === undefined ? null : <p>Scene: {issue.sceneId}</p>}
       {issue.segmentId === undefined ? null : <p>Segment: {issue.segmentId}</p>}
       {issue.segmentIds === undefined ? null : <p>Segments: {issue.segmentIds.join(", ")}</p>}
       {issue.cueId === undefined ? null : <p>Cue: {issue.cueId}</p>}
@@ -1737,7 +1743,9 @@ function formatNarrationNextAction(action: ShellNarrationStageDto["recommendedNe
     "review-caption-failure": "Review caption failure",
     "export-subtitles": "Export subtitles",
     "generate-timeline": "Generate production timeline",
-    "ready-for-render": "Ready for render"
+    "ready-for-render": "Ready for render",
+    "prepare-package": "Prepare successor package",
+    "review-pacing-failure": "Review scene pacing failure"
   } as const)[action];
 }
 

@@ -140,7 +140,7 @@ it("curates discovered sources and progresses persisted editorial and narration 
     expect(await client.generateSubtitleTiming(projectId)).toMatchObject({ status: "succeeded", stage: { recommendedNextAction: "export-subtitles" } });
     expect(await client.exportSubtitles(projectId)).toMatchObject({ status: "succeeded", stage: { recommendedNextAction: "generate-timeline" } });
     const timeline = await client.generateProductionTimeline(projectId);
-    expect(timeline).toMatchObject({ status: "succeeded", stage: { recommendedNextAction: "ready-for-render" } });
+    expect(timeline).toMatchObject({ status: "succeeded", stage: { recommendedNextAction: "prepare-package" } });
     const ready = await assertStage(projectId, "render");
     expect(ready.readiness.find((card) => card.stageId === "narration_subtitles")?.status).toBe("completed");
     await restart();

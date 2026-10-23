@@ -38,6 +38,11 @@ export const productionTimelineReadinessStatuses = ["ready", "blocked", "stale"]
 
 /** Stable issue codes shared by timeline validation, readiness, and recovery. */
 export const productionTimelineIssueCodes = [
+  "pacing-publication-failed",
+  "pacing-caption-formatting-failed",
+  "pacing-media-invalid",
+  "pacing-tool-unavailable",
+  "pacing-storage-failed",
   "invalid-pacing-policy",
   "pacing-regeneration-required",
   "stale-pacing-policy",
@@ -98,6 +103,8 @@ export interface ProductionTimelineCaptionIdentity {
   readonly srtArtifactRef: string;
   readonly vttArtifactRef: string;
   readonly cueSetHash: string;
+  /** Optional source-export byte set binding; absent on legacy and production cue identities. */
+  readonly sourceExportHash?: string;
 }
 
 /** Complete exact-input binding retained by every generated timeline. */

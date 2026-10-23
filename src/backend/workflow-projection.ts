@@ -139,9 +139,9 @@ function narrationCard(resource: ShellWorkflowProjectionInput["narration"]): She
   if (problem) return problem;
   if (resource.state !== "available") return card("narration_subtitles", "blocked", "Generate narration and a current production timeline.");
   const value = resource.value;
-  const complete = value.recommendedNextAction === "ready-for-render";
+  const complete = value.recommendedNextAction === "ready-for-render" || value.recommendedNextAction === "prepare-package";
   return card("narration_subtitles", complete ? "completed" : value.readiness.status === "stale" ? "stale" : "blocked",
-    complete ? "Production narration and timeline are ready for render."
+    complete ? value.recommendedNextAction === "prepare-package" ? "Paced narration and timeline are ready. Prepare a successor package." : "Production narration and timeline are ready for render."
       : value.recommendedNextAction === "review-caption-failure"
         ? "Review caption failure details before retrying subtitle timing."
         : `Next narration action: ${value.recommendedNextAction}.`,

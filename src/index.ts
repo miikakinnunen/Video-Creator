@@ -234,7 +234,7 @@ export { createProductionTimelineRuntime, createProductionTimelineRuntimeInputRe
 export { defaultScenePacingPolicy, resolveScenePacingPolicy } from "./timeline/scene-pacing-policy.js";
 export type { ScenePacingPolicy, ScenePacingPolicyOverride, ResolveScenePacingPolicyResult } from "./timeline/scene-pacing-policy.js";
 export { scenePacingPlanSchemaVersion } from "./timeline/scene-pacing-plan.js";
-export type { ScenePacingPlan, PacingSourceRange, PacingInsertedSilence, PacingBoundaryDecision, PacingSceneVisibility, PacingCaptionMapping } from "./timeline/scene-pacing-plan.js";
+export type { ScenePacingPlan, PacingEditorialInterval, PacingSourceRange, PacingInsertedSilence, PacingBoundaryDecision, PacingSceneVisibility, PacingCaptionMapping } from "./timeline/scene-pacing-plan.js";
 export type { ProductionTimelineRuntimeDependencies } from "./timeline/production-timeline-runtime.js";
 export type {
   GenerateProductionTimelineInput,
@@ -1241,3 +1241,15 @@ export { planSceneSilence } from "./timeline/scene-silence-planner.js";
 export type { PacingPcmReader, PlanSceneSilenceInput, PlanSceneSilenceResult, VerifiedSceneSilence } from "./timeline/scene-silence-planner.js";
 export { planScenePacing, mapPacingSourceTime } from "./timeline/scene-pacing-planner.js";
 export type { PlanScenePacingResult } from "./timeline/scene-pacing-planner.js";
+
+export { createPacingMediaAdapter } from "./timeline/pacing-media-adapter.js";
+export type { PacingMediaAdapter, PacingMediaAdapterOptions, MaterializePacingMediaResult } from "./timeline/pacing-media-adapter.js";
+
+export { formatPacedCaptions } from "./timeline/pacing-captions.js";
+export type { FormatPacedCaptionsInput, FormatPacedCaptionsResult, PacedCaptionCue } from "./timeline/pacing-captions.js";
+
+export { createPacingSuccessorPublication, pacingCaptionIdentity, pacingTransactionsPath } from "./timeline/pacing-successor-publication.js";
+export type { PacingSuccessorPublication, PacingSuccessorPublicationDependencies, PacingPublicationFaultPoint, PublishPacingSuccessorInput, PublishPacingSuccessorResult, InspectPacingSuccessorResult } from "./timeline/pacing-successor-publication.js";
+
+export { createPacedTimelineGeneration } from "./timeline/paced-timeline-generation.js";
+export type { PacedTimelineGeneration, PacedTimelineGenerationDependencies } from "./timeline/paced-timeline-generation.js";

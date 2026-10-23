@@ -1,3 +1,6 @@
+import type { ScenePacingPolicy } from "../timeline/scene-pacing-policy.js";
+import type { ProductionTimelineFile, ProductionTimelineIssue } from "../timeline/index.js";
+import { defaultCaptionFormatterOptions } from "./caption-policy.js";
 /**
  * Owns the public narration/subtitle service boundary. It coordinates script
  * approval reads, provider execution, project-local narration persistence,
@@ -130,7 +133,8 @@ export interface NarrationSubtitleServiceDependencies {
   /** Explicit caption readability limits paired with production timing. */
   readonly captionFormatterOptions?: CaptionFormatterOptions;
   /** Optional canonical timeline readiness used by the unified stage model. */
-  readonly timelineReadiness?: { readiness(input: NarrationProjectInput): Promise<{ readonly status: string }> };
+  readonly pacingPolicy?: ScenePacingPolicy;
+  readonly timelineReadiness?: { readiness(input: NarrationProjectInput): Promise<{ readonly status: string; readonly timeline?: ProductionTimelineFile; readonly issues?: readonly ProductionTimelineIssue[] }> };
 }
 
 /** Input used by narration operations that target one project. */
@@ -401,12 +405,19 @@ async function readStage(
       }))
     : [];
   const exports = state?.exports ?? [];
+  const mapped = timelineReadiness?.status === "ready" ? timelineReadiness.timeline?.pacing?.productionCaptions : undefined;
+  const pacingIssues = dependencies.pacingPolicy ? timelineReadiness?.issues ?? [] : [];
+  const pacing = dependencies.pacingPolicy ? {
+    policy: dependencies.pacingPolicy,
+    status: timelineReadiness?.status === "ready" ? "current" as const : timelineReadiness?.status === "stale" ? "stale" as const : pacingIssues.some(i => i.code !== "missing-timeline") ? "blocked" as const : "missing" as const,
+    issues: pacingIssues
+  } : undefined;
   const artifacts = [
     { kind: "speech-timing" as const, current: (state?.cues.length ?? 0) > 0 },
-    { kind: "rich-captions" as const, current: (state?.cues.length ?? 0) > 0 },
+    { kind: "rich-captions" as const, current: (state?.cues.length ?? 0) > 0, ...(mapped ? { artifactRef: mapped.richJsonArtifactRef } : {}) },
     ...(["srt", "vtt"] as const).map((format) => {
       const record = exports.find((candidate) => candidate.format === format);
-      return { kind: `subtitle-${format}` as const, current: record !== undefined, ...(record === undefined ? {} : { artifactRef: record.artifactRef }) };
+      return { kind: `subtitle-${format}` as const, current: record !== undefined, ...(record === undefined ? {} : { artifactRef: mapped ? format === "srt" ? mapped.srtArtifactRef : mapped.vttArtifactRef : record.artifactRef }) };
     }),
     { kind: "production-timeline" as const, current: timelineReadiness?.status === "ready" && !state?.captionFormattingIssues?.length }
   ];
@@ -415,7 +426,8 @@ async function readStage(
     segments,
     timing: { status: (state?.cues.length ?? 0) > 0 ? "current" : "missing", cueCount: state?.cues.length ?? 0 },
     artifacts,
-    issues: readiness.issues,
+    issues: [...readiness.issues, ...pacingIssues],
+    ...(pacing ? { pacing } : {}),
     warnings: readiness.warnings
   });
 }
@@ -1321,16 +1333,7 @@ function metadataOnlyIssues(segments: readonly NarrationSegmentState[]): readonl
   });
 }
 
-const defaultCaptionFormatterOptions: CaptionFormatterOptions = {
-  maxCharactersPerLine: 42,
-  maxLines: 2,
-  maxCharactersPerSecond: productionCaptionReadability.maxCharactersPerSecond,
-  minimumCueDurationSeconds: 0.4,
-  maximumCueDurationSeconds: 7,
-  safeGapSeconds: 0.04,
-  preferredMinimumWords: 5,
-  preferredMinimumCueDurationSeconds: 1
-};
+
 
 /** Allocation already reserved joins and checked readability on this clock. */
 function globalizeFormattedCues(

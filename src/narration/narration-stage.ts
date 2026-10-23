@@ -18,6 +18,7 @@ export interface ComposeNarrationStageInput {
   readonly artifacts: readonly ShellNarrationStageArtifactDto[];
   readonly issues: readonly ShellNarrationIssueDto[];
   readonly warnings: readonly ShellNarrationWarningDto[];
+  readonly pacing?: ShellNarrationStageDto["pacing"];
   readonly lastSuccess?: ShellNarrationLastSuccessDto;
 }
 
@@ -31,6 +32,7 @@ export function composeNarrationStage(input: ComposeNarrationStageInput): ShellN
   const currentKinds = new Set(input.artifacts.filter((artifact) => artifact.current).map((artifact) => artifact.kind));
   const hasExports = currentKinds.has("rich-captions") && currentKinds.has("subtitle-srt") && currentKinds.has("subtitle-vtt");
   const hasTimeline = currentKinds.has("production-timeline");
+  const hasPacingFailure = input.pacing?.status === "blocked" && input.pacing.issues.some(issue => issue.code === "unsafe-scene-boundary" || issue.code === "pacing-caption-formatting-failed");
   const recommendedNextAction = !hasProductionAudio
     ? "generate-audio"
     : hasCaptionFailure
@@ -39,19 +41,22 @@ export function composeNarrationStage(input: ComposeNarrationStageInput): ShellN
         ? "generate-timing"
         : !hasExports
           ? "export-subtitles"
+          : hasPacingFailure
+            ? "review-pacing-failure"
           : !hasTimeline
             ? "generate-timeline"
-            : "ready-for-render";
-  const readinessStatus = hasCaptionFailure
+            : input.pacing ? "prepare-package" : "ready-for-render";
+  const readinessStatus = hasCaptionFailure || hasPacingFailure
     ? "blocked"
     : hasTimeline
       ? input.warnings.length > 0 ? "warning" : "ready"
-      : input.timing.status === "stale" || invalidations.length > 0
+      : input.pacing?.status === "stale" || input.timing.status === "stale" || invalidations.length > 0
         ? "stale"
         : "blocked";
 
   return {
     projectId: input.projectId,
+    ...(input.pacing ? { pacing: input.pacing } : {}),
     segments: input.segments,
     totalMeasuredDurationSeconds: input.segments.reduce(
       (total, segment) => total + (segment.audioValidity === "verified" ? segment.durationSeconds ?? 0 : 0),

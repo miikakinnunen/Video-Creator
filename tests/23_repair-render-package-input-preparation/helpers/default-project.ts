@@ -22,9 +22,9 @@ function fixtureNarrationProvider(audible = false): NarrationProviderFactory { r
       audio.writeUInt32LE(16, 16); audio.writeUInt16LE(1, 20); audio.writeUInt16LE(1, 22);
       audio.writeUInt32LE(sampleRate, 24); audio.writeUInt32LE(sampleRate * 2, 28);
       audio.writeUInt16LE(2, 32); audio.writeUInt16LE(16, 34); audio.write("data", 36); audio.writeUInt32LE(audio.length - 44, 40);
-      // Optional timing marker for decoded-video acceptance: first 0.5s of
-      // every supplied narration segment is audible, the remainder is silent.
-      if (audible) for (let sample = 0; sample < sampleRate / 2; sample++) {
+      // Optional 0.5s marker lies inside aligned speech, preserving verified
+      // 0.31s head/tail quiet for default scene pacing at section joins.
+      if (audible) for (let sample = Math.round(0.31 * sampleRate); sample < Math.round(0.81 * sampleRate); sample++) {
         audio.writeInt16LE(Math.round(6000 * Math.sin(sample * 2 * Math.PI * 440 / sampleRate)), 44 + sample * 2);
       }
       const audioArtifactRef = `artifacts/narration/audio/${input.segmentId}.wav`;
@@ -42,11 +42,11 @@ const speechTimingAdapter: SpeechTimingAdapter = {
     const words = input.approvedText.trim().split(/\s+/);
     return { status: "aligned", segment: { segmentId: input.segmentId, audioArtifactRef: input.audioArtifactRef,
       inputAudioHash: input.inputAudioHash, durationSeconds: input.durationSeconds,
-      phrases: [{ phraseId: `${input.segmentId}-phrase`, text: input.approvedText, startSeconds: 0,
-        endSeconds: input.durationSeconds, confidence: 1, provenance: "forced-aligned",
+      phrases: [{ phraseId: `${input.segmentId}-phrase`, text: input.approvedText, startSeconds: 0.31,
+        endSeconds: input.durationSeconds - 0.31, confidence: 1, provenance: "forced-aligned",
         words: words.map((text, index) => ({ wordId: `${input.segmentId}-word-${index}`, text,
-          startSeconds: index * input.durationSeconds / words.length,
-          endSeconds: (index + 1) * input.durationSeconds / words.length,
+          startSeconds: 0.31 + index * (input.durationSeconds - 0.62) / words.length,
+          endSeconds: 0.31 + (index + 1) * (input.durationSeconds - 0.62) / words.length,
           confidence: 1, provenance: "forced-aligned" })) }] } };
   }
 };

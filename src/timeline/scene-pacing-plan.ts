@@ -1,6 +1,10 @@
 /** Versioned handoff from planning to immutable media/caption publication. All ranges are half-open. */
+import type { ProductionTimelineNonSpeechInput } from "./timeline-allocation.js";
 import type { ScenePacingPolicy } from "./scene-pacing-policy.js";
-import type { ProductionTimelineCaptionIdentity, ProductionTimelineInputIdentities } from "./index.js";
+import type {
+  ProductionTimelineCaptionIdentity,
+  ProductionTimelineInputIdentities,
+} from "./index.js";
 
 export const scenePacingPlanSchemaVersion = 1;
 
@@ -17,7 +21,11 @@ export interface PacingSourceRange {
   readonly productionStartSeconds: number;
   readonly productionEndSeconds: number;
   /** Assigned only after materialization/probing. Plans alone do not prove playable bytes. */
-  readonly derivedMedia?: { readonly artifactRef: string; readonly hash: string; readonly frameCount: number };
+  readonly derivedMedia?: {
+    readonly artifactRef: string;
+    readonly hash: string;
+    readonly frameCount: number;
+  };
 }
 
 export interface PacingInsertedSilence {
@@ -73,6 +81,15 @@ export interface PacingCaptionMapping {
   readonly endSeconds: number;
 }
 
+/** Full editorial duration plus canonical placement, separate from policy top-ups.
+ * afterRangeId binds the insertion to a verified source split (or final range).
+ */
+export type PacingEditorialInterval = ProductionTimelineNonSpeechInput & {
+  readonly afterRangeId: string;
+  readonly startSeconds: number;
+  readonly endSeconds: number;
+};
+
 export interface ScenePacingPlan {
   readonly schemaVersion: typeof scenePacingPlanSchemaVersion;
   readonly policy: ScenePacingPolicy;
@@ -80,6 +97,7 @@ export interface ScenePacingPlan {
   /** Immutable source identities; inputs.captions on the timeline binds production outputs. */
   readonly sourceInputs: ProductionTimelineInputIdentities;
   readonly sourceRanges: readonly PacingSourceRange[];
+  readonly editorialIntervals?: readonly PacingEditorialInterval[];
   readonly insertedSilences: readonly PacingInsertedSilence[];
   readonly boundaries: readonly PacingBoundaryDecision[];
   readonly sceneVisibility: readonly PacingSceneVisibility[];

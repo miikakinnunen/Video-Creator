@@ -1,3 +1,4 @@
+import type { PacedTimelineGeneration } from "./paced-timeline-generation.js";
 /**
  * Orchestrates production timeline generation and reads over injected current
  * input and persistence boundaries. It does not construct startup adapters,
@@ -5,7 +6,7 @@
  */
 import { allocateProductionTimelineSpans, type ProductionTimelineNonSpeechInput } from "./timeline-allocation.js";
 import { validateProductionTimelineCoverage } from "./timeline-coverage.js";
-import type { ScenePacingPolicy } from "./scene-pacing-policy.js";
+import type { ScenePacingPolicyOverride, ScenePacingPolicy } from "./scene-pacing-policy.js";
 import type { ProductionTimelineInputReader, ProductionTimelineProjectInput } from "./timeline-input-reader.js";
 import type { ProductionTimelinePersistence, ReadPersistedProductionTimelineResult } from "./timeline-persistence.js";
 import {
@@ -18,7 +19,8 @@ import {
 } from "./index.js";
 
 export interface ProductionTimelineServiceDependencies {
-  /** Selected by production startup; absent only for legacy consumers until runtime integration. */
+  readonly pacingGeneration?: PacedTimelineGeneration;
+  /** Selected by the production runtime; absent only on legacy injected-service consumers. */
   readonly pacingPolicy?: ScenePacingPolicy;
   readonly now: () => string;
   readonly precision: number;
@@ -29,6 +31,7 @@ export interface ProductionTimelineServiceDependencies {
 
 export interface GenerateProductionTimelineInput extends ProductionTimelineProjectInput {
   readonly nonSpeech: readonly ProductionTimelineNonSpeechInput[];
+  readonly pacingPolicyOverride?: ScenePacingPolicyOverride;
 }
 
 export type GenerateProductionTimelineResult =
@@ -44,11 +47,19 @@ export interface ProductionTimelineService {
 
 /** Creates timeline orchestration over injected current-input and persistence boundaries. */
 export function createProductionTimelineService(dependencies: ProductionTimelineServiceDependencies): ProductionTimelineService {
+  const readPersisted = async (input: ProductionTimelineProjectInput): Promise<ReadPersistedProductionTimelineResult> => {
+    const persisted = await dependencies.persistence.read(input);
+    if ((persisted.status === "current" || persisted.status === "stale") && persisted.timeline.pacing && dependencies.pacingGeneration) {
+      const issues = await dependencies.pacingGeneration.verify(input);
+      if (issues.length) return { status: "invalid", issues };
+    }
+    return persisted;
+  };
   const validateCurrent = async (input: ProductionTimelineProjectInput): Promise<{
     readonly persisted: ReadPersistedProductionTimelineResult;
     readonly validation: ProductionTimelineValidationResult;
   }> => {
-    const persisted = await dependencies.persistence.read(input);
+    const persisted = await readPersisted(input);
     if (persisted.status === "missing") {
       return { persisted, validation: { valid: false, issues: [{ code: "missing-timeline", message: "Production timeline has not been generated." }] } };
     }
@@ -60,6 +71,8 @@ export function createProductionTimelineService(dependencies: ProductionTimeline
 
   return {
     async generate(input) {
+      if (dependencies.pacingGeneration) return dependencies.pacingGeneration.generate(input);
+      if (input.pacingPolicyOverride !== undefined) return { status: "blocked", issues: [{ code: "invalid-pacing-policy", message: "Pacing overrides require production runtime dependencies. Use the runtime-backed timeline command, then regenerate the timeline." }] };
       const current = await dependencies.inputReader.read(input);
       if (current.status === "blocked") return current;
       const allocation = allocateProductionTimelineSpans({ inputs: current.value, nonSpeech: input.nonSpeech, precision: dependencies.precision });
@@ -101,7 +114,7 @@ export function createProductionTimelineService(dependencies: ProductionTimeline
     },
 
     read(input) {
-      return dependencies.persistence.read(input);
+      return readPersisted(input);
     },
 
     async validate(input) {

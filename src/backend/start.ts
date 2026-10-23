@@ -63,6 +63,7 @@ import { createProductionWorkflowService, type ProductionWorkflowService } from 
 import { createProductionPackagePreparationInspector } from "../production-workflow/production-package-preparation-inspector.js";
 import { createProductionPackageRequestBuilder } from "../production-workflow/production-package-request-builder.js";
 import { createProductionTimelineService } from "../timeline/production-timeline-service.js";
+import { defaultScenePacingPolicy, type ScenePacingPolicy } from "../timeline/scene-pacing-policy.js";
 import { createProductionTimelineRuntime } from "../timeline/production-timeline-runtime.js";
 import { createLocalShellServer } from "./server.js";
 import { createOutputDeliveryService, type OutputDeliveryService } from "./output-delivery-service.js";
@@ -77,6 +78,8 @@ const defaultPort = 5174;
 
 /** Options used to build local shell dependencies for startup or tests. */
 export interface LocalShellServerDependencyOptions {
+  /** Effective production policy; restart with a changed value to expose staleness. */
+  readonly pacingPolicy?: ScenePacingPolicy;
   /** Validated image limits and optional native decoder boundary. */
   readonly sceneImageOptions?: StaticSceneImageDecoderOptions;
   /** Workspace root used by the local project workspace service. */
@@ -378,13 +381,14 @@ export function createLocalShellServerDependencies(
     providerSelection,
     providerFactory: narrationProviderFactory,
     productionTiming,
+    pacingPolicy: options.pacingPolicy ?? defaultScenePacingPolicy,
     timelineReadiness: {
       async readiness(input) {
         return timeline === undefined ? { status: "blocked" } : timeline.readiness(input);
       }
     }
   });
-  timeline = createProductionTimelineRuntime({ workspace, artifacts, approvals, productionTiming, now, createId });
+  timeline = createProductionTimelineRuntime({ workspace, artifacts, approvals, productionTiming, now, createId, pacingPolicy: options.pacingPolicy ?? defaultScenePacingPolicy });
   const visualRuntime = createProductionVisualRuntime({
     workspace, artifacts, approvals, now, createId,
     sceneImageOptions: options.sceneImageOptions,

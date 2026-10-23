@@ -80,7 +80,7 @@ describe("caption recovery through startup, typed routes and mounted App", () =>
       await waitFor(() => expect(summary().getByText("Next action: Generate production timeline")).toBeTruthy());
       await settled();
       fireEvent.click(screen.getByRole("button", { name: "Generate production timeline" }));
-      await waitFor(() => expect(summary().getByText("Next action: Ready for render")).toBeTruthy());
+      await waitFor(() => expect(summary().getByText("Next action: Prepare successor package")).toBeTruthy());
       await settled();
       const recovered = await act(async () => client.openProject(projectId));
       expect(recovered.readiness.find(card => card.stageId === "narration_subtitles")?.status).toBe("completed");

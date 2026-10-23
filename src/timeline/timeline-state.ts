@@ -82,6 +82,7 @@ function validateInputs(value: unknown, issues: ProductionTimelineIssue[]): void
     issues.push({ code: "malformed-field", field: "inputs.captions", message: "captions identity must be an object" });
     return;
   }
+  if (value.captions.sourceExportHash !== undefined) requireString(value.captions, "sourceExportHash", "inputs.captions.sourceExportHash", issues);
   for (const field of ["richJsonArtifactRef", "srtArtifactRef", "vttArtifactRef", "cueSetHash"] as const) {
     requireString(value.captions, field, `inputs.captions.${field}`, issues);
   }

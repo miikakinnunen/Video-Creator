@@ -64,7 +64,9 @@ export const narrationRecommendedNextActions = [
   "review-caption-failure",
   "export-subtitles",
   "generate-timeline",
-  "ready-for-render"
+  "ready-for-render",
+  "review-pacing-failure",
+  "prepare-package"
 ] as const;
 
 /** Mutation kinds retained in narration action outcomes and success metadata. */
@@ -465,6 +467,8 @@ export interface ShellNarrationIssueDto {
   readonly field?: string;
   /** Segment affected by a single-segment issue, when applicable. */
   readonly segmentId?: string;
+  readonly sceneId?: string;
+  readonly scriptSectionId?: string;
   /** Cue-level failure; optional seconds describe its candidate window or final serialized interval. */
   readonly cueId?: string;
   readonly measuredDurationSeconds?: number;
@@ -533,6 +537,11 @@ export interface ShellNarrationLastSuccessDto {
 
 /** Complete current narration workflow state returned after reads and mutations. */
 export interface ShellNarrationStageDto {
+  readonly pacing?: {
+    readonly policy: import("../timeline/scene-pacing-policy.js").ScenePacingPolicy;
+    readonly status: "missing" | "current" | "stale" | "blocked";
+    readonly issues: readonly ShellNarrationIssueDto[];
+  };
   readonly projectId: string;
   readonly segments: readonly ShellNarrationSegmentPreviewDto[];
   readonly totalMeasuredDurationSeconds: number;

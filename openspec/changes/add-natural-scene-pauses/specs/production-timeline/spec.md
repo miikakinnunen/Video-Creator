@@ -11,6 +11,14 @@ The system SHALL derive spoken spans from measured narration audio and SHALL rep
 - **WHEN** the production plan includes a pause or transition
 - **THEN** the timeline stores it as an explicit non-speech span rather than extending or falsifying narration duration
 
+#### Scenario: Explicit editorial intervals count toward total silence
+- **WHEN** a scene boundary has 0.62 seconds of verified natural silence and a requested 0.5-second editorial interval with a 1.0-second scene target
+- **THEN** the full editorial interval is preserved and the total silence is 1.12 seconds without an additional policy top-up
+
+#### Scenario: Preserve trailing editorial intervals
+- **WHEN** the caller requests non-speech time after the final scene or without a scene insertion anchor
+- **THEN** the full trailing intervals retain their order and identities without an automatic trailing scene pause
+
 #### Scenario: Proportional target falls inside a sentence
 - **WHEN** a target scene cut falls inside “creates the bright and dark fringes” in a continuous section WAV
 - **THEN** the system selects the compatible completed-thought boundary, preserves the entire sentence and source word order, and does not cut at the proportional timestamp

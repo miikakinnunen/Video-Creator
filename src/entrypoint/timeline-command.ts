@@ -5,13 +5,16 @@ import {
 } from "../timeline/production-timeline-service.js";
 import type { ProductionTimelineNonSpeechInput } from "../timeline/timeline-allocation.js";
 
-interface TimelineCommandBase {
-  readonly dependencies: ProductionTimelineServiceDependencies;
-  readonly projectId: string;
-}
+import { createProductionTimelineRuntime, type ProductionTimelineRuntimeDependencies } from "../timeline/production-timeline-runtime.js";
+import { defaultScenePacingPolicy, type ScenePacingPolicyOverride } from "../timeline/scene-pacing-policy.js";
+
+type TimelineCommandBase = { readonly projectId: string } & (
+  | { readonly dependencies: ProductionTimelineServiceDependencies; readonly runtimeDependencies?: never }
+  | { readonly runtimeDependencies: ProductionTimelineRuntimeDependencies; readonly dependencies?: never }
+);
 
 export type TimelineCommandInput =
-  | (TimelineCommandBase & { readonly command: "generate"; readonly nonSpeech: readonly ProductionTimelineNonSpeechInput[] })
+  | (TimelineCommandBase & { readonly command: "generate"; readonly pacingPolicyOverride?: ScenePacingPolicyOverride; readonly nonSpeech: readonly ProductionTimelineNonSpeechInput[] })
   | (TimelineCommandBase & { readonly command: "read" | "validate" | "readiness" });
 
 export type TimelineCommandResult =
@@ -22,10 +25,12 @@ export type TimelineCommandResult =
       readonly data: unknown;
     };
 
-/** Runs one timeline operation without parsing argv or constructing runtime dependencies. */
+/** Runs one operation over supplied service boundaries or production runtime adapters; never parses argv. */
 export async function runTimelineCommand(input?: TimelineCommandInput): Promise<TimelineCommandResult> {
   if (input === undefined) return { ok: false, code: "command-not-provided" };
-  const service = createProductionTimelineService(input.dependencies);
+  const service = input.runtimeDependencies
+    ? createProductionTimelineRuntime({ ...input.runtimeDependencies, pacingPolicy: input.runtimeDependencies.pacingPolicy ?? defaultScenePacingPolicy })
+    : createProductionTimelineService(input.dependencies);
   switch (input.command) {
     case "generate":
       return { ok: true, code: "timeline-generated", data: await service.generate(input) };

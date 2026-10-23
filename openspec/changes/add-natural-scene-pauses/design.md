@@ -36,9 +36,19 @@ Alignment proposes where a sentence ends; it is not proof of acoustic silence. F
 
 Let existing usable silence between outgoing and incoming speech be G and configured target be P. Insert `max(0, P - G)` seconds, rounded up to sample frames. Preserve longer existing pauses. With P=1.0 and G=0.62, add approximately 0.38, not 1.0. For boundary silence [E, B], switch at `B - min(0.4, (B-E)/2)`. The default one-second gap gives 0.6 seconds on the outgoing visual and 0.4 on the incoming visual. No pause is introduced before the first or after the last scene. The behavior applies to scene changes only, including those across narration sections.
 
+Explicit editorial non-speech intervals retain their full requested durations,
+IDs, kinds and ordering. At an internal scene boundary, count those durations
+alongside verified natural silence before adding any policy top-up. For example,
+0.62 seconds of natural silence plus an explicit 0.5-second interval yields
+1.12 seconds total, with no further automatic pause. Place them at the same
+verified speech-safe source split; retain trailing editorial intervals exactly
+without introducing an automatic trailing scene pause. Scene visibility keeps
+the capped lead-in formula over the complete resulting inter-speech gap.
+This clarification was approved during apply (Phase 2 evidence, Task 4.1).
+
 ### 4. Keep source and production clocks explicit
 
-Introduce a versioned pacing plan owned by timeline generation. Bind it to source audio hashes, full speech-timing identity, storyboard/script approval, policy and algorithm versions. It contains ordered source ranges, inserted-silence intervals, source-to-production offsets, derived audio member identities, transition decisions and explicit scene visibility intervals. Source ranges preserve every original audio sample exactly once and in order. Existing natural silence stays inside source ranges; only inserted silence is new non-speech time. Thus total production duration equals sum of original measured durations plus newly inserted silence, with no double counting. Do not label an entire natural gap as additional non-speech duration on top of a WAV that already contains it.
+Introduce a versioned pacing plan owned by timeline generation. Bind it to source audio hashes, full speech-timing identity, storyboard/script approval, policy and algorithm versions. It contains ordered source ranges, inserted-silence intervals, source-to-production offsets, derived audio member identities, transition decisions and explicit scene visibility intervals. Source ranges preserve every original audio sample exactly once and in order. Existing natural silence stays inside source ranges; only inserted silence is new non-speech time. Thus total production duration equals sum of original measured durations plus explicit editorial intervals plus newly inserted policy top-ups, with no double counting. Do not label an entire natural gap as additional non-speech duration on top of a WAV that already contains it.
 
 Materialize immutable PCM WAV chunks from those ranges and schedule them around inserted silence. Each chunk carries original segment ID/hash and source start/end sample frames, plus its own measured media identity. This avoids stitching or resynthesizing source speech and avoids renderer support for arbitrary source seek offsets. Chunk boundaries may split source silence, never speech. Production spoken/source spans and explicit inserted pause spans partition the clock. Scene visibility is a separate contiguous set: the outgoing scene owns the first part of the gap and the incoming scene owns its lead-in. Do not reuse a spoken span's end as the visual boundary.
 

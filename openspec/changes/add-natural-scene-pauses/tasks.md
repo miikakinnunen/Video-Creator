@@ -39,16 +39,16 @@ Integration obligations: [change-local ledger](integration-ledger.md). Planning 
 
 ## 3. Derived media and production caption successors
 
-- [ ] 3.1 Materialize/probe immutable source-range PCM chunks through a production adapter, preserve original WAV hashes, and return typed missing-tool/media/storage failures; verify source samples and actual inserted silence independently of plan metadata.
-- [ ] 3.2 Reformat/map captions from source alignment with boundary-constrained groups and per-word provenance; verify rich JSON/SRT/VTT global interval equality, caption clearing at visual switches, 20 cps/readability/synchronization and impossible-allocation recovery.
-- [ ] 3.3 Add staged coordinated successor publication with upstream rechecks, idempotency, registration failure handling, concurrent request protection and restart recovery; verify no mixed ready timeline/media/caption set and no accumulated silence on regeneration.
-- [ ] 3.4 Integrate source-versus-production export readiness and the existing timeline service/runtime entrypoint; ensure pause-only generation reuses current alignment without a model invocation and later source regeneration stales paced outputs correctly.
+- [x] 3.1 Materialize/probe immutable source-range PCM chunks through a production adapter, preserve original WAV hashes, and return typed missing-tool/media/storage failures; verify source samples and actual inserted silence independently of plan metadata.
+- [x] 3.2 Reformat/map captions from source alignment with boundary-constrained groups and per-word provenance; verify rich JSON/SRT/VTT global interval equality, caption clearing at visual switches, 20 cps/readability/synchronization and impossible-allocation recovery.
+- [x] 3.3 Add staged coordinated successor publication with upstream rechecks, idempotency, registration failure handling, concurrent request protection and restart recovery; verify no mixed ready timeline/media/caption set and no accumulated silence on regeneration.
+- [x] 3.4 Integrate source-versus-production export readiness and the existing timeline service/runtime entrypoint; ensure pause-only generation reuses current alignment without a model invocation and later source regeneration stales paced outputs correctly.
 
 ## 4. Default startup, commands and operator recovery
 
-- [ ] 4.1 Wire the shared policy and paced generation into default backend startup, existing generate-timeline route and typed timeline command/override, retaining existing read/validate/readiness and explicit non-speech contracts.
-- [ ] 4.2 Extend narration stage and workflow projection with effective policy, durable scene-specific pacing blockers and correct package-preparation next action; verify typed client and mounted UI success/failure/reload/retry without a new settings screen.
-- [ ] 4.3 Run production-service route/command integration for restart after a policy edit, source audio regeneration, source export changes and rollback/failure; verify original narration/approval history and already approved package bytes remain intact.
+- [x] 4.1 Wire the shared policy and paced generation into default backend startup, existing generate-timeline route and typed timeline command/override, retaining existing read/validate/readiness and explicit non-speech contracts.
+- [x] 4.2 Extend narration stage and workflow projection with effective policy, durable scene-specific pacing blockers and correct package-preparation next action; verify typed client and mounted UI success/failure/reload/retry without a new settings screen.
+- [x] 4.3 Run production-service route/command integration for restart after a policy edit, source audio regeneration, source export changes and rollback/failure; verify original narration/approval history and already approved package bytes remain intact.
 
 ## 5. Frozen package authoring and execution
 

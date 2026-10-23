@@ -24,7 +24,9 @@ describe("unified narration-stage shell contract", () => {
       "review-caption-failure",
       "export-subtitles",
       "generate-timeline",
-      "ready-for-render"
+      "ready-for-render",
+      "review-pacing-failure",
+      "prepare-package"
     ]);
   });
 

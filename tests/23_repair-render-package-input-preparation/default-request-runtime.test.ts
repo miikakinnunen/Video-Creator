@@ -69,7 +69,7 @@ it("keeps package and task resources readable when one current declaration is in
   await writeFile(path, "Changed outside the domain workflow");
   const blocked = await p.client.readProductionWorkflow(p.projectId);
   expect(blocked.packageRequest).toMatchObject({ state: "blocked", issues: expect.arrayContaining([
-    { code: "package-input-identity-invalid", field: "narration-subtitles-srt", message: expect.any(String), recovery: "restore-current-registration" }
+    { code: "pacing-publication-failed", message: "Paced caption identities changed. Restore the frozen bytes or regenerate the timeline." }
   ]) });
   expect(blocked.packagePreview).toEqual(initial.packagePreview);
   expect(blocked.packageHandoffs).toEqual(initial.packageHandoffs);

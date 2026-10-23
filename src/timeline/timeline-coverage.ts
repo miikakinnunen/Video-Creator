@@ -59,7 +59,7 @@ export function validateProductionTimelineCoverage(
   });
 
   const spoken = timeline.spans.filter((span): span is ProductionTimelineSpokenSpan => span.kind === "spoken");
-  validateSceneSectionCoverage(spoken, current, issues);
+  validateSceneSectionCoverage(spoken, current, issues, timeline.pacing !== undefined);
   validateAudioCoverage(spoken, current, tolerance, issues);
   if (!timeline.pacing) validateCaptionCoverage(spoken, current, issues);
   validateTimingAudioBindings(current, issues);
@@ -89,7 +89,8 @@ function compareIdentity<T extends object>(
 function validateSceneSectionCoverage(
   spans: readonly ProductionTimelineSpokenSpan[],
   current: ProductionTimelineCurrentInputs,
-  issues: ProductionTimelineIssue[]
+  issues: ProductionTimelineIssue[],
+  sourceRangesMaySplit = false
 ): void {
   const spokenSections = new Set(current.editorial.scriptSections.filter((section) => section.text.trim().length > 0).map((section) => section.kind));
   const expectedPairs = current.editorial.storyboardScenes.flatMap((scene) =>
@@ -102,12 +103,12 @@ function validateSceneSectionCoverage(
   }
   for (const pair of expectedPairs) {
     const [sceneId, scriptSectionId] = pair.split("\u0000");
-    if (actualCounts.get(pair) === 1) continue;
+    if (sourceRangesMaySplit ? (actualCounts.get(pair) ?? 0) >= 1 : actualCounts.get(pair) === 1) continue;
     issues.push({
       code: "incomplete-scene-coverage",
       sceneId,
       scriptSectionId: scriptSectionId as ProductionTimelineSpokenSpan["scriptSectionId"],
-      message: "each linked scene/script-section pair must have exactly one spoken span"
+      message: sourceRangesMaySplit ? "each linked scene/script-section pair must retain source coverage" : "each linked scene/script-section pair must have exactly one spoken span"
     });
   }
   for (const sectionId of spokenSections) {
