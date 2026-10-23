@@ -1,0 +1,71 @@
+[
+  {
+    "rangeId": "source-range-1",
+    "productionSeconds": 2.6,
+    "correlation": 0.999983085630527,
+    "lagSeconds": 0.021333333333333333,
+    "outputRms": 0.15782496467810686
+  },
+  {
+    "rangeId": "source-range-2",
+    "productionSeconds": 6.78,
+    "correlation": 0.9999880854782801,
+    "lagSeconds": 0.021333333333333333,
+    "outputRms": 0.17938182801237929
+  },
+  {
+    "rangeId": "source-range-3",
+    "silentOnly": true
+  },
+  {
+    "rangeId": "source-range-4",
+    "productionSeconds": 12.79,
+    "correlation": 0.9999976872092494,
+    "lagSeconds": 0.021333333333333333,
+    "outputRms": 0.15276826094934082
+  },
+  {
+    "rangeId": "source-range-5",
+    "silentOnly": true
+  },
+  {
+    "rangeId": "source-range-6",
+    "productionSeconds": 17.52,
+    "correlation": 0.9999941401250747,
+    "lagSeconds": 0.021333333333333333,
+    "outputRms": 0.1575797956716029
+  },
+  {
+    "rangeId": "source-range-7",
+    "silentOnly": true
+  },
+  {
+    "rangeId": "source-range-8",
+    "productionSeconds": 20.17,
+    "correlation": 0.9999939601398411,
+    "lagSeconds": 0.021333333333333333,
+    "outputRms": 0.157567179639147
+  },
+  {
+    "rangeId": "source-range-9",
+    "silentOnly": true
+  },
+  {
+    "rangeId": "source-range-10",
+    "productionSeconds": 22.82,
+    "correlation": 0.999994082055046,
+    "lagSeconds": 0.021333333333333333,
+    "outputRms": 0.15757513254056124
+  },
+  {
+    "rangeId": "source-range-11",
+    "silentOnly": true
+  },
+  {
+    "rangeId": "source-range-12",
+    "productionSeconds": 25.47,
+    "correlation": 0.9999940712253255,
+    "lagSeconds": 0.021333333333333333,
+    "outputRms": 0.15758170357301027
+  }
+]

@@ -200,6 +200,8 @@ export function createProductionCaptionQualityInputReader(
         for (const cueId of span.cueIds) cueSpans.set(cueId, [...(cueSpans.get(cueId) ?? []), span]);
       }
       const known = new Set<string>();
+      const pacing = timeline.timeline.pacing;
+      const mapped = new Map(pacing?.captionMappings.map(cue => [cue.cueId, cue]));
       const duration = timeline.timeline.coverage.totalDurationSeconds;
       const tolerance = timeline.timeline.coverage.toleranceSeconds;
       for (const [index, cue] of cues.entries()) {
@@ -214,6 +216,18 @@ export function createProductionCaptionQualityInputReader(
         const linked = cueSpans.get(cue.cueId);
         if (linked?.length !== 1) return invalidCaptionInput(cue.cueId, "Current caption must link to exactly one canonical spoken span.", cue.segmentId);
         const span = linked[0];
+        if (pacing) {
+          const mapping = mapped.get(cue.cueId);
+          const visible = pacing.sceneVisibility.find(scene => scene.sceneId === mapping?.sceneId);
+          if (!mapping || !visible || cue.segmentId !== mapping.segmentId ||
+              !("sceneId" in cue) || cue.sceneId !== mapping.sceneId ||
+              Math.abs(cue.startSeconds - mapping.startSeconds) > 1e-7 ||
+              Math.abs(cue.endSeconds - mapping.endSeconds) > 1e-7 ||
+              cue.startSeconds < visible.startSeconds - 1e-7 || cue.endSeconds > visible.endSeconds + 1e-7) {
+            return invalidCaptionInput(cue.cueId, "Caption does not match its canonical pacing map and scene visibility.", cue.segmentId);
+          }
+          continue;
+        }
         // Canonical allocation assigns scene membership by midpoint, so valid cues may cross scene boundaries.
         const midpoint = (cue.startSeconds + cue.endSeconds) / 2;
         if (cue.segmentId !== span.segmentId || midpoint < span.startSeconds - tolerance || midpoint > span.endSeconds + tolerance) {
@@ -223,6 +237,7 @@ export function createProductionCaptionQualityInputReader(
       for (const cueId of cueSpans.keys()) {
         if (!known.has(cueId)) return invalidCaptionInput(cueId, "Canonical timeline links to an unknown current rich caption cue.");
       }
+      for (const cueId of mapped.keys()) if (!known.has(cueId)) return invalidCaptionInput(cueId, "Pacing map links to an unknown current caption cue.");
       const declaration = context.value.readiness.qualityReview;
       const captionId = context.value.readiness.manifest.captions[0]?.captionId;
       if (captionId === undefined) return blocked("captions", "The render package has no caption track for rich cue evidence.");
@@ -232,7 +247,7 @@ export function createProductionCaptionQualityInputReader(
           cues: cues.map((cue) => ({
             cueId: cue.cueId,
             captionId,
-            sceneId: cueSpans.get(cue.cueId)![0].sceneId,
+            sceneId: mapped.get(cue.cueId)?.sceneId ?? cueSpans.get(cue.cueId)![0].sceneId,
             startSeconds: cue.startSeconds,
             endSeconds: cue.endSeconds,
             text: cue.text

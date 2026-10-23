@@ -11,7 +11,8 @@ Required closure:
 - Wire one validated production policy to speech-safe scene boundaries, verified quiet intervals and inspected immutable chunks; preserve source samples and establish versioned time/visibility maps with actionable local-tool setup.
 - Owner: Tasks 1.1–2.3, 3.1, 5.3 and 6.1–6.3.
 Verification:
-- Policy, semantic/PCM planning, inspected immutable chunks and default runtime reachability verified. Source samples/hashes, total silence and independent visibility remain preserved; setup docs 6.2, real render/listening acceptance 5.3/6.1 and final closure 6.3 remain. [Runtime/source/history proof](evidence/phase-2.md#task-4-3).
+- Real rendered fixture preserves native samples, measured silence, visual lead-in, mapped captions and decoded speech. [Task 5.3 proof](evidence/phase-3.md#task-5-3). Reported double-slit comparisons 6.1, setup 6.2 and final closure 6.3 remain.
+- Policy, semantic/PCM planning, inspected immutable chunks and default runtime reachability verified. Source samples/hashes, total silence and independent visibility remain preserved; setup docs 6.2, reported-project acceptance 6.1 and final closure 6.3 remain. [Runtime/source/history proof](evidence/phase-2.md#task-4-3).
 - Current Phase 2 gate: 344 files / 1656 passed, six existing opt-in tests skipped; post-suite build, strict OpenSpec validation and diff check passed. [Subject-mapped proofs and full audit](evidence/phase-2.md#phase-gate).
 
 #### ICL-2: Paced audio captions and timeline must activate as one successor
@@ -43,7 +44,7 @@ Verification:
 
 #### ICL-4: Frozen packages must execute paced audio captions and visual boundaries
 
-Status: Open
+Status: In progress
 Project row: PIL-42
 Source: [design](design.md), [delta specs](specs/production-timeline/spec.md) and [planning audits](planning-audit.md)
 Needed by: `add-natural-scene-pauses`
@@ -51,5 +52,5 @@ Required closure:
 - Carry canonical paced media and visibility through authoring requests, producer tools/guidance, actual composition validation, successor approval and immutable rendering; demonstrate actual silence and scene lead-in on disposable media.
 - Owner: Tasks 5.1–5.3 and 6.1–6.3.
 Verification:
-- Planned, not executed: package placement rejection/import/approval tests, short real render with acoustic/frame checks and disposable double-slit transition previews at 0.9/1.0/1.2 seconds.
+- Authoring inputs, real producer inspection, journaled chunk registrations/upgrade, mapped media finalization and canonical quality/image timing verified. Focused integration selection: 85 files / 595 tests passed, four existing opt-in tests skipped. [Task 5.1 proof](evidence/phase-3.md#task-5-1). Actual placement/import/readiness and producer preflight now verified, including same-WAV source rejection, nested clocks, scoped recovery, immutable history and gated retry. [Task 5.2 proof](evidence/phase-3.md#task-5-2). Real production fixture render, six quiet boundaries, eight visual frames, eight mapped caption intervals and intact decoded speech now verified. [Task 5.3 proof](evidence/phase-3.md#task-5-3). Reported double-slit listening acceptance remains 6.1; setup 6.2 and final closure 6.3.
 

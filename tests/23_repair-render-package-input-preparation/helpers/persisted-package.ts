@@ -59,12 +59,14 @@ export async function structuralPackage(p: Awaited<ReturnType<typeof defaultProj
   };
   const audioTracks: RenderPackageManifest["audioTracks"][number][] = [];
   const clips: string[] = [];
-  for (const span of timeline.spans) {
-    if (span.kind !== "spoken") continue;
-    const path = `render-package/audio/${span.segmentId}.wav`;
-    await copy(span.audioArtifactRef, path, "audio", "audio/wav");
-    audioTracks.push({ trackId: span.segmentId, order: audioTracks.length, path, gainDb: 0 });
-    clips.push(`<audio id="audio-${span.segmentId}" class="clip" src="audio/${span.segmentId}.wav" data-start="${span.startSeconds}" data-duration="${span.endSeconds - span.startSeconds}" data-track-index="10"></audio>`);
+  const audio = timeline.pacing ? timeline.pacing.sourceRanges.map(range => ({
+    id: range.rangeId, path: range.derivedMedia!.artifactRef, start: range.productionStartSeconds, end: range.productionEndSeconds
+  })) : timeline.spans.flatMap(span => span.kind === "spoken" ? [{ id: span.segmentId, path: span.audioArtifactRef, start: span.startSeconds, end: span.endSeconds }] : []);
+  for (const item of audio) {
+    const path = `render-package/audio/${item.id}.wav`;
+    await copy(item.path, path, "audio", "audio/wav");
+    audioTracks.push({ trackId: item.id, order: audioTracks.length, path, gainDb: 0 });
+    clips.push(`<audio id="audio-${item.id}" class="clip" data-source-range-id="${item.id}" src="audio/${item.id}.wav" data-start="${item.start}" data-duration="${item.end - item.start}" data-track-index="10"></audio>`);
   }
   await copy(timeline.inputs.captions.vttArtifactRef, "render-package/captions/en.vtt", "captions", "text/vtt");
   const rich = JSON.parse(await readFile(join(p.projectPath, timeline.inputs.captions.richJsonArtifactRef), "utf8"));
@@ -83,15 +85,16 @@ export async function structuralPackage(p: Awaited<ReturnType<typeof defaultProj
   const scenes = editorial.artifactSet.storyboard.scenes;
   const sceneSpans = scenes.map((scene) => {
     const spans = timeline.spans.filter((span) => span.kind === "spoken" && span.sceneId === scene.sceneId);
-    return { scene, start: Math.min(...spans.map((span) => span.startSeconds)), end: Math.max(...spans.map((span) => span.endSeconds)) };
+    const visible = timeline.pacing?.sceneVisibility.find(s => s.sceneId === scene.sceneId);
+    return { scene, start: visible?.startSeconds ?? Math.min(...spans.map((span) => span.startSeconds)), end: visible?.endSeconds ?? Math.max(...spans.map((span) => span.endSeconds)) };
   });
   for (const { scene, start, end } of sceneSpans) {
     const image = sceneImageUses.find((image) => image.sceneId === scene.sceneId);
     const content = image === undefined ? `<p class="label">TRANSIT / SYNTHETIC TEST FIXTURE</p><h1>${escape(scene.narration)}</h1>` :
       `<img src="${escape(image.path.slice("render-package/".length))}" alt="${escape(scene.visualDescription)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:${image.fit};object-position:center;image-orientation:from-image" />`;
-    clips.push(`<section id="${scene.sceneId}" class="clip scene" data-start="${start}" data-duration="${end - start}" data-track-index="1">${content}</section>`);
+    clips.push(`<section id="${scene.sceneId}" data-scene-id="${scene.sceneId}" class="clip scene" data-start="${start}" data-duration="${end - start}" data-track-index="1">${content}</section>`);
   }
-  for (const cue of rich.cues) clips.push(`<div id="caption-${cue.cueId}" class="clip caption" data-start="${cue.startSeconds}" data-duration="${cue.endSeconds - cue.startSeconds}" data-track-index="20">${escape(cue.text)}</div>`);
+  for (const cue of rich.cues) clips.push(`<div id="caption-${cue.cueId}" data-cue-id="${cue.cueId}" class="clip caption" data-start="${cue.startSeconds}" data-duration="${cue.endSeconds - cue.startSeconds}" data-track-index="20">${escape(cue.text)}</div>`);
   const duration = current.identities.productionTimeline.durationMs / 1000;
   await put("render-package/index.html", `<!doctype html><html lang="en"><head><meta charset="UTF-8"><title>Structural transit fixture</title><style>
     html,body{margin:0;width:1280px;height:720px;overflow:hidden;font-family:Arial,sans-serif;color:#f4efe4;background:#172a36}

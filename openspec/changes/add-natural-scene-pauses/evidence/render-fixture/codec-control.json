@@ -1,0 +1,8 @@
+{
+  "source": "source-0.wav",
+  "procedure": "FFmpeg 48kHz stereo AAC 192k ADTS -> M4A stream copy -> 24kHz mono f32",
+  "correlation": 0.9999844122065555,
+  "lagFrames24k": 512,
+  "lagSeconds": 0.021333333333333333,
+  "frameToleranceSeconds": 0.03333333333333333
+}

@@ -1316,7 +1316,10 @@ async function planComposition(
     .filter((span) => span.kind === "spoken")
     .sort((left, right) => left.startSeconds - right.startSeconds);
 
-  for (const span of spokenSpans) {
+  const visibleSpans = timeline.timeline.pacing?.sceneVisibility.map(visible => ({
+    ...visible, cueIds: spokenSpans.filter(span => span.sceneId === visible.sceneId).flatMap(span => span.cueIds)
+  })) ?? spokenSpans;
+  for (const span of visibleSpans) {
     const scene = scenesById.get(span.sceneId);
     if (scene === undefined) continue;
     items.push({
@@ -1354,7 +1357,7 @@ async function planComposition(
         });
       }
     }
-    items.push({
+    if (!timeline.timeline.pacing) items.push({
       kind: "subtitle",
       sceneId: scene.sceneId,
       startSeconds: span.startSeconds,
@@ -1362,6 +1365,11 @@ async function planComposition(
       cueIds: span.cueIds,
       text: scene.narration
     });
+  }
+
+  for (const cue of timeline.timeline.pacing?.captionMappings ?? []) {
+    items.push({ kind: "subtitle", sceneId: cue.sceneId, startSeconds: cue.startSeconds, endSeconds: cue.endSeconds,
+      cueIds: [cue.cueId], text: scenesById.get(cue.sceneId)?.narration ?? "" });
   }
 
   items.push({

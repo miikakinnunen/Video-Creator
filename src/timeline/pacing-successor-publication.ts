@@ -1,4 +1,6 @@
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
+import { pacingAudioArtifacts } from "./pacing-artifacts.js";
+import { hashText } from "../schemas/manifest-serialization.js";
 /** One recoverable active timeline/caption/media set. Source narration state stays source-clock. */
 import { createHash } from "node:crypto";
 import { readdir, rm } from "node:fs/promises";
@@ -195,7 +197,7 @@ export function createPacingSuccessorPublication(
   async function inspect(input: {
     projectPath: string;
     projectId: string;
-  }): Promise<InspectPacingSuccessorResult> {
+  }, requireChunkRegistrations = true): Promise<InspectPacingSuccessorResult> {
     try {
       if (
         (await journals(input.projectPath)).some(
@@ -265,13 +267,14 @@ export function createPacingSuccessorPublication(
         ["narration-subtitles-rich", refs.richJsonArtifactRef],
         ["narration-subtitles-srt", refs.srtArtifactRef],
         ["narration-subtitles-vtt", refs.vttArtifactRef],
+        ...(requireChunkRegistrations ? pacingAudioArtifacts(plan).map(a => [a.artifactId, a.path]) : []),
       ]) {
         const artifact = manifest.manifest.artifacts[id];
         const bytes = await readContainedProjectFile(input.projectPath, path);
         if (
           !artifact ||
           artifact.path !== path ||
-          artifact.hash !== identity(bytes)
+          artifact.hash !== (bytes ? hashText(bytes.toString("utf8")) : "")
         )
           return blocked(
             "Pacing registrations do not match the active timeline/exports. Regenerate the coordinated successor.",
@@ -387,11 +390,11 @@ export function createPacingSuccessorPublication(
                 hashProductionTimeline(input.timeline)
             ) {
               const inspected = await inspect(input);
-              return inspected.status === "ready"
-                ? { status: "published", timeline: inspected.timeline }
-                : inspected.status === "blocked"
-                  ? inspected
-                  : blocked();
+              if (inspected.status === "ready") return { status: "published", timeline: inspected.timeline };
+              // Upgrade old paced successors only after every existing media,
+              // caption and timeline check passes. Publication journals the
+              // new chunk registrations as part of the project document.
+              if ((await inspect(input, false)).status !== "ready") return inspected.status === "blocked" ? inspected : blocked();
             }
             const id = dependencies.createId();
             if (!/^[a-zA-Z0-9_-]+$/.test(id))
@@ -551,6 +554,7 @@ export function createPacingSuccessorPublication(
                       productionTimelineActivePath,
                       "production-timeline",
                     ],
+                    ...pacingAudioArtifacts(timeline.pacing!).map(a => [a.artifactId, a.path, a.type]),
                   ]) {
                     const registered =
                       await dependencies.workspace.registerArtifact({

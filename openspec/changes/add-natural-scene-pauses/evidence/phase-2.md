@@ -806,3 +806,58 @@ proof pointers, and prepared the handoff. Final strict change validation and
 diff check pass. The verified sibling replaces handoff.md; no temporary sibling
 or repository-local smoke state is retained. Stop at completed Phase 2, before
 reading or implementing Phase 3 task 5.1, per the approved phase protocol.
+
+## Superseded handoff Phase 2 completed phase
+
+Historical completed-Phase-2 checkpoint, superseded by the user-selected
+Phase 3 Section 5 handoff on 2026-10-23. Complete content retained below;
+relative Markdown links are rebased for this evidence directory. It is not
+an active resume instruction.
+
+<!-- HISTORICAL-PHASE-HANDOFF:2 -->
+# ↳ Phase 2 Handoff — Sections 3–4 complete
+
+**Change/schema/branch:** `add-natural-scene-pauses` / `spec-driven` / `add-natural-scene-pauses`
+**Progress:** 13/19 overall · Phase 2: 7/7 · Phase 1 complete · Phase 3 not started.
+**Gate:** 344 files / 1,656 tests passed; six existing opt-in tests skipped; post-suite build, strict OpenSpec validation and diff check passed. [Exact commands, limits and audit](phase-2.md#phase-gate).
+**Build check:** `npm run build` — carried from approved Phase 1/2 interfaces and passed after the final full suite.
+**Test directory:** `tests/29_add-natural-scene-pauses/`.
+
+**Decisions carried forward:**
+- ONE [typed default](../../../../src/timeline/scene-pacing-policy.ts): total scene silence 1.0s, visual lead-in 0.4s, algorithm 1. Default backend and production runtime factory both select it. Typed command/service tuning is explicit; normal readiness still compares runtime-selected policy. No env var or new settings screen.
+- [Canonical plan](../../../../src/timeline/scene-pacing-plan.ts) preserves ordered half-open source frames once, independent sceneVisibility, explicit insertedSilences and optional editorialIntervals. Use [mapPacingSourceTime](../../../../src/timeline/scene-pacing-planner.ts) with start/end edge semantics; never rebuild raw cumulative offsets. Preserve sample precision / 1e-7-second comparisons.
+- User approved full explicit editorial intervals counting toward target silence: 0.62 natural + 0.5 editorial = 1.12 total, no policy top-up. Retain full IDs/kinds/durations/order and trailing editorial beats. Automatic scene pauses are internal only. This is now in design/specs; [approval and contract](phase-2.md#task-4-1-approved-editorial-interval-contract).
+- The [media adapter](../../../../src/timeline/pacing-media-adapter.ts) materializes/probes actual immutable native PCM chunks, preserving source WAV bytes. `sourceRanges[].derivedMedia` identifies playable chunks; sourceAudioArtifactRef and spoken-span audioArtifactRef still identify ORIGINAL media. Phase 3 must freeze and schedule derived chunks, not substitute continuous originals.
+- [Caption mapper](../../../../src/timeline/pacing-captions.ts) formats from original alignment through the canonical map; mapped cues carry sceneId/sourceWordIds/sourcePhraseIds. Bound grouping/windows by scene edges and both editorial/automatic inserted intervals; retain global JSON/SRT/VTT equality and existing <=20cps/readability/synchronization limits.
+- Source narration state, WAVs, alignment and source caption files stay on the SOURCE clock. `pacing.sourceInputs.captions.sourceExportHash` binds actual source exports; `timeline.inputs.captions` and `pacing.productionCaptions` bind distinct mapped immutable outputs and active registrations. Never remap mapped cues or overwrite source inputs.
+- [Publisher](../../../../src/timeline/pacing-successor-publication.ts) owns coordinated staged activation with schema-1 journal `pending | committed | rolled-back` at `artifacts/production-timeline/transactions/<id>/journal.json`. Recheck source identities and actual members/registrations; reuse `.render-package-visuals.lock`, never steal it. Recovery only restores recognized owned writes; divergent newer state blocks. Retain immutable history; clean owned partials.
+- [Runtime](../../../../src/timeline/production-timeline-runtime.ts) now always uses selected/default policy and real adapters, including standalone producer callers. It consumes cached timing readiness without initializing/invoking TTS or alignment. Legacy injected service/command boundaries remain supported. [Factory correction proof](phase-2.md#task-4-1-runtime-factory-correction).
+- [Durable pacing blockers](../../../../src/timeline/pacing-blockers.ts) bind canonical source identity and effective policy at `artifacts/production-timeline/pacing-blocker.json` (schema 1); persist stable scene/caption failures, ignore obsolete identity/policy and clear on success. Invalid storage/state has typed recovery; it never establishes a ready successor.
+- [Stage contracts](../../../../src/shared/shell-contracts.ts), [projection](../../../../src/backend/workflow-projection.ts) and [UI](../../../../src/frontend/App.tsx) expose policy/state, mapped refs, durable scene recovery, timeline retry and `prepare-package` navigation. Narration completion means paced inputs ready for successor preparation, not an already approved/renderable current package.
+
+**Approved contract sketches used by later phases:**
+- Read the complete [Phase 1 mandatory inventory](phase-1.md#phase-1-public-surface-and-integration-audit) and [Phase 2 mandatory inventory/audit](phase-2.md#phase-2-public-surface-and-integration-audit). These include ALL status/command/issue literals, exact source/map/visibility/sample constraints, journal fields/paths, registrations, runtime/default policy, editorial intervals and source-versus-production caption ownership. They are required context, not optional historical reading.
+- Concrete media/caption/publication/runtime contracts and scenario maps: [3.1](phase-2.md#task-3-1), [3.2](phase-2.md#task-3-2), [3.3](phase-2.md#task-3-3), [3.4](phase-2.md#task-3-4), [4.1](phase-2.md#task-4-1), [4.2](phase-2.md#task-4-2), [4.3](phase-2.md#task-4-3).
+
+**Design divergence:** explicit editorial silence accounting was clarified by the user and added to Design Decisions 3/4 and two spec scenarios; optional schema-1 extension preserves legacy reads. No default/source/clock/approval divergence. Real speech/render acceptance is still unproven, not inferred from synthetic fixtures.
+
+**Next phase covers:** Phase 3, Sections 5–6 — Frozen package authoring/execution and practical acceptance/documentation/closure; six tasks. Next task **5.1**, extend prepared inputs and producer inspect/finalize guidance/helpers for paced chunks, mapped captions and canonical visibility; audit raw cumulative-offset/one-file-per-segment consumers including quality and scene-image timing. Begin only after the normal new-phase interface checkpoint; do not reuse Phase 2 approval for new package seams.
+
+**Focused checks for next phase (rerun on resume):**
+- `npm test -- tests/29_add-natural-scene-pauses tests/13_production-narration-timeline tests/23_repair-render-package-input-preparation tests/27_scene-image-intake --maxWorkers=2` outside sandbox — pacing/source contracts, publication/runtime/UI and existing producer/image/package behavior. The full phase gate covers these; producer subprocess checks require outside-sandbox execution.
+- `NODE_ENV=test node --import tsx openspec/changes/add-natural-scene-pauses/evidence/phase-2-runtime-smoke.mts` outside sandbox — actual approved-project policy restart, registration rollback/retry, source changes, typed command tuning and exact approved-byte preservation. It creates/cleans disposable /tmp data; NODE_ENV=test suppresses automatic backend startup. Synthetic speech and structural package only; no real renderer/model proof.
+
+**Required context:**
+- Complete [tasks/phase plan](../tasks.md), [proposal](../proposal.md), [design](../design.md), [planning audits](../planning-audit.md), [local ledger](../integration-ledger.md), [project index](../../../../planning/integration-ledger.md), relevant PIL-39–42 blocks. Shared schema remains `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
+- Complete delta specs: [timeline](../specs/production-timeline/spec.md), [narration](../specs/narration-subtitle-pipeline/spec.md), [package lifecycle](../specs/render-package-lifecycle/spec.md), [shell](../specs/local-frontend-backend-shell/spec.md).
+- Mandatory Phase 1/2 inventories and contracts linked above; [runtime acceptance recipe](phase-2-runtime-smoke.mts), [service tests](../../../../tests/29_add-natural-scene-pauses/pacing-service-runtime.test.ts), [publication tests](../../../../tests/29_add-natural-scene-pauses/pacing-publication.test.ts), [mounted UI tests](../../../../tests/29_add-natural-scene-pauses/pacing-shell.test.tsx), [fixtures](../../../../tests/29_add-natural-scene-pauses/fixtures/pacing-fixtures.ts).
+- Next-phase consumers identified by the approved scope: `src/production-workflow/production-package-request-builder.ts`, `src/entrypoint/render-package-visual-command.ts`, render-package runtime/input/quality/scene-image consumers, `.codex/skills/video-render-package` producer guidance/helpers. Do not infer their correctness from structural preservation tests; inspect and prove actual composition placements in 5.1–5.3.
+
+**Supporting evidence:** [full current phase gate](phase-2.md#phase-gate), [runtime/source/history proof](phase-2.md#task-4-3), [mounted policy/reload/retry proof](phase-2.md#task-4-2), [default-factory proof](phase-2.md#task-4-1-runtime-factory-correction). The [previous incomplete handoff](phase-2.md#superseded-handoff-phase-2-section-3) is historical only.
+
+**Integration closure status:** Project 35 Closed, 3 Deferred, 3 In progress, 1 Open; local 3 In progress, 1 Open. No Closed/Deferred transitions this phase. ICL-1/PIL-39 carries setup 6.2, actual media/listening acceptance 5.3/6.1 and final closure 6.3. ICL-2/PIL-40 coordinated runtime/source/restart/rollback is verified; final audit/closure 6.3 remains, storage setup tracked in ICL-1/3 at 6.2. ICL-3/PIL-41 startup/command/stage/UI/history is verified; setup 6.2/final closure 6.3 remains. ICL-4/PIL-42 stays Open for package authoring/actual placement/import/render/listening, exact owners 5.1–6.3. Unrelated Deferred PIL-6/36/37 retain named agent-handoff/video/source-upload triggers. No new ownerless runtime path.
+
+All implementation is uncommitted. No original external double-slit project or approved user package changed; disposable proof preserves actual approved fixture bytes. No dev-server/Projects modifications or owned repo smoke artifacts remain. Phase 3 must use a disposable copy for 0.9/1.0/1.2 listening comparisons, retain 1.0 absent user tuning, and complete real media/render proof plus docs/final audit before whole-change completion.
+
+**Resume:** Clear context → `$openspec-apply-change add-natural-scene-pauses` (or `/opsx:apply add-natural-scene-pauses`). Cross-check this completed Phase 2 handoff and required evidence, then approve Phase 3's interfaces before task 5.1.
+<!-- END-HISTORICAL-PHASE-HANDOFF:2 -->

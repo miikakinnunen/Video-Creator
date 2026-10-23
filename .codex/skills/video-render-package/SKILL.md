@@ -44,6 +44,19 @@ If an input is missing, stale, contradictory, or failed, preserve any prior vali
 
 Read the current inspect response's `sceneImages`: each read-only assignment binds sceneId, requirementId, assetId, contentHash, project-relative sourcePath, byteSize, mediaType and fit. Cross-check the handoff's pinned assignments; a replacement or Fit/Fill change requires a fresh application request. Image intake is application-owned and grants no producer mutation authority.
 
+For a paced timeline, use inspect's `pacing` snapshot: freeze each
+`sourceRanges[].derivedMedia` WAV at `productionStartSeconds` for
+`productionEndSeconds - productionStartSeconds`. Use `rangeId` as narration
+track ID and mark its audio element with `data-source-range-id`. Original
+section WAVs are provenance and cannot replace chunks. Keep inserted/editorial
+gaps silent; natural silence already exists inside chunks. Use `sceneVisibility`
+for scene/image visibility and `data-scene-id` on each scene element. Use mapped
+rich cues unchanged, `data-cue-id` on caption elements, and byte-identical mapped
+SRT/VTT tracks. Canonical elements use explicit `class="clip"`, `data-start`
+and `data-duration`. Do not reconstruct cumulative section offsets, use spoken
+span edges for visual switches, or script changes to canonical scheduling.
+Internal scene animation may remain creative and seek-safe.
+
 **Complete when:** all six identities are exact and current, timeline coverage is coherent, and every visual requirement has a known fulfillment or explicit unresolved recovery case.
 
 ## 3. Direct the composition

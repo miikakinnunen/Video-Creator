@@ -1,0 +1,1878 @@
+{
+  "sourceRoot": "/home/miika/GitHub/video_creator/Projects/path-of-exile-2-return-of-the-ancients-content",
+  "originalHashes": {
+    "script-hook": "sha256:b41b9e4e0dfe75b51d4ce4b94c7f9c419215bd422e419e671b1d5045d901351f",
+    "script-context": "sha256:53d6f027d58c5a73653b3315fd43020222ea1a1c82bd6e95aeb5434b190d8732"
+  },
+  "fixtureProvenance": [
+    {
+      "source": "script-hook",
+      "sourceStart": 0,
+      "sourceEnd": 10.3,
+      "phrases": [
+        {
+          "confidence": 0.8106236207717327,
+          "endSeconds": 5.53,
+          "phraseId": "phrase-script-hook-1",
+          "provenance": "transcribed",
+          "startSeconds": 0,
+          "text": "Path of Exile 2 return of the ancients is not just another pile of new monsters and loot.",
+          "words": [
+            {
+              "confidence": 0.9145147800445557,
+              "endSeconds": 0.3,
+              "provenance": "transcribed",
+              "startSeconds": 0,
+              "text": "Path",
+              "wordId": "word-script-hook-1-1"
+            },
+            {
+              "confidence": 0.9863855242729187,
+              "endSeconds": 0.48,
+              "provenance": "transcribed",
+              "startSeconds": 0.3,
+              "text": "of",
+              "wordId": "word-script-hook-1-2"
+            },
+            {
+              "confidence": 0.6678392887115479,
+              "endSeconds": 0.8,
+              "provenance": "transcribed",
+              "startSeconds": 0.48,
+              "text": "Exile",
+              "wordId": "word-script-hook-1-3"
+            },
+            {
+              "confidence": 0.7415576577186584,
+              "endSeconds": 1.16,
+              "provenance": "transcribed",
+              "startSeconds": 0.8,
+              "text": "2",
+              "wordId": "word-script-hook-1-4"
+            },
+            {
+              "confidence": 0.513679563999176,
+              "endSeconds": 1.46,
+              "provenance": "transcribed",
+              "startSeconds": 1.16,
+              "text": "return",
+              "wordId": "word-script-hook-1-5"
+            },
+            {
+              "confidence": 0.989651083946228,
+              "endSeconds": 1.7,
+              "provenance": "transcribed",
+              "startSeconds": 1.46,
+              "text": "of",
+              "wordId": "word-script-hook-1-6"
+            },
+            {
+              "confidence": 0.9861947298049927,
+              "endSeconds": 1.82,
+              "provenance": "transcribed",
+              "startSeconds": 1.7,
+              "text": "the",
+              "wordId": "word-script-hook-1-7"
+            },
+            {
+              "confidence": 0.7348100543022156,
+              "endSeconds": 2.2,
+              "provenance": "transcribed",
+              "startSeconds": 1.82,
+              "text": "ancients",
+              "wordId": "word-script-hook-1-8"
+            },
+            {
+              "confidence": 0.939781904220581,
+              "endSeconds": 2.68,
+              "provenance": "transcribed",
+              "startSeconds": 2.2,
+              "text": "is",
+              "wordId": "word-script-hook-1-9"
+            },
+            {
+              "confidence": 0.9965065121650696,
+              "endSeconds": 2.96,
+              "provenance": "transcribed",
+              "startSeconds": 2.68,
+              "text": "not",
+              "wordId": "word-script-hook-1-10"
+            },
+            {
+              "confidence": 0.9978182315826416,
+              "endSeconds": 3.22,
+              "provenance": "transcribed",
+              "startSeconds": 2.96,
+              "text": "just",
+              "wordId": "word-script-hook-1-11"
+            },
+            {
+              "confidence": 0.9933841824531555,
+              "endSeconds": 3.54,
+              "provenance": "transcribed",
+              "startSeconds": 3.22,
+              "text": "another",
+              "wordId": "word-script-hook-1-12"
+            },
+            {
+              "confidence": 0.978115975856781,
+              "endSeconds": 3.84,
+              "provenance": "transcribed",
+              "startSeconds": 3.54,
+              "text": "pile",
+              "wordId": "word-script-hook-1-13"
+            },
+            {
+              "confidence": 0.9981734752655029,
+              "endSeconds": 4.04,
+              "provenance": "transcribed",
+              "startSeconds": 3.84,
+              "text": "of",
+              "wordId": "word-script-hook-1-14"
+            },
+            {
+              "confidence": 0.9854826927185059,
+              "endSeconds": 4.24,
+              "provenance": "transcribed",
+              "startSeconds": 4.04,
+              "text": "new",
+              "wordId": "word-script-hook-1-15"
+            },
+            {
+              "confidence": 0.9912481307983398,
+              "endSeconds": 4.66,
+              "provenance": "transcribed",
+              "startSeconds": 4.24,
+              "text": "monsters",
+              "wordId": "word-script-hook-1-16"
+            },
+            {
+              "confidence": 0.9530904293060303,
+              "endSeconds": 4.96,
+              "provenance": "transcribed",
+              "startSeconds": 4.66,
+              "text": "and",
+              "wordId": "word-script-hook-1-17"
+            },
+            {
+              "confidence": 0.984298586845398,
+              "endSeconds": 5.53,
+              "provenance": "transcribed",
+              "startSeconds": 4.96,
+              "text": "loot.",
+              "wordId": "word-script-hook-1-18"
+            }
+          ]
+        },
+        {
+          "confidence": 0.8106236207717327,
+          "endSeconds": 9.99,
+          "phraseId": "phrase-script-hook-2",
+          "provenance": "transcribed",
+          "startSeconds": 5.73,
+          "text": "The surviving sources frame it as a reset of the game's early access and game.",
+          "words": [
+            {
+              "confidence": 0.9909997582435608,
+              "endSeconds": 5.96,
+              "provenance": "transcribed",
+              "startSeconds": 5.73,
+              "text": "The",
+              "wordId": "word-script-hook-2-1"
+            },
+            {
+              "confidence": 0.9887861013412476,
+              "endSeconds": 6.24,
+              "provenance": "transcribed",
+              "startSeconds": 5.96,
+              "text": "surviving",
+              "wordId": "word-script-hook-2-2"
+            },
+            {
+              "confidence": 0.6935348510742188,
+              "endSeconds": 6.86,
+              "provenance": "transcribed",
+              "startSeconds": 6.24,
+              "text": "sources",
+              "wordId": "word-script-hook-2-3"
+            },
+            {
+              "confidence": 0.994728147983551,
+              "endSeconds": 7.14,
+              "provenance": "transcribed",
+              "startSeconds": 6.86,
+              "text": "frame",
+              "wordId": "word-script-hook-2-4"
+            },
+            {
+              "confidence": 0.9975109100341797,
+              "endSeconds": 7.42,
+              "provenance": "transcribed",
+              "startSeconds": 7.14,
+              "text": "it",
+              "wordId": "word-script-hook-2-5"
+            },
+            {
+              "confidence": 0.9785375595092773,
+              "endSeconds": 7.58,
+              "provenance": "transcribed",
+              "startSeconds": 7.42,
+              "text": "as",
+              "wordId": "word-script-hook-2-6"
+            },
+            {
+              "confidence": 0.994756817817688,
+              "endSeconds": 7.7,
+              "provenance": "transcribed",
+              "startSeconds": 7.58,
+              "text": "a",
+              "wordId": "word-script-hook-2-7"
+            },
+            {
+              "confidence": 0.9143300652503967,
+              "endSeconds": 7.88,
+              "provenance": "transcribed",
+              "startSeconds": 7.7,
+              "text": "reset",
+              "wordId": "word-script-hook-2-8"
+            },
+            {
+              "confidence": 0.990159809589386,
+              "endSeconds": 8.1,
+              "provenance": "transcribed",
+              "startSeconds": 7.88,
+              "text": "of",
+              "wordId": "word-script-hook-2-9"
+            },
+            {
+              "confidence": 0.9918707609176636,
+              "endSeconds": 8.18,
+              "provenance": "transcribed",
+              "startSeconds": 8.1,
+              "text": "the",
+              "wordId": "word-script-hook-2-10"
+            },
+            {
+              "confidence": 0.9122110605239868,
+              "endSeconds": 8.66,
+              "provenance": "transcribed",
+              "startSeconds": 8.18,
+              "text": "game's",
+              "wordId": "word-script-hook-2-11"
+            },
+            {
+              "confidence": 0.9349591732025146,
+              "endSeconds": 8.82,
+              "provenance": "transcribed",
+              "startSeconds": 8.66,
+              "text": "early",
+              "wordId": "word-script-hook-2-12"
+            },
+            {
+              "confidence": 0.9674592614173889,
+              "endSeconds": 9.24,
+              "provenance": "transcribed",
+              "startSeconds": 8.82,
+              "text": "access",
+              "wordId": "word-script-hook-2-13"
+            },
+            {
+              "confidence": 0.8864002227783203,
+              "endSeconds": 9.56,
+              "provenance": "transcribed",
+              "startSeconds": 9.24,
+              "text": "and",
+              "wordId": "word-script-hook-2-14"
+            },
+            {
+              "confidence": 0.9893474578857422,
+              "endSeconds": 9.99,
+              "provenance": "transcribed",
+              "startSeconds": 9.56,
+              "text": "game.",
+              "wordId": "word-script-hook-2-15"
+            }
+          ]
+        }
+      ],
+      "index": 0,
+      "duration": 10.3,
+      "text": "Path of Exile 2 return of the ancients is not just another pile of new monsters and loot. The surviving sources frame it as a reset of the game's early access and game.",
+      "hash": "sha256:bddfc8dfde1353b243773041b9f995b1906beff5e6277ffe21c5aff30aea09b3"
+    },
+    {
+      "source": "script-context",
+      "sourceStart": 0,
+      "sourceEnd": 4.7,
+      "phrases": [
+        {
+          "confidence": 0.8407096111245661,
+          "endSeconds": 4.43,
+          "phraseId": "phrase-script-context-1",
+          "provenance": "transcribed",
+          "startSeconds": 0,
+          "text": "The update is version 0.5.0, called Return of the Ancients.",
+          "words": [
+            {
+              "confidence": 0.8562461137771606,
+              "endSeconds": 0.2,
+              "provenance": "transcribed",
+              "startSeconds": 0,
+              "text": "The",
+              "wordId": "word-script-context-1-1"
+            },
+            {
+              "confidence": 0.912420928478241,
+              "endSeconds": 0.46,
+              "provenance": "transcribed",
+              "startSeconds": 0.2,
+              "text": "update",
+              "wordId": "word-script-context-1-2"
+            },
+            {
+              "confidence": 0.9976533055305481,
+              "endSeconds": 0.78,
+              "provenance": "transcribed",
+              "startSeconds": 0.46,
+              "text": "is",
+              "wordId": "word-script-context-1-3"
+            },
+            {
+              "confidence": 0.9346352219581604,
+              "endSeconds": 1.12,
+              "provenance": "transcribed",
+              "startSeconds": 0.78,
+              "text": "version",
+              "wordId": "word-script-context-1-4"
+            },
+            {
+              "confidence": 0.9426470994949341,
+              "endSeconds": 1.6,
+              "provenance": "transcribed",
+              "startSeconds": 1.12,
+              "text": "0",
+              "wordId": "word-script-context-1-5"
+            },
+            {
+              "confidence": 0.9907913506031036,
+              "endSeconds": 2.06,
+              "provenance": "transcribed",
+              "startSeconds": 1.6,
+              "text": ".5",
+              "wordId": "word-script-context-1-6"
+            },
+            {
+              "confidence": 0.9648784697055817,
+              "endSeconds": 2.78,
+              "provenance": "transcribed",
+              "startSeconds": 2.06,
+              "text": ".0,",
+              "wordId": "word-script-context-1-7"
+            },
+            {
+              "confidence": 0.9947671890258789,
+              "endSeconds": 3.22,
+              "provenance": "transcribed",
+              "startSeconds": 2.94,
+              "text": "called",
+              "wordId": "word-script-context-1-8"
+            },
+            {
+              "confidence": 0.8040985465049744,
+              "endSeconds": 3.58,
+              "provenance": "transcribed",
+              "startSeconds": 3.22,
+              "text": "Return",
+              "wordId": "word-script-context-1-9"
+            },
+            {
+              "confidence": 0.9769880771636963,
+              "endSeconds": 3.8,
+              "provenance": "transcribed",
+              "startSeconds": 3.58,
+              "text": "of",
+              "wordId": "word-script-context-1-10"
+            },
+            {
+              "confidence": 0.9841501116752625,
+              "endSeconds": 3.98,
+              "provenance": "transcribed",
+              "startSeconds": 3.8,
+              "text": "the",
+              "wordId": "word-script-context-1-11"
+            },
+            {
+              "confidence": 0.8265460133552551,
+              "endSeconds": 4.43,
+              "provenance": "transcribed",
+              "startSeconds": 3.98,
+              "text": "Ancients.",
+              "wordId": "word-script-context-1-12"
+            }
+          ]
+        }
+      ],
+      "index": 1,
+      "duration": 4.7,
+      "text": "The update is version 0.5.0, called Return of the Ancients.",
+      "hash": "sha256:71d0cb717d82fd0d19bfd0faefb9bcd43fb46bb7874765b188b4e390a544ee2d"
+    },
+    {
+      "source": "script-hook",
+      "sourceStart": 18.6,
+      "sourceEnd": 20.45,
+      "phrases": [
+        {
+          "confidence": 0.8106236207717327,
+          "endSeconds": 1.65,
+          "phraseId": "phrase-script-hook-5",
+          "provenance": "transcribed",
+          "startSeconds": 0,
+          "text": "The big question is simple.",
+          "words": [
+            {
+              "confidence": 0.9883008599281311,
+              "endSeconds": 0.33999999999999986,
+              "provenance": "transcribed",
+              "startSeconds": 0,
+              "text": "The",
+              "wordId": "word-script-hook-5-1"
+            },
+            {
+              "confidence": 0.9781379699707031,
+              "endSeconds": 0.5999999999999979,
+              "provenance": "transcribed",
+              "startSeconds": 0.33999999999999986,
+              "text": "big",
+              "wordId": "word-script-hook-5-2"
+            },
+            {
+              "confidence": 0.9981812238693237,
+              "endSeconds": 0.9599999999999973,
+              "provenance": "transcribed",
+              "startSeconds": 0.5999999999999979,
+              "text": "question",
+              "wordId": "word-script-hook-5-3"
+            },
+            {
+              "confidence": 0.9987664222717285,
+              "endSeconds": 1.2999999999999972,
+              "provenance": "transcribed",
+              "startSeconds": 0.9599999999999973,
+              "text": "is",
+              "wordId": "word-script-hook-5-4"
+            },
+            {
+              "confidence": 0.9968265295028687,
+              "endSeconds": 1.65,
+              "provenance": "transcribed",
+              "startSeconds": 1.2999999999999972,
+              "text": "simple.",
+              "wordId": "word-script-hook-5-5"
+            }
+          ]
+        }
+      ],
+      "index": 2,
+      "duration": 1.85,
+      "text": "The big question is simple.",
+      "hash": "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd"
+    }
+  ],
+  "calls": {
+    "sourceCalls": 6,
+    "alignmentCalls": 6
+  },
+  "sourceProof": [
+    {
+      "segmentId": "script-hook",
+      "fixture": 0,
+      "hash": "sha256:bddfc8dfde1353b243773041b9f995b1906beff5e6277ffe21c5aff30aea09b3",
+      "frameCount": 247200,
+      "ranges": 3
+    },
+    {
+      "segmentId": "script-context",
+      "fixture": 1,
+      "hash": "sha256:71d0cb717d82fd0d19bfd0faefb9bcd43fb46bb7874765b188b4e390a544ee2d",
+      "frameCount": 112800,
+      "ranges": 2
+    },
+    {
+      "segmentId": "script-timeline",
+      "fixture": 2,
+      "hash": "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd",
+      "frameCount": 44400,
+      "ranges": 2
+    },
+    {
+      "segmentId": "script-why-it-matters",
+      "fixture": 2,
+      "hash": "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd",
+      "frameCount": 44400,
+      "ranges": 2
+    },
+    {
+      "segmentId": "script-competing-interpretations",
+      "fixture": 2,
+      "hash": "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd",
+      "frameCount": 44400,
+      "ranges": 2
+    },
+    {
+      "segmentId": "script-grounded-conclusion",
+      "fixture": 2,
+      "hash": "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd",
+      "frameCount": 44400,
+      "ranges": 1
+    }
+  ],
+  "boundaryProof": [
+    {
+      "existingSilenceSeconds": 0.20000000000000018,
+      "incomingPhraseId": "script-hook-phrase-1",
+      "incomingSceneId": "scene-2",
+      "incomingSegmentId": "script-hook",
+      "incomingWordId": "script-hook-word-1-0",
+      "insertedSilenceId": "scene-silence-1",
+      "outgoingPhraseId": "script-hook-phrase-0",
+      "outgoingSceneId": "scene-1",
+      "outgoingSegmentId": "script-hook",
+      "outgoingWordId": "script-hook-word-0-17",
+      "productionNextSpeechSeconds": 6.53,
+      "productionSpeechEndSeconds": 5.53,
+      "quietEvidence": {
+        "insertionFrame": 135120,
+        "maximumAbsoluteAmplitude": 0.001,
+        "minimumQuietFrames": 480,
+        "segmentId": "script-hook",
+        "wordGuardFrames": 240
+      },
+      "sourceNextSpeechSeconds": 5.73,
+      "sourceSpeechEndSeconds": 5.53,
+      "visualSwitchSeconds": 6.13,
+      "decodedQuietPeak": 0.0009259916259907186,
+      "sampledQuietSeconds": 0.94
+    },
+    {
+      "existingSilenceSeconds": 0.3100000000000005,
+      "incomingPhraseId": "script-context-phrase-0",
+      "incomingSceneId": "scene-3",
+      "incomingSegmentId": "script-context",
+      "incomingWordId": "script-context-word-0-0",
+      "insertedSilenceId": "scene-silence-2",
+      "outgoingPhraseId": "script-hook-phrase-1",
+      "outgoingSceneId": "scene-2",
+      "outgoingSegmentId": "script-hook",
+      "outgoingWordId": "script-hook-word-1-14",
+      "productionNextSpeechSeconds": 11.79,
+      "productionSpeechEndSeconds": 10.790000000000003,
+      "quietEvidence": {
+        "insertionFrame": 243480,
+        "maximumAbsoluteAmplitude": 0.001,
+        "minimumQuietFrames": 480,
+        "segmentId": "script-hook",
+        "wordGuardFrames": 240
+      },
+      "sourceNextSpeechSeconds": 0,
+      "sourceSpeechEndSeconds": 9.99,
+      "visualSwitchSeconds": 11.389999999999999,
+      "decodedQuietPeak": 0.0008972861105576158,
+      "sampledQuietSeconds": 0.94
+    },
+    {
+      "existingSilenceSeconds": 0.2699999999999996,
+      "incomingPhraseId": "script-timeline-phrase-0",
+      "incomingSceneId": "scene-4",
+      "incomingSegmentId": "script-timeline",
+      "incomingWordId": "script-timeline-word-0-0",
+      "insertedSilenceId": "scene-silence-3",
+      "outgoingPhraseId": "script-context-phrase-0",
+      "outgoingSceneId": "scene-3",
+      "outgoingSegmentId": "script-context",
+      "outgoingWordId": "script-context-word-0-11",
+      "productionNextSpeechSeconds": 17.220000000000002,
+      "productionSpeechEndSeconds": 16.22,
+      "quietEvidence": {
+        "insertionFrame": 109560,
+        "maximumAbsoluteAmplitude": 0.001,
+        "minimumQuietFrames": 480,
+        "segmentId": "script-context",
+        "wordGuardFrames": 240
+      },
+      "sourceNextSpeechSeconds": 0,
+      "sourceSpeechEndSeconds": 4.43,
+      "visualSwitchSeconds": 16.820000000000004,
+      "decodedQuietPeak": 0.0002612571697682142,
+      "sampledQuietSeconds": 0.94
+    },
+    {
+      "existingSilenceSeconds": 0.20000000000000284,
+      "incomingPhraseId": "script-why-it-matters-phrase-0",
+      "incomingSceneId": "scene-5",
+      "incomingSegmentId": "script-why-it-matters",
+      "incomingWordId": "script-why-it-matters-word-0-0",
+      "insertedSilenceId": "scene-silence-4",
+      "outgoingPhraseId": "script-timeline-phrase-0",
+      "outgoingSceneId": "scene-4",
+      "outgoingSegmentId": "script-timeline",
+      "outgoingWordId": "script-timeline-word-0-4",
+      "productionNextSpeechSeconds": 19.870000000000005,
+      "productionSpeechEndSeconds": 18.87,
+      "quietEvidence": {
+        "insertionFrame": 42000,
+        "maximumAbsoluteAmplitude": 0.001,
+        "minimumQuietFrames": 480,
+        "segmentId": "script-timeline",
+        "wordGuardFrames": 240
+      },
+      "sourceNextSpeechSeconds": 0,
+      "sourceSpeechEndSeconds": 1.65,
+      "visualSwitchSeconds": 19.470000000000006,
+      "decodedQuietPeak": 0.0002955298696178943,
+      "sampledQuietSeconds": 0.94
+    },
+    {
+      "existingSilenceSeconds": 0.20000000000000284,
+      "incomingPhraseId": "script-competing-interpretations-phrase-0",
+      "incomingSceneId": "scene-6",
+      "incomingSegmentId": "script-competing-interpretations",
+      "incomingWordId": "script-competing-interpretations-word-0-0",
+      "insertedSilenceId": "scene-silence-5",
+      "outgoingPhraseId": "script-why-it-matters-phrase-0",
+      "outgoingSceneId": "scene-5",
+      "outgoingSegmentId": "script-why-it-matters",
+      "outgoingWordId": "script-why-it-matters-word-0-4",
+      "productionNextSpeechSeconds": 22.520000000000007,
+      "productionSpeechEndSeconds": 21.520000000000003,
+      "quietEvidence": {
+        "insertionFrame": 42000,
+        "maximumAbsoluteAmplitude": 0.001,
+        "minimumQuietFrames": 480,
+        "segmentId": "script-why-it-matters",
+        "wordGuardFrames": 240
+      },
+      "sourceNextSpeechSeconds": 0,
+      "sourceSpeechEndSeconds": 1.65,
+      "visualSwitchSeconds": 22.120000000000008,
+      "decodedQuietPeak": 0.0002938206889666617,
+      "sampledQuietSeconds": 0.94
+    },
+    {
+      "existingSilenceSeconds": 0.20000000000000284,
+      "incomingPhraseId": "script-grounded-conclusion-phrase-0",
+      "incomingSceneId": "scene-7",
+      "incomingSegmentId": "script-grounded-conclusion",
+      "incomingWordId": "script-grounded-conclusion-word-0-0",
+      "insertedSilenceId": "scene-silence-6",
+      "outgoingPhraseId": "script-competing-interpretations-phrase-0",
+      "outgoingSceneId": "scene-6",
+      "outgoingSegmentId": "script-competing-interpretations",
+      "outgoingWordId": "script-competing-interpretations-word-0-4",
+      "productionNextSpeechSeconds": 25.17000000000001,
+      "productionSpeechEndSeconds": 24.170000000000005,
+      "quietEvidence": {
+        "insertionFrame": 42000,
+        "maximumAbsoluteAmplitude": 0.001,
+        "minimumQuietFrames": 480,
+        "segmentId": "script-competing-interpretations",
+        "wordGuardFrames": 240
+      },
+      "sourceNextSpeechSeconds": 0,
+      "sourceSpeechEndSeconds": 1.65,
+      "visualSwitchSeconds": 24.77000000000001,
+      "decodedQuietPeak": 0.00029486871790140867,
+      "sampledQuietSeconds": 0.94
+    }
+  ],
+  "captionIntervalsMs": [
+    [
+      0,
+      1420
+    ],
+    [
+      1460,
+      5530
+    ],
+    [
+      6530,
+      10790
+    ],
+    [
+      11790,
+      16220
+    ],
+    [
+      17221,
+      18870
+    ],
+    [
+      19871,
+      21520
+    ],
+    [
+      22521,
+      24170
+    ],
+    [
+      25171,
+      26820
+    ]
+  ],
+  "frozenMemberHashes": [
+    [
+      "/tmp/video-creator-workspace-iW8HVK/graphics-authoring-first-run/render-package/audio/source-range-1.wav",
+      "sha256:817f2f6d336c80f04801ae105c190303146ab51d41ce63970b9802cb27cb95b2"
+    ],
+    [
+      "/tmp/video-creator-workspace-iW8HVK/graphics-authoring-first-run/render-package/audio/source-range-2.wav",
+      "sha256:8bb5a6505dde24ac07550312a24848978e6345eb4770beb4f5e24600555749b5"
+    ],
+    [
+      "/tmp/video-creator-workspace-iW8HVK/graphics-authoring-first-run/render-package/audio/source-range-3.wav",
+      "sha256:e52487ef9e4dc9e3a9fad3803d28e08699385d1531d04e3f5bcc9186eb167eea"
+    ],
+    [
+      "/tmp/video-creator-workspace-iW8HVK/graphics-authoring-first-run/render-package/audio/source-range-4.wav",
+      "sha256:0310261966b2873e118c9ff33199d22c19417b55f6b37b8e4bfb7d72975250cc"
+    ],
+    [
+      "/tmp/video-creator-workspace-iW8HVK/graphics-authoring-first-run/render-package/audio/source-range-5.wav",
+      "sha256:64fbb18aaff412cc9851361f03b9400d57b957dc6bce13d8da44891f04c6b803"
+    ],
+    [
+      "/tmp/video-creator-workspace-iW8HVK/graphics-authoring-first-run/render-package/audio/source-range-6.wav",
+      "sha256:c258decf21c00443ed4984b1befe02479dc899af08549f0019a13ac1a4bb3f18"
+    ],
+    [
+      "/tmp/video-creator-workspace-iW8HVK/graphics-authoring-first-run/render-package/audio/source-range-7.wav",
+      "sha256:8696e9809ed791f8a331a6c9de253c3d20332723ce52af676e5c3a11ce1842ec"
+    ],
+    [
+      "/tmp/video-creator-workspace-iW8HVK/graphics-authoring-first-run/render-package/audio/source-range-8.wav",
+      "sha256:c258decf21c00443ed4984b1befe02479dc899af08549f0019a13ac1a4bb3f18"
+    ],
+    [
+      "/tmp/video-creator-workspace-iW8HVK/graphics-authoring-first-run/render-package/audio/source-range-9.wav",
+      "sha256:8696e9809ed791f8a331a6c9de253c3d20332723ce52af676e5c3a11ce1842ec"
+    ],
+    [
+      "/tmp/video-creator-workspace-iW8HVK/graphics-authoring-first-run/render-package/audio/source-range-10.wav",
+      "sha256:c258decf21c00443ed4984b1befe02479dc899af08549f0019a13ac1a4bb3f18"
+    ],
+    [
+      "/tmp/video-creator-workspace-iW8HVK/graphics-authoring-first-run/render-package/audio/source-range-11.wav",
+      "sha256:8696e9809ed791f8a331a6c9de253c3d20332723ce52af676e5c3a11ce1842ec"
+    ],
+    [
+      "/tmp/video-creator-workspace-iW8HVK/graphics-authoring-first-run/render-package/audio/source-range-12.wav",
+      "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd"
+    ],
+    [
+      "/tmp/video-creator-workspace-iW8HVK/graphics-authoring-first-run/render-package/captions/en.vtt",
+      "sha256:8319e2718e520d83c656d06ed4e346a02a3089647b40ec2c44b7a6e904ce2be1"
+    ],
+    [
+      "/tmp/video-creator-workspace-iW8HVK/graphics-authoring-first-run/render-package/index.html",
+      "sha256:a7f18206188a7849dd15d656060816d76dd148f4f4525e18c995903a9eccaeb8"
+    ],
+    [
+      "/tmp/video-creator-workspace-iW8HVK/graphics-authoring-first-run/render-package/previews/structural.svg",
+      "sha256:c63ddc2f9275258adf78501dbe84ab45548b860a1e76284f5fee46536ce6615e"
+    ],
+    [
+      "/tmp/video-creator-workspace-iW8HVK/graphics-authoring-first-run/render-package/attribution.md",
+      "sha256:2191ebdf4b9e5c8c5c41ca38c832bfef6449ede948250c5014c216827fad071a"
+    ],
+    [
+      "/tmp/video-creator-workspace-iW8HVK/graphics-authoring-first-run/render-package/report.md",
+      "sha256:54a20abacf42347e69a8295709cb0f38c1d8573c105e008726fd32be30666a22"
+    ]
+  ],
+  "timeline": {
+    "coverage": {
+      "audioArtifactCount": 6,
+      "captionCueCount": 8,
+      "narrationSegmentCount": 6,
+      "nonSpeechDurationSeconds": 4.619999999999999,
+      "sceneCount": 7,
+      "scriptSectionCount": 6,
+      "spokenDurationSeconds": 22.400000000000006,
+      "toleranceSeconds": 0.001,
+      "totalDurationSeconds": 27.02000000000001
+    },
+    "createdAt": "2026-10-23T18:00:00.041Z",
+    "inputs": {
+      "captions": {
+        "cueSetHash": "sha256:ebea27425b67259ed28afeb9284ef894bc9e827075de51d0c740cde83e02d1cf",
+        "richJsonArtifactRef": "artifacts/production-timeline/captions/516b531c9f20f1373e5ca77753a2d6c8babf488dded2148801219bef657f45d6/subtitles.json",
+        "srtArtifactRef": "artifacts/production-timeline/captions/516b531c9f20f1373e5ca77753a2d6c8babf488dded2148801219bef657f45d6/subtitles.srt",
+        "vttArtifactRef": "artifacts/production-timeline/captions/516b531c9f20f1373e5ca77753a2d6c8babf488dded2148801219bef657f45d6/subtitles.vtt"
+      },
+      "narration": {
+        "artifactId": "narration-state",
+        "artifactRef": "artifacts/narration/active.json",
+        "hash": "sha256:0be6daf847776e0c059edb5229d60481098a32f83f05ab2972686952b111109d",
+        "schemaVersion": 2,
+        "version": 6
+      },
+      "scriptApproval": {
+        "approvalId": "source-10",
+        "approvedAt": "2026-10-23T17:59:58.265Z",
+        "artifactHash": "sha256:eab7c386bcc505824db72c7d678070fbc3f4777bff59f208d438afde84ca81c9",
+        "artifactId": "script",
+        "artifactVersion": 3,
+        "stage": "script"
+      },
+      "speechTiming": {
+        "artifactId": "speech-timing",
+        "artifactRef": "artifacts/narration/speech-timing.json",
+        "hash": "sha256:d39c0edd4f7122b472db68f051d8a6785dbd1d218bf0a1a3e95ca03f6e8d7b49",
+        "schemaVersion": 1,
+        "version": 1
+      },
+      "storyboardApproval": {
+        "approvalId": "source-12",
+        "approvedAt": "2026-10-23T17:59:58.319Z",
+        "artifactHash": "sha256:c093b2d9dd683a1787087e514c6a6b19e6eda9c53b0dd97d0ba570c39f9a2375",
+        "artifactId": "storyboard",
+        "artifactVersion": 3,
+        "stage": "storyboard"
+      }
+    },
+    "pacing": {
+      "boundaries": [
+        {
+          "existingSilenceSeconds": 0.20000000000000018,
+          "incomingPhraseId": "script-hook-phrase-1",
+          "incomingSceneId": "scene-2",
+          "incomingSegmentId": "script-hook",
+          "incomingWordId": "script-hook-word-1-0",
+          "insertedSilenceId": "scene-silence-1",
+          "outgoingPhraseId": "script-hook-phrase-0",
+          "outgoingSceneId": "scene-1",
+          "outgoingSegmentId": "script-hook",
+          "outgoingWordId": "script-hook-word-0-17",
+          "productionNextSpeechSeconds": 6.53,
+          "productionSpeechEndSeconds": 5.53,
+          "quietEvidence": {
+            "insertionFrame": 135120,
+            "maximumAbsoluteAmplitude": 0.001,
+            "minimumQuietFrames": 480,
+            "segmentId": "script-hook",
+            "wordGuardFrames": 240
+          },
+          "sourceNextSpeechSeconds": 5.73,
+          "sourceSpeechEndSeconds": 5.53,
+          "visualSwitchSeconds": 6.13
+        },
+        {
+          "existingSilenceSeconds": 0.3100000000000005,
+          "incomingPhraseId": "script-context-phrase-0",
+          "incomingSceneId": "scene-3",
+          "incomingSegmentId": "script-context",
+          "incomingWordId": "script-context-word-0-0",
+          "insertedSilenceId": "scene-silence-2",
+          "outgoingPhraseId": "script-hook-phrase-1",
+          "outgoingSceneId": "scene-2",
+          "outgoingSegmentId": "script-hook",
+          "outgoingWordId": "script-hook-word-1-14",
+          "productionNextSpeechSeconds": 11.79,
+          "productionSpeechEndSeconds": 10.790000000000003,
+          "quietEvidence": {
+            "insertionFrame": 243480,
+            "maximumAbsoluteAmplitude": 0.001,
+            "minimumQuietFrames": 480,
+            "segmentId": "script-hook",
+            "wordGuardFrames": 240
+          },
+          "sourceNextSpeechSeconds": 0,
+          "sourceSpeechEndSeconds": 9.99,
+          "visualSwitchSeconds": 11.389999999999999
+        },
+        {
+          "existingSilenceSeconds": 0.2699999999999996,
+          "incomingPhraseId": "script-timeline-phrase-0",
+          "incomingSceneId": "scene-4",
+          "incomingSegmentId": "script-timeline",
+          "incomingWordId": "script-timeline-word-0-0",
+          "insertedSilenceId": "scene-silence-3",
+          "outgoingPhraseId": "script-context-phrase-0",
+          "outgoingSceneId": "scene-3",
+          "outgoingSegmentId": "script-context",
+          "outgoingWordId": "script-context-word-0-11",
+          "productionNextSpeechSeconds": 17.220000000000002,
+          "productionSpeechEndSeconds": 16.22,
+          "quietEvidence": {
+            "insertionFrame": 109560,
+            "maximumAbsoluteAmplitude": 0.001,
+            "minimumQuietFrames": 480,
+            "segmentId": "script-context",
+            "wordGuardFrames": 240
+          },
+          "sourceNextSpeechSeconds": 0,
+          "sourceSpeechEndSeconds": 4.43,
+          "visualSwitchSeconds": 16.820000000000004
+        },
+        {
+          "existingSilenceSeconds": 0.20000000000000284,
+          "incomingPhraseId": "script-why-it-matters-phrase-0",
+          "incomingSceneId": "scene-5",
+          "incomingSegmentId": "script-why-it-matters",
+          "incomingWordId": "script-why-it-matters-word-0-0",
+          "insertedSilenceId": "scene-silence-4",
+          "outgoingPhraseId": "script-timeline-phrase-0",
+          "outgoingSceneId": "scene-4",
+          "outgoingSegmentId": "script-timeline",
+          "outgoingWordId": "script-timeline-word-0-4",
+          "productionNextSpeechSeconds": 19.870000000000005,
+          "productionSpeechEndSeconds": 18.87,
+          "quietEvidence": {
+            "insertionFrame": 42000,
+            "maximumAbsoluteAmplitude": 0.001,
+            "minimumQuietFrames": 480,
+            "segmentId": "script-timeline",
+            "wordGuardFrames": 240
+          },
+          "sourceNextSpeechSeconds": 0,
+          "sourceSpeechEndSeconds": 1.65,
+          "visualSwitchSeconds": 19.470000000000006
+        },
+        {
+          "existingSilenceSeconds": 0.20000000000000284,
+          "incomingPhraseId": "script-competing-interpretations-phrase-0",
+          "incomingSceneId": "scene-6",
+          "incomingSegmentId": "script-competing-interpretations",
+          "incomingWordId": "script-competing-interpretations-word-0-0",
+          "insertedSilenceId": "scene-silence-5",
+          "outgoingPhraseId": "script-why-it-matters-phrase-0",
+          "outgoingSceneId": "scene-5",
+          "outgoingSegmentId": "script-why-it-matters",
+          "outgoingWordId": "script-why-it-matters-word-0-4",
+          "productionNextSpeechSeconds": 22.520000000000007,
+          "productionSpeechEndSeconds": 21.520000000000003,
+          "quietEvidence": {
+            "insertionFrame": 42000,
+            "maximumAbsoluteAmplitude": 0.001,
+            "minimumQuietFrames": 480,
+            "segmentId": "script-why-it-matters",
+            "wordGuardFrames": 240
+          },
+          "sourceNextSpeechSeconds": 0,
+          "sourceSpeechEndSeconds": 1.65,
+          "visualSwitchSeconds": 22.120000000000008
+        },
+        {
+          "existingSilenceSeconds": 0.20000000000000284,
+          "incomingPhraseId": "script-grounded-conclusion-phrase-0",
+          "incomingSceneId": "scene-7",
+          "incomingSegmentId": "script-grounded-conclusion",
+          "incomingWordId": "script-grounded-conclusion-word-0-0",
+          "insertedSilenceId": "scene-silence-6",
+          "outgoingPhraseId": "script-competing-interpretations-phrase-0",
+          "outgoingSceneId": "scene-6",
+          "outgoingSegmentId": "script-competing-interpretations",
+          "outgoingWordId": "script-competing-interpretations-word-0-4",
+          "productionNextSpeechSeconds": 25.17000000000001,
+          "productionSpeechEndSeconds": 24.170000000000005,
+          "quietEvidence": {
+            "insertionFrame": 42000,
+            "maximumAbsoluteAmplitude": 0.001,
+            "minimumQuietFrames": 480,
+            "segmentId": "script-competing-interpretations",
+            "wordGuardFrames": 240
+          },
+          "sourceNextSpeechSeconds": 0,
+          "sourceSpeechEndSeconds": 1.65,
+          "visualSwitchSeconds": 24.77000000000001
+        }
+      ],
+      "captionMappings": [
+        {
+          "cueId": "paced-cue-1",
+          "endSeconds": 1.42,
+          "sceneId": "scene-1",
+          "segmentId": "script-hook",
+          "sourcePhraseIds": [
+            "script-hook-phrase-0"
+          ],
+          "sourceWordIds": [
+            "script-hook-word-0-0",
+            "script-hook-word-0-1",
+            "script-hook-word-0-2",
+            "script-hook-word-0-3",
+            "script-hook-word-0-4"
+          ],
+          "startSeconds": 0
+        },
+        {
+          "cueId": "paced-cue-2",
+          "endSeconds": 5.53,
+          "sceneId": "scene-1",
+          "segmentId": "script-hook",
+          "sourcePhraseIds": [
+            "script-hook-phrase-0"
+          ],
+          "sourceWordIds": [
+            "script-hook-word-0-5",
+            "script-hook-word-0-6",
+            "script-hook-word-0-7",
+            "script-hook-word-0-8",
+            "script-hook-word-0-9",
+            "script-hook-word-0-10",
+            "script-hook-word-0-11",
+            "script-hook-word-0-12",
+            "script-hook-word-0-13",
+            "script-hook-word-0-14",
+            "script-hook-word-0-15",
+            "script-hook-word-0-16",
+            "script-hook-word-0-17"
+          ],
+          "startSeconds": 1.46
+        },
+        {
+          "cueId": "paced-cue-3",
+          "endSeconds": 10.79,
+          "sceneId": "scene-2",
+          "segmentId": "script-hook",
+          "sourcePhraseIds": [
+            "script-hook-phrase-1"
+          ],
+          "sourceWordIds": [
+            "script-hook-word-1-0",
+            "script-hook-word-1-1",
+            "script-hook-word-1-2",
+            "script-hook-word-1-3",
+            "script-hook-word-1-4",
+            "script-hook-word-1-5",
+            "script-hook-word-1-6",
+            "script-hook-word-1-7",
+            "script-hook-word-1-8",
+            "script-hook-word-1-9",
+            "script-hook-word-1-10",
+            "script-hook-word-1-11",
+            "script-hook-word-1-12",
+            "script-hook-word-1-13",
+            "script-hook-word-1-14"
+          ],
+          "startSeconds": 6.53
+        },
+        {
+          "cueId": "paced-cue-4",
+          "endSeconds": 16.22,
+          "sceneId": "scene-3",
+          "segmentId": "script-context",
+          "sourcePhraseIds": [
+            "script-context-phrase-0"
+          ],
+          "sourceWordIds": [
+            "script-context-word-0-0",
+            "script-context-word-0-1",
+            "script-context-word-0-2",
+            "script-context-word-0-3",
+            "script-context-word-0-4",
+            "script-context-word-0-5",
+            "script-context-word-0-6",
+            "script-context-word-0-7",
+            "script-context-word-0-8",
+            "script-context-word-0-9",
+            "script-context-word-0-10",
+            "script-context-word-0-11"
+          ],
+          "startSeconds": 11.79
+        },
+        {
+          "cueId": "paced-cue-5",
+          "endSeconds": 18.87,
+          "sceneId": "scene-4",
+          "segmentId": "script-timeline",
+          "sourcePhraseIds": [
+            "script-timeline-phrase-0"
+          ],
+          "sourceWordIds": [
+            "script-timeline-word-0-0",
+            "script-timeline-word-0-1",
+            "script-timeline-word-0-2",
+            "script-timeline-word-0-3",
+            "script-timeline-word-0-4"
+          ],
+          "startSeconds": 17.221
+        },
+        {
+          "cueId": "paced-cue-6",
+          "endSeconds": 21.52,
+          "sceneId": "scene-5",
+          "segmentId": "script-why-it-matters",
+          "sourcePhraseIds": [
+            "script-why-it-matters-phrase-0"
+          ],
+          "sourceWordIds": [
+            "script-why-it-matters-word-0-0",
+            "script-why-it-matters-word-0-1",
+            "script-why-it-matters-word-0-2",
+            "script-why-it-matters-word-0-3",
+            "script-why-it-matters-word-0-4"
+          ],
+          "startSeconds": 19.871
+        },
+        {
+          "cueId": "paced-cue-7",
+          "endSeconds": 24.17,
+          "sceneId": "scene-6",
+          "segmentId": "script-competing-interpretations",
+          "sourcePhraseIds": [
+            "script-competing-interpretations-phrase-0"
+          ],
+          "sourceWordIds": [
+            "script-competing-interpretations-word-0-0",
+            "script-competing-interpretations-word-0-1",
+            "script-competing-interpretations-word-0-2",
+            "script-competing-interpretations-word-0-3",
+            "script-competing-interpretations-word-0-4"
+          ],
+          "startSeconds": 22.521
+        },
+        {
+          "cueId": "paced-cue-8",
+          "endSeconds": 26.82,
+          "sceneId": "scene-7",
+          "segmentId": "script-grounded-conclusion",
+          "sourcePhraseIds": [
+            "script-grounded-conclusion-phrase-0"
+          ],
+          "sourceWordIds": [
+            "script-grounded-conclusion-word-0-0",
+            "script-grounded-conclusion-word-0-1",
+            "script-grounded-conclusion-word-0-2",
+            "script-grounded-conclusion-word-0-3",
+            "script-grounded-conclusion-word-0-4"
+          ],
+          "startSeconds": 25.171
+        }
+      ],
+      "insertedSilences": [
+        {
+          "afterRangeId": "source-range-1",
+          "channels": 1,
+          "endSeconds": 6.43,
+          "frameCount": 19200,
+          "sampleRate": 24000,
+          "silenceId": "scene-silence-1",
+          "startSeconds": 5.63
+        },
+        {
+          "afterRangeId": "source-range-2",
+          "channels": 1,
+          "endSeconds": 11.635,
+          "frameCount": 16560,
+          "sampleRate": 24000,
+          "silenceId": "scene-silence-2",
+          "startSeconds": 10.945
+        },
+        {
+          "afterRangeId": "source-range-4",
+          "channels": 1,
+          "endSeconds": 17.085,
+          "frameCount": 17520,
+          "sampleRate": 24000,
+          "silenceId": "scene-silence-3",
+          "startSeconds": 16.355
+        },
+        {
+          "afterRangeId": "source-range-6",
+          "channels": 1,
+          "endSeconds": 19.770000000000003,
+          "frameCount": 19200,
+          "sampleRate": 24000,
+          "silenceId": "scene-silence-4",
+          "startSeconds": 18.970000000000002
+        },
+        {
+          "afterRangeId": "source-range-8",
+          "channels": 1,
+          "endSeconds": 22.420000000000005,
+          "frameCount": 19200,
+          "sampleRate": 24000,
+          "silenceId": "scene-silence-5",
+          "startSeconds": 21.620000000000005
+        },
+        {
+          "afterRangeId": "source-range-10",
+          "channels": 1,
+          "endSeconds": 25.070000000000007,
+          "frameCount": 19200,
+          "sampleRate": 24000,
+          "silenceId": "scene-silence-6",
+          "startSeconds": 24.270000000000007
+        }
+      ],
+      "policy": {
+        "algorithmVersion": 1,
+        "scenePauseSeconds": 1,
+        "sceneVisualLeadInSeconds": 0.4
+      },
+      "policyHash": "sha256:b9001482d92291a2b9dac4daed73ad90bf3d43a9aad851f57faa680762c8fe62",
+      "productionCaptions": {
+        "cueSetHash": "sha256:ebea27425b67259ed28afeb9284ef894bc9e827075de51d0c740cde83e02d1cf",
+        "richJsonArtifactRef": "artifacts/production-timeline/captions/516b531c9f20f1373e5ca77753a2d6c8babf488dded2148801219bef657f45d6/subtitles.json",
+        "srtArtifactRef": "artifacts/production-timeline/captions/516b531c9f20f1373e5ca77753a2d6c8babf488dded2148801219bef657f45d6/subtitles.srt",
+        "vttArtifactRef": "artifacts/production-timeline/captions/516b531c9f20f1373e5ca77753a2d6c8babf488dded2148801219bef657f45d6/subtitles.vtt"
+      },
+      "sceneVisibility": [
+        {
+          "endSeconds": 6.13,
+          "sceneId": "scene-1",
+          "startSeconds": 0
+        },
+        {
+          "endSeconds": 11.389999999999999,
+          "sceneId": "scene-2",
+          "startSeconds": 6.13
+        },
+        {
+          "endSeconds": 16.820000000000004,
+          "sceneId": "scene-3",
+          "startSeconds": 11.389999999999999
+        },
+        {
+          "endSeconds": 19.470000000000006,
+          "sceneId": "scene-4",
+          "startSeconds": 16.820000000000004
+        },
+        {
+          "endSeconds": 22.120000000000008,
+          "sceneId": "scene-5",
+          "startSeconds": 19.470000000000006
+        },
+        {
+          "endSeconds": 24.77000000000001,
+          "sceneId": "scene-6",
+          "startSeconds": 22.120000000000008
+        },
+        {
+          "endSeconds": 27.02000000000001,
+          "sceneId": "scene-7",
+          "startSeconds": 24.77000000000001
+        }
+      ],
+      "schemaVersion": 1,
+      "sourceInputs": {
+        "captions": {
+          "cueSetHash": "sha256:f5ad8d75fb998487bd036374af8caf983abe1a61887d816585376f29e882d1ab",
+          "richJsonArtifactRef": "artifacts/narration/subtitles.json",
+          "sourceExportHash": "sha256:f255edc0a7ef556698658deac219ba9b5bc183a3d6ade0588e8768d6b16778cf",
+          "srtArtifactRef": "artifacts/narration/subtitles.srt",
+          "vttArtifactRef": "artifacts/narration/subtitles.vtt"
+        },
+        "narration": {
+          "artifactId": "narration-state",
+          "artifactRef": "artifacts/narration/active.json",
+          "hash": "sha256:0be6daf847776e0c059edb5229d60481098a32f83f05ab2972686952b111109d",
+          "schemaVersion": 2,
+          "version": 6
+        },
+        "scriptApproval": {
+          "approvalId": "source-10",
+          "approvedAt": "2026-10-23T17:59:58.265Z",
+          "artifactHash": "sha256:eab7c386bcc505824db72c7d678070fbc3f4777bff59f208d438afde84ca81c9",
+          "artifactId": "script",
+          "artifactVersion": 3,
+          "stage": "script"
+        },
+        "speechTiming": {
+          "artifactId": "speech-timing",
+          "artifactRef": "artifacts/narration/speech-timing.json",
+          "hash": "sha256:d39c0edd4f7122b472db68f051d8a6785dbd1d218bf0a1a3e95ca03f6e8d7b49",
+          "schemaVersion": 1,
+          "version": 1
+        },
+        "storyboardApproval": {
+          "approvalId": "source-12",
+          "approvedAt": "2026-10-23T17:59:58.319Z",
+          "artifactHash": "sha256:c093b2d9dd683a1787087e514c6a6b19e6eda9c53b0dd97d0ba570c39f9a2375",
+          "artifactId": "storyboard",
+          "artifactVersion": 3,
+          "stage": "storyboard"
+        }
+      },
+      "sourceRanges": [
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/817f2f6d336c80f04801ae105c190303146ab51d41ce63970b9802cb27cb95b2.wav",
+            "frameCount": 135120,
+            "hash": "sha256:817f2f6d336c80f04801ae105c190303146ab51d41ce63970b9802cb27cb95b2"
+          },
+          "productionEndSeconds": 5.63,
+          "productionStartSeconds": 0,
+          "rangeId": "source-range-1",
+          "sampleRate": 24000,
+          "segmentId": "script-hook",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-hook.wav",
+          "sourceAudioHash": "sha256:bddfc8dfde1353b243773041b9f995b1906beff5e6277ffe21c5aff30aea09b3",
+          "sourceEndFrame": 135120,
+          "sourceStartFrame": 0
+        },
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/8bb5a6505dde24ac07550312a24848978e6345eb4770beb4f5e24600555749b5.wav",
+            "frameCount": 108360,
+            "hash": "sha256:8bb5a6505dde24ac07550312a24848978e6345eb4770beb4f5e24600555749b5"
+          },
+          "productionEndSeconds": 10.945,
+          "productionStartSeconds": 6.43,
+          "rangeId": "source-range-2",
+          "sampleRate": 24000,
+          "segmentId": "script-hook",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-hook.wav",
+          "sourceAudioHash": "sha256:bddfc8dfde1353b243773041b9f995b1906beff5e6277ffe21c5aff30aea09b3",
+          "sourceEndFrame": 243480,
+          "sourceStartFrame": 135120
+        },
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/e52487ef9e4dc9e3a9fad3803d28e08699385d1531d04e3f5bcc9186eb167eea.wav",
+            "frameCount": 3720,
+            "hash": "sha256:e52487ef9e4dc9e3a9fad3803d28e08699385d1531d04e3f5bcc9186eb167eea"
+          },
+          "productionEndSeconds": 11.79,
+          "productionStartSeconds": 11.635,
+          "rangeId": "source-range-3",
+          "sampleRate": 24000,
+          "segmentId": "script-hook",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-hook.wav",
+          "sourceAudioHash": "sha256:bddfc8dfde1353b243773041b9f995b1906beff5e6277ffe21c5aff30aea09b3",
+          "sourceEndFrame": 247200,
+          "sourceStartFrame": 243480
+        },
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/0310261966b2873e118c9ff33199d22c19417b55f6b37b8e4bfb7d72975250cc.wav",
+            "frameCount": 109560,
+            "hash": "sha256:0310261966b2873e118c9ff33199d22c19417b55f6b37b8e4bfb7d72975250cc"
+          },
+          "productionEndSeconds": 16.355,
+          "productionStartSeconds": 11.79,
+          "rangeId": "source-range-4",
+          "sampleRate": 24000,
+          "segmentId": "script-context",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-context.wav",
+          "sourceAudioHash": "sha256:71d0cb717d82fd0d19bfd0faefb9bcd43fb46bb7874765b188b4e390a544ee2d",
+          "sourceEndFrame": 109560,
+          "sourceStartFrame": 0
+        },
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/64fbb18aaff412cc9851361f03b9400d57b957dc6bce13d8da44891f04c6b803.wav",
+            "frameCount": 3240,
+            "hash": "sha256:64fbb18aaff412cc9851361f03b9400d57b957dc6bce13d8da44891f04c6b803"
+          },
+          "productionEndSeconds": 17.220000000000002,
+          "productionStartSeconds": 17.085,
+          "rangeId": "source-range-5",
+          "sampleRate": 24000,
+          "segmentId": "script-context",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-context.wav",
+          "sourceAudioHash": "sha256:71d0cb717d82fd0d19bfd0faefb9bcd43fb46bb7874765b188b4e390a544ee2d",
+          "sourceEndFrame": 112800,
+          "sourceStartFrame": 109560
+        },
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/c258decf21c00443ed4984b1befe02479dc899af08549f0019a13ac1a4bb3f18.wav",
+            "frameCount": 42000,
+            "hash": "sha256:c258decf21c00443ed4984b1befe02479dc899af08549f0019a13ac1a4bb3f18"
+          },
+          "productionEndSeconds": 18.970000000000002,
+          "productionStartSeconds": 17.220000000000002,
+          "rangeId": "source-range-6",
+          "sampleRate": 24000,
+          "segmentId": "script-timeline",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-timeline.wav",
+          "sourceAudioHash": "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd",
+          "sourceEndFrame": 42000,
+          "sourceStartFrame": 0
+        },
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/8696e9809ed791f8a331a6c9de253c3d20332723ce52af676e5c3a11ce1842ec.wav",
+            "frameCount": 2400,
+            "hash": "sha256:8696e9809ed791f8a331a6c9de253c3d20332723ce52af676e5c3a11ce1842ec"
+          },
+          "productionEndSeconds": 19.870000000000005,
+          "productionStartSeconds": 19.770000000000003,
+          "rangeId": "source-range-7",
+          "sampleRate": 24000,
+          "segmentId": "script-timeline",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-timeline.wav",
+          "sourceAudioHash": "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd",
+          "sourceEndFrame": 44400,
+          "sourceStartFrame": 42000
+        },
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/c258decf21c00443ed4984b1befe02479dc899af08549f0019a13ac1a4bb3f18.wav",
+            "frameCount": 42000,
+            "hash": "sha256:c258decf21c00443ed4984b1befe02479dc899af08549f0019a13ac1a4bb3f18"
+          },
+          "productionEndSeconds": 21.620000000000005,
+          "productionStartSeconds": 19.870000000000005,
+          "rangeId": "source-range-8",
+          "sampleRate": 24000,
+          "segmentId": "script-why-it-matters",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-why-it-matters.wav",
+          "sourceAudioHash": "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd",
+          "sourceEndFrame": 42000,
+          "sourceStartFrame": 0
+        },
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/8696e9809ed791f8a331a6c9de253c3d20332723ce52af676e5c3a11ce1842ec.wav",
+            "frameCount": 2400,
+            "hash": "sha256:8696e9809ed791f8a331a6c9de253c3d20332723ce52af676e5c3a11ce1842ec"
+          },
+          "productionEndSeconds": 22.520000000000007,
+          "productionStartSeconds": 22.420000000000005,
+          "rangeId": "source-range-9",
+          "sampleRate": 24000,
+          "segmentId": "script-why-it-matters",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-why-it-matters.wav",
+          "sourceAudioHash": "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd",
+          "sourceEndFrame": 44400,
+          "sourceStartFrame": 42000
+        },
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/c258decf21c00443ed4984b1befe02479dc899af08549f0019a13ac1a4bb3f18.wav",
+            "frameCount": 42000,
+            "hash": "sha256:c258decf21c00443ed4984b1befe02479dc899af08549f0019a13ac1a4bb3f18"
+          },
+          "productionEndSeconds": 24.270000000000007,
+          "productionStartSeconds": 22.520000000000007,
+          "rangeId": "source-range-10",
+          "sampleRate": 24000,
+          "segmentId": "script-competing-interpretations",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-competing-interpretations.wav",
+          "sourceAudioHash": "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd",
+          "sourceEndFrame": 42000,
+          "sourceStartFrame": 0
+        },
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/8696e9809ed791f8a331a6c9de253c3d20332723ce52af676e5c3a11ce1842ec.wav",
+            "frameCount": 2400,
+            "hash": "sha256:8696e9809ed791f8a331a6c9de253c3d20332723ce52af676e5c3a11ce1842ec"
+          },
+          "productionEndSeconds": 25.17000000000001,
+          "productionStartSeconds": 25.070000000000007,
+          "rangeId": "source-range-11",
+          "sampleRate": 24000,
+          "segmentId": "script-competing-interpretations",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-competing-interpretations.wav",
+          "sourceAudioHash": "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd",
+          "sourceEndFrame": 44400,
+          "sourceStartFrame": 42000
+        },
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd.wav",
+            "frameCount": 44400,
+            "hash": "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd"
+          },
+          "productionEndSeconds": 27.02000000000001,
+          "productionStartSeconds": 25.17000000000001,
+          "rangeId": "source-range-12",
+          "sampleRate": 24000,
+          "segmentId": "script-grounded-conclusion",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-grounded-conclusion.wav",
+          "sourceAudioHash": "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd",
+          "sourceEndFrame": 44400,
+          "sourceStartFrame": 0
+        }
+      ]
+    },
+    "projectId": "2ed73d7a-a797-42dd-97ee-78d7089d3b48",
+    "schemaVersion": 1,
+    "spans": [
+      {
+        "audioArtifactRef": "artifacts/narration/audio/script-hook.wav",
+        "cueIds": [
+          "paced-cue-1",
+          "paced-cue-2"
+        ],
+        "endSeconds": 5.63,
+        "inputAudioHash": "sha256:bddfc8dfde1353b243773041b9f995b1906beff5e6277ffe21c5aff30aea09b3",
+        "kind": "spoken",
+        "sceneId": "scene-1",
+        "scriptSectionId": "hook",
+        "segmentId": "script-hook",
+        "spanId": "source-range-1",
+        "startSeconds": 0
+      },
+      {
+        "afterSceneId": "scene-1",
+        "beforeSceneId": "scene-2",
+        "endSeconds": 6.43,
+        "kind": "pause",
+        "reason": "scene pacing",
+        "spanId": "scene-silence-1",
+        "startSeconds": 5.63
+      },
+      {
+        "audioArtifactRef": "artifacts/narration/audio/script-hook.wav",
+        "cueIds": [
+          "paced-cue-3"
+        ],
+        "endSeconds": 10.945,
+        "inputAudioHash": "sha256:bddfc8dfde1353b243773041b9f995b1906beff5e6277ffe21c5aff30aea09b3",
+        "kind": "spoken",
+        "sceneId": "scene-2",
+        "scriptSectionId": "hook",
+        "segmentId": "script-hook",
+        "spanId": "source-range-2",
+        "startSeconds": 6.43
+      },
+      {
+        "afterSceneId": "scene-2",
+        "beforeSceneId": "scene-3",
+        "endSeconds": 11.635,
+        "kind": "pause",
+        "reason": "scene pacing",
+        "spanId": "scene-silence-2",
+        "startSeconds": 10.945
+      },
+      {
+        "audioArtifactRef": "artifacts/narration/audio/script-hook.wav",
+        "cueIds": [],
+        "endSeconds": 11.79,
+        "inputAudioHash": "sha256:bddfc8dfde1353b243773041b9f995b1906beff5e6277ffe21c5aff30aea09b3",
+        "kind": "spoken",
+        "sceneId": "scene-2",
+        "scriptSectionId": "hook",
+        "segmentId": "script-hook",
+        "spanId": "source-range-3",
+        "startSeconds": 11.635
+      },
+      {
+        "audioArtifactRef": "artifacts/narration/audio/script-context.wav",
+        "cueIds": [
+          "paced-cue-4"
+        ],
+        "endSeconds": 16.355,
+        "inputAudioHash": "sha256:71d0cb717d82fd0d19bfd0faefb9bcd43fb46bb7874765b188b4e390a544ee2d",
+        "kind": "spoken",
+        "sceneId": "scene-3",
+        "scriptSectionId": "context",
+        "segmentId": "script-context",
+        "spanId": "source-range-4",
+        "startSeconds": 11.79
+      },
+      {
+        "afterSceneId": "scene-3",
+        "beforeSceneId": "scene-4",
+        "endSeconds": 17.085,
+        "kind": "pause",
+        "reason": "scene pacing",
+        "spanId": "scene-silence-3",
+        "startSeconds": 16.355
+      },
+      {
+        "audioArtifactRef": "artifacts/narration/audio/script-context.wav",
+        "cueIds": [],
+        "endSeconds": 17.220000000000002,
+        "inputAudioHash": "sha256:71d0cb717d82fd0d19bfd0faefb9bcd43fb46bb7874765b188b4e390a544ee2d",
+        "kind": "spoken",
+        "sceneId": "scene-3",
+        "scriptSectionId": "context",
+        "segmentId": "script-context",
+        "spanId": "source-range-5",
+        "startSeconds": 17.085
+      },
+      {
+        "audioArtifactRef": "artifacts/narration/audio/script-timeline.wav",
+        "cueIds": [
+          "paced-cue-5"
+        ],
+        "endSeconds": 18.970000000000002,
+        "inputAudioHash": "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd",
+        "kind": "spoken",
+        "sceneId": "scene-4",
+        "scriptSectionId": "timeline",
+        "segmentId": "script-timeline",
+        "spanId": "source-range-6",
+        "startSeconds": 17.220000000000002
+      },
+      {
+        "afterSceneId": "scene-4",
+        "beforeSceneId": "scene-5",
+        "endSeconds": 19.770000000000003,
+        "kind": "pause",
+        "reason": "scene pacing",
+        "spanId": "scene-silence-4",
+        "startSeconds": 18.970000000000002
+      },
+      {
+        "audioArtifactRef": "artifacts/narration/audio/script-timeline.wav",
+        "cueIds": [],
+        "endSeconds": 19.870000000000005,
+        "inputAudioHash": "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd",
+        "kind": "spoken",
+        "sceneId": "scene-4",
+        "scriptSectionId": "timeline",
+        "segmentId": "script-timeline",
+        "spanId": "source-range-7",
+        "startSeconds": 19.770000000000003
+      },
+      {
+        "audioArtifactRef": "artifacts/narration/audio/script-why-it-matters.wav",
+        "cueIds": [
+          "paced-cue-6"
+        ],
+        "endSeconds": 21.620000000000005,
+        "inputAudioHash": "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd",
+        "kind": "spoken",
+        "sceneId": "scene-5",
+        "scriptSectionId": "why_it_matters",
+        "segmentId": "script-why-it-matters",
+        "spanId": "source-range-8",
+        "startSeconds": 19.870000000000005
+      },
+      {
+        "afterSceneId": "scene-5",
+        "beforeSceneId": "scene-6",
+        "endSeconds": 22.420000000000005,
+        "kind": "pause",
+        "reason": "scene pacing",
+        "spanId": "scene-silence-5",
+        "startSeconds": 21.620000000000005
+      },
+      {
+        "audioArtifactRef": "artifacts/narration/audio/script-why-it-matters.wav",
+        "cueIds": [],
+        "endSeconds": 22.520000000000007,
+        "inputAudioHash": "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd",
+        "kind": "spoken",
+        "sceneId": "scene-5",
+        "scriptSectionId": "why_it_matters",
+        "segmentId": "script-why-it-matters",
+        "spanId": "source-range-9",
+        "startSeconds": 22.420000000000005
+      },
+      {
+        "audioArtifactRef": "artifacts/narration/audio/script-competing-interpretations.wav",
+        "cueIds": [
+          "paced-cue-7"
+        ],
+        "endSeconds": 24.270000000000007,
+        "inputAudioHash": "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd",
+        "kind": "spoken",
+        "sceneId": "scene-6",
+        "scriptSectionId": "competing_interpretations",
+        "segmentId": "script-competing-interpretations",
+        "spanId": "source-range-10",
+        "startSeconds": 22.520000000000007
+      },
+      {
+        "afterSceneId": "scene-6",
+        "beforeSceneId": "scene-7",
+        "endSeconds": 25.070000000000007,
+        "kind": "pause",
+        "reason": "scene pacing",
+        "spanId": "scene-silence-6",
+        "startSeconds": 24.270000000000007
+      },
+      {
+        "audioArtifactRef": "artifacts/narration/audio/script-competing-interpretations.wav",
+        "cueIds": [],
+        "endSeconds": 25.17000000000001,
+        "inputAudioHash": "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd",
+        "kind": "spoken",
+        "sceneId": "scene-6",
+        "scriptSectionId": "competing_interpretations",
+        "segmentId": "script-competing-interpretations",
+        "spanId": "source-range-11",
+        "startSeconds": 25.070000000000007
+      },
+      {
+        "audioArtifactRef": "artifacts/narration/audio/script-grounded-conclusion.wav",
+        "cueIds": [
+          "paced-cue-8"
+        ],
+        "endSeconds": 27.02000000000001,
+        "inputAudioHash": "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd",
+        "kind": "spoken",
+        "sceneId": "scene-7",
+        "scriptSectionId": "grounded_conclusion",
+        "segmentId": "script-grounded-conclusion",
+        "spanId": "source-range-12",
+        "startSeconds": 25.17000000000001
+      }
+    ],
+    "updatedAt": "2026-10-23T18:00:00.087Z",
+    "version": {
+      "active": true,
+      "artifactRef": "artifacts/production-timeline/active.json",
+      "createdAt": "2026-10-23T18:00:00.087Z",
+      "hash": "sha256:cad99ff80b14c8353567234a8c6341c9894d31122a06c281515519ba0afac4cc",
+      "updatedAt": "2026-10-23T18:00:00.087Z",
+      "version": 2
+    },
+    "versionHistory": [
+      {
+        "active": false,
+        "artifactRef": "artifacts/production-timeline/active.json",
+        "createdAt": "2026-10-23T17:59:57.907Z",
+        "hash": "sha256:2f0637b3ed8c4caa5e40c2d96c65b4aa2fa80dc098d82c4f1c5654a179835100",
+        "updatedAt": "2026-10-23T17:59:57.907Z",
+        "version": 1
+      },
+      {
+        "active": true,
+        "artifactRef": "artifacts/production-timeline/active.json",
+        "createdAt": "2026-10-23T18:00:00.087Z",
+        "hash": "sha256:cad99ff80b14c8353567234a8c6341c9894d31122a06c281515519ba0afac4cc",
+        "updatedAt": "2026-10-23T18:00:00.087Z",
+        "version": 2
+      }
+    ]
+  },
+  "probe": {
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "h264",
+        "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+        "profile": "High",
+        "codec_type": "video",
+        "codec_tag_string": "avc1",
+        "codec_tag": "0x31637661",
+        "width": 1280,
+        "height": 720,
+        "coded_width": 1280,
+        "coded_height": 720,
+        "closed_captions": 0,
+        "has_b_frames": 0,
+        "sample_aspect_ratio": "1:1",
+        "display_aspect_ratio": "16:9",
+        "pix_fmt": "yuv420p",
+        "level": 31,
+        "color_range": "tv",
+        "color_space": "bt709",
+        "color_transfer": "bt709",
+        "color_primaries": "bt709",
+        "chroma_location": "left",
+        "refs": 1,
+        "is_avc": "true",
+        "nal_length_size": "4",
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "time_base": "1/15360",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 415232,
+        "duration": "27.033333",
+        "bit_rate": "95284",
+        "bits_per_raw_sample": "8",
+        "nb_frames": "811",
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "VideoHandler",
+          "vendor_id": "[0][0][0][0]"
+        }
+      },
+      {
+        "index": 1,
+        "codec_name": "aac",
+        "codec_long_name": "AAC (Advanced Audio Coding)",
+        "profile": "LC",
+        "codec_type": "audio",
+        "codec_tag_string": "mp4a",
+        "codec_tag": "0x6134706d",
+        "sample_fmt": "fltp",
+        "sample_rate": "48000",
+        "channels": 2,
+        "channel_layout": "stereo",
+        "bits_per_sample": 0,
+        "r_frame_rate": "0/0",
+        "avg_frame_rate": "0/0",
+        "time_base": "1/48000",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 1298432,
+        "duration": "27.050667",
+        "bit_rate": "163524",
+        "nb_frames": "1268",
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "SoundHandler",
+          "vendor_id": "[0][0][0][0]"
+        }
+      }
+    ],
+    "format": {
+      "filename": "/home/miika/GitHub/video_creator/openspec/changes/add-natural-scene-pauses/evidence/render-fixture/preview.mp4",
+      "nb_streams": 2,
+      "nb_programs": 0,
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+      "format_long_name": "QuickTime / MOV",
+      "start_time": "0.000000",
+      "duration": "27.051000",
+      "size": "899658",
+      "bit_rate": "266062",
+      "probe_score": 100,
+      "tags": {
+        "major_brand": "isom",
+        "minor_version": "512",
+        "compatible_brands": "isomiso2avc1mp41",
+        "encoder": "Lavf58.76.100"
+      }
+    }
+  },
+  "package": {
+    "status": "created",
+    "output": "render-package/manifest.json",
+    "packageId": "persisted-first-run",
+    "packageVersion": 1,
+    "packageHash": "sha256:9974107f7e7575d8e93ec77239542553cb7522dc6357f6e3fe3702f2b6f4d20a",
+    "memberCount": 17
+  }
+}

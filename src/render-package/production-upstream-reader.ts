@@ -4,6 +4,7 @@
  * owned by each upstream service and the workspace manifest.
  */
 import { currentSceneImages } from "./scene-image-uses.js";
+import { readPacingPackageInputs } from "./pacing-package-inputs.js";
 import type { AssetRightsRegistryService } from "../assets/asset-rights-registry-service.js";
 import type { ProductionTimelineService } from "../timeline/production-timeline-service.js";
 import type { VisualMaterializationService } from "../visual-materialization/visual-materialization-service.js";
@@ -72,8 +73,12 @@ export function createProductionRenderPackageUpstreamReader(
         return { status: "blocked", issues };
       }
 
+      let pacing;
+      try { pacing = await readPacingPackageInputs(loaded.snapshot.projectPath, timeline.timeline); }
+      catch { return { status: "blocked", issues: [missing("pacing", "Restore current mapped caption bytes or regenerate the pacing timeline before preparing a package.")] }; }
       return {
         status: "current",
+        ...(pacing ? { pacing } : {}),
         sceneImages: currentSceneImages(materialization.materialization, assets.registry),
         identities: {
           storyboardApproval: {

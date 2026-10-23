@@ -1,5 +1,6 @@
 /** Owns read-only request derivation. Explicit creation owns domain preparation and task allocation. */
 import type { CreateAgentHandoffTaskInput } from "../agent-handoff/agent-skill-handoff-service.js";
+import { pacingAudioArtifacts } from "../timeline/pacing-artifacts.js";
 import type { AssetFileReferenceChecker } from "../assets/asset-rights-registry-service.js";
 import type { WorkspaceService } from "../workspace/workspace-service.js";
 import type { ProductionPackagePreparationInspector, ProductionPackagePreparationIssue } from "./production-package-preparation-inspector.js";
@@ -53,6 +54,7 @@ export function createProductionPackageRequestBuilder(dependencies: ProductionPa
           { artifactId: "narration-subtitles-vtt", path: timeline.inputs.captions.vttArtifactRef, type: "subtitle-vtt" }
         ];
         for (const span of timeline.spans) if (span.kind === "spoken" && !required.some((entry) => entry.path === span.audioArtifactRef)) required.push({ artifactId: `narration-audio-${span.segmentId}`, path: span.audioArtifactRef, type: "narration-audio" });
+        if (timeline.pacing) required.push(...pacingAudioArtifacts(timeline.pacing));
         const missingArtifacts: string[] = [];
         for (const [artifactId, path, type, missing] of [
           ["asset-registry", "assets/asset-registry.json", "asset-registry", inspected.preparationRequired.registry],

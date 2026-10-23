@@ -21,6 +21,11 @@ export function createRenderPackageInputReader(
       if (upstream.status === "blocked") return { status: "blocked", issues: upstream.issues };
       const imageIssues = validateCurrentSceneImageUses(input.manifest, upstream.sceneImages);
       if (imageIssues.length > 0) return { status: "blocked", issues: imageIssues };
+      if (upstream.pacing && memberValidation.valid && input.manifest.upstream.productionTimeline.artifactHash === upstream.identities.productionTimeline.artifactHash) {
+        if (!dependencies.pacingInspector) return { status: "blocked", issues: [{ code: "missing-upstream-input", field: "pacingInspector", message: "Configure actual paced composition inspection before importing or rendering this package.", recovery: "regenerate-render-package" }] };
+        const issues = await dependencies.pacingInspector.inspect({ manifest: input.manifest, members: memberValidation.members, pacing: upstream.pacing });
+        if (issues.length) return { status: "blocked", issues };
+      }
       return {
         status: "ready",
         value: {

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "duration": 27.02,
+  "samples": [
+    1.501,
+    4.503,
+    7.506,
+    10.508,
+    13.51,
+    16.512,
+    19.514,
+    22.517,
+    25.519
+  ],
+  "tolerance": 2,
+  "strict": false,
+  "collapseStatic": true,
+  "ok": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "infoCount": 0,
+  "issueCount": 0,
+  "totalIssueCount": 0,
+  "truncated": false,
+  "issues": [],
+  "_meta": {
+    "version": "0.7.26",
+    "latestVersion": "0.8.186",
+    "updateAvailable": true
+  }
+}

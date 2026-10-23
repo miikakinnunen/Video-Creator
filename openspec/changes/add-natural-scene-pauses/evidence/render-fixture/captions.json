@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "cues": [
+    {
+      "cueId": "paced-cue-1",
+      "segmentId": "script-hook",
+      "phraseIds": [
+        "script-hook-phrase-0"
+      ],
+      "index": 1,
+      "startSeconds": 0,
+      "endSeconds": 1.42,
+      "lines": [
+        "Path of Exile 2 return"
+      ],
+      "text": "Path of Exile 2 return",
+      "sceneId": "scene-1",
+      "sourceWordIds": [
+        "script-hook-word-0-0",
+        "script-hook-word-0-1",
+        "script-hook-word-0-2",
+        "script-hook-word-0-3",
+        "script-hook-word-0-4"
+      ]
+    },
+    {
+      "cueId": "paced-cue-2",
+      "segmentId": "script-hook",
+      "phraseIds": [
+        "script-hook-phrase-0"
+      ],
+      "index": 2,
+      "startSeconds": 1.46,
+      "endSeconds": 5.53,
+      "lines": [
+        "of the ancients is not just another pile",
+        "of new monsters and loot."
+      ],
+      "text": "of the ancients is not just another pile of new monsters and loot.",
+      "sceneId": "scene-1",
+      "sourceWordIds": [
+        "script-hook-word-0-5",
+        "script-hook-word-0-6",
+        "script-hook-word-0-7",
+        "script-hook-word-0-8",
+        "script-hook-word-0-9",
+        "script-hook-word-0-10",
+        "script-hook-word-0-11",
+        "script-hook-word-0-12",
+        "script-hook-word-0-13",
+        "script-hook-word-0-14",
+        "script-hook-word-0-15",
+        "script-hook-word-0-16",
+        "script-hook-word-0-17"
+      ]
+    },
+    {
+      "cueId": "paced-cue-3",
+      "segmentId": "script-hook",
+      "phraseIds": [
+        "script-hook-phrase-1"
+      ],
+      "index": 3,
+      "startSeconds": 6.53,
+      "endSeconds": 10.79,
+      "lines": [
+        "The surviving sources frame it as a reset",
+        "of the game's early access and game."
+      ],
+      "text": "The surviving sources frame it as a reset of the game's early access and game.",
+      "sceneId": "scene-2",
+      "sourceWordIds": [
+        "script-hook-word-1-0",
+        "script-hook-word-1-1",
+        "script-hook-word-1-2",
+        "script-hook-word-1-3",
+        "script-hook-word-1-4",
+        "script-hook-word-1-5",
+        "script-hook-word-1-6",
+        "script-hook-word-1-7",
+        "script-hook-word-1-8",
+        "script-hook-word-1-9",
+        "script-hook-word-1-10",
+        "script-hook-word-1-11",
+        "script-hook-word-1-12",
+        "script-hook-word-1-13",
+        "script-hook-word-1-14"
+      ]
+    },
+    {
+      "cueId": "paced-cue-4",
+      "segmentId": "script-context",
+      "phraseIds": [
+        "script-context-phrase-0"
+      ],
+      "index": 4,
+      "startSeconds": 11.79,
+      "endSeconds": 16.22,
+      "lines": [
+        "The update is version 0 .5 .0, called",
+        "Return of the Ancients."
+      ],
+      "text": "The update is version 0 .5 .0, called Return of the Ancients.",
+      "sceneId": "scene-3",
+      "sourceWordIds": [
+        "script-context-word-0-0",
+        "script-context-word-0-1",
+        "script-context-word-0-2",
+        "script-context-word-0-3",
+        "script-context-word-0-4",
+        "script-context-word-0-5",
+        "script-context-word-0-6",
+        "script-context-word-0-7",
+        "script-context-word-0-8",
+        "script-context-word-0-9",
+        "script-context-word-0-10",
+        "script-context-word-0-11"
+      ]
+    },
+    {
+      "cueId": "paced-cue-5",
+      "segmentId": "script-timeline",
+      "phraseIds": [
+        "script-timeline-phrase-0"
+      ],
+      "index": 5,
+      "startSeconds": 17.221,
+      "endSeconds": 18.87,
+      "lines": [
+        "The big question is simple."
+      ],
+      "text": "The big question is simple.",
+      "sceneId": "scene-4",
+      "sourceWordIds": [
+        "script-timeline-word-0-0",
+        "script-timeline-word-0-1",
+        "script-timeline-word-0-2",
+        "script-timeline-word-0-3",
+        "script-timeline-word-0-4"
+      ]
+    },
+    {
+      "cueId": "paced-cue-6",
+      "segmentId": "script-why-it-matters",
+      "phraseIds": [
+        "script-why-it-matters-phrase-0"
+      ],
+      "index": 6,
+      "startSeconds": 19.871,
+      "endSeconds": 21.52,
+      "lines": [
+        "The big question is simple."
+      ],
+      "text": "The big question is simple.",
+      "sceneId": "scene-5",
+      "sourceWordIds": [
+        "script-why-it-matters-word-0-0",
+        "script-why-it-matters-word-0-1",
+        "script-why-it-matters-word-0-2",
+        "script-why-it-matters-word-0-3",
+        "script-why-it-matters-word-0-4"
+      ]
+    },
+    {
+      "cueId": "paced-cue-7",
+      "segmentId": "script-competing-interpretations",
+      "phraseIds": [
+        "script-competing-interpretations-phrase-0"
+      ],
+      "index": 7,
+      "startSeconds": 22.521,
+      "endSeconds": 24.17,
+      "lines": [
+        "The big question is simple."
+      ],
+      "text": "The big question is simple.",
+      "sceneId": "scene-6",
+      "sourceWordIds": [
+        "script-competing-interpretations-word-0-0",
+        "script-competing-interpretations-word-0-1",
+        "script-competing-interpretations-word-0-2",
+        "script-competing-interpretations-word-0-3",
+        "script-competing-interpretations-word-0-4"
+      ]
+    },
+    {
+      "cueId": "paced-cue-8",
+      "segmentId": "script-grounded-conclusion",
+      "phraseIds": [
+        "script-grounded-conclusion-phrase-0"
+      ],
+      "index": 8,
+      "startSeconds": 25.171,
+      "endSeconds": 26.82,
+      "lines": [
+        "The big question is simple."
+      ],
+      "text": "The big question is simple.",
+      "sceneId": "scene-7",
+      "sourceWordIds": [
+        "script-grounded-conclusion-word-0-0",
+        "script-grounded-conclusion-word-0-1",
+        "script-grounded-conclusion-word-0-2",
+        "script-grounded-conclusion-word-0-3",
+        "script-grounded-conclusion-word-0-4"
+      ]
+    }
+  ]
+}

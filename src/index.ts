@@ -35,6 +35,8 @@ export { createRenderPackagePersistence } from "./render-package/render-package-
 export { createRenderPackageService } from "./render-package/render-package-service.js";
 export { createProductionRenderPackageUpstreamReader } from "./render-package/production-upstream-reader.js";
 export { createProductionRenderPackageAdapters } from "./render-package/production-render-package-adapters.js";
+export { createPacingPackagePlacementInspector } from "./render-package/pacing-package-placement.js";
+export type { RenderPackagePacingInputs, RenderPackagePacingInspector } from "./render-package/index.js";
 export {
   renderPackageArtifactId,
   renderPackageArtifactType,

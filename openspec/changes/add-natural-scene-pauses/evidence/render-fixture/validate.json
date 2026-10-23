@@ -1,0 +1,1113 @@
+{
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "contrast": [
+    {
+      "time": 2.702,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 2.702,
+      "selector": "h1",
+      "text": "Path of Exile 2 return of the ancients is not just",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 2.702,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 2.702,
+      "selector": "h1",
+      "text": "The surviving sources frame it as a reset of the g",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 2.702,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 2.702,
+      "selector": "h1",
+      "text": "The update is version 0.5.0, called Return of the ",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 2.702,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 2.702,
+      "selector": "h1",
+      "text": "The big question is simple.",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 2.702,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 2.702,
+      "selector": "h1",
+      "text": "The big question is simple.",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 2.702,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 2.702,
+      "selector": "h1",
+      "text": "The big question is simple.",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 2.702,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 2.702,
+      "selector": "h1",
+      "text": "The big question is simple.",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 2.702,
+      "selector": "#caption-paced-cue-1",
+      "text": "Path of Exile 2 return",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 2.702,
+      "selector": "#caption-paced-cue-2",
+      "text": "of the ancients is not just another pile of new mo",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 2.702,
+      "selector": "#caption-paced-cue-3",
+      "text": "The surviving sources frame it as a reset of the g",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 2.702,
+      "selector": "#caption-paced-cue-4",
+      "text": "The update is version 0 .5 .0, called Return of th",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 2.702,
+      "selector": "#caption-paced-cue-5",
+      "text": "The big question is simple.",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 2.702,
+      "selector": "#caption-paced-cue-6",
+      "text": "The big question is simple.",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 2.702,
+      "selector": "#caption-paced-cue-7",
+      "text": "The big question is simple.",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 2.702,
+      "selector": "#caption-paced-cue-8",
+      "text": "The big question is simple.",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 8.106,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 8.106,
+      "selector": "h1",
+      "text": "Path of Exile 2 return of the ancients is not just",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 8.106,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 8.106,
+      "selector": "h1",
+      "text": "The surviving sources frame it as a reset of the g",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 8.106,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 8.106,
+      "selector": "h1",
+      "text": "The update is version 0.5.0, called Return of the ",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 8.106,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 8.106,
+      "selector": "h1",
+      "text": "The big question is simple.",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 8.106,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 8.106,
+      "selector": "h1",
+      "text": "The big question is simple.",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 8.106,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 8.106,
+      "selector": "h1",
+      "text": "The big question is simple.",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 8.106,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 8.106,
+      "selector": "h1",
+      "text": "The big question is simple.",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 8.106,
+      "selector": "#caption-paced-cue-1",
+      "text": "Path of Exile 2 return",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 8.106,
+      "selector": "#caption-paced-cue-2",
+      "text": "of the ancients is not just another pile of new mo",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 8.106,
+      "selector": "#caption-paced-cue-3",
+      "text": "The surviving sources frame it as a reset of the g",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 8.106,
+      "selector": "#caption-paced-cue-4",
+      "text": "The update is version 0 .5 .0, called Return of th",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 8.106,
+      "selector": "#caption-paced-cue-5",
+      "text": "The big question is simple.",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 8.106,
+      "selector": "#caption-paced-cue-6",
+      "text": "The big question is simple.",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 8.106,
+      "selector": "#caption-paced-cue-7",
+      "text": "The big question is simple.",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 8.106,
+      "selector": "#caption-paced-cue-8",
+      "text": "The big question is simple.",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 13.51,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 13.51,
+      "selector": "h1",
+      "text": "Path of Exile 2 return of the ancients is not just",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 13.51,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 13.51,
+      "selector": "h1",
+      "text": "The surviving sources frame it as a reset of the g",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 13.51,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 13.51,
+      "selector": "h1",
+      "text": "The update is version 0.5.0, called Return of the ",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 13.51,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 13.51,
+      "selector": "h1",
+      "text": "The big question is simple.",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 13.51,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 13.51,
+      "selector": "h1",
+      "text": "The big question is simple.",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 13.51,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 13.51,
+      "selector": "h1",
+      "text": "The big question is simple.",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 13.51,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 13.51,
+      "selector": "h1",
+      "text": "The big question is simple.",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 13.51,
+      "selector": "#caption-paced-cue-1",
+      "text": "Path of Exile 2 return",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 13.51,
+      "selector": "#caption-paced-cue-2",
+      "text": "of the ancients is not just another pile of new mo",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 13.51,
+      "selector": "#caption-paced-cue-3",
+      "text": "The surviving sources frame it as a reset of the g",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 13.51,
+      "selector": "#caption-paced-cue-4",
+      "text": "The update is version 0 .5 .0, called Return of th",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 13.51,
+      "selector": "#caption-paced-cue-5",
+      "text": "The big question is simple.",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 13.51,
+      "selector": "#caption-paced-cue-6",
+      "text": "The big question is simple.",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 13.51,
+      "selector": "#caption-paced-cue-7",
+      "text": "The big question is simple.",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 13.51,
+      "selector": "#caption-paced-cue-8",
+      "text": "The big question is simple.",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 18.914,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 18.914,
+      "selector": "h1",
+      "text": "Path of Exile 2 return of the ancients is not just",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 18.914,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 18.914,
+      "selector": "h1",
+      "text": "The surviving sources frame it as a reset of the g",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 18.914,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 18.914,
+      "selector": "h1",
+      "text": "The update is version 0.5.0, called Return of the ",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 18.914,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 18.914,
+      "selector": "h1",
+      "text": "The big question is simple.",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 18.914,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 18.914,
+      "selector": "h1",
+      "text": "The big question is simple.",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 18.914,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 18.914,
+      "selector": "h1",
+      "text": "The big question is simple.",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 18.914,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 18.914,
+      "selector": "h1",
+      "text": "The big question is simple.",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 18.914,
+      "selector": "#caption-paced-cue-1",
+      "text": "Path of Exile 2 return",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 18.914,
+      "selector": "#caption-paced-cue-2",
+      "text": "of the ancients is not just another pile of new mo",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 18.914,
+      "selector": "#caption-paced-cue-3",
+      "text": "The surviving sources frame it as a reset of the g",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 18.914,
+      "selector": "#caption-paced-cue-4",
+      "text": "The update is version 0 .5 .0, called Return of th",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 18.914,
+      "selector": "#caption-paced-cue-5",
+      "text": "The big question is simple.",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 18.914,
+      "selector": "#caption-paced-cue-6",
+      "text": "The big question is simple.",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 18.914,
+      "selector": "#caption-paced-cue-7",
+      "text": "The big question is simple.",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 18.914,
+      "selector": "#caption-paced-cue-8",
+      "text": "The big question is simple.",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 24.318,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 24.318,
+      "selector": "h1",
+      "text": "Path of Exile 2 return of the ancients is not just",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 24.318,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 24.318,
+      "selector": "h1",
+      "text": "The surviving sources frame it as a reset of the g",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 24.318,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 24.318,
+      "selector": "h1",
+      "text": "The update is version 0.5.0, called Return of the ",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 24.318,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 24.318,
+      "selector": "h1",
+      "text": "The big question is simple.",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 24.318,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 24.318,
+      "selector": "h1",
+      "text": "The big question is simple.",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 24.318,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 24.318,
+      "selector": "h1",
+      "text": "The big question is simple.",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 24.318,
+      "selector": "p.label",
+      "text": "TRANSIT / SYNTHETIC TEST FIXTURE",
+      "ratio": 6.31,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(240,182,92)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 24.318,
+      "selector": "h1",
+      "text": "The big question is simple.",
+      "ratio": 10.01,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(244,239,228)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 24.318,
+      "selector": "#caption-paced-cue-1",
+      "text": "Path of Exile 2 return",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 24.318,
+      "selector": "#caption-paced-cue-2",
+      "text": "of the ancients is not just another pile of new mo",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 24.318,
+      "selector": "#caption-paced-cue-3",
+      "text": "The surviving sources frame it as a reset of the g",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 24.318,
+      "selector": "#caption-paced-cue-4",
+      "text": "The update is version 0 .5 .0, called Return of th",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 24.318,
+      "selector": "#caption-paced-cue-5",
+      "text": "The big question is simple.",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 24.318,
+      "selector": "#caption-paced-cue-6",
+      "text": "The big question is simple.",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 24.318,
+      "selector": "#caption-paced-cue-7",
+      "text": "The big question is simple.",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    },
+    {
+      "time": 24.318,
+      "selector": "#caption-paced-cue-8",
+      "text": "The big question is simple.",
+      "ratio": 11.48,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(24,62,75)"
+    }
+  ],
+  "contrastFailures": 0,
+  "_meta": {
+    "version": "0.7.26",
+    "latestVersion": "0.8.186",
+    "updateAvailable": true
+  }
+}

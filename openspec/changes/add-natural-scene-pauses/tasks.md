@@ -52,9 +52,9 @@ Integration obligations: [change-local ledger](integration-ledger.md). Planning 
 
 ## 5. Frozen package authoring and execution
 
-- [ ] 5.1 Extend prepared authoring inputs and producer inspect/finalize guidance/helpers to consume paced chunks, mapped captions and canonical visibility intervals; audit every raw cumulative-offset and one-file-per-segment consumer, including quality and scene-image timing.
-- [ ] 5.2 Validate actual composition audio/scene/caption placements against the pacing plan on import, rejecting continuous raw-section substitution and incorrect visibility even when duration matches; preserve existing member identities, successor approval and read-only retry contracts.
-- [ ] 5.3 Verify a short real rendered fixture with a same-WAV scene boundary and a cross-section boundary: measured silence, before/during/after visual frames, audible intact words, caption intervals, duration and source sample preservation agree with the canonical plan.
+- [x] 5.1 Extend prepared authoring inputs and producer inspect/finalize guidance/helpers to consume paced chunks, mapped captions and canonical visibility intervals; audit every raw cumulative-offset and one-file-per-segment consumer, including quality and scene-image timing.
+- [x] 5.2 Validate actual composition audio/scene/caption placements against the pacing plan on import, rejecting continuous raw-section substitution and incorrect visibility even when duration matches; preserve existing member identities, successor approval and read-only retry contracts.
+- [x] 5.3 Verify a short real rendered fixture with a same-WAV scene boundary and a cross-section boundary: measured silence, before/during/after visual frames, audible intact words, caption intervals, duration and source sample preservation agree with the canonical plan.
 
 ## 6. Practical acceptance, documentation and closure
 

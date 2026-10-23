@@ -48,3 +48,25 @@ Paths must be normalized and contained; symlinked project contents are rejected.
 An atomic `.render-package-visuals.lock` rejects overlapping producer mutations. Wait, inspect and retry. For an interrupted process, confirm it stopped before removing its empty lock directory with `rmdir`. The command never removes a foreign lock. This is cooperative producer serialization, not a transaction across arbitrary application/external writers; fresh checks and domain expected-approval/ledger guards reject detected changes.
 
 Restore a missing repository launcher and run `npm ci` for absent tsx; switch via `.nvmrc` for old Node. Restore the exact root/input paths and permissions for missing/unreadable/unwritable inputs. Legacy timeline-only tasks or absent bounded authorization require explicit preparation in the Render tab and a new request. Preserve old task history and previous package bytes.
+
+## Paced production inputs
+
+Current inspect results include optional `pacing`, the complete schema-1
+canonical plan bound to `identities.productionTimeline`. Prepared requests pin
+content-addressed `paced-narration-audio` registrations for every derived WAV.
+Workspace registration hashes use UTF-8 hashing; `derivedMedia.hash` and frozen
+member hashes use raw bytes. Chunk registration/recovery is owned by timeline
+publication; missing registrations require explicit timeline regeneration and
+request refresh, never producer edits to upstream state.
+
+Freeze each derived range as a narration track with `trackId: rangeId`; use
+`data-source-range-id` on its audio element, `data-scene-id` on each canonical
+scene, and `data-cue-id` on each mapped caption. Set clip start/duration directly
+from production ranges, sceneVisibility and rich cue intervals respectively.
+Keep automatic/editorial inserted intervals silent. Multiple ranges can share
+one source section or one content-addressed member; schedule every range once.
+Never reconstruct raw offsets or reschedule continuous source WAVs. Images use
+canonical visibility independently of speech. The finalizer checks copied
+chunk/caption identities before any idempotent return; import independently
+verifies actual composition placements. Policy tuning requires a new current
+request/package and approval; retry uses exact previously frozen bytes.

@@ -15,6 +15,8 @@ import { parseArgs } from "node:util";
 
 import {
   hashRenderPackageManifest,
+  hashProductionTimeline,
+  validateProductionTimeline,
   validateAssetRegistry,
   validateVisualMaterialization,
   validateRenderPackageManifest,
@@ -24,6 +26,8 @@ import {
 
 import { containedProjectFile } from "../../../../src/filesystem/contained-project-files.ts";
 import { currentSceneImages, validateCurrentSceneImageUses } from "../../../../src/render-package/scene-image-uses.ts";
+import { readPacingPackageInputs } from "../../../../src/render-package/pacing-package-inputs.ts";
+import { createPacingPackagePlacementInspector } from "../../../../src/render-package/pacing-package-placement.ts";
 
 type DraftMember = Pick<RenderPackageMember, "path" | "role" | "mediaType">;
 type ManifestDraft = Omit<RenderPackageManifest, "members" | "packageHash" | "packageVersion" | "createdAt" | "updatedAt"> & {
@@ -94,6 +98,7 @@ const candidateBase: RenderPackageManifest = {
 // Check live supplied images even before an idempotent return; producer output
 // never substitutes for current application-owned assignments or source bytes.
 await verifySceneImages(candidateBase);
+await verifyPacingMedia(candidateBase);
 const packageHash = hashRenderPackageManifest(candidateBase);
 
 if (previous !== undefined && previous.packageId === candidateBase.packageId && previous.packageHash === packageHash) {
@@ -205,6 +210,39 @@ async function readOptionalManifest(path: string): Promise<RenderPackageManifest
 function fail(message: string): never {
   process.stderr.write(`${message}\n`);
   process.exit(1);
+}
+
+/** Verify the actual copied media before idempotent success or manifest writes.
+ * Composition placement validation is independently owned by application import.
+ */
+async function verifyPacingMedia(candidate: RenderPackageManifest): Promise<void> {
+  const path = await containedProjectFile(projectRoot, "artifacts/production-timeline/active.json");
+  let raw: unknown;
+  try { raw = JSON.parse(await readFile(path, "utf8")); }
+  catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return; throw error; }
+  const parsed = validateProductionTimeline(raw);
+  if (!parsed.valid) fail("pacing: restore the current valid application timeline before finalization");
+  const { timeline } = parsed;
+  if (!timeline.pacing) return;
+  if (candidate.upstream.productionTimeline.artifactHash !== hashProductionTimeline(timeline) ||
+      candidate.upstream.productionTimeline.artifactVersion !== timeline.version?.version) fail("pacing: refresh stale timeline inputs before finalization");
+  for (const range of timeline.pacing.sourceRanges) {
+    const track = candidate.audioTracks.find(t => t.trackId === range.rangeId);
+    const member = candidate.members.find(m => m.path === track?.path && m.role === "audio");
+    if (!range.derivedMedia || !member || member.contentHash !== range.derivedMedia.hash) fail(`pacing: freeze exact derived audio for ${range.rangeId}`);
+  }
+  for (const track of candidate.captions) {
+    const source = track.format === "vtt" ? timeline.inputs.captions.vttArtifactRef : timeline.inputs.captions.srtArtifactRef;
+    const bytes = await readFile(await containedProjectFile(projectRoot, source));
+    const member = candidate.members.find(m => m.path === track.path && m.role === "captions");
+    if (!member || member.contentHash !== `sha256:${createHash("sha256").update(bytes).digest("hex")}`) fail("pacing: freeze the mapped production captions, not source-clock exports");
+  }
+  const pacing = await readPacingPackageInputs(projectRoot, timeline);
+  if (pacing) {
+    const inspected = await Promise.all(candidate.members.map(async member => ({ ...member, resolvedProjectPath: await containedProjectFile(projectRoot, member.path) })));
+    const issues = await createPacingPackagePlacementInspector().inspect({ manifest: candidate, members: inspected, pacing });
+    if (issues.length) fail(`pacing: ${JSON.stringify(issues)}`);
+  }
 }
 
 async function verifySceneImages(candidate: RenderPackageManifest): Promise<void> {

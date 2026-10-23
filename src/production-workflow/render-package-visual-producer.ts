@@ -4,6 +4,7 @@
  * imports, approves or renders packages. CLI/path parsing is a separate owner.
  */
 import { readFile } from "node:fs/promises";
+import type { ScenePacingPlan } from "../timeline/scene-pacing-plan.js";
 import { dirname, join } from "node:path";
 import { serializeAgentHandoffArtifact, validateAgentHandoffRequest } from "../agent-handoff/agent-handoff-artifact.js";
 import type { RenderPackageUpstreamIdentities, RenderPackageSceneImageInput } from "../render-package/index.js";
@@ -36,6 +37,8 @@ export interface CurrentRenderPackageVisualInputs {
   readonly identities: RenderPackageUpstreamIdentities;
   readonly registrations: readonly { readonly artifactId: string; readonly path: string; readonly type: string; readonly version: number; readonly hash: string }[];
   readonly sceneImages: readonly RenderPackageSceneImageInput[];
+  /** Executable production clock. Original narration files are provenance only. */
+  readonly pacing?: ScenePacingPlan;
   readonly visualReadiness: "ready" | "blocked";
   readonly pendingGraphics: readonly { readonly sceneId: string; readonly requirementId: string; readonly kind: string }[];
 }
@@ -105,7 +108,7 @@ export function createRenderPackageVisualProducer(dependencies: RenderPackageVis
       productionTimeline: { artifactId: "production-timeline", artifactVersion: version.version, artifactHash: version.hash, durationMs: Math.round(inspected.timeline.timeline.coverage.totalDurationSeconds * 1000) },
       narration: artifactIdentity("narration-state"), captions: artifactIdentity("narration-subtitles-rich"),
       visualMaterialization: artifactIdentity("visual-materialization"), assetRegistry: artifactIdentity("asset-registry")
-    }, registrations, sceneImages: inspected.sceneImages, pendingGraphics: inspected.pendingGraphics, visualReadiness: inspected.visualReadiness };
+    }, registrations, sceneImages: inspected.sceneImages, ...(inspected.timeline.timeline.pacing ? { pacing: inspected.timeline.timeline.pacing } : {}), pendingGraphics: inspected.pendingGraphics, visualReadiness: inspected.visualReadiness };
   }
 
   return {

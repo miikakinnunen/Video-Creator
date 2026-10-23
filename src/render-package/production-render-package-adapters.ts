@@ -23,6 +23,7 @@ import { createRenderPackageInputReader } from "./render-package-input-reader.js
 import { createRenderPackageMemberValidator } from "./render-package-members.js";
 import { createRenderPackagePersistence } from "./render-package-persistence.js";
 import { createRenderPackageService } from "./render-package-service.js";
+import { createPacingPackagePlacementInspector } from "./pacing-package-placement.js";
 
 export interface ProductionRenderPackageAdaptersDependencies {
   readonly now: () => string;
@@ -128,7 +129,7 @@ export function createProductionRenderPackageAdapters(
     service: createRenderPackageService({
       projectLocator,
       persistence,
-      inputReader: createRenderPackageInputReader({ upstreamReader, memberValidator }),
+      inputReader: createRenderPackageInputReader({ upstreamReader, memberValidator, pacingInspector: createPacingPackagePlacementInspector() }),
       approvalReader
     })
   };

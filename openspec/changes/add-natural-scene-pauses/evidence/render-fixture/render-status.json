@@ -1,0 +1,349 @@
+{
+  "status": "succeeded",
+  "attempt": {
+    "attemptId": "source-18",
+    "status": "succeeded",
+    "queuedAt": "2026-10-23T18:00:23.174Z",
+    "renderPackage": {
+      "packageId": "persisted-first-run",
+      "packageVersion": 1,
+      "packageHash": "sha256:9974107f7e7575d8e93ec77239542553cb7522dc6357f6e3fe3702f2b6f4d20a",
+      "approvalId": "source-17",
+      "entrypoint": "index.html",
+      "renderSettings": {
+        "entrypoint": "render-package/index.html",
+        "width": 1280,
+        "height": 720,
+        "fps": 30,
+        "durationMs": 27020,
+        "background": "#172a36",
+        "audioMixPolicy": "replace"
+      },
+      "timelineIdentity": {
+        "artifactId": "production-timeline",
+        "artifactVersion": 2,
+        "artifactHash": "sha256:cad99ff80b14c8353567234a8c6341c9894d31122a06c281515519ba0afac4cc",
+        "durationMs": 27020
+      },
+      "storyboardIdentity": {
+        "artifactId": "storyboard",
+        "artifactVersion": 3,
+        "artifactHash": "sha256:c093b2d9dd683a1787087e514c6a6b19e6eda9c53b0dd97d0ba570c39f9a2375",
+        "approvalId": "source-12",
+        "approvedAt": "2026-10-23T17:59:58.319Z"
+      },
+      "memberValidation": {
+        "status": "valid",
+        "members": [
+          {
+            "path": "render-package/audio/source-range-1.wav",
+            "byteSize": 270284,
+            "contentHash": "sha256:817f2f6d336c80f04801ae105c190303146ab51d41ce63970b9802cb27cb95b2"
+          },
+          {
+            "path": "render-package/audio/source-range-2.wav",
+            "byteSize": 216764,
+            "contentHash": "sha256:8bb5a6505dde24ac07550312a24848978e6345eb4770beb4f5e24600555749b5"
+          },
+          {
+            "path": "render-package/audio/source-range-3.wav",
+            "byteSize": 7484,
+            "contentHash": "sha256:e52487ef9e4dc9e3a9fad3803d28e08699385d1531d04e3f5bcc9186eb167eea"
+          },
+          {
+            "path": "render-package/audio/source-range-4.wav",
+            "byteSize": 219164,
+            "contentHash": "sha256:0310261966b2873e118c9ff33199d22c19417b55f6b37b8e4bfb7d72975250cc"
+          },
+          {
+            "path": "render-package/audio/source-range-5.wav",
+            "byteSize": 6524,
+            "contentHash": "sha256:64fbb18aaff412cc9851361f03b9400d57b957dc6bce13d8da44891f04c6b803"
+          },
+          {
+            "path": "render-package/audio/source-range-6.wav",
+            "byteSize": 84044,
+            "contentHash": "sha256:c258decf21c00443ed4984b1befe02479dc899af08549f0019a13ac1a4bb3f18"
+          },
+          {
+            "path": "render-package/audio/source-range-7.wav",
+            "byteSize": 4844,
+            "contentHash": "sha256:8696e9809ed791f8a331a6c9de253c3d20332723ce52af676e5c3a11ce1842ec"
+          },
+          {
+            "path": "render-package/audio/source-range-8.wav",
+            "byteSize": 84044,
+            "contentHash": "sha256:c258decf21c00443ed4984b1befe02479dc899af08549f0019a13ac1a4bb3f18"
+          },
+          {
+            "path": "render-package/audio/source-range-9.wav",
+            "byteSize": 4844,
+            "contentHash": "sha256:8696e9809ed791f8a331a6c9de253c3d20332723ce52af676e5c3a11ce1842ec"
+          },
+          {
+            "path": "render-package/audio/source-range-10.wav",
+            "byteSize": 84044,
+            "contentHash": "sha256:c258decf21c00443ed4984b1befe02479dc899af08549f0019a13ac1a4bb3f18"
+          },
+          {
+            "path": "render-package/audio/source-range-11.wav",
+            "byteSize": 4844,
+            "contentHash": "sha256:8696e9809ed791f8a331a6c9de253c3d20332723ce52af676e5c3a11ce1842ec"
+          },
+          {
+            "path": "render-package/audio/source-range-12.wav",
+            "byteSize": 88844,
+            "contentHash": "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd"
+          },
+          {
+            "path": "render-package/captions/en.vtt",
+            "byteSize": 694,
+            "contentHash": "sha256:8319e2718e520d83c656d06ed4e346a02a3089647b40ec2c44b7a6e904ce2be1"
+          },
+          {
+            "path": "render-package/index.html",
+            "byteSize": 7264,
+            "contentHash": "sha256:a7f18206188a7849dd15d656060816d76dd148f4f4525e18c995903a9eccaeb8"
+          },
+          {
+            "path": "render-package/previews/structural.svg",
+            "byteSize": 150,
+            "contentHash": "sha256:c63ddc2f9275258adf78501dbe84ab45548b860a1e76284f5fee46536ce6615e"
+          },
+          {
+            "path": "render-package/attribution.md",
+            "byteSize": 79,
+            "contentHash": "sha256:2191ebdf4b9e5c8c5c41ca38c832bfef6449ede948250c5014c216827fad071a"
+          },
+          {
+            "path": "render-package/report.md",
+            "byteSize": 121,
+            "contentHash": "sha256:54a20abacf42347e69a8295709cb0f38c1d8573c105e008726fd32be30666a22"
+          }
+        ]
+      }
+    },
+    "blockingIssues": [],
+    "warnings": [],
+    "runtimeOwner": {
+      "ownerId": "local-render-runtime-142484-2026-10-23T17:59:58.325Z",
+      "processId": 142484,
+      "claimedAt": "2026-10-23T17:59:58.325Z",
+      "leaseUpdatedAt": "2026-10-23T17:59:58.325Z"
+    },
+    "stage": "promoting",
+    "lastStage": "promoting",
+    "startedAt": "2026-10-23T18:00:23.185Z",
+    "inspection": {
+      "sizeBytes": 899658,
+      "measuredDurationSeconds": 27.051,
+      "expectedDurationSeconds": 27.02,
+      "toleranceSeconds": 0.03333333333333333,
+      "streams": [
+        {
+          "index": 0,
+          "type": "video",
+          "codecName": "h264",
+          "durationSeconds": 27.033333
+        },
+        {
+          "index": 1,
+          "type": "audio",
+          "codecName": "aac",
+          "durationSeconds": 27.050667
+        }
+      ]
+    },
+    "completedAt": "2026-10-23T18:00:36.763Z",
+    "successfulOutputs": [
+      {
+        "artifactId": "render-video-current",
+        "artifactRef": "artifacts/render/outputs/source-18.mp4",
+        "outputHash": "sha256:aabed054f185a56fb8e24461ae6d020623814ec22056daa5ae225911e3807fd7",
+        "sizeBytes": 899658,
+        "renderedAt": "2026-10-23T18:00:36.763Z",
+        "sourceStoryboardVersion": 3,
+        "sourceStoryboardHash": "sha256:c093b2d9dd683a1787087e514c6a6b19e6eda9c53b0dd97d0ba570c39f9a2375",
+        "subtitleArtifactRefs": [
+          "render-package/captions/en.vtt"
+        ]
+      }
+    ]
+  },
+  "blockingIssues": [],
+  "warnings": [],
+  "outputs": [
+    {
+      "artifactId": "render-video-current",
+      "artifactRef": "artifacts/render/outputs/source-18.mp4",
+      "outputHash": "sha256:aabed054f185a56fb8e24461ae6d020623814ec22056daa5ae225911e3807fd7",
+      "sizeBytes": 899658,
+      "renderedAt": "2026-10-23T18:00:36.763Z",
+      "sourceStoryboardVersion": 3,
+      "sourceStoryboardHash": "sha256:c093b2d9dd683a1787087e514c6a6b19e6eda9c53b0dd97d0ba570c39f9a2375",
+      "subtitleArtifactRefs": [
+        "render-package/captions/en.vtt"
+      ],
+      "attemptId": "source-18",
+      "renderPackage": {
+        "packageId": "persisted-first-run",
+        "packageVersion": 1,
+        "packageHash": "sha256:9974107f7e7575d8e93ec77239542553cb7522dc6357f6e3fe3702f2b6f4d20a",
+        "approvalId": "source-17",
+        "entrypoint": "index.html",
+        "renderSettings": {
+          "entrypoint": "render-package/index.html",
+          "width": 1280,
+          "height": 720,
+          "fps": 30,
+          "durationMs": 27020,
+          "background": "#172a36",
+          "audioMixPolicy": "replace"
+        },
+        "timelineIdentity": {
+          "artifactId": "production-timeline",
+          "artifactVersion": 2,
+          "artifactHash": "sha256:cad99ff80b14c8353567234a8c6341c9894d31122a06c281515519ba0afac4cc",
+          "durationMs": 27020
+        },
+        "storyboardIdentity": {
+          "artifactId": "storyboard",
+          "artifactVersion": 3,
+          "artifactHash": "sha256:c093b2d9dd683a1787087e514c6a6b19e6eda9c53b0dd97d0ba570c39f9a2375",
+          "approvalId": "source-12",
+          "approvedAt": "2026-10-23T17:59:58.319Z"
+        },
+        "memberValidation": {
+          "status": "valid",
+          "members": [
+            {
+              "path": "render-package/audio/source-range-1.wav",
+              "byteSize": 270284,
+              "contentHash": "sha256:817f2f6d336c80f04801ae105c190303146ab51d41ce63970b9802cb27cb95b2"
+            },
+            {
+              "path": "render-package/audio/source-range-2.wav",
+              "byteSize": 216764,
+              "contentHash": "sha256:8bb5a6505dde24ac07550312a24848978e6345eb4770beb4f5e24600555749b5"
+            },
+            {
+              "path": "render-package/audio/source-range-3.wav",
+              "byteSize": 7484,
+              "contentHash": "sha256:e52487ef9e4dc9e3a9fad3803d28e08699385d1531d04e3f5bcc9186eb167eea"
+            },
+            {
+              "path": "render-package/audio/source-range-4.wav",
+              "byteSize": 219164,
+              "contentHash": "sha256:0310261966b2873e118c9ff33199d22c19417b55f6b37b8e4bfb7d72975250cc"
+            },
+            {
+              "path": "render-package/audio/source-range-5.wav",
+              "byteSize": 6524,
+              "contentHash": "sha256:64fbb18aaff412cc9851361f03b9400d57b957dc6bce13d8da44891f04c6b803"
+            },
+            {
+              "path": "render-package/audio/source-range-6.wav",
+              "byteSize": 84044,
+              "contentHash": "sha256:c258decf21c00443ed4984b1befe02479dc899af08549f0019a13ac1a4bb3f18"
+            },
+            {
+              "path": "render-package/audio/source-range-7.wav",
+              "byteSize": 4844,
+              "contentHash": "sha256:8696e9809ed791f8a331a6c9de253c3d20332723ce52af676e5c3a11ce1842ec"
+            },
+            {
+              "path": "render-package/audio/source-range-8.wav",
+              "byteSize": 84044,
+              "contentHash": "sha256:c258decf21c00443ed4984b1befe02479dc899af08549f0019a13ac1a4bb3f18"
+            },
+            {
+              "path": "render-package/audio/source-range-9.wav",
+              "byteSize": 4844,
+              "contentHash": "sha256:8696e9809ed791f8a331a6c9de253c3d20332723ce52af676e5c3a11ce1842ec"
+            },
+            {
+              "path": "render-package/audio/source-range-10.wav",
+              "byteSize": 84044,
+              "contentHash": "sha256:c258decf21c00443ed4984b1befe02479dc899af08549f0019a13ac1a4bb3f18"
+            },
+            {
+              "path": "render-package/audio/source-range-11.wav",
+              "byteSize": 4844,
+              "contentHash": "sha256:8696e9809ed791f8a331a6c9de253c3d20332723ce52af676e5c3a11ce1842ec"
+            },
+            {
+              "path": "render-package/audio/source-range-12.wav",
+              "byteSize": 88844,
+              "contentHash": "sha256:3aa82586418e946b8471fb4934bf3804abd6c16b214bbaa6095d92e0937167fd"
+            },
+            {
+              "path": "render-package/captions/en.vtt",
+              "byteSize": 694,
+              "contentHash": "sha256:8319e2718e520d83c656d06ed4e346a02a3089647b40ec2c44b7a6e904ce2be1"
+            },
+            {
+              "path": "render-package/index.html",
+              "byteSize": 7264,
+              "contentHash": "sha256:a7f18206188a7849dd15d656060816d76dd148f4f4525e18c995903a9eccaeb8"
+            },
+            {
+              "path": "render-package/previews/structural.svg",
+              "byteSize": 150,
+              "contentHash": "sha256:c63ddc2f9275258adf78501dbe84ab45548b860a1e76284f5fee46536ce6615e"
+            },
+            {
+              "path": "render-package/attribution.md",
+              "byteSize": 79,
+              "contentHash": "sha256:2191ebdf4b9e5c8c5c41ca38c832bfef6449ede948250c5014c216827fad071a"
+            },
+            {
+              "path": "render-package/report.md",
+              "byteSize": 121,
+              "contentHash": "sha256:54a20abacf42347e69a8295709cb0f38c1d8573c105e008726fd32be30666a22"
+            }
+          ]
+        }
+      },
+      "upstream": {
+        "storyboard": {
+          "artifactId": "storyboard",
+          "artifactVersion": 3,
+          "artifactHash": "sha256:c093b2d9dd683a1787087e514c6a6b19e6eda9c53b0dd97d0ba570c39f9a2375",
+          "approvalId": "source-12",
+          "approvedAt": "2026-10-23T17:59:58.319Z"
+        },
+        "productionTimeline": {
+          "artifactId": "production-timeline",
+          "artifactVersion": 2,
+          "artifactHash": "sha256:cad99ff80b14c8353567234a8c6341c9894d31122a06c281515519ba0afac4cc",
+          "durationMs": 27020
+        }
+      },
+      "inspection": {
+        "sizeBytes": 899658,
+        "measuredDurationSeconds": 27.051,
+        "expectedDurationSeconds": 27.02,
+        "toleranceSeconds": 0.03333333333333333,
+        "streams": [
+          {
+            "index": 0,
+            "type": "video",
+            "codecName": "h264",
+            "durationSeconds": 27.033333
+          },
+          {
+            "index": 1,
+            "type": "audio",
+            "codecName": "aac",
+            "durationSeconds": 27.050667
+          }
+        ]
+      },
+      "candidateClassification": "technical-render",
+      "qualityAssessment": {
+        "currency": "not-assessed",
+        "candidateClassification": "technical-render"
+      }
+    }
+  ]
+}

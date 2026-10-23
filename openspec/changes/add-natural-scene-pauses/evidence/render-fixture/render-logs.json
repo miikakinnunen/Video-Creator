@@ -1,0 +1,876 @@
+{
+  "status": "available",
+  "attemptId": "source-18",
+  "entries": [
+    {
+      "timestamp": "2026-10-23T18:00:23.187Z",
+      "stage": "preparing",
+      "level": "info",
+      "message": "Claimed queued render attempt."
+    },
+    {
+      "timestamp": "2026-10-23T18:00:23.375Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "Launching the approved render package."
+    },
+    {
+      "timestamp": "2026-10-23T18:00:23.405Z",
+      "stage": "preparing",
+      "level": "info",
+      "message": "Prepared immutable execution view for sha256:9974107f7e7575d8e93ec77239542553cb7522dc6357f6e3fe3702f2b6f4d20a; source evidence: /tmp/video-creator-workspace-iW8HVK/graphics-authoring-first-run/artifacts/render/attempts/source-18/workspace/package-execution.json"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.232Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.232Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "◆  Rendering package-execution/__video_creator_execution.html → /tmp/video-creator-workspace-iW8HVK/graphics-authoring-first-run/artifacts/render/attempts/source-18/temporary/render.mp4\n   30fps · standard · auto workers (12 cores detected)\n   GPU: browser GPU (auto-detect)\n\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.234Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\u001b[?25l"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.234Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "│\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.262Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "◇  Browser: cache\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.263Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\u001b[?25h"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.286Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.286Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "  ✗ multiple_root_compositions: Multiple root-level HTML files with data-composition-id: __video_creator_execution.html, index.html. The runtime may discover both as entry points, causing duplicate audio playback.\n    Fix: A project should have exactly one root index.html with data-composition-id. Remove or rename extra files.\n  ⚠ timeline_track_too_dense: Track 1 has 7 timed elements in this HTML file. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.286Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "    Fix: Move coherent scene groups into separate .html files under compositions/ and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate.\n  ⚠ timeline_track_too_dense: Track 20 has 8 timed elements in this HTML file. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.\n    Fix: Move coherent scene groups into separate .html files under compositions/ and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate.\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.286Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "  Continuing render despite lint issues. Use --strict to block.\n\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.434Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render] Pipeline started {\"platform\":\"linux\",\"arch\":\"x64\",\"nodeVersion\":\"v22.19.0\",\"fps\":{\"num\":30,\"den\":1},\"format\":\"mp4\",\"quality\":\"standard\",\"browserGpuMode\":\"auto\",\"forceScreenshot\":false,\"protocolTimeout\":300000,\"browserTimeout\":120000,\"pageNavigationTimeout\":60000,\"playerReadyTimeout\":45000}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.435Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"pipeline\",\"status\":\"checkpoint\",\"elapsedMs\":0,\"message\":\"started\",\"format\":\"mp4\",\"quality\":\"standard\",\"browserGpuMode\":\"auto\",\"forceScreenshot\":false,\"protocolTimeoutMs\":300000,\"pageNavigationTimeoutMs\":60000,\"playerReadyTimeoutMs\":45000,\"requestedWorkers\":\"auto\"}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.435Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  █░░░░░░░░░░░░░░░░░░░░░░░░  5%  Compiling composition"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.436Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"compile\",\"status\":\"start\",\"elapsedMs\":1,\"needsAlpha\":false}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.748Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Compiler] Injected deterministic @font-face rules for 1 requested font families\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.763Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] Compiled composition metadata {\"entryFile\":\"__video_creator_execution.html\",\"staticDuration\":27.02,\"width\":1280,\"height\":720,\"videoCount\":0,\"audioCount\":12,\"renderModeHints\":{\"recommendScreenshot\":false,\"reasons\":[]}}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.763Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"compile\",\"status\":\"end\",\"elapsedMs\":329,\"durationMs\":328}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.764Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"compile\",\"status\":\"checkpoint\",\"elapsedMs\":330,\"message\":\"composition metadata resolved\",\"width\":1280,\"height\":720,\"videoCount\":0,\"audioCount\":12,\"imageCount\":0,\"deviceScaleFactor\":1,\"forceScreenshot\":false,\"compositionHash\":\"5338ca0b1ac394ff\"}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.764Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"browser_probe\",\"status\":\"start\",\"elapsedMs\":330,\"forceScreenshot\":false}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.765Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"browser_probe\",\"status\":\"end\",\"elapsedMs\":331,\"durationMs\":1}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.766Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"browser_probe\",\"status\":\"checkpoint\",\"elapsedMs\":332,\"message\":\"duration resolved\",\"durationSeconds\":27.02,\"totalFrames\":811,\"compositionHash\":\"5338ca0b1ac394ff\"}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.766Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ██░░░░░░░░░░░░░░░░░░░░░░░  10%  Extracting video frames"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.766Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"video_extract\",\"status\":\"start\",\"elapsedMs\":332,\"videoCount\":0}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.766Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"video_extract\",\"status\":\"end\",\"elapsedMs\":332,\"durationMs\":0}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.766Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"video_extract\",\"status\":\"checkpoint\",\"elapsedMs\":332,\"message\":\"frames resolved\",\"videoCount\":0,\"extractedVideoCount\":0,\"totalFramesExtracted\":0,\"maxFramesPerVideo\":0,\"avgFramesPerExtractedVideo\":null,\"vfrPreflightCount\":null,\"vfrPreflightMs\":null,\"cacheHits\":null,\"cacheMisses\":null}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.766Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render] No HDR sources detected — rendering SDR\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.766Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"hdr_detection\",\"status\":\"checkpoint\",\"elapsedMs\":332,\"message\":\"resolved\",\"requestedHdrMode\":\"auto\",\"effectiveHdr\":\"sdr\",\"nativeHdrVideoCount\":0,\"nativeHdrImageCount\":0}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.766Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  █████░░░░░░░░░░░░░░░░░░░░  20%  Processing audio tracks"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:24.766Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"audio_process\",\"status\":\"start\",\"elapsedMs\":332,\"audioCount\":12}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:25.508Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"audio_process\",\"status\":\"end\",\"elapsedMs\":1073,\"durationMs\":741}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:25.508Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"file_server\",\"status\":\"start\",\"elapsedMs\":1074,\"reused\":false}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:25.511Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"file_server\",\"status\":\"end\",\"elapsedMs\":1077,\"durationMs\":3}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:25.958Z",
+      "stage": "rendering",
+      "level": "warning",
+      "message": "[hyperframes] browserGpuMode auto → hardware (WebGL renderer vendor=\"Google Inc. (Microsoft Corporation)\" renderer=\"ANGLE (Microsoft Corporation, D3D12 (AMD Radeon(TM) Graphics), OpenGL ES 3.1)\")\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:25.958Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"capture_calibration\",\"status\":\"start\",\"elapsedMs\":1524,\"forceScreenshot\":false}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:25.958Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render] Calibration config {\"protocolTimeout\":30000,\"parentProtocolTimeout\":300000,\"forceScreenshot\":false,\"totalFrames\":811}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:25.958Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] Launching browser for capture calibration...\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.087Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[BrowserManager] Browser launched (HeadlessChrome/131.0.6778.85, beginframe, gl=--use-gl=angle --use-angle=gl-egl, headlessShell=true, platform=linux)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.299Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] Initializing calibration session...\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.300Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] warmup loop started (0ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.300Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] page.goto start (0ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.355Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[HyperFrames] render runtime fps [object Object]\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.381Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] page.goto complete (80ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.408Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] GSAP proxy flush complete (108ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.418Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] pollHfReady complete (118ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.421Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] pollSubCompositionTimelines complete (120ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.421Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] applyVideoMetadataHints complete (121ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.424Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] media + fonts + tailwind ready (123ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.425Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] static-frame dedup: disabled (capture mode beginframe, not screenshot) (125ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.425Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] Calibration session ready, capturing test frames...\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.425Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] Calibration: capturing test frame 1/5...\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.509Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] Calibration: capturing test frame 2/5...\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.534Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] Calibration: capturing test frame 3/5...\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.559Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] Calibration: capturing test frame 4/5...\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.581Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] Calibration: capturing test frame 5/5...\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.601Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] Calibration complete, estimated cost: 83ms/frame (p95)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.669Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"capture_calibration\",\"status\":\"end\",\"elapsedMs\":2235,\"durationMs\":711}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.669Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"capture_calibration\",\"status\":\"checkpoint\",\"elapsedMs\":2235,\"message\":\"resolved\",\"forceScreenshot\":false,\"multiplier\":1,\"p95Ms\":83}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.670Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"worker_resolution\",\"status\":\"checkpoint\",\"elapsedMs\":2236,\"message\":\"resolved\",\"workerCount\":4}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.671Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] streaming-encode gate {\"enabled\":false,\"configFlag\":true,\"outputFormat\":\"mp4\",\"workerCount\":4,\"durationSeconds\":27.02,\"maxDurationSeconds\":240}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.671Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"capture_strategy\",\"status\":\"checkpoint\",\"elapsedMs\":2237,\"message\":\"resolved\",\"workerCount\":4,\"forceScreenshot\":false,\"captureBeyondViewport\":null,\"useStreamingEncode\":false,\"useLayeredComposite\":false,\"usePageSideCompositing\":false,\"hasHdrContent\":false,\"hasShaderTransitions\":false,\"isPngSequence\":false}\n[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"capture_disk\",\"status\":\"start\",\"elapsedMs\":2237,\"workerCount\":4,\"forceScreenshot\":false,\"needsAlpha\":false}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.751Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[BrowserManager] Browser launched (HeadlessChrome/131.0.6778.85, beginframe, gl=--use-gl=angle --use-angle=gl-egl, headlessShell=true, platform=linux)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.783Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[BrowserManager] Browser launched (HeadlessChrome/131.0.6778.85, beginframe, gl=--use-gl=angle --use-angle=gl-egl, headlessShell=true, platform=linux)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.808Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[BrowserManager] Browser launched (HeadlessChrome/131.0.6778.85, beginframe, gl=--use-gl=angle --use-angle=gl-egl, headlessShell=true, platform=linux)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:26.820Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[BrowserManager] Browser launched (HeadlessChrome/131.0.6778.85, beginframe, gl=--use-gl=angle --use-angle=gl-egl, headlessShell=true, platform=linux)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.160Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] warmup loop started (0ms)\n[initSession:beginframe] page.goto start (0ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.163Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] warmup loop started (0ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.163Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] page.goto start (0ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.169Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] warmup loop started (1ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.169Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] page.goto start (1ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.185Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] warmup loop started (0ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.185Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] page.goto start (0ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.240Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[HyperFrames] render runtime fps [object Object]\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.240Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[HyperFrames] render runtime fps [object Object]\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.249Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[HyperFrames] render runtime fps [object Object]\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.272Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] page.goto complete (109ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.273Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] page.goto complete (112ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.274Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[HyperFrames] render runtime fps [object Object]\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.289Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] page.goto complete (121ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.392Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] GSAP proxy flush complete (225ms)\n[initSession:beginframe] page.goto complete (204ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.404Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] GSAP proxy flush complete (242ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.422Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] GSAP proxy flush complete (254ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.431Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] GSAP proxy flush complete (245ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.434Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] pollHfReady complete (271ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.436Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] pollHfReady complete (276ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.438Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] pollHfReady complete (269ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.438Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] pollHfReady complete (253ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.439Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] pollSubCompositionTimelines complete (279ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.439Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] applyVideoMetadataHints complete (279ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.440Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] pollSubCompositionTimelines complete (272ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.440Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] applyVideoMetadataHints complete (272ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.441Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] pollSubCompositionTimelines complete (278ms)\n[initSession:beginframe] applyVideoMetadataHints complete (278ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.442Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] media + fonts + tailwind ready (282ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.443Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] media + fonts + tailwind ready (275ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.443Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] static-frame dedup: disabled (capture mode beginframe, not screenshot) (283ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.444Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] static-frame dedup: disabled (capture mode beginframe, not screenshot) (276ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.444Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] pollSubCompositionTimelines complete (259ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.445Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] applyVideoMetadataHints complete (259ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.445Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] media + fonts + tailwind ready (282ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.448Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] static-frame dedup: disabled (capture mode beginframe, not screenshot) (285ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.449Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] media + fonts + tailwind ready (263ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.449Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[initSession:beginframe] static-frame dedup: disabled (capture mode beginframe, not screenshot) (264ms)\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.733Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ██████░░░░░░░░░░░░░░░░░░░  27%  Capturing frame 30/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:27.918Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ███████░░░░░░░░░░░░░░░░░░  28%  Capturing frame 60/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:28.111Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ███████░░░░░░░░░░░░░░░░░░  30%  Capturing frame 90/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:28.300Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ████████░░░░░░░░░░░░░░░░░  32%  Capturing frame 120/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:28.522Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ████████░░░░░░░░░░░░░░░░░  33%  Capturing frame 150/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:28.710Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ████████░░░░░░░░░░░░░░░░░  35%  Capturing frame 180/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:28.883Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  █████████░░░░░░░░░░░░░░░░  37%  Capturing frame 210/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:29.053Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  █████████░░░░░░░░░░░░░░░░  38%  Capturing frame 240/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:29.250Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ██████████░░░░░░░░░░░░░░░  40%  Capturing frame 270/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:29.441Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ██████████░░░░░░░░░░░░░░░  42%  Capturing frame 300/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:29.652Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ██████████░░░░░░░░░░░░░░░  43%  Capturing frame 330/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:29.854Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ███████████░░░░░░░░░░░░░░  45%  Capturing frame 360/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:30.030Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ███████████░░░░░░░░░░░░░░  47%  Capturing frame 390/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:30.207Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ████████████░░░░░░░░░░░░░  48%  Capturing frame 420/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:30.403Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ████████████░░░░░░░░░░░░░  50%  Capturing frame 450/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:30.595Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  █████████████░░░░░░░░░░░░  52%  Capturing frame 480/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:30.783Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  █████████████░░░░░░░░░░░░  53%  Capturing frame 510/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:30.968Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  █████████████░░░░░░░░░░░░  55%  Capturing frame 540/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:31.154Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ██████████████░░░░░░░░░░░  57%  Capturing frame 570/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:31.361Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ██████████████░░░░░░░░░░░  58%  Capturing frame 600/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:31.542Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ███████████████░░░░░░░░░░  60%  Capturing frame 630/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:31.707Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ███████████████░░░░░░░░░░  62%  Capturing frame 660/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:31.900Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ███████████████░░░░░░░░░░  63%  Capturing frame 690/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:32.072Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ████████████████░░░░░░░░░  65%  Capturing frame 720/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:32.260Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ████████████████░░░░░░░░░  67%  Capturing frame 750/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:32.450Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  █████████████████░░░░░░░░  68%  Capturing frame 780/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:32.738Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  █████████████████░░░░░░░░  70%  Capturing frame 810/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:32.763Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  █████████████████░░░░░░░░  70%  Capturing frame 811/811 (4 workers)"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:32.873Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"capture_disk\",\"status\":\"end\",\"elapsedMs\":8439,\"durationMs\":6202}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:32.873Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"encode\",\"status\":\"start\",\"elapsedMs\":8439,\"hasAudio\":true,\"isPngSequence\":false,\"isGif\":false,\"chunkedEncode\":false}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:32.874Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ██████████████████░░░░░░░  75%  Encoding video"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:36.313Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"encode\",\"status\":\"end\",\"elapsedMs\":11878,\"durationMs\":3439}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:36.313Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"assemble\",\"status\":\"start\",\"elapsedMs\":11879,\"hasAudio\":true}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:36.313Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  ██████████████████████░░░  90%  Assembling final video"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:36.380Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"assemble\",\"status\":\"end\",\"elapsedMs\":11946,\"durationMs\":67}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:36.380Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\r\u001b[2K  █████████████████████████  100%  Render complete"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:36.386Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "[INFO] [Render:trace] {\"renderJobId\":\"a116d045-6179-4bbc-8f52-70ed7cbb3190\",\"phase\":\"pipeline\",\"status\":\"checkpoint\",\"elapsedMs\":11952,\"message\":\"completed\",\"totalElapsedMs\":11946}\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:36.428Z",
+      "stage": "rendering",
+      "level": "info",
+      "message": "\n◇  /tmp/video-creator-workspace-iW8HVK/graphics-authoring-first-run/artifacts/render/attempts/source-18/temporary/render.mp4\n   878.6 KB · 27.0s video · rendered in 12.0s\n"
+    },
+    {
+      "timestamp": "2026-10-23T18:00:36.681Z",
+      "stage": "inspecting",
+      "level": "info",
+      "message": "Inspecting temporary render output."
+    },
+    {
+      "timestamp": "2026-10-23T18:00:36.759Z",
+      "stage": "inspecting",
+      "level": "info",
+      "message": "Temporary output passed integrity checks (899658 bytes, 27.051s)."
+    },
+    {
+      "timestamp": "2026-10-23T18:00:36.762Z",
+      "stage": "promoting",
+      "level": "info",
+      "message": "Promoting checked render output."
+    }
+  ]
+}

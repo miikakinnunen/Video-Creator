@@ -49,7 +49,8 @@ export const renderPackageIssueCodes = [
   "package-version-conflict",
   "package-persistence-failed",
   "package-registration-failed",
-  "package-publication-failed"
+  "package-publication-failed",
+  "pacing-placement-mismatch"
 ] as const;
 
 /** Guided recovery actions suitable for commands, handoff, and UI adapters. */
@@ -548,7 +549,7 @@ export interface RenderPackageMemberValidator {
 
 /** Current upstream snapshot returned by injected capability adapters. */
 export type RenderPackageUpstreamReadResult =
-  | { readonly status: "current"; readonly identities: RenderPackageUpstreamIdentities; readonly sceneImages?: readonly RenderPackageSceneImageInput[] }
+  | { readonly status: "current"; readonly identities: RenderPackageUpstreamIdentities; readonly sceneImages?: readonly RenderPackageSceneImageInput[]; readonly pacing?: RenderPackagePacingInputs }
   | { readonly status: "blocked"; readonly issues: readonly RenderPackageIssue[] };
 
 export interface RenderPackageUpstreamReader {
@@ -576,6 +577,19 @@ export type ReadRenderPackageInputsResult =
 export interface RenderPackageInputReaderDependencies {
   readonly upstreamReader: RenderPackageUpstreamReader;
   readonly memberValidator: RenderPackageMemberValidator;
+  readonly pacingInspector?: RenderPackagePacingInspector;
+}
+
+/** Current application evidence, never producer-reported timing. */
+export interface RenderPackagePacingInputs {
+  readonly plan: import("../timeline/scene-pacing-plan.js").ScenePacingPlan;
+  readonly captions: readonly { readonly cueId: string; readonly text: string }[];
+  readonly subtitleHashes: { readonly srt: string; readonly vtt: string };
+}
+
+/** Read-only actual composition inspection after member identity validation. */
+export interface RenderPackagePacingInspector {
+  inspect(input: { readonly manifest: RenderPackageManifest; readonly members: readonly RenderPackageInspectedMember[]; readonly pacing: RenderPackagePacingInputs }): Promise<readonly RenderPackageIssue[]>;
 }
 
 export interface RenderPackageInputReader {

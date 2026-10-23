@@ -193,3 +193,25 @@ Use root-public functions:
 - The request's later handoff import for current byte containment, reference closure, upstream currency, activation, and result publication.
 
 The helper at `scripts/finalize-manifest.ts` uses the first two functions and performs producer-side inventory checks. Its success is necessary evidence, not a substitute for application import.
+
+## Paced production inputs
+
+Current inspect results include optional `pacing`, the complete schema-1
+canonical plan bound to `identities.productionTimeline`. Prepared requests pin
+content-addressed `paced-narration-audio` registrations for every derived WAV.
+Workspace registration hashes use UTF-8 hashing; `derivedMedia.hash` and frozen
+member hashes use raw bytes. Chunk registration/recovery is owned by timeline
+publication; missing registrations require explicit timeline regeneration and
+request refresh, never producer edits to upstream state.
+
+Freeze each derived range as a narration track with `trackId: rangeId`; use
+`data-source-range-id` on its audio element, `data-scene-id` on each canonical
+scene, and `data-cue-id` on each mapped caption. Set clip start/duration directly
+from production ranges, sceneVisibility and rich cue intervals respectively.
+Keep automatic/editorial inserted intervals silent. Multiple ranges can share
+one source section or one content-addressed member; schedule every range once.
+Never reconstruct raw offsets or reschedule continuous source WAVs. Images use
+canonical visibility independently of speech. The finalizer checks copied
+chunk/caption identities before any idempotent return; import independently
+verifies actual composition placements. Policy tuning requires a new current
+request/package and approval; retry uses exact previously frozen bytes.
