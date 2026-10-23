@@ -2,6 +2,7 @@
 import type { ProductionTimelineCurrentInputs } from "./timeline-input-reader.js";
 import type { ProductionTimelineIssue } from "./index.js";
 import type { PacingBoundaryDecision } from "./scene-pacing-plan.js";
+import { matchPacingLexicalUnits, pacingLexicalTokens as tokens } from "./pacing-lexical-equivalence.js";
 
 export type SceneSpeechBoundary = Pick<PacingBoundaryDecision,
   "outgoingSceneId" | "incomingSceneId" | "outgoingSegmentId" | "incomingSegmentId" |
@@ -12,11 +13,6 @@ export type MatchSceneSpeechBoundariesResult =
   | { readonly status: "blocked"; readonly issues: readonly ProductionTimelineIssue[] };
 
 type Unit = { segmentId: string; section: string; phraseId: string; wordId?: string; start: number; end: number; offset: number; from: number; to: number; complete: boolean };
-/** Conservative lexical equality: NFKC, lowercase, whitespace and punctuation only.
- * Apostrophes inside words are retained (curly apostrophes become ASCII).
- * No fuzzy matching, number expansion, abbreviation expansion or dropped words.
- */
-const tokens = (text: string) => text.normalize("NFKC").toLowerCase().replaceAll("’", "'").match(/[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu) ?? [];
 const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((word, i) => word === b[i]);
 /** Approved punctuation is authoritative after exact lexical matching. A
  * sentence endpoint needs terminal punctuation followed by space/end, so a
@@ -49,6 +45,9 @@ export function matchSceneSpeechBoundaries(inputs: ProductionTimelineCurrentInpu
   if (!first || new Set(scenes.map(s => s.sceneId)).size !== scenes.length || new Set(scenes.map(s => s.order)).size !== scenes.length) return fail("Unique ordered scenes are required.");
   if (scenes.some(s => !Number.isFinite(s.endSeconds - s.startSeconds) || s.endSeconds <= s.startSeconds || !tokens(s.narration).length)) return fail("Each scene needs narration and a positive editorial weight.");
   const completions = thoughtEnds(inputs.editorial.scriptSections.map(s => s.text).join(" "));
+  const ends: number[] = [];
+  let count = 0;
+  for (const scene of scenes) { count += tokens(scene.narration).length; ends.push(count); }
   const units: Unit[] = [];
   const stream: string[] = [];
   let offset = 0;
@@ -63,39 +62,53 @@ export function matchSceneSpeechBoundaries(inputs: ProductionTimelineCurrentInpu
       || !Number.isFinite(segment.durationSeconds) || segment.durationSeconds <= 0
       || Math.abs(timing[0].durationSeconds - segment.durationSeconds) > 1e-7) return fail("Missing, conflicting or stale source alignment.", first, segment);
     const segmentTokens: string[] = [];
+    const segmentUnits: Unit[] = [];
+    const measuredTexts: string[] = [];
     const ids = new Set<string>();
     let previous = 0;
+    // Word endpoints are measured independently of phrase containers. Track
+    // speech order across the whole segment, including mixed phrase-only joins.
+    let wordEnd = 0;
     for (const phrase of timing[0].phrases) {
       if (phrase.provenance === "estimated" || !phrase.phraseId || ids.has(`p:${phrase.phraseId}`) || !Number.isFinite(phrase.startSeconds) || !Number.isFinite(phrase.endSeconds)
         || phrase.startSeconds < previous - 1e-7 || phrase.endSeconds <= phrase.startSeconds || phrase.endSeconds > segment.durationSeconds + 1e-7) return fail("Overlapping or invalid phrase timing.", first, segment);
       ids.add(`p:${phrase.phraseId}`);
       const aligned = phrase.words?.length ? phrase.words : [phrase];
       if (phrase.words?.length && !same(tokens(phrase.text), tokens(phrase.words.map(w => w.text).join(" ")))) return fail("Phrase/word text conflicts.", first, segment);
-      let wordEnd = phrase.startSeconds;
       for (const unit of aligned) {
         const wordId = "wordId" in unit ? unit.wordId : undefined;
         if (wordId !== undefined && (!wordId || ids.has(`w:${wordId}`))) return fail("Duplicate word identity.", first, segment);
         if (wordId !== undefined) ids.add(`w:${wordId}`);
         const lexical = tokens(unit.text);
         if (unit.provenance === "estimated" || !lexical.length || !Number.isFinite(unit.startSeconds) || !Number.isFinite(unit.endSeconds)
-          || unit.startSeconds < wordEnd - 1e-7 || unit.endSeconds <= unit.startSeconds || unit.endSeconds > phrase.endSeconds + 1e-7) return fail("Ambiguous or missing word timing.", first, segment);
-        const from = stream.length;
-        stream.push(...lexical); segmentTokens.push(...lexical);
-        units.push({ segmentId: segment.segmentId, section: segment.scriptSectionId, phraseId: phrase.phraseId, wordId,
-          start: unit.startSeconds, end: unit.endSeconds, offset, from, to: stream.length,
-          complete: completions.has(stream.length) });
+          || unit.startSeconds < 0 || unit.startSeconds < wordEnd - 1e-7 || unit.endSeconds <= unit.startSeconds || unit.endSeconds > segment.durationSeconds + 1e-7) return fail("Ambiguous or missing word timing.", first, segment);
+        const from = segmentTokens.length;
+        segmentTokens.push(...lexical);
+        measuredTexts.push(unit.text);
+        segmentUnits.push({ segmentId: segment.segmentId, section: segment.scriptSectionId, phraseId: phrase.phraseId, wordId,
+          start: unit.startSeconds, end: unit.endSeconds, offset, from, to: segmentTokens.length, complete: false });
         wordEnd = unit.endSeconds;
       }
       previous = phrase.endSeconds;
     }
-    if (!same(segmentTokens, tokens(segment.text))) return fail("Alignment does not cover approved narration exactly.", first, segment);
+    const approvedOffset = stream.length;
+    const correspondence = matchPacingLexicalUnits({ approvedText: segment.text, measuredTexts,
+      protectedEdges: new Set([...completions, ...ends].map(edge => edge - approvedOffset)) });
+    if (correspondence.status === "blocked") {
+      const at = correspondence.approvedIndex;
+      const unit = segmentUnits[correspondence.observedUnit];
+      const scene = scenes[ends.findIndex(end => end > approvedOffset + at)] ?? first;
+      return fail(`Alignment text differs: approved "${tokens(segment.text).slice(at, at + 4).join(" ")}", observed "${measuredTexts.slice(correspondence.observedUnit, correspondence.observedUnit + 4).join(" ")}" at ${unit?.wordId ?? unit?.phraseId ?? "end of alignment"} (${unit?.start ?? segment.durationSeconds}s). Review the measured word before correcting source alignment.`, scene, segment);
+    }
+    for (const [i, mapped] of correspondence.units.entries()) {
+      units.push({ ...segmentUnits[i], from: approvedOffset + mapped.from, to: approvedOffset + mapped.to,
+        complete: mapped.endsGroup && completions.has(approvedOffset + mapped.to) });
+    }
+    stream.push(...tokens(segment.text));
     offset += segment.durationSeconds;
   }
   if (!same(stream, tokens(inputs.editorial.scriptSections.map(s => s.text).join(" ")))
     || !same(stream, tokens(scenes.map(s => s.narration).join(" ")))) return fail("Scene, script and alignment lexical coverage disagree.");
-  const ends: number[] = [];
-  let count = 0;
-  for (const scene of scenes) { count += tokens(scene.narration).length; ends.push(count); }
   // Validate original semantic assignment before considering displacement.
   for (const [i, scene] of scenes.entries()) {
     if (units.some(u => u.to > (ends[i - 1] ?? 0) && u.from < ends[i] && !scene.scriptSectionIds.includes(u.section as typeof scene.scriptSectionIds[number]))) return fail("Scene narration conflicts with section linkage.", scene);

@@ -1,0 +1,288 @@
+{
+  "sourceHashes": {
+    "artifacts/narration/speech-timing.json": "sha256:b1583faeeb69441a743e18519e126acaf34949578081ae73901d8be420701901",
+    "artifacts/narration/active.json": "sha256:0af309c3132e511314e2dc2818c9fa25878efec742b1a8fbbc3251376c2532fe",
+    "artifacts/research-script-storyboard/active.json": "sha256:96af51cbf13080dbae345a701a7479899be21893af7cc757b95ad6405d5b55ca",
+    "artifacts/narration/audio/script-competing-interpretations.wav": "sha256:eadabd83ce214eabe741587c1d510de2207b38b983a1c0634eb4b70bb6d5b059"
+  },
+  "method": "Diagnostic sequence comparison, autojunk disabled; not a production matcher.",
+  "segments": [
+    {
+      "segmentId": "script-hook",
+      "approvedTokenCount": 63,
+      "alignedTokenCount": 63,
+      "differences": []
+    },
+    {
+      "segmentId": "script-context",
+      "approvedTokenCount": 258,
+      "alignedTokenCount": 258,
+      "differences": []
+    },
+    {
+      "segmentId": "script-timeline",
+      "approvedTokenCount": 207,
+      "alignedTokenCount": 200,
+      "differences": [
+        {
+          "kind": "replace",
+          "approvedTokens": [
+            "nineteenth"
+          ],
+          "alignedTokens": [
+            "19th"
+          ],
+          "approvedTokenRange": [
+            12,
+            13
+          ],
+          "alignedTokenRange": [
+            12,
+            13
+          ],
+          "approvedContext": "a century in the early nineteenth century thomas young used interference",
+          "alignedContext": "a century in the early 19th century thomas young used interference",
+          "sceneIds": [
+            "scene-6"
+          ],
+          "sourceStartSeconds": 3.56,
+          "sourceEndSeconds": 4.68,
+          "wordIds": [
+            "word-script-timeline-2-4"
+          ],
+          "phraseIds": [
+            "phrase-script-timeline-2"
+          ],
+          "minimumWordConfidence": 0.954892098903656
+        },
+        {
+          "kind": "replace",
+          "approvedTokens": [
+            "nineteen",
+            "oh",
+            "five"
+          ],
+          "alignedTokens": [
+            "1905"
+          ],
+          "approvedTokenRange": [
+            26,
+            29
+          ],
+          "alignedTokenRange": [
+            26,
+            27
+          ],
+          "approvedContext": "wave behavior of light in nineteen oh five einstein explained the photoelectric effect",
+          "alignedContext": "wave behavior of light in 1905 einstein explained the photo electric",
+          "sceneIds": [
+            "scene-6"
+          ],
+          "sourceStartSeconds": 9.08,
+          "sourceEndSeconds": 9.74,
+          "wordIds": [
+            "word-script-timeline-5-2"
+          ],
+          "phraseIds": [
+            "phrase-script-timeline-5"
+          ],
+          "minimumWordConfidence": 0.993341863155365
+        },
+        {
+          "kind": "replace",
+          "approvedTokens": [
+            "photoelectric"
+          ],
+          "alignedTokens": [
+            "photo",
+            "electric"
+          ],
+          "approvedTokenRange": [
+            32,
+            33
+          ],
+          "alignedTokenRange": [
+            30,
+            32
+          ],
+          "approvedContext": "oh five einstein explained the photoelectric effect using discrete light quanta",
+          "alignedContext": "in 1905 einstein explained the photo electric effect using discrete light quanta",
+          "sceneIds": [
+            "scene-6"
+          ],
+          "sourceStartSeconds": 11.66,
+          "sourceEndSeconds": 12.14,
+          "wordIds": [
+            "word-script-timeline-5-6",
+            "word-script-timeline-5-7"
+          ],
+          "phraseIds": [
+            "phrase-script-timeline-5"
+          ],
+          "minimumWordConfidence": 0.6439102590084076
+        },
+        {
+          "kind": "replace",
+          "approvedTokens": [
+            "nineteen",
+            "twenty",
+            "seven"
+          ],
+          "alignedTokens": [
+            "1927"
+          ],
+          "approvedTokenRange": [
+            45,
+            48
+          ],
+          "alignedTokenRange": [
+            44,
+            45
+          ],
+          "approvedContext": "photons electron diffraction experiments in nineteen twenty seven showed wave behavior in matter",
+          "alignedContext": "photons electron diffraction experiments in 1927 showed wave behavior in matter",
+          "sceneIds": [
+            "scene-6"
+          ],
+          "sourceStartSeconds": 18.44,
+          "sourceEndSeconds": 19.22,
+          "wordIds": [
+            "word-script-timeline-7-5"
+          ],
+          "phraseIds": [
+            "phrase-script-timeline-7"
+          ],
+          "minimumWordConfidence": 0.9937899708747864
+        },
+        {
+          "kind": "replace",
+          "approvedTokens": [
+            "nineteen",
+            "twenty",
+            "seven"
+          ],
+          "alignedTokens": [
+            "1927"
+          ],
+          "approvedTokenRange": [
+            73,
+            76
+          ],
+          "alignedTokenRange": [
+            70,
+            71
+          ],
+          "approvedContext": "particles could supply alone in nineteen twenty seven einstein and niels bohr also",
+          "alignedContext": "particles could supply alone in 1927 einstein and niels bohr also",
+          "sceneIds": [
+            "scene-7"
+          ],
+          "sourceStartSeconds": 29.78,
+          "sourceEndSeconds": 30.66,
+          "wordIds": [
+            "word-script-timeline-12-2"
+          ],
+          "phraseIds": [
+            "phrase-script-timeline-12"
+          ],
+          "minimumWordConfidence": 0.9893583059310913
+        },
+        {
+          "kind": "replace",
+          "approvedTokens": [
+            "twenty",
+            "twenty",
+            "five"
+          ],
+          "alignedTokens": [
+            "2025"
+          ],
+          "approvedTokenRange": [
+            147,
+            150
+          ],
+          "alignedTokenRange": [
+            142,
+            143
+          ],
+          "approvedContext": "institute of technology in july twenty twenty five approached that question with light",
+          "alignedContext": "institute of technology in july 2025 approached that question with light",
+          "sceneIds": [
+            "scene-8"
+          ],
+          "sourceStartSeconds": 58.76,
+          "sourceEndSeconds": 59.56,
+          "wordIds": [
+            "word-script-timeline-26-3"
+          ],
+          "phraseIds": [
+            "phrase-script-timeline-26"
+          ],
+          "minimumWordConfidence": 0.9228176474571228
+        }
+      ]
+    },
+    {
+      "segmentId": "script-why-it-matters",
+      "approvedTokenCount": 197,
+      "alignedTokenCount": 197,
+      "differences": []
+    },
+    {
+      "segmentId": "script-competing-interpretations",
+      "approvedTokenCount": 139,
+      "alignedTokenCount": 139,
+      "differences": [
+        {
+          "kind": "replace",
+          "approvedTokens": [
+            "what"
+          ],
+          "alignedTokens": [
+            "with"
+          ],
+          "approvedTokenRange": [
+            121,
+            122
+          ],
+          "alignedTokenRange": [
+            121,
+            122
+          ],
+          "approvedContext": "by degrees these distinctions separate what the experiment actually measures from",
+          "alignedContext": "by degrees these distinctions separate with the experiment actually measures from",
+          "sceneIds": [
+            "scene-13"
+          ],
+          "sourceStartSeconds": 47.3,
+          "sourceEndSeconds": 47.6,
+          "wordIds": [
+            "word-script-competing-interpretations-19-4"
+          ],
+          "phraseIds": [
+            "phrase-script-competing-interpretations-19"
+          ],
+          "minimumWordConfidence": 0.643080472946167
+        }
+      ]
+    },
+    {
+      "segmentId": "script-grounded-conclusion",
+      "approvedTokenCount": 126,
+      "alignedTokenCount": 126,
+      "differences": []
+    }
+  ],
+  "reviewExcerpt": {
+    "path": "what-with-context.wav",
+    "segmentId": "script-competing-interpretations",
+    "sourceStartSeconds": 43,
+    "sourceEndSeconds": 54,
+    "ambiguousWordClipStartSeconds": 4.3,
+    "ambiguousWordClipEndSeconds": 4.6,
+    "hash": "sha256:38c8a0d47fd21eceae7c70ed3e8f159de108ef2ce9f63685a96ca9a7457be5b2",
+    "nativePcmPreserved": true,
+    "listeningVerdict": "Not assessed; transcription discrepancy is not proof of spoken content."
+  },
+  "readSourcesUnchanged": true
+}

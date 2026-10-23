@@ -27,6 +27,22 @@ The system SHALL derive spoken spans from measured narration audio and SHALL rep
 - **WHEN** missing or conflicting alignment, silence evidence or scene narration prevents an unambiguous ordered complete-thought boundary
 - **THEN** generation returns scene- and section-specific recovery without publishing a successor or silently inserting silence inside speech
 
+#### Scenario: Measured words extend outside a phrase container
+- **WHEN** current alignment contains lexically matching, ordered, non-overlapping, media-bounded words extending outside otherwise valid ordered phrase containers
+- **THEN** semantic matching uses the measured word endpoints without shifting source timing, and acoustic boundary verification still requires a quiet gap
+
+#### Scenario: Alignment uses equivalent numbers or reviewed compound spelling
+- **WHEN** approved narration and measured alignment differ only by a unique supported digit/English-number representation or explicitly reviewed compound spelling
+- **THEN** matching preserves original measured word IDs and endpoints through a complete monotonic correspondence without crossing approved scene/sentence boundaries or inventing word timings
+
+#### Scenario: Alignment contains a genuine lexical substitution
+- **WHEN** approved narration and measured alignment contain a non-equivalent word, missing word or different numeric value
+- **THEN** pacing blocks with affected scene/section, observed and approved text, and measured identity/time instead of silently correcting source narration or applying an overall text-similarity threshold
+
+#### Scenario: Word order conflicts across phrase containers
+- **WHEN** measured words overlap across phrases, have negative timestamps or exceed the source media duration
+- **THEN** generation rejects unsafe timing even if the phrase containers are otherwise valid
+
 
 ### Requirement: Timeline freshness follows every bound input
 The system SHALL mark the active production timeline stale when any bound script, storyboard, narration audio, speech timing, or caption artifact changes, or its effective pacing policy or algorithm version differs from the current production configuration.

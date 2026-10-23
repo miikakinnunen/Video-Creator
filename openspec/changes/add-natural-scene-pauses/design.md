@@ -30,6 +30,26 @@ Plan all boundaries together with strict order, nonempty narration coverage and 
 
 Alternative: nearest sentence to every independent proportional timestamp. Rejected because two scenes can choose the same sentence or the visual can stop matching its narration.
 
+Alignment matching accepts bounded digit/English-number equivalence and explicit
+reviewed compound spellings through an approved-token-to-measured-unit
+correspondence, while script/storyboard agreement remains strict. Preserve all
+original endpoints/IDs; an equivalent span cannot cross an approved scene or
+sentence boundary or split a measured unit. Genuine substitutions still block
+with observed/approved words, affected scene/section and measured identity/time.
+The complete grammar, limits and ownership are in
+[the approved lexical contract](lexical-matching-proposal.md). No general
+similarity threshold, invented word timing or automatic source correction.
+
+Word timestamps and phrase-container timestamps are independent measurements.
+When measured words are available, use their endpoints for semantic boundaries
+and validate their nonnegative, positive-duration, media-bounded order across the
+entire segment, including phrase joins. Do not require words to fit within their
+phrase container. Retain phrase validity/order, lexical coverage and provenance
+checks; phrase-only timing still supplies endpoints when words are absent.
+Do not shift, clamp or rewrite source timestamps. The acoustic planner must still
+verify the full candidate gap against PCM. This clarification was approved during
+task 6.1 after fresh alignment reproduced 0.06s/0.14s container drift.
+
 ### 3. Measure a usable silent interval, then top it up
 
 Alignment proposes where a sentence ends; it is not proof of acoustic silence. For each candidate, inspect bounded PCM audio around the aligned boundary using a documented deterministic quiet threshold and minimum quiet run, protecting neighboring word ranges. Persist detector parameters and the selected sample indices. If alignment and quiet evidence conflict, block with an actionable pacing issue rather than cut a phoneme. Do not trim or compress existing source audio or background noise. Added samples are exact zero PCM in the source channel/sample-rate format.

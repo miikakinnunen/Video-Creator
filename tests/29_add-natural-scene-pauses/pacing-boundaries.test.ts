@@ -22,6 +22,22 @@ function blocked(inputs: ProductionTimelineCurrentInputs) {
 }
 
 describe("approved narration to complete-thought boundaries", () => {
+  it.each([0.06, 0.14])("uses measured words despite %ss of phrase-container drift", drift => {
+    const input = structuredClone(fixture());
+    const phrases = input.speechTiming.segments[0].phrases! as any;
+    phrases[0].startSeconds += drift;
+    phrases[0].endSeconds -= drift;
+    phrases[1].startSeconds += drift;
+    expect(matched(input).boundaries[0]).toMatchObject({ sourceSpeechEndSeconds: 2, sourceNextSpeechSeconds: 2.62 });
+  });
+  it.each(["cross-phrase-overlap", "negative", "outside-media"])("still rejects %s word timing independently of phrase containers", kind => {
+    const input = structuredClone(fixture());
+    const phrases = input.speechTiming.segments[0].phrases! as any;
+    if (kind === "cross-phrase-overlap") phrases[1].words[0].startSeconds = 1.99;
+    if (kind === "negative") phrases[0].words[0].startSeconds = -0.01;
+    if (kind === "outside-media") phrases[1].words.at(-1).endSeconds += 0.01;
+    blocked(input);
+  });
   it("keeps scene 3 → 4 after the entire sentence even when the weight cuts inside fringes", () => {
     expect(matched().boundaries).toEqual([expect.objectContaining({ outgoingSceneId: "scene-3", incomingSceneId: "scene-4", outgoingSegmentId: "script-context", incomingSegmentId: "script-context", outgoingPhraseId: "phrase-1", outgoingWordId: "word-1-7", incomingWordId: "word-2-1", sourceSpeechEndSeconds: 2, sourceNextSpeechSeconds: 2.62 })]);
   });
