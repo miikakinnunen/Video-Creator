@@ -34,7 +34,7 @@ Alignment matching accepts bounded digit/English-number equivalence and explicit
 reviewed compound spellings through an approved-token-to-measured-unit
 correspondence, while script/storyboard agreement remains strict. Preserve all
 original endpoints/IDs; an equivalent span cannot cross an approved scene or
-sentence boundary or split a measured unit. Genuine substitutions still block
+sentence boundary or split a measured unit. Substitutions outside the approved bounded reconciliation contract still block
 with observed/approved words, affected scene/section and measured identity/time.
 The complete grammar, limits and ownership are in
 [the approved lexical contract](lexical-matching-proposal.md). No general
@@ -108,3 +108,12 @@ Existing source WAVs, alignment, source captions, legacy timeline/package histor
 ## Open Questions
 
 No product decision blocks implementation: 1.0-second target, 0.4-second incoming visual lead-in and global configuration are agreed. Detector thresholds and conservative transcription matching require implementation evidence; they cannot weaken sentence safety, unchanged source speech, or total-silence semantics. Listening acceptance uses a disposable copy and compares 0.9, 1.0 and 1.2 seconds, retaining 1.0 as default unless the user requests a different value.
+
+### 7. Approved script-word reconciliation
+
+The [approved reconciliation contract](script-word-reconciliation-proposal.md)
+owns the narrow isolated one-to-one substitution rule, immutable raw timing,
+validated versioned correction envelope, shared effective caption/pacing view,
+explicit provider-free cached refresh and warning/freshness/history obligations.
+It supersedes Decision 2 and the lexical proposal only within that family.
+No numeric expansion, invented timing or audio repair is implied.

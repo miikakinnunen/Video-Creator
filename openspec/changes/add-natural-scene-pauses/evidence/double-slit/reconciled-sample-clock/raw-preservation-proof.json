@@ -1,0 +1,52 @@
+{
+  "rawSegmentsIdentical": true,
+  "segments": [
+    {
+      "segmentId": "script-hook",
+      "sourceAudioArtifactRef": "artifacts/narration/audio/script-hook.wav",
+      "inputAudioHash": "sha256:3c45e92b0a3a542cf7256c76b6578e8cbd695301f7ffa5ab3b7349dc218cf179"
+    },
+    {
+      "segmentId": "script-context",
+      "sourceAudioArtifactRef": "artifacts/narration/audio/script-context.wav",
+      "inputAudioHash": "sha256:1747f8fcb781836eeeb58db68dc09814d60b9ada17aae5dcc4bc4b797fdadea2"
+    },
+    {
+      "segmentId": "script-timeline",
+      "sourceAudioArtifactRef": "artifacts/narration/audio/script-timeline.wav",
+      "inputAudioHash": "sha256:a8dd93497a78b756f5935ef109a3012549e3ea8cdc74f46d8058efd4d94e2b09"
+    },
+    {
+      "segmentId": "script-why-it-matters",
+      "sourceAudioArtifactRef": "artifacts/narration/audio/script-why-it-matters.wav",
+      "inputAudioHash": "sha256:38d2b7166d579ffadbf82046bddb409a39d6f113363d4ee36f3bd9863bb6f0d7"
+    },
+    {
+      "segmentId": "script-competing-interpretations",
+      "sourceAudioArtifactRef": "artifacts/narration/audio/script-competing-interpretations.wav",
+      "inputAudioHash": "sha256:eadabd83ce214eabe741587c1d510de2207b38b983a1c0634eb4b70bb6d5b059"
+    },
+    {
+      "segmentId": "script-grounded-conclusion",
+      "sourceAudioArtifactRef": "artifacts/narration/audio/script-grounded-conclusion.wav",
+      "inputAudioHash": "sha256:0a0ae299dcfe94a3d8e311c2f5661b35cc13d8edc17be6a775c41d9fc2f03d14"
+    }
+  ],
+  "corrections": [
+    {
+      "approvedText": "what",
+      "contextWordIds": [
+        "word-script-competing-interpretations-19-2",
+        "word-script-competing-interpretations-19-3",
+        "word-script-competing-interpretations-19-5",
+        "word-script-competing-interpretations-19-6"
+      ],
+      "endSeconds": 47.6,
+      "observedText": "with",
+      "phraseId": "phrase-script-competing-interpretations-19",
+      "segmentId": "script-competing-interpretations",
+      "startSeconds": 47.3,
+      "wordId": "word-script-competing-interpretations-19-4"
+    }
+  ]
+}

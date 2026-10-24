@@ -315,6 +315,7 @@ export function formatPacedCaptions({
     status: "formatted",
     plan: { ...plan, captionMappings: mappings },
     cues,
-    exports,
+    exports: inputs.speechTiming.reconciliation ? { ...exports,
+      richJson: `${JSON.stringify({ ...JSON.parse(exports.richJson), reconciliation: inputs.speechTiming.reconciliation }, null, 2)}\n` } : exports,
   };
 }

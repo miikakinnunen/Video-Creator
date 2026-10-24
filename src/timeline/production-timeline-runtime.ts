@@ -13,7 +13,7 @@ import {
 } from "./scene-pacing-policy.js";
 import type { ProductionTimelineService } from "./production-timeline-service.js";
 import type { ScenePacingPolicy } from "./scene-pacing-policy.js";
-import type { PacingMediaAdapterOptions } from "./pacing-media-adapter.js";
+import { createPacingMediaAdapter, type PacingMediaAdapterOptions } from "./pacing-media-adapter.js";
 /** Shared production timeline construction, usable without narration generators or a server. */
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -272,13 +272,21 @@ export function createProductionTimelineRuntimeInputReader(
               "pacing-media-invalid",
               "Original source WAV is missing, unreadable or outside the project. Restore verified source media, then regenerate the timeline.",
             );
+          let durationSeconds = segment.media.durationSeconds;
+          const rate = segment.media.sampleRate;
+          if (Math.abs(Math.round(durationSeconds * rate) / rate - durationSeconds) > 1e-7) {
+            const exact = await createPacingMediaAdapter({ projectPath }).inspectSource({ segmentId: segment.segmentId, audioArtifactRef: segment.media.artifactRef,
+              inputAudioHash: hashBuffer(audioBytes), sampleRate: rate, channels: segment.media.channels, durationSeconds });
+            if (exact.status === "blocked") return exact;
+            durationSeconds = exact.durationSeconds;
+          }
           segments.push({
             segmentId: segment.segmentId,
             scriptSectionId: segment.sourceKind as ScriptSectionKind,
             text: segment.text,
             audioArtifactRef: segment.media.artifactRef,
             inputAudioHash: hashBuffer(audioBytes),
-            durationSeconds: segment.media.durationSeconds,
+            durationSeconds,
             sampleRate: segment.media.sampleRate,
             channels: segment.media.channels,
           });
@@ -327,6 +335,9 @@ export function createProductionTimelineRuntimeInputReader(
                   },
                 ],
           };
+        const projectPath = await locateProject(input.projectId);
+        const rawState = projectPath ? await readJsonOptional(join(projectPath, narrationActivePath)) : undefined;
+        const state = validateNarrationState(rawState);
         return {
           status: "current" as const,
           value: {
@@ -337,9 +348,10 @@ export function createProductionTimelineRuntimeInputReader(
               version: 1,
               hash: hashSpeechTiming(readiness.timing),
             },
-            segments: readiness.timing.segments.map((segment) => ({
+            ...(readiness.timing.reconciliation ? { reconciliation: readiness.timing.reconciliation } : {}),
+            segments: (readiness.effectiveSegments ?? readiness.timing.segments).map((segment) => ({
               segmentId: segment.segmentId,
-              durationSeconds: segment.durationSeconds,
+              durationSeconds: sampleClockDuration(segment.durationSeconds, state.valid ? state.state.segments.find(s => s.segmentId === segment.segmentId)?.media : undefined),
               inputAudioHash: segment.inputAudioHash,
               phrases: segment.phrases,
             })),
@@ -370,6 +382,10 @@ export function createProductionTimelineRuntimeInputReader(
             "Current formatted caption exports are required.",
           );
         }
+        const timing = await productionTiming.readiness(input).catch(() => undefined);
+        if (timing?.status === "ready" && timing.timing.reconciliation !== undefined
+          && hashSpeechTiming({ ...timing.timing, reconciliation: (rich as unknown as { reconciliation?: import("../narration/index.js").SpeechTimingReconciliation }).reconciliation }) !== hashSpeechTiming(timing.timing))
+          return timelineBlocked("stale-caption-cues", "Source captions do not bind current script-word reconciliation. Refresh source captions with alignmentMode reuse-current, export subtitles, then regenerate the paced timeline.");
         let sourceExportHash: string | undefined;
         if (dependencies.pacingPolicy !== undefined) {
           try {
@@ -475,4 +491,10 @@ async function readJsonOptional(path: string): Promise<unknown> {
   } catch {
     return undefined;
   }
+}
+
+function sampleClockDuration(duration: number, media: import("../narration/index.js").NarrationSegmentState["media"]): number {
+  if (media?.kind !== "verified-audio") return duration;
+  const exact = Math.round(duration * media.sampleRate) / media.sampleRate;
+  return Math.abs(exact - duration) <= 0.0000005 + 1e-12 ? exact : duration;
 }

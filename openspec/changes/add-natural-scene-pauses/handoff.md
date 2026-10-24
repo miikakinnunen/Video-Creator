@@ -1,80 +1,217 @@
 <!-- MID-PHASE-HANDOFF:3 -->
-# Phase 3 Mid-Phase Handoff — INCOMPLETE
-> User-requested issue handoff during task 6.1. Section 5 is complete;
-> Section 6 has started and remains incomplete. This is not phase completion.
+# Phase 3 handoff — wording mismatch COMPLETE; acoustic acceptance INCOMPLETE
 
-**Change/schema/branch:** `add-natural-scene-pauses` / `spec-driven` / `add-natural-scene-pauses`.
-**Trigger/user choice:** On 2026-10-24 user chose a fresh-session handoff rather than finishing 6.1: “Ok, then do the handoff notes”. Stop after writing notes; do not start reconciliation now.
-**Boundary assessment:** Long implementation/investigation plus upcoming reconciliation seam and real previews favor a fresh session; user reported session-budget pressure. Exact proof/contracts and proposed next direction are recoverable. [Detailed assessment](evidence/phase-3.md#section-6-user-selected-mid-phase-handoff).
-**Progress:** 16/19 overall · Phase 3: 3/6 · Phases 1–2 complete.
-**Completed section:** 5 — Frozen package authoring and execution.
-**Current section:** 6 — Practical acceptance, documentation and closure (started, not complete).
-**Last completed task:** 5.3 — Real rendered same-WAV/cross-section fixture proof.
-**Next task:** Continue 6.1. First formalize the narrow script-word reconciliation contract described below, then public RED/implementation/verification, then reported-project 0.9/1.0/1.2 previews including scene 3 → 4. Do not mark 6.1 done from unit/full-suite passes alone.
-**Pending later tasks:** 6.2 documentation; 6.3 full checks, public/dependency/configuration audits and actual integration closure.
+**Change/schema/branch:** `add-natural-scene-pauses` / `spec-driven` /
+`add-natural-scene-pauses-2` (explicitly chosen by the user).
+**Progress:** 16/19 overall; Phase 3 3/6. Section 5 is complete. Section 6 is
+incomplete; tasks 6.1–6.3 remain pending. This is an issue pause within 6.1,
+not phase completion or a new section-continuation decision.
+**User request:** update the handoff so a fresh session treats the previous
+what/with mismatch issues as done and starts from the separate acoustic blocker.
+**Next task:** read the completed-issue checklist below, then develop/review the
+acoustic-refinement amendment to this existing change's design/specs/tasks before
+implementation. [Detailed next-session approach](acoustic-boundary-refinement-proposal.md#fresh-session-work-plan).
+After that correction, finish 6.1's actual 0.9/1.0/1.2 preview acceptance. Do not
+reimplement the completed wording fix or repeat identical TTS/alignment retries.
+**Build check:** `npm run build` — unchanged approved command; passed after the serial regression. Strict OpenSpec validation and diff check also passed.
 **Test directory:** `tests/29_add-natural-scene-pauses/`.
-**Build check:** `npm run build` — unchanged approved command; passed after final compatibility correction, with no application-code change since. [Exact proof](evidence/phase-3.md#task-6-1-approved-lexical-compatibility-correction).
+**Scope/approval:** Phase 3 Sections 5–6 and prior interfaces remain approved.
+User approved [script-word reconciliation](script-word-reconciliation-proposal.md)
+with “it does” on 2026-10-24. That contract is now implemented. Acoustic boundary
+refinement is a new, unapproved material timing/phoneme/caption decision. No batch.
 
-**Scope/approval:** Existing Phase 3 Sections 5–6 and interfaces approved (“it does”); [approval](evidence/phase-3.md#approved-phase-3-interfaces). User subsequently authorized general compatibility work (“continue as you see fit”). Reuse unchanged approval on verified resume; no bounded batch approved. Proposed script-word reconciliation is not implemented and has not yet had its concrete persisted/interface contract checkpoint. Follow that checkpoint only for the new material seam; do not re-ask settled pause defaults or phase scope.
+## Completed issues — DONE, do not reopen without new evidence
 
-**What works now:** Automatic complete-thought/PCM-verified scene pauses, canonical source/production mapping, independent visual lead-in, paced chunks/captions, default route/command/UI, authoring/import/approval/frozen execution are implemented. Section 5 real speech fixture render proves silence, visual frames, native samples and captions. It used Path of Exile excerpts, not the reported double-slit inputs. Do not claim universal input acceptance or a completed whole-change gate.
+These are completed corrective issues within task 6.1. The overall task remains
+unchecked because its real-project pacing/previews are still blocked separately.
 
-**Current blocker and proposed next step:**
-- Original project: `/mnt/e/Video_Projects/double-slit-experiment-explained`, project ID `de7d6bdf-8c7a-49e6-b3a2-3036c797f79e`. Use disposable copies only. All 663 original files were proven unchanged and owned temporary roots cleaned.
-- Current default production generation passes all six numeric/compound discrepancies and blocks at scene-13 / `script-competing-interpretations`: script “what”, raw transcription and JSON/SRT/VTT “with”, word `word-script-competing-interpretations-19-4`, 47.30–47.60s.
-- Both fresh alignment and default source-segment regeneration reproduced the mismatch; regenerated WAV is byte-identical. Repeating those operations is not an established repair. User tentatively heard “with”; do not present this as conclusive audio diagnosis.
-- Preferred next design: approved script supplies intended caption words, alignment supplies timestamps. Correct a uniquely context-matched one-word substitution using its existing measured timestamp; preserve immutable raw recognition and correction provenance. Captions and pacing consume one reconciled view. Keep missing/extra/ambiguous words blocked. Do not hard-code what/with, invent timing, silently alter audio, or merely change SRT/relax the pacing checker.
-- **Not implemented:** reconciliation module/schema, raw-versus-reconciled storage/identity/freshness, consistent caption/pacing consumption. Current design/spec/lexical contract still blocks genuine substitutions. Update those artifacts and settle the new boundary before behavior edits. [Complete proposed direction and proof plan](evidence/phase-3.md#script-word-reconciliation-direction--proposed-not-implemented).
-- This is a focused pipeline correction, not an architecture rewrite. Correcting caption words does not prove spoken audio matches the script. After correction, other real-project PCM/caption issues may still emerge; preserve checks rather than assume acceptance.
+- [x] **Approved “what” versus recognized “with”: FIXED AND VERIFIED.** The
+  bounded general reconciliation uses intended caption “what” at the original
+  47.30–47.60s measurement for `word-script-competing-interpretations-19-4`.
+  Raw recognition remains “with”; correction provenance and the listening-review
+  warning explain the distinction. No word-specific exception or audio rewrite.
+- [x] **Source captions and pacing agree: COMPLETE.** Both consume the same
+  validated effective words; source and mapped rich JSON preserve provenance.
+  Actual disposable double-slit source-caption refresh and export succeeded;
+  all 14 semantic scene boundaries then matched. The pipeline passed the former
+  lexical blocker and now stops later at acoustic verification.
+- [x] **Cached refresh without TTS/alignment: COMPLETE.** Explicit
+  `alignmentMode: "reuse-current"` works through the production service/typed
+  command; tests and the real-project recipe prohibit model invocation.
+- [x] **Raw recognition/audio preservation and regression safety: VERIFIED.**
+  Six complete raw timing segments remain identical, original WAV hashes match,
+  reload warnings and unsafe/ambiguous rejection cases pass. All 663 original
+  external project files remain unchanged. [Preservation proof](evidence/double-slit/reconciled-sample-clock/raw-preservation-proof.json).
+- [x] **Other prior handoff compatibility issues: RESOLVED.** Bounded numeric/
+  reviewed compound equivalence, word-versus-phrase container handling, six-
+  decimal FFprobe duration versus exact native frames, emoji-only timed units,
+  existing caption-failure recovery and missing-source stage recovery are
+  implemented and covered by the passing regression suite.
 
-**Focused verification — rerun on resume:**
-- `npm test -- tests/29_add-natural-scene-pauses/pacing-lexical-equivalence.test.ts tests/29_add-natural-scene-pauses/pacing-boundaries.test.ts tests/29_add-natural-scene-pauses/pacing-silence.test.ts tests/29_add-natural-scene-pauses/pacing-plan.test.ts tests/29_add-natural-scene-pauses/pacing-captions.test.ts tests/29_add-natural-scene-pauses/pacing-service-runtime.test.ts --maxWorkers=1` outside sandbox → six files / 107 tests passed, no skips, 9.05s. [Current proof](evidence/phase-3.md#current-focused-handoff-verification).
-- `openspec validate add-natural-scene-pauses --strict` and `git diff --check` — artifact checks, not a final integration gate.
-- Actual runtime/producer/model/render smokes require outside-sandbox execution in this environment; prefer `/tmp`, clean owned workspaces, never overlap heavy smokes with suites, never silently raise timeouts. Prior unchanged-limit timeout recoveries and AAC codec findings remain documented.
+[Implementation/scenario evidence](evidence/phase-3.md#task-6-1-script-word-reconciliation-implementation).
+[Full regression and build proof](evidence/phase-3.md#current-reconciliation-regression-verification).
+[Actual double-slit operation report](evidence/double-slit/reconciled-sample-clock/acceptance-report.json).
+These completed findings resolve the prior handoff's proposed reconciliation
+work. They do not establish that spoken audio says “what”, or that acoustic
+pause placement and the requested previews have passed.
 
-**Implemented corrections during partial 6.1:**
-- Word timestamps are validated against media and segment-wide order, independently of phrase containers. Genuine negative/overlap/out-of-media errors still block. [Public RED/GREEN](evidence/phase-3.md#task-6-1-approved-word-timing-correction).
-- Internal [pacing-lexical-equivalence.ts](../../../src/timeline/pacing-lexical-equivalence.ts) maps bounded digit/English integers/ordinals 0–9999, four-digit year readings and explicit reviewed `photoelectric`/`photo electric` spelling to original measured units. Handles bundled entries and hyphenated number words. No global fuzzy/percentage rule. [Approved current contract](lexical-matching-proposal.md).
-- [Semantic matcher](../../../src/timeline/scene-speech-boundaries.ts) uses approved-coordinate correspondence for complete thoughts/scene ownership; preserves original measured IDs/endpoints and strict script/storyboard agreement. Genuine substitutions still block with actual scene/section and observed/approved text/ID/time.
-- [Tests](../../../tests/29_add-natural-scene-pauses/pacing-lexical-equivalence.test.ts) and expanded boundary tests cover accepted equivalents, unchanged caption/source provenance and rejected ambiguous/incorrect forms. Final correction regression: 349 files / 1713 tests passed, six existing opt-in tests skipped; post-suite build/strict validation/diff passed. [Detailed correction evidence, failures and runtime reports](evidence/phase-3.md#task-6-1-approved-lexical-compatibility-correction). This is not final task 6.3 closure.
+## Fresh-session starting point
 
-**Binding Section 5/public contracts:**
-- ONE [typed policy](../../../src/timeline/scene-pacing-policy.ts): total scene silence 1.0s, requested incoming visual lead-in 0.4s, algorithm 1. Default startup and runtime factory use it; typed generation override does not change normal selected-policy readiness. No env var or settings screen. Retain 1.0 absent user-directed tuning.
-- [Canonical schema-1 plan](../../../src/timeline/scene-pacing-plan.ts): ordered half-open source sample ranges exactly once; independent `sceneVisibility`; explicit policy `insertedSilences`; optional full-duration `editorialIntervals`. Use [mapPacingSourceTime](../../../src/timeline/scene-pacing-planner.ts) with start/end edge semantics and 1e-7-second precision. Never reconstruct raw cumulative offsets. Original WAVs, alignment, narration state and source exports remain on the source clock.
-- Preserve the user-approved editorial contract: 0.62 natural + 0.5 requested editorial = 1.12 total, no top-up. Retain full editorial IDs/kinds/durations/order, including trailing beats. Automatic pauses remain internal scene-only pauses. [Approval/contract](evidence/phase-2.md#task-4-1-approved-editorial-interval-contract).
-- `sourceRanges[].derivedMedia` identifies executable immutable PCM chunks. Spoken-span `audioArtifactRef` / range `sourceAudioArtifactRef` still identify original media. Production captions bind both `timeline.inputs.captions` and `pacing.productionCaptions`; source export identities remain under `pacing.sourceInputs`. Never remap mapped cues or overwrite source inputs.
-- [Publisher](../../../src/timeline/pacing-successor-publication.ts) adds deterministic [chunk registrations](../../../src/timeline/pacing-artifacts.ts): `production-pacing-audio-<raw-hash>`, type `paced-narration-audio`. Existing schema-1 journal backs up project.json and owns registration rollback/restart. Registration hashes use workspace UTF-8 hashing; derived/member hashes use raw bytes. Explicit generation can upgrade older paced successors missing chunk registrations only after existing timeline/export/media checks pass. Retain immutable history and never steal `.render-package-visuals.lock`.
-- [Request builder](../../../src/production-workflow/production-package-request-builder.ts) pins all derived inputs. [Producer inspection](../../../src/production-workflow/render-package-visual-producer.ts) exposes optional `pacing?: ScenePacingPlan`, keeping existing current/blocked/conflict and saved/unchanged discriminants and six upstream identities. Stale requests require application refresh; producer cannot edit upstream JSON.
-- [Package contracts](../../../src/render-package/index.ts): optional current-upstream `pacing?: RenderPackagePacingInputs` contains plan, cue IDs/text and subtitle byte hashes. [Current reader](../../../src/render-package/pacing-package-inputs.ts) rechecks mapped export identity. `RenderPackageInputReaderDependencies.pacingInspector?` is required for current paced input; missing injection blocks actionably. [Production factory](../../../src/render-package/production-render-package-adapters.ts) registers the actual inspector for default startup. Root exports include `createPacingPackagePlacementInspector`, `RenderPackagePacingInputs`, `RenderPackagePacingInspector`.
-- [Placement inspector](../../../src/render-package/pacing-package-placement.ts) returns issue arrays; new issue `pacing-placement-mismatch`, recovery `regenerate-render-package`. It reads actual reachable HTML/template trees and inspected members, resolves nested scene/caption clocks and package-relative paths, and requires explicit canonical IDs/times/track registration. Direct host-root narration uses `data-source-range-id` and `trackId: rangeId`, exact chunk hash, zero gain/no trim. Scenes use `data-scene-id` and `sceneVisibility`; captions use `data-cue-id`, mapped global intervals and exact text. Missing/duplicate/unverifiable declarations and recognized authored dynamic scheduling block. This is static contract validation, not a general JavaScript/CSS sandbox; real rendering is independent proof. Manifest stays `video-render-package.v1`.
-- [Package input reader](../../../src/render-package/render-package-input-reader.ts) preserves stale-upstream handling before current-plan placement checks. Existing exhaustive inventory intentionally blocks approved retry while undeclared successor files remain; removing only owned rejected candidate files restores the same approved bytes. Do not weaken inventory or rewrite approved members. Handoff issues retain their existing DTO shape; exact recovery is asserted separately at package-service boundary.
-- [Quality reader](../../../src/quality/production-quality-runtime.ts) consumes exact pacing caption mappings/visibility and retains legacy midpoint behavior. [Renderer planning](../../../src/render/storyboard-renderer-service.ts) uses independent visibility for scene/image/generated layers and mapped caption intervals. Source formatting/stage measured totals intentionally remain source-clock data.
-- [Producer guidance](../../../.codex/skills/video-render-package/SKILL.md), contract/command references and [finalizer](../../../.codex/skills/video-render-package/scripts/finalize-manifest.ts) consume the same chunks/clocks. Finalizer checks mapped bytes and actual placements before idempotent return; import independently checks them. `.codex` writes require sandbox escalation in this environment; the approved task authorizes these scoped edits.
-- Phase 2 startup/route/command/stage/UI contracts remain binding: cached current timing, no TTS/alignment invocation for pause-only generation; durable scene/caption blockers at `artifacts/production-timeline/pacing-blocker.json`; `prepare-package` navigation; immutable approval/history; recoverable pending/committed/rolled-back journals. Exact inventories are Required context below.
+The remaining problem is actual runtime behavior, not evidence-generation
+parameters: normal Generate timeline still returns `unsafe-scene-boundary`
+for the reported inputs. Quiet stretches exist, but approximate transcription
+ranges do not reliably delimit complete quiet gaps. Preserve that distinction.
 
+Recommended direction discussed with the user: **independent acoustic boundary
+refinement**, keeping raw alignment/audio immutable while deriving separately
+recorded speech edges, insertion frames and compatible production caption timing.
+This is a focused but substantial extension of the pacing/caption algorithm;
+existing chunk materialization, source sample maps, coordinated publication,
+routes, UI and frozen package execution should largely remain reusable.
 
-**Required context:**
-- Complete [tasks/phase plan](tasks.md), [proposal](proposal.md), [design](design.md), [planning audit](planning-audit.md), [current lexical contract](lexical-matching-proposal.md), [local ledger](integration-ledger.md), [project index](../../../planning/integration-ledger.md) and relevant PIL-39–42 blocks. Shared schema `/home/miika/project-skills/.claude/shared/ledger-schema.md`; project archive `planning/integration-ledger-closed.md` by index, not wholesale.
-- Complete capability specs: [timeline](specs/production-timeline/spec.md), [narration](specs/narration-subtitle-pipeline/spec.md), [package lifecycle](specs/render-package-lifecycle/spec.md), [shell](specs/local-frontend-backend-shell/spec.md). Raw/reconciled change must not silently override existing contracts.
-- [Proposed reconciliation direction](evidence/phase-3.md#script-word-reconciliation-direction--proposed-not-implemented), [current handoff assessment/proof](evidence/phase-3.md#section-6-user-selected-mid-phase-handoff), [compatibility correction](evidence/phase-3.md#task-6-1-approved-lexical-compatibility-correction), [source recovery failure](evidence/phase-3.md#task-6-1-default-source-regeneration-recovery).
-- [Phase 1 mandatory public inventory](evidence/phase-1.md#phase-1-public-surface-and-integration-audit), [Phase 2 mandatory public inventory](evidence/phase-2.md#phase-2-public-surface-and-integration-audit), [Phase 3 approved interfaces](evidence/phase-3.md#approved-phase-3-interfaces). Preserve exact operations/discriminants and source/publication/runtime/package invariants; current summaries supplement them.
-- Existing boundaries for next work: `src/narration/production-speech-timing-service.ts`, `speech-alignment-adapter.ts`, `speech-timing.ts`, `caption-formatter.ts`, `narration-subtitle-service.ts`; `scripts/alignment_worker.py`; `src/timeline/{scene-speech-boundaries,pacing-lexical-equivalence,pacing-captions,timeline-input-reader,production-timeline-runtime}.ts`. Review source identities/export freshness, history and model-call invariants before changing reconciliation ownership.
+Start with [the acoustic proposal's work plan](acoustic-boundary-refinement-proposal.md#fresh-session-work-plan):
+review native excerpts and all 14 boundaries; settle phoneme protection and the
+three touching-timestamp cases; specify derived timing/caption/provenance and
+algorithm-version contracts; amend the existing design/specs/tasks with explicit
+implementation/verification steps; obtain the material interface checkpoint;
+then implement with public RED–GREEN and complete real-project acceptance.
 
-**Supporting evidence and retained artifacts:**
-- [Task 5.1](evidence/phase-3.md#task-5-1), [5.2](evidence/phase-3.md#task-5-2), [5.3](evidence/phase-3.md#task-5-3); [real fixture preview](evidence/render-fixture/preview.mp4), [sample/caption/media proof](evidence/render-fixture/proof.json), [decoded speech](evidence/render-fixture/decoded-speech-proof.json), [codec control](evidence/render-fixture/codec-control.json), [saved render recipe](evidence/phase-3-render-smoke.mts), [audio check](evidence/phase-3-audio-proof.mts).
-- [Actual source/route/restart/history proof](evidence/phase-2.md#task-4-3), [factory correction](evidence/phase-2.md#task-4-1-runtime-factory-correction), [mounted policy/recovery proof](evidence/phase-2.md#task-4-2).
-- [Double-slit operation recipe](evidence/phase-3-double-slit-acceptance.mts), [latest strict runtime report and source hashes](evidence/double-slit/compatible-equivalence/acceptance-report.json), [real source regeneration report](evidence/double-slit/regenerated-source-segment/acceptance-report.json), [fresh alignment](evidence/double-slit/regenerated-source-segment/speech-timing.json), [regenerated WAV](evidence/double-slit/regenerated-source-segment/script-competing-interpretations.wav).
-- [Lexical comparison](evidence/double-slit/lexical-investigation/report.json), [11-second source excerpt](evidence/double-slit/lexical-investigation/what-with-context.wav): disputed word at excerpt 4.30–4.60s. Earlier separate report directories retain each failure; do not overwrite historical evidence on retry.
-- [Complete superseded handoff](evidence/phase-3.md#superseded-handoff-phase-3-section-5-with-interim-issue-notes) is historical only. Current file is the sole resume authority.
+Keep the work in `add-natural-scene-pauses`; a separate propose/apply chain is
+not the recommended organization because this change's acceptance depends on
+it. The existing plan has not yet been amended with new acoustic tasks, and the
+full acoustic contract has not been approved. The user authorized this handoff
+update; it is not approval to move timestamps or relax phoneme guards. A fresh
+session should reuse existing Phase 3/default/reconciliation approvals, and
+checkpoint only the new material acoustic seam.
 
-**Integration ledger state:** 42 project IDs: 35 Closed, three Deferred, four In progress, zero Open. Local ICL-1–4 all In progress, reciprocal PIL-39–42 links/statuses agree. Unrelated PIL-6/36/37 retain existing handoff/video/source-upload triggers. No Closed/Deferred transition.
-**Remaining owners:**
-- ICL-1/PIL-39: 6.1 real-project safe pacing/listening/sample/hash acceptance; 6.2 tool/policy/storage setup; 6.3 final closure.
-- ICL-2/PIL-40: coordinated source/reconciled/production caption and timeline identities/freshness/publication/history in 6.1 corrective integration and 6.3 final audit. Preserve exact later ownership if any boundary is staged.
-- ICL-3/PIL-41: reconciliation recovery/default service/UI correctness in 6.1 if touched; 6.2 documentation; 6.3 startup/command/UI/configuration audit.
-- ICL-4/PIL-42: 6.1 actual reported 0.9/1.0/1.2 previews and scene 3 → 4; 6.2 successor package/approval/render docs; 6.3 final lifecycle/render closure.
+## Implemented corrective behavior
 
-All changes remain uncommitted. No original external project/audio/approval/package bytes changed; intended review artifacts retained in evidence, owned disposable runtime roots cleaned. No dev-server/PID changes remain. Do not suggest archive/full completion until 6.1–6.3 and required final gate pass.
+- Narration-owned pure `reconcileScriptSpeechTiming` / `resolveReconciledSpeechTiming`
+  use one shared bounded number/compound matcher, plus only the approved isolated
+  one-to-one substitution family. Two matching lexical tokens on each side in
+  one sentence and unique surrounding context are required. Numeric/negation,
+  missing/extra, adjacent, ambiguous, phrase-only and bundled corrections block.
+- `SpeechTimingFile.segments` stays raw. Optional schema-1/algorithm-1
+  `reconciliation` binds rawTimingHash, approvedTextHash, corrections and original
+  measured/context IDs/text/times. Reads revalidate provenance before applying a
+  copy; optional `effectiveSegments` never replaces persisted raw recognition.
+  Nonlexical timed units survive unchanged. Existing no-correction formatting
+  recovery owns unchanged invalid/dense timing; actual corrections require safe
+  ordered measured ranges/unique IDs. No new timestamps/confidence or audio repair.
+- Existing source-caption service and typed narration timing command accept
+  optional `alignmentMode: generate | reuse-current`, default generate unchanged.
+  Cached refresh requires current verified raw alignment and never falls back to
+  a model. Reconciled/cached publication rechecks approval/audio/timing. Default
+  source storage preserves prior timing in `artifacts/narration/timing-history/`.
+- Source and mapped rich JSON retain correction provenance; strict scene matching
+  and production captions use the same validated effective words. Source caption
+  provenance must match current reconciliation. Source refresh stales prior paced
+  outputs; normal export/timeline/successor-package approval remains required.
+- Successful source state persists `script-word-reconciled` listening-review
+  warnings, so reload works without extra stage timing reads. Intended caption
+  correction does not prove the spoken word matches the script. Missing audio
+  still yields existing stale/media recovery.
+- `PacingMediaAdapter.inspectSource` verifies native WAV frames for rounded
+  six-decimal duration metadata. Runtime uses actual frame/sample-rate duration
+  for its input view, accepting at most 0.5 microseconds of probe representation
+  difference. Original state/timing remains unchanged. Sample/planner/quiet
+  tolerances and source byte coverage are unchanged.
 
-**Resume:** Clear context → `$openspec-apply-change add-natural-scene-pauses`. Verify this incomplete Phase 3 handoff and focused checks; retain existing approval/build command; continue task 6.1 from the proposed reconciliation contract, not from another identical TTS/alignment rerun.
+## Current blocker and evidence
+
+Original external project `/mnt/e/Video_Projects/double-slit-experiment-explained`,
+ID `de7d6bdf-8c7a-49e6-b3a2-3036c797f79e`: disposable copies only. Actual cached
+source-caption refresh/export succeeds, all numeric/compound differences and
+what/with reconciliation pass, then normal default 1.0s generation blocks with
+unsafe-scene-boundary at scene-1 / hook: sound occupies the aligned silence.
+All 663 original files remain unchanged; owned runtime copies are cleaned.
+
+[Raw preservation](evidence/double-slit/reconciled-sample-clock/raw-preservation-proof.json)
+proves all six raw timing segments identical and audio hashes unchanged.
+[Runtime report](evidence/double-slit/reconciled-sample-clock/acceptance-report.json)
+records the real blocked result; recipe exit 0 is not timeline success.
+[Acoustic diagnosis](evidence/double-slit/acoustic-investigation/report.json)
+finds 14 semantic boundaries, above-threshold samples in every nonempty nominal
+gap, and three touching measured word ranges with zero gap. Scene 3→4: nominal
+0.50s gap, peak 0.374847 versus threshold 0.001, longest quiet 0.450542s.
+Longest quiet alone is not proof of complete-thought/phoneme ownership. Safe
+refinement, protection of actual phonemes and caption mapping across measured
+word ranges need a separate contract. All requested 0.9/1.0/1.2 real-project
+previews remain unproduced; the 1.0 attempt was blocked, and the recipe stopped
+before trying 0.9/1.2. Default remains 1.0s.
+
+## Verification and ledger state
+
+Current regression: `npm test -- --maxWorkers=1` outside sandbox passed
+351 files / 1727 tests; five opt-in files / six opt-in tests skipped (473.51s).
+Original timeouts unchanged. Current focused corrective evidence includes
+four files/30 tests and the separately passing mounted caption recovery workflow.
+Earlier sandbox restriction, concurrent media timeouts and caption regressions
+are historical, resolved and retained in evidence; they do not establish a gate.
+[Exact current regression proof](evidence/phase-3.md#current-reconciliation-regression-verification).
+[Corrective scenario proof](evidence/phase-3.md#task-6-1-script-word-reconciliation-implementation).
+[Actual blocker](evidence/phase-3.md#task-6-1-current-real-project-acoustic-blocker).
+This is corrective regression proof, not task 6.3 or final integration closure.
+
+Project index `planning/integration-ledger.md`: 42 IDs, 35 Closed, three Deferred,
+four In progress, zero Open. Archive `planning/integration-ledger-closed.md`.
+Local `integration-ledger.md`: ICL-1–4 In progress, reciprocal PIL-39–42 agree.
+Remaining owners: 6.1 acoustic/caption safety and actual previews; 6.2 setup and
+workflow documentation; 6.3 full audit/integration closure. No status transition.
+Unrelated PIL-6/36/37 deferrals retain their named triggers.
+
+## Required context
+
+Read complete tasks/phase plan, proposal/design, all four delta capability specs,
+[approved reconciliation](script-word-reconciliation-proposal.md),
+[new acoustic decision](acoustic-boundary-refinement-proposal.md),
+[lexical contract](lexical-matching-proposal.md), [planning audit](planning-audit.md),
+[local ledger](integration-ledger.md) and relevant PIL-39–42 project records.
+Shared schema `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
+
+Still-binding inventories: [Phase 1](evidence/phase-1.md#phase-1-public-surface-and-integration-audit),
+[Phase 2](evidence/phase-2.md#phase-2-public-surface-and-integration-audit),
+[approved Phase 3](evidence/phase-3.md#approved-phase-3-interfaces),
+[package authoring](evidence/phase-3.md#task-5-1),
+[actual placement](evidence/phase-3.md#task-5-2) and
+[real fixture](evidence/phase-3.md#task-5-3). Default remains 1.0s total silence /
+0.4s lead-in / pacing algorithm 1. Preserve full editorial intervals, canonical
+sample ranges/maps and independent sceneVisibility, original WAVs, source clocks,
+production caption identity, journal/lock/restart rules and approved package bytes.
+Section 5's real rendered fixture used Path of Exile excerpts, not double-slit.
+
+Review `src/narration/{script-word-reconciliation,production-speech-timing-service,
+narration-subtitle-service,speech-timing}.ts`, `src/shared/speech-lexical-equivalence.ts`,
+`src/timeline/{production-timeline-runtime,pacing-captions,pacing-media-adapter,
+scene-speech-boundaries,scene-silence-planner,scene-pacing-planner}.ts` and root
+exports. Further acoustic work must preserve raw alignment and settle the
+phoneme/word-guard/caption seam explicitly.
+
+Resume in a fresh session with `$openspec-apply-change add-natural-scene-pauses`,
+explicitly continuing to use `add-natural-scene-pauses-2`. Read this current
+handoff first and prepare the acoustic artifact/interface amendment before new
+behavior edits. Focused resume verification (expected eight files / 121 tests):
+
+```bash
+npm test -- tests/29_add-natural-scene-pauses/pacing-lexical-equivalence.test.ts tests/29_add-natural-scene-pauses/pacing-boundaries.test.ts tests/29_add-natural-scene-pauses/pacing-silence.test.ts tests/29_add-natural-scene-pauses/pacing-plan.test.ts tests/29_add-natural-scene-pauses/pacing-captions.test.ts tests/29_add-natural-scene-pauses/pacing-service-runtime.test.ts tests/29_add-natural-scene-pauses/script-word-reconciliation.test.ts tests/29_add-natural-scene-pauses/reconciliation-runtime.test.ts --maxWorkers=1
+```
+
+This exact combined selection is resume guidance; the executed complete suite
+and focused checks above are the current evidence. Run native media and
+HTTP/subprocess suites outside the sandbox when needed; use disposable /tmp
+roots, never overlap heavy smokes with suites or raise timeouts to obtain proof.
+Actual project recipe: `evidence/phase-3-double-slit-acceptance.mts` with
+`--reconciled-sample-clock` demonstrates the current blocker. Preserve its
+existing report; use a new retained output directory on later retries.
+Read-only diagnoses: `evidence/phase-3-acoustic-investigation.mts` followed by
+`evidence/phase-3-acoustic-investigation.py`. They locate semantic boundaries
+and measure native gaps; neither implements a safe refined boundary rule.
+
+Previous current handoff preserved at
+[evidence](evidence/phase-3.md#superseded-handoff-phase-3-before-completed-issue-clarification).
+Earlier complete raw-reconciliation handoff remains
+[historical evidence](evidence/phase-3.md#superseded-handoff-phase-3-before-script-word-reconciliation).
+All implementation changes remain uncommitted. No original external project,
+approved package, or dev-server/PID state was changed. No completion/archive
+claim until tasks 6.1–6.3 and the required final gate actually pass.
 <!-- END-MID-PHASE-HANDOFF:3 -->

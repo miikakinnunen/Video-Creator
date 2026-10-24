@@ -946,6 +946,8 @@ export type {
   NarrationWarning,
   SpeechTimingEngineProvenance,
   SpeechTimingFile,
+  SpeechTimingCorrection,
+  SpeechTimingReconciliation,
   SpeechTimingPhrase,
   SpeechTimingProvenance,
   SpeechTimingSegment,
@@ -1011,6 +1013,7 @@ export type {
   GenerateNarrationInput,
   GenerateNarrationResult,
   GenerateNarrationSegmentInput,
+  GenerateSubtitleTimingInput,
   GenerateSubtitleTimingResult,
   NarrationApprovalReader,
   NarrationProjectInput,
@@ -1255,3 +1258,6 @@ export type { PacingSuccessorPublication, PacingSuccessorPublicationDependencies
 
 export { createPacedTimelineGeneration } from "./timeline/paced-timeline-generation.js";
 export type { PacedTimelineGeneration, PacedTimelineGenerationDependencies } from "./timeline/paced-timeline-generation.js";
+
+export { reconcileScriptSpeechTiming, resolveReconciledSpeechTiming } from "./narration/script-word-reconciliation.js";
+export type { ScriptSpeechTimingInput, ReconcileScriptSpeechTimingResult } from "./narration/script-word-reconciliation.js";

@@ -10,7 +10,7 @@ import { createShellApiClient } from "../../../src/frontend/api-client.js";
 import { createArtifactSetFixture } from "../../06_research-script-storyboard-artifacts/fixtures/artifact-fixtures.js";
 
 /** Production startup, routes and persistence; only external search/audio/alignment are injected. */
-export async function pacingShellFixture() {
+export async function pacingShellFixture(config: { substituteWord?: boolean; roundedDuration?: boolean } = {}) {
   const { createLocalShellServerDependencies } =
     await import("../../../src/backend/start.js");
   const root = await mkdtemp(join(tmpdir(), "caption-mounted-shell-"));
@@ -18,7 +18,7 @@ export async function pacingShellFixture() {
 
   let audioCalls = 0;
   const fixture = createPacingFixture({ sampleRate: 24000 });
-  const duration = 5.24;
+  const duration = config.roundedDuration ? 5.24 + 1 / 24000 : 5.24;
   let alignmentCalls = 0;
   let unsafe = false;
   let policy = defaultScenePacingPolicy;
@@ -65,7 +65,7 @@ export async function pacingShellFixture() {
               status: "generated",
               providerId,
               audioArtifactRef,
-              durationSeconds: duration,
+              durationSeconds: config.roundedDuration ? Number(duration.toFixed(6)) : duration,
               timingQuality: "exact",
               warnings: [],
               providerMetadata: {
@@ -76,7 +76,7 @@ export async function pacingShellFixture() {
               media: {
                 kind: "verified-audio",
                 artifactRef: audioArtifactRef,
-                durationSeconds: duration,
+                durationSeconds: config.roundedDuration ? Number(duration.toFixed(6)) : duration,
                 container: "wav",
                 codec: "pcm_s16le",
                 sampleRate: 24000,
@@ -118,6 +118,7 @@ export async function pacingShellFixture() {
                 words: phrase.words!.map((word) => ({
                   ...word,
                   wordId: `${input.segmentId}-${word.wordId}`,
+                  text: config.substituteWord && word.wordId === "word-1-3" ? "a" : word.text,
                   startSeconds: word.startSeconds + 0.31,
                   endSeconds: word.endSeconds + 0.31,
                 })),

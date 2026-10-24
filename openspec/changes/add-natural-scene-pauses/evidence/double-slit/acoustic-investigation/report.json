@@ -1,0 +1,338 @@
+{
+  "threshold": 0.001,
+  "rule": "Every native sample in the complete aligned gap must be quiet.",
+  "boundaries": [
+    {
+      "outgoingSceneId": "scene-1",
+      "incomingSceneId": "scene-2",
+      "outgoingSegmentId": "script-hook",
+      "incomingSegmentId": "script-context",
+      "outgoingPhraseId": "phrase-script-hook-5",
+      "incomingPhraseId": "phrase-script-context-1",
+      "outgoingWordId": "word-script-hook-5-12",
+      "incomingWordId": "word-script-context-1-1",
+      "sourceSpeechEndSeconds": 21.26,
+      "sourceNextSpeechSeconds": 0,
+      "nativeGapSeconds": 0.09466666666666666,
+      "nativePeak": 0.022064208984375,
+      "samplesAboveThreshold": 524,
+      "longestContiguousQuietSeconds": 0.05325,
+      "longestQuietOffsetFromAlignedEndSeconds": [
+        0.041416666666666664,
+        0.09466666666666666
+      ],
+      "sourceHashes": {
+        "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-hook.wav": "3c45e92b0a3a542cf7256c76b6578e8cbd695301f7ffa5ab3b7349dc218cf179",
+        "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-context.wav": "1747f8fcb781836eeeb58db68dc09814d60b9ada17aae5dcc4bc4b797fdadea2"
+      },
+      "excerpt": "scene-1-to-scene-2.wav",
+      "alignedGapStartInExcerptSeconds": 0.7
+    },
+    {
+      "outgoingSceneId": "scene-2",
+      "incomingSceneId": "scene-3",
+      "outgoingSegmentId": "script-context",
+      "incomingSegmentId": "script-context",
+      "outgoingPhraseId": "phrase-script-context-10",
+      "incomingPhraseId": "phrase-script-context-11",
+      "outgoingWordId": "word-script-context-10-4",
+      "incomingWordId": "word-script-context-11-1",
+      "sourceSpeechEndSeconds": 22.88,
+      "sourceNextSpeechSeconds": 23.76,
+      "nativeGapSeconds": 0.88,
+      "nativePeak": 0.394744873046875,
+      "samplesAboveThreshold": 11778,
+      "longestContiguousQuietSeconds": 0.159625,
+      "longestQuietOffsetFromAlignedEndSeconds": [
+        0.2517083333333333,
+        0.41133333333333333
+      ],
+      "sourceHashes": {
+        "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-context.wav": "1747f8fcb781836eeeb58db68dc09814d60b9ada17aae5dcc4bc4b797fdadea2"
+      }
+    },
+    {
+      "outgoingSceneId": "scene-3",
+      "incomingSceneId": "scene-4",
+      "outgoingSegmentId": "script-context",
+      "incomingSegmentId": "script-context",
+      "outgoingPhraseId": "phrase-script-context-20",
+      "incomingPhraseId": "phrase-script-context-21",
+      "outgoingWordId": "word-script-context-20-8",
+      "incomingWordId": "word-script-context-21-1",
+      "sourceSpeechEndSeconds": 46.06,
+      "sourceNextSpeechSeconds": 46.56,
+      "nativeGapSeconds": 0.5,
+      "nativePeak": 0.374847412109375,
+      "samplesAboveThreshold": 1100,
+      "longestContiguousQuietSeconds": 0.4505416666666667,
+      "longestQuietOffsetFromAlignedEndSeconds": [
+        0.0,
+        0.4505416666666667
+      ],
+      "sourceHashes": {
+        "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-context.wav": "1747f8fcb781836eeeb58db68dc09814d60b9ada17aae5dcc4bc4b797fdadea2"
+      },
+      "excerpt": "scene-3-to-scene-4.wav",
+      "alignedGapStartInExcerptSeconds": 0.7
+    },
+    {
+      "outgoingSceneId": "scene-4",
+      "incomingSceneId": "scene-5",
+      "outgoingSegmentId": "script-context",
+      "incomingSegmentId": "script-context",
+      "outgoingPhraseId": "phrase-script-context-31",
+      "incomingPhraseId": "phrase-script-context-32",
+      "outgoingWordId": "word-script-context-31-5",
+      "incomingWordId": "word-script-context-32-1",
+      "sourceSpeechEndSeconds": 71.58,
+      "sourceNextSpeechSeconds": 72.24,
+      "nativeGapSeconds": 0.66,
+      "nativePeak": 0.6339111328125,
+      "samplesAboveThreshold": 7949,
+      "longestContiguousQuietSeconds": 0.3179166666666667,
+      "longestQuietOffsetFromAlignedEndSeconds": [
+        0.0,
+        0.3179166666666667
+      ],
+      "sourceHashes": {
+        "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-context.wav": "1747f8fcb781836eeeb58db68dc09814d60b9ada17aae5dcc4bc4b797fdadea2"
+      }
+    },
+    {
+      "outgoingSceneId": "scene-5",
+      "incomingSceneId": "scene-6",
+      "outgoingSegmentId": "script-context",
+      "incomingSegmentId": "script-timeline",
+      "outgoingPhraseId": "phrase-script-context-42",
+      "incomingPhraseId": "phrase-script-timeline-1",
+      "outgoingWordId": "word-script-context-42-8",
+      "incomingWordId": "word-script-timeline-1-1",
+      "sourceSpeechEndSeconds": 98.66,
+      "sourceNextSpeechSeconds": 0,
+      "nativeGapSeconds": 0.284,
+      "nativePeak": 0.1712646484375,
+      "samplesAboveThreshold": 5088,
+      "longestContiguousQuietSeconds": 0.04758333333333333,
+      "longestQuietOffsetFromAlignedEndSeconds": [
+        0.23641666666666666,
+        0.284
+      ],
+      "sourceHashes": {
+        "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-context.wav": "1747f8fcb781836eeeb58db68dc09814d60b9ada17aae5dcc4bc4b797fdadea2",
+        "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-timeline.wav": "a8dd93497a78b756f5935ef109a3012549e3ea8cdc74f46d8058efd4d94e2b09"
+      }
+    },
+    {
+      "outgoingSceneId": "scene-6",
+      "incomingSceneId": "scene-7",
+      "outgoingSegmentId": "script-timeline",
+      "incomingSegmentId": "script-timeline",
+      "outgoingPhraseId": "phrase-script-timeline-11",
+      "incomingPhraseId": "phrase-script-timeline-12",
+      "outgoingWordId": "word-script-timeline-11-6",
+      "incomingWordId": "word-script-timeline-12-1",
+      "sourceSpeechEndSeconds": 29.08,
+      "sourceNextSpeechSeconds": 29.08,
+      "nativeGapSeconds": 0.0,
+      "nativePeak": 0,
+      "samplesAboveThreshold": 0,
+      "longestContiguousQuietSeconds": 0.0,
+      "longestQuietOffsetFromAlignedEndSeconds": [
+        0.0,
+        0.0
+      ],
+      "sourceHashes": {
+        "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-timeline.wav": "a8dd93497a78b756f5935ef109a3012549e3ea8cdc74f46d8058efd4d94e2b09"
+      }
+    },
+    {
+      "outgoingSceneId": "scene-7",
+      "incomingSceneId": "scene-8",
+      "outgoingSegmentId": "script-timeline",
+      "incomingSegmentId": "script-timeline",
+      "outgoingPhraseId": "phrase-script-timeline-23",
+      "incomingPhraseId": "phrase-script-timeline-24",
+      "outgoingWordId": "word-script-timeline-23-6",
+      "incomingWordId": "word-script-timeline-24-1",
+      "sourceSpeechEndSeconds": 53.2,
+      "sourceNextSpeechSeconds": 53.84,
+      "nativeGapSeconds": 0.64,
+      "nativePeak": 0.5875244140625,
+      "samplesAboveThreshold": 2006,
+      "longestContiguousQuietSeconds": 0.54025,
+      "longestQuietOffsetFromAlignedEndSeconds": [
+        0.03716666666666667,
+        0.5774166666666667
+      ],
+      "sourceHashes": {
+        "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-timeline.wav": "a8dd93497a78b756f5935ef109a3012549e3ea8cdc74f46d8058efd4d94e2b09"
+      }
+    },
+    {
+      "outgoingSceneId": "scene-8",
+      "incomingSceneId": "scene-9",
+      "outgoingSegmentId": "script-timeline",
+      "incomingSegmentId": "script-why-it-matters",
+      "outgoingPhraseId": "phrase-script-timeline-34",
+      "incomingPhraseId": "phrase-script-why-it-matters-1",
+      "outgoingWordId": "word-script-timeline-34-5",
+      "incomingWordId": "word-script-why-it-matters-1-1",
+      "sourceSpeechEndSeconds": 81.94,
+      "sourceNextSpeechSeconds": 0,
+      "nativeGapSeconds": 0.25733333333333336,
+      "nativePeak": 0.192962646484375,
+      "samplesAboveThreshold": 4189,
+      "longestContiguousQuietSeconds": 0.06170833333333333,
+      "longestQuietOffsetFromAlignedEndSeconds": [
+        0.195625,
+        0.25733333333333336
+      ],
+      "sourceHashes": {
+        "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-timeline.wav": "a8dd93497a78b756f5935ef109a3012549e3ea8cdc74f46d8058efd4d94e2b09",
+        "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-why-it-matters.wav": "38d2b7166d579ffadbf82046bddb409a39d6f113363d4ee36f3bd9863bb6f0d7"
+      }
+    },
+    {
+      "outgoingSceneId": "scene-9",
+      "incomingSceneId": "scene-10",
+      "outgoingSegmentId": "script-why-it-matters",
+      "incomingSegmentId": "script-why-it-matters",
+      "outgoingPhraseId": "phrase-script-why-it-matters-7",
+      "incomingPhraseId": "phrase-script-why-it-matters-8",
+      "outgoingWordId": "word-script-why-it-matters-7-6",
+      "incomingWordId": "word-script-why-it-matters-8-1",
+      "sourceSpeechEndSeconds": 25.94,
+      "sourceNextSpeechSeconds": 25.94,
+      "nativeGapSeconds": 0.0,
+      "nativePeak": 0,
+      "samplesAboveThreshold": 0,
+      "longestContiguousQuietSeconds": 0.0,
+      "longestQuietOffsetFromAlignedEndSeconds": [
+        0.0,
+        0.0
+      ],
+      "sourceHashes": {
+        "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-why-it-matters.wav": "38d2b7166d579ffadbf82046bddb409a39d6f113363d4ee36f3bd9863bb6f0d7"
+      }
+    },
+    {
+      "outgoingSceneId": "scene-10",
+      "incomingSceneId": "scene-11",
+      "outgoingSegmentId": "script-why-it-matters",
+      "incomingSegmentId": "script-why-it-matters",
+      "outgoingPhraseId": "phrase-script-why-it-matters-12",
+      "incomingPhraseId": "phrase-script-why-it-matters-13",
+      "outgoingWordId": "word-script-why-it-matters-12-16",
+      "incomingWordId": "word-script-why-it-matters-13-1",
+      "sourceSpeechEndSeconds": 50.7,
+      "sourceNextSpeechSeconds": 51.4,
+      "nativeGapSeconds": 0.7,
+      "nativePeak": 0.34857177734375,
+      "samplesAboveThreshold": 3281,
+      "longestContiguousQuietSeconds": 0.5323333333333333,
+      "longestQuietOffsetFromAlignedEndSeconds": [
+        0.12179166666666667,
+        0.654125
+      ],
+      "sourceHashes": {
+        "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-why-it-matters.wav": "38d2b7166d579ffadbf82046bddb409a39d6f113363d4ee36f3bd9863bb6f0d7"
+      }
+    },
+    {
+      "outgoingSceneId": "scene-11",
+      "incomingSceneId": "scene-12",
+      "outgoingSegmentId": "script-why-it-matters",
+      "incomingSegmentId": "script-competing-interpretations",
+      "outgoingPhraseId": "phrase-script-why-it-matters-17",
+      "incomingPhraseId": "phrase-script-competing-interpretations-1",
+      "outgoingWordId": "word-script-why-it-matters-17-15",
+      "incomingWordId": "word-script-competing-interpretations-1-1",
+      "sourceSpeechEndSeconds": 74.36,
+      "sourceNextSpeechSeconds": 0,
+      "nativeGapSeconds": 0.136,
+      "nativePeak": 0.037139892578125,
+      "samplesAboveThreshold": 1241,
+      "longestContiguousQuietSeconds": 0.060625,
+      "longestQuietOffsetFromAlignedEndSeconds": [
+        0.075375,
+        0.136
+      ],
+      "sourceHashes": {
+        "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-why-it-matters.wav": "38d2b7166d579ffadbf82046bddb409a39d6f113363d4ee36f3bd9863bb6f0d7",
+        "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-competing-interpretations.wav": "eadabd83ce214eabe741587c1d510de2207b38b983a1c0634eb4b70bb6d5b059"
+      }
+    },
+    {
+      "outgoingSceneId": "scene-12",
+      "incomingSceneId": "scene-13",
+      "outgoingSegmentId": "script-competing-interpretations",
+      "incomingSegmentId": "script-competing-interpretations",
+      "outgoingPhraseId": "phrase-script-competing-interpretations-11",
+      "incomingPhraseId": "phrase-script-competing-interpretations-12",
+      "outgoingWordId": "word-script-competing-interpretations-11-8",
+      "incomingWordId": "word-script-competing-interpretations-12-1",
+      "sourceSpeechEndSeconds": 27.88,
+      "sourceNextSpeechSeconds": 27.88,
+      "nativeGapSeconds": 0.0,
+      "nativePeak": 0,
+      "samplesAboveThreshold": 0,
+      "longestContiguousQuietSeconds": 0.0,
+      "longestQuietOffsetFromAlignedEndSeconds": [
+        0.0,
+        0.0
+      ],
+      "sourceHashes": {
+        "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-competing-interpretations.wav": "eadabd83ce214eabe741587c1d510de2207b38b983a1c0634eb4b70bb6d5b059"
+      }
+    },
+    {
+      "outgoingSceneId": "scene-13",
+      "incomingSceneId": "scene-14",
+      "outgoingSegmentId": "script-competing-interpretations",
+      "incomingSegmentId": "script-grounded-conclusion",
+      "outgoingPhraseId": "phrase-script-competing-interpretations-21",
+      "incomingPhraseId": "phrase-script-grounded-conclusion-1",
+      "outgoingWordId": "word-script-competing-interpretations-21-7",
+      "incomingWordId": "word-script-grounded-conclusion-1-1",
+      "sourceSpeechEndSeconds": 53.34,
+      "sourceNextSpeechSeconds": 0,
+      "nativeGapSeconds": 0.24933333333333332,
+      "nativePeak": 0.173187255859375,
+      "samplesAboveThreshold": 3695,
+      "longestContiguousQuietSeconds": 0.05825,
+      "longestQuietOffsetFromAlignedEndSeconds": [
+        0.19108333333333333,
+        0.24933333333333332
+      ],
+      "sourceHashes": {
+        "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-competing-interpretations.wav": "eadabd83ce214eabe741587c1d510de2207b38b983a1c0634eb4b70bb6d5b059",
+        "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-grounded-conclusion.wav": "0a0ae299dcfe94a3d8e311c2f5661b35cc13d8edc17be6a775c41d9fc2f03d14"
+      }
+    },
+    {
+      "outgoingSceneId": "scene-14",
+      "incomingSceneId": "scene-15",
+      "outgoingSegmentId": "script-grounded-conclusion",
+      "incomingSegmentId": "script-grounded-conclusion",
+      "outgoingPhraseId": "phrase-script-grounded-conclusion-8",
+      "incomingPhraseId": "phrase-script-grounded-conclusion-9",
+      "outgoingWordId": "word-script-grounded-conclusion-8-5",
+      "incomingWordId": "word-script-grounded-conclusion-9-1",
+      "sourceSpeechEndSeconds": 23.72,
+      "sourceNextSpeechSeconds": 24.26,
+      "nativeGapSeconds": 0.54,
+      "nativePeak": 0.084747314453125,
+      "samplesAboveThreshold": 1253,
+      "longestContiguousQuietSeconds": 0.46229166666666666,
+      "longestQuietOffsetFromAlignedEndSeconds": [
+        0.04945833333333333,
+        0.51175
+      ],
+      "sourceHashes": {
+        "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-grounded-conclusion.wav": "0a0ae299dcfe94a3d8e311c2f5661b35cc13d8edc17be6a775c41d9fc2f03d14"
+      }
+    }
+  ],
+  "sourceAudioUnchanged": true
+}

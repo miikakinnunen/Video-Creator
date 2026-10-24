@@ -147,6 +147,24 @@ export interface SpeechTimingEngineProvenance {
   readonly language: string;
 }
 
+/** One auditable correction of intended caption wording, never measured timing. */
+export interface SpeechTimingCorrection {
+  readonly segmentId: string;
+  readonly phraseId: string;
+  readonly wordId: string;
+  readonly observedText: string;
+  readonly approvedText: string;
+  readonly startSeconds: number;
+  readonly endSeconds: number;
+  readonly contextWordIds: readonly string[];
+}
+export interface SpeechTimingReconciliation {
+  readonly schemaVersion: 1;
+  readonly algorithmVersion: 1;
+  readonly rawTimingHash: string;
+  readonly approvedTextHash: string;
+  readonly corrections: readonly SpeechTimingCorrection[];
+}
 /** Complete versioned production speech-timing document. */
 export interface SpeechTimingFile {
   /** Explicit schema version for compatibility checks. */
@@ -155,6 +173,8 @@ export interface SpeechTimingFile {
   readonly projectId: string;
   /** Ordered timing records bound to current verified segment audio hashes. */
   readonly segments: readonly SpeechTimingSegment[];
+  /** Optional script-bound correction provenance; segments retain raw recognition. */
+  readonly reconciliation?: SpeechTimingReconciliation;
   /** Portable engine and model identity used to produce timing. */
   readonly provenance: SpeechTimingEngineProvenance;
   /** ISO timestamp when this document was first created. */
@@ -229,7 +249,7 @@ export interface NarrationScriptApprovalMetadata {
 /** Structured warning surfaced without blocking narration/subtitle readiness by itself. */
 export interface NarrationWarning {
   /** Machine-readable issue category for caller branching and UI grouping. */
-  readonly code: NarrationValidationIssueCode;
+  readonly code: NarrationValidationIssueCode | "script-word-reconciled";
   /** Human-readable diagnostic or recovery detail. */
   readonly message: string;
   /** Segment affected by this warning, when applicable. */

@@ -36,7 +36,7 @@ The system SHALL derive spoken spans from measured narration audio and SHALL rep
 - **THEN** matching preserves original measured word IDs and endpoints through a complete monotonic correspondence without crossing approved scene/sentence boundaries or inventing word timings
 
 #### Scenario: Alignment contains a genuine lexical substitution
-- **WHEN** approved narration and measured alignment contain a non-equivalent word, missing word or different numeric value
+- **WHEN** approved narration and measured alignment contain a substitution outside the approved bounded reconciliation family, missing word or different numeric value
 - **THEN** pacing blocks with affected scene/section, observed and approved text, and measured identity/time instead of silently correcting source narration or applying an overall text-similarity threshold
 
 #### Scenario: Word order conflicts across phrase containers
@@ -114,3 +114,7 @@ The system SHALL persist a versioned plan binding source media, alignment, appro
 #### Scenario: Legacy timeline
 - **WHEN** a project has an older timeline without a pacing plan
 - **THEN** it remains readable as history and current default-policy readiness requests explicit pacing regeneration without rewriting it on read
+
+#### Scenario: Reconciled caption words and pacing agree
+- **WHEN** current raw alignment has a uniquely contextualized isolated one-to-one substitution with a validated script-bound reconciliation envelope
+- **THEN** pacing and source/production captions consume the same effective words and unchanged measured IDs/endpoints, preserve raw recognition, expose correction provenance and still verify PCM boundaries

@@ -31,6 +31,11 @@ export type MaterializePacingMediaResult =
       readonly issues: readonly ProductionTimelineIssue[];
     };
 export interface PacingMediaAdapter extends PacingPcmReader {
+  /** Resolve decimal probe metadata against actual immutable PCM frame count. */
+  inspectSource(input: { readonly segmentId: string; readonly audioArtifactRef: string; readonly inputAudioHash: string; readonly sampleRate: number; readonly channels: number; readonly durationSeconds: number }): Promise<
+    { readonly status: "inspected"; readonly durationSeconds: number; readonly frameCount: number } |
+    { readonly status: "blocked"; readonly issues: readonly ProductionTimelineIssue[] }>;
+
   materialize(input: {
     readonly plan: ScenePacingPlan;
   }): Promise<MaterializePacingMediaResult>;
@@ -219,6 +224,21 @@ export function createPacingMediaAdapter(
     options.probe ??
     createFfprobeMediaProbe({ executable: options.ffprobeExecutable });
   return {
+    async inspectSource(input) {
+      let file: FileHandle | undefined;
+      try {
+        const inspected = await source(await realpath(options.projectPath), { ...input, startFrame: 0, endFrame: 1 });
+        file = inspected.file;
+        const durationSeconds = inspected.wave.frames / inspected.wave.sampleRate;
+        // FFprobe serializes seconds to six decimal places. Derive the clock from
+        // parsed native frames, never from a widened planning/sample tolerance.
+        if (Math.abs(input.durationSeconds - durationSeconds) > 0.0000005 + 1e-12)
+          invalid("Source duration differs from actual PCM frames beyond decimal probe precision.");
+        return { status: "inspected", durationSeconds, frameCount: inspected.wave.frames };
+      } catch (error) {
+        return { status: "blocked", issues: [{ code: "pacing-media-invalid", message: error instanceof Error ? error.message : "Restore readable original PCM WAV media, then regenerate the timeline." }] };
+      } finally { await file?.close(); }
+    },
     async readFrames(input) {
       try {
         const root = await realpath(options.projectPath);

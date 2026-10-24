@@ -7,9 +7,11 @@ import { createLocalShellServerDependencies } from '../../../../src/backend/star
 import { defaultScenePacingPolicy } from '../../../../src/timeline/scene-pacing-policy.ts';
 
 const original = '/mnt/e/Video_Projects/double-slit-experiment-explained';
+const sampleClock = process.argv.includes('--reconciled-sample-clock');
+const reconcile = sampleClock || process.argv.includes('--reconcile-script-words');
 const regenerate = process.argv.includes('--regenerate-alignment');
 const regenerateSource = process.argv.includes('--regenerate-source-segment');
-const evidence = resolve('openspec/changes/add-natural-scene-pauses/evidence/double-slit' + (regenerateSource ? '/regenerated-source-segment' : regenerate ? '/regenerated-alignment' : process.argv.includes('--compatible-equivalence') ? '/compatible-equivalence' : process.argv.includes('--bundled-equivalence') ? '/bundled-equivalence' : process.argv.includes('--lexical-equivalence') ? '/lexical-equivalence' : process.argv.includes('--word-timing') ? '/word-timing' : ''));
+const evidence = resolve('openspec/changes/add-natural-scene-pauses/evidence/double-slit' + (sampleClock ? '/reconciled-sample-clock' : reconcile ? '/reconciled-script-words' : regenerateSource ? '/regenerated-source-segment' : regenerate ? '/regenerated-alignment' : process.argv.includes('--compatible-equivalence') ? '/compatible-equivalence' : process.argv.includes('--bundled-equivalence') ? '/bundled-equivalence' : process.argv.includes('--lexical-equivalence') ? '/lexical-equivalence' : process.argv.includes('--word-timing') ? '/word-timing' : ''));
 await mkdir(evidence, { recursive: true });
 const hash = (b: Buffer) => 'sha256:' + createHash('sha256').update(b).digest('hex');
 async function inventory(root: string, prefix = ''): Promise<Record<string, string>> {
@@ -47,6 +49,21 @@ try {
     }
     report.changedSourceAudio = changedAudio;
     assert.ok(changedAudio.every(ref => ref === audioRef), 'Unrelated source audio changed');
+  }
+  if (reconcile) {
+    const runtime = createLocalShellServerDependencies({ workspaceRoot, createId: randomUUID,
+      narrationProviderFactory: { async create() { throw new Error('Cached refresh must not initialize TTS'); } },
+      speechTimingAdapter: { async align() { throw new Error('Cached refresh must not align'); } }
+    });
+    const result = await runtime.narration!.generateSubtitleTiming({ projectId, alignmentMode: 'reuse-current' });
+    report.cachedCaptionRefresh = result;
+    await writeFile(join(evidence, 'acceptance-report.json'), JSON.stringify(report, null, 2));
+    console.log('Cached refresh result:', JSON.stringify(result));
+    assert.equal(result.status, 'generated', 'Cached caption refresh blocked');
+    await cp(join(projectPath, 'artifacts/narration/speech-timing.json'), join(evidence, 'speech-timing.json'));
+    const exports = await runtime.narration!.exportSubtitles({ projectId });
+    report.sourceExports = exports;
+    assert.equal(exports.status, 'exported', 'Source export refresh blocked');
   }
   if (regenerate || regenerateSource) {
     const runtime = createLocalShellServerDependencies({ workspaceRoot, createId: randomUUID,

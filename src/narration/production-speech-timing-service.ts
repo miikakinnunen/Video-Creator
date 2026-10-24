@@ -3,14 +3,17 @@
  * injected narration, audio hashing, alignment, and persistence boundaries. It
  * does not know workspace paths, construct process adapters, or format cues.
  */
-import { speechTimingSchemaVersion, type NarrationStateFile, type SpeechTimingEngineProvenance, type SpeechTimingFile, type SpeechTimingValidationIssue } from "./index.js";
+import { speechTimingSchemaVersion, type NarrationStateFile, type SpeechTimingEngineProvenance, type SpeechTimingFile, type SpeechTimingSegment, type SpeechTimingValidationIssue } from "./index.js";
 import type { SpeechAlignmentInput, SpeechTimingAdapter } from "./speech-alignment-adapter.js";
+import { reconcileScriptSpeechTiming, resolveReconciledSpeechTiming } from "./script-word-reconciliation.js";
 import { validateSpeechTiming } from "./speech-timing.js";
 
 /** Project identity accepted by production timing operations. */
 export interface ProductionSpeechTimingInput {
   /** Stable project manifest identity. */
   readonly projectId: string;
+  /** Explicit provider-free refresh; omitted preserves fresh alignment generation. */
+  readonly alignmentMode?: "generate" | "reuse-current";
 }
 
 /** Boundary that supplies current narration state without exposing its layout. */
@@ -60,12 +63,12 @@ export interface ProductionSpeechTimingIssue {
 
 /** Result of generating current production timing. */
 export type GenerateProductionSpeechTimingResult =
-  | { readonly status: "generated"; readonly timing: SpeechTimingFile }
+  | { readonly status: "generated"; readonly timing: SpeechTimingFile; readonly effectiveSegments?: readonly SpeechTimingSegment[] }
   | { readonly status: "blocked"; readonly issues: readonly ProductionSpeechTimingIssue[] };
 
 /** Current readiness of persisted production timing. */
 export type ProductionSpeechTimingReadinessResult =
-  | { readonly status: "ready"; readonly timing: SpeechTimingFile; readonly issues: readonly [] }
+  | { readonly status: "ready"; readonly timing: SpeechTimingFile; readonly effectiveSegments?: readonly SpeechTimingSegment[]; readonly issues: readonly [] }
   | { readonly status: "stale"; readonly timing: SpeechTimingFile; readonly issues: readonly ProductionSpeechTimingIssue[] }
   | { readonly status: "blocked"; readonly issues: readonly ProductionSpeechTimingIssue[] };
 
@@ -108,6 +111,18 @@ export function createProductionSpeechTimingService(dependencies: ProductionSpee
       const eligible = eligibleSegments(narration);
       if (eligible.status === "blocked") return eligible;
 
+      if (input.alignmentMode === "reuse-current") {
+        const cached = await dependencies.timingStore.readCurrent(input);
+        if (!cached) return { status: "blocked", issues: [{ code: "missing-timing", message: "Cached caption refresh requires current raw alignment; generate source timing first." }] };
+        const currentAudioHashes = Object.fromEntries(await Promise.all(eligible.segments.map(async s => [s.segmentId,
+          await dependencies.audioHasher.hash({ projectId: input.projectId, audioArtifactRef: s.media.artifactRef })])));
+        const validation = validateSpeechTiming(cached, { currentAudioHashes });
+        if (!validation.valid) return { status: "blocked", issues: validation.issues };
+        const result = reconcileScriptSpeechTiming({ timing: cached, approvedSegments: eligible.segments });
+        if (result.status === "blocked") return reconciliationBlocked(result.issues);
+        await dependencies.timingStore.writeCurrent(result.timing);
+        return { status: "generated", timing: result.timing, ...(result.timing.reconciliation ? { effectiveSegments: result.segments } : {}) };
+      }
       const segments = [];
       for (const segment of eligible.segments) {
         const inputAudioHash = await dependencies.audioHasher.hash({ projectId: input.projectId, audioArtifactRef: segment.media.artifactRef });
@@ -137,8 +152,10 @@ export function createProductionSpeechTimingService(dependencies: ProductionSpee
         createdAt: timestamp,
         updatedAt: timestamp
       };
-      await dependencies.timingStore.writeCurrent(timing);
-      return { status: "generated", timing };
+      const result = reconcileScriptSpeechTiming({ timing, approvedSegments: eligible.segments });
+      if (result.status === "blocked") return reconciliationBlocked(result.issues);
+      await dependencies.timingStore.writeCurrent(result.timing);
+      return { status: "generated", timing: result.timing, ...(result.timing.reconciliation ? { effectiveSegments: result.segments } : {}) };
     },
 
     readiness: (input) => readProductionSpeechTiming(dependencies, input)
@@ -166,6 +183,11 @@ async function readProductionSpeechTiming(dependencies: Parameters<typeof create
       }
       const validation = validateSpeechTiming(timing, { currentAudioHashes });
       if (!validation.valid) return { status: "stale", timing, issues: validation.issues };
+      if (timing.reconciliation !== undefined) {
+        const result = resolveReconciledSpeechTiming({ timing, approvedSegments: eligible.segments });
+        if (result.status === "blocked") return { status: "stale", timing, issues: result.issues.map(issue => ({ ...issue, code: "malformed-field" as const })) };
+        return { status: "ready", timing, effectiveSegments: result.segments, issues: [] };
+      }
       return { status: "ready", timing, issues: [] };
 }
 
@@ -184,4 +206,8 @@ function eligibleSegments(narration: NarrationStateFile | undefined): { readonly
     issues.push({ code, segmentId: segment.segmentId, message: "Production speech timing requires current verified narration audio." });
   }
   return issues.length > 0 ? { status: "blocked", issues } : { status: "eligible", segments };
+}
+
+function reconciliationBlocked(issues: readonly { readonly segmentId?: string; readonly message: string }[]): GenerateProductionSpeechTimingResult {
+  return { status: "blocked", issues: issues.map(issue => ({ ...issue, code: "malformed-field" as const })) };
 }

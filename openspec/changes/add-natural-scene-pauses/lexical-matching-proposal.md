@@ -112,3 +112,11 @@ audio unchanged. Native PCM excerpt byte comparison passed. Full report:
 [report.json](evidence/double-slit/lexical-investigation/report.json).
 No new model invocation, source mutation or application-code change in this
 investigation. No application behavior or final gate is claimed.
+
+## Approved bounded substitution exception
+
+The user approved [script-word reconciliation](script-word-reconciliation-proposal.md)
+on 2026-10-24. Its separately validated provenance envelope allows only the
+specified isolated one-to-one substitution family before the strict lexical
+matcher runs. Rules 6–7 continue to apply to raw recognition and all unmatched
+families; effective captions use approved wording only for recorded corrections.

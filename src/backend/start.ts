@@ -334,6 +334,15 @@ export function createLocalShellServerDependencies(
     async writeCurrent(timing: SpeechTimingFile) {
       const projectPath = await locateProject(timing.projectId);
       if (projectPath === undefined) throw new Error("Timing project was not found.");
+      const previous = await readJsonOptional<SpeechTimingFile>(join(projectPath, narrationSpeechTimingPath));
+      if (previous !== undefined) {
+        const archive = join(projectPath, "artifacts/narration/timing-history");
+        await mkdir(archive, { recursive: true });
+        const bytes = serializeSpeechTiming(previous);
+        const historyPath = join(archive, `${hashBuffer(Buffer.from(bytes)).replace("sha256:", "")}.json`);
+        try { await writeFile(historyPath, bytes, { encoding: "utf8", flag: "wx" }); }
+        catch (error) { if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error; }
+      }
       await atomicWrite(join(projectPath, narrationSpeechTimingPath), serializeSpeechTiming(timing));
     }
   };

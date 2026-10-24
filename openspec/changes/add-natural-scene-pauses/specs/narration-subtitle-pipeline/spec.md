@@ -57,3 +57,18 @@ The system SHALL format production captions through the shared source-to-product
 #### Scenario: Retimed captions cannot satisfy constraints
 - **WHEN** boundary-aware allocation cannot meet current synchronization and readability requirements
 - **THEN** generation returns a structured cue/segment issue with scene recovery context, preserves prior successful history and does not report production exports or timeline ready
+
+### Requirement: Bounded script-word reconciliation preserves recognition
+The system SHALL apply the approved isolated-substitution contract, preserve raw timing and bind validated correction provenance to raw timing and approved wording. Reads SHALL NOT rewrite legacy data.
+
+#### Scenario: Refresh captions from cached alignment
+- **WHEN** explicit source-caption generation selects reuse-current with current verified raw timing
+- **THEN** it reconciles and formats captions without alignment or TTS calls, preserves raw recognition/history, and stales prior paced outputs when source identities change
+
+#### Scenario: Unsafe or stale correction
+- **WHEN** correspondence is ambiguous, words are missing/extra, protected numbers/negations differ, timing is unsafe or a correction envelope no longer matches raw timing or approved text
+- **THEN** consumption blocks with measured identities, observed/approved text and actionable recovery rather than inventing timestamps or silently invoking a model
+
+#### Scenario: Correction remains visible on reload
+- **WHEN** a current source timing document records an accepted substitution
+- **THEN** caption and pacing reads consistently resolve its effective wording after reload and the narration stage warns that intended caption correction does not establish spoken-audio correctness

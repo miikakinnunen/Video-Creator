@@ -1,0 +1,114 @@
+/** Pure correspondence between approved tokens and original measured units.
+ * Only reviewed spelling/number equivalents may change token counts. No timing,
+ * source text, persistence or fuzzy recognition correction is owned here.
+ */
+const lexicalPattern = /[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu;
+export const pacingLexicalTokens = (text: string): string[] => tokenize(text).map(t => t.text);
+function tokenize(text: string) {
+  const normalized = text.normalize("NFKC").toLowerCase().replaceAll("’", "'");
+  return [...normalized.matchAll(lexicalPattern)].map(match => {
+    const before = normalized.slice(0, match.index);
+    const after = normalized.slice(match.index! + match[0].length);
+    return { text: match[0], numericAllowed: !(/[$€£¥+]$|(?:^|[^\p{L}\p{N}])[-−]$|\d[.,/]$/u.test(before) || /^[%]|^[.,/]\d/u.test(after)) };
+  });
+}
+
+const small = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+const tens = "zero ten twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+const smallOrdinal = "zeroth first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth".split(" ");
+const tensOrdinal = "zeroth tenth twentieth thirtieth fortieth fiftieth sixtieth seventieth eightieth ninetieth".split(" ");
+const numberWords = new Set([...small, ...tens, ...smallOrdinal, ...tensOrdinal, "hundred", "hundredth", "thousand", "thousandth", "oh"]);
+export const isSpeechNumericToken = (text: string) => numberWords.has(text) || /^\d+(?:st|nd|rd|th)?$/u.test(text);
+
+function cardinal(n: number): string[][] {
+  if (n < 20) return [[small[n]]];
+  if (n < 100) return [[tens[Math.floor(n / 10)], ...(n % 10 ? [small[n % 10]] : [])]];
+  const scale = n < 1000 ? 100 : 1000;
+  const head = [...cardinal(Math.floor(n / scale))[0], scale === 100 ? "hundred" : "thousand"];
+  const rest = n % scale;
+  if (!rest) return [head];
+  return cardinal(rest).flatMap(tail => [[...head, ...tail], [...head, "and", ...tail]]);
+}
+function ordinal(n: number): string[][] {
+  if (n < 20) return [[smallOrdinal[n]]];
+  if (n < 100) return n % 10 ? [[tens[Math.floor(n / 10)], smallOrdinal[n % 10]]] : [[tensOrdinal[n / 10]]];
+  const scale = n < 1000 ? 100 : 1000;
+  const head = cardinal(Math.floor(n / scale))[0];
+  if (n % scale === 0) return [[...head, scale === 100 ? "hundredth" : "thousandth"]];
+  return ordinal(n % scale).flatMap(tail => [[...head, scale === 100 ? "hundred" : "thousand", ...tail], [...head, scale === 100 ? "hundred" : "thousand", "and", ...tail]]);
+}
+function representations(token: string): string[][] {
+  const match = /^(0|[1-9]\d{0,3})(st|nd|rd|th)?$/u.exec(token);
+  if (!match) return [];
+  const n = Number(match[1]);
+  if (match[2]) {
+    const suffix = n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th";
+    return match[2] === suffix ? ordinal(n) : [];
+  }
+  const forms = cardinal(n);
+  if (n >= 1000) {
+    const head = cardinal(Math.floor(n / 100))[0];
+    const rest = n % 100;
+    forms.push([...head, ...(rest === 0 ? ["hundred"] : rest < 10 ? ["oh", small[rest]] : cardinal(rest)[0])]);
+  }
+  return forms;
+}
+// Explicit reviewed spelling only. Arbitrary concatenation would equate
+// different expressions such as “now here” and “nowhere”.
+const compoundForms = [["photoelectric"], ["photo", "electric"]];
+type Group = { approvedStart: number; approvedEnd: number; observedStart: number; observedEnd: number };
+export type PacingLexicalCorrespondence =
+  | { status: "matched"; units: readonly { from: number; to: number; endsGroup: boolean }[] }
+  | { status: "blocked"; approvedIndex: number; observedUnit: number };
+
+/** Match complete bounded expressions, preserving indivisible measured units.
+ * Protected approved edges include scene and sentence boundaries. Every
+ * nonidentical span must have one unambiguous correspondence within those edges.
+ */
+export function matchPacingLexicalUnits(input: {
+  approvedText: string;
+  measuredTexts: readonly string[];
+  protectedEdges: ReadonlySet<number>;
+}): PacingLexicalCorrespondence {
+  const approved = tokenize(input.approvedText);
+  const observed = input.measuredTexts.flatMap((text, unit) => tokenize(text).map(t => ({ ...t, unit })));
+  const matches = (tokens: readonly { text: string }[], at: number, form: readonly string[]) => form.every((t, i) => tokens[at+i]?.text === t);
+  const numberEdge = (tokens: readonly { text: string }[], at: number) => {
+    const before = tokens[at-1]?.text, after = tokens[at]?.text;
+    return !(before && after && ((isSpeechNumericToken(before) && isSpeechNumericToken(after))
+      || (isSpeechNumericToken(before) && after === "and" && isSpeechNumericToken(tokens[at+1]?.text ?? ""))
+      || (before === "and" && isSpeechNumericToken(tokens[at-2]?.text ?? "") && isSpeechNumericToken(after))));
+  };
+  const groups: Group[] = [];
+  let a = 0, b = 0;
+  while (a < approved.length && b < observed.length) {
+    if (approved[a].text === observed[b].text) {
+      groups.push({ approvedStart: a++, approvedEnd: a, observedStart: b++, observedEnd: b });
+      continue;
+    }
+    const candidates = new Map<string, [number, number]>();
+    const add = (na: number, nb: number, numeric = false) => {
+      if ([...input.protectedEdges].some(edge => edge > a && edge < na)) return;
+      if (numeric && (!approved.slice(a, na).every(t => t.numericAllowed) || !observed.slice(b, nb).every(t => t.numericAllowed)
+        || !numberEdge(approved, a) || !numberEdge(approved, na) || !numberEdge(observed, b) || !numberEdge(observed, nb))) return;
+      candidates.set(`${na}:${nb}`, [na, nb]);
+    };
+    for (const form of representations(approved[a].text)) if (matches(observed, b, form)) add(a + 1, b + form.length, true);
+    for (const form of representations(observed[b].text)) if (matches(approved, a, form)) add(a + form.length, b + 1, true);
+    for (const [left, right] of [compoundForms, [...compoundForms].reverse()]) {
+      if (matches(approved, a, left) && matches(observed, b, right)) add(a + left.length, b + right.length);
+    }
+    if (candidates.size !== 1) return { status: "blocked", approvedIndex: a, observedUnit: observed[b].unit };
+    const [na, nb] = [...candidates.values()][0];
+    groups.push({ approvedStart: a, approvedEnd: na, observedStart: b, observedEnd: nb });
+    a = na; b = nb;
+  }
+  if (a !== approved.length || b !== observed.length) return { status: "blocked", approvedIndex: a, observedUnit: observed[b]?.unit ?? input.measuredTexts.length - 1 };
+  return { status: "matched", units: input.measuredTexts.map((_, unit) => {
+    const start = observed.findIndex(t => t.unit === unit);
+    const end = observed.findLastIndex(t => t.unit === unit) + 1;
+    const first = groups.find(g => g.observedStart <= start && g.observedEnd > start)!;
+    const last = groups.find(g => g.observedStart < end && g.observedEnd >= end)!;
+    return { from: first.approvedStart, to: last.approvedEnd, endsGroup: last.observedEnd === end };
+  }) };
+}

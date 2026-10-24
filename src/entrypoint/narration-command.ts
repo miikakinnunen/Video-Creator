@@ -7,6 +7,7 @@
 import {
   createNarrationSubtitleService,
   type GenerateNarrationSegmentInput,
+  type GenerateSubtitleTimingInput,
   type NarrationProjectInput,
   type NarrationSubtitleServiceDependencies
 } from "../narration/narration-subtitle-service.js";
@@ -44,7 +45,7 @@ export type NarrationCommandInput =
   | (NarrationCommandDependenciesInput & {
       /** Generates subtitle timing cues from current narration durations. */
       readonly command: "timing";
-    } & NarrationProjectInput)
+    } & GenerateSubtitleTimingInput)
   | (NarrationCommandDependenciesInput & {
       /** Exports generated subtitle cues to SRT and VTT artifacts. */
       readonly command: "export";

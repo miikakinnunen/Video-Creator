@@ -50,6 +50,7 @@ export interface ProductionTimelineTimingSegmentInput {
 }
 
 export interface ProductionTimelineSpeechTimingInput {
+  readonly reconciliation?: import("../narration/index.js").SpeechTimingReconciliation;
   readonly identity: ProductionTimelineArtifactIdentity;
   readonly segments: readonly ProductionTimelineTimingSegmentInput[];
 }

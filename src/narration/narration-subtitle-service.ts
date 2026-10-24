@@ -17,6 +17,7 @@ import type { WorkspaceService } from "../workspace/workspace-service.js";
 import type { ShellNarrationStageDto } from "../shared/shell-contracts.js";
 import { composeNarrationStage } from "./narration-stage.js";
 import { formatCaptionCues, type CaptionFormatterOptions } from "./caption-formatter.js";
+import { hashSpeechTiming } from "./speech-timing.js";
 import { productionCaptionReadability } from "../shared/caption-readability.js";
 import { createMockTtsProvider, type TtsProviderAdapter, type TtsProviderSegmentResult } from "./mock-tts-provider.js";
 import { hashNarrationState, serializeNarrationState, validateNarrationState } from "./narration-state.js";
@@ -145,6 +146,10 @@ export interface NarrationProjectInput {
 
 /** Input accepted for full-project narration generation. */
 export type GenerateNarrationInput = NarrationProjectInput;
+/** Source-caption refresh can explicitly reuse cached verified alignment. */
+export interface GenerateSubtitleTimingInput extends NarrationProjectInput {
+  readonly alignmentMode?: "generate" | "reuse-current";
+}
 
 /** Input accepted for single-segment generation or regeneration. */
 export interface GenerateNarrationSegmentInput extends NarrationProjectInput {
@@ -325,7 +330,7 @@ export interface NarrationSubtitleService {
    * @param input - Project identity to generate timing for.
    * @returns Generated cues or structured recovery issues.
    */
-  generateSubtitleTiming(input: NarrationProjectInput): Promise<GenerateSubtitleTimingResult>;
+  generateSubtitleTiming(input: GenerateSubtitleTimingInput): Promise<GenerateSubtitleTimingResult>;
   /**
    * Exports generated subtitle cues to SRT and VTT artifacts.
    *
@@ -614,7 +619,7 @@ async function generateNarration(
 
 async function generateSubtitleTiming(
   dependencies: NarrationSubtitleServiceDependencies,
-  input: NarrationProjectInput
+  input: GenerateSubtitleTimingInput
 ): Promise<GenerateSubtitleTimingResult> {
   const workspace = await ensureNarrationWorkspace(dependencies, input);
   if (workspace.status !== "ready") {
@@ -660,14 +665,29 @@ async function generateSubtitleTiming(
   }
 
   if (dependencies.productionTiming !== undefined) {
+    let script: ReadApprovedScriptResult | undefined;
+    let approval: ReadScriptApprovalResult | undefined;
+    if (input.alignmentMode === "reuse-current") {
+      script = await dependencies.scriptReader.readApprovedScript(input);
+      approval = await dependencies.approvalReader.readScriptApproval(input);
+      if (approval.status !== "current" || script.status !== "read" || isStateStaleForScript(state, script.metadata))
+        return { status: "blocked", issues: [{ code: "stale-script-approval", message: "Restore current approved script narration before refreshing source captions." }] };
+    }
     const generated = await dependencies.productionTiming.generate(input);
     if (generated.status === "blocked") {
       return { status: "blocked", issues: generated.issues.map(productionTimingIssueToNarrationIssue) };
     }
+    const enforceBindings = input.alignmentMode === "reuse-current" || generated.timing.reconciliation !== undefined;
+    if (enforceBindings && script === undefined) {
+      script = await dependencies.scriptReader.readApprovedScript(input);
+      approval = await dependencies.approvalReader.readScriptApproval(input);
+    }
+    if (enforceBindings && (approval?.status !== "current" || script?.status !== "read" || isStateStaleForScript(state, script.metadata)))
+      return { status: "blocked", issues: [{ code: "stale-script-approval", message: "Restore current approved script narration before refreshing reconciled captions." }] };
     const options = { ...(dependencies.captionFormatterOptions ?? defaultCaptionFormatterOptions),
       maxCharactersPerSecond: Math.min(dependencies.captionFormatterOptions?.maxCharactersPerSecond ?? productionCaptionReadability.maxCharactersPerSecond,
         productionCaptionReadability.maxCharactersPerSecond) };
-    const formatted = formatCaptionCues(generated.timing.segments, options);
+    const formatted = formatCaptionCues(generated.effectiveSegments ?? generated.timing.segments, options);
     if (formatted.status === "failed") {
       return recordCaptionFailure(dependencies, workspace.projectPath, state, formatted.issues.map((issue) => ({
         ...issue, code: "caption-timing-unsatisfied" as const,
@@ -689,11 +709,22 @@ async function generateSubtitleTiming(
     if (bundle.status === "failed") {
       return recordCaptionFailure(dependencies, workspace.projectPath, state, captionExportIssues(bundle.issues, globalCues));
     }
+    if (enforceBindings) {
+      const current = await dependencies.productionTiming.readiness(input);
+      const currentScript = await dependencies.scriptReader.readApprovedScript(input);
+      const currentApproval = await dependencies.approvalReader.readScriptApproval(input);
+      if (current.status !== "ready" || hashSpeechTiming(current.timing) !== hashSpeechTiming(generated.timing)
+        || script?.status !== "read" || approval?.status !== "current"
+        || currentScript.status !== "read" || currentScript.metadata.artifactHash !== script.metadata.artifactHash
+        || currentApproval.status !== "current" || currentApproval.approval.approvalId !== approval.approval.approvalId)
+        return { status: "blocked", issues: [{ code: "stale-script-approval", message: "Source audio, timing or approval changed during caption refresh. Refresh current source captions and retry." }] };
+    }
     const snapshot = await preserveCaptionHistory(workspace.projectPath, state);
     if (snapshot.status === "blocked") return snapshot;
+    const richJson = generated.timing.reconciliation ? `${JSON.stringify({ ...JSON.parse(bundle.richJson), reconciliation: generated.timing.reconciliation }, null, 2)}\n` : bundle.richJson;
     await writeFile(
       join(workspace.projectPath, narrationRichCaptionPath),
-      bundle.richJson,
+      richJson,
       "utf8"
     );
     const cues: SubtitleCue[] = globalCues.map(({ cueId, segmentId, index, startSeconds, endSeconds, text }) => ({
@@ -704,7 +735,11 @@ async function generateSubtitleTiming(
       endSeconds,
       text
     }));
-    const updated = buildStateFromExisting(dependencies, state, { cues, exports: [], captionFormattingIssues: [] });
+    const updated = buildStateFromExisting(dependencies, state, { cues, exports: [], captionFormattingIssues: [],
+      warnings: [...state.warnings.filter(w => w.code !== "script-word-reconciled"),
+        ...(generated.timing.reconciliation?.corrections ?? []).map(correction => ({ code: "script-word-reconciled" as const, segmentId: correction.segmentId,
+          message: `Intended caption corrected “${correction.observedText}” to “${correction.approvedText}” at ${correction.startSeconds}s (${correction.wordId}); listening review is required to confirm the spoken audio.` }))]
+    });
     const persisted = await persistStateAndManifest(dependencies, workspace.projectPath, updated, state);
     if (persisted.status === "blocked") return persisted;
     if (dependencies.workspace.registerArtifact !== undefined) {
@@ -771,6 +806,7 @@ async function exportSubtitles(
   if (dependencies.productionTiming !== undefined) {
     const rich = JSON.parse(await readFile(join(workspace.projectPath, narrationRichCaptionPath), "utf8")) as {
       cues: readonly FormattedCaptionCue[];
+      reconciliation?: import("./index.js").SpeechTimingReconciliation;
     };
     const bundle = generateSubtitleExportBundle(rich.cues, {
       totalAudioDurationSeconds: state.segments.reduce((sum, segment) => sum + (segment.durationSeconds ?? 0), 0)
@@ -782,7 +818,7 @@ async function exportSubtitles(
     if (snapshot.status === "blocked") return snapshot;
     srt = bundle.srt;
     vtt = bundle.vtt;
-    await writeFile(join(workspace.projectPath, narrationRichCaptionPath), bundle.richJson, "utf8");
+    await writeFile(join(workspace.projectPath, narrationRichCaptionPath), rich.reconciliation ? `${JSON.stringify({ ...JSON.parse(bundle.richJson), reconciliation: rich.reconciliation }, null, 2)}\n` : bundle.richJson, "utf8");
   }
   await writeFile(join(workspace.projectPath, narrationSrtExportPath), srt, "utf8");
   await writeFile(join(workspace.projectPath, narrationVttExportPath), vtt, "utf8");
@@ -953,7 +989,7 @@ async function readReadiness(
 function buildStateFromExisting(
   dependencies: NarrationSubtitleServiceDependencies,
   previous: NarrationStateFile,
-  overrides: Partial<Pick<NarrationStateFile, "cues" | "exports" | "captionFormattingIssues">>
+  overrides: Partial<Pick<NarrationStateFile, "cues" | "exports" | "captionFormattingIssues" | "warnings">>
 ): NarrationStateFile {
   const timestamp = dependencies.now();
   const draft: NarrationStateFile = {
