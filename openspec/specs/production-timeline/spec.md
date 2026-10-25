@@ -31,11 +31,43 @@ The system SHALL derive spoken spans from measured narration audio and SHALL rep
 
 #### Scenario: Allocate scene spans within narration
 - **WHEN** one approved script section is linked to one or more ordered storyboard scenes
-- **THEN** the system allocates that section's measured spoken span across those scenes using deterministic positive editorial timing weights
+- **THEN** the system allocates that section's measured spoken span across those scenes using approved scene narration matched to measured complete-thought boundaries, with deterministic positive editorial timing weights as secondary placement targets
 
 #### Scenario: Preserve explicit non-speech time
 - **WHEN** the production plan includes a pause or transition
 - **THEN** the timeline stores it as an explicit non-speech span rather than extending or falsifying narration duration
+
+#### Scenario: Explicit editorial intervals count toward total silence
+- **WHEN** a scene boundary has 0.62 seconds of verified natural silence and a requested 0.5-second editorial interval with a 1.0-second scene target
+- **THEN** the full editorial interval is preserved and the total silence is 1.12 seconds without an additional policy top-up
+
+#### Scenario: Preserve trailing editorial intervals
+- **WHEN** the caller requests non-speech time after the final scene or without a scene insertion anchor
+- **THEN** the full trailing intervals retain their order and identities without an automatic trailing scene pause
+
+#### Scenario: Proportional target falls inside a sentence
+- **WHEN** a target scene cut falls inside “creates the bright and dark fringes” in a continuous section WAV
+- **THEN** the system selects the compatible completed-thought boundary, preserves the entire sentence and source word order, and does not cut at the proportional timestamp
+
+#### Scenario: Boundary cannot be established safely
+- **WHEN** missing or conflicting alignment, silence evidence or scene narration prevents an unambiguous ordered complete-thought boundary
+- **THEN** generation returns scene- and section-specific recovery without publishing a successor or silently inserting silence inside speech
+
+#### Scenario: Measured words extend outside a phrase container
+- **WHEN** current alignment contains lexically matching, ordered, non-overlapping, media-bounded words extending outside otherwise valid ordered phrase containers
+- **THEN** semantic matching uses the measured word endpoints without shifting source timing, and acoustic boundary verification still requires a quiet gap
+
+#### Scenario: Alignment uses equivalent numbers or reviewed compound spelling
+- **WHEN** approved narration and measured alignment differ only by a unique supported digit/English-number representation or explicitly reviewed compound spelling
+- **THEN** matching preserves original measured word IDs and endpoints through a complete monotonic correspondence without crossing approved scene/sentence boundaries or inventing word timings
+
+#### Scenario: Alignment contains a genuine lexical substitution
+- **WHEN** approved narration and measured alignment contain a substitution outside the approved bounded reconciliation family, missing word or different numeric value
+- **THEN** pacing blocks with affected scene/section, observed and approved text, and measured identity/time instead of silently correcting source narration or applying an overall text-similarity threshold
+
+#### Scenario: Word order conflicts across phrase containers
+- **WHEN** measured words overlap across phrases, have negative timestamps or exceed the source media duration
+- **THEN** generation rejects unsafe timing even if the phrase containers are otherwise valid
 
 ### Requirement: Timeline validation enforces complete synchronized coverage
 The system SHALL validate ordering, overlap, explained gaps, scene coverage, audio coverage, caption coverage, and final duration agreement within an explicit tolerance.
@@ -53,7 +85,7 @@ The system SHALL validate ordering, overlap, explained gaps, scene coverage, aud
 - **THEN** timeline readiness is blocked with the affected span and scene identities
 
 ### Requirement: Timeline freshness follows every bound input
-The system SHALL mark the active production timeline stale when any bound script, storyboard, narration audio, speech timing, or caption artifact changes.
+The system SHALL mark the active production timeline stale when any bound script, storyboard, narration audio, speech timing, or caption artifact changes, or its effective pacing policy or algorithm version differs from the current production configuration.
 
 #### Scenario: Audio regeneration stales timeline
 - **WHEN** a linked narration segment is regenerated with a new audio hash
@@ -63,9 +95,115 @@ The system SHALL mark the active production timeline stale when any bound script
 - **WHEN** the approved script or storyboard version/hash changes
 - **THEN** the active production timeline becomes stale until current approved inputs are linked and regenerated
 
+#### Scenario: Tune pause without changing TTS
+- **WHEN** the runtime-selected scene pause changes from 1.0 to 0.9 seconds
+- **THEN** readiness identifies the old pacing policy as stale and explicit generation rebuilds derived media, captions and timeline from unchanged original WAVs and current alignment without invoking TTS or alignment again
+
 ### Requirement: Production timeline operations are scriptable
 The system SHALL expose a minimal entrypoint for generating, reading, validating, and checking readiness of the production timeline without exposing project file layout.
 
 #### Scenario: Exercise timeline through entrypoint
 - **WHEN** automated tests call the production timeline entrypoint
 - **THEN** they can generate and validate linkage, coverage, duration, and stale-input behavior using fake boundaries
+
+### Requirement: Scene pacing uses configurable total silence
+The system SHALL ensure at least `scenePauseSeconds` of measured usable silence at each inter-scene speech boundary, defaulting to 1.0 seconds, by adding only the missing duration. It SHALL preserve longer existing silence, original audio samples and intra-scene delivery. It SHALL introduce no leading or trailing scene pause. The default policy SHALL be centralized in one typed production configuration consumed by default runtime and scriptable callers.
+
+#### Scenario: Top up an existing pause
+- **WHEN** a scene boundary has 0.62 seconds of usable silence and the configured target is 1.0 seconds
+- **THEN** approximately 0.38 seconds is inserted, rounded up to sample frames, producing at least 1.0 seconds total within the documented measurement tolerance
+
+#### Scenario: Preserve longer silence and scene internals
+- **WHEN** a scene boundary already has 1.2 seconds of silence or an animation changes within a scene
+- **THEN** the system adds no silence at that boundary or animation change and preserves the existing source timing within each uninterrupted source interval
+
+#### Scenario: Scene boundary crosses audio segments
+- **WHEN** consecutive scenes use different section WAVs
+- **THEN** trailing and leading usable silence jointly count toward the same target without an additional duplicate section pause
+
+#### Scenario: Section changes within one scene
+- **WHEN** a scene spans two narration sections
+- **THEN** the section join alone receives no scene pause
+
+#### Scenario: Invalid pacing configuration
+- **WHEN** pause duration is nonfinite or nonpositive or visual lead-in is nonfinite or negative
+- **THEN** generation returns actionable configuration recovery and preserves the previous active successor
+
+### Requirement: Scene visibility changes during boundary silence
+The system SHALL declare scene visibility separately from spoken source coverage. Each incoming scene SHALL become visible before its speech resumes by the lesser of the configured visual lead-in, defaulting to 0.4 seconds, and half the actual boundary silence. Visibility intervals SHALL form complete ordered non-overlapping video coverage.
+
+#### Scenario: Default visual timing
+- **WHEN** outgoing speech ends at 10.0 seconds and incoming speech resumes at 11.0 seconds
+- **THEN** the outgoing scene remains visible until 10.6 seconds and the incoming scene appears at 10.6 seconds
+
+#### Scenario: Shorter configured gap remains safe
+- **WHEN** the target pause is 0.3 seconds and the actual gap is 0.3 seconds
+- **THEN** the effective incoming visual lead-in is 0.15 seconds and the switch remains within the silence
+
+### Requirement: Pacing plan preserves source coverage and coordinated successors
+The system SHALL persist a versioned plan binding source media, alignment, approved editorial identities, effective pacing policy, source sample ranges, inserted silence, derived media, production captions and scene visibility. It SHALL preserve every source sample exactly once and in order and count only newly inserted silence in added duration. Generation SHALL publish a consistent successor set or retain previous state with actionable failure; restart and concurrent mutations SHALL NOT expose mixed current artifacts.
+
+#### Scenario: Coverage and duration agree
+- **WHEN** six source WAVs total 379.691 seconds and inserted silence totals D seconds
+- **THEN** mapped source ranges cover those WAVs exactly once and production duration is 379.691 plus D within explicit sample/millisecond tolerance, without counting natural silence twice
+
+#### Scenario: Repeat generation
+- **WHEN** generation is repeated with identical source inputs and policy
+- **THEN** it reuses the successor or produces equivalent media/timing and adds no further silence
+
+#### Scenario: Activation failure or source race
+- **WHEN** staging, validation, registration or activation fails or bound source inputs change before commit
+- **THEN** no partial successor becomes ready and restart recovery preserves history and reports the exact regeneration prerequisite
+
+#### Scenario: Legacy timeline
+- **WHEN** a project has an older timeline without a pacing plan
+- **THEN** it remains readable as history and current default-policy readiness requests explicit pacing regeneration without rewriting it on read
+
+#### Scenario: Reconciled caption words and pacing agree
+- **WHEN** current raw alignment has a uniquely contextualized isolated one-to-one substitution with a validated script-bound reconciliation envelope
+- **THEN** pacing and source/production captions consume the same effective words and unchanged measured IDs/endpoints, preserve raw recognition, expose correction provenance and still verify PCM boundaries
+
+### Requirement: Refined scene boundaries require independent bound acoustic evidence
+The system SHALL retain strict full-gap PCM verification where measured word
+guards suffice. For conflicting or touching measured ranges, it SHALL accept
+only a unique native quiet interval corroborated by independently aligned
+boundary words under the reviewed acoustic contract. It SHALL keep original
+recognition/audio immutable, record separately derived endpoints and native
+insertion evidence, and reject uncertain, ambiguous, stale or excessive movement.
+
+The English acoustic adapter SHALL derive its model reference from approved lexical text using Unicode compatibility decomposition, combining-mark removal and uppercasing, consistently for context construction and expected-evidence validation. It SHALL preserve approved/caption text and measured identities and SHALL reject remaining unsupported numeric or lexical references with the affected reference and segment. This encoding SHALL NOT waive acoustic confidence or PCM checks.
+
+For the pinned model's 25 ms analysis-window support, an inferred acoustic interval crossing its owning source boundary by no more than 25 ms, with a numerical tolerance of 0.0000001 seconds, SHALL be intersected with that source's native duration. Nonfinite values, nonpositive duration, larger overruns or empty/reversed intersection SHALL be rejected. This adjustment SHALL NOT modify raw Whisper timestamps or source audio.
+
+#### Scenario: Partial noisy gap has a corroborated quiet interval
+- **WHEN** a uniquely matched completed thought has sound in its nominal aligned gap but independently corroborated edge words and one guarded native quiet interval satisfy all reviewed limits
+- **THEN** generation uses that verified interval, counts only its actual natural silence, retains every source sample once and records original versus derived endpoints without rewriting recognition
+
+#### Scenario: Measured boundary words touch
+- **WHEN** original outgoing end equals incoming start but independent current evidence establishes one eligible quiet interval within bounded displacement
+- **THEN** generation derives separate boundary endpoints and a native insertion point while preserving raw timestamps and rejecting invalid word order or duration
+
+#### Scenario: Quiet phoneme or multiple candidates remain plausible
+- **WHEN** a quiet interval overlaps independently aligned speech, edge character evidence is weak, crops disagree or more than one interval satisfies the complete ownership rules
+- **THEN** generation blocks with scene/section/word recovery and does not select a cut solely by quiet duration or proximity
+
+#### Scenario: Refined evidence becomes stale
+- **WHEN** source audio, raw timing/reconciliation, approved wording/storyboard, semantic boundaries, detector limits, provider identity or acoustic algorithm changes
+- **THEN** cached refined evidence cannot authorize a cut until explicitly regenerated, while existing approved package bytes remain intact
+
+#### Scenario: Refined algorithm replaces an older pacing plan
+- **WHEN** current production uses pacing algorithm 2 and an existing plan uses schema/algorithm 1
+- **THEN** history remains readable and current readiness requests explicit regeneration without automatic mutation
+
+
+#### Scenario: Supported accented reference retains caption spelling
+- **WHEN** approved text contains a supported accented Latin name such as `Schrödinger`, including its canonically equivalent decomposed spelling
+- **THEN** context construction and expected-reference validation both use `SCHRODINGER`, preserving the approved name and source word identities without automatically accepting weak acoustic evidence
+
+#### Scenario: Unsupported acoustic reference identifies its origin
+- **WHEN** normalization still leaves a reference outside the configured English model alphabet, such as a literal digit reference or unsupported script
+- **THEN** generation blocks with the unsupported reference and actual segment rather than dropping the unit or reporting it only as a generic caption mismatch
+
+#### Scenario: Native model frame straddles a section join
+- **WHEN** otherwise valid inferred acoustic word support starts about 13 ms before its owning section or ends within one 25 ms model window after it
+- **THEN** acoustic support is intersected with that source's bounds and stays positive, while original recognition timing/audio remain unchanged and larger overruns or missing source support remain rejected

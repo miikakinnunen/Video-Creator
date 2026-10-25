@@ -3,6 +3,7 @@
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
 import { hashText } from "../schemas/manifest-serialization.js";
 import { matchPacingLexicalUnits, pacingLexicalTokens } from "../shared/speech-lexical-equivalence.js";
+import { englishAcousticReference } from "./acoustic-reference.js";
 import type { ProductionTimelineCurrentInputs } from "./timeline-input-reader.js";
 import type { SceneSpeechBoundary } from "./scene-speech-boundaries.js";
 
@@ -38,8 +39,9 @@ export function createSpeechEdgeContexts(inputs: ProductionTimelineCurrentInputs
     for (let i = 0; i < words.length;) {
       const first = i, mapped = mapping.units[i];
       while (i + 1 < words.length && mapping.units[i + 1].from < mapped.to) i++;
-      const referenceText = tokens.slice(mapped.from, mapping.units[i].to).join(" ").toUpperCase();
-      if (!/^[A-Z]+(?:[' ][A-Z]+)*$/.test(referenceText)) throw new Error("Acoustic alignment needs supported English spoken-word references; review unsupported numeric or lexical units.");
+      const approvedReference = tokens.slice(mapped.from, mapping.units[i].to).join(" ");
+      const referenceText = englishAcousticReference(approvedReference);
+      if (!/^[A-Z]+(?:[' ][A-Z]+)*$/.test(referenceText)) throw new Error(`Acoustic alignment needs supported English spoken-word references; unsupported reference “${approvedReference}” in segment ${source.segmentId}. Review unsupported numeric or lexical units.`);
       groups.push({ referenceText, wordIds: words.slice(first, i + 1).map(w => w.wordId),
         start: duration + words[first].startSeconds, end: duration + words[i].endSeconds, segmentId: source.segmentId });
       i++;

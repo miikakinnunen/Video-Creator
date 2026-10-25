@@ -127,6 +127,10 @@ boundary words under the reviewed acoustic contract. It SHALL keep original
 recognition/audio immutable, record separately derived endpoints and native
 insertion evidence, and reject uncertain, ambiguous, stale or excessive movement.
 
+The English acoustic adapter SHALL derive its model reference from approved lexical text using Unicode compatibility decomposition, combining-mark removal and uppercasing, consistently for context construction and expected-evidence validation. It SHALL preserve approved/caption text and measured identities and SHALL reject remaining unsupported numeric or lexical references with the affected reference and segment. This encoding SHALL NOT waive acoustic confidence or PCM checks.
+
+For the pinned model's 25 ms analysis-window support, an inferred acoustic interval crossing its owning source boundary by no more than 25 ms, with a numerical tolerance of 0.0000001 seconds, SHALL be intersected with that source's native duration. Nonfinite values, nonpositive duration, larger overruns or empty/reversed intersection SHALL be rejected. This adjustment SHALL NOT modify raw Whisper timestamps or source audio.
+
 #### Scenario: Partial noisy gap has a corroborated quiet interval
 - **WHEN** a uniquely matched completed thought has sound in its nominal aligned gap but independently corroborated edge words and one guarded native quiet interval satisfy all reviewed limits
 - **THEN** generation uses that verified interval, counts only its actual natural silence, retains every source sample once and records original versus derived endpoints without rewriting recognition
@@ -146,3 +150,16 @@ insertion evidence, and reject uncertain, ambiguous, stale or excessive movement
 #### Scenario: Refined algorithm replaces an older pacing plan
 - **WHEN** current production uses pacing algorithm 2 and an existing plan uses schema/algorithm 1
 - **THEN** history remains readable and current readiness requests explicit regeneration without automatic mutation
+
+
+#### Scenario: Supported accented reference retains caption spelling
+- **WHEN** approved text contains a supported accented Latin name such as `Schrödinger`, including its canonically equivalent decomposed spelling
+- **THEN** context construction and expected-reference validation both use `SCHRODINGER`, preserving the approved name and source word identities without automatically accepting weak acoustic evidence
+
+#### Scenario: Unsupported acoustic reference identifies its origin
+- **WHEN** normalization still leaves a reference outside the configured English model alphabet, such as a literal digit reference or unsupported script
+- **THEN** generation blocks with the unsupported reference and actual segment rather than dropping the unit or reporting it only as a generic caption mismatch
+
+#### Scenario: Native model frame straddles a section join
+- **WHEN** otherwise valid inferred acoustic word support starts about 13 ms before its owning section or ends within one 25 ms model window after it
+- **THEN** acoustic support is intersected with that source's bounds and stays positive, while original recognition timing/audio remain unchanged and larger overruns or missing source support remain rejected

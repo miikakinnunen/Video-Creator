@@ -1,5 +1,9 @@
 # Phase 3 evidence
 
+## Later session supplement — 2026-10-25
+
+The final gate below records the earlier completed implementation snapshot. Subsequent caption/acoustic patches, local model setup, timeout changes and later failed/full versus passing/focused checks are documented in the [post-completion session supplement](session-fixes-2026-10-25.md). That supplement does not establish a new passing final gate or complete either follow-up proposal.
+
 ## Final gate
 
 2026-10-25. Whole change: three phases, Sections 1–6, 23 tasks. This is task

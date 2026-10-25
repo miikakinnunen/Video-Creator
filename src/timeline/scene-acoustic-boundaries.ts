@@ -5,6 +5,7 @@
 import { hashText } from "../schemas/manifest-serialization.js";
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
 import { matchPacingLexicalUnits, pacingLexicalTokens } from "../shared/speech-lexical-equivalence.js";
+import { englishAcousticReference } from "./acoustic-reference.js";
 import type { ProductionTimelineCurrentInputs } from "./timeline-input-reader.js";
 import type { SceneSpeechBoundary } from "./scene-speech-boundaries.js";
 import type { ProductionTimelineIssue } from "./index.js";
@@ -127,7 +128,7 @@ export function sceneSpeechEdgeReference(inputs: ProductionTimelineCurrentInputs
   const mapping = matchPacingLexicalUnits({ approvedText: source.text, measuredTexts: words.map(w => w.text), protectedEdges: new Set() });
   if (mapping.status !== "matched") return undefined;
   const unit = mapping.units[index];
-  return pacingLexicalTokens(source.text).slice(unit.from, unit.to).join(" ").toUpperCase();
+  return englishAcousticReference(pacingLexicalTokens(source.text).slice(unit.from, unit.to).join(" "));
 }
 
 export function validateSceneSpeechEdgeEvidence(value: unknown, inputs: ProductionTimelineCurrentInputs, boundaries: readonly SceneSpeechBoundary[]): value is SceneSpeechEdgeEvidence {

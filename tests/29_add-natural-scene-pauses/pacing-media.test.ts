@@ -137,6 +137,7 @@ describe("production immutable pacing media adapter", () => {
       expect(await readFile(f.path)).toEqual(f.bytes);
       expect(await f.adapter.materialize({ plan: f.plan })).toEqual(result);
     },
+    15_000,
   );
   it("rejects changed source identity and leaves source bytes untouched", async () => {
     const f = await setup();

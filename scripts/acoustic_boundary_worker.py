@@ -61,6 +61,22 @@ class SourceFailure(Exception):
     pass
 
 
+def bound_source_interval(start, end, duration):
+    """Intersect frame support with its source at a concatenated segment join.
+
+    A model window spans 25 ms and can straddle a native source boundary.
+    Reject larger overruns or intervals with no support in the source.
+    """
+    tolerance = .025 + 1e-7
+    if not (np.isfinite(start) and np.isfinite(end) and np.isfinite(duration)
+            and duration > 0 and start >= -tolerance and end <= duration + tolerance):
+        raise ValueError('Acoustic frame support exceeds source bounds')
+    bounded = max(0.0, start), min(duration, end)
+    if bounded[1] <= bounded[0]:
+        raise ValueError('Acoustic frame has no support within its source')
+    return bounded
+
+
 def verify(payload):
     manifest = json.loads((Path(__file__).resolve().parent.parent / 'runtime/narration/runtime-manifest.json').read_text())
     selected = manifest['acousticAlignment']
@@ -153,9 +169,13 @@ def verify(payload):
                 a, b, group = matches[0]
                 characters = [path[i] for i in range(a, b) if transcript[i] != '|']
                 start = crop['sourceStartSeconds'] - sources[segment_id]['offsetSeconds']
+                source = sources[segment_id]
+                word_start, word_end = bound_source_interval(
+                    start + characters[0]['start'] * .02,
+                    start + (characters[-1]['end'] - 1) * .02 + .025,
+                    source['frameCount'] / source['sampleRate'])
                 return dict(wordId=word_id, referenceText=group['referenceText'],
-                    startSeconds=start + characters[0]['start'] * .02,
-                    endSeconds=start + (characters[-1]['end'] - 1) * .02 + .025,
+                    startSeconds=word_start, endSeconds=word_end,
                     characterProbabilities=[p['probability'] for p in characters])
             crops.append(dict(paddingSeconds=crop['paddingSeconds'], outgoing=edge('outgoing'), incoming=edge('incoming')))
         boundaries.append(dict(outgoingSceneId=context['outgoingSceneId'], incomingSceneId=context['incomingSceneId'], crops=crops))

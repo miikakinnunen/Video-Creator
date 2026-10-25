@@ -16,6 +16,35 @@ function fixture(text = approved.replace("what", "with")): SpeechTimingFile {
 const scripts = (text = approved) => [{ segmentId: "s", text }];
 
 describe("script-word reconciliation public contract", () => {
+  it("accepts the reviewed Schrodinger transliteration at a sentence edge without changing measured evidence", () => {
+    const text = "Schrödinger invented this story to expose a problem.";
+    const timing = fixture(text.replace("Schrödinger", "Schrodinger"));
+    const before = structuredClone(timing);
+    const result = reconcileScriptSpeechTiming({ timing, approvedSegments: scripts(text) });
+    expect(result.status).toBe("resolved");
+    if (result.status !== "resolved") return;
+    expect(result.timing.segments).toEqual(before.segments);
+    expect(result.segments[0].phrases[0].text).toBe(text);
+    expect(result.timing.reconciliation?.corrections).toMatchObject([{ observedText: "Schrodinger", approvedText: "Schrödinger", wordId: "w0", startSeconds: 0, endSeconds: .3 }]);
+    expect(resolveReconciledSpeechTiming({ timing: result.timing, approvedSegments: scripts(text) }).status).toBe("resolved");
+    expect(reconcileScriptSpeechTiming({ timing: fixture(text.replace("Schrödinger", "Heisenberg")), approvedSegments: scripts(text) }).status).toBe("blocked");
+  });
+  it("accepts the reviewed Geiger counter recognition only as a complete instrument name", () => {
+    const text = "A detector called a Geiger counter. If an atom decays it triggers.";
+    const timing = fixture(text.replace("Geiger", "jiger"));
+    const result = reconcileScriptSpeechTiming({ timing, approvedSegments: scripts(text) });
+    expect(result.status).toBe("resolved");
+    if (result.status !== "resolved") return;
+    expect(result.timing.segments).toEqual(timing.segments);
+    expect(result.segments[0].phrases[0].text).toBe(text);
+    expect(result.timing.reconciliation?.corrections).toMatchObject([{ observedText: "jiger", approvedText: "Geiger", wordId: "w4", startSeconds: 2, endSeconds: 2.3 }]);
+    const reloaded = resolveReconciledSpeechTiming({ timing: JSON.parse(JSON.stringify(result.timing)), approvedSegments: scripts(text) });
+    expect(reloaded.status).toBe("resolved");
+    if (reloaded.status === "resolved") expect(reloaded.segments[0].phrases[0].text).toBe(text);
+    const isolated = "Geiger measures particles.";
+    expect(reconcileScriptSpeechTiming({ timing: fixture(isolated.replace("Geiger", "jiger")), approvedSegments: scripts(isolated) }).status).toBe("blocked");
+    expect(reconcileScriptSpeechTiming({ timing: fixture(text.replace("counter", "tube")), approvedSegments: scripts(text) }).status).toBe("blocked");
+  });
   it("refreshes cached raw timing without a model, reuses provenance after reload and blocks stale script/audio", async () => {
     let timing: SpeechTimingFile | undefined = fixture();
     const original = structuredClone(timing);

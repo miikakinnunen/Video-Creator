@@ -56,6 +56,12 @@ function representations(token: string): string[][] {
 // Explicit reviewed spelling only. Arbitrary concatenation would equate
 // different expressions such as “now here” and “nowhere”.
 const compoundForms = [["photoelectric"], ["photo", "electric"]];
+// Reviewed proper-name transliteration emitted by English speech recognition.
+// Keep this explicit: stripping accents globally can equate different words.
+const nameForms = [["schrödinger"], ["schrodinger"]];
+// Tiny English Whisper renders this instrument name phonetically. Require the
+// full name so this does not permit arbitrary isolated word substitutions.
+const instrumentForms = [["geiger", "counter"], ["jiger", "counter"]];
 type Group = { approvedStart: number; approvedEnd: number; observedStart: number; observedEnd: number };
 export type PacingLexicalCorrespondence =
   | { status: "matched"; units: readonly { from: number; to: number; endsGroup: boolean }[] }
@@ -95,7 +101,7 @@ export function matchPacingLexicalUnits(input: {
     };
     for (const form of representations(approved[a].text)) if (matches(observed, b, form)) add(a + 1, b + form.length, true);
     for (const form of representations(observed[b].text)) if (matches(approved, a, form)) add(a + form.length, b + 1, true);
-    for (const [left, right] of [compoundForms, [...compoundForms].reverse()]) {
+    for (const forms of [compoundForms, nameForms, instrumentForms]) for (const [left, right] of [forms, [...forms].reverse()]) {
       if (matches(approved, a, left) && matches(observed, b, right)) add(a + left.length, b + right.length);
     }
     if (candidates.size !== 1) return { status: "blocked", approvedIndex: a, observedUnit: observed[b].unit };

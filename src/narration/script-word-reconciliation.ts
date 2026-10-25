@@ -40,9 +40,38 @@ export function reconcileScriptSpeechTiming({ timing, approvedSegments }: Script
       ? phrase.words.map(word => ({ phrase, word, text: word.text }))
       : [{ phrase, word: undefined, text: phrase.text }]);
     const lexicalUnits = units.filter(u => pacingLexicalTokens(u.text).length > 0);
+    const correctWord = (unit: typeof lexicalUnits[number], approvedIndex: number, contextWordIds: string[]) => {
+      const original = unit.word!;
+      const approvedToken = tokensWithPunctuation[approvedIndex][0];
+      unit.text = original.text.replace(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/u, approvedToken);
+      corrections.push({ segmentId: segment.segmentId, phraseId: unit.phrase.phraseId, wordId: original.wordId,
+        observedText: original.text, approvedText: unit.text, startSeconds: original.startSeconds, endSeconds: original.endSeconds,
+        contextWordIds });
+    };
     for (;;) {
       const match = matchPacingLexicalUnits({ approvedText: approved.text, measuredTexts: lexicalUnits.map(u => u.text), protectedEdges });
-      if (match.status === "matched") break;
+      if (match.status === "matched") {
+        // Reviewed spelling equivalents establish correspondence, but captions
+        // must still use approved spelling. Keep raw words/timestamps immutable.
+        // Numeric/compound expressions with different token counts stay intact.
+        for (let start = 0; start < match.units.length;) {
+          const group = match.units[start];
+          let end = start + 1;
+          while (end < match.units.length && match.units[end].from === group.from && match.units[end].to === group.to) end++;
+          if (group.to - group.from === end - start && lexicalUnits.slice(start, end).every(u => u.word && pacingLexicalTokens(u.text).length === 1)) {
+            for (let i = start; i < end; i++) {
+              const a = group.from + i - start;
+              const observed = pacingLexicalTokens(lexicalUnits[i].text)[0];
+              if (observed !== approvedTokens[a] && !isSpeechNumericToken(observed) && !isSpeechNumericToken(approvedTokens[a])) {
+                correctWord(lexicalUnits[i], a, lexicalUnits.slice(Math.max(0, start - 2), Math.min(lexicalUnits.length, end + 2))
+                  .filter(u => u !== lexicalUnits[i]).map(u => u.word?.wordId ?? u.phrase.phraseId));
+              }
+            }
+          }
+          start = end;
+        }
+        break;
+      }
       const a = match.approvedIndex, b = match.observedUnit;
       const unit = lexicalUnits[b], original = unit?.word;
       const expected = approvedTokens[a];
@@ -60,11 +89,7 @@ export function reconcileScriptSpeechTiming({ timing, approvedSegments }: Script
       if (occurrences(approvedTokens) !== 1 || occurrences(units.flatMap(u => pacingLexicalTokens(u.text))) !== 1)
         return blocked(segment.segmentId, detail);
       // Keep original punctuation, replacing exactly its single lexical token.
-      const approvedToken = tokensWithPunctuation[a]?.[0] ?? expected;
-      unit.text = original.text.replace(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/u, approvedToken);
-      corrections.push({ segmentId: segment.segmentId, phraseId: unit.phrase.phraseId, wordId: original.wordId,
-        observedText: original.text, approvedText: unit.text, startSeconds: original.startSeconds, endSeconds: original.endSeconds,
-        contextWordIds: offsets.map(offset => lexicalUnits[b+offset].word?.wordId ?? lexicalUnits[b+offset].phrase.phraseId) });
+      correctWord(unit, a, offsets.map(offset => lexicalUnits[b+offset].word?.wordId ?? lexicalUnits[b+offset].phrase.phraseId));
     }
     if (corrections.some(c => c.segmentId === segment.segmentId)) {
     const wordIds = units.flatMap(u => u.word ? [u.word.wordId] : []);

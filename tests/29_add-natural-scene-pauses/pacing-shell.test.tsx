@@ -131,8 +131,10 @@ describe("paced narration workflow through startup, typed client and mounted UI"
       fireEvent.click(
         screen.getByRole("button", { name: "Generate production timeline" }),
       );
-      await waitFor(() =>
-        expect(summary().getByText("Scene pacing is blocked.")).toBeTruthy(),
+      // A configured acoustic model performs real inference before blocking.
+      await waitFor(
+        () => expect(summary().getByText("Scene pacing is blocked.")).toBeTruthy(),
+        { timeout: 10_000 },
       );
       expect(summary().getByText("Scene: scene-1")).toBeTruthy();
       const failed = f.requests
@@ -157,10 +159,11 @@ describe("paced narration workflow through startup, typed client and mounted UI"
       fireEvent.click(
         screen.getByRole("button", { name: "Retry production timeline" }),
       );
-      await waitFor(() =>
-        expect(
+      await waitFor(
+        () => expect(
           f.requests.filter((r) => r.url.endsWith("/narration/timeline")),
         ).toHaveLength(2),
+        { timeout: 10_000 },
       );
       const calls = f.audioCalls;
       f.setUnsafe(false);
@@ -189,5 +192,5 @@ describe("paced narration workflow through startup, typed client and mounted UI"
       view?.unmount();
       await f.cleanup();
     }
-  }, 20000);
+  }, 30_000);
 });

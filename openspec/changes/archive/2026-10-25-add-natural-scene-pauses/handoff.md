@@ -1,3 +1,5 @@
+> **Later session changes (2026-10-25):** The completion notice below describes the earlier verified snapshot. Subsequent caption/acoustic fixes and test-timeout adjustments are documented in the [session supplement](evidence/session-fixes-2026-10-25.md). The later full suite and browser suite had failures; only the three timeout-adjusted files were subsequently rerun (14 passed). The current working tree has not passed a replacement whole-change final gate.
+
 # Implementation verified
 
 **Change/schema/branch:** `add-natural-scene-pauses` / `spec-driven` / `add-natural-scene-pauses-2` (user-authorized).

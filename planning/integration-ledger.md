@@ -50,6 +50,12 @@ local integration closure ledgers to relevant records here.
 | PIL-40 | Closed | Paced audio captions and timeline must activate as one successor | `add-natural-scene-pauses` | archive |
 | PIL-41 | Closed | Default shell and commands must expose pacing and recovery | `add-natural-scene-pauses` | archive |
 | PIL-42 | Closed | Frozen packages must execute paced audio captions and visual boundaries | `add-natural-scene-pauses` | archive |
+| PIL-43 | Open | Corrected script words must remain consistent across caption and pacing consumers | `improve-caption-boundary-reconciliation; improve-acoustic-boundary-recovery` | active |
+| PIL-44 | Open | Versioned caption refresh must be reachable through default runtime and operator actions | `improve-caption-boundary-reconciliation` | active |
+| PIL-45 | Open | Acoustic references and contextual cut evidence must share versioned authority | `improve-acoustic-boundary-recovery` | active |
+| PIL-46 | Open | Boundary review must be reachable and source-bound across service storage and consumers | `improve-acoustic-boundary-recovery` | active |
+| PIL-47 | Open | Acoustic runtime and preview dependencies need reproducible setup and actionable failures | `improve-acoustic-boundary-recovery` | active |
+| PIL-48 | Open | Narration UI must expose actionable boundary review without duplicate warning noise | `improve-acoustic-boundary-recovery` | active |
 
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
@@ -106,3 +112,69 @@ Verification:
 
 <a id="pil-42-frozen-packages-must-execute-paced-audio-captions-and-visual-boundaries"></a>
 PIL-42 is Closed; its full record and current evidence are in the [project archive](integration-ledger-closed.md#pil-42-frozen-packages-must-execute-paced-audio-captions-and-visual-boundaries).
+
+## PIL-43: Corrected script words must remain consistent across caption and pacing consumers
+
+Status: Open
+Introduced by: `improve-caption-boundary-reconciliation` proposal
+Needed by: `improve-caption-boundary-reconciliation; improve-acoustic-boundary-recovery`
+Change record: [ICL-1](../openspec/changes/improve-caption-boundary-reconciliation/integration-ledger.md#icl-1)
+Required closure:
+- Generate, cached refresh, reload, source exports and paced captions must resolve the same versioned effective words while preserving original recognition, audio, IDs and timing; the acoustic consumer must not treat correction as cut evidence.
+Verification:
+- Planned: reconciliation service/route/export/restart and corrected-word-to-timeline integration tests; concrete executed evidence required during apply.
+
+## PIL-44: Versioned caption refresh must be reachable through default runtime and operator actions
+
+Status: Open
+Introduced by: `improve-caption-boundary-reconciliation` proposal
+Needed by: `improve-caption-boundary-reconciliation`
+Change record: [ICL-2](../openspec/changes/improve-caption-boundary-reconciliation/integration-ledger.md#icl-2)
+Required closure:
+- Wire version-aware reconciliation and explicit reuse-current through existing timing service/command/route/client/default startup and the secondary Narration refresh control; preserve legacy validation, no-model refresh and successor invalidation.
+Verification:
+- Planned: default-startup timing route, typed command and mounted frontend refresh tests with model-call spies, legacy/tampered provenance and stale-history tests.
+
+## PIL-45: Acoustic references and contextual cut evidence must share versioned authority
+
+Status: Open
+Introduced by: `improve-acoustic-boundary-recovery` proposal
+Needed by: `improve-acoustic-boundary-recovery`
+Change record: [ICL-1](../openspec/changes/improve-acoustic-boundary-recovery/integration-ledger.md#icl-1)
+Required closure:
+- Use one model-compatible reference policy for construction/validation/cache identity, preserve caption spelling/native source support, and enable contextual cut acceptance only with evaluated endpoint/PCM/crop/ambiguity safeguards.
+Verification:
+- Planned: encoded-reference/evidence/cache tests, native-frame overlap tests and labeled actual-audio safe/unsafe boundary evaluation with durable acceptance table.
+
+## PIL-46: Boundary review must be reachable and source-bound across service storage and consumers
+
+Status: Open
+Introduced by: `improve-acoustic-boundary-recovery` proposal
+Needed by: `improve-acoustic-boundary-recovery`
+Change record: [ICL-2](../openspec/changes/improve-acoustic-boundary-recovery/integration-ledger.md#icl-2)
+Required closure:
+- Wire read/confirm/revoke and contained bounded preview through public service/command/default startup/HTTP/client; validate eligible candidates, binding/revision races, history/restart and reviewed-decision freshness before coordinated timeline/media/caption publication.
+Verification:
+- Planned: real-route review/preview tests, containment/stale/revision/fault/restart tests, current/revoked decision timeline and immutable-package integration tests.
+
+## PIL-47: Acoustic runtime and preview dependencies need reproducible setup and actionable failures
+
+Status: Open
+Introduced by: `improve-acoustic-boundary-recovery` proposal
+Needed by: `improve-acoustic-boundary-recovery`
+Change record: [ICL-3](../openspec/changes/improve-acoustic-boundary-recovery/integration-ledger.md#icl-3)
+Required closure:
+- Document and verify pinned Python/ONNX/model/runtime/FFmpeg prerequisites, model cache selection, NARRATION_PYTHON override, native preview and writable review storage; first-use checks distinguish missing/invalid assets and never download implicitly.
+Verification:
+- Planned: fresh-cache/missing/invalid/runtime/tool/permission cases plus README and narration-runtime setup verification on a disposable environment.
+
+## PIL-48: Narration UI must expose actionable boundary review without duplicate warning noise
+
+Status: Open
+Introduced by: `improve-acoustic-boundary-recovery` proposal
+Needed by: `improve-acoustic-boundary-recovery`
+Change record: [ICL-4](../openspec/changes/improve-acoustic-boundary-recovery/integration-ledger.md#icl-4)
+Required closure:
+- Show exact boundary-side diagnostics, contained audio preview and explicit candidate confirmation/revocation in mounted Narration; separate deduplicated caption warnings and guard stale responses, keyboard/narrow presentation and current next-action state.
+Verification:
+- Planned: typed stage/route/client/mounted frontend and browser cases for review/save/reload/revoke, setup and weak-evidence recovery, distinct word warnings and obsolete action responses.
