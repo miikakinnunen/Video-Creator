@@ -14,9 +14,11 @@ import type { ProductionTimelineCurrentInputs } from "./timeline-input-reader.js
 import type {
   ScenePacingPlan,
   PacingCaptionMapping,
+  PacingWordTiming,
 } from "./scene-pacing-plan.js";
 import { mapPacingSourceTime } from "./scene-pacing-planner.js";
 import type { ProductionTimelineIssue } from "./index.js";
+import { resolvePacingWordTiming } from "./pacing-derived-timing.js";
 
 export interface FormatPacedCaptionsInput {
   readonly inputs: ProductionTimelineCurrentInputs;
@@ -26,6 +28,7 @@ export interface FormatPacedCaptionsInput {
 export interface PacedCaptionCue extends FormattedCaptionCue {
   readonly sceneId: string;
   readonly sourceWordIds: readonly string[];
+  readonly wordTiming?: readonly PacingWordTiming[];
 }
 export type FormatPacedCaptionsResult =
   | {
@@ -49,7 +52,7 @@ interface Region {
   readonly start: number;
   readonly end: number;
   readonly segment: SpeechTimingSegment;
-  readonly words: readonly (SpeechTimingWord & { readonly phraseId: string })[];
+  readonly words: readonly (SpeechTimingWord & { readonly phraseId: string; readonly timingProvenance?: PacingWordTiming })[];
 }
 export function formatPacedCaptions({
   inputs,
@@ -73,6 +76,8 @@ export function formatPacedCaptions({
       },
     ],
   });
+  const derived = resolvePacingWordTiming(inputs, plan);
+  if (derived.status === "blocked") return derived;
   const regions: Region[] = [];
   for (const source of inputs.narration.segments) {
     const timing = inputs.speechTiming.segments.find(
@@ -87,22 +92,20 @@ export function formatPacedCaptions({
         source.segmentId,
       );
     const words = timing.phrases.flatMap((phrase) =>
-      phrase.words!.map((word) => ({
+      phrase.words!.map((word) => {
+        const provenance = derived.words.get(`${source.segmentId}\0${word.wordId}`);
+        const startSeconds = mapPacingSourceTime(plan, {
+          segmentId: source.segmentId, sourceSeconds: provenance?.derivedStartSeconds ?? word.startSeconds, edge: "start",
+        }) ?? NaN;
+        const endSeconds = mapPacingSourceTime(plan, {
+          segmentId: source.segmentId, sourceSeconds: provenance?.derivedEndSeconds ?? word.endSeconds, edge: "end",
+        }) ?? NaN;
+        return {
         ...word,
         phraseId: phrase.phraseId,
-        startSeconds:
-          mapPacingSourceTime(plan, {
-            segmentId: source.segmentId,
-            sourceSeconds: word.startSeconds,
-            edge: "start",
-          }) ?? NaN,
-        endSeconds:
-          mapPacingSourceTime(plan, {
-            segmentId: source.segmentId,
-            sourceSeconds: word.endSeconds,
-            edge: "end",
-          }) ?? NaN,
-      })),
+        startSeconds, endSeconds,
+        ...(provenance ? { timingProvenance: { ...provenance, productionStartSeconds: startSeconds, productionEndSeconds: endSeconds } } : {}),
+      }; }),
     );
     if (
       words.some(
@@ -267,6 +270,7 @@ export function formatPacedCaptions({
     const members = region.words.slice(offset, offset + count);
     consumed.set(region.id, offset + count);
     const cueId = `paced-cue-${cues.length + 1}`;
+    const wordTiming = members.flatMap(w => w.timingProvenance ? [w.timingProvenance] : []);
     const startSeconds =
       Math.round((region.start + cue.startSeconds) * 1000) / 1000;
     const endSeconds =
@@ -287,6 +291,7 @@ export function formatPacedCaptions({
       endSeconds,
       sceneId: region.sceneId,
       sourceWordIds: members.map((w) => w.wordId),
+      ...(wordTiming.length ? { wordTiming } : {}),
     });
     mappings.push({
       cueId,
@@ -296,6 +301,7 @@ export function formatPacedCaptions({
       sourcePhraseIds: [...new Set(members.map((w) => w.phraseId))],
       startSeconds,
       endSeconds,
+      ...(wordTiming.length ? { wordTiming } : {}),
     });
   }
   if (regions.some((r) => consumed.get(r.id) !== r.words.length))
@@ -315,7 +321,11 @@ export function formatPacedCaptions({
     status: "formatted",
     plan: { ...plan, captionMappings: mappings },
     cues,
-    exports: inputs.speechTiming.reconciliation ? { ...exports,
-      richJson: `${JSON.stringify({ ...JSON.parse(exports.richJson), reconciliation: inputs.speechTiming.reconciliation }, null, 2)}\n` } : exports,
+    exports: inputs.speechTiming.reconciliation || plan.acousticEvidence ? { ...exports,
+      richJson: `${JSON.stringify({ ...JSON.parse(exports.richJson),
+        ...(inputs.speechTiming.reconciliation ? { reconciliation: inputs.speechTiming.reconciliation } : {}),
+        ...(plan.acousticEvidence ? { acousticEvidence: { schemaVersion: 1, algorithmVersion: 2,
+          evidenceHash: plan.acousticEvidence.evidenceHash, bindingHash: plan.acousticEvidence.bindingHash } } : {}),
+      }, null, 2)}\n` } : exports,
   };
 }

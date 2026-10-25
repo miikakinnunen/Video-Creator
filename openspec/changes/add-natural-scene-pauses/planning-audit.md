@@ -37,3 +37,22 @@ No new credential, provider/model selection, port, database, bucket, webhook, ex
 ## Ledger disposition
 
 Four new project/local obligations are seeded Open. Each is owned by this change and maps to concrete tasks and planned verification. No implementation evidence, phase handoff or completion claim is produced at proposal time. All existing project statuses and archived records are retained.
+
+## Approved acoustic extension and final audit reconciliation
+
+The original no-new-model audit above is historical proposal-time scope. On
+2026-10-24 the user approved the [independent acoustic contract](acoustic-implementation-contract.md)
+and tasks 6.0a–d. It adds one pinned CPU quantized ONNX model with explicit
+hash-verified installation, reuses the existing Python/NumPy/ONNX/FFmpeg runtime
+and existing cache settings, and introduces no credential, GPU, service, port or
+new environment variable. The ONNX dependency is explicitly pinned at the
+already resolved 1.27.0 version. ICL-1/PIL-39 and ICL-3/PIL-41 own its setup and
+actionable failures; ICL-2/PIL-40 owns bound evidence/publication/cache freshness;
+ICL-4/PIL-42 owns frozen consumption/media acceptance.
+
+Current executed setup, 15 fault cases, default route/restart/cache and actual
+producer/package proof are recorded in [task 6.0d](evidence/phase-3.md#task-6-0d-resumed-fault-and-consumer-verification),
+actual source-preserving preview proof in [6.1](evidence/phase-3.md#task-6-1-actual-double-slit-pause-comparison),
+and discoverable operator setup in [6.2](evidence/phase-3.md#task-6-2-operator-documentation).
+The final whole-change audit supersedes planning-only statuses and inventories;
+its result lives in [final evidence](evidence/phase-3.md#final-gate).

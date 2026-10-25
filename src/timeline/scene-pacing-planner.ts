@@ -177,7 +177,8 @@ export async function planScenePacing(
   );
   const source = input.inputs;
   const draft: ScenePacingPlan = {
-    schemaVersion: 1,
+    schemaVersion: verified.policy.algorithmVersion,
+    ...(verified.acousticEvidence ? { acousticEvidence: verified.acousticEvidence } : {}),
     policy: verified.policy,
     policyHash: verified.policyHash,
     sourceInputs: structuredClone({
@@ -203,12 +204,12 @@ export async function planScenePacing(
     } = boundary;
     const productionSpeechEndSeconds = mapPacingSourceTime(draft, {
       segmentId: boundary.outgoingSegmentId,
-      sourceSeconds: boundary.sourceSpeechEndSeconds,
+      sourceSeconds: boundary.derivedSourceSpeechEndSeconds ?? boundary.sourceSpeechEndSeconds,
       edge: "end",
     })!;
     const productionNextSpeechSeconds = mapPacingSourceTime(draft, {
       segmentId: boundary.incomingSegmentId,
-      sourceSeconds: boundary.sourceNextSpeechSeconds,
+      sourceSeconds: boundary.derivedSourceNextSpeechSeconds ?? boundary.sourceNextSpeechSeconds,
       edge: "start",
     })!;
     const gap = productionNextSpeechSeconds - productionSpeechEndSeconds;

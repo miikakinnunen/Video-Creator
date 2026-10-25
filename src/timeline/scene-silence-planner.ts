@@ -9,9 +9,13 @@ import {
 } from "./scene-speech-boundaries.js";
 import {
   resolveScenePacingPolicy,
+  hashScenePacingPolicy,
   type ScenePacingPolicy,
   type ScenePacingPolicyOverride,
 } from "./scene-pacing-policy.js";
+import { resolveSceneAcousticBoundary, sceneSpeechEdgeBindingHash, validateDerivedSpeechOrder,
+  type SceneSpeechEdgeEvidence, type SceneSpeechEdgeProvider, type NativeQuietRun, type NativeQuietPoint,
+} from "./scene-acoustic-boundaries.js";
 
 /** Reader must bind the requested original hash/format and return interleaved,
  * full-scale-normalized PCM; no resampling, trimming or channel downmixing.
@@ -36,8 +40,14 @@ export interface PlanSceneSilenceInput {
   readonly pcmReader: PacingPcmReader;
   readonly nonSpeech?: readonly ProductionTimelineNonSpeechInput[];
   readonly policy?: ScenePacingPolicyOverride;
+  /** Independent provider is injected; real registration/caching belongs to task 6.0d. */
+  readonly speechEdgeProvider?: SceneSpeechEdgeProvider;
+  readonly signal?: AbortSignal;
 }
 export interface VerifiedSceneSilence extends SceneSpeechBoundary {
+  readonly derivedSourceSpeechEndSeconds?: number;
+  readonly derivedSourceNextSpeechSeconds?: number;
+  readonly acousticDecision?: PacingBoundaryDecision["acousticDecision"];
   readonly existingSilenceSeconds: number;
   readonly insertedFrameCount: number;
   readonly sampleRate: number;
@@ -50,6 +60,7 @@ export type PlanSceneSilenceResult =
       readonly policy: ScenePacingPolicy;
       readonly policyHash: string;
       readonly boundaries: readonly VerifiedSceneSilence[];
+      readonly acousticEvidence?: SceneSpeechEdgeEvidence;
     }
   | {
       readonly status: "blocked";
@@ -66,8 +77,9 @@ const minimumQuietSeconds = 0.02;
 const wordGuardSeconds = 0.01;
 const maximumReadFrames = 4096;
 
-export async function planSceneSilence(
+async function planAlignedSceneSilence(
   input: PlanSceneSilenceInput,
+  onlyBoundary?: SceneSpeechBoundary,
 ): Promise<PlanSceneSilenceResult> {
   const resolved = resolveScenePacingPolicy(input.policy);
   if (resolved.status === "blocked") return resolved;
@@ -118,7 +130,7 @@ export async function planSceneSilence(
     duration += segment.durationSeconds;
   }
   const boundaries: VerifiedSceneSilence[] = [];
-  for (const boundary of matched.boundaries) {
+  for (const boundary of onlyBoundary ? [onlyBoundary] : matched.boundaries) {
     const outgoingIndex = segments.findIndex(
       (s) => s.segmentId === boundary.outgoingSegmentId,
     );
@@ -255,4 +267,104 @@ export async function planSceneSilence(
     policyHash: resolved.hash,
     boundaries,
   };
+}
+
+/** Try the original full-gap proof first. Refinement never bypasses invalid
+ * semantics/formats and requires both independent ownership and native quiet. */
+export async function planSceneSilence(input: PlanSceneSilenceInput): Promise<PlanSceneSilenceResult> {
+  const strict = await planAlignedSceneSilence(input);
+  if (strict.status === "planned") return strict.policy.algorithmVersion === 2
+    ? { ...strict, boundaries: strict.boundaries.map(b => ({ ...b, acousticDecision: { method: "aligned-quiet" as const } })) } : strict;
+  if (!input.speechEdgeProvider) return strict;
+  const matched = matchSceneSpeechBoundaries(input.inputs);
+  if (matched.status === "blocked") return matched;
+  const segments = input.inputs.narration.segments;
+  if (segments.some(s => !Number.isSafeInteger(s.sampleRate) || !s.sampleRate || s.sampleRate <= 0
+    || !Number.isSafeInteger(s.channels) || !s.channels || s.channels <= 0
+    || !Number.isSafeInteger(Math.round(s.durationSeconds * s.sampleRate))
+    || Math.abs(Math.round(s.durationSeconds * s.sampleRate) / s.sampleRate - s.durationSeconds) > 1e-7)) return strict;
+  const resolved = resolveScenePacingPolicy(input.policy, 2);
+  if (resolved.status === "blocked") return resolved;
+  const fail = (boundary: SceneSpeechBoundary, message: string): PlanSceneSilenceResult => ({ status: "blocked", issues: [{
+    code: "unsafe-scene-boundary", sceneId: boundary.outgoingSceneId, segmentId: boundary.outgoingSegmentId,
+    scriptSectionId: segments.find(s => s.segmentId === boundary.outgoingSegmentId)?.scriptSectionId,
+    message: `${message} Review verified source audio and independent acoustic alignment before regenerating the timeline.`,
+  }] });
+  let response: Awaited<ReturnType<SceneSpeechEdgeProvider["verify"]>>;
+  try { response = await input.speechEdgeProvider.verify({ inputs: input.inputs, boundaries: matched.boundaries,
+    bindingHash: sceneSpeechEdgeBindingHash(input.inputs, matched.boundaries), signal: input.signal }); }
+  catch { return fail(matched.boundaries[0], "Independent acoustic verification failed."); }
+  if (response.status === "blocked") return response;
+  const boundaries: VerifiedSceneSilence[] = [];
+  for (const boundary of matched.boundaries) {
+    const aligned = await planAlignedSceneSilence(input, boundary);
+    if (aligned.status === "planned") {
+      boundaries.push({ ...aligned.boundaries[0], acousticDecision: { method: "aligned-quiet" } });
+      continue;
+    }
+    const inspected = await inspectBoundaryQuiet(input, boundary);
+    if (inspected.status === "blocked") return fail(boundary, inspected.message);
+    const refined = resolveSceneAcousticBoundary({ inputs: input.inputs, boundary, boundaries: matched.boundaries,
+      evidence: response.evidence, quietRuns: inspected.runs });
+    if (refined.status === "blocked") return refined;
+    const offsets = new Map<string, number>();
+    let cursor = 0;
+    for (const s of segments) { offsets.set(s.segmentId, cursor); cursor += s.durationSeconds; }
+    const gap = offsets.get(boundary.incomingSegmentId)! + refined.derivedSourceNextSpeechSeconds
+      - offsets.get(boundary.outgoingSegmentId)! - refined.derivedSourceSpeechEndSeconds;
+    const editorial = (input.nonSpeech ?? []).filter(s => s.afterSceneId === boundary.outgoingSceneId).reduce((n, s) => n + s.durationSeconds, 0);
+    boundaries.push({ ...boundary, derivedSourceSpeechEndSeconds: refined.derivedSourceSpeechEndSeconds,
+      derivedSourceNextSpeechSeconds: refined.derivedSourceNextSpeechSeconds, acousticDecision: refined.decision,
+      existingSilenceSeconds: gap, insertedFrameCount: Math.max(0, Math.ceil((resolved.policy.scenePauseSeconds - gap - editorial) * refined.sampleRate - 1e-7)),
+      sampleRate: refined.sampleRate, channels: refined.channels,
+      quietEvidence: { maximumAbsoluteAmplitude, minimumQuietFrames: Math.ceil(.02 * refined.sampleRate),
+        wordGuardFrames: Math.ceil(wordGuardSeconds * refined.sampleRate), segmentId: refined.insertion.segmentId,
+        insertionFrame: refined.insertion.frame } });
+  }
+  if (!validateDerivedSpeechOrder(input.inputs, boundaries)) return fail(matched.boundaries[0], "Combined refinements reverse word timing or reuse a source gap.");
+  return { status: "planned", policy: resolved.policy, policyHash: hashScenePacingPolicy(resolved.policy), boundaries, acousticEvidence: response.evidence };
+}
+
+/** Stream native frames in bounded buffers; a truncated quiet run is not an edge. */
+async function inspectBoundaryQuiet(input: PlanSceneSilenceInput, b: SceneSpeechBoundary): Promise<
+  | { readonly status: "inspected"; readonly runs: readonly NativeQuietRun[] }
+  | { readonly status: "blocked"; readonly message: string }
+> {
+  const segments = input.inputs.narration.segments;
+  const first = segments.findIndex(s => s.segmentId === b.outgoingSegmentId);
+  const last = segments.findIndex(s => s.segmentId === b.incomingSegmentId);
+  const outWord = input.inputs.speechTiming.segments.find(s => s.segmentId === b.outgoingSegmentId)?.phrases?.flatMap(p => p.words ?? []).find(w => w.wordId === b.outgoingWordId);
+  const inWord = input.inputs.speechTiming.segments.find(s => s.segmentId === b.incomingSegmentId)?.phrases?.flatMap(p => p.words ?? []).find(w => w.wordId === b.incomingWordId);
+  if (!outWord || !inWord) return { status: "blocked", message: "Refinement requires complete measured boundary word identities." };
+  const runs: NativeQuietRun[] = [];
+  let open: NativeQuietPoint | undefined;
+  let incomplete = false;
+  let visited = false;
+  let endPoint: NativeQuietPoint | undefined;
+  try {
+    for (let i = first; i <= last; i++) {
+      const s = segments[i], rate = s.sampleRate!, channels = s.channels!;
+      const start = i === first ? Math.max(0, Math.floor(Math.max(outWord.startSeconds, b.sourceSpeechEndSeconds - .75) * rate)) : 0;
+      const end = i === last ? Math.min(Math.round(s.durationSeconds * rate), Math.ceil(Math.min(inWord.endSeconds, b.sourceNextSpeechSeconds + .75) * rate)) : Math.round(s.durationSeconds * rate);
+      for (let frame = start; frame < end; frame += maximumReadFrames) {
+        const endFrame = Math.min(frame + maximumReadFrames, end);
+        const read = await input.pcmReader.readFrames({ segmentId: s.segmentId, audioArtifactRef: s.audioArtifactRef,
+          inputAudioHash: s.inputAudioHash, sampleRate: rate, channels, startFrame: frame, endFrame });
+        if (read.status === "unavailable") return { status: "blocked", message: read.message };
+        if (read.samples.length !== (endFrame - frame) * channels || read.samples.some(v => !Number.isFinite(v)))
+          return { status: "blocked", message: "Source PCM inspection returned incomplete or invalid native frames." };
+        for (let f = frame; f < endFrame; f++) {
+          const point = { segmentId: s.segmentId, frame: f };
+          let quiet = true;
+          for (let c = 0; c < channels; c++) if (Math.abs(read.samples[(f - frame) * channels + c]) > maximumAbsoluteAmplitude) quiet = false;
+          if (quiet && !open) { open = point; incomplete = !visited; }
+          if (!quiet && open) { runs.push({ start: open, end: point, incomplete }); open = undefined; }
+          visited = true;
+          endPoint = { segmentId: s.segmentId, frame: f + 1 };
+        }
+      }
+    }
+  } catch { return { status: "blocked", message: "Source PCM inspection failed; verify media/tool access." }; }
+  if (open && endPoint) runs.push({ start: open, end: endPoint, incomplete: true });
+  return { status: "inspected", runs };
 }

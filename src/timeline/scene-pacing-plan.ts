@@ -1,12 +1,13 @@
 /** Versioned handoff from planning to immutable media/caption publication. All ranges are half-open. */
 import type { ProductionTimelineNonSpeechInput } from "./timeline-allocation.js";
 import type { ScenePacingPolicy } from "./scene-pacing-policy.js";
+import type { AcousticBoundaryDecision, SceneSpeechEdgeEvidence } from "./scene-acoustic-boundaries.js";
 import type {
   ProductionTimelineCaptionIdentity,
   ProductionTimelineInputIdentities,
 } from "./index.js";
 
-export const scenePacingPlanSchemaVersion = 1;
+export const scenePacingPlanSchemaVersion = 2;
 
 /** Frames count all channels together. Source sample frames are never trimmed or resampled. */
 export interface PacingSourceRange {
@@ -56,6 +57,10 @@ export interface PacingBoundaryDecision {
   readonly incomingWordId?: string;
   readonly sourceSpeechEndSeconds: number;
   readonly sourceNextSpeechSeconds: number;
+  /** Separate verified source-clock endpoints; original recognition above stays immutable. */
+  readonly derivedSourceSpeechEndSeconds?: number;
+  readonly derivedSourceNextSpeechSeconds?: number;
+  readonly acousticDecision?: AcousticBoundaryDecision;
   readonly existingSilenceSeconds: number;
   readonly insertedSilenceId?: string;
   readonly productionSpeechEndSeconds: number;
@@ -79,6 +84,21 @@ export interface PacingCaptionMapping {
   readonly sceneId: string;
   readonly startSeconds: number;
   readonly endSeconds: number;
+  readonly wordTiming?: readonly PacingWordTiming[];
+}
+
+/** Original and derived fields use the immutable segment-local source clock;
+ * production fields use the canonical playback clock. Display slack is separate. */
+export interface PacingWordTiming {
+  readonly wordId: string;
+  readonly phraseId: string;
+  readonly originalStartSeconds: number;
+  readonly originalEndSeconds: number;
+  readonly derivedStartSeconds: number;
+  readonly derivedEndSeconds: number;
+  readonly productionStartSeconds: number;
+  readonly productionEndSeconds: number;
+  readonly evidenceHash?: string;
 }
 
 /** Full editorial duration plus canonical placement, separate from policy top-ups.
@@ -91,7 +111,8 @@ export type PacingEditorialInterval = ProductionTimelineNonSpeechInput & {
 };
 
 export interface ScenePacingPlan {
-  readonly schemaVersion: typeof scenePacingPlanSchemaVersion;
+  readonly schemaVersion: 1 | typeof scenePacingPlanSchemaVersion;
+  readonly acousticEvidence?: SceneSpeechEdgeEvidence;
   readonly policy: ScenePacingPolicy;
   readonly policyHash: string;
   /** Immutable source identities; inputs.captions on the timeline binds production outputs. */

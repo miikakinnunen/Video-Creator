@@ -52,6 +52,34 @@ package and provides both deterministic contract coverage and an opt-in real
 render/assessment gate. See
 [Production Workflow and Quality Review](production-workflow-quality.md).
 
+## Paced narration packages
+
+Generate the paced production timeline before preparing the authoring request.
+The producer receives schema-2 pacing, explicit native source ranges with derived
+WAV chunks, mapped captions and independent scene visibility. Freeze and schedule
+each canonical chunk at its `productionStartSeconds` for its complete duration;
+retain gaps for inserted silence. Use `sceneVisibility` for visual boundaries and
+`captionMappings`/mapped exports for captions. Original section WAVs remain
+provenance and cannot substitute for several paced chunks. Do not reconstruct
+the production clock by summing original section durations.
+
+Finalization and independent application import check actual reachable HTML
+audio, scene and caption placements as well as copied member hashes. A matching
+overall duration alone is insufficient. Missing/shifted chunks, original-WAV
+substitution, incorrect visual ownership or unmapped captions require scoped
+package regeneration. The manifest remains `video-render-package.v1`; acoustic
+evidence and raw/derived caption provenance belong to the bound timeline.
+
+Changing the shared pause policy or acoustic algorithm makes old inputs stale.
+Follow **Generate timeline → prepare/author/import successor package → inspect
+and approve → render**. Reuse the existing package identity so normal versioning
+creates a successor; immutable package versions cannot be replaced. Historical
+approved members and successful renders remain byte-identical. A permitted
+exact-package retry uses frozen media and timing, never a mutable policy value
+to retime the old attempt. For configuration, restart, source prerequisites,
+missing tools/storage and rollback, see
+[natural scene pauses](narration-runtime.md#natural-scene-pauses-and-pause-only-tuning).
+
 ## Prepared graphics and local producer command
 
 Workflow inspection reports eligible pending graphics without preparing files.
@@ -334,7 +362,7 @@ setup. Retrieve project `video-creator-guided-frontend`, original entry
 `video-creator-prototype.html` or image extension `scene-image-intake.html`,
 with `get_artifact` and `include: all`. See the retained
 [daemon/access setup and retrieval procedure](../openspec/changes/archive/2026-07-24-redesign-guided-frontend-workflow/open-design-handoff.md)
-and [image extension provenance/recovery](../openspec/changes/add-scene-image-intake/scene-image-design-provenance.md).
+and [image extension provenance/recovery](../openspec/changes/archive/2026-10-20-add-scene-image-intake/scene-image-design-provenance.md).
 If unavailable, restore the recorded local Open Design daemon/access. For a
 model-not-supported error, verify the configured Codex executable/version and
 model discovery; the recorded repair used supported `agentCliEnv.codex.CODEX_BIN`

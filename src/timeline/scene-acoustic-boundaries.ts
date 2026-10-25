@@ -1,0 +1,253 @@
+/** Owns independent evidence validation and native guarded cut selection.
+ * Raw recognition, model execution, media reads and successor publication have
+ * separate owners. Model scores corroborate ownership; they never prove quiet.
+ */
+import { hashText } from "../schemas/manifest-serialization.js";
+import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
+import { matchPacingLexicalUnits, pacingLexicalTokens } from "../shared/speech-lexical-equivalence.js";
+import type { ProductionTimelineCurrentInputs } from "./timeline-input-reader.js";
+import type { SceneSpeechBoundary } from "./scene-speech-boundaries.js";
+import type { ProductionTimelineIssue } from "./index.js";
+import type { PacingBoundaryDecision } from "./scene-pacing-plan.js";
+import { createSpeechEdgeContexts } from "./speech-edge-contexts.js";
+
+export const sceneSpeechEdgeModel = Object.freeze({
+  modelId: "Xenova/wav2vec2-large-xlsr-53-english",
+  revision: "1069a135be5e7a72b173421acc29111b0763adf8",
+  modelSha256: "86b7d6b8603fd4dec80d92edae4bc71ebab57ef4dd671883ffe20c13eb95444c",
+  vocabSha256: "f7a204596a4f25139bf3e0e3f6d5d205f16cd58fb6aa29e29bb70240a60401e4",
+  configSha256: "8ac7a635ac47c45a30fb8145f463f4f40db2706c544e385c54dd98e831b422ff",
+  preprocessorSha256: "2c594304e9d9832162bedd5345051df29e8daf458a845cbed58c6ede23ceeae3",
+});
+export const sceneSpeechEdgeRuntime = Object.freeze({ python: "3.12.13", numpy: "2.2.6", onnxruntime: "1.27.0" });
+export const sceneAcousticLimits = Object.freeze({
+  maximumAbsoluteAmplitude: .001, minimumQuietSeconds: .04,
+  minimumWordMeanProbability: .85, minimumCharacterProbability: .5,
+  maximumCropEdgeSpreadSeconds: .04, maximumRawEndpointDisplacementSeconds: .75,
+  maximumOutgoingTailSeconds: .4, maximumIncomingEdgeDistanceSeconds: .1,
+  modelFrameToleranceSeconds: .025, insertionOwnershipGuardSeconds: .025,
+});
+
+export interface SceneSpeechEdgeWord {
+  readonly wordId: string;
+  readonly referenceText: string;
+  /** Approximate independent-model support in original segment-local seconds. */
+  readonly startSeconds: number;
+  readonly endSeconds: number;
+  readonly characterProbabilities: readonly number[];
+}
+export interface SceneSpeechEdgeCrop {
+  readonly paddingSeconds: number;
+  /** Content identity of native ranges and complete approved lexical context. */
+  readonly contextHash: string;
+  readonly outgoing: SceneSpeechEdgeWord;
+  readonly incoming: SceneSpeechEdgeWord;
+}
+export interface SceneBoundarySpeechEdges {
+  readonly outgoingSceneId: string;
+  readonly incomingSceneId: string;
+  readonly crops: readonly SceneSpeechEdgeCrop[];
+}
+export interface SceneSpeechEdgeEvidence {
+  readonly schemaVersion: 1;
+  readonly algorithmVersion: 2;
+  readonly bindingHash: string;
+  readonly model: typeof sceneSpeechEdgeModel;
+  readonly runtime: typeof sceneSpeechEdgeRuntime;
+  readonly boundaries: readonly SceneBoundarySpeechEdges[];
+  /** Hash of this envelope without evidenceHash; source binding excludes pause tuning. */
+  readonly evidenceHash: string;
+}
+export interface SceneSpeechEdgeProvider {
+  verify(input: {
+    readonly inputs: ProductionTimelineCurrentInputs;
+    readonly boundaries: readonly SceneSpeechBoundary[];
+    readonly bindingHash: string;
+    readonly signal?: AbortSignal;
+  }): Promise<
+    | { readonly status: "verified"; readonly evidence: SceneSpeechEdgeEvidence }
+    | { readonly status: "blocked"; readonly issues: readonly ProductionTimelineIssue[] }
+  >;
+}
+export interface NativeQuietPoint { readonly segmentId: string; readonly frame: number }
+export interface NativeQuietRun {
+  readonly start: NativeQuietPoint;
+  readonly end: NativeQuietPoint;
+  readonly incomplete: boolean;
+}
+export interface RefinedBoundaryEvidence {
+  readonly method: "ctc-refined";
+  readonly evidenceHash: string;
+  readonly quietStart: NativeQuietPoint;
+  readonly quietEnd: NativeQuietPoint;
+}
+export type AcousticBoundaryDecision = RefinedBoundaryEvidence | { readonly method: "aligned-quiet" };
+
+/** Includes full semantic/timing/media identities and limits, excluding output
+ * captions and pause/visual scheduling. Reuse never depends on a ready flag. */
+export function sceneSpeechEdgeBindingHash(inputs: ProductionTimelineCurrentInputs, boundaries: readonly SceneSpeechBoundary[]): string {
+  return hashText(canonicalIdentity({ algorithmVersion: 2, model: sceneSpeechEdgeModel, runtime: sceneSpeechEdgeRuntime,
+    limits: sceneAcousticLimits, editorial: inputs.editorial, narration: inputs.narration,
+    speechTiming: inputs.speechTiming, boundaries }));
+}
+export function hashSceneSpeechEdgeEvidence(value: Omit<SceneSpeechEdgeEvidence, "evidenceHash">): string {
+  return hashText(canonicalIdentity(value));
+}
+const record = (v: unknown): v is Record<string, any> => typeof v === "object" && v !== null && !Array.isArray(v);
+const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const text = (v: unknown): v is string => typeof v === "string" && v.length > 0;
+
+/** Strict portable envelope validation also protects history/cache readers. */
+export function isSceneSpeechEdgeEvidence(value: unknown): value is SceneSpeechEdgeEvidence {
+  if (!record(value) || value.schemaVersion !== 1 || value.algorithmVersion !== 2 || !text(value.bindingHash)
+    || !record(value.model) || !Object.entries(sceneSpeechEdgeModel).every(([k, v]) => value.model[k] === v)
+    || !record(value.runtime) || !Object.entries(sceneSpeechEdgeRuntime).every(([k, v]) => value.runtime[k] === v)
+    || !Array.isArray(value.boundaries) || !text(value.evidenceHash)) return false;
+  const word = (v: unknown) => record(v) && text(v.wordId) && text(v.referenceText)
+    && /^[A-Z]+(?:[' ][A-Z]+)*$/.test(v.referenceText)
+    && finite(v.startSeconds) && v.startSeconds >= 0 && finite(v.endSeconds) && v.endSeconds > v.startSeconds
+    && Array.isArray(v.characterProbabilities)
+    && v.characterProbabilities.length === v.referenceText.replaceAll(" ", "").length
+    && v.characterProbabilities.every((p: unknown) => finite(p) && p >= 0 && p <= 1);
+  if (!value.boundaries.every((b: unknown) => record(b) && text(b.outgoingSceneId) && text(b.incomingSceneId)
+    && Array.isArray(b.crops) && b.crops.length === 2
+    && b.crops.every((c: unknown, i: number) => record(c) && text(c.contextHash) && c.paddingSeconds === [.1, .18][i] && word(c.outgoing) && word(c.incoming)))) return false;
+  const { evidenceHash, ...base } = value;
+  return evidenceHash === hashText(canonicalIdentity(base));
+}
+
+/** Uses the existing unique correspondence, including spoken numbers. No second
+ * pronunciation grammar and no dropping numeric or compound measured units. */
+export function sceneSpeechEdgeReference(inputs: ProductionTimelineCurrentInputs, segmentId: string, wordId: string): string | undefined {
+  const source = inputs.narration.segments.find(s => s.segmentId === segmentId);
+  const words = inputs.speechTiming.segments.find(s => s.segmentId === segmentId)?.phrases?.flatMap(p => p.words ?? []);
+  if (!source || !words) return undefined;
+  const index = words.findIndex(w => w.wordId === wordId);
+  if (index < 0) return undefined;
+  const mapping = matchPacingLexicalUnits({ approvedText: source.text, measuredTexts: words.map(w => w.text), protectedEdges: new Set() });
+  if (mapping.status !== "matched") return undefined;
+  const unit = mapping.units[index];
+  return pacingLexicalTokens(source.text).slice(unit.from, unit.to).join(" ").toUpperCase();
+}
+
+export function validateSceneSpeechEdgeEvidence(value: unknown, inputs: ProductionTimelineCurrentInputs, boundaries: readonly SceneSpeechBoundary[]): value is SceneSpeechEdgeEvidence {
+  if (!isSceneSpeechEdgeEvidence(value) || value.bindingHash !== sceneSpeechEdgeBindingHash(inputs, boundaries)
+    || value.boundaries.length !== boundaries.length) return false;
+  let contexts: ReturnType<typeof createSpeechEdgeContexts>;
+  try { contexts = createSpeechEdgeContexts(inputs, boundaries); } catch { return false; }
+  return value.boundaries.every((row, i) => {
+    const b = boundaries[i];
+    if (row.outgoingSceneId !== b.outgoingSceneId || row.incomingSceneId !== b.incomingSceneId || !b.outgoingWordId || !b.incomingWordId) return false;
+    const outgoing = inputs.narration.segments.find(s => s.segmentId === b.outgoingSegmentId);
+    const incoming = inputs.narration.segments.find(s => s.segmentId === b.incomingSegmentId);
+    return !!outgoing && !!incoming && row.crops.every((c, j) => c.contextHash === contexts[i].crops[j].contextHash
+      && c.outgoing.wordId === b.outgoingWordId && c.incoming.wordId === b.incomingWordId
+      && c.outgoing.referenceText === sceneSpeechEdgeReference(inputs, b.outgoingSegmentId, b.outgoingWordId!)
+      && c.incoming.referenceText === sceneSpeechEdgeReference(inputs, b.incomingSegmentId, b.incomingWordId!)
+      && c.outgoing.endSeconds <= outgoing.durationSeconds && c.incoming.endSeconds <= incoming.durationSeconds);
+  });
+}
+
+/** Check the combined view, because two locally safe decisions can otherwise
+ * reverse a shared edge word or reuse the same source gap. */
+export function validateDerivedSpeechOrder(inputs: ProductionTimelineCurrentInputs, boundaries: readonly (SceneSpeechBoundary &
+  Pick<PacingBoundaryDecision, "derivedSourceSpeechEndSeconds" | "derivedSourceNextSpeechSeconds" | "quietEvidence">)[]): boolean {
+  const changes = new Map<string, { start?: number; end?: number }>();
+  const offsets = new Map<string, number>();
+  let cursor = 0;
+  for (const s of inputs.narration.segments) { offsets.set(s.segmentId, cursor); cursor += s.durationSeconds; }
+  let previousSpeech = -Infinity, previousInsertion = -Infinity;
+  for (const b of boundaries) {
+    const out = offsets.get(b.outgoingSegmentId)! + (b.derivedSourceSpeechEndSeconds ?? b.sourceSpeechEndSeconds);
+    const incoming = offsets.get(b.incomingSegmentId)! + (b.derivedSourceNextSpeechSeconds ?? b.sourceNextSpeechSeconds);
+    const source = inputs.narration.segments.find(s => s.segmentId === b.quietEvidence.segmentId);
+    const insertion = source?.sampleRate ? offsets.get(source.segmentId)! + b.quietEvidence.insertionFrame / source.sampleRate : NaN;
+    if (!(out > previousSpeech && incoming > out && insertion > previousInsertion)) return false;
+    previousSpeech = incoming; previousInsertion = insertion;
+    if (b.derivedSourceSpeechEndSeconds !== undefined) {
+      const key = `${b.outgoingSegmentId}\0${b.outgoingWordId}`;
+      changes.set(key, { ...changes.get(key), end: b.derivedSourceSpeechEndSeconds });
+    }
+    if (b.derivedSourceNextSpeechSeconds !== undefined) {
+      const key = `${b.incomingSegmentId}\0${b.incomingWordId}`;
+      changes.set(key, { ...changes.get(key), start: b.derivedSourceNextSpeechSeconds });
+    }
+  }
+  for (const segment of inputs.speechTiming.segments) {
+    let previous = 0;
+    for (const word of segment.phrases?.flatMap(p => p.words ?? []) ?? []) {
+      const change = changes.get(`${segment.segmentId}\0${word.wordId}`);
+      const start = change?.start ?? word.startSeconds, end = change?.end ?? word.endSeconds;
+      if (!(start >= previous - 1e-7 && end > start && end <= segment.durationSeconds + 1e-7)) return false;
+      previous = end;
+    }
+  }
+  return true;
+}
+
+export function resolveSceneAcousticBoundary(input: {
+  readonly inputs: ProductionTimelineCurrentInputs;
+  readonly boundary: SceneSpeechBoundary;
+  readonly boundaries: readonly SceneSpeechBoundary[];
+  readonly evidence: SceneSpeechEdgeEvidence;
+  readonly quietRuns: readonly NativeQuietRun[];
+}):
+  | { readonly status: "verified"; readonly derivedSourceSpeechEndSeconds: number; readonly derivedSourceNextSpeechSeconds: number;
+      readonly insertion: NativeQuietPoint; readonly sampleRate: number; readonly channels: number; readonly decision: RefinedBoundaryEvidence }
+  | { readonly status: "blocked"; readonly issues: readonly ProductionTimelineIssue[] } {
+  const { inputs, boundary: b, evidence } = input;
+  const fail = (message: string) => ({ status: "blocked" as const, issues: [{ code: "unsafe-scene-boundary" as const,
+    sceneId: b.outgoingSceneId, segmentId: b.outgoingSegmentId,
+    scriptSectionId: inputs.narration.segments.find(s => s.segmentId === b.outgoingSegmentId)?.scriptSectionId,
+    message: `${message} Review source speech/scene alignment and regenerate verified acoustic evidence.` }] });
+  if (!validateSceneSpeechEdgeEvidence(evidence, inputs, input.boundaries)) return fail("Independent acoustic evidence is missing, malformed or stale.");
+  const row = evidence.boundaries.find(r => r.outgoingSceneId === b.outgoingSceneId && r.incomingSceneId === b.incomingSceneId)!;
+  const offsets = new Map<string, number>();
+  let duration = 0;
+  for (const s of inputs.narration.segments) { offsets.set(s.segmentId, duration); duration += s.durationSeconds; }
+  const outOffset = offsets.get(b.outgoingSegmentId)!;
+  const inOffset = offsets.get(b.incomingSegmentId)!;
+  const outgoingEdges = row.crops.map(c => outOffset + c.outgoing.endSeconds);
+  const incomingEdges = row.crops.map(c => inOffset + c.incoming.startSeconds);
+  const limits = sceneAcousticLimits;
+  if (row.crops.some(c => [c.outgoing, c.incoming].some(w => w.characterProbabilities.some(p => p < limits.minimumCharacterProbability)
+    || w.characterProbabilities.reduce((a, v) => a + v, 0) / w.characterProbabilities.length < limits.minimumWordMeanProbability))
+    || Math.max(...outgoingEdges) - Math.min(...outgoingEdges) > limits.maximumCropEdgeSpreadSeconds + 1e-7
+    || Math.max(...incomingEdges) - Math.min(...incomingEdges) > limits.maximumCropEdgeSpreadSeconds + 1e-7)
+    return fail("Independent word evidence is weak or its context crops disagree.");
+  const outWord = inputs.speechTiming.segments.find(s => s.segmentId === b.outgoingSegmentId)?.phrases?.flatMap(p => p.words ?? []).find(w => w.wordId === b.outgoingWordId)!;
+  const inWord = inputs.speechTiming.segments.find(s => s.segmentId === b.incomingSegmentId)?.phrases?.flatMap(p => p.words ?? []).find(w => w.wordId === b.incomingWordId)!;
+  const time = (point: NativeQuietPoint) => {
+    const s = inputs.narration.segments.find(s => s.segmentId === point.segmentId);
+    return s?.sampleRate && Number.isSafeInteger(point.frame) && point.frame >= 0 && point.frame <= Math.round(s.durationSeconds * s.sampleRate)
+      ? offsets.get(point.segmentId)! + point.frame / s.sampleRate : NaN;
+  };
+  const candidates: { a: number; z: number; run: NativeQuietRun; insertion: NativeQuietPoint; sampleRate: number; channels: number }[] = [];
+  for (const run of input.quietRuns) {
+    const a = time(run.start), z = time(run.end);
+    const outEnd = a - outOffset, inStart = z - inOffset;
+    if (run.incomplete || !Number.isFinite(a + z) || z - a < limits.minimumQuietSeconds - 1e-7
+      || run.start.segmentId !== b.outgoingSegmentId || run.end.segmentId !== b.incomingSegmentId
+      || outEnd <= outWord.startSeconds || inStart >= inWord.endSeconds
+      || Math.max(Math.abs(outEnd - b.sourceSpeechEndSeconds), Math.abs(inStart - b.sourceNextSpeechSeconds)) > limits.maximumRawEndpointDisplacementSeconds + 1e-7
+      || row.crops.some((_c, i) => a < outgoingEdges[i] - 1e-7 || a - outgoingEdges[i] > limits.maximumOutgoingTailSeconds + 1e-7
+        || z - incomingEdges[i] < -limits.maximumIncomingEdgeDistanceSeconds - 1e-7 || z - incomingEdges[i] > limits.modelFrameToleranceSeconds + 1e-7)) continue;
+    const low = Math.max(a + .02, ...outgoingEdges.map(t => t + limits.insertionOwnershipGuardSeconds));
+    const high = Math.min(z - .02, ...incomingEdges.map(t => t - limits.insertionOwnershipGuardSeconds));
+    if (low > high + 1e-7) continue;
+    const midpoint = (low + high) / 2;
+    const segment = inputs.narration.segments.find(s => midpoint >= offsets.get(s.segmentId)! - 1e-7
+      && midpoint <= offsets.get(s.segmentId)! + s.durationSeconds + 1e-7)!;
+    const rate = segment.sampleRate!;
+    const offset = offsets.get(segment.segmentId)!;
+    const first = Math.max(0, Math.ceil((low - offset) * rate - 1e-7));
+    const last = Math.min(Math.round(segment.durationSeconds * rate), Math.floor((high - offset) * rate + 1e-7));
+    if (first > last) continue;
+    candidates.push({ a, z, run, insertion: { segmentId: segment.segmentId, frame: Math.floor((first + last) / 2) }, sampleRate: rate, channels: segment.channels! });
+  }
+  if (candidates.length !== 1) return fail(candidates.length ? "Multiple native quiet intervals remain plausible." : "No complete native quiet interval satisfies independent ownership, guards and displacement.");
+  const c = candidates[0];
+  return { status: "verified", derivedSourceSpeechEndSeconds: c.a - outOffset, derivedSourceNextSpeechSeconds: c.z - inOffset,
+    insertion: c.insertion, sampleRate: c.sampleRate, channels: c.channels,
+    decision: { method: "ctc-refined", evidenceHash: evidence.evidenceHash, quietStart: c.run.start, quietEnd: c.run.end } };
+}

@@ -18,7 +18,7 @@ The app handles approvals, narration, rendering and quality review. You invoke a
 
    **Generate narration → Generate subtitle timing → Export subtitles → Generate production timeline**
 
-   Resolve any timing or readiness issues before continuing. The measured narration sets the video’s timing.
+   Resolve any timing or readiness issues before continuing. Scene changes use verified speech boundaries and default to 1.0 second of total silence, with the incoming scene visible 0.4 seconds before speech. [Pause-only tuning](docs/narration-runtime.md#natural-scene-pauses-and-pause-only-tuning) reuses source narration and alignment; then prepare and approve a successor render package.
 
 6. **Have the agent build the visuals.** In **Render**, select **Request render package**. Give the displayed project-local request path to Codex and invoke the repository’s `video-render-package` skill. It builds the composition using the approved content, images and timing. This is an external step; the app does not launch the agent.
 

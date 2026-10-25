@@ -40,3 +40,18 @@ The system SHALL wire the existing generate-timeline route and command to the pr
 #### Scenario: Pause-only command tuning
 - **WHEN** a scriptable caller supplies a valid explicit pacing override
 - **THEN** it reaches the same orchestration and returns effective policy, successor identities and readiness without requiring project-layout knowledge or claiming the overridden policy is current under a different runtime default
+
+### Requirement: Acoustic refinement uses the existing production recovery workflow
+The system SHALL lazily resolve the independent speech-edge provider through
+normal backend startup and existing timeline operations when strict aligned-gap
+verification requires refinement. Missing or invalid local model/runtime assets,
+unsafe evidence and storage failures SHALL have actionable existing-stage recovery
+and SHALL NOT silently fall back to unverified cuts or source regeneration.
+
+#### Scenario: Refinement needs an unavailable local model
+- **WHEN** current inputs require acoustic refinement but the pinned model/runtime is unavailable or fails identity validation
+- **THEN** Generate timeline returns tool-specific setup and regeneration guidance, preserves prior successful state and exposes the same blocker after reload without a runtime download
+
+#### Scenario: Cached edge evidence survives backend restart
+- **WHEN** backend restart retains verified source-bound acoustic evidence and only the configured pause changes
+- **THEN** existing route and command reuse that evidence, stale the old policy-bound successor and produce a new successor without invoking TTS or alignment

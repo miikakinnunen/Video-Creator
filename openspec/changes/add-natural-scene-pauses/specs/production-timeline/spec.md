@@ -118,3 +118,31 @@ The system SHALL persist a versioned plan binding source media, alignment, appro
 #### Scenario: Reconciled caption words and pacing agree
 - **WHEN** current raw alignment has a uniquely contextualized isolated one-to-one substitution with a validated script-bound reconciliation envelope
 - **THEN** pacing and source/production captions consume the same effective words and unchanged measured IDs/endpoints, preserve raw recognition, expose correction provenance and still verify PCM boundaries
+
+### Requirement: Refined scene boundaries require independent bound acoustic evidence
+The system SHALL retain strict full-gap PCM verification where measured word
+guards suffice. For conflicting or touching measured ranges, it SHALL accept
+only a unique native quiet interval corroborated by independently aligned
+boundary words under the reviewed acoustic contract. It SHALL keep original
+recognition/audio immutable, record separately derived endpoints and native
+insertion evidence, and reject uncertain, ambiguous, stale or excessive movement.
+
+#### Scenario: Partial noisy gap has a corroborated quiet interval
+- **WHEN** a uniquely matched completed thought has sound in its nominal aligned gap but independently corroborated edge words and one guarded native quiet interval satisfy all reviewed limits
+- **THEN** generation uses that verified interval, counts only its actual natural silence, retains every source sample once and records original versus derived endpoints without rewriting recognition
+
+#### Scenario: Measured boundary words touch
+- **WHEN** original outgoing end equals incoming start but independent current evidence establishes one eligible quiet interval within bounded displacement
+- **THEN** generation derives separate boundary endpoints and a native insertion point while preserving raw timestamps and rejecting invalid word order or duration
+
+#### Scenario: Quiet phoneme or multiple candidates remain plausible
+- **WHEN** a quiet interval overlaps independently aligned speech, edge character evidence is weak, crops disagree or more than one interval satisfies the complete ownership rules
+- **THEN** generation blocks with scene/section/word recovery and does not select a cut solely by quiet duration or proximity
+
+#### Scenario: Refined evidence becomes stale
+- **WHEN** source audio, raw timing/reconciliation, approved wording/storyboard, semantic boundaries, detector limits, provider identity or acoustic algorithm changes
+- **THEN** cached refined evidence cannot authorize a cut until explicitly regenerated, while existing approved package bytes remain intact
+
+#### Scenario: Refined algorithm replaces an older pacing plan
+- **WHEN** current production uses pacing algorithm 2 and an existing plan uses schema/algorithm 1
+- **THEN** history remains readable and current readiness requests explicit regeneration without automatic mutation

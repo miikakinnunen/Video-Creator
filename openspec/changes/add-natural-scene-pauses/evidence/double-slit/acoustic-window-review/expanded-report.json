@@ -1,0 +1,703 @@
+{
+  "purpose": "Candidate inventory only; no phoneme ownership or accepted insertion proof",
+  "threshold": 0.001,
+  "minimumListedQuietSeconds": 0.04,
+  "investigationExpansionSeconds": 0.8,
+  "sourceAudioUnchanged": true,
+  "sourceHashes": {
+    "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-hook.wav": "3c45e92b0a3a542cf7256c76b6578e8cbd695301f7ffa5ab3b7349dc218cf179",
+    "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-context.wav": "1747f8fcb781836eeeb58db68dc09814d60b9ada17aae5dcc4bc4b797fdadea2",
+    "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-timeline.wav": "a8dd93497a78b756f5935ef109a3012549e3ea8cdc74f46d8058efd4d94e2b09",
+    "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-why-it-matters.wav": "38d2b7166d579ffadbf82046bddb409a39d6f113363d4ee36f3bd9863bb6f0d7",
+    "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-competing-interpretations.wav": "eadabd83ce214eabe741587c1d510de2207b38b983a1c0634eb4b70bb6d5b059",
+    "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-grounded-conclusion.wav": "0a0ae299dcfe94a3d8e311c2f5661b35cc13d8edc17be6a775c41d9fc2f03d14"
+  },
+  "boundaries": [
+    {
+      "outgoingSceneId": "scene-1",
+      "incomingSceneId": "scene-2",
+      "outgoingWord": {
+        "confidence": 0.9856708645820618,
+        "endSeconds": 21.26,
+        "provenance": "transcribed",
+        "startSeconds": 21.04,
+        "text": "route.",
+        "wordId": "word-script-hook-5-12"
+      },
+      "incomingWord": {
+        "confidence": 0.6301383972167969,
+        "endSeconds": 0.24,
+        "provenance": "transcribed",
+        "startSeconds": 0,
+        "text": "Keep",
+        "wordId": "word-script-context-1-1"
+      },
+      "windowStart": {
+        "segmentId": "script-hook",
+        "frame": 504960,
+        "seconds": 21.04
+      },
+      "windowEnd": {
+        "segmentId": "script-context",
+        "frame": 5760,
+        "seconds": 0.24
+      },
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-hook",
+            "frame": 511234,
+            "seconds": 21.301416666666668
+          },
+          "end": {
+            "segmentId": "script-context",
+            "frame": 952,
+            "seconds": 0.03966666666666667
+          },
+          "durationSeconds": 0.09291666666666666,
+          "touchesWindowEdge": false
+        }
+      ],
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-2",
+      "incomingSceneId": "scene-3",
+      "outgoingWord": {
+        "confidence": 0.9784213304519653,
+        "endSeconds": 22.88,
+        "provenance": "transcribed",
+        "startSeconds": 22.4,
+        "text": "bands.",
+        "wordId": "word-script-context-10-4"
+      },
+      "incomingWord": {
+        "confidence": 0.9978135824203491,
+        "endSeconds": 24.12,
+        "provenance": "transcribed",
+        "startSeconds": 23.76,
+        "text": "Waves follow",
+        "wordId": "word-script-context-11-1"
+      },
+      "windowStart": {
+        "segmentId": "script-context",
+        "frame": 537600,
+        "seconds": 22.4
+      },
+      "windowEnd": {
+        "segmentId": "script-context",
+        "frame": 578880,
+        "seconds": 24.12
+      },
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-context",
+            "frame": 538079,
+            "seconds": 22.419958333333334
+          },
+          "end": {
+            "segmentId": "script-context",
+            "frame": 539121,
+            "seconds": 22.463375
+          },
+          "durationSeconds": 0.043416666666666666,
+          "touchesWindowEdge": false
+        },
+        {
+          "start": {
+            "segmentId": "script-context",
+            "frame": 555161,
+            "seconds": 23.131708333333332
+          },
+          "end": {
+            "segmentId": "script-context",
+            "frame": 558992,
+            "seconds": 23.291333333333334
+          },
+          "durationSeconds": 0.159625,
+          "touchesWindowEdge": false
+        }
+      ],
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-3",
+      "incomingSceneId": "scene-4",
+      "outgoingWord": {
+        "confidence": 0.9891273379325867,
+        "endSeconds": 46.06,
+        "provenance": "transcribed",
+        "startSeconds": 45.72,
+        "text": "step.",
+        "wordId": "word-script-context-20-8"
+      },
+      "incomingWord": {
+        "confidence": 0.9916107058525085,
+        "endSeconds": 46.76,
+        "provenance": "transcribed",
+        "startSeconds": 46.56,
+        "text": "That",
+        "wordId": "word-script-context-21-1"
+      },
+      "windowStart": {
+        "segmentId": "script-context",
+        "frame": 1097280,
+        "seconds": 45.72
+      },
+      "windowEnd": {
+        "segmentId": "script-context",
+        "frame": 1122240,
+        "seconds": 46.76
+      },
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-context",
+            "frame": 1101428,
+            "seconds": 45.892833333333336
+          },
+          "end": {
+            "segmentId": "script-context",
+            "frame": 1102851,
+            "seconds": 45.952125
+          },
+          "durationSeconds": 0.059291666666666666,
+          "touchesWindowEdge": false
+        },
+        {
+          "start": {
+            "segmentId": "script-context",
+            "frame": 1104140,
+            "seconds": 46.005833333333335
+          },
+          "end": {
+            "segmentId": "script-context",
+            "frame": 1116253,
+            "seconds": 46.51054166666667
+          },
+          "durationSeconds": 0.5047083333333333,
+          "touchesWindowEdge": false
+        }
+      ],
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-4",
+      "incomingSceneId": "scene-5",
+      "outgoingWord": {
+        "confidence": 0.9981257319450378,
+        "endSeconds": 71.58,
+        "provenance": "transcribed",
+        "startSeconds": 71,
+        "text": "line.",
+        "wordId": "word-script-context-31-5"
+      },
+      "incomingWord": {
+        "confidence": 0.9375734329223633,
+        "endSeconds": 72.26,
+        "provenance": "transcribed",
+        "startSeconds": 72.24,
+        "text": "Quantum",
+        "wordId": "word-script-context-32-1"
+      },
+      "windowStart": {
+        "segmentId": "script-context",
+        "frame": 1704000,
+        "seconds": 71.0
+      },
+      "windowEnd": {
+        "segmentId": "script-context",
+        "frame": 1734240,
+        "seconds": 72.26
+      },
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-context",
+            "frame": 1712038,
+            "seconds": 71.33491666666667
+          },
+          "end": {
+            "segmentId": "script-context",
+            "frame": 1725550,
+            "seconds": 71.89791666666666
+          },
+          "durationSeconds": 0.563,
+          "touchesWindowEdge": false
+        }
+      ],
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-5",
+      "incomingSceneId": "scene-6",
+      "outgoingWord": {
+        "confidence": 0.9955247640609741,
+        "endSeconds": 98.66,
+        "provenance": "transcribed",
+        "startSeconds": 98.02,
+        "text": "distributions.",
+        "wordId": "word-script-context-42-8"
+      },
+      "incomingWord": {
+        "confidence": 0.8646919131278992,
+        "endSeconds": 0.26,
+        "provenance": "transcribed",
+        "startSeconds": 0,
+        "text": "This",
+        "wordId": "word-script-timeline-1-1"
+      },
+      "windowStart": {
+        "segmentId": "script-context",
+        "frame": 2352480,
+        "seconds": 98.02
+      },
+      "windowEnd": {
+        "segmentId": "script-timeline",
+        "frame": 6240,
+        "seconds": 0.26
+      },
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-context",
+            "frame": 2373514,
+            "seconds": 98.89641666666667
+          },
+          "end": {
+            "segmentId": "script-timeline",
+            "frame": 699,
+            "seconds": 0.029125
+          },
+          "durationSeconds": 0.07670833333333334,
+          "touchesWindowEdge": false
+        }
+      ],
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-6",
+      "incomingSceneId": "scene-7",
+      "outgoingWord": {
+        "confidence": 0.7417008876800537,
+        "endSeconds": 29.08,
+        "provenance": "transcribed",
+        "startSeconds": 28.62,
+        "text": "alone.",
+        "wordId": "word-script-timeline-11-6"
+      },
+      "incomingWord": {
+        "confidence": 0.8000038266181946,
+        "endSeconds": 29.78,
+        "provenance": "transcribed",
+        "startSeconds": 29.08,
+        "text": "In",
+        "wordId": "word-script-timeline-12-1"
+      },
+      "windowStart": {
+        "segmentId": "script-timeline",
+        "frame": 686880,
+        "seconds": 28.62
+      },
+      "windowEnd": {
+        "segmentId": "script-timeline",
+        "frame": 714720,
+        "seconds": 29.78
+      },
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-timeline",
+            "frame": 698056,
+            "seconds": 29.08566666666667
+          },
+          "end": {
+            "segmentId": "script-timeline",
+            "frame": 710647,
+            "seconds": 29.610291666666665
+          },
+          "durationSeconds": 0.524625,
+          "touchesWindowEdge": false
+        }
+      ],
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-7",
+      "incomingSceneId": "scene-8",
+      "outgoingWord": {
+        "confidence": 0.9945982694625854,
+        "endSeconds": 53.2,
+        "provenance": "transcribed",
+        "startSeconds": 52.84,
+        "text": "remain?",
+        "wordId": "word-script-timeline-23-6"
+      },
+      "incomingWord": {
+        "confidence": 0.9751653075218201,
+        "endSeconds": 53.98,
+        "provenance": "transcribed",
+        "startSeconds": 53.84,
+        "text": "A",
+        "wordId": "word-script-timeline-24-1"
+      },
+      "windowStart": {
+        "segmentId": "script-timeline",
+        "frame": 1268160,
+        "seconds": 52.84
+      },
+      "windowEnd": {
+        "segmentId": "script-timeline",
+        "frame": 1295520,
+        "seconds": 53.98
+      },
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-timeline",
+            "frame": 1277692,
+            "seconds": 53.23716666666667
+          },
+          "end": {
+            "segmentId": "script-timeline",
+            "frame": 1290658,
+            "seconds": 53.77741666666667
+          },
+          "durationSeconds": 0.54025,
+          "touchesWindowEdge": false
+        }
+      ],
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-8",
+      "incomingSceneId": "scene-9",
+      "outgoingWord": {
+        "confidence": 0.998051643371582,
+        "endSeconds": 81.94,
+        "provenance": "transcribed",
+        "startSeconds": 81.48,
+        "text": "predictions.",
+        "wordId": "word-script-timeline-34-5"
+      },
+      "incomingWord": {
+        "confidence": 0.9324222803115845,
+        "endSeconds": 0.2,
+        "provenance": "transcribed",
+        "startSeconds": 0,
+        "text": "The",
+        "wordId": "word-script-why-it-matters-1-1"
+      },
+      "windowStart": {
+        "segmentId": "script-timeline",
+        "frame": 1955520,
+        "seconds": 81.48
+      },
+      "windowEnd": {
+        "segmentId": "script-why-it-matters",
+        "frame": 4800,
+        "seconds": 0.2
+      },
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-timeline",
+            "frame": 1971255,
+            "seconds": 82.135625
+          },
+          "end": {
+            "segmentId": "script-why-it-matters",
+            "frame": 651,
+            "seconds": 0.027125
+          },
+          "durationSeconds": 0.08883333333333333,
+          "touchesWindowEdge": false
+        }
+      ],
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-9",
+      "incomingSceneId": "scene-10",
+      "outgoingWord": {
+        "confidence": 0.9997400641441345,
+        "endSeconds": 25.94,
+        "provenance": "transcribed",
+        "startSeconds": 25.5,
+        "text": "pattern.",
+        "wordId": "word-script-why-it-matters-7-6"
+      },
+      "incomingWord": {
+        "confidence": 0.7350606918334961,
+        "endSeconds": 26.7,
+        "provenance": "transcribed",
+        "startSeconds": 25.94,
+        "text": "Here,",
+        "wordId": "word-script-why-it-matters-8-1"
+      },
+      "windowStart": {
+        "segmentId": "script-why-it-matters",
+        "frame": 612000,
+        "seconds": 25.5
+      },
+      "windowEnd": {
+        "segmentId": "script-why-it-matters",
+        "frame": 640800,
+        "seconds": 26.7
+      },
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-why-it-matters",
+            "frame": 622859,
+            "seconds": 25.952458333333333
+          },
+          "end": {
+            "segmentId": "script-why-it-matters",
+            "frame": 633835,
+            "seconds": 26.409791666666667
+          },
+          "durationSeconds": 0.4573333333333333,
+          "touchesWindowEdge": false
+        }
+      ],
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-10",
+      "incomingSceneId": "scene-11",
+      "outgoingWord": {
+        "confidence": 0.9834527373313904,
+        "endSeconds": 50.7,
+        "provenance": "transcribed",
+        "startSeconds": 50.34,
+        "text": "spectator.",
+        "wordId": "word-script-why-it-matters-12-16"
+      },
+      "incomingWord": {
+        "confidence": 0.6319378763437271,
+        "endSeconds": 52,
+        "provenance": "transcribed",
+        "startSeconds": 51.4,
+        "text": "Interference",
+        "wordId": "word-script-why-it-matters-13-1"
+      },
+      "windowStart": {
+        "segmentId": "script-why-it-matters",
+        "frame": 1208160,
+        "seconds": 50.34
+      },
+      "windowEnd": {
+        "segmentId": "script-why-it-matters",
+        "frame": 1248000,
+        "seconds": 52.0
+      },
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-why-it-matters",
+            "frame": 1219723,
+            "seconds": 50.82179166666667
+          },
+          "end": {
+            "segmentId": "script-why-it-matters",
+            "frame": 1232499,
+            "seconds": 51.354125
+          },
+          "durationSeconds": 0.5323333333333333,
+          "touchesWindowEdge": false
+        }
+      ],
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-11",
+      "incomingSceneId": "scene-12",
+      "outgoingWord": {
+        "confidence": 0.9992526173591614,
+        "endSeconds": 74.36,
+        "provenance": "transcribed",
+        "startSeconds": 74.18,
+        "text": "screen.",
+        "wordId": "word-script-why-it-matters-17-15"
+      },
+      "incomingWord": {
+        "confidence": 0.8395991325378418,
+        "endSeconds": 0.22,
+        "provenance": "transcribed",
+        "startSeconds": 0,
+        "text": "The",
+        "wordId": "word-script-competing-interpretations-1-1"
+      },
+      "windowStart": {
+        "segmentId": "script-why-it-matters",
+        "frame": 1780320,
+        "seconds": 74.18
+      },
+      "windowEnd": {
+        "segmentId": "script-competing-interpretations",
+        "frame": 5280,
+        "seconds": 0.22
+      },
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-why-it-matters",
+            "frame": 1786449,
+            "seconds": 74.435375
+          },
+          "end": {
+            "segmentId": "script-competing-interpretations",
+            "frame": 763,
+            "seconds": 0.03179166666666667
+          },
+          "durationSeconds": 0.09241666666666666,
+          "touchesWindowEdge": false
+        }
+      ],
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-12",
+      "incomingSceneId": "scene-13",
+      "outgoingWord": {
+        "confidence": 0.9928714632987976,
+        "endSeconds": 27.88,
+        "provenance": "transcribed",
+        "startSeconds": 27.7,
+        "text": "barrier.",
+        "wordId": "word-script-competing-interpretations-11-8"
+      },
+      "incomingWord": {
+        "confidence": 0.8289321660995483,
+        "endSeconds": 28.16,
+        "provenance": "transcribed",
+        "startSeconds": 27.88,
+        "text": "It",
+        "wordId": "word-script-competing-interpretations-12-1"
+      },
+      "windowStart": {
+        "segmentId": "script-competing-interpretations",
+        "frame": 664800,
+        "seconds": 27.7
+      },
+      "windowEnd": {
+        "segmentId": "script-competing-interpretations",
+        "frame": 675840,
+        "seconds": 28.16
+      },
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-competing-interpretations",
+            "frame": 671855,
+            "seconds": 27.99395833333333
+          },
+          "end": {
+            "segmentId": "script-competing-interpretations",
+            "frame": 673376,
+            "seconds": 28.057333333333332
+          },
+          "durationSeconds": 0.063375,
+          "touchesWindowEdge": false
+        }
+      ],
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-13",
+      "incomingSceneId": "scene-14",
+      "outgoingWord": {
+        "confidence": 0.991014301776886,
+        "endSeconds": 53.34,
+        "provenance": "transcribed",
+        "startSeconds": 52.98,
+        "text": "measurements.",
+        "wordId": "word-script-competing-interpretations-21-7"
+      },
+      "incomingWord": {
+        "confidence": 0.8695112466812134,
+        "endSeconds": 0.22,
+        "provenance": "transcribed",
+        "startSeconds": 0,
+        "text": "The",
+        "wordId": "word-script-grounded-conclusion-1-1"
+      },
+      "windowStart": {
+        "segmentId": "script-competing-interpretations",
+        "frame": 1271520,
+        "seconds": 52.98
+      },
+      "windowEnd": {
+        "segmentId": "script-grounded-conclusion",
+        "frame": 5280,
+        "seconds": 0.22
+      },
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-competing-interpretations",
+            "frame": 1284746,
+            "seconds": 53.531083333333335
+          },
+          "end": {
+            "segmentId": "script-grounded-conclusion",
+            "frame": 698,
+            "seconds": 0.029083333333333333
+          },
+          "durationSeconds": 0.08733333333333333,
+          "touchesWindowEdge": false
+        }
+      ],
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-14",
+      "incomingSceneId": "scene-15",
+      "outgoingWord": {
+        "confidence": 0.9951890707015991,
+        "endSeconds": 23.72,
+        "provenance": "transcribed",
+        "startSeconds": 23.3,
+        "text": "suppressed.",
+        "wordId": "word-script-grounded-conclusion-8-5"
+      },
+      "incomingWord": {
+        "confidence": 0.9978408813476562,
+        "endSeconds": 24.46,
+        "provenance": "transcribed",
+        "startSeconds": 24.26,
+        "text": "For",
+        "wordId": "word-script-grounded-conclusion-9-1"
+      },
+      "windowStart": {
+        "segmentId": "script-grounded-conclusion",
+        "frame": 559200,
+        "seconds": 23.3
+      },
+      "windowEnd": {
+        "segmentId": "script-grounded-conclusion",
+        "frame": 587040,
+        "seconds": 24.46
+      },
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-grounded-conclusion",
+            "frame": 570467,
+            "seconds": 23.769458333333333
+          },
+          "end": {
+            "segmentId": "script-grounded-conclusion",
+            "frame": 581562,
+            "seconds": 24.23175
+          },
+          "durationSeconds": 0.46229166666666666,
+          "touchesWindowEdge": false
+        }
+      ],
+      "accepted": false
+    }
+  ]
+}

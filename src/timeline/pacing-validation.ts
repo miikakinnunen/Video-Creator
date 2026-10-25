@@ -8,6 +8,8 @@ import {
   resolveScenePacingPolicy,
   type ScenePacingPolicy,
 } from "./scene-pacing-policy.js";
+import { isSceneSpeechEdgeEvidence, validateSceneSpeechEdgeEvidence, resolveSceneAcousticBoundary, validateDerivedSpeechOrder } from "./scene-acoustic-boundaries.js";
+import { matchSceneSpeechBoundaries } from "./scene-speech-boundaries.js";
 
 type RecordValue = Record<string, unknown>;
 const record = (value: unknown): value is RecordValue =>
@@ -35,20 +37,22 @@ export function validatePacingShape(
     fail("");
     return issues;
   }
-  if (value.schemaVersion !== 1) fail("schemaVersion");
+  if (value.schemaVersion !== 1 && value.schemaVersion !== 2) fail("schemaVersion");
   if (
     !record(value.policy) ||
-    value.policy.algorithmVersion !== 1 ||
+    (value.policy.algorithmVersion !== 1 && value.policy.algorithmVersion !== 2) ||
+    value.policy.algorithmVersion !== value.schemaVersion ||
     !finite(value.policy.scenePauseSeconds) ||
     !finite(value.policy.sceneVisualLeadInSeconds)
   )
     fail("policy");
   else {
-    const resolved = resolveScenePacingPolicy(value.policy);
+    const resolved = resolveScenePacingPolicy(value.policy, value.policy.algorithmVersion);
     if (resolved.status !== "resolved" || resolved.hash !== value.policyHash)
       fail("policyHash");
   }
   if (!record(value.sourceInputs)) fail("sourceInputs");
+  if (value.acousticEvidence !== undefined && (value.schemaVersion !== 2 || !isSceneSpeechEdgeEvidence(value.acousticEvidence))) fail("acousticEvidence");
   const rows = (name: string, check: (row: RecordValue) => boolean) => {
     const list = value[name];
     if (!Array.isArray(list)) {
@@ -150,7 +154,16 @@ export function validatePacingShape(
         row.quietEvidence.insertionFrame,
       ].every(integer) &&
       finite(row.quietEvidence.maximumAbsoluteAmplitude) &&
-      row.quietEvidence.maximumAbsoluteAmplitude >= 0,
+      row.quietEvidence.maximumAbsoluteAmplitude >= 0 &&
+      (value.schemaVersion === 1
+        ? row.acousticDecision === undefined && row.derivedSourceSpeechEndSeconds === undefined && row.derivedSourceNextSpeechSeconds === undefined
+        : record(row.acousticDecision) && (row.acousticDecision.method === "aligned-quiet"
+          ? row.derivedSourceSpeechEndSeconds === undefined && row.derivedSourceNextSpeechSeconds === undefined
+          : row.acousticDecision.method === "ctc-refined" && isSceneSpeechEdgeEvidence(value.acousticEvidence)
+            && row.acousticDecision.evidenceHash === value.acousticEvidence.evidenceHash
+            && finite(row.derivedSourceSpeechEndSeconds) && row.derivedSourceSpeechEndSeconds >= 0
+            && finite(row.derivedSourceNextSpeechSeconds) && row.derivedSourceNextSpeechSeconds >= 0
+            && [row.acousticDecision.quietStart, row.acousticDecision.quietEnd].every(p => record(p) && text(p.segmentId) && integer(p.frame)))),
   );
   rows(
     "captionMappings",
@@ -158,7 +171,16 @@ export function validatePacingShape(
       strings(row, ["cueId", "segmentId", "sceneId"]) &&
       stringList(row.sourceWordIds) &&
       stringList(row.sourcePhraseIds) &&
-      interval(row),
+      interval(row) &&
+      (row.wordTiming === undefined || (Array.isArray(row.wordTiming)
+        && row.wordTiming.length === (row.sourceWordIds as string[]).length
+        && row.wordTiming.every((w: unknown, i: number) => record(w)
+          && w.wordId === (row.sourceWordIds as string[])[i]
+          && (row.sourcePhraseIds as string[]).includes(w.phraseId as string)
+          && interval(w, "originalStartSeconds", "originalEndSeconds")
+          && interval(w, "derivedStartSeconds", "derivedEndSeconds")
+          && interval(w, "productionStartSeconds", "productionEndSeconds")
+          && (w.evidenceHash === undefined || text(w.evidenceHash))))),
   );
   if (
     value.productionCaptions !== undefined &&
@@ -199,7 +221,7 @@ export function validatePacingCoverage(
     return issues;
   }
   if (selectedPolicy !== undefined) {
-    const resolved = resolveScenePacingPolicy(selectedPolicy);
+    const resolved = resolveScenePacingPolicy(selectedPolicy, selectedPolicy.algorithmVersion);
     if (resolved.status === "blocked") issues.push(...resolved.issues);
     else if (resolved.hash !== plan.policyHash)
       issues.push({
@@ -501,6 +523,11 @@ export function validatePacingCoverage(
     sourceOffsets.set(segment.segmentId, cursor);
     cursor += segment.durationSeconds;
   }
+  const semantic = plan.schemaVersion === 2 ? matchSceneSpeechBoundaries(current) : undefined;
+  if (plan.acousticEvidence && (semantic?.status !== "matched" || !validateSceneSpeechEdgeEvidence(plan.acousticEvidence, current, semantic.boundaries)))
+    fail("acousticEvidence", "Independent acoustic evidence must bind current source media, raw timing, approved wording and ordered scene boundaries.");
+  if (plan.schemaVersion === 2 && !validateDerivedSpeechOrder(current, plan.boundaries))
+    fail("boundaries", "Combined derived word timing, scene speech and source insertions must remain positive and ordered.");
   const mappedTime = (segmentId: string, time: number, end: boolean) => {
     const ranges = plan.sourceRanges.filter((r) => r.segmentId === segmentId);
     const range = ranges.find(
@@ -517,6 +544,23 @@ export function validatePacingCoverage(
       : NaN;
   };
   plan.boundaries.forEach((boundary, index) => {
+    if (plan.schemaVersion === 2) {
+      const expected = semantic?.status === "matched" ? semantic.boundaries[index] : undefined;
+      if (!expected || !Object.entries(expected).every(([k, v]) => (boundary as unknown as RecordValue)[k] === v))
+        fail("boundaries", "Acoustic decisions must retain the uniquely matched current semantic boundary.");
+      if (boundary.acousticDecision?.method === "ctc-refined") {
+        const decision = boundary.acousticDecision;
+        const result = plan.acousticEvidence && semantic?.status === "matched"
+          ? resolveSceneAcousticBoundary({ inputs: current, boundary, boundaries: semantic.boundaries, evidence: plan.acousticEvidence,
+              quietRuns: [{ start: decision.quietStart, end: decision.quietEnd, incomplete: false }] }) : undefined;
+        if (!result || result.status !== "verified" || decision.evidenceHash !== plan.acousticEvidence?.evidenceHash
+          || !close(result.derivedSourceSpeechEndSeconds, boundary.derivedSourceSpeechEndSeconds ?? NaN)
+          || !close(result.derivedSourceNextSpeechSeconds, boundary.derivedSourceNextSpeechSeconds ?? NaN)
+          || result.insertion.segmentId !== boundary.quietEvidence.segmentId || result.insertion.frame !== boundary.quietEvidence.insertionFrame)
+          fail("boundaries", "Refined endpoints and the native insertion must agree with validated independent ownership evidence.");
+      } else if (boundary.acousticDecision?.method !== "aligned-quiet" || boundary.derivedSourceSpeechEndSeconds !== undefined || boundary.derivedSourceNextSpeechSeconds !== undefined)
+        fail("boundaries", "Only corroborated refined decisions may change production source endpoints.");
+    }
     const outgoingPhrase = current.speechTiming.segments
       .find((s) => s.segmentId === boundary.outgoingSegmentId)
       ?.phrases?.find((p) => p.phraseId === boundary.outgoingPhraseId);
@@ -557,9 +601,9 @@ export function validatePacingCoverage(
       editorialDuration;
     const sourceGap =
       (sourceOffsets.get(boundary.incomingSegmentId) ?? NaN) +
-      boundary.sourceNextSpeechSeconds -
+      (boundary.derivedSourceNextSpeechSeconds ?? boundary.sourceNextSpeechSeconds) -
       (sourceOffsets.get(boundary.outgoingSegmentId) ?? NaN) -
-      boundary.sourceSpeechEndSeconds;
+      (boundary.derivedSourceSpeechEndSeconds ?? boundary.sourceSpeechEndSeconds);
     if (silence) {
       // Subtract floating-point roundoff before ceil, never a complete sample frame.
       const missingFrames = Math.ceil(
@@ -580,10 +624,10 @@ export function validatePacingCoverage(
         : NaN;
       const speechEndGlobal =
         (sourceOffsets.get(boundary.outgoingSegmentId) ?? NaN) +
-        boundary.sourceSpeechEndSeconds;
+        (boundary.derivedSourceSpeechEndSeconds ?? boundary.sourceSpeechEndSeconds);
       const nextSpeechGlobal =
         (sourceOffsets.get(boundary.incomingSegmentId) ?? NaN) +
-        boundary.sourceNextSpeechSeconds;
+        (boundary.derivedSourceNextSpeechSeconds ?? boundary.sourceNextSpeechSeconds);
       if (
         silence.frameCount !== missingFrames ||
         !split ||
@@ -612,7 +656,7 @@ export function validatePacingCoverage(
       !close(
         mappedTime(
           boundary.outgoingSegmentId,
-          boundary.sourceSpeechEndSeconds,
+          boundary.derivedSourceSpeechEndSeconds ?? boundary.sourceSpeechEndSeconds,
           true,
         ),
         boundary.productionSpeechEndSeconds,
@@ -620,7 +664,7 @@ export function validatePacingCoverage(
       !close(
         mappedTime(
           boundary.incomingSegmentId,
-          boundary.sourceNextSpeechSeconds,
+          boundary.derivedSourceNextSpeechSeconds ?? boundary.sourceNextSpeechSeconds,
           false,
         ),
         boundary.productionNextSpeechSeconds,

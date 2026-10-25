@@ -1,4 +1,4 @@
-<!-- PHASE-PLAN sections=6 tasks=19 -->
+<!-- PHASE-PLAN sections=6 tasks=23 -->
 ### Phase Plan
 > Generated at proposal time. Confirm before starting apply.
 > Re-run propose to regenerate if tasks change significantly.
@@ -11,9 +11,9 @@ Phase 2 — Paced successors and reachable generation (Sections 3–4 · heavy �
   · Section 3: Derived media and production caption successors (4 tasks, heavy)
   · Section 4: Default startup, commands and operator recovery (3 tasks, medium)
 
-Phase 3 — Package execution and practical acceptance (Sections 5–6 · heavy · 6 tasks)
+Phase 3 — Package execution and practical acceptance (Sections 5–6 · heavy · 10 tasks)
   · Section 5: Frozen package authoring and execution (3 tasks, heavy)
-  · Section 6: Practical acceptance, documentation and closure (3 tasks, medium)
+  · Section 6: Verified acoustic boundaries, practical acceptance, documentation and closure (7 tasks, heavy)
 
 Boundary reasoning:
 - Phase 1 → Phase 2: Moderate cohesion; the stable sample/time-map and visibility contract is a concrete handoff before stateful media/caption publication and runtime wiring.
@@ -58,6 +58,10 @@ Integration obligations: [change-local ledger](integration-ledger.md). Planning 
 
 ## 6. Practical acceptance, documentation and closure
 
-- [ ] 6.1 On a disposable copy of the reported double-slit inputs, regenerate through normal production operations and create short listening/visual previews for 0.9, 1.0 and 1.2 seconds over several transitions including scene 3 → 4. Retain a before/after boundary table and source-hash proof; keep 1.0 as default absent user-directed tuning. Do not edit the original external project.
-- [ ] 6.2 Document the single configuration value, backend restart, source prerequisites, actionable FFprobe/FFmpeg/storage failures, source-versus-production clocks and timeline → successor package → approval → render sequence; explain no TTS/alignment rerun for pause-only changes and legacy regeneration/rollback.
-- [ ] 6.3 Run focused and full project verification, build, strict OpenSpec validation and public-surface/dependency/configuration audits; record concrete evidence and close each local/project obligation only after its actual runtime and media checks pass.
+- [x] 6.0a Evaluate independent speech-edge verification on all 14 reported boundaries, including touching ranges, quiet-phoneme/multiple-candidate controls and crop stability; record provider/dependency/configuration audit, limits, failure cases and a concrete acoustic/caption/provenance interface checkpoint before behavior edits.
+- [x] 6.0b Implement corroborated native acoustic boundary selection and source/script-bound derived endpoint evidence with versioned freshness; public RED must cover partial aligned gaps, touching ranges, quiet phonemes, ambiguity, stale/uncertain evidence and unsafe displacement. Boundary implementation; runtime owner 6.0d.
+- [x] 6.0c Use separately derived endpoint provenance for production caption allocation; public RED must prove exact word order/IDs, separate raw displacement and production synchronization validation, unchanged publication limits, JSON/SRT/VTT equality, no cue across inserted silence and impossible-allocation recovery. Boundary implementation; runtime owner 6.0d.
+- [x] 6.0d Wire the selected verified speech-edge provider and evidence persistence through normal startup/route/command and coordinated successor publication; prove freshness/restart/failure recovery, frozen package consumption, unchanged source/history/sample coverage and cached pause-only retuning without TTS/alignment calls. Runtime capability.
+- [x] 6.1 On a disposable copy of the reported double-slit inputs, regenerate through normal production operations and create short listening/visual previews for 0.9, 1.0 and 1.2 seconds over several transitions including scene 3 → 4. Retain a before/after boundary table and source-hash proof; keep 1.0 as default absent user-directed tuning. Do not edit the original external project.
+- [x] 6.2 Document the single configuration value, backend restart, source prerequisites, actionable FFprobe/FFmpeg/storage failures, source-versus-production clocks and timeline → successor package → approval → render sequence; explain no TTS/alignment rerun for pause-only changes and legacy regeneration/rollback.
+- [x] 6.3 Run focused and full project verification, build, strict OpenSpec validation and public-surface/dependency/configuration audits; record concrete evidence and close each local/project obligation only after its actual runtime and media checks pass.

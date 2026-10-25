@@ -12,7 +12,7 @@ describe("shared production pacing policy", () => {
   it("resolves the one-second default with a stable versioned identity", () => {
     expect(policyApi.resolveScenePacingPolicy).toBeTypeOf("function");
     const result = policyApi.resolveScenePacingPolicy();
-    expect(result).toMatchObject({ status: "resolved", policy: { scenePauseSeconds: 1, sceneVisualLeadInSeconds: 0.4, algorithmVersion: 1 } });
+    expect(result).toMatchObject({ status: "resolved", policy: { scenePauseSeconds: 1, sceneVisualLeadInSeconds: 0.4, algorithmVersion: 2 } });
     if (result.status !== "resolved") throw new Error("Expected policy");
     expect(result.hash).toMatch(/^sha256:[a-f0-9]{64}$/);
     expect(policyApi.resolveScenePacingPolicy({ sceneVisualLeadInSeconds: 0.4, scenePauseSeconds: 1 })).toEqual(result);

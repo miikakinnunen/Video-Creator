@@ -1,0 +1,81 @@
+{
+  "cases": [
+    {
+      "kind": "storage",
+      "issue": "pacing-storage-failed",
+      "cleanup": true
+    },
+    {
+      "kind": "malformed",
+      "issue": "pacing-tool-unavailable",
+      "cleanup": true
+    },
+    {
+      "kind": "escaped",
+      "issue": "pacing-tool-unavailable",
+      "cleanup": true
+    },
+    {
+      "kind": "symlink",
+      "issue": "pacing-tool-unavailable",
+      "cleanup": true
+    },
+    {
+      "kind": "oversized",
+      "issue": "pacing-tool-unavailable",
+      "cleanup": true
+    },
+    {
+      "kind": "timeout",
+      "issue": "pacing-tool-unavailable",
+      "cleanup": true
+    },
+    {
+      "kind": "cancelled",
+      "issue": "pacing-tool-unavailable",
+      "cleanup": true
+    },
+    {
+      "kind": "source-race",
+      "issue": "pacing-media-invalid",
+      "cleanup": true
+    },
+    {
+      "kind": "runtime",
+      "issue": "pacing-tool-unavailable",
+      "cleanup": true
+    },
+    {
+      "kind": "missing-python",
+      "issue": "pacing-tool-unavailable",
+      "cleanup": true
+    },
+    {
+      "kind": "invalid-python",
+      "issue": "pacing-tool-unavailable",
+      "cleanup": true
+    },
+    {
+      "kind": "missing-worker",
+      "issue": "pacing-tool-unavailable",
+      "cleanup": true
+    },
+    {
+      "kind": "missing-onnx",
+      "issue": "pacing-tool-unavailable",
+      "cleanup": true
+    },
+    {
+      "kind": "missing-ffmpeg",
+      "issue": "pacing-tool-unavailable",
+      "cleanup": true
+    },
+    {
+      "kind": "cancel-signal",
+      "issue": "pacing-tool-unavailable",
+      "cleanup": true
+    }
+  ],
+  "modelDirectory": "/tmp/video-creator-acoustic-eval/large-model",
+  "sourceUnchanged": true
+}

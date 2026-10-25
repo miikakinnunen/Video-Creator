@@ -107,7 +107,18 @@ Existing source WAVs, alignment, source captions, legacy timeline/package histor
 
 ## Open Questions
 
-No product decision blocks implementation: 1.0-second target, 0.4-second incoming visual lead-in and global configuration are agreed. Detector thresholds and conservative transcription matching require implementation evidence; they cannot weaken sentence safety, unchanged source speech, or total-silence semantics. Listening acceptance uses a disposable copy and compares 0.9, 1.0 and 1.2 seconds, retaining 1.0 as default unless the user requests a different value.
+The 1.0-second target, 0.4-second incoming visual lead-in and global configuration
+are agreed. Task 6.1 exposed a material acoustic/caption decision:
+partially noisy nominal gaps and touching measured word ranges block the current
+planner. The [acoustic amendment review](acoustic-amendment-review.md) records the
+native-window evidence, proposed interface/task amendment and evidence-provider
+decision. The subsequent [implementation contract](acoustic-implementation-contract.md)
+is approved; current runtime rejection remains until the independently verified
+mechanism and compatible caption allocation are implemented and integrated.
+Detector thresholds and transcription matching cannot weaken sentence safety,
+unchanged source speech or total-silence semantics. Listening acceptance uses a
+disposable copy and compares 0.9, 1.0 and 1.2 seconds, retaining 1.0 as default
+unless the user requests a different value.
 
 ### 7. Approved script-word reconciliation
 
@@ -117,3 +128,26 @@ validated versioned correction envelope, shared effective caption/pacing view,
 explicit provider-free cached refresh and warning/freshness/history obligations.
 It supersedes Decision 2 and the lexical proposal only within that family.
 No numeric expansion, invented timing or audio repair is implied.
+
+### 8. Independent acoustic boundary evidence — approved implementation contract
+
+The user approved evaluating independent speech-edge verification with “sure go
+with that” on 2026-10-24. Tasks 6.0a–d make that extension explicit within Phase 3,
+Section 6; completed task IDs and original 6.1–6.3 acceptance remain intact.
+
+The [concrete implementation contract](acoustic-implementation-contract.md)
+records the evaluated model, native guarded selection rules, separate derived
+caption endpoints, schema-2/algorithm-2 compatibility, subprocess and cache
+ownership, dependency setup/failures and public proof required by 6.0b–d.
+The native evaluation finds one proposed candidate at all 14 boundaries and
+rejects 42 model controls. It does not establish production caption/listening/
+render acceptance. The user approved the material provider/protocol/persistence
+checkpoint with “Proceed with the implementation contract (Recommended)” on
+2026-10-24. Current strict rejection remains until the new behavior is proven
+and integrated.
+
+Keep Decision 3's strict measured-gap path when its full PCM/word guards pass.
+Only the independently corroborated refinement path may derive different edge
+endpoints. It never rewrites raw recognition/audio or uses a longest-quiet-run
+fallback. Keep existing source clocks and publication limits; apply display slack
+to separately validated derived timing rather than hiding source displacement.

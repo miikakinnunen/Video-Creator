@@ -1,5 +1,6 @@
 import { containedProjectFile } from "../filesystem/contained-project-files.js";
 import { createPacedTimelineGeneration } from "./paced-timeline-generation.js";
+import { createSceneSpeechEdgeProvider, type SceneSpeechEdgeProcessOptions } from "./scene-speech-edge-provider.js";
 import { createPacingSuccessorPublication } from "./pacing-successor-publication.js";
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
 import {
@@ -45,6 +46,7 @@ import type { ProductionTimelineIssueCode } from "./index.js";
 export interface ProductionTimelineRuntimeDependencies {
   readonly pacingPolicy?: ScenePacingPolicy;
   readonly pacingMediaOptions?: Omit<PacingMediaAdapterOptions, "projectPath">;
+  readonly speechEdgeOptions?: SceneSpeechEdgeProcessOptions;
   readonly workspace: Pick<
     WorkspaceService,
     "loadProject" | "registerArtifact" | "unregisterArtifacts"
@@ -64,7 +66,7 @@ export function createProductionTimelineRuntime(
 ) {
   const dependencies = {
     ...provided,
-    pacingPolicy: provided.pacingPolicy ?? defaultScenePacingPolicy,
+    pacingPolicy: { ...(provided.pacingPolicy ?? defaultScenePacingPolicy), algorithmVersion: 2 as const },
   };
   const { workspace, now, createId } = dependencies;
   const locateProject = async (projectId: string) => {
@@ -110,6 +112,13 @@ export function createProductionTimelineRuntime(
     policy: dependencies.pacingPolicy,
     publication: createPacingSuccessorPublication({ workspace, now, createId }),
     mediaOptions: dependencies.pacingMediaOptions,
+    createSpeechEdgeProvider: ({ projectPath, projectId }) => createSceneSpeechEdgeProvider({
+      ...dependencies.speechEdgeOptions, projectPath,
+      readCachedEvidence: async () => {
+        const cached = await timelinePersistence.read({ projectId });
+        return cached.status === "current" || cached.status === "stale" ? cached.timeline.pacing?.acousticEvidence : undefined;
+      },
+    }),
   });
   const timeline = createProductionTimelineService({
     pacingPolicy: dependencies.pacingPolicy,
@@ -145,7 +154,10 @@ export function createProductionTimelineRuntime(
           result.issues.some(
             (i) =>
               i.code === "unsafe-scene-boundary" ||
-              i.code === "pacing-caption-formatting-failed",
+              i.code === "pacing-caption-formatting-failed" ||
+              i.code === "pacing-tool-unavailable" ||
+              i.code === "pacing-media-invalid" ||
+              i.code === "pacing-storage-failed",
           )
         ) {
           const latest = await timelineInputReader.read(input);

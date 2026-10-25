@@ -15,6 +15,7 @@ import {
 } from "./pacing-successor-publication.js";
 import { resolveScenePacingPolicy } from "./scene-pacing-policy.js";
 import type { ScenePacingPolicy } from "./scene-pacing-policy.js";
+import type { SceneSpeechEdgeProvider } from "./scene-acoustic-boundaries.js";
 import type {
   ProductionTimelineInputReader,
   ProductionTimelineProjectInput,
@@ -45,6 +46,7 @@ export interface PacedTimelineGenerationDependencies {
   readonly policy: ScenePacingPolicy;
   readonly now: () => string;
   readonly mediaOptions?: Omit<PacingMediaAdapterOptions, "projectPath">;
+  readonly createSpeechEdgeProvider?: (input: { readonly projectId: string; readonly projectPath: string }) => SceneSpeechEdgeProvider;
 }
 export function createPacedTimelineGeneration(
   dependencies: PacedTimelineGenerationDependencies,
@@ -77,6 +79,9 @@ export function createPacedTimelineGeneration(
             ];
     },
     async generate(input) {
+      const cancelled = () => ({ status: "blocked" as const, issues: [{ code: "pacing-tool-unavailable" as const,
+        message: "Timeline generation was cancelled. Retry Generate timeline when ready." }] });
+      if (input.signal?.aborted) return cancelled();
       const effective = resolveScenePacingPolicy({
         ...dependencies.policy,
         ...input.pacingPolicyOverride,
@@ -107,6 +112,8 @@ export function createPacedTimelineGeneration(
         pcmReader: media,
         policy: effective.policy,
         nonSpeech: input.nonSpeech,
+        speechEdgeProvider: dependencies.createSpeechEdgeProvider?.({ projectPath, projectId: input.projectId }),
+        signal: input.signal,
       });
       if (planned.status === "blocked") return planned;
       const materialized = await media.materialize({ plan: planned.plan });
@@ -129,13 +136,19 @@ export function createPacedTimelineGeneration(
         );
         const middle =
           (range.productionStartSeconds + range.productionEndSeconds) / 2;
-        const firstWord = (
+        const derivedWords = plan.captionMappings
+          .filter(cue => cue.segmentId === range.segmentId)
+          .flatMap(cue => cue.wordTiming ?? [])
+          .map(word => ({ startSeconds: word.derivedStartSeconds }));
+        const rawWords = (
           current.value.speechTiming.segments.find(
             (s) => s.segmentId === range.segmentId,
           )?.phrases ?? []
         )
-          .flatMap((p) => p.words ?? [])
-          .find(
+          .flatMap((p) => p.words ?? []);
+        // A raw edge may still be inside the verified quiet interval. Caption
+        // provenance supplies the same derived source clock used for visibility.
+        const firstWord = (derivedWords.length ? derivedWords : rawWords).find(
             (word) =>
               word.startSeconds * range.sampleRate >=
                 range.sourceStartFrame - 1e-7 &&
@@ -242,6 +255,7 @@ export function createPacedTimelineGeneration(
       });
       if (!validation.valid)
         return { status: "blocked", issues: validation.issues };
+      if (input.signal?.aborted) return cancelled();
       const result = await dependencies.publication.publish({
         projectId: input.projectId,
         projectPath,
@@ -250,6 +264,7 @@ export function createPacedTimelineGeneration(
         verifyCurrent: async () => {
           const latest = await dependencies.inputReader.read(input);
           return (
+            !input.signal?.aborted &&
             latest.status === "ready" &&
             canonicalIdentity(latest.value) === canonicalIdentity(source)
           );

@@ -1,0 +1,56 @@
+/** Validates the production-only edge view before captions consume it. It never
+ * rewrites recognition, source captions, models, media or persisted history. */
+import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
+import type { ProductionTimelineIssue } from "./index.js";
+import type { ProductionTimelineCurrentInputs } from "./timeline-input-reader.js";
+import type { ScenePacingPlan, PacingWordTiming } from "./scene-pacing-plan.js";
+import { validatePacingShape } from "./pacing-validation.js";
+import { matchSceneSpeechBoundaries } from "./scene-speech-boundaries.js";
+import { resolveSceneAcousticBoundary, validateSceneSpeechEdgeEvidence, validateDerivedSpeechOrder } from "./scene-acoustic-boundaries.js";
+
+export type DerivedPacingWordTiming = Omit<PacingWordTiming, "productionStartSeconds" | "productionEndSeconds">;
+export function resolvePacingWordTiming(inputs: ProductionTimelineCurrentInputs, plan: ScenePacingPlan):
+  | { readonly status: "resolved"; readonly words: ReadonlyMap<string, DerivedPacingWordTiming> }
+  | { readonly status: "blocked"; readonly issues: readonly ProductionTimelineIssue[] } {
+  const words = new Map<string, DerivedPacingWordTiming>();
+  if (plan.schemaVersion === 1) return { status: "resolved", words };
+  const fail = (message: string, sceneId = plan.boundaries[0]?.outgoingSceneId, segmentId = plan.boundaries[0]?.outgoingSegmentId) => ({
+    status: "blocked" as const, issues: [{ code: "pacing-caption-formatting-failed" as const, sceneId, segmentId,
+      message: `${message} Regenerate verified scene pacing from current source timing before exporting captions.` }],
+  });
+  if (validatePacingShape(plan).length) return fail("Malformed independent pacing evidence.");
+  const expectedInputs = { scriptApproval: inputs.editorial.scriptApproval, storyboardApproval: inputs.editorial.storyboardApproval,
+    narration: inputs.narration.identity, speechTiming: inputs.speechTiming.identity, captions: inputs.captions.identity };
+  if (canonicalIdentity(plan.sourceInputs) !== canonicalIdentity(expectedInputs)) return fail("Source identities changed after boundary verification.");
+  const semantic = matchSceneSpeechBoundaries(inputs);
+  if (semantic.status !== "matched" || semantic.boundaries.length !== plan.boundaries.length
+    || !semantic.boundaries.every((b, i) => Object.entries(b).every(([k, v]) => (plan.boundaries[i] as unknown as Record<string, unknown>)[k] === v))
+    || !validateDerivedSpeechOrder(inputs, plan.boundaries)) return fail("Derived boundary words have unsafe or stale semantic timing.");
+  if (plan.acousticEvidence && !validateSceneSpeechEdgeEvidence(plan.acousticEvidence, inputs, semantic.boundaries))
+    return fail("Independent acoustic evidence no longer binds current source recognition.");
+  const changes = new Map<string, { start?: number; end?: number; evidenceHash: string }>();
+  for (const b of plan.boundaries) {
+    if (b.acousticDecision?.method !== "ctc-refined") continue;
+    if (!plan.acousticEvidence) return fail("Independent source-bound evidence is missing.", b.outgoingSceneId, b.outgoingSegmentId);
+    const verified = resolveSceneAcousticBoundary({ inputs, boundary: b, boundaries: semantic.boundaries, evidence: plan.acousticEvidence,
+      quietRuns: [{ start: b.acousticDecision.quietStart, end: b.acousticDecision.quietEnd, incomplete: false }] });
+    if (verified.status !== "verified" || b.acousticDecision.evidenceHash !== plan.acousticEvidence.evidenceHash
+      || verified.derivedSourceSpeechEndSeconds !== b.derivedSourceSpeechEndSeconds
+      || verified.derivedSourceNextSpeechSeconds !== b.derivedSourceNextSpeechSeconds
+      || verified.insertion.segmentId !== b.quietEvidence.segmentId || verified.insertion.frame !== b.quietEvidence.insertionFrame)
+      return fail("Derived endpoints or native insertion no longer agree with their evidence.", b.outgoingSceneId, b.outgoingSegmentId);
+    const outKey = `${b.outgoingSegmentId}\0${b.outgoingWordId}`;
+    const inKey = `${b.incomingSegmentId}\0${b.incomingWordId}`;
+    changes.set(outKey, { ...changes.get(outKey), end: verified.derivedSourceSpeechEndSeconds, evidenceHash: plan.acousticEvidence.evidenceHash });
+    changes.set(inKey, { ...changes.get(inKey), start: verified.derivedSourceNextSpeechSeconds, evidenceHash: plan.acousticEvidence.evidenceHash });
+  }
+  for (const segment of inputs.speechTiming.segments) for (const phrase of segment.phrases ?? []) for (const word of phrase.words ?? []) {
+    const key = `${segment.segmentId}\0${word.wordId}`;
+    const change = changes.get(key);
+    words.set(key, { wordId: word.wordId, phraseId: phrase.phraseId,
+      originalStartSeconds: word.startSeconds, originalEndSeconds: word.endSeconds,
+      derivedStartSeconds: change?.start ?? word.startSeconds, derivedEndSeconds: change?.end ?? word.endSeconds,
+      ...(change ? { evidenceHash: change.evidenceHash } : {}) });
+  }
+  return { status: "resolved", words };
+}

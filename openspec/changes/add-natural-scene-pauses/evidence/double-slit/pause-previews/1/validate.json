@@ -1,0 +1,1663 @@
+{
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "contrast": [
+    {
+      "time": 2.4,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "h1",
+      "text": "scene-3",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "p",
+      "text": "scene-3 → scene-4 · same section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "h1",
+      "text": "scene-4",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "p",
+      "text": "scene-3 → scene-4 · same section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "#boundary-3-paced-cue-21",
+      "text": "a wavelength gives cancellation for equal contribu",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "#boundary-3-paced-cue-22",
+      "text": "A whole wavelength brings them back into step.",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "#boundary-3-paced-cue-23",
+      "text": "That changing relationship across the",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "#boundary-3-paced-cue-24",
+      "text": "screen creates the bright and dark fringes.",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "h1",
+      "text": "scene-5",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "p",
+      "text": "scene-5 → scene-6 · cross-section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "h1",
+      "text": "scene-6",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "p",
+      "text": "scene-5 → scene-6 · cross-section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "#boundary-5-paced-cue-38",
+      "text": "and cancellation rather than merely adding the sep",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "#boundary-5-paced-cue-39",
+      "text": "This distinction took shape over more than a centu",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "#boundary-5-paced-cue-40",
+      "text": "In the early 19th century,",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "h1",
+      "text": "scene-13",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "p",
+      "text": "scene-13 → scene-14 · same section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "h1",
+      "text": "scene-14",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "p",
+      "text": "scene-13 → scene-14 · same section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "#boundary-13-paced-cue-100",
+      "text": "the more ambitious stories we might tell about wha",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 2.4,
+      "selector": "#boundary-13-paced-cue-101",
+      "text": "The double slit experiment brings three observatio",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "h1",
+      "text": "scene-3",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "p",
+      "text": "scene-3 → scene-4 · same section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "h1",
+      "text": "scene-4",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "p",
+      "text": "scene-3 → scene-4 · same section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "#boundary-3-paced-cue-21",
+      "text": "a wavelength gives cancellation for equal contribu",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "#boundary-3-paced-cue-22",
+      "text": "A whole wavelength brings them back into step.",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "#boundary-3-paced-cue-23",
+      "text": "That changing relationship across the",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "#boundary-3-paced-cue-24",
+      "text": "screen creates the bright and dark fringes.",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "h1",
+      "text": "scene-5",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "p",
+      "text": "scene-5 → scene-6 · cross-section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "h1",
+      "text": "scene-6",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "p",
+      "text": "scene-5 → scene-6 · cross-section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "#boundary-5-paced-cue-38",
+      "text": "and cancellation rather than merely adding the sep",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "#boundary-5-paced-cue-39",
+      "text": "This distinction took shape over more than a centu",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "#boundary-5-paced-cue-40",
+      "text": "In the early 19th century,",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "h1",
+      "text": "scene-13",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "p",
+      "text": "scene-13 → scene-14 · same section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "h1",
+      "text": "scene-14",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "p",
+      "text": "scene-13 → scene-14 · same section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "#boundary-13-paced-cue-100",
+      "text": "the more ambitious stories we might tell about wha",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 7.2,
+      "selector": "#boundary-13-paced-cue-101",
+      "text": "The double slit experiment brings three observatio",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "h1",
+      "text": "scene-3",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "p",
+      "text": "scene-3 → scene-4 · same section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "h1",
+      "text": "scene-4",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "p",
+      "text": "scene-3 → scene-4 · same section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "#boundary-3-paced-cue-21",
+      "text": "a wavelength gives cancellation for equal contribu",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "#boundary-3-paced-cue-22",
+      "text": "A whole wavelength brings them back into step.",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "#boundary-3-paced-cue-23",
+      "text": "That changing relationship across the",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "#boundary-3-paced-cue-24",
+      "text": "screen creates the bright and dark fringes.",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "h1",
+      "text": "scene-5",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "p",
+      "text": "scene-5 → scene-6 · cross-section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "h1",
+      "text": "scene-6",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "p",
+      "text": "scene-5 → scene-6 · cross-section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "#boundary-5-paced-cue-38",
+      "text": "and cancellation rather than merely adding the sep",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "#boundary-5-paced-cue-39",
+      "text": "This distinction took shape over more than a centu",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "#boundary-5-paced-cue-40",
+      "text": "In the early 19th century,",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "h1",
+      "text": "scene-13",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "p",
+      "text": "scene-13 → scene-14 · same section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "h1",
+      "text": "scene-14",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "p",
+      "text": "scene-13 → scene-14 · same section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "#boundary-13-paced-cue-100",
+      "text": "the more ambitious stories we might tell about wha",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 12,
+      "selector": "#boundary-13-paced-cue-101",
+      "text": "The double slit experiment brings three observatio",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "h1",
+      "text": "scene-3",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "p",
+      "text": "scene-3 → scene-4 · same section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "h1",
+      "text": "scene-4",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "p",
+      "text": "scene-3 → scene-4 · same section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "#boundary-3-paced-cue-21",
+      "text": "a wavelength gives cancellation for equal contribu",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "#boundary-3-paced-cue-22",
+      "text": "A whole wavelength brings them back into step.",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "#boundary-3-paced-cue-23",
+      "text": "That changing relationship across the",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "#boundary-3-paced-cue-24",
+      "text": "screen creates the bright and dark fringes.",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "h1",
+      "text": "scene-5",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "p",
+      "text": "scene-5 → scene-6 · cross-section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "h1",
+      "text": "scene-6",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "p",
+      "text": "scene-5 → scene-6 · cross-section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "#boundary-5-paced-cue-38",
+      "text": "and cancellation rather than merely adding the sep",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "#boundary-5-paced-cue-39",
+      "text": "This distinction took shape over more than a centu",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "#boundary-5-paced-cue-40",
+      "text": "In the early 19th century,",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "h1",
+      "text": "scene-13",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "p",
+      "text": "scene-13 → scene-14 · same section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "h1",
+      "text": "scene-14",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "p",
+      "text": "scene-13 → scene-14 · same section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "#boundary-13-paced-cue-100",
+      "text": "the more ambitious stories we might tell about wha",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 16.8,
+      "selector": "#boundary-13-paced-cue-101",
+      "text": "The double slit experiment brings three observatio",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "h1",
+      "text": "scene-3",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "p",
+      "text": "scene-3 → scene-4 · same section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "h1",
+      "text": "scene-4",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "p",
+      "text": "scene-3 → scene-4 · same section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "#boundary-3-paced-cue-21",
+      "text": "a wavelength gives cancellation for equal contribu",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "#boundary-3-paced-cue-22",
+      "text": "A whole wavelength brings them back into step.",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "#boundary-3-paced-cue-23",
+      "text": "That changing relationship across the",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "#boundary-3-paced-cue-24",
+      "text": "screen creates the bright and dark fringes.",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "h1",
+      "text": "scene-5",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "p",
+      "text": "scene-5 → scene-6 · cross-section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "h1",
+      "text": "scene-6",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "p",
+      "text": "scene-5 → scene-6 · cross-section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "#boundary-5-paced-cue-38",
+      "text": "and cancellation rather than merely adding the sep",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "#boundary-5-paced-cue-39",
+      "text": "This distinction took shape over more than a centu",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "#boundary-5-paced-cue-40",
+      "text": "In the early 19th century,",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "h1",
+      "text": "scene-13",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "p",
+      "text": "scene-13 → scene-14 · same section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "p",
+      "text": "DOUBLE-SLIT / PAUSE COMPARISON · 1.0s",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "h1",
+      "text": "scene-14",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "p",
+      "text": "scene-13 → scene-14 · same section",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "small",
+      "text": "Canonical audio, captions and visibility · labelle",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": false,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "#boundary-13-paced-cue-100",
+      "text": "the more ambitious stories we might tell about wha",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    },
+    {
+      "time": 21.6,
+      "selector": "#boundary-13-paced-cue-101",
+      "text": "The double slit experiment brings three observatio",
+      "ratio": 8.77,
+      "wcagAA": true,
+      "large": true,
+      "fg": "rgb(255,255,255)",
+      "bg": "rgb(102,67,38)"
+    }
+  ],
+  "contrastFailures": 0,
+  "_meta": {
+    "version": "0.7.26",
+    "latestVersion": "0.8.192",
+    "updateAvailable": true
+  }
+}

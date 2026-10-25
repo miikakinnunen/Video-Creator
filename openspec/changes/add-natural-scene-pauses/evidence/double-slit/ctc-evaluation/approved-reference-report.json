@@ -1,0 +1,2892 @@
+{
+  "status": "exploratory-not-accepted",
+  "model": "Xenova/wav2vec2-base-960h",
+  "revision": "a19f851b3d42865797e410752b4c570c871e4825",
+  "modelSha256": "cd5040c147381580ed73258143dd8e0c28e800a09e74ee42ee2b3e8cb4d760a3",
+  "onnxruntimeVersion": "1.27.0",
+  "numpyVersion": "2.2.6",
+  "resampledModelInputRate": 16000,
+  "sourceSampleRate": 24000,
+  "sourceAudioUnchanged": true,
+  "sourceHashes": {
+    "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-hook.wav": "3c45e92b0a3a542cf7256c76b6578e8cbd695301f7ffa5ab3b7349dc218cf179",
+    "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-context.wav": "1747f8fcb781836eeeb58db68dc09814d60b9ada17aae5dcc4bc4b797fdadea2",
+    "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-timeline.wav": "a8dd93497a78b756f5935ef109a3012549e3ea8cdc74f46d8058efd4d94e2b09",
+    "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-why-it-matters.wav": "38d2b7166d579ffadbf82046bddb409a39d6f113363d4ee36f3bd9863bb6f0d7",
+    "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-competing-interpretations.wav": "eadabd83ce214eabe741587c1d510de2207b38b983a1c0634eb4b70bb6d5b059",
+    "/mnt/e/Video_Projects/double-slit-experiment-explained/artifacts/narration/audio/script-grounded-conclusion.wav": "0a0ae299dcfe94a3d8e311c2f5661b35cc13d8edc17be6a775c41d9fc2f03d14"
+  },
+  "durationSeconds": 9.115042225000025,
+  "boundaries": [
+    {
+      "outgoingSceneId": "scene-1",
+      "incomingSceneId": "scene-2",
+      "outgoingWord": {
+        "confidence": 0.9856708645820618,
+        "endSeconds": 21.26,
+        "provenance": "transcribed",
+        "startSeconds": 21.04,
+        "text": "route.",
+        "wordId": "word-script-hook-5-12"
+      },
+      "incomingWord": {
+        "confidence": 0.6301383972167969,
+        "endSeconds": 0.24,
+        "provenance": "transcribed",
+        "startSeconds": 0,
+        "text": "Keep",
+        "wordId": "word-script-context-1-1"
+      },
+      "runs": [
+        {
+          "marginSeconds": 0.1,
+          "transcript": "US ABOUT THEIR ROUTE KEEP THREE PARTS OF",
+          "greedyText": "LESS ABOUT THEIR RAT KEEP THREE PARTS OF THE ",
+          "words": [
+            {
+              "wordId": "word-script-hook-5-9",
+              "text": "US",
+              "startSeconds": 20.419999999999998,
+              "endSeconds": 20.544999999999998,
+              "meanCharacterProbability": 0.45884886593557894,
+              "minimumCharacterProbability": 0.004756842274218798
+            },
+            {
+              "wordId": "word-script-hook-5-10",
+              "text": "ABOUT",
+              "startSeconds": 20.599999999999998,
+              "endSeconds": 20.764999999999997,
+              "meanCharacterProbability": 0.9978587627410889,
+              "minimumCharacterProbability": 0.9959892630577087
+            },
+            {
+              "wordId": "word-script-hook-5-11",
+              "text": "THEIR",
+              "startSeconds": 20.8,
+              "endSeconds": 20.924999999999997,
+              "meanCharacterProbability": 0.9932654023170471,
+              "minimumCharacterProbability": 0.9765816926956177
+            },
+            {
+              "wordId": "word-script-hook-5-12",
+              "text": "ROUTE",
+              "startSeconds": 21.0,
+              "endSeconds": 21.185,
+              "meanCharacterProbability": 0.4022267147898674,
+              "minimumCharacterProbability": 0.07664186507463455
+            },
+            {
+              "wordId": "word-script-context-1-1",
+              "text": "KEEP",
+              "startSeconds": 21.4,
+              "endSeconds": 21.525,
+              "meanCharacterProbability": 0.9915305450558662,
+              "minimumCharacterProbability": 0.9788934886455536
+            },
+            {
+              "wordId": "word-script-context-1-2",
+              "text": "THREE",
+              "startSeconds": 21.62,
+              "endSeconds": 21.825,
+              "meanCharacterProbability": 0.9716601550579071,
+              "minimumCharacterProbability": 0.8666569292545319
+            },
+            {
+              "wordId": "word-script-context-1-3",
+              "text": "PARTS",
+              "startSeconds": 21.9,
+              "endSeconds": 22.145,
+              "meanCharacterProbability": 0.9389072299003601,
+              "minimumCharacterProbability": 0.7707117795944214
+            },
+            {
+              "wordId": "word-script-context-1-4",
+              "text": "OF",
+              "startSeconds": 22.18,
+              "endSeconds": 22.224999999999998,
+              "meanCharacterProbability": 0.997925192117691,
+              "minimumCharacterProbability": 0.997719407081604
+            }
+          ],
+          "outgoingEndSeconds": 21.185,
+          "incomingStartSeconds": 21.4
+        },
+        {
+          "marginSeconds": 0.18,
+          "transcript": "US ABOUT THEIR ROUTE KEEP THREE PARTS OF",
+          "greedyText": "ELL US ABOUT THEIR RAP KEEP THREE PARTS OF THE APPE",
+          "words": [
+            {
+              "wordId": "word-script-hook-5-9",
+              "text": "US",
+              "startSeconds": 20.44,
+              "endSeconds": 20.525,
+              "meanCharacterProbability": 0.9981592893600464,
+              "minimumCharacterProbability": 0.9968291521072388
+            },
+            {
+              "wordId": "word-script-hook-5-10",
+              "text": "ABOUT",
+              "startSeconds": 20.580000000000002,
+              "endSeconds": 20.785,
+              "meanCharacterProbability": 0.9158836483955384,
+              "minimumCharacterProbability": 0.7721866369247437
+            },
+            {
+              "wordId": "word-script-hook-5-11",
+              "text": "THEIR",
+              "startSeconds": 20.8,
+              "endSeconds": 20.925,
+              "meanCharacterProbability": 0.9651348054409027,
+              "minimumCharacterProbability": 0.8990704417228699
+            },
+            {
+              "wordId": "word-script-hook-5-12",
+              "text": "ROUTE",
+              "startSeconds": 21.0,
+              "endSeconds": 21.185,
+              "meanCharacterProbability": 0.2970443557947874,
+              "minimumCharacterProbability": 0.007953507825732231
+            },
+            {
+              "wordId": "word-script-context-1-1",
+              "text": "KEEP",
+              "startSeconds": 21.400000000000002,
+              "endSeconds": 21.525,
+              "meanCharacterProbability": 0.9981338977813721,
+              "minimumCharacterProbability": 0.9968237280845642
+            },
+            {
+              "wordId": "word-script-context-1-2",
+              "text": "THREE",
+              "startSeconds": 21.62,
+              "endSeconds": 21.825,
+              "meanCharacterProbability": 0.9892947673797607,
+              "minimumCharacterProbability": 0.9584347903728485
+            },
+            {
+              "wordId": "word-script-context-1-3",
+              "text": "PARTS",
+              "startSeconds": 21.900000000000002,
+              "endSeconds": 22.145,
+              "meanCharacterProbability": 0.9996459126472473,
+              "minimumCharacterProbability": 0.9985085129737854
+            },
+            {
+              "wordId": "word-script-context-1-4",
+              "text": "OF",
+              "startSeconds": 22.42,
+              "endSeconds": 22.525,
+              "meanCharacterProbability": 0.004041026928462088,
+              "minimumCharacterProbability": 0.0035488188732415438
+            }
+          ],
+          "outgoingEndSeconds": 21.185,
+          "incomingStartSeconds": 21.400000000000002
+        }
+      ],
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-hook",
+            "frame": 511234,
+            "seconds": 21.301416666666668
+          },
+          "end": {
+            "segmentId": "script-context",
+            "frame": 952,
+            "seconds": 0.03966666666666667
+          },
+          "durationSeconds": 0.09291666666666666,
+          "touchesWindowEdge": false,
+          "globalStart": 21.301416666666668,
+          "globalEnd": 21.394333333333332,
+          "withinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ]
+        }
+      ],
+      "outgoingEdgeSpreadSeconds": 0.0,
+      "incomingEdgeSpreadSeconds": 3.552713678800501e-15,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-2",
+      "incomingSceneId": "scene-3",
+      "outgoingWord": {
+        "confidence": 0.9784213304519653,
+        "endSeconds": 22.88,
+        "provenance": "transcribed",
+        "startSeconds": 22.4,
+        "text": "bands.",
+        "wordId": "word-script-context-10-4"
+      },
+      "incomingWord": {
+        "confidence": 0.9978135824203491,
+        "endSeconds": 24.12,
+        "provenance": "transcribed",
+        "startSeconds": 23.76,
+        "text": "Waves follow",
+        "wordId": "word-script-context-11-1"
+      },
+      "runs": [
+        {
+          "marginSeconds": 0.1,
+          "transcript": "OF ALTERNATING INTERFERENCE BANDS WAVES FOLLOW A DIFFERENT RULE",
+          "greedyText": "OF ALTERNATING INTERFERENCE BANDS WAVES FOLLOW A DIFFERENT RULE ",
+          "words": [
+            {
+              "wordId": "word-script-context-10-1",
+              "text": "OF",
+              "startSeconds": 42.434666666666665,
+              "endSeconds": 42.47966666666667,
+              "meanCharacterProbability": 0.9851601421833038,
+              "minimumCharacterProbability": 0.9841441512107849
+            },
+            {
+              "wordId": "word-script-context-10-2",
+              "text": "ALTERNATING",
+              "startSeconds": 42.63466666666667,
+              "endSeconds": 43.159666666666666,
+              "meanCharacterProbability": 0.9854381310217307,
+              "minimumCharacterProbability": 0.9224125742912292
+            },
+            {
+              "wordId": "word-script-context-10-3",
+              "text": "INTERFERENCE",
+              "startSeconds": 43.214666666666666,
+              "endSeconds": 43.739666666666665,
+              "meanCharacterProbability": 0.9498499433199564,
+              "minimumCharacterProbability": 0.7592361569404602
+            },
+            {
+              "wordId": "word-script-context-10-4",
+              "text": "BANDS",
+              "startSeconds": 43.81466666666667,
+              "endSeconds": 44.11966666666667,
+              "meanCharacterProbability": 0.9281053304672241,
+              "minimumCharacterProbability": 0.6790216565132141
+            },
+            {
+              "wordId": "word-script-context-11-1",
+              "text": "WAVES",
+              "startSeconds": 44.69466666666667,
+              "endSeconds": 45.019666666666666,
+              "meanCharacterProbability": 0.9870784938335418,
+              "minimumCharacterProbability": 0.9355699121952057
+            },
+            {
+              "wordId": "word-script-context-11-1",
+              "text": "FOLLOW",
+              "startSeconds": 45.09466666666667,
+              "endSeconds": 45.379666666666665,
+              "meanCharacterProbability": 0.9762927095095316,
+              "minimumCharacterProbability": 0.8693342804908752
+            },
+            {
+              "wordId": "word-script-context-11-2",
+              "text": "A",
+              "startSeconds": 45.49466666666667,
+              "endSeconds": 45.53966666666667,
+              "meanCharacterProbability": 0.9963884949684143,
+              "minimumCharacterProbability": 0.9963884949684143
+            },
+            {
+              "wordId": "word-script-context-11-3",
+              "text": "DIFFERENT",
+              "startSeconds": 45.574666666666666,
+              "endSeconds": 45.85966666666667,
+              "meanCharacterProbability": 0.9995344281196594,
+              "minimumCharacterProbability": 0.9975414872169495
+            },
+            {
+              "wordId": "word-script-context-11-4",
+              "text": "RULE",
+              "startSeconds": 45.894666666666666,
+              "endSeconds": 46.099666666666664,
+              "meanCharacterProbability": 0.9141037752842749,
+              "minimumCharacterProbability": 0.6567494235896447
+            }
+          ],
+          "outgoingEndSeconds": 44.11966666666667,
+          "incomingStartSeconds": 44.69466666666667
+        },
+        {
+          "marginSeconds": 0.18,
+          "transcript": "OF ALTERNATING INTERFERENCE BANDS WAVES FOLLOW A DIFFERENT RULE",
+          "greedyText": "ENCE OF ALTERNATING INTERFERENCE BANDS WAVES FOLLOW A DIFFERENT RULE ",
+          "words": [
+            {
+              "wordId": "word-script-context-10-1",
+              "text": "OF",
+              "startSeconds": 42.43466666666667,
+              "endSeconds": 42.47966666666667,
+              "meanCharacterProbability": 0.9991236925125122,
+              "minimumCharacterProbability": 0.9990814924240112
+            },
+            {
+              "wordId": "word-script-context-10-2",
+              "text": "ALTERNATING",
+              "startSeconds": 42.63466666666667,
+              "endSeconds": 43.159666666666666,
+              "meanCharacterProbability": 0.9937570691108704,
+              "minimumCharacterProbability": 0.948371946811676
+            },
+            {
+              "wordId": "word-script-context-10-3",
+              "text": "INTERFERENCE",
+              "startSeconds": 43.21466666666667,
+              "endSeconds": 43.73966666666667,
+              "meanCharacterProbability": 0.9753517955541611,
+              "minimumCharacterProbability": 0.8663480281829834
+            },
+            {
+              "wordId": "word-script-context-10-4",
+              "text": "BANDS",
+              "startSeconds": 43.81466666666667,
+              "endSeconds": 44.11966666666667,
+              "meanCharacterProbability": 0.9484992921352386,
+              "minimumCharacterProbability": 0.8729897141456604
+            },
+            {
+              "wordId": "word-script-context-11-1",
+              "text": "WAVES",
+              "startSeconds": 44.69466666666667,
+              "endSeconds": 44.99966666666667,
+              "meanCharacterProbability": 0.9779625356197357,
+              "minimumCharacterProbability": 0.8899842202663422
+            },
+            {
+              "wordId": "word-script-context-11-1",
+              "text": "FOLLOW",
+              "startSeconds": 45.09466666666667,
+              "endSeconds": 45.37966666666667,
+              "meanCharacterProbability": 0.9979335516691208,
+              "minimumCharacterProbability": 0.9888850152492523
+            },
+            {
+              "wordId": "word-script-context-11-2",
+              "text": "A",
+              "startSeconds": 45.49466666666667,
+              "endSeconds": 45.519666666666666,
+              "meanCharacterProbability": 0.9996013641357422,
+              "minimumCharacterProbability": 0.9996013641357422
+            },
+            {
+              "wordId": "word-script-context-11-3",
+              "text": "DIFFERENT",
+              "startSeconds": 45.57466666666667,
+              "endSeconds": 45.85966666666667,
+              "meanCharacterProbability": 0.996025327179167,
+              "minimumCharacterProbability": 0.9761775434017181
+            },
+            {
+              "wordId": "word-script-context-11-4",
+              "text": "RULE",
+              "startSeconds": 45.89466666666667,
+              "endSeconds": 46.09966666666667,
+              "meanCharacterProbability": 0.8725222488938016,
+              "minimumCharacterProbability": 0.5000060163729358
+            }
+          ],
+          "outgoingEndSeconds": 44.11966666666667,
+          "incomingStartSeconds": 44.69466666666667
+        }
+      ],
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-context",
+            "frame": 538079,
+            "seconds": 22.419958333333334
+          },
+          "end": {
+            "segmentId": "script-context",
+            "frame": 539121,
+            "seconds": 22.463375
+          },
+          "durationSeconds": 0.043416666666666666,
+          "touchesWindowEdge": false,
+          "globalStart": 43.774625,
+          "globalEnd": 43.818041666666666,
+          "withinCtcInterWordInterval": [
+            false,
+            false
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            false,
+            false
+          ]
+        },
+        {
+          "start": {
+            "segmentId": "script-context",
+            "frame": 555161,
+            "seconds": 23.131708333333332
+          },
+          "end": {
+            "segmentId": "script-context",
+            "frame": 558992,
+            "seconds": 23.291333333333334
+          },
+          "durationSeconds": 0.159625,
+          "touchesWindowEdge": false,
+          "globalStart": 44.486374999999995,
+          "globalEnd": 44.646,
+          "withinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ]
+        }
+      ],
+      "outgoingEdgeSpreadSeconds": 0.0,
+      "incomingEdgeSpreadSeconds": 0.0,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-3",
+      "incomingSceneId": "scene-4",
+      "outgoingWord": {
+        "confidence": 0.9891273379325867,
+        "endSeconds": 46.06,
+        "provenance": "transcribed",
+        "startSeconds": 45.72,
+        "text": "step.",
+        "wordId": "word-script-context-20-8"
+      },
+      "incomingWord": {
+        "confidence": 0.9916107058525085,
+        "endSeconds": 46.76,
+        "provenance": "transcribed",
+        "startSeconds": 46.56,
+        "text": "That",
+        "wordId": "word-script-context-21-1"
+      },
+      "runs": [
+        {
+          "marginSeconds": 0.1,
+          "transcript": "THEM BACK INTO STEP THAT CHANGING RELATIONSHIP ACROSS",
+          "greedyText": "S THEM BACK INTO STEP THAT CHANGING RELATIONSHIP ACROSS ",
+          "words": [
+            {
+              "wordId": "word-script-context-20-5",
+              "text": "THEM",
+              "startSeconds": 66.33466666666666,
+              "endSeconds": 66.43966666666668,
+              "meanCharacterProbability": 0.9995460212230682,
+              "minimumCharacterProbability": 0.9989980459213257
+            },
+            {
+              "wordId": "word-script-context-20-6",
+              "text": "BACK",
+              "startSeconds": 66.49466666666667,
+              "endSeconds": 66.65966666666668,
+              "meanCharacterProbability": 0.9840449690818787,
+              "minimumCharacterProbability": 0.9363734722137451
+            },
+            {
+              "wordId": "word-script-context-20-7",
+              "text": "INTO",
+              "startSeconds": 66.73466666666667,
+              "endSeconds": 66.89966666666668,
+              "meanCharacterProbability": 0.9855459854006767,
+              "minimumCharacterProbability": 0.9524917304515839
+            },
+            {
+              "wordId": "word-script-context-20-8",
+              "text": "STEP",
+              "startSeconds": 66.97466666666666,
+              "endSeconds": 67.19966666666667,
+              "meanCharacterProbability": 0.9404137283563614,
+              "minimumCharacterProbability": 0.7740705609321594
+            },
+            {
+              "wordId": "word-script-context-21-1",
+              "text": "THAT",
+              "startSeconds": 67.85466666666667,
+              "endSeconds": 67.99966666666667,
+              "meanCharacterProbability": 0.9985297918319702,
+              "minimumCharacterProbability": 0.9979277849197388
+            },
+            {
+              "wordId": "word-script-context-21-2",
+              "text": "CHANGING",
+              "startSeconds": 68.07466666666667,
+              "endSeconds": 68.47966666666667,
+              "meanCharacterProbability": 0.9804015681147575,
+              "minimumCharacterProbability": 0.938322126865387
+            },
+            {
+              "wordId": "word-script-context-21-3",
+              "text": "RELATIONSHIP",
+              "startSeconds": 68.53466666666667,
+              "endSeconds": 69.13966666666667,
+              "meanCharacterProbability": 0.9647865990797678,
+              "minimumCharacterProbability": 0.7719307541847229
+            },
+            {
+              "wordId": "word-script-context-21-4",
+              "text": "ACROSS",
+              "startSeconds": 69.21466666666667,
+              "endSeconds": 69.47966666666667,
+              "meanCharacterProbability": 0.9793673803408941,
+              "minimumCharacterProbability": 0.8849428296089172
+            }
+          ],
+          "outgoingEndSeconds": 67.19966666666667,
+          "incomingStartSeconds": 67.85466666666667
+        },
+        {
+          "marginSeconds": 0.18,
+          "transcript": "THEM BACK INTO STEP THAT CHANGING RELATIONSHIP ACROSS",
+          "greedyText": "NGS THEM BACK INTO STEP THAT CHANGING RELATIONSHIP ACROSS THE ",
+          "words": [
+            {
+              "wordId": "word-script-context-20-5",
+              "text": "THEM",
+              "startSeconds": 66.31466666666667,
+              "endSeconds": 66.43966666666668,
+              "meanCharacterProbability": 0.9334542602300644,
+              "minimumCharacterProbability": 0.8520311713218689
+            },
+            {
+              "wordId": "word-script-context-20-6",
+              "text": "BACK",
+              "startSeconds": 66.49466666666667,
+              "endSeconds": 66.65966666666668,
+              "meanCharacterProbability": 0.999979704618454,
+              "minimumCharacterProbability": 0.9999656677246094
+            },
+            {
+              "wordId": "word-script-context-20-7",
+              "text": "INTO",
+              "startSeconds": 66.73466666666667,
+              "endSeconds": 66.89966666666668,
+              "meanCharacterProbability": 0.9141147956252098,
+              "minimumCharacterProbability": 0.7922422289848328
+            },
+            {
+              "wordId": "word-script-context-20-8",
+              "text": "STEP",
+              "startSeconds": 66.97466666666666,
+              "endSeconds": 67.19966666666667,
+              "meanCharacterProbability": 0.9284802973270416,
+              "minimumCharacterProbability": 0.772100567817688
+            },
+            {
+              "wordId": "word-script-context-21-1",
+              "text": "THAT",
+              "startSeconds": 67.85466666666667,
+              "endSeconds": 67.99966666666667,
+              "meanCharacterProbability": 0.9972869828343391,
+              "minimumCharacterProbability": 0.9919683039188385
+            },
+            {
+              "wordId": "word-script-context-21-2",
+              "text": "CHANGING",
+              "startSeconds": 68.07466666666667,
+              "endSeconds": 68.47966666666667,
+              "meanCharacterProbability": 0.9670764617621899,
+              "minimumCharacterProbability": 0.8503807187080383
+            },
+            {
+              "wordId": "word-script-context-21-3",
+              "text": "RELATIONSHIP",
+              "startSeconds": 68.53466666666667,
+              "endSeconds": 69.13966666666667,
+              "meanCharacterProbability": 0.9691767767071724,
+              "minimumCharacterProbability": 0.7675343453884125
+            },
+            {
+              "wordId": "word-script-context-21-4",
+              "text": "ACROSS",
+              "startSeconds": 69.21466666666667,
+              "endSeconds": 69.47966666666667,
+              "meanCharacterProbability": 0.9471594790617625,
+              "minimumCharacterProbability": 0.7659856677055359
+            }
+          ],
+          "outgoingEndSeconds": 67.19966666666667,
+          "incomingStartSeconds": 67.85466666666667
+        }
+      ],
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-context",
+            "frame": 1101428,
+            "seconds": 45.892833333333336
+          },
+          "end": {
+            "segmentId": "script-context",
+            "frame": 1102851,
+            "seconds": 45.952125
+          },
+          "durationSeconds": 0.059291666666666666,
+          "touchesWindowEdge": false,
+          "globalStart": 67.2475,
+          "globalEnd": 67.30679166666667,
+          "withinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ]
+        },
+        {
+          "start": {
+            "segmentId": "script-context",
+            "frame": 1104140,
+            "seconds": 46.005833333333335
+          },
+          "end": {
+            "segmentId": "script-context",
+            "frame": 1116253,
+            "seconds": 46.51054166666667
+          },
+          "durationSeconds": 0.5047083333333333,
+          "touchesWindowEdge": false,
+          "globalStart": 67.3605,
+          "globalEnd": 67.86520833333333,
+          "withinCtcInterWordInterval": [
+            false,
+            false
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ]
+        }
+      ],
+      "outgoingEdgeSpreadSeconds": 0.0,
+      "incomingEdgeSpreadSeconds": 0.0,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-4",
+      "incomingSceneId": "scene-5",
+      "outgoingWord": {
+        "confidence": 0.9981257319450378,
+        "endSeconds": 71.58,
+        "provenance": "transcribed",
+        "startSeconds": 71,
+        "text": "line.",
+        "wordId": "word-script-context-31-5"
+      },
+      "incomingWord": {
+        "confidence": 0.9375734329223633,
+        "endSeconds": 72.26,
+        "provenance": "transcribed",
+        "startSeconds": 72.24,
+        "text": "Quantum",
+        "wordId": "word-script-context-32-1"
+      },
+      "runs": [
+        {
+          "marginSeconds": 0.1,
+          "transcript": "A PERFECTLY THIN LINE QUANTUM MECHANICS GIVES US",
+          "greedyText": "O A PERFECTLY THIN LINE QUANT OF MECHANICS GIVES US A ",
+          "words": [
+            {
+              "wordId": "word-script-context-31-2",
+              "text": "A",
+              "startSeconds": 91.25466666666667,
+              "endSeconds": 91.27966666666667,
+              "meanCharacterProbability": 0.00011164138413732871,
+              "minimumCharacterProbability": 0.00011164138413732871
+            },
+            {
+              "wordId": "word-script-context-31-3",
+              "text": "PERFECTLY",
+              "startSeconds": 91.53466666666667,
+              "endSeconds": 91.99966666666667,
+              "meanCharacterProbability": 0.9970647758907742,
+              "minimumCharacterProbability": 0.980353832244873
+            },
+            {
+              "wordId": "word-script-context-31-4",
+              "text": "THIN",
+              "startSeconds": 92.09466666666667,
+              "endSeconds": 92.25966666666667,
+              "meanCharacterProbability": 0.9927464798092842,
+              "minimumCharacterProbability": 0.9760381281375885
+            },
+            {
+              "wordId": "word-script-context-31-5",
+              "text": "LINE",
+              "startSeconds": 92.33466666666666,
+              "endSeconds": 92.53966666666668,
+              "meanCharacterProbability": 0.894562654197216,
+              "minimumCharacterProbability": 0.6030747890472412
+            },
+            {
+              "wordId": "word-script-context-32-1",
+              "text": "QUANTUM",
+              "startSeconds": 93.27466666666666,
+              "endSeconds": 93.57966666666667,
+              "meanCharacterProbability": 0.6376207446945565,
+              "minimumCharacterProbability": 0.009314803406596184
+            },
+            {
+              "wordId": "word-script-context-32-2",
+              "text": "MECHANICS",
+              "startSeconds": 93.63466666666666,
+              "endSeconds": 94.13966666666667,
+              "meanCharacterProbability": 0.9937146868970659,
+              "minimumCharacterProbability": 0.9644688963890076
+            },
+            {
+              "wordId": "word-script-context-32-3",
+              "text": "GIVES",
+              "startSeconds": 94.21466666666666,
+              "endSeconds": 94.53966666666668,
+              "meanCharacterProbability": 0.9940337538719177,
+              "minimumCharacterProbability": 0.9702242612838745
+            },
+            {
+              "wordId": "word-script-context-32-4",
+              "text": "US",
+              "startSeconds": 94.61466666666666,
+              "endSeconds": 94.65966666666667,
+              "meanCharacterProbability": 0.00014777077194594312,
+              "minimumCharacterProbability": 4.729006104753353e-05
+            }
+          ],
+          "outgoingEndSeconds": 92.53966666666668,
+          "incomingStartSeconds": 93.27466666666666
+        },
+        {
+          "marginSeconds": 0.18,
+          "transcript": "A PERFECTLY THIN LINE QUANTUM MECHANICS GIVES US",
+          "greedyText": "TO A PERFECTLY THIN LINE QUANTO MECHANICS GIVES US A RUL",
+          "words": [
+            {
+              "wordId": "word-script-context-31-2",
+              "text": "A",
+              "startSeconds": 91.25466666666667,
+              "endSeconds": 91.27966666666667,
+              "meanCharacterProbability": 4.64008678591199e-07,
+              "minimumCharacterProbability": 4.64008678591199e-07
+            },
+            {
+              "wordId": "word-script-context-31-3",
+              "text": "PERFECTLY",
+              "startSeconds": 91.51466666666667,
+              "endSeconds": 92.01966666666667,
+              "meanCharacterProbability": 0.994139744175805,
+              "minimumCharacterProbability": 0.9751154780387878
+            },
+            {
+              "wordId": "word-script-context-31-4",
+              "text": "THIN",
+              "startSeconds": 92.09466666666667,
+              "endSeconds": 92.25966666666667,
+              "meanCharacterProbability": 0.9995528534054756,
+              "minimumCharacterProbability": 0.9991436898708344
+            },
+            {
+              "wordId": "word-script-context-31-5",
+              "text": "LINE",
+              "startSeconds": 92.33466666666666,
+              "endSeconds": 92.53966666666668,
+              "meanCharacterProbability": 0.9399806335568428,
+              "minimumCharacterProbability": 0.8795455396175385
+            },
+            {
+              "wordId": "word-script-context-32-1",
+              "text": "QUANTUM",
+              "startSeconds": 93.25466666666667,
+              "endSeconds": 93.57966666666667,
+              "meanCharacterProbability": 0.6558929676456111,
+              "minimumCharacterProbability": 0.029547732323408127
+            },
+            {
+              "wordId": "word-script-context-32-2",
+              "text": "MECHANICS",
+              "startSeconds": 93.63466666666666,
+              "endSeconds": 94.13966666666667,
+              "meanCharacterProbability": 0.9954454755341566,
+              "minimumCharacterProbability": 0.9775492151578268
+            },
+            {
+              "wordId": "word-script-context-32-3",
+              "text": "GIVES",
+              "startSeconds": 94.21466666666667,
+              "endSeconds": 94.53966666666668,
+              "meanCharacterProbability": 0.9761867761611939,
+              "minimumCharacterProbability": 0.8810683488845825
+            },
+            {
+              "wordId": "word-script-context-32-4",
+              "text": "US",
+              "startSeconds": 94.81466666666667,
+              "endSeconds": 94.85966666666667,
+              "meanCharacterProbability": 0.4996688697627809,
+              "minimumCharacterProbability": 6.733661184199491e-09
+            }
+          ],
+          "outgoingEndSeconds": 92.53966666666668,
+          "incomingStartSeconds": 93.25466666666667
+        }
+      ],
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-context",
+            "frame": 1712038,
+            "seconds": 71.33491666666667
+          },
+          "end": {
+            "segmentId": "script-context",
+            "frame": 1725550,
+            "seconds": 71.89791666666666
+          },
+          "durationSeconds": 0.563,
+          "touchesWindowEdge": false,
+          "globalStart": 92.68958333333333,
+          "globalEnd": 93.25258333333332,
+          "withinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ]
+        }
+      ],
+      "outgoingEdgeSpreadSeconds": 0.0,
+      "incomingEdgeSpreadSeconds": 0.01999999999999602,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-5",
+      "incomingSceneId": "scene-6",
+      "outgoingWord": {
+        "confidence": 0.9955247640609741,
+        "endSeconds": 98.66,
+        "provenance": "transcribed",
+        "startSeconds": 98.02,
+        "text": "distributions.",
+        "wordId": "word-script-context-42-8"
+      },
+      "incomingWord": {
+        "confidence": 0.8646919131278992,
+        "endSeconds": 0.26,
+        "provenance": "transcribed",
+        "startSeconds": 0,
+        "text": "This",
+        "wordId": "word-script-timeline-1-1"
+      },
+      "runs": [
+        {
+          "marginSeconds": 0.1,
+          "transcript": "THE SEPARATE ARRIVAL DISTRIBUTIONS THIS DISTINCTION TOOK SHAPE",
+          "greedyText": "ING THE SEPARATE ARRIVAL DISTRIBUTIONS THIS DISTINCTION TOOK SHAPE O",
+          "words": [
+            {
+              "wordId": "word-script-context-42-5",
+              "text": "THE",
+              "startSeconds": 118.47466666666666,
+              "endSeconds": 118.53966666666666,
+              "meanCharacterProbability": 0.9934706290562948,
+              "minimumCharacterProbability": 0.992648184299469
+            },
+            {
+              "wordId": "word-script-context-42-6",
+              "text": "SEPARATE",
+              "startSeconds": 118.61466666666666,
+              "endSeconds": 118.93966666666667,
+              "meanCharacterProbability": 0.9594306275248528,
+              "minimumCharacterProbability": 0.8407546579837799
+            },
+            {
+              "wordId": "word-script-context-42-7",
+              "text": "ARRIVAL",
+              "startSeconds": 118.95466666666665,
+              "endSeconds": 119.33966666666666,
+              "meanCharacterProbability": 0.9740261307784489,
+              "minimumCharacterProbability": 0.8612090349197388
+            },
+            {
+              "wordId": "word-script-context-42-8",
+              "text": "DISTRIBUTIONS",
+              "startSeconds": 119.43466666666666,
+              "endSeconds": 120.07966666666667,
+              "meanCharacterProbability": 0.9720368729187892,
+              "minimumCharacterProbability": 0.8108052611351013
+            },
+            {
+              "wordId": "word-script-timeline-1-1",
+              "text": "THIS",
+              "startSeconds": 120.31466666666665,
+              "endSeconds": 120.45966666666666,
+              "meanCharacterProbability": 0.9514991641044617,
+              "minimumCharacterProbability": 0.8185624480247498
+            },
+            {
+              "wordId": "word-script-timeline-1-2",
+              "text": "DISTINCTION",
+              "startSeconds": 120.51466666666666,
+              "endSeconds": 120.97966666666666,
+              "meanCharacterProbability": 0.9817221110517328,
+              "minimumCharacterProbability": 0.8559753000736237
+            },
+            {
+              "wordId": "word-script-timeline-1-3",
+              "text": "TOOK",
+              "startSeconds": 121.07466666666666,
+              "endSeconds": 121.21966666666667,
+              "meanCharacterProbability": 0.9999242126941681,
+              "minimumCharacterProbability": 0.9998846650123596
+            },
+            {
+              "wordId": "word-script-timeline-1-4",
+              "text": "SHAPE",
+              "startSeconds": 121.29466666666666,
+              "endSeconds": 121.49966666666667,
+              "meanCharacterProbability": 0.9601539492607116,
+              "minimumCharacterProbability": 0.8009237051010132
+            }
+          ],
+          "outgoingEndSeconds": 120.07966666666667,
+          "incomingStartSeconds": 120.31466666666665
+        },
+        {
+          "marginSeconds": 0.18,
+          "transcript": "THE SEPARATE ARRIVAL DISTRIBUTIONS THIS DISTINCTION TOOK SHAPE",
+          "greedyText": "TING THE SEPARATE ARRIVAL DISTRIBUTIONSS THIS DISTINCTION TOOK SHAPE OVER ",
+          "words": [
+            {
+              "wordId": "word-script-context-42-5",
+              "text": "THE",
+              "startSeconds": 118.31466666666667,
+              "endSeconds": 118.53966666666666,
+              "meanCharacterProbability": 0.9918315609296163,
+              "minimumCharacterProbability": 0.9860485792160034
+            },
+            {
+              "wordId": "word-script-context-42-6",
+              "text": "SEPARATE",
+              "startSeconds": 118.61466666666666,
+              "endSeconds": 118.91966666666667,
+              "meanCharacterProbability": 0.9878647588193417,
+              "minimumCharacterProbability": 0.9518183767795563
+            },
+            {
+              "wordId": "word-script-context-42-7",
+              "text": "ARRIVAL",
+              "startSeconds": 118.95466666666667,
+              "endSeconds": 119.33966666666667,
+              "meanCharacterProbability": 0.9628920938287463,
+              "minimumCharacterProbability": 0.804107129573822
+            },
+            {
+              "wordId": "word-script-context-42-8",
+              "text": "DISTRIBUTIONS",
+              "startSeconds": 119.43466666666666,
+              "endSeconds": 120.11966666666666,
+              "meanCharacterProbability": 0.9856952130794525,
+              "minimumCharacterProbability": 0.9247710108757019
+            },
+            {
+              "wordId": "word-script-timeline-1-1",
+              "text": "THIS",
+              "startSeconds": 120.31466666666667,
+              "endSeconds": 120.45966666666666,
+              "meanCharacterProbability": 0.946597695350647,
+              "minimumCharacterProbability": 0.8606334030628204
+            },
+            {
+              "wordId": "word-script-timeline-1-2",
+              "text": "DISTINCTION",
+              "startSeconds": 120.51466666666666,
+              "endSeconds": 120.97966666666667,
+              "meanCharacterProbability": 0.9790738766843622,
+              "minimumCharacterProbability": 0.7920939326286316
+            },
+            {
+              "wordId": "word-script-timeline-1-3",
+              "text": "TOOK",
+              "startSeconds": 121.05466666666666,
+              "endSeconds": 121.21966666666667,
+              "meanCharacterProbability": 0.9919871091842651,
+              "minimumCharacterProbability": 0.9722220599651337
+            },
+            {
+              "wordId": "word-script-timeline-1-4",
+              "text": "SHAPE",
+              "startSeconds": 121.29466666666666,
+              "endSeconds": 121.51966666666667,
+              "meanCharacterProbability": 0.9563349545001983,
+              "minimumCharacterProbability": 0.7822970449924469
+            }
+          ],
+          "outgoingEndSeconds": 120.11966666666666,
+          "incomingStartSeconds": 120.31466666666667
+        }
+      ],
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-context",
+            "frame": 2373514,
+            "seconds": 98.89641666666667
+          },
+          "end": {
+            "segmentId": "script-timeline",
+            "frame": 699,
+            "seconds": 0.029125
+          },
+          "durationSeconds": 0.07670833333333334,
+          "touchesWindowEdge": false,
+          "globalStart": 120.25108333333333,
+          "globalEnd": 120.32779166666666,
+          "withinCtcInterWordInterval": [
+            false,
+            false
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ]
+        }
+      ],
+      "outgoingEdgeSpreadSeconds": 0.03999999999999204,
+      "incomingEdgeSpreadSeconds": 1.4210854715202004e-14,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-6",
+      "incomingSceneId": "scene-7",
+      "outgoingWord": {
+        "confidence": 0.7417008876800537,
+        "endSeconds": 29.08,
+        "provenance": "transcribed",
+        "startSeconds": 28.62,
+        "text": "alone.",
+        "wordId": "word-script-timeline-11-6"
+      },
+      "incomingWord": {
+        "confidence": 0.8000038266181946,
+        "endSeconds": 29.78,
+        "provenance": "transcribed",
+        "startSeconds": 29.08,
+        "text": "In",
+        "wordId": "word-script-timeline-12-1"
+      },
+      "runs": [
+        {
+          "marginSeconds": 0.1,
+          "transcript": "PARTICLES COULD SUPPLY ALONE IN NINETEEN TWENTY SEVEN EINSTEIN AND",
+          "greedyText": "ARTICLES COULD SUPPLY ALAM IN NINETEEN TWENTY SEVEN EINSTEIN AND NEI",
+          "words": [
+            {
+              "wordId": "word-script-timeline-11-3",
+              "text": "PARTICLES",
+              "startSeconds": 147.79866666666666,
+              "endSeconds": 148.26366666666667,
+              "meanCharacterProbability": 0.8643931084209018,
+              "minimumCharacterProbability": 0.17959868907928467
+            },
+            {
+              "wordId": "word-script-timeline-11-4",
+              "text": "COULD",
+              "startSeconds": 148.33866666666665,
+              "endSeconds": 148.50366666666667,
+              "meanCharacterProbability": 0.918424266576767,
+              "minimumCharacterProbability": 0.8308636844158173
+            },
+            {
+              "wordId": "word-script-timeline-11-5",
+              "text": "SUPPLY",
+              "startSeconds": 148.53866666666667,
+              "endSeconds": 148.86366666666666,
+              "meanCharacterProbability": 0.9935503602027893,
+              "minimumCharacterProbability": 0.9846446514129639
+            },
+            {
+              "wordId": "word-script-timeline-11-6",
+              "text": "ALONE",
+              "startSeconds": 148.95866666666666,
+              "endSeconds": 149.16366666666667,
+              "meanCharacterProbability": 0.2745877290610224,
+              "minimumCharacterProbability": 0.002850794466212392
+            },
+            {
+              "wordId": "word-script-timeline-12-1",
+              "text": "IN",
+              "startSeconds": 149.93866666666668,
+              "endSeconds": 149.98366666666666,
+              "meanCharacterProbability": 0.999929815530777,
+              "minimumCharacterProbability": 0.9999096989631653
+            },
+            {
+              "wordId": "word-script-timeline-12-2",
+              "text": "NINETEEN",
+              "startSeconds": 150.05866666666668,
+              "endSeconds": 150.36366666666666,
+              "meanCharacterProbability": 0.9846089407801628,
+              "minimumCharacterProbability": 0.9350890219211578
+            },
+            {
+              "wordId": "word-script-timeline-12-2",
+              "text": "TWENTY",
+              "startSeconds": 150.39866666666666,
+              "endSeconds": 150.66366666666667,
+              "meanCharacterProbability": 0.9991301347812017,
+              "minimumCharacterProbability": 0.9956516027450562
+            },
+            {
+              "wordId": "word-script-timeline-12-2",
+              "text": "SEVEN",
+              "startSeconds": 150.71866666666668,
+              "endSeconds": 151.00366666666667,
+              "meanCharacterProbability": 0.9693547526995342,
+              "minimumCharacterProbability": 0.9067200024922689
+            },
+            {
+              "wordId": "word-script-timeline-12-3",
+              "text": "EINSTEIN",
+              "startSeconds": 151.47866666666667,
+              "endSeconds": 151.94366666666667,
+              "meanCharacterProbability": 0.8939476882417996,
+              "minimumCharacterProbability": 0.6925677458445231
+            },
+            {
+              "wordId": "word-script-timeline-12-4",
+              "text": "AND",
+              "startSeconds": 151.99866666666668,
+              "endSeconds": 152.06366666666668,
+              "meanCharacterProbability": 0.9869019389152527,
+              "minimumCharacterProbability": 0.9795221090316772
+            }
+          ],
+          "outgoingEndSeconds": 149.16366666666667,
+          "incomingStartSeconds": 149.93866666666668
+        },
+        {
+          "marginSeconds": 0.18,
+          "transcript": "PARTICLES COULD SUPPLY ALONE IN NINETEEN TWENTY SEVEN EINSTEIN AND",
+          "greedyText": "RY PARTICLES COULD SUPPLY A LEM IN NINETEEN TWENTY SEVEN EINSTEIN AND NEELS",
+          "words": [
+            {
+              "wordId": "word-script-timeline-11-3",
+              "text": "PARTICLES",
+              "startSeconds": 147.77866666666665,
+              "endSeconds": 148.26366666666667,
+              "meanCharacterProbability": 0.9266307983133528,
+              "minimumCharacterProbability": 0.7282419800758362
+            },
+            {
+              "wordId": "word-script-timeline-11-4",
+              "text": "COULD",
+              "startSeconds": 148.33866666666665,
+              "endSeconds": 148.50366666666667,
+              "meanCharacterProbability": 0.9683616042137146,
+              "minimumCharacterProbability": 0.908822774887085
+            },
+            {
+              "wordId": "word-script-timeline-11-5",
+              "text": "SUPPLY",
+              "startSeconds": 148.53866666666664,
+              "endSeconds": 148.86366666666666,
+              "meanCharacterProbability": 0.9865609208742777,
+              "minimumCharacterProbability": 0.9408198595046997
+            },
+            {
+              "wordId": "word-script-timeline-11-6",
+              "text": "ALONE",
+              "startSeconds": 148.95866666666666,
+              "endSeconds": 149.16366666666667,
+              "meanCharacterProbability": 0.31073303502053023,
+              "minimumCharacterProbability": 0.0019752001389861107
+            },
+            {
+              "wordId": "word-script-timeline-12-1",
+              "text": "IN",
+              "startSeconds": 149.91866666666667,
+              "endSeconds": 149.98366666666666,
+              "meanCharacterProbability": 0.8913105875253677,
+              "minimumCharacterProbability": 0.7826851308345795
+            },
+            {
+              "wordId": "word-script-timeline-12-2",
+              "text": "NINETEEN",
+              "startSeconds": 150.05866666666665,
+              "endSeconds": 150.36366666666666,
+              "meanCharacterProbability": 0.9850327111780643,
+              "minimumCharacterProbability": 0.9055413603782654
+            },
+            {
+              "wordId": "word-script-timeline-12-2",
+              "text": "TWENTY",
+              "startSeconds": 150.39866666666666,
+              "endSeconds": 150.66366666666667,
+              "meanCharacterProbability": 0.9939431995153427,
+              "minimumCharacterProbability": 0.9662353694438934
+            },
+            {
+              "wordId": "word-script-timeline-12-2",
+              "text": "SEVEN",
+              "startSeconds": 150.71866666666665,
+              "endSeconds": 151.00366666666667,
+              "meanCharacterProbability": 0.9905574381351471,
+              "minimumCharacterProbability": 0.9609307944774628
+            },
+            {
+              "wordId": "word-script-timeline-12-3",
+              "text": "EINSTEIN",
+              "startSeconds": 151.47866666666667,
+              "endSeconds": 151.92366666666666,
+              "meanCharacterProbability": 0.9462407790124416,
+              "minimumCharacterProbability": 0.8342083692550659
+            },
+            {
+              "wordId": "word-script-timeline-12-4",
+              "text": "AND",
+              "startSeconds": 151.99866666666665,
+              "endSeconds": 152.06366666666665,
+              "meanCharacterProbability": 0.995316723982493,
+              "minimumCharacterProbability": 0.9915057420730591
+            }
+          ],
+          "outgoingEndSeconds": 149.16366666666667,
+          "incomingStartSeconds": 149.91866666666667
+        }
+      ],
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-timeline",
+            "frame": 698056,
+            "seconds": 29.08566666666667
+          },
+          "end": {
+            "segmentId": "script-timeline",
+            "frame": 710647,
+            "seconds": 29.610291666666665
+          },
+          "durationSeconds": 0.524625,
+          "touchesWindowEdge": false,
+          "globalStart": 149.38433333333333,
+          "globalEnd": 149.90895833333332,
+          "withinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ]
+        }
+      ],
+      "outgoingEdgeSpreadSeconds": 0.0,
+      "incomingEdgeSpreadSeconds": 0.020000000000010232,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-7",
+      "incomingSceneId": "scene-8",
+      "outgoingWord": {
+        "confidence": 0.9945982694625854,
+        "endSeconds": 53.2,
+        "provenance": "transcribed",
+        "startSeconds": 52.84,
+        "text": "remain?",
+        "wordId": "word-script-timeline-23-6"
+      },
+      "incomingWord": {
+        "confidence": 0.9751653075218201,
+        "endSeconds": 53.98,
+        "provenance": "transcribed",
+        "startSeconds": 53.84,
+        "text": "A",
+        "wordId": "word-script-timeline-24-1"
+      },
+      "runs": [
+        {
+          "marginSeconds": 0.1,
+          "transcript": "MUCH INTERFERENCE CAN REMAIN A VERSION REPORTED BY",
+          "greedyText": " MUCH INTERFERENCE CAN REMAIN AVERSION REPORTED BY RE",
+          "words": [
+            {
+              "wordId": "word-script-timeline-23-3",
+              "text": "MUCH",
+              "startSeconds": 172.09866666666667,
+              "endSeconds": 172.24366666666666,
+              "meanCharacterProbability": 0.9927515685558319,
+              "minimumCharacterProbability": 0.9710550308227539
+            },
+            {
+              "wordId": "word-script-timeline-23-4",
+              "text": "INTERFERENCE",
+              "startSeconds": 172.31866666666667,
+              "endSeconds": 172.84366666666668,
+              "meanCharacterProbability": 0.9953824753562609,
+              "minimumCharacterProbability": 0.9604463279247284
+            },
+            {
+              "wordId": "word-script-timeline-23-5",
+              "text": "CAN",
+              "startSeconds": 172.89866666666666,
+              "endSeconds": 172.98366666666666,
+              "meanCharacterProbability": 0.9999487002690634,
+              "minimumCharacterProbability": 0.9999374747276306
+            },
+            {
+              "wordId": "word-script-timeline-23-6",
+              "text": "REMAIN",
+              "startSeconds": 173.05866666666665,
+              "endSeconds": 173.38366666666667,
+              "meanCharacterProbability": 0.9752448201179504,
+              "minimumCharacterProbability": 0.8520396947860718
+            },
+            {
+              "wordId": "word-script-timeline-24-1",
+              "text": "A",
+              "startSeconds": 174.11866666666666,
+              "endSeconds": 174.14366666666666,
+              "meanCharacterProbability": 0.9993230700492859,
+              "minimumCharacterProbability": 0.9993230700492859
+            },
+            {
+              "wordId": "word-script-timeline-24-2",
+              "text": "VERSION",
+              "startSeconds": 174.17866666666666,
+              "endSeconds": 174.50366666666667,
+              "meanCharacterProbability": 0.9766891385827746,
+              "minimumCharacterProbability": 0.8439381420612335
+            },
+            {
+              "wordId": "word-script-timeline-24-3",
+              "text": "REPORTED",
+              "startSeconds": 174.61866666666666,
+              "endSeconds": 175.00366666666667,
+              "meanCharacterProbability": 0.9836586192250252,
+              "minimumCharacterProbability": 0.8785480558872223
+            },
+            {
+              "wordId": "word-script-timeline-24-4",
+              "text": "BY",
+              "startSeconds": 175.05866666666665,
+              "endSeconds": 175.16366666666667,
+              "meanCharacterProbability": 0.9999419152736664,
+              "minimumCharacterProbability": 0.99989253282547
+            }
+          ],
+          "outgoingEndSeconds": 173.38366666666667,
+          "incomingStartSeconds": 174.11866666666666
+        },
+        {
+          "marginSeconds": 0.18,
+          "transcript": "MUCH INTERFERENCE CAN REMAIN A VERSION REPORTED BY",
+          "greedyText": "HOW MUCH INTERFERENCE CAN REMAIN AVERSION REPORTED BY RES",
+          "words": [
+            {
+              "wordId": "word-script-timeline-23-3",
+              "text": "MUCH",
+              "startSeconds": 172.09866666666667,
+              "endSeconds": 172.24366666666668,
+              "meanCharacterProbability": 0.9999748170375824,
+              "minimumCharacterProbability": 0.9999548196792603
+            },
+            {
+              "wordId": "word-script-timeline-23-4",
+              "text": "INTERFERENCE",
+              "startSeconds": 172.31866666666667,
+              "endSeconds": 172.84366666666668,
+              "meanCharacterProbability": 0.983858714501063,
+              "minimumCharacterProbability": 0.835010290145874
+            },
+            {
+              "wordId": "word-script-timeline-23-5",
+              "text": "CAN",
+              "startSeconds": 172.89866666666668,
+              "endSeconds": 172.9836666666667,
+              "meanCharacterProbability": 0.9999148448308309,
+              "minimumCharacterProbability": 0.9998522996902466
+            },
+            {
+              "wordId": "word-script-timeline-23-6",
+              "text": "REMAIN",
+              "startSeconds": 173.03866666666667,
+              "endSeconds": 173.38366666666667,
+              "meanCharacterProbability": 0.9006582697232565,
+              "minimumCharacterProbability": 0.7537084519863129
+            },
+            {
+              "wordId": "word-script-timeline-24-1",
+              "text": "A",
+              "startSeconds": 174.11866666666668,
+              "endSeconds": 174.1436666666667,
+              "meanCharacterProbability": 0.9997189044952393,
+              "minimumCharacterProbability": 0.9997189044952393
+            },
+            {
+              "wordId": "word-script-timeline-24-2",
+              "text": "VERSION",
+              "startSeconds": 174.1786666666667,
+              "endSeconds": 174.50366666666667,
+              "meanCharacterProbability": 0.9838823761258807,
+              "minimumCharacterProbability": 0.8875623345375061
+            },
+            {
+              "wordId": "word-script-timeline-24-3",
+              "text": "REPORTED",
+              "startSeconds": 174.61866666666668,
+              "endSeconds": 175.00366666666667,
+              "meanCharacterProbability": 0.9972147345542908,
+              "minimumCharacterProbability": 0.9851118624210358
+            },
+            {
+              "wordId": "word-script-timeline-24-4",
+              "text": "BY",
+              "startSeconds": 175.05866666666668,
+              "endSeconds": 175.16366666666667,
+              "meanCharacterProbability": 0.9999642670154572,
+              "minimumCharacterProbability": 0.9999607801437378
+            }
+          ],
+          "outgoingEndSeconds": 173.38366666666667,
+          "incomingStartSeconds": 174.11866666666668
+        }
+      ],
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-timeline",
+            "frame": 1277692,
+            "seconds": 53.23716666666667
+          },
+          "end": {
+            "segmentId": "script-timeline",
+            "frame": 1290658,
+            "seconds": 53.77741666666667
+          },
+          "durationSeconds": 0.54025,
+          "touchesWindowEdge": false,
+          "globalStart": 173.53583333333333,
+          "globalEnd": 174.07608333333332,
+          "withinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ]
+        }
+      ],
+      "outgoingEdgeSpreadSeconds": 0.0,
+      "incomingEdgeSpreadSeconds": 2.842170943040401e-14,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-8",
+      "incomingSceneId": "scene-9",
+      "outgoingWord": {
+        "confidence": 0.998051643371582,
+        "endSeconds": 81.94,
+        "provenance": "transcribed",
+        "startSeconds": 81.48,
+        "text": "predictions.",
+        "wordId": "word-script-timeline-34-5"
+      },
+      "incomingWord": {
+        "confidence": 0.9324222803115845,
+        "endSeconds": 0.2,
+        "provenance": "transcribed",
+        "startSeconds": 0,
+        "text": "The",
+        "wordId": "word-script-why-it-matters-1-1"
+      },
+      "runs": [
+        {
+          "marginSeconds": 0.1,
+          "transcript": "AGREEMENT WITH QUANTUM PREDICTIONS THE PRACTICAL DISTINCTION IS",
+          "greedyText": "AGREEMENT WITH QUANTUM PREDICTIONS THE PRACTICAL DISTINCTION IS BE",
+          "words": [
+            {
+              "wordId": "word-script-timeline-34-2",
+              "text": "AGREEMENT",
+              "startSeconds": 200.71866666666665,
+              "endSeconds": 201.12366666666665,
+              "meanCharacterProbability": 0.9759838481744131,
+              "minimumCharacterProbability": 0.7854923903942108
+            },
+            {
+              "wordId": "word-script-timeline-34-3",
+              "text": "WITH",
+              "startSeconds": 201.19866666666667,
+              "endSeconds": 201.30366666666666,
+              "meanCharacterProbability": 0.9998463988304138,
+              "minimumCharacterProbability": 0.9997921586036682
+            },
+            {
+              "wordId": "word-script-timeline-34-4",
+              "text": "QUANTUM",
+              "startSeconds": 201.39866666666666,
+              "endSeconds": 201.72366666666667,
+              "meanCharacterProbability": 0.9844134279659816,
+              "minimumCharacterProbability": 0.9530476927757263
+            },
+            {
+              "wordId": "word-script-timeline-34-5",
+              "text": "PREDICTIONS",
+              "startSeconds": 201.79866666666666,
+              "endSeconds": 202.30366666666666,
+              "meanCharacterProbability": 0.9582605307752435,
+              "minimumCharacterProbability": 0.796312540769577
+            },
+            {
+              "wordId": "word-script-why-it-matters-1-1",
+              "text": "THE",
+              "startSeconds": 202.51866666666666,
+              "endSeconds": 202.58366666666666,
+              "meanCharacterProbability": 0.9823044141133627,
+              "minimumCharacterProbability": 0.9789360761642456
+            },
+            {
+              "wordId": "word-script-why-it-matters-1-2",
+              "text": "PRACTICAL",
+              "startSeconds": 202.61866666666666,
+              "endSeconds": 203.04366666666667,
+              "meanCharacterProbability": 0.9690679907798767,
+              "minimumCharacterProbability": 0.7852964997291565
+            },
+            {
+              "wordId": "word-script-why-it-matters-1-3",
+              "text": "DISTINCTION",
+              "startSeconds": 203.11866666666666,
+              "endSeconds": 203.58366666666666,
+              "meanCharacterProbability": 0.9979908114129846,
+              "minimumCharacterProbability": 0.9908709526062012
+            },
+            {
+              "wordId": "word-script-why-it-matters-1-4",
+              "text": "IS",
+              "startSeconds": 203.69866666666667,
+              "endSeconds": 203.76366666666667,
+              "meanCharacterProbability": 0.9937935471534729,
+              "minimumCharacterProbability": 0.9902246594429016
+            }
+          ],
+          "outgoingEndSeconds": 202.30366666666666,
+          "incomingStartSeconds": 202.51866666666666
+        },
+        {
+          "marginSeconds": 0.18,
+          "transcript": "AGREEMENT WITH QUANTUM PREDICTIONS THE PRACTICAL DISTINCTION IS",
+          "greedyText": " IN AGREEMENT WITH QUANTUM PREDICTIONS THE PRACTICAL DISTINCTION IS BETWEEN",
+          "words": [
+            {
+              "wordId": "word-script-timeline-34-2",
+              "text": "AGREEMENT",
+              "startSeconds": 200.71866666666668,
+              "endSeconds": 201.12366666666668,
+              "meanCharacterProbability": 0.982242226600647,
+              "minimumCharacterProbability": 0.8488165438175201
+            },
+            {
+              "wordId": "word-script-timeline-34-3",
+              "text": "WITH",
+              "startSeconds": 201.19866666666667,
+              "endSeconds": 201.3036666666667,
+              "meanCharacterProbability": 0.9999607503414154,
+              "minimumCharacterProbability": 0.9999459981918335
+            },
+            {
+              "wordId": "word-script-timeline-34-4",
+              "text": "QUANTUM",
+              "startSeconds": 201.39866666666668,
+              "endSeconds": 201.74366666666668,
+              "meanCharacterProbability": 0.9608027679579598,
+              "minimumCharacterProbability": 0.8391785621643066
+            },
+            {
+              "wordId": "word-script-timeline-34-5",
+              "text": "PREDICTIONS",
+              "startSeconds": 201.79866666666666,
+              "endSeconds": 202.3036666666667,
+              "meanCharacterProbability": 0.9623321403156627,
+              "minimumCharacterProbability": 0.8285866975784302
+            },
+            {
+              "wordId": "word-script-why-it-matters-1-1",
+              "text": "THE",
+              "startSeconds": 202.51866666666666,
+              "endSeconds": 202.5836666666667,
+              "meanCharacterProbability": 0.9883278012275696,
+              "minimumCharacterProbability": 0.9798207879066467
+            },
+            {
+              "wordId": "word-script-why-it-matters-1-2",
+              "text": "PRACTICAL",
+              "startSeconds": 202.61866666666668,
+              "endSeconds": 203.04366666666667,
+              "meanCharacterProbability": 0.9627474778228335,
+              "minimumCharacterProbability": 0.8191537261009216
+            },
+            {
+              "wordId": "word-script-why-it-matters-1-3",
+              "text": "DISTINCTION",
+              "startSeconds": 203.11866666666668,
+              "endSeconds": 203.5836666666667,
+              "meanCharacterProbability": 0.9794455522840674,
+              "minimumCharacterProbability": 0.8053347766399384
+            },
+            {
+              "wordId": "word-script-why-it-matters-1-4",
+              "text": "IS",
+              "startSeconds": 203.69866666666667,
+              "endSeconds": 203.76366666666667,
+              "meanCharacterProbability": 0.9934254586696625,
+              "minimumCharacterProbability": 0.9897465109825134
+            }
+          ],
+          "outgoingEndSeconds": 202.3036666666667,
+          "incomingStartSeconds": 202.51866666666666
+        }
+      ],
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-timeline",
+            "frame": 1971255,
+            "seconds": 82.135625
+          },
+          "end": {
+            "segmentId": "script-why-it-matters",
+            "frame": 651,
+            "seconds": 0.027125
+          },
+          "durationSeconds": 0.08883333333333333,
+          "touchesWindowEdge": false,
+          "globalStart": 202.43429166666667,
+          "globalEnd": 202.523125,
+          "withinCtcInterWordInterval": [
+            false,
+            false
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ]
+        }
+      ],
+      "outgoingEdgeSpreadSeconds": 2.842170943040401e-14,
+      "incomingEdgeSpreadSeconds": 0.0,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-9",
+      "incomingSceneId": "scene-10",
+      "outgoingWord": {
+        "confidence": 0.9997400641441345,
+        "endSeconds": 25.94,
+        "provenance": "transcribed",
+        "startSeconds": 25.5,
+        "text": "pattern.",
+        "wordId": "word-script-why-it-matters-7-6"
+      },
+      "incomingWord": {
+        "confidence": 0.7350606918334961,
+        "endSeconds": 26.7,
+        "provenance": "transcribed",
+        "startSeconds": 25.94,
+        "text": "Here,",
+        "wordId": "word-script-why-it-matters-8-1"
+      },
+      "runs": [
+        {
+          "marginSeconds": 0.1,
+          "transcript": "LEAVE A WEAKER PATTERN HERE OBSERVATION MEANS A",
+          "greedyText": "D LEAVE A WEAKER PATTERN HERE OBSERVATION MEANS OF PHYSICA",
+          "words": [
+            {
+              "wordId": "word-script-why-it-matters-7-3",
+              "text": "LEAVE",
+              "startSeconds": 227.436,
+              "endSeconds": 227.601,
+              "meanCharacterProbability": 0.9987053871154785,
+              "minimumCharacterProbability": 0.9938823580741882
+            },
+            {
+              "wordId": "word-script-why-it-matters-7-4",
+              "text": "A",
+              "startSeconds": 227.636,
+              "endSeconds": 227.661,
+              "meanCharacterProbability": 0.977293074131012,
+              "minimumCharacterProbability": 0.977293074131012
+            },
+            {
+              "wordId": "word-script-why-it-matters-7-5",
+              "text": "WEAKER",
+              "startSeconds": 227.716,
+              "endSeconds": 227.98100000000002,
+              "meanCharacterProbability": 0.9966281702121099,
+              "minimumCharacterProbability": 0.9846582412719727
+            },
+            {
+              "wordId": "word-script-why-it-matters-7-6",
+              "text": "PATTERN",
+              "startSeconds": 228.036,
+              "endSeconds": 228.321,
+              "meanCharacterProbability": 0.9349289621625628,
+              "minimumCharacterProbability": 0.7746219038963318
+            },
+            {
+              "wordId": "word-script-why-it-matters-8-1",
+              "text": "HERE",
+              "startSeconds": 228.95600000000002,
+              "endSeconds": 229.14100000000002,
+              "meanCharacterProbability": 0.998127743601799,
+              "minimumCharacterProbability": 0.9954717755317688
+            },
+            {
+              "wordId": "word-script-why-it-matters-8-2",
+              "text": "OBSERVATION",
+              "startSeconds": 229.376,
+              "endSeconds": 229.961,
+              "meanCharacterProbability": 0.9760156707330183,
+              "minimumCharacterProbability": 0.8090305626392365
+            },
+            {
+              "wordId": "word-script-why-it-matters-8-3",
+              "text": "MEANS",
+              "startSeconds": 230.156,
+              "endSeconds": 230.36100000000002,
+              "meanCharacterProbability": 0.9644731760025025,
+              "minimumCharacterProbability": 0.8227283358573914
+            },
+            {
+              "wordId": "word-script-why-it-matters-8-4",
+              "text": "A",
+              "startSeconds": 230.796,
+              "endSeconds": 230.841,
+              "meanCharacterProbability": 0.8727065920829773,
+              "minimumCharacterProbability": 0.8727065920829773
+            }
+          ],
+          "outgoingEndSeconds": 228.321,
+          "incomingStartSeconds": 228.95600000000002
+        },
+        {
+          "marginSeconds": 0.18,
+          "transcript": "LEAVE A WEAKER PATTERN HERE OBSERVATION MEANS A",
+          "greedyText": "AND LEAVE A WEAKER PATTERN HERE OBSERVATION MEANS OF PHYSICAL ",
+          "words": [
+            {
+              "wordId": "word-script-why-it-matters-7-3",
+              "text": "LEAVE",
+              "startSeconds": 227.43599999999998,
+              "endSeconds": 227.601,
+              "meanCharacterProbability": 0.9990991234779358,
+              "minimumCharacterProbability": 0.9960762858390808
+            },
+            {
+              "wordId": "word-script-why-it-matters-7-4",
+              "text": "A",
+              "startSeconds": 227.636,
+              "endSeconds": 227.681,
+              "meanCharacterProbability": 0.9128416478633881,
+              "minimumCharacterProbability": 0.9128416478633881
+            },
+            {
+              "wordId": "word-script-why-it-matters-7-5",
+              "text": "WEAKER",
+              "startSeconds": 227.71599999999998,
+              "endSeconds": 227.981,
+              "meanCharacterProbability": 0.9754884541034698,
+              "minimumCharacterProbability": 0.8561219573020935
+            },
+            {
+              "wordId": "word-script-why-it-matters-7-6",
+              "text": "PATTERN",
+              "startSeconds": 228.036,
+              "endSeconds": 228.321,
+              "meanCharacterProbability": 0.9181086208139148,
+              "minimumCharacterProbability": 0.749250590801239
+            },
+            {
+              "wordId": "word-script-why-it-matters-8-1",
+              "text": "HERE",
+              "startSeconds": 228.956,
+              "endSeconds": 229.141,
+              "meanCharacterProbability": 0.998019203543663,
+              "minimumCharacterProbability": 0.994695782661438
+            },
+            {
+              "wordId": "word-script-why-it-matters-8-2",
+              "text": "OBSERVATION",
+              "startSeconds": 229.376,
+              "endSeconds": 229.96099999999998,
+              "meanCharacterProbability": 0.9621058621189811,
+              "minimumCharacterProbability": 0.7522181868553162
+            },
+            {
+              "wordId": "word-script-why-it-matters-8-3",
+              "text": "MEANS",
+              "startSeconds": 230.156,
+              "endSeconds": 230.361,
+              "meanCharacterProbability": 0.9636167287826538,
+              "minimumCharacterProbability": 0.818489670753479
+            },
+            {
+              "wordId": "word-script-why-it-matters-8-4",
+              "text": "A",
+              "startSeconds": 230.816,
+              "endSeconds": 230.841,
+              "meanCharacterProbability": 0.9998525977134705,
+              "minimumCharacterProbability": 0.9998525977134705
+            }
+          ],
+          "outgoingEndSeconds": 228.321,
+          "incomingStartSeconds": 228.956
+        }
+      ],
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-why-it-matters",
+            "frame": 622859,
+            "seconds": 25.952458333333333
+          },
+          "end": {
+            "segmentId": "script-why-it-matters",
+            "frame": 633835,
+            "seconds": 26.409791666666667
+          },
+          "durationSeconds": 0.4573333333333333,
+          "touchesWindowEdge": false,
+          "globalStart": 228.44845833333332,
+          "globalEnd": 228.90579166666666,
+          "withinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ]
+        }
+      ],
+      "outgoingEdgeSpreadSeconds": 0.0,
+      "incomingEdgeSpreadSeconds": 2.842170943040401e-14,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-10",
+      "incomingSceneId": "scene-11",
+      "outgoingWord": {
+        "confidence": 0.9834527373313904,
+        "endSeconds": 50.7,
+        "provenance": "transcribed",
+        "startSeconds": 50.34,
+        "text": "spectator.",
+        "wordId": "word-script-why-it-matters-12-16"
+      },
+      "incomingWord": {
+        "confidence": 0.6319378763437271,
+        "endSeconds": 52,
+        "provenance": "transcribed",
+        "startSeconds": 51.4,
+        "text": "Interference",
+        "wordId": "word-script-why-it-matters-13-1"
+      },
+      "runs": [
+        {
+          "marginSeconds": 0.1,
+          "transcript": "SIMPLY ADDING A SPECTATOR INTERFERENCE ALSO TURNS A",
+          "greedyText": "SIMPLY ADDING A SPECTATE INTERFERENCE ALSO TURNS AWAY",
+          "words": [
+            {
+              "wordId": "word-script-why-it-matters-12-13",
+              "text": "SIMPLY",
+              "startSeconds": 251.93599999999998,
+              "endSeconds": 252.221,
+              "meanCharacterProbability": 0.958339641491572,
+              "minimumCharacterProbability": 0.7507457137107849
+            },
+            {
+              "wordId": "word-script-why-it-matters-12-14",
+              "text": "ADDING",
+              "startSeconds": 252.356,
+              "endSeconds": 252.581,
+              "meanCharacterProbability": 0.9995663066705068,
+              "minimumCharacterProbability": 0.9981986880302429
+            },
+            {
+              "wordId": "word-script-why-it-matters-12-15",
+              "text": "A",
+              "startSeconds": 252.636,
+              "endSeconds": 252.661,
+              "meanCharacterProbability": 0.9603261947631836,
+              "minimumCharacterProbability": 0.9603261947631836
+            },
+            {
+              "wordId": "word-script-why-it-matters-12-16",
+              "text": "SPECTATOR",
+              "startSeconds": 252.696,
+              "endSeconds": 253.12099999999998,
+              "meanCharacterProbability": 0.660197112119527,
+              "minimumCharacterProbability": 2.513166327844374e-05
+            },
+            {
+              "wordId": "word-script-why-it-matters-13-1",
+              "text": "INTERFERENCE",
+              "startSeconds": 253.87599999999998,
+              "endSeconds": 254.441,
+              "meanCharacterProbability": 0.9812710508704185,
+              "minimumCharacterProbability": 0.7768898606300354
+            },
+            {
+              "wordId": "word-script-why-it-matters-13-2",
+              "text": "ALSO",
+              "startSeconds": 254.636,
+              "endSeconds": 254.881,
+              "meanCharacterProbability": 0.97386434674263,
+              "minimumCharacterProbability": 0.8954770565032959
+            },
+            {
+              "wordId": "word-script-why-it-matters-13-3",
+              "text": "TURNS",
+              "startSeconds": 254.976,
+              "endSeconds": 255.24099999999999,
+              "meanCharacterProbability": 0.9998518109321595,
+              "minimumCharacterProbability": 0.9995120167732239
+            },
+            {
+              "wordId": "word-script-why-it-matters-13-4",
+              "text": "A",
+              "startSeconds": 255.53599999999997,
+              "endSeconds": 255.56099999999998,
+              "meanCharacterProbability": 0.9967092275619507,
+              "minimumCharacterProbability": 0.9967092275619507
+            }
+          ],
+          "outgoingEndSeconds": 253.12099999999998,
+          "incomingStartSeconds": 253.87599999999998
+        },
+        {
+          "marginSeconds": 0.18,
+          "transcript": "SIMPLY ADDING A SPECTATOR INTERFERENCE ALSO TURNS A",
+          "greedyText": "SIMPLY ADDING ASPECTATE INTERFERENCE ALSO TURNS AWAY ",
+          "words": [
+            {
+              "wordId": "word-script-why-it-matters-12-13",
+              "text": "SIMPLY",
+              "startSeconds": 251.936,
+              "endSeconds": 252.221,
+              "meanCharacterProbability": 0.9171172281106313,
+              "minimumCharacterProbability": 0.7947925329208374
+            },
+            {
+              "wordId": "word-script-why-it-matters-12-14",
+              "text": "ADDING",
+              "startSeconds": 252.356,
+              "endSeconds": 252.58100000000002,
+              "meanCharacterProbability": 0.9781980564196905,
+              "minimumCharacterProbability": 0.8700151741504669
+            },
+            {
+              "wordId": "word-script-why-it-matters-12-15",
+              "text": "A",
+              "startSeconds": 252.636,
+              "endSeconds": 252.661,
+              "meanCharacterProbability": 0.9779899716377258,
+              "minimumCharacterProbability": 0.9779899716377258
+            },
+            {
+              "wordId": "word-script-why-it-matters-12-16",
+              "text": "SPECTATOR",
+              "startSeconds": 252.696,
+              "endSeconds": 253.14100000000002,
+              "meanCharacterProbability": 0.7219884227864289,
+              "minimumCharacterProbability": 6.705094710923731e-05
+            },
+            {
+              "wordId": "word-script-why-it-matters-13-1",
+              "text": "INTERFERENCE",
+              "startSeconds": 253.876,
+              "endSeconds": 254.441,
+              "meanCharacterProbability": 0.9988775253295898,
+              "minimumCharacterProbability": 0.9923459887504578
+            },
+            {
+              "wordId": "word-script-why-it-matters-13-2",
+              "text": "ALSO",
+              "startSeconds": 254.656,
+              "endSeconds": 254.881,
+              "meanCharacterProbability": 0.999993085861206,
+              "minimumCharacterProbability": 0.999983549118042
+            },
+            {
+              "wordId": "word-script-why-it-matters-13-3",
+              "text": "TURNS",
+              "startSeconds": 254.976,
+              "endSeconds": 255.241,
+              "meanCharacterProbability": 0.9995453596115113,
+              "minimumCharacterProbability": 0.9990190863609314
+            },
+            {
+              "wordId": "word-script-why-it-matters-13-4",
+              "text": "A",
+              "startSeconds": 255.516,
+              "endSeconds": 255.541,
+              "meanCharacterProbability": 0.9941006302833557,
+              "minimumCharacterProbability": 0.9941006302833557
+            }
+          ],
+          "outgoingEndSeconds": 253.14100000000002,
+          "incomingStartSeconds": 253.876
+        }
+      ],
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-why-it-matters",
+            "frame": 1219723,
+            "seconds": 50.82179166666667
+          },
+          "end": {
+            "segmentId": "script-why-it-matters",
+            "frame": 1232499,
+            "seconds": 51.354125
+          },
+          "durationSeconds": 0.5323333333333333,
+          "touchesWindowEdge": false,
+          "globalStart": 253.31779166666666,
+          "globalEnd": 253.850125,
+          "withinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ]
+        }
+      ],
+      "outgoingEdgeSpreadSeconds": 0.020000000000038654,
+      "incomingEdgeSpreadSeconds": 2.842170943040401e-14,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-11",
+      "incomingSceneId": "scene-12",
+      "outgoingWord": {
+        "confidence": 0.9992526173591614,
+        "endSeconds": 74.36,
+        "provenance": "transcribed",
+        "startSeconds": 74.18,
+        "text": "screen.",
+        "wordId": "word-script-why-it-matters-17-15"
+      },
+      "incomingWord": {
+        "confidence": 0.8395991325378418,
+        "endSeconds": 0.22,
+        "provenance": "transcribed",
+        "startSeconds": 0,
+        "text": "The",
+        "wordId": "word-script-competing-interpretations-1-1"
+      },
+      "runs": [
+        {
+          "marginSeconds": 0.1,
+          "transcript": "PATTERN ON A SCREEN THE PHRASE WAVE PARTICLE",
+          "greedyText": "ATTERN ON A SCREEN THE PHRASE WAVE PARTICLE DO ",
+          "words": [
+            {
+              "wordId": "word-script-why-it-matters-17-12",
+              "text": "PATTERN",
+              "startSeconds": 275.936,
+              "endSeconds": 276.20099999999996,
+              "meanCharacterProbability": 0.8566913948199532,
+              "minimumCharacterProbability": 5.98052110944991e-07
+            },
+            {
+              "wordId": "word-script-why-it-matters-17-13",
+              "text": "ON",
+              "startSeconds": 276.376,
+              "endSeconds": 276.42099999999994,
+              "meanCharacterProbability": 0.9975784122943878,
+              "minimumCharacterProbability": 0.9969845414161682
+            },
+            {
+              "wordId": "word-script-why-it-matters-17-14",
+              "text": "A",
+              "startSeconds": 276.476,
+              "endSeconds": 276.501,
+              "meanCharacterProbability": 0.9789420962333679,
+              "minimumCharacterProbability": 0.9789420962333679
+            },
+            {
+              "wordId": "word-script-why-it-matters-17-15",
+              "text": "SCREEN",
+              "startSeconds": 276.556,
+              "endSeconds": 276.80099999999993,
+              "meanCharacterProbability": 0.9445609698692957,
+              "minimumCharacterProbability": 0.805120587348938
+            },
+            {
+              "wordId": "word-script-competing-interpretations-1-1",
+              "text": "THE",
+              "startSeconds": 277.01599999999996,
+              "endSeconds": 277.08099999999996,
+              "meanCharacterProbability": 0.9978293379147848,
+              "minimumCharacterProbability": 0.9966089725494385
+            },
+            {
+              "wordId": "word-script-competing-interpretations-1-2",
+              "text": "PHRASE",
+              "startSeconds": 277.156,
+              "endSeconds": 277.441,
+              "meanCharacterProbability": 0.9220813984672228,
+              "minimumCharacterProbability": 0.6941158026456833
+            },
+            {
+              "wordId": "word-script-competing-interpretations-1-3",
+              "text": "WAVE",
+              "startSeconds": 277.536,
+              "endSeconds": 277.76099999999997,
+              "meanCharacterProbability": 0.9805726259946823,
+              "minimumCharacterProbability": 0.957783579826355
+            },
+            {
+              "wordId": "word-script-competing-interpretations-1-4",
+              "text": "PARTICLE",
+              "startSeconds": 277.816,
+              "endSeconds": 278.181,
+              "meanCharacterProbability": 0.9809201881289482,
+              "minimumCharacterProbability": 0.872980386018753
+            }
+          ],
+          "outgoingEndSeconds": 276.80099999999993,
+          "incomingStartSeconds": 277.01599999999996
+        },
+        {
+          "marginSeconds": 0.18,
+          "transcript": "PATTERN ON A SCREEN THE PHRASE WAVE PARTICLE",
+          "greedyText": "ATTERN ON A SCREEN THE PHRASE WAVE PARTICLE DO ",
+          "words": [
+            {
+              "wordId": "word-script-why-it-matters-17-12",
+              "text": "PATTERN",
+              "startSeconds": 275.856,
+              "endSeconds": 276.22099999999995,
+              "meanCharacterProbability": 0.8101224550711257,
+              "minimumCharacterProbability": 0.011553401127457619
+            },
+            {
+              "wordId": "word-script-why-it-matters-17-13",
+              "text": "ON",
+              "startSeconds": 276.376,
+              "endSeconds": 276.421,
+              "meanCharacterProbability": 0.9983581900596619,
+              "minimumCharacterProbability": 0.998263418674469
+            },
+            {
+              "wordId": "word-script-why-it-matters-17-14",
+              "text": "A",
+              "startSeconds": 276.476,
+              "endSeconds": 276.501,
+              "meanCharacterProbability": 0.9628049731254578,
+              "minimumCharacterProbability": 0.9628049731254578
+            },
+            {
+              "wordId": "word-script-why-it-matters-17-15",
+              "text": "SCREEN",
+              "startSeconds": 276.556,
+              "endSeconds": 276.801,
+              "meanCharacterProbability": 0.9759506748782263,
+              "minimumCharacterProbability": 0.8698322574297587
+            },
+            {
+              "wordId": "word-script-competing-interpretations-1-1",
+              "text": "THE",
+              "startSeconds": 277.016,
+              "endSeconds": 277.08099999999996,
+              "meanCharacterProbability": 0.9985637664794922,
+              "minimumCharacterProbability": 0.9984113574028015
+            },
+            {
+              "wordId": "word-script-competing-interpretations-1-2",
+              "text": "PHRASE",
+              "startSeconds": 277.156,
+              "endSeconds": 277.441,
+              "meanCharacterProbability": 0.9677184075117111,
+              "minimumCharacterProbability": 0.876776784658432
+            },
+            {
+              "wordId": "word-script-competing-interpretations-1-3",
+              "text": "WAVE",
+              "startSeconds": 277.536,
+              "endSeconds": 277.76099999999997,
+              "meanCharacterProbability": 0.9782099574804306,
+              "minimumCharacterProbability": 0.9519280195236206
+            },
+            {
+              "wordId": "word-script-competing-interpretations-1-4",
+              "text": "PARTICLE",
+              "startSeconds": 277.816,
+              "endSeconds": 278.421,
+              "meanCharacterProbability": 0.8645958737082158,
+              "minimumCharacterProbability": 0.02695255323002736
+            }
+          ],
+          "outgoingEndSeconds": 276.801,
+          "incomingStartSeconds": 277.016
+        }
+      ],
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-why-it-matters",
+            "frame": 1786449,
+            "seconds": 74.435375
+          },
+          "end": {
+            "segmentId": "script-competing-interpretations",
+            "frame": 763,
+            "seconds": 0.03179166666666667
+          },
+          "durationSeconds": 0.09241666666666666,
+          "touchesWindowEdge": false,
+          "globalStart": 276.931375,
+          "globalEnd": 277.0237916666666,
+          "withinCtcInterWordInterval": [
+            false,
+            false
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ]
+        }
+      ],
+      "outgoingEdgeSpreadSeconds": 5.684341886080802e-14,
+      "incomingEdgeSpreadSeconds": 5.684341886080802e-14,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-12",
+      "incomingSceneId": "scene-13",
+      "outgoingWord": {
+        "confidence": 0.9928714632987976,
+        "endSeconds": 27.88,
+        "provenance": "transcribed",
+        "startSeconds": 27.7,
+        "text": "barrier.",
+        "wordId": "word-script-competing-interpretations-11-8"
+      },
+      "incomingWord": {
+        "confidence": 0.8289321660995483,
+        "endSeconds": 28.16,
+        "provenance": "transcribed",
+        "startSeconds": 27.88,
+        "text": "It",
+        "wordId": "word-script-competing-interpretations-12-1"
+      },
+      "runs": [
+        {
+          "marginSeconds": 0.1,
+          "transcript": "DIVIDING AT THE BARRIER IT IS ALSO TOO",
+          "greedyText": "DIVIDING AT THE BARRIER IT IS ALSO TOO STRO",
+          "words": [
+            {
+              "wordId": "word-script-competing-interpretations-11-5",
+              "text": "DIVIDING",
+              "startSeconds": 303.852,
+              "endSeconds": 304.31699999999995,
+              "meanCharacterProbability": 0.9661715589463711,
+              "minimumCharacterProbability": 0.7641413509845734
+            },
+            {
+              "wordId": "word-script-competing-interpretations-11-6",
+              "text": "AT",
+              "startSeconds": 304.372,
+              "endSeconds": 304.417,
+              "meanCharacterProbability": 0.9974343180656433,
+              "minimumCharacterProbability": 0.9965251088142395
+            },
+            {
+              "wordId": "word-script-competing-interpretations-11-7",
+              "text": "THE",
+              "startSeconds": 304.452,
+              "endSeconds": 304.537,
+              "meanCharacterProbability": 0.9934059878190359,
+              "minimumCharacterProbability": 0.9886359870433807
+            },
+            {
+              "wordId": "word-script-competing-interpretations-11-8",
+              "text": "BARRIER",
+              "startSeconds": 304.572,
+              "endSeconds": 304.87699999999995,
+              "meanCharacterProbability": 0.992982634476253,
+              "minimumCharacterProbability": 0.9693753123283386
+            },
+            {
+              "wordId": "word-script-competing-interpretations-12-1",
+              "text": "IT",
+              "startSeconds": 305.072,
+              "endSeconds": 305.11699999999996,
+              "meanCharacterProbability": 0.8908460438251495,
+              "minimumCharacterProbability": 0.8690891861915588
+            },
+            {
+              "wordId": "word-script-competing-interpretations-12-2",
+              "text": "IS",
+              "startSeconds": 305.17199999999997,
+              "endSeconds": 305.23699999999997,
+              "meanCharacterProbability": 0.9393517524003983,
+              "minimumCharacterProbability": 0.8824391663074493
+            },
+            {
+              "wordId": "word-script-competing-interpretations-12-3",
+              "text": "ALSO",
+              "startSeconds": 305.312,
+              "endSeconds": 305.537,
+              "meanCharacterProbability": 0.9999832659959793,
+              "minimumCharacterProbability": 0.9999714493751526
+            },
+            {
+              "wordId": "word-script-competing-interpretations-12-4",
+              "text": "TOO",
+              "startSeconds": 305.632,
+              "endSeconds": 305.777,
+              "meanCharacterProbability": 0.9974976082642873,
+              "minimumCharacterProbability": 0.9940390288829803
+            }
+          ],
+          "outgoingEndSeconds": 304.87699999999995,
+          "incomingStartSeconds": 305.072
+        },
+        {
+          "marginSeconds": 0.18,
+          "transcript": "DIVIDING AT THE BARRIER IT IS ALSO TOO",
+          "greedyText": "LE DIVIDING AT THE BARRIER IT IS ALSO TOO STRONG",
+          "words": [
+            {
+              "wordId": "word-script-competing-interpretations-11-5",
+              "text": "DIVIDING",
+              "startSeconds": 303.85200000000003,
+              "endSeconds": 304.29699999999997,
+              "meanCharacterProbability": 0.994402326643467,
+              "minimumCharacterProbability": 0.9814782738685608
+            },
+            {
+              "wordId": "word-script-competing-interpretations-11-6",
+              "text": "AT",
+              "startSeconds": 304.372,
+              "endSeconds": 304.417,
+              "meanCharacterProbability": 0.997940719127655,
+              "minimumCharacterProbability": 0.9979081153869629
+            },
+            {
+              "wordId": "word-script-competing-interpretations-11-7",
+              "text": "THE",
+              "startSeconds": 304.452,
+              "endSeconds": 304.537,
+              "meanCharacterProbability": 0.9852908054987589,
+              "minimumCharacterProbability": 0.9609776139259338
+            },
+            {
+              "wordId": "word-script-competing-interpretations-11-8",
+              "text": "BARRIER",
+              "startSeconds": 304.572,
+              "endSeconds": 304.877,
+              "meanCharacterProbability": 0.9672041365078518,
+              "minimumCharacterProbability": 0.7911939024925232
+            },
+            {
+              "wordId": "word-script-competing-interpretations-12-1",
+              "text": "IT",
+              "startSeconds": 305.072,
+              "endSeconds": 305.11699999999996,
+              "meanCharacterProbability": 0.9835947751998901,
+              "minimumCharacterProbability": 0.9820561408996582
+            },
+            {
+              "wordId": "word-script-competing-interpretations-12-2",
+              "text": "IS",
+              "startSeconds": 305.172,
+              "endSeconds": 305.23699999999997,
+              "meanCharacterProbability": 0.9252286851406097,
+              "minimumCharacterProbability": 0.8548604846000671
+            },
+            {
+              "wordId": "word-script-competing-interpretations-12-3",
+              "text": "ALSO",
+              "startSeconds": 305.312,
+              "endSeconds": 305.537,
+              "meanCharacterProbability": 0.9999855309724808,
+              "minimumCharacterProbability": 0.9999673366546631
+            },
+            {
+              "wordId": "word-script-competing-interpretations-12-4",
+              "text": "TOO",
+              "startSeconds": 305.632,
+              "endSeconds": 306.037,
+              "meanCharacterProbability": 0.9208514591058096,
+              "minimumCharacterProbability": 0.7625926434993744
+            }
+          ],
+          "outgoingEndSeconds": 304.877,
+          "incomingStartSeconds": 305.072
+        }
+      ],
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-competing-interpretations",
+            "frame": 671855,
+            "seconds": 27.99395833333333
+          },
+          "end": {
+            "segmentId": "script-competing-interpretations",
+            "frame": 673376,
+            "seconds": 28.057333333333332
+          },
+          "durationSeconds": 0.063375,
+          "touchesWindowEdge": false,
+          "globalStart": 304.9859583333333,
+          "globalEnd": 305.04933333333327,
+          "withinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ]
+        }
+      ],
+      "outgoingEdgeSpreadSeconds": 5.684341886080802e-14,
+      "incomingEdgeSpreadSeconds": 0.0,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-13",
+      "incomingSceneId": "scene-14",
+      "outgoingWord": {
+        "confidence": 0.991014301776886,
+        "endSeconds": 53.34,
+        "provenance": "transcribed",
+        "startSeconds": 52.98,
+        "text": "measurements.",
+        "wordId": "word-script-competing-interpretations-21-7"
+      },
+      "incomingWord": {
+        "confidence": 0.8695112466812134,
+        "endSeconds": 0.22,
+        "provenance": "transcribed",
+        "startSeconds": 0,
+        "text": "The",
+        "wordId": "word-script-grounded-conclusion-1-1"
+      },
+      "runs": [
+        {
+          "marginSeconds": 0.1,
+          "transcript": "ABOUT WHAT HAPPENS BETWEEN MEASUREMENTS THE DOUBLE SLIT EXPERIMENT",
+          "greedyText": "ABOUT WHAT HAPPENS BETWEEN MEASUREMENTS THE DOUBLE SLIT EXPERIMENT ",
+          "words": [
+            {
+              "wordId": "word-script-competing-interpretations-21-4",
+              "text": "ABOUT",
+              "startSeconds": 328.79200000000003,
+              "endSeconds": 328.977,
+              "meanCharacterProbability": 0.9817975103855133,
+              "minimumCharacterProbability": 0.9135264456272125
+            },
+            {
+              "wordId": "word-script-competing-interpretations-21-5",
+              "text": "WHAT",
+              "startSeconds": 329.012,
+              "endSeconds": 329.117,
+              "meanCharacterProbability": 0.9999152570962906,
+              "minimumCharacterProbability": 0.9998539686203003
+            },
+            {
+              "wordId": "word-script-competing-interpretations-21-5",
+              "text": "HAPPENS",
+              "startSeconds": 329.172,
+              "endSeconds": 329.537,
+              "meanCharacterProbability": 0.9796762679304395,
+              "minimumCharacterProbability": 0.8782761991024017
+            },
+            {
+              "wordId": "word-script-competing-interpretations-21-6",
+              "text": "BETWEEN",
+              "startSeconds": 329.632,
+              "endSeconds": 329.897,
+              "meanCharacterProbability": 0.9558173971516746,
+              "minimumCharacterProbability": 0.6937044560909271
+            },
+            {
+              "wordId": "word-script-competing-interpretations-21-7",
+              "text": "MEASUREMENTS",
+              "startSeconds": 329.952,
+              "endSeconds": 330.41700000000003,
+              "meanCharacterProbability": 0.9726973474025726,
+              "minimumCharacterProbability": 0.841397613286972
+            },
+            {
+              "wordId": "word-script-grounded-conclusion-1-1",
+              "text": "THE",
+              "startSeconds": 330.612,
+              "endSeconds": 330.677,
+              "meanCharacterProbability": 0.9923126101493835,
+              "minimumCharacterProbability": 0.9876165390014648
+            },
+            {
+              "wordId": "word-script-grounded-conclusion-1-2",
+              "text": "DOUBLE",
+              "startSeconds": 330.71200000000005,
+              "endSeconds": 330.977,
+              "meanCharacterProbability": 0.987740695476532,
+              "minimumCharacterProbability": 0.9417781233787537
+            },
+            {
+              "wordId": "word-script-grounded-conclusion-1-3",
+              "text": "SLIT",
+              "startSeconds": 331.012,
+              "endSeconds": 331.217,
+              "meanCharacterProbability": 0.9724377766251564,
+              "minimumCharacterProbability": 0.9234224557876587
+            },
+            {
+              "wordId": "word-script-grounded-conclusion-1-4",
+              "text": "EXPERIMENT",
+              "startSeconds": 331.27200000000005,
+              "endSeconds": 331.817,
+              "meanCharacterProbability": 0.977979376912117,
+              "minimumCharacterProbability": 0.8705426752567291
+            }
+          ],
+          "outgoingEndSeconds": 330.41700000000003,
+          "incomingStartSeconds": 330.612
+        },
+        {
+          "marginSeconds": 0.18,
+          "transcript": "ABOUT WHAT HAPPENS BETWEEN MEASUREMENTS THE DOUBLE SLIT EXPERIMENT",
+          "greedyText": "LL ABOUT WHAT HAPPENS BETWEEN MEASUREMENTS THE DOUBLE SLIT EXPERIMENT BRIN",
+          "words": [
+            {
+              "wordId": "word-script-competing-interpretations-21-4",
+              "text": "ABOUT",
+              "startSeconds": 328.772,
+              "endSeconds": 328.977,
+              "meanCharacterProbability": 0.9976141631603241,
+              "minimumCharacterProbability": 0.9884838759899139
+            },
+            {
+              "wordId": "word-script-competing-interpretations-21-5",
+              "text": "WHAT",
+              "startSeconds": 329.012,
+              "endSeconds": 329.11699999999996,
+              "meanCharacterProbability": 0.9867162331938744,
+              "minimumCharacterProbability": 0.9469722807407379
+            },
+            {
+              "wordId": "word-script-competing-interpretations-21-5",
+              "text": "HAPPENS",
+              "startSeconds": 329.17199999999997,
+              "endSeconds": 329.537,
+              "meanCharacterProbability": 0.9988138420241219,
+              "minimumCharacterProbability": 0.9959967136383057
+            },
+            {
+              "wordId": "word-script-competing-interpretations-21-6",
+              "text": "BETWEEN",
+              "startSeconds": 329.632,
+              "endSeconds": 329.89699999999993,
+              "meanCharacterProbability": 0.9958097338676453,
+              "minimumCharacterProbability": 0.9795304834842682
+            },
+            {
+              "wordId": "word-script-competing-interpretations-21-7",
+              "text": "MEASUREMENTS",
+              "startSeconds": 329.952,
+              "endSeconds": 330.417,
+              "meanCharacterProbability": 0.9636795669794083,
+              "minimumCharacterProbability": 0.7767554819583893
+            },
+            {
+              "wordId": "word-script-grounded-conclusion-1-1",
+              "text": "THE",
+              "startSeconds": 330.61199999999997,
+              "endSeconds": 330.67699999999996,
+              "meanCharacterProbability": 0.9880991379419962,
+              "minimumCharacterProbability": 0.9834161400794983
+            },
+            {
+              "wordId": "word-script-grounded-conclusion-1-2",
+              "text": "DOUBLE",
+              "startSeconds": 330.712,
+              "endSeconds": 330.977,
+              "meanCharacterProbability": 0.9965221881866455,
+              "minimumCharacterProbability": 0.9847350716590881
+            },
+            {
+              "wordId": "word-script-grounded-conclusion-1-3",
+              "text": "SLIT",
+              "startSeconds": 331.012,
+              "endSeconds": 331.217,
+              "meanCharacterProbability": 0.9581668078899384,
+              "minimumCharacterProbability": 0.880272626876831
+            },
+            {
+              "wordId": "word-script-grounded-conclusion-1-4",
+              "text": "EXPERIMENT",
+              "startSeconds": 331.272,
+              "endSeconds": 331.81699999999995,
+              "meanCharacterProbability": 0.9622167021036148,
+              "minimumCharacterProbability": 0.7899651825428009
+            }
+          ],
+          "outgoingEndSeconds": 330.417,
+          "incomingStartSeconds": 330.61199999999997
+        }
+      ],
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-competing-interpretations",
+            "frame": 1284746,
+            "seconds": 53.531083333333335
+          },
+          "end": {
+            "segmentId": "script-grounded-conclusion",
+            "frame": 698,
+            "seconds": 0.029083333333333333
+          },
+          "durationSeconds": 0.08733333333333333,
+          "touchesWindowEdge": false,
+          "globalStart": 330.5230833333333,
+          "globalEnd": 330.61041666666665,
+          "withinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ]
+        }
+      ],
+      "outgoingEdgeSpreadSeconds": 5.684341886080802e-14,
+      "incomingEdgeSpreadSeconds": 5.684341886080802e-14,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-14",
+      "incomingSceneId": "scene-15",
+      "outgoingWord": {
+        "confidence": 0.9951890707015991,
+        "endSeconds": 23.72,
+        "provenance": "transcribed",
+        "startSeconds": 23.3,
+        "text": "suppressed.",
+        "wordId": "word-script-grounded-conclusion-8-5"
+      },
+      "incomingWord": {
+        "confidence": 0.9978408813476562,
+        "endSeconds": 24.46,
+        "provenance": "transcribed",
+        "startSeconds": 24.26,
+        "text": "For",
+        "wordId": "word-script-grounded-conclusion-9-1"
+      },
+      "runs": [
+        {
+          "marginSeconds": 0.1,
+          "transcript": "WHERE THEY ARE SUPPRESSED FOR ANYONE INTERPRETING A",
+          "greedyText": "WHERE THEY ARE SUPPRESSED FOR ANYONE INTERPRETING A QUAN",
+          "words": [
+            {
+              "wordId": "word-script-grounded-conclusion-8-2",
+              "text": "WHERE",
+              "startSeconds": 353.20133333333337,
+              "endSeconds": 353.3863333333333,
+              "meanCharacterProbability": 0.9706636965274811,
+              "minimumCharacterProbability": 0.8544522225856781
+            },
+            {
+              "wordId": "word-script-grounded-conclusion-8-3",
+              "text": "THEY",
+              "startSeconds": 353.4413333333333,
+              "endSeconds": 353.5663333333333,
+              "meanCharacterProbability": 0.9989653080701828,
+              "minimumCharacterProbability": 0.996222734451294
+            },
+            {
+              "wordId": "word-script-grounded-conclusion-8-4",
+              "text": "ARE",
+              "startSeconds": 353.6213333333333,
+              "endSeconds": 353.7063333333333,
+              "meanCharacterProbability": 0.9659329156080881,
+              "minimumCharacterProbability": 0.8978624045848846
+            },
+            {
+              "wordId": "word-script-grounded-conclusion-8-5",
+              "text": "SUPPRESSED",
+              "startSeconds": 353.76133333333337,
+              "endSeconds": 354.2663333333333,
+              "meanCharacterProbability": 0.987570321559906,
+              "minimumCharacterProbability": 0.9209551513195038
+            },
+            {
+              "wordId": "word-script-grounded-conclusion-9-1",
+              "text": "FOR",
+              "startSeconds": 354.84133333333335,
+              "endSeconds": 354.92633333333333,
+              "meanCharacterProbability": 0.9948440392812093,
+              "minimumCharacterProbability": 0.9874103665351868
+            },
+            {
+              "wordId": "word-script-grounded-conclusion-9-2",
+              "text": "ANYONE",
+              "startSeconds": 355.02133333333336,
+              "endSeconds": 355.34633333333335,
+              "meanCharacterProbability": 0.9971533368031184,
+              "minimumCharacterProbability": 0.9839297831058502
+            },
+            {
+              "wordId": "word-script-grounded-conclusion-9-3",
+              "text": "INTERPRETING",
+              "startSeconds": 355.4413333333333,
+              "endSeconds": 355.9463333333333,
+              "meanCharacterProbability": 0.9973388537764549,
+              "minimumCharacterProbability": 0.9730303287506104
+            },
+            {
+              "wordId": "word-script-grounded-conclusion-9-4",
+              "text": "A",
+              "startSeconds": 356.20133333333337,
+              "endSeconds": 356.22633333333334,
+              "meanCharacterProbability": 0.9943409562110901,
+              "minimumCharacterProbability": 0.9943409562110901
+            }
+          ],
+          "outgoingEndSeconds": 354.2663333333333,
+          "incomingStartSeconds": 354.84133333333335
+        },
+        {
+          "marginSeconds": 0.18,
+          "transcript": "WHERE THEY ARE SUPPRESSED FOR ANYONE INTERPRETING A",
+          "greedyText": "AND WHERE THEY ARE SUPPRESSED FOR ANYONE INTERPRETING OF QUANT",
+          "words": [
+            {
+              "wordId": "word-script-grounded-conclusion-8-2",
+              "text": "WHERE",
+              "startSeconds": 353.20133333333337,
+              "endSeconds": 353.3863333333333,
+              "meanCharacterProbability": 0.9626390695571899,
+              "minimumCharacterProbability": 0.8141099214553833
+            },
+            {
+              "wordId": "word-script-grounded-conclusion-8-3",
+              "text": "THEY",
+              "startSeconds": 353.4413333333334,
+              "endSeconds": 353.5663333333333,
+              "meanCharacterProbability": 0.9809771999716759,
+              "minimumCharacterProbability": 0.924224466085434
+            },
+            {
+              "wordId": "word-script-grounded-conclusion-8-4",
+              "text": "ARE",
+              "startSeconds": 353.6213333333334,
+              "endSeconds": 353.70633333333336,
+              "meanCharacterProbability": 0.9556399583816528,
+              "minimumCharacterProbability": 0.8669842481613159
+            },
+            {
+              "wordId": "word-script-grounded-conclusion-8-5",
+              "text": "SUPPRESSED",
+              "startSeconds": 353.76133333333337,
+              "endSeconds": 354.26633333333336,
+              "meanCharacterProbability": 0.966474911570549,
+              "minimumCharacterProbability": 0.7833655774593353
+            },
+            {
+              "wordId": "word-script-grounded-conclusion-9-1",
+              "text": "FOR",
+              "startSeconds": 354.84133333333335,
+              "endSeconds": 354.92633333333333,
+              "meanCharacterProbability": 0.9255890349547068,
+              "minimumCharacterProbability": 0.7968200743198395
+            },
+            {
+              "wordId": "word-script-grounded-conclusion-9-2",
+              "text": "ANYONE",
+              "startSeconds": 355.02133333333336,
+              "endSeconds": 355.34633333333335,
+              "meanCharacterProbability": 0.9883764038483301,
+              "minimumCharacterProbability": 0.9310619533061981
+            },
+            {
+              "wordId": "word-script-grounded-conclusion-9-3",
+              "text": "INTERPRETING",
+              "startSeconds": 355.4413333333334,
+              "endSeconds": 355.9463333333333,
+              "meanCharacterProbability": 0.9954098736246427,
+              "minimumCharacterProbability": 0.949850857257843
+            },
+            {
+              "wordId": "word-script-grounded-conclusion-9-4",
+              "text": "A",
+              "startSeconds": 356.20133333333337,
+              "endSeconds": 356.22633333333334,
+              "meanCharacterProbability": 0.9897016286849976,
+              "minimumCharacterProbability": 0.9897016286849976
+            }
+          ],
+          "outgoingEndSeconds": 354.26633333333336,
+          "incomingStartSeconds": 354.84133333333335
+        }
+      ],
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-grounded-conclusion",
+            "frame": 570467,
+            "seconds": 23.769458333333333
+          },
+          "end": {
+            "segmentId": "script-grounded-conclusion",
+            "frame": 581562,
+            "seconds": 24.23175
+          },
+          "durationSeconds": 0.46229166666666666,
+          "touchesWindowEdge": false,
+          "globalStart": 354.3507916666666,
+          "globalEnd": 354.8130833333333,
+          "withinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ]
+        }
+      ],
+      "outgoingEdgeSpreadSeconds": 5.684341886080802e-14,
+      "incomingEdgeSpreadSeconds": 0.0,
+      "accepted": false
+    }
+  ]
+}

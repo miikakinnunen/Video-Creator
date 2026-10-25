@@ -18,3 +18,16 @@ The system SHALL prepare, validate and freeze paced audio chunks and their place
 #### Scenario: Retry frozen approved content
 - **WHEN** a render retry passes current package and approval gating
 - **THEN** execution uses the exact frozen media and timing of that approved package without consulting a mutable pause value to retime the attempt
+
+### Requirement: Refined packages freeze the corroborated derived production clock
+The system SHALL carry schema-2 pacing evidence, derived caption provenance and
+canonical native audio/visual placements through authoring and independent import
+validation while retaining the `video-render-package.v1` manifest contract.
+
+#### Scenario: Author a package from refined boundary timing
+- **WHEN** a current timeline contains independently corroborated refined boundaries
+- **THEN** prepared inputs and frozen composition use its canonical chunks, derived captions and scene visibility rather than reconstructing original measured-word or cumulative-section offsets
+
+#### Scenario: Refinement supersedes an approved historical package
+- **WHEN** a new algorithm/evidence-bound successor is generated
+- **THEN** current production requires a newly inspected/approved package while historical approved media, captions, composition and render bytes remain unchanged

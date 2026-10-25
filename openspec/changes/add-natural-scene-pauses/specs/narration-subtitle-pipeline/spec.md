@@ -72,3 +72,22 @@ The system SHALL apply the approved isolated-substitution contract, preserve raw
 #### Scenario: Correction remains visible on reload
 - **WHEN** a current source timing document records an accepted substitution
 - **THEN** caption and pacing reads consistently resolve its effective wording after reload and the narration stage warns that intended caption correction does not establish spoken-audio correctness
+
+### Requirement: Refined production captions preserve raw and derived timing separately
+The system SHALL bind production-only edge endpoint changes to validated
+independent acoustic evidence and original measured identities/ranges. It SHALL
+validate source-clock displacement separately from existing production display
+slack, preserve source recognition/captions/audio and all word identities/order,
+and publish derived captions only with the matching timeline/media successor.
+
+#### Scenario: Native insertion lies inside a measured edge word range
+- **WHEN** verified acoustic evidence derives compatible outgoing/incoming endpoints around a selected quiet interval
+- **THEN** production formatting uses the separately derived endpoints before source-to-production mapping, no cue spans inserted silence, and rich JSON preserves original range and evidence provenance
+
+#### Scenario: Derived captions cannot satisfy publication constraints
+- **WHEN** endpoint displacement, positive word duration/order, readability, synchronization, scene clearing or serialized intervals cannot all be satisfied
+- **THEN** generation returns structured caption recovery and activates no partial successor or relaxed caption limit
+
+#### Scenario: Pause tuning reuses validated acoustic evidence
+- **WHEN** only pause duration or visual lead-in changes while all acoustic/semantic input bindings remain current
+- **THEN** generation reuses validated cached edge evidence without TTS or alignment inference and derives new production scheduling/captions from unchanged source inputs

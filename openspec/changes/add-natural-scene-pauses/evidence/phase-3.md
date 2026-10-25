@@ -1,5 +1,833 @@
 # Phase 3 evidence
 
+## Final gate
+
+2026-10-25. Whole change: three phases, Sections 1–6, 23 tasks. This is task
+6.3's verification and the whole-change final gate, not a completed-phase
+handoff or an exemption from a future all_done audit. User approved the suffix
+branch `add-natural-scene-pauses-2`; existing phase/interfaces are retained.
+Classification: verification, completion level runtime capability. No new test
+suite for the gate. If misclassified, current full tests/build, actual route/
+producer/import/render and source/hash/audio/frame checks fail. No batch.
+
+Exact final checks:
+- `npm test -- --maxWorkers=1 > /tmp/scene-pauses-full-suite.log 2>&1`, outside
+  sandbox -> exit 0, **356 files passed, 1,794 tests passed**, five files / six
+  existing opt-in tests skipped, 329.01s. No failed assertion, new skip, timeout
+  increase or retry suppression. Includes all current source lexical/correction,
+  acoustic provider/planner/caption, publication/runtime, producer/finalizer/
+  placement/quality/image, typed command/client and mounted UI regressions.
+- Post-suite `npm run build > /tmp/scene-pauses-final-build.log 2>&1` -> exit 0,
+  `tsc --noEmit` passed. Carried exact build command remains unchanged.
+- `openspec validate add-natural-scene-pauses --strict` -> exit 0, valid.
+- `git diff --check` -> exit 0. Final index/archive/local/checklist/evidence-link
+  checks are part of publication below; no runtime source changed after this suite.
+
+The unchanged automatic-suite skips are real-local-render-smoke (one),
+representative-sample-real-local (one), real-package-creative-smoke (two),
+image-real-render (one) and render-package-execution-browser (one). They are
+not claimed passed. This change's required real media/provider/package acceptance
+executed separately: [current 6.0d](#task-6-0d-resumed-fault-and-consumer-verification),
+[actual reported-project 6.1](#task-6-1-actual-double-slit-pause-comparison) and
+[original full-package render 5.3](#task-5-3), with retained artifacts.
+
+Whole-change proof mapping:
+- [Phase 1](phase-1.md#phase-1-public-surface-and-integration-audit): policy,
+  semantic thought matching, strict native silence/sample map and independent
+  visibility/public RED. Current full suite revalidates those boundary contracts.
+- [Phase 2](phase-2.md#phase-2-public-surface-and-integration-audit): actual
+  immutable media/caption publication, default startup/route/command/stage,
+  policy restart, source timing/export/audio staleness and history recovery.
+- [5.1](#task-5-1), [5.2](#task-5-2), [5.3](#task-5-3): authoring inputs,
+  independent actual placement enforcement, frozen package execution, measured
+  silence/decoded intact speech and canonical frames. Older schema-1 inventories
+  remain historical; current refinements are inventoried in the final audit.
+- [6.0b](#task-6-0b-corroborated-native-boundary-implementation),
+  [6.0c](#task-6-0c-derived-production-caption-timing),
+  [6.0d](#task-6-0d-resumed-fault-and-consumer-verification): independently bound
+  native edges, separate raw/derived/production endpoint clocks, unchanged
+  caption limits, actual pinned ONNX/default route, restart/cache without another
+  inference, configuration/transport/storage failures and real schema-2 package.
+- [6.1](#task-6-1-actual-double-slit-pause-comparison): three playable 0.9/1.0/1.2
+  previews, nine decoded transitions/36 frames, fourteen-boundary before/after
+  tables, every source sample once, six WAV/raw timing/94 history files intact,
+  all 663 original external files unchanged. Default remains 1.0s.
+- [6.2](#task-6-2-operator-documentation): explicit pinned setup and first-use
+  recovery, one policy edit/restart, two clocks, source prerequisites, successor
+  inspection/approval/render and legacy/rollback sequence.
+
+The [complete current public-surface/dependency/configuration audit](final-public-surface-audit.md)
+reconstructs all phases from artifacts/evidence/code and re-reads startup/DI,
+provider/config/protocol schemas, exports, route/command/client/UI, producer,
+package factory/import and quality/image/render surfaces. It records complete
+discriminants, exact storage/registration keys, future extension conventions,
+approved design amendments and every consumed capability. No declared blocking
+change or unowned/unexposed capability. The proposal's old no-new-model impact
+sentence and planning audit were mechanically reconciled with the already
+approved acoustic amendment; no new design decision or runtime behavior.
+
+Closure checklist, applied separately to each record:
+
+| Record | Implemented/reachable/verified/configuration/dependencies/current evidence |
+|---|---|
+| ICL-1 / PIL-39 | Shared policy and conservative semantic/native/refined planner through real startup, current model/runtime/source hashes and exact sample coverage; 15 tool/storage/transport faults plus source-preserving previews; explicit installer/docs. |
+| ICL-2 / PIL-40 | Derived global caption/media/evidence/timeline activation through the real route; refined publication rollback, registration/source race, concurrency/restart and cache validation tests; raw/history preservation and identical JSON/SRT/VTT; storage recovery docs. |
+| ICL-3 / PIL-41 | Default factory, existing route and typed command/client/mounted stage, effective policy, persistent missing-model/scene recovery and prepare-package next action; real restart/tuning; discoverable setup and documented overrides. |
+| ICL-4 / PIL-42 | Actual schema-2 producer/finalize/import/approval/execution readiness, 20 canonical chunks, independent placement rejection and 90 previous members unchanged; previous actual package render and new reported-project listening/visual previews; immutable retry/currentness and render setup retained. |
+
+Each has all six closure items: implemented, intended reachability, concrete
+passing subject-specific proof, actionable/discoverable configuration, complete
+owned dependencies and current resolved evidence. ICL-1–4 and PIL-39–42 therefore
+transition In progress → Closed. Project full records move to the archive;
+index locations and reciprocal local links update together, with old-anchor
+forwarding links retained. No new deferral. Final counts **local 4 Closed**;
+project **39 Closed / 3 Deferred**, 42 unique IDs, no Open or In progress.
+
+Unrelated PIL-6/36/37 retain verified graceful manual-import/empty-handoff,
+image-only/video-rejection and metadata-only screenshot boundaries, respectively,
+and their exact named future handoff/video-intake/source-byte-upload triggers.
+Their current existing routes/intake tests pass in the full suite. Relevant
+archived PIL-31/38 closure proofs were recovered at the unique archived paths,
+read and cross-checked with current unchanged publication/grouping tests. No
+historical caption proof substitutes for current pacing acceptance.
+
+Cleanup: every native/fault/package/preview recipe closes owned servers/processes
+and disposable directories in finally. The retained intermediate runtime copy
+and duplicate setup-proof model directory were removed after acceptance. The
+explicitly downloaded pinned model remains at `/tmp/video-creator-acoustic-eval/large-model`
+for offline setup/reuse; model weights are not added to Git. Source `/mnt/e/Video_Projects/double-slit-experiment-explained`
+was read-only throughout. Reviewable preview/proof files remain in this change.
+Pre-existing `apply-suggestions.md` edits and deleted `.dev-server` PID files
+are preserved. No commit, OpenSpec archive, default-server restart or original
+external project regeneration is performed by this run.
+
+The prior quota handoff is preserved under
+[Superseded handoff Phase 3 quota before runtime closure](#superseded-handoff-phase-3-quota-before-runtime-closure),
+with rebased links. The active handoff becomes a compact Implementation verified
+notice and retires obsolete 6.0d resume instructions. All required work is done;
+a later all_done apply invocation still runs its own final audit.
+
+Final publication checks: index/full-block ID, title, status and active/archive
+location agree for all 42 records; local four Closed and reciprocal PIL-39–42
+links agree. All 23 tasks checked, 132 current evidence/ledger/handoff links and
+anchors resolve, predecessor retained, no temporary handoff left. `openspec
+instructions apply --change add-natural-scene-pauses --json` reports **all_done,
+23 complete / zero remaining**. Final `git diff --check` passes. Only evidence,
+ledger/task and completion-notice writes followed the passing runtime suite/build.
+
+## Task 6-2 operator documentation
+
+Classification: mechanical; not runtime-facing. No public behavior change, so
+RED would only mirror prose. If misclassified, runtime/tool/setup and package
+checks already executed in 6.0d/6.1 expose a false command or workflow claim;
+the final gate audits startup and configuration against these instructions.
+
+Updated `docs/narration-runtime.md`, `docs/render-package.md` and README entry:
+one scenePauseSeconds edit and restart, 1.0s total silence/0.4s incoming visual
+lead-in, current source prerequisites, explicit pinned CPU acoustic installation
+and offline source-directory reuse, exact existing cache/Python settings, typed
+tool/media/storage/unsafe-caption/publication recovery and owned lock/journal
+recovery. Separate source/raw/derived/production clocks, no TTS/alignment for
+pause-only retuning, no automatic downloads, no separate acoustic-cache file,
+legacy algorithm regeneration and policy rollback preserve approved bytes.
+Mapped timeline → successor authoring/import → inspect/approve → render is the
+documented sequence; typed override remains stale under another selected default.
+Cached source-caption refresh is explicit and retains recognition warnings.
+
+Verification: `git diff --check` exit 0; Python local-link/anchor check exit 0
+(all relative documentation targets and new natural-scene-pauses section resolve).
+The initial link check found an existing scene-image provenance link left at its
+pre-archive path; resolved the unique archived change and repaired that link,
+then reran the complete documentation link check successfully.
+Compared setup flags/runtime pins/cache names/issue codes/API options against
+actual provider/helper/runtime/command/publication code and 6.0d executed proofs.
+No new settings, public status or runtime files added by this task.
+
+Ledger delta: ICL-1/PIL-39 and ICL-3/PIL-41 now have discoverable configuration
+and operator recovery documentation; all four records remain In progress until
+task 6.3's whole-change suite/build/integration/configuration/surface gate.
+Task 6.2 complete: 22/23 overall, Phase 3 9/10.
+
+## Task 6-1 actual double-slit pause comparison
+
+Classification: verification; completion level runtime capability. No behavior
+RED: this task executes the approved normal operation/media acceptance recipe.
+If misclassified, route success/readiness, source byte reconstruction, decoded
+audio, actual video frames and caption interval assertions fail. Existing
+ICL-1/PIL-39 and ICL-4/PIL-42 progress; no new dependency or ledger record.
+
+`NODE_ENV=test node --import tsx openspec/changes/add-natural-scene-pauses/evidence/phase-3-pause-previews.mts`
+outside sandbox -> exit 0. Disposable copy uses normal default backend/HTTP
+Generate timeline at 0.9/1.0/1.2; throwing TTS, Whisper and acoustic executors
+prove cached retuning only. Every plan has 14 current refined boundaries;
+20 chunks reconstruct each of six complete original WAV sample streams exactly
+once and in order. Raw source alignment stays unchanged, 94 copied frozen/history
+files unchanged, all 663 external original files byte-identical. Owned preview
+copy cleaned in finally; no server or render work directory remains.
+
+Retained reviewable outputs:
+- [0.9s preview](double-slit/pause-previews/0.9/preview.mp4),
+  [1.0s preview](double-slit/pause-previews/1/preview.mp4),
+  [1.2s preview](double-slit/pause-previews/1.2/preview.mp4).
+- Each folder includes lossless `listening.wav`, three individual boundary
+  WAVs, HTML, current timeline, mapped caption JSON, lint/validate/inspect JSON,
+  render log, twelve decoded frames and `frames-contact.png`.
+- [Before/after table](double-slit/pause-previews/boundaries.md) records all
+  14 original proportional visual ends versus current native gap, inserted top-up,
+  outgoing speech, visual switch and incoming speech for all three policies.
+- [Numerical/source-hash proof](double-slit/pause-previews/report.json).
+
+Three excerpts per policy: scene 3→4 (reported same-WAV issue), 5→6 (cross-file),
+13→14 (touching measured ranges). Preview durations 23.7/24.0/24.6s; probed
+container durations 23.723/24.022/24.640s, within frame+10ms container tolerance.
+Decoded audio correlation to canonical unchanged PCM: 0.999467878 / 0.999468919 /
+0.999467686 with the previously independently established AAC lag of 512/24000
+=21.333ms, within one 30fps frame. Gap interiors (60ms codec-edge margin) peak
+at most 0.000204, below 0.005. Exact native source preservation is independently
+checked before encoding, rather than inferred from correlation.
+
+Rendered before/outgoing-gap/incoming-gap/after pixels match canonical scene
+ownership at all nine transitions. Visually inspected all three contact sheets:
+readable captions before/after, absent gap captions, correct old/new scene fields.
+Rich JSON/SRT/VTT millisecond intervals are equal at every policy; the preview
+clips those same intervals to excerpt bounds without rebuilding a raw clock.
+These are explicitly labelled engineering timing previews using scene fields,
+not a replacement creative composition or a claim of subjective human listening
+preference. Lossless and rendered audio are retained for listening review.
+The default remains **1.0 seconds** absent user-directed tuning.
+
+The first authored preview omitted root data-start; HyperFrames lint rejected
+it before render. Added data-start=0, then all three lint/validate/inspect/render
+and decoded checks passed. No application threshold, source input or model
+configuration changed to pass this media check. HyperFrames entry/core/CLI
+skills informed the engineering composition contract; requested preview rendering
+was already authorized by this task, so no extra creative-approval checkpoint.
+
+Task 6.1 complete: 21/23 overall, Phase 3 8/10. Operator docs 6.2 and complete
+project verification/public-surface/dependency/configuration closure 6.3 remain.
+
+## Task 6-0d resumed fault and consumer verification
+
+2026-10-25. User authorized proceeding on `add-natural-scene-pauses-2`.
+Incomplete Phase 3 / Section 6 resume; reuse existing phase/interface approvals,
+test directory `tests/29_add-natural-scene-pauses/`, build `npm run build`.
+Startup rechecks: the exact five-file handoff selection passed 59 tests;
+build, strict OpenSpec validation and diff check passed. Read current task plan,
+all four capability specs, complete proposal/design, approved acoustic/lexical/
+reconciliation contracts and the handoff's required inventories/proof sections.
+No formal blocked-by change. Project index 42 IDs: 35 Closed, three Deferred,
+four In progress; reciprocal local ICL-1–4 all In progress. Schema remains
+`/home/miika/project-skills/.claude/shared/ledger-schema.md`.
+
+Classification: behavior; intended completion level runtime capability. No batch.
+Scenario family: cancellation/invalid configuration or untrusted process output
+must never activate an acoustic successor; bound crop evidence must survive only
+when its native/lexical context is current. Existing runtime RED/GREEN remains
+at the preceding 6.0d evidence heading; this resume adds these public REDs:
+
+- `npm test -- tests/29_add-natural-scene-pauses/acoustic-provider.test.ts tests/29_add-natural-scene-pauses/acoustic-process.test.ts --maxWorkers=1`
+  failed six tests: cached cancellation/invalid timeouts were ignored, concrete
+  process streams were not bounded before capture.
+- `npm test -- tests/29_add-natural-scene-pauses/acoustic-pacing.test.ts --maxWorkers=1`
+  failed three tests: missing/stale crop contextHash accepted, caller signal lost.
+- `node --import tsx openspec/changes/add-natural-scene-pauses/evidence/phase-3-provider-faults.mts`
+  failed the storage case: ENOTDIR temporary root incorrectly returned tool failure.
+- `npm test -- tests/29_add-natural-scene-pauses/pacing-service-runtime.test.ts --maxWorkers=1`
+  failed one test: an already cancelled strict-gap request still published.
+- Provider cancellation during cache read: one additional public failing test,
+  now blocked before reuse. None of the existing correct code was disabled.
+
+Implementation: pass optional AbortSignal through generation/planner/provider/
+shared process transport, reject invalid timeoutMs before warm reuse, check
+cancellation before publication and at upstream commit rechecks. The concrete
+executor bounds combined captured streams to 4MiB and kills overflow, waits for
+child/stream closure before cleanup, and handles early worker stdin closure.
+Provider temporary creation/permission/space/cleanup failures return typed
+storage recovery. Persisted crop contextHash is explicit and validated against
+reconstructed current crops at the public evidence boundary, rather than only
+inside one process adapter. Source/raw timing and publication protocols remain
+separate; no public status or manifest version changes.
+
+GREEN: `npm test -- tests/29_add-natural-scene-pauses --maxWorkers=1`
+**outside sandbox**, exit 0: **25 files / 267 tests**, 69.20s, original timeouts,
+no added skips. `npm run build` exit 0. Full project/final gate remains 6.3.
+This selection includes refined schema-2 evidence in the existing publication
+registration/rollback/restart/source-race/concurrency matrix, and legacy+refined
+quality/scene-image and independent placement matrices (24 consumer assertions).
+No new behavior was needed in quality/image/placement consumers; they already
+use canonical captionMappings/sceneVisibility/sourceRanges. Producer snapshot
+uses ScenePacingPlan, finalizer validates current timeline and copied member
+hashes/placements; manifest remains video-render-package.v1.
+
+Execution finding: Node buffered child stdout/stderr is unreliable under this
+session's sandbox (empty successful producer output and timeout without emitted
+markers); the same process/producer selection outside sandbox passes five tests,
+then the complete above selection passes. Synchronous write probes worked and
+normal shell direct execution worked; do not raise test timeouts or weaken JSON
+checks. Native producer/browser checks use escalation. Diagnostic probes were
+removed from the test. These failures are retained as environment limits, not
+claimed product success inside the sandbox.
+
+Configuration/fault proof:
+`node --import tsx openspec/changes/add-natural-scene-pauses/evidence/phase-3-provider-faults.mts`
+exit 0, 15 cases; [report](double-slit/provider-faults.json). Covers malformed,
+escaped, symlinked and oversized output; timeout/cancellation/signal forwarding;
+source race and runtime mismatch; missing/invalid Python, missing worker/ONNX/
+FFmpeg and invalid temp storage. All owned temp directories clean and source
+bytes unchanged. Transport is injected except explicit missing-tool process
+checks; real ONNX inference is independently proven by the following recipe.
+An initial runtime-case fixture had an empty boundary array and correctly failed
+earlier as unsafe evidence; fixed the diagnostic to isolate the runtime mismatch.
+The WAV diagnostic binds both narration and speech timing to its header-inclusive
+hash; no source binding requirement was weakened.
+
+The former /tmp model and copy had expired. Explicit setup helper download
+initially failed sandbox DNS; approved escalation restored the four pinned files.
+`python3 scripts/setup_acoustic_alignment.py --source-directory /tmp/video-creator-acoustic-eval/large-model --model-directory /tmp/video-creator-acoustic-eval/setup-proof`
+exit 0, installed; identical rerun exit 0, already verified. Runtime never downloads.
+Helper's incorrect-byte/partial cleanup and missing/altered model tests pass.
+Default model/runtime pins and setup recovery remain the approved contract;
+operator documentation is still task 6.2, final resweep/closure 6.3.
+
+Actual current production route proof:
+`NODE_ENV=test node --import tsx openspec/changes/add-natural-scene-pauses/evidence/phase-3-acoustic-runtime.mts --keep-copy --output openspec/changes/add-natural-scene-pauses/evidence/double-slit/acoustic-runtime-resume`
+exit 0. [Report](double-slit/acoustic-runtime-resume/report.json): two normal HTTP
+200/succeeded generations (1.0/1.2s), 14 boundaries, ready after backend rebuild,
+one actual worker invocation total; throwing TTS/Whisper and repeat acoustic
+dependencies never called. Six source WAVs/raw alignment unchanged, 94 frozen/
+history files unchanged, all 663 original external files byte-identical.
+Retained owned copy path is in the report; it ends at policy 1.2, so a default
+standalone producer correctly requires regeneration to 1.0 first.
+
+Ledger delta: all four current records progress; no closure transition yet.
+Tasks 6.1 previews, 6.2 docs and 6.3 whole-change gate retain their owners.
+
+Final 6.0d consumer proof:
+`NODE_ENV=test node --import tsx openspec/changes/add-natural-scene-pauses/evidence/phase-3-refined-package.mts`
+outside sandbox, exit 0. [Report](double-slit/refined-package/report.json) and
+[sealed manifest](double-slit/refined-package/manifest.json): normal preparation,
+actual producer inspection/recording, finalization, independent import, explicit
+approval and execution readiness all pass with schema 2, 14 refined boundaries
+and 20 chunks. All 90 previous frozen package members remain byte-identical;
+second owned copy is cleaned. No model/TTS/alignment invocation during package
+consumption. Manifest stays video-render-package.v1. The first diagnostic used
+a 1.2 override under a default standalone producer (correctly stale); corrected
+to regenerate 1.0 from cached evidence. Its unrelated fixture packageId initially
+proposed immutable version 1 (correctly rejected); corrected to the existing
+packageId and ordinary successor versioning. Neither guard was relaxed.
+
+Task 6.0d now complete as runtime capability: 20/23 overall, Phase 3 7/10.
+No ledger Closed transition; practical previews, setup documentation and final
+whole-change verification still belong to 6.1/6.2/6.3.
+
+## Task 6-0d runtime progress and user-selected handoff
+
+2026-10-24. User reports roughly 10% left of the five-hour usage quota and asks
+for handoff notes so the next session can continue. This is a user-requested
+pause within task 6.0d / Section 6, not a section/phase completion or a design
+blocker. No platform context percentage is asserted. Phase scope, branch and
+the implementation interface remain approved. No batch.
+
+Progress: **19/23**, Phase 3 **6/10**. Tasks 6.0a/b/c completed this session;
+**6.0d remains unchecked**, followed by 6.1, 6.2 and 6.3. Runtime capability is
+the intended completion level for 6.0d, but its complete integration/fault audit
+has not yet passed. Do not close ICL-1–4 or claim final implementation.
+
+### Implemented current runtime surface
+
+- `scene-speech-edge-provider.ts`: lazy real process provider, pinned model hash
+  checks, current request binding/context validation, typed first-use failures,
+  bounded request/response and caller-owned temporary cleanup. Reuse comes from
+  `acousticEvidence` in the previous published timeline, including a stale-policy
+  timeline. There is **no separate project acoustic-cache file**; evidence commits
+  with timeline/media/captions through existing coordinated publication.
+- `speech-edge-contexts.ts`: bounded complete approved lexical groups, spoken
+  numeric/compound correspondence, original scoped word identities and native
+  crop ranges. Two paddings: 100ms and 180ms; each persisted crop has a contextHash.
+- `scripts/acoustic_boundary_worker.py`: actual CPU ONNX/CTC implementation over
+  independently resampled disposable views. Checks pinned model/runtime and
+  original source bytes/format before/after inference; writes no source files.
+- `NarrationProcessOperation`: synthesize | align | verify-scene-edges, protocol
+  schema 1. Acoustic data: verified | failed; provider: verified | blocked.
+- Evidence schema 1 / algorithm 2 now also **requires `runtime`** equal to
+  `{python:"3.12.13",numpy:"2.2.6",onnxruntime:"1.27.0"}`. It participates in the
+  cache binding and the canonical evidence hash. Old experimental envelopes
+  without it intentionally do not validate/reuse. Actual worker enforces the
+  tuple; no dependency resolved version changed.
+- `scripts/setup_acoustic_alignment.py`: explicit hash-verified install using
+  pinned public downloads or `--source-directory`; runtime performs no downloads.
+  Negative wrong-byte/partial cleanup is tested; successful install/reuse still
+  needs a direct setup smoke in the remaining configuration audit.
+- `runtime/narration/pyproject.toml`, runtime manifest and uv.lock explicitly pin
+  already-resolved ONNX runtime 1.27.0. Lockfile diff only adds that direct
+  dependency/requirement, no package upgrades. Offline resolution first lacked
+  metadata; sandbox PyPI DNS then failed. Approved escalated
+  `uv lock --project runtime/narration --cache-dir /tmp/video-creator-acoustic-eval/uv-cache`
+  succeeded, 52 packages resolved.
+- `production-timeline-runtime.ts`, `paced-timeline-generation.ts`, backend
+  startup: actual provider registered for route and runtime command construction;
+  default policy/new strict and refined plans now use schema/algorithm 2. Legacy
+  schema/algorithm 1 remains readable and current production requires explicit
+  regeneration. Source timing/TTS remains separate. Existing runtime/cache root
+  and NARRATION_PYTHON are reused; optional typed `speechEdgeOptions` configures
+  model/executable/worker/temp/timeout/executor. No new app env var or settings UI.
+- Tool/media/storage pacing failures persist through restart and recommend
+  review-pacing-failure using the existing stage/UI; no silent regeneration of
+  source narration or unverified fallback. Backend stage and timeline policies
+  use one normalized algorithm-2 policy.
+- Fixed chunk/scene attribution to prefer `captionMappings.wordTiming` derived
+  source starts; raw word anchors can precede the canonical visual switch.
+  Legacy inputs without per-word metadata retain the raw fallback.
+
+### Public RED/GREEN and current focused proof
+
+Initial `acoustic-startup.test.ts`: two failing startup scenarios observed
+algorithm/schema 1 and missing model setup recovery. The client correctly throws
+ShellApiError for HTTP 409; test now inspects its payload rather than expecting a
+successful response. Additional REDs observed wrong retry guidance for tool
+failure, acceptance of mismatched request bindings, and reuse across an unreviewed
+runtime tuple; each now passes after the specific implementation correction.
+
+The consumer-audit regression in `pacing-service-runtime.test.ts` initially had
+a fixture that still passed strict full-gap verification. Corrected the measured
+outgoing edge so native sound requires refinement; the meaningful RED then
+returned incomplete-scene-coverage for scene-4. It now generates successfully
+using derived anchors, with no added silence over a verified 1.2s natural gap.
+The fixture models orchestration/clock behavior, not actual acoustic speech.
+
+**Latest focused handoff command, after the final runtime tuple and chunk fix:**
+
+```bash
+npm test -- tests/29_add-natural-scene-pauses/acoustic-provider.test.ts tests/29_add-natural-scene-pauses/acoustic-startup.test.ts tests/29_add-natural-scene-pauses/acoustic-pacing.test.ts tests/29_add-natural-scene-pauses/acoustic-captions.test.ts tests/29_add-natural-scene-pauses/pacing-service-runtime.test.ts --maxWorkers=1
+```
+
+Exit 0: **five files / 59 tests**, 10.20s, original timeouts. Then
+`npm run build`, `openspec validate add-natural-scene-pauses --strict`,
+`git diff --check` -> exit 0. No full suite or complete Phase 3 gate was run.
+The existing broader 21-file result above predates default activation and is
+historical, not current whole-phase proof.
+
+### Current actual production route/media proof
+
+```bash
+NODE_ENV=test node --import tsx openspec/changes/add-natural-scene-pauses/evidence/phase-3-acoustic-runtime.mts --keep-copy --output openspec/changes/add-natural-scene-pauses/evidence/double-slit/acoustic-runtime-current
+```
+
+**Exit 0 against the latest runtime tuple and derived chunk attribution.**
+[Current report](double-slit/acoustic-runtime-current/report.json),
+[default timeline](double-slit/acoustic-runtime-current/timeline-1.json),
+[retuned timeline](double-slit/acoustic-runtime-current/timeline-1.2.json).
+Normal production cached source-caption refresh/export succeeded; all six complete
+raw alignment segments remain identical and original WAV hashes match. Normal
+HTTP Generate timeline returned **200 / succeeded** at 1.0 and 1.2 seconds after
+reconstructing backend dependencies; both readiness checks are ready. Each plan
+has 14 scene boundaries and independent evidence for all 14. Exactly **one**
+actual ONNX worker invocation occurred; a second call would throw, proving warm
+pause-only restart reuse. TTS and Whisper providers also throw if invoked.
+94 frozen/history files in the copy remain byte-identical; all **663 original
+external files** remain identical. No original external project was modified.
+This is actual startup/route/worker/native media/caption/publication/readiness
+proof, not listening/render-preview acceptance or complete 6.0d fault closure.
+
+Earlier `acoustic-runtime` has passing functional assertions but the command
+omitted NODE_ENV=test: importing backend/start.ts also opened its default server.
+After all report checks finished the parent stayed alive. Stopped that owned
+process with Ctrl-C (exit 130). No PID/dev-server files were created. The corrected
+`acoustic-runtime-clean` command exited 0, but predates the final runtime tuple.
+Both are historical; `acoustic-runtime-current` supersedes them. **Always set
+NODE_ENV=test when importing backend/start.ts in diagnostic recipes.**
+
+### Remaining 6.0d work — resume here
+
+1. Review this task's live worker/provider/context code and current proof; do not
+   redo model selection, wording reconciliation, 6.0a/b/c or the interface approval.
+2. Complete worker/transport failure checks: malformed/escaped/oversized output,
+   timeout/cancellation, source races and owned temporary cleanup. Cancellation
+   is supported by the shared executor but is not yet threaded through the new
+   provider/planner request. Temporary-directory failures currently fall through
+   the provider's generic tool-error catch; give storage failures the appropriate
+   typed recovery and test it. No known failing test remains at this handoff.
+3. Finish the external setup/config audit: positive setup helper install/reuse,
+   missing/mismatched Python/ONNX/model/FFmpeg, invalid options, temp/project
+   permissions and cleanup. Current missing-model/restart, altered model bytes,
+   unreadable cache and negative setup-byte tests already pass; extend, do not
+   repeat them as missing work. Setup documentation is task 6.2's owner.
+4. Finish source/caption/evidence freshness, publication rollback/restart/source
+   races and concurrent request checks for the new evidence. Existing publication
+   protocols are reused but the new path needs its scenario map. Audit persisted
+   crop contextHash typing/validation: the provider currently records/verifies it
+   on reuse, while SceneSpeechEdgeCrop does not yet declare it explicitly.
+5. Audit prepared producer inputs, producer inspect/finalize helpers, real import
+   placement checks, quality and scene-image timing against schema-2/derived word
+   clocks. Chunk assignment regression above is fixed. Manifest version stays
+   video-render-package.v1; approved package bytes must remain immutable.
+6. Run the full relevant `tests/29_add-natural-scene-pauses` selection and checks
+   appropriate to further edits; complete remaining runtime/media fault smokes
+   serially, then mark 6.0d only after its actual obligations pass. The complete
+   project suite/build/strict validation/public-surface/dependency/config audit
+   remains task 6.3, not this user-selected handoff.
+7. Then 6.1 creates real 0.9/1.0/1.2 listening/visual previews on disposable
+   double-slit copies (including 3→4 and cross-file/touching transitions), 6.2
+   documents setup/operations, 6.3 closes the complete change. No previews have
+   been produced in this session. Read HyperFrames entry/required video skills
+   before authoring previews; no video skill was invoked during these audio and
+   application implementation experiments.
+
+All user approvals cover proceeding on `add-natural-scene-pauses-2`, Phase 3
+Sections 5–6, independent verification and the explicit concrete contract. No
+fresh design/phase/batch approval is needed for unchanged 6.0d work. If a genuine
+new material decision appears, use the normal skill checkpoint.
+
+## Task 6-0c derived production caption timing
+
+Classification: behavior; completion level: boundary implementation. Task 6.0d
+owns actual worker/cache/default startup/coordinated publication and package
+reachability. Approved contract is unchanged; no batch or new dependency.
+
+Public RED:
+`npm test -- tests/29_add-natural-scene-pauses/acoustic-captions.test.ts --maxWorkers=1`
+-> exit 1, two failed/four passed. The public formatter omitted evidence provenance
+for the noisy-gap case and rejected the touching-word case because original word
+timing crossed the inserted pause. After implementation, the added persisted
+per-word clock test also exposed acceptance of nonfinite provenance; schema shape
+validation now rejects it. One assertion was corrected to use 1e-10s approximate
+equality for 3.1199999999999997 versus 3.12, preserving native/display tolerances.
+
+GREEN:
+
+```bash
+npm test -- tests/29_add-natural-scene-pauses/acoustic-captions.test.ts tests/29_add-natural-scene-pauses/acoustic-pacing.test.ts tests/29_add-natural-scene-pauses/pacing-captions.test.ts tests/29_add-natural-scene-pauses/pacing-coverage.test.ts tests/28_improve-caption-phrase-grouping/production-grouping.test.ts --maxWorkers=1
+```
+
+Exit 0, five files / 59 tests passed, followed by `npm run build` exit 0.
+Eight new public caption scenarios pass. Factored the already-green planner test
+fixture into `fixtures/acoustic-pacing-fixture.ts`; reran all 23 planner scenarios
+green before starting caption RED. No runtime behavior changed in that refactor.
+
+Scenario map: noisy-gap and touching-word formatting use separately verified
+native endpoints before mapping, while original recognition/inputs and source
+plan stay unchanged. Original incoming start 2.0, derived source start 2.52 and
+production support start 3.12 are retained independently; existing <=300ms display
+slack is checked against derived production support, not used to hide 520ms raw
+endpoint displacement. Original outgoing end 2.0 and derived end 2.12 retain the
+same measured word ID and evidence hash. All source words/order/phrase IDs survive
+once. Rich JSON per-word provenance matches canonical mappings; JSON/SRT/VTT
+display intervals are equal, <=20cps, within scene visibility and outside inserted
+silence. Weak/stale/missing/native-tampered endpoint evidence blocks before output.
+Impossible readability still returns structured scene caption recovery; no limit
+was raised. Nonfinite persisted per-word clock provenance fails public schema
+validation. Existing preferred grouping and legacy paced-caption behavior pass.
+
+Surfaces: pure `pacing-derived-timing.ts` validates current source/semantic/evidence
+bindings and yields a production-only per-word view. It does not mutate source
+alignment or captions. `formatPacedCaptions` consumes that view and keeps its
+formatted | blocked result. `PacingWordTiming` carries original/derived source
+seconds, production support seconds, word/phrase IDs and changed-edge evidence
+hash. Rich JSON binds the acoustic evidence ID/binding independently of existing
+script-word reconciliation provenance. Legacy schema-1 captions retain their
+existing path; source generation/export remains unchanged.
+
+Ledger delta: ICL-2/PIL-40 progresses with derived caption allocation/provenance
+proof; actual evidence cache/activation/runtime and producer/import integration
+remain 6.0d. Other obligations retain current owners; all four In progress.
+Selected local model and setup failures remain unimplemented runtime obligations,
+not waived by pure caption proof. Real-project previews/listening remain 6.1,
+operator docs 6.2 and final regression/closure 6.3.
+
+## Task 6-0b corroborated native boundary implementation
+
+Classification: behavior. Completion level: boundary implementation; actual
+provider/worker/cache registration, default algorithm-2 activation and public
+route reachability are owned by 6.0d. Approved contract:
+[acoustic implementation](../acoustic-implementation-contract.md). No batch.
+
+Public RED commands:
+`npm test -- tests/29_add-natural-scene-pauses/acoustic-pacing.test.ts --maxWorkers=1`.
+Initial result: three failed / 14 passed; `planScenePacing` returned blocked for
+corroborated noisy/touching gaps and could not distinguish a quiet phoneme from
+the accepted gap. Added the one named behavior family, preserving strict-gap
+verification. Further public REDs within this task observed schema-2 read
+rejection, evidence invalidation after sorted timeline serialization, and an
+unsafe success where two refinements reused a gap and reversed the same word.
+Each was corrected before proceeding; no correct behavior was removed for RED.
+
+Current focused command:
+
+```bash
+npm test -- tests/29_add-natural-scene-pauses/acoustic-pacing.test.ts tests/29_add-natural-scene-pauses/pacing-coverage.test.ts tests/29_add-natural-scene-pauses/pacing-plan.test.ts tests/29_add-natural-scene-pauses/pacing-policy.test.ts tests/29_add-natural-scene-pauses/pacing-silence.test.ts --maxWorkers=1
+```
+
+Exit 0, five files / 82 tests passed, followed by `npm run build` exit 0.
+`acoustic-pacing.test.ts` has 23 public scenarios. Earlier broader
+`npm test -- tests/29_add-natural-scene-pauses --maxWorkers=1` passed 21 files /
+222 tests in 69.86s before the added reload/combined-order assertions; it is
+compatibility evidence, not a final gate for later code. Current focused checks
+cover those corrections. No timeout changes or test skips introduced.
+
+Scenario map:
+- Noisy aligned gaps and touching ranges: independently corroborated native
+  runs derive separate endpoints, preserve raw inputs and exact source range
+  coverage, add only the 0.6s missing silence, and retain 0.6/0.4 visual ownership.
+- Weak/unstable/stale evidence, wrong model/word/reference, missing characters,
+  invalid/nonfinite timing/scores, missing crops, duplicate boundaries and unsafe
+  displacement all block with current scene/segment recovery.
+- An earlier quiet phoneme, two plausible gaps, right-channel sound, truncated
+  search quiet and provider unavailability are guarded independently of amplitude
+  alone. Provider failures retain their actionable issue. Full strict measured
+  gaps require no provider invocation.
+- Same-WAV and cross-file/rate paths retain contiguous exact-once source frames;
+  two-file 1000/44100Hz coverage and sample-exact selected insertion are checked.
+- Versioned shape/coverage accepts the derived clock and legacy history; tampered
+  bindings/derived endpoints/native quiet bounds/methods and changed raw confidence
+  reject. Evidence and binding hashes are canonical across sorted JSON reload.
+- Combined decisions preserve positive word durations, ordered scene speech and
+  distinct ordered source insertions; one gap cannot pace two adjacent boundaries.
+
+Surfaces: new `scene-acoustic-boundaries.ts` owns evidence/model/limit contracts,
+canonical hashes, approved lexical reference, validation and pure guarded native
+selection. `SceneSpeechEdgeProvider.verify` is injected and returns verified |
+blocked. Evidence schema 1 / algorithm 2 retains exact model identities, bindings,
+two crops and original word IDs/scores. Decision methods are aligned-quiet |
+ctc-refined. `planSceneSilence` / `planScenePacing` preserve planned | blocked and
+the original strict path, adding source-bound evidence and separate derived
+source endpoints only on the verified refinement path. `ScenePacingPlan` accepts
+schemas 1 | 2; policy accepts algorithms 1 | 2; current default remains 1 until
+6.0d activates the new real runtime. History validation resolves its own algorithm
+version; default-readiness transition is deliberately not claimed here.
+
+Ledger delta: ICL-1/PIL-39 progresses with native evidence/planner proof;
+ICL-2/PIL-40 progresses with versioned immutable provenance/freshness proof.
+6.0c owns actual derived caption allocation; 6.0d owns real process/cache/startup,
+missing/invalid prerequisites and coordinated publication. 6.1 actual previews,
+6.2 setup documentation and 6.3 final closure remain. All four local/project
+obligations stay In progress. No new runtime dependency is installed by this
+boundary task; selected model/setup obligations remain explicitly owned by 6.0d.
+
+## Task 6-0a independent speech-edge evaluation
+
+2026-10-24. The user approved the explained independent speech-edge verification
+direction with “sure go with that”. This approves evaluation and the explicit
+6.0a–d task amendment in the existing Phase 3 / Section 6; it does not waive the
+new provider/protocol/persistence checkpoint before 6.0b. No bounded batch.
+
+Classification: exploratory-design, not runtime-facing. Selected proof:
+independent native-audio/model experiments, preserved source hashes, control
+rejection, deterministic native guarded candidate feasibility, complete proposed
+contract/dependency audit and OpenSpec/document checks. No public behavior RED:
+no application code or runtime registration changes. If this classification were
+wrong, runtime diff review, the recorded 121-test public resume selection,
+`npm run build`, schema validation and the subsequent public RED cycles would
+expose the mismatch. Diagnostic scripts are explicitly not production acceptance.
+
+Scope amendment: tasks 6.0a feasibility, 6.0b native evidence/planning, 6.0c
+derived captions, 6.0d real provider/startup/cache/publication, then original
+6.1 previews / 6.2 docs / 6.3 final gates. Six original sections and all checked
+task IDs are retained; total 23 tasks, Phase 3 ten tasks. Test directory remains
+`tests/29_add-natural-scene-pauses/`, build remains `npm run build`.
+
+### Provider research and frozen assets
+
+Current `scripts/alignment_worker.py` calls Whisper transcription with word
+timestamps, not reference-conditioned forced alignment. Independent CTC
+alignment was evaluated rather than repeating that operation. Primary sources
+and exact selected file hashes are in the
+[implementation contract](../acoustic-implementation-contract.md#selected-evidence-provider-and-measured-feasibility).
+TorchAudio's documented deprecation makes its old alignment API an unsuitable
+new dependency; the experiment uses the existing ONNX runtime and project-owned
+CTC Viterbi path, without installing PyTorch/Transformers/TorchAudio.
+
+Downloaded assets using pinned Hugging Face resolve URLs through `curl -fLsS`
+into owned `/tmp/video-creator-acoustic-eval/{model,large-model}/` only. Base model
+revision `a19f851b3d42865797e410752b4c570c871e4825`, large model revision
+`1069a135be5e7a72b173421acc29111b0763adf8`. SHA-256 verified every evaluated model
+against the provider's LFS metadata before inference. The chosen model is
+317,490,718 bytes. Its vocabulary, config and preprocessor hashes are frozen in
+the contract. These temporary evaluation caches are intentionally retained for
+implementation; no production cache, dependency lock or environment was changed.
+
+Environment: existing narration Python, NumPy and ONNX runtime 1.27.0, CPU provider,
+two intra-op threads / one inter-op thread. Disposable model inputs are 16kHz
+mono views; all selected quiet intervals/insertion frames remain in original
+24kHz PCM. Source hashes before/after match for all six WAVs. No TTS, original
+Whisper alignment, original-project write, stage mutation, server or render ran.
+
+### Exact experiment commands and outcomes
+
+```bash
+node --import tsx openspec/changes/add-natural-scene-pauses/evidence/prepare-ctc-reference.mts
+runtime/narration/.venv/bin/python openspec/changes/add-natural-scene-pauses/evidence/evaluate-boundary-ctc.py --project /mnt/e/Video_Projects/double-slit-experiment-explained --model /tmp/video-creator-acoustic-eval/model --reference openspec/changes/add-natural-scene-pauses/evidence/double-slit/ctc-evaluation/reference.json --output openspec/changes/add-natural-scene-pauses/evidence/double-slit/ctc-evaluation/approved-reference-report.json
+runtime/narration/.venv/bin/python openspec/changes/add-natural-scene-pauses/evidence/evaluate-boundary-ctc.py --project /mnt/e/Video_Projects/double-slit-experiment-explained --model /tmp/video-creator-acoustic-eval/model --reference openspec/changes/add-natural-scene-pauses/evidence/double-slit/ctc-evaluation/reference.json --float-model --output openspec/changes/add-natural-scene-pauses/evidence/double-slit/ctc-evaluation/float-reference-report.json
+runtime/narration/.venv/bin/python openspec/changes/add-natural-scene-pauses/evidence/evaluate-boundary-ctc.py --project /mnt/e/Video_Projects/double-slit-experiment-explained --model /tmp/video-creator-acoustic-eval/large-model --large-model --controls --reference openspec/changes/add-natural-scene-pauses/evidence/double-slit/ctc-evaluation/reference.json --output openspec/changes/add-natural-scene-pauses/evidence/double-slit/ctc-evaluation/large-controls-report.json
+python3 openspec/changes/add-natural-scene-pauses/evidence/review-ctc-candidates.py --input openspec/changes/add-natural-scene-pauses/evidence/double-slit/ctc-evaluation/large-controls-report.json --output openspec/changes/add-natural-scene-pauses/evidence/double-slit/ctc-evaluation/candidate-review.json
+```
+
+All exit 0. Reference preparation checks six complete approved lexical streams
+using the existing reconciliation and bounded number/compound correspondence;
+original word IDs remain attached. Each model run evaluates 14 real boundaries
+at two crop paddings. Final large-model run also evaluates wrong-reference,
+silent-input and low-amplitude speech controls per boundary. Actual duration,
+per-word/character scores and crop endpoints are retained in the report.
+
+Earlier diagnostic mistakes/findings, retained rather than claimed as proof:
+- `report.json` used a preliminary letter-only reference and dropped numeric
+  units such as 1927. It is invalid for whole-boundary acceptance. Preparation
+  now reuses full approved lexical correspondence; the approved-reference reports
+  supersede that exploratory result without altering source timing.
+- A guessed unavailable model URL returned HTTP 401; the public model listing
+  supplied the actual XLSR model. No credential or production configuration was
+  introduced. The first XLSR invocation failed before inference on lowercase
+  vocabulary keys; normalizing the model's single-character keys fixed that
+  adapter setup once. No acceptance threshold was weakened.
+- Quantized base inference has weak boundary characters (notably ALONE); its
+  stable timestamps alone are insufficient. Float base is stronger, but the
+  selected large quantized model has stronger boundary-character support and
+  excludes the earlier scene-3→4 candidate. Original confidence requirements are
+  separate from the proposed independent-model score gates.
+- A prototype fixed raw-run midpoint passed only 13/14 boundaries: scene 8's
+  midpoint violated the 25ms independent ownership guard. Replaced the fixed
+  midpoint rule with the common guarded native insertion interval; the guards
+  remain unchanged. Current proof selects the integer-frame midpoint of that
+  feasible interval, never an unguarded point. This is design learning, not an
+  invocation failure or a passing production test.
+
+### Acceptance-to-proof map and limitations
+
+[Current candidate/control report](double-slit/ctc-evaluation/candidate-review.json):
+- 14/14 boundaries have exactly one proposed candidate, including same-WAV,
+  cross-section and all three touching-range cases. Both crop ownership intervals
+  must have a common native integer-frame insertion point. Edge spread <=20ms.
+- Scene 3→4 earlier 59ms quiet run is excluded; the later 504.708ms run satisfies
+  the proposed independent word/quiet/guard rules. No longest-run fallback.
+- Wrong outgoing reference: 14 rejections using measured character scores.
+  Silent input with a full reference: 14 rejections. Deliberately attenuated speech
+  peaks around 0.0005 and all samples satisfy the old quiet threshold, yet the
+  independent model still finds speech; whole-context quiet candidates fail
+  ownership in all 14 controls. This verifies why amplitude alone is insufficient.
+- Two synthetically eligible candidates exercise ambiguity rejection and an
+  incomplete-window candidate rejects. These are selector design assertions,
+  distinct from the 42 actual-model controls and future public production tests.
+- Original six WAV hashes remain unchanged; original source recognition/captions
+  are not rewritten. No listening judgement, production caption feasibility,
+  rendered frame, materialized audio successor or completed task 6.1 is claimed.
+
+Concrete proposal: [acoustic implementation contract](../acoustic-implementation-contract.md).
+It covers provider/worker DI, complete status/method sets, detector/displacement
+limits, schema 2 / algorithm 2, source-bound evidence/cache, separately derived
+caption endpoints and independent raw-displacement/display-slack validation,
+first-use error/setup requirements, historical compatibility and ordered public
+RED cycles. Design and all four delta capability specs now describe this target;
+implementation is gated on the concrete interface checkpoint.
+
+### Integration and configuration audit
+
+No formal blocking change or new unexposed shipped capability. Relevant ICL-1–4
+and reciprocal PIL-39–42 consume-and-carry-forward the evaluated provider to
+6.0b–d, actual previews to 6.1, docs/setup to 6.2 and final closure to 6.3.
+All remain In progress; project counts 42 IDs: 35 Closed, three Deferred, four
+In progress, zero Open. Local four In progress. No Closed/Deferred transition.
+
+New runtime prerequisite proposed: pinned local model plus vocab/config, existing
+Python/NumPy/ONNX and FFmpeg. No credential, new service, port or GPU. Setup helper,
+hash validation, lazy first-use tool/media/storage failures, subprocess timeout/
+cancellation, evidence cache validity and coherent publication are explicitly
+owned by 6.0d; discoverable setup by 6.2. Those production behaviors remain
+unverified and the existing obligations remain unresolved. This evaluation does
+not claim that a model working from `/tmp` establishes production reachability.
+
+Verification commands for changed artifacts: `npm run build`,
+`openspec validate add-natural-scene-pauses --strict`, `git diff --check`, plus
+Markdown file/anchor and report consistency checks. Passing results are required
+before checking 6.0a. No full-suite rerun for diagnostic/planning-only edits;
+the full suite and final audit remain mandatory at 6.3.
+
+All three commands passed (exit 0). The user then approved the explicit
+implementation checkpoint with “Proceed with the implementation contract
+(Recommended)”. This approval covers the selected provider, derived endpoint
+contract, schema/cache/protocol and ordered 6.0b–d approach in
+`acoustic-implementation-contract.md`. No batch; begin 6.0b only. Task 6.0a's
+exploratory deliverable is complete; production runtime paths remain unverified.
+
+## Acoustic amendment review on resumed suffix branch
+
+2026-10-24. User explicitly authorized proceeding on
+`add-natural-scene-pauses-2` in this session. Incomplete Phase 3 resume, Section 6,
+16/19 overall and 3/6 in phase; existing interface approval remains valid for
+implemented behavior. The new acoustic/caption contract is unapproved. No batch.
+Build command remains `npm run build`. Existing implementation is now retained
+in commit `198879d`; the handoff's former uncommitted-state statement is historical.
+The user's unrelated `apply-suggestions.md` modification was left intact.
+
+Loaded complete tasks/current handoff, proposal/design, four delta capability
+specs, approved reconciliation/lexical contracts, acoustic proposal, planning
+audit and local/relevant project records. Cross-checked the acoustic blocker
+against semantic matching, silence planning, source-to-production mapping,
+caption allocation, policy/schema and reconciliation/runtime service surfaces.
+Reviewed the current reconciliation implementation/regression/blocker evidence
+and actual retained native-gap report. No completed wording work was reopened.
+
+Focused resume command:
+
+```bash
+npm test -- tests/29_add-natural-scene-pauses/pacing-lexical-equivalence.test.ts tests/29_add-natural-scene-pauses/pacing-boundaries.test.ts tests/29_add-natural-scene-pauses/pacing-silence.test.ts tests/29_add-natural-scene-pauses/pacing-plan.test.ts tests/29_add-natural-scene-pauses/pacing-captions.test.ts tests/29_add-natural-scene-pauses/pacing-service-runtime.test.ts tests/29_add-natural-scene-pauses/script-word-reconciliation.test.ts tests/29_add-natural-scene-pauses/reconciliation-runtime.test.ts --maxWorkers=1
+```
+
+Exit 0, eight files / 121 tests passed, 14.37s, original limits. This verifies
+existing behavior, not new acoustic acceptance or final integration closure.
+
+Exploratory-design subwork within unresolved 6.1; not runtime-facing. No behavior
+RED: the only new code is a read-only diagnostic, and document edits propose a
+contract without activating it. Skipped-RED risk: source hashes before/after,
+zero accepted cuts in reports, unchanged runtime diff, focused public regression,
+strict OpenSpec validation and document link review protect the actual scope.
+Any future runtime change requires public RED after its new checkpoint.
+
+Exact diagnostic commands, both exit 0:
+
+```bash
+python3 openspec/changes/add-natural-scene-pauses/evidence/acoustic-window-review.py --project /mnt/e/Video_Projects/double-slit-experiment-explained --output openspec/changes/add-natural-scene-pauses/evidence/double-slit/acoustic-window-review/report.json
+python3 openspec/changes/add-natural-scene-pauses/evidence/acoustic-window-review.py --project /mnt/e/Video_Projects/double-slit-experiment-explained --window-seconds 0.8 --output openspec/changes/add-natural-scene-pauses/evidence/double-slit/acoustic-window-review/expanded-report.json
+```
+
+[Reports and concrete proposed contract/task amendment](../acoustic-amendment-review.md).
+Both reports inventory all 14 boundaries and verify six original audio hashes.
+No source/model invocation, source mutation, server startup, accepted cut,
+listening judgement or generated preview. There are diagnostic quiet runs at all
+14 boundaries; two of the three touching cases have run ends >300ms after the
+incoming measured start, and scene 3→4 has two candidates. Quiet-run evidence
+alone does not corroborate phoneme/word ownership. The proposed next decision is
+independent speech-edge verification evaluation versus explicitly reviewed
+edge corrections. Provider, displacement and persisted endpoint contracts remain
+unapproved; no runtime guard or threshold was changed.
+
+Review changes: add `acoustic-amendment-review.md`, link it from the existing
+acoustic proposal, and correct design Open Questions to acknowledge the actual
+unresolved decision. Draft task addition would be 6.0a–d before unchanged 6.1–6.3
+(23 total, 16 complete); active tasks are unchanged pending approval. This
+amendment stays in the same change/phase/section and does not create a new change.
+
+Startup ledger audit: shared schema
+`/home/miika/project-skills/.claude/shared/ledger-schema.md`; project active/index
+`planning/integration-ledger.md`, archive `planning/integration-ledger-closed.md`,
+local `integration-ledger.md`. Index has 42 unique IDs, 35 Closed, three Deferred,
+four In progress, zero Open; local ICL-1–4 all In progress and match PIL-39–42.
+No formal blocked-by declaration; no dependency surface blocker identified.
+Relevant obligations consume-and-carry-forward to 6.1 acoustic/caption safety
+and actual previews, 6.2 setup, 6.3 final audit. Existing unrelated Deferred
+records remain unchanged. Ledger delta: none; diagnostic work adds no runtime
+dependency or reachability claim, while existing records already own this issue.
+The review explicitly requires a new dependency/configuration audit if a tool is
+selected. No Closed/Deferred transition or task-completion claim.
+
+`openspec validate add-natural-scene-pauses --strict` and `git diff --check`
+both exit 0. Programmatic document-link review: 11 file targets resolve; current
+task count 16 checked/three pending; both native reports have 14 boundaries,
+zero accepted cuts and unchanged hashes. No runtime edits, so no new build/full
+suite required for this design pause. The eventual final gate remains mandatory.
+
+Pause: material acoustic evidence-provider/timing decision. The existing handoff
+remains the current incomplete-phase handoff; this evidence records the reviewed
+amendment candidate, not an approved new interface or final completion.
+
 ## Resume on the user-selected suffix branch
 
 2026-10-24: user invoked apply and explicitly selected the already checked-out
@@ -1490,3 +2318,454 @@ with relative links rebased. Candidate links/anchors, single active marker,
 branch/build continuity, completed-issue labels and unchanged 16/19 task counts
 were checked before replacement. No application edits or runtime rechecks were
 needed; the existing 1727-test/build proof remains unchanged.
+
+## Superseded handoff Phase 3 before independent acoustic implementation
+
+Historical predecessor, preserved in full with relative links rebased. Its 16/19 count and unapproved acoustic decision are superseded by the current 23-task plan and approved implementation contract.
+
+<!-- HISTORICAL-MID-PHASE-HANDOFF:3 -->
+# Phase 3 handoff — wording mismatch COMPLETE; acoustic acceptance INCOMPLETE
+
+**Change/schema/branch:** `add-natural-scene-pauses` / `spec-driven` /
+`add-natural-scene-pauses-2` (explicitly chosen by the user).
+**Progress:** 16/19 overall; Phase 3 3/6. Section 5 is complete. Section 6 is
+incomplete; tasks 6.1–6.3 remain pending. This is an issue pause within 6.1,
+not phase completion or a new section-continuation decision.
+**User request:** update the handoff so a fresh session treats the previous
+what/with mismatch issues as done and starts from the separate acoustic blocker.
+**Next task:** read the completed-issue checklist below, then develop/review the
+acoustic-refinement amendment to this existing change's design/specs/tasks before
+implementation. [Detailed next-session approach](../acoustic-boundary-refinement-proposal.md#fresh-session-work-plan).
+After that correction, finish 6.1's actual 0.9/1.0/1.2 preview acceptance. Do not
+reimplement the completed wording fix or repeat identical TTS/alignment retries.
+**Build check:** `npm run build` — unchanged approved command; passed after the serial regression. Strict OpenSpec validation and diff check also passed.
+**Test directory:** `tests/29_add-natural-scene-pauses/`.
+**Scope/approval:** Phase 3 Sections 5–6 and prior interfaces remain approved.
+User approved [script-word reconciliation](../script-word-reconciliation-proposal.md)
+with “it does” on 2026-10-24. That contract is now implemented. Acoustic boundary
+refinement is a new, unapproved material timing/phoneme/caption decision. No batch.
+
+## Completed issues — DONE, do not reopen without new evidence
+
+These are completed corrective issues within task 6.1. The overall task remains
+unchecked because its real-project pacing/previews are still blocked separately.
+
+- [x] **Approved “what” versus recognized “with”: FIXED AND VERIFIED.** The
+  bounded general reconciliation uses intended caption “what” at the original
+  47.30–47.60s measurement for `word-script-competing-interpretations-19-4`.
+  Raw recognition remains “with”; correction provenance and the listening-review
+  warning explain the distinction. No word-specific exception or audio rewrite.
+- [x] **Source captions and pacing agree: COMPLETE.** Both consume the same
+  validated effective words; source and mapped rich JSON preserve provenance.
+  Actual disposable double-slit source-caption refresh and export succeeded;
+  all 14 semantic scene boundaries then matched. The pipeline passed the former
+  lexical blocker and now stops later at acoustic verification.
+- [x] **Cached refresh without TTS/alignment: COMPLETE.** Explicit
+  `alignmentMode: "reuse-current"` works through the production service/typed
+  command; tests and the real-project recipe prohibit model invocation.
+- [x] **Raw recognition/audio preservation and regression safety: VERIFIED.**
+  Six complete raw timing segments remain identical, original WAV hashes match,
+  reload warnings and unsafe/ambiguous rejection cases pass. All 663 original
+  external project files remain unchanged. [Preservation proof](double-slit/reconciled-sample-clock/raw-preservation-proof.json).
+- [x] **Other prior handoff compatibility issues: RESOLVED.** Bounded numeric/
+  reviewed compound equivalence, word-versus-phrase container handling, six-
+  decimal FFprobe duration versus exact native frames, emoji-only timed units,
+  existing caption-failure recovery and missing-source stage recovery are
+  implemented and covered by the passing regression suite.
+
+[Implementation/scenario evidence](phase-3.md#task-6-1-script-word-reconciliation-implementation).
+[Full regression and build proof](phase-3.md#current-reconciliation-regression-verification).
+[Actual double-slit operation report](double-slit/reconciled-sample-clock/acceptance-report.json).
+These completed findings resolve the prior handoff's proposed reconciliation
+work. They do not establish that spoken audio says “what”, or that acoustic
+pause placement and the requested previews have passed.
+
+## Fresh-session starting point
+
+The remaining problem is actual runtime behavior, not evidence-generation
+parameters: normal Generate timeline still returns `unsafe-scene-boundary`
+for the reported inputs. Quiet stretches exist, but approximate transcription
+ranges do not reliably delimit complete quiet gaps. Preserve that distinction.
+
+Recommended direction discussed with the user: **independent acoustic boundary
+refinement**, keeping raw alignment/audio immutable while deriving separately
+recorded speech edges, insertion frames and compatible production caption timing.
+This is a focused but substantial extension of the pacing/caption algorithm;
+existing chunk materialization, source sample maps, coordinated publication,
+routes, UI and frozen package execution should largely remain reusable.
+
+Start with [the acoustic proposal's work plan](../acoustic-boundary-refinement-proposal.md#fresh-session-work-plan):
+review native excerpts and all 14 boundaries; settle phoneme protection and the
+three touching-timestamp cases; specify derived timing/caption/provenance and
+algorithm-version contracts; amend the existing design/specs/tasks with explicit
+implementation/verification steps; obtain the material interface checkpoint;
+then implement with public RED–GREEN and complete real-project acceptance.
+
+Keep the work in `add-natural-scene-pauses`; a separate propose/apply chain is
+not the recommended organization because this change's acceptance depends on
+it. The existing plan has not yet been amended with new acoustic tasks, and the
+full acoustic contract has not been approved. The user authorized this handoff
+update; it is not approval to move timestamps or relax phoneme guards. A fresh
+session should reuse existing Phase 3/default/reconciliation approvals, and
+checkpoint only the new material acoustic seam.
+
+## Implemented corrective behavior
+
+- Narration-owned pure `reconcileScriptSpeechTiming` / `resolveReconciledSpeechTiming`
+  use one shared bounded number/compound matcher, plus only the approved isolated
+  one-to-one substitution family. Two matching lexical tokens on each side in
+  one sentence and unique surrounding context are required. Numeric/negation,
+  missing/extra, adjacent, ambiguous, phrase-only and bundled corrections block.
+- `SpeechTimingFile.segments` stays raw. Optional schema-1/algorithm-1
+  `reconciliation` binds rawTimingHash, approvedTextHash, corrections and original
+  measured/context IDs/text/times. Reads revalidate provenance before applying a
+  copy; optional `effectiveSegments` never replaces persisted raw recognition.
+  Nonlexical timed units survive unchanged. Existing no-correction formatting
+  recovery owns unchanged invalid/dense timing; actual corrections require safe
+  ordered measured ranges/unique IDs. No new timestamps/confidence or audio repair.
+- Existing source-caption service and typed narration timing command accept
+  optional `alignmentMode: generate | reuse-current`, default generate unchanged.
+  Cached refresh requires current verified raw alignment and never falls back to
+  a model. Reconciled/cached publication rechecks approval/audio/timing. Default
+  source storage preserves prior timing in `artifacts/narration/timing-history/`.
+- Source and mapped rich JSON retain correction provenance; strict scene matching
+  and production captions use the same validated effective words. Source caption
+  provenance must match current reconciliation. Source refresh stales prior paced
+  outputs; normal export/timeline/successor-package approval remains required.
+- Successful source state persists `script-word-reconciled` listening-review
+  warnings, so reload works without extra stage timing reads. Intended caption
+  correction does not prove the spoken word matches the script. Missing audio
+  still yields existing stale/media recovery.
+- `PacingMediaAdapter.inspectSource` verifies native WAV frames for rounded
+  six-decimal duration metadata. Runtime uses actual frame/sample-rate duration
+  for its input view, accepting at most 0.5 microseconds of probe representation
+  difference. Original state/timing remains unchanged. Sample/planner/quiet
+  tolerances and source byte coverage are unchanged.
+
+## Current blocker and evidence
+
+Original external project `/mnt/e/Video_Projects/double-slit-experiment-explained`,
+ID `de7d6bdf-8c7a-49e6-b3a2-3036c797f79e`: disposable copies only. Actual cached
+source-caption refresh/export succeeds, all numeric/compound differences and
+what/with reconciliation pass, then normal default 1.0s generation blocks with
+unsafe-scene-boundary at scene-1 / hook: sound occupies the aligned silence.
+All 663 original files remain unchanged; owned runtime copies are cleaned.
+
+[Raw preservation](double-slit/reconciled-sample-clock/raw-preservation-proof.json)
+proves all six raw timing segments identical and audio hashes unchanged.
+[Runtime report](double-slit/reconciled-sample-clock/acceptance-report.json)
+records the real blocked result; recipe exit 0 is not timeline success.
+[Acoustic diagnosis](double-slit/acoustic-investigation/report.json)
+finds 14 semantic boundaries, above-threshold samples in every nonempty nominal
+gap, and three touching measured word ranges with zero gap. Scene 3→4: nominal
+0.50s gap, peak 0.374847 versus threshold 0.001, longest quiet 0.450542s.
+Longest quiet alone is not proof of complete-thought/phoneme ownership. Safe
+refinement, protection of actual phonemes and caption mapping across measured
+word ranges need a separate contract. All requested 0.9/1.0/1.2 real-project
+previews remain unproduced; the 1.0 attempt was blocked, and the recipe stopped
+before trying 0.9/1.2. Default remains 1.0s.
+
+## Verification and ledger state
+
+Current regression: `npm test -- --maxWorkers=1` outside sandbox passed
+351 files / 1727 tests; five opt-in files / six opt-in tests skipped (473.51s).
+Original timeouts unchanged. Current focused corrective evidence includes
+four files/30 tests and the separately passing mounted caption recovery workflow.
+Earlier sandbox restriction, concurrent media timeouts and caption regressions
+are historical, resolved and retained in evidence; they do not establish a gate.
+[Exact current regression proof](phase-3.md#current-reconciliation-regression-verification).
+[Corrective scenario proof](phase-3.md#task-6-1-script-word-reconciliation-implementation).
+[Actual blocker](phase-3.md#task-6-1-current-real-project-acoustic-blocker).
+This is corrective regression proof, not task 6.3 or final integration closure.
+
+Project index `planning/integration-ledger.md`: 42 IDs, 35 Closed, three Deferred,
+four In progress, zero Open. Archive `planning/integration-ledger-closed.md`.
+Local `integration-ledger.md`: ICL-1–4 In progress, reciprocal PIL-39–42 agree.
+Remaining owners: 6.1 acoustic/caption safety and actual previews; 6.2 setup and
+workflow documentation; 6.3 full audit/integration closure. No status transition.
+Unrelated PIL-6/36/37 deferrals retain their named triggers.
+
+## Required context
+
+Read complete tasks/phase plan, proposal/design, all four delta capability specs,
+[approved reconciliation](../script-word-reconciliation-proposal.md),
+[new acoustic decision](../acoustic-boundary-refinement-proposal.md),
+[lexical contract](../lexical-matching-proposal.md), [planning audit](../planning-audit.md),
+[local ledger](../integration-ledger.md) and relevant PIL-39–42 project records.
+Shared schema `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
+
+Still-binding inventories: [Phase 1](phase-1.md#phase-1-public-surface-and-integration-audit),
+[Phase 2](phase-2.md#phase-2-public-surface-and-integration-audit),
+[approved Phase 3](phase-3.md#approved-phase-3-interfaces),
+[package authoring](phase-3.md#task-5-1),
+[actual placement](phase-3.md#task-5-2) and
+[real fixture](phase-3.md#task-5-3). Default remains 1.0s total silence /
+0.4s lead-in / pacing algorithm 1. Preserve full editorial intervals, canonical
+sample ranges/maps and independent sceneVisibility, original WAVs, source clocks,
+production caption identity, journal/lock/restart rules and approved package bytes.
+Section 5's real rendered fixture used Path of Exile excerpts, not double-slit.
+
+Review `src/narration/{script-word-reconciliation,production-speech-timing-service,
+narration-subtitle-service,speech-timing}.ts`, `src/shared/speech-lexical-equivalence.ts`,
+`src/timeline/{production-timeline-runtime,pacing-captions,pacing-media-adapter,
+scene-speech-boundaries,scene-silence-planner,scene-pacing-planner}.ts` and root
+exports. Further acoustic work must preserve raw alignment and settle the
+phoneme/word-guard/caption seam explicitly.
+
+Resume in a fresh session with `$openspec-apply-change add-natural-scene-pauses`,
+explicitly continuing to use `add-natural-scene-pauses-2`. Read this current
+handoff first and prepare the acoustic artifact/interface amendment before new
+behavior edits. Focused resume verification (expected eight files / 121 tests):
+
+```bash
+npm test -- tests/29_add-natural-scene-pauses/pacing-lexical-equivalence.test.ts tests/29_add-natural-scene-pauses/pacing-boundaries.test.ts tests/29_add-natural-scene-pauses/pacing-silence.test.ts tests/29_add-natural-scene-pauses/pacing-plan.test.ts tests/29_add-natural-scene-pauses/pacing-captions.test.ts tests/29_add-natural-scene-pauses/pacing-service-runtime.test.ts tests/29_add-natural-scene-pauses/script-word-reconciliation.test.ts tests/29_add-natural-scene-pauses/reconciliation-runtime.test.ts --maxWorkers=1
+```
+
+This exact combined selection is resume guidance; the executed complete suite
+and focused checks above are the current evidence. Run native media and
+HTTP/subprocess suites outside the sandbox when needed; use disposable /tmp
+roots, never overlap heavy smokes with suites or raise timeouts to obtain proof.
+Actual project recipe: `evidence/phase-3-double-slit-acceptance.mts` with
+`--reconciled-sample-clock` demonstrates the current blocker. Preserve its
+existing report; use a new retained output directory on later retries.
+Read-only diagnoses: `evidence/phase-3-acoustic-investigation.mts` followed by
+`evidence/phase-3-acoustic-investigation.py`. They locate semantic boundaries
+and measure native gaps; neither implements a safe refined boundary rule.
+
+Previous current handoff preserved at
+[evidence](phase-3.md#superseded-handoff-phase-3-before-completed-issue-clarification).
+Earlier complete raw-reconciliation handoff remains
+[historical evidence](phase-3.md#superseded-handoff-phase-3-before-script-word-reconciliation).
+All implementation changes remain uncommitted. No original external project,
+approved package, or dev-server/PID state was changed. No completion/archive
+claim until tasks 6.1–6.3 and the required final gate actually pass.
+<!-- END-HISTORICAL-MID-PHASE-HANDOFF:3 -->
+
+
+### Quota handoff publication check
+
+Replaced the current `handoff.md` with the user-requested incomplete task 6.0d checkpoint; the previous complete handoff is preserved above as historical evidence. Verified one current mid-phase marker, no temporary handoff sibling, 19 completed / 4 pending task checkboxes, and 107 local Markdown paths/anchors across the current handoff and both active ledgers. The retained current disposable workspace `/tmp/acoustic-runtime-double-slit-DXiLG2` exists. No task or ledger status changed. Implementation stops here for the next session; remaining work and exact resume instructions are in the current handoff.
+
+## Superseded handoff Phase 3 quota before runtime closure
+
+Historical user-requested mid-task checkpoint, superseded by the verified final gate above. Original change-root links rebased to this evidence directory.
+
+<!-- HISTORICAL-MID-PHASE-HANDOFF:3 -->
+# Phase 3 user-requested quota handoff — INCOMPLETE
+
+**Change/schema/branch:** `add-natural-scene-pauses` / `spec-driven` /
+`add-natural-scene-pauses-2` (explicitly authorized by the user; do not switch it).
+**Trigger:** user reports roughly 10% remaining in the five-hour usage quota and
+asks for handoff notes for the next session. This pauses **within task 6.0d**;
+it is not a completed section, phase gate, new design decision or fresh start.
+**Progress:** **19/23 overall; Phase 3 6/10**. Section 5 complete. Section 6
+incomplete. Tasks 6.0a, 6.0b and 6.0c completed this session. **6.0d, 6.1, 6.2,
+6.3 remain unchecked.** No full-suite/final integration claim.
+**Last completed task:** 6.0c — separately derived production caption timing.
+**Next task:** finish 6.0d runtime/fault/configuration/package audits; see below.
+**Build check:** `npm run build` — established command, passed at this handoff.
+**Test directory:** `tests/29_add-natural-scene-pauses/`.
+**State:** all latest selected checks pass; no known failing test remains.
+Changes are uncommitted. Keep untracked implementation/evidence files. Preserve
+unrelated user edits in `apply-suggestions.md`.
+
+## Approvals already given — carry forward
+
+- Continue on the suffix branch, Phase 3 Sections 5–6 and the prior interfaces.
+- Script-word reconciliation was approved and completed earlier.
+- User approved independent speech-edge evaluation with “sure go with that”.
+- User explicitly approved the complete selected model/derived endpoints/cache/
+  protocol contract with **“Proceed with the implementation contract
+  (Recommended)”**. [Approved contract](../acoustic-implementation-contract.md).
+- Task plan was amended from 19 to 23 tasks by inserting 6.0a–d before unchanged
+  6.1–6.3. No bounded batch. Work one task at a time, within this section/phase.
+
+Reuse these approvals. Do not re-interview, reopen model selection or rerun the
+completed wording/design work. New material decisions still use the skill's
+normal checkpoint; ordinary completion of the approved 6.0d approach does not.
+
+## Completed issues — DONE, do not reopen without new evidence
+
+- Approved “what” versus recognized “with”, bounded numeric/compound equivalence,
+  word/phrase container compatibility, cached caption refresh, raw recognition
+  preservation and sample-clock rounding are implemented. Keep correction warnings:
+  intended caption text does not prove the audio says that word.
+- **6.0a complete:** independent CTC feasibility on all 14 double-slit boundaries;
+  14 unique proposed native candidates, 42 negative model controls rejected,
+  source WAV hashes preserved. Selected large quantized model; no need to repeat
+  the base/float model comparison. [Evaluation](phase-3.md#task-6-0a-independent-speech-edge-evaluation).
+- **6.0b complete, boundary implementation:** guarded native resolver, strict-gap
+  reuse, independent binding/model/word/crop checks, separate derived endpoints,
+  exact-once source coverage, combined word/order guards, schema-2 validation and
+  canonical hashes across sorted JSON reload. [Proof](phase-3.md#task-6-0b-corroborated-native-boundary-implementation).
+- **6.0c complete, boundary implementation:** production captions use validated
+  derived timing; raw/derived/production per-word provenance, unchanged 20cps/
+  display limits, JSON/SRT/VTT equality, source immutability and structured failure.
+  [Proof](phase-3.md#task-6-0c-derived-production-caption-timing).
+
+## Current 6.0d implementation and binding contracts
+
+[Current detailed code/proof/audit inventory and remaining work](phase-3.md#task-6-0d-runtime-progress-and-user-selected-handoff)
+is Required context. Key invariants:
+
+- New plans/default runtime use pacing **schema 2 / algorithm 2**, including the
+  original strict aligned-quiet path. Schema/algorithm 1 remains readable history
+  and current production requires explicit regeneration. The pause default stays
+  **1.0s**, incoming visual lead-in **0.4s**. Preserve full editorial intervals,
+  source samples once/in order, independent sceneVisibility and immutable packages.
+- Evidence schema 1 / algorithm 2 binds original media/timing/reconciliation,
+  approved script/storyboard, semantic boundaries, detector limits, pinned model
+  and runtime `{python:"3.12.13",numpy:"2.2.6",onnxruntime:"1.27.0"}`. Canonical
+  hashing handles JSON key order. Original recognition/audio/captions stay separate
+  from production-only derived edge endpoints.
+- Decision methods: `aligned-quiet | ctc-refined`; planner: `planned | blocked`;
+  provider: `verified | blocked`; formatter: `formatted | blocked`.
+- Shared worker protocol schema 1 operations: `synthesize | align |
+  verify-scene-edges`. Acoustic worker uses the completed envelope with data
+  `verified | failed`, or process failure. It supplies model-frame evidence;
+  native PCM and the pure selector own accepted cuts. Retain guarded intersection,
+  unique-candidate requirement and approved displacement/confidence limits.
+- Evidence caching is **inside the previously published timeline**, including
+  stale-policy history. There is **no separate project acoustic cache file**.
+  The existing journal/lock/publication owns evidence+media+captions+timeline
+  activation. Cache bindings exclude pause/visual tuning; source/runtime/model/
+  context drift invalidates reuse. Reads perform no writes or model downloads.
+- Actual provider/worker is registered in default backend and standalone timeline
+  runtime/command paths. Existing runtime/cache configuration is reused; optional
+  typed `speechEdgeOptions` supplies executable/modelDirectory/worker/temp/timeout/
+  executor. Pinned setup is explicit; existing routes/UI expose tool/media/storage
+  failures after reload with `review-pacing-failure`.
+- **Latest fixed regression:** chunk scene assignment now uses derived starts
+  from `captionMappings.wordTiming`, with a legacy raw fallback. A raw start in
+  natural quiet can precede the visual switch; using it caused missing scene-4.
+  The new real-media orchestration test passes; do not leave that test red/revert
+  the fix. The full 16-test production-service selection passes.
+
+## Latest focused verification — rerun before resuming edits
+
+```bash
+npm test -- tests/29_add-natural-scene-pauses/acoustic-provider.test.ts tests/29_add-natural-scene-pauses/acoustic-startup.test.ts tests/29_add-natural-scene-pauses/acoustic-pacing.test.ts tests/29_add-natural-scene-pauses/acoustic-captions.test.ts tests/29_add-natural-scene-pauses/pacing-service-runtime.test.ts --maxWorkers=1
+npm run build
+openspec validate add-natural-scene-pauses --strict
+git diff --check
+```
+
+All exit 0: **five files / 59 tests** (10.20s), build/strict/diff clean. No new
+skips or raised timeouts. No full project suite after this implementation yet.
+Earlier 351-file/1727-test reconciliation and 21-file/222-test pacing passes are
+historical and do not establish the current phase/final gate.
+
+## Latest actual default-runtime proof
+
+```bash
+NODE_ENV=test node --import tsx openspec/changes/add-natural-scene-pauses/evidence/phase-3-acoustic-runtime.mts --keep-copy --output openspec/changes/add-natural-scene-pauses/evidence/double-slit/acoustic-runtime-current
+```
+
+Exit **0**, after the final runtime fingerprint and derived chunk fix.
+[Report](double-slit/acoustic-runtime-current/report.json),
+[1.0 plan](double-slit/acoustic-runtime-current/timeline-1.json),
+[1.2 plan](double-slit/acoustic-runtime-current/timeline-1.2.json).
+Normal cached source-caption refresh/export and HTTP Generate timeline succeed
+on a disposable copy at 1.0/1.2 after backend reconstruction; readiness is ready,
+14 boundaries verified, **one actual ONNX invocation total**. A second model call,
+TTS or Whisper invocation would throw. Six original WAVs/raw timing are unchanged,
+94 frozen/history files in the copy are intact and **all 663 original external
+files remain byte-identical**. This proves current runtime generation/cache/media/
+caption activation, **not completed 6.0d fault closure or 6.1 listening/render previews**.
+
+**Always `NODE_ENV=test` when importing backend/start.ts for diagnostics.** The
+first invocation omitted it and opened an extra default server; assertions passed
+but Node stayed alive. That owned process was stopped with Ctrl-C (exit 130).
+The clean rerun and current rerun both exited 0. No dev-server/PID changes remain.
+Old `acoustic-runtime` and `acoustic-runtime-clean` are historical; their duplicate
+temporary copies were cleaned at handoff. Do not use their older evidence schema
+without the final runtime tuple as current proof.
+
+## Retained assets and disposable workspace
+
+- Selected pinned model files: `/tmp/video-creator-acoustic-eval/large-model/`.
+  Hashes/revision/317,490,718-byte ONNX file are in the approved contract and
+  `runtime/narration/runtime-manifest.json`. No model weights were added to Git.
+- Latest owned copy retained for acceptance: `/tmp/acoustic-runtime-double-slit-DXiLG2`;
+  project: `/tmp/acoustic-runtime-double-slit-DXiLG2/double-slit-experiment-explained`. Its active policy is **1.2s**, so default 1.0 readiness
+  correctly needs policy regeneration. Reuse only if present and source bindings
+  still verify; otherwise the recipe creates another disposable copy. Temporary
+  paths are conveniences, not the sole durable proof.
+- Original `/mnt/e/Video_Projects/double-slit-experiment-explained`, ID
+  `de7d6bdf-8c7a-49e6-b3a2-3036c797f79e`, is **read-only**. All operations use copies.
+- Setup helper accepts `--source-directory` for these already downloaded files
+  and `--model-directory` for a disposable install test. Default model cache is
+  existing narration cache root +
+  `acoustic-edges/wav2vec2-large-xlsr-53-english-1069a135`. No new env var/service/GPU.
+- Keep native smokes and suites serial. Use original timeouts. Clean owned copies/
+  temporary worker directories after final proof, retaining deliberate evidence.
+
+## Resume task 6.0d — remaining work
+
+1. Finish worker/process failure and configuration checks: malformed/escaped/
+   oversized output, timeout/cancellation, source races and cleanup. Shared
+   executor cancellation exists but is not yet threaded through the new provider/
+   planner request. Generic provider catch currently reports temporary-directory
+   failures as tool errors; test and use storage recovery where appropriate.
+2. Complete positive setup-helper install/reuse and missing/invalid Python/ONNX/
+   model/FFmpeg, invalid-option and temporary/project permission checks. Current
+   missing-model/reload, bad model bytes, stale context/runtime/request binding,
+   unreadable-cache and negative setup-byte tests **already pass**.
+3. Finish source/caption/evidence freshness, rollback/restart/concurrency coverage
+   for the new evidence path. Existing publication journal/lock rules remain.
+   Audit explicit typing/validation of persisted crop `contextHash`; provider
+   currently records and checks it, but SceneSpeechEdgeCrop does not declare it.
+4. Finish schema-2 prepared inputs/producer inspect-finalize/import placement/
+   quality/scene-image consumer audit. Preserve video-render-package.v1 and exact
+   approved bytes. Derived chunk-anchor issue above is resolved.
+5. Run the full relevant `tests/29_add-natural-scene-pauses` selection and any
+   further selected smokes/build checks. Check 6.0d only after actual runtime
+   obligations and evidence pass. **Do not start 6.1 until 6.0d is checked.**
+6. Then 6.1 produces actual 0.9/1.0/1.2 listening/visual previews over several
+   transitions including 3→4. None produced yet. Read HyperFrames entry/required
+   video skills before authoring. Section 5's rendered fixture was Path of Exile,
+   not these double-slit previews. 6.2 owns operator docs; 6.3 owns full project
+   suite/build/strict/public-surface/dependency/configuration audit and closure.
+
+## Required context
+
+- Complete [tasks/phase plan](../tasks.md), [proposal](../proposal.md), [design](../design.md),
+  and complete delta specs:
+  [timeline](../specs/production-timeline/spec.md),
+  [narration](../specs/narration-subtitle-pipeline/spec.md),
+  [shell](../specs/local-frontend-backend-shell/spec.md),
+  [package](../specs/render-package-lifecycle/spec.md).
+- [Approved acoustic contract](../acoustic-implementation-contract.md),
+  [approved reconciliation](../script-word-reconciliation-proposal.md),
+  [lexical contract](../lexical-matching-proposal.md). The old acoustic proposal's
+  fresh-session plan is historical, not instructions to restart design.
+- [Current runtime inventory/proof/work plan](phase-3.md#task-6-0d-runtime-progress-and-user-selected-handoff),
+  6.0b/c proofs above, [local ledger](../integration-ledger.md),
+  [project index and PIL-39–42](../../../../planning/integration-ledger.md).
+- Public contract inventories: [Phase 1](phase-1.md#phase-1-public-surface-and-integration-audit),
+  [Phase 2](phase-2.md#phase-2-public-surface-and-integration-audit),
+  [approved Phase 3](phase-3.md#approved-phase-3-interfaces),
+  [authoring](phase-3.md#task-5-1),
+  [placement](phase-3.md#task-5-2), [rendered fixture](phase-3.md#task-5-3).
+- Inspect current diff and the new timeline acoustic/context/provider/derived
+  modules, plan/policy/validation/captions/generation/runtime, backend startup,
+  narration process/stage, worker/setup scripts and pinned runtime files. New
+  acoustic tests plus pacing-service-runtime.test.ts map the current scenarios.
+  Producer/package/quality/image consumers are next audit targets, not yet changed.
+
+## Ledger and closure state
+
+`planning/integration-ledger.md`: **42 IDs — 35 Closed, 3 Deferred, 4 In progress,
+0 Open**. Archive `planning/integration-ledger-closed.md`. Local ICL-1–4:
+**four In progress**, reciprocal PIL-39–42 agree. 6.0d remains owner of runtime/
+fault/configuration/consumer closure, 6.1 actual previews, 6.2 docs, 6.3 final gate.
+Unrelated PIL-6/36/37 deferrals remain with their named triggers. Shared schema:
+`/home/miika/project-skills/.claude/shared/ledger-schema.md`. No status transition.
+
+Previous complete handoff preserved as
+[historical evidence](phase-3.md#superseded-handoff-phase-3-before-independent-acoustic-implementation).
+
+**Resume:** `$openspec-apply-change add-natural-scene-pauses`, continue this
+approved branch/Phase 3/Section 6 from **6.0d**. This is a verified user-selected
+mid-task checkpoint, not phase completion or permission to skip the final gate.
+<!-- END-HISTORICAL-MID-PHASE-HANDOFF:3 -->

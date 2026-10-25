@@ -17,7 +17,7 @@ import {
   pacingCaptionIdentity,
 } from "../../src/index.js";
 import { createWorkspaceService } from "../../src/workspace/workspace-service.js";
-import { createPacedTimelineFixture } from "./fixtures/paced-timeline.js";
+import { createRefinedTimelineFixture } from "./fixtures/refined-timeline.js";
 const roots: string[] = [];
 afterEach(async () => {
   await Promise.all(
@@ -36,7 +36,7 @@ async function setup() {
   const project = await workspace.createProject({
     source: { kind: "topic", value: "Pacing publication" },
   });
-  const f = createPacedTimelineFixture();
+  const f = await createRefinedTimelineFixture();
   const formatted = formatPacedCaptions({
     inputs: f.inputs,
     plan: f.timeline.pacing!,

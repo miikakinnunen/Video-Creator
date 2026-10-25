@@ -1,0 +1,789 @@
+{
+  "status": "design-prototype-not-production-acceptance",
+  "limits": {
+    "minimumWordMeanProbability": 0.85,
+    "minimumCharacterProbability": 0.5,
+    "maximumCropEdgeSpreadSeconds": 0.04,
+    "maximumRawEndpointDisplacementSeconds": 0.75,
+    "maximumOutgoingTailSeconds": 0.4,
+    "maximumIncomingEdgeDistanceSeconds": 0.1,
+    "modelFrameToleranceSeconds": 0.025,
+    "insertionOwnershipGuardSeconds": 0.025,
+    "minimumQuietSeconds": 0.04,
+    "nativeInsertionGuardSeconds": 0.01
+  },
+  "inferenceReport": "large-controls-report.json",
+  "model": "Xenova/wav2vec2-large-xlsr-53-english",
+  "modelSha256": "86b7d6b8603fd4dec80d92edae4bc71ebab57ef4dd671883ffe20c13eb95444c",
+  "uniqueCandidates": 14,
+  "wrongReferenceRejections": 14,
+  "silenceRejections": 14,
+  "quietSpeechOwnershipRejections": 14,
+  "syntheticAmbiguityRejected": true,
+  "incompleteWindowRejected": true,
+  "sourceAudioUnchanged": true,
+  "boundaries": [
+    {
+      "outgoingSceneId": "scene-1",
+      "incomingSceneId": "scene-2",
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-hook",
+            "frame": 511234,
+            "seconds": 21.301416666666668
+          },
+          "end": {
+            "segmentId": "script-context",
+            "frame": 952,
+            "seconds": 0.03966666666666667
+          },
+          "durationSeconds": 0.09291666666666666,
+          "touchesWindowEdge": false,
+          "globalStart": 21.301416666666668,
+          "globalEnd": 21.394333333333332,
+          "withinCtcInterWordInterval": [
+            false,
+            false
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "confidenceGate": true,
+          "stabilityGate": true,
+          "displacementGate": true,
+          "cropOwnershipGates": [
+            true,
+            true
+          ],
+          "commonInsertionInterval": [
+            21.321416666666668,
+            21.355
+          ],
+          "proposedInsertionFrame": 512117,
+          "proposedInsertionSeconds": 21.338208333333334,
+          "proposedGatePassed": true
+        }
+      ],
+      "uniqueProposedCandidate": true,
+      "wrongReferenceRejected": true,
+      "silenceRejected": true,
+      "quietSpeechRejectedByOwnership": true,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-2",
+      "incomingSceneId": "scene-3",
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-context",
+            "frame": 538079,
+            "seconds": 22.419958333333334
+          },
+          "end": {
+            "segmentId": "script-context",
+            "frame": 539121,
+            "seconds": 22.463375
+          },
+          "durationSeconds": 0.043416666666666666,
+          "touchesWindowEdge": false,
+          "globalStart": 43.774625,
+          "globalEnd": 43.818041666666666,
+          "withinCtcInterWordInterval": [
+            false,
+            false
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            false,
+            false
+          ],
+          "confidenceGate": true,
+          "stabilityGate": true,
+          "displacementGate": false,
+          "cropOwnershipGates": [
+            false,
+            false
+          ],
+          "commonInsertionInterval": [
+            44.20466666666667,
+            43.79804166666666
+          ],
+          "proposedInsertionFrame": null,
+          "proposedInsertionSeconds": null,
+          "proposedGatePassed": false
+        },
+        {
+          "start": {
+            "segmentId": "script-context",
+            "frame": 555161,
+            "seconds": 23.131708333333332
+          },
+          "end": {
+            "segmentId": "script-context",
+            "frame": 558992,
+            "seconds": 23.291333333333334
+          },
+          "durationSeconds": 0.159625,
+          "touchesWindowEdge": false,
+          "globalStart": 44.486374999999995,
+          "globalEnd": 44.646,
+          "withinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "confidenceGate": true,
+          "stabilityGate": true,
+          "displacementGate": true,
+          "cropOwnershipGates": [
+            true,
+            true
+          ],
+          "commonInsertionInterval": [
+            44.506375,
+            44.626
+          ],
+          "proposedInsertionFrame": 1069588,
+          "proposedInsertionSeconds": 44.56616666666667,
+          "proposedGatePassed": true
+        }
+      ],
+      "uniqueProposedCandidate": true,
+      "wrongReferenceRejected": true,
+      "silenceRejected": true,
+      "quietSpeechRejectedByOwnership": true,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-3",
+      "incomingSceneId": "scene-4",
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-context",
+            "frame": 1101428,
+            "seconds": 45.892833333333336
+          },
+          "end": {
+            "segmentId": "script-context",
+            "frame": 1102851,
+            "seconds": 45.952125
+          },
+          "durationSeconds": 0.059291666666666666,
+          "touchesWindowEdge": false,
+          "globalStart": 67.2475,
+          "globalEnd": 67.30679166666667,
+          "withinCtcInterWordInterval": [
+            false,
+            false
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            false,
+            false
+          ],
+          "confidenceGate": true,
+          "stabilityGate": true,
+          "displacementGate": true,
+          "cropOwnershipGates": [
+            false,
+            false
+          ],
+          "commonInsertionInterval": [
+            67.30466666666668,
+            67.28679166666667
+          ],
+          "proposedInsertionFrame": null,
+          "proposedInsertionSeconds": null,
+          "proposedGatePassed": false
+        },
+        {
+          "start": {
+            "segmentId": "script-context",
+            "frame": 1104140,
+            "seconds": 46.005833333333335
+          },
+          "end": {
+            "segmentId": "script-context",
+            "frame": 1116253,
+            "seconds": 46.51054166666667
+          },
+          "durationSeconds": 0.5047083333333333,
+          "touchesWindowEdge": false,
+          "globalStart": 67.3605,
+          "globalEnd": 67.86520833333333,
+          "withinCtcInterWordInterval": [
+            false,
+            false
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "confidenceGate": true,
+          "stabilityGate": true,
+          "displacementGate": true,
+          "cropOwnershipGates": [
+            true,
+            true
+          ],
+          "commonInsertionInterval": [
+            67.3805,
+            67.82966666666667
+          ],
+          "proposedInsertionFrame": 1622522,
+          "proposedInsertionSeconds": 67.60508333333334,
+          "proposedGatePassed": true
+        }
+      ],
+      "uniqueProposedCandidate": true,
+      "wrongReferenceRejected": true,
+      "silenceRejected": true,
+      "quietSpeechRejectedByOwnership": true,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-4",
+      "incomingSceneId": "scene-5",
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-context",
+            "frame": 1712038,
+            "seconds": 71.33491666666667
+          },
+          "end": {
+            "segmentId": "script-context",
+            "frame": 1725550,
+            "seconds": 71.89791666666666
+          },
+          "durationSeconds": 0.563,
+          "touchesWindowEdge": false,
+          "globalStart": 92.68958333333333,
+          "globalEnd": 93.25258333333332,
+          "withinCtcInterWordInterval": [
+            false,
+            false
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "confidenceGate": true,
+          "stabilityGate": true,
+          "displacementGate": true,
+          "cropOwnershipGates": [
+            true,
+            true
+          ],
+          "commonInsertionInterval": [
+            92.70958333333333,
+            93.20966666666666
+          ],
+          "proposedInsertionFrame": 2231031,
+          "proposedInsertionSeconds": 92.959625,
+          "proposedGatePassed": true
+        }
+      ],
+      "uniqueProposedCandidate": true,
+      "wrongReferenceRejected": true,
+      "silenceRejected": true,
+      "quietSpeechRejectedByOwnership": true,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-5",
+      "incomingSceneId": "scene-6",
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-context",
+            "frame": 2373514,
+            "seconds": 98.89641666666667
+          },
+          "end": {
+            "segmentId": "script-timeline",
+            "frame": 699,
+            "seconds": 0.029125
+          },
+          "durationSeconds": 0.07670833333333334,
+          "touchesWindowEdge": false,
+          "globalStart": 120.25108333333333,
+          "globalEnd": 120.32779166666666,
+          "withinCtcInterWordInterval": [
+            false,
+            false
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "confidenceGate": true,
+          "stabilityGate": true,
+          "displacementGate": true,
+          "cropOwnershipGates": [
+            true,
+            true
+          ],
+          "commonInsertionInterval": [
+            120.27108333333332,
+            120.28966666666665
+          ],
+          "proposedInsertionFrame": 2886729,
+          "proposedInsertionSeconds": 120.280375,
+          "proposedGatePassed": true
+        }
+      ],
+      "uniqueProposedCandidate": true,
+      "wrongReferenceRejected": true,
+      "silenceRejected": true,
+      "quietSpeechRejectedByOwnership": true,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-6",
+      "incomingSceneId": "scene-7",
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-timeline",
+            "frame": 698056,
+            "seconds": 29.08566666666667
+          },
+          "end": {
+            "segmentId": "script-timeline",
+            "frame": 710647,
+            "seconds": 29.610291666666665
+          },
+          "durationSeconds": 0.524625,
+          "touchesWindowEdge": false,
+          "globalStart": 149.38433333333333,
+          "globalEnd": 149.90895833333332,
+          "withinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "confidenceGate": true,
+          "stabilityGate": true,
+          "displacementGate": true,
+          "cropOwnershipGates": [
+            true,
+            true
+          ],
+          "commonInsertionInterval": [
+            149.40433333333334,
+            149.8889583333333
+          ],
+          "proposedInsertionFrame": 3591519,
+          "proposedInsertionSeconds": 149.646625,
+          "proposedGatePassed": true
+        }
+      ],
+      "uniqueProposedCandidate": true,
+      "wrongReferenceRejected": true,
+      "silenceRejected": true,
+      "quietSpeechRejectedByOwnership": true,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-7",
+      "incomingSceneId": "scene-8",
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-timeline",
+            "frame": 1277692,
+            "seconds": 53.23716666666667
+          },
+          "end": {
+            "segmentId": "script-timeline",
+            "frame": 1290658,
+            "seconds": 53.77741666666667
+          },
+          "durationSeconds": 0.54025,
+          "touchesWindowEdge": false,
+          "globalStart": 173.53583333333333,
+          "globalEnd": 174.07608333333332,
+          "withinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "confidenceGate": true,
+          "stabilityGate": true,
+          "displacementGate": true,
+          "cropOwnershipGates": [
+            true,
+            true
+          ],
+          "commonInsertionInterval": [
+            173.55583333333334,
+            174.0560833333333
+          ],
+          "proposedInsertionFrame": 4171343,
+          "proposedInsertionSeconds": 173.80595833333334,
+          "proposedGatePassed": true
+        }
+      ],
+      "uniqueProposedCandidate": true,
+      "wrongReferenceRejected": true,
+      "silenceRejected": true,
+      "quietSpeechRejectedByOwnership": true,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-8",
+      "incomingSceneId": "scene-9",
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-timeline",
+            "frame": 1971255,
+            "seconds": 82.135625
+          },
+          "end": {
+            "segmentId": "script-why-it-matters",
+            "frame": 651,
+            "seconds": 0.027125
+          },
+          "durationSeconds": 0.08883333333333333,
+          "touchesWindowEdge": false,
+          "globalStart": 202.43429166666667,
+          "globalEnd": 202.523125,
+          "withinCtcInterWordInterval": [
+            false,
+            false
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "confidenceGate": true,
+          "stabilityGate": true,
+          "displacementGate": true,
+          "cropOwnershipGates": [
+            true,
+            true
+          ],
+          "commonInsertionInterval": [
+            202.45429166666668,
+            202.47366666666665
+          ],
+          "proposedInsertionFrame": 4859135,
+          "proposedInsertionSeconds": 202.46395833333332,
+          "proposedGatePassed": true
+        }
+      ],
+      "uniqueProposedCandidate": true,
+      "wrongReferenceRejected": true,
+      "silenceRejected": true,
+      "quietSpeechRejectedByOwnership": true,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-9",
+      "incomingSceneId": "scene-10",
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-why-it-matters",
+            "frame": 622859,
+            "seconds": 25.952458333333333
+          },
+          "end": {
+            "segmentId": "script-why-it-matters",
+            "frame": 633835,
+            "seconds": 26.409791666666667
+          },
+          "durationSeconds": 0.4573333333333333,
+          "touchesWindowEdge": false,
+          "globalStart": 228.44845833333332,
+          "globalEnd": 228.90579166666666,
+          "withinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "confidenceGate": true,
+          "stabilityGate": true,
+          "displacementGate": true,
+          "cropOwnershipGates": [
+            true,
+            true
+          ],
+          "commonInsertionInterval": [
+            228.46845833333333,
+            228.88579166666665
+          ],
+          "proposedInsertionFrame": 5488251,
+          "proposedInsertionSeconds": 228.677125,
+          "proposedGatePassed": true
+        }
+      ],
+      "uniqueProposedCandidate": true,
+      "wrongReferenceRejected": true,
+      "silenceRejected": true,
+      "quietSpeechRejectedByOwnership": true,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-10",
+      "incomingSceneId": "scene-11",
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-why-it-matters",
+            "frame": 1219723,
+            "seconds": 50.82179166666667
+          },
+          "end": {
+            "segmentId": "script-why-it-matters",
+            "frame": 1232499,
+            "seconds": 51.354125
+          },
+          "durationSeconds": 0.5323333333333333,
+          "touchesWindowEdge": false,
+          "globalStart": 253.31779166666666,
+          "globalEnd": 253.850125,
+          "withinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "confidenceGate": true,
+          "stabilityGate": true,
+          "displacementGate": true,
+          "cropOwnershipGates": [
+            true,
+            true
+          ],
+          "commonInsertionInterval": [
+            253.33779166666667,
+            253.83012499999998
+          ],
+          "proposedInsertionFrame": 6086015,
+          "proposedInsertionSeconds": 253.58395833333333,
+          "proposedGatePassed": true
+        }
+      ],
+      "uniqueProposedCandidate": true,
+      "wrongReferenceRejected": true,
+      "silenceRejected": true,
+      "quietSpeechRejectedByOwnership": true,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-11",
+      "incomingSceneId": "scene-12",
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-why-it-matters",
+            "frame": 1786449,
+            "seconds": 74.435375
+          },
+          "end": {
+            "segmentId": "script-competing-interpretations",
+            "frame": 763,
+            "seconds": 0.03179166666666667
+          },
+          "durationSeconds": 0.09241666666666666,
+          "touchesWindowEdge": false,
+          "globalStart": 276.931375,
+          "globalEnd": 277.0237916666666,
+          "withinCtcInterWordInterval": [
+            false,
+            false
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "confidenceGate": true,
+          "stabilityGate": true,
+          "displacementGate": true,
+          "cropOwnershipGates": [
+            true,
+            true
+          ],
+          "commonInsertionInterval": [
+            276.951375,
+            276.991
+          ],
+          "proposedInsertionFrame": 6647308,
+          "proposedInsertionSeconds": 276.97116666666665,
+          "proposedGatePassed": true
+        }
+      ],
+      "uniqueProposedCandidate": true,
+      "wrongReferenceRejected": true,
+      "silenceRejected": true,
+      "quietSpeechRejectedByOwnership": true,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-12",
+      "incomingSceneId": "scene-13",
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-competing-interpretations",
+            "frame": 671855,
+            "seconds": 27.99395833333333
+          },
+          "end": {
+            "segmentId": "script-competing-interpretations",
+            "frame": 673376,
+            "seconds": 28.057333333333332
+          },
+          "durationSeconds": 0.063375,
+          "touchesWindowEdge": false,
+          "globalStart": 304.9859583333333,
+          "globalEnd": 305.04933333333327,
+          "withinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "confidenceGate": true,
+          "stabilityGate": true,
+          "displacementGate": true,
+          "cropOwnershipGates": [
+            true,
+            true
+          ],
+          "commonInsertionInterval": [
+            305.0059583333333,
+            305.0293333333333
+          ],
+          "proposedInsertionFrame": 7320423,
+          "proposedInsertionSeconds": 305.017625,
+          "proposedGatePassed": true
+        }
+      ],
+      "uniqueProposedCandidate": true,
+      "wrongReferenceRejected": true,
+      "silenceRejected": true,
+      "quietSpeechRejectedByOwnership": true,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-13",
+      "incomingSceneId": "scene-14",
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-competing-interpretations",
+            "frame": 1284746,
+            "seconds": 53.531083333333335
+          },
+          "end": {
+            "segmentId": "script-grounded-conclusion",
+            "frame": 698,
+            "seconds": 0.029083333333333333
+          },
+          "durationSeconds": 0.08733333333333333,
+          "touchesWindowEdge": false,
+          "globalStart": 330.5230833333333,
+          "globalEnd": 330.61041666666665,
+          "withinCtcInterWordInterval": [
+            false,
+            false
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "confidenceGate": true,
+          "stabilityGate": true,
+          "displacementGate": true,
+          "cropOwnershipGates": [
+            true,
+            true
+          ],
+          "commonInsertionInterval": [
+            330.5430833333333,
+            330.567
+          ],
+          "proposedInsertionFrame": 7933321,
+          "proposedInsertionSeconds": 330.5550416666667,
+          "proposedGatePassed": true
+        }
+      ],
+      "uniqueProposedCandidate": true,
+      "wrongReferenceRejected": true,
+      "silenceRejected": true,
+      "quietSpeechRejectedByOwnership": true,
+      "accepted": false
+    },
+    {
+      "outgoingSceneId": "scene-14",
+      "incomingSceneId": "scene-15",
+      "candidates": [
+        {
+          "start": {
+            "segmentId": "script-grounded-conclusion",
+            "frame": 570467,
+            "seconds": 23.769458333333333
+          },
+          "end": {
+            "segmentId": "script-grounded-conclusion",
+            "frame": 581562,
+            "seconds": 24.23175
+          },
+          "durationSeconds": 0.46229166666666666,
+          "touchesWindowEdge": false,
+          "globalStart": 354.3507916666666,
+          "globalEnd": 354.8130833333333,
+          "withinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "midpointWithinCtcInterWordInterval": [
+            true,
+            true
+          ],
+          "confidenceGate": true,
+          "stabilityGate": true,
+          "displacementGate": true,
+          "cropOwnershipGates": [
+            true,
+            true
+          ],
+          "commonInsertionInterval": [
+            354.3707916666666,
+            354.7930833333333
+          ],
+          "proposedInsertionFrame": 8509966,
+          "proposedInsertionSeconds": 354.58191666666664,
+          "proposedGatePassed": true
+        }
+      ],
+      "uniqueProposedCandidate": true,
+      "wrongReferenceRejected": true,
+      "silenceRejected": true,
+      "quietSpeechRejectedByOwnership": true,
+      "accepted": false
+    }
+  ]
+}

@@ -32,7 +32,8 @@ export function composeNarrationStage(input: ComposeNarrationStageInput): ShellN
   const currentKinds = new Set(input.artifacts.filter((artifact) => artifact.current).map((artifact) => artifact.kind));
   const hasExports = currentKinds.has("rich-captions") && currentKinds.has("subtitle-srt") && currentKinds.has("subtitle-vtt");
   const hasTimeline = currentKinds.has("production-timeline");
-  const hasPacingFailure = input.pacing?.status === "blocked" && input.pacing.issues.some(issue => issue.code === "unsafe-scene-boundary" || issue.code === "pacing-caption-formatting-failed");
+  const hasPacingFailure = input.pacing?.status === "blocked" && input.pacing.issues.some(issue =>
+    ["unsafe-scene-boundary", "pacing-caption-formatting-failed", "pacing-tool-unavailable", "pacing-media-invalid", "pacing-storage-failed"].includes(issue.code));
   const recommendedNextAction = !hasProductionAudio
     ? "generate-audio"
     : hasCaptionFailure

@@ -9,6 +9,8 @@ import {
   defaultScenePacingPolicy,
   createProductionSpeechTimingService,
   runTimelineCommand,
+  createPacedTimelineGeneration,
+  createPacingSuccessorPublication,
 } from "../../src/index.js";
 import { createPacingFixture } from "./fixtures/pacing-fixtures.js";
 import {
@@ -20,13 +22,15 @@ import {
 import { createProductionTimelineFixture } from "../13_production-narration-timeline/fixtures/timeline-fixtures.js";
 import type { ProductionTimelineRuntimeDependencies } from "../../src/timeline/production-timeline-runtime.js";
 import type { SpeechTimingFile } from "../../src/narration/index.js";
+import { createProductionTimelineRuntimeInputReader } from "../../src/timeline/production-timeline-runtime.js";
+import { createAcousticPacingFixture } from "./fixtures/acoustic-pacing-fixture.js";
 const roots: string[] = [];
 afterEach(async () => {
   await Promise.all(
     roots.splice(0).map((p) => rm(p, { recursive: true, force: true })),
   );
 });
-async function setup(gapSeconds = 0.62) {
+async function setup(gapSeconds = 0.62, nativeQuiet?: readonly [number, number]) {
   const root = await mkdtemp(join(tmpdir(), "paced-runtime-"));
   roots.push(root);
   const now = () => "2026-10-22T19:00:00.000Z";
@@ -39,6 +43,11 @@ async function setup(gapSeconds = 0.62) {
     source: { kind: "topic", value: "Natural scene pacing" },
   });
   const f = createPacingFixture({ gapSeconds, sampleRate: 24000, channels: 1 });
+  if (nativeQuiet) {
+    f.pcm.fill(0, Math.round(nativeQuiet[0] * 24000) * 2, Math.round(nativeQuiet[1] * 24000) * 2);
+    // The measured outgoing end precedes actual quiet, requiring refinement.
+    (f.phrases[0].words!.at(-1)! as { endSeconds: number }).endSeconds = 1.8;
+  }
   const segment = f.inputs.narration.segments[0];
   const pcm = f.pcm;
   const h = Buffer.alloc(44);
@@ -205,6 +214,35 @@ async function setup(gapSeconds = 0.62) {
   };
 }
 describe("paced timeline production service runtime", () => {
+  it("does not publish a successor for an already cancelled generation", async () => {
+    const f = await setup();
+    const controller = new AbortController(); controller.abort();
+    expect(await f.runtime().generate({ ...f.project, nonSpeech: [], signal: controller.signal })).toMatchObject({
+      status: "blocked", issues: [{ code: "pacing-tool-unavailable", message: expect.stringContaining("cancelled") }],
+    });
+    await expect(readFile(join(f.project.projectPath, "artifacts/production-timeline/active.json"))).rejects.toThrow();
+  });
+
+  it("assigns source chunks using verified derived words when raw starts fall before the visual switch", async () => {
+    const f = await setup(.62, [1.9, 3.1]);
+    const acoustic = createAcousticPacingFixture();
+    acoustic.changeEvidence(e => { for (const crop of e.boundaries[0].crops) {
+      crop.outgoing.endSeconds = 1.84; crop.incoming.startSeconds = 3.12; crop.incoming.endSeconds = 3.3;
+    } });
+    const generation = createPacedTimelineGeneration({
+      inputReader: createProductionTimelineRuntimeInputReader(f.dependencies),
+      locateProject: async () => f.project.projectPath, now: f.dependencies.now,
+      policy: defaultScenePacingPolicy,
+      publication: createPacingSuccessorPublication({ workspace: f.dependencies.workspace, now: f.dependencies.now, createId: randomUUID }),
+      createSpeechEdgeProvider: () => acoustic.speechEdgeProvider,
+    });
+    const result = await generation.generate({ projectId: f.project.projectId, nonSpeech: [] });
+    expect(result.status, JSON.stringify(result)).toBe("generated");
+    if (result.status !== "generated") throw new Error(JSON.stringify(result));
+    expect(result.timeline.pacing!.insertedSilences).toEqual([]);
+    expect(result.timeline.spans.filter(s => s.kind === "spoken").map(s => s.sceneId)).toEqual(["scene-3", "scene-4"]);
+  });
+
   it("generates and retunes from original WAV/cached alignment with no model calls", async () => {
     const f = await setup();
     const runtime = f.runtime();

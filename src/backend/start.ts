@@ -64,6 +64,7 @@ import { createProductionPackagePreparationInspector } from "../production-workf
 import { createProductionPackageRequestBuilder } from "../production-workflow/production-package-request-builder.js";
 import { createProductionTimelineService } from "../timeline/production-timeline-service.js";
 import { defaultScenePacingPolicy, type ScenePacingPolicy } from "../timeline/scene-pacing-policy.js";
+import { defaultSceneSpeechEdgeModelDirectory, type SceneSpeechEdgeProcessOptions } from "../timeline/scene-speech-edge-provider.js";
 import { createProductionTimelineRuntime } from "../timeline/production-timeline-runtime.js";
 import { createLocalShellServer } from "./server.js";
 import { createOutputDeliveryService, type OutputDeliveryService } from "./output-delivery-service.js";
@@ -80,6 +81,7 @@ const defaultPort = 5174;
 export interface LocalShellServerDependencyOptions {
   /** Effective production policy; restart with a changed value to expose staleness. */
   readonly pacingPolicy?: ScenePacingPolicy;
+  readonly speechEdgeOptions?: SceneSpeechEdgeProcessOptions;
   /** Validated image limits and optional native decoder boundary. */
   readonly sceneImageOptions?: StaticSceneImageDecoderOptions;
   /** Workspace root used by the local project workspace service. */
@@ -124,6 +126,7 @@ export function createLocalShellServerDependencies(
   const createId = options.createId ?? (() => `local-shell-${++idCounter}`);
   const now = options.now ?? (() => new Date().toISOString());
   const environment = options.environment ?? process.env;
+  const effectivePacingPolicy = { ...(options.pacingPolicy ?? defaultScenePacingPolicy), algorithmVersion: 2 as const };
   const fetch = options.fetch ?? globalThis.fetch.bind(globalThis);
   // Registrations retain producer stage IDs. Domain freshness reads and the shell
   // projection own progression; no parallel workspace downstream graph is required.
@@ -390,14 +393,19 @@ export function createLocalShellServerDependencies(
     providerSelection,
     providerFactory: narrationProviderFactory,
     productionTiming,
-    pacingPolicy: options.pacingPolicy ?? defaultScenePacingPolicy,
+    pacingPolicy: effectivePacingPolicy,
     timelineReadiness: {
       async readiness(input) {
         return timeline === undefined ? { status: "blocked" } : timeline.readiness(input);
       }
     }
   });
-  timeline = createProductionTimelineRuntime({ workspace, artifacts, approvals, productionTiming, now, createId, pacingPolicy: options.pacingPolicy ?? defaultScenePacingPolicy });
+  timeline = createProductionTimelineRuntime({ workspace, artifacts, approvals, productionTiming, now, createId,
+    pacingPolicy: effectivePacingPolicy,
+    speechEdgeOptions: { executable: narrationPython, modelDirectory: defaultSceneSpeechEdgeModelDirectory(cacheRoot),
+      workerPath: join(options.repositoryRoot ?? process.cwd(), "scripts/acoustic_boundary_worker.py"),
+      ...options.speechEdgeOptions },
+  });
   const visualRuntime = createProductionVisualRuntime({
     workspace, artifacts, approvals, now, createId,
     sceneImageOptions: options.sceneImageOptions,

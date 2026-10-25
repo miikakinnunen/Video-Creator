@@ -236,7 +236,7 @@ export { createProductionTimelineRuntime, createProductionTimelineRuntimeInputRe
 export { defaultScenePacingPolicy, resolveScenePacingPolicy } from "./timeline/scene-pacing-policy.js";
 export type { ScenePacingPolicy, ScenePacingPolicyOverride, ResolveScenePacingPolicyResult } from "./timeline/scene-pacing-policy.js";
 export { scenePacingPlanSchemaVersion } from "./timeline/scene-pacing-plan.js";
-export type { ScenePacingPlan, PacingEditorialInterval, PacingSourceRange, PacingInsertedSilence, PacingBoundaryDecision, PacingSceneVisibility, PacingCaptionMapping } from "./timeline/scene-pacing-plan.js";
+export type { ScenePacingPlan, PacingEditorialInterval, PacingSourceRange, PacingInsertedSilence, PacingBoundaryDecision, PacingSceneVisibility, PacingCaptionMapping, PacingWordTiming } from "./timeline/scene-pacing-plan.js";
 export type { ProductionTimelineRuntimeDependencies } from "./timeline/production-timeline-runtime.js";
 export type {
   GenerateProductionTimelineInput,
@@ -1245,6 +1245,12 @@ export type { SceneSpeechBoundary, MatchSceneSpeechBoundariesResult } from "./ti
 export { planSceneSilence } from "./timeline/scene-silence-planner.js";
 export type { PacingPcmReader, PlanSceneSilenceInput, PlanSceneSilenceResult, VerifiedSceneSilence } from "./timeline/scene-silence-planner.js";
 export { planScenePacing, mapPacingSourceTime } from "./timeline/scene-pacing-planner.js";
+export { createSceneSpeechEdgeProvider, defaultSceneSpeechEdgeModelDirectory, acousticModelFiles } from "./timeline/scene-speech-edge-provider.js";
+export type { SceneSpeechEdgeProcessOptions } from "./timeline/scene-speech-edge-provider.js";
+export { resolveSceneAcousticBoundary, sceneSpeechEdgeBindingHash, hashSceneSpeechEdgeEvidence,
+  validateSceneSpeechEdgeEvidence, sceneSpeechEdgeModel, sceneSpeechEdgeRuntime, sceneAcousticLimits } from "./timeline/scene-acoustic-boundaries.js";
+export type { SceneSpeechEdgeProvider, SceneSpeechEdgeEvidence, SceneBoundarySpeechEdges, SceneSpeechEdgeCrop, SceneSpeechEdgeWord,
+  NativeQuietRun, NativeQuietPoint, AcousticBoundaryDecision, RefinedBoundaryEvidence } from "./timeline/scene-acoustic-boundaries.js";
 export type { PlanScenePacingResult } from "./timeline/scene-pacing-planner.js";
 
 export { createPacingMediaAdapter } from "./timeline/pacing-media-adapter.js";

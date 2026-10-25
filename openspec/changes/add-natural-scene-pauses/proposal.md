@@ -25,7 +25,7 @@ None.
 
 ## Impact
 
-Affects `src/timeline`, narration timing/export orchestration, backend startup/routes, timeline command, stage/readiness projection, render-package input adapters and `.codex/skills/video-render-package` producer guidance. Requires versioned pacing metadata and explicit source ranges; existing persisted timelines/packages remain readable. Reuse existing local PCM WAV and FFprobe/FFmpeg capabilities; no new model, credential or service.
+Affects `src/timeline`, narration timing/export orchestration, backend startup/routes, timeline command, stage/readiness projection, render-package input adapters and `.codex/skills/video-render-package` producer guidance. Requires versioned pacing metadata and explicit source ranges; existing persisted timelines/packages remain readable. Reuse existing local PCM WAV, FFprobe/FFmpeg and Python/ONNX capabilities. The approved [acoustic refinement contract](acoustic-implementation-contract.md) adds one explicitly installed pinned CPU model for conflicting/touching aligned boundaries; it preserves raw recognition and caches separate evidence for pause-only reuse. No new credential or service.
 
 ## Non-goals
 

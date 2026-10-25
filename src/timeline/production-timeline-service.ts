@@ -32,6 +32,8 @@ export interface ProductionTimelineServiceDependencies {
 export interface GenerateProductionTimelineInput extends ProductionTimelineProjectInput {
   readonly nonSpeech: readonly ProductionTimelineNonSpeechInput[];
   readonly pacingPolicyOverride?: ScenePacingPolicyOverride;
+  /** Cancels independent acoustic inference before any successor activation. */
+  readonly signal?: AbortSignal;
 }
 
 export type GenerateProductionTimelineResult =

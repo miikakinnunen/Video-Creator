@@ -12,7 +12,15 @@ import { isAbsolute, join, relative, resolve } from "node:path";
 export const narrationProcessSchemaVersion = 1;
 
 /** Operations supported by the shared worker envelope. */
-export type NarrationProcessOperation = "synthesize" | "align";
+export type NarrationProcessOperation = "synthesize" | "align" | "verify-scene-edges";
+
+/** Acoustic adapter owns the context schema; transport only carries JSON. */
+export interface NarrationAcousticPayload {
+  readonly modelDirectory: string;
+  readonly sources: readonly { readonly segmentId: string; readonly audioFile: string; readonly inputAudioHash: string;
+    readonly sampleRate: number; readonly channels: number; readonly frameCount: number; readonly offsetSeconds: number }[];
+  readonly contexts: readonly unknown[];
+}
 
 /** JSON-compatible synthesis request body. */
 export interface NarrationSynthesisPayload {
@@ -53,7 +61,7 @@ export interface ExecuteNarrationWorkerInput {
   /** Worker operation to execute. */
   readonly operation: NarrationProcessOperation;
   /** Operation-specific JSON payload. */
-  readonly payload: NarrationSynthesisPayload | NarrationAlignmentPayload;
+  readonly payload: NarrationSynthesisPayload | NarrationAlignmentPayload | NarrationAcousticPayload;
   /** Disposable root beneath which one isolated worker directory is created. */
   readonly temporaryRoot: string;
   /** Hard process execution limit in milliseconds. */
@@ -134,11 +142,14 @@ export interface NarrationProcessExecutor {
 export function createNodeNarrationProcessExecutor(): NarrationProcessExecutor {
   return {
     execute(input) {
+      if (input.signal?.aborted) return Promise.resolve({ status: "cancelled" as const });
       return new Promise((resolveExecution) => {
         const child = spawn(input.executable, [...input.args], { stdio: ["pipe", "pipe", "pipe"] });
         let stdout = "";
         let stderr = "";
         let settled = false;
+        let capturedBytes = 0;
+        let stopped: NarrationProcessExecutionResult | undefined;
 
         const finish = (result: NarrationProcessExecutionResult) => {
           if (settled) return;
@@ -151,24 +162,35 @@ export function createNodeNarrationProcessExecutor(): NarrationProcessExecutor {
           if (!child.killed) child.kill("SIGKILL");
         };
         const cancel = () => {
+          stopped = { status: "cancelled", stderr };
           terminate();
-          finish({ status: "cancelled", stderr });
         };
         const timeout = setTimeout(() => {
+          stopped = { status: "timed-out", stderr };
           terminate();
-          finish({ status: "timed-out", stderr });
         }, input.timeoutMs);
 
+        // Bound captured bytes while streaming, before JSON parsing or adapter checks.
+        const capture = (chunk: string, stream: "stdout" | "stderr") => {
+          if (stopped) return;
+          const bytes = Buffer.byteLength(chunk);
+          if (capturedBytes + bytes > 4 * 1024 * 1024) {
+            stopped = { status: "exited", exitCode: 1, stdout: "", stderr: "" };
+            terminate();
+            return;
+          }
+          capturedBytes += bytes;
+          if (stream === "stdout") stdout += chunk;
+          else stderr += chunk;
+        };
         child.stdout.setEncoding("utf8");
         child.stderr.setEncoding("utf8");
-        child.stdout.on("data", (chunk: string) => {
-          stdout += chunk;
-        });
-        child.stderr.on("data", (chunk: string) => {
-          stderr += chunk;
-        });
+        child.stdout.on("data", (chunk: string) => capture(chunk, "stdout"));
+        child.stderr.on("data", (chunk: string) => capture(chunk, "stderr"));
+        child.stdin.on("error", () => { /* An exited worker can close stdin early. */ });
         child.once("error", () => finish({ status: "exited", exitCode: 1, stdout, stderr }));
-        child.once("close", (exitCode) => finish({ status: "exited", exitCode: exitCode ?? 1, stdout, stderr }));
+        // Wait for process/stream closure before callers remove owned worker files.
+        child.once("close", (exitCode) => finish(stopped ?? { status: "exited", exitCode: exitCode ?? 1, stdout, stderr }));
         input.signal?.addEventListener("abort", cancel, { once: true });
         if (input.signal?.aborted) cancel();
         child.stdin.end(input.stdin);

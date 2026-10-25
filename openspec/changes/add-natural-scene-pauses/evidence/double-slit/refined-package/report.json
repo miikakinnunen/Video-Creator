@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 2,
+  "refinedBoundaries": 14,
+  "chunks": 20,
+  "imported": true,
+  "approved": true,
+  "executionReady": true,
+  "historicalMembersUnchanged": 90,
+  "packageHash": "sha256:85e4eb8faa8cb102cabf9d800483c00e5fddb6411883ccef97d72787db3bb671",
+  "manifestByteHash": "a1cf1ae9c3707a32d01c6d4ec5b0bb773a65aa5e45ef9c27a7ce7de5c95e7820"
+}

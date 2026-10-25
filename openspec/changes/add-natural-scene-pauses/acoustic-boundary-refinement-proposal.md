@@ -1,7 +1,18 @@
 # Acoustic boundary refinement — decision required
 
-Status: proposed, not implemented. Task 6.1 remains incomplete. The approved
-script-word reconciliation is implemented; this is a separate timing decision.
+Status: the independent timing contract is now approved. Tasks 6.0a–c are
+complete; runtime task 6.0d is partly implemented and remains unchecked.
+Task 6.1 previews remain incomplete. Use the [current handoff](handoff.md) and
+[approved contract](acoustic-implementation-contract.md) for current execution.
+The diagnosis/recommended work plan below is historical context, not a request
+to redo the completed design, wording reconciliation or boundary/caption work.
+
+Current review: [native-window findings and staged amendment](acoustic-amendment-review.md).
+All 14 boundaries were inspected in bounded expanded windows. Candidate silence
+exists, but ownership remains unverified, and two touching-range candidates end
+more than 300 ms after the incoming measured start. The review recommends
+evaluating independent speech-edge evidence before runtime refinement; it does
+not approve a new provider or automatic endpoint movement.
 
 ## Actual runtime finding
 
@@ -82,7 +93,7 @@ ICL-3/PIL-41 owns actionable recovery; ICL-4/PIL-42 owns actual previews/render.
 All remain In progress. Task 6.1 owns the selected correction and real acceptance;
 6.2 documentation and 6.3 final closure remain pending. Default stays 1.0s.
 
-## Fresh-session work plan
+## Original fresh-session work plan — superseded by the approved contract
 
 The previous what/with mismatch and its cached source-caption recovery are
 **complete**. Use the current [handoff](handoff.md#completed-issues--done-do-not-reopen-without-new-evidence)

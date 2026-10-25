@@ -9,7 +9,8 @@ export function createPacedTimelineFixture() {
     narration: { ...fixture.inputs.narration, segments: fixture.inputs.narration.segments.map((segment) => ({ ...segment, sampleRate: fixture.sampleRate, channels: fixture.channels })) },
     speechTiming: { ...fixture.inputs.speechTiming, segments: fixture.inputs.speechTiming.segments.map((segment) => ({ ...segment, phrases: fixture.phrases })) }
   };
-  const policy = resolveScenePacingPolicy();
+  // Intentionally retained schema-1 history, independent of the current default.
+  const policy = resolveScenePacingPolicy({}, 1);
   if (policy.status !== "resolved") throw new Error("Invalid fixture policy");
   const productionCaptions = { ...inputs.captions.identity, cueSetHash: "sha256:production-captions" };
   const source = inputs.narration.segments[0];

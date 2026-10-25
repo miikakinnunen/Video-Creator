@@ -60,6 +60,37 @@ packages, model checksums, voice data, alignment files, language tooling, and
 FFprobe are present. Every failure includes a stable issue code, remediation,
 and this document's path.
 
+### Independent acoustic scene edges
+
+Timeline generation verifies silence in the original PCM before inserting a scene
+pause. A fully quiet aligned gap needs no additional model. Conflicting or
+touching word ranges require the pinned independent acoustic model; uncertain
+speech ownership remains blocked rather than choosing an arbitrary quiet patch.
+Install its CPU-only assets explicitly from the repository root:
+
+```bash
+uv sync --project runtime/narration
+uv run --project runtime/narration python scripts/setup_acoustic_alignment.py
+```
+
+The helper installs `Xenova/wav2vec2-large-xlsr-53-english` revision
+`1069a135be5e7a72b173421acc29111b0763adf8`, including the 317.5 MB quantized
+ONNX model. It verifies every pinned SHA-256 before installing atomically and
+reuses an already verified installation. The default directory is
+`${XDG_CACHE_HOME:-$HOME/.cache}/video-creator/narration/acoustic-edges/wav2vec2-large-xlsr-53-english-1069a135`.
+For an offline installation, pass `--source-directory /path/to/downloaded-files`;
+the four filenames and hashes are in `runtime/narration/runtime-manifest.json`.
+An explicit `--model-directory` must match the embedding caller's typed
+`speechEdgeOptions.modelDirectory`; ordinary startup uses the default cache.
+
+The independent worker requires the pinned Python 3.12.13, NumPy 2.2.6 and
+ONNX Runtime 1.27.0 environment, plus FFmpeg on `PATH`. Existing
+`NARRATION_PYTHON` and `XDG_CACHE_HOME` settings retain their meanings. There is
+no new credential, GPU, service, environment variable or settings screen.
+`npm run verify:narration-runtime` verifies the source narration baseline;
+Generate timeline separately validates the optional acoustic model/runtime on
+first use. Reads and generation never download acoustic assets automatically.
+
 ## Recovery
 
 If verification reports a checksum issue, remove only the named cached asset
@@ -97,7 +128,94 @@ Narration/Subtitles tab in this order:
 3. **Export subtitles** to write rich JSON, SRT, and VTT from the same cue
    identities.
 4. **Generate production timeline** to reconcile approved script/storyboard,
-   measured audio, and captions into one canonical clock.
+   measured audio, and captions into one paced production clock.
+5. In **Render**, prepare a successor package request, author/import the package,
+   inspect its preview and approve its exact version/hash, then render.
+
+### Natural scene pauses and pause-only tuning
+
+The shared `defaultScenePacingPolicy` in
+`src/timeline/scene-pacing-policy.ts` sets `scenePauseSeconds: 1` and
+`sceneVisualLeadInSeconds: 0.4`. To tune total scene silence, edit the single
+`scenePauseSeconds` value, restart the backend (`./stop.sh`, then `./start.sh`
+when using the repository launcher), and refresh Narration/Subtitles. The old
+policy is immediately stale. Run **Generate production timeline**, then prepare,
+author/import, inspect, approve and render a successor package.
+
+The target includes existing verified silence: 0.62s of natural silence needs
+about 0.38s added for the 1.0s default. Longer silence stays intact. No automatic
+pause is added at the beginning, end, within a scene, or at a section join inside
+one scene. Explicit editorial pauses retain their complete requested durations
+and count toward the scene target. With one second of total silence the outgoing
+scene owns 0.6s and the incoming scene appears 0.4s before speech; for short gaps,
+the incoming lead-in is capped at half the gap.
+
+Current verified source WAVs, approved script/storyboard linkage, raw alignment
+and source caption exports are prerequisites. Pause-only tuning reuses them;
+it does not run TTS or source alignment. Valid current acoustic evidence is
+cached inside the previously published timeline, including policy-stale history,
+and reused after restart. Source, wording, timing, model/runtime or detector
+changes invalidate that evidence. There is no separate project acoustic-cache
+file to manage. A source-caption refresh, when needed for reviewed reconciliation,
+can use `generateSubtitleTiming({ projectId, alignmentMode: "reuse-current" })`
+or the typed narration command's `timing` operation with that option; default
+timing generation still runs alignment. Refresh source exports afterward.
+Correction warnings remain visible: intended caption wording does not prove
+that the audio speaks that word.
+
+Scripted callers may pass `pacingPolicyOverride: { scenePauseSeconds: 0.9 }` to
+the runtime-backed `runTimelineCommand` `generate` operation. Its result records
+the effective policy. Readiness and the standalone producer still compare with
+their selected policy, so an override under a different default is intentionally
+stale there. Select the same shared production policy before package authoring.
+No project files need manual timing edits.
+
+### Source and production clocks
+
+Original WAVs, raw recognition and source caption exports remain on the source
+clock. Paced generation copies immutable native PCM ranges without trimming,
+stretching or resynthesizing speech, schedules only the missing silence, and
+maps captions and scene visibility onto the resulting production clock.
+Every source sample is retained once and in order. Source duration alone is
+therefore shorter than production duration when silence was inserted.
+
+Schema-2 pacing retains original measured word ranges and separately verified
+derived edge endpoints. Source-clock displacement is validated independently of
+the existing caption display slack; it does not relax 20 cps or other caption
+publication limits. Active production JSON/SRT/VTT share one mapped global clock.
+Outgoing captions clear by the visual switch; incoming captions wait for their
+scene, and no cue spans artificial scene silence. Consumers use canonical
+`sourceRanges`, `captionMappings` and `sceneVisibility`, not raw cumulative WAV
+durations or one-file-per-scene assumptions.
+
+Generation activates timeline, mapped captions, chunk registrations and evidence
+as one coordinated successor. It preserves source files and approved package
+history. Re-exporting source captions afterward makes pacing stale and requires
+Generate timeline again; source-clock exports cannot replace a current mapped
+set while leaving it ready.
+
+### Pacing failures and recovery
+
+The existing stage reports the affected scene/segment and preserves failures
+across reload. Correct the named prerequisite, then retry Generate timeline:
+
+| Issue | Recovery |
+|---|---|
+| `invalid-pacing-policy` | Set a finite positive pause and finite nonnegative visual lead-in; restart. |
+| `pacing-tool-unavailable` | Install FFprobe/FFmpeg; run `uv sync --project runtime/narration` and the acoustic setup helper when named. Restore the configured Python/worker/model paths; runtime performs no download or unverified fallback. |
+| `pacing-media-invalid` | Restore readable, current native source WAVs with their verified hashes/formats; regenerate affected source audio/timing only if those inputs actually changed. |
+| `unsafe-scene-boundary` | Review the named storyboard narration, raw alignment and acoustic evidence; fix ambiguous/missing correspondence through normal approved upstream operations. An unchanged retry may reproduce the blocker. |
+| `pacing-caption-formatting-failed` | Review the named cue/scene and publication constraint; preserve word timing and readability limits. |
+| `pacing-storage-failed` | Restore readable/writable project and temporary storage, permissions and free space. Preserve versioned media/history and transaction journals for recovery. |
+| `pacing-publication-failed` | Let the current generation owner finish; retry after restoring registration/storage access. Recovery rechecks upstream identities and will not overwrite newer state. |
+
+Interrupted publication journals live under
+`artifacts/production-timeline/transactions/`. Generation invokes recovery;
+pending or divergent state cannot become ready. If `.render-package-visuals.lock`
+remains, verify its owner has stopped before clearing a stale owned lock. Do not
+delete a live lock, committed history or unrelated temporary files. Tool, storage,
+caption or source failures preserve the previous successful artifacts and never
+advertise a partial successor as ready.
 
 The stage panel reports measured duration, cue count and quality, invalidated
 artifacts, the last successful action, blockers, and the recommended next
@@ -123,7 +241,8 @@ Changing or reapproving the script, changing approved storyboard linkage, or
 regenerating audio invalidates dependent timing, caption exports, and the
 production timeline. Retiming invalidates caption exports and the timeline;
 re-exporting captions invalidates the timeline. Follow the stage panel's next
-action until it reports **Ready for render**. Do not reuse an old file merely
+action through **Prepare package** and current package approval before rendering.
+Do not reuse an old file merely
 because it still exists: currentness is determined by bound hashes and manifest
 registration.
 
@@ -133,6 +252,15 @@ metadata is preserved for diagnosis, but it cannot be promoted, aligned, or
 rendered. A schema-1 storyboard must likewise be migrated to ordered
 `scriptSectionIds`, imported as schema 2, reviewed, and freshly approved before
 timeline generation.
+
+Legacy timelines and pacing schema/algorithm 1 remain readable as history;
+current algorithm 2 requires explicit Generate timeline, then a newly inspected
+and approved successor package. Reads do not rewrite historical data. To undo a
+pause change, restore the previous shared policy, restart and repeat that sequence
+from the unchanged source inputs. This does not accumulate silence: generation
+always starts from source WAVs. Historical approved packages/renders remain
+byte-identical; an exact render retry is allowed only when ordinary currentness
+and approval checks still resolve that frozen package.
 
 ## Caption synchronization and blocked recovery
 

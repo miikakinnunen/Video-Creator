@@ -10,7 +10,7 @@ import { createShellApiClient } from "../../../src/frontend/api-client.js";
 import { createArtifactSetFixture } from "../../06_research-script-storyboard-artifacts/fixtures/artifact-fixtures.js";
 
 /** Production startup, routes and persistence; only external search/audio/alignment are injected. */
-export async function pacingShellFixture(config: { substituteWord?: boolean; roundedDuration?: boolean } = {}) {
+export async function pacingShellFixture(config: { substituteWord?: boolean; roundedDuration?: boolean; speechEdgeModelDirectory?: string } = {}) {
   const { createLocalShellServerDependencies } =
     await import("../../../src/backend/start.js");
   const root = await mkdtemp(join(tmpdir(), "caption-mounted-shell-"));
@@ -24,6 +24,7 @@ export async function pacingShellFixture(config: { substituteWord?: boolean; rou
   let policy = defaultScenePacingPolicy;
   const options: LocalShellServerDependencyOptions = {
     workspaceRoot: root,
+    ...(config.speechEdgeModelDirectory ? { speechEdgeOptions: { modelDirectory: config.speechEdgeModelDirectory } } : {}),
     environment: { BRAVE_SEARCH_API_KEY: "fixture-key" },
     createId: () => `source-${++sequence}`,
     fetch: async () =>

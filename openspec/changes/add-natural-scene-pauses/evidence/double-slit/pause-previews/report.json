@@ -1,0 +1,988 @@
+{
+  "previews": [
+    {
+      "seconds": 0.9,
+      "duration": 23.699999999999974,
+      "measuredDuration": 23.723,
+      "videoBytes": 816050,
+      "chapters": [
+        {
+          "acousticDecision": {
+            "evidenceHash": "sha256:8b97b6b49066ea1d5f9cd0c0871b580f02a75a3a0c56029ddab0ecde0421303c",
+            "method": "ctc-refined",
+            "quietEnd": {
+              "frame": 1116253,
+              "segmentId": "script-context"
+            },
+            "quietStart": {
+              "frame": 1104140,
+              "segmentId": "script-context"
+            }
+          },
+          "derivedSourceNextSpeechSeconds": 46.51054166666666,
+          "derivedSourceSpeechEndSeconds": 46.005833333333335,
+          "existingSilenceSeconds": 0.5047083333333262,
+          "incomingPhraseId": "phrase-script-context-21",
+          "incomingSceneId": "scene-4",
+          "incomingSegmentId": "script-context",
+          "incomingWordId": "word-script-context-21-1",
+          "insertedSilenceId": "scene-silence-3",
+          "outgoingPhraseId": "phrase-script-context-20",
+          "outgoingSceneId": "scene-3",
+          "outgoingSegmentId": "script-context",
+          "outgoingWordId": "word-script-context-20-8",
+          "productionNextSpeechSeconds": 69.80795833333332,
+          "productionSpeechEndSeconds": 68.90795833333334,
+          "quietEvidence": {
+            "insertionFrame": 1110010,
+            "maximumAbsoluteAmplitude": 0.001,
+            "minimumQuietFrames": 480,
+            "segmentId": "script-context",
+            "wordGuardFrames": 240
+          },
+          "sourceNextSpeechSeconds": 46.56,
+          "sourceSpeechEndSeconds": 46.06,
+          "visualSwitchSeconds": 69.40795833333331,
+          "startSeconds": 0,
+          "endSeconds": 7.8999999999999915,
+          "productionExcerptStart": 65.40795833333334,
+          "outgoingEnd": 3.5,
+          "switch": 3.9999999999999716,
+          "incomingStart": 4.399999999999977,
+          "colors": [
+            "#17384a",
+            "#664326"
+          ],
+          "decodedQuietPeak": 0.00020331627456471324
+        },
+        {
+          "acousticDecision": {
+            "evidenceHash": "sha256:8b97b6b49066ea1d5f9cd0c0871b580f02a75a3a0c56029ddab0ecde0421303c",
+            "method": "ctc-refined",
+            "quietEnd": {
+              "frame": 699,
+              "segmentId": "script-timeline"
+            },
+            "quietStart": {
+              "frame": 2373514,
+              "segmentId": "script-context"
+            }
+          },
+          "derivedSourceNextSpeechSeconds": 0.029124999999993406,
+          "derivedSourceSpeechEndSeconds": 98.89641666666665,
+          "existingSilenceSeconds": 0.07670833333332894,
+          "incomingPhraseId": "phrase-script-timeline-1",
+          "incomingSceneId": "scene-6",
+          "incomingSegmentId": "script-timeline",
+          "incomingWordId": "word-script-timeline-1-1",
+          "insertedSilenceId": "scene-silence-5",
+          "outgoingPhraseId": "phrase-script-context-42",
+          "outgoingSceneId": "scene-5",
+          "outgoingSegmentId": "script-context",
+          "outgoingWordId": "word-script-context-42-8",
+          "productionNextSpeechSeconds": 123.43083333333333,
+          "productionSpeechEndSeconds": 122.53083333333332,
+          "quietEvidence": {
+            "insertionFrame": 2374217,
+            "maximumAbsoluteAmplitude": 0.001,
+            "minimumQuietFrames": 480,
+            "segmentId": "script-context",
+            "wordGuardFrames": 240
+          },
+          "sourceNextSpeechSeconds": 0,
+          "sourceSpeechEndSeconds": 98.66,
+          "visualSwitchSeconds": 123.03083333333332,
+          "startSeconds": 7.8999999999999915,
+          "endSeconds": 15.799999999999997,
+          "productionExcerptStart": 119.03083333333333,
+          "outgoingEnd": 11.399999999999977,
+          "switch": 11.899999999999977,
+          "incomingStart": 12.299999999999983,
+          "colors": [
+            "#17384a",
+            "#664326"
+          ],
+          "decodedQuietPeak": 0.000009117374247580301
+        },
+        {
+          "acousticDecision": {
+            "evidenceHash": "sha256:8b97b6b49066ea1d5f9cd0c0871b580f02a75a3a0c56029ddab0ecde0421303c",
+            "method": "ctc-refined",
+            "quietEnd": {
+              "frame": 698,
+              "segmentId": "script-grounded-conclusion"
+            },
+            "quietStart": {
+              "frame": 1284746,
+              "segmentId": "script-competing-interpretations"
+            }
+          },
+          "derivedSourceNextSpeechSeconds": 0.029083333333346673,
+          "derivedSourceSpeechEndSeconds": 53.531083333333356,
+          "existingSilenceSeconds": 0.08733333333333348,
+          "incomingPhraseId": "phrase-script-grounded-conclusion-1",
+          "incomingSceneId": "scene-14",
+          "incomingSegmentId": "script-grounded-conclusion",
+          "incomingWordId": "word-script-grounded-conclusion-1-1",
+          "insertedSilenceId": "scene-silence-13",
+          "outgoingPhraseId": "phrase-script-competing-interpretations-21",
+          "outgoingSceneId": "scene-13",
+          "outgoingSegmentId": "script-competing-interpretations",
+          "outgoingWordId": "word-script-competing-interpretations-21-7",
+          "productionNextSpeechSeconds": 338.5269583333333,
+          "productionSpeechEndSeconds": 337.62695833333333,
+          "quietEvidence": {
+            "insertionFrame": 1285513,
+            "maximumAbsoluteAmplitude": 0.001,
+            "minimumQuietFrames": 480,
+            "segmentId": "script-competing-interpretations",
+            "wordGuardFrames": 240
+          },
+          "sourceNextSpeechSeconds": 0,
+          "sourceSpeechEndSeconds": 53.34,
+          "visualSwitchSeconds": 338.12695833333333,
+          "startSeconds": 15.799999999999997,
+          "endSeconds": 23.699999999999974,
+          "productionExcerptStart": 334.12695833333333,
+          "outgoingEnd": 19.30000000000001,
+          "switch": 19.80000000000001,
+          "incomingStart": 20.19999999999999,
+          "colors": [
+            "#17384a",
+            "#664326"
+          ],
+          "decodedQuietPeak": 0.000006339759693219094
+        }
+      ],
+      "decodedWaveform": {
+        "lag": 512,
+        "correlation": 0.9994678781567143
+      },
+      "sourceSamplesOnce": true,
+      "captionIntervalsEqual": true
+    },
+    {
+      "seconds": 1,
+      "duration": 24,
+      "measuredDuration": 24.022,
+      "videoBytes": 835255,
+      "chapters": [
+        {
+          "acousticDecision": {
+            "evidenceHash": "sha256:8b97b6b49066ea1d5f9cd0c0871b580f02a75a3a0c56029ddab0ecde0421303c",
+            "method": "ctc-refined",
+            "quietEnd": {
+              "frame": 1116253,
+              "segmentId": "script-context"
+            },
+            "quietStart": {
+              "frame": 1104140,
+              "segmentId": "script-context"
+            }
+          },
+          "derivedSourceNextSpeechSeconds": 46.51054166666666,
+          "derivedSourceSpeechEndSeconds": 46.005833333333335,
+          "existingSilenceSeconds": 0.5047083333333262,
+          "incomingPhraseId": "phrase-script-context-21",
+          "incomingSceneId": "scene-4",
+          "incomingSegmentId": "script-context",
+          "incomingWordId": "word-script-context-21-1",
+          "insertedSilenceId": "scene-silence-3",
+          "outgoingPhraseId": "phrase-script-context-20",
+          "outgoingSceneId": "scene-3",
+          "outgoingSegmentId": "script-context",
+          "outgoingWordId": "word-script-context-20-8",
+          "productionNextSpeechSeconds": 70.10795833333333,
+          "productionSpeechEndSeconds": 69.10795833333333,
+          "quietEvidence": {
+            "insertionFrame": 1110010,
+            "maximumAbsoluteAmplitude": 0.001,
+            "minimumQuietFrames": 480,
+            "segmentId": "script-context",
+            "wordGuardFrames": 240
+          },
+          "sourceNextSpeechSeconds": 46.56,
+          "sourceSpeechEndSeconds": 46.06,
+          "visualSwitchSeconds": 69.70795833333332,
+          "startSeconds": 0,
+          "endSeconds": 8,
+          "productionExcerptStart": 65.60795833333333,
+          "outgoingEnd": 3.5,
+          "switch": 4.099999999999994,
+          "incomingStart": 4.5,
+          "colors": [
+            "#17384a",
+            "#664326"
+          ],
+          "decodedQuietPeak": 0.00020331627456471324
+        },
+        {
+          "acousticDecision": {
+            "evidenceHash": "sha256:8b97b6b49066ea1d5f9cd0c0871b580f02a75a3a0c56029ddab0ecde0421303c",
+            "method": "ctc-refined",
+            "quietEnd": {
+              "frame": 699,
+              "segmentId": "script-timeline"
+            },
+            "quietStart": {
+              "frame": 2373514,
+              "segmentId": "script-context"
+            }
+          },
+          "derivedSourceNextSpeechSeconds": 0.029124999999993406,
+          "derivedSourceSpeechEndSeconds": 98.89641666666665,
+          "existingSilenceSeconds": 0.07670833333332894,
+          "incomingPhraseId": "phrase-script-timeline-1",
+          "incomingSceneId": "scene-6",
+          "incomingSegmentId": "script-timeline",
+          "incomingWordId": "word-script-timeline-1-1",
+          "insertedSilenceId": "scene-silence-5",
+          "outgoingPhraseId": "phrase-script-context-42",
+          "outgoingSceneId": "scene-5",
+          "outgoingSegmentId": "script-context",
+          "outgoingWordId": "word-script-context-42-8",
+          "productionNextSpeechSeconds": 123.93083333333334,
+          "productionSpeechEndSeconds": 122.93083333333333,
+          "quietEvidence": {
+            "insertionFrame": 2374217,
+            "maximumAbsoluteAmplitude": 0.001,
+            "minimumQuietFrames": 480,
+            "segmentId": "script-context",
+            "wordGuardFrames": 240
+          },
+          "sourceNextSpeechSeconds": 0,
+          "sourceSpeechEndSeconds": 98.66,
+          "visualSwitchSeconds": 123.53083333333333,
+          "startSeconds": 8,
+          "endSeconds": 16,
+          "productionExcerptStart": 119.43083333333334,
+          "outgoingEnd": 11.5,
+          "switch": 12.099999999999994,
+          "incomingStart": 12.5,
+          "colors": [
+            "#17384a",
+            "#664326"
+          ],
+          "decodedQuietPeak": 0.000012941231034346856
+        },
+        {
+          "acousticDecision": {
+            "evidenceHash": "sha256:8b97b6b49066ea1d5f9cd0c0871b580f02a75a3a0c56029ddab0ecde0421303c",
+            "method": "ctc-refined",
+            "quietEnd": {
+              "frame": 698,
+              "segmentId": "script-grounded-conclusion"
+            },
+            "quietStart": {
+              "frame": 1284746,
+              "segmentId": "script-competing-interpretations"
+            }
+          },
+          "derivedSourceNextSpeechSeconds": 0.029083333333346673,
+          "derivedSourceSpeechEndSeconds": 53.531083333333356,
+          "existingSilenceSeconds": 0.08733333333333348,
+          "incomingPhraseId": "phrase-script-grounded-conclusion-1",
+          "incomingSceneId": "scene-14",
+          "incomingSegmentId": "script-grounded-conclusion",
+          "incomingWordId": "word-script-grounded-conclusion-1-1",
+          "insertedSilenceId": "scene-silence-13",
+          "outgoingPhraseId": "phrase-script-competing-interpretations-21",
+          "outgoingSceneId": "scene-13",
+          "outgoingSegmentId": "script-competing-interpretations",
+          "outgoingWordId": "word-script-competing-interpretations-21-7",
+          "productionNextSpeechSeconds": 339.8269583333333,
+          "productionSpeechEndSeconds": 338.8269583333333,
+          "quietEvidence": {
+            "insertionFrame": 1285513,
+            "maximumAbsoluteAmplitude": 0.001,
+            "minimumQuietFrames": 480,
+            "segmentId": "script-competing-interpretations",
+            "wordGuardFrames": 240
+          },
+          "sourceNextSpeechSeconds": 0,
+          "sourceSpeechEndSeconds": 53.34,
+          "visualSwitchSeconds": 339.42695833333335,
+          "startSeconds": 16,
+          "endSeconds": 24,
+          "productionExcerptStart": 335.3269583333333,
+          "outgoingEnd": 19.5,
+          "switch": 20.100000000000023,
+          "incomingStart": 20.5,
+          "colors": [
+            "#17384a",
+            "#664326"
+          ],
+          "decodedQuietPeak": 0.000014884095435263589
+        }
+      ],
+      "decodedWaveform": {
+        "lag": 512,
+        "correlation": 0.9994689190352587
+      },
+      "sourceSamplesOnce": true,
+      "captionIntervalsEqual": true
+    },
+    {
+      "seconds": 1.2,
+      "duration": 24.599999999999994,
+      "measuredDuration": 24.64,
+      "videoBytes": 814336,
+      "chapters": [
+        {
+          "acousticDecision": {
+            "evidenceHash": "sha256:8b97b6b49066ea1d5f9cd0c0871b580f02a75a3a0c56029ddab0ecde0421303c",
+            "method": "ctc-refined",
+            "quietEnd": {
+              "frame": 1116253,
+              "segmentId": "script-context"
+            },
+            "quietStart": {
+              "frame": 1104140,
+              "segmentId": "script-context"
+            }
+          },
+          "derivedSourceNextSpeechSeconds": 46.51054166666666,
+          "derivedSourceSpeechEndSeconds": 46.005833333333335,
+          "existingSilenceSeconds": 0.5047083333333262,
+          "incomingPhraseId": "phrase-script-context-21",
+          "incomingSceneId": "scene-4",
+          "incomingSegmentId": "script-context",
+          "incomingWordId": "word-script-context-21-1",
+          "insertedSilenceId": "scene-silence-3",
+          "outgoingPhraseId": "phrase-script-context-20",
+          "outgoingSceneId": "scene-3",
+          "outgoingSegmentId": "script-context",
+          "outgoingWordId": "word-script-context-20-8",
+          "productionNextSpeechSeconds": 70.70795833333332,
+          "productionSpeechEndSeconds": 69.50795833333333,
+          "quietEvidence": {
+            "insertionFrame": 1110010,
+            "maximumAbsoluteAmplitude": 0.001,
+            "minimumQuietFrames": 480,
+            "segmentId": "script-context",
+            "wordGuardFrames": 240
+          },
+          "sourceNextSpeechSeconds": 46.56,
+          "sourceSpeechEndSeconds": 46.06,
+          "visualSwitchSeconds": 70.30795833333332,
+          "startSeconds": 0,
+          "endSeconds": 8.200000000000003,
+          "productionExcerptStart": 66.00795833333333,
+          "outgoingEnd": 3.5,
+          "switch": 4.299999999999983,
+          "incomingStart": 4.699999999999989,
+          "colors": [
+            "#17384a",
+            "#664326"
+          ],
+          "decodedQuietPeak": 0.00020331627456471324
+        },
+        {
+          "acousticDecision": {
+            "evidenceHash": "sha256:8b97b6b49066ea1d5f9cd0c0871b580f02a75a3a0c56029ddab0ecde0421303c",
+            "method": "ctc-refined",
+            "quietEnd": {
+              "frame": 699,
+              "segmentId": "script-timeline"
+            },
+            "quietStart": {
+              "frame": 2373514,
+              "segmentId": "script-context"
+            }
+          },
+          "derivedSourceNextSpeechSeconds": 0.029124999999993406,
+          "derivedSourceSpeechEndSeconds": 98.89641666666665,
+          "existingSilenceSeconds": 0.07670833333332894,
+          "incomingPhraseId": "phrase-script-timeline-1",
+          "incomingSceneId": "scene-6",
+          "incomingSegmentId": "script-timeline",
+          "incomingWordId": "word-script-timeline-1-1",
+          "insertedSilenceId": "scene-silence-5",
+          "outgoingPhraseId": "phrase-script-context-42",
+          "outgoingSceneId": "scene-5",
+          "outgoingSegmentId": "script-context",
+          "outgoingWordId": "word-script-context-42-8",
+          "productionNextSpeechSeconds": 124.93083333333331,
+          "productionSpeechEndSeconds": 123.73083333333331,
+          "quietEvidence": {
+            "insertionFrame": 2374217,
+            "maximumAbsoluteAmplitude": 0.001,
+            "minimumQuietFrames": 480,
+            "segmentId": "script-context",
+            "wordGuardFrames": 240
+          },
+          "sourceNextSpeechSeconds": 0,
+          "sourceSpeechEndSeconds": 98.66,
+          "visualSwitchSeconds": 124.5308333333333,
+          "startSeconds": 8.200000000000003,
+          "endSeconds": 16.400000000000006,
+          "productionExcerptStart": 120.23083333333334,
+          "outgoingEnd": 11.699999999999974,
+          "switch": 12.499999999999957,
+          "incomingStart": 12.899999999999991,
+          "colors": [
+            "#17384a",
+            "#664326"
+          ],
+          "decodedQuietPeak": 0.000008967484063759912
+        },
+        {
+          "acousticDecision": {
+            "evidenceHash": "sha256:8b97b6b49066ea1d5f9cd0c0871b580f02a75a3a0c56029ddab0ecde0421303c",
+            "method": "ctc-refined",
+            "quietEnd": {
+              "frame": 698,
+              "segmentId": "script-grounded-conclusion"
+            },
+            "quietStart": {
+              "frame": 1284746,
+              "segmentId": "script-competing-interpretations"
+            }
+          },
+          "derivedSourceNextSpeechSeconds": 0.029083333333346673,
+          "derivedSourceSpeechEndSeconds": 53.531083333333356,
+          "existingSilenceSeconds": 0.08733333333333348,
+          "incomingPhraseId": "phrase-script-grounded-conclusion-1",
+          "incomingSceneId": "scene-14",
+          "incomingSegmentId": "script-grounded-conclusion",
+          "incomingWordId": "word-script-grounded-conclusion-1-1",
+          "insertedSilenceId": "scene-silence-13",
+          "outgoingPhraseId": "phrase-script-competing-interpretations-21",
+          "outgoingSceneId": "scene-13",
+          "outgoingSegmentId": "script-competing-interpretations",
+          "outgoingWordId": "word-script-competing-interpretations-21-7",
+          "productionNextSpeechSeconds": 342.4269583333333,
+          "productionSpeechEndSeconds": 341.2269583333333,
+          "quietEvidence": {
+            "insertionFrame": 1285513,
+            "maximumAbsoluteAmplitude": 0.001,
+            "minimumQuietFrames": 480,
+            "segmentId": "script-competing-interpretations",
+            "wordGuardFrames": 240
+          },
+          "sourceNextSpeechSeconds": 0,
+          "sourceSpeechEndSeconds": 53.34,
+          "visualSwitchSeconds": 342.0269583333333,
+          "startSeconds": 16.400000000000006,
+          "endSeconds": 24.599999999999994,
+          "productionExcerptStart": 337.72695833333336,
+          "outgoingEnd": 19.89999999999992,
+          "switch": 20.69999999999999,
+          "incomingStart": 21.099999999999966,
+          "colors": [
+            "#17384a",
+            "#664326"
+          ],
+          "decodedQuietPeak": 0.000012609529221663252
+        }
+      ],
+      "decodedWaveform": {
+        "lag": 512,
+        "correlation": 0.9994676863974391
+      },
+      "sourceSamplesOnce": true,
+      "captionIntervalsEqual": true
+    }
+  ],
+  "sourceAudio": [
+    {
+      "path": "artifacts/narration/audio/script-hook.wav",
+      "hash": "sha256:3c45e92b0a3a542cf7256c76b6578e8cbd695301f7ffa5ab3b7349dc218cf179",
+      "frames": 512512
+    },
+    {
+      "path": "artifacts/narration/audio/script-context.wav",
+      "hash": "sha256:1747f8fcb781836eeeb58db68dc09814d60b9ada17aae5dcc4bc4b797fdadea2",
+      "frames": 2374656
+    },
+    {
+      "path": "artifacts/narration/audio/script-timeline.wav",
+      "hash": "sha256:a8dd93497a78b756f5935ef109a3012549e3ea8cdc74f46d8058efd4d94e2b09",
+      "frames": 1972736
+    },
+    {
+      "path": "artifacts/narration/audio/script-why-it-matters.wav",
+      "hash": "sha256:38d2b7166d579ffadbf82046bddb409a39d6f113363d4ee36f3bd9863bb6f0d7",
+      "frames": 1787904
+    },
+    {
+      "path": "artifacts/narration/audio/script-competing-interpretations.wav",
+      "hash": "sha256:eadabd83ce214eabe741587c1d510de2207b38b983a1c0634eb4b70bb6d5b059",
+      "frames": 1286144
+    },
+    {
+      "path": "artifacts/narration/audio/script-grounded-conclusion.wav",
+      "hash": "sha256:0a0ae299dcfe94a3d8e311c2f5661b35cc13d8edc17be6a775c41d9fc2f03d14",
+      "frames": 1178624
+    }
+  ],
+  "defaultPauseSeconds": 1,
+  "original": "/mnt/e/Video_Projects/double-slit-experiment-explained",
+  "frozenHistoryUnchanged": 94,
+  "rawAlignmentUnchanged": true,
+  "boundaryTable": [
+    {
+      "seconds": 0.9,
+      "outgoing": "scene-1",
+      "incoming": "scene-2",
+      "before": 21.355,
+      "nativeQuiet": 0.09291666666666387,
+      "outgoingEnd": 21.301416666666668,
+      "switch": 21.801416666666668,
+      "incomingStart": 22.201416666666667,
+      "inserted": 0.8070833333333347
+    },
+    {
+      "seconds": 0.9,
+      "outgoing": "scene-2",
+      "incoming": "scene-3",
+      "before": 46.525,
+      "nativeQuiet": 0.15962500000000546,
+      "outgoingEnd": 45.293458333333334,
+      "switch": 45.79345833333333,
+      "incomingStart": 46.193458333333325,
+      "inserted": 0.740374999999986
+    },
+    {
+      "seconds": 0.9,
+      "outgoing": "scene-3",
+      "incoming": "scene-4",
+      "before": 70.827,
+      "nativeQuiet": 0.5047083333333262,
+      "outgoingEnd": 68.90795833333334,
+      "switch": 69.40795833333331,
+      "incomingStart": 69.80795833333332,
+      "inserted": 0.39529166666665105
+    },
+    {
+      "seconds": 0.9,
+      "outgoing": "scene-4",
+      "incoming": "scene-5",
+      "before": 96.865,
+      "nativeQuiet": 0.5629999999999882,
+      "outgoingEnd": 94.63233333333332,
+      "switch": 95.1323333333333,
+      "incomingStart": 95.53233333333331,
+      "inserted": 0.3370000000000033
+    },
+    {
+      "seconds": 0.9,
+      "outgoing": "scene-5",
+      "incoming": "scene-6",
+      "before": 120.299,
+      "nativeQuiet": 0.07670833333332894,
+      "outgoingEnd": 122.53083333333332,
+      "switch": 123.03083333333332,
+      "incomingStart": 123.43083333333333,
+      "inserted": 0.8232916666666767
+    },
+    {
+      "seconds": 0.9,
+      "outgoing": "scene-6",
+      "incoming": "scene-7",
+      "before": 148.611,
+      "nativeQuiet": 0.5246249999999861,
+      "outgoingEnd": 152.487375,
+      "switch": 152.98737499999996,
+      "incomingStart": 153.38737499999996,
+      "inserted": 0.37537499999999113
+    },
+    {
+      "seconds": 0.9,
+      "outgoing": "scene-7",
+      "incoming": "scene-8",
+      "before": 173.27,
+      "nativeQuiet": 0.5402499999999861,
+      "outgoingEnd": 177.01424999999998,
+      "switch": 177.51424999999995,
+      "incomingStart": 177.91424999999995,
+      "inserted": 0.35974999999999113
+    },
+    {
+      "seconds": 0.9,
+      "outgoing": "scene-8",
+      "incoming": "scene-9",
+      "before": 202.496,
+      "nativeQuiet": 0.08883333333332644,
+      "outgoingEnd": 206.2724583333333,
+      "switch": 206.77245833333333,
+      "incomingStart": 207.17245833333334,
+      "inserted": 0.8111666666667077
+    },
+    {
+      "seconds": 0.9,
+      "outgoing": "scene-9",
+      "incoming": "scene-10",
+      "before": 228.483,
+      "nativeQuiet": 0.45733333333333803,
+      "outgoingEnd": 233.09779166666667,
+      "switch": 233.59779166666667,
+      "incomingStart": 233.99779166666667,
+      "inserted": 0.44266666666666765
+    },
+    {
+      "seconds": 0.9,
+      "outgoing": "scene-10",
+      "incoming": "scene-11",
+      "before": 252.737,
+      "nativeQuiet": 0.5323333333333267,
+      "outgoingEnd": 258.40979166666665,
+      "switch": 258.90979166666665,
+      "incomingStart": 259.3097916666666,
+      "inserted": 0.3676666666666506
+    },
+    {
+      "seconds": 0.9,
+      "outgoing": "scene-11",
+      "incoming": "scene-12",
+      "before": 276.992,
+      "nativeQuiet": 0.0924166666666224,
+      "outgoingEnd": 282.39104166666664,
+      "switch": 282.89104166666664,
+      "incomingStart": 283.2910416666666,
+      "inserted": 0.8075833333333549
+    },
+    {
+      "seconds": 0.9,
+      "outgoing": "scene-12",
+      "incoming": "scene-13",
+      "before": 304.68,
+      "nativeQuiet": 0.06337499999995089,
+      "outgoingEnd": 311.2532083333333,
+      "switch": 311.7532083333333,
+      "incomingStart": 312.1532083333333,
+      "inserted": 0.8366250000000264
+    },
+    {
+      "seconds": 0.9,
+      "outgoing": "scene-13",
+      "incoming": "scene-14",
+      "before": 330.581,
+      "nativeQuiet": 0.08733333333333348,
+      "outgoingEnd": 337.62695833333333,
+      "switch": 338.12695833333333,
+      "incomingStart": 338.5269583333333,
+      "inserted": 0.8126666666666438
+    },
+    {
+      "seconds": 0.9,
+      "outgoing": "scene-14",
+      "incoming": "scene-15",
+      "before": 352.505,
+      "nativeQuiet": 0.46229166666665833,
+      "outgoingEnd": 362.2673333333333,
+      "switch": 362.7673333333333,
+      "incomingStart": 363.16733333333326,
+      "inserted": 0.43770833333331893
+    },
+    {
+      "seconds": 1,
+      "outgoing": "scene-1",
+      "incoming": "scene-2",
+      "before": 21.355,
+      "nativeQuiet": 0.09291666666666387,
+      "outgoingEnd": 21.301416666666668,
+      "switch": 21.901416666666666,
+      "incomingStart": 22.301416666666665,
+      "inserted": 0.9070833333333326
+    },
+    {
+      "seconds": 1,
+      "outgoing": "scene-2",
+      "incoming": "scene-3",
+      "before": 46.525,
+      "nativeQuiet": 0.15962500000000546,
+      "outgoingEnd": 45.39345833333333,
+      "switch": 45.99345833333334,
+      "incomingStart": 46.39345833333334,
+      "inserted": 0.8403750000000088
+    },
+    {
+      "seconds": 1,
+      "outgoing": "scene-3",
+      "incoming": "scene-4",
+      "before": 70.827,
+      "nativeQuiet": 0.5047083333333262,
+      "outgoingEnd": 69.10795833333333,
+      "switch": 69.70795833333332,
+      "incomingStart": 70.10795833333333,
+      "inserted": 0.4952916666666738
+    },
+    {
+      "seconds": 1,
+      "outgoing": "scene-4",
+      "incoming": "scene-5",
+      "before": 96.865,
+      "nativeQuiet": 0.5629999999999882,
+      "outgoingEnd": 94.93233333333333,
+      "switch": 95.53233333333331,
+      "incomingStart": 95.93233333333332,
+      "inserted": 0.4369999999999976
+    },
+    {
+      "seconds": 1,
+      "outgoing": "scene-5",
+      "incoming": "scene-6",
+      "before": 120.299,
+      "nativeQuiet": 0.07670833333332894,
+      "outgoingEnd": 122.93083333333333,
+      "switch": 123.53083333333333,
+      "incomingStart": 123.93083333333334,
+      "inserted": 0.9232916666666853
+    },
+    {
+      "seconds": 1,
+      "outgoing": "scene-6",
+      "incoming": "scene-7",
+      "before": 148.611,
+      "nativeQuiet": 0.5246249999999861,
+      "outgoingEnd": 152.98737500000001,
+      "switch": 153.587375,
+      "incomingStart": 153.98737500000001,
+      "inserted": 0.47537500000001387
+    },
+    {
+      "seconds": 1,
+      "outgoing": "scene-7",
+      "incoming": "scene-8",
+      "before": 173.27,
+      "nativeQuiet": 0.5402499999999861,
+      "outgoingEnd": 177.61425000000003,
+      "switch": 178.21425000000002,
+      "incomingStart": 178.61425000000003,
+      "inserted": 0.45975000000001387
+    },
+    {
+      "seconds": 1,
+      "outgoing": "scene-8",
+      "incoming": "scene-9",
+      "before": 202.496,
+      "nativeQuiet": 0.08883333333332644,
+      "outgoingEnd": 206.9724583333334,
+      "switch": 207.57245833333337,
+      "incomingStart": 207.97245833333338,
+      "inserted": 0.9111666666666451
+    },
+    {
+      "seconds": 1,
+      "outgoing": "scene-9",
+      "incoming": "scene-10",
+      "before": 228.483,
+      "nativeQuiet": 0.45733333333333803,
+      "outgoingEnd": 233.8977916666667,
+      "switch": 234.4977916666667,
+      "incomingStart": 234.8977916666667,
+      "inserted": 0.542666666666662
+    },
+    {
+      "seconds": 1,
+      "outgoing": "scene-10",
+      "incoming": "scene-11",
+      "before": 252.737,
+      "nativeQuiet": 0.5323333333333267,
+      "outgoingEnd": 259.30979166666674,
+      "switch": 259.9097916666667,
+      "incomingStart": 260.3097916666667,
+      "inserted": 0.4676666666666165
+    },
+    {
+      "seconds": 1,
+      "outgoing": "scene-11",
+      "incoming": "scene-12",
+      "before": 276.992,
+      "nativeQuiet": 0.0924166666666224,
+      "outgoingEnd": 283.3910416666667,
+      "switch": 283.99104166666666,
+      "incomingStart": 284.39104166666664,
+      "inserted": 0.9075833333333208
+    },
+    {
+      "seconds": 1,
+      "outgoing": "scene-12",
+      "incoming": "scene-13",
+      "before": 304.68,
+      "nativeQuiet": 0.06337499999995089,
+      "outgoingEnd": 312.3532083333333,
+      "switch": 312.9532083333333,
+      "incomingStart": 313.35320833333327,
+      "inserted": 0.9366249999999923
+    },
+    {
+      "seconds": 1,
+      "outgoing": "scene-13",
+      "incoming": "scene-14",
+      "before": 330.581,
+      "nativeQuiet": 0.08733333333333348,
+      "outgoingEnd": 338.8269583333333,
+      "switch": 339.42695833333335,
+      "incomingStart": 339.8269583333333,
+      "inserted": 0.9126666666666665
+    },
+    {
+      "seconds": 1,
+      "outgoing": "scene-14",
+      "incoming": "scene-15",
+      "before": 352.505,
+      "nativeQuiet": 0.46229166666665833,
+      "outgoingEnd": 363.5673333333333,
+      "switch": 364.1673333333333,
+      "incomingStart": 364.5673333333333,
+      "inserted": 0.5377083333333417
+    },
+    {
+      "seconds": 1.2,
+      "outgoing": "scene-1",
+      "incoming": "scene-2",
+      "before": 21.355,
+      "nativeQuiet": 0.09291666666666387,
+      "outgoingEnd": 21.301416666666668,
+      "switch": 22.101416666666665,
+      "incomingStart": 22.501416666666664,
+      "inserted": 1.1070833333333319
+    },
+    {
+      "seconds": 1.2,
+      "outgoing": "scene-2",
+      "incoming": "scene-3",
+      "before": 46.525,
+      "nativeQuiet": 0.15962500000000546,
+      "outgoingEnd": 45.59345833333333,
+      "switch": 46.39345833333332,
+      "incomingStart": 46.79345833333332,
+      "inserted": 1.0403749999999832
+    },
+    {
+      "seconds": 1.2,
+      "outgoing": "scene-3",
+      "incoming": "scene-4",
+      "before": 70.827,
+      "nativeQuiet": 0.5047083333333262,
+      "outgoingEnd": 69.50795833333333,
+      "switch": 70.30795833333332,
+      "incomingStart": 70.70795833333332,
+      "inserted": 0.6952916666666624
+    },
+    {
+      "seconds": 1.2,
+      "outgoing": "scene-4",
+      "incoming": "scene-5",
+      "before": 96.865,
+      "nativeQuiet": 0.5629999999999882,
+      "outgoingEnd": 95.5323333333333,
+      "switch": 96.3323333333333,
+      "incomingStart": 96.7323333333333,
+      "inserted": 0.6370000000000147
+    },
+    {
+      "seconds": 1.2,
+      "outgoing": "scene-5",
+      "incoming": "scene-6",
+      "before": 120.299,
+      "nativeQuiet": 0.07670833333332894,
+      "outgoingEnd": 123.73083333333331,
+      "switch": 124.5308333333333,
+      "incomingStart": 124.93083333333331,
+      "inserted": 1.123291666666674
+    },
+    {
+      "seconds": 1.2,
+      "outgoing": "scene-6",
+      "incoming": "scene-7",
+      "before": 148.611,
+      "nativeQuiet": 0.5246249999999861,
+      "outgoingEnd": 153.987375,
+      "switch": 154.78737499999997,
+      "incomingStart": 155.18737499999997,
+      "inserted": 0.6753750000000025
+    },
+    {
+      "seconds": 1.2,
+      "outgoing": "scene-7",
+      "incoming": "scene-8",
+      "before": 173.27,
+      "nativeQuiet": 0.5402499999999861,
+      "outgoingEnd": 178.81425,
+      "switch": 179.61424999999997,
+      "incomingStart": 180.01424999999998,
+      "inserted": 0.6597500000000025
+    },
+    {
+      "seconds": 1.2,
+      "outgoing": "scene-8",
+      "incoming": "scene-9",
+      "before": 202.496,
+      "nativeQuiet": 0.08883333333332644,
+      "outgoingEnd": 208.37245833333333,
+      "switch": 209.17245833333334,
+      "incomingStart": 209.57245833333334,
+      "inserted": 1.1111666666666906
+    },
+    {
+      "seconds": 1.2,
+      "outgoing": "scene-9",
+      "incoming": "scene-10",
+      "before": 228.483,
+      "nativeQuiet": 0.45733333333333803,
+      "outgoingEnd": 235.49779166666667,
+      "switch": 236.29779166666665,
+      "incomingStart": 236.69779166666666,
+      "inserted": 0.7426666666666506
+    },
+    {
+      "seconds": 1.2,
+      "outgoing": "scene-10",
+      "incoming": "scene-11",
+      "before": 252.737,
+      "nativeQuiet": 0.5323333333333267,
+      "outgoingEnd": 261.1097916666667,
+      "switch": 261.9097916666667,
+      "incomingStart": 262.3097916666667,
+      "inserted": 0.667666666666662
+    },
+    {
+      "seconds": 1.2,
+      "outgoing": "scene-11",
+      "incoming": "scene-12",
+      "before": 276.992,
+      "nativeQuiet": 0.0924166666666224,
+      "outgoingEnd": 285.3910416666667,
+      "switch": 286.19104166666665,
+      "incomingStart": 286.5910416666666,
+      "inserted": 1.1075833333333094
+    },
+    {
+      "seconds": 1.2,
+      "outgoing": "scene-12",
+      "incoming": "scene-13",
+      "before": 304.68,
+      "nativeQuiet": 0.06337499999995089,
+      "outgoingEnd": 314.5532083333333,
+      "switch": 315.35320833333327,
+      "incomingStart": 315.75320833333325,
+      "inserted": 1.136624999999981
+    },
+    {
+      "seconds": 1.2,
+      "outgoing": "scene-13",
+      "incoming": "scene-14",
+      "before": 330.581,
+      "nativeQuiet": 0.08733333333333348,
+      "outgoingEnd": 341.2269583333333,
+      "switch": 342.0269583333333,
+      "incomingStart": 342.4269583333333,
+      "inserted": 1.1126666666666551
+    },
+    {
+      "seconds": 1.2,
+      "outgoing": "scene-14",
+      "incoming": "scene-15",
+      "before": 352.505,
+      "nativeQuiet": 0.46229166666665833,
+      "outgoingEnd": 366.16733333333326,
+      "switch": 366.9673333333333,
+      "incomingStart": 367.36733333333325,
+      "inserted": 0.7377083333333303
+    }
+  ],
+  "originalFilesUnchanged": 663
+}

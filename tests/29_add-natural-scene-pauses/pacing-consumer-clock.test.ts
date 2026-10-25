@@ -4,16 +4,17 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 import { createProductionCaptionQualityInputReader } from "../../src/quality/production-quality-runtime.js";
 import { createPacedTimelineFixture } from "./fixtures/paced-timeline.js";
+import { createRefinedTimelineFixture } from "./fixtures/refined-timeline.js";
 import { registeredCaptionRuntimeFixture } from "../26_align-caption-quality-contracts/fixtures/caption-runtime-fixture.js";
 import { createCurrentQualityPackageEvidenceFixture } from "../18_surface-production-workflow-and-quality/fixtures/quality-fixtures.js";
 import type { QualityAssessment, QualityPackageEvidence } from "../../src/quality/index.js";
 import { createStoryboardRendererService } from "../../src/render/storyboard-renderer-service.js";
 import { createReadyRenderMaterializationFixture, createFakeRenderMaterializationReader, createStoryboardRendererDependenciesFixture, createFakeRenderProductionTimelineReader, createFakeRenderStoryboardReader, createReadRenderStoryboardResultFixture, createRenderStoryboardSceneFixture, renderFixtureProjectId } from "../10_storyboard-renderer-output/fixtures/render-fixtures.js";
 
-it.each(["current", "shifted", "wrong-scene"])("quality consumes mapped production caption identities: %s", async mutation => {
+it.each([false, true].flatMap(refined => ["current", "shifted", "wrong-scene"].map(mutation => ({ refined, mutation }))))("quality consumes mapped production caption identities: $mutation refined=$refined", async ({ mutation, refined }) => {
   const root = await mkdtemp(join(tmpdir(), "paced-quality-"));
   try {
-    const f = createPacedTimelineFixture();
+    const f = refined ? await createRefinedTimelineFixture() : createPacedTimelineFixture();
     const cues = f.timeline.pacing!.captionMappings.map((m, index) => ({
       ...m, phraseIds: m.sourcePhraseIds, index: index + 1,
       text: f.phrases[index].text, lines: [f.phrases[index].text]
@@ -29,8 +30,8 @@ it.each(["current", "shifted", "wrong-scene"])("quality consumes mapped producti
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
-it("uses canonical visibility rather than spoken ranges for scene and image layers", async () => {
-  const { timeline } = createPacedTimelineFixture();
+it.each([false, true])("uses canonical visibility rather than spoken ranges for scene and image layers; refined=%s", async refined => {
+  const { timeline } = refined ? await createRefinedTimelineFixture() : createPacedTimelineFixture();
   const scenes = timeline.pacing!.sceneVisibility.map((s, i) => createRenderStoryboardSceneFixture({ sceneId: s.sceneId, order: i + 1 }));
   const materialization = createReadyRenderMaterializationFixture();
   const service = createStoryboardRendererService(createStoryboardRendererDependenciesFixture({
