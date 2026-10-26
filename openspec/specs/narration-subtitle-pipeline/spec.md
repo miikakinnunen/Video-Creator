@@ -69,7 +69,7 @@ The system SHALL support regenerating a single segment while preserving unaffect
 - **THEN** the system rejects the request with an unknown-segment issue and preserves current narration state
 
 ### Requirement: Subtitle timing is generated from narration timing
-The system SHALL create versioned production speech timing from verified narration audio and SHALL NOT report subtitle readiness from estimated duration-only metadata.
+The system SHALL create versioned production speech timing from verified narration audio and SHALL NOT report subtitle readiness from estimated duration-only metadata. Effective caption wording SHALL consume the current validated script-word reconciliation result, preserve raw recognition and measured timing, and distinguish accepted replacements from unresolved correspondence.
 
 #### Scenario: Generate production timing from audio
 - **WHEN** all required narration segments have verified audio streams
@@ -90,6 +90,14 @@ The system SHALL create versioned production speech timing from verified narrati
 #### Scenario: Successful caption successor clears failure
 - **WHEN** normal timing generation subsequently produces valid current captions and export/timeline regeneration completes
 - **THEN** durable formatting failures clear, successor artifacts are registered with matching current identities, previous successful history remains inspectable, and readiness reflects the current successor inputs
+
+#### Scenario: Accepted equivalent still uses approved spelling
+- **WHEN** measured “Schrodinger” or a contextual recognition variant corresponds uniquely to approved “Schrödinger” or “Geiger”
+- **THEN** the effective caption uses approved spelling even if lexical matching already accepted the variant, with recorded correction provenance and unchanged original measurements
+
+#### Scenario: Cached refresh upgrades explicit correction policy
+- **WHEN** an operator explicitly refreshes source captions from current unchanged alignment under the new reconciliation policy
+- **THEN** generation writes a versioned correction/caption successor without TTS or Whisper calls and invalidates changed downstream bindings normally
 
 ### Requirement: Subtitle exports are written and registered
 The system SHALL generate `.srt`, `.vtt`, and rich timing JSON from the same current formatted cue list and register only current active exports as project artifacts.
@@ -281,7 +289,7 @@ The system SHALL format production captions through the shared source-to-product
 - **THEN** generation returns a structured cue/segment issue with scene recovery context, preserves prior successful history and does not report production exports or timeline ready
 
 ### Requirement: Bounded script-word reconciliation preserves recognition
-The system SHALL apply the approved isolated-substitution contract, preserve raw timing and bind validated correction provenance to raw timing and approved wording. Reads SHALL NOT rewrite legacy data. Accepted one-to-one reviewed spelling equivalents SHALL also select the approved script token for effective captions and record the replacement even when correspondence already reports a match. The reviewed equivalence families currently include `Schrödinger`/`Schrodinger` and the complete instrument name `Geiger counter`/`jiger counter`; they SHALL NOT create a general sentence-edge substitution fallback. Supported numeric/compound expressions with different token counts SHALL retain their indivisible measured timing and existing representation behavior.
+The system SHALL apply the approved isolated-substitution contract, preserve raw timing and bind validated correction provenance to raw timing and approved wording. Reads SHALL NOT rewrite legacy data. Accepted one-to-one reviewed spelling equivalents SHALL also select the approved script token for effective captions and record the replacement even when correspondence already reports a match. The reviewed equivalence families currently include `Schrödinger`/`Schrodinger` and the complete instrument name `Geiger counter`/`jiger counter`. Generic isolated substitutions SHALL use the sentence-edge bounded unique context policy without requiring a name-specific exception. One-to-one spelling replacements SHALL require individual measured words and finite positive corrected-segment duration, with unsafe or bundled replacement measurements remaining blocked. Supported numeric/compound expressions with different token counts SHALL retain their indivisible measured timing and existing representation behavior.
 
 #### Scenario: Refresh captions from cached alignment
 - **WHEN** explicit source-caption generation selects reuse-current with current verified raw timing
@@ -321,3 +329,34 @@ and publish derived captions only with the matching timeline/media successor.
 #### Scenario: Pause tuning reuses validated acoustic evidence
 - **WHEN** only pause duration or visual lead-in changes while all acoustic/semantic input bindings remain current
 - **THEN** generation reuses validated cached edge evidence without TTS or alignment inference and derives new production scheduling/captions from unchanged source inputs
+
+### Requirement: Sentence-edge caption correction uses bounded unique context
+The system SHALL permit an isolated nonnumeric, non-negation one-to-one substitution using at least four exact original lexical anchor words within the same approved sentence, at most eight neighboring positions on each side, including at least two consecutive anchors on one side. It SHALL allow all required anchors on the available side at a sentence start or end. It SHALL require unique monotonic correspondence and qualifying anchor placement in both full narration segment sequences. Corrected tokens SHALL NOT become evidence for neighboring substitutions. Insufficient context, repeated candidate placement, missing/extra words, adjacent unresolved substitutions, protected differences or unsafe measured timing SHALL remain blocked with observed/approved words, measured IDs/time and actionable recovery.
+
+#### Scenario: Correct a sentence-start name without a name exception
+- **WHEN** a previously unlisted name at sentence start has one measured substitute and at least four following exact original anchor words establishing a unique placement
+- **THEN** captions use the approved name, preserving original word ID/time/confidence, with sentence-start correction provenance
+
+#### Scenario: Correct a word near a sentence end
+- **WHEN** “Geiger” is recognized as “jiger” before “counter.” and at least four qualifying preceding original anchors establish unique placement
+- **THEN** correction succeeds without needing two following words and without adding an instrument-specific exception
+
+#### Scenario: Preserve interior correction
+- **WHEN** an isolated substitution has two unique exact original words on each side and valid timing
+- **THEN** correction remains accepted with the same effective script word and immutable measured evidence
+
+#### Scenario: Insufficient or repeated context
+- **WHEN** a short sentence has fewer than four exact anchors or qualifying context occurs in multiple candidate locations in either segment sequence
+- **THEN** correction blocks rather than taking the first match or crossing a sentence boundary
+
+#### Scenario: Protect meaning and measured evidence
+- **WHEN** correspondence changes a negation or numeric value, inserts/deletes words, contains adjacent unresolved substitutions, or uses overlapping/out-of-bounds/duplicate measured words
+- **THEN** generation blocks with precise recovery, preserves prior valid history and invents no timestamp
+
+#### Scenario: Old correction remains readable without reinterpretation
+- **WHEN** a persisted version-1 envelope is read after algorithm version 2 is introduced
+- **THEN** its original semantics are validated without rewriting it, while an unsupported or stale envelope yields explicit refresh guidance
+
+#### Scenario: Correction survives export and restart
+- **WHEN** source captions with a version-2 replacement are exported and consumed by pacing after restart
+- **THEN** source and paced captions use the same effective spelling and measured identities, retain raw recognition and expose one correction decision per replaced word

@@ -339,7 +339,7 @@ The system SHALL expose and render one narration-stage read model containing seg
 - **THEN** the stage identifies the pacing mismatch and recommends timeline regeneration from existing narration rather than TTS generation
 
 ### Requirement: Narration actions surface outcomes and invalidation
-The system SHALL return an action outcome plus the refreshed narration-stage model for every successful narration mutation and SHALL display what changed and what must happen next.
+The system SHALL return an action outcome plus the refreshed narration-stage model for every successful narration mutation and SHALL display what changed and what must happen next. It SHALL offer an explicit secondary refresh of source captions from current cached alignment without requesting TTS or speech-recognition inference, and SHALL retain ordinary timing generation as a separate action.
 
 #### Scenario: Show timing success and export invalidation
 - **WHEN** production timing is regenerated successfully
@@ -372,6 +372,14 @@ The system SHALL return an action outcome plus the refreshed narration-stage mod
 #### Scenario: Successful recovery updates guidance
 - **WHEN** caption generation succeeds after a formatting failure
 - **THEN** the refreshed stage clears the failed-caption guidance and recommends subtitle export followed by timeline generation as those current prerequisites become available
+
+#### Scenario: Refresh captions from unchanged alignment
+- **WHEN** current verified audio and reusable raw alignment exist and the operator chooses Refresh captions from existing alignment
+- **THEN** the existing timing route selects reuse-current, returns corrected source-caption state and downstream invalidation, and invokes neither TTS nor Whisper
+
+#### Scenario: Cached refresh prerequisite is missing
+- **WHEN** reusable alignment is missing or stale
+- **THEN** the refresh action explains that prerequisite and normal timing generation remains the relevant recovery without silently changing the selected operation
 
 ### Requirement: Local backend exposes production workflow and quality routes
 The system SHALL provide typed routes for aggregate production-workflow state, render-package request creation, render-package import, rerun guidance, package approval, quality assessment, representative evidence, baseline decisions, publish-review decisions, and representative sample execution by delegating to injected domain services.

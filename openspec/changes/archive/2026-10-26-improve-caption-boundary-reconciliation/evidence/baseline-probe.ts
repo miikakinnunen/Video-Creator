@@ -1,6 +1,6 @@
 /** Diagnostic snapshot for task 1.1; results intentionally change with the new policy. */
-import { reconcileScriptSpeechTiming } from "../../../../src/narration/script-word-reconciliation.js";
-import type { SpeechTimingFile } from "../../../../src/narration/index.js";
+import { reconcileScriptSpeechTiming } from "../../../../../src/narration/script-word-reconciliation.js";
+import type { SpeechTimingFile } from "../../../../../src/narration/index.js";
 
 for (const [name, approved, observed] of [
   ["unlisted sentence start", "Meitner explained how these particles move.", "Mightner explained how these particles move."],

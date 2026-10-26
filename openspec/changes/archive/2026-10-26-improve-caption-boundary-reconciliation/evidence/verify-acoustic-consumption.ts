@@ -1,13 +1,13 @@
 /** Public compatibility probe; no acoustic acceptance policy is changed or evaluated here. */
 import assert from "node:assert/strict";
-import { createPacingFixture } from "../../../../tests/29_add-natural-scene-pauses/fixtures/pacing-fixtures.js";
-import { timingFixture } from "../../../../tests/30_improve-caption-boundary-reconciliation/fixtures.js";
-import { reconcileScriptSpeechTiming, resolveReconciledSpeechTiming } from "../../../../src/narration/script-word-reconciliation.js";
-import { hashSpeechTiming } from "../../../../src/narration/speech-timing.js";
-import { matchSceneSpeechBoundaries } from "../../../../src/timeline/scene-speech-boundaries.js";
-import { createSpeechEdgeContexts } from "../../../../src/timeline/speech-edge-contexts.js";
-import { sceneSpeechEdgeReference } from "../../../../src/timeline/scene-acoustic-boundaries.js";
-import { planScenePacing } from "../../../../src/timeline/scene-pacing-planner.js";
+import { createPacingFixture } from "../../../../../tests/29_add-natural-scene-pauses/fixtures/pacing-fixtures.js";
+import { timingFixture } from "../../../../../tests/30_improve-caption-boundary-reconciliation/fixtures.js";
+import { reconcileScriptSpeechTiming, resolveReconciledSpeechTiming } from "../../../../../src/narration/script-word-reconciliation.js";
+import { hashSpeechTiming } from "../../../../../src/narration/speech-timing.js";
+import { matchSceneSpeechBoundaries } from "../../../../../src/timeline/scene-speech-boundaries.js";
+import { createSpeechEdgeContexts } from "../../../../../src/timeline/speech-edge-contexts.js";
+import { sceneSpeechEdgeReference } from "../../../../../src/timeline/scene-acoustic-boundaries.js";
+import { planScenePacing } from "../../../../../src/timeline/scene-pacing-planner.js";
 
 const results = [];
 for (const [name, observed] of [["Meitner", "Mightner"], ["Schrödinger", "Schrodinger"], ["猫", "猫"], ["1935", "1935"]]) {

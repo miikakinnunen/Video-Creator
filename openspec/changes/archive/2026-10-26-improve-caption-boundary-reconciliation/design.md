@@ -4,7 +4,7 @@
 
 The synced and archived `add-natural-scene-pauses` established the current correction envelope, cached source refresh and downstream effective-word consumption. The canonical `Bounded script-word reconciliation preserves recognition` requirement in `openspec/specs/narration-subtitle-pipeline/spec.md` is the baseline; historical artifacts are preserved at `openspec/changes/archive/2026-10-25-add-natural-scene-pauses/`. This proposal extends that contract; it does not rewrite that change's tasks, ledgers or closure evidence. See [planning audits](planning-audit.md).
 
-Implemented patch details, reasons and exact verification limits: [2026-10-25 session supplement](../archive/2026-10-25-add-natural-scene-pauses/evidence/session-fixes-2026-10-25.md). This is baseline evidence, not acceptance of this proposal.
+Implemented patch details, reasons and exact verification limits: [2026-10-25 session supplement](../2026-10-25-add-natural-scene-pauses/evidence/session-fixes-2026-10-25.md). This is baseline evidence, not acceptance of this proposal.
 
 ## Goals / Non-Goals
 

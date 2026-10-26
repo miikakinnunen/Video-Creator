@@ -30,7 +30,7 @@ Classification: exploratory-design — inventory existing fixes and capture base
 
 Caption baseline: reviewed Schrodinger/Schrödinger and complete Geiger counter/jiger counter correspondences; accepted one-to-one groups select approved wording via the correction helper; immutable recognition, IDs, endpoints and confidence; numeric/compound unequal-token groups stay measured; generic substitutions still require exact offsets [-2,-1,1,2]. Envelopes use algorithm 1 and readers recompute that policy.
 
-Historical details: [session supplement](../../archive/2026-10-25-add-natural-scene-pauses/evidence/session-fixes-2026-10-25.md). Acoustic normalization/native-frame changes and timeout budgets are existing baseline, outside this change's behavior scope.
+Historical details: [session supplement](../../2026-10-25-add-natural-scene-pauses/evidence/session-fixes-2026-10-25.md). Acoustic normalization/native-frame changes and timeout budgets are existing baseline, outside this change's behavior scope.
 
 Canonical baseline: `openspec/specs/narration-subtitle-pipeline/spec.md`, especially Subtitle timing, Subtitle exports, Caption formatting, Bounded script-word reconciliation, and Refined production captions; shell `Narration actions surface outcomes and invalidation` and current read model. The new modified timing requirement retains all five baseline scenarios and adds two; modified shell actions retain all eight baseline scenarios and add two. Requirement/scenario comparison used Python regex splitting at `### Requirement:` and listing `#### Scenario:`; no missing scenarios in either modified body.
 

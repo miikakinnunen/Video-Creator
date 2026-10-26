@@ -173,4 +173,4 @@ Change record: [ICL-5](../openspec/changes/improve-acoustic-boundary-recovery/in
 Required closure:
 - Consume the existing versioned effective-word result in new acoustic encoding/review/decision/package paths; prove legacy/current refresh compatibility and corrected-word source export → acoustic review → paced exports/package readiness across restart, without script edits or invented acoustic authority. Owner: sibling Tasks 2.1, 3.1, 4.4 and 6.2.
 Verification:
-- Existing caption producer/consumer compatibility is verified in [caption task 3.4](../openspec/changes/improve-caption-boundary-reconciliation/evidence/phase-1.md#task-34). New review/package end-to-end acceptance remains unexecuted and Open under the named sibling tasks; no deferral or implementation claim is made.
+- Existing caption producer/consumer compatibility is verified in [caption task 3.4](../openspec/changes/archive/2026-10-26-improve-caption-boundary-reconciliation/evidence/phase-1.md#task-34). New review/package end-to-end acceptance remains unexecuted and Open under the named sibling tasks; no deferral or implementation claim is made.

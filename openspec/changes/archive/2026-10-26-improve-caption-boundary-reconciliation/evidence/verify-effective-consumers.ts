@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { pacingShellFixture } from "../../../../tests/29_add-natural-scene-pauses/fixtures/pacing-shell-fixture.js";
+import { pacingShellFixture } from "../../../../../tests/29_add-natural-scene-pauses/fixtures/pacing-shell-fixture.js";
 
 const f = await pacingShellFixture({ substituteWord: "sentence-start" });
 try {

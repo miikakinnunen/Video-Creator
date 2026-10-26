@@ -1,5 +1,5 @@
 # Integration Closure Ledger
-> Maintained by apply runs. Project ledger: [active index](../../../planning/integration-ledger.md); [archive](../../../planning/integration-ledger-closed.md).
+> Maintained by apply runs. Project ledger: [active index](../../../../planning/integration-ledger.md); [archive](../../../../planning/integration-ledger-closed.md).
 > All three obligations are Closed against the final audit and current executed proof; prior session fixes alone were not acceptance evidence.
 
 <a id="icl-1"></a>
