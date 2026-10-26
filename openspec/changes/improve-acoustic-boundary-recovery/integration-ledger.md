@@ -54,13 +54,13 @@ Verification:
 #### ICL-5: Consume corrected effective words without inventing acoustic authority
 
 Status: Open
-Project row: PIL-43
+Project row: PIL-49
 Source: [caption design](../improve-caption-boundary-reconciliation/design.md) and [planning audit](planning-audit.md#dependency-surface-audit)
 Needed by: `improve-acoustic-boundary-recovery`
 Required closure:
 - Consume the existing versioned effective-word result, support explicit refresh/version compatibility from the caption change and prove corrected script words reach acoustic encoding, review, paced exports and package readiness without edits to the project script. Owner: Tasks 2.1, 3.1, 4.4 and 6.2.
 Verification:
-- Planned, not executed for this proposal: End-to-end corrected-name source export → timeline/review → restart/readiness tests, retaining raw recognition and rejecting stale provenance.
+- Caption prerequisite verified in [caption task 3.4](../improve-caption-boundary-reconciliation/evidence/phase-1.md#task-34): algorithm-2 effective names reach existing context/expected references with original IDs, unsupported references and unsafe PCM remain blocked; 54 existing acoustic tests pass. This is compatibility evidence only. New review/package/end-to-end acceptance remains unexecuted and Open under tasks 2.1, 3.1, 4.4 and 6.2. PIL-49 now tracks this future consumer obligation separately from PIL-43 current-caption producer closure; no sibling status or task completion changes.
 
 <a id="icl-6"></a>
 #### ICL-6: Resolve refined-boundary overlap with the synced canonical specification

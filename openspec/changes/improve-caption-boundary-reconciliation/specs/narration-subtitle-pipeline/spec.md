@@ -32,6 +32,29 @@ The system SHALL create versioned production speech timing from verified narrati
 - **THEN** generation writes a versioned correction/caption successor without TTS or Whisper calls and invalidates changed downstream bindings normally
 
 
+### Requirement: Bounded script-word reconciliation preserves recognition
+The system SHALL apply the approved isolated-substitution contract, preserve raw timing and bind validated correction provenance to raw timing and approved wording. Reads SHALL NOT rewrite legacy data. Accepted one-to-one reviewed spelling equivalents SHALL also select the approved script token for effective captions and record the replacement even when correspondence already reports a match. The reviewed equivalence families currently include `Schrödinger`/`Schrodinger` and the complete instrument name `Geiger counter`/`jiger counter`. Generic isolated substitutions SHALL use the sentence-edge bounded unique context policy without requiring a name-specific exception. One-to-one spelling replacements SHALL require individual measured words and finite positive corrected-segment duration, with unsafe or bundled replacement measurements remaining blocked. Supported numeric/compound expressions with different token counts SHALL retain their indivisible measured timing and existing representation behavior.
+
+#### Scenario: Refresh captions from cached alignment
+- **WHEN** explicit source-caption generation selects reuse-current with current verified raw timing
+- **THEN** it reconciles and formats captions without alignment or TTS calls, preserves raw recognition/history, and stales prior paced outputs when source identities change
+
+#### Scenario: Unsafe or stale correction
+- **WHEN** correspondence is ambiguous, words are missing/extra, protected numbers/negations differ, timing is unsafe or a correction envelope no longer matches raw timing or approved text
+- **THEN** consumption blocks with measured identities, observed/approved text and actionable recovery rather than inventing timestamps or silently invoking a model
+
+#### Scenario: Correction remains visible on reload
+- **WHEN** a current source timing document records an accepted substitution
+- **THEN** caption and pacing reads consistently resolve its effective wording after reload and the narration stage warns that intended caption correction does not establish spoken-audio correctness
+
+#### Scenario: Accepted spelling equivalence still replaces caption wording
+- **WHEN** approved `Schrödinger` corresponds to measured `Schrodinger`, or approved `Geiger counter` corresponds to measured `jiger counter`, including near sentence boundaries
+- **THEN** the effective caption uses the approved spelling with correction provenance, while raw words, confidence, identities and measured endpoints remain unchanged
+
+#### Scenario: Reviewed instrument equivalence requires the complete name
+- **WHEN** a measured `jiger` lacks the corresponding `counter` token and does not qualify for the existing isolated-substitution contract
+- **THEN** recognition remains unresolved rather than treating every isolated `jiger` as an accepted substitute
+
 ## ADDED Requirements
 
 ### Requirement: Sentence-edge caption correction uses bounded unique context

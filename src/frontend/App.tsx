@@ -1532,6 +1532,7 @@ function NarrationTab({
   const [actionIssues, setActionIssues] = useState<readonly ValidationIssueView[]>([]);
   const [stage, setStage] = useState<ShellNarrationStageDto | undefined>(preview.stage);
   const [outcome, setOutcome] = useState<ShellNarrationActionOutcomeDto | undefined>();
+  const [blockedAction, setBlockedAction] = useState<string | undefined>();
 
   useEffect(() => {
     setStage(preview.stage);
@@ -1546,13 +1547,14 @@ function NarrationTab({
         {actionIssues.map((issue) => (
           <p key={`action-${issue.code}-${issue.message}`}>{issue.message}</p>
         ))}
-        <NarrationStageSummary stage={stage} outcome={outcome} />
+        <NarrationStageSummary stage={stage} outcome={outcome} blockedAction={blockedAction} />
         <NarrationActions
           disabled={actionDisabled}
           nextAction={stage?.recommendedNextAction}
           hasProductionAudio={stage !== undefined && stage.segments.length > 0 && stage.segments.every((segment) => segment.audioValidity === "verified")}
           onGenerate={() => void runNarrationAction(() => apiClient.generateNarration(projectId))}
           onTiming={() => void runNarrationAction(() => apiClient.generateSubtitleTiming(projectId))}
+          onCaptionRefresh={() => void runNarrationAction(() => apiClient.generateSubtitleTiming(projectId, { alignmentMode: "reuse-current" }), "Caption refresh")}
           onExport={() => void runNarrationAction(() => apiClient.exportSubtitles(projectId))}
           onTimeline={() => void runNarrationAction(() => apiClient.generateProductionTimeline(projectId))}
           onReadiness={() => void refreshReadiness()}
@@ -1570,13 +1572,14 @@ function NarrationTab({
       {actionIssues.map((issue) => (
         <p key={`action-${issue.code}-${issue.message}`}>{issue.message}</p>
       ))}
-      <NarrationStageSummary stage={stage} outcome={outcome} />
+      <NarrationStageSummary stage={stage} outcome={outcome} blockedAction={blockedAction} />
       <NarrationActions
         disabled={actionDisabled}
         nextAction={stage?.recommendedNextAction}
         hasProductionAudio={stage !== undefined && stage.segments.length > 0 && stage.segments.every((segment) => segment.audioValidity === "verified")}
         onGenerate={() => void runNarrationAction(() => apiClient.generateNarration(projectId))}
         onTiming={() => void runNarrationAction(() => apiClient.generateSubtitleTiming(projectId))}
+        onCaptionRefresh={() => void runNarrationAction(() => apiClient.generateSubtitleTiming(projectId, { alignmentMode: "reuse-current" }), "Caption refresh")}
         onExport={() => void runNarrationAction(() => apiClient.exportSubtitles(projectId))}
         onTimeline={() => void runNarrationAction(() => apiClient.generateProductionTimeline(projectId))}
         onReadiness={() => void refreshReadiness()}
@@ -1605,10 +1608,11 @@ function NarrationTab({
     </section>
   );
 
-  async function runNarrationAction(action: () => Promise<unknown>): Promise<void> {
+  async function runNarrationAction(action: () => Promise<unknown>, failureLabel?: string): Promise<void> {
     onActionStart();
     try {
       setActionIssues([]);
+      setBlockedAction(undefined);
       const result = await action();
       if (isNarrationMutationResponse(result)) {
         setStage(result.stage);
@@ -1616,10 +1620,12 @@ function NarrationTab({
           setOutcome(result.outcome);
         } else {
           setActionIssues(result.issues);
+          setBlockedAction(failureLabel);
         }
       }
       onActionComplete();
     } catch (error) {
+      setBlockedAction(failureLabel);
       const payload = error instanceof ShellApiError ? error.payload : error;
       if (isNarrationMutationResponse(payload) && payload.status === "blocked") {
         setStage(payload.stage);
@@ -1651,12 +1657,13 @@ interface NarrationActionsProps {
   readonly hasProductionAudio: boolean;
   readonly onGenerate: () => void;
   readonly onTiming: () => void;
+  readonly onCaptionRefresh: () => void;
   readonly onExport: () => void;
   readonly onTimeline: () => void;
   readonly onReadiness: () => void;
 }
 
-function NarrationActions({ disabled, nextAction, hasProductionAudio, onGenerate, onTiming, onExport, onTimeline, onReadiness }: NarrationActionsProps): ReactElement {
+function NarrationActions({ disabled, nextAction, hasProductionAudio, onGenerate, onTiming, onCaptionRefresh, onExport, onTimeline, onReadiness }: NarrationActionsProps): ReactElement {
   return (
     <div>
       <button id="generate-narration" type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "generate-audio")} onClick={onGenerate}>
@@ -1665,6 +1672,10 @@ function NarrationActions({ disabled, nextAction, hasProductionAudio, onGenerate
       <button id="generate-subtitle-timing" type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "generate-timing" && !(nextAction === "review-caption-failure" && hasProductionAudio))} onClick={onTiming}>
         {nextAction === "review-caption-failure" ? "Retry subtitle timing" : "Generate subtitle timing"}
       </button>
+      <button id="refresh-source-captions" className="vc-secondary-action" type="button" disabled={disabled || !hasProductionAudio} aria-describedby="caption-refresh-prerequisite" onClick={onCaptionRefresh}>
+        Refresh captions from existing alignment
+      </button>
+      <p id="caption-refresh-prerequisite">Reuse the existing alignment without generating audio or running speech recognition. If alignment is missing or stale, generate subtitle timing first.</p>
       <button id="export-subtitles" type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "export-subtitles")} onClick={onExport}>
         Export subtitles
       </button>
@@ -1680,10 +1691,12 @@ function NarrationActions({ disabled, nextAction, hasProductionAudio, onGenerate
 
 function NarrationStageSummary({
   stage,
-  outcome
+  outcome,
+  blockedAction
 }: {
   readonly stage?: ShellNarrationStageDto;
   readonly outcome?: ShellNarrationActionOutcomeDto;
+  readonly blockedAction?: string;
 }): ReactElement | null {
   if (stage === undefined) return null;
   const success = outcome ?? (stage.lastSuccess === undefined
@@ -1691,11 +1704,12 @@ function NarrationStageSummary({
     : { ...stage.lastSuccess, status: "succeeded" as const, changedSegmentIds: [], invalidated: stage.invalidations });
   const invalidations = outcome?.invalidated ?? stage.invalidations;
   const captionBlocked = stage.issues.some((issue) => issue.code === "caption-timing-unsatisfied");
-  const recoveryBlocked = captionBlocked || stage.recommendedNextAction === "review-pacing-failure";
+  const recoveryBlocked = captionBlocked || stage.recommendedNextAction === "review-pacing-failure" || blockedAction !== undefined;
   const successSegmentId = outcome?.changedSegmentIds[0] ?? stage.lastSuccess?.segmentId;
   return (
     <section aria-label="Narration workflow status" id={stage.recommendedNextAction === "review-caption-failure" ? "caption-failure-review" : undefined}>
       <p>Next action: {formatNarrationNextAction(stage.recommendedNextAction)}</p>
+      {blockedAction === undefined ? null : <p>{blockedAction} is blocked.</p>}
       {stage.pacing ? <p>Scene pause: {stage.pacing.policy.scenePauseSeconds} seconds; visual lead-in: {stage.pacing.policy.sceneVisualLeadInSeconds} seconds.</p> : null}
       {stage.recommendedNextAction === "prepare-package" ? <p>Prepare and approve a successor package in the Render tab, then render it.</p> : null}
       {stage.recommendedNextAction === "review-pacing-failure" ? <p>Scene pacing is blocked.</p> : null}

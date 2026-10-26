@@ -44,6 +44,7 @@ import type {
   ShellStartRenderResponseDto,
   ShellSubtitleExportResponseDto,
   ShellSubtitleTimingResponseDto,
+  GenerateSubtitleTimingRequestBody,
   StartProductionAssessmentRequestBody,
   SubmitProductionReviewRequestBody,
   UploadSourceScreenshotRequestBody
@@ -166,8 +167,8 @@ export interface ShellApiClient {
   generateNarration(projectId: string): Promise<ShellGenerateNarrationResponseDto>;
   /** Regenerates one approved script segment. */
   regenerateNarrationSegment(projectId: string, segmentId: string): Promise<ShellGenerateNarrationResponseDto>;
-  /** Generates subtitle timing from current narration audio durations. */
-  generateSubtitleTiming(projectId: string): Promise<ShellSubtitleTimingResponseDto>;
+  /** Generates speech timing, or explicitly refreshes captions from cached alignment. */
+  generateSubtitleTiming(projectId: string, body?: GenerateSubtitleTimingRequestBody): Promise<ShellSubtitleTimingResponseDto>;
   /** Exports generated subtitle timing to subtitle files. */
   exportSubtitles(projectId: string): Promise<ShellSubtitleExportResponseDto>;
   /** Generates the canonical production timeline from current narration-stage inputs. */
@@ -335,8 +336,8 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
         `/api/projects/${encodeURIComponent(projectId)}/narration/segments/${encodeURIComponent(segmentId)}/generate`,
         { method: "POST" }
       ),
-    generateSubtitleTiming: (projectId) =>
-      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/timing`, { method: "POST" }),
+    generateSubtitleTiming: (projectId, body) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/timing`, { method: "POST", ...(body === undefined ? {} : { body }) }),
     exportSubtitles: (projectId) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/export`, { method: "POST" }),
     generateProductionTimeline: (projectId) =>

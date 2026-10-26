@@ -50,12 +50,13 @@ local integration closure ledgers to relevant records here.
 | PIL-40 | Closed | Paced audio captions and timeline must activate as one successor | `add-natural-scene-pauses` | archive |
 | PIL-41 | Closed | Default shell and commands must expose pacing and recovery | `add-natural-scene-pauses` | archive |
 | PIL-42 | Closed | Frozen packages must execute paced audio captions and visual boundaries | `add-natural-scene-pauses` | archive |
-| PIL-43 | Open | Corrected script words must remain consistent across caption and pacing consumers | `improve-caption-boundary-reconciliation; improve-acoustic-boundary-recovery` | active |
-| PIL-44 | Open | Versioned caption refresh must be reachable through default runtime and operator actions | `improve-caption-boundary-reconciliation` | active |
+| PIL-43 | Closed | Corrected script words must remain consistent across caption and pacing consumers | `improve-caption-boundary-reconciliation; improve-acoustic-boundary-recovery` | archive |
+| PIL-44 | Closed | Versioned caption refresh must be reachable through default runtime and operator actions | `improve-caption-boundary-reconciliation` | archive |
 | PIL-45 | Open | Acoustic references and contextual cut evidence must share versioned authority | `improve-acoustic-boundary-recovery` | active |
 | PIL-46 | Open | Boundary review must be reachable and source-bound across service storage and consumers | `improve-acoustic-boundary-recovery` | active |
 | PIL-47 | Open | Acoustic runtime and preview dependencies need reproducible setup and actionable failures | `improve-acoustic-boundary-recovery` | active |
 | PIL-48 | Open | Narration UI must expose actionable boundary review without duplicate warning noise | `improve-acoustic-boundary-recovery` | active |
+| PIL-49 | Open | New acoustic review and package paths must consume current caption correction authority | `improve-acoustic-boundary-recovery` | active |
 
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
@@ -113,27 +114,11 @@ Verification:
 <a id="pil-42-frozen-packages-must-execute-paced-audio-captions-and-visual-boundaries"></a>
 PIL-42 is Closed; its full record and current evidence are in the [project archive](integration-ledger-closed.md#pil-42-frozen-packages-must-execute-paced-audio-captions-and-visual-boundaries).
 
-## PIL-43: Corrected script words must remain consistent across caption and pacing consumers
+<a id="pil-43-corrected-script-words-must-remain-consistent-across-caption-and-pacing-consumers"></a>
+PIL-43 is Closed; its full record and current proof are in the [project archive](integration-ledger-closed.md#pil-43-corrected-script-words-must-remain-consistent-across-caption-and-pacing-consumers).
 
-Status: Open
-Introduced by: `improve-caption-boundary-reconciliation` proposal
-Needed by: `improve-caption-boundary-reconciliation; improve-acoustic-boundary-recovery`
-Change record: [ICL-1](../openspec/changes/improve-caption-boundary-reconciliation/integration-ledger.md#icl-1)
-Required closure:
-- Generate, cached refresh, reload, source exports and paced captions must resolve the same versioned effective words while preserving original recognition, audio, IDs and timing; the acoustic consumer must not treat correction as cut evidence.
-Verification:
-- Planned: reconciliation service/route/export/restart and corrected-word-to-timeline integration tests; concrete executed evidence required during apply.
-
-## PIL-44: Versioned caption refresh must be reachable through default runtime and operator actions
-
-Status: Open
-Introduced by: `improve-caption-boundary-reconciliation` proposal
-Needed by: `improve-caption-boundary-reconciliation`
-Change record: [ICL-2](../openspec/changes/improve-caption-boundary-reconciliation/integration-ledger.md#icl-2)
-Required closure:
-- Wire version-aware reconciliation and explicit reuse-current through existing timing service/command/route/client/default startup and the secondary Narration refresh control; preserve legacy validation, no-model refresh and successor invalidation.
-Verification:
-- Planned: default-startup timing route, typed command and mounted frontend refresh tests with model-call spies, legacy/tampered provenance and stale-history tests.
+<a id="pil-44-versioned-caption-refresh-must-be-reachable-through-default-runtime-and-operator-actions"></a>
+PIL-44 is Closed; its full record and current proof are in the [project archive](integration-ledger-closed.md#pil-44-versioned-caption-refresh-must-be-reachable-through-default-runtime-and-operator-actions).
 
 ## PIL-45: Acoustic references and contextual cut evidence must share versioned authority
 
@@ -178,3 +163,14 @@ Required closure:
 - Show exact boundary-side diagnostics, contained audio preview and explicit candidate confirmation/revocation in mounted Narration; separate deduplicated caption warnings and guard stale responses, keyboard/narrow presentation and current next-action state.
 Verification:
 - Planned: typed stage/route/client/mounted frontend and browser cases for review/save/reload/revoke, setup and weak-evidence recovery, distinct word warnings and obsolete action responses.
+
+## PIL-49: New acoustic review and package paths must consume current caption correction authority
+
+Status: Open
+Introduced by: `improve-acoustic-boundary-recovery` proposal; separated from PIL-43 during caption final audit
+Needed by: `improve-acoustic-boundary-recovery`
+Change record: [ICL-5](../openspec/changes/improve-acoustic-boundary-recovery/integration-ledger.md#icl-5)
+Required closure:
+- Consume the existing versioned effective-word result in new acoustic encoding/review/decision/package paths; prove legacy/current refresh compatibility and corrected-word source export → acoustic review → paced exports/package readiness across restart, without script edits or invented acoustic authority. Owner: sibling Tasks 2.1, 3.1, 4.4 and 6.2.
+Verification:
+- Existing caption producer/consumer compatibility is verified in [caption task 3.4](../openspec/changes/improve-caption-boundary-reconciliation/evidence/phase-1.md#task-34). New review/package end-to-end acceptance remains unexecuted and Open under the named sibling tasks; no deferral or implementation claim is made.

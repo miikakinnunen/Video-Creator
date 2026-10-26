@@ -578,12 +578,21 @@ export function createLocalShellServer(
     }
   );
 
-  server.post<{ Params: { projectId: string } }>("/api/projects/:projectId/narration/timing", async (request, reply) => {
+  server.post<{ Params: { projectId: string }; Body: import("../shared/index.js").GenerateSubtitleTimingRequestBody | undefined }>("/api/projects/:projectId/narration/timing", async (request, reply) => {
+    const body = request.body;
+    if (body !== undefined && (body === null || typeof body !== "object" || Array.isArray(body)
+      || Object.keys(body).some(key => key !== "alignmentMode")
+      || (body.alignmentMode !== undefined && body.alignmentMode !== "generate" && body.alignmentMode !== "reuse-current"))) {
+      return reply.code(400).send({ status: "blocked", issues: [{ code: "malformed-field",
+        message: "Choose alignmentMode generate or reuse-current. Cached caption refresh never falls back to speech recognition." }] });
+    }
     if (dependencies.narration?.generateSubtitleTiming === undefined) {
       return reply.code(501).send({ kind: "not-found", message: "subtitle timing route is not available.", choices: [] });
     }
 
-    return sendNarrationStageResult(dependencies, reply, request.params.projectId, "generate-timing", await dependencies.narration.generateSubtitleTiming({ projectId: request.params.projectId }));
+    return sendNarrationStageResult(dependencies, reply, request.params.projectId, "generate-timing", await dependencies.narration.generateSubtitleTiming({
+      projectId: request.params.projectId, ...(body?.alignmentMode === undefined ? {} : { alignmentMode: body.alignmentMode })
+    }));
   });
 
   server.post<{ Params: { projectId: string } }>("/api/projects/:projectId/narration/export", async (request, reply) => {

@@ -829,3 +829,27 @@ PIL-40 is Closed; its full record and current evidence are in the [project archi
 
 <a id="pil-41-default-shell-and-commands-must-expose-pacing-and-recovery"></a>
 PIL-41 is Closed; its full record and current evidence are in the [project archive](integration-ledger-closed.md#pil-41-default-shell-and-commands-must-expose-pacing-and-recovery).
+
+<a id="pil-43-corrected-script-words-must-remain-consistent-across-caption-and-pacing-consumers"></a>
+## PIL-43: Corrected script words must remain consistent across caption and pacing consumers
+
+Status: Closed
+Introduced by: `improve-caption-boundary-reconciliation` proposal
+Needed by: `improve-caption-boundary-reconciliation; improve-acoustic-boundary-recovery`
+Change record: [ICL-1](../openspec/changes/improve-caption-boundary-reconciliation/integration-ledger.md#icl-1)
+Required closure:
+- Generate, cached refresh, reload, source exports and paced captions must resolve the same versioned effective words while preserving original recognition, audio, IDs and timing; the acoustic consumer must not treat correction as cut evidence.
+Verification:
+- Consistent v2 effective words, immutable raw/audio/history, exports/restart/pacing and independent acoustic rejection verified. Current full suite: 366 files / 1,857 passed; post-suite build passed. [Six-item closure and subject evidence](../openspec/changes/improve-caption-boundary-reconciliation/evidence/final-audit.md#icl-1-and-pil-43). New acoustic review/package consumers remain Open under sibling PIL-49.
+
+<a id="pil-44-versioned-caption-refresh-must-be-reachable-through-default-runtime-and-operator-actions"></a>
+## PIL-44: Versioned caption refresh must be reachable through default runtime and operator actions
+
+Status: Closed
+Introduced by: `improve-caption-boundary-reconciliation` proposal
+Needed by: `improve-caption-boundary-reconciliation`
+Change record: [ICL-2](../openspec/changes/improve-caption-boundary-reconciliation/integration-ledger.md#icl-2)
+Required closure:
+- Wire version-aware reconciliation and explicit reuse-current through existing timing service/command/route/client/default startup and the secondary Narration refresh control; preserve legacy validation, no-model refresh and successor invalidation.
+Verification:
+- Default startup/service/command/HTTP/client/mounted UI refresh, legacy policy and missing/stale/invalid/no-model recovery verified. Current full suite: 366 files / 1,857 passed; post-suite build passed. [Six-item closure and subject evidence](../openspec/changes/improve-caption-boundary-reconciliation/evidence/final-audit.md#icl-2-and-pil-44).

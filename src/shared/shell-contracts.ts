@@ -602,6 +602,12 @@ export interface GenerateNarrationSegmentRequestBody {
 /** Route response for full-project or single-segment narration generation. */
 export type ShellGenerateNarrationResponseDto = GenerateNarrationResult | ShellNarrationMutationResponseDto;
 
+/** Optional request body for the existing subtitle timing mutation. */
+export interface GenerateSubtitleTimingRequestBody {
+  /** Omitted or generate invokes alignment; reuse-current explicitly refreshes captions from cached alignment. */
+  readonly alignmentMode?: "generate" | "reuse-current";
+}
+
 /** Route response for subtitle timing generation. */
 export type ShellSubtitleTimingResponseDto =
   | {

@@ -10,7 +10,7 @@ import { createShellApiClient } from "../../../src/frontend/api-client.js";
 import { createArtifactSetFixture } from "../../06_research-script-storyboard-artifacts/fixtures/artifact-fixtures.js";
 
 /** Production startup, routes and persistence; only external search/audio/alignment are injected. */
-export async function pacingShellFixture(config: { substituteWord?: boolean; roundedDuration?: boolean; speechEdgeModelDirectory?: string } = {}) {
+export async function pacingShellFixture(config: { substituteWord?: boolean | "sentence-start"; roundedDuration?: boolean; speechEdgeModelDirectory?: string } = {}) {
   const { createLocalShellServerDependencies } =
     await import("../../../src/backend/start.js");
   const root = await mkdtemp(join(tmpdir(), "caption-mounted-shell-"));
@@ -119,7 +119,8 @@ export async function pacingShellFixture(config: { substituteWord?: boolean; rou
                 words: phrase.words!.map((word) => ({
                   ...word,
                   wordId: `${input.segmentId}-${word.wordId}`,
-                  text: config.substituteWord && word.wordId === "word-1-3" ? "a" : word.text,
+                  text: config.substituteWord === "sentence-start" && word.wordId === "word-1-1" ? "Lite"
+                    : config.substituteWord === true && word.wordId === "word-1-3" ? "a" : word.text,
                   startSeconds: word.startSeconds + 0.31,
                   endSeconds: word.endSeconds + 0.31,
                 })),
@@ -135,6 +136,8 @@ export async function pacingShellFixture(config: { substituteWord?: boolean; rou
     pacingPolicy: policy,
   });
   let server = createLocalShellServer(dependencies);
+  let closing = false;
+  const pendingRequests = new Set<Promise<unknown>>();
   const requests: {
     method: string;
     url: string;
@@ -143,7 +146,8 @@ export async function pacingShellFixture(config: { substituteWord?: boolean; rou
   }[] = [];
   const client = createShellApiClient({
     fetch: async (url, init) => {
-      const response = await server.inject({
+      if (closing) return Response.json({ status: "blocked", issues: [{ code: "fixture-closed", message: "Runtime fixture is closing." }] }, { status: 503 });
+      const pending = Promise.resolve(server.inject({
         method: (init?.method ?? "GET") as "GET" | "POST",
         url,
         ...(init?.body === undefined
@@ -152,17 +156,21 @@ export async function pacingShellFixture(config: { substituteWord?: boolean; rou
               payload: String(init.body),
               headers: { "content-type": "application/json" },
             }),
-      });
-      requests.push({
-        method: init?.method ?? "GET",
-        url,
-        status: response.statusCode,
-        payload: response.json(),
-      });
-      return new Response(response.body, {
-        status: response.statusCode,
-        headers: { "content-type": "application/json" },
-      });
+      }));
+      pendingRequests.add(pending);
+      try {
+        const response = await pending;
+        requests.push({
+          method: init?.method ?? "GET",
+          url,
+          status: response.statusCode,
+          payload: response.json(),
+        });
+        return new Response(response.body, {
+          status: response.statusCode,
+          headers: { "content-type": "application/json" },
+        });
+      } finally { pendingRequests.delete(pending); }
     },
   });
   async function restart() {
@@ -279,6 +287,10 @@ export async function pacingShellFixture(config: { substituteWord?: boolean; rou
       },
       restart,
       async cleanup() {
+        // Unmount may leave dashboard/readiness requests finishing. Drain their
+        // storage work before deleting the disposable project, and reject late requests.
+        closing = true;
+        await Promise.allSettled(pendingRequests);
         await server.close();
         await rm(root, { recursive: true, force: true });
       },

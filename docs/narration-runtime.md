@@ -132,6 +132,81 @@ Narration/Subtitles tab in this order:
 5. In **Render**, prepare a successor package request, author/import the package,
    inspect its preview and approve its exact version/hash, then render.
 
+### Intended caption wording and cached refresh
+
+Captions select approved script spelling and case for accepted one-to-one
+correspondence, retaining measured punctuation. Raw recognition, word/phrase
+identities, confidence, timestamps and source WAVs remain unchanged. Existing
+reviewed spelling families include `Schrödinger`/`Schrodinger` and the complete
+`Geiger counter`/`jiger counter` expression. Numeric and compound expressions
+with different token counts keep their measured representation and indivisible
+timing; the system does not fabricate word timestamps to match script spelling.
+
+An unlisted substitution can qualify at a sentence start, end or interior:
+
+- It must replace one measured word with one approved nonnumeric, non-negation
+  word in a complete monotonic segment correspondence.
+- At least four exact original lexical anchors must establish its context in
+  the same approved sentence and narration section. Each side is searched for
+  contiguous anchors up to eight neighboring positions; at least two anchors
+  must be consecutive on one side. All four may follow a sentence-start word
+  or precede a sentence-end word. Selection uses the nearest four anchors,
+  preferring the preceding anchor on a distance tie, retaining two-before/two-after
+  proof when available.
+- The selected anchor placement must be unique in both complete segment token
+  sequences. Corrected lexical substitutes cannot become new anchor evidence.
+  Repeated/insufficient context, adjacent unresolved substitutions, missing or
+  extra words, numeric or negation changes, and unsafe/duplicate/bundled
+  replacement measurements block with observed/approved wording and measured
+  identities/ranges. Reviewed spelling also needs individual word measurements
+  when it would change caption wording.
+
+Every material correction retains a listening-review warning. Intended caption
+wording does **not** establish that the narration actually spoke the approved
+word, or that a scene boundary is safe to cut. Acoustic reference limitations
+and independent cut-confidence/PCM checks remain separate blockers. Review the
+audio and correct approved editorial/audio inputs through their normal workflow
+when needed; caption correction grants no acoustic confidence bypass.
+
+To refresh an existing project without TTS or Whisper inference:
+
+1. Keep the current script approval, verified source audio and reusable raw
+   alignment. In Narration/Subtitles, choose the secondary **Refresh captions
+   from existing alignment** control.
+2. If alignment is missing or stale, follow its prerequisite guidance and use
+   **Generate subtitle timing**. Cached refresh never silently selects fresh
+   alignment or audio generation. Invalid refresh modes are rejected.
+3. After successful refresh, **Export subtitles**, then **Generate production
+   timeline** and prepare/review/approve a successor render package. Refresh
+   invalidates dependent exports and pacing; existing files alone do not prove
+   current readiness.
+
+The typed client accepts
+`client.generateSubtitleTiming(projectId, { alignmentMode: "reuse-current" })`.
+The existing `POST /api/projects/:projectId/narration/timing` accepts the JSON
+body `{"alignmentMode":"reuse-current"}`. The typed `runNarrationCommand`
+`timing` operation and narration service accept the same `alignmentMode` option
+alongside their existing dependencies/project input. An omitted mode or
+`"generate"` retains ordinary alignment generation.
+
+New correction envelopes retain `schemaVersion: 1` and use `algorithmVersion: 2`,
+binding raw timing/audio and approved-text hashes to measured IDs/ranges,
+original/effective text, anchor IDs and the approved lexical token index.
+The correction `basis` is `exact-spelling`, `reviewed-spelling`, `sentence-start`,
+`interior` or `sentence-end`; contextual positions within the first/last two
+tokens of the approved sentence are labeled start/end. Existing algorithm-1
+envelopes retain their original validation semantics and are never rewritten on
+read. Explicit refresh creates a current-policy successor from raw alignment;
+unsupported, tampered or stale proof requests refresh instead of being silently
+reinterpreted. If raw alignment itself is unsafe, regenerate it explicitly.
+
+Successful prior captions remain under `artifacts/narration/versions/v<N>/`;
+prior timing is retained in `artifacts/narration/timing-history/`. Failed refresh
+preserves successful history and reports the current blocker. Listening warnings
+survive export and restart; old approved package bytes remain historical and
+unchanged. No new model, credential, setting or download is needed for cached
+refresh.
+
 ### Natural scene pauses and pause-only tuning
 
 The shared `defaultScenePacingPolicy` in
@@ -363,8 +438,10 @@ passing real-media result. Preserve the report when collecting acceptance eviden
 Installing a new formatter does not rewrite saved captions or existing videos.
 For unchanged verified narration, keep the WAVs and use these explicit operations:
 
-1. **Generate subtitle timing** to apply the new grouping. The normal service may
-   re-align the existing audio; it does not regenerate TTS or change speech speed.
+1. **Refresh captions from existing alignment** when raw alignment is current,
+   applying the current grouping and correction policy without speech inference.
+   If alignment is missing or stale, use **Generate subtitle timing** instead;
+   it re-aligns existing audio without regenerating TTS or changing speech speed.
 2. **Export subtitles** to register matching rich JSON, SRT and VTT successors.
 3. **Generate production timeline** to bind the current cue identities and clock.
 4. Prepare a new render-package request, author/import its successor package,

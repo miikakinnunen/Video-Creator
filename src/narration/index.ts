@@ -157,10 +157,14 @@ export interface SpeechTimingCorrection {
   readonly startSeconds: number;
   readonly endSeconds: number;
   readonly contextWordIds: readonly string[];
+  /** Required by algorithm 2; absent in legacy algorithm-1 correction proof. */
+  readonly basis?: "exact-spelling" | "reviewed-spelling" | "sentence-start" | "interior" | "sentence-end";
+  /** Approved lexical token index, required by algorithm 2. */
+  readonly approvedTokenIndex?: number;
 }
 export interface SpeechTimingReconciliation {
   readonly schemaVersion: 1;
-  readonly algorithmVersion: 1;
+  readonly algorithmVersion: 1 | 2;
   readonly rawTimingHash: string;
   readonly approvedTextHash: string;
   readonly corrections: readonly SpeechTimingCorrection[];

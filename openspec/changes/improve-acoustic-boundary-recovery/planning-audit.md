@@ -50,3 +50,7 @@ The complete project Record Index and active record owners were read. Relevant a
 ## Change ownership and planned closure
 
 This change owns model-reference compatibility, calibrated contextual boundary verification, typed diagnostics, operator-reviewed decision authority/history, safe preview, runtime/UI reachability and clean-environment setup. PIL-45–48 and local ICL-5/PIL-43 cover the complete interface handoff; local ICL-6 owns the contextual-policy overlap with the synced canonical baseline. Generic sentence-edge substitution and caption algorithm-2 production belong to `improve-caption-boundary-reconciliation`. Review does not bypass unsupported text, model/tool absence, stale media or speech/coverage constraints. No automatic acceptance family may ship without its evaluated criteria and negative tests.
+
+## Caption apply ownership clarification — 2026-10-26
+
+Caption task 4.3 separates PIL-43's current caption/pacing-consumer implementation from this proposal's new acoustic review/package consumption. ICL-5 now links PIL-49 (Open), with unchanged Tasks 2.1, 3.1, 4.4 and 6.2 owning new end-to-end authority. PIL-43 remains the existing upstream caption capability consumed here; its closure cannot establish this proposal's new acceptance. Caption compatibility proof is [caption task 3.4](../improve-caption-boundary-reconciliation/evidence/phase-1.md#task-34). No sibling implementation task is checked by that proof.
