@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { reconcileScriptSpeechTiming } from "../../src/narration/script-word-reconciliation.js";
+import { reconcileScriptSpeechTimingV2 as reconcileScriptSpeechTiming } from "../../src/narration/script-word-reconciliation-v2.js";
 import { script, timingFixture } from "./fixtures.js";
 
-describe("unsafe correspondence remains reviewable", () => {
+describe("frozen algorithm-2 unsafe correspondence remains reviewable", () => {
   it.each([
     ["insufficient context", "Meitner explained these particles.", "Mightner explained these particles."],
     ["cross-sentence anchors", "Meitner explained these. Other particles move very quickly.", "Mightner explained these. Other particles move very quickly."],

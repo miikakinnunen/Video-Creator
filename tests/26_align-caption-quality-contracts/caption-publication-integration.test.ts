@@ -62,7 +62,7 @@ describe("normal caption exports to publication quality", () => {
     const fixture = await narrationCaptionFixture(segments);
     try {
       const generated = await fixture.service.generateSubtitleTiming(fixture.input);
-      expect(generated.status).toBe("generated");
+      expect(generated.status, JSON.stringify(generated)).toBe("generated");
       if (generated.status !== "generated") throw new Error(JSON.stringify(generated.issues));
       expect((await fixture.service.exportSubtitles(fixture.input)).status).toBe("exported");
       expect((await fixture.service.readReadiness(fixture.input)).status).toBe("ready");

@@ -5,7 +5,7 @@
 <a id="icl-1"></a>
 #### ICL-1: Versioned replacement spans must reach source caption publication
 
-Status: In progress
+Status: Closed
 Project row: PIL-50
 Source: [design decisions](design.md#decisions), [planning audits](planning-audit.md); tasks 1.1–1.3, 2.1–2.5
 Needed by: `reconcile-anchored-caption-spans`
@@ -13,7 +13,7 @@ Required closure:
 - Source reconciliation, effective-unit formatting, valid raw cache and immutable legacy reads must be wired through generation and refresh, with current approved wording and exact proof.
 - Complete tasks 1.1–1.3, 2.1–2.5; retain durable subject-specific proof before closure.
 Verification:
-- Verified contract/legacy boundary and portable original diagnostic corpus: [tasks 1.1–1.3](evidence/phase-1.md#task-13). V3 correspondence, formatting, cache and race/publication acceptance remain unexecuted, owned by tasks 2.1–2.5.
+- Source v3 correspondence/proof, effective-unit JSON/SRT/VTT, reusable raw cache, original diagnostics/history, source races/atomic failure/restart and compatible v1/v2 reads verified through public boundaries and default source HTTP/command paths. Deleted-audio, symbol, injected-caption and mounted recovery repairs pass the current gate: 375 files / 1,984 tests passed, six existing opt-in skipped; post-suite build passed. [Six-item source closure and exact proof](evidence/phase-1.md#phase-gate). Downstream/operator completion remains ICL-2–4.
 
 <a id="icl-2"></a>
 #### ICL-2: Replacement spans must survive pacing and frozen output
@@ -52,5 +52,4 @@ Required closure:
 - Version-3 readers, refresh, correction warnings, downstream invalidation and successor publication must preserve frozen v1/v2 semantics, original raw/audio identities and approved package history; current sibling consumers must have explicit span compatibility ownership.
 - Complete tasks 1.3, 2.5, 3.4, 4.3–4.5; retain durable subject-specific proof before closure.
 Verification:
-- Frozen v1/v2 round trips, version/hash/order/coverage tamper and contract hashing verified: [task 1.3](evidence/phase-1.md#task-13). V3 refresh/race/history, frozen package and real-project proof remain with tasks 2.5, 3.4, 4.3–4.5; sibling PIL-49 remains Open.
-
+- Frozen v1/v2 round trips and tamper proof: [task 1.3](evidence/phase-1.md#task-13); v3 semantic recomputation: [task 2.2](evidence/phase-1.md#task-22); source refresh/race/history/write-failure/restart safety: [task 2.5](evidence/phase-1.md#task-25), [recovery](evidence/phase-1.md#task-25-recovery), [current gate](evidence/phase-1.md#phase-gate). Source work verified; remaining frozen-package/history/real-project/full acceptance stays with tasks 3.4 and 4.3–4.5. Sibling PIL-49 remains Open.

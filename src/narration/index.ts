@@ -51,6 +51,8 @@ export const narrationValidationIssueCodes = [
   "missing-timing",
   "missing-export",
   "caption-timing-unsatisfied",
+  "caption-correspondence-unresolved",
+  "caption-storage-failed",
   "unsupported-schema-version",
   "malformed-field"
 ] as const;
@@ -123,6 +125,12 @@ export interface FormattedCaptionCue {
   readonly segmentId: string;
   /** Ordered source phrase identities represented by this cue. */
   readonly phraseIds: readonly string[];
+  /** Effective-unit provenance when allocation consumes a validated v3 stream.
+   * Span IDs refer to outer support only; they confer no internal word timing.
+   */
+  readonly unitIds?: readonly string[];
+  readonly sourceWordIds?: readonly string[];
+  readonly replacementSpanIds?: readonly string[];
   /** One-based global cue order used by subtitle serializers. */
   readonly index: number;
   /** Inclusive cue start in seconds relative to its segment audio. */
@@ -187,6 +195,22 @@ export interface CaptionSpanAnchor {
   readonly phraseId: string;
   readonly approvedTokenIndex: number;
   readonly observedTokenIndex: number;
+}
+
+/** Original unresolved passage. Candidate context describes raw evidence, not
+ * accepted correction authority. Optional times are absent without support.
+ */
+export interface CaptionCorrespondenceConflict {
+  readonly approvedRange: ApprovedCaptionRange;
+  readonly approvedText: string;
+  readonly observedText: string;
+  readonly sourceWordIds: readonly string[];
+  readonly sourcePhraseIds: readonly string[];
+  readonly beforeAnchors: readonly CaptionSpanAnchor[];
+  readonly afterAnchors: readonly CaptionSpanAnchor[];
+  readonly startSeconds?: number;
+  readonly endSeconds?: number;
+  readonly reason: string;
 }
 
 /** Versioned policy identity is part of proof, not operator-tunable settings. */
@@ -392,6 +416,10 @@ export interface NarrationValidationIssue {
   readonly providerId?: ProviderId;
   /** Human-readable diagnostic detail suitable for project inspection. */
   readonly message: string;
+  readonly conflict?: CaptionCorrespondenceConflict;
+  readonly replacementSpanId?: string;
+  readonly sourceStartSeconds?: number;
+  readonly sourceEndSeconds?: number;
   /** Concrete operator recovery step for runtime/configuration issues. */
   readonly remediation?: string;
   /** Repository-relative setup document for runtime/configuration issues. */
@@ -551,7 +579,9 @@ export interface NarrationStateFile {
   readonly cues: readonly SubtitleCue[];
   /** Subtitle export records generated from current cues. */
   readonly exports: readonly SubtitleExportRecord[];
-  /** Durable failed caption attempt; absent/empty means no recorded failure. Cleared by successful regeneration. */
+  /** Durable failed caption attempt (formatting, correspondence or publication).
+   * Retains the historical field name; cleared only by successful regeneration.
+   */
   readonly captionFormattingIssues?: readonly NarrationValidationIssue[];
   /** Non-blocking warnings that apply to the full narration state. */
   readonly warnings: readonly NarrationWarning[];

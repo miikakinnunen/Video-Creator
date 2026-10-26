@@ -329,6 +329,32 @@ export function createLocalShellServerDependencies(
     executor: processExecutor
   });
   const timingStore = {
+    async readFailure(input: { readonly projectId: string }) {
+      const projectPath = await locateProject(input.projectId);
+      return projectPath === undefined ? undefined : (await readJsonOptional<import("../narration/production-speech-timing-service.js").ProductionSpeechTimingFailure | null>(join(projectPath, "artifacts/narration/speech-caption-failure.json"))) ?? undefined;
+    },
+    async writeFailure(input: { readonly projectId: string }, failure: import("../narration/production-speech-timing-service.js").ProductionSpeechTimingFailure | undefined) {
+      const projectPath = await locateProject(input.projectId);
+      if (projectPath === undefined) throw new Error("Caption failure project was not found.");
+      const path = join(projectPath, "artifacts/narration/speech-caption-failure.json");
+      const previous = await readJsonOptional(path);
+      if (previous) {
+        const bytes = `${JSON.stringify(previous, null, 2)}\n`, history = join(projectPath, "artifacts/narration/correspondence-history");
+        await mkdir(history, { recursive: true });
+        try { await writeFile(join(history, `${hashBuffer(Buffer.from(bytes)).replace("sha256:", "")}.json`), bytes, { flag: "wx" }); }
+        catch (error) { if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error; }
+      }
+      await atomicWrite(path, `${JSON.stringify(failure ?? null, null, 2)}\n`);
+    },
+    async readRaw(input: { readonly projectId: string }) {
+      const projectPath = await locateProject(input.projectId);
+      return projectPath === undefined ? undefined : readJsonOptional<SpeechTimingFile>(join(projectPath, "artifacts/narration/speech-alignment-raw.json"));
+    },
+    async writeRaw(timing: SpeechTimingFile) {
+      const projectPath = await locateProject(timing.projectId);
+      if (projectPath === undefined) throw new Error("Raw alignment project was not found.");
+      await atomicWrite(join(projectPath, "artifacts/narration/speech-alignment-raw.json"), serializeSpeechTiming(timing));
+    },
     async readCurrent(input: { readonly projectId: string }) {
       const projectPath = await locateProject(input.projectId);
       if (projectPath === undefined) return undefined;

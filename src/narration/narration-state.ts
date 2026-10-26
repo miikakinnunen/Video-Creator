@@ -101,7 +101,7 @@ export function validateNarrationState(
       issues.push({ code: "malformed-field", field: "captionFormattingIssues", message: "Caption formatting issues must be an array." });
     } else for (const [index, entry] of candidate.captionFormattingIssues.entries()) {
       const field = `captionFormattingIssues.${index}`;
-      if (!isRecord(entry) || entry.code !== "caption-timing-unsatisfied" || typeof entry.message !== "string" || entry.message.length === 0 ||
+      if (!isRecord(entry) || !["caption-timing-unsatisfied", "caption-correspondence-unresolved", "caption-storage-failed"].includes(String(entry.code)) || typeof entry.message !== "string" || entry.message.length === 0 ||
           typeof entry.segmentId !== "string" || !Array.isArray(candidate.segments) || !candidate.segments.some((segment) => isRecord(segment) && segment.segmentId === entry.segmentId) ||
           typeof entry.remediation !== "string" || entry.remediation.length === 0 ||
           ["cueId"].some((key) => entry[key] !== undefined && (typeof entry[key] !== "string" || entry[key].length === 0)) ||

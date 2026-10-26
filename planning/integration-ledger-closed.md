@@ -853,3 +853,16 @@ Required closure:
 - Wire version-aware reconciliation and explicit reuse-current through existing timing service/command/route/client/default startup and the secondary Narration refresh control; preserve legacy validation, no-model refresh and successor invalidation.
 Verification:
 - Default startup/service/command/HTTP/client/mounted UI refresh, legacy policy and missing/stale/invalid/no-model recovery verified. Current full suite: 366 files / 1,857 passed; post-suite build passed. [Six-item closure and subject evidence](../openspec/changes/archive/2026-10-26-improve-caption-boundary-reconciliation/evidence/final-audit.md#icl-2-and-pil-44).
+
+<a id="pil-50"></a>
+## PIL-50: Versioned replacement spans must reach source caption publication
+
+Status: Closed
+Introduced by: `reconcile-anchored-caption-spans` proposal
+Needed by: `reconcile-anchored-caption-spans`
+Change record: [ICL-1](../openspec/changes/reconcile-anchored-caption-spans/integration-ledger.md#icl-1)
+Required closure:
+- Source reconciliation, effective-unit formatting, valid raw cache and immutable legacy reads must be wired through generation and refresh, with current approved wording and exact proof.
+- Owner tasks: 1.1–1.3, 2.1–2.5 of this change.
+Verification:
+- Source v3 publication, reusable raw alignment, durable original diagnostics/history, binding/atomic failure/restart and immutable legacy reads verified. Current full gate: 375 files / 1,984 tests passed, six existing opt-in skipped; post-suite build passed. [Source six-item closure and subject proof](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-1.md#phase-gate). Downstream/operator obligations remain PIL-51–53.

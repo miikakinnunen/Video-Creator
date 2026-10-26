@@ -57,7 +57,7 @@ local integration closure ledgers to relevant records here.
 | PIL-47 | Open | Acoustic runtime and preview dependencies need reproducible setup and actionable failures | `improve-acoustic-boundary-recovery` | active |
 | PIL-48 | Open | Narration UI must expose actionable boundary review without duplicate warning noise | `improve-acoustic-boundary-recovery` | active |
 | PIL-49 | Open | New acoustic review and package paths must consume current caption correction authority | `improve-acoustic-boundary-recovery` | active |
-| PIL-50 | In progress | Versioned replacement spans must reach source caption publication | `reconcile-anchored-caption-spans` | active |
+| PIL-50 | Closed | Versioned replacement spans must reach source caption publication | `reconcile-anchored-caption-spans` | archive |
 | PIL-51 | Open | Replacement spans must survive pacing and frozen output | `reconcile-anchored-caption-spans` | active |
 | PIL-52 | Open | Automatic caption correction and precise recovery must reach operators | `reconcile-anchored-caption-spans` | active |
 | PIL-53 | In progress | Replacement successors must preserve source bindings and legacy history | `reconcile-anchored-caption-spans` | active |
@@ -180,17 +180,7 @@ Verification:
 - Existing caption producer/consumer compatibility is verified in [caption task 3.4](../openspec/changes/archive/2026-10-26-improve-caption-boundary-reconciliation/evidence/phase-1.md#task-34). New review/package end-to-end acceptance remains unexecuted and Open under the named sibling tasks; no deferral or implementation claim is made.
 
 <a id="pil-50"></a>
-## PIL-50: Versioned replacement spans must reach source caption publication
-
-Status: In progress
-Introduced by: `reconcile-anchored-caption-spans` proposal
-Needed by: `reconcile-anchored-caption-spans`
-Change record: [ICL-1](../openspec/changes/reconcile-anchored-caption-spans/integration-ledger.md#icl-1)
-Required closure:
-- Source reconciliation, effective-unit formatting, valid raw cache and immutable legacy reads must be wired through generation and refresh, with current approved wording and exact proof.
-- Owner tasks: 1.1–1.3, 2.1–2.5 of this change.
-Verification:
-- Contract/legacy boundary and portable original diagnostic corpus verified: [task 1.3](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-1.md#task-13). V3 correspondence, formatter, cache and race/publication acceptance remain owned by tasks 2.1–2.5.
+PIL-50 is Closed; its full record and current source proof are in the [project archive](integration-ledger-closed.md#pil-50).
 
 <a id="pil-51"></a>
 ## PIL-51: Replacement spans must survive pacing and frozen output
@@ -229,4 +219,4 @@ Required closure:
 - Version-3 readers, refresh, correction warnings, downstream invalidation and successor publication must preserve frozen v1/v2 semantics, original raw/audio identities and approved package history; current sibling consumers must have explicit span compatibility ownership.
 - Owner tasks: 1.3, 2.5, 3.4, 4.3–4.5 of this change.
 Verification:
-- Frozen v1/v2 reads, tamper rejection and contract hashing verified: [task 1.3](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-1.md#task-13). V3 refresh/race/history/package/real-project acceptance remains owned by tasks 2.5, 3.4, 4.3–4.5; sibling PIL-49 remains Open.
+- Frozen v1/v2 reads, v3 recomputation and current source refresh/race/history/storage/restart safety verified: [source gate and subject evidence](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-1.md#phase-gate). Remaining frozen-package/history/real-project/full acceptance belongs to tasks 3.4 and 4.3–4.5; sibling PIL-49 remains Open.

@@ -12,9 +12,11 @@ live in `src/narration/index.ts` and are re-exported by `src/index.ts`.
 - V1 policy remains `script-word-reconciliation-v1.ts`; v2 policy is frozen in
   `script-word-reconciliation-v2.ts`. Its shared reviewed lexical helpers must
   remain unchanged; v3 correspondence changes belong in separate code.
-- At this section boundary, current generation still delegates to v2 and v3
-  reads deliberately block. Tasks 2.1/2.2 own v3 production and complete semantic
-  recomputation/validation. A typed/serialized example is not validated proof.
+- Historical task-1.3 checkpoint used inert v3 wire examples. Phase 1 now has
+  v3 production and complete semantic recomputation through the public reader;
+  the default source service uses explicit effective units. See tasks 2.1–2.5
+  and the current public-surface sweep. Typed/serialized examples alone are
+  never proof.
 - `validateSpeechTiming` validates raw structure/audio bindings only; the
   reconciliation resolver owns proof acceptance. Do not treat successful raw
   validation or serialization as permission to consume effective units.
@@ -67,6 +69,13 @@ covered exactly once. Unit common fields are `unitId`, `segmentId`, `text`,
 proof additionally carries `sentenceEnvelope` with original `sourcePhraseIds`
 and measured start/end, independently validated against original evidence.
 
+A separately measured nonlexical display token (for example an emoji) remains
+an original measured-word unit at its exact approved character range, with an
+empty lexical token range. Its original timing/IDs remain intact; it supplies
+no lexical anchor or internal replacement support. Units remain in source order.
+Only exact uniquely located approved gap text is accepted; nonlexical text inside
+an indivisible correspondence group remains explicitly unsupported.
+
 For recognized insertions, `approvedText` is empty and no visible effective
 unit is created; the removal remains in `replacements`. For recognition
 omissions, no original conflict word is invented: original anchors and a
@@ -74,7 +83,7 @@ finite positive bounded gap supply support. Matched anchors never move.
 
 ## Validation and ownership
 
-Tasks 2.1/2.2 must validate full section/word/token coverage, identity uniqueness,
+Tasks 2.1/2.2 validate full section/word/token coverage, identity uniqueness,
 ordering, source containment, finite positive support, nonoverlap, exact text
 ranges, anchors unique in both complete original sequences, protected meaning,
 policy bounds and source hashes. Persisted v3 proof must equal recomputed
@@ -88,3 +97,59 @@ publication. Phase 2 tasks 3.1–3.4 consume this contract through semantic,
 acoustic, paced and frozen-package paths. Tasks 4.1/4.2 expose success/recovery
 to operators. V3 internal span boundaries confer no acoustic cut authority.
 Sibling PIL-49 remains Open under its own new acoustic-review consumer tasks.
+
+## Source service and recovery contract after Phase 1
+
+The pure result's `effectiveSegments` is the explicit effective-unit stream.
+The production service retains its old word-shaped `effectiveSegments` and adds
+`effectiveCaptionSegments` for the explicit stream. Never confuse these fields:
+word-shaped compatibility segments contain real original measurements plus
+individually supported corrections; they do not represent bundled replacement
+wording. The envelope's `effectiveSegments` is always explicit units.
+
+New explicit generation/refresh uses algorithm 3, with compatible nonmutating
+v1/v2 reads. Phrase-only exact legacy alignment can still be generated/read but
+source formatting requires words; no v3 measurement is invented for it. Existing
+individually supported corrections preserve measured punctuation/presentation and
+may use frozen v2 validation to recover their already-validated correspondence;
+no new span is permitted to use a corrected anchor. V3 original matching may
+use more than four anchors within the eight-position windows to obtain unique
+context. The work budget is 2,000,000 section grid cells including terminal edges.
+
+New public `CaptionCorrespondenceConflict` records exact approved range/text,
+observed text, original word/phrase IDs, before/after original candidate anchors,
+reason and optional available source interval. Candidate failure anchors are
+inspection evidence, never an accepted repair or acoustic-cut authority.
+
+The production store optionally adds readRaw/writeRaw/readFailure/writeFailure
+for compatibility with legacy injected stores. Default startup implements all:
+`artifacts/narration/speech-alignment-raw.json`,
+`artifacts/narration/speech-caption-failure.json` (null clears),
+`artifacts/narration/correspondence-history/` and the existing current timing and
+immutable `timing-history/`. `ProductionSpeechTimingFailure` schema 1 binds
+projectId/rawTimingHash/approvedTextHash/createdAt/issues. Reads recompute current
+raw correspondence rather than trusting stored diagnostic text as authority.
+Current raw alignment is structurally/audio/source checked separately from
+caption readiness, including after a failed caption attempt. Reuse never infers.
+
+`source-caption-publication.ts` owns a schema-1 barrier with sourceBinding,
+sourceTimingHash, status pending/failed/complete and issues at
+`artifacts/narration/caption-publication.json`. Source binding includes script
+approval, section wording/media references and per-section generatedAt.
+Atomic rich writes use `subtitles.json.partial` then rename; an interrupted or
+failed barrier remains blocking until successful explicit refresh. Stale barriers
+after regeneration do not restore old failure authority. Failures reuse the
+historical `captionFormattingIssues` property with distinct timing,
+correspondence and storage codes; successful generation clears it. Source reads
+check approval/audio/current timing and rich proof identity before readiness.
+
+Formatted cues add optional unitIds/sourceWordIds/replacementSpanIds; legacy
+inputs keep their old cue shape. Line wrapping can break display lines inside a
+span, while allocation never creates a timed internal split. Exact span layout/
+timing failures include replacementSpanId/sourceStartSeconds/sourceEndSeconds.
+The same final cue list drives JSON/SRT/VTT; the source service adds full proof
+to rich JSON. Source audio/measurement authority remains immutable.
+
+Phase 2 must explicitly consume these units through semantic, acoustic, pacing,
+package and operator paths. Source-route success is not downstream completion.
+Full value sets and carry-forward constraints: [public sweep](phase-1-public-surfaces.md).

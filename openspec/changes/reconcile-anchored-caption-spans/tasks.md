@@ -18,6 +18,8 @@ Why not an even split:
 - Keep the resolver and its source formatter/cache together; splitting those across phases would leave the central representation unverified.
 <!-- END-PHASE-PLAN -->
 
+Current apply state: [Phase 1 gate passed](evidence/phase-1.md#phase-gate). Sections 1–2 complete; [Phase 1 handoff](handoff.md).
+
 Integration obligations and planning audits: [integration ledger](integration-ledger.md) · [planning audit](planning-audit.md).
 
 ## 1. Contract and real-case regression
@@ -28,11 +30,11 @@ Integration obligations and planning audits: [integration ledger](integration-le
 
 ## 2. Reconciliation and source captions
 
-- [ ] 2.1 Implement bounded complete monotonic correspondence and unique original-context anchors without provisional correction drift or corrected-anchor chaining; reject ambiguity, protected differences and unsupported passage sizes at the original region.
-- [ ] 2.2 Resolve approved character/token ranges and punctuation into measured-word or indivisible replacement units, including positive-support omissions and auditable extra-recognition removals, preserving raw text/IDs/timing/confidence/audio.
-- [ ] 2.3 Generalize source caption allocation and JSON/SRT/VTT publication to effective units with existing hard/soft rules, final millisecond checks and precise indivisible-span formatting failures; test unchanged numeric/compound and normal-word cases.
-- [ ] 2.4 Retain valid source-bound raw alignment separately from failed correspondence/caption readiness and wire generate/reuse-current through one resolver; audit coarse adapter lexical gating, preserve model/confidence/runtime failure categories, and prove cached retry invokes no inference.
-- [ ] 2.5 Persist original-location unresolved diagnostics and correction history with source-binding rechecks, stale invalidation and race/write-failure recovery; run source/legacy gates and capture the effective-unit contract for the next phase without claiming downstream completion.
+- [x] 2.1 Implement bounded complete monotonic correspondence and unique original-context anchors without provisional correction drift or corrected-anchor chaining; reject ambiguity, protected differences and unsupported passage sizes at the original region.
+- [x] 2.2 Resolve approved character/token ranges and punctuation into measured-word or indivisible replacement units, including positive-support omissions and auditable extra-recognition removals, preserving raw text/IDs/timing/confidence/audio.
+- [x] 2.3 Generalize source caption allocation and JSON/SRT/VTT publication to effective units with existing hard/soft rules, final millisecond checks and precise indivisible-span formatting failures; test unchanged numeric/compound and normal-word cases.
+- [x] 2.4 Retain valid source-bound raw alignment separately from failed correspondence/caption readiness and wire generate/reuse-current through one resolver; audit coarse adapter lexical gating, preserve model/confidence/runtime failure categories, and prove cached retry invokes no inference.
+- [x] 2.5 Persist original-location unresolved diagnostics and correction history with source-binding rechecks, stale invalidation and race/write-failure recovery; run source/legacy gates and capture the effective-unit contract for the next phase without claiming downstream completion.
 
 ## 3. Pacing, acoustic consumers and frozen output
 

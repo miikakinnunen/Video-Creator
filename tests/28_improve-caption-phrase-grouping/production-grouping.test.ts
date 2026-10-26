@@ -60,6 +60,11 @@ it.each([undefined, legacyOptions])("production and legacy injected options pres
     expect(segment).toEqual(original);
     const expected = formatCaptionCues(stored!.segments, legacyOptions);
     expect(expected.status).toBe("formatted");
-    if (expected.status === "formatted") expect(rich.cues).toEqual(expected.cues);
+    if (expected.status === "formatted") {
+      expect(rich.cues.map(({ unitIds, sourceWordIds, replacementSpanIds, ...cue }) => cue)).toEqual(expected.cues);
+      expect(rich.cues[0].sourceWordIds).toEqual(words.map(word => word.wordId));
+      expect(rich.cues[0].unitIds).toHaveLength(words.length);
+      expect(rich.cues[0].replacementSpanIds).toEqual([]);
+    }
   } finally { await rm(fixture.root, { recursive: true, force: true }); }
 });

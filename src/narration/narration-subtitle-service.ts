@@ -18,6 +18,7 @@ import type { ShellNarrationStageDto } from "../shared/shell-contracts.js";
 import { composeNarrationStage } from "./narration-stage.js";
 import { formatCaptionCues, type CaptionFormatterOptions } from "./caption-formatter.js";
 import { hashSpeechTiming } from "./speech-timing.js";
+import { markSourceCaptionPublication, publicationIssue, readSourceCaptionPublicationIssues, writeSourceCaptionMember } from "./source-caption-publication.js";
 import { productionCaptionReadability } from "../shared/caption-readability.js";
 import { createMockTtsProvider, type TtsProviderAdapter, type TtsProviderSegmentResult } from "./mock-tts-provider.js";
 import { hashNarrationState, serializeNarrationState, validateNarrationState } from "./narration-state.js";
@@ -665,6 +666,7 @@ async function generateSubtitleTiming(
   }
 
   if (dependencies.productionTiming !== undefined) {
+    try {
     let script: ReadApprovedScriptResult | undefined;
     let approval: ReadScriptApprovalResult | undefined;
     if (input.alignmentMode === "reuse-current") {
@@ -675,6 +677,10 @@ async function generateSubtitleTiming(
     }
     const generated = await dependencies.productionTiming.generate(input);
     if (generated.status === "blocked") {
+      if (generated.issues.some(issue => issue.code === "caption-correspondence-unresolved" || issue.code === "caption-storage-failed"))
+        return recordCaptionFailure(dependencies, workspace.projectPath, state, generated.issues.map(issue => ({ ...productionTimingIssueToNarrationIssue(issue),
+          segmentId: issue.segmentId ?? state.segments[0].segmentId,
+          remediation: issue.code === "caption-storage-failed" ? "Restore writable narration storage, then refresh cached alignment." : "Review the original passage and listen to the affected section; retry timing for bad recognition or regenerate that section when actual speech is wrong." })));
       return { status: "blocked", issues: generated.issues.map(productionTimingIssueToNarrationIssue) };
     }
     const enforceBindings = input.alignmentMode === "reuse-current" || generated.timing.reconciliation !== undefined;
@@ -684,10 +690,11 @@ async function generateSubtitleTiming(
     }
     if (enforceBindings && (approval?.status !== "current" || script?.status !== "read" || isStateStaleForScript(state, script.metadata)))
       return { status: "blocked", issues: [{ code: "stale-script-approval", message: "Restore current approved script narration before refreshing reconciled captions." }] };
+    await markSourceCaptionPublication(workspace.projectPath, state, "pending", hashSpeechTiming(generated.timing));
     const options = { ...(dependencies.captionFormatterOptions ?? defaultCaptionFormatterOptions),
       maxCharactersPerSecond: Math.min(dependencies.captionFormatterOptions?.maxCharactersPerSecond ?? productionCaptionReadability.maxCharactersPerSecond,
         productionCaptionReadability.maxCharactersPerSecond) };
-    const formatted = formatCaptionCues(generated.effectiveSegments ?? generated.timing.segments, options);
+    const formatted = formatCaptionCues(generated.effectiveCaptionSegments ?? generated.effectiveSegments ?? generated.timing.segments, options);
     if (formatted.status === "failed") {
       return recordCaptionFailure(dependencies, workspace.projectPath, state, formatted.issues.map((issue) => ({
         ...issue, code: "caption-timing-unsatisfied" as const,
@@ -722,10 +729,9 @@ async function generateSubtitleTiming(
     const snapshot = await preserveCaptionHistory(workspace.projectPath, state);
     if (snapshot.status === "blocked") return snapshot;
     const richJson = generated.timing.reconciliation ? `${JSON.stringify({ ...JSON.parse(bundle.richJson), reconciliation: generated.timing.reconciliation }, null, 2)}\n` : bundle.richJson;
-    await writeFile(
+    await writeSourceCaptionMember(
       join(workspace.projectPath, narrationRichCaptionPath),
-      richJson,
-      "utf8"
+      richJson
     );
     const cues: SubtitleCue[] = globalCues.map(({ cueId, segmentId, index, startSeconds, endSeconds, text }) => ({
       cueId,
@@ -758,7 +764,23 @@ async function generateSubtitleTiming(
         type: "subtitle-rich-json"
       });
     }
+    if (enforceBindings) {
+      const live = await dependencies.productionTiming.readiness(input);
+      const liveScript = await dependencies.scriptReader.readApprovedScript(input);
+      const liveApproval = await dependencies.approvalReader.readScriptApproval(input);
+      if (live.status !== "ready" || hashSpeechTiming(live.timing) !== hashSpeechTiming(generated.timing)
+        || script?.status !== "read" || liveScript.status !== "read" || liveScript.metadata.artifactHash !== script.metadata.artifactHash
+        || approval?.status !== "current" || liveApproval.status !== "current" || liveApproval.approval.approvalId !== approval.approval.approvalId)
+        return recordCaptionFailure(dependencies, workspace.projectPath, updated, [{ ...publicationIssue(updated),
+          message: "Source audio, approved script or timing changed during caption publication; refresh the current source alignment and retry." }]);
+    }
+    await markSourceCaptionPublication(workspace.projectPath, updated, "complete", hashSpeechTiming(generated.timing));
     return { status: "generated", cues };
+    } catch {
+      const issues = [publicationIssue(state)];
+      try { return await recordCaptionFailure(dependencies, workspace.projectPath, state, issues); }
+      catch { return { status: "blocked", issues }; }
+    }
   }
 
   const cues = generateSubtitleCues(state.segments);
@@ -911,8 +933,6 @@ async function readReadiness(
       }
     ]);
   }
-  if (state.captionFormattingIssues?.length) return { ...blockedReadiness(state.captionFormattingIssues, state), subtitleExportRefs: [] };
-
   const script = await dependencies.scriptReader.readApprovedScript(input);
   if (script.status === "read" && isStateStaleForScript(state, script.metadata)) {
     return {
@@ -929,6 +949,22 @@ async function readReadiness(
       subtitleExportRefs: state.exports.map((exportRecord) => exportRecord.artifactRef)
     };
   }
+
+  if (dependencies.productionTiming && state.segments.every(s => s.media?.kind === "verified-audio")) {
+    const source = await dependencies.productionTiming.readiness(input);
+    if (source.status === "stale") return { ...blockedReadiness(source.issues.map(productionTimingIssueToNarrationIssue), state), status: "stale", subtitleExportRefs: [] };
+    if (source.status === "blocked" && state.cues.length) return { ...blockedReadiness(source.issues.map(productionTimingIssueToNarrationIssue), state), subtitleExportRefs: [] };
+    if (source.status === "ready" && state.cues.length && source.timing.reconciliation) {
+      try {
+        const rich = JSON.parse(await readFile(join(workspace.projectPath, narrationRichCaptionPath), "utf8"));
+        if (hashSpeechTiming({ ...source.timing, reconciliation: rich.reconciliation }) !== hashSpeechTiming(source.timing))
+          return { ...blockedReadiness([{ ...publicationIssue(state), message: "Source captions and current speech timing have different correction identities; refresh captions from existing alignment." }], state), subtitleExportRefs: [] };
+      } catch { return { ...blockedReadiness([publicationIssue(state)], state), subtitleExportRefs: [] }; }
+    }
+  }
+  if (state.captionFormattingIssues?.length) return { ...blockedReadiness(state.captionFormattingIssues, state), subtitleExportRefs: [] };
+  const publicationIssues = await readSourceCaptionPublicationIssues(workspace.projectPath, state);
+  if (publicationIssues.length) return { ...blockedReadiness(publicationIssues, state), subtitleExportRefs: [] };
 
   const missingAudio = state.segments.filter((segment) => segment.audioArtifactRef === undefined);
   if (missingAudio.length > 0) {
@@ -1264,6 +1300,9 @@ async function recordCaptionFailure(
   dependencies: NarrationSubtitleServiceDependencies, projectPath: string, state: NarrationStateFile,
   issues: readonly NarrationValidationIssue[]
 ): Promise<{ readonly status: "blocked"; readonly issues: readonly NarrationValidationIssue[] }> {
+  // The barrier remains if state/manifest publication itself fails. A subsequent
+  // successful refresh replaces it; reads never clear incomplete publication.
+  try { await markSourceCaptionPublication(projectPath, state, "failed", "unpublished", issues); } catch { /* State failure evidence is the second durable barrier. */ }
   const updated = buildStateFromExisting(dependencies, state, { cues: [], exports: [], captionFormattingIssues: issues });
   const persisted = await persistStateAndManifest(dependencies, projectPath, updated, state);
   return persisted.status === "blocked" ? persisted : { status: "blocked", issues };
@@ -1399,14 +1438,17 @@ function productionTimingIssueToNarrationIssue(issue: ProductionSpeechTimingIssu
     "legacy-metadata-audio",
     "missing-timing",
     "unsupported-schema-version",
-    "malformed-field"
+    "malformed-field",
+    "caption-correspondence-unresolved",
+    "caption-storage-failed"
   ].includes(issue.code)
     ? issue.code as NarrationValidationIssue["code"]
     : "malformed-field";
   return {
     code: supportedCode,
     ...(issue.segmentId === undefined ? {} : { segmentId: issue.segmentId }),
-    message: issue.message
+    message: issue.message,
+    ...(issue.conflict ? { conflict: issue.conflict } : {})
   };
 }
 

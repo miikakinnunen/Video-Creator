@@ -23,7 +23,7 @@ describe("explicit caption refresh through default startup and typed client", ()
       expect([f.audioCalls, f.alignmentCalls]).toEqual(calls);
       const folder = (await readdir(f.root, { withFileTypes: true })).find(p => p.isDirectory())!.name;
       const timing = JSON.parse(await readFile(join(f.root, folder, "artifacts/narration/speech-timing.json"), "utf8"));
-      expect(timing.reconciliation).toMatchObject({ algorithmVersion: 2, corrections: expect.arrayContaining([expect.objectContaining({
+      expect(timing.reconciliation).toMatchObject({ algorithmVersion: 3, corrections: expect.arrayContaining([expect.objectContaining({
         observedText: "Lite", approvedText: "Light", basis: "sentence-start" })]) });
       expect(f.requests.filter(r => r.url.endsWith("/narration/timing")).map(r => r.status)).toEqual([409, 200, 200]);
       for (const body of [{ alignmentMode: "invalid" }, { unexpected: true }, null, []]) {
@@ -33,6 +33,9 @@ describe("explicit caption refresh through default startup and typed client", ()
       const timingPath = join(f.root, folder, "artifacts/narration/speech-timing.json");
       const staleBytes = JSON.stringify(timing);
       await writeFile(timingPath, staleBytes);
+      const rawPath = join(f.root, folder, "artifacts/narration/speech-alignment-raw.json");
+      const raw = JSON.parse(await readFile(rawPath, "utf8")); raw.segments[0].inputAudioHash = "sha256:superseded";
+      await writeFile(rawPath, JSON.stringify(raw));
       await expect(f.client.generateSubtitleTiming(f.projectId, { alignmentMode: "reuse-current" })).rejects.toMatchObject({ statusCode: 409,
         payload: { issues: [expect.objectContaining({ message: expect.stringMatching(/superseded audio/i) })] } });
       expect(await readFile(timingPath, "utf8")).toBe(staleBytes);

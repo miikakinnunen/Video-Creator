@@ -144,7 +144,7 @@ describe("speech alignment process adapter", () => {
     });
   });
 
-  it("returns typed recovery when transcription materially diverges from approved text", async () => {
+  it("rejects high-confidence responses without measured speech evidence", async () => {
     const executor: NarrationProcessExecutor = {
       async execute(input) {
         const request = JSON.parse(input.stdin) as { requestId: string };
@@ -187,10 +187,10 @@ describe("speech alignment process adapter", () => {
     expect(result).toEqual({
       status: "failed",
       issue: {
-        code: "alignment-text-diverged",
+        code: "alignment-response-invalid",
         segmentId: "script-hook",
-        message: "Aligned speech materially diverges from the approved script text.",
-        recovery: "review-approved-text"
+        message: "Speech alignment returned no measured speech evidence.",
+        recovery: "retry-alignment"
       }
     });
   });

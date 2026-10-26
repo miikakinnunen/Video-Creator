@@ -21,6 +21,7 @@ describe("caption refresh history and listening warnings", () => {
       const state = JSON.parse(await readFile(join(narration, "active.json"), "utf8"));
       const previousCaptions = await Promise.all(["json", "srt", "vtt"].map(format => readFile(join(narration, `subtitles.${format}`), "utf8")));
       const timingBytes = await readFile(join(narration, "speech-timing.json"), "utf8");
+      const rawBytes = await readFile(join(narration, "speech-alignment-raw.json"), "utf8");
       const calls = [f.audioCalls, f.alignmentCalls];
       view = render(<App apiClient={f.client} />);
       fireEvent.click(await findProjectResumeButton("Caption service verification"));
@@ -45,6 +46,8 @@ describe("caption refresh history and listening warnings", () => {
       expect(archivedTiming).toContain(timingBytes);
       const stale = JSON.parse(timingBytes); stale.segments[0].inputAudioHash = "sha256:superseded";
       await writeFile(join(narration, "speech-timing.json"), JSON.stringify(stale));
+      const staleRaw = JSON.parse(rawBytes); staleRaw.segments[0].inputAudioHash = "sha256:superseded";
+      await writeFile(join(narration, "speech-alignment-raw.json"), JSON.stringify(staleRaw));
       fireEvent.click(refresh);
       await waitFor(() => expect(f.requests.filter(r => r.url.endsWith("/narration/timing")).at(-1)?.status).toBe(409));
       expect(await summary().findByText("Caption refresh is blocked.")).toBeTruthy();
@@ -59,6 +62,7 @@ describe("caption refresh history and listening warnings", () => {
       expect(blocked.stage!.readiness.status).not.toBe("ready");
       expect(blocked.stage!.warnings.filter(w => w.code === "script-word-reconciled")).toHaveLength(6);
       await writeFile(join(narration, "speech-timing.json"), timingBytes);
+      await writeFile(join(narration, "speech-alignment-raw.json"), rawBytes);
       await f.client.exportSubtitles(f.projectId);
       await f.client.generateProductionTimeline(f.projectId);
       await f.restart();

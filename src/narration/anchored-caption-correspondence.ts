@@ -1,0 +1,182 @@
+/** Pure algorithm-3 correspondence against original measurements. Owns matching
+ * and anchor proof; effective text, persistence and caption allocation belong to
+ * its callers. No corrected token can enter the matching input.
+ */
+import type { CaptionSpanAnchor, SpeechTimingSegment } from "./index.js";
+import { isSpeechNumericToken, matchPacingLexicalUnits, pacingLexicalTokens } from "../shared/speech-lexical-equivalence.js";
+
+export interface AnchoredCorrespondenceGroup {
+  readonly approvedStart: number;
+  readonly approvedEnd: number;
+  readonly observedStart: number;
+  readonly observedEnd: number;
+  readonly kind: "original" | "reviewed-equivalence" | "replacement";
+  readonly beforeAnchors: readonly CaptionSpanAnchor[];
+  readonly afterAnchors: readonly CaptionSpanAnchor[];
+}
+export type AnchoredCorrespondenceResult =
+  | { readonly status: "matched"; readonly groups: readonly AnchoredCorrespondenceGroup[] }
+  | { readonly status: "blocked"; readonly approvedIndex: number; readonly observedIndex: number; readonly reason: string;
+      readonly approvedEnd?: number; readonly observedEnd?: number; readonly beforeAnchors?: readonly CaptionSpanAnchor[]; readonly afterAnchors?: readonly CaptionSpanAnchor[] };
+
+/** Establish whole-section correspondence before any replacement is applied. */
+export function matchAnchoredCaptionCorrespondence(input: {
+  readonly approvedText: string;
+  readonly segment: SpeechTimingSegment;
+}): AnchoredCorrespondenceResult {
+  const { approvedText, segment } = input;
+  const approvedMatches = [...approvedText.matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)];
+  const approved = approvedMatches.map(m => pacingLexicalTokens(m[0])[0]);
+  const observed = segment.phrases.flatMap(phrase => (phrase.words ?? []).flatMap(word =>
+    pacingLexicalTokens(word.text).map(text => ({ text, word, phrase }))));
+  const fail = (a: number, b: number, reason: string): AnchoredCorrespondenceResult =>
+    ({ status: "blocked", approvedIndex: a, observedIndex: b, reason });
+  if (segment.phrases.some(p => !p.words?.length)) return fail(0, 0, "Individual original word measurements are required.");
+  const n = approved.length, m = observed.length;
+  // Deterministic resource protection, independent of the four-token repair
+  // policy: reject before allocating an unbounded section correspondence grid.
+  if ((n + 1) * (m + 1) > 2_000_000) return { status: "blocked", approvedIndex: 0, observedIndex: 0, approvedEnd: n, observedEnd: m,
+    reason: "Section exceeds the bounded correspondence work budget; split narration sections." };
+  const edges = new Set([0, n]);
+  approvedMatches.forEach((t, i) => {
+    if (/[.!?]/u.test(approvedText.slice(t.index! + t[0].length, approvedMatches[i + 1]?.index ?? approvedText.length))) edges.add(i + 1);
+  });
+  const originalWords = segment.phrases.flatMap(p => p.words!).filter(word => pacingLexicalTokens(word.text).length > 0);
+  const reviewed = matchPacingLexicalUnits({ approvedText, measuredTexts: originalWords.map(w => w.text), protectedEdges: edges });
+  if (reviewed.status === "matched") {
+    const groups: AnchoredCorrespondenceGroup[] = [];
+    let observedStart = 0;
+    for (let i = 0; i < originalWords.length;) {
+      const mapping = reviewed.units[i];
+      let end = i + 1;
+      while (end < originalWords.length && reviewed.units[end].from === mapping.from && reviewed.units[end].to === mapping.to) end++;
+      const count = originalWords.slice(i, end).reduce((sum, w) => sum + pacingLexicalTokens(w.text).length, 0);
+      if (count === mapping.to - mapping.from) {
+        for (let offset = 0; offset < count; offset++) groups.push({ approvedStart: mapping.from + offset, approvedEnd: mapping.from + offset + 1,
+          observedStart: observedStart + offset, observedEnd: observedStart + offset + 1,
+          kind: approved[mapping.from + offset] === observed[observedStart + offset].text ? "original" : "reviewed-equivalence", beforeAnchors: [], afterAnchors: [] });
+      } else groups.push({ approvedStart: mapping.from, approvedEnd: mapping.to, observedStart, observedEnd: observedStart + count,
+        kind: "reviewed-equivalence", beforeAnchors: [], afterAnchors: [] });
+      observedStart += count; i = end;
+    }
+    return { status: "matched", groups };
+  }
+  const width = m + 1, scores = new Uint32Array((n + 1) * width);
+  const score = (a: number, b: number) => scores[a * width + b];
+  for (let a = n - 1; a >= 0; a--) for (let b = m - 1; b >= 0; b--)
+    scores[a * width + b] = approved[a] === observed[b].text ? 1 + score(a + 1, b + 1) : Math.max(score(a + 1, b), score(a, b + 1));
+
+  const pairs: { a: number; b: number }[] = [];
+  let ambiguous: { a: number; b: number } | undefined;
+  let a = 0, b = 0;
+  while (score(a, b)) {
+    // Find distinct next original matches, not edit-operation paths (skipping
+    // approved then observed is the same mapping as the opposite skip order).
+    const queue: [number, number][] = [[a, b]], seen = new Set<number>(), next = new Map<string, { a: number; b: number }>();
+    for (let q = 0; q < queue.length && next.size < 2; q++) {
+      const [x, y] = queue[q], key = x * width + y;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const best = score(x, y);
+      if (x < n && y < m && approved[x] === observed[y].text && score(x + 1, y + 1) + 1 === best)
+        next.set(`${x}:${y}`, { a: x, b: y });
+      if (x < n && score(x + 1, y) === best) queue.push([x + 1, y]);
+      if (y < m && score(x, y + 1) === best) queue.push([x, y + 1]);
+    }
+    if (next.size !== 1) { ambiguous = { a, b }; break; }
+    const pair = [...next.values()][0];
+    pairs.push(pair); a = pair.a + 1; b = pair.b + 1;
+  }
+  const groups: AnchoredCorrespondenceGroup[] = [];
+  a = 0; b = 0;
+  for (const pair of [...pairs, ambiguous ?? { a: n, b: m }]) {
+    if (pair.a > a || pair.b > b) groups.push({ approvedStart: a, approvedEnd: pair.a, observedStart: b, observedEnd: pair.b,
+      kind: "replacement", beforeAnchors: [], afterAnchors: [] });
+    if (pair.a < n && pair !== ambiguous) groups.push({ approvedStart: pair.a, approvedEnd: pair.a + 1, observedStart: pair.b, observedEnd: pair.b + 1,
+      kind: "original", beforeAnchors: [], afterAnchors: [] });
+    a = pair.a + 1; b = pair.b + 1;
+  }
+  const isProtected = (text: string) => isSpeechNumericToken(text) || ["no", "not", "never", "without", "cannot", "neither", "nor"].includes(text) || text.endsWith("n't");
+  const rawTokens = observed.map(o => o.text);
+  for (let i = 0; i < groups.length; i++) {
+    const g = groups[i];
+    if (g.kind !== "replacement") continue;
+    const { approvedStart: x, approvedEnd: y, observedStart: u, observedEnd: v } = g;
+    const context = (direction: number) => {
+      const anchors: CaptionSpanAnchor[] = [];
+      for (let d = 1; d <= 8; d++) {
+        const h = groups[i + direction * d];
+        if (!h || h.kind !== "original") break;
+        const original = observed[h.observedStart];
+        anchors.push({ wordId: original.word.wordId, phraseId: original.phrase.phraseId, approvedTokenIndex: h.approvedStart, observedTokenIndex: h.observedStart });
+      }
+      return anchors.sort((l, r) => l.approvedTokenIndex - r.approvedTokenIndex);
+    };
+    const reject = (reason: string): AnchoredCorrespondenceResult => ({ status: "blocked", approvedIndex: x, observedIndex: u,
+      approvedEnd: y, observedEnd: v, reason, beforeAnchors: context(-1), afterAnchors: context(1) });
+    const expected = approved.slice(x, y), actual = rawTokens.slice(u, v);
+    // Preserve the existing reviewed equivalence policy without extending its
+    // lexical families. Full text supplies currency/decimal context.
+    const reviewed = expected.length && actual.length ? matchPacingLexicalUnits({
+      approvedText: approvedText.slice(x ? approvedMatches[x - 1].index! + approvedMatches[x - 1][0].length : 0,
+        approvedMatches[y]?.index ?? approvedText.length).trim(),
+      measuredTexts: observed.slice(u, v).map(o => o.word.text), protectedEdges: new Set(),
+    }) : undefined;
+    if (reviewed?.status === "matched") { groups[i] = { ...g, kind: "reviewed-equivalence" }; continue; }
+    if (expected.length > 4 || actual.length > 4) return reject("Original conflict exceeds the four-token bound.");
+    if ([...expected, ...actual].some(isProtected)) return reject("Original conflict changes protected numeric or negation meaning.");
+    if ([...edges].some(edge => edge > x && edge < y)) return reject("Conflict crosses an approved sentence boundary.");
+    const start = observed[u]?.word.startSeconds ?? observed[u - 1]?.word.endSeconds;
+    const end = v > u ? observed[v - 1]?.word.endSeconds : observed[u]?.word.startSeconds;
+    const supportStart = v > u ? start : observed[u - 1]?.word.endSeconds;
+    if (!Number.isFinite(supportStart) || !Number.isFinite(end) || end! <= supportStart! || end! - supportStart! > 3 + 1e-10)
+      return reject("Original conflict requires positive measured support of at most three seconds.");
+    const sentenceStart = Math.max(...[...edges].filter(e => e <= x));
+    const sentenceEnd = Math.min(...[...edges].filter(e => e >= y));
+    const anchors: CaptionSpanAnchor[] = [];
+    for (const direction of [-1, 1]) {
+      for (let distance = 1; distance <= 8; distance++) {
+        const h = groups[i + direction * distance];
+        if (!h || h.kind !== "original" || h.approvedStart < sentenceStart || h.approvedEnd > sentenceEnd) break;
+        const original = observed[h.observedStart];
+        // A lexical piece of a bundled measured word is not an independent anchor.
+        if (pacingLexicalTokens(original.word.text).length !== 1) break;
+        anchors.push({ wordId: original.word.wordId, phraseId: original.phrase.phraseId,
+          approvedTokenIndex: h.approvedStart, observedTokenIndex: h.observedStart });
+      }
+    }
+    anchors.sort((l, r) => {
+      const distance = (h: CaptionSpanAnchor) => h.approvedTokenIndex < x ? x - h.approvedTokenIndex : h.approvedTokenIndex - y + 1;
+      return distance(l) - distance(r) || l.approvedTokenIndex - r.approvedTokenIndex;
+    });
+    let selected = anchors.slice(0, 4).sort((l, r) => l.approvedTokenIndex - r.approvedTokenIndex);
+    if (selected.length < 4 || (x !== sentenceStart && y !== sentenceEnd
+      && (!selected.some(h => h.approvedTokenIndex < x) || !selected.some(h => h.approvedTokenIndex >= y))))
+      return reject("Insufficient exact original context within this approved sentence.");
+    const occurrences = (tokens: readonly string[], side: "approved" | "observed") => {
+      const base = side === "approved" ? x : u;
+      return tokens.reduce((count, _, at) => count + (selected.every(h => {
+        const index = side === "approved" ? h.approvedTokenIndex : h.observedTokenIndex;
+        return tokens[at + index - base] === approved[h.approvedTokenIndex];
+      }) ? 1 : 0), 0);
+    };
+    for (let count = 5; count <= anchors.length && (occurrences(approved, "approved") !== 1 || occurrences(rawTokens, "observed") !== 1); count++)
+      selected = anchors.slice(0, count).sort((l, r) => l.approvedTokenIndex - r.approvedTokenIndex);
+    if (occurrences(approved, "approved") !== 1 || occurrences(rawTokens, "observed") !== 1)
+      return reject("Original contextual anchors repeat in a complete section sequence.");
+    if (x === sentenceStart || y === sentenceEnd) {
+      const first = pairs.find(p => p.a >= sentenceStart), last = pairs.findLast(p => p.a < sentenceEnd);
+      const observedStart = x === sentenceStart ? u : first?.b;
+      const observedEnd = y === sentenceEnd ? v : last ? last.b + 1 : undefined;
+      const firstWord = observedStart === undefined ? undefined : observed[observedStart];
+      const lastWord = observedEnd === undefined ? undefined : observed[observedEnd - 1];
+      if (!firstWord || !lastWord || (observedStart! > 0 && !/[.!?]["'’”)]*$/u.test(observed[observedStart! - 1].word.text))
+        || !/[.!?]["'’”)]*$/u.test(lastWord.word.text))
+        return reject("Sentence-edge conflict lacks a uniquely matched original measured sentence envelope.");
+    }
+    groups[i] = { ...g, beforeAnchors: selected.filter(h => h.approvedTokenIndex < x), afterAnchors: selected.filter(h => h.approvedTokenIndex >= y) };
+  }
+  return ambiguous ? { status: "blocked", approvedIndex: ambiguous.a, observedIndex: ambiguous.b,
+    reason: "Ambiguous complete original monotonic correspondence.", beforeAnchors: pairs.slice(-8).map(p => ({ wordId: observed[p.b].word.wordId,
+      phraseId: observed[p.b].phrase.phraseId, approvedTokenIndex: p.a, observedTokenIndex: p.b })), afterAnchors: [] } : { status: "matched", groups };
+}

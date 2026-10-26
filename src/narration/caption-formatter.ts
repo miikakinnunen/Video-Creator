@@ -3,7 +3,7 @@
  * speech timing. It does not align audio, serialize subtitle formats, persist
  * artifacts, or choose operator-facing configuration.
  */
-import type { FormattedCaptionCue, SpeechTimingSegment } from "./index.js";
+import type { EffectiveCaptionSegment, EffectiveCaptionUnit, FormattedCaptionCue, SpeechTimingSegment } from "./index.js";
 
 /** Readability and timing limits applied to formatted caption cues. */
 export interface CaptionFormatterOptions {
@@ -42,6 +42,10 @@ export interface CaptionFormattingIssue {
   readonly measuredDurationSeconds?: number;
   readonly requiredDurationSeconds?: number;
   readonly remediation?: string;
+  /** Original indivisible replacement support when that unit cannot be allocated. */
+  readonly replacementSpanId?: string;
+  readonly sourceStartSeconds?: number;
+  readonly sourceEndSeconds?: number;
   /** Safe explanation of the unsatisfied formatting constraint. */
   readonly message: string;
 }
@@ -68,7 +72,7 @@ export type CaptionFormattingResult =
  * @param options - Explicit readability, duration, and safe-gap constraints.
  * @returns Formatted cues or structured unsatisfied-constraint issues.
  */
-export function formatCaptionCues(segments: readonly SpeechTimingSegment[], options: CaptionFormatterOptions): CaptionFormattingResult {
+export function formatCaptionCues(segments: readonly (SpeechTimingSegment | EffectiveCaptionSegment)[], options: CaptionFormatterOptions): CaptionFormattingResult {
   const tolerance = options.synchronizationToleranceSeconds ?? 0.3;
   const preferredWords = options.preferredMinimumWords ?? 5;
   const preferredDwell = (options.preferredMinimumCueDurationSeconds ?? 1) * 1000;
@@ -83,9 +87,14 @@ export function formatCaptionCues(segments: readonly SpeechTimingSegment[], opti
   const cues: FormattedCaptionCue[] = [];
   const issues: CaptionFormattingIssue[] = [];
   let segmentOffset = 0;
-  const words = segments.flatMap((segment) => {
+  const words = segments.flatMap((segment): {
+    text: string; phraseIds: readonly string[]; unit?: EffectiveCaptionUnit;
+    segment: SpeechTimingSegment | EffectiveCaptionSegment; offset: number; startMs: number; endMs: number;
+  }[] => {
     const offset = segmentOffset;
     segmentOffset += segment.durationSeconds;
+    if ("units" in segment) return segment.units.map(unit => ({ text: unit.text, phraseIds: unit.sourcePhraseIds,
+      unit, segment, offset, startMs: offset * 1000 + unit.startSeconds * 1000, endMs: offset * 1000 + unit.endSeconds * 1000 }));
     const missingWords = segment.phrases.find((phrase) => !phrase.words?.length);
     if (missingWords !== undefined) {
       issues.push({ code: "missing-word-timing", segmentId: segment.segmentId,
@@ -94,7 +103,7 @@ export function formatCaptionCues(segments: readonly SpeechTimingSegment[], opti
       return [];
     }
     return segment.phrases.flatMap((phrase) => phrase.words!.map((word) => ({
-      ...word, phraseId: phrase.phraseId, segment, offset,
+      text: word.text, phraseIds: [phrase.phraseId], segment, offset,
       startMs: offset * 1000 + word.startSeconds * 1000,
       endMs: offset * 1000 + word.endSeconds * 1000
     })));
@@ -117,19 +126,23 @@ export function formatCaptionCues(segments: readonly SpeechTimingSegment[], opti
     let crossings = 0;
     for (let last = offset; last < words.length && words[last].segment === segment; last++) {
       const word = words[last];
-      if (word.text.length > options.maxCharactersPerLine) break;
+      const displayWords = word.text.split(/\s+/u).filter(Boolean);
+      if (displayWords.some(text => text.length > options.maxCharactersPerLine)) break;
       text = text === "" ? word.text : `${text} ${word.text}`;
-      const line = lines[lines.length - 1];
-      if (line === undefined || `${line} ${word.text}`.length > options.maxCharactersPerLine) lines.push(word.text);
-      else lines[lines.length - 1] = `${line} ${word.text}`;
+      for (const displayWord of displayWords) {
+        const line = lines[lines.length - 1];
+        if (line === undefined || `${line} ${displayWord}`.length > options.maxCharactersPerLine) lines.push(displayWord);
+        else lines[lines.length - 1] = `${line} ${displayWord}`;
+      }
       if (lines.length > options.maxLines) break;
-      if (!phraseIds.includes(word.phraseId)) phraseIds.push(word.phraseId);
+      for (const id of word.phraseIds) if (!phraseIds.includes(id)) phraseIds.push(id);
       if (last > offset && (sentenceEnd(words[last - 1].text) || word.startMs - words[last - 1].endMs >= 500)) crossings++;
       const required = Math.max(Math.ceil(options.minimumCueDurationSeconds * 1000),
         Math.floor(text.length / options.maxCharactersPerSecond * 1000));
       speechEnd = Math.max(speechEnd, word.endMs);
       const candidate: AllocationCandidate = {
         text, lines: [...lines], required, phraseIds: [...phraseIds], segmentId: segment.segmentId, sourceOffset,
+        units: words.slice(offset, last + 1).flatMap(w => w.unit ? [w.unit] : []),
         next: last + 1, crossings, wordDeficit: Math.max(0, preferredWords - text.split(/\s+/u).filter(Boolean).length),
         clause: -Number(/[,;:]["'”’\])}]*$/u.test(word.text)),
         speechStart, speechEnd,
@@ -245,10 +258,14 @@ export function formatCaptionCues(segments: readonly SpeechTimingSegment[], opti
     const candidate = firstCandidates[reached];
     const identity = { segmentId: word.segment.segmentId,
       cueId: `cue-${word.segment.segmentId}-${(paths[reached]?.cost[3] ?? 0) + 1}` };
+    const replacement = word.unit?.kind === "replacement-span" ? word.unit : undefined;
+    const spanEvidence = replacement ? { replacementSpanId: replacement.spanId,
+      sourceStartSeconds: replacement.startSeconds, sourceEndSeconds: replacement.endSeconds } : {};
+    const spanDetail = replacement ? `Indivisible replacement ${JSON.stringify(replacement.text)} at ${replacement.startSeconds}-${replacement.endSeconds}s. ` : "";
     const remediation = "Review the word alignment and caption constraints; revise narration upstream if needed. Correct alignment only when its evidence is wrong. An unchanged timing retry may repeat this failure.";
     if (candidate === undefined) {
-      issues.push({ ...identity, code: "word-too-long",
-        message: `Word ${JSON.stringify(word.text)} exceeds the configured ${options.maxCharactersPerLine}-character line layout limit.`,
+      issues.push({ ...identity, ...spanEvidence, code: "word-too-long",
+        message: `${spanDetail}Content ${JSON.stringify(word.text)} exceeds the configured ${options.maxCharactersPerLine}-character/${options.maxLines}-line layout limit.`,
         remediation: "Revise the unbreakable word upstream to fit the caption line layout; timing retries cannot shorten its text." });
     } else {
       const start = Math.max(completion[reached] + gap, candidate.startLower);
@@ -258,11 +275,11 @@ export function formatCaptionCues(segments: readonly SpeechTimingSegment[], opti
       const available = Math.max(0, Math.min(maximumDuration, candidate.endUpper - start)) / 1000;
       const required = Math.max(options.minimumCueDurationSeconds, candidate.text.length / options.maxCharactersPerSecond);
       const durationDeficit = start <= candidate.startUpper && candidate.endLower <= candidate.endUpper && required > available;
-      issues.push({ ...identity, code: "timing-limits-unsatisfied",
+      issues.push({ ...identity, ...spanEvidence, code: "timing-limits-unsatisfied",
         ...(durationDeficit ? { measuredDurationSeconds: available, requiredDurationSeconds: required } : {}),
         message: durationDeficit
-          ? `No complete caption allocation exists. Candidate ${JSON.stringify(candidate.text)} has at most ${available} seconds within its synchronization window, safe gap and maximum duration, but requires ${required} seconds for reading speed and minimum duration.`
-          : `No complete caption allocation exists. Candidate ${JSON.stringify(candidate.text)} cannot satisfy its synchronization window, positive speech intersection, safe gap and duration limits on the final millisecond clock.`,
+          ? `${spanDetail}No complete caption allocation exists. Candidate ${JSON.stringify(candidate.text)} has at most ${available} seconds within its synchronization window, safe gap and maximum duration, but requires ${required} seconds for reading speed and minimum duration.`
+          : `${spanDetail}No complete caption allocation exists. Candidate ${JSON.stringify(candidate.text)} cannot satisfy its synchronization window, positive speech intersection, safe gap and duration limits on the final millisecond clock.`,
         remediation });
     }
     return { status: "failed", issues };
@@ -276,6 +293,9 @@ export function formatCaptionCues(segments: readonly SpeechTimingSegment[], opti
     // both the quality ranking and the constructive suffix guarantee.
     cues.push({ cueId: `cue-${candidate.segmentId}-${cues.length + 1}`, segmentId: candidate.segmentId,
       phraseIds: candidate.phraseIds, index: cues.length + 1,
+      ...(candidate.units.length ? { unitIds: candidate.units.map(u => u.unitId),
+        sourceWordIds: [...new Set(candidate.units.flatMap(u => u.sourceWordIds))],
+        replacementSpanIds: candidate.units.flatMap(u => u.kind === "replacement-span" ? [u.spanId] : []) } : {}),
       startSeconds: start / 1000 - candidate.sourceOffset, endSeconds: end / 1000 - candidate.sourceOffset,
       lines: candidate.lines, text: candidate.text });
   }
@@ -283,6 +303,7 @@ export function formatCaptionCues(segments: readonly SpeechTimingSegment[], opti
 }
 
 interface AllocationCandidate {
+  readonly units: readonly EffectiveCaptionUnit[];
   readonly next: number;
   readonly crossings: number;
   readonly wordDeficit: number;

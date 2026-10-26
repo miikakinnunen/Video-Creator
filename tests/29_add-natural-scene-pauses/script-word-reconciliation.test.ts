@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { reconcileScriptSpeechTiming, resolveReconciledSpeechTiming } from "../../src/narration/script-word-reconciliation.js";
+import { reconcileScriptSpeechTimingV2 } from "../../src/narration/script-word-reconciliation-v2.js";
 import type { SpeechTimingFile } from "../../src/narration/index.js";
 import { createProductionSpeechTimingService } from "../../src/narration/production-speech-timing-service.js";
 import { createNarrationStateFixture } from "../09_narration-subtitle-pipeline/fixtures/narration-fixtures.js";
@@ -93,6 +94,18 @@ describe("script-word reconciliation public contract", () => {
     ["missing word", approved.replace("what ", "")],
     ["extra word", approved.replace("what", "what else")],
     ["adjacent substitutions", approved.replace("what the", "with a")],
+  ])("repairs bounded %s under v3 while preserving frozen v2 rejection", (_, text) => {
+    const timing = fixture(text), before = structuredClone(timing);
+    expect(reconcileScriptSpeechTimingV2({ timing, approvedSegments: scripts() }).status).toBe("blocked");
+    const result = reconcileScriptSpeechTiming({ timing, approvedSegments: scripts() });
+    expect(result.status).toBe("resolved"); if (result.status !== "resolved") return;
+    expect(result.timing.segments).toEqual(before.segments);
+    expect(result.timing.reconciliation).toMatchObject({ algorithmVersion: 3, replacements: [expect.any(Object)] });
+    expect(result.effectiveSegments![0].units.map(unit => unit.text).join(" ")).toBe(approved);
+    expect(resolveReconciledSpeechTiming({ timing: JSON.parse(JSON.stringify(result.timing)), approvedSegments: scripts() }).status).toBe("resolved");
+  });
+
+  it.each([
     ["negation", approved.replace("what", "not")],
     ["numeric value", approved.replace("what", "12")],
   ])("blocks %s with original word recovery", (_, text) => {

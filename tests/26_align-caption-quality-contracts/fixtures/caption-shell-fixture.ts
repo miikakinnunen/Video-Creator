@@ -38,8 +38,8 @@ export async function captionShellFixture() {
       return { status: "aligned", segment: { segmentId: input.segmentId, audioArtifactRef: input.audioArtifactRef,
         inputAudioHash: input.inputAudioHash, durationSeconds: input.durationSeconds,
         phrases: words.map((text, index) => {
-          const startSeconds = dense ? duration - .02 : index * duration / words.length;
-          const endSeconds = dense ? duration : (index + 1) * duration / words.length;
+          const startSeconds = dense ? duration - .02 * (words.length - index) : index * duration / words.length;
+          const endSeconds = dense ? duration - .02 * (words.length - index - 1) : (index + 1) * duration / words.length;
           return { phraseId: `${input.segmentId}-${index}`, text, startSeconds, endSeconds, confidence: 1, provenance: "forced-aligned",
             words: [{ wordId: `${input.segmentId}-word-${index}`, text, startSeconds, endSeconds, confidence: 1, provenance: "forced-aligned" }] };
         }) } };
@@ -47,12 +47,19 @@ export async function captionShellFixture() {
   };
   let dependencies = createLocalShellServerDependencies(options);
   let server = createLocalShellServer(dependencies);
+  let closing = false;
+  const pendingRequests = new Set<Promise<unknown>>();
   const requests: { method: string; url: string; status: number; payload: unknown }[] = [];
   const client = createShellApiClient({ fetch: async (url, init) => {
-    const response = await server.inject({ method: (init?.method ?? "GET") as "GET" | "POST", url,
-      ...(init?.body === undefined ? {} : { payload: String(init.body), headers: { "content-type": "application/json" } }) });
+    if (closing) return Response.json({ status: "blocked" }, { status: 503 });
+    const pending = Promise.resolve(server.inject({ method: (init?.method ?? "GET") as "GET" | "POST", url,
+      ...(init?.body === undefined ? {} : { payload: String(init.body), headers: { "content-type": "application/json" } }) }));
+    pendingRequests.add(pending);
+    try {
+    const response = await pending;
     requests.push({ method: init?.method ?? "GET", url, status: response.statusCode, payload: response.json() });
     return new Response(response.body, { status: response.statusCode, headers: { "content-type": "application/json" } });
+    } finally { pendingRequests.delete(pending); }
   } });
   async function restart() {
     await server.close();
@@ -69,8 +76,8 @@ export async function captionShellFixture() {
     const base = createArtifactSetFixture({ projectId, sourceCollectionHash, reviewFlags: [] });
     // Intentional synthetic editorial input, imported and approved through normal operations.
     // Each pair exceeds a 42-character line, so all three words need three
-    // lines. Even cross-phrase grouping cannot put the dense 20 ms overlap in
-    // one two-line cue; separate cues cannot share that speech across a 40 ms gap.
+    // lines. Ordered, nonoverlapping 20 ms words at the end cannot fit into
+    // one two-line cue or separate readable cues within synchronization bounds.
     const script = { ...base.script, sections: base.script.sections.map(section => ({ ...section,
       text: "Electroencephalography. Counterrevolutionaries. Incomprehensibilities.", claimIds: ["claim-1"], absenceReason: undefined })) };
     const artifactSet = { ...base, script, storyboard: { ...base.storyboard, scenes: base.storyboard.scenes.map(scene => ({ ...scene,
@@ -87,7 +94,12 @@ export async function captionShellFixture() {
       get dependencies() { return dependencies; },
       get audioCalls() { return audioCalls; },
       restart,
-      async cleanup() { await server.close(); await rm(root, { recursive: true, force: true }); }
+      async cleanup() {
+        closing = true;
+        await Promise.allSettled(pendingRequests);
+        await server.close();
+        await rm(root, { recursive: true, force: true });
+      }
     };
   } catch (error) {
     await server.close(); await rm(root, { recursive: true, force: true }); throw error;

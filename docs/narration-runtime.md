@@ -189,12 +189,12 @@ body `{"alignmentMode":"reuse-current"}`. The typed `runNarrationCommand`
 alongside their existing dependencies/project input. An omitted mode or
 `"generate"` retains ordinary alignment generation.
 
-New correction envelopes retain `schemaVersion: 1` and use `algorithmVersion: 2`,
+Historical correction envelopes use `schemaVersion: 1` and `algorithmVersion: 2`,
 binding raw timing/audio and approved-text hashes to measured IDs/ranges,
 original/effective text, anchor IDs and the approved lexical token index.
 The correction `basis` is `exact-spelling`, `reviewed-spelling`, `sentence-start`,
 `interior` or `sentence-end`; contextual positions within the first/last two
-tokens of the approved sentence are labeled start/end. Existing algorithm-1
+tokens of the approved sentence are labeled start/end. Existing algorithm-1 and algorithm-2
 envelopes retain their original validation semantics and are never rewritten on
 read. Explicit refresh creates a current-policy successor from raw alignment;
 unsupported, tampered or stale proof requests refresh instead of being silently
@@ -206,6 +206,51 @@ preserves successful history and reports the current blocker. Listening warnings
 survive export and restart; old approved package bytes remain historical and
 unchanged. No new model, credential, setting or download is needed for cached
 refresh.
+
+### Version-3 source-caption spans and storage recovery
+
+Explicit generation/refresh now produces `schemaVersion: 2`, `algorithmVersion: 3`
+reconciliation when individual measured words are available. Exact phrase-only
+alignment remains readable under its existing contract; caption formatting still
+requires word timing. Frozen algorithm-1/2 reads never migrate on access.
+
+A bounded recognition conflict can use approved script wording with at most
+four lexical tokens on each side and three seconds of positive measured support.
+Require at least four unique exact original anchors within eight lexical
+positions per side; additional original context in that window can distinguish
+repeated nearest anchors. Sentence-edge spans also require an original measured
+sentence envelope. Numeric/negation differences remain protected except existing
+reviewed equivalences. Section correspondence is limited to 2,000,000 grid cells;
+split oversized narration sections rather than widening repair limits.
+Replacement text is one timed unit with measured outer support, without internal
+word measurements. Removals retain raw evidence; omissions require a positive
+anchor gap. No change is made to original audio, raw words or confidence.
+
+Source JSON/SRT/VTT consume the same effective wording and allocation. A span
+that cannot fit line, reading-speed, duration, gap or synchronization limits
+reports its actual text/support; retry does not relax those limits. Source span
+success alone does not establish paced/acoustic/package compatibility: those
+consumers still require their own verification before production is usable.
+
+The project must allow read/write access to `artifacts/narration/` and its history
+subdirectories. Default startup uses:
+
+- `speech-alignment-raw.json`: independently reusable original recognition,
+  retained even when approved-text correspondence fails; never caption readiness.
+- `speech-timing.json`: current validated effective-timing successor.
+- `speech-caption-failure.json`: source-bound original conflict (or `null` after
+  successful timing recovery); prior diagnostics remain in `correspondence-history/`.
+- `caption-publication.json`: pending/failed/complete publication barrier. A failed
+  or interrupted caption write blocks readiness across restart. Successful cached
+  refresh replaces it; do not edit a pending barrier to claim success.
+
+Restore directory permissions/free space and retry **Refresh captions from existing
+alignment** after a storage failure. Missing/stale/invalid raw alignment requires
+ordinary timing generation. Runtime/model/confidence errors remain separate from
+correspondence and caption-formatting errors. For unresolved recognition, inspect
+the original passage/anchors and listen to the affected section; retry alignment
+for bad recognition, or regenerate that section only if actual speech is wrong.
+Keep correct approved wording; do not edit it to fit a recognition mistake.
 
 ### Natural scene pauses and pause-only tuning
 

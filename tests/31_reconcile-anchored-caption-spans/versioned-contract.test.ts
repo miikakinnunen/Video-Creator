@@ -110,9 +110,9 @@ describe("frozen readers and additive v3 wire contract", () => {
       expect(hashSpeechTiming(changed)).not.toBe(hashSpeechTiming(original));
     });
 
-  it("refuses v3 at the read boundary until its semantic resolver is implemented", () => {
+  it("refuses an incomplete v3 wire example under semantic validation", () => {
     const result = resolveReconciledSpeechTiming({ timing: v3WireDocument(), approvedSegments: approvedSegments("unvalidated wire example") });
     expect(result.status).toBe("blocked");
-    if (result.status === "blocked") expect(result.issues[0].message).toMatch(/Unsupported.*refresh source captions/);
+    if (result.status === "blocked") expect(result.issues[0].message).toMatch(/four-token bound.*refresh source captions/i);
   });
 });

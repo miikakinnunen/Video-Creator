@@ -40,8 +40,9 @@ describe("caption recovery through startup, typed routes and mounted App", () =>
       expect(summary().getByText("Next action: Review caption failure")).toBeTruthy();
       expect(summary().getByText("Segment: script-hook")).toBeTruthy();
       expect(summary().getByText(/Cue: cue-script-hook-/)).toBeTruthy();
-      expect(summary().queryByText(/Available display time|Required display time/)).toBeNull();
-      expect(screen.getByRole("link", { name: "Review caption failure" }).getAttribute("href")).toBe("#caption-failure-review");
+      expect(summary().getByText(/Available display time: at most 0\.0\d+ seconds\./)).toBeTruthy();
+      expect(summary().getByText("Required display time: 1.1 seconds.")).toBeTruthy();
+      expect((await screen.findByRole("link", { name: "Review caption failure" })).getAttribute("href")).toBe("#caption-failure-review");
       await waitFor(() => expect(fixture.requests.filter(request => request.url.endsWith("/narration/timing") && request.status === 409)).toHaveLength(1));
       await settled();
       const blocked = fixture.requests.filter(request => request.url.endsWith("/narration/timing") && request.status === 409);

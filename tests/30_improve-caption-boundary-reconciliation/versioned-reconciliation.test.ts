@@ -29,7 +29,7 @@ describe("versioned correction provenance", () => {
     const result = reconcileScriptSpeechTiming({ timing, approvedSegments: script(text) });
     expect(result.status).toBe("resolved");
     if (result.status !== "resolved") return;
-    expect(result.timing.reconciliation).toMatchObject({ schemaVersion: 1, algorithmVersion: 2,
+    expect(result.timing.reconciliation).toMatchObject({ schemaVersion: 2, algorithmVersion: 3,
       rawTimingHash: hashSpeechTiming(timing), approvedTextHash: hashText(JSON.stringify(script(text))),
       corrections: [{ basis, approvedTokenIndex }] });
     const parsed = JSON.parse(serializeSpeechTiming(result.timing));
@@ -108,7 +108,7 @@ describe("versioned correction provenance", () => {
     expect((await service.readiness({ projectId: "p" })).status).toBe("ready");
     expect(timing).toEqual(before); expect(writes).toBe(0);
     expect((await service.generate({ projectId: "p", alignmentMode: "reuse-current" })).status).toBe("generated");
-    expect(timing.reconciliation.algorithmVersion).toBe(2);
+    expect(timing.reconciliation.algorithmVersion).toBe(3);
     expect(timing.segments).toEqual(before.segments);
     expect(writes).toBe(1); expect(alignments).toBe(0);
     expect((await service.readiness({ projectId: "p" })).status).toBe("ready");

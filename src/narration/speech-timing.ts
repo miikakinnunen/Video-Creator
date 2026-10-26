@@ -69,6 +69,33 @@ export function validateSpeechTiming(value: unknown, options: ValidateSpeechTimi
     : { valid: false, issues };
 }
 
+/** Structural eligibility for a reusable original alignment cache. This is
+ * independent of approved-text correspondence and caption readiness. Words may
+ * extend outside phrase containers, but never overlap or exceed source audio.
+ */
+export function validateReusableRawSpeechTiming(value: unknown, options: ValidateSpeechTimingOptions = {}): SpeechTimingValidationResult {
+  const result = validateSpeechTiming(value, options);
+  if (!result.valid) return result;
+  if (!result.timing.segments.length || new Set(result.timing.segments.map(s => s.segmentId)).size !== result.timing.segments.length)
+    return { valid: false, issues: [{ code: "malformed-field", message: "Reusable alignment requires unique measured narration sections." }] };
+  for (const segment of result.timing.segments) {
+    if (!segment.phrases.length) return { valid: false, issues: [{ code: "malformed-field", segmentId: segment.segmentId, message: "Reusable alignment requires measured speech evidence." }] };
+    const phraseIds = new Set<string>(), wordIds = new Set<string>();
+    let phraseEnd = 0, wordEnd = 0;
+    for (const phrase of segment.phrases) {
+      if (phraseIds.has(phrase.phraseId) || phrase.startSeconds < phraseEnd)
+        return { valid: false, issues: [{ code: "malformed-field", segmentId: segment.segmentId, message: `Unsafe original phrase order/identity ${phrase.phraseId}.` }] };
+      phraseIds.add(phrase.phraseId); phraseEnd = phrase.endSeconds;
+      for (const word of phrase.words ?? []) {
+        if (wordIds.has(word.wordId) || word.startSeconds < wordEnd)
+          return { valid: false, issues: [{ code: "malformed-field", segmentId: segment.segmentId, message: `Unsafe original measured word order/identity ${phrase.phraseId}/${word.wordId}.` }] };
+        wordIds.add(word.wordId); wordEnd = word.endSeconds;
+      }
+    }
+  }
+  return result;
+}
+
 function validateSegments(
   value: unknown,
   currentAudioHashes: Readonly<Record<string, string>> | undefined,

@@ -34,7 +34,7 @@ describe("typed cached caption refresh command", () => {
         providerFactory: { create: async () => { calls++; throw new Error("command called TTS"); } }, productionTiming } });
       expect(result).toMatchObject({ ok: true, code: "subtitle-timing-generated", data: { status: "generated" } });
       expect(calls).toBe(0);
-      expect(timing.reconciliation).toMatchObject({ algorithmVersion: 2 });
+      expect(timing.reconciliation).toMatchObject({ algorithmVersion: 3 });
       const captions = JSON.parse(await readFile(join(f.projectPath, "artifacts/narration/subtitles.json"), "utf8"));
       expect(captions.cues.map((c: { text: string }) => c.text).join(" ")).toContain(approved);
     } finally { await rm(f.root, { recursive: true, force: true }); }

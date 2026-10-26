@@ -5,10 +5,11 @@ import { createProductionSpeechTimingService } from "../../../src/narration/prod
 import { createNarrationSubtitleService, narrationActivePath, type NarrationSubtitleServiceDependencies } from "../../../src/narration/narration-subtitle-service.js";
 import { serializeNarrationState } from "../../../src/narration/narration-state.js";
 import type { CaptionFormatterOptions } from "../../../src/narration/caption-formatter.js";
-import type { SpeechTimingSegment } from "../../../src/narration/index.js";
+import type { SpeechTimingFile, SpeechTimingSegment } from "../../../src/narration/index.js";
 import { createWorkspaceService } from "../../../src/workspace/workspace-service.js";
 import { createScriptArtifactFixture } from "../../06_research-script-storyboard-artifacts/fixtures/artifact-fixtures.js";
 import { createNarrationSegmentFixture, createNarrationStateFixture, narrationFixtureNow } from "../../09_narration-subtitle-pipeline/fixtures/narration-fixtures.js";
+import { createActiveApprovalFixture } from "../../07_approval-workflow/fixtures/approval-fixtures.js";
 
 export function timedSegment(text = "Twenty characters!!!", durationSeconds = 3, startSeconds = 0.1): SpeechTimingSegment {
   return {
@@ -36,16 +37,17 @@ export async function narrationCaptionFixture(segments: readonly SpeechTimingSeg
     })) });
   await mkdir(join(project.projectPath, "artifacts/narration"), { recursive: true });
   await writeFile(join(project.projectPath, narrationActivePath), serializeNarrationState(state));
+  let currentTiming: SpeechTimingFile | undefined;
   const timing = createProductionSpeechTimingService({ now: () => narrationFixtureNow,
     narrationReader: { readCurrent: async () => state }, audioHasher: { hash: async () => "sha256:audio" },
     alignment: { align: async (input) => ({ status: "aligned", segment: segments.find((segment) => segment.segmentId === input.segmentId)! }) },
-    timingStore: { readCurrent: async () => undefined, writeCurrent: async () => {} },
+    timingStore: { readCurrent: async () => currentTiming, writeCurrent: async value => { currentTiming = structuredClone(value); } },
     provenance: { engine: "test-alignment", model: "fixture", modelRevision: "1", language: "en" }
   });
   const restart = (overrides: Partial<NarrationSubtitleServiceDependencies> = {}) => createNarrationSubtitleService({ createId: () => "caption-id", now: () => narrationFixtureNow, workspace,
     scriptReader: { readApprovedScript: async () => ({ status: "read", script: createScriptArtifactFixture(),
       metadata: { stage: "script", artifactId: "script", artifactVersion: 1, artifactHash: "sha256:script-v1" } }) },
-    approvalReader: { readScriptApproval: async () => ({ status: "missing", stage: "script" }) },
+    approvalReader: { readScriptApproval: async () => ({ status: "current", approval: createActiveApprovalFixture("script") }) },
     providerSelection: { loadTtsProviderId: async () => "kokoro-local" },
     providerFactory: { create: async () => { throw new Error("Caption operations must preserve audio"); } },
     productionTiming: timing, ...(options === undefined ? {} : { captionFormatterOptions: options }), ...overrides });
