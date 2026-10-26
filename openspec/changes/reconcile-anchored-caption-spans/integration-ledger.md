@@ -1,11 +1,11 @@
 # Integration Closure Ledger
 > Maintained by apply runs. Project ledger: [active index](../../../planning/integration-ledger.md).
-> All verification below is planned and unexecuted; propose does not establish runtime closure.
+> Apply evidence records verified boundaries; unexecuted runtime acceptance remains explicit.
 
 <a id="icl-1"></a>
 #### ICL-1: Versioned replacement spans must reach source caption publication
 
-Status: Open
+Status: In progress
 Project row: PIL-50
 Source: [design decisions](design.md#decisions), [planning audits](planning-audit.md); tasks 1.1–1.3, 2.1–2.5
 Needed by: `reconcile-anchored-caption-spans`
@@ -13,7 +13,7 @@ Required closure:
 - Source reconciliation, effective-unit formatting, valid raw cache and immutable legacy reads must be wired through generation and refresh, with current approved wording and exact proof.
 - Complete tasks 1.1–1.3, 2.1–2.5; retain durable subject-specific proof before closure.
 Verification:
-- Planned, unexecuted: Portable real-case/many-to-many/anchor/limit/protected/tamper fixtures; source formatter/export, valid-cache reuse without models, legacy reads and race/write-failure tests.
+- Verified contract/legacy boundary and portable original diagnostic corpus: [tasks 1.1–1.3](evidence/phase-1.md#task-13). V3 correspondence, formatting, cache and race/publication acceptance remain unexecuted, owned by tasks 2.1–2.5.
 
 <a id="icl-2"></a>
 #### ICL-2: Replacement spans must survive pacing and frozen output
@@ -44,7 +44,7 @@ Verification:
 <a id="icl-4"></a>
 #### ICL-4: Replacement successors must preserve source bindings and legacy history
 
-Status: Open
+Status: In progress
 Project row: PIL-53
 Source: [design decisions](design.md#decisions), [planning audits](planning-audit.md); tasks 1.3, 2.5, 3.4, 4.3–4.5
 Needed by: `reconcile-anchored-caption-spans`
@@ -52,5 +52,5 @@ Required closure:
 - Version-3 readers, refresh, correction warnings, downstream invalidation and successor publication must preserve frozen v1/v2 semantics, original raw/audio identities and approved package history; current sibling consumers must have explicit span compatibility ownership.
 - Complete tasks 1.3, 2.5, 3.4, 4.3–4.5; retain durable subject-specific proof before closure.
 Verification:
-- Planned, unexecuted: Legacy round trips, explicit upgrade/no-model refresh, binding tamper/source-race cases, package history and real-project blocker inventory; final public-surface and sibling ownership audit.
+- Frozen v1/v2 round trips, version/hash/order/coverage tamper and contract hashing verified: [task 1.3](evidence/phase-1.md#task-13). V3 refresh/race/history, frozen package and real-project proof remain with tasks 2.5, 3.4, 4.3–4.5; sibling PIL-49 remains Open.
 

@@ -1,0 +1,124 @@
+{
+  "approved": "These distinctions separate what the experiment actually measures.",
+  "timing": {
+    "schemaVersion": 1,
+    "projectId": "p",
+    "createdAt": "2026-10-26T00:00:00Z",
+    "updatedAt": "2026-10-26T00:00:00Z",
+    "provenance": {
+      "engine": "test",
+      "model": "test",
+      "modelRevision": "1",
+      "language": "en"
+    },
+    "segments": [
+      {
+        "segmentId": "s",
+        "audioArtifactRef": "audio.wav",
+        "inputAudioHash": "sha256:audio",
+        "durationSeconds": 4,
+        "phrases": [
+          {
+            "phraseId": "p",
+            "text": "These distinctions separate with the experiment actually measures.",
+            "startSeconds": 0,
+            "endSeconds": 4,
+            "confidence": 0.9,
+            "provenance": "transcribed",
+            "words": [
+              {
+                "wordId": "w0",
+                "text": "These",
+                "startSeconds": 0,
+                "endSeconds": 0.3,
+                "confidence": 0.9,
+                "provenance": "transcribed"
+              },
+              {
+                "wordId": "w1",
+                "text": "distinctions",
+                "startSeconds": 0.5,
+                "endSeconds": 0.8,
+                "confidence": 0.9,
+                "provenance": "transcribed"
+              },
+              {
+                "wordId": "w2",
+                "text": "separate",
+                "startSeconds": 1,
+                "endSeconds": 1.3,
+                "confidence": 0.9,
+                "provenance": "transcribed"
+              },
+              {
+                "wordId": "w3",
+                "text": "with",
+                "startSeconds": 1.5,
+                "endSeconds": 1.8,
+                "confidence": 0.9,
+                "provenance": "transcribed"
+              },
+              {
+                "wordId": "w4",
+                "text": "the",
+                "startSeconds": 2,
+                "endSeconds": 2.3,
+                "confidence": 0.9,
+                "provenance": "transcribed"
+              },
+              {
+                "wordId": "w5",
+                "text": "experiment",
+                "startSeconds": 2.5,
+                "endSeconds": 2.8,
+                "confidence": 0.9,
+                "provenance": "transcribed"
+              },
+              {
+                "wordId": "w6",
+                "text": "actually",
+                "startSeconds": 3,
+                "endSeconds": 3.3,
+                "confidence": 0.9,
+                "provenance": "transcribed"
+              },
+              {
+                "wordId": "w7",
+                "text": "measures.",
+                "startSeconds": 3.5,
+                "endSeconds": 3.8,
+                "confidence": 0.9,
+                "provenance": "transcribed"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "reconciliation": {
+      "schemaVersion": 1,
+      "algorithmVersion": 2,
+      "rawTimingHash": "sha256:ac1f0280831708203e194f76f2bf89d65a319933f8500d7d50adf0760b42daa9",
+      "approvedTextHash": "sha256:db8c19ec251d6cc984d287d972c17c793ce4871b76cac524e8e898741c04c467",
+      "corrections": [
+        {
+          "segmentId": "s",
+          "phraseId": "p",
+          "wordId": "w3",
+          "observedText": "with",
+          "approvedText": "what",
+          "startSeconds": 1.5,
+          "endSeconds": 1.8,
+          "contextWordIds": [
+            "w1",
+            "w2",
+            "w4",
+            "w5"
+          ],
+          "basis": "interior",
+          "approvedTokenIndex": 3
+        }
+      ]
+    }
+  }
+}

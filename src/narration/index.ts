@@ -162,13 +162,123 @@ export interface SpeechTimingCorrection {
   /** Approved lexical token index, required by algorithm 2. */
   readonly approvedTokenIndex?: number;
 }
-export interface SpeechTimingReconciliation {
+/** Frozen schema-1 proof interpreted only by its original algorithm. */
+export interface LegacySpeechTimingReconciliation {
   readonly schemaVersion: 1;
   readonly algorithmVersion: 1 | 2;
   readonly rawTimingHash: string;
   readonly approvedTextHash: string;
   readonly corrections: readonly SpeechTimingCorrection[];
 }
+
+/** Half-open indices into the exact approved section string and lexical stream.
+ * Character offsets use JavaScript UTF-16 indices, before normalization.
+ */
+export interface ApprovedCaptionRange {
+  readonly tokenStart: number;
+  readonly tokenEnd: number;
+  readonly characterStart: number;
+  readonly characterEnd: number;
+}
+
+/** An exact original lexical anchor; never a corrected caption token. */
+export interface CaptionSpanAnchor {
+  readonly wordId: string;
+  readonly phraseId: string;
+  readonly approvedTokenIndex: number;
+  readonly observedTokenIndex: number;
+}
+
+/** Versioned policy identity is part of proof, not operator-tunable settings. */
+export interface AnchoredCaptionSpanPolicy {
+  readonly maxConflictTokens: 4;
+  readonly maxSupportSeconds: 3;
+  readonly minimumOriginalAnchors: 4;
+  readonly anchorWindowTokens: 8;
+}
+
+/** Common source-clock support for an indivisible effective unit.
+ * IDs refer to immutable raw measurements; unitId is not a measured word ID.
+ */
+export interface EffectiveCaptionUnitSupport {
+  readonly unitId: string;
+  readonly segmentId: string;
+  readonly text: string;
+  readonly approvedRange: ApprovedCaptionRange;
+  readonly sourceWordIds: readonly string[];
+  readonly sourcePhraseIds: readonly string[];
+  readonly startSeconds: number;
+  readonly endSeconds: number;
+}
+
+/** Original measured wording, reviewed numeric/compound bundles, or a validated
+ * legacy one-to-one spelling correction. Bundles preserve original support.
+ */
+export interface EffectiveMeasuredCaptionUnit extends EffectiveCaptionUnitSupport {
+  readonly kind: "measured-word";
+  readonly basis: "original" | "reviewed-equivalence" | "legacy-correction";
+}
+
+/** A visible script passage with measured outer support and no measured internal
+ * word timestamps. Its full decision is referenced by spanId in replacements.
+ */
+export interface EffectiveReplacementCaptionUnit extends EffectiveCaptionUnitSupport {
+  readonly kind: "replacement-span";
+  readonly spanId: string;
+}
+
+export type EffectiveCaptionUnit = EffectiveMeasuredCaptionUnit | EffectiveReplacementCaptionUnit;
+
+/** Whole ordered effective section. Units cover approved lexical tokens once;
+ * approved-only tokens require positive measured anchor-gap support.
+ */
+export interface EffectiveCaptionSegment {
+  readonly segmentId: string;
+  readonly durationSeconds: number;
+  readonly units: readonly EffectiveCaptionUnit[];
+}
+
+/** Auditable replacement or removal; empty approvedText is an audit-only removal
+ * and never creates a zero-duration visible unit. Sentence-edge proof requires
+ * an original measured sentence envelope in addition to one-sided anchors.
+ */
+export interface AnchoredCaptionReplacement {
+  readonly spanId: string;
+  readonly segmentId: string;
+  readonly approvedRange: ApprovedCaptionRange;
+  readonly approvedText: string;
+  readonly observedText: string;
+  readonly sourceWordIds: readonly string[];
+  readonly sourcePhraseIds: readonly string[];
+  readonly beforeAnchors: readonly CaptionSpanAnchor[];
+  readonly afterAnchors: readonly CaptionSpanAnchor[];
+  readonly startSeconds: number;
+  readonly endSeconds: number;
+  readonly supportBasis: "measured-words" | "anchor-gap";
+  readonly position: "interior" | "sentence-start" | "sentence-end";
+  readonly sentenceEnvelope?: {
+    readonly sourcePhraseIds: readonly string[];
+    readonly startSeconds: number;
+    readonly endSeconds: number;
+  };
+}
+
+/** Schema-2 contract only: production and semantic proof validation are owned by
+ * the v3 resolver. Serialization/hash functions do not establish acceptance.
+ */
+export interface AnchoredSpeechTimingReconciliation {
+  readonly schemaVersion: 2;
+  readonly algorithmVersion: 3;
+  readonly rawTimingHash: string;
+  readonly approvedTextHash: string;
+  readonly policy: AnchoredCaptionSpanPolicy;
+  /** Existing one-to-one decisions retained separately from replacement spans. */
+  readonly corrections: readonly SpeechTimingCorrection[];
+  readonly replacements: readonly AnchoredCaptionReplacement[];
+  readonly effectiveSegments: readonly EffectiveCaptionSegment[];
+}
+
+export type SpeechTimingReconciliation = LegacySpeechTimingReconciliation | AnchoredSpeechTimingReconciliation;
 /** Complete versioned production speech-timing document. */
 export interface SpeechTimingFile {
   /** Explicit schema version for compatibility checks. */

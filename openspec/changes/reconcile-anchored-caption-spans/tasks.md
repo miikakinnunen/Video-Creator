@@ -22,9 +22,9 @@ Integration obligations and planning audits: [integration ledger](integration-le
 
 ## 1. Contract and real-case regression
 
-- [ ] 1.1 Inventory all word-based formatter, semantic/acoustic, pacing/export, stage and package consumers; compare the delta against canonical specs and archived v1/v2 proof, preserving unaffected behavior and sibling ownership.
-- [ ] 1.2 Capture a portable regression for the Story of Jesus original “but a”/“to” mismatch and later false “cannot”/“who” diagnostic; include one-to-many, many-to-one, adjacent errors, punctuation, repeated anchors, sentence edges, insertion/removal and explicit token/time-bound cases.
-- [ ] 1.3 Define algorithm-3 effective-unit/span proof and serialization contracts; freeze algorithm-2 validation alongside existing v1 semantics and add version dispatch/tamper/hash/order/coverage regression cases before producing new envelopes.
+- [x] 1.1 Inventory all word-based formatter, semantic/acoustic, pacing/export, stage and package consumers; compare the delta against canonical specs and archived v1/v2 proof, preserving unaffected behavior and sibling ownership.
+- [x] 1.2 Capture a portable regression for the Story of Jesus original “but a”/“to” mismatch and later false “cannot”/“who” diagnostic; include one-to-many, many-to-one, adjacent errors, punctuation, repeated anchors, sentence edges, insertion/removal and explicit token/time-bound cases.
+- [x] 1.3 Define algorithm-3 effective-unit/span proof and serialization contracts; freeze algorithm-2 validation alongside existing v1 semantics and add version dispatch/tamper/hash/order/coverage regression cases before producing new envelopes.
 
 ## 2. Reconciliation and source captions
 

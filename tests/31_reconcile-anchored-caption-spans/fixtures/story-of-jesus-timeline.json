@@ -1,0 +1,3999 @@
+{
+  "capture": {
+    "date": "2026-10-26",
+    "basis": "Recovered original diagnostic worker output; model was not rerun during capture.",
+    "workerOutputSha256": "sha256:8da7a0241e65139c6c7dc888823d4ac6543836e09ff88e8724b6db20f2922555",
+    "audioHash": "sha256:8428edb3b26a6b9be9336172981c2b272689efa8cef3069f06db129996f53999",
+    "durationSeconds": 192.29866666666666,
+    "limitation": "Recognition diagnosis only; not evidence of spoken correctness or full workflow acceptance."
+  },
+  "approvedText": "The story begins with Mary receiving a startling message: she will bear a son, Jesus. In Luke's telling, Mary and Joseph travel to Bethlehem, where the baby is laid in a manger because there is no guest room available. Shepherds hear the announcement of his birth and come to see him. For Christians, this humble beginning invites wonder: God's saving purpose meets people in a child who needs to be held and cared for. The Gospels give us only glimpses of Jesus' childhood. Luke describes him at twelve years old, listening and asking questions among the teachers in the temple. Later, John the Baptist baptizes him in the Jordan River. The baptism narrative proclaims him God's beloved Son. After a time of testing in the wilderness, Jesus begins his public ministry. He announces the kingdom of God and calls people to turn toward God with faith. Jesus gathers disciples to travel with him and learn from him. His teaching reaches people beside the lake, in villages, and in places of worship. He speaks of love for God and love for our neighbor. He calls his hearers to forgive, to give to those in need, and even to love their enemies. Following him reaches beyond words of belief into the ordinary choices of how we treat another person. One of his parables makes that love concrete. A traveler is attacked and left wounded by the road. Two people pass him by, but a Samaritan stops. He tends the man's wounds, carries him to safety, and pays for his care. Jesus turns the question of who counts as a neighbor into a call to show mercy. Compassion becomes something done with time, attention, and resources, for someone who cannot repay it in that moment. The Gospel accounts also show Jesus drawing near to people in suffering. He hears the blind man calling beside the road. He responds to grief and restores life to a widow's son. Christians receive these miracles as signs of his authority and compassion. In these encounters, pain is met with attention rather than indifference. The person others might overlook becomes someone Jesus stops to hear. As Jesus approaches Jerusalem, the story moves toward suffering. The Gospels describe conflict over his authority and teaching. They also tell of betrayal within his own circle. Jesus shares a final meal with his disciples, then goes to pray. Judas leads those who arrest him. His followers are frightened; Peter denies knowing him. The story does not hide their weakness. Even those closest to Jesus struggle when faith becomes costly. Jesus is brought before religious authorities and then before Pontius Pilate, the Roman governor. Pilate sentences him to crucifixion. Jesus is mocked and led away to die. For Christians, the cross reveals the depth of his self-giving love: he enters suffering and gives his life for the forgiveness of sins. Luke's account also remembers his prayer for forgiveness. Even here, mercy remains at the center of the story. Jesus dies, and his body is placed in a tomb. But the Christian story continues beyond burial. Luke tells of women arriving at the tomb and finding the stone moved and the body gone. They hear that Jesus has risen. Later, the risen Jesus is recognized by travelers on the road to Emmaus and appears to his disciples. For Christians, Easter proclaims that death has not had the final word.",
+  "alignment": {
+    "normalizedText": "The story begins with Mary receiving a startling message. She will bear a son, Jesus. In Luke's telling, Mary and Joseph travel to Bethlehem, where the baby is laid in a manger because there is no guest room available. Shepherd's hear the announcement of his birth and come to see him. For Christians, this humble beginning invites wonder. God's saving purpose meets people in a child who needs to be held and cared for. The gospels give us only glimpses of Jesus' childhood. Luke describes him at 12 years old, listening and asking questions among the teachers in the temple. Later, John the Baptist baptizes him in the Jordan River. The baptism narrative proclaims him God's beloved son. After a time of testing in the wilderness, Jesus begins his public ministry. He announces the kingdom of God and calls people to turn toward God with faith. Jesus gathers disciples to travel with him and learn from him. His teaching reaches people beside the lake, in villages and in places of worship. He speaks of love for God and love for our neighbor. He calls his hearers to forgive, to give to those in need, and even to love their enemies. Following him reaches beyond words of belief into the ordinary choices of how we treat another person. One of his parables makes that love concrete. A traveler is attacked and left wounded by the road. Two people pass him by to Samaritan stops. He tense the man's wounds, carries him to safety and pays for his care. Jesus turns the question of who counts as a neighbor into a call to show mercy. Compassion becomes something done with time, attention and resources for someone who cannot repay it in that moment. The gospel accounts also show Jesus drawing near to people and suffering. He hears the blind man calling beside the road. He responds to grief and restores life to a widow's son. Christians receive these miracles as signs of his authority and compassion. In these encounters, pain is met with attention rather than indifference. The person others might overlook becomes someone Jesus stops to hear. As Jesus approaches Jerusalem, the story moves towards suffering. The gospels describe conflict over his authority and teaching. They also tell of betrayal within his own circle. Jesus shares a final meal with his disciples, then goes to pray. Judas leads those who arrest him. His followers are frightened. Peter denies knowing him. The story does not hide their weakness. Even those closest to Jesus' struggle when faith becomes costly. Jesus is brought before religious authorities and then before Pontius Pilate, the Roman governor. Pilate sentences him to crucifixion. Jesus is mocked and led away to die. For Christians, the cross reveals the depth of his self-giving love. He enters suffering and gives his life for the forgiveness of sins. Luke's account also remembers his prayer for forgiveness. Even here, mercy remains at the center of the story. Jesus dies and his body is placed in a tomb. But the Christian story continues beyond burial. Luke tells of women arriving at the tomb and finding the stone moved and the body gone. They hear that Jesus has risen. Later, the risen Jesus is recognized by travelers on the road to Emmaus and appears to his disciples. For Christians, Easter proclaims that death has not had the final word.",
+    "confidence": 0.874970620814195,
+    "phrases": [
+      {
+        "text": "The story begins with Mary receiving a startling message.",
+        "startSeconds": 0.0,
+        "endSeconds": 2.98,
+        "confidence": 0.8750209141467029,
+        "words": [
+          {
+            "text": "The",
+            "startSeconds": 0.0,
+            "endSeconds": 0.22,
+            "confidence": 0.4034435749053955
+          },
+          {
+            "text": "story",
+            "startSeconds": 0.22,
+            "endSeconds": 0.52,
+            "confidence": 0.9965864419937134
+          },
+          {
+            "text": "begins",
+            "startSeconds": 0.52,
+            "endSeconds": 0.92,
+            "confidence": 0.9979296922683716
+          },
+          {
+            "text": "with",
+            "startSeconds": 0.92,
+            "endSeconds": 1.18,
+            "confidence": 0.9982984662055969
+          },
+          {
+            "text": "Mary",
+            "startSeconds": 1.18,
+            "endSeconds": 1.44,
+            "confidence": 0.9783112406730652
+          },
+          {
+            "text": "receiving",
+            "startSeconds": 1.44,
+            "endSeconds": 1.8,
+            "confidence": 0.988972008228302
+          },
+          {
+            "text": "a",
+            "startSeconds": 1.8,
+            "endSeconds": 2.14,
+            "confidence": 0.9988743662834167
+          },
+          {
+            "text": "startling",
+            "startSeconds": 2.14,
+            "endSeconds": 2.4,
+            "confidence": 0.9854174852371216
+          },
+          {
+            "text": "message.",
+            "startSeconds": 2.4,
+            "endSeconds": 2.98,
+            "confidence": 0.9983116388320923
+          }
+        ]
+      },
+      {
+        "text": "She will bear a son, Jesus.",
+        "startSeconds": 3.52,
+        "endSeconds": 4.7,
+        "confidence": 0.8750209141467029,
+        "words": [
+          {
+            "text": "She will",
+            "startSeconds": 3.52,
+            "endSeconds": 3.68,
+            "confidence": 0.9982485771179199
+          },
+          {
+            "text": "bear",
+            "startSeconds": 3.68,
+            "endSeconds": 3.84,
+            "confidence": 0.9605920314788818
+          },
+          {
+            "text": "a",
+            "startSeconds": 3.84,
+            "endSeconds": 4.02,
+            "confidence": 0.990117609500885
+          },
+          {
+            "text": "son,",
+            "startSeconds": 4.02,
+            "endSeconds": 4.28,
+            "confidence": 0.9525090456008911
+          },
+          {
+            "text": "Jesus.",
+            "startSeconds": 4.48,
+            "endSeconds": 4.7,
+            "confidence": 0.9888479709625244
+          }
+        ]
+      },
+      {
+        "text": "In Luke's telling,",
+        "startSeconds": 5.26,
+        "endSeconds": 6.02,
+        "confidence": 0.8750209141467029,
+        "words": [
+          {
+            "text": "In",
+            "startSeconds": 5.26,
+            "endSeconds": 5.36,
+            "confidence": 0.9797922372817993
+          },
+          {
+            "text": "Luke's",
+            "startSeconds": 5.36,
+            "endSeconds": 5.72,
+            "confidence": 0.9966543614864349
+          },
+          {
+            "text": "telling,",
+            "startSeconds": 5.72,
+            "endSeconds": 6.02,
+            "confidence": 0.991600751876831
+          }
+        ]
+      },
+      {
+        "text": "Mary and Joseph travel to Bethlehem,",
+        "startSeconds": 6.42,
+        "endSeconds": 7.9,
+        "confidence": 0.8750209141467029,
+        "words": [
+          {
+            "text": "Mary",
+            "startSeconds": 6.42,
+            "endSeconds": 6.46,
+            "confidence": 0.4833446741104126
+          },
+          {
+            "text": "and",
+            "startSeconds": 6.46,
+            "endSeconds": 6.62,
+            "confidence": 0.9951602816581726
+          },
+          {
+            "text": "Joseph",
+            "startSeconds": 6.62,
+            "endSeconds": 7.0,
+            "confidence": 0.9871455430984497
+          },
+          {
+            "text": "travel",
+            "startSeconds": 7.0,
+            "endSeconds": 7.34,
+            "confidence": 0.5990487337112427
+          },
+          {
+            "text": "to",
+            "startSeconds": 7.34,
+            "endSeconds": 7.56,
+            "confidence": 0.9994310736656189
+          },
+          {
+            "text": "Bethlehem,",
+            "startSeconds": 7.56,
+            "endSeconds": 7.9,
+            "confidence": 0.9577649235725403
+          }
+        ]
+      },
+      {
+        "text": "where the baby is laid in a manger",
+        "startSeconds": 8.38,
+        "endSeconds": 9.82,
+        "confidence": 0.8750209141467029,
+        "words": [
+          {
+            "text": "where",
+            "startSeconds": 8.38,
+            "endSeconds": 8.44,
+            "confidence": 0.989180326461792
+          },
+          {
+            "text": "the",
+            "startSeconds": 8.44,
+            "endSeconds": 8.6,
+            "confidence": 0.9920211434364319
+          },
+          {
+            "text": "baby",
+            "startSeconds": 8.6,
+            "endSeconds": 8.82,
+            "confidence": 0.9898698925971985
+          },
+          {
+            "text": "is",
+            "startSeconds": 8.82,
+            "endSeconds": 9.06,
+            "confidence": 0.998482882976532
+          },
+          {
+            "text": "laid",
+            "startSeconds": 9.06,
+            "endSeconds": 9.24,
+            "confidence": 0.9514851570129395
+          },
+          {
+            "text": "in",
+            "startSeconds": 9.24,
+            "endSeconds": 9.4,
+            "confidence": 0.9964229464530945
+          },
+          {
+            "text": "a",
+            "startSeconds": 9.4,
+            "endSeconds": 9.5,
+            "confidence": 0.9987221360206604
+          },
+          {
+            "text": "manger",
+            "startSeconds": 9.5,
+            "endSeconds": 9.82,
+            "confidence": 0.9285097122192383
+          }
+        ]
+      },
+      {
+        "text": "because there is no guest room available.",
+        "startSeconds": 9.82,
+        "endSeconds": 11.8,
+        "confidence": 0.8750209141467029,
+        "words": [
+          {
+            "text": "because",
+            "startSeconds": 9.82,
+            "endSeconds": 10.22,
+            "confidence": 0.8848364353179932
+          },
+          {
+            "text": "there",
+            "startSeconds": 10.22,
+            "endSeconds": 10.4,
+            "confidence": 0.9987496137619019
+          },
+          {
+            "text": "is",
+            "startSeconds": 10.4,
+            "endSeconds": 10.54,
+            "confidence": 0.9957388639450073
+          },
+          {
+            "text": "no",
+            "startSeconds": 10.54,
+            "endSeconds": 10.78,
+            "confidence": 0.9991195797920227
+          },
+          {
+            "text": "guest",
+            "startSeconds": 10.78,
+            "endSeconds": 11.06,
+            "confidence": 0.9397701025009155
+          },
+          {
+            "text": "room",
+            "startSeconds": 11.06,
+            "endSeconds": 11.26,
+            "confidence": 0.9752316474914551
+          },
+          {
+            "text": "available.",
+            "startSeconds": 11.26,
+            "endSeconds": 11.8,
+            "confidence": 0.9989994168281555
+          }
+        ]
+      },
+      {
+        "text": "Shepherd's hear the announcement of his birth",
+        "startSeconds": 12.48,
+        "endSeconds": 14.32,
+        "confidence": 0.8750209141467029,
+        "words": [
+          {
+            "text": "Shepherd's",
+            "startSeconds": 12.48,
+            "endSeconds": 12.9,
+            "confidence": 0.5473518446087837
+          },
+          {
+            "text": "hear",
+            "startSeconds": 12.9,
+            "endSeconds": 13.06,
+            "confidence": 0.8169662952423096
+          },
+          {
+            "text": "the",
+            "startSeconds": 13.06,
+            "endSeconds": 13.24,
+            "confidence": 0.9943782687187195
+          },
+          {
+            "text": "announcement",
+            "startSeconds": 13.24,
+            "endSeconds": 13.56,
+            "confidence": 0.9993732571601868
+          },
+          {
+            "text": "of",
+            "startSeconds": 13.56,
+            "endSeconds": 13.78,
+            "confidence": 0.9988492727279663
+          },
+          {
+            "text": "his",
+            "startSeconds": 13.78,
+            "endSeconds": 13.96,
+            "confidence": 0.9649249911308289
+          },
+          {
+            "text": "birth",
+            "startSeconds": 13.96,
+            "endSeconds": 14.32,
+            "confidence": 0.9825630187988281
+          }
+        ]
+      },
+      {
+        "text": "and come to see him.",
+        "startSeconds": 14.32,
+        "endSeconds": 15.52,
+        "confidence": 0.8750209141467029,
+        "words": [
+          {
+            "text": "and",
+            "startSeconds": 14.32,
+            "endSeconds": 14.56,
+            "confidence": 0.9510036110877991
+          },
+          {
+            "text": "come",
+            "startSeconds": 14.56,
+            "endSeconds": 14.76,
+            "confidence": 0.9985387325286865
+          },
+          {
+            "text": "to",
+            "startSeconds": 14.76,
+            "endSeconds": 14.92,
+            "confidence": 0.9977752566337585
+          },
+          {
+            "text": "see",
+            "startSeconds": 14.92,
+            "endSeconds": 15.08,
+            "confidence": 0.9982385635375977
+          },
+          {
+            "text": "him.",
+            "startSeconds": 15.08,
+            "endSeconds": 15.52,
+            "confidence": 0.9761897325515747
+          }
+        ]
+      },
+      {
+        "text": "For Christians, this humble beginning invites wonder.",
+        "startSeconds": 15.72,
+        "endSeconds": 18.56,
+        "confidence": 0.8750209141467029,
+        "words": [
+          {
+            "text": "For",
+            "startSeconds": 15.72,
+            "endSeconds": 15.9,
+            "confidence": 0.9798331260681152
+          },
+          {
+            "text": "Christians,",
+            "startSeconds": 15.9,
+            "endSeconds": 16.38,
+            "confidence": 0.9873343706130981
+          },
+          {
+            "text": "this",
+            "startSeconds": 16.8,
+            "endSeconds": 16.98,
+            "confidence": 0.9972739815711975
+          },
+          {
+            "text": "humble",
+            "startSeconds": 16.98,
+            "endSeconds": 17.24,
+            "confidence": 0.9853585958480835
+          },
+          {
+            "text": "beginning",
+            "startSeconds": 17.24,
+            "endSeconds": 17.74,
+            "confidence": 0.9790596961975098
+          },
+          {
+            "text": "invites",
+            "startSeconds": 17.74,
+            "endSeconds": 18.18,
+            "confidence": 0.9962957501411438
+          },
+          {
+            "text": "wonder.",
+            "startSeconds": 18.18,
+            "endSeconds": 18.56,
+            "confidence": 0.9678186774253845
+          }
+        ]
+      },
+      {
+        "text": "God's saving purpose meets people in a child",
+        "startSeconds": 19.06,
+        "endSeconds": 21.5,
+        "confidence": 0.8750209141467029,
+        "words": [
+          {
+            "text": "God's",
+            "startSeconds": 19.06,
+            "endSeconds": 19.54,
+            "confidence": 0.8267682790756226
+          },
+          {
+            "text": "saving",
+            "startSeconds": 19.54,
+            "endSeconds": 19.78,
+            "confidence": 0.9825050234794617
+          },
+          {
+            "text": "purpose",
+            "startSeconds": 19.78,
+            "endSeconds": 20.22,
+            "confidence": 0.997683048248291
+          },
+          {
+            "text": "meets",
+            "startSeconds": 20.22,
+            "endSeconds": 20.52,
+            "confidence": 0.9767905473709106
+          },
+          {
+            "text": "people",
+            "startSeconds": 20.52,
+            "endSeconds": 20.84,
+            "confidence": 0.9987607002258301
+          },
+          {
+            "text": "in",
+            "startSeconds": 20.84,
+            "endSeconds": 20.96,
+            "confidence": 0.9727748036384583
+          },
+          {
+            "text": "a",
+            "startSeconds": 20.96,
+            "endSeconds": 21.12,
+            "confidence": 0.9985125660896301
+          },
+          {
+            "text": "child",
+            "startSeconds": 21.12,
+            "endSeconds": 21.5,
+            "confidence": 0.9990977048873901
+          }
+        ]
+      },
+      {
+        "text": "who needs to be held and cared for.",
+        "startSeconds": 21.5,
+        "endSeconds": 23.48,
+        "confidence": 0.8750209141467029,
+        "words": [
+          {
+            "text": "who",
+            "startSeconds": 21.5,
+            "endSeconds": 21.84,
+            "confidence": 0.8987367749214172
+          },
+          {
+            "text": "needs",
+            "startSeconds": 21.84,
+            "endSeconds": 22.12,
+            "confidence": 0.9994813799858093
+          },
+          {
+            "text": "to",
+            "startSeconds": 22.12,
+            "endSeconds": 22.24,
+            "confidence": 0.9995972514152527
+          },
+          {
+            "text": "be",
+            "startSeconds": 22.24,
+            "endSeconds": 22.44,
+            "confidence": 0.999622106552124
+          },
+          {
+            "text": "held",
+            "startSeconds": 22.44,
+            "endSeconds": 22.68,
+            "confidence": 0.9847933650016785
+          },
+          {
+            "text": "and",
+            "startSeconds": 22.68,
+            "endSeconds": 22.94,
+            "confidence": 0.993014931678772
+          },
+          {
+            "text": "cared",
+            "startSeconds": 22.94,
+            "endSeconds": 23.14,
+            "confidence": 0.9998520612716675
+          },
+          {
+            "text": "for.",
+            "startSeconds": 23.14,
+            "endSeconds": 23.48,
+            "confidence": 0.9997290968894958
+          }
+        ]
+      },
+      {
+        "text": "The gospels give us only glimpses of Jesus' childhood.",
+        "startSeconds": 23.94,
+        "endSeconds": 26.84,
+        "confidence": 0.8750209141467029,
+        "words": [
+          {
+            "text": "The",
+            "startSeconds": 23.94,
+            "endSeconds": 24.1,
+            "confidence": 0.9891245365142822
+          },
+          {
+            "text": "gospels",
+            "startSeconds": 24.1,
+            "endSeconds": 24.48,
+            "confidence": 0.7925741374492645
+          },
+          {
+            "text": "give",
+            "startSeconds": 24.48,
+            "endSeconds": 24.78,
+            "confidence": 0.9972906708717346
+          },
+          {
+            "text": "us",
+            "startSeconds": 24.78,
+            "endSeconds": 25.02,
+            "confidence": 0.9996253252029419
+          },
+          {
+            "text": "only",
+            "startSeconds": 25.02,
+            "endSeconds": 25.36,
+            "confidence": 0.9981281161308289
+          },
+          {
+            "text": "glimpses",
+            "startSeconds": 25.36,
+            "endSeconds": 25.84,
+            "confidence": 0.9985371530056
+          },
+          {
+            "text": "of",
+            "startSeconds": 25.84,
+            "endSeconds": 25.98,
+            "confidence": 0.9989842772483826
+          },
+          {
+            "text": "Jesus' childhood.",
+            "startSeconds": 25.98,
+            "endSeconds": 26.36,
+            "confidence": 0.9987642765045166
+          }
+        ]
+      },
+      {
+        "text": "Luke describes him at 12 years old,",
+        "startSeconds": 27.22,
+        "endSeconds": 29.04,
+        "confidence": 0.8750209141467029,
+        "words": [
+          {
+            "text": "Luke describes",
+            "startSeconds": 27.22,
+            "endSeconds": 27.7,
+            "confidence": 0.9958236217498779
+          },
+          {
+            "text": "him",
+            "startSeconds": 27.7,
+            "endSeconds": 27.94,
+            "confidence": 0.9798610210418701
+          },
+          {
+            "text": "at",
+            "startSeconds": 27.94,
+            "endSeconds": 28.1,
+            "confidence": 0.9952235817909241
+          },
+          {
+            "text": "12",
+            "startSeconds": 28.1,
+            "endSeconds": 28.36,
+            "confidence": 0.9051521420478821
+          },
+          {
+            "text": "years",
+            "startSeconds": 28.36,
+            "endSeconds": 28.56,
+            "confidence": 0.9615440964698792
+          },
+          {
+            "text": "old,",
+            "startSeconds": 28.56,
+            "endSeconds": 29.04,
+            "confidence": 0.9978979825973511
+          }
+        ]
+      },
+      {
+        "text": "listening and asking questions among the teachers",
+        "startSeconds": 29.04,
+        "endSeconds": 31.5,
+        "confidence": 0.874970620814195,
+        "words": [
+          {
+            "text": "listening",
+            "startSeconds": 29.04,
+            "endSeconds": 29.56,
+            "confidence": 0.522598147392273
+          },
+          {
+            "text": "and",
+            "startSeconds": 29.56,
+            "endSeconds": 29.9,
+            "confidence": 0.9636191129684448
+          },
+          {
+            "text": "asking",
+            "startSeconds": 29.9,
+            "endSeconds": 30.24,
+            "confidence": 0.9981120824813843
+          },
+          {
+            "text": "questions",
+            "startSeconds": 30.24,
+            "endSeconds": 30.74,
+            "confidence": 0.9981130361557007
+          },
+          {
+            "text": "among",
+            "startSeconds": 30.74,
+            "endSeconds": 30.98,
+            "confidence": 0.9906545281410217
+          },
+          {
+            "text": "the",
+            "startSeconds": 30.98,
+            "endSeconds": 31.2,
+            "confidence": 0.995175838470459
+          },
+          {
+            "text": "teachers",
+            "startSeconds": 31.2,
+            "endSeconds": 31.5,
+            "confidence": 0.9902805089950562
+          }
+        ]
+      },
+      {
+        "text": "in the temple.",
+        "startSeconds": 31.5,
+        "endSeconds": 32.44,
+        "confidence": 0.874970620814195,
+        "words": [
+          {
+            "text": "in",
+            "startSeconds": 31.5,
+            "endSeconds": 31.76,
+            "confidence": 0.9819943308830261
+          },
+          {
+            "text": "the temple.",
+            "startSeconds": 31.76,
+            "endSeconds": 32.44,
+            "confidence": 0.7959600687026978
+          }
+        ]
+      },
+      {
+        "text": "Later, John the Baptist baptizes him in the Jordan River.",
+        "startSeconds": 33.04,
+        "endSeconds": 36.12,
+        "confidence": 0.874970620814195,
+        "words": [
+          {
+            "text": "Later, John",
+            "startSeconds": 33.42,
+            "endSeconds": 33.62,
+            "confidence": 0.9747838973999023
+          },
+          {
+            "text": "the Baptist",
+            "startSeconds": 33.62,
+            "endSeconds": 34.22,
+            "confidence": 0.9675755500793457
+          },
+          {
+            "text": "baptizes",
+            "startSeconds": 34.22,
+            "endSeconds": 34.8,
+            "confidence": 0.9674999713897705
+          },
+          {
+            "text": "him",
+            "startSeconds": 34.8,
+            "endSeconds": 35.1,
+            "confidence": 0.9023721218109131
+          },
+          {
+            "text": "in",
+            "startSeconds": 35.1,
+            "endSeconds": 35.22,
+            "confidence": 0.9983139038085938
+          },
+          {
+            "text": "the",
+            "startSeconds": 35.22,
+            "endSeconds": 35.38,
+            "confidence": 0.9964361190795898
+          },
+          {
+            "text": "Jordan",
+            "startSeconds": 35.38,
+            "endSeconds": 35.62,
+            "confidence": 0.9808807373046875
+          },
+          {
+            "text": "River.",
+            "startSeconds": 35.62,
+            "endSeconds": 36.12,
+            "confidence": 0.754506528377533
+          }
+        ]
+      },
+      {
+        "text": "The baptism narrative proclaims him God's beloved son.",
+        "startSeconds": 36.62,
+        "endSeconds": 39.56,
+        "confidence": 0.874970620814195,
+        "words": [
+          {
+            "text": "The",
+            "startSeconds": 36.62,
+            "endSeconds": 36.64,
+            "confidence": 0.8299250602722168
+          },
+          {
+            "text": "baptism",
+            "startSeconds": 36.64,
+            "endSeconds": 37.02,
+            "confidence": 0.8200855255126953
+          },
+          {
+            "text": "narrative",
+            "startSeconds": 37.02,
+            "endSeconds": 37.6,
+            "confidence": 0.9961928129196167
+          },
+          {
+            "text": "proclaims",
+            "startSeconds": 37.6,
+            "endSeconds": 38.12,
+            "confidence": 0.9686488509178162
+          },
+          {
+            "text": "him",
+            "startSeconds": 38.12,
+            "endSeconds": 38.3,
+            "confidence": 0.9250867366790771
+          },
+          {
+            "text": "God's",
+            "startSeconds": 38.3,
+            "endSeconds": 38.78,
+            "confidence": 0.9527209997177124
+          },
+          {
+            "text": "beloved",
+            "startSeconds": 38.78,
+            "endSeconds": 39.12,
+            "confidence": 0.9921019673347473
+          },
+          {
+            "text": "son.",
+            "startSeconds": 39.12,
+            "endSeconds": 39.56,
+            "confidence": 0.5686643719673157
+          }
+        ]
+      },
+      {
+        "text": "After a time of testing in the wilderness,",
+        "startSeconds": 40.2,
+        "endSeconds": 41.88,
+        "confidence": 0.874970620814195,
+        "words": [
+          {
+            "text": "After",
+            "startSeconds": 40.2,
+            "endSeconds": 40.28,
+            "confidence": 0.9501633048057556
+          },
+          {
+            "text": "a",
+            "startSeconds": 40.28,
+            "endSeconds": 40.46,
+            "confidence": 0.9924410581588745
+          },
+          {
+            "text": "time",
+            "startSeconds": 40.46,
+            "endSeconds": 40.6,
+            "confidence": 0.9982642531394958
+          },
+          {
+            "text": "of",
+            "startSeconds": 40.6,
+            "endSeconds": 40.78,
+            "confidence": 0.999417781829834
+          },
+          {
+            "text": "testing",
+            "startSeconds": 40.78,
+            "endSeconds": 41.1,
+            "confidence": 0.9963265061378479
+          },
+          {
+            "text": "in",
+            "startSeconds": 41.1,
+            "endSeconds": 41.3,
+            "confidence": 0.8357807993888855
+          },
+          {
+            "text": "the wilderness,",
+            "startSeconds": 41.3,
+            "endSeconds": 41.88,
+            "confidence": 0.9743568301200867
+          }
+        ]
+      },
+      {
+        "text": "Jesus begins his public ministry.",
+        "startSeconds": 42.3,
+        "endSeconds": 43.98,
+        "confidence": 0.874970620814195,
+        "words": [
+          {
+            "text": "Jesus",
+            "startSeconds": 42.3,
+            "endSeconds": 42.56,
+            "confidence": 0.9962213039398193
+          },
+          {
+            "text": "begins",
+            "startSeconds": 42.56,
+            "endSeconds": 42.9,
+            "confidence": 0.9968799352645874
+          },
+          {
+            "text": "his",
+            "startSeconds": 42.9,
+            "endSeconds": 43.3,
+            "confidence": 0.9489731788635254
+          },
+          {
+            "text": "public",
+            "startSeconds": 43.3,
+            "endSeconds": 43.56,
+            "confidence": 0.990526556968689
+          },
+          {
+            "text": "ministry.",
+            "startSeconds": 43.56,
+            "endSeconds": 43.98,
+            "confidence": 0.9984910488128662
+          }
+        ]
+      },
+      {
+        "text": "He announces the kingdom of God",
+        "startSeconds": 44.58,
+        "endSeconds": 46.18,
+        "confidence": 0.874970620814195,
+        "words": [
+          {
+            "text": "He",
+            "startSeconds": 44.58,
+            "endSeconds": 44.7,
+            "confidence": 0.9942042231559753
+          },
+          {
+            "text": "announces",
+            "startSeconds": 44.7,
+            "endSeconds": 45.0,
+            "confidence": 0.9907109141349792
+          },
+          {
+            "text": "the",
+            "startSeconds": 45.0,
+            "endSeconds": 45.4,
+            "confidence": 0.9935001730918884
+          },
+          {
+            "text": "kingdom",
+            "startSeconds": 45.4,
+            "endSeconds": 45.52,
+            "confidence": 0.8806658387184143
+          },
+          {
+            "text": "of",
+            "startSeconds": 45.52,
+            "endSeconds": 45.76,
+            "confidence": 0.9996896982192993
+          },
+          {
+            "text": "God",
+            "startSeconds": 45.76,
+            "endSeconds": 46.18,
+            "confidence": 0.9964700937271118
+          }
+        ]
+      },
+      {
+        "text": "and calls people to turn toward God with faith.",
+        "startSeconds": 46.18,
+        "endSeconds": 48.76,
+        "confidence": 0.874970620814195,
+        "words": [
+          {
+            "text": "and",
+            "startSeconds": 46.18,
+            "endSeconds": 46.54,
+            "confidence": 0.9387413859367371
+          },
+          {
+            "text": "calls",
+            "startSeconds": 46.54,
+            "endSeconds": 46.8,
+            "confidence": 0.9972713589668274
+          },
+          {
+            "text": "people",
+            "startSeconds": 46.8,
+            "endSeconds": 47.14,
+            "confidence": 0.9973885416984558
+          },
+          {
+            "text": "to",
+            "startSeconds": 47.14,
+            "endSeconds": 47.34,
+            "confidence": 0.9967441558837891
+          },
+          {
+            "text": "turn",
+            "startSeconds": 47.34,
+            "endSeconds": 47.6,
+            "confidence": 0.9958755373954773
+          },
+          {
+            "text": "toward",
+            "startSeconds": 47.6,
+            "endSeconds": 47.92,
+            "confidence": 0.9867978692054749
+          },
+          {
+            "text": "God",
+            "startSeconds": 47.92,
+            "endSeconds": 48.22,
+            "confidence": 0.9962127208709717
+          },
+          {
+            "text": "with",
+            "startSeconds": 48.22,
+            "endSeconds": 48.48,
+            "confidence": 0.995087206363678
+          },
+          {
+            "text": "faith.",
+            "startSeconds": 48.48,
+            "endSeconds": 48.76,
+            "confidence": 0.9985867738723755
+          }
+        ]
+      },
+      {
+        "text": "Jesus gathers disciples to travel with him",
+        "startSeconds": 49.42,
+        "endSeconds": 51.72,
+        "confidence": 0.874970620814195,
+        "words": [
+          {
+            "text": "Jesus",
+            "startSeconds": 49.42,
+            "endSeconds": 49.74,
+            "confidence": 0.9879261255264282
+          },
+          {
+            "text": "gathers",
+            "startSeconds": 49.74,
+            "endSeconds": 50.16,
+            "confidence": 0.9970723390579224
+          },
+          {
+            "text": "disciples",
+            "startSeconds": 50.16,
+            "endSeconds": 50.64,
+            "confidence": 0.9936202168464661
+          },
+          {
+            "text": "to",
+            "startSeconds": 50.64,
+            "endSeconds": 50.96,
+            "confidence": 0.9989204406738281
+          },
+          {
+            "text": "travel",
+            "startSeconds": 50.96,
+            "endSeconds": 51.2,
+            "confidence": 0.9974449872970581
+          },
+          {
+            "text": "with",
+            "startSeconds": 51.2,
+            "endSeconds": 51.42,
+            "confidence": 0.9992265701293945
+          },
+          {
+            "text": "him",
+            "startSeconds": 51.42,
+            "endSeconds": 51.72,
+            "confidence": 0.9036252498626709
+          }
+        ]
+      },
+      {
+        "text": "and learn from him.",
+        "startSeconds": 51.72,
+        "endSeconds": 52.6,
+        "confidence": 0.874970620814195,
+        "words": [
+          {
+            "text": "and",
+            "startSeconds": 51.72,
+            "endSeconds": 51.88,
+            "confidence": 0.9620615243911743
+          },
+          {
+            "text": "learn",
+            "startSeconds": 51.88,
+            "endSeconds": 52.14,
+            "confidence": 0.9968786239624023
+          },
+          {
+            "text": "from",
+            "startSeconds": 52.14,
+            "endSeconds": 52.36,
+            "confidence": 0.9988345503807068
+          },
+          {
+            "text": "him.",
+            "startSeconds": 52.36,
+            "endSeconds": 52.6,
+            "confidence": 0.9831131100654602
+          }
+        ]
+      },
+      {
+        "text": "His teaching reaches people beside the lake,",
+        "startSeconds": 52.78,
+        "endSeconds": 54.84,
+        "confidence": 0.874970620814195,
+        "words": [
+          {
+            "text": "His",
+            "startSeconds": 52.78,
+            "endSeconds": 52.82,
+            "confidence": 0.9955033659934998
+          },
+          {
+            "text": "teaching",
+            "startSeconds": 52.82,
+            "endSeconds": 53.24,
+            "confidence": 0.9970541000366211
+          },
+          {
+            "text": "reaches",
+            "startSeconds": 53.24,
+            "endSeconds": 53.58,
+            "confidence": 0.9965072274208069
+          },
+          {
+            "text": "people",
+            "startSeconds": 53.58,
+            "endSeconds": 53.96,
+            "confidence": 0.9973610043525696
+          },
+          {
+            "text": "beside",
+            "startSeconds": 53.96,
+            "endSeconds": 54.26,
+            "confidence": 0.9852828979492188
+          },
+          {
+            "text": "the",
+            "startSeconds": 54.26,
+            "endSeconds": 54.5,
+            "confidence": 0.9993686079978943
+          },
+          {
+            "text": "lake,",
+            "startSeconds": 54.5,
+            "endSeconds": 54.84,
+            "confidence": 0.9919863939285278
+          }
+        ]
+      },
+      {
+        "text": "in villages and in places of worship.",
+        "startSeconds": 55.04,
+        "endSeconds": 56.96,
+        "confidence": 0.874970620814195,
+        "words": [
+          {
+            "text": "in villages",
+            "startSeconds": 55.04,
+            "endSeconds": 55.4,
+            "confidence": 0.994823694229126
+          },
+          {
+            "text": "and",
+            "startSeconds": 55.4,
+            "endSeconds": 55.88,
+            "confidence": 0.6121338605880737
+          },
+          {
+            "text": "in",
+            "startSeconds": 55.88,
+            "endSeconds": 56.06,
+            "confidence": 0.9946430921554565
+          },
+          {
+            "text": "places",
+            "startSeconds": 56.06,
+            "endSeconds": 56.32,
+            "confidence": 0.9988614320755005
+          },
+          {
+            "text": "of",
+            "startSeconds": 56.32,
+            "endSeconds": 56.6,
+            "confidence": 0.9989650249481201
+          },
+          {
+            "text": "worship.",
+            "startSeconds": 56.6,
+            "endSeconds": 56.96,
+            "confidence": 0.9975042939186096
+          }
+        ]
+      },
+      {
+        "text": "He speaks of love for God and love for our neighbor.",
+        "startSeconds": 56.96,
+        "endSeconds": 59.88,
+        "confidence": 0.890737963788478,
+        "words": [
+          {
+            "text": "He",
+            "startSeconds": 56.96,
+            "endSeconds": 57.6,
+            "confidence": 0.267755389213562
+          },
+          {
+            "text": "speaks",
+            "startSeconds": 57.6,
+            "endSeconds": 57.86,
+            "confidence": 0.9919775724411011
+          },
+          {
+            "text": "of",
+            "startSeconds": 57.86,
+            "endSeconds": 58.1,
+            "confidence": 0.9979694485664368
+          },
+          {
+            "text": "love",
+            "startSeconds": 58.1,
+            "endSeconds": 58.26,
+            "confidence": 0.9883161187171936
+          },
+          {
+            "text": "for",
+            "startSeconds": 58.26,
+            "endSeconds": 58.48,
+            "confidence": 0.9966183304786682
+          },
+          {
+            "text": "God",
+            "startSeconds": 58.48,
+            "endSeconds": 58.82,
+            "confidence": 0.9812237024307251
+          },
+          {
+            "text": "and",
+            "startSeconds": 58.82,
+            "endSeconds": 59.02,
+            "confidence": 0.976164698600769
+          },
+          {
+            "text": "love",
+            "startSeconds": 59.02,
+            "endSeconds": 59.24,
+            "confidence": 0.9891663193702698
+          },
+          {
+            "text": "for",
+            "startSeconds": 59.24,
+            "endSeconds": 59.4,
+            "confidence": 0.9983798265457153
+          },
+          {
+            "text": "our",
+            "startSeconds": 59.4,
+            "endSeconds": 59.62,
+            "confidence": 0.9979888200759888
+          },
+          {
+            "text": "neighbor.",
+            "startSeconds": 59.62,
+            "endSeconds": 59.88,
+            "confidence": 0.8813034296035767
+          }
+        ]
+      },
+      {
+        "text": "He calls his hearers to forgive,",
+        "startSeconds": 60.3,
+        "endSeconds": 61.76,
+        "confidence": 0.890737963788478,
+        "words": [
+          {
+            "text": "He",
+            "startSeconds": 60.3,
+            "endSeconds": 60.44,
+            "confidence": 0.9972841739654541
+          },
+          {
+            "text": "calls",
+            "startSeconds": 60.44,
+            "endSeconds": 60.68,
+            "confidence": 0.9827846884727478
+          },
+          {
+            "text": "his",
+            "startSeconds": 60.68,
+            "endSeconds": 60.9,
+            "confidence": 0.6925565004348755
+          },
+          {
+            "text": "hearers",
+            "startSeconds": 60.9,
+            "endSeconds": 61.14,
+            "confidence": 0.7644569873809814
+          },
+          {
+            "text": "to",
+            "startSeconds": 61.14,
+            "endSeconds": 61.34,
+            "confidence": 0.9878054857254028
+          },
+          {
+            "text": "forgive,",
+            "startSeconds": 61.34,
+            "endSeconds": 61.76,
+            "confidence": 0.9961923360824585
+          }
+        ]
+      },
+      {
+        "text": "to give to those in need,",
+        "startSeconds": 62.0,
+        "endSeconds": 63.24,
+        "confidence": 0.890737963788478,
+        "words": [
+          {
+            "text": "to",
+            "startSeconds": 62.0,
+            "endSeconds": 62.16,
+            "confidence": 0.9859360456466675
+          },
+          {
+            "text": "give",
+            "startSeconds": 62.16,
+            "endSeconds": 62.32,
+            "confidence": 0.9958838820457458
+          },
+          {
+            "text": "to",
+            "startSeconds": 62.32,
+            "endSeconds": 62.48,
+            "confidence": 0.9961607456207275
+          },
+          {
+            "text": "those",
+            "startSeconds": 62.48,
+            "endSeconds": 62.76,
+            "confidence": 0.9977371692657471
+          },
+          {
+            "text": "in",
+            "startSeconds": 62.76,
+            "endSeconds": 62.94,
+            "confidence": 0.9997416138648987
+          },
+          {
+            "text": "need,",
+            "startSeconds": 62.94,
+            "endSeconds": 63.24,
+            "confidence": 0.9979398846626282
+          }
+        ]
+      },
+      {
+        "text": "and even to love their enemies.",
+        "startSeconds": 63.5,
+        "endSeconds": 65.04,
+        "confidence": 0.890737963788478,
+        "words": [
+          {
+            "text": "and",
+            "startSeconds": 63.5,
+            "endSeconds": 63.76,
+            "confidence": 0.9941904544830322
+          },
+          {
+            "text": "even",
+            "startSeconds": 63.76,
+            "endSeconds": 64.0,
+            "confidence": 0.9978112578392029
+          },
+          {
+            "text": "to",
+            "startSeconds": 64.0,
+            "endSeconds": 64.18,
+            "confidence": 0.9988686442375183
+          },
+          {
+            "text": "love",
+            "startSeconds": 64.18,
+            "endSeconds": 64.38,
+            "confidence": 0.99610835313797
+          },
+          {
+            "text": "their",
+            "startSeconds": 64.38,
+            "endSeconds": 64.62,
+            "confidence": 0.9994714856147766
+          },
+          {
+            "text": "enemies.",
+            "startSeconds": 64.62,
+            "endSeconds": 65.04,
+            "confidence": 0.998439371585846
+          }
+        ]
+      },
+      {
+        "text": "Following him reaches beyond words of belief",
+        "startSeconds": 65.86,
+        "endSeconds": 68.04,
+        "confidence": 0.890737963788478,
+        "words": [
+          {
+            "text": "Following",
+            "startSeconds": 65.86,
+            "endSeconds": 65.96,
+            "confidence": 0.9708369374275208
+          },
+          {
+            "text": "him",
+            "startSeconds": 65.96,
+            "endSeconds": 66.44,
+            "confidence": 0.9400343298912048
+          },
+          {
+            "text": "reaches",
+            "startSeconds": 66.44,
+            "endSeconds": 66.8,
+            "confidence": 0.8144316673278809
+          },
+          {
+            "text": "beyond",
+            "startSeconds": 66.8,
+            "endSeconds": 67.28,
+            "confidence": 0.9966703057289124
+          },
+          {
+            "text": "words",
+            "startSeconds": 67.28,
+            "endSeconds": 67.56,
+            "confidence": 0.9939992427825928
+          },
+          {
+            "text": "of",
+            "startSeconds": 67.56,
+            "endSeconds": 67.78,
+            "confidence": 0.9996306896209717
+          },
+          {
+            "text": "belief",
+            "startSeconds": 67.78,
+            "endSeconds": 68.04,
+            "confidence": 0.9941394329071045
+          }
+        ]
+      },
+      {
+        "text": "into the ordinary choices of how we treat another person.",
+        "startSeconds": 68.04,
+        "endSeconds": 70.98,
+        "confidence": 0.890737963788478,
+        "words": [
+          {
+            "text": "into",
+            "startSeconds": 68.04,
+            "endSeconds": 68.26,
+            "confidence": 0.9770334362983704
+          },
+          {
+            "text": "the",
+            "startSeconds": 68.26,
+            "endSeconds": 68.54,
+            "confidence": 0.995995044708252
+          },
+          {
+            "text": "ordinary",
+            "startSeconds": 68.54,
+            "endSeconds": 68.86,
+            "confidence": 0.997204065322876
+          },
+          {
+            "text": "choices",
+            "startSeconds": 68.86,
+            "endSeconds": 69.36,
+            "confidence": 0.9985184073448181
+          },
+          {
+            "text": "of",
+            "startSeconds": 69.36,
+            "endSeconds": 69.6,
+            "confidence": 0.9981631636619568
+          },
+          {
+            "text": "how",
+            "startSeconds": 69.6,
+            "endSeconds": 69.8,
+            "confidence": 0.9973100423812866
+          },
+          {
+            "text": "we",
+            "startSeconds": 69.8,
+            "endSeconds": 69.92,
+            "confidence": 0.9966549873352051
+          },
+          {
+            "text": "treat",
+            "startSeconds": 69.92,
+            "endSeconds": 70.1,
+            "confidence": 0.9984305500984192
+          },
+          {
+            "text": "another",
+            "startSeconds": 70.1,
+            "endSeconds": 70.42,
+            "confidence": 0.999089241027832
+          },
+          {
+            "text": "person.",
+            "startSeconds": 70.42,
+            "endSeconds": 70.98,
+            "confidence": 0.9997015595436096
+          }
+        ]
+      },
+      {
+        "text": "One of his parables makes that love concrete.",
+        "startSeconds": 71.5,
+        "endSeconds": 73.58,
+        "confidence": 0.890737963788478,
+        "words": [
+          {
+            "text": "One",
+            "startSeconds": 71.5,
+            "endSeconds": 71.6,
+            "confidence": 0.9951016306877136
+          },
+          {
+            "text": "of",
+            "startSeconds": 71.6,
+            "endSeconds": 71.68,
+            "confidence": 0.9991663694381714
+          },
+          {
+            "text": "his",
+            "startSeconds": 71.68,
+            "endSeconds": 71.9,
+            "confidence": 0.9971900582313538
+          },
+          {
+            "text": "parables",
+            "startSeconds": 71.9,
+            "endSeconds": 72.24,
+            "confidence": 0.9481332004070282
+          },
+          {
+            "text": "makes",
+            "startSeconds": 72.24,
+            "endSeconds": 72.62,
+            "confidence": 0.9969801306724548
+          },
+          {
+            "text": "that",
+            "startSeconds": 72.62,
+            "endSeconds": 72.88,
+            "confidence": 0.9981383085250854
+          },
+          {
+            "text": "love",
+            "startSeconds": 72.88,
+            "endSeconds": 73.12,
+            "confidence": 0.9965757727622986
+          },
+          {
+            "text": "concrete.",
+            "startSeconds": 73.12,
+            "endSeconds": 73.58,
+            "confidence": 0.9904130101203918
+          }
+        ]
+      },
+      {
+        "text": "A traveler is attacked and left wounded by the road.",
+        "startSeconds": 74.1,
+        "endSeconds": 76.78,
+        "confidence": 0.890737963788478,
+        "words": [
+          {
+            "text": "A",
+            "startSeconds": 74.1,
+            "endSeconds": 74.3,
+            "confidence": 0.944586455821991
+          },
+          {
+            "text": "traveler",
+            "startSeconds": 74.3,
+            "endSeconds": 74.56,
+            "confidence": 0.8641941547393799
+          },
+          {
+            "text": "is",
+            "startSeconds": 74.56,
+            "endSeconds": 74.9,
+            "confidence": 0.999326229095459
+          },
+          {
+            "text": "attacked",
+            "startSeconds": 74.9,
+            "endSeconds": 75.3,
+            "confidence": 0.9946263432502747
+          },
+          {
+            "text": "and",
+            "startSeconds": 75.3,
+            "endSeconds": 75.6,
+            "confidence": 0.9871842265129089
+          },
+          {
+            "text": "left",
+            "startSeconds": 75.6,
+            "endSeconds": 75.86,
+            "confidence": 0.9897536039352417
+          },
+          {
+            "text": "wounded",
+            "startSeconds": 75.86,
+            "endSeconds": 76.1,
+            "confidence": 0.9548534154891968
+          },
+          {
+            "text": "by",
+            "startSeconds": 76.1,
+            "endSeconds": 76.38,
+            "confidence": 0.9992146492004395
+          },
+          {
+            "text": "the",
+            "startSeconds": 76.38,
+            "endSeconds": 76.54,
+            "confidence": 0.9985093474388123
+          },
+          {
+            "text": "road.",
+            "startSeconds": 76.54,
+            "endSeconds": 76.78,
+            "confidence": 0.9848751425743103
+          }
+        ]
+      },
+      {
+        "text": "Two people pass him by to Samaritan stops.",
+        "startSeconds": 77.24,
+        "endSeconds": 79.74,
+        "confidence": 0.890737963788478,
+        "words": [
+          {
+            "text": "Two",
+            "startSeconds": 77.24,
+            "endSeconds": 77.48,
+            "confidence": 0.9804672598838806
+          },
+          {
+            "text": "people",
+            "startSeconds": 77.48,
+            "endSeconds": 77.8,
+            "confidence": 0.9988906979560852
+          },
+          {
+            "text": "pass",
+            "startSeconds": 77.8,
+            "endSeconds": 78.06,
+            "confidence": 0.9971659779548645
+          },
+          {
+            "text": "him",
+            "startSeconds": 78.06,
+            "endSeconds": 78.22,
+            "confidence": 0.8353804349899292
+          },
+          {
+            "text": "by",
+            "startSeconds": 78.22,
+            "endSeconds": 78.58,
+            "confidence": 0.99662846326828
+          },
+          {
+            "text": "to",
+            "startSeconds": 78.58,
+            "endSeconds": 78.76,
+            "confidence": 0.2986477315425873
+          },
+          {
+            "text": "Samaritan",
+            "startSeconds": 78.76,
+            "endSeconds": 79.3,
+            "confidence": 0.8812450170516968
+          },
+          {
+            "text": "stops.",
+            "startSeconds": 79.3,
+            "endSeconds": 79.74,
+            "confidence": 0.9253117442131042
+          }
+        ]
+      },
+      {
+        "text": "He tense the man's wounds,",
+        "startSeconds": 80.2,
+        "endSeconds": 81.28,
+        "confidence": 0.890737963788478,
+        "words": [
+          {
+            "text": "He",
+            "startSeconds": 80.2,
+            "endSeconds": 80.34,
+            "confidence": 0.9948103427886963
+          },
+          {
+            "text": "tense",
+            "startSeconds": 80.34,
+            "endSeconds": 80.52,
+            "confidence": 0.23964329063892365
+          },
+          {
+            "text": "the",
+            "startSeconds": 80.52,
+            "endSeconds": 80.68,
+            "confidence": 0.9934640526771545
+          },
+          {
+            "text": "man's",
+            "startSeconds": 80.68,
+            "endSeconds": 80.98,
+            "confidence": 0.9937883615493774
+          },
+          {
+            "text": "wounds,",
+            "startSeconds": 80.98,
+            "endSeconds": 81.28,
+            "confidence": 0.9949944019317627
+          }
+        ]
+      },
+      {
+        "text": "carries him to safety and pays for his care.",
+        "startSeconds": 81.68,
+        "endSeconds": 83.86,
+        "confidence": 0.890737963788478,
+        "words": [
+          {
+            "text": "carries",
+            "startSeconds": 81.68,
+            "endSeconds": 81.86,
+            "confidence": 0.9917068481445312
+          },
+          {
+            "text": "him",
+            "startSeconds": 81.86,
+            "endSeconds": 82.04,
+            "confidence": 0.9975835084915161
+          },
+          {
+            "text": "to",
+            "startSeconds": 82.04,
+            "endSeconds": 82.26,
+            "confidence": 0.999323844909668
+          },
+          {
+            "text": "safety",
+            "startSeconds": 82.26,
+            "endSeconds": 82.56,
+            "confidence": 0.9982683658599854
+          },
+          {
+            "text": "and",
+            "startSeconds": 82.56,
+            "endSeconds": 82.92,
+            "confidence": 0.484948992729187
+          },
+          {
+            "text": "pays",
+            "startSeconds": 82.92,
+            "endSeconds": 83.16,
+            "confidence": 0.9687614440917969
+          },
+          {
+            "text": "for",
+            "startSeconds": 83.16,
+            "endSeconds": 83.36,
+            "confidence": 0.9995200634002686
+          },
+          {
+            "text": "his",
+            "startSeconds": 83.36,
+            "endSeconds": 83.54,
+            "confidence": 0.9992290735244751
+          },
+          {
+            "text": "care.",
+            "startSeconds": 83.54,
+            "endSeconds": 83.86,
+            "confidence": 0.998097836971283
+          }
+        ]
+      },
+      {
+        "text": "Jesus turns the question of who counts as a neighbor",
+        "startSeconds": 84.42,
+        "endSeconds": 86.56,
+        "confidence": 0.890737963788478,
+        "words": [
+          {
+            "text": "Jesus",
+            "startSeconds": 84.42,
+            "endSeconds": 84.72,
+            "confidence": 0.9871160387992859
+          },
+          {
+            "text": "turns",
+            "startSeconds": 84.72,
+            "endSeconds": 85.06,
+            "confidence": 0.9967036843299866
+          },
+          {
+            "text": "the",
+            "startSeconds": 85.06,
+            "endSeconds": 85.28,
+            "confidence": 0.9967792630195618
+          },
+          {
+            "text": "question",
+            "startSeconds": 85.28,
+            "endSeconds": 85.56,
+            "confidence": 0.9972827434539795
+          },
+          {
+            "text": "of",
+            "startSeconds": 85.56,
+            "endSeconds": 85.72,
+            "confidence": 0.9978511333465576
+          },
+          {
+            "text": "who",
+            "startSeconds": 85.72,
+            "endSeconds": 85.9,
+            "confidence": 0.9911243319511414
+          },
+          {
+            "text": "counts",
+            "startSeconds": 85.9,
+            "endSeconds": 86.08,
+            "confidence": 0.9950630068778992
+          },
+          {
+            "text": "as",
+            "startSeconds": 86.08,
+            "endSeconds": 86.28,
+            "confidence": 0.9964317083358765
+          },
+          {
+            "text": "a",
+            "startSeconds": 86.28,
+            "endSeconds": 86.36,
+            "confidence": 0.9962760210037231
+          },
+          {
+            "text": "neighbor",
+            "startSeconds": 86.36,
+            "endSeconds": 86.56,
+            "confidence": 0.9644657969474792
+          }
+        ]
+      },
+      {
+        "text": "into a call to show mercy.",
+        "startSeconds": 86.56,
+        "endSeconds": 88.06,
+        "confidence": 0.8779814936122193,
+        "words": [
+          {
+            "text": "into",
+            "startSeconds": 86.56,
+            "endSeconds": 86.78,
+            "confidence": 0.5377559065818787
+          },
+          {
+            "text": "a",
+            "startSeconds": 86.78,
+            "endSeconds": 86.96,
+            "confidence": 0.9938649535179138
+          },
+          {
+            "text": "call",
+            "startSeconds": 86.96,
+            "endSeconds": 87.18,
+            "confidence": 0.9941520094871521
+          },
+          {
+            "text": "to",
+            "startSeconds": 87.18,
+            "endSeconds": 87.34,
+            "confidence": 0.9868667125701904
+          },
+          {
+            "text": "show",
+            "startSeconds": 87.34,
+            "endSeconds": 87.58,
+            "confidence": 0.9942803382873535
+          },
+          {
+            "text": "mercy.",
+            "startSeconds": 87.58,
+            "endSeconds": 88.06,
+            "confidence": 0.9964045286178589
+          }
+        ]
+      },
+      {
+        "text": "Compassion becomes something done with time,",
+        "startSeconds": 88.62,
+        "endSeconds": 90.54,
+        "confidence": 0.8779814936122193,
+        "words": [
+          {
+            "text": "Compassion",
+            "startSeconds": 88.62,
+            "endSeconds": 88.96,
+            "confidence": 0.9689312875270844
+          },
+          {
+            "text": "becomes",
+            "startSeconds": 88.96,
+            "endSeconds": 89.32,
+            "confidence": 0.9611586332321167
+          },
+          {
+            "text": "something",
+            "startSeconds": 89.32,
+            "endSeconds": 89.64,
+            "confidence": 0.9968460202217102
+          },
+          {
+            "text": "done",
+            "startSeconds": 89.64,
+            "endSeconds": 89.84,
+            "confidence": 0.9986698627471924
+          },
+          {
+            "text": "with",
+            "startSeconds": 89.84,
+            "endSeconds": 90.1,
+            "confidence": 0.9973160624504089
+          },
+          {
+            "text": "time,",
+            "startSeconds": 90.1,
+            "endSeconds": 90.54,
+            "confidence": 0.9936037659645081
+          }
+        ]
+      },
+      {
+        "text": "attention and resources",
+        "startSeconds": 90.78,
+        "endSeconds": 91.9,
+        "confidence": 0.8779814936122193,
+        "words": [
+          {
+            "text": "attention",
+            "startSeconds": 90.78,
+            "endSeconds": 91.14,
+            "confidence": 0.997921884059906
+          },
+          {
+            "text": "and",
+            "startSeconds": 91.14,
+            "endSeconds": 91.44,
+            "confidence": 0.31615790724754333
+          },
+          {
+            "text": "resources",
+            "startSeconds": 91.44,
+            "endSeconds": 91.9,
+            "confidence": 0.9926816821098328
+          }
+        ]
+      },
+      {
+        "text": "for someone who cannot repay it in that moment.",
+        "startSeconds": 91.9,
+        "endSeconds": 94.3,
+        "confidence": 0.8779814936122193,
+        "words": [
+          {
+            "text": "for",
+            "startSeconds": 91.9,
+            "endSeconds": 92.5,
+            "confidence": 0.6168399453163147
+          },
+          {
+            "text": "someone",
+            "startSeconds": 92.5,
+            "endSeconds": 92.76,
+            "confidence": 0.9981364011764526
+          },
+          {
+            "text": "who",
+            "startSeconds": 92.76,
+            "endSeconds": 92.94,
+            "confidence": 0.9972918629646301
+          },
+          {
+            "text": "cannot",
+            "startSeconds": 92.94,
+            "endSeconds": 93.2,
+            "confidence": 0.9875409007072449
+          },
+          {
+            "text": "repay",
+            "startSeconds": 93.2,
+            "endSeconds": 93.5,
+            "confidence": 0.9946134686470032
+          },
+          {
+            "text": "it",
+            "startSeconds": 93.5,
+            "endSeconds": 93.66,
+            "confidence": 0.9985769987106323
+          },
+          {
+            "text": "in",
+            "startSeconds": 93.66,
+            "endSeconds": 93.76,
+            "confidence": 0.992917537689209
+          },
+          {
+            "text": "that",
+            "startSeconds": 93.76,
+            "endSeconds": 93.94,
+            "confidence": 0.9980118274688721
+          },
+          {
+            "text": "moment.",
+            "startSeconds": 93.94,
+            "endSeconds": 94.3,
+            "confidence": 0.9994150400161743
+          }
+        ]
+      },
+      {
+        "text": "The gospel accounts also show Jesus",
+        "startSeconds": 94.88,
+        "endSeconds": 96.84,
+        "confidence": 0.8779814936122193,
+        "words": [
+          {
+            "text": "The",
+            "startSeconds": 94.88,
+            "endSeconds": 94.94,
+            "confidence": 0.9861350655555725
+          },
+          {
+            "text": "gospel",
+            "startSeconds": 94.94,
+            "endSeconds": 95.26,
+            "confidence": 0.4862472712993622
+          },
+          {
+            "text": "accounts",
+            "startSeconds": 95.26,
+            "endSeconds": 95.76,
+            "confidence": 0.9917566776275635
+          },
+          {
+            "text": "also",
+            "startSeconds": 95.76,
+            "endSeconds": 96.2,
+            "confidence": 0.9983200430870056
+          },
+          {
+            "text": "show",
+            "startSeconds": 96.2,
+            "endSeconds": 96.44,
+            "confidence": 0.9868564009666443
+          },
+          {
+            "text": "Jesus",
+            "startSeconds": 96.44,
+            "endSeconds": 96.84,
+            "confidence": 0.9964749217033386
+          }
+        ]
+      },
+      {
+        "text": "drawing near to people and suffering.",
+        "startSeconds": 96.84,
+        "endSeconds": 98.42,
+        "confidence": 0.8779814936122193,
+        "words": [
+          {
+            "text": "drawing",
+            "startSeconds": 96.84,
+            "endSeconds": 97.2,
+            "confidence": 0.978956401348114
+          },
+          {
+            "text": "near",
+            "startSeconds": 97.2,
+            "endSeconds": 97.42,
+            "confidence": 0.9869296550750732
+          },
+          {
+            "text": "to",
+            "startSeconds": 97.42,
+            "endSeconds": 97.64,
+            "confidence": 0.994541347026825
+          },
+          {
+            "text": "people",
+            "startSeconds": 97.64,
+            "endSeconds": 97.84,
+            "confidence": 0.9976873397827148
+          },
+          {
+            "text": "and",
+            "startSeconds": 97.84,
+            "endSeconds": 98.08,
+            "confidence": 0.5805507898330688
+          },
+          {
+            "text": "suffering.",
+            "startSeconds": 98.08,
+            "endSeconds": 98.42,
+            "confidence": 0.9989666938781738
+          }
+        ]
+      },
+      {
+        "text": "He hears the blind man calling beside the road.",
+        "startSeconds": 98.92,
+        "endSeconds": 101.16,
+        "confidence": 0.8779814936122193,
+        "words": [
+          {
+            "text": "He",
+            "startSeconds": 98.92,
+            "endSeconds": 99.06,
+            "confidence": 0.9276303052902222
+          },
+          {
+            "text": "hears",
+            "startSeconds": 99.06,
+            "endSeconds": 99.26,
+            "confidence": 0.9956374764442444
+          },
+          {
+            "text": "the",
+            "startSeconds": 99.26,
+            "endSeconds": 99.46,
+            "confidence": 0.9917492866516113
+          },
+          {
+            "text": "blind",
+            "startSeconds": 99.46,
+            "endSeconds": 99.76,
+            "confidence": 0.9915477633476257
+          },
+          {
+            "text": "man",
+            "startSeconds": 99.76,
+            "endSeconds": 100.08,
+            "confidence": 0.9946014881134033
+          },
+          {
+            "text": "calling",
+            "startSeconds": 100.08,
+            "endSeconds": 100.42,
+            "confidence": 0.986689031124115
+          },
+          {
+            "text": "beside",
+            "startSeconds": 100.42,
+            "endSeconds": 100.7,
+            "confidence": 0.9840782880783081
+          },
+          {
+            "text": "the",
+            "startSeconds": 100.7,
+            "endSeconds": 100.94,
+            "confidence": 0.9991992115974426
+          },
+          {
+            "text": "road.",
+            "startSeconds": 100.94,
+            "endSeconds": 101.16,
+            "confidence": 0.9812012910842896
+          }
+        ]
+      },
+      {
+        "text": "He responds to grief and restores life to a widow's son.",
+        "startSeconds": 101.66,
+        "endSeconds": 104.56,
+        "confidence": 0.8779814936122193,
+        "words": [
+          {
+            "text": "He",
+            "startSeconds": 101.66,
+            "endSeconds": 101.8,
+            "confidence": 0.9974587559700012
+          },
+          {
+            "text": "responds",
+            "startSeconds": 101.8,
+            "endSeconds": 102.16,
+            "confidence": 0.994697093963623
+          },
+          {
+            "text": "to",
+            "startSeconds": 102.16,
+            "endSeconds": 102.44,
+            "confidence": 0.9991357922554016
+          },
+          {
+            "text": "grief",
+            "startSeconds": 102.44,
+            "endSeconds": 102.7,
+            "confidence": 0.9976370334625244
+          },
+          {
+            "text": "and",
+            "startSeconds": 102.7,
+            "endSeconds": 103.0,
+            "confidence": 0.9548918008804321
+          },
+          {
+            "text": "restores",
+            "startSeconds": 103.0,
+            "endSeconds": 103.32,
+            "confidence": 0.9821512699127197
+          },
+          {
+            "text": "life",
+            "startSeconds": 103.32,
+            "endSeconds": 103.74,
+            "confidence": 0.9991320967674255
+          },
+          {
+            "text": "to",
+            "startSeconds": 103.74,
+            "endSeconds": 103.96,
+            "confidence": 0.9995697140693665
+          },
+          {
+            "text": "a",
+            "startSeconds": 103.96,
+            "endSeconds": 104.08,
+            "confidence": 0.9936111569404602
+          },
+          {
+            "text": "widow's",
+            "startSeconds": 104.08,
+            "endSeconds": 104.4,
+            "confidence": 0.7499097585678101
+          },
+          {
+            "text": "son.",
+            "startSeconds": 104.4,
+            "endSeconds": 104.56,
+            "confidence": 0.9407622814178467
+          }
+        ]
+      },
+      {
+        "text": "Christians receive these miracles",
+        "startSeconds": 105.06,
+        "endSeconds": 106.08,
+        "confidence": 0.8779814936122193,
+        "words": [
+          {
+            "text": "Christians receive",
+            "startSeconds": 105.06,
+            "endSeconds": 105.44,
+            "confidence": 0.9897368550300598
+          },
+          {
+            "text": "these",
+            "startSeconds": 105.44,
+            "endSeconds": 105.78,
+            "confidence": 0.9982031583786011
+          },
+          {
+            "text": "miracles",
+            "startSeconds": 105.78,
+            "endSeconds": 106.08,
+            "confidence": 0.997521698474884
+          }
+        ]
+      },
+      {
+        "text": "as signs of his authority and compassion.",
+        "startSeconds": 106.08,
+        "endSeconds": 108.28,
+        "confidence": 0.8779814936122193,
+        "words": [
+          {
+            "text": "as",
+            "startSeconds": 106.08,
+            "endSeconds": 106.44,
+            "confidence": 0.9837506413459778
+          },
+          {
+            "text": "signs",
+            "startSeconds": 106.44,
+            "endSeconds": 106.74,
+            "confidence": 0.997622549533844
+          },
+          {
+            "text": "of",
+            "startSeconds": 106.74,
+            "endSeconds": 106.9,
+            "confidence": 0.9997302889823914
+          },
+          {
+            "text": "his",
+            "startSeconds": 106.9,
+            "endSeconds": 107.06,
+            "confidence": 0.9287022352218628
+          },
+          {
+            "text": "authority",
+            "startSeconds": 107.06,
+            "endSeconds": 107.46,
+            "confidence": 0.9995030164718628
+          },
+          {
+            "text": "and",
+            "startSeconds": 107.46,
+            "endSeconds": 107.82,
+            "confidence": 0.9983240962028503
+          },
+          {
+            "text": "compassion.",
+            "startSeconds": 107.82,
+            "endSeconds": 108.28,
+            "confidence": 0.9995501637458801
+          }
+        ]
+      },
+      {
+        "text": "In these encounters,",
+        "startSeconds": 108.8,
+        "endSeconds": 109.7,
+        "confidence": 0.8779814936122193,
+        "words": [
+          {
+            "text": "In",
+            "startSeconds": 108.8,
+            "endSeconds": 108.96,
+            "confidence": 0.9927157759666443
+          },
+          {
+            "text": "these",
+            "startSeconds": 108.96,
+            "endSeconds": 109.16,
+            "confidence": 0.9988391995429993
+          },
+          {
+            "text": "encounters,",
+            "startSeconds": 109.16,
+            "endSeconds": 109.7,
+            "confidence": 0.999117910861969
+          }
+        ]
+      },
+      {
+        "text": "pain is met with attention rather than indifference.",
+        "startSeconds": 110.12,
+        "endSeconds": 112.62,
+        "confidence": 0.8779814936122193,
+        "words": [
+          {
+            "text": "pain",
+            "startSeconds": 110.12,
+            "endSeconds": 110.36,
+            "confidence": 0.9975665807723999
+          },
+          {
+            "text": "is",
+            "startSeconds": 110.36,
+            "endSeconds": 110.6,
+            "confidence": 0.9996360540390015
+          },
+          {
+            "text": "met",
+            "startSeconds": 110.6,
+            "endSeconds": 110.76,
+            "confidence": 0.9873035550117493
+          },
+          {
+            "text": "with",
+            "startSeconds": 110.76,
+            "endSeconds": 110.96,
+            "confidence": 0.9994269609451294
+          },
+          {
+            "text": "attention",
+            "startSeconds": 110.96,
+            "endSeconds": 111.4,
+            "confidence": 0.9865512847900391
+          },
+          {
+            "text": "rather",
+            "startSeconds": 111.4,
+            "endSeconds": 111.86,
+            "confidence": 0.8711295127868652
+          },
+          {
+            "text": "than",
+            "startSeconds": 111.86,
+            "endSeconds": 112.04,
+            "confidence": 0.9992469549179077
+          },
+          {
+            "text": "indifference.",
+            "startSeconds": 112.04,
+            "endSeconds": 112.62,
+            "confidence": 0.9647409915924072
+          }
+        ]
+      },
+      {
+        "text": "The person others might overlook",
+        "startSeconds": 113.16,
+        "endSeconds": 114.66,
+        "confidence": 0.8779814936122193,
+        "words": [
+          {
+            "text": "The",
+            "startSeconds": 113.16,
+            "endSeconds": 113.3,
+            "confidence": 0.9926209449768066
+          },
+          {
+            "text": "person",
+            "startSeconds": 113.3,
+            "endSeconds": 113.6,
+            "confidence": 0.9994975328445435
+          },
+          {
+            "text": "others",
+            "startSeconds": 113.6,
+            "endSeconds": 113.98,
+            "confidence": 0.9451767206192017
+          },
+          {
+            "text": "might",
+            "startSeconds": 113.98,
+            "endSeconds": 114.28,
+            "confidence": 0.9987892508506775
+          },
+          {
+            "text": "overlook",
+            "startSeconds": 114.28,
+            "endSeconds": 114.66,
+            "confidence": 0.9984884262084961
+          }
+        ]
+      },
+      {
+        "text": "becomes someone Jesus stops to hear.",
+        "startSeconds": 114.66,
+        "endSeconds": 116.78,
+        "confidence": 0.883690822980441,
+        "words": [
+          {
+            "text": "becomes",
+            "startSeconds": 114.66,
+            "endSeconds": 114.98,
+            "confidence": 0.10059583932161331
+          },
+          {
+            "text": "someone",
+            "startSeconds": 114.98,
+            "endSeconds": 115.48,
+            "confidence": 0.9446927309036255
+          },
+          {
+            "text": "Jesus",
+            "startSeconds": 115.48,
+            "endSeconds": 115.78,
+            "confidence": 0.9224103093147278
+          },
+          {
+            "text": "stops",
+            "startSeconds": 115.78,
+            "endSeconds": 116.22,
+            "confidence": 0.994353175163269
+          },
+          {
+            "text": "to",
+            "startSeconds": 116.22,
+            "endSeconds": 116.42,
+            "confidence": 0.9957980513572693
+          },
+          {
+            "text": "hear.",
+            "startSeconds": 116.42,
+            "endSeconds": 116.78,
+            "confidence": 0.9863272905349731
+          }
+        ]
+      },
+      {
+        "text": "As Jesus approaches Jerusalem,",
+        "startSeconds": 117.14,
+        "endSeconds": 118.9,
+        "confidence": 0.883690822980441,
+        "words": [
+          {
+            "text": "As",
+            "startSeconds": 117.14,
+            "endSeconds": 117.38,
+            "confidence": 0.9877102971076965
+          },
+          {
+            "text": "Jesus",
+            "startSeconds": 117.38,
+            "endSeconds": 117.78,
+            "confidence": 0.9957817792892456
+          },
+          {
+            "text": "approaches",
+            "startSeconds": 117.78,
+            "endSeconds": 118.26,
+            "confidence": 0.988666296005249
+          },
+          {
+            "text": "Jerusalem,",
+            "startSeconds": 118.26,
+            "endSeconds": 118.9,
+            "confidence": 0.9711247682571411
+          }
+        ]
+      },
+      {
+        "text": "the story moves towards suffering.",
+        "startSeconds": 119.14,
+        "endSeconds": 121.0,
+        "confidence": 0.883690822980441,
+        "words": [
+          {
+            "text": "the",
+            "startSeconds": 119.14,
+            "endSeconds": 119.48,
+            "confidence": 0.9956027269363403
+          },
+          {
+            "text": "story",
+            "startSeconds": 119.48,
+            "endSeconds": 119.72,
+            "confidence": 0.9932471513748169
+          },
+          {
+            "text": "moves",
+            "startSeconds": 119.72,
+            "endSeconds": 120.18,
+            "confidence": 0.9993927478790283
+          },
+          {
+            "text": "towards",
+            "startSeconds": 120.18,
+            "endSeconds": 120.58,
+            "confidence": 0.6684005260467529
+          },
+          {
+            "text": "suffering.",
+            "startSeconds": 120.58,
+            "endSeconds": 121.0,
+            "confidence": 0.9969292283058167
+          }
+        ]
+      },
+      {
+        "text": "The gospels describe conflict over his authority",
+        "startSeconds": 121.58,
+        "endSeconds": 124.1,
+        "confidence": 0.883690822980441,
+        "words": [
+          {
+            "text": "The",
+            "startSeconds": 121.58,
+            "endSeconds": 121.68,
+            "confidence": 0.9813985228538513
+          },
+          {
+            "text": "gospels",
+            "startSeconds": 121.68,
+            "endSeconds": 122.1,
+            "confidence": 0.7990189492702484
+          },
+          {
+            "text": "describe",
+            "startSeconds": 122.1,
+            "endSeconds": 122.74,
+            "confidence": 0.9912223815917969
+          },
+          {
+            "text": "conflict",
+            "startSeconds": 122.74,
+            "endSeconds": 123.24,
+            "confidence": 0.997575581073761
+          },
+          {
+            "text": "over",
+            "startSeconds": 123.24,
+            "endSeconds": 123.5,
+            "confidence": 0.999347984790802
+          },
+          {
+            "text": "his",
+            "startSeconds": 123.5,
+            "endSeconds": 123.7,
+            "confidence": 0.899791419506073
+          },
+          {
+            "text": "authority",
+            "startSeconds": 123.7,
+            "endSeconds": 124.1,
+            "confidence": 0.9984633922576904
+          }
+        ]
+      },
+      {
+        "text": "and teaching.",
+        "startSeconds": 124.1,
+        "endSeconds": 124.84,
+        "confidence": 0.883690822980441,
+        "words": [
+          {
+            "text": "and",
+            "startSeconds": 124.1,
+            "endSeconds": 124.44,
+            "confidence": 0.9617550373077393
+          },
+          {
+            "text": "teaching.",
+            "startSeconds": 124.44,
+            "endSeconds": 124.84,
+            "confidence": 0.9981169700622559
+          }
+        ]
+      },
+      {
+        "text": "They also tell of betrayal within his own circle.",
+        "startSeconds": 125.26,
+        "endSeconds": 127.68,
+        "confidence": 0.883690822980441,
+        "words": [
+          {
+            "text": "They",
+            "startSeconds": 125.26,
+            "endSeconds": 125.4,
+            "confidence": 0.9984292387962341
+          },
+          {
+            "text": "also",
+            "startSeconds": 125.4,
+            "endSeconds": 125.76,
+            "confidence": 0.9993557333946228
+          },
+          {
+            "text": "tell",
+            "startSeconds": 125.76,
+            "endSeconds": 125.96,
+            "confidence": 0.9973817467689514
+          },
+          {
+            "text": "of",
+            "startSeconds": 125.96,
+            "endSeconds": 126.12,
+            "confidence": 0.973504364490509
+          },
+          {
+            "text": "betrayal",
+            "startSeconds": 126.12,
+            "endSeconds": 126.54,
+            "confidence": 0.992643415927887
+          },
+          {
+            "text": "within",
+            "startSeconds": 126.54,
+            "endSeconds": 126.84,
+            "confidence": 0.9922685027122498
+          },
+          {
+            "text": "his",
+            "startSeconds": 126.84,
+            "endSeconds": 127.04,
+            "confidence": 0.9888882040977478
+          },
+          {
+            "text": "own",
+            "startSeconds": 127.04,
+            "endSeconds": 127.32,
+            "confidence": 0.999451220035553
+          },
+          {
+            "text": "circle.",
+            "startSeconds": 127.32,
+            "endSeconds": 127.68,
+            "confidence": 0.9916933178901672
+          }
+        ]
+      },
+      {
+        "text": "Jesus shares a final meal with his disciples,",
+        "startSeconds": 128.24,
+        "endSeconds": 130.62,
+        "confidence": 0.883690822980441,
+        "words": [
+          {
+            "text": "Jesus",
+            "startSeconds": 128.24,
+            "endSeconds": 128.48,
+            "confidence": 0.9743117690086365
+          },
+          {
+            "text": "shares",
+            "startSeconds": 128.48,
+            "endSeconds": 128.9,
+            "confidence": 0.9983615279197693
+          },
+          {
+            "text": "a",
+            "startSeconds": 128.9,
+            "endSeconds": 129.24,
+            "confidence": 0.9988627433776855
+          },
+          {
+            "text": "final",
+            "startSeconds": 129.24,
+            "endSeconds": 129.5,
+            "confidence": 0.99043208360672
+          },
+          {
+            "text": "meal",
+            "startSeconds": 129.5,
+            "endSeconds": 129.78,
+            "confidence": 0.9982516169548035
+          },
+          {
+            "text": "with",
+            "startSeconds": 129.78,
+            "endSeconds": 129.98,
+            "confidence": 0.9988275170326233
+          },
+          {
+            "text": "his",
+            "startSeconds": 129.98,
+            "endSeconds": 130.22,
+            "confidence": 0.94520103931427
+          },
+          {
+            "text": "disciples,",
+            "startSeconds": 130.22,
+            "endSeconds": 130.62,
+            "confidence": 0.9968858361244202
+          }
+        ]
+      },
+      {
+        "text": "then goes to pray.",
+        "startSeconds": 131.22,
+        "endSeconds": 132.02,
+        "confidence": 0.883690822980441,
+        "words": [
+          {
+            "text": "then",
+            "startSeconds": 131.22,
+            "endSeconds": 131.26,
+            "confidence": 0.9838464260101318
+          },
+          {
+            "text": "goes",
+            "startSeconds": 131.26,
+            "endSeconds": 131.52,
+            "confidence": 0.9936145544052124
+          },
+          {
+            "text": "to",
+            "startSeconds": 131.52,
+            "endSeconds": 131.68,
+            "confidence": 0.9991577863693237
+          },
+          {
+            "text": "pray.",
+            "startSeconds": 131.68,
+            "endSeconds": 132.02,
+            "confidence": 0.9224118590354919
+          }
+        ]
+      },
+      {
+        "text": "Judas leads those who arrest him.",
+        "startSeconds": 132.14,
+        "endSeconds": 133.86,
+        "confidence": 0.883690822980441,
+        "words": [
+          {
+            "text": "Judas",
+            "startSeconds": 132.14,
+            "endSeconds": 132.48,
+            "confidence": 0.7569899260997772
+          },
+          {
+            "text": "leads",
+            "startSeconds": 132.48,
+            "endSeconds": 132.74,
+            "confidence": 0.992828905582428
+          },
+          {
+            "text": "those",
+            "startSeconds": 132.74,
+            "endSeconds": 133.12,
+            "confidence": 0.9979879856109619
+          },
+          {
+            "text": "who",
+            "startSeconds": 133.12,
+            "endSeconds": 133.28,
+            "confidence": 0.9985737800598145
+          },
+          {
+            "text": "arrest",
+            "startSeconds": 133.28,
+            "endSeconds": 133.5,
+            "confidence": 0.9929018616676331
+          },
+          {
+            "text": "him.",
+            "startSeconds": 133.5,
+            "endSeconds": 133.86,
+            "confidence": 0.9734698534011841
+          }
+        ]
+      },
+      {
+        "text": "His followers are frightened.",
+        "startSeconds": 134.2,
+        "endSeconds": 135.56,
+        "confidence": 0.883690822980441,
+        "words": [
+          {
+            "text": "His",
+            "startSeconds": 134.2,
+            "endSeconds": 134.38,
+            "confidence": 0.9955757856369019
+          },
+          {
+            "text": "followers",
+            "startSeconds": 134.38,
+            "endSeconds": 134.74,
+            "confidence": 0.9973410964012146
+          },
+          {
+            "text": "are",
+            "startSeconds": 134.74,
+            "endSeconds": 135.12,
+            "confidence": 0.9995403289794922
+          },
+          {
+            "text": "frightened.",
+            "startSeconds": 135.12,
+            "endSeconds": 135.56,
+            "confidence": 0.9990184307098389
+          }
+        ]
+      },
+      {
+        "text": "Peter denies knowing him.",
+        "startSeconds": 136.12,
+        "endSeconds": 137.38,
+        "confidence": 0.883690822980441,
+        "words": [
+          {
+            "text": "Peter",
+            "startSeconds": 136.12,
+            "endSeconds": 136.14,
+            "confidence": 0.9804321527481079
+          },
+          {
+            "text": "denies",
+            "startSeconds": 136.14,
+            "endSeconds": 136.5,
+            "confidence": 0.9969741106033325
+          },
+          {
+            "text": "knowing",
+            "startSeconds": 136.5,
+            "endSeconds": 136.88,
+            "confidence": 0.9800165891647339
+          },
+          {
+            "text": "him.",
+            "startSeconds": 136.88,
+            "endSeconds": 137.38,
+            "confidence": 0.9913464188575745
+          }
+        ]
+      },
+      {
+        "text": "The story does not hide their weakness.",
+        "startSeconds": 137.66,
+        "endSeconds": 139.3,
+        "confidence": 0.883690822980441,
+        "words": [
+          {
+            "text": "The",
+            "startSeconds": 137.66,
+            "endSeconds": 137.76,
+            "confidence": 0.9916150569915771
+          },
+          {
+            "text": "story",
+            "startSeconds": 137.76,
+            "endSeconds": 137.98,
+            "confidence": 0.9988617897033691
+          },
+          {
+            "text": "does",
+            "startSeconds": 137.98,
+            "endSeconds": 138.2,
+            "confidence": 0.9911688566207886
+          },
+          {
+            "text": "not",
+            "startSeconds": 138.2,
+            "endSeconds": 138.46,
+            "confidence": 0.9995997548103333
+          },
+          {
+            "text": "hide",
+            "startSeconds": 138.46,
+            "endSeconds": 138.66,
+            "confidence": 0.9984413981437683
+          },
+          {
+            "text": "their",
+            "startSeconds": 138.66,
+            "endSeconds": 138.88,
+            "confidence": 0.9993583559989929
+          },
+          {
+            "text": "weakness.",
+            "startSeconds": 138.88,
+            "endSeconds": 139.3,
+            "confidence": 0.9961838126182556
+          }
+        ]
+      },
+      {
+        "text": "Even those closest to Jesus' struggle",
+        "startSeconds": 139.74,
+        "endSeconds": 141.62,
+        "confidence": 0.883690822980441,
+        "words": [
+          {
+            "text": "Even",
+            "startSeconds": 139.74,
+            "endSeconds": 140.02,
+            "confidence": 0.99543297290802
+          },
+          {
+            "text": "those",
+            "startSeconds": 140.02,
+            "endSeconds": 140.34,
+            "confidence": 0.9775904417037964
+          },
+          {
+            "text": "closest",
+            "startSeconds": 140.34,
+            "endSeconds": 140.66,
+            "confidence": 0.9873014688491821
+          },
+          {
+            "text": "to",
+            "startSeconds": 140.66,
+            "endSeconds": 141.0,
+            "confidence": 0.9984742999076843
+          },
+          {
+            "text": "Jesus'",
+            "startSeconds": 141.0,
+            "endSeconds": 141.32,
+            "confidence": 0.9984896183013916
+          },
+          {
+            "text": "struggle",
+            "startSeconds": 141.32,
+            "endSeconds": 141.62,
+            "confidence": 0.9929047226905823
+          }
+        ]
+      },
+      {
+        "text": "when faith becomes costly.",
+        "startSeconds": 141.62,
+        "endSeconds": 143.1,
+        "confidence": 0.883690822980441,
+        "words": [
+          {
+            "text": "when",
+            "startSeconds": 141.62,
+            "endSeconds": 141.98,
+            "confidence": 0.9591108560562134
+          },
+          {
+            "text": "faith",
+            "startSeconds": 141.98,
+            "endSeconds": 142.22,
+            "confidence": 0.9523911476135254
+          },
+          {
+            "text": "becomes",
+            "startSeconds": 142.22,
+            "endSeconds": 142.64,
+            "confidence": 0.9976940751075745
+          },
+          {
+            "text": "costly.",
+            "startSeconds": 142.64,
+            "endSeconds": 143.1,
+            "confidence": 0.9996562004089355
+          }
+        ]
+      },
+      {
+        "text": "Jesus is brought before religious authorities",
+        "startSeconds": 143.73999999999998,
+        "endSeconds": 146.12,
+        "confidence": 0.876687300731773,
+        "words": [
+          {
+            "text": "Jesus",
+            "startSeconds": 143.73999999999998,
+            "endSeconds": 144.12,
+            "confidence": 0.3571646213531494
+          },
+          {
+            "text": "is",
+            "startSeconds": 144.12,
+            "endSeconds": 144.52,
+            "confidence": 0.9549022316932678
+          },
+          {
+            "text": "brought",
+            "startSeconds": 144.52,
+            "endSeconds": 144.8,
+            "confidence": 0.9817611575126648
+          },
+          {
+            "text": "before",
+            "startSeconds": 144.8,
+            "endSeconds": 145.18,
+            "confidence": 0.9949971437454224
+          },
+          {
+            "text": "religious",
+            "startSeconds": 145.18,
+            "endSeconds": 145.58,
+            "confidence": 0.99608314037323
+          },
+          {
+            "text": "authorities",
+            "startSeconds": 145.58,
+            "endSeconds": 146.12,
+            "confidence": 0.9938634634017944
+          }
+        ]
+      },
+      {
+        "text": "and then before Pontius Pilate, the Roman governor.",
+        "startSeconds": 146.12,
+        "endSeconds": 149.26,
+        "confidence": 0.876687300731773,
+        "words": [
+          {
+            "text": "and",
+            "startSeconds": 146.12,
+            "endSeconds": 146.66,
+            "confidence": 0.761782705783844
+          },
+          {
+            "text": "then",
+            "startSeconds": 146.66,
+            "endSeconds": 146.92,
+            "confidence": 0.983812153339386
+          },
+          {
+            "text": "before",
+            "startSeconds": 146.92,
+            "endSeconds": 147.28,
+            "confidence": 0.9677761197090149
+          },
+          {
+            "text": "Pontius",
+            "startSeconds": 147.28,
+            "endSeconds": 147.74,
+            "confidence": 0.9900741577148438
+          },
+          {
+            "text": "Pilate,",
+            "startSeconds": 147.74,
+            "endSeconds": 148.18,
+            "confidence": 0.7524660527706146
+          },
+          {
+            "text": "the",
+            "startSeconds": 148.38,
+            "endSeconds": 148.52,
+            "confidence": 0.9830930233001709
+          },
+          {
+            "text": "Roman",
+            "startSeconds": 148.52,
+            "endSeconds": 148.78,
+            "confidence": 0.9830522537231445
+          },
+          {
+            "text": "governor.",
+            "startSeconds": 148.78,
+            "endSeconds": 149.26,
+            "confidence": 0.8448925018310547
+          }
+        ]
+      },
+      {
+        "text": "Pilate sentences him to crucifixion.",
+        "startSeconds": 149.98,
+        "endSeconds": 152.04,
+        "confidence": 0.876687300731773,
+        "words": [
+          {
+            "text": "Pilate",
+            "startSeconds": 149.98,
+            "endSeconds": 150.16,
+            "confidence": 0.8768686652183533
+          },
+          {
+            "text": "sentences",
+            "startSeconds": 150.16,
+            "endSeconds": 150.58,
+            "confidence": 0.9209156632423401
+          },
+          {
+            "text": "him",
+            "startSeconds": 150.58,
+            "endSeconds": 150.9,
+            "confidence": 0.9332459568977356
+          },
+          {
+            "text": "to",
+            "startSeconds": 150.9,
+            "endSeconds": 151.1,
+            "confidence": 0.9964956641197205
+          },
+          {
+            "text": "crucifixion.",
+            "startSeconds": 151.1,
+            "endSeconds": 152.04,
+            "confidence": 0.9855154156684875
+          }
+        ]
+      },
+      {
+        "text": "Jesus is mocked and led away to die.",
+        "startSeconds": 152.56,
+        "endSeconds": 154.62,
+        "confidence": 0.876687300731773,
+        "words": [
+          {
+            "text": "Jesus",
+            "startSeconds": 152.56,
+            "endSeconds": 152.7,
+            "confidence": 0.9833452105522156
+          },
+          {
+            "text": "is",
+            "startSeconds": 152.7,
+            "endSeconds": 153.14,
+            "confidence": 0.9983483552932739
+          },
+          {
+            "text": "mocked",
+            "startSeconds": 153.14,
+            "endSeconds": 153.42,
+            "confidence": 0.9961613416671753
+          },
+          {
+            "text": "and",
+            "startSeconds": 153.42,
+            "endSeconds": 153.72,
+            "confidence": 0.9827709794044495
+          },
+          {
+            "text": "led",
+            "startSeconds": 153.72,
+            "endSeconds": 153.88,
+            "confidence": 0.8593177199363708
+          },
+          {
+            "text": "away",
+            "startSeconds": 153.88,
+            "endSeconds": 154.06,
+            "confidence": 0.9650506377220154
+          },
+          {
+            "text": "to",
+            "startSeconds": 154.06,
+            "endSeconds": 154.28,
+            "confidence": 0.9980497360229492
+          },
+          {
+            "text": "die.",
+            "startSeconds": 154.28,
+            "endSeconds": 154.62,
+            "confidence": 0.9954785704612732
+          }
+        ]
+      },
+      {
+        "text": "For Christians, the cross reveals the depth",
+        "startSeconds": 154.92,
+        "endSeconds": 157.12,
+        "confidence": 0.876687300731773,
+        "words": [
+          {
+            "text": "For",
+            "startSeconds": 154.92,
+            "endSeconds": 155.08,
+            "confidence": 0.9853506088256836
+          },
+          {
+            "text": "Christians,",
+            "startSeconds": 155.08,
+            "endSeconds": 155.6,
+            "confidence": 0.9864761829376221
+          },
+          {
+            "text": "the",
+            "startSeconds": 155.86,
+            "endSeconds": 155.94,
+            "confidence": 0.9842372536659241
+          },
+          {
+            "text": "cross",
+            "startSeconds": 155.94,
+            "endSeconds": 156.2,
+            "confidence": 0.9755379557609558
+          },
+          {
+            "text": "reveals",
+            "startSeconds": 156.2,
+            "endSeconds": 156.56,
+            "confidence": 0.9988003969192505
+          },
+          {
+            "text": "the",
+            "startSeconds": 156.56,
+            "endSeconds": 156.88,
+            "confidence": 0.9978407621383667
+          },
+          {
+            "text": "depth",
+            "startSeconds": 156.88,
+            "endSeconds": 157.12,
+            "confidence": 0.9897420406341553
+          }
+        ]
+      },
+      {
+        "text": "of his self-giving love.",
+        "startSeconds": 157.12,
+        "endSeconds": 158.36,
+        "confidence": 0.876687300731773,
+        "words": [
+          {
+            "text": "of",
+            "startSeconds": 157.12,
+            "endSeconds": 157.26,
+            "confidence": 0.9991338849067688
+          },
+          {
+            "text": "his",
+            "startSeconds": 157.26,
+            "endSeconds": 157.52,
+            "confidence": 0.539202868938446
+          },
+          {
+            "text": "self",
+            "startSeconds": 157.52,
+            "endSeconds": 157.74,
+            "confidence": 0.9841282963752747
+          },
+          {
+            "text": "-giving",
+            "startSeconds": 157.74,
+            "endSeconds": 158.02,
+            "confidence": 0.9474177062511444
+          },
+          {
+            "text": "love.",
+            "startSeconds": 158.02,
+            "endSeconds": 158.36,
+            "confidence": 0.9972122311592102
+          }
+        ]
+      },
+      {
+        "text": "He enters suffering and gives his life",
+        "startSeconds": 158.78,
+        "endSeconds": 160.52,
+        "confidence": 0.876687300731773,
+        "words": [
+          {
+            "text": "He",
+            "startSeconds": 158.78,
+            "endSeconds": 158.9,
+            "confidence": 0.9969022870063782
+          },
+          {
+            "text": "enters",
+            "startSeconds": 158.9,
+            "endSeconds": 159.14,
+            "confidence": 0.9985388517379761
+          },
+          {
+            "text": "suffering",
+            "startSeconds": 159.14,
+            "endSeconds": 159.6,
+            "confidence": 0.9941107630729675
+          },
+          {
+            "text": "and",
+            "startSeconds": 159.6,
+            "endSeconds": 159.86,
+            "confidence": 0.9891226887702942
+          },
+          {
+            "text": "gives",
+            "startSeconds": 159.86,
+            "endSeconds": 160.0,
+            "confidence": 0.9960801005363464
+          },
+          {
+            "text": "his",
+            "startSeconds": 160.0,
+            "endSeconds": 160.26,
+            "confidence": 0.9580059051513672
+          },
+          {
+            "text": "life",
+            "startSeconds": 160.26,
+            "endSeconds": 160.52,
+            "confidence": 0.9984031319618225
+          }
+        ]
+      },
+      {
+        "text": "for the forgiveness of sins.",
+        "startSeconds": 160.52,
+        "endSeconds": 161.76,
+        "confidence": 0.876687300731773,
+        "words": [
+          {
+            "text": "for",
+            "startSeconds": 160.52,
+            "endSeconds": 160.7,
+            "confidence": 0.9899515509605408
+          },
+          {
+            "text": "the forgiveness",
+            "startSeconds": 160.7,
+            "endSeconds": 161.08,
+            "confidence": 0.9848137497901917
+          },
+          {
+            "text": "of",
+            "startSeconds": 161.08,
+            "endSeconds": 161.44,
+            "confidence": 0.9992794394493103
+          },
+          {
+            "text": "sins.",
+            "startSeconds": 161.44,
+            "endSeconds": 161.76,
+            "confidence": 0.9937374591827393
+          }
+        ]
+      },
+      {
+        "text": "Luke's account also remembers his prayer for forgiveness.",
+        "startSeconds": 162.38,
+        "endSeconds": 164.76,
+        "confidence": 0.876687300731773,
+        "words": [
+          {
+            "text": "Luke's",
+            "startSeconds": 162.38,
+            "endSeconds": 162.6,
+            "confidence": 0.9579278528690338
+          },
+          {
+            "text": "account",
+            "startSeconds": 162.6,
+            "endSeconds": 162.94,
+            "confidence": 0.9979236125946045
+          },
+          {
+            "text": "also",
+            "startSeconds": 162.94,
+            "endSeconds": 163.4,
+            "confidence": 0.9960532188415527
+          },
+          {
+            "text": "remembers",
+            "startSeconds": 163.4,
+            "endSeconds": 163.6,
+            "confidence": 0.9982991814613342
+          },
+          {
+            "text": "his",
+            "startSeconds": 163.6,
+            "endSeconds": 163.94,
+            "confidence": 0.99289870262146
+          },
+          {
+            "text": "prayer",
+            "startSeconds": 163.94,
+            "endSeconds": 164.16,
+            "confidence": 0.9942323565483093
+          },
+          {
+            "text": "for",
+            "startSeconds": 164.16,
+            "endSeconds": 164.4,
+            "confidence": 0.9951724410057068
+          },
+          {
+            "text": "forgiveness.",
+            "startSeconds": 164.4,
+            "endSeconds": 164.76,
+            "confidence": 0.9970455765724182
+          }
+        ]
+      },
+      {
+        "text": "Even here, mercy remains at the center of the story.",
+        "startSeconds": 165.44,
+        "endSeconds": 168.0,
+        "confidence": 0.876687300731773,
+        "words": [
+          {
+            "text": "Even",
+            "startSeconds": 165.44,
+            "endSeconds": 165.76,
+            "confidence": 0.9880046248435974
+          },
+          {
+            "text": "here, mercy",
+            "startSeconds": 165.76,
+            "endSeconds": 166.18,
+            "confidence": 0.9251279830932617
+          },
+          {
+            "text": "remains",
+            "startSeconds": 166.52,
+            "endSeconds": 166.84,
+            "confidence": 0.9978912472724915
+          },
+          {
+            "text": "at",
+            "startSeconds": 166.84,
+            "endSeconds": 167.12,
+            "confidence": 0.9988921284675598
+          },
+          {
+            "text": "the",
+            "startSeconds": 167.12,
+            "endSeconds": 167.26,
+            "confidence": 0.9993438124656677
+          },
+          {
+            "text": "center",
+            "startSeconds": 167.26,
+            "endSeconds": 167.4,
+            "confidence": 0.9770869612693787
+          },
+          {
+            "text": "of",
+            "startSeconds": 167.4,
+            "endSeconds": 167.64,
+            "confidence": 0.9992403984069824
+          },
+          {
+            "text": "the",
+            "startSeconds": 167.64,
+            "endSeconds": 167.72,
+            "confidence": 0.9990412592887878
+          },
+          {
+            "text": "story.",
+            "startSeconds": 167.72,
+            "endSeconds": 168.0,
+            "confidence": 0.992984414100647
+          }
+        ]
+      },
+      {
+        "text": "Jesus dies and his body is placed in a tomb.",
+        "startSeconds": 168.5,
+        "endSeconds": 171.04,
+        "confidence": 0.876687300731773,
+        "words": [
+          {
+            "text": "Jesus",
+            "startSeconds": 168.5,
+            "endSeconds": 168.84,
+            "confidence": 0.9953633546829224
+          },
+          {
+            "text": "dies",
+            "startSeconds": 168.84,
+            "endSeconds": 169.28,
+            "confidence": 0.9980862140655518
+          },
+          {
+            "text": "and",
+            "startSeconds": 169.28,
+            "endSeconds": 169.62,
+            "confidence": 0.7212218046188354
+          },
+          {
+            "text": "his",
+            "startSeconds": 169.62,
+            "endSeconds": 169.82,
+            "confidence": 0.9660977125167847
+          },
+          {
+            "text": "body",
+            "startSeconds": 169.82,
+            "endSeconds": 170.06,
+            "confidence": 0.9991708993911743
+          },
+          {
+            "text": "is",
+            "startSeconds": 170.06,
+            "endSeconds": 170.5,
+            "confidence": 0.9993933439254761
+          },
+          {
+            "text": "placed",
+            "startSeconds": 170.5,
+            "endSeconds": 170.56,
+            "confidence": 0.996921181678772
+          },
+          {
+            "text": "in",
+            "startSeconds": 170.56,
+            "endSeconds": 170.74,
+            "confidence": 0.996070146560669
+          },
+          {
+            "text": "a",
+            "startSeconds": 170.74,
+            "endSeconds": 170.86,
+            "confidence": 0.9828656315803528
+          },
+          {
+            "text": "tomb.",
+            "startSeconds": 170.86,
+            "endSeconds": 171.04,
+            "confidence": 0.9971677660942078
+          }
+        ]
+      },
+      {
+        "text": "But the Christian story continues beyond burial.",
+        "startSeconds": 171.04,
+        "endSeconds": 173.88,
+        "confidence": 0.8960138034142701,
+        "words": [
+          {
+            "text": "But",
+            "startSeconds": 171.04,
+            "endSeconds": 171.6,
+            "confidence": 0.48468393087387085
+          },
+          {
+            "text": "the Christian",
+            "startSeconds": 171.6,
+            "endSeconds": 172.16,
+            "confidence": 0.9646656513214111
+          },
+          {
+            "text": "story",
+            "startSeconds": 172.16,
+            "endSeconds": 172.56,
+            "confidence": 0.9865655303001404
+          },
+          {
+            "text": "continues",
+            "startSeconds": 172.56,
+            "endSeconds": 173.06,
+            "confidence": 0.9975913763046265
+          },
+          {
+            "text": "beyond",
+            "startSeconds": 173.06,
+            "endSeconds": 173.48,
+            "confidence": 0.9963464140892029
+          },
+          {
+            "text": "burial.",
+            "startSeconds": 173.48,
+            "endSeconds": 173.88,
+            "confidence": 0.9830896854400635
+          }
+        ]
+      },
+      {
+        "text": "Luke tells of women arriving at the tomb",
+        "startSeconds": 174.56,
+        "endSeconds": 176.24,
+        "confidence": 0.8960138034142701,
+        "words": [
+          {
+            "text": "Luke",
+            "startSeconds": 174.56,
+            "endSeconds": 174.62,
+            "confidence": 0.9746800065040588
+          },
+          {
+            "text": "tells",
+            "startSeconds": 174.62,
+            "endSeconds": 174.9,
+            "confidence": 0.9964492321014404
+          },
+          {
+            "text": "of",
+            "startSeconds": 174.9,
+            "endSeconds": 175.06,
+            "confidence": 0.8165232539176941
+          },
+          {
+            "text": "women",
+            "startSeconds": 175.06,
+            "endSeconds": 175.28,
+            "confidence": 0.9503979086875916
+          },
+          {
+            "text": "arriving",
+            "startSeconds": 175.28,
+            "endSeconds": 175.62,
+            "confidence": 0.9922651052474976
+          },
+          {
+            "text": "at",
+            "startSeconds": 175.62,
+            "endSeconds": 175.88,
+            "confidence": 0.9984990358352661
+          },
+          {
+            "text": "the",
+            "startSeconds": 175.88,
+            "endSeconds": 176.02,
+            "confidence": 0.9975146055221558
+          },
+          {
+            "text": "tomb",
+            "startSeconds": 176.02,
+            "endSeconds": 176.24,
+            "confidence": 0.9918254613876343
+          }
+        ]
+      },
+      {
+        "text": "and finding the stone moved and the body gone.",
+        "startSeconds": 176.24,
+        "endSeconds": 178.74,
+        "confidence": 0.8960138034142701,
+        "words": [
+          {
+            "text": "and",
+            "startSeconds": 176.24,
+            "endSeconds": 176.6,
+            "confidence": 0.8910297155380249
+          },
+          {
+            "text": "finding",
+            "startSeconds": 176.6,
+            "endSeconds": 176.88,
+            "confidence": 0.99469393491745
+          },
+          {
+            "text": "the",
+            "startSeconds": 176.88,
+            "endSeconds": 177.1,
+            "confidence": 0.9981815814971924
+          },
+          {
+            "text": "stone",
+            "startSeconds": 177.1,
+            "endSeconds": 177.34,
+            "confidence": 0.990972638130188
+          },
+          {
+            "text": "moved",
+            "startSeconds": 177.34,
+            "endSeconds": 177.8,
+            "confidence": 0.9898590445518494
+          },
+          {
+            "text": "and",
+            "startSeconds": 177.8,
+            "endSeconds": 178.0,
+            "confidence": 0.9537747502326965
+          },
+          {
+            "text": "the",
+            "startSeconds": 178.0,
+            "endSeconds": 178.16,
+            "confidence": 0.9958112239837646
+          },
+          {
+            "text": "body",
+            "startSeconds": 178.16,
+            "endSeconds": 178.36,
+            "confidence": 0.9923481941223145
+          },
+          {
+            "text": "gone.",
+            "startSeconds": 178.36,
+            "endSeconds": 178.74,
+            "confidence": 0.9838343858718872
+          }
+        ]
+      },
+      {
+        "text": "They hear that Jesus has risen.",
+        "startSeconds": 179.24,
+        "endSeconds": 180.7,
+        "confidence": 0.8960138034142701,
+        "words": [
+          {
+            "text": "They",
+            "startSeconds": 179.24,
+            "endSeconds": 179.34,
+            "confidence": 0.9893575310707092
+          },
+          {
+            "text": "hear",
+            "startSeconds": 179.34,
+            "endSeconds": 179.54,
+            "confidence": 0.9961971044540405
+          },
+          {
+            "text": "that",
+            "startSeconds": 179.54,
+            "endSeconds": 179.74,
+            "confidence": 0.9960112571716309
+          },
+          {
+            "text": "Jesus",
+            "startSeconds": 179.74,
+            "endSeconds": 180.06,
+            "confidence": 0.9937443137168884
+          },
+          {
+            "text": "has",
+            "startSeconds": 180.06,
+            "endSeconds": 180.38,
+            "confidence": 0.9980360865592957
+          },
+          {
+            "text": "risen.",
+            "startSeconds": 180.38,
+            "endSeconds": 180.7,
+            "confidence": 0.9997530579566956
+          }
+        ]
+      },
+      {
+        "text": "Later, the risen Jesus is recognized by travelers",
+        "startSeconds": 181.38,
+        "endSeconds": 184.36,
+        "confidence": 0.8960138034142701,
+        "words": [
+          {
+            "text": "Later,",
+            "startSeconds": 181.38,
+            "endSeconds": 181.54,
+            "confidence": 0.9628210067749023
+          },
+          {
+            "text": "the",
+            "startSeconds": 181.82,
+            "endSeconds": 181.9,
+            "confidence": 0.9620335102081299
+          },
+          {
+            "text": "risen",
+            "startSeconds": 181.9,
+            "endSeconds": 182.18,
+            "confidence": 0.9772520065307617
+          },
+          {
+            "text": "Jesus",
+            "startSeconds": 182.18,
+            "endSeconds": 182.6,
+            "confidence": 0.9848315715789795
+          },
+          {
+            "text": "is",
+            "startSeconds": 182.6,
+            "endSeconds": 183.02,
+            "confidence": 0.998285710811615
+          },
+          {
+            "text": "recognized",
+            "startSeconds": 183.02,
+            "endSeconds": 183.42,
+            "confidence": 0.9841630458831787
+          },
+          {
+            "text": "by",
+            "startSeconds": 183.42,
+            "endSeconds": 183.94,
+            "confidence": 0.9993168115615845
+          },
+          {
+            "text": "travelers",
+            "startSeconds": 183.94,
+            "endSeconds": 184.36,
+            "confidence": 0.9376348257064819
+          }
+        ]
+      },
+      {
+        "text": "on the road to Emmaus and appears to his disciples.",
+        "startSeconds": 184.36,
+        "endSeconds": 187.36,
+        "confidence": 0.8960138034142701,
+        "words": [
+          {
+            "text": "on",
+            "startSeconds": 184.36,
+            "endSeconds": 184.68,
+            "confidence": 0.9975535273551941
+          },
+          {
+            "text": "the",
+            "startSeconds": 184.68,
+            "endSeconds": 184.86,
+            "confidence": 0.9984320998191833
+          },
+          {
+            "text": "road",
+            "startSeconds": 184.86,
+            "endSeconds": 185.08,
+            "confidence": 0.9839265942573547
+          },
+          {
+            "text": "to",
+            "startSeconds": 185.08,
+            "endSeconds": 185.34,
+            "confidence": 0.9954665899276733
+          },
+          {
+            "text": "Emmaus",
+            "startSeconds": 185.34,
+            "endSeconds": 185.78,
+            "confidence": 0.8789510726928711
+          },
+          {
+            "text": "and",
+            "startSeconds": 185.78,
+            "endSeconds": 186.18,
+            "confidence": 0.919893205165863
+          },
+          {
+            "text": "appears",
+            "startSeconds": 186.18,
+            "endSeconds": 186.46,
+            "confidence": 0.9921835064888
+          },
+          {
+            "text": "to",
+            "startSeconds": 186.46,
+            "endSeconds": 186.74,
+            "confidence": 0.9991718530654907
+          },
+          {
+            "text": "his",
+            "startSeconds": 186.74,
+            "endSeconds": 186.98,
+            "confidence": 0.754864513874054
+          },
+          {
+            "text": "disciples.",
+            "startSeconds": 186.98,
+            "endSeconds": 187.36,
+            "confidence": 0.9976835250854492
+          }
+        ]
+      },
+      {
+        "text": "For Christians, Easter proclaims",
+        "startSeconds": 188.18,
+        "endSeconds": 190.28,
+        "confidence": 0.8960138034142701,
+        "words": [
+          {
+            "text": "For",
+            "startSeconds": 188.18,
+            "endSeconds": 188.34,
+            "confidence": 0.9908831715583801
+          },
+          {
+            "text": "Christians,",
+            "startSeconds": 188.34,
+            "endSeconds": 188.92,
+            "confidence": 0.98653244972229
+          },
+          {
+            "text": "Easter",
+            "startSeconds": 189.58,
+            "endSeconds": 189.64,
+            "confidence": 0.9883846044540405
+          },
+          {
+            "text": "proclaims",
+            "startSeconds": 189.64,
+            "endSeconds": 190.28,
+            "confidence": 0.9909429252147675
+          }
+        ]
+      },
+      {
+        "text": "that death has not had the final word.",
+        "startSeconds": 190.28,
+        "endSeconds": 192.22,
+        "confidence": 0.8960138034142701,
+        "words": [
+          {
+            "text": "that",
+            "startSeconds": 190.28,
+            "endSeconds": 190.5,
+            "confidence": 0.9908440709114075
+          },
+          {
+            "text": "death",
+            "startSeconds": 190.5,
+            "endSeconds": 190.8,
+            "confidence": 0.9499409198760986
+          },
+          {
+            "text": "has",
+            "startSeconds": 190.8,
+            "endSeconds": 191.04,
+            "confidence": 0.9931372404098511
+          },
+          {
+            "text": "not",
+            "startSeconds": 191.04,
+            "endSeconds": 191.3,
+            "confidence": 0.9982908368110657
+          },
+          {
+            "text": "had",
+            "startSeconds": 191.3,
+            "endSeconds": 191.48,
+            "confidence": 0.9978649020195007
+          },
+          {
+            "text": "the",
+            "startSeconds": 191.48,
+            "endSeconds": 191.9,
+            "confidence": 0.9952994585037231
+          },
+          {
+            "text": "final",
+            "startSeconds": 191.9,
+            "endSeconds": 191.94,
+            "confidence": 0.9934461712837219
+          },
+          {
+            "text": "word.",
+            "startSeconds": 191.94,
+            "endSeconds": 192.22,
+            "confidence": 0.9752674698829651
+          }
+        ]
+      }
+    ]
+  }
+}
