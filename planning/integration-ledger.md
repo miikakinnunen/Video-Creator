@@ -57,6 +57,10 @@ local integration closure ledgers to relevant records here.
 | PIL-47 | Open | Acoustic runtime and preview dependencies need reproducible setup and actionable failures | `improve-acoustic-boundary-recovery` | active |
 | PIL-48 | Open | Narration UI must expose actionable boundary review without duplicate warning noise | `improve-acoustic-boundary-recovery` | active |
 | PIL-49 | Open | New acoustic review and package paths must consume current caption correction authority | `improve-acoustic-boundary-recovery` | active |
+| PIL-50 | Open | Versioned replacement spans must reach source caption publication | `reconcile-anchored-caption-spans` | active |
+| PIL-51 | Open | Replacement spans must survive pacing and frozen output | `reconcile-anchored-caption-spans` | active |
+| PIL-52 | Open | Automatic caption correction and precise recovery must reach operators | `reconcile-anchored-caption-spans` | active |
+| PIL-53 | Open | Replacement successors must preserve source bindings and legacy history | `reconcile-anchored-caption-spans` | active |
 
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
@@ -171,6 +175,58 @@ Introduced by: `improve-acoustic-boundary-recovery` proposal; separated from PIL
 Needed by: `improve-acoustic-boundary-recovery`
 Change record: [ICL-5](../openspec/changes/improve-acoustic-boundary-recovery/integration-ledger.md#icl-5)
 Required closure:
-- Consume the existing versioned effective-word result in new acoustic encoding/review/decision/package paths; prove legacy/current refresh compatibility and corrected-word source export → acoustic review → paced exports/package readiness across restart, without script edits or invented acoustic authority. Owner: sibling Tasks 2.1, 3.1, 4.4 and 6.2.
+- Consume the existing versioned effective-word result, including algorithm-3 replacement spans introduced by `reconcile-anchored-caption-spans`, in new acoustic encoding/review/decision/package paths; prove legacy/current refresh compatibility and corrected-word source export → acoustic review → paced exports/package readiness across restart, without script edits or invented acoustic authority. Owner: sibling Tasks 2.1, 3.1, 4.4 and 6.2.
 Verification:
 - Existing caption producer/consumer compatibility is verified in [caption task 3.4](../openspec/changes/archive/2026-10-26-improve-caption-boundary-reconciliation/evidence/phase-1.md#task-34). New review/package end-to-end acceptance remains unexecuted and Open under the named sibling tasks; no deferral or implementation claim is made.
+
+<a id="pil-50"></a>
+## PIL-50: Versioned replacement spans must reach source caption publication
+
+Status: Open
+Introduced by: `reconcile-anchored-caption-spans` proposal
+Needed by: `reconcile-anchored-caption-spans`
+Change record: [ICL-1](../openspec/changes/reconcile-anchored-caption-spans/integration-ledger.md#icl-1)
+Required closure:
+- Source reconciliation, effective-unit formatting, valid raw cache and immutable legacy reads must be wired through generation and refresh, with current approved wording and exact proof.
+- Owner tasks: 1.1–1.3, 2.1–2.5 of this change.
+Verification:
+- Planned, unexecuted: Portable real-case/many-to-many/anchor/limit/protected/tamper fixtures; source formatter/export, valid-cache reuse without models, legacy reads and race/write-failure tests.
+
+<a id="pil-51"></a>
+## PIL-51: Replacement spans must survive pacing and frozen output
+
+Status: Open
+Introduced by: `reconcile-anchored-caption-spans` proposal
+Needed by: `reconcile-anchored-caption-spans`
+Change record: [ICL-2](../openspec/changes/reconcile-anchored-caption-spans/integration-ledger.md#icl-2)
+Required closure:
+- Semantic and existing acoustic consumers must handle span-to-original support, prohibit invented internal cuts and map whole units into paced exports and current frozen render inputs without rewriting source audio or approved history.
+- Owner tasks: 3.1–3.4, 4.3–4.4 of this change.
+Verification:
+- Planned, unexecuted: Interior mismatch then safe scene boundary; internal-span cut rejection; acoustic/PCM regressions; sample coverage, mapped JSON/SRT/VTT, restart and disposable package/render integration.
+
+<a id="pil-52"></a>
+## PIL-52: Automatic caption correction and precise recovery must reach operators
+
+Status: Open
+Introduced by: `reconcile-anchored-caption-spans` proposal
+Needed by: `reconcile-anchored-caption-spans`
+Change record: [ICL-3](../openspec/changes/reconcile-anchored-caption-spans/integration-ledger.md#icl-3)
+Required closure:
+- Default startup, service/command/route/client and both Narration render paths must treat accepted replacements as ordinary success and expose inspectable non-blocking details, while retaining original-location unresolved recovery across reload.
+- Owner tasks: 4.1–4.2, 4.5 of this change.
+Verification:
+- Planned, unexecuted: Real service/default-route/command tests, mounted UI success/blocked/reload/history and obsolete-response cases, model/cache/setup distinction and documented recovery.
+
+<a id="pil-53"></a>
+## PIL-53: Replacement successors must preserve source bindings and legacy history
+
+Status: Open
+Introduced by: `reconcile-anchored-caption-spans` proposal
+Needed by: `reconcile-anchored-caption-spans`
+Change record: [ICL-4](../openspec/changes/reconcile-anchored-caption-spans/integration-ledger.md#icl-4)
+Required closure:
+- Version-3 readers, refresh, correction warnings, downstream invalidation and successor publication must preserve frozen v1/v2 semantics, original raw/audio identities and approved package history; current sibling consumers must have explicit span compatibility ownership.
+- Owner tasks: 1.3, 2.5, 3.4, 4.3–4.5 of this change.
+Verification:
+- Planned, unexecuted: Legacy round trips, explicit upgrade/no-model refresh, binding tamper/source-race cases, package history and real-project blocker inventory; final public-surface and sibling ownership audit.
