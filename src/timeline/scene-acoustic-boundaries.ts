@@ -4,14 +4,12 @@
  */
 import { hashText } from "../schemas/manifest-serialization.js";
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
-import { matchPacingLexicalUnits, pacingLexicalTokens } from "../shared/speech-lexical-equivalence.js";
-import { englishAcousticReference } from "./acoustic-reference.js";
 import type { ProductionTimelineCurrentInputs } from "./timeline-input-reader.js";
 import type { SceneSpeechBoundary } from "./scene-speech-boundaries.js";
 import type { ProductionTimelineIssue } from "./index.js";
 import type { PacingBoundaryDecision } from "./scene-pacing-plan.js";
 import { createSpeechEdgeContexts } from "./speech-edge-contexts.js";
-import { effectiveCaptionSupport } from "./effective-caption-support.js";
+import { resolveTimelineAcousticReferenceGroups } from "./timeline-acoustic-reference-groups.js";
 
 export const sceneSpeechEdgeModel = Object.freeze({
   modelId: "Xenova/wav2vec2-large-xlsr-53-english",
@@ -121,22 +119,9 @@ export function isSceneSpeechEdgeEvidence(value: unknown): value is SceneSpeechE
 /** Uses the existing unique correspondence, including spoken numbers. No second
  * pronunciation grammar and no dropping numeric or compound measured units. */
 export function sceneSpeechEdgeReference(inputs: ProductionTimelineCurrentInputs, segmentId: string, wordId: string): string | undefined {
-  const source = inputs.narration.segments.find(s => s.segmentId === segmentId);
-  const words = inputs.speechTiming.segments.find(s => s.segmentId === segmentId)?.phrases?.flatMap(p => p.words ?? []);
-  if (!source || !words) return undefined;
-  try {
-    const effective = effectiveCaptionSupport(inputs, segmentId);
-    if (effective) {
-      const unit = effective.units.find(u => u.sourceWordIds.includes(wordId));
-      return unit ? englishAcousticReference(pacingLexicalTokens(unit.text).join(" ")) : undefined;
-    }
-  } catch { return undefined; }
-  const index = words.findIndex(w => w.wordId === wordId);
-  if (index < 0) return undefined;
-  const mapping = matchPacingLexicalUnits({ approvedText: source.text, measuredTexts: words.map(w => w.text), protectedEdges: new Set() });
-  if (mapping.status !== "matched") return undefined;
-  const unit = mapping.units[index];
-  return englishAcousticReference(pacingLexicalTokens(source.text).slice(unit.from, unit.to).join(" "));
+  const resolved = resolveTimelineAcousticReferenceGroups(inputs);
+  if (resolved.status !== "resolved") return undefined;
+  return resolved.groups.find(g => g.segmentId === segmentId && g.sourceWordIds.includes(wordId))?.referenceText;
 }
 
 export function validateSceneSpeechEdgeEvidence(value: unknown, inputs: ProductionTimelineCurrentInputs, boundaries: readonly SceneSpeechBoundary[]): value is SceneSpeechEdgeEvidence {

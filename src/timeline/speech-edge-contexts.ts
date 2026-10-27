@@ -2,11 +2,9 @@
  * It performs no model, file or process operations. */
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
 import { hashText } from "../schemas/manifest-serialization.js";
-import { matchPacingLexicalUnits, pacingLexicalTokens } from "../shared/speech-lexical-equivalence.js";
-import { englishAcousticReference } from "./acoustic-reference.js";
 import type { ProductionTimelineCurrentInputs } from "./timeline-input-reader.js";
 import type { SceneSpeechBoundary } from "./scene-speech-boundaries.js";
-import { effectiveCaptionSupport } from "./effective-caption-support.js";
+import { NumericAcousticReferenceError, resolveTimelineAcousticReferenceGroups } from "./timeline-acoustic-reference-groups.js";
 
 export interface SpeechEdgeContextRange {
   readonly segmentId: string; readonly startFrame: number; readonly endFrame: number;
@@ -30,42 +28,13 @@ export function createSpeechEdgeContexts(inputs: ProductionTimelineCurrentInputs
   const offsets = new Map<string, number>();
   let duration = 0;
   const groups: { referenceText: string; wordIds: string[]; start: number; end: number; segmentId: string }[] = [];
+  const resolved = resolveTimelineAcousticReferenceGroups(inputs);
+  if (resolved.status === "blocked") throw new NumericAcousticReferenceError(resolved.issues);
   for (const source of inputs.narration.segments) {
     offsets.set(source.segmentId, duration);
-    const words = inputs.speechTiming.segments.find(s => s.segmentId === source.segmentId)?.phrases?.flatMap(p => p.words ?? []);
-    if (!words?.length) throw new Error("Complete measured words are required for independent scene-edge alignment.");
-    const effective = effectiveCaptionSupport(inputs, source.segmentId);
-    if (effective) {
-      const supports = effective.units.map(unit => ({ text: unit.text, wordIds: [...unit.sourceWordIds], start: unit.startSeconds, end: unit.endSeconds }));
-      // Removed caption text is still real recognized speech support. Retain
-      // it in acoustic context; it cannot disappear to justify a quiet cut.
-      const proof = inputs.speechTiming.reconciliation;
-      if (proof?.schemaVersion === 2) for (const removal of proof.replacements.filter(r => r.segmentId === source.segmentId && !r.approvedText))
-        supports.push({ text: removal.observedText, wordIds: [...removal.sourceWordIds], start: removal.startSeconds, end: removal.endSeconds });
-      supports.sort((a, b) => a.start - b.start);
-      for (const unit of supports) {
-        const approvedReference = pacingLexicalTokens(unit.text).join(" ");
-        if (!approvedReference) continue;
-        const referenceText = englishAcousticReference(approvedReference);
-        if (!/^[A-Z]+(?:[' ][A-Z]+)*$/.test(referenceText)) throw new Error(`Acoustic alignment needs supported English spoken-word references; unsupported reference “${approvedReference}” in segment ${source.segmentId}. Review unsupported numeric or lexical units.`);
-        groups.push({ referenceText, wordIds: unit.wordIds, start: duration + unit.start, end: duration + unit.end, segmentId: source.segmentId });
-      }
-      duration += source.durationSeconds;
-      continue;
-    }
-    const mapping = matchPacingLexicalUnits({ approvedText: source.text, measuredTexts: words.map(w => w.text), protectedEdges: new Set() });
-    if (mapping.status !== "matched") throw new Error("Approved speech cannot be uniquely represented for independent alignment.");
-    const tokens = pacingLexicalTokens(source.text);
-    for (let i = 0; i < words.length;) {
-      const first = i, mapped = mapping.units[i];
-      while (i + 1 < words.length && mapping.units[i + 1].from < mapped.to) i++;
-      const approvedReference = tokens.slice(mapped.from, mapping.units[i].to).join(" ");
-      const referenceText = englishAcousticReference(approvedReference);
-      if (!/^[A-Z]+(?:[' ][A-Z]+)*$/.test(referenceText)) throw new Error(`Acoustic alignment needs supported English spoken-word references; unsupported reference “${approvedReference}” in segment ${source.segmentId}. Review unsupported numeric or lexical units.`);
-      groups.push({ referenceText, wordIds: words.slice(first, i + 1).map(w => w.wordId),
-        start: duration + words[first].startSeconds, end: duration + words[i].endSeconds, segmentId: source.segmentId });
-      i++;
-    }
+    for (const group of resolved.groups.filter(g => g.segmentId === source.segmentId))
+      groups.push({ referenceText: group.referenceText, wordIds: [...group.sourceWordIds],
+        start: duration + group.startSeconds, end: duration + group.endSeconds, segmentId: source.segmentId });
     duration += source.durationSeconds;
   }
   const indexOf = (segmentId: string, wordId?: string) => groups.findIndex(g => g.segmentId === segmentId && g.wordIds.includes(wordId ?? ""));

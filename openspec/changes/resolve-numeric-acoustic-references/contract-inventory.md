@@ -66,7 +66,11 @@ Names below are the planned public boundary; implementation bodies remain privat
 Numeric semantic identity uses decimal digit strings with explicit sign/scale,
 ordinal/cardinal meaning, currency/unit, validated calendar date or digit sequence.
 No float equivalence. Limits: 999999999999 absolute cardinal, six fractional
-digits, 64 expression characters, eight readings. Unsupported syntax remains a
+digits, 64 UTF-16 code units for numeric notation, 512 UTF-16 code units for
+complete spoken expressions/candidate/custom readings on either correspondence
+side, eight readings. The user approved these separate length limits on
+2026-10-27; see [approval](evidence/phase-1.md#expression-limit-correction-approval).
+Unsupported syntax remains a
 complete expression error rather than a stripped supported fragment.
 
 ## Version allocation and frozen compatibility

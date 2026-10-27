@@ -1,0 +1,364 @@
+/** Shared versioned English numeric semantics, original ranges and bounded
+ * synthesis reading intent. Owns no persistence, model scores or measured timing. */
+import { speechLexicalSpans } from "./speech-lexical-spans.js";
+export const NUMERIC_SPEECH_POLICY = "english-numeric-speech-v1" as const;
+export const NUMERIC_NOTATION_LIMIT = 64;
+export const NUMERIC_SPOKEN_LIMIT = 512;
+export type NumericSign = "none" | "minus" | "plus";
+export type NumericCurrency = "USD" | "EUR" | "GBP" | "JPY";
+export type NumericMeaning =
+  | { readonly kind: "cardinal" | "ordinal" | "year"; readonly integer: string; readonly sign: NumericSign }
+  | { readonly kind: "decimal" | "percentage"; readonly integer: string; readonly fraction: string; readonly sign: NumericSign }
+  | { readonly kind: "money"; readonly integer: string; readonly fraction: string; readonly sign: NumericSign; readonly currency: NumericCurrency }
+  | { readonly kind: "date"; readonly year: string; readonly month: string; readonly day: string }
+  | { readonly kind: "digits"; readonly digits: string };
+export interface NumericRange { readonly start: number; readonly end: number }
+/** Interpretation belongs to an exact occurrence, never to every equal value. */
+export interface NumericInterpretation {
+  readonly range: NumericRange;
+  readonly currency?: NumericCurrency;
+  readonly dateOrder?: "month-day" | "day-month";
+  readonly numberMode?: "cardinal" | "year" | "digits";
+}
+export interface NumericParseOptions {
+  readonly policy: typeof NUMERIC_SPEECH_POLICY;
+  readonly sourceId: string;
+  readonly interpretations?: readonly NumericInterpretation[];
+}
+export interface NumericReading {
+  readonly readingId: string;
+  readonly spokenText: string;
+  /** Explicit interpretation of an alternative, never evidence of past speech. */
+  readonly interpretation?: Omit<NumericInterpretation, "range">;
+  readonly selectionReason: "cardinal-default" | "year-context" | "digit-sequence" | "explicit-interpretation" | "ordinal" | "decimal-precision" | "percentage" | "currency" | "calendar-date";
+}
+interface ExpressionSource {
+  readonly expressionId: string;
+  readonly text: string;
+  /** Half-open UTF-16 and lexical-token offsets in the original segment. */
+  readonly range: NumericRange;
+  readonly tokenRange: NumericRange;
+}
+export type NumericExpression = ExpressionSource & (
+  | { readonly status: "parsed"; readonly meaning: NumericMeaning; readonly readings: readonly NumericReading[]; readonly defaultReadingId: string }
+  | { readonly status: "unsupported"; readonly code: "numeric-expression-unsupported"; readonly reason: string }
+  | { readonly status: "choice-required"; readonly code: "numeric-pronunciation-required"; readonly reason: string;
+      readonly interpretationChoices: readonly Omit<NumericInterpretation, "range">[] }
+);
+type SemanticResult =
+  | { status: "parsed"; meaning: NumericMeaning }
+  | { status: "unsupported"; code: "numeric-expression-unsupported"; reason: string }
+  | { status: "choice-required"; code: "numeric-pronunciation-required"; reason: string; interpretationChoices: readonly Omit<NumericInterpretation, "range">[] };
+const unsupported = (reason: string): SemanticResult => ({ status: "unsupported", code: "numeric-expression-unsupported", reason });
+const choice = (reason: string, interpretationChoices: readonly Omit<NumericInterpretation, "range">[]): SemanticResult => ({ status: "choice-required", code: "numeric-pronunciation-required", reason, interpretationChoices });
+const parsed = (meaning: NumericMeaning): SemanticResult => ({ status: "parsed", meaning });
+const small = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+const tens = "zero ten twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+const ordinals = "zeroth first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth".split(" ");
+const tensOrdinals = "zeroth tenth twentieth thirtieth fortieth fiftieth sixtieth seventieth eightieth ninetieth".split(" ");
+const scales: Record<string, bigint> = { billion: 1000000000n, million: 1000000n, thousand: 1000n };
+const months = "january february march april may june july august september october november december".split(" ");
+const ordinalToCardinal = new Map([...ordinals.map((word, i) => [word, small[i]] as const),
+  ...tensOrdinals.map((word, i) => [word, tens[i]] as const),
+  ...["hundred", "thousand", "million", "billion"].map(word => [word + "th", word] as const)]);
+const numericWords = new Set([...small, ...tens, ...ordinalToCardinal.keys(), ...Object.keys(scales), "hundred", "oh", "point", "minus", "plus", "percent",
+  "dollar", "dollars", "euro", "euros", "pound", "pounds", "yen", "cent", "cents", "penny", "pence", "and"]);
+const tokenCount = (s: string) => speechLexicalSpans(s).length;
+const valueWithinLimit = (s: string) => BigInt(s) <= 999999999999n;
+
+function belowHundred(words: readonly string[]): bigint | undefined {
+  if (words.length === 1 && small.includes(words[0])) return BigInt(small.indexOf(words[0]));
+  if (words.length === 1 && tens.indexOf(words[0]) >= 2) return BigInt(tens.indexOf(words[0]) * 10);
+  if (words.length === 2 && tens.indexOf(words[0]) >= 2 && small.indexOf(words[1]) >= 1 && small.indexOf(words[1]) <= 9)
+    return BigInt(tens.indexOf(words[0]) * 10 + small.indexOf(words[1]));
+}
+function belowThousand(words: readonly string[]): bigint | undefined {
+  if (words[1] !== "hundred") return belowHundred(words);
+  const head = small.indexOf(words[0]);
+  if (head < 1 || head > 9) return;
+  let rest = words.slice(2);
+  if (!rest.length) return BigInt(head * 100);
+  if (rest[0] === "and") rest = rest.slice(1);
+  const tail = belowHundred(rest);
+  if (tail === undefined || tail === 0n) return;
+  return BigInt(head * 100) + tail;
+}
+function spokenInteger(words: readonly string[]): string | undefined {
+  let total = 0n, previous = 1000000000000n, offset = 0;
+  for (let i = 0; i < words.length; i++) {
+    const scale = scales[words[i]];
+    if (!scale) continue;
+    const group = belowThousand(words.slice(offset, i));
+    if (scale >= previous || group === undefined || group === 0n) return;
+    total += group * scale;
+    previous = scale;
+    offset = i + 1;
+  }
+  if (offset < words.length) {
+    let tail = words.slice(offset);
+    if (offset && tail[0] === "and") tail = tail.slice(1);
+    const group = belowThousand(tail);
+    if (group === undefined || (offset && group === 0n)) return;
+    total += group;
+  } else if (!offset) return;
+  return total <= 999999999999n ? String(total) : undefined;
+}
+function spokenYear(words: readonly string[]): string | undefined {
+  const direct = spokenInteger(words);
+  if (direct && BigInt(direct) >= 1000n && BigInt(direct) <= 2099n) return direct;
+  for (let split = 1; split < words.length; split++) {
+    const head = belowHundred(words.slice(0, split));
+    if (head === undefined || head < 10n || head > 20n) continue;
+    const rest = words.slice(split);
+    let tail: bigint | undefined;
+    if (rest.length === 1 && rest[0] === "hundred") tail = 0n;
+    else if (rest.length === 2 && rest[0] === "oh" && small.indexOf(rest[1]) >= 1 && small.indexOf(rest[1]) <= 9)
+      tail = BigInt(small.indexOf(rest[1]));
+    else {
+      tail = belowHundred(rest);
+      if (tail !== undefined && tail < 10n) tail = undefined;
+    }
+    if (tail !== undefined && head * 100n + tail <= 2099n) return String(head * 100n + tail);
+  }
+}
+function calendar(year: string, month: string, day: string): SemanticResult {
+  const y = Number(year), m = Number(month), d = Number(day);
+  const leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (!/^\d{4}$/.test(year) || y === 0 || m < 1 || m > 12 || d < 1 || d > days[m - 1]) return unsupported("Invalid calendar date.");
+  return parsed({ kind: "date", year, month: String(m).padStart(2, "0"), day: String(d).padStart(2, "0") });
+}
+function ordinalSuffix(n: string): string {
+  const last = Number(n.slice(-2));
+  return last >= 11 && last <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[last % 10] ?? "th";
+}
+function notation(text: string, interpretation: NumericInterpretation | undefined, yearCue: boolean): SemanticResult {
+  let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (m) return calendar(m[1], m[2], m[3]);
+  m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text);
+  if (m) {
+    if (!interpretation?.dateOrder) {
+      const valid = [calendar(m[3], m[1], m[2]), calendar(m[3], m[2], m[1])].some(r => r.status === "parsed");
+      return valid ? choice("Select month-day or day-month date interpretation.", [{ dateOrder: "month-day" }, { dateOrder: "day-month" }]) : unsupported("Invalid calendar date.");
+    }
+    return calendar(m[3], m[interpretation.dateOrder === "month-day" ? 1 : 2], m[interpretation.dateOrder === "month-day" ? 2 : 1]);
+  }
+  m = /^(?:(USD|EUR|GBP|JPY)\s+|([$€£¥]))?([+-]?)(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(st|nd|rd|th)?(%)?$/i.exec(text);
+  if (!m) return unsupported("Unsupported complete numeric notation; check grouping, suffix, date, fraction or identifier.");
+  const integer = m[4].replaceAll(",", ""), fraction = m[5] ?? "";
+  const sign: NumericSign = m[3] === "-" ? "minus" : m[3] === "+" ? "plus" : "none";
+  if (!m[1] && !m[2] && !m[5] && !m[6] && !m[7]
+    && (interpretation?.numberMode === "digits" || (integer.length > 1 && integer[0] === "0"))) {
+    if (sign !== "none" || m[4].includes(",")) return unsupported("Digit sequences cannot carry a sign or integer grouping.");
+    return parsed({ kind: "digits", digits: integer });
+  }
+  if (!valueWithinLimit(integer)) return unsupported("Absolute integer exceeds 999999999999.");
+  const canonical = BigInt(integer).toString();
+  const currency = m[1]?.toUpperCase() as NumericCurrency | undefined ?? ({ "€": "EUR", "£": "GBP" } as const)[m[2] as "€" | "£"];
+  if (m[1] || m[2]) {
+    if (m[6] || m[7]) return unsupported("Currency cannot also be an ordinal or percentage.");
+    if ((m[2] === "$" && interpretation?.currency && interpretation.currency !== "USD")
+      || (m[2] === "¥" && interpretation?.currency && interpretation.currency !== "JPY")) return unsupported("Currency interpretation is incompatible with its symbol.");
+    const selected = currency ?? interpretation?.currency;
+    if (!selected) return choice("Select the currency explicitly before choosing spoken wording.", [{ currency: m[2] === "$" ? "USD" : "JPY" }]);
+    if ((selected === "JPY" && fraction.length) || fraction.length > 2) return unsupported("Unsupported currency minor-unit precision.");
+    return parsed({ kind: "money", integer: canonical, fraction, sign, currency: selected });
+  }
+  if (fraction.length > 6) return unsupported("Decimal precision exceeds six fractional digits.");
+  if (m[6]) {
+    if (fraction || m[7] || sign !== "none" || m[6].toLowerCase() !== ordinalSuffix(integer)) return unsupported("Invalid ordinal suffix or combined notation.");
+    return parsed({ kind: "ordinal", integer: canonical, sign });
+  }
+  if (m[7]) return parsed({ kind: "percentage", integer: canonical, fraction, sign });
+  if (fraction) return parsed({ kind: "decimal", integer: canonical, fraction, sign });
+  const isYear = interpretation?.numberMode === "year" || (interpretation?.numberMode !== "cardinal" && yearCue && /^\d{4}$/.test(integer) && BigInt(integer) >= 1000n && BigInt(integer) <= 2099n);
+  if (isYear && (sign !== "none" || !/^\d{4}$/.test(integer) || BigInt(integer) < 1000n || BigInt(integer) > 2099n)) return unsupported("Year readings require an unsigned four-digit year from 1000 through 2099.");
+  return parsed({ kind: isYear ? "year" : "cardinal", integer: canonical, sign });
+}
+function speech(text: string, interpretation: NumericInterpretation | undefined, yearCue: boolean): SemanticResult {
+  let words = text.toLowerCase().split(/[\s-]+/);
+  const sign: NumericSign = words[0] === "minus" || words[0] === "plus" ? words.shift() as NumericSign : "none";
+  const unit = words.findIndex(w => ["dollar", "dollars", "euro", "euros", "pound", "pounds", "yen"].includes(w));
+  if (unit >= 0) {
+    const amountWords = words.slice(0, unit);
+    const integer = spokenInteger(amountWords);
+    const currency: NumericCurrency = words[unit].startsWith("dollar") ? "USD" : words[unit].startsWith("euro") ? "EUR" : words[unit].startsWith("pound") ? "GBP" : "JPY";
+    let fraction = "";
+    const rest = words.slice(unit + 1);
+    if (amountWords.includes("point") && !rest.length && currency !== "JPY") {
+      const amount = speech(amountWords.join(" "), undefined, false);
+      if (amount.status !== "parsed" || amount.meaning.kind !== "decimal" || amount.meaning.fraction.length > 2) return unsupported("Invalid currency decimal precision.");
+      return parsed({ kind: "money", integer: amount.meaning.integer, fraction: amount.meaning.fraction, currency, sign });
+    }
+    if (rest.length) {
+      const minor = spokenInteger(rest.slice(1, -1));
+      const minorUnits = currency === "GBP" ? ["penny", "pence"] : ["cent", "cents"];
+      if (currency === "JPY" || rest[0] !== "and" || !minorUnits.includes(rest.at(-1)!) || minor === undefined || BigInt(minor) > 99n) return unsupported("Invalid complete monetary wording.");
+      fraction = minor.padStart(2, "0");
+    }
+    return integer === undefined ? unsupported("Invalid currency amount.") : parsed({ kind: "money", integer, fraction, currency, sign });
+  }
+  const percent = words.at(-1) === "percent";
+  if (percent) words = words.slice(0, -1);
+  const point = words.indexOf("point");
+  if (point >= 0) {
+    const integer = spokenInteger(words.slice(0, point));
+    const digits = words.slice(point + 1).map(w => small.indexOf(w));
+    if (integer === undefined || !digits.length || digits.length > 6 || digits.some(d => d < 0 || d > 9)) return unsupported("Decimal wording requires one through six spoken fractional digits.");
+    return parsed({ kind: percent ? "percentage" : "decimal", integer, fraction: digits.join(""), sign });
+  }
+  if (percent) {
+    const integer = spokenInteger(words);
+    return integer === undefined ? unsupported("Invalid percentage.") : parsed({ kind: "percentage", integer, fraction: "", sign });
+  }
+  if (ordinalToCardinal.has(words.at(-1)!)) {
+    const integer = spokenInteger([...words.slice(0, -1), ordinalToCardinal.get(words.at(-1)!)!]);
+    return integer === undefined || sign !== "none" ? unsupported("Invalid ordinal wording.") : parsed({ kind: "ordinal", integer, sign });
+  }
+  if ((words.length > 1 || interpretation?.numberMode === "digits") && words.every(w => small.indexOf(w) >= 0 && small.indexOf(w) <= 9)) {
+    if (sign !== "none" || words.length > 64) return unsupported("Digit sequence is signed or exceeds 64 digits.");
+    return parsed({ kind: "digits", digits: words.map(w => small.indexOf(w)).join("") });
+  }
+  const integer = spokenInteger(words), year = spokenYear(words);
+  if (interpretation?.numberMode === "year" || (yearCue && year !== undefined && interpretation?.numberMode !== "cardinal") || (integer === undefined && year !== undefined)) {
+    return year === undefined || sign !== "none" ? unsupported("Invalid year wording.") : parsed({ kind: "year", integer: year, sign });
+  }
+  return integer === undefined ? unsupported("Invalid complete English numeric wording.") : parsed({ kind: "cardinal", integer, sign });
+}
+function semantics(text: string, interpretation: NumericInterpretation | undefined, yearCue: boolean): SemanticResult {
+  if (months.includes(text.split(/\s+/)[0].toLowerCase())) {
+    const words = text.replaceAll(",", "").split(/\s+/);
+    const month = String(months.indexOf(words[0].toLowerCase()) + 1);
+    if (/^\d+(?:st|nd|rd|th)?$/.test(words[1] ?? "") && /^\d{4}$/.test(words[2] ?? "") && words.length === 3) {
+      const day = notation(words[1], undefined, false);
+      return day.status === "parsed" && "integer" in day.meaning ? calendar(words[2], month, day.meaning.integer) : unsupported("Invalid calendar day.");
+    }
+    for (let split = 2; split < words.length; split++) {
+      const day = speech(words.slice(1, split).join(" "), undefined, false);
+      const yearWords = words.slice(split).map(w => w.toLowerCase());
+      const year = spokenYear(yearWords) ?? spokenInteger(yearWords);
+      if (day.status === "parsed" && day.meaning.kind === "ordinal" && year) return calendar(year.padStart(4, "0"), month, day.meaning.integer);
+    }
+    return unsupported("Invalid complete calendar date.");
+  }
+  return /\d/.test(text) ? notation(text, interpretation, yearCue) : speech(text, interpretation, yearCue);
+}
+interface Piece { text: string; start: number; end: number }
+function numericPiece(text: string): boolean {
+  const numericParts = text.toLowerCase().split(/[-/+%‰$€£¥−]/u).filter(Boolean);
+  return text.length > 0 && (/\p{N}/u.test(text) || /^(USD|EUR|GBP|JPY|[$€£¥+−-])$/i.test(text)
+    || (numericParts.length > 0 && numericParts.every(w => numericWords.has(w))));
+}
+/** Parse complete expressions before lexical punctuation is discarded. Reads are
+ * deterministic and keep source UTF-16 offsets; interpretation never edits text.
+ * Bounded readings establish synthesis intent, never historical speech evidence. */
+export function parseNumericSpeech(text: string, options: NumericParseOptions): { policy: typeof NUMERIC_SPEECH_POLICY; expressions: readonly NumericExpression[] } {
+  const pieces: Piece[] = [...text.matchAll(/\S+/gu)].map(m => {
+    const leading = m[0].match(/^["“(\[]*/u)![0].length;
+    const value = m[0].slice(leading).replace(/["”\])!?;:]+$/u, "").replace(/[.,]$/u, "");
+    return { text: value, start: m.index! + leading, end: m.index! + leading + value.length };
+  });
+  const expressions: NumericExpression[] = [];
+  for (let i = 0; i < pieces.length; i++) {
+    const first = pieces[i], isMonth = months.includes(first.text.toLowerCase());
+    if ((!numericPiece(first.text) || first.text.toLowerCase() === "and") && !isMonth) continue;
+    if (isMonth && !numericPiece(pieces[i + 1]?.text ?? "")) continue;
+    let end = i + 1;
+    while (end < pieces.length && numericPiece(pieces[end].text)) {
+      const separator = text.slice(pieces[end - 1].end, pieces[end].start);
+      if (!(isMonth ? /^[\s,-]+$/ : /^[\s-]+$/).test(separator)) break;
+      end++;
+    }
+    while (end > i + 1 && pieces[end - 1].text.toLowerCase() === "and") end--;
+    const range = { start: first.start, end: pieces[end - 1].end };
+    const original = text.slice(range.start, range.end);
+    const interpretations = options.interpretations?.filter(it => it.range.start === range.start && it.range.end === range.end) ?? [];
+    const limit = /\d/.test(original) ? NUMERIC_NOTATION_LIMIT : NUMERIC_SPOKEN_LIMIT;
+    const before = text.slice(0, range.start), after = text.slice(range.end);
+    const quantityContext = /,\d/.test(original) || /^\s+(?:items|people|units|years\s+old|dollars|euros|pounds|yen)\b/i.test(after);
+    const yearCue = !quantityContext && /\b(?:in|year|since|during|born\s+in)\s+$/i.test(before);
+    const result = original.length > limit ? unsupported(`Complete expression exceeds ${limit} UTF-16 code units.`)
+      : options.policy !== NUMERIC_SPEECH_POLICY ? unsupported("Unsupported numeric policy version.")
+      : interpretations.length > 1 ? unsupported("Conflicting interpretations target the same original range.")
+      : quantityContext && interpretations[0]?.numberMode && interpretations[0].numberMode !== "cardinal"
+        ? unsupported("Quantity/unit context cannot be reinterpreted as a year or digit sequence.")
+      : semantics(original, interpretations[0], yearCue);
+    const source = { expressionId: JSON.stringify([options.policy, options.sourceId, text, range.start, range.end]), text: original,
+      range, tokenRange: { start: tokenCount(before), end: tokenCount(text.slice(0, range.end)) } };
+    if (result.status === "parsed") {
+      const readings = readingsFor(result.meaning, quantityContext, !!interpretations[0]);
+      expressions.push({ ...source, ...result, readings, defaultReadingId: readings[0].readingId });
+    } else expressions.push({ ...source, ...result });
+    i = end - 1;
+  }
+  return { policy: NUMERIC_SPEECH_POLICY, expressions };
+}
+
+function cardinalWords(n: bigint): string {
+  if (n < 20n) return small[Number(n)];
+  if (n < 100n) return tens[Number(n / 10n)] + (n % 10n ? " " + small[Number(n % 10n)] : "");
+  const [word, scale] = n >= 1000000000n ? ["billion", 1000000000n] : n >= 1000000n ? ["million", 1000000n]
+    : n >= 1000n ? ["thousand", 1000n] : ["hundred", 100n];
+  return cardinalWords(n / scale) + " " + word + (n % scale ? " " + cardinalWords(n % scale) : "");
+}
+function ordinalWords(n: bigint): string {
+  const words = cardinalWords(n).split(" ");
+  const final = words.at(-1)!;
+  const ordinal = [...ordinalToCardinal].find(([, cardinal]) => cardinal === final)?.[0];
+  return [...words.slice(0, -1), ordinal!].join(" ");
+}
+function yearWords(integer: string): string {
+  const n = BigInt(integer);
+  if (n < 1000n || n > 2099n) return cardinalWords(n);
+  if (n >= 2000n && n < 2010n) return "two thousand" + (n % 100n ? " " + cardinalWords(n % 100n) : "");
+  const tail = n % 100n;
+  return cardinalWords(n / 100n) + (tail === 0n ? " hundred" : tail < 10n ? " oh " + small[Number(tail)] : " " + cardinalWords(tail));
+}
+const digitWords = (digits: string) => [...digits].map(d => small[Number(d)]).join(" ");
+function readingsFor(meaning: NumericMeaning, quantityContext: boolean, explicit: boolean): readonly NumericReading[] {
+  const readings: NumericReading[] = [];
+  const add = (spokenText: string, selectionReason: NumericReading["selectionReason"], interpretation?: NumericReading["interpretation"]) => {
+    if (readings.some(r => r.spokenText === spokenText)) return;
+    readings.push({ readingId: JSON.stringify([NUMERIC_SPEECH_POLICY, meaning, spokenText, interpretation ?? null]), spokenText,
+      selectionReason: explicit ? "explicit-interpretation" : selectionReason, ...(interpretation ? { interpretation } : {}) });
+  };
+  if (meaning.kind === "digits") { add(digitWords(meaning.digits), "digit-sequence", { numberMode: "digits" }); return readings; }
+  if (meaning.kind === "date") {
+    const month = months[Number(meaning.month) - 1];
+    const head = month[0].toUpperCase() + month.slice(1) + " " + ordinalWords(BigInt(meaning.day)) + " ";
+    add(head + yearWords(meaning.year), "calendar-date");
+    add(head + cardinalWords(BigInt(meaning.year)), "calendar-date");
+    return readings;
+  }
+  const sign = meaning.sign === "none" ? "" : meaning.sign + " ";
+  const integer = cardinalWords(BigInt(meaning.integer));
+  const decimal = "fraction" in meaning && meaning.fraction ? integer + " point " + digitWords(meaning.fraction) : integer;
+  if (meaning.kind === "ordinal") add(ordinalWords(BigInt(meaning.integer)), "ordinal");
+  else if (meaning.kind === "decimal") add(sign + decimal, "decimal-precision");
+  else if (meaning.kind === "percentage") add(sign + decimal + " percent", "percentage");
+  else if (meaning.kind === "money") {
+    const major = meaning.currency === "JPY" ? "yen" : meaning.currency === "USD" ? (meaning.integer === "1" ? "dollar" : "dollars")
+      : meaning.currency === "EUR" ? (meaning.integer === "1" ? "euro" : "euros") : meaning.integer === "1" ? "pound" : "pounds";
+    if (meaning.fraction.length === 1) add(sign + decimal + " " + major, "currency");
+    else {
+      const minor = meaning.fraction ? BigInt(meaning.fraction) : undefined;
+      const minorUnit = meaning.currency === "GBP" ? minor === 1n ? "penny" : "pence" : minor === 1n ? "cent" : "cents";
+      add(sign + integer + " " + major + (minor === undefined ? "" : " and " + cardinalWords(minor) + " " + minorUnit), "currency");
+      if (minor !== undefined) add(sign + decimal + " " + major, "currency");
+    }
+  } else if (meaning.kind === "year") {
+    add(yearWords(meaning.integer), "year-context", { numberMode: "year" });
+    add(integer, "year-context", { numberMode: "year" });
+    if (meaning.integer.startsWith("20") && meaning.integer < "2010" && meaning.integer !== "2000")
+      add("twenty oh " + small[Number(meaning.integer.slice(-1))], "year-context", { numberMode: "year" });
+    add(digitWords(meaning.integer), "digit-sequence", { numberMode: "digits" });
+  } else {
+    add(sign + integer, "cardinal-default");
+    if (!quantityContext && meaning.sign === "none") {
+      if (/^\d{4}$/.test(meaning.integer) && BigInt(meaning.integer) >= 1000n && BigInt(meaning.integer) <= 2099n)
+        add(yearWords(meaning.integer), "year-context", { numberMode: "year" });
+      if (meaning.integer.length > 1) add(digitWords(meaning.integer), "digit-sequence", { numberMode: "digits" });
+    }
+  }
+  return readings;
+}

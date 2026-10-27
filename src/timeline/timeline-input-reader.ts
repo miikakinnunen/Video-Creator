@@ -74,6 +74,10 @@ export interface ProductionTimelineCurrentInputs {
   readonly narration: ProductionTimelineNarrationInput;
   readonly speechTiming: ProductionTimelineSpeechTimingInput;
   readonly captions: ProductionTimelineCaptionsInput;
+  /** Normalized source-bound authorities supplied by numeric provenance readers.
+   * No pending new-synthesis intent or client-supplied reference text belongs here. */
+  readonly numericSpeechAuthorities?: Readonly<Record<string, readonly import("./numeric-acoustic-references.js").NumericAcousticAuthority[]>>;
+  readonly numericSpeechCandidateEvidence?: Readonly<Record<string, readonly import("./numeric-candidate-policy.js").NumericCandidateEvidence[]>>;
 }
 
 export type ProductionTimelineUpstreamReadResult<T> =

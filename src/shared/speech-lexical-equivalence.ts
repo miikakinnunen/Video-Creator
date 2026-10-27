@@ -2,6 +2,7 @@
  * Only reviewed spelling/number equivalents may change token counts. No timing,
  * source text, persistence or fuzzy recognition correction is owned here.
  */
+import { NUMERIC_SPEECH_POLICY, parseNumericSpeech, type NumericMeaning } from "./numeric-speech.js";
 const lexicalPattern = /[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu;
 export const pacingLexicalTokens = (text: string): string[] => tokenize(text).map(t => t.text);
 function tokenize(text: string) {
@@ -75,7 +76,10 @@ export function matchPacingLexicalUnits(input: {
   approvedText: string;
   measuredTexts: readonly string[];
   protectedEdges: ReadonlySet<number>;
+  /** Explicit opt-in: recorded reconciliation continues using frozen legacy semantics. */
+  numericPolicy?: typeof NUMERIC_SPEECH_POLICY;
 }): PacingLexicalCorrespondence {
+  if (input.numericPolicy) return matchCurrentNumericUnits(input);
   const approved = tokenize(input.approvedText);
   const observed = input.measuredTexts.flatMap((text, unit) => tokenize(text).map(t => ({ ...t, unit })));
   const matches = (tokens: readonly { text: string }[], at: number, form: readonly string[]) => form.every((t, i) => tokens[at+i]?.text === t);
@@ -113,6 +117,52 @@ export function matchPacingLexicalUnits(input: {
   return { status: "matched", units: input.measuredTexts.map((_, unit) => {
     const start = observed.findIndex(t => t.unit === unit);
     const end = observed.findLastIndex(t => t.unit === unit) + 1;
+    const first = groups.find(g => g.observedStart <= start && g.observedEnd > start)!;
+    const last = groups.find(g => g.observedStart < end && g.observedEnd >= end)!;
+    return { from: first.approvedStart, to: last.approvedEnd, endsGroup: last.observedEnd === end };
+  }) };
+}
+
+function meaningKey(meaning: NumericMeaning): string {
+  return JSON.stringify(meaning, Object.keys(meaning).sort());
+}
+
+/** One semantic authority for complete expressions on both sides. The legacy
+ * branch above remains unchanged until versioned consumers explicitly opt in. */
+function matchCurrentNumericUnits(input: {
+  approvedText: string; measuredTexts: readonly string[]; protectedEdges: ReadonlySet<number>;
+}): PacingLexicalCorrespondence {
+  const approved = tokenize(input.approvedText);
+  const observed = input.measuredTexts.flatMap((text, unit) => tokenize(text).map(t => ({ ...t, unit })));
+  const left = parseNumericSpeech(input.approvedText, { policy: NUMERIC_SPEECH_POLICY, sourceId: "approved" }).expressions;
+  const right = parseNumericSpeech(input.measuredTexts.join(" "), { policy: NUMERIC_SPEECH_POLICY, sourceId: "measured" }).expressions;
+  const groups: Group[] = [];
+  let a = 0, b = 0;
+  const blocked = (): PacingLexicalCorrespondence => ({ status: "blocked", approvedIndex: a, observedUnit: observed[b]?.unit ?? Math.max(0, input.measuredTexts.length - 1) });
+  while (a < approved.length && b < observed.length) {
+    const ae = left.find(e => e.tokenRange.start <= a && e.tokenRange.end > a);
+    const be = right.find(e => e.tokenRange.start <= b && e.tokenRange.end > b);
+    let na = a + 1, nb = b + 1;
+    if (ae || be) {
+      if (ae?.status !== "parsed" || be?.status !== "parsed" || ae.tokenRange.start !== a || be.tokenRange.start !== b
+        || meaningKey(ae.meaning) !== meaningKey(be.meaning)) return blocked();
+      na = ae.tokenRange.end; nb = be.tokenRange.end;
+    } else if (approved[a].text !== observed[b].text) {
+      const candidates = new Map<string, [number, number]>();
+      for (const forms of [compoundForms, nameForms, instrumentForms]) for (const [x, y] of [forms, [...forms].reverse()]) {
+        if (x.every((t, i) => approved[a + i]?.text === t) && y.every((t, i) => observed[b + i]?.text === t))
+          candidates.set(`${a + x.length}:${b + y.length}`, [a + x.length, b + y.length]);
+      }
+      if (candidates.size !== 1) return blocked();
+      [na, nb] = [...candidates.values()][0];
+    }
+    if ([...input.protectedEdges].some(edge => edge > a && edge < na)) return blocked();
+    groups.push({ approvedStart: a, approvedEnd: na, observedStart: b, observedEnd: nb });
+    a = na; b = nb;
+  }
+  if (a !== approved.length || b !== observed.length || input.measuredTexts.some((_, unit) => !observed.some(t => t.unit === unit))) return blocked();
+  return { status: "matched", units: input.measuredTexts.map((_, unit) => {
+    const start = observed.findIndex(t => t.unit === unit), end = observed.findLastIndex(t => t.unit === unit) + 1;
     const first = groups.find(g => g.observedStart <= start && g.observedEnd > start)!;
     const last = groups.find(g => g.observedStart < end && g.observedEnd >= end)!;
     return { from: first.approvedStart, to: last.approvedEnd, endsGroup: last.observedEnd === end };

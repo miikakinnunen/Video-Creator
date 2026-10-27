@@ -32,6 +32,6 @@ describe("English acoustic references for approved caption words", () => {
 
   it.each(["1935", "猫"])("keeps unsupported reference %s blocked and identifies the reference", name => {
     const { inputs, boundaries } = namedFixture(name, name);
-    expect(() => createSpeechEdgeContexts(inputs, boundaries)).toThrow(`unsupported reference “${name}” in segment script-context`);
+    expect(() => createSpeechEdgeContexts(inputs, boundaries)).toThrow(`Expression “${name}” in segment script-context`);
   });
 });
