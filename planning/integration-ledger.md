@@ -52,16 +52,16 @@ local integration closure ledgers to relevant records here.
 | PIL-42 | Closed | Frozen packages must execute paced audio captions and visual boundaries | `add-natural-scene-pauses` | archive |
 | PIL-43 | Closed | Corrected script words must remain consistent across caption and pacing consumers | `improve-caption-boundary-reconciliation; improve-acoustic-boundary-recovery` | archive |
 | PIL-44 | Closed | Versioned caption refresh must be reachable through default runtime and operator actions | `improve-caption-boundary-reconciliation` | archive |
-| PIL-45 | Open | Acoustic references and contextual cut evidence must share versioned authority | `resolve-numeric-acoustic-references; improve-acoustic-boundary-recovery` | active |
+| PIL-45 | In progress | Acoustic references and contextual cut evidence must share versioned authority | `resolve-numeric-acoustic-references; improve-acoustic-boundary-recovery` | active |
 | PIL-46 | Open | Boundary review must be reachable and source-bound across service storage and consumers | `improve-acoustic-boundary-recovery` | active |
 | PIL-47 | Open | Acoustic runtime and preview dependencies need reproducible setup and actionable failures | `improve-acoustic-boundary-recovery` | active |
 | PIL-48 | Open | Narration UI must expose actionable boundary review without duplicate warning noise | `resolve-numeric-acoustic-references; improve-acoustic-boundary-recovery` | active |
-| PIL-49 | Open | New acoustic review and package paths must consume current caption correction authority | `resolve-numeric-acoustic-references; improve-acoustic-boundary-recovery` | active |
+| PIL-49 | In progress | New acoustic review and package paths must consume current caption correction authority | `resolve-numeric-acoustic-references; improve-acoustic-boundary-recovery` | active |
 | PIL-50 | Closed | Versioned replacement spans must reach source caption publication | `reconcile-anchored-caption-spans` | archive |
 | PIL-51 | Closed | Replacement spans must survive pacing and frozen output | `reconcile-anchored-caption-spans` | archive |
 | PIL-52 | Closed | Automatic caption correction and precise recovery must reach operators | `reconcile-anchored-caption-spans` | archive |
 | PIL-53 | Closed | Replacement successors must preserve source bindings and legacy history | `reconcile-anchored-caption-spans` | archive |
-| PIL-54 | Open | Numeric speech plans must bind synthesis and shared caption correspondence | `resolve-numeric-acoustic-references` | active |
+| PIL-54 | In progress | Numeric speech plans must bind synthesis and shared caption correspondence | `resolve-numeric-acoustic-references` | active |
 | PIL-55 | Open | Pronunciation choices and bounded previews must reach normal operator workflows | `resolve-numeric-acoustic-references` | active |
 
 
@@ -128,7 +128,7 @@ PIL-44 is Closed; its full record and current proof are in the [project archive]
 
 ## PIL-45: Acoustic references and contextual cut evidence must share versioned authority
 
-Status: Open
+Status: In progress
 Introduced by: `improve-acoustic-boundary-recovery` proposal
 Needed by: `resolve-numeric-acoustic-references; improve-acoustic-boundary-recovery`
 Change record: [ICL-1](../openspec/changes/improve-acoustic-boundary-recovery/integration-ledger.md#icl-1)
@@ -136,6 +136,7 @@ Required closure:
 - Numeric speech normalization, audio-bound plans/choices, evaluated reading selection and current-path reference/cache/timeline freshness are owned by `resolve-numeric-acoustic-references` tasks 1.1–3.6/5.1–5.6. `improve-acoustic-boundary-recovery` consumes that authority and retains contextual cut-confidence acceptance. Both portions need separate proof. [Numeric change record](../openspec/changes/resolve-numeric-acoustic-references/integration-ledger.md#icl-1).
 - Use one model-compatible reference policy for construction/validation/cache identity, preserve caption spelling/native source support, and enable contextual cut acceptance only with evaluated endpoint/PCM/crop/ambiguity safeguards.
 Verification:
+- Numeric task 1.1: Numeric reference/version contracts inventoried; numeric implementation/freshness and sibling cut acceptance remain unverified under their existing owners. Boundary inventory only; [evidence](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-1.md#task-11).
 - Current six-WAV source recovery reaches an existing acoustic reference rejection of recognized “12” in scene-1/script-timeline. Reference encoding compatibility remains Open here and PIL-49, with the new numeric change owning that portion; [actual blocker evidence](../openspec/changes/archive/2026-10-27-reconcile-anchored-caption-spans/evidence/phase-2.md#task-43-article-repair-and-acceptance).
 - Planned: encoded-reference/evidence/cache tests, native-frame overlap tests and labeled actual-audio safe/unsafe boundary evaluation with durable acceptance table.
 
@@ -175,7 +176,7 @@ Verification:
 
 ## PIL-49: New acoustic review and package paths must consume current caption correction authority
 
-Status: Open
+Status: In progress
 Introduced by: `improve-acoustic-boundary-recovery` proposal; separated from PIL-43 during caption final audit
 Needed by: `resolve-numeric-acoustic-references; improve-acoustic-boundary-recovery`
 Change record: [ICL-5](../openspec/changes/improve-acoustic-boundary-recovery/integration-ledger.md#icl-5)
@@ -183,6 +184,8 @@ Required closure:
 - Shared numeric semantics, speech mappings and pronunciation authority across current/legacy effective units into exports/pacing/package readiness are owned by `resolve-numeric-acoustic-references` tasks 1.2–3.6/5.1–5.6. Future contextual/operator-reviewed cut consumers remain owned by `improve-acoustic-boundary-recovery`; previous caption history remains unchanged. [Numeric change record](../openspec/changes/resolve-numeric-acoustic-references/integration-ledger.md#icl-2).
 - Consume the existing versioned effective-word result, including algorithm-3 replacement spans introduced by `reconcile-anchored-caption-spans`, in new acoustic encoding/review/decision/package paths; prove legacy/current refresh compatibility and corrected-word source export → acoustic review → paced exports/package readiness across restart, without script edits or invented acoustic authority. Owner: sibling Tasks 2.1, 3.1, 4.4 and 6.2.
 Verification:
+- Numeric tasks 1.2–1.3: algorithm-3 numeric gap characterized with preserved source identities; executable acceptance inventory validated. No runtime resolution or package closure claimed. [Characterization](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-1.md#task-12), [matrix](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-1.md#task-13).
+- Numeric task 1.1: Current/legacy source-support and consumer contracts inventoried; numeric correspondence/package and sibling cut-review integration remain unverified. Boundary inventory only; [evidence](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-1.md#task-11).
 - Existing caption producer/consumer compatibility is verified in [caption task 3.4](../openspec/changes/archive/2026-10-26-improve-caption-boundary-reconciliation/evidence/phase-1.md#task-34). New review/package end-to-end acceptance remains unexecuted and Open under the named sibling tasks; no deferral or implementation claim is made.
 
 <a id="pil-50"></a>
@@ -199,13 +202,14 @@ PIL-53 is Closed; full closure and proof are in the [project archive](integratio
 
 ## PIL-54: Numeric speech plans must bind synthesis and shared caption correspondence
 
-Status: Open
+Status: In progress
 Introduced by: `resolve-numeric-acoustic-references` revised proposal
 Needed by: `resolve-numeric-acoustic-references`
 Change record: [ICL-5](../openspec/changes/resolve-numeric-acoustic-references/integration-ledger.md#icl-5)
 Required closure:
 - Preflight numeric choices, send mapped spokenText to real TTS and atomically persist exact plan/request with verified audio/script/provider identities. Preserve display notation and semantic protections across caption generation/refresh; plan changes require explicit generation. Owner: numeric change tasks 2.5–2.6, 3.4–3.6 and 5.5.
 Verification:
+- Numeric task 1.1: Exact provider-request, speech-plan/provenance and transport contracts inventoried; producer implementation, atomicity and real-provider acceptance remain tasks 2.5–2.6, 3.4–3.6 and 5.5. Boundary inventory only; [evidence](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-1.md#task-11).
 - Planned, not executed: real-provider numeric request/provenance, no-provider-call preflight, plan/audio race/fault/restart and mapped numeric caption tests.
 
 ## PIL-55: Pronunciation choices and bounded previews must reach normal operator workflows

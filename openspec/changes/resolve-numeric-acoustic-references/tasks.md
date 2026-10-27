@@ -24,9 +24,9 @@ Why not an even split:
 
 ## 1. Contract inventory and failing regressions
 
-- [ ] 1.1 Inventory numeric grammar, TTS request/state/provenance, reconciliation v1/v2/algorithm-3, source ownership and every binding/readiness consumer. Fix exact plan/choice/evidence/correction/pacing version and transport contracts before writes; reconcile sibling numeric versus cut-review ownership without changing completed caption history.
-- [ ] 1.2 Add the public algorithm-3 twelve/12 request-and-expected-reference regression with unchanged captions/raw/audio identities, plus digit-only 12/12 and 1989/1989 cases demonstrating the old proposal gap and the required synthesis/legacy recovery outcomes.
-- [ ] 1.3 Establish the executable complete-expression matrix for quantities/large integers, ordinals, years, signs/decimals, percentages, currencies, dates and digit sequences in both directions; include limits, repeated values, symbol context, semantic conflicts, ambiguity and legacy/current policies.
+- [x] 1.1 Inventory numeric grammar, TTS request/state/provenance, reconciliation v1/v2/algorithm-3, source ownership and every binding/readiness consumer. Fix exact plan/choice/evidence/correction/pacing version and transport contracts before writes; reconcile sibling numeric versus cut-review ownership without changing completed caption history.
+- [x] 1.2 Characterize the current public algorithm-3 twelve/12 request-and-expected-reference gap with unchanged captions/raw/audio identities, plus digit-only 12/12 and 1989/1989 cases. Record required synthesis/legacy recovery acceptance for tasks 2.2–2.3/2.5; current-failure expectations document the bug and must be replaced when fixed, not treated as final acceptance.
+- [x] 1.3 Establish and validate executable acceptance data for complete expressions: quantities/large integers, ordinals, years, signs/decimals, percentages, currencies, dates and digit sequences in both directions; include original ranges, semantic identities, limits, repeated values, symbol context, conflicts, ambiguity and legacy/current policies. Data-contract checks do not claim parser/resolver behavior; owning Section 2 tasks must prove each behavior through public RED–GREEN cycles.
 
 ## 2. Numeric normalization and complete group resolution
 
@@ -67,4 +67,6 @@ Why not an even split:
 - [ ] 5.5 Prove a fresh digit-written 12/year/decimal-percent narration uses the reviewed speech plan in real provider requests and durable audio provenance, while captions retain numeric display; verify ambiguous currency/date choice blocks before synthesis and plan changes require explicit regeneration.
 - [ ] 5.6 Prove legacy digit-only 1989/12 recovery through safe automatic selection or listen/select/enter/save/reload/revoke with no script/WAV/raw rewrite or forced synthesis; test semantic-conflict rejection, decision/source races and independent unsafe-cut rejection through browser and production package/readiness paths.
 
-Integration closure obligations: [integration-ledger.md](integration-ledger.md). Dependency and configuration inventory: [planning-audit.md](planning-audit.md). Original 18 task IDs remain unchecked and are expanded by this authorized design revision; no execution evidence or handoff existed to migrate.
+Integration closure obligations: [integration-ledger.md](integration-ledger.md). Dependency and configuration inventory: [planning-audit.md](planning-audit.md). At proposal revision, the original 18 task IDs were retained and expanded to 30 without execution evidence or a handoff to migrate. Current completion is recorded by the checkboxes above.
+
+Approved execution correction (2026-10-27): tasks 1.2–1.3 characterize the baseline and validate acceptance data. Tasks 2.1–2.3 and 2.5–2.7 must begin their corresponding behavior families with public RED and reach GREEN within each task. Task 2.4 verifies matrix-wide compatibility; no skipped/expected-failure test establishes acceptance. See [contract inventory](contract-inventory.md#task-order-issue-and-proposed-correction) and [approval](evidence/phase-1.md#task-order-correction-approval).
