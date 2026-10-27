@@ -1,5 +1,5 @@
 # Integration Closure Ledger
-> Maintained by apply runs. Project ledger: [active index](../../../planning/integration-ledger.md).
+> Maintained by apply runs. Project ledger: [active index](../../../../planning/integration-ledger.md).
 > Apply evidence records verified boundaries; unexecuted runtime acceptance remains explicit.
 
 <a id="icl-1"></a>

@@ -2,7 +2,6 @@
 
 ## Purpose
 Define the canonical, versioned production timeline that synchronizes approved editorial artifacts with verified narration, production speech timing, and formatted captions for rendering.
-
 ## Requirements
 ### Requirement: Production timeline is generated from current approved inputs
 The system SHALL create a versioned canonical production timeline only from the current approved script and storyboard plus current renderable narration audio, production speech timing, and formatted caption cues.
@@ -62,12 +61,20 @@ The system SHALL derive spoken spans from measured narration audio and SHALL rep
 - **THEN** matching preserves original measured word IDs and endpoints through a complete monotonic correspondence without crossing approved scene/sentence boundaries or inventing word timings
 
 #### Scenario: Alignment contains a genuine lexical substitution
-- **WHEN** approved narration and measured alignment contain a substitution outside the approved bounded reconciliation family, missing word or different numeric value
+- **WHEN** approved narration and measured alignment contain a substitution or missing word outside the approved isolated/anchor-span reconciliation family, or different numeric value
 - **THEN** pacing blocks with affected scene/section, observed and approved text, and measured identity/time instead of silently correcting source narration or applying an overall text-similarity threshold
 
 #### Scenario: Word order conflicts across phrase containers
 - **WHEN** measured words overlap across phrases, have negative timestamps or exceed the source media duration
 - **THEN** generation rejects unsafe timing even if the phrase containers are otherwise valid
+
+#### Scenario: Interior replacement does not obstruct later scene matching
+- **WHEN** current captions contain a validated token-count-changing replacement wholly within a scene and a later completed-thought boundary is uniquely established
+- **THEN** semantic mapping consumes the effective script passage with its original support and can generate pacing at that later safe boundary without requiring recognition and script token counts to match
+
+#### Scenario: Selected scene boundary lies inside a replacement
+- **WHEN** approved scene linkage requires a boundary inside a replacement without independently measured internal endpoints
+- **THEN** generation uses another compatible approved completed-thought boundary only where existing linkage permits it or returns a scene/span-specific issue; it never cuts using invented internal word timing
 
 ### Requirement: Timeline validation enforces complete synchronized coverage
 The system SHALL validate ordering, overlap, explained gaps, scene coverage, audio coverage, caption coverage, and final duration agreement within an explicit tolerance.
@@ -160,8 +167,12 @@ The system SHALL persist a versioned plan binding source media, alignment, appro
 - **THEN** it remains readable as history and current default-policy readiness requests explicit pacing regeneration without rewriting it on read
 
 #### Scenario: Reconciled caption words and pacing agree
-- **WHEN** current raw alignment has a uniquely contextualized isolated one-to-one substitution with a validated script-bound reconciliation envelope
-- **THEN** pacing and source/production captions consume the same effective words and unchanged measured IDs/endpoints, preserve raw recognition, expose correction provenance and still verify PCM boundaries
+- **WHEN** current raw alignment has a validated isolated substitution or bounded anchor-span replacement with a validated script-bound reconciliation envelope
+- **THEN** pacing and source/production captions consume the same effective wording and original measured IDs/endpoints or indivisible replacement support, preserve raw recognition, expose correction provenance and still verify PCM boundaries
+
+#### Scenario: Replacement captions reach frozen production output
+- **WHEN** a source replacement is mapped into a successful paced successor and a new render package is prepared and rendered
+- **THEN** source and production captions share approved wording/provenance, mapped timing follows the canonical pause map, package inputs bind that successor, and prior approved package bytes remain unchanged
 
 ### Requirement: Refined scene boundaries require independent bound acoustic evidence
 The system SHALL retain strict full-gap PCM verification where measured word
@@ -194,7 +205,6 @@ For the pinned model's 25 ms analysis-window support, an inferred acoustic inter
 #### Scenario: Refined algorithm replaces an older pacing plan
 - **WHEN** current production uses pacing algorithm 2 and an existing plan uses schema/algorithm 1
 - **THEN** history remains readable and current readiness requests explicit regeneration without automatic mutation
-
 
 #### Scenario: Supported accented reference retains caption spelling
 - **WHEN** approved text contains a supported accented Latin name such as `Schrödinger`, including its canonically equivalent decomposed spelling

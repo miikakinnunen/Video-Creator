@@ -48,8 +48,8 @@ Impact:
   acoustic thresholds should not be necessary to resolve this representation mismatch.
 
 Evidence:
-- [Current six-WAV acceptance report](../../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2-article-six-wav.json): source timing and exports succeed; all six sections reconcile/format into 98 cues; pacing/package preparation reject the unsupported acoustic reference. Original inputs unchanged; TTS calls zero.
-- [Executed acceptance and blocker inventory](../../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#task-43-article-repair-and-acceptance) and [final-code reprobe](../../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#task-45-scope-correction).
+- [Current six-WAV acceptance report](../../openspec/changes/archive/2026-10-27-reconcile-anchored-caption-spans/evidence/phase-2-article-six-wav.json): source timing and exports succeed; all six sections reconcile/format into 98 cues; pacing/package preparation reject the unsupported acoustic reference. Original inputs unchanged; TTS calls zero.
+- [Executed acceptance and blocker inventory](../../openspec/changes/archive/2026-10-27-reconcile-anchored-caption-spans/evidence/phase-2.md#task-43-article-repair-and-acceptance) and [final-code reprobe](../../openspec/changes/archive/2026-10-27-reconcile-anchored-caption-spans/evidence/phase-2.md#task-45-scope-correction).
 - [Portable original recognition](../../tests/31_reconcile-anchored-caption-spans/fixtures/story-of-jesus-timeline.json) contains approved “twelve” and recognized “12”; no workstation audio is required to inspect this correspondence.
 - `src/timeline/acoustic-reference.ts:4`: `englishAcousticReference` performs NFKD normalization, removes combining marks, and uppercases; it does not produce spoken-number references.
 - `src/timeline/speech-edge-contexts.ts:29`: `createSpeechEdgeContexts` builds groups globally; lines 49–50 encode/validate effective-unit text before boundary cropping.

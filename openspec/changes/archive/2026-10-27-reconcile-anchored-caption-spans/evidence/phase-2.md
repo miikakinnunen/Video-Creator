@@ -527,8 +527,8 @@ verified execution context and current permission rules. Runtime roots are dispo
   [Phase 1 public sweep](phase-1-public-surfaces.md), including exact source
   storage/registration paths, discriminants, nonlexical support and recovery additions.
 - [Change ledger](../integration-ledger.md), [planning audit](../planning-audit.md),
-  project [index](../../../../planning/integration-ledger.md) and
-  [source PIL-50 archive](../../../../planning/integration-ledger-closed.md#pil-50).
+  project [index](../../../../../planning/integration-ledger.md) and
+  [source PIL-50 archive](../../../../../planning/integration-ledger-closed.md#pil-50).
 - Current source/consumer surfaces listed above and in the Phase 1 sweep:
   `src/narration/index.ts`, timing service/reader, reconciliation resolver,
   narration subtitle service/state, default backend storage; timeline input/runtime,
@@ -891,7 +891,7 @@ script edit or automatic TTS has been authorized. Task 4.3 remains unchecked.
 
 [Issue evidence and acquisition/cleanup details](phase-2.md#task-43-issue-pause),
 [portable six-WAV report](phase-2-six-wav-acceptance.json),
-[portable zero-support measurement fixture](../../../../tests/31_reconcile-anchored-caption-spans/fixtures/story-of-jesus-zero-support.json).
+[portable zero-support measurement fixture](../../../../../tests/31_reconcile-anchored-caption-spans/fixtures/story-of-jesus-zero-support.json).
 Disposable diagnostic copy intentionally retained:
 `/tmp/anchored-real-project-LLHPUK/story-of-jesus`.
 The probe's two unintended startup processes were stopped. The probe now sets
@@ -931,7 +931,7 @@ atomic publication/barriers and source-bound cache/diagnostic rechecks.
   [task 4.1](phase-2.md#task-41), [task 4.2](phase-2.md#task-42),
   [task 4.3 issue](phase-2.md#task-43-issue-pause).
 - [Local ledger](../integration-ledger.md), [planning audit](../planning-audit.md),
-  project [index](../../../../planning/integration-ledger.md).
+  project [index](../../../../../planning/integration-ledger.md).
 - Inspect source/stage/shared DTOs, backend workflow projection and existing timing
   route/client/command; App NarrationTab/StageSummary/IssueDetails and new mounted
   tests; `scripts/verify-anchored-caption-project.ts` for copy-only acquisition.

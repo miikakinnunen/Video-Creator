@@ -381,6 +381,14 @@ The system SHALL return an action outcome plus the refreshed narration-stage mod
 - **WHEN** reusable alignment is missing or stale
 - **THEN** the refresh action explains that prerequisite and normal timing generation remains the relevant recovery without silently changing the selected operation
 
+#### Scenario: Automatically corrected recognition is successful
+- **WHEN** normal subtitle timing generation or explicit cached refresh resolves a qualifying anchor-span conflict
+- **THEN** the existing route/command returns success and the Narration UI continues normal progression without a blocking error or extra approval, while exposing concise original/approved passage and interval details with a non-blocking listening warning
+
+#### Scenario: Unresolved correspondence identifies its actual passage
+- **WHEN** a conflict cannot satisfy the bounded reconciliation contract
+- **THEN** the action and reload stage expose its original observed/approved passages, affected segment, available timing/anchor evidence, reason and relevant existing retry or segment-regeneration recovery without blaming a later matched word or instructing the operator to edit a correct script to fit recognition
+
 ### Requirement: Local backend exposes production workflow and quality routes
 The system SHALL provide typed routes for aggregate production-workflow state, render-package request creation, render-package import, rerun guidance, package approval, quality assessment, representative evidence, baseline decisions, publish-review decisions, and representative sample execution by delegating to injected domain services.
 

@@ -689,16 +689,16 @@ at the original region.
 
 ## Changed public surfaces and carried decisions
 
-- [`src/narration/index.ts`](../../../../src/narration/index.ts):
+- [`src/narration/index.ts`](../../../../../src/narration/index.ts):
   `SpeechTimingReconciliation` = legacy schema 1 / algorithms 1 or 2, or
   anchored schema 2 / algorithm 3. Explicit measured-word/replacement-span
   units, original IDs, ranges, anchors, measured outer support and removal audit.
-- [`src/index.ts`](../../../../src/index.ts): new contract type exports only.
-- [`script-word-reconciliation.ts`](../../../../src/narration/script-word-reconciliation.ts):
+- [`src/index.ts`](../../../../../src/index.ts): new contract type exports only.
+- [`script-word-reconciliation.ts`](../../../../../src/narration/script-word-reconciliation.ts):
   producer still uses v2, persisted reader explicitly dispatches v1/v2. Optional
   `effectiveSegments` result is inert scaffolding for explicit unit segments;
   it is not the service's existing word-shaped `effectiveSegments` field.
-- [`script-word-reconciliation-v2.ts`](../../../../src/narration/script-word-reconciliation-v2.ts):
+- [`script-word-reconciliation-v2.ts`](../../../../../src/narration/script-word-reconciliation-v2.ts):
   frozen policy body matches committed baseline after function rename only.
   V1 and shared lexical rules are unchanged; add v3 correspondence separately.
 - Preserve immutable raw text/IDs/confidences/audio/timing and frozen v1/v2
@@ -734,10 +734,10 @@ at the original region.
   preserve unaffected behavior and exact consumer ownership.
 - [Change ledger](../integration-ledger.md) and [planning audits](../planning-audit.md):
   source/runtime closure and formal dependency/configuration scope.
-- [Fixture helpers and 19-case corpus](../../../../tests/31_reconcile-anchored-caption-spans/fixtures.ts),
-  [capture README](../../../../tests/31_reconcile-anchored-caption-spans/fixtures/README.md),
-  [portable recognition fixture](../../../../tests/31_reconcile-anchored-caption-spans/fixtures/story-of-jesus-timeline.json),
-  [contract regression](../../../../tests/31_reconcile-anchored-caption-spans/versioned-contract.test.ts):
+- [Fixture helpers and 19-case corpus](../../../../../tests/31_reconcile-anchored-caption-spans/fixtures.ts),
+  [capture README](../../../../../tests/31_reconcile-anchored-caption-spans/fixtures/README.md),
+  [portable recognition fixture](../../../../../tests/31_reconcile-anchored-caption-spans/fixtures/story-of-jesus-timeline.json),
+  [contract regression](../../../../../tests/31_reconcile-anchored-caption-spans/versioned-contract.test.ts):
   actual baseline versus synthetic cases, acceptance expectations and proof limits.
   No `/tmp` capture or workstation project is needed by deterministic tests.
 
@@ -752,8 +752,8 @@ at the original region.
 
 ## Integration ledger state and unfinished owners
 
-Project [active index](../../../../planning/integration-ledger.md): 41 Closed,
-3 Deferred, 7 Open, 2 In progress. [Archive](../../../../planning/integration-ledger-closed.md)
+Project [active index](../../../../../planning/integration-ledger.md): 41 Closed,
+3 Deferred, 7 Open, 2 In progress. [Archive](../../../../../planning/integration-ledger-closed.md)
 contains historical closed records; read relevant blocks only.
 Local [ledger](../integration-ledger.md): 2 Open, 2 In progress.
 
@@ -1207,13 +1207,13 @@ starting state. No missing dependency or user requirement currently blocks them.
   [public surfaces/full discriminants](phase-1-public-surfaces.md),
   including its **Failed gate qualification**: current contracts, naming and risks.
 - [Change ledger](../integration-ledger.md), [planning audit](../planning-audit.md),
-  project [active index](../../../../planning/integration-ledger.md). Read relevant
+  project [active index](../../../../../planning/integration-ledger.md). Read relevant
   archived records through the index; never load the archive wholesale.
 - The shared `narration-caption-fixture.ts`, failed test files above, and current
   `narration-subtitle-service.ts`, `production-speech-timing-service.ts` and
   `src/backend/start.ts`: verify the diagnosed branches before choosing a fix.
 - New tests under `tests/31_reconcile-anchored-caption-spans/` and
-  [portable corpus/capture helpers](../../../../tests/31_reconcile-anchored-caption-spans/fixtures.ts):
+  [portable corpus/capture helpers](../../../../../tests/31_reconcile-anchored-caption-spans/fixtures.ts):
   preserve the successful bounded-span/immutability/failure proofs during repairs.
 
 ## Supporting evidence
@@ -1373,8 +1373,8 @@ outside-sandbox execution as recorded in phase evidence. Full phase gates use
   additions and Exact source pointers for Phase 2: all unit/proof discriminants,
   service field naming, nonlexical units and no internal acoustic authority.
 - [Change ledger](../integration-ledger.md), [planning audit](../planning-audit.md),
-  project [active index](../../../../planning/integration-ledger.md) and source
-  [PIL-50 archive record](../../../../planning/integration-ledger-closed.md#pil-50).
+  project [active index](../../../../../planning/integration-ledger.md) and source
+  [PIL-50 archive record](../../../../../planning/integration-ledger-closed.md#pil-50).
 - Current public source surfaces enumerated in the sweep, especially timing
   service/reader, v3 resolver, formatter and backend default storage injection.
 
