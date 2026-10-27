@@ -58,9 +58,9 @@ local integration closure ledgers to relevant records here.
 | PIL-48 | Open | Narration UI must expose actionable boundary review without duplicate warning noise | `improve-acoustic-boundary-recovery` | active |
 | PIL-49 | Open | New acoustic review and package paths must consume current caption correction authority | `improve-acoustic-boundary-recovery` | active |
 | PIL-50 | Closed | Versioned replacement spans must reach source caption publication | `reconcile-anchored-caption-spans` | archive |
-| PIL-51 | In progress | Replacement spans must survive pacing and frozen output | `reconcile-anchored-caption-spans` | active |
-| PIL-52 | Open | Automatic caption correction and precise recovery must reach operators | `reconcile-anchored-caption-spans` | active |
-| PIL-53 | In progress | Replacement successors must preserve source bindings and legacy history | `reconcile-anchored-caption-spans` | active |
+| PIL-51 | Closed | Replacement spans must survive pacing and frozen output | `reconcile-anchored-caption-spans` | archive |
+| PIL-52 | Closed | Automatic caption correction and precise recovery must reach operators | `reconcile-anchored-caption-spans` | archive |
+| PIL-53 | Closed | Replacement successors must preserve source bindings and legacy history | `reconcile-anchored-caption-spans` | archive |
 
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
@@ -133,6 +133,7 @@ Change record: [ICL-1](../openspec/changes/improve-acoustic-boundary-recovery/in
 Required closure:
 - Use one model-compatible reference policy for construction/validation/cache identity, preserve caption spelling/native source support, and enable contextual cut acceptance only with evaluated endpoint/PCM/crop/ambiguity safeguards.
 Verification:
+- Current six-WAV source recovery reaches an existing acoustic reference rejection of recognized “12” in scene-1/script-timeline. Reference encoding compatibility remains owned here and PIL-49; [actual blocker evidence](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#task-43-article-repair-and-acceptance).
 - Planned: encoded-reference/evidence/cache tests, native-frame overlap tests and labeled actual-audio safe/unsafe boundary evaluation with durable acceptance table.
 
 ## PIL-46: Boundary review must be reachable and source-bound across service storage and consumers
@@ -183,40 +184,10 @@ Verification:
 PIL-50 is Closed; its full record and current source proof are in the [project archive](integration-ledger-closed.md#pil-50).
 
 <a id="pil-51"></a>
-## PIL-51: Replacement spans must survive pacing and frozen output
-
-Status: In progress
-Introduced by: `reconcile-anchored-caption-spans` proposal
-Needed by: `reconcile-anchored-caption-spans`
-Change record: [ICL-2](../openspec/changes/reconcile-anchored-caption-spans/integration-ledger.md#icl-2)
-Required closure:
-- Semantic and existing acoustic consumers must handle span-to-original support, prohibit invented internal cuts and map whole units into paced exports and current frozen render inputs without rewriting source audio or approved history.
-- Owner tasks: 3.1–3.4, 4.3–4.4 of this change.
-Verification:
-- Semantic whole-unit coverage and later original scene boundary verified: [task 3.1](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#task-31). Whole-span acoustic reference/cache/strict cut checks verified: [task 3.2](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#task-32). Whole-unit paced/default HTTP/restart publication verified: [task 3.3](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#task-33). Frozen successor/request/restart/approved-byte preservation and real production rendered captions verified: [task 3.4](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#task-34). Remaining real-project/full acceptance: tasks 4.3–4.4.
+PIL-51 is Closed; full closure and proof are in the [project archive](integration-ledger-closed.md#pil-51).
 
 <a id="pil-52"></a>
-## PIL-52: Automatic caption correction and precise recovery must reach operators
-
-Status: Open
-Introduced by: `reconcile-anchored-caption-spans` proposal
-Needed by: `reconcile-anchored-caption-spans`
-Change record: [ICL-3](../openspec/changes/reconcile-anchored-caption-spans/integration-ledger.md#icl-3)
-Required closure:
-- Default startup, service/command/route/client and both Narration render paths must treat accepted replacements as ordinary success and expose inspectable non-blocking details, while retaining original-location unresolved recovery across reload.
-- Owner tasks: 4.1–4.2, 4.5 of this change.
-Verification:
-- Planned, unexecuted: Real service/default-route/command tests, mounted UI success/blocked/reload/history and obsolete-response cases, model/cache/setup distinction and documented recovery.
+PIL-52 is Closed; full closure and proof are in the [project archive](integration-ledger-closed.md#pil-52).
 
 <a id="pil-53"></a>
-## PIL-53: Replacement successors must preserve source bindings and legacy history
-
-Status: In progress
-Introduced by: `reconcile-anchored-caption-spans` proposal
-Needed by: `reconcile-anchored-caption-spans`
-Change record: [ICL-4](../openspec/changes/reconcile-anchored-caption-spans/integration-ledger.md#icl-4)
-Required closure:
-- Version-3 readers, refresh, correction warnings, downstream invalidation and successor publication must preserve frozen v1/v2 semantics, original raw/audio identities and approved package history; current sibling consumers must have explicit span compatibility ownership.
-- Owner tasks: 1.3, 2.5, 3.4, 4.3–4.5 of this change.
-Verification:
-- Frozen v1/v2 reads, v3 recomputation and current source refresh/race/history/storage/restart safety verified: [source gate and subject evidence](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-1.md#phase-gate). Frozen successor/approved-byte/stale-request/restart/render proof verified: [task 3.4](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#task-34). Remaining real-project/full acceptance and final audit: tasks 4.3–4.5; sibling PIL-49 remains Open.
+PIL-53 is Closed; full closure and proof are in the [project archive](integration-ledger-closed.md#pil-53).

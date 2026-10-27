@@ -5,8 +5,8 @@ import { defaultProject } from "../23_repair-render-package-input-preparation/he
 import { prepareRequest, producer, recordAllGraphics, structuralPackage, seal } from "../23_repair-render-package-input-preparation/helpers/persisted-package.js";
 
 /** Synthetic speech plus real default services, producer, freezer and approval. */
-export async function spanPackageFixture() {
-  const p = await defaultProject();
+export async function spanPackageFixture(options: { readonly missingArticle?: boolean } = {}) {
+  const p = await defaultProject(options.missingArticle ? { hookText: "A city budget vote could change how a neighbor travels." } : {});
   try {
     const priorTask = await prepareRequest(p);
     const priorRequestBytes = await readFile(join(p.projectPath, priorTask.requestPath));
@@ -21,14 +21,32 @@ export async function spanPackageFixture() {
     const approvedBytes = await Promise.all(prior.manifest.members.map(async m => [m.path, await readFile(join(p.projectPath, m.path))] as const));
     const rawPath = join(p.projectPath, "artifacts/narration/speech-alignment-raw.json");
     const raw = JSON.parse(await readFile(rawPath, "utf8"));
-    const phrase = raw.segments[0].phrases[0], words = phrase.words;
-    const observed = words.slice(3, 5).map((w: any) => w.text).join(" ");
-    words.splice(3, 2, { ...words[3], text: "luminous", endSeconds: words[4].endSeconds });
+    const phrase = options.missingArticle
+      ? raw.segments.flatMap((s: any) => s.phrases).find((p: any) => p.words.some((w: any, i: number) => i > 0 && w.text === "a"))
+      : raw.segments[0].phrases[0];
+    const words = phrase.words;
+    let observed: string;
+    if (options.missingArticle) {
+      const index = words.findIndex((w: any, i: number) => i > 0 && w.text === "a");
+      observed = `${words[index].text} ${words[index + 1].text}`;
+      // Synthetic recognition omits the article and measures the follower from
+      // the previous word's endpoint. Those raw endpoints stay immutable below.
+      words[index + 1] = { ...words[index + 1], startSeconds: words[index - 1].endSeconds };
+      words.splice(index, 1);
+    } else {
+      observed = words.slice(3, 5).map((w: any) => w.text).join(" ");
+      words.splice(3, 2, { ...words[3], text: "luminous", endSeconds: words[4].endSeconds });
+    }
     phrase.text = words.map((w: any) => w.text).join(" ");
     await writeFile(rawPath, JSON.stringify(raw));
     await p.client.generateSubtitleTiming(p.projectId, { alignmentMode: "reuse-current" });
+    const sourceRichPath = join(p.projectPath, "artifacts/narration/subtitles.json");
+    const sourceRich = await readFile(sourceRichPath);
+    const sourceRaw = await readFile(rawPath);
     await p.client.exportSubtitles(p.projectId);
     await p.client.generateProductionTimeline(p.projectId);
+    expect(await readFile(rawPath)).toEqual(sourceRaw);
+    expect(await readFile(sourceRichPath)).toEqual(sourceRich);
     expect((await p.runtime().renderPackages!.checkReadiness({ projectId: p.projectId })).status).not.toBe("ready");
     const oldWorkflow = await p.client.readProductionWorkflow(p.projectId, priorTask.request.taskId);
     expect(oldWorkflow.packageReadiness.state).toBe("blocked");

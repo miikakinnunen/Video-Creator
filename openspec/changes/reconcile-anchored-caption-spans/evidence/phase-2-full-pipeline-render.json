@@ -1,0 +1,508 @@
+[
+  {
+    "syntheticSpeech": true,
+    "missingArticle": false,
+    "realProductionRenderer": true,
+    "corrected": {
+      "cueId": "paced-cue-1",
+      "segmentId": "script-hook",
+      "phraseIds": [
+        "script-hook-phrase"
+      ],
+      "index": 1,
+      "unitIds": [
+        "unit-script-hook-1",
+        "unit-script-hook-2",
+        "unit-script-hook-3",
+        "unit-script-hook-4",
+        "unit-script-hook-5",
+        "unit-script-hook-6",
+        "unit-script-hook-7",
+        "unit-script-hook-8",
+        "unit-script-hook-9"
+      ],
+      "sourceWordIds": [
+        "script-hook-word-0",
+        "script-hook-word-1",
+        "script-hook-word-2",
+        "script-hook-word-3",
+        "script-hook-word-5",
+        "script-hook-word-6",
+        "script-hook-word-7",
+        "script-hook-word-8",
+        "script-hook-word-9"
+      ],
+      "replacementSpanIds": [
+        "span-script-hook-4"
+      ],
+      "startSeconds": 0.31,
+      "endSeconds": 4.69,
+      "lines": [
+        "A city budget vote could change how often",
+        "buses arrive."
+      ],
+      "text": "A city budget vote could change how often buses arrive.",
+      "sceneId": "scene-1",
+      "unitTiming": [
+        {
+          "unitId": "unit-script-hook-1",
+          "kind": "measured-word",
+          "sourceWordIds": [
+            "script-hook-word-0"
+          ],
+          "originalStartSeconds": 0.31,
+          "originalEndSeconds": 0.748,
+          "derivedStartSeconds": 0.31,
+          "derivedEndSeconds": 0.748,
+          "productionStartSeconds": 0.31,
+          "productionEndSeconds": 0.748
+        },
+        {
+          "unitId": "unit-script-hook-2",
+          "kind": "measured-word",
+          "sourceWordIds": [
+            "script-hook-word-1"
+          ],
+          "originalStartSeconds": 0.748,
+          "originalEndSeconds": 1.186,
+          "derivedStartSeconds": 0.748,
+          "derivedEndSeconds": 1.186,
+          "productionStartSeconds": 0.748,
+          "productionEndSeconds": 1.186
+        },
+        {
+          "unitId": "unit-script-hook-3",
+          "kind": "measured-word",
+          "sourceWordIds": [
+            "script-hook-word-2"
+          ],
+          "originalStartSeconds": 1.186,
+          "originalEndSeconds": 1.624,
+          "derivedStartSeconds": 1.186,
+          "derivedEndSeconds": 1.624,
+          "productionStartSeconds": 1.186,
+          "productionEndSeconds": 1.624
+        },
+        {
+          "unitId": "unit-script-hook-4",
+          "kind": "replacement-span",
+          "sourceWordIds": [
+            "script-hook-word-3"
+          ],
+          "originalStartSeconds": 1.624,
+          "originalEndSeconds": 2.5,
+          "derivedStartSeconds": 1.624,
+          "derivedEndSeconds": 2.5,
+          "productionStartSeconds": 1.624,
+          "productionEndSeconds": 2.5
+        },
+        {
+          "unitId": "unit-script-hook-5",
+          "kind": "measured-word",
+          "sourceWordIds": [
+            "script-hook-word-5"
+          ],
+          "originalStartSeconds": 2.5,
+          "originalEndSeconds": 2.938,
+          "derivedStartSeconds": 2.5,
+          "derivedEndSeconds": 2.938,
+          "productionStartSeconds": 2.5,
+          "productionEndSeconds": 2.938
+        },
+        {
+          "unitId": "unit-script-hook-6",
+          "kind": "measured-word",
+          "sourceWordIds": [
+            "script-hook-word-6"
+          ],
+          "originalStartSeconds": 2.938,
+          "originalEndSeconds": 3.376,
+          "derivedStartSeconds": 2.938,
+          "derivedEndSeconds": 3.376,
+          "productionStartSeconds": 2.938,
+          "productionEndSeconds": 3.376
+        },
+        {
+          "unitId": "unit-script-hook-7",
+          "kind": "measured-word",
+          "sourceWordIds": [
+            "script-hook-word-7"
+          ],
+          "originalStartSeconds": 3.376,
+          "originalEndSeconds": 3.814,
+          "derivedStartSeconds": 3.376,
+          "derivedEndSeconds": 3.814,
+          "productionStartSeconds": 3.376,
+          "productionEndSeconds": 3.814
+        },
+        {
+          "unitId": "unit-script-hook-8",
+          "kind": "measured-word",
+          "sourceWordIds": [
+            "script-hook-word-8"
+          ],
+          "originalStartSeconds": 3.814,
+          "originalEndSeconds": 4.252,
+          "derivedStartSeconds": 3.814,
+          "derivedEndSeconds": 4.252,
+          "productionStartSeconds": 3.814,
+          "productionEndSeconds": 4.252
+        },
+        {
+          "unitId": "unit-script-hook-9",
+          "kind": "measured-word",
+          "sourceWordIds": [
+            "script-hook-word-9"
+          ],
+          "originalStartSeconds": 4.252,
+          "originalEndSeconds": 4.6899999999999995,
+          "derivedStartSeconds": 4.252,
+          "derivedEndSeconds": 4.6899999999999995,
+          "productionStartSeconds": 4.252,
+          "productionEndSeconds": 4.6899999999999995
+        }
+      ],
+      "wordTiming": [
+        {
+          "wordId": "script-hook-word-0",
+          "phraseId": "script-hook-phrase",
+          "originalStartSeconds": 0.31,
+          "originalEndSeconds": 0.748,
+          "derivedStartSeconds": 0.31,
+          "derivedEndSeconds": 0.748,
+          "productionStartSeconds": 0.31,
+          "productionEndSeconds": 0.748
+        },
+        {
+          "wordId": "script-hook-word-1",
+          "phraseId": "script-hook-phrase",
+          "originalStartSeconds": 0.748,
+          "originalEndSeconds": 1.186,
+          "derivedStartSeconds": 0.748,
+          "derivedEndSeconds": 1.186,
+          "productionStartSeconds": 0.748,
+          "productionEndSeconds": 1.186
+        },
+        {
+          "wordId": "script-hook-word-2",
+          "phraseId": "script-hook-phrase",
+          "originalStartSeconds": 1.186,
+          "originalEndSeconds": 1.624,
+          "derivedStartSeconds": 1.186,
+          "derivedEndSeconds": 1.624,
+          "productionStartSeconds": 1.186,
+          "productionEndSeconds": 1.624
+        },
+        {
+          "wordId": "script-hook-word-5",
+          "phraseId": "script-hook-phrase",
+          "originalStartSeconds": 2.5,
+          "originalEndSeconds": 2.938,
+          "derivedStartSeconds": 2.5,
+          "derivedEndSeconds": 2.938,
+          "productionStartSeconds": 2.5,
+          "productionEndSeconds": 2.938
+        },
+        {
+          "wordId": "script-hook-word-6",
+          "phraseId": "script-hook-phrase",
+          "originalStartSeconds": 2.938,
+          "originalEndSeconds": 3.376,
+          "derivedStartSeconds": 2.938,
+          "derivedEndSeconds": 3.376,
+          "productionStartSeconds": 2.938,
+          "productionEndSeconds": 3.376
+        },
+        {
+          "wordId": "script-hook-word-7",
+          "phraseId": "script-hook-phrase",
+          "originalStartSeconds": 3.376,
+          "originalEndSeconds": 3.814,
+          "derivedStartSeconds": 3.376,
+          "derivedEndSeconds": 3.814,
+          "productionStartSeconds": 3.376,
+          "productionEndSeconds": 3.814
+        },
+        {
+          "wordId": "script-hook-word-8",
+          "phraseId": "script-hook-phrase",
+          "originalStartSeconds": 3.814,
+          "originalEndSeconds": 4.252,
+          "derivedStartSeconds": 3.814,
+          "derivedEndSeconds": 4.252,
+          "productionStartSeconds": 3.814,
+          "productionEndSeconds": 4.252
+        },
+        {
+          "wordId": "script-hook-word-9",
+          "phraseId": "script-hook-phrase",
+          "originalStartSeconds": 4.252,
+          "originalEndSeconds": 4.6899999999999995,
+          "derivedStartSeconds": 4.252,
+          "derivedEndSeconds": 4.6899999999999995,
+          "productionStartSeconds": 4.252,
+          "productionEndSeconds": 4.6899999999999995
+        }
+      ]
+    },
+    "time": 2.5,
+    "meanPixelDifference": 11.527266125801281,
+    "brightChannels": 8890,
+    "videoSha256": "9826a630722332b1ffffea3dbe52e69aa650694a517e25232ad5dc9745c2920c",
+    "packageHash": "sha256:15246d19beab1ac6b2657d19de4639488bb45cc796d1dd790d554e29b45770b1",
+    "evidenceDirectory": "/tmp/anchored-caption-render-qxwMeD"
+  },
+  {
+    "syntheticSpeech": true,
+    "missingArticle": true,
+    "realProductionRenderer": true,
+    "corrected": {
+      "cueId": "paced-cue-1",
+      "segmentId": "script-hook",
+      "phraseIds": [
+        "script-hook-phrase"
+      ],
+      "index": 1,
+      "unitIds": [
+        "unit-script-hook-1",
+        "unit-script-hook-2",
+        "unit-script-hook-3",
+        "unit-script-hook-4",
+        "unit-script-hook-5",
+        "unit-script-hook-6",
+        "unit-script-hook-7",
+        "unit-script-hook-8",
+        "unit-script-hook-9"
+      ],
+      "sourceWordIds": [
+        "script-hook-word-0",
+        "script-hook-word-1",
+        "script-hook-word-2",
+        "script-hook-word-3",
+        "script-hook-word-4",
+        "script-hook-word-5",
+        "script-hook-word-6",
+        "script-hook-word-8",
+        "script-hook-word-9"
+      ],
+      "replacementSpanIds": [
+        "span-script-hook-8"
+      ],
+      "startSeconds": 0.31,
+      "endSeconds": 4.69,
+      "lines": [
+        "A city budget vote could change how a",
+        "neighbor travels."
+      ],
+      "text": "A city budget vote could change how a neighbor travels.",
+      "sceneId": "scene-1",
+      "unitTiming": [
+        {
+          "unitId": "unit-script-hook-1",
+          "kind": "measured-word",
+          "sourceWordIds": [
+            "script-hook-word-0"
+          ],
+          "originalStartSeconds": 0.31,
+          "originalEndSeconds": 0.748,
+          "derivedStartSeconds": 0.31,
+          "derivedEndSeconds": 0.748,
+          "productionStartSeconds": 0.31,
+          "productionEndSeconds": 0.748
+        },
+        {
+          "unitId": "unit-script-hook-2",
+          "kind": "measured-word",
+          "sourceWordIds": [
+            "script-hook-word-1"
+          ],
+          "originalStartSeconds": 0.748,
+          "originalEndSeconds": 1.186,
+          "derivedStartSeconds": 0.748,
+          "derivedEndSeconds": 1.186,
+          "productionStartSeconds": 0.748,
+          "productionEndSeconds": 1.186
+        },
+        {
+          "unitId": "unit-script-hook-3",
+          "kind": "measured-word",
+          "sourceWordIds": [
+            "script-hook-word-2"
+          ],
+          "originalStartSeconds": 1.186,
+          "originalEndSeconds": 1.624,
+          "derivedStartSeconds": 1.186,
+          "derivedEndSeconds": 1.624,
+          "productionStartSeconds": 1.186,
+          "productionEndSeconds": 1.624
+        },
+        {
+          "unitId": "unit-script-hook-4",
+          "kind": "measured-word",
+          "sourceWordIds": [
+            "script-hook-word-3"
+          ],
+          "originalStartSeconds": 1.624,
+          "originalEndSeconds": 2.062,
+          "derivedStartSeconds": 1.624,
+          "derivedEndSeconds": 2.062,
+          "productionStartSeconds": 1.624,
+          "productionEndSeconds": 2.062
+        },
+        {
+          "unitId": "unit-script-hook-5",
+          "kind": "measured-word",
+          "sourceWordIds": [
+            "script-hook-word-4"
+          ],
+          "originalStartSeconds": 2.062,
+          "originalEndSeconds": 2.5,
+          "derivedStartSeconds": 2.062,
+          "derivedEndSeconds": 2.5,
+          "productionStartSeconds": 2.062,
+          "productionEndSeconds": 2.5
+        },
+        {
+          "unitId": "unit-script-hook-6",
+          "kind": "measured-word",
+          "sourceWordIds": [
+            "script-hook-word-5"
+          ],
+          "originalStartSeconds": 2.5,
+          "originalEndSeconds": 2.938,
+          "derivedStartSeconds": 2.5,
+          "derivedEndSeconds": 2.938,
+          "productionStartSeconds": 2.5,
+          "productionEndSeconds": 2.938
+        },
+        {
+          "unitId": "unit-script-hook-7",
+          "kind": "measured-word",
+          "sourceWordIds": [
+            "script-hook-word-6"
+          ],
+          "originalStartSeconds": 2.938,
+          "originalEndSeconds": 3.376,
+          "derivedStartSeconds": 2.938,
+          "derivedEndSeconds": 3.376,
+          "productionStartSeconds": 2.938,
+          "productionEndSeconds": 3.376
+        },
+        {
+          "unitId": "unit-script-hook-8",
+          "kind": "replacement-span",
+          "sourceWordIds": [
+            "script-hook-word-8"
+          ],
+          "originalStartSeconds": 3.376,
+          "originalEndSeconds": 4.252,
+          "derivedStartSeconds": 3.376,
+          "derivedEndSeconds": 4.252,
+          "productionStartSeconds": 3.376,
+          "productionEndSeconds": 4.252
+        },
+        {
+          "unitId": "unit-script-hook-9",
+          "kind": "measured-word",
+          "sourceWordIds": [
+            "script-hook-word-9"
+          ],
+          "originalStartSeconds": 4.252,
+          "originalEndSeconds": 4.6899999999999995,
+          "derivedStartSeconds": 4.252,
+          "derivedEndSeconds": 4.6899999999999995,
+          "productionStartSeconds": 4.252,
+          "productionEndSeconds": 4.6899999999999995
+        }
+      ],
+      "wordTiming": [
+        {
+          "wordId": "script-hook-word-0",
+          "phraseId": "script-hook-phrase",
+          "originalStartSeconds": 0.31,
+          "originalEndSeconds": 0.748,
+          "derivedStartSeconds": 0.31,
+          "derivedEndSeconds": 0.748,
+          "productionStartSeconds": 0.31,
+          "productionEndSeconds": 0.748
+        },
+        {
+          "wordId": "script-hook-word-1",
+          "phraseId": "script-hook-phrase",
+          "originalStartSeconds": 0.748,
+          "originalEndSeconds": 1.186,
+          "derivedStartSeconds": 0.748,
+          "derivedEndSeconds": 1.186,
+          "productionStartSeconds": 0.748,
+          "productionEndSeconds": 1.186
+        },
+        {
+          "wordId": "script-hook-word-2",
+          "phraseId": "script-hook-phrase",
+          "originalStartSeconds": 1.186,
+          "originalEndSeconds": 1.624,
+          "derivedStartSeconds": 1.186,
+          "derivedEndSeconds": 1.624,
+          "productionStartSeconds": 1.186,
+          "productionEndSeconds": 1.624
+        },
+        {
+          "wordId": "script-hook-word-3",
+          "phraseId": "script-hook-phrase",
+          "originalStartSeconds": 1.624,
+          "originalEndSeconds": 2.062,
+          "derivedStartSeconds": 1.624,
+          "derivedEndSeconds": 2.062,
+          "productionStartSeconds": 1.624,
+          "productionEndSeconds": 2.062
+        },
+        {
+          "wordId": "script-hook-word-4",
+          "phraseId": "script-hook-phrase",
+          "originalStartSeconds": 2.062,
+          "originalEndSeconds": 2.5,
+          "derivedStartSeconds": 2.062,
+          "derivedEndSeconds": 2.5,
+          "productionStartSeconds": 2.062,
+          "productionEndSeconds": 2.5
+        },
+        {
+          "wordId": "script-hook-word-5",
+          "phraseId": "script-hook-phrase",
+          "originalStartSeconds": 2.5,
+          "originalEndSeconds": 2.938,
+          "derivedStartSeconds": 2.5,
+          "derivedEndSeconds": 2.938,
+          "productionStartSeconds": 2.5,
+          "productionEndSeconds": 2.938
+        },
+        {
+          "wordId": "script-hook-word-6",
+          "phraseId": "script-hook-phrase",
+          "originalStartSeconds": 2.938,
+          "originalEndSeconds": 3.376,
+          "derivedStartSeconds": 2.938,
+          "derivedEndSeconds": 3.376,
+          "productionStartSeconds": 2.938,
+          "productionEndSeconds": 3.376
+        },
+        {
+          "wordId": "script-hook-word-9",
+          "phraseId": "script-hook-phrase",
+          "originalStartSeconds": 4.252,
+          "originalEndSeconds": 4.6899999999999995,
+          "derivedStartSeconds": 4.252,
+          "derivedEndSeconds": 4.6899999999999995,
+          "productionStartSeconds": 4.252,
+          "productionEndSeconds": 4.6899999999999995
+        }
+      ]
+    },
+    "time": 2.5,
+    "meanPixelDifference": 11.438444010416667,
+    "brightChannels": 8756,
+    "videoSha256": "c3c363cc1ce64da1f24216906cc749bbbf277c31c02b228dcea7afb7dc3034b4",
+    "packageHash": "sha256:77a94ffe0c98cc908e26135328190c07c1c81eee8ab6b2d24f025c6fda9ba0eb",
+    "evidenceDirectory": "/tmp/anchored-caption-render-fSuqCE"
+  }
+]

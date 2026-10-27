@@ -9,7 +9,7 @@ import { hashSpeechTiming, validateReusableRawSpeechTiming } from "./speech-timi
 import { hashText } from "../schemas/manifest-serialization.js";
 import { isSpeechNumericToken, pacingLexicalTokens } from "../shared/speech-lexical-equivalence.js";
 
-export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput): ReconcileScriptSpeechTimingResult {
+export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, options: { readonly bundleMissingArticles?: boolean } = {}): ReconcileScriptSpeechTimingResult {
   const { timing, approvedSegments } = input, { reconciliation: _old, ...raw } = timing;
   const blocked = (segmentId: string | undefined, message: string, conflict?: CaptionCorrespondenceConflict): ReconcileScriptSpeechTimingResult => ({ status: "blocked",
     issues: [{ segmentId, ...(conflict ? { conflict } : {}), message: `${message} Review original evidence; refresh source captions from current alignment or regenerate unsafe alignment; listen to the affected narration section.` }] });
@@ -30,11 +30,11 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput): R
     const tokens = [...approved.text.matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)];
     const observed = segment.phrases.flatMap(phrase => (phrase.words ?? []).flatMap(word =>
       pacingLexicalTokens(word.text).map(text => ({ text, word, phrase }))));
-    let match = matchAnchoredCaptionCorrespondence({ approvedText: approved.text, segment });
+    let match = matchAnchoredCaptionCorrespondence({ approvedText: approved.text, segment, bundleMissingArticles: options.bundleMissingArticles });
     const legacySegment = legacy.status === "resolved" ? legacy.segments.find(s => s.segmentId === segment.segmentId) : undefined;
     const legacyCorrections = legacy.status === "resolved" ? legacy.timing.reconciliation?.corrections.filter(c => c.segmentId === segment.segmentId) ?? [] : [];
     if (match.status === "blocked" && legacySegment && legacyCorrections.every(c => c.endSeconds - c.startSeconds <= 3))
-      match = matchAnchoredCaptionCorrespondence({ approvedText: approved.text, segment: legacySegment });
+      match = matchAnchoredCaptionCorrespondence({ approvedText: approved.text, segment: legacySegment, bundleMissingArticles: options.bundleMissingArticles });
     if (match.status === "blocked") {
       const original = observed[match.observedIndex];
       const tokenEnd = Math.min(tokens.length, match.approvedEnd ?? match.approvedIndex + 1);
@@ -165,7 +165,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput): R
   }
   const reconciliation: AnchoredSpeechTimingReconciliation = { schemaVersion: 2, algorithmVersion: 3,
     rawTimingHash: hashSpeechTiming(raw), approvedTextHash: hashText(JSON.stringify(approvedSegments.map(s => ({ segmentId: s.segmentId, text: s.text })))),
-    policy: { maxConflictTokens: 4, maxSupportSeconds: 3, minimumOriginalAnchors: 4, anchorWindowTokens: 8 }, corrections, replacements, effectiveSegments };
+    policy: { ...(options.bundleMissingArticles === false ? {} : { missingArticleSupport: "following-measured-word-v1" as const }), maxConflictTokens: 4, maxSupportSeconds: 3, minimumOriginalAnchors: 4, anchorWindowTokens: 8 }, corrections, replacements, effectiveSegments };
   const segments = raw.segments.map(segment => ({ ...segment, phrases: segment.phrases.map(phrase => {
     const changed = corrections.filter(c => c.segmentId === segment.segmentId && c.phraseId === phrase.phraseId);
     if (!changed.length) return phrase;

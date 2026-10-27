@@ -223,14 +223,50 @@ sentence envelope. Numeric/negation differences remain protected except existing
 reviewed equivalences. Section correspondence is limited to 2,000,000 grid cells;
 split oversized narration sections rather than widening repair limits.
 Replacement text is one timed unit with measured outer support, without internal
-word measurements. Removals retain raw evidence; omissions require a positive
-anchor gap. No change is made to original audio, raw words or confidence.
+word measurements. Removals retain raw evidence; ordinary omissions require a
+positive anchor gap. A single missing `a` or `an` with touching anchors may instead
+share the following exact, individually measured nonprotected word's whole positive
+support, in the same approved sentence. The resulting “a neighbor” span is
+indivisible; no internal article timestamp is claimed. Unique original context,
+three-second support and publication/scene-boundary constraints still apply.
+The article may be absent from the spoken audio: approved caption wording is
+accepted automatically, without a listening approval or script edit. Other
+unsupported omissions remain blocked. No change is made to original audio, raw
+words or confidence.
+
+This extension is identified by policy
+`missingArticleSupport: "following-measured-word-v1"`. Historical algorithm-3
+proofs without that marker retain their original strict omission rules on read.
+Explicit generation or cached refresh creates a successor under the current
+policy; unsupported/tampered proof never upgrades itself on read.
 
 Source JSON/SRT/VTT consume the same effective wording and allocation. A span
 that cannot fit line, reading-speed, duration, gap or synchronization limits
 reports its actual text/support; retry does not relax those limits. Source span
-success alone does not establish paced/acoustic/package compatibility: those
-consumers still require their own verification before production is usable.
+success alone does not establish a safe acoustic cut. Semantic/pacing readers
+consume complete approved spans with original support; source-to-production mapping
+moves each whole span into paced JSON/SRT/VTT and frozen package inputs. A scene
+boundary cannot cut inside “a neighbor” without independently measured internal
+support. Impossible boundaries or formatting return exact scene/span recovery;
+no caption bridges an inserted pause. Previous approved package bytes stay intact
+and changed source/paced identities require a successor request/package.
+
+Narration shows accepted original/approved passage, segment, source interval and
+original IDs in expandable nonblocking correction details. On unresolved
+correspondence, action results and reload retain the actual original conflict,
+reason and available anchors/support. Prior successful actions/corrections remain
+historical, not recovery success. Retrying unchanged recognition may reproduce
+the same failure; retry timing for recognition errors or regenerate only the
+affected narration section when actual speech is wrong. Runtime/model/confidence,
+correspondence, publication-formatting/storage and acoustic-cut errors remain
+distinct. No extra approval is required for accepted caption corrections.
+
+The portable full pipeline and opt-in actual rendered-caption tests, copy-only
+six-WAV probe and known real-project limitations are documented in
+`tests/31_reconcile-anchored-caption-spans/fixtures/README.md`. The current real
+Story of Jesus run publishes source captions for all six WAVs; independent acoustic
+reference encoding still rejects recognized “12” before pacing/package creation.
+That separately owned acoustic limitation is not repaired by caption bundling.
 
 The project must allow read/write access to `artifacts/narration/` and its history
 subdirectories. Default startup uses:

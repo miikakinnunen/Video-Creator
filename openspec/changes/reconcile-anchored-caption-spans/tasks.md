@@ -18,7 +18,7 @@ Why not an even split:
 - Keep the resolver and its source formatter/cache together; splitting those across phases would leave the central representation unverified.
 <!-- END-PHASE-PLAN -->
 
-Current apply state: Phase 2 Section 3 verified; **12/17** overall, **4/9** in Phase 2. Section 4 remains. [Current section evidence](evidence/phase-2.md#section-3-boundary); user selected a fresh-session handoff. [Resume handoff](handoff.md).
+Current apply state: **Implementation verified — 17/17 tasks**, both phases complete. [Final gate and closure proof](evidence/phase-2.md#final-gate). [Completion notice](handoff.md).
 
 Integration obligations and planning audits: [integration ledger](integration-ledger.md) · [planning audit](planning-audit.md).
 
@@ -45,8 +45,8 @@ Integration obligations and planning audits: [integration ledger](integration-le
 
 ## 4. Operator workflow and end-to-end acceptance
 
-- [ ] 4.1 Wire typed service/entrypoint/default startup/HTTP/client/stage results for automatic correction success and durable unresolved recovery; retain existing route/mode compatibility, missing/stale-cache behavior and ordinary next-action semantics.
-- [ ] 4.2 Update both Narration render paths to show non-blocking inspectable replacement details/listening guidance on success and exact original-conflict recovery on failure; verify reload, prior-success labeling, deduplication and obsolete asynchronous responses in mounted frontend tests.
-- [ ] 4.3 Exercise a disposable copy of all six existing Story of Jesus WAVs through source captions, pacing and package/render preparation without script edits or TTS; retain a blocker inventory and portable evidence, prove the original mismatch is automatically repaired and distinguish any unrelated acoustic/runtime blocker explicitly.
-- [ ] 4.4 Add a reproducible deterministic full source → paced captions → frozen package → rendered output regression that passes independently of workstation project availability, plus real-project instructions and any real-model opt-in evidence needed to substantiate spoken synchronization.
-- [ ] 4.5 Document versioned bounds, span timing, automatic behavior, explicit cached refresh, relevant existing runtime setup and failure recovery; run focused/full tests, TypeScript build and strict OpenSpec validation, then audit public surfaces/dependencies/configuration/ledgers and retain exact proof before closure.
+- [x] 4.1 Wire typed service/entrypoint/default startup/HTTP/client/stage results for automatic correction success and durable unresolved recovery; retain existing route/mode compatibility, missing/stale-cache behavior and ordinary next-action semantics.
+- [x] 4.2 Update both Narration render paths to show non-blocking inspectable replacement details/listening guidance on success and exact original-conflict recovery on failure; verify reload, prior-success labeling, deduplication and obsolete asynchronous responses in mounted frontend tests.
+- [x] 4.3 Implement the approved narrow missing-article following-word support policy with public RED and frozen historical reads; exercise a disposable copy of all six existing Story of Jesus WAVs through source captions, pacing and package/render preparation without script edits or TTS; retain a blocker inventory and portable evidence, prove the original mismatch is automatically repaired and distinguish any unrelated acoustic/runtime blocker explicitly.
+- [x] 4.4 Add a reproducible deterministic full source → paced captions → frozen package → rendered output regression that passes independently of workstation project availability, plus real-project instructions and any real-model opt-in evidence needed to substantiate spoken synchronization.
+- [x] 4.5 Document versioned bounds, span timing, automatic behavior, explicit cached refresh, relevant existing runtime setup and failure recovery; run focused/full tests, TypeScript build and strict OpenSpec validation, then audit public surfaces/dependencies/configuration/ledgers and retain exact proof before closure.

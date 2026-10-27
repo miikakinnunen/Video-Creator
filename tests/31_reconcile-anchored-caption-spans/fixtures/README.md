@@ -46,3 +46,62 @@ Run the portable regression without the workstation project or any model:
 ```sh
 ./node_modules/.bin/vitest run tests/31_reconcile-anchored-caption-spans/portable-regression.test.ts --maxWorkers=2
 ```
+
+## Six-WAV acceptance and missing articles
+
+Run the copy-only production probe from the repository root:
+
+```sh
+node --import tsx scripts/verify-anchored-caption-project.ts \
+  /mnt/e/Video_Projects/story-of-jesus /tmp/caption-acceptance.json
+```
+
+The probe creates a new `/tmp/anchored-real-project-*` directory, uses the existing
+six WAVs and approved script, runs the installed local alignment model, attempts
+source captions, pacing, package preparation and render preflight, and retains
+all blockers in the report. It never calls TTS or changes the supplied source.
+The report is an inventory, not a success gate; inspect every operation's status.
+Models are never downloaded implicitly. Existing runtime setup is documented in
+`docs/narration-runtime.md`.
+
+To retry the same real recognition after a reconciliation policy change, supply
+one of those retained copies as SOURCE_PROJECT and append `--reuse-current`:
+
+```sh
+node --import tsx scripts/verify-anchored-caption-project.ts \
+  /tmp/anchored-real-project-COPY/story-of-jesus /tmp/caption-refresh.json --reuse-current
+```
+
+This makes another disposable copy and explicitly reuses its source-bound raw
+alignment. The optional policy marker `following-measured-word-v1` permits one
+missing `a`/`an` with no positive gap to share the following real word's whole
+support. The captured `story-of-jesus-zero-support.json` therefore now resolves
+“neighbor,” → “a neighbor,” at 13.98–14.26s. It contains original measurements,
+not inferred article timestamps. Absence of the article in speech is accepted by
+the operator; no listening approval blocks this correction.
+
+Current real acceptance reaches successful source timing/exports for all six
+sections. The independent acoustic reference encoder subsequently rejects measured
+“12” in script-timeline/scene-1. That separate reference-normalization limitation
+remains owned by `improve-acoustic-boundary-recovery` (PIL-45/49); no real-project
+paced/render success is implied. Portable reports are retained under the change's
+`evidence/` directory. Recognition captures alone do not prove spoken synchronization.
+
+## Portable full pipeline and real rendered-caption proof
+
+These tests need no workstation project, speech model or user media. They use
+explicit synthetic speech measurements/PCM and real startup, publication, pacing,
+producer/freezer, approval and renderer boundaries. Both token-count replacements
+and missing-article bundles pass through the entire path. Existing FFmpeg/FFprobe,
+repository HyperFrames and its browser installation are required for real rendering.
+
+```sh
+./node_modules/.bin/vitest run tests/31_reconcile-anchored-caption-spans/span-package.test.ts --maxWorkers=1
+VIDEO_CREATOR_CAPTION_RENDER_PROOF=1 ./node_modules/.bin/vitest run tests/31_reconcile-anchored-caption-spans/span-render.test.ts --maxWorkers=1
+```
+
+The opt-in test compares decoded caption pixels from the rendered MP4 against the
+same frozen browser composition at its canonical cue time. It verifies old approved
+member bytes, stale requests and restart along the way. Temporary evidence contains
+the MP4, decoded frame, browser frame, manifest and proof JSON. This proves output
+wording/timing propagation on the synthetic clock, not real spoken synchronization.

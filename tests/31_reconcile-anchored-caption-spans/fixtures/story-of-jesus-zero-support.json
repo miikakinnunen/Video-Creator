@@ -1,0 +1,801 @@
+{
+  "provenance": {
+    "engine": "faster-whisper",
+    "language": "en",
+    "model": "Systran/faster-whisper-tiny.en",
+    "modelRevision": "0d3d19a32d3338f10357c0889762bd8d64bbdeba"
+  },
+  "audioSha256": "fb4d1d2d8474f9302a61ba65097b94af85ce7b044f0d2c490059e336ef2502e2",
+  "approvedText": "For those who follow Jesus, these events shape both hope and responsibility. The cross speaks to the need for forgiveness. The resurrection speaks to grief and the fear of death. His teaching asks what love looks like in practice: caring for a neighbor, forgiving an enemy, or noticing someone who has been pushed aside. The Samaritan's mercy gives that invitation a practical form. Faith calls for a response in the way we live.",
+  "rawSegment": {
+    "audioArtifactRef": "artifacts/narration/audio/script-why-it-matters.wav",
+    "durationSeconds": 24.832,
+    "inputAudioHash": "sha256:fb4d1d2d8474f9302a61ba65097b94af85ce7b044f0d2c490059e336ef2502e2",
+    "phrases": [
+      {
+        "confidence": 0.8830308961188311,
+        "endSeconds": 1.38,
+        "phraseId": "phrase-script-why-it-matters-1",
+        "provenance": "transcribed",
+        "startSeconds": 0,
+        "text": "For those who follow Jesus,",
+        "words": [
+          {
+            "confidence": 0.9600079655647278,
+            "endSeconds": 0.22,
+            "provenance": "transcribed",
+            "startSeconds": 0,
+            "text": "For",
+            "wordId": "word-script-why-it-matters-1-1"
+          },
+          {
+            "confidence": 0.9990585446357727,
+            "endSeconds": 0.48,
+            "provenance": "transcribed",
+            "startSeconds": 0.22,
+            "text": "those",
+            "wordId": "word-script-why-it-matters-1-2"
+          },
+          {
+            "confidence": 0.9975330829620361,
+            "endSeconds": 0.68,
+            "provenance": "transcribed",
+            "startSeconds": 0.48,
+            "text": "who",
+            "wordId": "word-script-why-it-matters-1-3"
+          },
+          {
+            "confidence": 0.9949140548706055,
+            "endSeconds": 0.92,
+            "provenance": "transcribed",
+            "startSeconds": 0.68,
+            "text": "follow",
+            "wordId": "word-script-why-it-matters-1-4"
+          },
+          {
+            "confidence": 0.9982307553291321,
+            "endSeconds": 1.38,
+            "provenance": "transcribed",
+            "startSeconds": 0.92,
+            "text": "Jesus,",
+            "wordId": "word-script-why-it-matters-1-5"
+          }
+        ]
+      },
+      {
+        "confidence": 0.8830308961188311,
+        "endSeconds": 4.1,
+        "phraseId": "phrase-script-why-it-matters-2",
+        "provenance": "transcribed",
+        "startSeconds": 1.68,
+        "text": "these events shape both hope and responsibility.",
+        "words": [
+          {
+            "confidence": 0.993930459022522,
+            "endSeconds": 1.86,
+            "provenance": "transcribed",
+            "startSeconds": 1.68,
+            "text": "these",
+            "wordId": "word-script-why-it-matters-2-1"
+          },
+          {
+            "confidence": 0.9984593391418457,
+            "endSeconds": 2.22,
+            "provenance": "transcribed",
+            "startSeconds": 1.86,
+            "text": "events",
+            "wordId": "word-script-why-it-matters-2-2"
+          },
+          {
+            "confidence": 0.9982727766036987,
+            "endSeconds": 2.5,
+            "provenance": "transcribed",
+            "startSeconds": 2.22,
+            "text": "shape",
+            "wordId": "word-script-why-it-matters-2-3"
+          },
+          {
+            "confidence": 0.9974714517593384,
+            "endSeconds": 2.86,
+            "provenance": "transcribed",
+            "startSeconds": 2.5,
+            "text": "both",
+            "wordId": "word-script-why-it-matters-2-4"
+          },
+          {
+            "confidence": 0.9958859086036682,
+            "endSeconds": 3.24,
+            "provenance": "transcribed",
+            "startSeconds": 2.86,
+            "text": "hope",
+            "wordId": "word-script-why-it-matters-2-5"
+          },
+          {
+            "confidence": 0.9982991814613342,
+            "endSeconds": 3.54,
+            "provenance": "transcribed",
+            "startSeconds": 3.24,
+            "text": "and",
+            "wordId": "word-script-why-it-matters-2-6"
+          },
+          {
+            "confidence": 0.9965936541557312,
+            "endSeconds": 4.1,
+            "provenance": "transcribed",
+            "startSeconds": 3.54,
+            "text": "responsibility.",
+            "wordId": "word-script-why-it-matters-2-7"
+          }
+        ]
+      },
+      {
+        "confidence": 0.8830308961188311,
+        "endSeconds": 6.56,
+        "phraseId": "phrase-script-why-it-matters-3",
+        "provenance": "transcribed",
+        "startSeconds": 4.76,
+        "text": "The cross speaks to the need for forgiveness.",
+        "words": [
+          {
+            "confidence": 0.9871052503585815,
+            "endSeconds": 4.9,
+            "provenance": "transcribed",
+            "startSeconds": 4.76,
+            "text": "The",
+            "wordId": "word-script-why-it-matters-3-1"
+          },
+          {
+            "confidence": 0.9587703943252563,
+            "endSeconds": 5.18,
+            "provenance": "transcribed",
+            "startSeconds": 4.9,
+            "text": "cross",
+            "wordId": "word-script-why-it-matters-3-2"
+          },
+          {
+            "confidence": 0.9978110194206238,
+            "endSeconds": 5.52,
+            "provenance": "transcribed",
+            "startSeconds": 5.18,
+            "text": "speaks",
+            "wordId": "word-script-why-it-matters-3-3"
+          },
+          {
+            "confidence": 0.9994237422943115,
+            "endSeconds": 5.68,
+            "provenance": "transcribed",
+            "startSeconds": 5.52,
+            "text": "to",
+            "wordId": "word-script-why-it-matters-3-4"
+          },
+          {
+            "confidence": 0.9989458918571472,
+            "endSeconds": 5.8,
+            "provenance": "transcribed",
+            "startSeconds": 5.68,
+            "text": "the",
+            "wordId": "word-script-why-it-matters-3-5"
+          },
+          {
+            "confidence": 0.9988308548927307,
+            "endSeconds": 6,
+            "provenance": "transcribed",
+            "startSeconds": 5.8,
+            "text": "need",
+            "wordId": "word-script-why-it-matters-3-6"
+          },
+          {
+            "confidence": 0.9977884292602539,
+            "endSeconds": 6.24,
+            "provenance": "transcribed",
+            "startSeconds": 6,
+            "text": "for",
+            "wordId": "word-script-why-it-matters-3-7"
+          },
+          {
+            "confidence": 0.9979140162467957,
+            "endSeconds": 6.56,
+            "provenance": "transcribed",
+            "startSeconds": 6.24,
+            "text": "forgiveness.",
+            "wordId": "word-script-why-it-matters-3-8"
+          }
+        ]
+      },
+      {
+        "confidence": 0.8830308961188311,
+        "endSeconds": 9.88,
+        "phraseId": "phrase-script-why-it-matters-4",
+        "provenance": "transcribed",
+        "startSeconds": 7.26,
+        "text": "The resurrection speaks to grief and the fear of death.",
+        "words": [
+          {
+            "confidence": 0.9912610650062561,
+            "endSeconds": 7.44,
+            "provenance": "transcribed",
+            "startSeconds": 7.26,
+            "text": "The",
+            "wordId": "word-script-why-it-matters-4-1"
+          },
+          {
+            "confidence": 0.832257091999054,
+            "endSeconds": 7.78,
+            "provenance": "transcribed",
+            "startSeconds": 7.44,
+            "text": "resurrection",
+            "wordId": "word-script-why-it-matters-4-2"
+          },
+          {
+            "confidence": 0.9987797141075134,
+            "endSeconds": 8.32,
+            "provenance": "transcribed",
+            "startSeconds": 7.78,
+            "text": "speaks",
+            "wordId": "word-script-why-it-matters-4-3"
+          },
+          {
+            "confidence": 0.9993370175361633,
+            "endSeconds": 8.56,
+            "provenance": "transcribed",
+            "startSeconds": 8.32,
+            "text": "to",
+            "wordId": "word-script-why-it-matters-4-4"
+          },
+          {
+            "confidence": 0.9978675842285156,
+            "endSeconds": 8.84,
+            "provenance": "transcribed",
+            "startSeconds": 8.56,
+            "text": "grief",
+            "wordId": "word-script-why-it-matters-4-5"
+          },
+          {
+            "confidence": 0.9706881046295166,
+            "endSeconds": 9.06,
+            "provenance": "transcribed",
+            "startSeconds": 8.84,
+            "text": "and",
+            "wordId": "word-script-why-it-matters-4-6"
+          },
+          {
+            "confidence": 0.9700878858566284,
+            "endSeconds": 9.32,
+            "provenance": "transcribed",
+            "startSeconds": 9.06,
+            "text": "the",
+            "wordId": "word-script-why-it-matters-4-7"
+          },
+          {
+            "confidence": 0.9995689988136292,
+            "endSeconds": 9.38,
+            "provenance": "transcribed",
+            "startSeconds": 9.32,
+            "text": "fear",
+            "wordId": "word-script-why-it-matters-4-8"
+          },
+          {
+            "confidence": 0.9997684359550476,
+            "endSeconds": 9.6,
+            "provenance": "transcribed",
+            "startSeconds": 9.38,
+            "text": "of",
+            "wordId": "word-script-why-it-matters-4-9"
+          },
+          {
+            "confidence": 0.9992857575416565,
+            "endSeconds": 9.88,
+            "provenance": "transcribed",
+            "startSeconds": 9.6,
+            "text": "death.",
+            "wordId": "word-script-why-it-matters-4-10"
+          }
+        ]
+      },
+      {
+        "confidence": 0.8830308961188311,
+        "endSeconds": 12.98,
+        "phraseId": "phrase-script-why-it-matters-5",
+        "provenance": "transcribed",
+        "startSeconds": 10.34,
+        "text": "His teaching asks what love looks like in practice,",
+        "words": [
+          {
+            "confidence": 0.9982959628105164,
+            "endSeconds": 10.54,
+            "provenance": "transcribed",
+            "startSeconds": 10.34,
+            "text": "His",
+            "wordId": "word-script-why-it-matters-5-1"
+          },
+          {
+            "confidence": 0.9970537424087524,
+            "endSeconds": 10.96,
+            "provenance": "transcribed",
+            "startSeconds": 10.54,
+            "text": "teaching",
+            "wordId": "word-script-why-it-matters-5-2"
+          },
+          {
+            "confidence": 0.9961942434310913,
+            "endSeconds": 11.32,
+            "provenance": "transcribed",
+            "startSeconds": 10.96,
+            "text": "asks",
+            "wordId": "word-script-why-it-matters-5-3"
+          },
+          {
+            "confidence": 0.9645310044288635,
+            "endSeconds": 11.64,
+            "provenance": "transcribed",
+            "startSeconds": 11.32,
+            "text": "what",
+            "wordId": "word-script-why-it-matters-5-4"
+          },
+          {
+            "confidence": 0.9920831918716431,
+            "endSeconds": 11.92,
+            "provenance": "transcribed",
+            "startSeconds": 11.64,
+            "text": "love",
+            "wordId": "word-script-why-it-matters-5-5"
+          },
+          {
+            "confidence": 0.9986973404884338,
+            "endSeconds": 12.14,
+            "provenance": "transcribed",
+            "startSeconds": 11.92,
+            "text": "looks",
+            "wordId": "word-script-why-it-matters-5-6"
+          },
+          {
+            "confidence": 0.9997149109840393,
+            "endSeconds": 12.36,
+            "provenance": "transcribed",
+            "startSeconds": 12.14,
+            "text": "like",
+            "wordId": "word-script-why-it-matters-5-7"
+          },
+          {
+            "confidence": 0.998737633228302,
+            "endSeconds": 12.54,
+            "provenance": "transcribed",
+            "startSeconds": 12.36,
+            "text": "in",
+            "wordId": "word-script-why-it-matters-5-8"
+          },
+          {
+            "confidence": 0.9979733824729919,
+            "endSeconds": 12.98,
+            "provenance": "transcribed",
+            "startSeconds": 12.54,
+            "text": "practice,",
+            "wordId": "word-script-why-it-matters-5-9"
+          }
+        ]
+      },
+      {
+        "confidence": 0.8830308961188311,
+        "endSeconds": 15.38,
+        "phraseId": "phrase-script-why-it-matters-6",
+        "provenance": "transcribed",
+        "startSeconds": 13.74,
+        "text": "caring for neighbor, forgiving an enemy,",
+        "words": [
+          {
+            "confidence": 0.9998181462287903,
+            "endSeconds": 13.98,
+            "provenance": "transcribed",
+            "startSeconds": 13.74,
+            "text": "caring for",
+            "wordId": "word-script-why-it-matters-6-1"
+          },
+          {
+            "confidence": 0.884811282157898,
+            "endSeconds": 14.26,
+            "provenance": "transcribed",
+            "startSeconds": 13.98,
+            "text": "neighbor,",
+            "wordId": "word-script-why-it-matters-6-2"
+          },
+          {
+            "confidence": 0.9800654053688049,
+            "endSeconds": 14.88,
+            "provenance": "transcribed",
+            "startSeconds": 14.66,
+            "text": "forgiving",
+            "wordId": "word-script-why-it-matters-6-3"
+          },
+          {
+            "confidence": 0.9362538456916809,
+            "endSeconds": 15.14,
+            "provenance": "transcribed",
+            "startSeconds": 14.88,
+            "text": "an",
+            "wordId": "word-script-why-it-matters-6-4"
+          },
+          {
+            "confidence": 0.9985042810440063,
+            "endSeconds": 15.38,
+            "provenance": "transcribed",
+            "startSeconds": 15.14,
+            "text": "enemy,",
+            "wordId": "word-script-why-it-matters-6-5"
+          }
+        ]
+      },
+      {
+        "confidence": 0.8830308961188311,
+        "endSeconds": 17.76,
+        "phraseId": "phrase-script-why-it-matters-7",
+        "provenance": "transcribed",
+        "startSeconds": 15.64,
+        "text": "or noticing someone who has been pushed aside.",
+        "words": [
+          {
+            "confidence": 0.9966577291488647,
+            "endSeconds": 15.9,
+            "provenance": "transcribed",
+            "startSeconds": 15.64,
+            "text": "or",
+            "wordId": "word-script-why-it-matters-7-1"
+          },
+          {
+            "confidence": 0.9667823314666748,
+            "endSeconds": 16.24,
+            "provenance": "transcribed",
+            "startSeconds": 15.9,
+            "text": "noticing",
+            "wordId": "word-script-why-it-matters-7-2"
+          },
+          {
+            "confidence": 0.9986515641212463,
+            "endSeconds": 16.7,
+            "provenance": "transcribed",
+            "startSeconds": 16.24,
+            "text": "someone",
+            "wordId": "word-script-why-it-matters-7-3"
+          },
+          {
+            "confidence": 0.9983783960342407,
+            "endSeconds": 16.86,
+            "provenance": "transcribed",
+            "startSeconds": 16.7,
+            "text": "who",
+            "wordId": "word-script-why-it-matters-7-4"
+          },
+          {
+            "confidence": 0.9981485605239868,
+            "endSeconds": 16.98,
+            "provenance": "transcribed",
+            "startSeconds": 16.86,
+            "text": "has",
+            "wordId": "word-script-why-it-matters-7-5"
+          },
+          {
+            "confidence": 0.9985681772232056,
+            "endSeconds": 17.18,
+            "provenance": "transcribed",
+            "startSeconds": 16.98,
+            "text": "been",
+            "wordId": "word-script-why-it-matters-7-6"
+          },
+          {
+            "confidence": 0.9961863160133362,
+            "endSeconds": 17.36,
+            "provenance": "transcribed",
+            "startSeconds": 17.18,
+            "text": "pushed",
+            "wordId": "word-script-why-it-matters-7-7"
+          },
+          {
+            "confidence": 0.9955641031265259,
+            "endSeconds": 17.76,
+            "provenance": "transcribed",
+            "startSeconds": 17.36,
+            "text": "aside.",
+            "wordId": "word-script-why-it-matters-7-8"
+          }
+        ]
+      },
+      {
+        "confidence": 0.8830308961188311,
+        "endSeconds": 20.72,
+        "phraseId": "phrase-script-why-it-matters-8",
+        "provenance": "transcribed",
+        "startSeconds": 18.38,
+        "text": "The Samaritan's mercy gives that invitation",
+        "words": [
+          {
+            "confidence": 0.951738178730011,
+            "endSeconds": 18.6,
+            "provenance": "transcribed",
+            "startSeconds": 18.38,
+            "text": "The",
+            "wordId": "word-script-why-it-matters-8-1"
+          },
+          {
+            "confidence": 0.9833789467811584,
+            "endSeconds": 19.2,
+            "provenance": "transcribed",
+            "startSeconds": 18.6,
+            "text": "Samaritan's",
+            "wordId": "word-script-why-it-matters-8-2"
+          },
+          {
+            "confidence": 0.7997304797172546,
+            "endSeconds": 19.5,
+            "provenance": "transcribed",
+            "startSeconds": 19.2,
+            "text": "mercy",
+            "wordId": "word-script-why-it-matters-8-3"
+          },
+          {
+            "confidence": 0.996995210647583,
+            "endSeconds": 19.92,
+            "provenance": "transcribed",
+            "startSeconds": 19.5,
+            "text": "gives",
+            "wordId": "word-script-why-it-matters-8-4"
+          },
+          {
+            "confidence": 0.9979694485664368,
+            "endSeconds": 20.24,
+            "provenance": "transcribed",
+            "startSeconds": 19.92,
+            "text": "that",
+            "wordId": "word-script-why-it-matters-8-5"
+          },
+          {
+            "confidence": 0.9947305917739868,
+            "endSeconds": 20.72,
+            "provenance": "transcribed",
+            "startSeconds": 20.24,
+            "text": "invitation",
+            "wordId": "word-script-why-it-matters-8-6"
+          }
+        ]
+      },
+      {
+        "confidence": 0.8830308961188311,
+        "endSeconds": 22,
+        "phraseId": "phrase-script-why-it-matters-9",
+        "provenance": "transcribed",
+        "startSeconds": 20.72,
+        "text": "a practical form.",
+        "words": [
+          {
+            "confidence": 0.9982341527938843,
+            "endSeconds": 21.18,
+            "provenance": "transcribed",
+            "startSeconds": 20.72,
+            "text": "a",
+            "wordId": "word-script-why-it-matters-9-1"
+          },
+          {
+            "confidence": 0.9949487447738647,
+            "endSeconds": 21.46,
+            "provenance": "transcribed",
+            "startSeconds": 21.18,
+            "text": "practical",
+            "wordId": "word-script-why-it-matters-9-2"
+          },
+          {
+            "confidence": 0.9986749291419983,
+            "endSeconds": 22,
+            "provenance": "transcribed",
+            "startSeconds": 21.46,
+            "text": "form.",
+            "wordId": "word-script-why-it-matters-9-3"
+          }
+        ]
+      },
+      {
+        "confidence": 0.8830308961188311,
+        "endSeconds": 24.76,
+        "phraseId": "phrase-script-why-it-matters-10",
+        "provenance": "transcribed",
+        "startSeconds": 22.56,
+        "text": "Faith calls for a response in the way we live.",
+        "words": [
+          {
+            "confidence": 0.981510579586029,
+            "endSeconds": 22.74,
+            "provenance": "transcribed",
+            "startSeconds": 22.56,
+            "text": "Faith",
+            "wordId": "word-script-why-it-matters-10-1"
+          },
+          {
+            "confidence": 0.9987738728523254,
+            "endSeconds": 23.08,
+            "provenance": "transcribed",
+            "startSeconds": 22.74,
+            "text": "calls",
+            "wordId": "word-script-why-it-matters-10-2"
+          },
+          {
+            "confidence": 0.9996538162231445,
+            "endSeconds": 23.3,
+            "provenance": "transcribed",
+            "startSeconds": 23.08,
+            "text": "for",
+            "wordId": "word-script-why-it-matters-10-3"
+          },
+          {
+            "confidence": 0.9973805546760559,
+            "endSeconds": 23.46,
+            "provenance": "transcribed",
+            "startSeconds": 23.3,
+            "text": "a",
+            "wordId": "word-script-why-it-matters-10-4"
+          },
+          {
+            "confidence": 0.9984934329986572,
+            "endSeconds": 23.84,
+            "provenance": "transcribed",
+            "startSeconds": 23.46,
+            "text": "response",
+            "wordId": "word-script-why-it-matters-10-5"
+          },
+          {
+            "confidence": 0.9929863810539246,
+            "endSeconds": 24.12,
+            "provenance": "transcribed",
+            "startSeconds": 23.84,
+            "text": "in",
+            "wordId": "word-script-why-it-matters-10-6"
+          },
+          {
+            "confidence": 0.9929025769233704,
+            "endSeconds": 24.2,
+            "provenance": "transcribed",
+            "startSeconds": 24.12,
+            "text": "the",
+            "wordId": "word-script-why-it-matters-10-7"
+          },
+          {
+            "confidence": 0.9994519352912903,
+            "endSeconds": 24.32,
+            "provenance": "transcribed",
+            "startSeconds": 24.2,
+            "text": "way",
+            "wordId": "word-script-why-it-matters-10-8"
+          },
+          {
+            "confidence": 0.9984622001647949,
+            "endSeconds": 24.5,
+            "provenance": "transcribed",
+            "startSeconds": 24.32,
+            "text": "we",
+            "wordId": "word-script-why-it-matters-10-9"
+          },
+          {
+            "confidence": 0.9994482398033142,
+            "endSeconds": 24.76,
+            "provenance": "transcribed",
+            "startSeconds": 24.5,
+            "text": "live.",
+            "wordId": "word-script-why-it-matters-10-10"
+          }
+        ]
+      }
+    ],
+    "segmentId": "script-why-it-matters"
+  },
+  "expectedConflict": {
+    "approvedRange": {
+      "tokenStart": 41,
+      "tokenEnd": 42,
+      "characterStart": 242,
+      "characterEnd": 243
+    },
+    "approvedText": "a",
+    "observedText": "",
+    "sourceWordIds": [],
+    "sourcePhraseIds": [],
+    "beforeAnchors": [
+      {
+        "wordId": "word-script-why-it-matters-5-4",
+        "phraseId": "phrase-script-why-it-matters-5",
+        "approvedTokenIndex": 33,
+        "observedTokenIndex": 33
+      },
+      {
+        "wordId": "word-script-why-it-matters-5-5",
+        "phraseId": "phrase-script-why-it-matters-5",
+        "approvedTokenIndex": 34,
+        "observedTokenIndex": 34
+      },
+      {
+        "wordId": "word-script-why-it-matters-5-6",
+        "phraseId": "phrase-script-why-it-matters-5",
+        "approvedTokenIndex": 35,
+        "observedTokenIndex": 35
+      },
+      {
+        "wordId": "word-script-why-it-matters-5-7",
+        "phraseId": "phrase-script-why-it-matters-5",
+        "approvedTokenIndex": 36,
+        "observedTokenIndex": 36
+      },
+      {
+        "wordId": "word-script-why-it-matters-5-8",
+        "phraseId": "phrase-script-why-it-matters-5",
+        "approvedTokenIndex": 37,
+        "observedTokenIndex": 37
+      },
+      {
+        "wordId": "word-script-why-it-matters-5-9",
+        "phraseId": "phrase-script-why-it-matters-5",
+        "approvedTokenIndex": 38,
+        "observedTokenIndex": 38
+      },
+      {
+        "wordId": "word-script-why-it-matters-6-1",
+        "phraseId": "phrase-script-why-it-matters-6",
+        "approvedTokenIndex": 39,
+        "observedTokenIndex": 39
+      },
+      {
+        "wordId": "word-script-why-it-matters-6-1",
+        "phraseId": "phrase-script-why-it-matters-6",
+        "approvedTokenIndex": 40,
+        "observedTokenIndex": 40
+      }
+    ],
+    "afterAnchors": [
+      {
+        "wordId": "word-script-why-it-matters-6-2",
+        "phraseId": "phrase-script-why-it-matters-6",
+        "approvedTokenIndex": 42,
+        "observedTokenIndex": 41
+      },
+      {
+        "wordId": "word-script-why-it-matters-6-3",
+        "phraseId": "phrase-script-why-it-matters-6",
+        "approvedTokenIndex": 43,
+        "observedTokenIndex": 42
+      },
+      {
+        "wordId": "word-script-why-it-matters-6-4",
+        "phraseId": "phrase-script-why-it-matters-6",
+        "approvedTokenIndex": 44,
+        "observedTokenIndex": 43
+      },
+      {
+        "wordId": "word-script-why-it-matters-6-5",
+        "phraseId": "phrase-script-why-it-matters-6",
+        "approvedTokenIndex": 45,
+        "observedTokenIndex": 44
+      },
+      {
+        "wordId": "word-script-why-it-matters-7-1",
+        "phraseId": "phrase-script-why-it-matters-7",
+        "approvedTokenIndex": 46,
+        "observedTokenIndex": 45
+      },
+      {
+        "wordId": "word-script-why-it-matters-7-2",
+        "phraseId": "phrase-script-why-it-matters-7",
+        "approvedTokenIndex": 47,
+        "observedTokenIndex": 46
+      },
+      {
+        "wordId": "word-script-why-it-matters-7-3",
+        "phraseId": "phrase-script-why-it-matters-7",
+        "approvedTokenIndex": 48,
+        "observedTokenIndex": 47
+      },
+      {
+        "wordId": "word-script-why-it-matters-7-4",
+        "phraseId": "phrase-script-why-it-matters-7",
+        "approvedTokenIndex": 49,
+        "observedTokenIndex": 48
+      }
+    ],
+    "reason": "Original conflict requires positive measured support of at most three seconds.",
+    "startSeconds": 13.98,
+    "endSeconds": 13.98
+  }
+}

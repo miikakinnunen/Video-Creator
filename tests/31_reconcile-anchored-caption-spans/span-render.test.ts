@@ -7,8 +7,8 @@ import { spanPackageFixture } from "./span-package-fixture.js";
 import { runFile } from "../23_repair-render-package-input-preparation/helpers/persisted-package.js";
 
 const render = process.env.VIDEO_CREATOR_CAPTION_RENDER_PROOF === "1" ? it : it.skip;
-render("renders the approved whole-span successor and matches the actual video caption pixels to its browser frame", async () => {
-  const { p, built, corrected, approvedBytes } = await spanPackageFixture();
+render.each([false, true])("renders the whole-span successor and matches video caption pixels; article=%s", async missingArticle => {
+  const { p, built, corrected, approvedBytes } = await spanPackageFixture({ missingArticle });
   const evidence = await mkdtemp("/tmp/anchored-caption-render-");
   console.info(`Anchored caption render evidence: ${evidence}`);
   try {
@@ -43,7 +43,7 @@ render("renders the approved whole-span successor and matches the actual video c
     expect(bright).toBeGreaterThan(1000);
     expect(difference / pixels.length).toBeLessThan(12);
     for (const [path, bytes] of approvedBytes) expect(await readFile(join(p.projectPath, path))).toEqual(bytes);
-    await writeFile(join(evidence, "proof.json"), JSON.stringify({ syntheticSpeech: true, realProductionRenderer: true,
+    await writeFile(join(evidence, "proof.json"), JSON.stringify({ syntheticSpeech: true, missingArticle, realProductionRenderer: true,
       corrected, time, meanPixelDifference: difference / pixels.length, brightChannels: bright,
       timeline: built.timeline, captions: built.draft.captions }, null, 2));
     await copyFile(join(p.projectPath, "render-package/manifest.json"), join(evidence, "manifest.json"));

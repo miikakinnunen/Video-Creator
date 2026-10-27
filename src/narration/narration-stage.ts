@@ -27,7 +27,7 @@ export function composeNarrationStage(input: ComposeNarrationStageInput): ShellN
   const invalidations = input.artifacts.filter((artifact) => !artifact.current && artifact.invalidatedAt !== undefined);
   const hasProductionAudio =
     input.segments.length > 0 && input.segments.every((segment) => segment.audioValidity === "verified");
-  const hasCaptionFailure = input.issues.some((issue) => issue.code === "caption-timing-unsatisfied");
+  const hasCaptionFailure = input.issues.some((issue) => ["caption-timing-unsatisfied", "caption-correspondence-unresolved", "caption-storage-failed"].includes(issue.code));
   const hasTiming = input.timing.status === "current" && input.timing.cueCount > 0;
   const currentKinds = new Set(input.artifacts.filter((artifact) => artifact.current).map((artifact) => artifact.kind));
   const hasExports = currentKinds.has("rich-captions") && currentKinds.has("subtitle-srt") && currentKinds.has("subtitle-vtt");

@@ -145,7 +145,7 @@ function narrationCard(resource: ShellWorkflowProjectionInput["narration"]): She
       : value.recommendedNextAction === "review-caption-failure"
         ? "Review caption failure details before retrying subtitle timing."
         : `Next narration action: ${value.recommendedNextAction}.`,
-    [...value.issues, ...value.warnings], true);
+    [...value.issues, ...value.warnings.filter(w => w.code !== "script-word-reconciled")], true);
 }
 
 function productionCards(resource: ShellWorkflowProjectionInput["production"], rendererStatus: ShellWorkflowProjectionInput["rendererStatus"]): readonly ShellStageReadinessDto[] {

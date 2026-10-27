@@ -28,3 +28,12 @@ None. This extends the current narration, timeline and shell contracts.
 Changes affect narration timing/correction types and validators, script correspondence, provider/service eligibility, caption formatting/exports, default startup, timeline semantic/acoustic consumers and paced captions, typed stage/command/route/client/UI contracts, documentation and regression fixtures. No new alignment engine, model, credential, environment variable or manual caption editor is planned. Persisted correction semantics advance with compatible readers; existing approved packages remain immutable.
 
 No formal blocked-by change. The archived `improve-caption-boundary-reconciliation` supplies the shipped isolated-correction and refresh baseline. The open `improve-acoustic-boundary-recovery` is related work, not a prerequisite: this change owns compatibility with existing acoustic consumers and replacement-span safety; the sibling retains contextual acoustic calibration and new boundary-review operations. This proposal explicitly revises the canonical blanket rejection of missing/extra words and adjacent substitutions for the bounded accepted family.
+
+## Approved apply extension
+
+The user authorized a narrow missing-article policy: where an omitted approved
+`a`/`an` has no usable gap, use the following exact measured word's whole support
+as one indivisible replacement span, with existing original-context and safety
+constraints. Caption/article agreement with actual speech is not a blocking
+condition for this exception. Preserve script/audio/raw evidence and frozen
+historical policy reads. See the explicit design/spec decision and task 4.3 proof.

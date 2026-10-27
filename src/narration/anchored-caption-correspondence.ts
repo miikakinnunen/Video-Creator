@@ -23,6 +23,8 @@ export type AnchoredCorrespondenceResult =
 export function matchAnchoredCaptionCorrespondence(input: {
   readonly approvedText: string;
   readonly segment: SpeechTimingSegment;
+  /** False only when validating an absent-marker historical policy. */
+  readonly bundleMissingArticles?: boolean;
 }): AnchoredCorrespondenceResult {
   const { approvedText, segment } = input;
   const approvedMatches = [...approvedText.matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)];
@@ -99,8 +101,26 @@ export function matchAnchoredCaptionCorrespondence(input: {
   const isProtected = (text: string) => isSpeechNumericToken(text) || ["no", "not", "never", "without", "cannot", "neither", "nor"].includes(text) || text.endsWith("n't");
   const rawTokens = observed.map(o => o.text);
   for (let i = 0; i < groups.length; i++) {
-    const g = groups[i];
+    let g = groups[i];
     if (g.kind !== "replacement") continue;
+    let articleBundled = false;
+    // An omitted article with touching anchors can share the following real
+    // word's whole support. Absorb it before anchor selection so it cannot also
+    // corroborate the repair. Historical policy never enters this branch.
+    const next = groups[i + 1];
+    const following = observed[g.observedStart];
+    const gapStart = observed[g.observedStart - 1]?.word.endSeconds;
+    if (input.bundleMissingArticles !== false && g.approvedEnd === g.approvedStart + 1
+      && ["a", "an"].includes(approved[g.approvedStart]) && g.observedStart === g.observedEnd
+      && next?.kind === "original" && next.approvedStart === g.approvedEnd
+      && next.observedStart === g.observedStart && !edges.has(g.approvedEnd)
+      && next.approvedEnd === next.approvedStart + 1 && next.observedEnd === next.observedStart + 1
+      && following && pacingLexicalTokens(following.word.text).length === 1 && !isProtected(following.text)
+      && (gapStart === following.word.startSeconds || g.observedStart === 0 && following.word.startSeconds === 0)) {
+      g = { ...g, approvedEnd: next.approvedEnd, observedEnd: next.observedEnd };
+      groups.splice(i, 2, g);
+      articleBundled = true;
+    }
     const { approvedStart: x, approvedEnd: y, observedStart: u, observedEnd: v } = g;
     const context = (direction: number) => {
       const anchors: CaptionSpanAnchor[] = [];
@@ -140,7 +160,10 @@ export function matchAnchoredCaptionCorrespondence(input: {
         if (!h || h.kind !== "original" || h.approvedStart < sentenceStart || h.approvedEnd > sentenceEnd) break;
         const original = observed[h.observedStart];
         // A lexical piece of a bundled measured word is not an independent anchor.
-        if (pacingLexicalTokens(original.word.text).length !== 1) break;
+        if (pacingLexicalTokens(original.word.text).length !== 1) {
+          if (!articleBundled) break;
+          continue;
+        }
         anchors.push({ wordId: original.word.wordId, phraseId: original.phrase.phraseId,
           approvedTokenIndex: h.approvedStart, observedTokenIndex: h.observedStart });
       }

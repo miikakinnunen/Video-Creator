@@ -44,6 +44,7 @@ import {
   shellStageIds,
   type ShellNarrationReadinessDto,
   type ShellNarrationIssueDto,
+  type ShellNarrationWarningDto,
   type ShellNarrationActionOutcomeDto,
   type ShellNarrationMutationResponseDto,
   type ShellNarrationSegmentPreviewDto,
@@ -1390,6 +1391,7 @@ interface EditableFieldView {
 }
 
 interface ValidationIssueView {
+  readonly segmentId?: string;
   readonly sceneId?: string;
   readonly requirementId?: string;
   readonly recovery?: string;
@@ -1533,6 +1535,9 @@ function NarrationTab({
   const [stage, setStage] = useState<ShellNarrationStageDto | undefined>(preview.stage);
   const [outcome, setOutcome] = useState<ShellNarrationActionOutcomeDto | undefined>();
   const [blockedAction, setBlockedAction] = useState<string | undefined>();
+  const actionSequence = useRef(0);
+  useEffect(() => () => { actionSequence.current++; }, [projectId]);
+  const visibleActionIssues = actionIssues.filter(issue => !stage?.issues.some(current => current.code === issue.code && current.message === issue.message));
 
   useEffect(() => {
     setStage(preview.stage);
@@ -1544,7 +1549,7 @@ function NarrationTab({
         {preview.issues.map((issue) => (
           <p key={`${issue.code}-${issue.message}`}>{issue.message}</p>
         ))}
-        {actionIssues.map((issue) => (
+        {visibleActionIssues.map((issue) => (
           <p key={`action-${issue.code}-${issue.message}`}>{issue.message}</p>
         ))}
         <NarrationStageSummary stage={stage} outcome={outcome} blockedAction={blockedAction} />
@@ -1566,10 +1571,10 @@ function NarrationTab({
 
   return (
     <section aria-label="Narration preview">
-      {preview.warnings.map((warning) => (
-        <p key={`${warning.code}-${warning.message}`}>{warning.message}</p>
+      {preview.warnings.filter(w => !stage?.warnings.some(current => current.code === w.code && current.message === w.message)).map((warning) => (
+        <p key={`${warning.code}-${warning.segmentId ?? ""}-${warning.message}`}>{warning.message}</p>
       ))}
-      {actionIssues.map((issue) => (
+      {visibleActionIssues.map((issue) => (
         <p key={`action-${issue.code}-${issue.message}`}>{issue.message}</p>
       ))}
       <NarrationStageSummary stage={stage} outcome={outcome} blockedAction={blockedAction} />
@@ -1592,7 +1597,7 @@ function NarrationTab({
           {segment.providerId === undefined ? null : <p>{segment.providerId}</p>}
           {segment.durationSeconds === undefined ? null : <p>Measured duration: {segment.durationSeconds} seconds</p>}
           {segment.issues?.map((issue) => <p key={`${segment.segmentId}-${issue.code}`}>{issue.message}</p>)}
-          {segment.warnings.map((warning) => (
+          {segment.warnings.filter(w => !stage?.warnings.some(current => current.code === w.code && current.message === w.message)).map((warning) => (
             <p key={`${segment.segmentId}-${warning.code}-${warning.message}`}>{warning.message}</p>
           ))}
           <button
@@ -1609,11 +1614,13 @@ function NarrationTab({
   );
 
   async function runNarrationAction(action: () => Promise<unknown>, failureLabel?: string): Promise<void> {
+    const sequence = ++actionSequence.current;
     onActionStart();
     try {
       setActionIssues([]);
       setBlockedAction(undefined);
       const result = await action();
+      if (sequence !== actionSequence.current) return;
       if (isNarrationMutationResponse(result)) {
         setStage(result.stage);
         if (result.status === "succeeded") {
@@ -1625,6 +1632,7 @@ function NarrationTab({
       }
       onActionComplete();
     } catch (error) {
+      if (sequence !== actionSequence.current) return;
       setBlockedAction(failureLabel);
       const payload = error instanceof ShellApiError ? error.payload : error;
       if (isNarrationMutationResponse(payload) && payload.status === "blocked") {
@@ -1703,7 +1711,7 @@ function NarrationStageSummary({
     ? undefined
     : { ...stage.lastSuccess, status: "succeeded" as const, changedSegmentIds: [], invalidated: stage.invalidations });
   const invalidations = outcome?.invalidated ?? stage.invalidations;
-  const captionBlocked = stage.issues.some((issue) => issue.code === "caption-timing-unsatisfied");
+  const captionBlocked = stage.issues.some((issue) => ["caption-timing-unsatisfied", "caption-correspondence-unresolved", "caption-storage-failed"].includes(issue.code));
   const recoveryBlocked = captionBlocked || stage.recommendedNextAction === "review-pacing-failure" || blockedAction !== undefined;
   const successSegmentId = outcome?.changedSegmentIds[0] ?? stage.lastSuccess?.segmentId;
   return (
@@ -1729,9 +1737,26 @@ function NarrationStageSummary({
         </p>
       ))}
       {stage.issues.map((issue) => <NarrationIssueDetails key={`${issue.code}-${issue.cueId ?? issue.segmentId ?? ""}-${issue.message}`} issue={issue} />)}
-      {stage.warnings.map((warning) => <p key={`${warning.code}-${warning.message}`}>{warning.message}</p>)}
+      {stage.warnings.map((warning) => warning.replacement === undefined
+        ? <p key={`${warning.code}-${warning.segmentId ?? ""}-${warning.message}`}>{warning.message}</p>
+        : <NarrationReplacementDetails key={`${warning.code}-${warning.segmentId}-${warning.message}`} warning={warning} historical={captionBlocked} />)}
     </section>
   );
+}
+
+/** Source support describes a whole correction; it does not measure its internal words. */
+function NarrationReplacementDetails({ warning, historical }: { readonly warning: ShellNarrationWarningDto; readonly historical: boolean }): ReactElement {
+  const replacement = warning.replacement!;
+  return <details>
+    <summary>{warning.message}</summary>
+    {historical ? <p>Earlier caption correction; current subtitle generation is blocked.</p> : null}
+    <p>Segment: {warning.segmentId}</p>
+    <p>Observed: {replacement.observedText || "(no recognized words)"}</p>
+    <p>Approved: {replacement.approvedText || "(removed from captions)"}</p>
+    <p>Source support: {replacement.startSeconds}–{replacement.endSeconds} seconds.</p>
+    <p>Original word IDs: {replacement.sourceWordIds.join(", ") || "none; supported by the original anchor gap"}</p>
+    <p>Listen to this interval before accepting the spoken audio. Caption correction preserves the audio.</p>
+  </details>;
 }
 
 /** Keeps optional candidate measurements distinct from source audio duration. */
@@ -1745,6 +1770,16 @@ function NarrationIssueDetails({ issue }: { readonly issue: ShellNarrationIssueD
       {issue.cueId === undefined ? null : <p>Cue: {issue.cueId}</p>}
       {issue.measuredDurationSeconds === undefined ? null : <p>Available display time: at most {issue.measuredDurationSeconds} seconds.</p>}
       {issue.requiredDurationSeconds === undefined ? null : <p>Required display time: {issue.requiredDurationSeconds} seconds.</p>}
+      {issue.conflict === undefined ? null : <>
+        <p>Observed: {issue.conflict.observedText || "(no recognized words)"}</p>
+        <p>Approved: {issue.conflict.approvedText || "(no approved words)"}</p>
+        <p>Reason: {issue.conflict.reason}</p>
+        {issue.conflict.startSeconds === undefined || issue.conflict.endSeconds === undefined ? null
+          : <p>Source support: {issue.conflict.startSeconds}–{issue.conflict.endSeconds} seconds.</p>}
+        <p>Original word IDs: {issue.conflict.sourceWordIds.join(", ") || "none"}</p>
+        <p>Original anchors: {[...issue.conflict.beforeAnchors, ...issue.conflict.afterAnchors].map(a => a.wordId).join(", ") || "none"}</p>
+        <p>Retry subtitle timing if recognition is wrong. If the speech is wrong, regenerate only the affected narration segment, then generate timing again.</p>
+      </>}
       {issue.remediation === undefined ? null : <p>{issue.remediation}</p>}
     </div>
   );
@@ -1799,7 +1834,7 @@ function NarrationReadiness({ readiness }: NarrationReadinessProps): ReactElemen
         <p key={`${issue.code}-${issue.message}`}>{issue.message}</p>
       ))}
       {readiness.warnings.map((warning) => (
-        <p key={`${warning.code}-${warning.message}`}>{warning.message}</p>
+        <p key={`${warning.code}-${warning.segmentId ?? ""}-${warning.message}`}>{warning.message}</p>
       ))}
     </section>
   );

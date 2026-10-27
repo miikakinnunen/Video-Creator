@@ -19,7 +19,14 @@ describe("default source span publication and recovery", () => {
       originalWords.splice(3, 2, { ...first, text: "luminous", endSeconds: last.endSeconds });
       await writeFile(rawPath, JSON.stringify(raw));
       const rawBytes = await readFile(rawPath, "utf8"), calls = [f.audioCalls, f.alignmentCalls];
-      expect(await f.client.generateSubtitleTiming(f.projectId, { alignmentMode: "reuse-current" })).toMatchObject({ status: "succeeded" });
+      const refreshed = await f.client.generateSubtitleTiming(f.projectId, { alignmentMode: "reuse-current" });
+      expect(refreshed).toMatchObject({ status: "succeeded", stage: { recommendedNextAction: "export-subtitles",
+        warnings: expect.arrayContaining([expect.objectContaining({ code: "script-word-reconciled", segmentId: raw.segments[0].segmentId,
+          replacement: { observedText: "luminous", approvedText: "bright and", startSeconds: first.startSeconds,
+            endSeconds: last.endSeconds, sourceWordIds: [first.wordId], replacementSpanId: expect.any(String) } })]) } });
+      if (refreshed.status !== "succeeded") throw new Error("Expected stage-bearing success");
+      await f.restart();
+      expect((await f.client.readNarrationPreview(f.projectId)).stage!.warnings).toEqual(refreshed.stage.warnings);
       await f.client.exportSubtitles(f.projectId);
       const rich = JSON.parse(await readFile(join(narration, "subtitles.json"), "utf8"));
       expect(rich.reconciliation.replacements).toContainEqual(expect.objectContaining({ approvedText: "bright and", observedText: "luminous" }));
@@ -38,7 +45,11 @@ describe("default source span publication and recovery", () => {
       expect(failed).toMatchObject({ rawTimingHash: expect.any(String), approvedTextHash: expect.any(String) });
       await f.restart();
       const preview = await f.client.readNarrationPreview(f.projectId);
-      expect(preview.stage!.readiness.status).not.toBe("ready");
+      expect(preview.stage!.readiness.status).toBe("blocked");
+      expect(preview.stage!.recommendedNextAction).toBe("review-caption-failure");
+      expect(preview.stage!.issues).toContainEqual(expect.objectContaining({ code: "caption-correspondence-unresolved",
+        conflict: expect.objectContaining({ observedText: "not", approvedText: "bright and", sourceWordIds: [first.wordId],
+          beforeAnchors: expect.any(Array), afterAnchors: expect.any(Array), reason: expect.any(String) }) }));
       expect(preview.stage!.readiness.issues).toContainEqual(expect.objectContaining({ code: "caption-correspondence-unresolved" }));
       await writeFile(rawPath, rawBytes);
       expect(await f.client.generateSubtitleTiming(f.projectId, { alignmentMode: "reuse-current" })).toMatchObject({ status: "succeeded" });

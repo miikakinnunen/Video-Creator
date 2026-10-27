@@ -865,4 +865,43 @@ Required closure:
 - Source reconciliation, effective-unit formatting, valid raw cache and immutable legacy reads must be wired through generation and refresh, with current approved wording and exact proof.
 - Owner tasks: 1.1–1.3, 2.1–2.5 of this change.
 Verification:
-- Source v3 publication, reusable raw alignment, durable original diagnostics/history, binding/atomic failure/restart and immutable legacy reads verified. Current full gate: 375 files / 1,984 tests passed, six existing opt-in skipped; post-suite build passed. [Source six-item closure and subject proof](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-1.md#phase-gate). Downstream/operator obligations remain PIL-51–53.
+- Source v3 publication/cache/diagnostics/history/binding safety remains verified under the Phase 1 gate; current following-word article policy, frozen absent-marker reads and six-WAV source recovery are verified in [task 4.3](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#task-43-article-repair-and-acceptance), [scope/reader repairs](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#task-45-defensive-reader-and-gate-recovery) and [final gate](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#final-gate). No downstream success is inferred from source alone.
+
+<a id="pil-51"></a>
+## PIL-51: Replacement spans must survive pacing and frozen output
+
+Status: Closed
+Introduced by: `reconcile-anchored-caption-spans` proposal
+Needed by: `reconcile-anchored-caption-spans`
+Change record: [ICL-2](../openspec/changes/reconcile-anchored-caption-spans/integration-ledger.md#icl-2)
+Required closure:
+- Semantic and existing acoustic consumers must handle span-to-original support, prohibit invented internal cuts and map whole units into paced exports and current frozen render inputs without rewriting source audio or approved history.
+- Owner tasks: 3.1–3.4, 4.3–4.4 of this change.
+Verification:
+- Whole-unit semantic/acoustic/paced/frozen successors verified in tasks 3.1–3.4; both original and missing-article full package/restart/actual-render cases pass in [task 4.4](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#task-44). All six real source sections succeed; separate acoustic “12” blockage is inventoried and sibling-owned in [task 4.3](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#task-43-article-repair-and-acceptance). [Final gate/closure](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#final-gate) passed; no real-project paced/render success is claimed.
+
+<a id="pil-52"></a>
+## PIL-52: Automatic caption correction and precise recovery must reach operators
+
+Status: Closed
+Introduced by: `reconcile-anchored-caption-spans` proposal
+Needed by: `reconcile-anchored-caption-spans`
+Change record: [ICL-3](../openspec/changes/reconcile-anchored-caption-spans/integration-ledger.md#icl-3)
+Required closure:
+- Default startup, service/command/route/client and both Narration render paths must treat accepted replacements as ordinary success and expose inspectable non-blocking details, while retaining original-location unresolved recovery across reload.
+- Owner tasks: 4.1–4.2, 4.5 of this change.
+Verification:
+- Default service/command/HTTP/client/stage automatic success and durable original-conflict recovery verified in [task 4.1](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#task-41); both mounted preview paths, history/reload/deduplication/obsolete responses in [task 4.2](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#task-42). Runtime setup/current policy/recovery documentation and [final gate](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#final-gate) pass. Corrections remain informational and require no extra approval.
+
+<a id="pil-53"></a>
+## PIL-53: Replacement successors must preserve source bindings and legacy history
+
+Status: Closed
+Introduced by: `reconcile-anchored-caption-spans` proposal
+Needed by: `reconcile-anchored-caption-spans`
+Change record: [ICL-4](../openspec/changes/reconcile-anchored-caption-spans/integration-ledger.md#icl-4)
+Required closure:
+- Version-3 readers, refresh, correction warnings, downstream invalidation and successor publication must preserve frozen v1/v2 semantics, original raw/audio identities and approved package history; current sibling consumers must have explicit span compatibility ownership.
+- Owner tasks: 1.3, 2.5, 3.4, 4.3–4.5 of this change.
+Verification:
+- Frozen v1/v2 and absent-marker v3 semantics, current policy tamper protection, original raw/WAV identities and six-WAV source recovery verified in [task 4.3](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#task-43-article-repair-and-acceptance); immutable approved bytes/stale requests/restart/full output in [task 4.4](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#task-44). Source race/storage/history proof from Phase 1 plus [current whole-change gate](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#final-gate) pass. Sibling new acoustic consumers remain explicitly owned by PIL-49.

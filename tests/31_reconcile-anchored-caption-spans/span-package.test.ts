@@ -3,8 +3,8 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { spanPackageFixture } from "./span-package-fixture.js";
 
-it("freezes the corrected paced successor and preserves approved bytes and stale old requests across restart", async () => {
-  const { p, task, built, corrected, approvedBytes, priorTask, priorRequestBytes } = await spanPackageFixture();
+it.each([false, true])("freezes the corrected paced successor and preserves history across restart; article=%s", async missingArticle => {
+  const { p, task, built, corrected, approvedBytes, priorTask, priorRequestBytes } = await spanPackageFixture({ missingArticle });
   try {
     expect(task.request.expectedInputs).toContainEqual(expect.objectContaining({ path: built.timeline.inputs.captions.richJsonArtifactRef }));
     const execution = await p.runtime().renderPackages!.resolveExecutionInput({ projectId: p.projectId });

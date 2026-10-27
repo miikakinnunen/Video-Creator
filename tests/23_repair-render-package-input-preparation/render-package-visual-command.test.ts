@@ -137,7 +137,8 @@ it("fulfills sequential graphics, rejects conflicting replacement, and retains u
   expect(await readFile(join(p.projectPath, p.args[3]))).toEqual(requestBefore);
   expect(await readFile(join(p.projectPath, p.request.statusRef))).toEqual(taskBefore);
   expect(await readFile(join(p.projectPath, "render-package/previous-candidate.txt"), "utf8")).toBe("Previous candidate must remain intact");
-});
+// Includes full project setup and three real producer subprocesses.
+}, 20_000);
 
 it("serializes or rejects simultaneous producer processes without losing either accepted update", async () => {
   const p = await project();

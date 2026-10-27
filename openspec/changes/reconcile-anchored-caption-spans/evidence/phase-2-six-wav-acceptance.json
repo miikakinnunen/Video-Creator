@@ -1,0 +1,728 @@
+{
+  "schemaVersion": 1,
+  "project": "story-of-jesus",
+  "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+  "sourceWavs": [
+    {
+      "segmentId": "script-hook",
+      "path": "artifacts/narration/audio/script-hook.wav",
+      "durationSeconds": 19.946667,
+      "sha256": "bedfdfc94af32aeea4017e7ef72f26456211bad8f5333bb44491ab537f05bea4"
+    },
+    {
+      "segmentId": "script-context",
+      "path": "artifacts/narration/audio/script-context.wav",
+      "durationSeconds": 23.722667,
+      "sha256": "4ec74b6974ce60131fd4a19f0f83eeba0f3e1f68dd51d2ffe5fcead65220e377"
+    },
+    {
+      "segmentId": "script-timeline",
+      "path": "artifacts/narration/audio/script-timeline.wav",
+      "durationSeconds": 192.298667,
+      "sha256": "8428edb3b26a6b9be9336172981c2b272689efa8cef3069f06db129996f53999"
+    },
+    {
+      "segmentId": "script-why-it-matters",
+      "path": "artifacts/narration/audio/script-why-it-matters.wav",
+      "durationSeconds": 24.832,
+      "sha256": "fb4d1d2d8474f9302a61ba65097b94af85ce7b044f0d2c490059e336ef2502e2"
+    },
+    {
+      "segmentId": "script-competing-interpretations",
+      "path": "artifacts/narration/audio/script-competing-interpretations.wav",
+      "durationSeconds": 25.386667,
+      "sha256": "36ceb4f49e45325ad8399b56a52f133c28815c8ff0d477374e98fca9aab2bee1"
+    },
+    {
+      "segmentId": "script-grounded-conclusion",
+      "path": "artifacts/narration/audio/script-grounded-conclusion.wav",
+      "durationSeconds": 25.792,
+      "sha256": "f4c209bf2cdcb9d3f009ca722194fb849da2dc6a40cbba4f906ea25739df53ab"
+    }
+  ],
+  "originalUnchanged": true,
+  "preservedInputs": true,
+  "ttsCalls": 0,
+  "rawSegments": 6,
+  "limitations": "Real local model recognition and strict pacing evidence; no human listening review. Blocked pacing cannot establish package/render readiness.",
+  "sectionAnalysis": [
+    {
+      "segmentId": "script-hook",
+      "status": "resolved",
+      "formatting": {
+        "status": "formatted",
+        "cueCount": 5
+      },
+      "algorithmVersion": 3,
+      "correctionCount": 0,
+      "replacements": []
+    },
+    {
+      "segmentId": "script-context",
+      "status": "resolved",
+      "formatting": {
+        "status": "formatted",
+        "cueCount": 8
+      },
+      "algorithmVersion": 3,
+      "correctionCount": 1,
+      "replacements": []
+    },
+    {
+      "segmentId": "script-timeline",
+      "status": "resolved",
+      "formatting": {
+        "status": "formatted",
+        "cueCount": 62
+      },
+      "algorithmVersion": 3,
+      "correctionCount": 9,
+      "replacements": [
+        {
+          "spanId": "span-script-timeline-233",
+          "segmentId": "script-timeline",
+          "approvedRange": {
+            "tokenStart": 240,
+            "tokenEnd": 242,
+            "characterStart": 1367,
+            "characterEnd": 1372
+          },
+          "approvedText": "but a",
+          "observedText": "to",
+          "sourceWordIds": [
+            "word-script-timeline-34-6"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-timeline-34"
+          ],
+          "startSeconds": 78.58,
+          "endSeconds": 78.76,
+          "beforeAnchors": [
+            {
+              "wordId": "word-script-timeline-34-4",
+              "phraseId": "phrase-script-timeline-34",
+              "approvedTokenIndex": 238,
+              "observedTokenIndex": 238
+            },
+            {
+              "wordId": "word-script-timeline-34-5",
+              "phraseId": "phrase-script-timeline-34",
+              "approvedTokenIndex": 239,
+              "observedTokenIndex": 239
+            }
+          ],
+          "afterAnchors": [
+            {
+              "wordId": "word-script-timeline-34-7",
+              "phraseId": "phrase-script-timeline-34",
+              "approvedTokenIndex": 242,
+              "observedTokenIndex": 241
+            },
+            {
+              "wordId": "word-script-timeline-34-8",
+              "phraseId": "phrase-script-timeline-34",
+              "approvedTokenIndex": 243,
+              "observedTokenIndex": 242
+            }
+          ],
+          "position": "interior",
+          "supportBasis": "measured-words"
+        }
+      ]
+    },
+    {
+      "segmentId": "script-why-it-matters",
+      "status": "blocked",
+      "issues": [
+        {
+          "segmentId": "script-why-it-matters",
+          "conflict": {
+            "approvedRange": {
+              "tokenStart": 41,
+              "tokenEnd": 42,
+              "characterStart": 242,
+              "characterEnd": 243
+            },
+            "approvedText": "a",
+            "observedText": "",
+            "sourceWordIds": [],
+            "sourcePhraseIds": [],
+            "beforeAnchors": [
+              {
+                "wordId": "word-script-why-it-matters-5-4",
+                "phraseId": "phrase-script-why-it-matters-5",
+                "approvedTokenIndex": 33,
+                "observedTokenIndex": 33
+              },
+              {
+                "wordId": "word-script-why-it-matters-5-5",
+                "phraseId": "phrase-script-why-it-matters-5",
+                "approvedTokenIndex": 34,
+                "observedTokenIndex": 34
+              },
+              {
+                "wordId": "word-script-why-it-matters-5-6",
+                "phraseId": "phrase-script-why-it-matters-5",
+                "approvedTokenIndex": 35,
+                "observedTokenIndex": 35
+              },
+              {
+                "wordId": "word-script-why-it-matters-5-7",
+                "phraseId": "phrase-script-why-it-matters-5",
+                "approvedTokenIndex": 36,
+                "observedTokenIndex": 36
+              },
+              {
+                "wordId": "word-script-why-it-matters-5-8",
+                "phraseId": "phrase-script-why-it-matters-5",
+                "approvedTokenIndex": 37,
+                "observedTokenIndex": 37
+              },
+              {
+                "wordId": "word-script-why-it-matters-5-9",
+                "phraseId": "phrase-script-why-it-matters-5",
+                "approvedTokenIndex": 38,
+                "observedTokenIndex": 38
+              },
+              {
+                "wordId": "word-script-why-it-matters-6-1",
+                "phraseId": "phrase-script-why-it-matters-6",
+                "approvedTokenIndex": 39,
+                "observedTokenIndex": 39
+              },
+              {
+                "wordId": "word-script-why-it-matters-6-1",
+                "phraseId": "phrase-script-why-it-matters-6",
+                "approvedTokenIndex": 40,
+                "observedTokenIndex": 40
+              }
+            ],
+            "afterAnchors": [
+              {
+                "wordId": "word-script-why-it-matters-6-2",
+                "phraseId": "phrase-script-why-it-matters-6",
+                "approvedTokenIndex": 42,
+                "observedTokenIndex": 41
+              },
+              {
+                "wordId": "word-script-why-it-matters-6-3",
+                "phraseId": "phrase-script-why-it-matters-6",
+                "approvedTokenIndex": 43,
+                "observedTokenIndex": 42
+              },
+              {
+                "wordId": "word-script-why-it-matters-6-4",
+                "phraseId": "phrase-script-why-it-matters-6",
+                "approvedTokenIndex": 44,
+                "observedTokenIndex": 43
+              },
+              {
+                "wordId": "word-script-why-it-matters-6-5",
+                "phraseId": "phrase-script-why-it-matters-6",
+                "approvedTokenIndex": 45,
+                "observedTokenIndex": 44
+              },
+              {
+                "wordId": "word-script-why-it-matters-7-1",
+                "phraseId": "phrase-script-why-it-matters-7",
+                "approvedTokenIndex": 46,
+                "observedTokenIndex": 45
+              },
+              {
+                "wordId": "word-script-why-it-matters-7-2",
+                "phraseId": "phrase-script-why-it-matters-7",
+                "approvedTokenIndex": 47,
+                "observedTokenIndex": 46
+              },
+              {
+                "wordId": "word-script-why-it-matters-7-3",
+                "phraseId": "phrase-script-why-it-matters-7",
+                "approvedTokenIndex": 48,
+                "observedTokenIndex": 47
+              },
+              {
+                "wordId": "word-script-why-it-matters-7-4",
+                "phraseId": "phrase-script-why-it-matters-7",
+                "approvedTokenIndex": 49,
+                "observedTokenIndex": 48
+              }
+            ],
+            "reason": "Original conflict requires positive measured support of at most three seconds.",
+            "startSeconds": 13.98,
+            "endSeconds": 13.98
+          },
+          "message": "Original conflict requires positive measured support of at most three seconds. Original phrase-script-why-it-matters-6/word-script-why-it-matters-6-2 at 13.98-13.98s: observed \u201c\u201d, approved[41] \u201ca\u201d. Review original evidence; refresh source captions from current alignment or regenerate unsafe alignment; listen to the affected narration section."
+        }
+      ]
+    },
+    {
+      "segmentId": "script-competing-interpretations",
+      "status": "resolved",
+      "formatting": {
+        "status": "formatted",
+        "cueCount": 8
+      },
+      "algorithmVersion": 3,
+      "correctionCount": 1,
+      "replacements": []
+    },
+    {
+      "segmentId": "script-grounded-conclusion",
+      "status": "resolved",
+      "formatting": {
+        "status": "formatted",
+        "cueCount": 7
+      },
+      "algorithmVersion": 3,
+      "correctionCount": 0,
+      "replacements": []
+    }
+  ],
+  "pipeline": {
+    "sourceTiming": {
+      "status": "blocked",
+      "issues": [
+        {
+          "code": "caption-correspondence-unresolved",
+          "segmentId": "script-why-it-matters",
+          "message": "Original conflict requires positive measured support of at most three seconds. Original phrase-script-why-it-matters-6/word-script-why-it-matters-6-2 at 13.98-13.98s: observed \u201c\u201d, approved[41] \u201ca\u201d. Review original evidence; refresh source captions from current alignment or regenerate unsafe alignment; listen to the affected narration section.",
+          "conflict": {
+            "approvedRange": {
+              "tokenStart": 41,
+              "tokenEnd": 42,
+              "characterStart": 242,
+              "characterEnd": 243
+            },
+            "approvedText": "a",
+            "observedText": "",
+            "sourceWordIds": [],
+            "sourcePhraseIds": [],
+            "beforeAnchors": [
+              {
+                "wordId": "word-script-why-it-matters-5-4",
+                "phraseId": "phrase-script-why-it-matters-5",
+                "approvedTokenIndex": 33,
+                "observedTokenIndex": 33
+              },
+              {
+                "wordId": "word-script-why-it-matters-5-5",
+                "phraseId": "phrase-script-why-it-matters-5",
+                "approvedTokenIndex": 34,
+                "observedTokenIndex": 34
+              },
+              {
+                "wordId": "word-script-why-it-matters-5-6",
+                "phraseId": "phrase-script-why-it-matters-5",
+                "approvedTokenIndex": 35,
+                "observedTokenIndex": 35
+              },
+              {
+                "wordId": "word-script-why-it-matters-5-7",
+                "phraseId": "phrase-script-why-it-matters-5",
+                "approvedTokenIndex": 36,
+                "observedTokenIndex": 36
+              },
+              {
+                "wordId": "word-script-why-it-matters-5-8",
+                "phraseId": "phrase-script-why-it-matters-5",
+                "approvedTokenIndex": 37,
+                "observedTokenIndex": 37
+              },
+              {
+                "wordId": "word-script-why-it-matters-5-9",
+                "phraseId": "phrase-script-why-it-matters-5",
+                "approvedTokenIndex": 38,
+                "observedTokenIndex": 38
+              },
+              {
+                "wordId": "word-script-why-it-matters-6-1",
+                "phraseId": "phrase-script-why-it-matters-6",
+                "approvedTokenIndex": 39,
+                "observedTokenIndex": 39
+              },
+              {
+                "wordId": "word-script-why-it-matters-6-1",
+                "phraseId": "phrase-script-why-it-matters-6",
+                "approvedTokenIndex": 40,
+                "observedTokenIndex": 40
+              }
+            ],
+            "afterAnchors": [
+              {
+                "wordId": "word-script-why-it-matters-6-2",
+                "phraseId": "phrase-script-why-it-matters-6",
+                "approvedTokenIndex": 42,
+                "observedTokenIndex": 41
+              },
+              {
+                "wordId": "word-script-why-it-matters-6-3",
+                "phraseId": "phrase-script-why-it-matters-6",
+                "approvedTokenIndex": 43,
+                "observedTokenIndex": 42
+              },
+              {
+                "wordId": "word-script-why-it-matters-6-4",
+                "phraseId": "phrase-script-why-it-matters-6",
+                "approvedTokenIndex": 44,
+                "observedTokenIndex": 43
+              },
+              {
+                "wordId": "word-script-why-it-matters-6-5",
+                "phraseId": "phrase-script-why-it-matters-6",
+                "approvedTokenIndex": 45,
+                "observedTokenIndex": 44
+              },
+              {
+                "wordId": "word-script-why-it-matters-7-1",
+                "phraseId": "phrase-script-why-it-matters-7",
+                "approvedTokenIndex": 46,
+                "observedTokenIndex": 45
+              },
+              {
+                "wordId": "word-script-why-it-matters-7-2",
+                "phraseId": "phrase-script-why-it-matters-7",
+                "approvedTokenIndex": 47,
+                "observedTokenIndex": 46
+              },
+              {
+                "wordId": "word-script-why-it-matters-7-3",
+                "phraseId": "phrase-script-why-it-matters-7",
+                "approvedTokenIndex": 48,
+                "observedTokenIndex": 47
+              },
+              {
+                "wordId": "word-script-why-it-matters-7-4",
+                "phraseId": "phrase-script-why-it-matters-7",
+                "approvedTokenIndex": 49,
+                "observedTokenIndex": 48
+              }
+            ],
+            "reason": "Original conflict requires positive measured support of at most three seconds.",
+            "startSeconds": 13.98,
+            "endSeconds": 13.98
+          },
+          "remediation": "Review the original passage and listen to the affected section; retry timing for bad recognition or regenerate that section when actual speech is wrong."
+        }
+      ]
+    },
+    "sourceExports": {
+      "status": "blocked",
+      "issues": [
+        {
+          "code": "caption-correspondence-unresolved",
+          "conflict": {
+            "afterAnchors": [
+              {
+                "approvedTokenIndex": 42,
+                "observedTokenIndex": 41,
+                "phraseId": "phrase-script-why-it-matters-6",
+                "wordId": "word-script-why-it-matters-6-2"
+              },
+              {
+                "approvedTokenIndex": 43,
+                "observedTokenIndex": 42,
+                "phraseId": "phrase-script-why-it-matters-6",
+                "wordId": "word-script-why-it-matters-6-3"
+              },
+              {
+                "approvedTokenIndex": 44,
+                "observedTokenIndex": 43,
+                "phraseId": "phrase-script-why-it-matters-6",
+                "wordId": "word-script-why-it-matters-6-4"
+              },
+              {
+                "approvedTokenIndex": 45,
+                "observedTokenIndex": 44,
+                "phraseId": "phrase-script-why-it-matters-6",
+                "wordId": "word-script-why-it-matters-6-5"
+              },
+              {
+                "approvedTokenIndex": 46,
+                "observedTokenIndex": 45,
+                "phraseId": "phrase-script-why-it-matters-7",
+                "wordId": "word-script-why-it-matters-7-1"
+              },
+              {
+                "approvedTokenIndex": 47,
+                "observedTokenIndex": 46,
+                "phraseId": "phrase-script-why-it-matters-7",
+                "wordId": "word-script-why-it-matters-7-2"
+              },
+              {
+                "approvedTokenIndex": 48,
+                "observedTokenIndex": 47,
+                "phraseId": "phrase-script-why-it-matters-7",
+                "wordId": "word-script-why-it-matters-7-3"
+              },
+              {
+                "approvedTokenIndex": 49,
+                "observedTokenIndex": 48,
+                "phraseId": "phrase-script-why-it-matters-7",
+                "wordId": "word-script-why-it-matters-7-4"
+              }
+            ],
+            "approvedRange": {
+              "characterEnd": 243,
+              "characterStart": 242,
+              "tokenEnd": 42,
+              "tokenStart": 41
+            },
+            "approvedText": "a",
+            "beforeAnchors": [
+              {
+                "approvedTokenIndex": 33,
+                "observedTokenIndex": 33,
+                "phraseId": "phrase-script-why-it-matters-5",
+                "wordId": "word-script-why-it-matters-5-4"
+              },
+              {
+                "approvedTokenIndex": 34,
+                "observedTokenIndex": 34,
+                "phraseId": "phrase-script-why-it-matters-5",
+                "wordId": "word-script-why-it-matters-5-5"
+              },
+              {
+                "approvedTokenIndex": 35,
+                "observedTokenIndex": 35,
+                "phraseId": "phrase-script-why-it-matters-5",
+                "wordId": "word-script-why-it-matters-5-6"
+              },
+              {
+                "approvedTokenIndex": 36,
+                "observedTokenIndex": 36,
+                "phraseId": "phrase-script-why-it-matters-5",
+                "wordId": "word-script-why-it-matters-5-7"
+              },
+              {
+                "approvedTokenIndex": 37,
+                "observedTokenIndex": 37,
+                "phraseId": "phrase-script-why-it-matters-5",
+                "wordId": "word-script-why-it-matters-5-8"
+              },
+              {
+                "approvedTokenIndex": 38,
+                "observedTokenIndex": 38,
+                "phraseId": "phrase-script-why-it-matters-5",
+                "wordId": "word-script-why-it-matters-5-9"
+              },
+              {
+                "approvedTokenIndex": 39,
+                "observedTokenIndex": 39,
+                "phraseId": "phrase-script-why-it-matters-6",
+                "wordId": "word-script-why-it-matters-6-1"
+              },
+              {
+                "approvedTokenIndex": 40,
+                "observedTokenIndex": 40,
+                "phraseId": "phrase-script-why-it-matters-6",
+                "wordId": "word-script-why-it-matters-6-1"
+              }
+            ],
+            "endSeconds": 13.98,
+            "observedText": "",
+            "reason": "Original conflict requires positive measured support of at most three seconds.",
+            "sourcePhraseIds": [],
+            "sourceWordIds": [],
+            "startSeconds": 13.98
+          },
+          "message": "Original conflict requires positive measured support of at most three seconds. Original phrase-script-why-it-matters-6/word-script-why-it-matters-6-2 at 13.98-13.98s: observed \u201c\u201d, approved[41] \u201ca\u201d. Review original evidence; refresh source captions from current alignment or regenerate unsafe alignment; listen to the affected narration section.",
+          "remediation": "Review the original passage and listen to the affected section; retry timing for bad recognition or regenerate that section when actual speech is wrong.",
+          "segmentId": "script-why-it-matters"
+        }
+      ]
+    },
+    "pacing": {
+      "status": "blocked",
+      "issues": [
+        {
+          "code": "missing-speech-timing",
+          "segmentId": "script-why-it-matters",
+          "message": "Original conflict requires positive measured support of at most three seconds. Original phrase-script-why-it-matters-6/word-script-why-it-matters-6-2 at 13.98-13.98s: observed \u201c\u201d, approved[41] \u201ca\u201d. Review original evidence; refresh source captions from current alignment or regenerate unsafe alignment; listen to the affected narration section. Generate current source alignment for the affected segment, then regenerate the paced timeline."
+        },
+        {
+          "code": "missing-caption-cues",
+          "message": "Current formatted caption exports are required."
+        }
+      ]
+    },
+    "packagePreparation": {
+      "status": "blocked",
+      "issues": [
+        {
+          "code": "missing-timeline",
+          "message": "Production timeline has not been generated."
+        }
+      ]
+    },
+    "renderPreflight": {
+      "status": "blocked",
+      "issues": [
+        {
+          "code": "missing-production-timeline",
+          "severity": "blocking",
+          "message": "Production timeline has not been generated."
+        },
+        {
+          "code": "missing-render-package",
+          "severity": "blocking",
+          "message": "No active render package is available"
+        },
+        {
+          "code": "missing-render-package-approval",
+          "severity": "blocking",
+          "message": "Current render-package approval is missing before render preparation."
+        }
+      ]
+    }
+  },
+  "reloadedStage": {
+    "readiness": {
+      "status": "blocked",
+      "issues": [
+        {
+          "code": "caption-correspondence-unresolved",
+          "conflict": {
+            "afterAnchors": [
+              {
+                "approvedTokenIndex": 42,
+                "observedTokenIndex": 41,
+                "phraseId": "phrase-script-why-it-matters-6",
+                "wordId": "word-script-why-it-matters-6-2"
+              },
+              {
+                "approvedTokenIndex": 43,
+                "observedTokenIndex": 42,
+                "phraseId": "phrase-script-why-it-matters-6",
+                "wordId": "word-script-why-it-matters-6-3"
+              },
+              {
+                "approvedTokenIndex": 44,
+                "observedTokenIndex": 43,
+                "phraseId": "phrase-script-why-it-matters-6",
+                "wordId": "word-script-why-it-matters-6-4"
+              },
+              {
+                "approvedTokenIndex": 45,
+                "observedTokenIndex": 44,
+                "phraseId": "phrase-script-why-it-matters-6",
+                "wordId": "word-script-why-it-matters-6-5"
+              },
+              {
+                "approvedTokenIndex": 46,
+                "observedTokenIndex": 45,
+                "phraseId": "phrase-script-why-it-matters-7",
+                "wordId": "word-script-why-it-matters-7-1"
+              },
+              {
+                "approvedTokenIndex": 47,
+                "observedTokenIndex": 46,
+                "phraseId": "phrase-script-why-it-matters-7",
+                "wordId": "word-script-why-it-matters-7-2"
+              },
+              {
+                "approvedTokenIndex": 48,
+                "observedTokenIndex": 47,
+                "phraseId": "phrase-script-why-it-matters-7",
+                "wordId": "word-script-why-it-matters-7-3"
+              },
+              {
+                "approvedTokenIndex": 49,
+                "observedTokenIndex": 48,
+                "phraseId": "phrase-script-why-it-matters-7",
+                "wordId": "word-script-why-it-matters-7-4"
+              }
+            ],
+            "approvedRange": {
+              "characterEnd": 243,
+              "characterStart": 242,
+              "tokenEnd": 42,
+              "tokenStart": 41
+            },
+            "approvedText": "a",
+            "beforeAnchors": [
+              {
+                "approvedTokenIndex": 33,
+                "observedTokenIndex": 33,
+                "phraseId": "phrase-script-why-it-matters-5",
+                "wordId": "word-script-why-it-matters-5-4"
+              },
+              {
+                "approvedTokenIndex": 34,
+                "observedTokenIndex": 34,
+                "phraseId": "phrase-script-why-it-matters-5",
+                "wordId": "word-script-why-it-matters-5-5"
+              },
+              {
+                "approvedTokenIndex": 35,
+                "observedTokenIndex": 35,
+                "phraseId": "phrase-script-why-it-matters-5",
+                "wordId": "word-script-why-it-matters-5-6"
+              },
+              {
+                "approvedTokenIndex": 36,
+                "observedTokenIndex": 36,
+                "phraseId": "phrase-script-why-it-matters-5",
+                "wordId": "word-script-why-it-matters-5-7"
+              },
+              {
+                "approvedTokenIndex": 37,
+                "observedTokenIndex": 37,
+                "phraseId": "phrase-script-why-it-matters-5",
+                "wordId": "word-script-why-it-matters-5-8"
+              },
+              {
+                "approvedTokenIndex": 38,
+                "observedTokenIndex": 38,
+                "phraseId": "phrase-script-why-it-matters-5",
+                "wordId": "word-script-why-it-matters-5-9"
+              },
+              {
+                "approvedTokenIndex": 39,
+                "observedTokenIndex": 39,
+                "phraseId": "phrase-script-why-it-matters-6",
+                "wordId": "word-script-why-it-matters-6-1"
+              },
+              {
+                "approvedTokenIndex": 40,
+                "observedTokenIndex": 40,
+                "phraseId": "phrase-script-why-it-matters-6",
+                "wordId": "word-script-why-it-matters-6-1"
+              }
+            ],
+            "endSeconds": 13.98,
+            "observedText": "",
+            "reason": "Original conflict requires positive measured support of at most three seconds.",
+            "sourcePhraseIds": [],
+            "sourceWordIds": [],
+            "startSeconds": 13.98
+          },
+          "message": "Original conflict requires positive measured support of at most three seconds. Original phrase-script-why-it-matters-6/word-script-why-it-matters-6-2 at 13.98-13.98s: observed \u201c\u201d, approved[41] \u201ca\u201d. Review original evidence; refresh source captions from current alignment or regenerate unsafe alignment; listen to the affected narration section.",
+          "remediation": "Review the original passage and listen to the affected section; retry timing for bad recognition or regenerate that section when actual speech is wrong.",
+          "segmentId": "script-why-it-matters"
+        },
+        {
+          "code": "missing-timeline",
+          "message": "Production timeline has not been generated."
+        }
+      ],
+      "warnings": [],
+      "audioArtifactRefs": [
+        "artifacts/narration/audio/script-hook.wav",
+        "artifacts/narration/audio/script-context.wav",
+        "artifacts/narration/audio/script-timeline.wav",
+        "artifacts/narration/audio/script-why-it-matters.wav",
+        "artifacts/narration/audio/script-competing-interpretations.wav",
+        "artifacts/narration/audio/script-grounded-conclusion.wav"
+      ],
+      "subtitleExportRefs": []
+    },
+    "recommendedNextAction": "review-caption-failure"
+  },
+  "rawAlignmentSha256": "a09073d4ea0555de19f77e0d242c3a83e9405f2a81635ae9ab97679d0032684a",
+  "rawProvenance": {
+    "engine": "faster-whisper",
+    "language": "en",
+    "model": "Systran/faster-whisper-tiny.en",
+    "modelRevision": "0d3d19a32d3338f10357c0889762bd8d64bbdeba"
+  }
+}

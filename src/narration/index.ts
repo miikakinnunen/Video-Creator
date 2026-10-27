@@ -215,6 +215,8 @@ export interface CaptionCorrespondenceConflict {
 
 /** Versioned policy identity is part of proof, not operator-tunable settings. */
 export interface AnchoredCaptionSpanPolicy {
+  /** Absent in historical v3 proofs: keep their original strict gap policy. */
+  readonly missingArticleSupport?: "following-measured-word-v1";
   readonly maxConflictTokens: 4;
   readonly maxSupportSeconds: 3;
   readonly minimumOriginalAnchors: 4;
@@ -384,8 +386,21 @@ export interface NarrationScriptApprovalMetadata {
   readonly approvedAt: string;
 }
 
+/** Inspection of intended caption wording on original source support; not proof
+ * that the audio speaks the approved words or of internal word measurements.
+ */
+export interface CaptionReplacementDetail {
+  readonly observedText: string;
+  readonly approvedText: string;
+  readonly startSeconds: number;
+  readonly endSeconds: number;
+  readonly sourceWordIds: readonly string[];
+  readonly replacementSpanId?: string;
+}
+
 /** Structured warning surfaced without blocking narration/subtitle readiness by itself. */
 export interface NarrationWarning {
+  readonly replacement?: CaptionReplacementDetail;
   /** Machine-readable issue category for caller branching and UI grouping. */
   readonly code: NarrationValidationIssueCode | "script-word-reconciled";
   /** Human-readable diagnostic or recovery detail. */

@@ -945,6 +945,7 @@ export type {
   NarrationValidationIssue,
   NarrationValidationIssueCode,
   NarrationWarning,
+  CaptionReplacementDetail,
   SpeechTimingEngineProvenance,
   SpeechTimingFile,
   SpeechTimingCorrection,

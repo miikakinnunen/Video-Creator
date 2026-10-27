@@ -10,6 +10,8 @@ import type { ApprovalReadStatus, ApprovalStage, UnlockTarget } from "../approva
 import type { ArtifactKind, ArtifactReadinessStatus, EditableFieldKind, ReviewFlag, SuppliedImageVisualRequirement } from "../artifacts/index.js";
 import type { ApprovalStatus, AssetIntendedUsage, AssetType, RightsStatus } from "../assets/index.js";
 import type {
+  CaptionCorrespondenceConflict,
+  CaptionReplacementDetail,
   NarrationGenerationStatus,
   NarrationReadinessStatus,
   NarrationTimingQuality,
@@ -459,6 +461,10 @@ export interface ShellPlaceholderDto {
 
 /** Narration/subtitle issue DTO safe for backend, frontend, and CLI display. */
 export interface ShellNarrationIssueDto {
+  readonly conflict?: CaptionCorrespondenceConflict;
+  readonly replacementSpanId?: string;
+  readonly sourceStartSeconds?: number;
+  readonly sourceEndSeconds?: number;
   /** Machine-readable narration/subtitle issue code. */
   readonly code: string;
   /** Human-readable recovery or diagnostic detail. */
@@ -482,6 +488,7 @@ export interface ShellNarrationIssueDto {
 
 /** Narration/subtitle warning DTO surfaced without blocking readiness by itself. */
 export interface ShellNarrationWarningDto {
+  readonly replacement?: CaptionReplacementDetail;
   /** Machine-readable warning category. */
   readonly code: string;
   /** Human-readable warning detail. */

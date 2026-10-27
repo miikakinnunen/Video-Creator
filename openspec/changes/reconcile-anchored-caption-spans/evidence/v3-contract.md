@@ -153,3 +153,18 @@ to rich JSON. Source audio/measurement authority remains immutable.
 Phase 2 must explicitly consume these units through semantic, acoustic, pacing,
 package and operator paths. Source-route success is not downstream completion.
 Full value sets and carry-forward constraints: [public sweep](phase-1-public-surfaces.md).
+
+## Approved missing-article policy extension
+
+Explicit generation now emits optional policy literal
+`missingArticleSupport: "following-measured-word-v1"`. Absence selects frozen
+pre-extension v3 behavior on read; no read upgrades proof or rewrites storage.
+The marker is part of proof/hash identity. Unknown policy values or recomputed
+span disagreements block. No new schema/algorithm/unit/supportBasis discriminant.
+A zero-gap single missing a/an can absorb the following original independently
+measured nonprotected token, using its entire original positive <=3-second support
+as a replacement span. It cannot also be an outside anchor. For an article bundle only, original multi-token
+measurements may be traversed within the eight-position window but supply no
+independent lexical anchors. Full context/uniqueness/protected/sentence/coverage
+and consumer no-internal-cut/publication constraints still apply. User accepts
+caption article presence even when absent from audio; no listening approval gate.

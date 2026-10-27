@@ -26,7 +26,7 @@ export function reconcileScriptSpeechTiming(input: ScriptSpeechTimingInput): Rec
 export function resolveReconciledSpeechTiming(input: ScriptSpeechTimingInput): ReconcileScriptSpeechTimingResult {
   const envelope = input.timing.reconciliation;
   if (envelope?.schemaVersion === 2 && envelope.algorithmVersion === 3) {
-    const result = reconcileScriptSpeechTimingV3(input);
+    const result = reconcileScriptSpeechTimingV3(input, { bundleMissingArticles: envelope.policy?.missingArticleSupport === "following-measured-word-v1" });
     if (result.status === "blocked") return result;
     return hashSpeechTiming(input.timing) === hashSpeechTiming(result.timing) ? result
       : blocked(undefined, "Missing, stale or invalid anchored-span reconciliation provenance.");

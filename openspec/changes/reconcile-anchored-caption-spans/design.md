@@ -18,7 +18,7 @@ Keep the pure reconciliation boundary as the owner. Match approved and recognize
 
 For an interior conflict, require original matching words on both sides and at least four exact contextual anchor words in total, found within eight neighboring lexical positions on each side. Context must uniquely locate the region in both complete section sequences. Repeated isolated “by”/“Samaritan” matches are insufficient without unique surrounding context. At an approved sentence edge, require four original anchors on the available side and a uniquely matched measured sentence envelope from original evidence; a section boundary alone does not prove an arbitrary sentence start/end. Corrected regions cannot corroborate neighboring corrections. Ambiguous or overlapping candidate mappings reject deterministically at the first original unresolved region. Bound sequence work and candidate enumeration; no combinatorial substitution search.
 
-The initial version-3 policy allows at most four lexical tokens on each side of a mismatch and at most three seconds of measured conflict support. Protected numeric-value/negation differences retain existing rejection, except already reviewed equivalences. Token-count equality is not required. Pure recognition insertions can remove extra caption words while retaining their raw audio support; pure recognition omissions require positive bounded support between matched measured anchors. An absent word with no positive support cannot be assigned invented time. Larger/unsupported conflicts return targeted recovery; no silent widening of these limits. Regression fixtures must verify these exact bounds, with any later policy change versioned explicitly.
+The initial version-3 policy allows at most four lexical tokens on each side of a mismatch and at most three seconds of measured conflict support. Protected numeric-value/negation differences retain existing rejection, except already reviewed equivalences. Token-count equality is not required. Pure recognition insertions can remove extra caption words while retaining their raw audio support; pure recognition omissions require positive bounded support between matched measured anchors, except the approved missing-article following-word policy below. An absent word with no positive support cannot be assigned invented time. Larger/unsupported conflicts return targeted recovery; no silent widening of these limits. Regression fixtures must verify these exact bounds, with any later policy change versioned explicitly.
 
 Alternative: overwrite final subtitle strings. Rejected because raw word-based formatting/pacing would still disagree. Alternative: forced alignment. Not required for this bounded repair and would add a model/runtime dependency.
 
@@ -67,3 +67,26 @@ Phase 1 establishes v3 correspondence, effective units, frozen legacy readers an
 ## Open Questions
 
 No user decision blocks proposing this scope. Implementation must select the smallest explicit wire-schema change that preserves v1/v2 reads and fixes every inventoried consumer; this is an implementation task, not permission to defer pacing integration. The proposed four-token/three-second bounds are a conservative initial versioned policy, not evidence of spoken accuracy. Acceptance must inventory every blocker found in the six-file real project rather than assume repairing the first mismatch proves the whole workflow.
+
+## Approved article-support extension (task 4.3)
+
+The user explicitly accepts caption “a”/“an” even when that article is absent
+from spoken audio, and authorized implementation plus continuation of apply.
+When a single missing article has no usable anchor gap, absorb the following
+exact, individually measured nonprotected word in the same approved sentence
+into one replacement span. Use only that original word's finite positive outer
+support (at most three seconds), preserve its raw identity/text/confidence, and
+never create internal timestamps or permit internal scene/acoustic cuts. Retain
+unique original context and existing four-token/three-second bounds; the absorbed
+word cannot also serve as an outside anchor. For an article bundle only, original multi-token measured words
+may be traversed inside the eight-lexical-position context window but their
+lexical pieces do not count as independent anchors. Other unsupported omissions
+still block. A positive gap continues using the existing gap policy.
+
+Wire policy: schema 2 / algorithm 3 adds optional literal
+`missingArticleSupport: "following-measured-word-v1"`. Explicit generation emits
+the marker; absent-marker historical v3 proofs recompute with the original strict
+policy, never implicitly upgrading. Unknown marker/tampered decisions reject.
+Existing span consumers need no new unit kind or synthetic measured word.
+Task 4.3 temporarily includes this behavior repair with public RED before real
+acceptance rerun; tasks 4.4–4.5 retain deterministic/full-gate ownership.

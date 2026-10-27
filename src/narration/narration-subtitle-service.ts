@@ -258,6 +258,7 @@ export type GenerateSubtitleTimingResult =
       readonly status: "generated";
       /** Generated subtitle cues. */
       readonly cues: readonly SubtitleCue[];
+      readonly warnings?: readonly NarrationWarning[];
     }
   | {
       /** Discriminant indicating timing generation was blocked. */
@@ -741,10 +742,18 @@ async function generateSubtitleTiming(
       endSeconds,
       text
     }));
+    const proof = generated.timing.reconciliation;
+    const replacements = [
+      ...(proof?.corrections ?? []).map(c => ({ segmentId: c.segmentId, observedText: c.observedText,
+        approvedText: c.approvedText, startSeconds: c.startSeconds, endSeconds: c.endSeconds, sourceWordIds: [c.wordId] })),
+      ...(proof?.schemaVersion === 2 ? proof.replacements.map(r => ({ segmentId: r.segmentId,
+        observedText: r.observedText, approvedText: r.approvedText, startSeconds: r.startSeconds,
+        endSeconds: r.endSeconds, sourceWordIds: r.sourceWordIds, replacementSpanId: r.spanId })) : [])
+    ];
     const updated = buildStateFromExisting(dependencies, state, { cues, exports: [], captionFormattingIssues: [],
       warnings: [...state.warnings.filter(w => w.code !== "script-word-reconciled"),
-        ...(generated.timing.reconciliation?.corrections ?? []).map(correction => ({ code: "script-word-reconciled" as const, segmentId: correction.segmentId,
-          message: `Intended caption corrected “${correction.observedText}” to “${correction.approvedText}” at ${correction.startSeconds}s (${correction.wordId}); listening review is required to confirm the spoken audio.` }))]
+        ...replacements.map(({ segmentId, ...replacement }) => ({ code: "script-word-reconciled" as const, segmentId, replacement,
+          message: `Intended caption corrected “${replacement.observedText}” to “${replacement.approvedText}” at ${replacement.startSeconds}s; listening review is required to confirm the spoken audio.` }))]
     });
     const persisted = await persistStateAndManifest(dependencies, workspace.projectPath, updated, state);
     if (persisted.status === "blocked") return persisted;
@@ -775,7 +784,7 @@ async function generateSubtitleTiming(
           message: "Source audio, approved script or timing changed during caption publication; refresh the current source alignment and retry." }]);
     }
     await markSourceCaptionPublication(workspace.projectPath, updated, "complete", hashSpeechTiming(generated.timing));
-    return { status: "generated", cues };
+    return { status: "generated", cues, warnings: updated.warnings };
     } catch {
       const issues = [publicationIssue(state)];
       try { return await recordCaptionFailure(dependencies, workspace.projectPath, state, issues); }

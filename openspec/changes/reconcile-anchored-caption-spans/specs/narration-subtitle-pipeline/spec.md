@@ -257,3 +257,23 @@ The system SHALL automatically replace a bounded unmatched recognition passage w
 #### Scenario: Cached refresh and restart preserve span decisions
 - **WHEN** current raw alignment is explicitly refreshed into algorithm-3 spans and the backend restarts
 - **THEN** source JSON/SRT/VTT retain identical approved text and timing, raw recognition/audio remain unchanged, cached refresh invokes no models, and changed downstream identities request normal regeneration
+
+### Requirement: Missing indefinite articles may share following-word support
+For policy `following-measured-word-v1`, the system SHALL bundle a single missing
+approved `a` or `an` with the following exact individually measured nonprotected
+word when no positive anchor gap exists. It SHALL use that word's unchanged
+positive support of at most three seconds as one indivisible replacement span,
+retain unique original contextual anchors and sentence/section containment, and
+SHALL NOT require evidence that the article was spoken or operator approval.
+The absorbed word SHALL NOT double as an outside anchor. Other missing words,
+unsafe or ambiguous support, and impossible publication/scene allocations SHALL
+remain blocked. Reads without the explicit policy marker SHALL retain the
+original strict algorithm-3 semantics; only explicit generation upgrades policy.
+
+#### Scenario: Missing article has touching anchors
+- **WHEN** approved “caring for a neighbor” corresponds to measured “caring for” ending at 13.98s and “neighbor” at 13.98–14.26s with qualifying original context
+- **THEN** effective captions use “a neighbor” as a single span at 13.98–14.26s, retain raw measurements and approved script unchanged, and do not block because the article lacks separate timing
+
+#### Scenario: Preserve strict omissions and historical decisions
+- **WHEN** a zero-gap omission is not a single `a` or `an`, lacks valid following-word support or unique context, or a saved proof lacks the new marker
+- **THEN** current generation rejects unsupported omissions and historical reads retain their original policy without invented timestamps

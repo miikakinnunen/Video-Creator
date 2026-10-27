@@ -51,7 +51,7 @@ const speechTimingAdapter: SpeechTimingAdapter = {
   }
 };
 
-export async function defaultProject(optionsForFixture: { readonly visualRequirements?: readonly VisualRequirement[]; readonly audibleNarrationFixture?: boolean } = {}) {
+export async function defaultProject(optionsForFixture: { readonly visualRequirements?: readonly VisualRequirement[]; readonly audibleNarrationFixture?: boolean; readonly hookText?: string } = {}) {
   const temporary = await createTempWorkspace();
   let sequence = 0;
   const options: LocalShellServerDependencyOptions = {
@@ -77,7 +77,9 @@ export async function defaultProject(optionsForFixture: { readonly visualRequire
     const sourceApproval = await client.approveSourceReadiness(projectId, { approver: "operator" });
     const sourceCollectionHash = (sourceApproval.result as { approval: { collectionHash: string } }).approval.collectionHash;
     const fixture = createArtifactSetFixture({ projectId, sourceCollectionHash });
-    const script = { ...fixture.script, sections: fixture.script.sections.map((section) => section.kind === "competing_interpretations"
+    const script = { ...fixture.script, sections: fixture.script.sections.map((section) => section.kind === "hook" && optionsForFixture.hookText
+      ? { ...section, text: optionsForFixture.hookText }
+      : section.kind === "competing_interpretations"
       ? { ...section, text: "The proposal balances frequent service with maintenance needs.", claimIds: ["claim-1"], absenceReason: undefined } : section) };
     const artifactSet = { ...fixture, script, storyboard: { ...fixture.storyboard, scenes: script.sections.map((section, index) => ({
       ...fixture.storyboard.scenes[0], sceneId: `scene-${index + 1}`, order: index + 1,
