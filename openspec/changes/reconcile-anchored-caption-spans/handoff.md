@@ -1,129 +1,142 @@
-<!-- PHASE-HANDOFF:1 -->
-# Phase 1 Handoff — Sections 1–2 complete
+<!-- MID-PHASE-HANDOFF:2 -->
+# Phase 2 Section Handoff — INCOMPLETE
+> User-selected section-boundary handoff. Resume Phase 2; this is not phase completion.
 
-**Change/schema/branch:** `reconcile-anchored-caption-spans` / `spec-driven` /
-`reconcile-anchored-caption-spans`.
-**Progress:** Overall **8/17**; Phase 1 **8/8**; Phase 2 **0/9**.
-**Gate:** 375 files / **1,984 tests passed**, six existing opt-in tests skipped;
-post-suite TypeScript build and strict OpenSpec validation passed.
-[Exact commands, scenario map and closure audit](evidence/phase-1.md#phase-gate).
-**Build check:** `npm run build`; established at the
-[approved phase/interface checkpoint](evidence/phase-1.md#approved-phase-and-interfaces).
+**Change/schema/branch:** `reconcile-anchored-caption-spans` / `spec-driven` / `reconcile-anchored-caption-spans`.
+**Trigger:** Section 3 completed; recommended a fresh session because of substantial
+loaded contract/runtime context and five remaining cross-module tasks. User chose
+“create the handoffs”. [Assessment and choice](evidence/phase-2.md#handoff-publication).
+**Progress:** **12/17** overall; Phase 1 **8/8**; Phase 2 **4/9**.
+**Completed section:** 3 — Pacing, acoustic consumers and frozen output.
+**Next section:** 4 — Operator workflow and end-to-end acceptance.
+**Last completed task:** 3.4 — Current frozen inputs/render and approved-byte preservation.
+**Next task:** **4.1** — Typed service/entrypoint/default startup/HTTP/client/stage
+success and durable unresolved recovery. Section 4 has not been started.
 **Test directory:** `tests/31_reconcile-anchored-caption-spans/`.
-**Worktree:** Implementation/tests remain uncommitted, including new untracked
-modules. Preserve them. Pre-existing deleted `.dev-server/backend.pid` and
-`frontend.pid` were not changed by this work. No user project/media was modified.
+**Build check:** `npm run build`, carried from the
+[Phase 1 approval](evidence/phase-1.md#approved-phase-and-interfaces) and
+[Phase 2 approval](evidence/phase-2.md#approved-phase-and-interfaces).
+**Worktree:** Phase 1 committed as `73a8bbb`. Phase 2 implementation/tests/evidence
+are uncommitted, including untracked support modules, fixtures and render proof;
+preserve all of them. No original user project/media was changed.
 
-## Decisions carried forward
+## Focused verification
 
-- Explicit generation/refresh emits schema-2/algorithm-3 proof and explicit
-  effective units; reads dispatch frozen schema-1 algorithms 1/2 without writing.
-  Raw timing stays schema 1. Unknown/mixed/stale/tampered proof blocks.
-- `script-word-reconciliation-v3.ts`: approved UTF-16/token ranges, measured-word
-  versus indivisible replacement-span, auditable removal and positive anchor-gap
-  support. Never invent internal word IDs/times/confidence or cut authority.
-- `anchored-caption-correspondence.ts`: complete monotonic original correspondence,
-  unique original context, protected numeric/negation checks, at most four conflict
-  tokens/three seconds, four original anchors within eight positions per side and
-  2,000,000-cell work bound. Corrected tokens cannot corroborate a new span.
-- Pure/envelope `effectiveSegments` means explicit units. Production service
-  `effectiveCaptionSegments` means explicit units; its older `effectiveSegments`
-  remains measured-word-shaped compatibility and cannot represent bundled wording.
-- Preserve numeric/compound and individually measured spelling presentation.
-  Separately measured nonlexical display tokens retain exact character ranges,
-  zero lexical width and original measurement; they never supply lexical anchors.
-- Shared source formatter groups whole units, preserving existing hard/soft rules,
-  final millisecond validation and optional cue unit/source/span IDs. Line wrapping
-  inside a span does not authorize a timed split. JSON/SRT/VTT share one cue stream.
-- Default startup persists separate raw alignment, source-bound failure/history,
-  timing history and atomic source publication. Source readiness rechecks audio,
-  timing and rich-proof identity. Missing/unreadable source audio returns typed
-  recovery while independent pacing-media-invalid remains visible.
-- `caption-publication.json` pending/failed blocks readiness across restart;
-  successful current refresh completes it. Stale source bindings invalidate old
-  barriers. Writes use `.partial` then rename; do not manually clear barriers.
-- Source `captionFormattingIssues` also carries correspondence/storage categories.
-  Raw/model/confidence/formatting/cut failures remain distinct. No cached refresh
-  invokes a model. Prior source/history/approved package bytes remain historical.
-- Child mutation feedback precedes the parent dashboard/stage refresh. Mounted
-  primary-link assertions await the public parent projection; the final repair
-  changed test synchronization only, with exact recovery link/href retained.
+- `./node_modules/.bin/vitest run tests/31_reconcile-anchored-caption-spans tests/29_add-natural-scene-pauses/pacing-coverage.test.ts tests/29_add-natural-scene-pauses/acoustic-pacing.test.ts tests/29_add-natural-scene-pauses/acoustic-provider.test.ts tests/29_add-natural-scene-pauses/acoustic-captions.test.ts tests/29_add-natural-scene-pauses/pacing-service-runtime.test.ts --maxWorkers=2`
+  outside sandbox → **20 files / 238 tests passed**, one opt-in render skipped.
+- `env VIDEO_CREATOR_CAPTION_RENDER_PROOF=1 ./node_modules/.bin/vitest run tests/31_reconcile-anchored-caption-spans/span-package.test.ts tests/31_reconcile-anchored-caption-spans/span-render.test.ts --maxWorkers=1`
+  outside sandbox → **two files / two tests passed**, including real production
+  render and decoded caption pixels. Synthetic speech/PCM is not spoken-audio proof.
+- `npm run build`, `openspec validate reconcile-anchored-caption-spans --strict`
+  and `git diff --check` passed.
 
-## Patterns and approved contracts
+[Exact commands/results and section audit](evidence/phase-2.md#section-3-boundary).
+These are focused section checks, not the full Phase 2/final gate. Existing
+producer/media/worker subprocesses are sandbox-sensitive (empty stdout or timeout);
+the exact affected selections passed outside sandbox. Resume checks must use the
+verified execution context and current permission rules. Runtime roots are disposable.
 
-Inject existing alignment/hash/store dependencies. Keep source clocks immutable,
-recompute proof before consuming units, recheck bindings before/after activation,
-and preserve diagnostics/history without presenting old success as current.
-Complete discriminants, literal paths/registrations and consumer conventions are
-mandatory context in the [public sweep](evidence/phase-1-public-surfaces.md) and
-[v3 wire contract](evidence/v3-contract.md).
+## Changed public surfaces and carried decisions
 
-**Design divergence:** no product-policy divergence. Compatibility field naming,
-additive source documents/barriers, bounded work guard and exact nonlexical units
-are documented implementation choices in the public sweep. Source success is
-neither spoken-audio proof nor new span compatibility for downstream consumers.
-
-## Next phase
-
-**Phase 2 covers:** Sections 3–4 — pacing/acoustic/frozen-output consumers and
-operator/end-to-end acceptance; nine tasks. Next task **3.1**: timeline readers,
-semantic scene correspondence and source coverage consume replacement spans,
-including an interior mismatch followed by a valid later scene boundary.
-Begin only after the normal Phase 2 interface checkpoint; no Phase 2 interface
-approval or implementation is claimed here.
-
-**Focused checks for next phase:**
-`./node_modules/.bin/vitest run tests/31_reconcile-anchored-caption-spans tests/30_improve-caption-boundary-reconciliation tests/13_production-narration-timeline --maxWorkers=2`
-protects current source/v3/legacy contracts. Existing subprocess/media tests need
-outside-sandbox execution as recorded in phase evidence. Full phase gates use
-`npm test -- --maxWorkers=2`, followed by `npm run build`.
+- Raw timing stays schema 1; explicit refresh/generation produces reconciliation
+  schema 2 / algorithm 3. Frozen v1/v2 reads never migrate or reinterpret history.
+  Four-token/three-second bounds, original anchors and 2,000,000-cell work bound
+  remain binding. No synthetic internal replacement-word timing/confidence/ID.
+- Pure/envelope `effectiveSegments` is explicit units. Production service
+  `effectiveCaptionSegments` is explicit units; its older `effectiveSegments`
+  stays measured-word-compatible and cannot represent bundled replacement wording.
+- `ProductionTimelineSpeechTimingInput.effectiveCaptionSegments` separately carries
+  validated units from default source readiness. `effective-caption-support.ts`
+  checks agreement with the source-reader proof. Semantic matching uses whole
+  approved ranges and original support IDs; impossible internal cuts report scene/span.
+- `createSpeechEdgeContexts` and `sceneSpeechEdgeReference` use whole approved
+  reference groups tied to original IDs. Omitted words have no fabricated ID;
+  removed recognition stays in acoustic context. Whole outer support is checked.
+  Independent model/PCM evidence, guards, thresholds, native order and cache
+  binding remain strict. Original IDs on a bundled reference do not confer
+  independently measured internal word authority.
+- `formatPacedCaptions` selects `paced-effective-captions.ts` for current v3.
+  Whole units map through the canonical source ranges and shared formatter;
+  no scene switch or inserted pause may cut a unit or be bridged by a cue.
+- `PacingCaptionMapping` adds optional `unitIds`, `replacementSpanIds`,
+  `unitTiming`; `PacedCaptionCue` also carries unit timing. Root-exported
+  `PacingUnitTiming` includes kind measured-word/replacement-span, original
+  source IDs, original/verified-derived outer support and production endpoints.
+  `mapEffectiveUnitTiming` is shared by publication and read-time validation.
+  `wordTiming` contains only real individually measured units, never span internals.
+  Current v3 mapping validation requires full effective coverage/provenance;
+  removals remain auditable proof while every original audio sample is preserved.
+- Rich JSON/SRT/VTT share one cue stream; rich JSON retains reconciliation.
+  Current package requests/frozen VTT/HTML consume paced successors. Old requests
+  reject as stale; approved historical members remain byte-identical. Global
+  packageReadiness describes the current package, independently of selected task.
+- Source publication barriers, raw/failure/history files, binding rechecks and
+  atomic `.partial` writes remain as in Phase 1. Never manually clear a barrier.
+  No cached refresh invokes a model. Listening accuracy still needs explicit
+  operator guidance and real-media/real-model acceptance in Section 4.
+- No new application route, command, provider, model, environment setting or
+  startup registration. `VIDEO_CREATOR_CAPTION_RENDER_PROOF=1` is a test-only
+  expensive-render selector; existing FFmpeg/FFprobe/HyperFrames/browser setup applies.
 
 ## Required context
 
 - [Tasks/phase plan](tasks.md), [proposal](proposal.md), [design](design.md).
-- Complete capability specs: [narration](specs/narration-subtitle-pipeline/spec.md),
-  [timeline](specs/production-timeline/spec.md),
-  [shell](specs/local-frontend-backend-shell/spec.md).
-- [V3 contract](evidence/v3-contract.md) and complete
-  [public sweep](evidence/phase-1-public-surfaces.md), including Recovery audit
-  additions and Exact source pointers for Phase 2: all unit/proof discriminants,
-  service field naming, nonlexical units and no internal acoustic authority.
+- Complete specs: [narration](specs/narration-subtitle-pipeline/spec.md),
+  [timeline](specs/production-timeline/spec.md), [shell](specs/local-frontend-backend-shell/spec.md).
+- [Phase 2 approved interfaces](evidence/phase-2.md#approved-phase-and-interfaces)
+  and [Section 3 audit](evidence/phase-2.md#section-3-boundary). Reuse this approval
+  on verified incomplete-phase resume; recheck any materially changed/uncovered seam.
+- Complete [v3 wire contract](evidence/v3-contract.md) and
+  [Phase 1 public sweep](evidence/phase-1-public-surfaces.md), including exact source
+  storage/registration paths, discriminants, nonlexical support and recovery additions.
 - [Change ledger](integration-ledger.md), [planning audit](planning-audit.md),
-  project [active index](../../../planning/integration-ledger.md) and source
-  [PIL-50 archive record](../../../planning/integration-ledger-closed.md#pil-50).
-- Current public source surfaces enumerated in the sweep, especially timing
-  service/reader, v3 resolver, formatter and backend default storage injection.
+  project [index](../../../planning/integration-ledger.md) and
+  [source PIL-50 archive](../../../planning/integration-ledger-closed.md#pil-50).
+- Current source/consumer surfaces listed above and in the Phase 1 sweep:
+  `src/narration/index.ts`, timing service/reader, reconciliation resolver,
+  narration subtitle service/state, default backend storage; timeline input/runtime,
+  effective support, semantic/acoustic contexts/reference, paced formatter/unit mapping,
+  pacing validation and `scene-pacing-plan.ts`. Inspect existing typed stage/route/
+  command/client and both Narration rendering paths for task 4.1/4.2.
 
 ## Supporting evidence
 
-- [Task 1.3](evidence/phase-1.md#task-13): frozen reads and version/hash contract.
-- [Task 2.1](evidence/phase-1.md#task-21), [2.2](evidence/phase-1.md#task-22),
-  [2.3](evidence/phase-1.md#task-23): anchored matching, units/proof, allocation.
-- [Task 2.4](evidence/phase-1.md#task-24), [2.5](evidence/phase-1.md#task-25),
-  [recovery](evidence/phase-1.md#task-25-recovery): raw cache, default source
-  publication/diagnostics/history/races, compatibility and deleted-audio repairs.
-- [Primary-link synchronization](evidence/phase-1.md#task-25-primary-link-synchronization)
-  and [current phase gate](evidence/phase-1.md#phase-gate): successful final suite,
-  build, audits and source closure. Earlier failed gates are historical.
+- [Phase 1 gate/source closure](evidence/phase-1.md#phase-gate) and its linked
+  task proof: legacy/hash/source/cache/binding/publication/restart invariants.
+- [Task 3.1](evidence/phase-2.md#task-31): semantic/public input RED–GREEN and coverage.
+- [Task 3.2](evidence/phase-2.md#task-32): original support references, strict evidence,
+  internal cut rejection and scene/span recovery.
+- [Task 3.3](evidence/phase-2.md#task-33): whole-unit pacing/export/read/restart,
+  source bytes, omission/removal and subprocess limitations.
+- [Task 3.4](evidence/phase-2.md#task-34): current request/package/approval/restart/
+  immutable history and actual rendered caption acceptance.
+- Durable [render summary](evidence/phase-2-render-proof.json) and
+  [decoded frame](evidence/phase-2-corrected-caption.png). MP4 and supplementary
+  browser/log artifacts intentionally remain under `/tmp/anchored-caption-render-lUAbU6`;
+  tests and durable summary/frame make the proof recoverable without that directory.
 
-## Integration closure
+## Integration ledger state and unfinished owners
 
-Project: **42 Closed / 3 Deferred / 7 Open / 1 In progress**.
-Local: **1 Closed / 2 Open / 1 In progress**.
+Project: **42 Closed / 3 Deferred / 6 Open / 2 In progress**.
+Local: **1 Closed / 1 Open / 2 In progress**. Reciprocal PIL-50–53 links agree.
 
-- ICL-1/PIL-50 **Closed**: source generation/refresh/publication/cache/legacy proof.
-- ICL-2/PIL-51 **Open**: tasks 3.1–3.4 and 4.3–4.4 own semantic/acoustic/paced/
-  package/render span compatibility; source success cannot close it.
-- ICL-3/PIL-52 **Open**: tasks 4.1–4.2 and 4.5 own typed operator success,
-  inspectable details and durable precise recovery in both Narration render paths.
-- ICL-4/PIL-53 **In progress**: source version/binding/history safety verified;
-  tasks 3.4 and 4.3–4.5 own remaining frozen-package/history/real-media/full proof.
+- ICL-1/PIL-50 Closed: verified source publication under Phase 1.
+- ICL-2/PIL-51 In progress: semantic/acoustic/paced/frozen render checks passed;
+  tasks **4.3–4.4** own remaining real-project/full workflow acceptance.
+- ICL-3/PIL-52 Open: tasks **4.1–4.2/4.5** own typed automatic success, inspectable
+  details/listening guidance and durable precise recovery in both Narration views.
+- ICL-4/PIL-53 In progress: source and frozen history/byte/staleness/restart safety
+  verified; **4.3–4.5** own remaining real-project/full acceptance and final audit.
 - Sibling PIL-45–49 remain Open under `improve-acoustic-boundary-recovery`;
-  PIL-49 explicitly owns its new review/package consumers' v3 compatibility.
-- Unrelated Deferred PIL-6/36/37 retain manual handoff, image-only/video-rejection
-  and metadata-only source screenshot behavior and their existing named triggers.
-  No new deferral, model, env var, tool or credential was introduced.
+  PIL-49 explicitly owns its future review/package v3 compatibility.
+- Unrelated Deferred PIL-6/36/37 retain their existing manual handoff,
+  image-only/video-rejection and source metadata-only behavior and named triggers.
+  No new closure or deferral was claimed at this section boundary.
 
-**Resume:** Clear context, then
+**Unresolved:** all five Section 4 tasks; six-WAV spoken synchronization and
+unrelated acoustic/runtime blockers have not been evaluated in this session.
+Whole-change test/build/public/config/dependency/ledger gates remain required.
+
+**Resume:** Clear context, then run
 `$openspec-apply-change reconcile-anchored-caption-spans`.
-<!-- END-PHASE-HANDOFF:1 -->
+<!-- END-MID-PHASE-HANDOFF:2 -->

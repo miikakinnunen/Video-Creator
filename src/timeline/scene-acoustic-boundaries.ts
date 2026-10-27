@@ -11,6 +11,7 @@ import type { SceneSpeechBoundary } from "./scene-speech-boundaries.js";
 import type { ProductionTimelineIssue } from "./index.js";
 import type { PacingBoundaryDecision } from "./scene-pacing-plan.js";
 import { createSpeechEdgeContexts } from "./speech-edge-contexts.js";
+import { effectiveCaptionSupport } from "./effective-caption-support.js";
 
 export const sceneSpeechEdgeModel = Object.freeze({
   modelId: "Xenova/wav2vec2-large-xlsr-53-english",
@@ -123,6 +124,13 @@ export function sceneSpeechEdgeReference(inputs: ProductionTimelineCurrentInputs
   const source = inputs.narration.segments.find(s => s.segmentId === segmentId);
   const words = inputs.speechTiming.segments.find(s => s.segmentId === segmentId)?.phrases?.flatMap(p => p.words ?? []);
   if (!source || !words) return undefined;
+  try {
+    const effective = effectiveCaptionSupport(inputs, segmentId);
+    if (effective) {
+      const unit = effective.units.find(u => u.sourceWordIds.includes(wordId));
+      return unit ? englishAcousticReference(pacingLexicalTokens(unit.text).join(" ")) : undefined;
+    }
+  } catch { return undefined; }
   const index = words.findIndex(w => w.wordId === wordId);
   if (index < 0) return undefined;
   const mapping = matchPacingLexicalUnits({ approvedText: source.text, measuredTexts: words.map(w => w.text), protectedEdges: new Set() });

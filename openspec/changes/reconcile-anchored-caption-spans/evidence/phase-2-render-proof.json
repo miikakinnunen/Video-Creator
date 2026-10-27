@@ -1,0 +1,37 @@
+{
+  "syntheticSpeech": true,
+  "realProductionRenderer": true,
+  "renderStatus": "succeeded",
+  "durationMs": 33900,
+  "width": 1280,
+  "height": 720,
+  "fps": 30,
+  "packageHash": "sha256:36a8dbd94a83da9b2ae3446900278c81b4de1f2cd204f17d4579894ee9f9b5ba",
+  "time": 2.5,
+  "correctedText": "A city budget vote could change how often buses arrive.",
+  "cueStartSeconds": 0.31,
+  "cueEndSeconds": 4.69,
+  "replacementSpanIds": [
+    "span-script-hook-4"
+  ],
+  "replacementUnitTiming": [
+    {
+      "unitId": "unit-script-hook-4",
+      "kind": "replacement-span",
+      "sourceWordIds": [
+        "script-hook-word-3"
+      ],
+      "originalStartSeconds": 1.624,
+      "originalEndSeconds": 2.5,
+      "derivedStartSeconds": 1.624,
+      "derivedEndSeconds": 2.5,
+      "productionStartSeconds": 1.624,
+      "productionEndSeconds": 2.5
+    }
+  ],
+  "meanPixelDifference": 11.527266125801281,
+  "brightChannels": 8890,
+  "videoSha256": "9826a630722332b1ffffea3dbe52e69aa650694a517e25232ad5dc9745c2920c",
+  "supplementaryArtifacts": "/tmp/anchored-caption-render-lUAbU6",
+  "retainedFrame": "phase-2-corrected-caption.png"
+}

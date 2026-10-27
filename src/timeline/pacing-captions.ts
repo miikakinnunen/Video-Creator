@@ -15,10 +15,12 @@ import type {
   ScenePacingPlan,
   PacingCaptionMapping,
   PacingWordTiming,
+  PacingUnitTiming,
 } from "./scene-pacing-plan.js";
 import { mapPacingSourceTime } from "./scene-pacing-planner.js";
 import type { ProductionTimelineIssue } from "./index.js";
 import { resolvePacingWordTiming } from "./pacing-derived-timing.js";
+import { formatPacedEffectiveCaptions } from "./paced-effective-captions.js";
 
 export interface FormatPacedCaptionsInput {
   readonly inputs: ProductionTimelineCurrentInputs;
@@ -29,6 +31,7 @@ export interface PacedCaptionCue extends FormattedCaptionCue {
   readonly sceneId: string;
   readonly sourceWordIds: readonly string[];
   readonly wordTiming?: readonly PacingWordTiming[];
+  readonly unitTiming?: readonly PacingUnitTiming[];
 }
 export type FormatPacedCaptionsResult =
   | {
@@ -78,6 +81,8 @@ export function formatPacedCaptions({
   });
   const derived = resolvePacingWordTiming(inputs, plan);
   if (derived.status === "blocked") return derived;
+  if (inputs.speechTiming.reconciliation?.schemaVersion === 2)
+    return formatPacedEffectiveCaptions({ inputs, plan, options }, derived.words);
   const regions: Region[] = [];
   for (const source of inputs.narration.segments) {
     const timing = inputs.speechTiming.segments.find(

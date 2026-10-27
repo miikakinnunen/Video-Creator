@@ -10,6 +10,10 @@ import {
 } from "./scene-pacing-policy.js";
 import { isSceneSpeechEdgeEvidence, validateSceneSpeechEdgeEvidence, resolveSceneAcousticBoundary, validateDerivedSpeechOrder } from "./scene-acoustic-boundaries.js";
 import { matchSceneSpeechBoundaries } from "./scene-speech-boundaries.js";
+import { effectiveCaptionSupport } from "./effective-caption-support.js";
+import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
+import { resolvePacingWordTiming } from "./pacing-derived-timing.js";
+import { mapEffectiveUnitTiming } from "./paced-unit-timing.js";
 
 type RecordValue = Record<string, unknown>;
 const record = (value: unknown): value is RecordValue =>
@@ -172,10 +176,18 @@ export function validatePacingShape(
       stringList(row.sourceWordIds) &&
       stringList(row.sourcePhraseIds) &&
       interval(row) &&
+      (row.unitIds === undefined || stringList(row.unitIds)) &&
+      (row.replacementSpanIds === undefined || stringList(row.replacementSpanIds)) &&
+      (row.unitTiming === undefined || (Array.isArray(row.unitTiming) && stringList(row.unitIds)
+        && row.unitTiming.length === (row.unitIds as string[]).length
+        && row.unitTiming.every((u: unknown, i: number) => record(u) && u.unitId === (row.unitIds as string[])[i]
+          && (u.kind === "measured-word" || u.kind === "replacement-span") && stringList(u.sourceWordIds)
+          && interval(u, "originalStartSeconds", "originalEndSeconds") && interval(u, "derivedStartSeconds", "derivedEndSeconds")
+          && interval(u, "productionStartSeconds", "productionEndSeconds")))) &&
       (row.wordTiming === undefined || (Array.isArray(row.wordTiming)
-        && row.wordTiming.length === (row.sourceWordIds as string[]).length
+        && (row.unitTiming !== undefined || row.wordTiming.length === (row.sourceWordIds as string[]).length)
         && row.wordTiming.every((w: unknown, i: number) => record(w)
-          && w.wordId === (row.sourceWordIds as string[])[i]
+          && (row.unitTiming !== undefined ? (row.sourceWordIds as string[]).includes(w.wordId as string) : w.wordId === (row.sourceWordIds as string[])[i])
           && (row.sourcePhraseIds as string[]).includes(w.phraseId as string)
           && interval(w, "originalStartSeconds", "originalEndSeconds")
           && interval(w, "derivedStartSeconds", "derivedEndSeconds")
@@ -677,7 +689,30 @@ export function validatePacingCoverage(
       );
   });
 
-  const words = current.speechTiming.segments.flatMap((segment) =>
+  const effective = current.speechTiming.reconciliation?.schemaVersion === 2;
+  let effectiveSegments: import("../narration/index.js").EffectiveCaptionSegment[] = [];
+  if (effective) {
+    try { effectiveSegments = current.narration.segments.map(s => effectiveCaptionSupport(current, s.segmentId)!); }
+    catch { fail("captionMappings", "Current validated effective caption coverage is missing or inconsistent."); }
+    const allUnits = effectiveSegments.flatMap(s => s.units.map(u => `${s.segmentId}\0${u.unitId}`));
+    const mappedUnits = plan.captionMappings.flatMap(c => (c.unitIds ?? []).map(id => `${c.segmentId}\0${id}`));
+    if (canonicalIdentity(allUnits) !== canonicalIdentity(mappedUnits)) fail("captionMappings", "Mapped captions must retain every effective unit once in source order.");
+    const derived = resolvePacingWordTiming(current, plan);
+    if (derived.status !== "resolved") fail("captionMappings", "Mapped unit timing lacks verified source endpoints.");
+    else for (const cue of plan.captionMappings) {
+      const sourceUnits = effectiveSegments.find(s => s.segmentId === cue.segmentId)?.units ?? [];
+      const selected = sourceUnits.filter(u => cue.unitIds?.includes(u.unitId));
+      const spanIds = selected.flatMap(u => u.kind === "replacement-span" ? [u.spanId] : []);
+      const expectedTiming = selected.map(u => mapEffectiveUnitTiming(cue.segmentId, u, plan, derived.words));
+      const measuredIds = selected.flatMap(u => u.kind === "measured-word" && u.sourceWordIds.length === 1 ? u.sourceWordIds : []);
+      if (canonicalIdentity(cue.unitTiming) !== canonicalIdentity(expectedTiming)
+        || canonicalIdentity(cue.replacementSpanIds ?? []) !== canonicalIdentity(spanIds)
+        || canonicalIdentity(cue.sourceWordIds) !== canonicalIdentity(selected.flatMap(u => u.sourceWordIds))
+        || cue.wordTiming?.some(w => !measuredIds.includes(w.wordId)))
+        fail("captionMappings", "Whole-unit timing/provenance must match current source support and the canonical pause map, without synthetic measured words.");
+    }
+  }
+  const words = effective ? effectiveSegments.flatMap(s => s.units.flatMap(u => u.sourceWordIds.map(id => `${s.segmentId}\0${id}`))) : current.speechTiming.segments.flatMap((segment) =>
     (segment.phrases ?? []).flatMap((phrase) =>
       (phrase.words ?? []).map(
         (word) => `${segment.segmentId}\0${word.wordId}`,
@@ -695,11 +730,11 @@ export function validatePacingCoverage(
       "captionMappings",
       "Mapped captions must retain every aligned word once and in order.",
     );
-  const phraseIds = current.speechTiming.segments.flatMap((segment) =>
+  const phraseIds = (effective ? effectiveSegments.flatMap(s => s.units.flatMap(u => u.sourcePhraseIds.map(id => `${s.segmentId}\0${id}`))) : current.speechTiming.segments.flatMap((segment) =>
     (segment.phrases ?? []).map(
       (phrase) => `${segment.segmentId}\0${phrase.phraseId}`,
     ),
-  );
+  )).filter((id, index, all) => index === 0 || id !== all[index - 1]);
   const mappedPhraseIds = plan.captionMappings
     .flatMap((cue) =>
       cue.sourcePhraseIds.map((id) => `${cue.segmentId}\0${id}`),

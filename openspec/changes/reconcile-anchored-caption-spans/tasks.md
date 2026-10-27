@@ -18,7 +18,7 @@ Why not an even split:
 - Keep the resolver and its source formatter/cache together; splitting those across phases would leave the central representation unverified.
 <!-- END-PHASE-PLAN -->
 
-Current apply state: [Phase 1 gate passed](evidence/phase-1.md#phase-gate). Sections 1–2 complete; [Phase 1 handoff](handoff.md).
+Current apply state: Phase 2 Section 3 verified; **12/17** overall, **4/9** in Phase 2. Section 4 remains. [Current section evidence](evidence/phase-2.md#section-3-boundary); user selected a fresh-session handoff. [Resume handoff](handoff.md).
 
 Integration obligations and planning audits: [integration ledger](integration-ledger.md) · [planning audit](planning-audit.md).
 
@@ -38,10 +38,10 @@ Integration obligations and planning audits: [integration ledger](integration-le
 
 ## 3. Pacing, acoustic consumers and frozen output
 
-- [ ] 3.1 Update timeline input readers, semantic scene correspondence and source coverage to consume replacement spans; prove an interior token-count mismatch does not obstruct a later valid scene boundary.
-- [ ] 3.2 Adapt existing acoustic context/reference/cache validation to span-to-original support; prevent synthetic measured-word evidence and internal span cuts, preserve strict independent acoustic/PCM checks, and test exact scene/span recovery where no compatible boundary exists.
-- [ ] 3.3 Map whole effective units through source-to-production timing and shared paced caption allocation; verify scene clearing, no pause-bridging cues, unchanged source samples and consistent JSON/SRT/VTT/provenance after restart.
-- [ ] 3.4 Verify current request preparation, frozen package member identities and actual rendered captions consume the corrected paced successor; preserve prior approved bytes and stale old requests/packages through existing lifecycle rules.
+- [x] 3.1 Update timeline input readers, semantic scene correspondence and source coverage to consume replacement spans; prove an interior token-count mismatch does not obstruct a later valid scene boundary.
+- [x] 3.2 Adapt existing acoustic context/reference/cache validation to span-to-original support; prevent synthetic measured-word evidence and internal span cuts, preserve strict independent acoustic/PCM checks, and test exact scene/span recovery where no compatible boundary exists.
+- [x] 3.3 Map whole effective units through source-to-production timing and shared paced caption allocation; verify scene clearing, no pause-bridging cues, unchanged source samples and consistent JSON/SRT/VTT/provenance after restart.
+- [x] 3.4 Verify current request preparation, frozen package member identities and actual rendered captions consume the corrected paced successor; preserve prior approved bytes and stale old requests/packages through existing lifecycle rules.
 
 ## 4. Operator workflow and end-to-end acceptance
 

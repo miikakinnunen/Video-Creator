@@ -236,7 +236,7 @@ export { createProductionTimelineRuntime, createProductionTimelineRuntimeInputRe
 export { defaultScenePacingPolicy, resolveScenePacingPolicy } from "./timeline/scene-pacing-policy.js";
 export type { ScenePacingPolicy, ScenePacingPolicyOverride, ResolveScenePacingPolicyResult } from "./timeline/scene-pacing-policy.js";
 export { scenePacingPlanSchemaVersion } from "./timeline/scene-pacing-plan.js";
-export type { ScenePacingPlan, PacingEditorialInterval, PacingSourceRange, PacingInsertedSilence, PacingBoundaryDecision, PacingSceneVisibility, PacingCaptionMapping, PacingWordTiming } from "./timeline/scene-pacing-plan.js";
+export type { ScenePacingPlan, PacingEditorialInterval, PacingSourceRange, PacingInsertedSilence, PacingBoundaryDecision, PacingSceneVisibility, PacingCaptionMapping, PacingWordTiming, PacingUnitTiming } from "./timeline/scene-pacing-plan.js";
 export type { ProductionTimelineRuntimeDependencies } from "./timeline/production-timeline-runtime.js";
 export type {
   GenerateProductionTimelineInput,

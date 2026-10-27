@@ -85,6 +85,22 @@ export interface PacingCaptionMapping {
   readonly startSeconds: number;
   readonly endSeconds: number;
   readonly wordTiming?: readonly PacingWordTiming[];
+  readonly unitIds?: readonly string[];
+  readonly replacementSpanIds?: readonly string[];
+  readonly unitTiming?: readonly PacingUnitTiming[];
+}
+
+/** Whole-unit source support and canonical mapped clock, never internal word measurements. */
+export interface PacingUnitTiming {
+  readonly unitId: string;
+  readonly kind: "measured-word" | "replacement-span";
+  readonly sourceWordIds: readonly string[];
+  readonly originalStartSeconds: number;
+  readonly originalEndSeconds: number;
+  readonly derivedStartSeconds: number;
+  readonly derivedEndSeconds: number;
+  readonly productionStartSeconds: number;
+  readonly productionEndSeconds: number;
 }
 
 /** Original and derived fields use the immutable segment-local source clock;

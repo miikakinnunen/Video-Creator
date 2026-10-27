@@ -361,6 +361,7 @@ export function createProductionTimelineRuntimeInputReader(
               hash: hashSpeechTiming(readiness.timing),
             },
             ...(readiness.timing.reconciliation ? { reconciliation: readiness.timing.reconciliation } : {}),
+            ...(readiness.effectiveCaptionSegments ? { effectiveCaptionSegments: readiness.effectiveCaptionSegments } : {}),
             segments: (readiness.effectiveSegments ?? readiness.timing.segments).map((segment) => ({
               segmentId: segment.segmentId,
               durationSeconds: sampleClockDuration(segment.durationSeconds, state.valid ? state.state.segments.find(s => s.segmentId === segment.segmentId)?.media : undefined),

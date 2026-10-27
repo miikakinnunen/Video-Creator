@@ -51,6 +51,8 @@ export interface ProductionTimelineTimingSegmentInput {
 
 export interface ProductionTimelineSpeechTimingInput {
   readonly reconciliation?: import("../narration/index.js").SpeechTimingReconciliation;
+  /** Validated by the source timing reader; raw phrases remain measurement authority. */
+  readonly effectiveCaptionSegments?: readonly import("../narration/index.js").EffectiveCaptionSegment[];
   readonly identity: ProductionTimelineArtifactIdentity;
   readonly segments: readonly ProductionTimelineTimingSegmentInput[];
 }

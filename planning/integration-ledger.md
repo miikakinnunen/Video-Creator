@@ -58,7 +58,7 @@ local integration closure ledgers to relevant records here.
 | PIL-48 | Open | Narration UI must expose actionable boundary review without duplicate warning noise | `improve-acoustic-boundary-recovery` | active |
 | PIL-49 | Open | New acoustic review and package paths must consume current caption correction authority | `improve-acoustic-boundary-recovery` | active |
 | PIL-50 | Closed | Versioned replacement spans must reach source caption publication | `reconcile-anchored-caption-spans` | archive |
-| PIL-51 | Open | Replacement spans must survive pacing and frozen output | `reconcile-anchored-caption-spans` | active |
+| PIL-51 | In progress | Replacement spans must survive pacing and frozen output | `reconcile-anchored-caption-spans` | active |
 | PIL-52 | Open | Automatic caption correction and precise recovery must reach operators | `reconcile-anchored-caption-spans` | active |
 | PIL-53 | In progress | Replacement successors must preserve source bindings and legacy history | `reconcile-anchored-caption-spans` | active |
 
@@ -185,7 +185,7 @@ PIL-50 is Closed; its full record and current source proof are in the [project a
 <a id="pil-51"></a>
 ## PIL-51: Replacement spans must survive pacing and frozen output
 
-Status: Open
+Status: In progress
 Introduced by: `reconcile-anchored-caption-spans` proposal
 Needed by: `reconcile-anchored-caption-spans`
 Change record: [ICL-2](../openspec/changes/reconcile-anchored-caption-spans/integration-ledger.md#icl-2)
@@ -193,7 +193,7 @@ Required closure:
 - Semantic and existing acoustic consumers must handle span-to-original support, prohibit invented internal cuts and map whole units into paced exports and current frozen render inputs without rewriting source audio or approved history.
 - Owner tasks: 3.1–3.4, 4.3–4.4 of this change.
 Verification:
-- Planned, unexecuted: Interior mismatch then safe scene boundary; internal-span cut rejection; acoustic/PCM regressions; sample coverage, mapped JSON/SRT/VTT, restart and disposable package/render integration.
+- Semantic whole-unit coverage and later original scene boundary verified: [task 3.1](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#task-31). Whole-span acoustic reference/cache/strict cut checks verified: [task 3.2](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#task-32). Whole-unit paced/default HTTP/restart publication verified: [task 3.3](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#task-33). Frozen successor/request/restart/approved-byte preservation and real production rendered captions verified: [task 3.4](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#task-34). Remaining real-project/full acceptance: tasks 4.3–4.4.
 
 <a id="pil-52"></a>
 ## PIL-52: Automatic caption correction and precise recovery must reach operators
@@ -219,4 +219,4 @@ Required closure:
 - Version-3 readers, refresh, correction warnings, downstream invalidation and successor publication must preserve frozen v1/v2 semantics, original raw/audio identities and approved package history; current sibling consumers must have explicit span compatibility ownership.
 - Owner tasks: 1.3, 2.5, 3.4, 4.3–4.5 of this change.
 Verification:
-- Frozen v1/v2 reads, v3 recomputation and current source refresh/race/history/storage/restart safety verified: [source gate and subject evidence](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-1.md#phase-gate). Remaining frozen-package/history/real-project/full acceptance belongs to tasks 3.4 and 4.3–4.5; sibling PIL-49 remains Open.
+- Frozen v1/v2 reads, v3 recomputation and current source refresh/race/history/storage/restart safety verified: [source gate and subject evidence](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-1.md#phase-gate). Frozen successor/approved-byte/stale-request/restart/render proof verified: [task 3.4](../openspec/changes/reconcile-anchored-caption-spans/evidence/phase-2.md#task-34). Remaining real-project/full acceptance and final audit: tasks 4.3–4.5; sibling PIL-49 remains Open.

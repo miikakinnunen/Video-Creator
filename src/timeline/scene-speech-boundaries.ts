@@ -3,6 +3,7 @@ import type { ProductionTimelineCurrentInputs } from "./timeline-input-reader.js
 import type { ProductionTimelineIssue } from "./index.js";
 import type { PacingBoundaryDecision } from "./scene-pacing-plan.js";
 import { matchPacingLexicalUnits, pacingLexicalTokens as tokens } from "./pacing-lexical-equivalence.js";
+import { effectiveCaptionSupport } from "./effective-caption-support.js";
 
 export type SceneSpeechBoundary = Pick<PacingBoundaryDecision,
   "outgoingSceneId" | "incomingSceneId" | "outgoingSegmentId" | "incomingSegmentId" |
@@ -12,7 +13,7 @@ export type MatchSceneSpeechBoundariesResult =
   | { readonly status: "matched"; readonly boundaries: readonly SceneSpeechBoundary[] }
   | { readonly status: "blocked"; readonly issues: readonly ProductionTimelineIssue[] };
 
-type Unit = { segmentId: string; section: string; phraseId: string; wordId?: string; start: number; end: number; offset: number; from: number; to: number; complete: boolean };
+type Unit = { segmentId: string; section: string; phraseId: string; wordId?: string; spanId?: string; incomingWordId?: string; start: number; end: number; offset: number; from: number; to: number; complete: boolean };
 const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((word, i) => word === b[i]);
 /** Approved punctuation is authoritative after exact lexical matching. A
  * sentence endpoint needs terminal punctuation followed by space/end, so a
@@ -92,6 +93,34 @@ export function matchSceneSpeechBoundaries(inputs: ProductionTimelineCurrentInpu
       previous = phrase.endSeconds;
     }
     const approvedOffset = stream.length;
+    const proof = inputs.speechTiming.reconciliation;
+    if (proof?.schemaVersion === 2 && proof.algorithmVersion === 3) {
+      let selected;
+      try { selected = effectiveCaptionSupport(inputs, segment.segmentId)!; }
+      catch (error) { return fail((error as Error).message, first, segment); }
+      if (Math.abs(selected.durationSeconds - segment.durationSeconds) > 1e-6)
+        return fail("Effective and measured segment durations disagree.", first, segment);
+      let covered = 0;
+      for (const unit of selected.units) {
+        const range = unit.approvedRange;
+        if (range.tokenStart !== covered || range.tokenEnd < covered || range.tokenEnd > tokens(segment.text).length)
+          return fail("Effective caption ranges do not cover the approved section.", first, segment);
+        covered = range.tokenEnd;
+        // These are original support IDs, never replacement-word IDs. The
+        // acoustic reference resolves the entire indivisible support group.
+        const outgoingWordId = unit.sourceWordIds.at(-1), incomingWordId = unit.sourceWordIds[0];
+        units.push({ segmentId: segment.segmentId, section: segment.scriptSectionId,
+          phraseId: unit.sourcePhraseIds.at(-1)!, wordId: outgoingWordId, incomingWordId,
+          ...(unit.kind === "replacement-span" ? { spanId: unit.spanId } : {}),
+          start: unit.startSeconds, end: unit.endSeconds, offset,
+          from: approvedOffset + range.tokenStart, to: approvedOffset + range.tokenEnd,
+          complete: completions.has(approvedOffset + range.tokenEnd) });
+      }
+      if (covered !== tokens(segment.text).length) return fail("Effective caption coverage is incomplete.", first, segment);
+      stream.push(...tokens(segment.text));
+      offset += segment.durationSeconds;
+      continue;
+    }
     const correspondence = matchPacingLexicalUnits({ approvedText: segment.text, measuredTexts,
       protectedEdges: new Set([...completions, ...ends].map(edge => edge - approvedOffset)) });
     if (correspondence.status === "blocked") {
@@ -140,7 +169,11 @@ export function matchSceneSpeechBoundaries(inputs: ProductionTimelineCurrentInpu
       if (candidates[0]) next.push({ ...candidates[0], ambiguous: candidates[0].ambiguous || (candidates[1] !== undefined && tied(candidates[0], candidates[1])) });
     }
     paths = next;
-    if (!paths.length) return fail("No ordered complete-thought boundary preserves every scene's narration.", scenes[i]);
+    if (!paths.length) {
+      const conflict = units.find(u => u.spanId && u.from < ends[i] && u.to > ends[i]);
+      return fail(conflict ? `Scene boundary lies inside indivisible replacement ${conflict.spanId} (${conflict.start}–${conflict.end}s); no compatible complete-thought boundary preserves the scene linkage. Listen to the affected source section and review scene linkage.`
+        : "No ordered complete-thought boundary preserves every scene's narration.", scenes[i]);
+    }
   }
   paths = paths.filter(path => linked(scenes.length - 1, path.cuts.length ? units[path.cuts.at(-1)!].to : 0, stream.length)).sort(rank);
   const chosen = paths[0];
@@ -150,7 +183,7 @@ export function matchSceneSpeechBoundaries(inputs: ProductionTimelineCurrentInpu
     return { outgoingSceneId: scenes[i].sceneId, incomingSceneId: scenes[i + 1].sceneId,
       outgoingSegmentId: out.segmentId, incomingSegmentId: incoming.segmentId,
       outgoingPhraseId: out.phraseId, incomingPhraseId: incoming.phraseId,
-      ...(out.wordId ? { outgoingWordId: out.wordId } : {}), ...(incoming.wordId ? { incomingWordId: incoming.wordId } : {}),
+      ...(out.wordId ? { outgoingWordId: out.wordId } : {}), ...((incoming.incomingWordId ?? incoming.wordId) ? { incomingWordId: incoming.incomingWordId ?? incoming.wordId } : {}),
       sourceSpeechEndSeconds: out.end, sourceNextSpeechSeconds: incoming.start };
   });
   return { status: "matched", boundaries };
