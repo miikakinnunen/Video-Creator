@@ -1,0 +1,70 @@
+<!-- PHASE-PLAN sections=5 tasks=30 -->
+### Phase Plan
+> Generated at proposal time. Confirm before starting apply.
+> Re-run propose to regenerate if tasks change significantly.
+
+Phase 1 — Shared semantics and reference selection (Sections 1–2 · heavy · 11 tasks)
+  · Section 1: Contract inventory and failing regressions (3 tasks, medium)
+  · Section 2: Numeric normalization and complete group resolution (8 tasks, heavy)
+
+Phase 2 — Narration provenance and reachable pronunciation recovery (Sections 3–4 · heavy · 13 tasks)
+  · Section 3: Versioned evidence and narration consumers (6 tasks, heavy)
+  · Section 4: Typed operator recovery and pronunciation lifecycle (7 tasks, heavy)
+
+Phase 3 — Real-runtime acceptance and closure (Section 5 · heavy · 6 tasks)
+  · Section 5: End-to-end proof and closure (6 tasks, heavy)
+
+Boundary reasoning:
+- Phase 1 → Phase 2: Moderate cohesion; freeze parser/reading semantics and empirical candidate-selection limits before storing plans/choices and exposing mutation contracts.
+- Phase 2 → Phase 3: Weak cohesion; production wiring must be stable before independent real-audio, restart, browser and frozen-output acceptance can establish application completion.
+
+Why not an even split:
+- Separating request/expected-reference/cache authority or producer/choice bindings would leave inconsistent contracts across a phase gate. Real-runtime acceptance has different failure modes and needs its own gate. Execute task 3.3's full gate after all Section 4 wiring for Phase 2.
+<!-- END-PHASE-PLAN -->
+
+## 1. Contract inventory and failing regressions
+
+- [ ] 1.1 Inventory numeric grammar, TTS request/state/provenance, reconciliation v1/v2/algorithm-3, source ownership and every binding/readiness consumer. Fix exact plan/choice/evidence/correction/pacing version and transport contracts before writes; reconcile sibling numeric versus cut-review ownership without changing completed caption history.
+- [ ] 1.2 Add the public algorithm-3 twelve/12 request-and-expected-reference regression with unchanged captions/raw/audio identities, plus digit-only 12/12 and 1989/1989 cases demonstrating the old proposal gap and the required synthesis/legacy recovery outcomes.
+- [ ] 1.3 Establish the executable complete-expression matrix for quantities/large integers, ordinals, years, signs/decimals, percentages, currencies, dates and digit sequences in both directions; include limits, repeated values, symbol context, semantic conflicts, ambiguity and legacy/current policies.
+
+## 2. Numeric normalization and complete group resolution
+
+- [ ] 2.1 Implement one complete-expression semantic parser shared with the existing lexical authority, retaining original ranges and exact value/sign/scale/unit/date/sequence meaning. Preserve protected edges and reject stripped fragments, unsupported syntax, invalid dates/suffixes and out-of-policy limits.
+- [ ] 2.2 Implement the typed versioned acoustic reference-group resolver consuming plans/choices, validated counterparts or candidate selection; preserve complete original group ownership/support, caption presentation and shared accent/alphabet handling.
+- [ ] 2.3 Wire current effective-unit and legacy request/expected-reference paths to the same groups; retain recognition removals and reject stale/tampered/partial mappings, repeated-value misbinding and cuts inside numeric/replacement bundles.
+- [ ] 2.4 Prove table-wide consistent references, immutable raw/confidence/timing/caption/audio identities, missing-article/replacement/legacy compatibility and unsafe-PCM/semantic negatives; document one-authority numeric-family extension rules.
+- [ ] 2.5 Implement bounded deterministic English readings and new-synthesis defaults/context rules for all design families, with explicit currency/date interpretation choices, selectable year/digit alternatives, exact decimal precision and finite candidate limits; no dependence on OS locale.
+- [ ] 2.6 Add pure speech-plan composition/source mapping and custom-reading semantic validation; verify only numeric ranges expand, surrounding text stays unchanged and value/unit/sign/ordinal/date/sequence changes cannot be entered as overrides.
+- [ ] 2.7 Evaluate pinned-worker lexical disambiguation for historical candidate readings with positive/negative/competing-reading audio; commit absolute/separation/crop criteria and eligible-family policy before enabling automation. Families lacking proof must return fully supported pronunciation review, never highest-score/default success or lower cut thresholds.
+- [ ] 2.8 Run focused parser/normalizer/reconciliation/reference/candidate tests and required full suite/build for Phase 1; preserve exact outcomes, limitations, policy tables and Phase 2 contract decisions without claiming unimplemented persistence/UI readiness.
+
+## 3. Versioned evidence and narration consumers
+
+- [ ] 3.1 Bind normalization/reference/candidate policy, selected wording/provenance, plan/choice revisions and complete group/source ownership into evidence/context and current correction validation; implement compatible validators/readers without rewriting legacy provenance/history.
+- [ ] 3.2 Bind authority into narration, captions, timeline/pacing and package readiness so already-ready shortcuts cannot bypass changes; distinguish new-synthesis audio invalidation from retrospective-choice downstream invalidation, and verify immutable packages and pause-only cache reuse across restart.
+- [ ] 3.3 At the Phase 2 gate after Section 4, run focused producer/choice/reference/provider/semantic/acoustic/pacing/publication/transport tests plus required full suite/build; record exact outcomes and unchanged cut-safety thresholds.
+- [ ] 3.4 Integrate numeric plan preflight into requested batch/segment narration generation, send exact spokenText to the selected provider while retaining segment display text, and block unresolved required choices before provider calls.
+- [ ] 3.5 Atomically persist exact speech plan/request with independently verified audio/provider/script identities using existing promotion/source-recheck/history recovery; test plan/audio mismatch, commit races, interrupted promotion and explicit regeneration after plan changes.
+- [ ] 3.6 Integrate complete numeric semantic/source-map correspondence into timing/caption refresh across new and legacy audio; retain digit display and indivisible support, reject numeric meaning conflicts and permit current-cache refresh after retrospective choice without implicit ASR/TTS.
+
+## 4. Typed operator recovery and pronunciation lifecycle
+
+- [ ] 4.1 Carry pronunciation-required, unsupported, semantic-conflict, stale-choice and runtime issues with actual expression/segment/ranges/IDs/support through persistence and stage/workflow/next-action composition; omit fabricated first-scene attribution and distinguish saved pronunciation from safe-cut evidence.
+- [ ] 4.2 Wire public service exports/commands, default startup, typed GET/POST/DELETE numeric-speech routes and preview route/client, plus existing timeline/package/render readiness; verify all operation success/failure contracts through real injected services, restart and recovery clearing.
+- [ ] 4.3 Mount Narration spoken previews, alternatives, validated custom entry, draft/saved/stale/revoked states and save/revoke/listening-confirmation controls before synthesis and for existing-audio recovery; preserve display text and give actual regenerate-versus-cached-refresh next steps with keyboard/narrow/current-project guards.
+- [ ] 4.4 Document all numeric families/limits/defaults, currency/date choices, custom-reading validation, new versus existing audio behavior, review/revoke and policy migration; verify existing pinned model/Python/ONNX/FFmpeg/storage first-use failures without implicit downloads or hidden switches.
+- [ ] 4.5 Implement revisioned read/set/revoke service persistence for new-synthesis versus existing-audio choices, immutable history and atomic source rechecks; test concurrent/stale/tampered/unknown-version/repeated-expression mutations, permissions, interruption, revoke and restart.
+- [ ] 4.6 Implement contained bounded browser-playable preview from registered WAVs and original group support, server-owned expression/binding input, cancellation and size/range limits; test source replacement/path escape/missing support and prevent blind existing-audio confirmation.
+- [ ] 4.7 Verify the full service→command/default startup→HTTP/client→mounted UI loop for all pronunciation operations; protect obsolete reads/mutations/audio previews and prove saving/revoking never invokes TTS/recognition or directly authorizes cuts.
+
+## 5. End-to-end proof and closure
+
+- [ ] 5.1 Exercise numeric fixtures through normal startup/commands/HTTP/client, source refresh/export, pacing, restart, package preparation and render preflight; prove unsupported/stale decisions remain blocked and preserved outputs are not falsely current.
+- [ ] 5.2 Run the copy-only Story of Jesus probe with all six unchanged WAVs, reusable raw timing and zero TTS/recognition where current; distinguish reference/candidate/review/model/PCM/caption/package outcomes and protect source/editorial/raw inputs while permitting diagnostic successor updates.
+- [ ] 5.3 Run real pinned-worker numeric/reference/cut positives and negatives across supported families, inspect/listen to cut evidence and establish no lost/reordered source samples; record independent blockers without threshold tuning or unsupported success claims.
+- [ ] 5.4 Run final focused/full tests, build, browser checks, strict OpenSpec and dependency/configuration/link/ownership audits; reconcile overlapping sibling deltas and update closure only against actual proof, preserving original project/package history.
+- [ ] 5.5 Prove a fresh digit-written 12/year/decimal-percent narration uses the reviewed speech plan in real provider requests and durable audio provenance, while captions retain numeric display; verify ambiguous currency/date choice blocks before synthesis and plan changes require explicit regeneration.
+- [ ] 5.6 Prove legacy digit-only 1989/12 recovery through safe automatic selection or listen/select/enter/save/reload/revoke with no script/WAV/raw rewrite or forced synthesis; test semantic-conflict rejection, decision/source races and independent unsafe-cut rejection through browser and production package/readiness paths.
+
+Integration closure obligations: [integration-ledger.md](integration-ledger.md). Dependency and configuration inventory: [planning-audit.md](planning-audit.md). Original 18 task IDs remain unchecked and are expanded by this authorized design revision; no execution evidence or handoff existed to migrate.
