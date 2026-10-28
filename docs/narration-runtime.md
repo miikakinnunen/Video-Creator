@@ -539,3 +539,29 @@ The disposable acceptance check stops at exports/timeline and diagnostic caption
 analysis; it does not author/approve a package, render video or establish human
 playback acceptance. Package authoring and rendering retain their own prerequisites
 and quality gates described in [render-package setup](render-package.md).
+
+## Narration activation recovery
+
+Explicit narration generation stages provider output under
+`artifacts/narration/transactions/<transaction-id>/staging` before publishing.
+Production WAVs are independently inspected with FFprobe and stored under
+content-addressed audio filenames. Narration schema 3 records the exact speech
+request, numeric plan and verified audio/provider binding; retained legacy
+segments keep their original provenance. Previous plans and WAVs remain history.
+
+The project filesystem must permit creation, atomic rename and removal in
+`artifacts/narration`, plus updates to `project.json`. A narration-owned
+`.narration-mutation.lock` prevents overlapping generation. Transaction
+`journal.json` files retain checked backups and planned-write hashes for restart
+recovery. Keep these journals: readers reject unfinished or malformed activation
+and restore only recognized writes. Divergent newer files are preserved and
+require operator reconciliation rather than being overwritten.
+
+If a stopped process left the lock behind, first confirm that its `owner.json`
+PID no longer belongs to a running narration operation. Remove only that stale
+`owner.json` and the empty `.narration-mutation.lock` directory; keep all journals
+and backups. Restore readable/writable storage, then read Narration again to run
+recovery. Missing or invalid FFprobe/output returns a setup blocker without
+activating claimed audio. Generation and recovery do not download dependencies.
+After changing synthesis pronunciation intent, explicitly regenerate affected
+segments; saving an intent alone does not replace audio.

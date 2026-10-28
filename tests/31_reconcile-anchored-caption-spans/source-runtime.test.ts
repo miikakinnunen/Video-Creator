@@ -87,7 +87,8 @@ describe("default source span publication and recovery", () => {
       await writeFile(audio, Buffer.concat([bytes, Buffer.from([0])]));
       const stage = (await f.client.readNarrationPreview(f.projectId)).stage!;
       expect(stage.readiness.status).not.toBe("ready");
-      expect(stage.readiness.issues.some(i => /superseded audio/i.test(i.message))).toBe(true);
+      expect(stage.readiness.issues).toContainEqual(expect.objectContaining({ code: "numeric-choice-stale",
+        message: expect.stringMatching(/audio binding.*invalid|regenerate/i) }));
     } finally { await f.cleanup(); }
   }, 30_000);
 });

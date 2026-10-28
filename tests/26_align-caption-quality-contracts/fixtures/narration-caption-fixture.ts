@@ -33,9 +33,18 @@ export async function narrationCaptionFixture(segments: readonly SpeechTimingSeg
       segmentId: segment.segmentId, order: index + 1, text: segment.phrases.map((phrase) => phrase.text).join(" "),
       providerId: "kokoro-local", audioArtifactRef: segment.audioArtifactRef, durationSeconds: segment.durationSeconds,
       media: { kind: "verified-audio", artifactRef: segment.audioArtifactRef, durationSeconds: segment.durationSeconds,
-        container: "wav", codec: "pcm_s16le", sampleRate: 24000, channels: 1, byteSize: 144044 }
+        container: "wav", codec: "pcm_s16le", sampleRate: 24000, channels: 1, byteSize: 44 + Math.round(segment.durationSeconds * 24000) * 2 }
     })) });
   await mkdir(join(project.projectPath, "artifacts/narration"), { recursive: true });
+  await mkdir(join(project.projectPath, "artifacts/narration/audio"), { recursive: true });
+  for (const segment of state.segments) {
+    const bytes = Buffer.alloc(segment.media!.kind === "verified-audio" ? segment.media!.byteSize : 44);
+    bytes.write("RIFF"); bytes.writeUInt32LE(bytes.length - 8, 4); bytes.write("WAVEfmt ", 8);
+    bytes.writeUInt32LE(16, 16); bytes.writeUInt16LE(1, 20); bytes.writeUInt16LE(1, 22);
+    bytes.writeUInt32LE(24000, 24); bytes.writeUInt32LE(48000, 28); bytes.writeUInt16LE(2, 32); bytes.writeUInt16LE(16, 34);
+    bytes.write("data", 36); bytes.writeUInt32LE(bytes.length - 44, 40);
+    await writeFile(join(project.projectPath, segment.audioArtifactRef!), bytes);
+  }
   await writeFile(join(project.projectPath, narrationActivePath), serializeNarrationState(state));
   let currentTiming: SpeechTimingFile | undefined;
   const timing = createProductionSpeechTimingService({ now: () => narrationFixtureNow,

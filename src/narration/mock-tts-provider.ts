@@ -17,7 +17,7 @@ export interface TtsProviderSegmentInput {
   readonly segmentId: string;
   /** One-based segment order used for deterministic output metadata. */
   readonly order: number;
-  /** Approved script text to synthesize. */
+  /** Exact composed speech request; approved display text stays in narration state. */
   readonly text: string;
 }
 

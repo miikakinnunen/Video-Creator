@@ -13,6 +13,12 @@ import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { containedProjectFile } from "../filesystem/contained-project-files.js";
 import { numericNarrationAuthorityIssues, type NumericSpeechCurrentReader } from "./numeric-speech-current.js";
+import { composeNumericSpeechPlan } from "./numeric-speech-plan.js";
+import { NUMERIC_SPEECH_POLICY } from "../shared/numeric-speech.js";
+import { activateNarration, recoverNarrationActivation, readCommittedNarrationDocument, type NarrationActivation } from "./narration-activation.js";
+import { writeProjectDocument } from "../filesystem/project-document-write.js";
+import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
+import { createFfprobeMediaInspector, createFfprobeMediaProbe, type NarrationMediaInspector } from "./media-inspector.js";
 
 import type { ApprovalRecord } from "../approvals/index.js";
 import type { ArtifactApprovalMetadata, ScriptArtifact, ScriptSection } from "../artifacts/index.js";
@@ -120,6 +126,8 @@ export interface NarrationProviderFactory {
 
 /** Dependencies injected into the narration service for deterministic operation. */
 export interface NarrationSubtitleServiceDependencies {
+  /** Independent probe of staged provider output; defaults to production FFprobe. */
+  readonly mediaInspector?: NarrationMediaInspector;
   readonly numericSpeechReader?: NumericSpeechCurrentReader;
   /** Supplies stable version identifiers. */
   readonly createId: () => string;
@@ -402,7 +410,7 @@ async function readStage(
     dependencies.timelineReadiness?.readiness(input)
   ]);
   const workspace = await ensureNarrationWorkspace(dependencies, input, false);
-  const state = workspace.status === "ready" ? await readActiveState(workspace.projectPath) : undefined;
+  const state = workspace.status === "ready" ? await readActiveState(workspace.projectPath, input.projectId) : undefined;
   const segments = preview.status === "ready"
     ? preview.segments.map((segment) => ({
         ...segment,
@@ -470,6 +478,18 @@ async function generateNarration(
   onlySegmentId?: string
 ): Promise<GenerateNarrationResult> {
   const workspace = await ensureNarrationWorkspace(dependencies, input);
+  if (workspace.status !== "ready") return { status: "blocked", issues: [workspace.issue] };
+  return activateNarration({ ...workspace, projectId: input.projectId }, activation =>
+    generateNarrationInTransaction(dependencies, input, activation, onlySegmentId));
+}
+
+async function generateNarrationInTransaction(
+  dependencies: NarrationSubtitleServiceDependencies,
+  input: GenerateNarrationInput,
+  activation: NarrationActivation,
+  onlySegmentId?: string
+): Promise<GenerateNarrationResult> {
+  const workspace = await ensureNarrationWorkspace(dependencies, input);
   if (workspace.status !== "ready") {
     return {
       status: "blocked",
@@ -498,7 +518,50 @@ async function generateNarration(
     };
   }
 
+  const existing = await readActiveState(workspace.projectPath, input.projectId);
+  const requestedSegments = script.script.sections.map(scriptSectionToNarrationSegment);
+  const selectedSegments =
+    onlySegmentId === undefined
+      ? requestedSegments
+      : requestedSegments.filter((segment) => segment.segmentId === onlySegmentId);
+  if (onlySegmentId !== undefined && selectedSegments.length === 0) {
+    return {
+      status: "blocked",
+      issues: [{ code: "unknown-segment", segmentId: onlySegmentId,
+        message: `Segment ${onlySegmentId} is not part of the current approved script.` }]
+    };
+  }
+
+  const numeric = await dependencies.numericSpeechReader?.readCurrent(input);
+  if (numeric?.status === "blocked") return numeric;
+  const snapshot = numeric?.snapshot;
+  if (snapshot && snapshot.policy !== NUMERIC_SPEECH_POLICY) {
+    return { status: "blocked", issues: [{ code: "numeric-choice-stale",
+      message: "Numeric speech policy is unsupported. Reload current pronunciation choices before generation." }] };
+  }
+  // Resolve the entire requested set before any provider can write audio. Only
+  // new-synthesis intent is consumed here; retrospective choices describe audio.
+  const plans = selectedSegments.map(segment => composeNumericSpeechPlan({
+    segmentId: segment.segmentId, displayText: segment.text,
+    scriptApproval: { stage: "script", artifactId: script.metadata.artifactId,
+      artifactVersion: script.metadata.artifactVersion, artifactHash: script.metadata.artifactHash,
+      approvalId: approval.approval.approvalId, approvedAt: approval.approval.approvedAt },
+    documentRevision: snapshot?.documentRevision ?? 0,
+    choices: snapshot?.newSynthesisChoices?.[segment.segmentId]
+  }));
+  const numericIssues = plans.flatMap(result => result.status === "blocked" ? result.issues : []);
+  if (numericIssues.length) return { status: "blocked", issues: numericIssues };
+  const spokenTextBySegment = new Map(plans.flatMap(result => result.status === "resolved"
+    ? [[result.plan.segmentId, result.plan.spokenText] as const] : []));
+
   const providerId = await dependencies.providerSelection.loadTtsProviderId();
+  const sourceIdentity = canonicalIdentity({ script, approval, numeric, providerId });
+  activation.setSourceRecheck(async () => canonicalIdentity({
+    script: await dependencies.scriptReader.readApprovedScript(input),
+    approval: await dependencies.approvalReader.readScriptApproval(input),
+    numeric: await dependencies.numericSpeechReader?.readCurrent(input),
+    providerId: await dependencies.providerSelection.loadTtsProviderId()
+  }) === sourceIdentity);
   const providerCandidate = await dependencies.providerFactory.create(providerId);
   if ("status" in providerCandidate && providerCandidate.status === "unavailable") {
     return {
@@ -522,34 +585,15 @@ async function generateNarration(
   }
   const provider = providerCandidate as TtsProviderAdapter;
 
-  const existing = await readActiveState(workspace.projectPath);
-  const requestedSegments = script.script.sections.map(scriptSectionToNarrationSegment);
-  const selectedSegments =
-    onlySegmentId === undefined
-      ? requestedSegments
-      : requestedSegments.filter((segment) => segment.segmentId === onlySegmentId);
-  if (onlySegmentId !== undefined && selectedSegments.length === 0) {
-    return {
-      status: "blocked",
-      issues: [
-        {
-          code: "unknown-segment",
-          segmentId: onlySegmentId,
-          message: `Segment ${onlySegmentId} is not part of the current approved script.`
-        }
-      ]
-    };
-  }
-
   const generatedSegments = new Map(existing?.segments.map((segment) => [segment.segmentId, segment]));
   for (const segment of selectedSegments) {
     let providerResult: TtsProviderSegmentResult;
     try {
       providerResult = await provider.generateSegment({
-        projectPath: workspace.projectPath,
+        projectPath: activation.stagingPath,
         segmentId: segment.segmentId,
         order: segment.order,
-        text: segment.text
+        text: spokenTextBySegment.get(segment.segmentId)!
       });
     } catch (error) {
       return {
@@ -578,25 +622,68 @@ async function generateNarration(
       };
     }
 
-    await persistAudioMetadataIfMissing(workspace.projectPath, segment, providerResult);
+    if (providerResult.providerId !== providerId || providerResult.providerMetadata && providerResult.providerMetadata.id !== providerId)
+      return { status: "blocked", issues: [{ code: "numeric-choice-stale", segmentId: segment.segmentId,
+        message: "Provider result does not match the selected synthesis provider. Explicitly regenerate with verified provider provenance." }] };
+    if (providerId === "kokoro-local" && providerResult.media?.kind !== "verified-audio")
+      return { status: "blocked", issues: [{ code: "numeric-choice-stale", segmentId: segment.segmentId,
+        message: "Production synthesis requires independently verified audio before speech-plan activation. Restore the provider and regenerate." }] };
+    await containedProjectFile(activation.stagingPath, providerResult.audioArtifactRef, true);
+    await persistAudioMetadataIfMissing(activation.stagingPath, segment, providerResult);
+    const stagedPath = await containedProjectFile(activation.stagingPath, providerResult.audioArtifactRef);
+    const bytes = await readFile(stagedPath);
+    const inputAudioHash = `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
+    let speechPlan: NarrationSegmentState["speechPlan"];
+    let audioArtifactRef = providerResult.audioArtifactRef;
+    if (providerResult.media?.kind === "verified-audio") {
+      const inspected = await (dependencies.mediaInspector ?? createFfprobeMediaInspector({ probe: createFfprobeMediaProbe() }))
+        .inspect({ filePath: stagedPath, allowedRoot: activation.stagingPath });
+      if (inspected.status === "rejected") return { status: "blocked", issues: [{ code: "numeric-runtime-unavailable", segmentId: segment.segmentId,
+        message: inspected.issue.message, remediation: "Restore readable provider WAV output and FFprobe setup, then explicitly regenerate narration.",
+        setupDocument: "docs/narration-runtime.md" }] };
+      // FFprobe serializes seconds to six decimals. Accept that representation
+      // loss only when both values still own exactly the same native samples.
+      const sameDuration = (duration: number) => Number.isFinite(duration)
+        && Math.abs(duration - inspected.media.durationSeconds) <= .0000005 + 1e-12
+        && Math.round(duration * inspected.media.sampleRate) === Math.round(inspected.media.durationSeconds * inspected.media.sampleRate);
+      if (!providerResult.providerMetadata
+        || providerResult.media.artifactRef !== providerResult.audioArtifactRef
+        || canonicalIdentity({ ...providerResult.media, kind: undefined, artifactRef: undefined, durationSeconds: undefined }) !== canonicalIdentity({ ...inspected.media, kind: undefined, artifactRef: undefined, durationSeconds: undefined })
+        || !sameDuration(providerResult.durationSeconds) || !sameDuration(providerResult.media.durationSeconds)
+        || !bytes.equals(await readFile(stagedPath)))
+        return { status: "blocked", issues: [{ code: "numeric-choice-stale", segmentId: segment.segmentId,
+          message: "Provider audio/provenance does not match independent media inspection. Restore the selected provider and FFprobe setup, then explicitly regenerate." }] };
+      audioArtifactRef = `${narrationAudioDirectory}/${segment.segmentId}.${inputAudioHash.slice(7)}.wav`;
+      try {
+        const existingAudio = await readFile(await containedProjectFile(workspace.projectPath, audioArtifactRef));
+        if (!existingAudio.equals(bytes)) return { status: "blocked", issues: [{ code: "numeric-storage-failed", segmentId: segment.segmentId,
+          message: "Existing content-addressed audio has divergent bytes. Preserve and inspect that file before explicit regeneration." }] };
+      } catch (error) { if (!isNodeError(error) || error.code !== "ENOENT") throw error; }
+      const plan = plans.find(result => result.status === "resolved" && result.plan.segmentId === segment.segmentId);
+      if (plan?.status !== "resolved") throw new Error("Missing preflight speech plan.");
+      speechPlan = { schemaVersion: 1, plan: plan.plan, providerRequestText: spokenTextBySegment.get(segment.segmentId)!,
+        inputAudioHash, providerMetadata: { ...providerResult.providerMetadata } };
+    }
+    await writeProjectDocument(await containedProjectFile(workspace.projectPath, audioArtifactRef, true), bytes);
     generatedSegments.set(segment.segmentId, {
       ...segment,
       status: "generated",
       providerId: providerResult.providerId,
       providerMetadata: providerResult.providerMetadata,
-      audioArtifactRef: providerResult.audioArtifactRef,
+      audioArtifactRef,
       durationSeconds: providerResult.durationSeconds,
       timingQuality: providerResult.timingQuality,
       generatedAt: dependencies.now(),
       warnings: providerResult.warnings,
-      media: providerResult.media,
+      media: providerResult.media ? { ...providerResult.media, artifactRef: audioArtifactRef } : undefined,
+      ...(speechPlan ? { speechPlan } : {}),
       ...(providerResult.media?.kind === "mock-metadata"
         ? { recovery: { action: "regenerate-production-audio" as const, issueCode: "mock-audio-not-renderable" as const } }
         : {})
     });
   }
 
-  const state = buildState({
+  const draft = buildState({
     dependencies,
     input,
     approval: approval.approval,
@@ -604,6 +691,11 @@ async function generateNarration(
     segments: requestedSegments.map((segment) => generatedSegments.get(segment.segmentId) ?? segment),
     previous: existing
   });
+  // Retained legacy segments have no invented synthesis provenance. A mixed
+  // regeneration stays legacy-readable until every verified segment is bound.
+  const versioned: NarrationStateFile = { ...draft, schemaVersion: draft.segments.every(s => s.media?.kind !== "verified-audio" || s.speechPlan) ? 3 : narrationSchemaVersion };
+  const state: NarrationStateFile = { ...versioned,
+    ...(versioned.version ? { version: { ...versioned.version, hash: hashNarrationState(versioned) } } : {}) };
   const validation = validateNarrationState(state, {
     previousValidVersion: existing?.version
   });
@@ -635,7 +727,7 @@ async function generateSubtitleTiming(
       issues: [workspace.issue]
     };
   }
-  const state = await readActiveState(workspace.projectPath);
+  const state = await readActiveState(workspace.projectPath, input.projectId);
   if (state === undefined) {
     return {
       status: "blocked",
@@ -823,7 +915,7 @@ async function exportSubtitles(
       issues: [workspace.issue]
     };
   }
-  const state = await readActiveState(workspace.projectPath);
+  const state = await readActiveState(workspace.projectPath, input.projectId);
   if (state?.captionFormattingIssues?.length) return { status: "blocked", issues: state.captionFormattingIssues };
   if (state === undefined || state.cues.length === 0) {
     return {
@@ -910,7 +1002,7 @@ async function readPreview(
       issues: [workspace.issue]
     };
   }
-  const state = await readActiveState(workspace.projectPath);
+  const state = await readActiveState(workspace.projectPath, input.projectId);
   if (state === undefined) {
     return {
       status: "blocked",
@@ -938,7 +1030,7 @@ async function readReadiness(
   if (workspace.status !== "ready") {
     return blockedReadiness([workspace.issue]);
   }
-  const state = await readActiveState(workspace.projectPath);
+  const state = await readActiveState(workspace.projectPath, input.projectId);
   if (state === undefined) {
     return blockedReadiness([
       {
@@ -1159,6 +1251,9 @@ async function ensureNarrationWorkspace(
     };
   }
 
+  const recovery = await recoverNarrationActivation({ projectPath: loaded.snapshot.projectPath, projectId: input.projectId });
+  if (recovery) return { status: "blocked", issue: recovery.issues[0] };
+
   if (createDirectories) {
     await mkdir(join(loaded.snapshot.projectPath, narrationVersionsDirectory), { recursive: true });
     await mkdir(join(loaded.snapshot.projectPath, narrationAudioDirectory), { recursive: true });
@@ -1241,11 +1336,17 @@ async function persistStateAndManifest(
   const activePath = join(projectPath, narrationActivePath);
   try {
     if (previous !== undefined) {
+      const history = await containedProjectFile(projectPath, `${narrationVersionsDirectory}/v${previous.version?.version ?? 1}/active.json`, true);
+      try { await access(history); }
+      catch (error) {
+        if (!isNodeError(error) || error.code !== "ENOENT") throw error;
+        await writeProjectDocument(history, serializeNarrationState(previous));
+      }
       const snapshot = await preserveCaptionHistory(projectPath, previous);
       if (snapshot.status === "blocked") return snapshot;
     }
     await mkdir(dirname(activePath), { recursive: true });
-    await writeFile(activePath, serializeNarrationState(state), "utf8");
+    await writeProjectDocument(activePath, serializeNarrationState(state));
 
     const supersededExportIds = previous?.exports
       .filter((record) => !state.exports.some((current) => current.artifactId === record.artifactId))
@@ -1257,37 +1358,40 @@ async function persistStateAndManifest(
     }
 
     if (dependencies.workspace.registerArtifact !== undefined) {
-      await dependencies.workspace.registerArtifact({
+      const registered = await dependencies.workspace.registerArtifact({
         projectId: state.projectId,
         stageId: narrationStageId,
         artifactId: narrationStateArtifactId,
         path: narrationActivePath,
         type: "narration-state"
       });
+      if (registered.status !== "registered") throw new Error("Narration state registration failed.");
       for (const segment of state.segments) {
         if (segment.audioArtifactRef !== undefined) {
-          await dependencies.workspace.registerArtifact({
+          const registered = await dependencies.workspace.registerArtifact({
             projectId: state.projectId,
             stageId: narrationStageId,
             artifactId: `narration-audio-${segment.segmentId}`,
             path: segment.audioArtifactRef,
             type: "narration-audio"
           });
+          if (registered.status !== "registered") throw new Error("Narration audio registration failed.");
         }
       }
     }
 
     if (dependencies.workspace.updateStageStatus !== undefined) {
-      await dependencies.workspace.updateStageStatus({
+      const updated = await dependencies.workspace.updateStageStatus({
         projectId: state.projectId,
         stageId: narrationStageId,
         status: "completed"
       });
+      if (updated.status !== "updated") throw new Error("Narration stage update failed.");
     }
     return { status: "persisted" };
   } catch (error) {
     if (previous !== undefined) {
-      await writeFile(activePath, serializeNarrationState(previous), "utf8");
+      await writeProjectDocument(activePath, serializeNarrationState(previous));
     }
     return {
       status: "blocked",
@@ -1352,9 +1456,10 @@ function captionExportIssues(issues: readonly SubtitleExportBundleIssue[], cues:
   });
 }
 
-async function readActiveState(projectPath: string): Promise<NarrationStateFile | undefined> {
+async function readActiveState(projectPath: string, projectId: string): Promise<NarrationStateFile | undefined> {
   try {
-    const raw = await readFile(join(projectPath, narrationActivePath), "utf8");
+    const raw = (await readCommittedNarrationDocument({ projectPath, projectId }))?.toString("utf8");
+    if (raw === undefined) return undefined;
     const parsed = JSON.parse(raw) as unknown;
     const validation = validateNarrationState(parsed);
     return validation.valid ? validation.state : undefined;

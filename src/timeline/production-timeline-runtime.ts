@@ -1,4 +1,5 @@
 import { containedProjectFile } from "../filesystem/contained-project-files.js";
+import { narrationActivationStamp } from "../narration/narration-activation.js";
 import { createPacedTimelineGeneration } from "./paced-timeline-generation.js";
 import { createSceneSpeechEdgeProvider, type SceneSpeechEdgeProcessOptions } from "./scene-speech-edge-provider.js";
 import { createPacingSuccessorPublication } from "./pacing-successor-publication.js";
@@ -211,7 +212,7 @@ export function createProductionTimelineRuntimeInputReader(
     const loaded = await workspace.loadProject({ projectId });
     return loaded.status === "loaded" ? loaded.snapshot.projectPath : undefined;
   };
-  return createProductionTimelineInputReader({
+  const reader = createProductionTimelineInputReader({
     numericSpeechReader: dependencies.numericSpeechReader,
     editorial: {
       async readCurrent(input) {
@@ -451,6 +452,17 @@ export function createProductionTimelineRuntimeInputReader(
       },
     },
   });
+  return { async read(input: { readonly projectId: string }) {
+    const projectPath = await locateProject(input.projectId);
+    const check = async () => projectPath ? narrationActivationStamp({ projectPath, projectId: input.projectId }) : undefined;
+    const before = await check();
+    if (before?.status === "blocked") return timelineBlocked("missing-narration", before.issues[0].message);
+    const result = await reader.read(input);
+    const after = await check();
+    if (after?.status === "blocked") return timelineBlocked("missing-narration", after.issues[0].message);
+    if (before?.identity !== after?.identity) return timelineBlocked("missing-narration", "Narration activation changed while reading the production snapshot. Refresh current inputs and retry.");
+    return result;
+  } };
 }
 
 function approvalIdentity<TStage extends "script" | "storyboard">(

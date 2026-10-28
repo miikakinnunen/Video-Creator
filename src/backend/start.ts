@@ -33,6 +33,7 @@ import { createSpeechAlignmentProcessAdapter, type SpeechTimingAdapter } from ".
 import { hashSpeechTiming, serializeSpeechTiming } from "../narration/speech-timing.js";
 import type { FormattedCaptionCue, NarrationStateFile, SpeechTimingFile } from "../narration/index.js";
 import { hashNarrationState, validateNarrationState } from "../narration/narration-state.js";
+import { readCommittedNarrationDocument } from "../narration/narration-activation.js";
 import {
   narrationActivePath,
   narrationRichCaptionPath,
@@ -381,7 +382,8 @@ export function createLocalShellServerDependencies(
       async readCurrent(input) {
         const projectPath = await locateProject(input.projectId);
         if (projectPath === undefined) return undefined;
-        const value = await readJsonOptional(join(projectPath, narrationActivePath));
+        const bytes = await readCommittedNarrationDocument({ projectPath, projectId: input.projectId });
+        const value = bytes === undefined ? undefined : JSON.parse(bytes.toString("utf8"));
         const validation = validateNarrationState(value);
         return validation.valid ? validation.state : undefined;
       }

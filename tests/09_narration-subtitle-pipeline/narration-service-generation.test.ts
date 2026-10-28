@@ -208,7 +208,13 @@ describe("narration subtitle service generation", () => {
                 const audioArtifactRef = `artifacts/narration/audio/${input.segmentId}.wav`;
                 const audioPath = join(input.projectPath, audioArtifactRef);
                 await mkdir(dirname(audioPath), { recursive: true });
-                await writeFile(audioPath, "PLAYABLE-WAV-BYTES");
+                const bytes = Buffer.alloc(48_044);
+                bytes.write("RIFF"); bytes.writeUInt32LE(bytes.length - 8, 4); bytes.write("WAVEfmt ", 8);
+                bytes.writeUInt32LE(16, 16); bytes.writeUInt16LE(1, 20); bytes.writeUInt16LE(1, 22);
+                bytes.writeUInt32LE(24_000, 24); bytes.writeUInt32LE(48_000, 28);
+                bytes.writeUInt16LE(2, 32); bytes.writeUInt16LE(16, 34);
+                bytes.write("data", 36); bytes.writeUInt32LE(48_000, 40);
+                await writeFile(audioPath, bytes);
                 return {
                   status: "generated" as const,
                   providerId: "kokoro-local" as const,
@@ -224,7 +230,7 @@ describe("narration subtitle service generation", () => {
                     codec: "pcm_s16le",
                     sampleRate: 24_000,
                     channels: 1,
-                    byteSize: 18,
+                    byteSize: 48_044,
                     durationSeconds: 1
                   }
                 };
@@ -235,13 +241,15 @@ describe("narration subtitle service generation", () => {
       );
 
       const result = await service.generateNarration({ projectId: project.projectId });
+      expect(result.status).toBe("generated");
+      if (result.status !== "generated") throw new Error(JSON.stringify(result));
       const firstAudio = await readFile(
-        join(project.projectPath, "artifacts/narration/audio/script-hook.wav"),
-        "utf8"
+        join(project.projectPath, result.state.segments[0].audioArtifactRef!)
       );
 
       expect(result.status).toBe("generated");
-      expect(firstAudio).toBe("PLAYABLE-WAV-BYTES");
+      expect(firstAudio.subarray(0, 4).toString()).toBe("RIFF");
+      expect(firstAudio.length).toBe(48_044);
     } finally {
       await workspace.cleanup();
     }

@@ -545,7 +545,7 @@ export function createWorkspaceService(options: WorkspaceServiceOptions = { work
         }
       };
 
-      await writeFile(join(found.projectPath, workspaceManifestFileName), serializeManifest(manifest), "utf8");
+      await writeProjectDocument(join(found.projectPath, workspaceManifestFileName), serializeManifest(manifest));
 
       return {
         status: "updated",
@@ -639,7 +639,7 @@ export function createWorkspaceService(options: WorkspaceServiceOptions = { work
         updatedAt: timestamp,
         artifacts
       };
-      await writeFile(join(found.projectPath, workspaceManifestFileName), serializeManifest(manifest), "utf8");
+      await writeProjectDocument(join(found.projectPath, workspaceManifestFileName), serializeManifest(manifest));
       return { status: "unregistered", artifactIds: input.artifactIds, manifest };
     },
     async registerApproval(input: RegisterApprovalInput): Promise<RegisterApprovalResult> {

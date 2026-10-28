@@ -196,8 +196,7 @@ describe("boundary-aware production caption successors", () => {
         words: undefined,
       }));
     // Test missing-word safety independently of the earlier source-freshness gate.
-    f.plan.numericAuthorityHash = hashNumericProductionAuthority(f.inputs);
-    expect(formatPacedCaptions(f)).toMatchObject({
+    expect(formatPacedCaptions({ ...f, plan: { ...f.plan, numericAuthorityHash: hashNumericProductionAuthority(f.inputs) } })).toMatchObject({
       status: "blocked",
       issues: [
         {
