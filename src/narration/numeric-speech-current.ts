@@ -34,7 +34,8 @@ const same = (a: unknown, b: unknown) => canonicalIdentity(a) === canonicalIdent
 
 /** Replays the stored pure plan and independently supplied segment/provider/audio
  * binding. A self-hash alone cannot establish exact request or source ownership. */
-export function validateNumericAudioSpeechPlan(value: unknown, state: NarrationStateFile, segment: NarrationSegmentState,
+export function validateNumericAudioSpeechPlan(value: unknown, state: Pick<NarrationStateFile, "scriptApproval">,
+  segment: Pick<NarrationSegmentState, "segmentId" | "text" | "providerId" | "providerMetadata">,
   inputAudioHash?: string): value is NumericAudioSpeechPlan {
   try {
     const saved = value as NumericAudioSpeechPlan;

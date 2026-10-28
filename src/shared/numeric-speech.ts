@@ -295,6 +295,23 @@ export function parseNumericSpeech(text: string, options: NumericParseOptions): 
   return { policy: NUMERIC_SPEECH_POLICY, expressions };
 }
 
+/** A spoken year can disambiguate notation for existing-audio correspondence.
+ * Reparse the complete original source so quantity context, limits and explicit
+ * interpretations still apply. This changes neither synthesis defaults nor
+ * source identity and never supplies historical authority for digits alone. */
+export function resolveNumericSpeechCounterpart(text: string, expression: NumericExpression,
+  counterpart: NumericExpression, options: NumericParseOptions): NumericExpression {
+  if (expression.status !== "parsed" || expression.meaning.kind !== "cardinal"
+    || !/\p{N}/u.test(expression.text) || /\p{N}/u.test(counterpart.text)
+    || counterpart.status !== "parsed" || counterpart.meaning.kind !== "year"
+    || expression.meaning.integer !== counterpart.meaning.integer || expression.meaning.sign !== counterpart.meaning.sign
+    || options.interpretations?.some(mode => mode.range.start === expression.range.start && mode.range.end === expression.range.end)) return expression;
+  const resolved = parseNumericSpeech(text, { ...options,
+    interpretations: [...options.interpretations ?? [], { range: expression.range, numberMode: "year" }] }).expressions
+    .find(e => e.expressionId === expression.expressionId);
+  return resolved?.status === "parsed" ? resolved : expression;
+}
+
 function cardinalWords(n: bigint): string {
   if (n < 20n) return small[Number(n)];
   if (n < 100n) return tens[Number(n / 10n)] + (n % 10n ? " " + small[Number(n % 10n)] : "");

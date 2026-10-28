@@ -26,6 +26,7 @@ export interface ProductionTimelineEditorialInput {
 }
 
 export interface ProductionTimelineNarrationSegmentInput {
+  readonly speechPlan?: import("../narration/numeric-speech-current.js").NumericAudioSpeechPlan;
   readonly segmentId: string;
   /** Explicit approved script identity; callers must not infer it from segmentId formatting. */
   readonly scriptSectionId: ScriptSectionKind;

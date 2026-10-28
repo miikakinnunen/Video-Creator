@@ -22,7 +22,7 @@ export class NumericAcousticReferenceError extends Error {
 /** Minimal measured-input contract also permits correction readers to validate
  * numeric authority without constructing editorial, caption or media identities. */
 export type MeasuredAcousticReferenceInputs = Pick<ProductionTimelineCurrentInputs, "numericSpeechAuthorities" | "numericSpeechCandidateEvidence"> & {
-  readonly narration: { readonly segments: readonly Pick<ProductionTimelineCurrentInputs["narration"]["segments"][number], "segmentId" | "text" | "inputAudioHash" | "durationSeconds">[] };
+  readonly narration: { readonly segments: readonly Pick<ProductionTimelineCurrentInputs["narration"]["segments"][number], "segmentId" | "text" | "inputAudioHash" | "durationSeconds" | "speechPlan">[] };
   readonly speechTiming: Omit<ProductionTimelineCurrentInputs["speechTiming"], "identity">;
 };
 export function resolveTimelineAcousticReferenceGroups(inputs: MeasuredAcousticReferenceInputs): AcousticReferenceResult {
@@ -77,7 +77,7 @@ export function resolveTimelineAcousticReferenceGroups(inputs: MeasuredAcousticR
     } catch (error) { issue(error instanceof Error ? error.message : "Invalid effective caption support."); continue; }
     const result = resolveAcousticReferenceGroups({ segmentId: source.segmentId, approvedText: source.text,
       inputAudioHash: source.inputAudioHash, rawTimingHash, durationSeconds: source.durationSeconds,
-      sourceWords: words, groups: supports, authorities: inputs.numericSpeechAuthorities?.[source.segmentId], candidateEvidence: inputs.numericSpeechCandidateEvidence?.[source.segmentId] });
+      sourceWords: words, groups: supports, speechPlan: source.speechPlan, authorities: inputs.numericSpeechAuthorities?.[source.segmentId], candidateEvidence: inputs.numericSpeechCandidateEvidence?.[source.segmentId] });
     if (result.status === "blocked") issues.push(...result.issues);
     else groups.push(...result.groups);
   }

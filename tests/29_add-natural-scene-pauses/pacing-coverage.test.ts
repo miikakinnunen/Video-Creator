@@ -8,7 +8,7 @@ import { createPacedTimelineFixture } from "./fixtures/paced-timeline.js";
 // Third argument is the planned public policy-aware validation contract.
 const validate = validateProductionTimelineCoverage as (timeline: ProductionTimelineFile, inputs: ProductionTimelineCurrentInputs, options?: { pacingPolicy?: ScenePacingPolicy }) => ProductionTimelineValidationResult;
 
-type Mutable<T> = { -readonly [K in keyof T]: Mutable<T[K]> };
+type Mutable<T> = T extends string | number | boolean ? T : { -readonly [K in keyof T]: Mutable<T[K]> };
 
 describe("canonical paced clock validation", () => {
   it("accepts exact source coverage plus only inserted silence and mapped production cues", () => {

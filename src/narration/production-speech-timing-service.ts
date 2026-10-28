@@ -5,7 +5,7 @@
  */
 import { speechTimingSchemaVersion, type CaptionCorrespondenceConflict, type EffectiveCaptionSegment, type NarrationStateFile, type SpeechTimingEngineProvenance, type SpeechTimingFile, type SpeechTimingSegment, type SpeechTimingValidationIssue } from "./index.js";
 import type { SpeechAlignmentInput, SpeechTimingAdapter } from "./speech-alignment-adapter.js";
-import { reconcileScriptSpeechTiming, resolveReconciledSpeechTiming } from "./script-word-reconciliation.js";
+import { reconcileScriptSpeechTiming, resolveReconciledSpeechTiming, type ScriptSpeechTimingInput } from "./script-word-reconciliation.js";
 import { hashSpeechTiming, validateReusableRawSpeechTiming, validateSpeechTiming } from "./speech-timing.js";
 import { hashText } from "../schemas/manifest-serialization.js";
 import { numericNarrationAuthorityIssues, type NumericSpeechCurrentReader } from "./numeric-speech-current.js";
@@ -139,18 +139,30 @@ export function createProductionSpeechTimingService(dependencies: ProductionSpee
           await dependencies.audioHasher.hash({ projectId: input.projectId, audioArtifactRef: s.media.artifactRef })])));
         return validateReusableRawSpeechTiming(timing, { currentAudioHashes: hashes }).valid;
       };
-      if (!await current()) return bindingBlocked();
+      const narration = await dependencies.narrationReader.readCurrent(input);
+      const hashes = Object.fromEntries(await Promise.all(approved.map(async s => [s.segmentId,
+        await dependencies.audioHasher.hash({ projectId: input.projectId, audioArtifactRef: s.media.artifactRef })])));
+      const numeric = await readNumericContext(dependencies, input, narration!, hashes, timing);
+      if (numeric.status === "blocked") return numeric;
+      const numericIdentity = JSON.stringify(numeric.numericSpeech);
+      const numericCurrent = async () => {
+        const live = await dependencies.narrationReader.readCurrent(input);
+        if (!live) return false;
+        const next = await readNumericContext(dependencies, input, live, hashes, timing);
+        return next.status === "ready" && JSON.stringify(next.numericSpeech) === numericIdentity;
+      };
+      if (!await current() || !await numericCurrent()) return bindingBlocked();
       if (cacheRaw) await dependencies.timingStore.writeRaw?.(timing);
-      const result = reconcileScriptSpeechTiming({ timing, approvedSegments: approved });
+      const result = reconcileScriptSpeechTiming({ timing, approvedSegments: approved, numericSpeech: numeric.numericSpeech });
       if (result.status === "blocked") {
         const failure = reconciliationBlocked(result.issues);
         await dependencies.timingStore.writeFailure?.(input, { schemaVersion: 1, projectId: input.projectId,
           rawTimingHash: rawTimingHash(timing), approvedTextHash: approvedHash(approved), createdAt: dependencies.now(), issues: failure.issues });
         return failure;
       }
-      if (!await current()) return bindingBlocked();
+      if (!await current() || !await numericCurrent()) return bindingBlocked();
       await dependencies.timingStore.writeCurrent(result.timing);
-      if (!await current()) return bindingBlocked();
+      if (!await current() || !await numericCurrent()) return bindingBlocked();
       await dependencies.timingStore.writeFailure?.(input, undefined);
       return { status: "generated", timing: result.timing, effectiveSegments: result.segments, effectiveCaptionSegments: result.effectiveSegments };
     } catch { return storageBlocked(); }
@@ -227,10 +239,6 @@ async function readProductionSpeechTiming(dependencies: Parameters<typeof create
       const narration = await dependencies.narrationReader.readCurrent(input);
       const eligible = eligibleSegments(narration);
       if (eligible.status === "blocked") return eligible;
-      let numeric: Awaited<ReturnType<NumericSpeechCurrentReader["readCurrent"]>> | undefined;
-      try { numeric = await dependencies.numericSpeechReader?.readCurrent(input); }
-      catch { return { status: "blocked", issues: [{ code: "numeric-runtime-unavailable", message: "Current numeric authority could not be read. Restore readable narration pronunciation state and retry." }] }; }
-      if (numeric?.status === "blocked") return numeric;
       const rawStore = dependencies.rawStore ?? dependencies.timingStore as ProductionSpeechTimingStore;
       const latest = await rawStore.readRaw?.(input);
       const timing = await dependencies.timingStore.readCurrent(input);
@@ -243,12 +251,12 @@ async function readProductionSpeechTiming(dependencies: Parameters<typeof create
             message: "Source narration audio cannot be read. Restore readable source audio or regenerate the affected narration section, then regenerate timing." }] };
         }
       }
-      const numericIssues = numericNarrationAuthorityIssues(narration!, numeric?.snapshot, currentAudioHashes);
-      if (numericIssues.length) return timing ? { status: "stale", timing, issues: numericIssues } : { status: "blocked", issues: numericIssues };
-      const numericSpeech = numeric ? { authorities: numeric.snapshot.authorities, candidateEvidence: numeric.snapshot.candidateEvidence } : undefined;
-      const hasRetrospectiveAuthority = Object.values(numeric?.snapshot.authorities ?? {}).some(a => a.length)
-        || Object.values(numeric?.snapshot.candidateEvidence ?? {}).some(a => a.length);
-      if (timing && hasRetrospectiveAuthority && timing.reconciliation?.schemaVersion !== 3)
+      const numeric = await readNumericContext(dependencies, input, narration!, currentAudioHashes, latest ?? timing);
+      if (numeric.status === "blocked") return timing ? { status: "stale", timing, issues: numeric.issues } : numeric;
+      const numericSpeech = numeric.numericSpeech;
+      const hasRetrospectiveAuthority = Object.values(numericSpeech?.authorities ?? {}).some(a => a.length)
+        || Object.values(numericSpeech?.candidateEvidence ?? {}).some(a => a.length);
+      if (timing && (hasRetrospectiveAuthority || Object.keys(numericSpeech?.audioPlans ?? {}).length > 0) && timing.reconciliation?.schemaVersion !== 3)
         return { status: "stale", timing, issues: [{ code: "numeric-choice-stale", message: "Numeric pronunciation authority changed. Refresh source captions from current cached alignment; source audio remains unchanged." }] };
       if (latest && matchesNarration(latest, input.projectId, eligible.segments)
         && validateReusableRawSpeechTiming(latest, { currentAudioHashes }).valid) {
@@ -299,9 +307,31 @@ function reconciliationBlocked(issues: readonly { readonly segmentId?: string; r
   return { status: "blocked", issues: issues.map(issue => ({ ...issue, code: issue.conflict ? "caption-correspondence-unresolved" as const : "malformed-field" as const })) };
 }
 
-const sourceIdentity = (segments: readonly VerifiedSegment[]) => JSON.stringify(segments.map(s => ({ segmentId: s.segmentId, text: s.text, media: s.media })));
+const sourceIdentity = (segments: readonly VerifiedSegment[]) => JSON.stringify(segments.map(s => ({ segmentId: s.segmentId, text: s.text, media: s.media, speechPlan: s.speechPlan, providerMetadata: s.providerMetadata })));
 const approvedHash = (segments: readonly { segmentId: string; text: string }[]) => hashText(JSON.stringify(segments.map(s => ({ segmentId: s.segmentId, text: s.text }))));
 const rawTimingHash = (timing: SpeechTimingFile) => { const { reconciliation: _proof, ...raw } = timing; return hashSpeechTiming(raw); };
 function storageBlocked(): Extract<GenerateProductionSpeechTimingResult, { status: "blocked" }> {
   return { status: "blocked", issues: [{ code: "caption-storage-failed", message: "Source timing publication failed. Restore read/write access to artifacts/narration and retry cached refresh; prior successful timing and raw alignment are retained when available." }] };
+}
+
+/** Rebuild source-bound inputs from verified narration on every generation/read.
+ * Pending new-synthesis choices validate source freshness; they are never
+ * retrospective authorities. Stored plan hashes do not replace WAV checks. */
+async function readNumericContext(dependencies: { readonly numericSpeechReader?: NumericSpeechCurrentReader },
+  input: ProductionSpeechTimingInput, narration: NarrationStateFile, hashes: Readonly<Record<string, string>>,
+  timing?: SpeechTimingFile): Promise<{ status: "ready"; numericSpeech?: ScriptSpeechTimingInput["numericSpeech"] }
+    | { status: "blocked"; issues: readonly ProductionSpeechTimingIssue[] }> {
+  try {
+    const numeric = await dependencies.numericSpeechReader?.readCurrent(input);
+    if (numeric?.status === "blocked") return numeric;
+    const issues = numericNarrationAuthorityIssues(narration, numeric?.snapshot, hashes);
+    if (issues.length) return { status: "blocked", issues };
+    const audioPlans = Object.fromEntries(narration.segments.filter(s => s.speechPlan?.plan.sourceMap.length).map(s => [s.segmentId, s.speechPlan!]));
+    const needed = numeric !== undefined || Object.keys(audioPlans).length > 0
+      || narration.segments.some(s => /\p{N}/u.test(s.text)) || timing?.segments.some(s => s.phrases.some(p => /\p{N}/u.test(p.text)));
+    return { status: "ready", ...(needed ? { numericSpeech: { audioPlans,
+      authorities: numeric?.snapshot.authorities, candidateEvidence: numeric?.snapshot.candidateEvidence } } : {}) };
+  } catch {
+    return { status: "blocked", issues: [{ code: "numeric-runtime-unavailable", message: "Current numeric authority could not be read. Restore readable narration pronunciation state and retry." }] };
+  }
 }

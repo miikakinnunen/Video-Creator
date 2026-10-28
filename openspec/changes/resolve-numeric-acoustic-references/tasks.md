@@ -46,7 +46,7 @@ Why not an even split:
 - [ ] 3.3 At the Phase 2 gate after Section 4, run focused producer/choice/reference/provider/semantic/acoustic/pacing/publication/transport tests plus required full suite/build; record exact outcomes and unchanged cut-safety thresholds.
 - [x] 3.4 Integrate numeric plan preflight into requested batch/segment narration generation, send exact spokenText to the selected provider while retaining segment display text, and block unresolved required choices before provider calls.
 - [x] 3.5 Atomically persist exact speech plan/request with independently verified audio/provider/script identities using existing promotion/source-recheck/history recovery; test plan/audio mismatch, commit races, interrupted promotion and explicit regeneration after plan changes.
-- [ ] 3.6 Integrate complete numeric semantic/source-map correspondence into timing/caption refresh across new and legacy audio; retain digit display and indivisible support, reject numeric meaning conflicts and permit current-cache refresh after retrospective choice without implicit ASR/TTS.
+- [x] 3.6 Integrate complete numeric semantic/source-map correspondence into timing/caption refresh across new and legacy audio; retain digit display and indivisible support, reject numeric meaning conflicts and permit current-cache refresh after retrospective choice without implicit ASR/TTS.
 
 ## 4. Typed operator recovery and pronunciation lifecycle
 

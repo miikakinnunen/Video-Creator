@@ -12,6 +12,8 @@ export interface ScriptSpeechTimingInput {
   /** Explicit current-policy generation/reader inputs, supplied by source-bound
    * provenance readers. Legacy reads ignore them and preserve recorded semantics. */
   readonly numericSpeech?: {
+    /** Independently audio/source-verified narration plans, never pending synthesis intent. */
+    readonly audioPlans?: Readonly<Record<string, import("./numeric-speech-current.js").NumericAudioSpeechPlan>>;
     readonly authorities?: import("../timeline/timeline-input-reader.js").ProductionTimelineCurrentInputs["numericSpeechAuthorities"];
     readonly candidateEvidence?: import("../timeline/timeline-input-reader.js").ProductionTimelineCurrentInputs["numericSpeechCandidateEvidence"];
   };

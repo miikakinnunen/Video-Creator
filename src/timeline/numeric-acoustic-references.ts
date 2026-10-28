@@ -1,7 +1,8 @@
 /** Resolve already-established complete caption/support groups to model speech.
  * Source readers own reconciliation proof; this boundary independently preserves
  * original ownership and validates numeric authority. No I/O, defaults or cuts. */
-import { NUMERIC_SPEECH_POLICY, parseNumericSpeech, type NumericExpression, type NumericInterpretation, type NumericMeaning, type NumericRange } from "../shared/numeric-speech.js";
+import { validateNumericAudioSpeechPlan, type NumericAudioSpeechPlan } from "../narration/numeric-speech-current.js";
+import { NUMERIC_SPEECH_POLICY, parseNumericSpeech, resolveNumericSpeechCounterpart, type NumericExpression, type NumericInterpretation, type NumericMeaning, type NumericRange } from "../shared/numeric-speech.js";
 import { pacingLexicalTokens } from "../shared/speech-lexical-equivalence.js";
 import { speechLexicalSpans } from "../shared/speech-lexical-spans.js";
 import { englishAcousticReference } from "./acoustic-reference.js";
@@ -39,6 +40,7 @@ export type NumericAcousticAuthority = BoundPronunciation & (
   | { readonly kind: "existing-audio-choice"; readonly revision: number; readonly listeningConfirmed: true }
 );
 export interface AcousticReferenceInput {
+  readonly speechPlan?: NumericAudioSpeechPlan;
   readonly segmentId: string; readonly approvedText: string;
   readonly inputAudioHash: string; readonly rawTimingHash: string;
   readonly durationSeconds: number;
@@ -134,8 +136,22 @@ export function resolveAcousticReferenceGroups(input: AcousticReferenceInput): A
     const selections: AcousticReferenceGroup["selections"][number][] = [];
     for (let index = expressions.length - 1; index >= 0; index--) {
       const original = expressions[index];
-      const authorities = input.authorities?.filter(a => a.expressionId === original.expressionId) ?? [];
+      const authorities = [...input.authorities?.filter(a => a.expressionId === original.expressionId) ?? []];
       for (const authority of authorities) consumedAuthority.add(authority);
+      if (input.speechPlan && !removal) {
+        const saved = input.speechPlan;
+        if (!validateNumericAudioSpeechPlan(saved, { scriptApproval: saved.plan?.scriptApproval },
+          { segmentId: input.segmentId, text: input.approvedText, providerId: saved.providerMetadata?.id,
+            providerMetadata: saved.providerMetadata }, input.inputAudioHash)) {
+          issue("numeric-choice-stale", "Audio-bound speech plan is invalid for current source.", original); continue;
+        }
+        const mapping = saved.plan.sourceMap.find(m => m.expressionId === original.expressionId);
+        if (!mapping || mapping.displayRange.start !== original.range.start || mapping.displayRange.end !== original.range.end) {
+          issue("numeric-choice-stale", "Speech plan lacks complete current expression ownership.", original); continue;
+        }
+        authorities.push({ schemaVersion: 1, policy: NUMERIC_SPEECH_POLICY, kind: "speech-plan", expressionId: original.expressionId,
+          bindingHash, authorityId: saved.plan.planHash, spokenText: mapping.spokenText, interpretation: mapping.interpretation });
+      }
       if (authorities.some(a => a.schemaVersion !== 1 || a.policy !== NUMERIC_SPEECH_POLICY || !a.authorityId || a.bindingHash !== bindingHash
         || (a.kind !== "speech-plan" && (a.kind !== "existing-audio-choice" || a.listeningConfirmed !== true || !Number.isInteger(a.revision) || a.revision < 1)))) {
         issue("numeric-choice-stale", "Pronunciation authority is stale, unsupported or lacks current listening confirmation.", original); continue;
@@ -145,7 +161,10 @@ export function resolveAcousticReferenceGroups(input: AcousticReferenceInput): A
       const raw = observed[index];
       // A uniquely established year counterpart supplies interpretation, while
       // an unmarked digit-only default supplies no historical evidence.
-      if (!mode && !spoken(original) && raw?.status === "parsed" && raw.meaning.kind === "year") mode = { numberMode: "year" };
+      if (!mode && raw) {
+        expression = resolveNumericSpeechCounterpart(input.approvedText, original, raw, { policy: NUMERIC_SPEECH_POLICY, sourceId: input.segmentId });
+        if (expression.status === "parsed" && expression.meaning.kind === "year") mode = { numberMode: "year" };
+      }
       if (mode) {
         const reparsed = parseNumericSpeech(input.approvedText, { policy: NUMERIC_SPEECH_POLICY, sourceId: input.segmentId,
           interpretations: [{ range: original.range, ...mode }] }).expressions.find(e => e.expressionId === original.expressionId);

@@ -1,7 +1,9 @@
+import { speechLexicalSpans } from "../shared/speech-lexical-spans.js";
 /** Pure algorithm-3 correspondence against original measurements. Owns matching
  * and anchor proof; effective text, persistence and caption allocation belong to
  * its callers. No corrected token can enter the matching input.
  */
+import { NUMERIC_SPEECH_POLICY, parseNumericSpeech, resolveNumericSpeechCounterpart, type NumericExpression, type NumericInterpretation } from "../shared/numeric-speech.js";
 import type { CaptionSpanAnchor, SpeechTimingSegment } from "./index.js";
 import { isSpeechNumericToken, matchPacingLexicalUnits, pacingLexicalTokens } from "../shared/speech-lexical-equivalence.js";
 
@@ -25,9 +27,12 @@ export function matchAnchoredCaptionCorrespondence(input: {
   readonly segment: SpeechTimingSegment;
   /** False only when validating an absent-marker historical policy. */
   readonly bundleMissingArticles?: boolean;
+  readonly numericPolicy?: typeof NUMERIC_SPEECH_POLICY;
+  readonly numericInterpretations?: readonly NumericInterpretation[];
 }): AnchoredCorrespondenceResult {
   const { approvedText, segment } = input;
-  const approvedMatches = [...approvedText.matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)];
+  const approvedMatches = input.numericPolicy ? speechLexicalSpans(approvedText).map(t => ({ 0: approvedText.slice(t.start, t.end), index: t.start }))
+    : [...approvedText.matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)];
   const approved = approvedMatches.map(m => pacingLexicalTokens(m[0])[0]);
   const observed = segment.phrases.flatMap(phrase => (phrase.words ?? []).flatMap(word =>
     pacingLexicalTokens(word.text).map(text => ({ text, word, phrase }))));
@@ -35,17 +40,51 @@ export function matchAnchoredCaptionCorrespondence(input: {
     ({ status: "blocked", approvedIndex: a, observedIndex: b, reason });
   if (segment.phrases.some(p => !p.words?.length)) return fail(0, 0, "Individual original word measurements are required.");
   const n = approved.length, m = observed.length;
+  const leftNumeric = input.numericPolicy ? parseNumericSpeech(approvedText, { policy: input.numericPolicy, sourceId: segment.segmentId, interpretations: input.numericInterpretations }).expressions : [];
+  const rawText = segment.phrases.flatMap(p => (p.words ?? []).map(w => w.text)).join(" ");
+  const rawExpressions = input.numericPolicy ? parseNumericSpeech(rawText, { policy: input.numericPolicy, sourceId: "raw" }).expressions : [];
+  const rawInterpretations = rawExpressions.flatMap((expression, i) => {
+    const selected = input.numericInterpretations?.find(mode => mode.range.start === leftNumeric[i]?.range.start && mode.range.end === leftNumeric[i]?.range.end);
+    return selected ? [{ ...selected, range: expression.range }] : [];
+  });
+  const rightNumeric = input.numericPolicy ? parseNumericSpeech(rawText, { policy: input.numericPolicy, sourceId: "raw", interpretations: rawInterpretations }).expressions : [];
+  const leftAt = Array.from({ length: n }, (_, i) => leftNumeric.find(e => e.tokenRange.start <= i && e.tokenRange.end > i));
+  const rightAt = Array.from({ length: m }, (_, i) => rightNumeric.find(e => e.tokenRange.start <= i && e.tokenRange.end > i));
+  const meanings = new Map([...leftNumeric, ...rightNumeric].map(e => [e, e.status === "parsed" ? JSON.stringify(e.meaning) : undefined]));
+  const counterpartMeanings = new Map<string, string | undefined>();
+  const counterpartMeaning = (text: string, sourceId: string, expression: NumericExpression, counterpart: NumericExpression,
+    interpretations?: readonly NumericInterpretation[]) => {
+    const key = JSON.stringify([expression.expressionId, meanings.get(counterpart), /\p{N}/u.test(counterpart.text)]);
+    if (!counterpartMeanings.has(key)) {
+      const resolved = resolveNumericSpeechCounterpart(text, expression, counterpart, { policy: NUMERIC_SPEECH_POLICY, sourceId, interpretations });
+      counterpartMeanings.set(key, resolved.status === "parsed" ? JSON.stringify(resolved.meaning) : undefined);
+    }
+    return counterpartMeanings.get(key);
+  };
+  const currentMatch = (a: number, b: number): { a: number; b: number } | undefined => {
+    const left = leftAt[a];
+    const right = rightAt[b];
+    if (left || right) {
+      if (left?.status !== "parsed" || right?.status !== "parsed" || left.tokenRange.start !== a || right.tokenRange.start !== b
+        || counterpartMeaning(approvedText, segment.segmentId, left, right, input.numericInterpretations)
+          !== counterpartMeaning(rawText, "raw", right, left, rawInterpretations)
+        || [...edges].some(edge => edge > a && edge < left.tokenRange.end)) return;
+      return { a: left.tokenRange.end, b: right.tokenRange.end };
+    }
+    if (approved[a] === observed[b]?.text) return { a: a + 1, b: b + 1 };
+  };
   // Deterministic resource protection, independent of the four-token repair
   // policy: reject before allocating an unbounded section correspondence grid.
   if ((n + 1) * (m + 1) > 2_000_000) return { status: "blocked", approvedIndex: 0, observedIndex: 0, approvedEnd: n, observedEnd: m,
     reason: "Section exceeds the bounded correspondence work budget; split narration sections." };
   const edges = new Set([0, n]);
   approvedMatches.forEach((t, i) => {
-    if (/[.!?]/u.test(approvedText.slice(t.index! + t[0].length, approvedMatches[i + 1]?.index ?? approvedText.length))) edges.add(i + 1);
+    if (/[.!?]/u.test(approvedText.slice(t.index! + t[0].length, approvedMatches[i + 1]?.index ?? approvedText.length))
+      && !leftNumeric.some(e => e.tokenRange.start < i + 1 && e.tokenRange.end > i + 1)) edges.add(i + 1);
   });
   const originalWords = segment.phrases.flatMap(p => p.words!).filter(word => pacingLexicalTokens(word.text).length > 0);
-  const reviewed = matchPacingLexicalUnits({ approvedText, measuredTexts: originalWords.map(w => w.text), protectedEdges: edges });
-  if (reviewed.status === "matched") {
+  const reviewed = matchPacingLexicalUnits({ approvedText, measuredTexts: originalWords.map(w => w.text), protectedEdges: edges, numericPolicy: input.numericPolicy });
+  if (reviewed.status === "matched" && !input.numericInterpretations?.length) {
     const groups: AnchoredCorrespondenceGroup[] = [];
     let observedStart = 0;
     for (let i = 0; i < originalWords.length;) {
@@ -53,7 +92,7 @@ export function matchAnchoredCaptionCorrespondence(input: {
       let end = i + 1;
       while (end < originalWords.length && reviewed.units[end].from === mapping.from && reviewed.units[end].to === mapping.to) end++;
       const count = originalWords.slice(i, end).reduce((sum, w) => sum + pacingLexicalTokens(w.text).length, 0);
-      if (count === mapping.to - mapping.from) {
+      if (count === mapping.to - mapping.from && !leftNumeric.some(e => e.tokenRange.start < mapping.to && e.tokenRange.end > mapping.from)) {
         for (let offset = 0; offset < count; offset++) groups.push({ approvedStart: mapping.from + offset, approvedEnd: mapping.from + offset + 1,
           observedStart: observedStart + offset, observedEnd: observedStart + offset + 1,
           kind: approved[mapping.from + offset] === observed[observedStart + offset].text ? "original" : "reviewed-equivalence", beforeAnchors: [], afterAnchors: [] });
@@ -65,38 +104,41 @@ export function matchAnchoredCaptionCorrespondence(input: {
   }
   const width = m + 1, scores = new Uint32Array((n + 1) * width);
   const score = (a: number, b: number) => scores[a * width + b];
-  for (let a = n - 1; a >= 0; a--) for (let b = m - 1; b >= 0; b--)
-    scores[a * width + b] = approved[a] === observed[b].text ? 1 + score(a + 1, b + 1) : Math.max(score(a + 1, b), score(a, b + 1));
+  for (let a = n - 1; a >= 0; a--) for (let b = m - 1; b >= 0; b--) {
+    const end = currentMatch(a, b);
+    scores[a * width + b] = Math.max(end ? 1 + score(end.a, end.b) : 0, score(a + 1, b), score(a, b + 1));
+  }
 
-  const pairs: { a: number; b: number }[] = [];
+  const pairs: { a: number; b: number; endA: number; endB: number }[] = [];
   let ambiguous: { a: number; b: number } | undefined;
   let a = 0, b = 0;
   while (score(a, b)) {
     // Find distinct next original matches, not edit-operation paths (skipping
     // approved then observed is the same mapping as the opposite skip order).
-    const queue: [number, number][] = [[a, b]], seen = new Set<number>(), next = new Map<string, { a: number; b: number }>();
+    const queue: [number, number][] = [[a, b]], seen = new Set<number>(), next = new Map<string, { a: number; b: number; endA: number; endB: number }>();
     for (let q = 0; q < queue.length && next.size < 2; q++) {
       const [x, y] = queue[q], key = x * width + y;
       if (seen.has(key)) continue;
       seen.add(key);
       const best = score(x, y);
-      if (x < n && y < m && approved[x] === observed[y].text && score(x + 1, y + 1) + 1 === best)
-        next.set(`${x}:${y}`, { a: x, b: y });
+      const end = x < n && y < m ? currentMatch(x, y) : undefined;
+      if (end && score(end.a, end.b) + 1 === best)
+        next.set(`${x}:${y}`, { a: x, b: y, endA: end.a, endB: end.b });
       if (x < n && score(x + 1, y) === best) queue.push([x + 1, y]);
       if (y < m && score(x, y + 1) === best) queue.push([x, y + 1]);
     }
     if (next.size !== 1) { ambiguous = { a, b }; break; }
     const pair = [...next.values()][0];
-    pairs.push(pair); a = pair.a + 1; b = pair.b + 1;
+    pairs.push(pair); a = pair.endA; b = pair.endB;
   }
   const groups: AnchoredCorrespondenceGroup[] = [];
   a = 0; b = 0;
-  for (const pair of [...pairs, ambiguous ?? { a: n, b: m }]) {
+  for (const [index, pair] of [...pairs, { ...(ambiguous ?? { a: n, b: m }), endA: n, endB: m }].entries()) {
     if (pair.a > a || pair.b > b) groups.push({ approvedStart: a, approvedEnd: pair.a, observedStart: b, observedEnd: pair.b,
       kind: "replacement", beforeAnchors: [], afterAnchors: [] });
-    if (pair.a < n && pair !== ambiguous) groups.push({ approvedStart: pair.a, approvedEnd: pair.a + 1, observedStart: pair.b, observedEnd: pair.b + 1,
-      kind: "original", beforeAnchors: [], afterAnchors: [] });
-    a = pair.a + 1; b = pair.b + 1;
+    if (index < pairs.length) groups.push({ approvedStart: pair.a, approvedEnd: pair.endA, observedStart: pair.b, observedEnd: pair.endB,
+      kind: leftNumeric.some(e => e.tokenRange.start === pair.a) ? "reviewed-equivalence" : "original", beforeAnchors: [], afterAnchors: [] });
+    a = pair.endA; b = pair.endB;
   }
   const isProtected = (text: string) => isSpeechNumericToken(text) || ["no", "not", "never", "without", "cannot", "neither", "nor"].includes(text) || text.endsWith("n't");
   const rawTokens = observed.map(o => o.text);
@@ -140,7 +182,7 @@ export function matchAnchoredCaptionCorrespondence(input: {
     const reviewed = expected.length && actual.length ? matchPacingLexicalUnits({
       approvedText: approvedText.slice(x ? approvedMatches[x - 1].index! + approvedMatches[x - 1][0].length : 0,
         approvedMatches[y]?.index ?? approvedText.length).trim(),
-      measuredTexts: observed.slice(u, v).map(o => o.word.text), protectedEdges: new Set(),
+      measuredTexts: observed.slice(u, v).map(o => o.word.text), protectedEdges: new Set(), numericPolicy: input.numericPolicy,
     }) : undefined;
     if (reviewed?.status === "matched") { groups[i] = { ...g, kind: "reviewed-equivalence" }; continue; }
     if (expected.length > 4 || actual.length > 4) return reject("Original conflict exceeds the four-token bound.");
@@ -190,7 +232,7 @@ export function matchAnchoredCaptionCorrespondence(input: {
     if (x === sentenceStart || y === sentenceEnd) {
       const first = pairs.find(p => p.a >= sentenceStart), last = pairs.findLast(p => p.a < sentenceEnd);
       const observedStart = x === sentenceStart ? u : first?.b;
-      const observedEnd = y === sentenceEnd ? v : last ? last.b + 1 : undefined;
+      const observedEnd = y === sentenceEnd ? v : last?.endB;
       const firstWord = observedStart === undefined ? undefined : observed[observedStart];
       const lastWord = observedEnd === undefined ? undefined : observed[observedEnd - 1];
       if (!firstWord || !lastWord || (observedStart! > 0 && !/[.!?]["'’”)]*$/u.test(observed[observedStart! - 1].word.text))

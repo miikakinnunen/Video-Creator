@@ -301,6 +301,7 @@ export function createProductionTimelineRuntimeInputReader(
             text: segment.text,
             audioArtifactRef: segment.media.artifactRef,
             inputAudioHash: hashBuffer(audioBytes),
+            ...(segment.speechPlan ? { speechPlan: segment.speechPlan } : {}),
             durationSeconds,
             sampleRate: segment.media.sampleRate,
             channels: segment.media.channels,

@@ -2,7 +2,7 @@
  * Only reviewed spelling/number equivalents may change token counts. No timing,
  * source text, persistence or fuzzy recognition correction is owned here.
  */
-import { NUMERIC_SPEECH_POLICY, parseNumericSpeech, type NumericMeaning } from "./numeric-speech.js";
+import { NUMERIC_SPEECH_POLICY, parseNumericSpeech, resolveNumericSpeechCounterpart, type NumericMeaning } from "./numeric-speech.js";
 const lexicalPattern = /[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu;
 export const pacingLexicalTokens = (text: string): string[] => tokenize(text).map(t => t.text);
 function tokenize(text: string) {
@@ -144,8 +144,11 @@ function matchCurrentNumericUnits(input: {
     const be = right.find(e => e.tokenRange.start <= b && e.tokenRange.end > b);
     let na = a + 1, nb = b + 1;
     if (ae || be) {
-      if (ae?.status !== "parsed" || be?.status !== "parsed" || ae.tokenRange.start !== a || be.tokenRange.start !== b
-        || meaningKey(ae.meaning) !== meaningKey(be.meaning)) return blocked();
+      if (ae?.status !== "parsed" || be?.status !== "parsed" || ae.tokenRange.start !== a || be.tokenRange.start !== b) return blocked();
+      const leftMeaning = resolveNumericSpeechCounterpart(input.approvedText, ae, be, { policy: NUMERIC_SPEECH_POLICY, sourceId: "approved" });
+      const rightMeaning = resolveNumericSpeechCounterpart(input.measuredTexts.join(" "), be, ae, { policy: NUMERIC_SPEECH_POLICY, sourceId: "measured" });
+      if (leftMeaning.status !== "parsed" || rightMeaning.status !== "parsed"
+        || meaningKey(leftMeaning.meaning) !== meaningKey(rightMeaning.meaning)) return blocked();
       na = ae.tokenRange.end; nb = be.tokenRange.end;
     } else if (approved[a].text !== observed[b].text) {
       const candidates = new Map<string, [number, number]>();

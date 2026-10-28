@@ -45,15 +45,15 @@ async function check(segments: SpeechTimingSegment[], succeeds: boolean, options
 
 describe("normal timing allocation across segment joins", () => {
   it("reserves a continuation through a later cue instead of adjusting only the join pair", async () => {
-    await check([segment("first", .4, [["12345678", 0, .4]]), segment("second", .88, [["abcdefgh", 0, .4], ["ijklmnop", .4, .88]])], true);
+    await check([segment("first", .4, [["qrstuvwx", 0, .4]]), segment("second", .88, [["abcdefgh", 0, .4], ["ijklmnop", .4, .88]])], true);
   });
   it.each([
     [.44, .4], [.4, .44], [.42, .42]
   ])("uses previous/next/shared slack %s / %s", async (first, second) => {
-    await check([segment("first", first, [["12345678", 0, first]]), segment("second", second, [["abcdefgh", 0, second]])], true);
+    await check([segment("first", first, [["qrstuvwx", 0, first]]), segment("second", second, [["abcdefgh", 0, second]])], true);
   });
   it("rejects genuine no-slack joins", async () => {
-    await check([segment("first", .4, [["12345678", 0, .4]]), segment("second", .4, [["abcdefgh", 0, .4]])], false);
+    await check([segment("first", .4, [["qrstuvwx", 0, .4]]), segment("second", .4, [["abcdefgh", 0, .4]])], false);
   });
   it("does not shorten full-span speech beyond the configured synchronization window", async () => {
     await check([segment("first", 1, [["a", 0, 1]]), segment("second", 1, [["b", 0, 1]])], false,
@@ -69,11 +69,11 @@ describe("normal timing allocation across segment joins", () => {
     await check(shared, true);
   });
   it("uses fractional offsets once and solves speed on the final global clock", async () => {
-    const cues = await check([segment("first", .4406, [["12345678", 0, .4]]), segment("second", .9004, [["abcdefgh", .1, .5]])], true);
+    const cues = await check([segment("first", .4406, [["qrstuvwx", 0, .4]]), segment("second", .9004, [["abcdefgh", .1, .5]])], true);
     expect(cues?.[1].startSeconds).toBeGreaterThanOrEqual(.441);
     expect(cues?.[1].endSeconds).toBeLessThanOrEqual(1.341);
   });
   it.each([.439, .440, .441])("observes exact final join capacity at %s seconds", async duration => {
-    await check([segment("first", .4, [["12345678", 0, .4]]), segment("second", duration, [["abcdefgh", 0, duration]])], duration >= .44);
+    await check([segment("first", .4, [["qrstuvwx", 0, .4]]), segment("second", duration, [["abcdefgh", 0, duration]])], duration >= .44);
   });
 });
