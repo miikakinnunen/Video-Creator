@@ -8,6 +8,7 @@ import type { SpeechAlignmentInput, SpeechTimingAdapter } from "./speech-alignme
 import { reconcileScriptSpeechTiming, resolveReconciledSpeechTiming } from "./script-word-reconciliation.js";
 import { hashSpeechTiming, validateReusableRawSpeechTiming, validateSpeechTiming } from "./speech-timing.js";
 import { hashText } from "../schemas/manifest-serialization.js";
+import { numericNarrationAuthorityIssues, type NumericSpeechCurrentReader } from "./numeric-speech-current.js";
 
 /** Project identity accepted by production timing operations. */
 export interface ProductionSpeechTimingInput {
@@ -63,6 +64,7 @@ export interface ProductionSpeechTimingFailure {
 
 /** Stable generation/readiness issue categories for production timing. */
 export type ProductionSpeechTimingIssueCode =
+  | import("./index.js").NarrationValidationIssueCode
   | "missing-audio"
   | "mock-audio-not-renderable"
   | "legacy-metadata-audio"
@@ -104,6 +106,7 @@ export interface ProductionSpeechTimingService {
 
 /** Dependencies accepted by production timing orchestration. */
 export interface ProductionSpeechTimingServiceDependencies {
+  readonly numericSpeechReader?: NumericSpeechCurrentReader;
   /** Supplies deterministic timestamps for persisted timing. */
   readonly now: () => string;
   /** Reads current narration state. */
@@ -211,6 +214,7 @@ export function createProductionSpeechTimingService(dependencies: ProductionSpee
 
 /** Provider-free production timing reads using the same freshness validation as generation service. */
 export function createProductionSpeechTimingReader(dependencies: {
+  readonly numericSpeechReader?: NumericSpeechCurrentReader;
   readonly narrationReader: ProductionTimingNarrationReader;
   readonly audioHasher: ProductionTimingAudioHasher;
   readonly timingStore: Pick<ProductionSpeechTimingStore, "readCurrent">;
@@ -223,6 +227,10 @@ async function readProductionSpeechTiming(dependencies: Parameters<typeof create
       const narration = await dependencies.narrationReader.readCurrent(input);
       const eligible = eligibleSegments(narration);
       if (eligible.status === "blocked") return eligible;
+      let numeric: Awaited<ReturnType<NumericSpeechCurrentReader["readCurrent"]>> | undefined;
+      try { numeric = await dependencies.numericSpeechReader?.readCurrent(input); }
+      catch { return { status: "blocked", issues: [{ code: "numeric-runtime-unavailable", message: "Current numeric authority could not be read. Restore readable narration pronunciation state and retry." }] }; }
+      if (numeric?.status === "blocked") return numeric;
       const rawStore = dependencies.rawStore ?? dependencies.timingStore as ProductionSpeechTimingStore;
       const latest = await rawStore.readRaw?.(input);
       const timing = await dependencies.timingStore.readCurrent(input);
@@ -235,9 +243,16 @@ async function readProductionSpeechTiming(dependencies: Parameters<typeof create
             message: "Source narration audio cannot be read. Restore readable source audio or regenerate the affected narration section, then regenerate timing." }] };
         }
       }
+      const numericIssues = numericNarrationAuthorityIssues(narration!, numeric?.snapshot, currentAudioHashes);
+      if (numericIssues.length) return timing ? { status: "stale", timing, issues: numericIssues } : { status: "blocked", issues: numericIssues };
+      const numericSpeech = numeric ? { authorities: numeric.snapshot.authorities, candidateEvidence: numeric.snapshot.candidateEvidence } : undefined;
+      const hasRetrospectiveAuthority = Object.values(numeric?.snapshot.authorities ?? {}).some(a => a.length)
+        || Object.values(numeric?.snapshot.candidateEvidence ?? {}).some(a => a.length);
+      if (timing && hasRetrospectiveAuthority && timing.reconciliation?.schemaVersion !== 3)
+        return { status: "stale", timing, issues: [{ code: "numeric-choice-stale", message: "Numeric pronunciation authority changed. Refresh source captions from current cached alignment; source audio remains unchanged." }] };
       if (latest && matchesNarration(latest, input.projectId, eligible.segments)
         && validateReusableRawSpeechTiming(latest, { currentAudioHashes }).valid) {
-        const resolved = reconcileScriptSpeechTiming({ timing: latest, approvedSegments: eligible.segments });
+        const resolved = reconcileScriptSpeechTiming({ timing: latest, approvedSegments: eligible.segments, numericSpeech });
         if (resolved.status === "blocked") return reconciliationBlocked(resolved.issues);
         if (timing && rawTimingHash(timing) !== rawTimingHash(latest)) return { status: "stale", timing,
           issues: [{ code: "missing-timing", message: "New source alignment has no current caption successor; refresh source captions from existing alignment." }] };
@@ -246,7 +261,7 @@ async function readProductionSpeechTiming(dependencies: Parameters<typeof create
       const validation = validateSpeechTiming(timing, { currentAudioHashes });
       if (!validation.valid) return { status: "stale", timing, issues: validation.issues };
       if (timing.reconciliation !== undefined) {
-        const result = resolveReconciledSpeechTiming({ timing, approvedSegments: eligible.segments });
+        const result = resolveReconciledSpeechTiming({ timing, approvedSegments: eligible.segments, numericSpeech });
         if (result.status === "blocked") return { status: "stale", timing, issues: result.issues.map(issue => ({ ...issue, code: "malformed-field" as const })) };
         return { status: "ready", timing, effectiveSegments: result.segments, effectiveCaptionSegments: result.effectiveSegments, issues: [] };
       }

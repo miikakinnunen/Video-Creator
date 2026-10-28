@@ -10,7 +10,7 @@ describe("independent speech edges through normal production startup", () => {
       await f.client.exportSubtitles(f.projectId);
       expect(await f.client.generateProductionTimeline(f.projectId)).toMatchObject({ status: "succeeded" });
       expect(await f.dependencies.timeline!.read({ projectId: f.projectId })).toMatchObject({ status: "current",
-        timeline: { pacing: { schemaVersion: 2, policy: { algorithmVersion: 2 } } } });
+        timeline: { pacing: { schemaVersion: 3, policy: { algorithmVersion: 3 } } } });
       expect(await f.dependencies.timeline!.readiness({ projectId: f.projectId })).toMatchObject({ status: "ready" });
     } finally { await f.cleanup(); }
   }, 20000);

@@ -38,6 +38,9 @@ export const productionTimelineReadinessStatuses = ["ready", "blocked", "stale"]
 
 /** Stable issue codes shared by timeline validation, readiness, and recovery. */
 export const productionTimelineIssueCodes = [
+  "numeric-choice-stale",
+  "numeric-runtime-unavailable",
+  "numeric-storage-failed",
   "pacing-publication-failed",
   "pacing-caption-formatting-failed",
   "pacing-media-invalid",

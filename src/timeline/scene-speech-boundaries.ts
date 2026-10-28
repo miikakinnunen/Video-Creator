@@ -94,7 +94,7 @@ export function matchSceneSpeechBoundaries(inputs: ProductionTimelineCurrentInpu
     }
     const approvedOffset = stream.length;
     const proof = inputs.speechTiming.reconciliation;
-    if (proof?.schemaVersion === 2 && proof.algorithmVersion === 3) {
+    if (proof?.schemaVersion === 2 && proof.algorithmVersion === 3 || proof?.schemaVersion === 3 && proof.algorithmVersion === 4) {
       let selected;
       try { selected = effectiveCaptionSupport(inputs, segment.segmentId)!; }
       catch (error) { return fail((error as Error).message, first, segment); }

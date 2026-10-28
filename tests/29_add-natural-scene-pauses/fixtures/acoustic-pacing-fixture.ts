@@ -26,12 +26,14 @@ export function createAcousticPacingFixture(touching = false) {
   } };
   let mutate = (_evidence: any) => {};
   const speechEdgeProvider = { verify: vi.fn(async (request: any) => {
+    const contexts = createSpeechEdgeContexts(request.inputs, request.boundaries);
     const evidence: any = {
-      schemaVersion: 1, algorithmVersion: 2, bindingHash: request.bindingHash, model: acousticFixtureModel, runtime: sceneSpeechEdgeRuntime,
+      schemaVersion: 2, algorithmVersion: 3, referenceAuthority: contexts[0]?.referenceAuthority,
+      bindingHash: request.bindingHash, model: acousticFixtureModel, runtime: sceneSpeechEdgeRuntime,
       boundaries: request.boundaries.map((b: any, i: number) => ({
         outgoingSceneId: b.outgoingSceneId, incomingSceneId: b.incomingSceneId,
         crops: [.1, .18].map((paddingSeconds, j) => ({ paddingSeconds,
-          contextHash: createSpeechEdgeContexts(request.inputs, request.boundaries)[i].crops[j].contextHash,
+          contextHash: contexts[i].crops[j].contextHash,
           outgoing: { wordId: b.outgoingWordId, referenceText: "FRINGES", startSeconds: 1.72, endSeconds: 2.06, characterProbabilities: Array(7).fill(.99) },
           incoming: { wordId: b.incomingWordId, referenceText: "PARTICLES", startSeconds: 2.54, endSeconds: 3.1, characterProbabilities: Array(9).fill(.99) },
         })),

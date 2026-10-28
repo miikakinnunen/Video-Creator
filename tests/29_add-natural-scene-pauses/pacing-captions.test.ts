@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { hashNumericProductionAuthority } from "../../src/timeline/numeric-reference-authority.js";
 import { formatPacedCaptions, planScenePacing } from "../../src/index.js";
 import { createPacingFixture } from "./fixtures/pacing-fixtures.js";
 async function setup(gapSeconds = 0.62) {
@@ -194,6 +195,8 @@ describe("boundary-aware production caption successors", () => {
         ...p,
         words: undefined,
       }));
+    // Test missing-word safety independently of the earlier source-freshness gate.
+    f.plan.numericAuthorityHash = hashNumericProductionAuthority(f.inputs);
     expect(formatPacedCaptions(f)).toMatchObject({
       status: "blocked",
       issues: [

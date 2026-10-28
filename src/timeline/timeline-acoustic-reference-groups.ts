@@ -19,7 +19,13 @@ export class NumericAcousticReferenceError extends Error {
   }
 }
 
-export function resolveTimelineAcousticReferenceGroups(inputs: ProductionTimelineCurrentInputs): AcousticReferenceResult {
+/** Minimal measured-input contract also permits correction readers to validate
+ * numeric authority without constructing editorial, caption or media identities. */
+export type MeasuredAcousticReferenceInputs = Pick<ProductionTimelineCurrentInputs, "numericSpeechAuthorities" | "numericSpeechCandidateEvidence"> & {
+  readonly narration: { readonly segments: readonly Pick<ProductionTimelineCurrentInputs["narration"]["segments"][number], "segmentId" | "text" | "inputAudioHash" | "durationSeconds">[] };
+  readonly speechTiming: Omit<ProductionTimelineCurrentInputs["speechTiming"], "identity">;
+};
+export function resolveTimelineAcousticReferenceGroups(inputs: MeasuredAcousticReferenceInputs): AcousticReferenceResult {
   const groups: AcousticReferenceGroup[] = [], issues: NumericReferenceIssue[] = [];
   for (const source of inputs.narration.segments) {
     const timing = inputs.speechTiming.segments.find(s => s.segmentId === source.segmentId);
@@ -40,7 +46,7 @@ export function resolveTimelineAcousticReferenceGroups(inputs: ProductionTimelin
           sourceWordIds: u.sourceWordIds, sourcePhraseIds: u.sourcePhraseIds, startSeconds: u.startSeconds, endSeconds: u.endSeconds,
           ...(!u.sourceWordIds.length ? { supportKind: "approved-gap" as const } : {}) }));
         const proof = inputs.speechTiming.reconciliation;
-        if (proof?.schemaVersion === 2) for (const r of proof.replacements.filter(r => r.segmentId === source.segmentId && !r.approvedText))
+        if (proof?.schemaVersion === 2 || proof?.schemaVersion === 3) for (const r of proof.replacements.filter(r => r.segmentId === source.segmentId && !r.approvedText))
           supports.push({ groupId: r.spanId, displayText: r.observedText,
             approvedRange: { start: r.approvedRange.characterStart, end: r.approvedRange.characterEnd },
             sourceWordIds: r.sourceWordIds, sourcePhraseIds: r.sourcePhraseIds, startSeconds: r.startSeconds, endSeconds: r.endSeconds, supportKind: "removed" });

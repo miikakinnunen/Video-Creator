@@ -4,7 +4,8 @@ import { canonicalIdentity } from "../visual-materialization/scene-image-authori
 import { hashText } from "../schemas/manifest-serialization.js";
 import type { ProductionTimelineCurrentInputs } from "./timeline-input-reader.js";
 import type { SceneSpeechBoundary } from "./scene-speech-boundaries.js";
-import { NumericAcousticReferenceError, resolveTimelineAcousticReferenceGroups } from "./timeline-acoustic-reference-groups.js";
+import { NumericAcousticReferenceError } from "./timeline-acoustic-reference-groups.js";
+import { resolveNumericReferenceAuthority, type NumericReferenceAuthority } from "./numeric-reference-authority.js";
 
 export interface SpeechEdgeContextRange {
   readonly segmentId: string; readonly startFrame: number; readonly endFrame: number;
@@ -18,6 +19,7 @@ export interface SpeechEdgeContextCrop {
   readonly groups: readonly { readonly referenceText: string; readonly wordIds: readonly string[]; readonly segmentId: string }[];
 }
 export interface SpeechEdgeContext {
+  readonly referenceAuthority: NumericReferenceAuthority;
   readonly outgoingSceneId: string; readonly incomingSceneId: string;
   readonly outgoingWordId: string; readonly incomingWordId: string;
   readonly outgoingSegmentId: string; readonly incomingSegmentId: string;
@@ -28,11 +30,11 @@ export function createSpeechEdgeContexts(inputs: ProductionTimelineCurrentInputs
   const offsets = new Map<string, number>();
   let duration = 0;
   const groups: { referenceText: string; wordIds: string[]; start: number; end: number; segmentId: string }[] = [];
-  const resolved = resolveTimelineAcousticReferenceGroups(inputs);
+  const resolved = resolveNumericReferenceAuthority(inputs);
   if (resolved.status === "blocked") throw new NumericAcousticReferenceError(resolved.issues);
   for (const source of inputs.narration.segments) {
     offsets.set(source.segmentId, duration);
-    for (const group of resolved.groups.filter(g => g.segmentId === source.segmentId))
+    for (const group of resolved.authority.groups.filter(g => g.segmentId === source.segmentId))
       groups.push({ referenceText: group.referenceText, wordIds: [...group.sourceWordIds],
         start: duration + group.startSeconds, end: duration + group.endSeconds, segmentId: source.segmentId });
     duration += source.durationSeconds;
@@ -61,9 +63,9 @@ export function createSpeechEdgeContexts(inputs: ProductionTimelineCurrentInputs
       const firstSource = inputs.narration.segments.find(s => s.segmentId === ranges[0].segmentId)!;
       const base = { paddingSeconds, sourceStartSeconds: offsets.get(firstSource.segmentId)! + ranges[0].startFrame / firstSource.sampleRate!,
         ranges, groups: selected.map(g => ({ referenceText: g.referenceText, wordIds: g.wordIds, segmentId: g.segmentId })) };
-      return { ...base, contextHash: hashText(canonicalIdentity(base)) };
+      return { ...base, contextHash: hashText(canonicalIdentity({ ...base, referenceAuthority: resolved.authority })) };
     });
-    return { outgoingSceneId: b.outgoingSceneId, incomingSceneId: b.incomingSceneId,
+    return { referenceAuthority: resolved.authority, outgoingSceneId: b.outgoingSceneId, incomingSceneId: b.incomingSceneId,
       outgoingWordId: b.outgoingWordId, incomingWordId: b.incomingWordId,
       outgoingSegmentId: b.outgoingSegmentId, incomingSegmentId: b.incomingSegmentId, crops };
   });

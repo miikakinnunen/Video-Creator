@@ -273,7 +273,7 @@ async function planAlignedSceneSilence(
  * semantics/formats and requires both independent ownership and native quiet. */
 export async function planSceneSilence(input: PlanSceneSilenceInput): Promise<PlanSceneSilenceResult> {
   const strict = await planAlignedSceneSilence(input);
-  if (strict.status === "planned") return strict.policy.algorithmVersion === 2
+  if (strict.status === "planned") return strict.policy.algorithmVersion >= 2
     ? { ...strict, boundaries: strict.boundaries.map(b => ({ ...b, acousticDecision: { method: "aligned-quiet" as const } })) } : strict;
   if (!input.speechEdgeProvider) return strict;
   const matched = matchSceneSpeechBoundaries(input.inputs);
@@ -283,7 +283,7 @@ export async function planSceneSilence(input: PlanSceneSilenceInput): Promise<Pl
     || !Number.isSafeInteger(s.channels) || !s.channels || s.channels <= 0
     || !Number.isSafeInteger(Math.round(s.durationSeconds * s.sampleRate))
     || Math.abs(Math.round(s.durationSeconds * s.sampleRate) / s.sampleRate - s.durationSeconds) > 1e-7)) return strict;
-  const resolved = resolveScenePacingPolicy(input.policy, 2);
+  const resolved = resolveScenePacingPolicy(input.policy);
   if (resolved.status === "blocked") return resolved;
   const fail = (boundary: SceneSpeechBoundary, message: string): PlanSceneSilenceResult => ({ status: "blocked", issues: [{
     code: "unsafe-scene-boundary", sceneId: boundary.outgoingSceneId, segmentId: boundary.outgoingSegmentId,
@@ -295,6 +295,8 @@ export async function planSceneSilence(input: PlanSceneSilenceInput): Promise<Pl
     bindingHash: sceneSpeechEdgeBindingHash(input.inputs, matched.boundaries), signal: input.signal }); }
   catch { return fail(matched.boundaries[0], "Independent acoustic verification failed."); }
   if (response.status === "blocked") return response;
+  if (resolved.policy.algorithmVersion === 3 && response.evidence.schemaVersion !== 2)
+    return fail(matched.boundaries[0], "Current pacing requires numeric-bound acoustic evidence; explicitly regenerate legacy evidence.");
   const boundaries: VerifiedSceneSilence[] = [];
   for (const boundary of matched.boundaries) {
     const aligned = await planAlignedSceneSilence(input, boundary);

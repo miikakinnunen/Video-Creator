@@ -53,6 +53,9 @@ export const narrationValidationIssueCodes = [
   "caption-timing-unsatisfied",
   "caption-correspondence-unresolved",
   "caption-storage-failed",
+  "numeric-choice-stale",
+  "numeric-runtime-unavailable",
+  "numeric-storage-failed",
   "unsupported-schema-version",
   "malformed-field"
 ] as const;
@@ -304,7 +307,14 @@ export interface AnchoredSpeechTimingReconciliation {
   readonly effectiveSegments: readonly EffectiveCaptionSegment[];
 }
 
-export type SpeechTimingReconciliation = LegacySpeechTimingReconciliation | AnchoredSpeechTimingReconciliation;
+/** Numeric successor retains original anchored support and records separately
+ * validated reference authority. Historical algorithms are never reinterpreted. */
+export interface NumericSpeechTimingReconciliation extends Omit<AnchoredSpeechTimingReconciliation, "schemaVersion" | "algorithmVersion"> {
+  readonly schemaVersion: 3;
+  readonly algorithmVersion: 4;
+  readonly numericAuthority: import("../timeline/numeric-reference-authority.js").NumericReferenceAuthority;
+}
+export type SpeechTimingReconciliation = LegacySpeechTimingReconciliation | AnchoredSpeechTimingReconciliation | NumericSpeechTimingReconciliation;
 /** Complete versioned production speech-timing document. */
 export interface SpeechTimingFile {
   /** Explicit schema version for compatibility checks. */
@@ -443,6 +453,9 @@ export interface NarrationValidationIssue {
 
 /** Persisted narration state for one script segment. */
 export interface NarrationSegmentState {
+  /** Present only with exact audio-bound synthesis intent; legacy absence is not
+   * backfilled or treated as an instruction to synthesize automatically. */
+  readonly speechPlan?: import("./numeric-speech-current.js").NumericAudioSpeechPlan;
   /** Stable segment identifier derived from script section identity and order. */
   readonly segmentId: string;
   /** Source script section kind or other source label used for preview grouping. */
@@ -583,7 +596,7 @@ export interface SubtitleExportRecord {
 /** Complete project-local narration/subtitle state persisted atomically. */
 export interface NarrationStateFile {
   /** Explicit bundle schema version for migration and compatibility checks. */
-  readonly schemaVersion: typeof narrationSchemaVersion;
+  readonly schemaVersion: typeof narrationSchemaVersion | 3;
   /** Project manifest identifier this narration state belongs to. */
   readonly projectId: string;
   /** Current script approval metadata used to generate the state. */

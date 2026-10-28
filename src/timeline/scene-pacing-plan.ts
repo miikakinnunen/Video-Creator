@@ -7,7 +7,7 @@ import type {
   ProductionTimelineInputIdentities,
 } from "./index.js";
 
-export const scenePacingPlanSchemaVersion = 2;
+export const scenePacingPlanSchemaVersion = 3;
 
 /** Frames count all channels together. Source sample frames are never trimmed or resampled. */
 export interface PacingSourceRange {
@@ -127,7 +127,10 @@ export type PacingEditorialInterval = ProductionTimelineNonSpeechInput & {
 };
 
 export interface ScenePacingPlan {
-  readonly schemaVersion: 1 | typeof scenePacingPlanSchemaVersion;
+  readonly schemaVersion: 1 | 2 | typeof scenePacingPlanSchemaVersion;
+  /** Required on schema 3. Current numeric policy/plan/choice/original ownership
+   * identity, independent of pause settings and frozen package snapshots. */
+  readonly numericAuthorityHash?: string;
   readonly acousticEvidence?: SceneSpeechEdgeEvidence;
   readonly policy: ScenePacingPolicy;
   readonly policyHash: string;

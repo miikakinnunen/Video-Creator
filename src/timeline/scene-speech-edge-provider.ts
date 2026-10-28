@@ -107,7 +107,9 @@ export function createSceneSpeechEdgeProvider(options: SceneSpeechEdgeProcessOpt
       if (!Array.isArray(data.boundaries) || data.boundaries.length !== contexts.length) return blocked("unsafe-scene-boundary", "Independent acoustic worker returned incomplete scene evidence. Verify the worker and regenerate.");
       if (canonicalIdentity(data.runtime) !== canonicalIdentity(sceneSpeechEdgeRuntime))
         return blocked("pacing-tool-unavailable", `Independent acoustic runtime versions differ from the pinned configuration. ${setup}`);
-      const base = { schemaVersion: 1 as const, algorithmVersion: 2 as const, bindingHash: request.bindingHash,
+      const referenceAuthority = contexts[0]?.referenceAuthority;
+      if (!referenceAuthority) return blocked("unsafe-scene-boundary", "No complete acoustic reference context is available. Review source support and regenerate.");
+      const base = { schemaVersion: 2 as const, algorithmVersion: 3 as const, referenceAuthority, bindingHash: request.bindingHash,
         model: sceneSpeechEdgeModel, runtime: sceneSpeechEdgeRuntime,
         boundaries: data.boundaries.map((b: any, i: number) => ({ ...b, crops: Array.isArray(b.crops)
           ? b.crops.map((c: any, j: number) => ({ ...c, contextHash: contexts[i].crops[j]?.contextHash })) : b.crops })) };

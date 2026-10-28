@@ -56,8 +56,8 @@ describe("independently corroborated native scene cuts through the public planne
     expect(result.status).toBe("planned");
     if (result.status !== "planned") throw new Error(JSON.stringify(result));
     expect(f.speechEdgeProvider.verify).toHaveBeenCalledOnce();
-    expect(result.plan.schemaVersion).toBe(2);
-    expect(result.plan.policy.algorithmVersion).toBe(2);
+    expect(result.plan.schemaVersion).toBe(3);
+    expect(result.plan.policy.algorithmVersion).toBe(3);
     const b = result.plan.boundaries[0];
     expect(b.sourceSpeechEndSeconds).toBe(2);
     expect(b.sourceNextSpeechSeconds).toBe(touching ? 2 : 2.62);
@@ -204,7 +204,9 @@ describe("independently corroborated native scene cuts through the public planne
     };
     f.samples.fill(.2); f.samples.fill(0, 1300, 1700);
     const provider = { async verify(request: any) {
-      const evidence: any = { schemaVersion: 1, algorithmVersion: 2, model, runtime: sceneSpeechEdgeRuntime, bindingHash: request.bindingHash,
+      const contexts = createSpeechEdgeContexts(request.inputs, request.boundaries);
+      const evidence: any = { schemaVersion: 2, algorithmVersion: 3, referenceAuthority: contexts[0].referenceAuthority,
+        model, runtime: sceneSpeechEdgeRuntime, bindingHash: request.bindingHash,
         boundaries: request.boundaries.map((b: any, i: number) => ({ outgoingSceneId: b.outgoingSceneId, incomingSceneId: b.incomingSceneId,
           crops: [.1, .18].map((paddingSeconds, j) => ({ paddingSeconds,
             contextHash: createSpeechEdgeContexts(request.inputs, request.boundaries)[i].crops[j].contextHash,

@@ -41,8 +41,8 @@ Why not an even split:
 
 ## 3. Versioned evidence and narration consumers
 
-- [ ] 3.1 Bind normalization/reference/candidate policy, selected wording/provenance, plan/choice revisions and complete group/source ownership into evidence/context and current correction validation; implement compatible validators/readers without rewriting legacy provenance/history.
-- [ ] 3.2 Bind authority into narration, captions, timeline/pacing and package readiness so already-ready shortcuts cannot bypass changes; distinguish new-synthesis audio invalidation from retrospective-choice downstream invalidation, and verify immutable packages and pause-only cache reuse across restart.
+- [x] 3.1 Bind normalization/reference/candidate policy, selected wording/provenance, plan/choice revisions and complete group/source ownership into evidence/context and current correction validation; implement compatible validators/readers without rewriting legacy provenance/history.
+- [x] 3.2 Bind authority into narration, captions, timeline/pacing and package readiness so already-ready shortcuts cannot bypass changes; distinguish new-synthesis audio invalidation from retrospective-choice downstream invalidation, and verify immutable packages and pause-only cache reuse across restart.
 - [ ] 3.3 At the Phase 2 gate after Section 4, run focused producer/choice/reference/provider/semantic/acoustic/pacing/publication/transport tests plus required full suite/build; record exact outcomes and unchanged cut-safety thresholds.
 - [ ] 3.4 Integrate numeric plan preflight into requested batch/segment narration generation, send exact spokenText to the selected provider while retaining segment display text, and block unresolved required choices before provider calls.
 - [ ] 3.5 Atomically persist exact speech plan/request with independently verified audio/provider/script identities using existing promotion/source-recheck/history recovery; test plan/audio mismatch, commit races, interrupted promotion and explicit regeneration after plan changes.
@@ -68,5 +68,8 @@ Why not an even split:
 - [ ] 5.6 Prove legacy digit-only 1989/12 recovery through safe automatic selection or listen/select/enter/save/reload/revoke with no script/WAV/raw rewrite or forced synthesis; test semantic-conflict rejection, decision/source races and independent unsafe-cut rejection through browser and production package/readiness paths.
 
 Integration closure obligations: [integration-ledger.md](integration-ledger.md). Dependency and configuration inventory: [planning-audit.md](planning-audit.md). At proposal revision, the original 18 task IDs were retained and expanded to 30 without execution evidence or a handoff to migrate. Current completion is recorded by the checkboxes above.
+
+User continuation preference (2026-10-28): after every completed task, ask whether
+to continue and wait before beginning the next task. [Decision](evidence/phase-2.md#task-by-task-continuation-preference).
 
 Approved execution correction (2026-10-27): tasks 1.2–1.3 characterize the baseline and validate acceptance data. Tasks 2.1–2.3 and 2.5–2.7 must begin their corresponding behavior families with public RED and reach GREEN within each task. Task 2.4 verifies matrix-wide compatibility; no skipped/expected-failure test establishes acceptance. See [contract inventory](contract-inventory.md#task-order-issue-and-proposed-correction) and [approval](evidence/phase-1.md#task-order-correction-approval).

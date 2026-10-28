@@ -3,7 +3,7 @@ import { hashText } from "../schemas/manifest-serialization.js";
 import type { ProductionTimelineIssue } from "./index.js";
 
 export interface ScenePacingPolicy {
-  readonly algorithmVersion: 1 | 2;
+  readonly algorithmVersion: 1 | 2 | 3;
   /** Target total usable silence, including natural source silence, in seconds. */
   readonly scenePauseSeconds: number;
   /** Requested incoming visual lead-in; planning caps it at half the actual gap. */
@@ -11,7 +11,7 @@ export interface ScenePacingPolicy {
 }
 
 export const defaultScenePacingPolicy: Readonly<ScenePacingPolicy> = Object.freeze({
-  algorithmVersion: 2, scenePauseSeconds: 1, sceneVisualLeadInSeconds: 0.4
+  algorithmVersion: 3, scenePauseSeconds: 1, sceneVisualLeadInSeconds: 0.4
 });
 
 export type ScenePacingPolicyOverride = Partial<Pick<ScenePacingPolicy, "scenePauseSeconds" | "sceneVisualLeadInSeconds">>;
@@ -20,7 +20,7 @@ export type ResolveScenePacingPolicyResult =
   | { readonly status: "blocked"; readonly issues: readonly ProductionTimelineIssue[] };
 
 /** Validates effective values before any production side effects. Overrides do not mutate defaults. */
-export function resolveScenePacingPolicy(override: ScenePacingPolicyOverride = {}, algorithmVersion: 1 | 2 = defaultScenePacingPolicy.algorithmVersion): ResolveScenePacingPolicyResult {
+export function resolveScenePacingPolicy(override: ScenePacingPolicyOverride = {}, algorithmVersion: 1 | 2 | 3 = defaultScenePacingPolicy.algorithmVersion): ResolveScenePacingPolicyResult {
   const policy = { ...defaultScenePacingPolicy, ...override, algorithmVersion };
   const issues: ProductionTimelineIssue[] = [];
   if (typeof policy.scenePauseSeconds !== "number" || !Number.isFinite(policy.scenePauseSeconds) || policy.scenePauseSeconds <= 0) {

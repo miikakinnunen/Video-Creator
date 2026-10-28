@@ -55,6 +55,9 @@ describe("narration model foundation", () => {
       "caption-timing-unsatisfied",
       "caption-correspondence-unresolved",
       "caption-storage-failed",
+      "numeric-choice-stale",
+      "numeric-runtime-unavailable",
+      "numeric-storage-failed",
       "unsupported-schema-version",
       "malformed-field"
     ]);

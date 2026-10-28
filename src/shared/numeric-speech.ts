@@ -1,6 +1,7 @@
 /** Shared versioned English numeric semantics, original ranges and bounded
  * synthesis reading intent. Owns no persistence, model scores or measured timing. */
 import { speechLexicalSpans } from "./speech-lexical-spans.js";
+import { hashText } from "../schemas/manifest-serialization.js";
 export const NUMERIC_SPEECH_POLICY = "english-numeric-speech-v1" as const;
 export const NUMERIC_NOTATION_LIMIT = 64;
 export const NUMERIC_SPOKEN_LIMIT = 512;
@@ -283,7 +284,7 @@ export function parseNumericSpeech(text: string, options: NumericParseOptions): 
       : quantityContext && interpretations[0]?.numberMode && interpretations[0].numberMode !== "cardinal"
         ? unsupported("Quantity/unit context cannot be reinterpreted as a year or digit sequence.")
       : semantics(original, interpretations[0], yearCue);
-    const source = { expressionId: JSON.stringify([options.policy, options.sourceId, text, range.start, range.end]), text: original,
+    const source = { expressionId: `numeric-expression-v1:${hashText(JSON.stringify([options.policy, options.sourceId, text, range.start, range.end])).slice(7)}`, text: original,
       range, tokenRange: { start: tokenCount(before), end: tokenCount(text.slice(0, range.end)) } };
     if (result.status === "parsed") {
       const readings = readingsFor(result.meaning, quantityContext, !!interpretations[0]);

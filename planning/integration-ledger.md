@@ -62,7 +62,7 @@ local integration closure ledgers to relevant records here.
 | PIL-52 | Closed | Automatic caption correction and precise recovery must reach operators | `reconcile-anchored-caption-spans` | archive |
 | PIL-53 | Closed | Replacement successors must preserve source bindings and legacy history | `reconcile-anchored-caption-spans` | archive |
 | PIL-54 | In progress | Numeric speech plans must bind synthesis and shared caption correspondence | `resolve-numeric-acoustic-references` | active |
-| PIL-55 | Open | Pronunciation choices and bounded previews must reach normal operator workflows | `resolve-numeric-acoustic-references` | active |
+| PIL-55 | In progress | Pronunciation choices and bounded previews must reach normal operator workflows | `resolve-numeric-acoustic-references` | active |
 
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
@@ -136,6 +136,7 @@ Required closure:
 - Numeric speech normalization, audio-bound plans/choices, evaluated reading selection and current-path reference/cache/timeline freshness are owned by `resolve-numeric-acoustic-references` tasks 1.1–3.6/5.1–5.6. `improve-acoustic-boundary-recovery` consumes that authority and retains contextual cut-confidence acceptance. Both portions need separate proof. [Numeric change record](../openspec/changes/resolve-numeric-acoustic-references/integration-ledger.md#icl-1).
 - Use one model-compatible reference policy for construction/validation/cache identity, preserve caption spelling/native source support, and enable contextual cut acceptance only with evaluated endpoint/PCM/crop/ambiguity safeguards.
 Verification:
+- Numeric tasks 3.1–3.2: complete authority/context/evidence validation and current narration/timing/pacing/package freshness boundaries verified, including saved-cache restart/pause reuse. Real numeric producer/storage/startup and sibling contextual cut acceptance remain owned by later tasks. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-31), [freshness](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-32).
 - Numeric Phase 1: Complete shared numeric reference/reading/group boundaries and candidate review policy verified; real worker evidence qualifies no automatic family. Production versions/readiness/manual recovery and sibling contextual cut calibration remain incomplete. [Phase 1 contracts/owners](../openspec/changes/resolve-numeric-acoustic-references/phase-1-public-contract-audit.md), [candidate proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-1.md#task-27).
 - Numeric task 1.1: Numeric reference/version contracts inventoried; numeric implementation/freshness and sibling cut acceptance remain unverified under their existing owners. Boundary inventory only; [evidence](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-1.md#task-11).
 - Current six-WAV source recovery reaches an existing acoustic reference rejection of recognized “12” in scene-1/script-timeline. Reference encoding compatibility remains Open here and PIL-49, with the new numeric change owning that portion; [actual blocker evidence](../openspec/changes/archive/2026-10-27-reconcile-anchored-caption-spans/evidence/phase-2.md#task-43-article-repair-and-acceptance).
@@ -185,6 +186,7 @@ Required closure:
 - Shared numeric semantics, speech mappings and pronunciation authority across current/legacy effective units into exports/pacing/package readiness are owned by `resolve-numeric-acoustic-references` tasks 1.2–3.6/5.1–5.6. Future contextual/operator-reviewed cut consumers remain owned by `improve-acoustic-boundary-recovery`; previous caption history remains unchanged. [Numeric change record](../openspec/changes/resolve-numeric-acoustic-references/integration-ledger.md#icl-2).
 - Consume the existing versioned effective-word result, including algorithm-3 replacement spans introduced by `reconcile-anchored-caption-spans`, in new acoustic encoding/review/decision/package paths; prove legacy/current refresh compatibility and corrected-word source export → acoustic review → paced exports/package readiness across restart, without script edits or invented acoustic authority. Owner: sibling Tasks 2.1, 3.1, 4.4 and 6.2.
 Verification:
+- Numeric tasks 3.1–3.2: source-bound correction replay and downstream freshness reject stale numeric revisions, including package upstream readiness. Complete normal numeric caption correspondence remains 3.6 and Phase 3; sibling cut review remains separately owned. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-32).
 - Numeric Phase 1: Both-direction complete family references, current/legacy group support, removals, bundles and partial/stale/semantic rejection verified at the injected-input boundary. Current caption successor/package and sibling review wiring remain incomplete. [Consumer proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-1.md#task-23), [compatibility proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-1.md#task-24).
 - Numeric tasks 1.2–1.3: algorithm-3 numeric gap characterized with preserved source identities; executable acceptance inventory validated. No runtime resolution or package closure claimed. [Characterization](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-1.md#task-12), [matrix](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-1.md#task-13).
 - Numeric task 1.1: Current/legacy source-support and consumer contracts inventoried; numeric correspondence/package and sibling cut-review integration remain unverified. Boundary inventory only; [evidence](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-1.md#task-11).
@@ -211,18 +213,20 @@ Change record: [ICL-5](../openspec/changes/resolve-numeric-acoustic-references/i
 Required closure:
 - Preflight numeric choices, send mapped spokenText to real TTS and atomically persist exact plan/request with verified audio/script/provider identities. Preserve display notation and semantic protections across caption generation/refresh; plan changes require explicit generation. Owner: numeric change tasks 2.5–2.6, 3.4–3.6 and 5.5.
 Verification:
+- Numeric task 3.2: audio-bound plan/request/provider validation and new-intent-versus-retrospective readiness distinction verified. Real provider preflight/atomic activation and complete numeric caption refresh remain 3.4–3.6. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-32).
 - Numeric Phase 1: Deterministic reading/context policy, exact source-mapped intent plans/custom semantics and revision bindings verified. Real provider requests, independent atomic audio provenance, persistence and current caption correspondence remain 3.4–3.6/4.5/5.5. [Reading proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-1.md#task-25), [plan proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-1.md#task-26).
 - Numeric task 1.1: Exact provider-request, speech-plan/provenance and transport contracts inventoried; producer implementation, atomicity and real-provider acceptance remain tasks 2.5–2.6, 3.4–3.6 and 5.5. Boundary inventory only; [evidence](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-1.md#task-11).
 - Planned, not executed: real-provider numeric request/provenance, no-provider-call preflight, plan/audio race/fault/restart and mapped numeric caption tests.
 
 ## PIL-55: Pronunciation choices and bounded previews must reach normal operator workflows
 
-Status: Open
+Status: In progress
 Introduced by: `resolve-numeric-acoustic-references` revised proposal
 Needed by: `resolve-numeric-acoustic-references`
 Change record: [ICL-6](../openspec/changes/resolve-numeric-acoustic-references/integration-ledger.md#icl-6)
 Required closure:
-- Settle bounded public/persisted expression-ID representation at the Phase 2 interface checkpoint (authority contract 3.1, transport/preview 4.2/4.6); current pure IDs include complete source text and must not flow unbounded into preview query strings. [Public-ID constraint](../openspec/changes/resolve-numeric-acoustic-references/phase-1-public-contract-audit.md#lexical-and-original-ranges).
+- Use approved bounded source/occurrence expression IDs across current authority/storage/transport; parser implementation is verified in numeric task 3.1, while persistence/transport/preview integration remains 4.2/4.5–4.6. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-31).
 - Wire semantic source-bound read/set/revoke and contained playable preview through service/storage/default startup/public commands/HTTP/client/Narration, with revisions/history/listening confirmation, stale/race/revoke recovery and no cut authorization. Owner: numeric change tasks 4.2–4.7 and 5.6.
 Verification:
+- Numeric task 3.1: bounded IDs implemented and verified for long/repeated/source-bound expressions; no choice/preview runtime reachability claimed. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-31).
 - Planned, not executed: real operation route/client/browser loop, source/semantic/revision guards, preview containment/cancellation, save/reload/revoke and downstream invalidation checks.

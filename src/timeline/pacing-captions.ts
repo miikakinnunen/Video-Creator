@@ -81,7 +81,7 @@ export function formatPacedCaptions({
   });
   const derived = resolvePacingWordTiming(inputs, plan);
   if (derived.status === "blocked") return derived;
-  if (inputs.speechTiming.reconciliation?.schemaVersion === 2)
+  if (inputs.speechTiming.reconciliation?.schemaVersion === 2 || inputs.speechTiming.reconciliation?.schemaVersion === 3)
     return formatPacedEffectiveCaptions({ inputs, plan, options }, derived.words);
   const regions: Region[] = [];
   for (const source of inputs.narration.segments) {
@@ -329,7 +329,7 @@ export function formatPacedCaptions({
     exports: inputs.speechTiming.reconciliation || plan.acousticEvidence ? { ...exports,
       richJson: `${JSON.stringify({ ...JSON.parse(exports.richJson),
         ...(inputs.speechTiming.reconciliation ? { reconciliation: inputs.speechTiming.reconciliation } : {}),
-        ...(plan.acousticEvidence ? { acousticEvidence: { schemaVersion: 1, algorithmVersion: 2,
+        ...(plan.acousticEvidence ? { acousticEvidence: { schemaVersion: plan.acousticEvidence.schemaVersion, algorithmVersion: plan.acousticEvidence.algorithmVersion,
           evidenceHash: plan.acousticEvidence.evidenceHash, bindingHash: plan.acousticEvidence.bindingHash } } : {}),
       }, null, 2)}\n` } : exports,
   };

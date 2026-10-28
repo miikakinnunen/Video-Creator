@@ -7,6 +7,7 @@ import type { ScenePacingPlan, PacingWordTiming } from "./scene-pacing-plan.js";
 import { validatePacingShape } from "./pacing-validation.js";
 import { matchSceneSpeechBoundaries } from "./scene-speech-boundaries.js";
 import { resolveSceneAcousticBoundary, validateSceneSpeechEdgeEvidence, validateDerivedSpeechOrder } from "./scene-acoustic-boundaries.js";
+import { hashNumericProductionAuthority } from "./numeric-reference-authority.js";
 
 export type DerivedPacingWordTiming = Omit<PacingWordTiming, "productionStartSeconds" | "productionEndSeconds">;
 export function resolvePacingWordTiming(inputs: ProductionTimelineCurrentInputs, plan: ScenePacingPlan):
@@ -19,6 +20,8 @@ export function resolvePacingWordTiming(inputs: ProductionTimelineCurrentInputs,
       message: `${message} Regenerate verified scene pacing from current source timing before exporting captions.` }],
   });
   if (validatePacingShape(plan).length) return fail("Malformed independent pacing evidence.");
+  if (plan.schemaVersion === 3 && plan.numericAuthorityHash !== hashNumericProductionAuthority(inputs))
+    return fail("Numeric pronunciation authority changed after pacing verification.");
   const expectedInputs = { scriptApproval: inputs.editorial.scriptApproval, storyboardApproval: inputs.editorial.storyboardApproval,
     narration: inputs.narration.identity, speechTiming: inputs.speechTiming.identity, captions: inputs.captions.identity };
   if (canonicalIdentity(plan.sourceInputs) !== canonicalIdentity(expectedInputs)) return fail("Source identities changed after boundary verification.");

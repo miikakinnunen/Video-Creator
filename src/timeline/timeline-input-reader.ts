@@ -11,6 +11,8 @@ import type {
   ProductionTimelineCaptionIdentity,
   ProductionTimelineIssue
 } from "./index.js";
+import { productionTimelineIssueCodes } from "./index.js";
+import type { NumericSpeechCurrentReader } from "../narration/numeric-speech-current.js";
 
 export interface ProductionTimelineProjectInput {
   readonly projectId: string;
@@ -89,6 +91,7 @@ export interface ProductionTimelineUpstreamReader<T> {
 }
 
 export interface ProductionTimelineInputReaderDependencies {
+  readonly numericSpeechReader?: NumericSpeechCurrentReader;
   readonly editorial: ProductionTimelineUpstreamReader<ProductionTimelineEditorialInput>;
   readonly narration: ProductionTimelineUpstreamReader<ProductionTimelineNarrationInput>;
   readonly speechTiming: ProductionTimelineUpstreamReader<ProductionTimelineSpeechTimingInput>;
@@ -109,14 +112,17 @@ export function createProductionTimelineInputReader(
 ): ProductionTimelineInputReader {
   return {
     async read(input) {
-      const [editorial, narration, speechTiming, captions] = await Promise.all([
+      const [editorial, narration, speechTiming, captions, numeric] = await Promise.all([
         dependencies.editorial.readCurrent(input),
         dependencies.narration.readCurrent(input),
         dependencies.speechTiming.readCurrent(input),
-        dependencies.captions.readCurrent(input)
+        dependencies.captions.readCurrent(input),
+        dependencies.numericSpeechReader?.readCurrent(input)
       ]);
       const results = [editorial, narration, speechTiming, captions] as const;
       const issues = results.flatMap((result) => (result.status === "blocked" ? result.issues : []));
+      if (numeric?.status === "blocked") issues.push(...numeric.issues.map(i => ({ ...i,
+        code: productionTimelineIssueCodes.find(c => c === i.code) ?? "input-hash-mismatch" as const })));
       if (issues.length > 0) return { status: "blocked", issues };
       if (editorial.status !== "current" || narration.status !== "current" || speechTiming.status !== "current" || captions.status !== "current") {
         return { status: "blocked", issues: [] };
@@ -127,7 +133,9 @@ export function createProductionTimelineInputReader(
           editorial: editorial.value,
           narration: narration.value,
           speechTiming: speechTiming.value,
-          captions: captions.value
+          captions: captions.value,
+          ...(numeric?.status === "ready" ? { numericSpeechAuthorities: numeric.snapshot.authorities,
+            numericSpeechCandidateEvidence: numeric.snapshot.candidateEvidence } : {})
         }
       };
     }

@@ -4,6 +4,7 @@ import {
   type PlanSceneSilenceInput,
 } from "./scene-silence-planner.js";
 import type { ProductionTimelineIssue } from "./index.js";
+import { hashNumericProductionAuthority } from "./numeric-reference-authority.js";
 import type {
   ScenePacingPlan,
   PacingSourceRange,
@@ -178,6 +179,7 @@ export async function planScenePacing(
   const source = input.inputs;
   const draft: ScenePacingPlan = {
     schemaVersion: verified.policy.algorithmVersion,
+    ...(verified.policy.algorithmVersion === 3 ? { numericAuthorityHash: hashNumericProductionAuthority(source) } : {}),
     ...(verified.acousticEvidence ? { acousticEvidence: verified.acousticEvidence } : {}),
     policy: verified.policy,
     policyHash: verified.policyHash,

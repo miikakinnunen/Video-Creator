@@ -99,6 +99,6 @@ export function formatPacedEffectiveCaptions({ inputs, plan, options }: FormatPa
   if (exports.status === "failed") return fail(exports.issues[0].message);
   return { status: "formatted", plan: { ...plan, captionMappings: mappings }, cues,
     exports: { ...exports, richJson: `${JSON.stringify({ ...JSON.parse(exports.richJson), reconciliation: inputs.speechTiming.reconciliation,
-      ...(plan.acousticEvidence ? { acousticEvidence: { schemaVersion: 1, algorithmVersion: 2,
+      ...(plan.acousticEvidence ? { acousticEvidence: { schemaVersion: plan.acousticEvidence.schemaVersion, algorithmVersion: plan.acousticEvidence.algorithmVersion,
         evidenceHash: plan.acousticEvidence.evidenceHash, bindingHash: plan.acousticEvidence.bindingHash } } : {}) }, null, 2)}\n` } };
 }

@@ -13,6 +13,8 @@ Needed by: `resolve-numeric-acoustic-references` and `improve-acoustic-boundary-
 Required closure:
 - Use shared numeric semantics/plans/choices and evaluated bounded historical reading selection in one request/expected resolver; bind all authority into caches and ready-plan freshness. Preserve cut thresholds. Sibling contextual cut acceptance remains separately Open. Owner: Tasks 1.1–3.3, 2.7 and 5.1–5.4.
 Verification:
+- Task 3.2: numeric-bound narration/timing/pacing/package freshness, new-intent versus retrospective invalidation, schema-3 readers and persisted acoustic-cache restart/pause reuse verified at injected-reader boundaries. Producer/complete caption/default storage integration remains 3.4–3.6/4.2/4.5. [Proof](evidence/phase-2.md#task-32).
+- Phase 2 task 3.1: bounded expression IDs, complete policy/group/provenance snapshots, acoustic successor validation and explicit numeric correction replay verified at public boundaries. Runtime readiness/source integration remain 3.2/3.6 and Section 4. [Proof](evidence/phase-2.md#task-31).
 - Phase 1 boundaries: complete numeric semantics/readings, shared request/expected groups, source-bound plan/choice/counterpart validation and strict candidate review are verified. Real worker probe qualifies no automatic family; full production authority/version/cache/readiness and manual recovery remain 3.1–3.2/3.6/4.1–4.7 and Phase 3. [Parser](evidence/phase-1.md#task-21), [consumers](evidence/phase-1.md#task-23), [candidate policy](evidence/phase-1.md#task-27).
 
 <a id="icl-2"></a>
@@ -25,6 +27,8 @@ Needed by: `resolve-numeric-acoustic-references` and `improve-acoustic-boundary-
 Required closure:
 - Consume new complete numeric semantics with legacy/current effective units, replacement/removal support, source maps and indivisible original IDs/support; preserve display text/raw/audio and propagate correct freshness through exports/pacing/package preparation. Future contextual cut-review consumers remain sibling-owned. Owner: Tasks 1.2–2.6, 3.2/3.6 and 5.1–5.6.
 Verification:
+- Task 3.2: current caption/timeline/pacing consumers reject changed numeric authority before ready flags/direct formatting; package upstream composition blocks stale successors without changing saved history. Complete new numeric correspondence/publication remains 3.6 and Phase 3. [Proof](evidence/phase-2.md#task-32).
+- Phase 2 task 3.1: numeric correction successor validates complete current authority against raw support without rewriting legacy envelopes. Normal correspondence/readiness wiring remains 3.2/3.6. [Proof](evidence/phase-2.md#task-31).
 - Phase 1 boundaries: complete current/legacy IDs/ranges/outer support, both-direction family references, repeated/bundled/removal/gap handling and partial/stale/semantic rejection verified. Actual versioned caption successors/readiness remain 3.2/3.6 and Phase 3. [Resolver](evidence/phase-1.md#task-22), [consumers](evidence/phase-1.md#task-23), [compatibility](evidence/phase-1.md#task-24).
 
 <a id="icl-3"></a>
@@ -61,18 +65,20 @@ Needed by: `resolve-numeric-acoustic-references`
 Required closure:
 - Preflight required choices, compose mapped speech text, send exact provider requests and atomically bind verified audio to script/policy/plan/provider identity. Keep display text and protected meaning; version current numeric correspondence and distinguish plan changes from retrospective choices. Owner: Tasks 1.1/2.5–2.6, 3.4–3.6 and 5.5.
 Verification:
+- Task 3.2: exact audio/request/provider/plan replay and current-intent readiness guards verified; new synthesis choices stale affected audio while retrospective changes preserve it. Actual atomic production remains 3.4–3.5. [Proof](evidence/phase-2.md#task-32).
 - Phase 1 boundaries: exact bounded readings/defaults, explicit interpretations, schema-1 source-mapped intent plans, semantic custom validation and choice/revision snapshot hashes verified. Provider preflight/execution, independently verified atomic audio provenance and caption correspondence remain 3.4–3.6; operator persistence 4.5; real provider acceptance 5.5. [Readings](evidence/phase-1.md#task-25), [pure plans](evidence/phase-1.md#task-26).
 
 <a id="icl-6"></a>
 #### ICL-6: Pronunciation choice and preview lifecycle reaches every operator surface
 
-Status: Open
+Status: In progress
 Project row: PIL-55
 Source: [design](design.md) and [audits](planning-audit.md)
 Needed by: `resolve-numeric-acoustic-references`
 Required closure:
-- At the Phase 2 interface checkpoint, settle bounded public/persisted ID representation before 3.1's authority contract and 4.2/4.6 transport: current pure expression IDs include complete source text and cannot be passed unbounded in preview URLs. [Public-ID constraint](phase-1-public-contract-audit.md#lexical-and-original-ranges).
+- Use approved bounded `numeric-expression-v1:<sha256 hex>` IDs across current authority/storage/transport, recomputed against complete source identity and original range. Parser/current authority implementation is verified in 3.1; persistence/transport/preview integration remains 4.2/4.5–4.6. [Approved contract and proof](evidence/phase-2.md#task-31).
 - Implement read/set/revoke/preview through real service/storage/default startup/commands/HTTP/client/UI with expected revisions, source bindings, semantic custom-reading validation and listening confirmation. Contain/play bound preview, preserve history, guard races/revoke/restart and never treat a choice as cut authority. Owner: Tasks 4.2–4.7 and 5.6.
 Verification:
+- Task 3.1: bounded source/occurrence IDs implemented and tested with long source segments; no choice/preview runtime reachability claimed. [Proof](evidence/phase-2.md#task-31).
 - Planned, not executed: Real operation transport/UI/browser loop for new and existing audio, invalid semantic override/stale source/revision/repeated IDs, playable contained/cancelled preview, save/reload/revoke and fault recovery tests.
 

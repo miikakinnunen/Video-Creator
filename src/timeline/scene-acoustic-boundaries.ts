@@ -10,6 +10,7 @@ import type { ProductionTimelineIssue } from "./index.js";
 import type { PacingBoundaryDecision } from "./scene-pacing-plan.js";
 import { createSpeechEdgeContexts } from "./speech-edge-contexts.js";
 import { resolveTimelineAcousticReferenceGroups } from "./timeline-acoustic-reference-groups.js";
+import { resolveNumericReferenceAuthority, isNumericReferenceAuthority, type NumericReferenceAuthority } from "./numeric-reference-authority.js";
 
 export const sceneSpeechEdgeModel = Object.freeze({
   modelId: "Xenova/wav2vec2-large-xlsr-53-english",
@@ -48,7 +49,7 @@ export interface SceneBoundarySpeechEdges {
   readonly incomingSceneId: string;
   readonly crops: readonly SceneSpeechEdgeCrop[];
 }
-export interface SceneSpeechEdgeEvidence {
+export interface LegacySceneSpeechEdgeEvidence {
   readonly schemaVersion: 1;
   readonly algorithmVersion: 2;
   readonly bindingHash: string;
@@ -58,6 +59,15 @@ export interface SceneSpeechEdgeEvidence {
   /** Hash of this envelope without evidenceHash; source binding excludes pause tuning. */
   readonly evidenceHash: string;
 }
+/** Current acoustic envelope binds reference wording independently of cut scores.
+ * Legacy envelopes stay inspectable but cannot drop a current choice snapshot. */
+export interface NumericSceneSpeechEdgeEvidence extends Omit<LegacySceneSpeechEdgeEvidence, "schemaVersion" | "algorithmVersion"> {
+  readonly schemaVersion: 2;
+  readonly algorithmVersion: 3;
+  readonly referenceAuthority: NumericReferenceAuthority;
+}
+export type SceneSpeechEdgeEvidence = LegacySceneSpeechEdgeEvidence | NumericSceneSpeechEdgeEvidence;
+type SceneSpeechEdgeEvidenceBase = Omit<LegacySceneSpeechEdgeEvidence, "evidenceHash"> | Omit<NumericSceneSpeechEdgeEvidence, "evidenceHash">;
 export interface SceneSpeechEdgeProvider {
   verify(input: {
     readonly inputs: ProductionTimelineCurrentInputs;
@@ -86,11 +96,11 @@ export type AcousticBoundaryDecision = RefinedBoundaryEvidence | { readonly meth
 /** Includes full semantic/timing/media identities and limits, excluding output
  * captions and pause/visual scheduling. Reuse never depends on a ready flag. */
 export function sceneSpeechEdgeBindingHash(inputs: ProductionTimelineCurrentInputs, boundaries: readonly SceneSpeechBoundary[]): string {
-  return hashText(canonicalIdentity({ algorithmVersion: 2, model: sceneSpeechEdgeModel, runtime: sceneSpeechEdgeRuntime,
+  return hashText(canonicalIdentity({ algorithmVersion: 3, model: sceneSpeechEdgeModel, runtime: sceneSpeechEdgeRuntime,
     limits: sceneAcousticLimits, editorial: inputs.editorial, narration: inputs.narration,
-    speechTiming: inputs.speechTiming, boundaries }));
+    speechTiming: inputs.speechTiming, boundaries, referenceAuthority: resolveNumericReferenceAuthority(inputs) }));
 }
-export function hashSceneSpeechEdgeEvidence(value: Omit<SceneSpeechEdgeEvidence, "evidenceHash">): string {
+export function hashSceneSpeechEdgeEvidence(value: SceneSpeechEdgeEvidenceBase): string {
   return hashText(canonicalIdentity(value));
 }
 const record = (v: unknown): v is Record<string, any> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -99,10 +109,11 @@ const text = (v: unknown): v is string => typeof v === "string" && v.length > 0;
 
 /** Strict portable envelope validation also protects history/cache readers. */
 export function isSceneSpeechEdgeEvidence(value: unknown): value is SceneSpeechEdgeEvidence {
-  if (!record(value) || value.schemaVersion !== 1 || value.algorithmVersion !== 2 || !text(value.bindingHash)
+  if (!record(value) || !(value.schemaVersion === 1 && value.algorithmVersion === 2 || value.schemaVersion === 2 && value.algorithmVersion === 3) || !text(value.bindingHash)
     || !record(value.model) || !Object.entries(sceneSpeechEdgeModel).every(([k, v]) => value.model[k] === v)
     || !record(value.runtime) || !Object.entries(sceneSpeechEdgeRuntime).every(([k, v]) => value.runtime[k] === v)
     || !Array.isArray(value.boundaries) || !text(value.evidenceHash)) return false;
+  if (value.schemaVersion === 2 && !isNumericReferenceAuthority(value.referenceAuthority)) return false;
   const word = (v: unknown) => record(v) && text(v.wordId) && text(v.referenceText)
     && /^[A-Z]+(?:[' ][A-Z]+)*$/.test(v.referenceText)
     && finite(v.startSeconds) && v.startSeconds >= 0 && finite(v.endSeconds) && v.endSeconds > v.startSeconds
@@ -127,6 +138,12 @@ export function sceneSpeechEdgeReference(inputs: ProductionTimelineCurrentInputs
 export function validateSceneSpeechEdgeEvidence(value: unknown, inputs: ProductionTimelineCurrentInputs, boundaries: readonly SceneSpeechBoundary[]): value is SceneSpeechEdgeEvidence {
   if (!isSceneSpeechEdgeEvidence(value) || value.bindingHash !== sceneSpeechEdgeBindingHash(inputs, boundaries)
     || value.boundaries.length !== boundaries.length) return false;
+  const reference = resolveNumericReferenceAuthority(inputs);
+  if (reference.status !== "resolved") return false;
+  if (value.schemaVersion === 2) {
+    if (canonicalIdentity(value.referenceAuthority) !== canonicalIdentity(reference.authority)) return false;
+  } else if (Object.values(inputs.numericSpeechAuthorities ?? {}).some(a => a.length)
+    || Object.values(inputs.numericSpeechCandidateEvidence ?? {}).some(a => a.length)) return false;
   let contexts: ReturnType<typeof createSpeechEdgeContexts>;
   try { contexts = createSpeechEdgeContexts(inputs, boundaries); } catch { return false; }
   return value.boundaries.every((row, i) => {

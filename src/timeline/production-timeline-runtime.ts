@@ -44,6 +44,7 @@ import { createProductionTimelineService } from "./production-timeline-service.j
 import type { ProductionTimelineIssueCode } from "./index.js";
 
 export interface ProductionTimelineRuntimeDependencies {
+  readonly numericSpeechReader?: import("../narration/numeric-speech-current.js").NumericSpeechCurrentReader;
   readonly pacingPolicy?: ScenePacingPolicy;
   readonly pacingMediaOptions?: Omit<PacingMediaAdapterOptions, "projectPath">;
   readonly speechEdgeOptions?: SceneSpeechEdgeProcessOptions;
@@ -66,7 +67,7 @@ export function createProductionTimelineRuntime(
 ) {
   const dependencies = {
     ...provided,
-    pacingPolicy: { ...(provided.pacingPolicy ?? defaultScenePacingPolicy), algorithmVersion: 2 as const },
+    pacingPolicy: { ...(provided.pacingPolicy ?? defaultScenePacingPolicy), algorithmVersion: 3 as const },
   };
   const { workspace, now, createId } = dependencies;
   const locateProject = async (projectId: string) => {
@@ -211,6 +212,7 @@ export function createProductionTimelineRuntimeInputReader(
     return loaded.status === "loaded" ? loaded.snapshot.projectPath : undefined;
   };
   return createProductionTimelineInputReader({
+    numericSpeechReader: dependencies.numericSpeechReader,
     editorial: {
       async readCurrent(input) {
         const projectPath = await locateProject(input.projectId);

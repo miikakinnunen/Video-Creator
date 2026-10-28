@@ -4,6 +4,7 @@
  * or decide approval freshness.
  */
 import { hashText } from "../schemas/manifest-serialization.js";
+import { validateNumericAudioSpeechPlan } from "./numeric-speech-current.js";
 import {
   narrationGenerationStatuses,
   narrationSchemaVersion,
@@ -79,7 +80,7 @@ export function validateNarrationState(
 
   const issues: NarrationValidationIssue[] = [];
 
-  if (candidate.schemaVersion !== narrationSchemaVersion) {
+  if (candidate.schemaVersion !== narrationSchemaVersion && candidate.schemaVersion !== 3) {
     issues.push({
       code: "unsupported-schema-version",
       field: "schemaVersion",
@@ -111,6 +112,12 @@ export function validateNarrationState(
     }
   }
 
+  if (issues.length === 0 && candidate.schemaVersion === 3 && Array.isArray(candidate.segments)) {
+    const state = candidate as unknown as NarrationStateFile;
+    for (const segment of state.segments) if (segment.status === "generated" && segment.media?.kind === "verified-audio"
+      && !validateNumericAudioSpeechPlan(segment.speechPlan, state, segment)) issues.push({ code: "numeric-choice-stale",
+        segmentId: segment.segmentId, field: "speechPlan", message: "Current narration requires an exact source/provider-bound numeric speech plan. Explicitly regenerate this segment." });
+  }
   if (issues.length > 0) {
     return invalid(issues, options);
   }

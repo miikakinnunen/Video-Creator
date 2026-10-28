@@ -9,6 +9,10 @@ import { defaultCaptionFormatterOptions } from "./caption-policy.js";
  */
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { containedProjectFile } from "../filesystem/contained-project-files.js";
+import { numericNarrationAuthorityIssues, type NumericSpeechCurrentReader } from "./numeric-speech-current.js";
 
 import type { ApprovalRecord } from "../approvals/index.js";
 import type { ArtifactApprovalMetadata, ScriptArtifact, ScriptSection } from "../artifacts/index.js";
@@ -116,6 +120,7 @@ export interface NarrationProviderFactory {
 
 /** Dependencies injected into the narration service for deterministic operation. */
 export interface NarrationSubtitleServiceDependencies {
+  readonly numericSpeechReader?: NumericSpeechCurrentReader;
   /** Supplies stable version identifiers. */
   readonly createId: () => string;
   /** Supplies ISO timestamps for persisted narration state. */
@@ -957,6 +962,24 @@ async function readReadiness(
       audioArtifactRefs: state.segments.flatMap((segment) => (segment.audioArtifactRef === undefined ? [] : [segment.audioArtifactRef])),
       subtitleExportRefs: state.exports.map((exportRecord) => exportRecord.artifactRef)
     };
+  }
+
+  try {
+    const numeric = await dependencies.numericSpeechReader?.readCurrent(input);
+    if (numeric?.status === "blocked") return blockedReadiness(numeric.issues, state);
+    const audioHashes: Record<string, string> = {};
+    for (const segment of state.segments.filter(s => s.speechPlan)) {
+      try {
+        const path = await containedProjectFile(workspace.projectPath, segment.audioArtifactRef ?? "");
+        const hash = createHash("sha256");
+        for await (const bytes of createReadStream(path)) hash.update(bytes);
+        audioHashes[segment.segmentId] = `sha256:${hash.digest("hex")}`;
+      } catch { audioHashes[segment.segmentId] = "unavailable"; }
+    }
+    const numericIssues = numericNarrationAuthorityIssues(state, numeric?.status === "ready" ? numeric.snapshot : undefined, audioHashes);
+    if (numericIssues.length) return { ...blockedReadiness(numericIssues, state), status: "stale", subtitleExportRefs: [] };
+  } catch {
+    return blockedReadiness([{ code: "numeric-runtime-unavailable", message: "Current numeric speech authority could not be read. Restore readable narration pronunciation state and retry." }], state);
   }
 
   if (dependencies.productionTiming && state.segments.every(s => s.media?.kind === "verified-audio")) {

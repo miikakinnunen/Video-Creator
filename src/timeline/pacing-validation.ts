@@ -14,6 +14,7 @@ import { effectiveCaptionSupport } from "./effective-caption-support.js";
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
 import { resolvePacingWordTiming } from "./pacing-derived-timing.js";
 import { mapEffectiveUnitTiming } from "./paced-unit-timing.js";
+import { hashNumericProductionAuthority } from "./numeric-reference-authority.js";
 
 type RecordValue = Record<string, unknown>;
 const record = (value: unknown): value is RecordValue =>
@@ -41,10 +42,10 @@ export function validatePacingShape(
     fail("");
     return issues;
   }
-  if (value.schemaVersion !== 1 && value.schemaVersion !== 2) fail("schemaVersion");
+  if (value.schemaVersion !== 1 && value.schemaVersion !== 2 && value.schemaVersion !== 3) fail("schemaVersion");
   if (
     !record(value.policy) ||
-    (value.policy.algorithmVersion !== 1 && value.policy.algorithmVersion !== 2) ||
+    (value.policy.algorithmVersion !== 1 && value.policy.algorithmVersion !== 2 && value.policy.algorithmVersion !== 3) ||
     value.policy.algorithmVersion !== value.schemaVersion ||
     !finite(value.policy.scenePauseSeconds) ||
     !finite(value.policy.sceneVisualLeadInSeconds)
@@ -56,7 +57,9 @@ export function validatePacingShape(
       fail("policyHash");
   }
   if (!record(value.sourceInputs)) fail("sourceInputs");
-  if (value.acousticEvidence !== undefined && (value.schemaVersion !== 2 || !isSceneSpeechEdgeEvidence(value.acousticEvidence))) fail("acousticEvidence");
+  if (value.schemaVersion === 3 && (typeof value.numericAuthorityHash !== "string" || !/^sha256:[a-f0-9]{64}$/.test(value.numericAuthorityHash))) fail("numericAuthorityHash");
+  if (value.acousticEvidence !== undefined && (value.schemaVersion !== 2 && value.schemaVersion !== 3 || !isSceneSpeechEdgeEvidence(value.acousticEvidence))) fail("acousticEvidence");
+  if (value.schemaVersion === 3 && record(value.acousticEvidence) && value.acousticEvidence.schemaVersion !== 2) fail("acousticEvidence");
   const rows = (name: string, check: (row: RecordValue) => boolean) => {
     const list = value[name];
     if (!Array.isArray(list)) {
@@ -243,6 +246,11 @@ export function validatePacingCoverage(
           "The selected production pacing policy changed. Regenerate the timeline from existing narration and alignment, then prepare a successor package.",
       });
   }
+  const hasCurrentNumericAuthority = Object.values(current.numericSpeechAuthorities ?? {}).some(a => a.length)
+    || Object.values(current.numericSpeechCandidateEvidence ?? {}).some(a => a.length)
+    || current.speechTiming.reconciliation?.schemaVersion === 3;
+  if (plan.schemaVersion === 3 ? plan.numericAuthorityHash !== hashNumericProductionAuthority(current) : hasCurrentNumericAuthority)
+    fail("numericAuthorityHash", "Numeric pronunciation authority changed; refresh source captions when needed and regenerate the paced successor from current authority.");
   const tolerance = timeline.coverage.toleranceSeconds;
   const close = (a: number, b: number) => Math.abs(a - b) <= 1e-7;
   const identity = (a: object, b: object) =>
@@ -535,10 +543,10 @@ export function validatePacingCoverage(
     sourceOffsets.set(segment.segmentId, cursor);
     cursor += segment.durationSeconds;
   }
-  const semantic = plan.schemaVersion === 2 ? matchSceneSpeechBoundaries(current) : undefined;
+  const semantic = plan.schemaVersion >= 2 ? matchSceneSpeechBoundaries(current) : undefined;
   if (plan.acousticEvidence && (semantic?.status !== "matched" || !validateSceneSpeechEdgeEvidence(plan.acousticEvidence, current, semantic.boundaries)))
     fail("acousticEvidence", "Independent acoustic evidence must bind current source media, raw timing, approved wording and ordered scene boundaries.");
-  if (plan.schemaVersion === 2 && !validateDerivedSpeechOrder(current, plan.boundaries))
+  if (plan.schemaVersion >= 2 && !validateDerivedSpeechOrder(current, plan.boundaries))
     fail("boundaries", "Combined derived word timing, scene speech and source insertions must remain positive and ordered.");
   const mappedTime = (segmentId: string, time: number, end: boolean) => {
     const ranges = plan.sourceRanges.filter((r) => r.segmentId === segmentId);
@@ -556,7 +564,7 @@ export function validatePacingCoverage(
       : NaN;
   };
   plan.boundaries.forEach((boundary, index) => {
-    if (plan.schemaVersion === 2) {
+    if (plan.schemaVersion >= 2) {
       const expected = semantic?.status === "matched" ? semantic.boundaries[index] : undefined;
       if (!expected || !Object.entries(expected).every(([k, v]) => (boundary as unknown as RecordValue)[k] === v))
         fail("boundaries", "Acoustic decisions must retain the uniquely matched current semantic boundary.");
@@ -689,7 +697,7 @@ export function validatePacingCoverage(
       );
   });
 
-  const effective = current.speechTiming.reconciliation?.schemaVersion === 2;
+  const effective = current.speechTiming.reconciliation?.schemaVersion === 2 || current.speechTiming.reconciliation?.schemaVersion === 3;
   let effectiveSegments: import("../narration/index.js").EffectiveCaptionSegment[] = [];
   if (effective) {
     try { effectiveSegments = current.narration.segments.map(s => effectiveCaptionSupport(current, s.segmentId)!); }
