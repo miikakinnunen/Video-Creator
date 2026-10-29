@@ -41,7 +41,7 @@ it("inspects a prepared mounted-style project with the actual launcher and no se
   expect(result.exitCode, result.stderr).toBe(0);
   expect(JSON.parse(result.stdout)).toMatchObject({ ok: true, code: "visual-producer-inspected", data: { status: "current", visualReadiness: "blocked", pendingGraphics: expect.any(Array), identities: { visualMaterialization: { artifactId: "visual-materialization" } } } });
   expect(await readdir(p.projectPath, { recursive: true })).toEqual(before);
-});
+}, 30_000);
 
 it("records and repeats a declaration through the actual command while preserving task history", async () => {
   const p = await project();
@@ -57,7 +57,7 @@ it("records and repeats a declaration through the actual command while preservin
   expect(await readFile(join(p.projectPath, "artifacts/visual-materialization/active.json"))).toEqual(before);
   expect(await readFile(join(p.projectPath, p.request.statusRef))).toEqual(taskBefore);
   expect(await readdir(p.projectPath)).not.toContain(".render-package-visuals.lock");
-});
+}, 30_000);
 
 it("rejects unsupported operation and escaped input paths before recording", async () => {
   const p = await project();
@@ -153,7 +153,7 @@ it("serializes or rejects simultaneous producer processes without losing either 
   }
   expect(ledger.entries.slice(2).every((entry: { status: string }) => entry.status === "unresolved")).toBe(true);
   expect(await readdir(p.projectPath)).not.toContain(".render-package-visuals.lock");
-});
+}, 30_000);
 
 it("reports absent runtime/command/project setup without touching the project", async () => {
   const p = await project();

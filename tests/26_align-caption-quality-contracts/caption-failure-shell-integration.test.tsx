@@ -33,7 +33,7 @@ describe("caption recovery through startup, typed routes and mounted App", () =>
       await waitFor(() => expect(summary().getByText(/Regenerate segment succeeded at/)).toBeTruthy());
       await settled();
       fireEvent.click(screen.getByRole("button", { name: "Generate subtitle timing" }));
-      expect(await screen.findByText("Subtitle generation is blocked.")).toBeTruthy();
+      expect(await screen.findByText("Subtitle generation is blocked.", {}, { timeout: 10_000 })).toBeTruthy();
       await settled();
       expect(summary().getByText(/Earlier successful action: Regenerate segment/)).toBeTruthy();
       expect(summary().queryByText(/Generate timing succeeded/)).toBeNull();
@@ -55,7 +55,7 @@ describe("caption recovery through startup, typed routes and mounted App", () =>
       await fixture.restart();
       view = render(<App apiClient={client} />);
       await openNarration();
-      expect(await screen.findByText("Subtitle generation is blocked.")).toBeTruthy();
+      expect(await screen.findByText("Subtitle generation is blocked.", {}, { timeout: 10_000 })).toBeTruthy();
       expect(summary().queryByText(/succeeded at/)).toBeNull();
       const retry = screen.getByRole("button", { name: "Retry subtitle timing" });
       expect(retry.hasAttribute("disabled")).toBe(false);
@@ -91,5 +91,5 @@ describe("caption recovery through startup, typed routes and mounted App", () =>
       view?.unmount();
       await fixture.cleanup();
     }
-  }, 30_000);
+  }, 60_000);
 });

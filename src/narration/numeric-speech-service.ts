@@ -14,6 +14,7 @@ import { containedProjectFile, readContainedProjectFile } from "../filesystem/co
 import { writeProjectDocument } from "../filesystem/project-document-write.js";
 import { activateNarration, narrationActivationStamp } from "./narration-activation.js";
 import { numericSpeechRecovery } from "../shared/numeric-speech-issues.js";
+import type { NumericPronunciationPreviewInput, ReadNumericPronunciationPreviewResult } from "./numeric-pronunciation-preview.js";
 
 export const numericSpeechDocumentPath = "artifacts/narration/numeric-speech.json";
 export type NumericPronunciationMode = "new-synthesis" | "existing-audio";
@@ -29,10 +30,11 @@ export interface NumericSpeechSourceReader {
   readCurrent(input: { readonly projectId: string }): Promise<NumericSpeechSource | undefined>;
 }
 export interface NumericPronunciationPreviewAvailability {
-  /** Real registered-audio validation belongs to task 4.6. Missing support or
-   * an absent adapter blocks confirmation, never creates a silent fallback. */
+  /** Real adapters validate the same current registered media for read and save.
+   * An absent adapter blocks confirmation, never creates a silent fallback. */
   verify(input: { readonly source: NumericSpeechSource; readonly segmentId: string; readonly expressionId: string;
     readonly binding: string }): Promise<boolean>;
+  readNumericPronunciationPreview?(input: NumericPronunciationPreviewInput): Promise<ReadNumericPronunciationPreviewResult>;
 }
 export interface NumericSpeechServiceDependencies {
   readonly sourceReader: NumericSpeechSourceReader;
@@ -84,6 +86,7 @@ export type MutateNumericSpeechResult = NumericSpeechBlocked | {
   readonly nextAction: "regenerate-audio" | "refresh-cached-captions"; readonly state: NumericSpeechReadState;
 };
 export interface NumericSpeechService extends NumericSpeechCurrentReader {
+  readNumericPronunciationPreview(input: NumericPronunciationPreviewInput): Promise<ReadNumericPronunciationPreviewResult>;
   readNumericSpeech(input: { readonly projectId: string }): Promise<ReadNumericSpeechResult>;
   setNumericPronunciation(input: NumericPronunciationSetInput): Promise<MutateNumericSpeechResult>;
   revokeNumericPronunciation(input: NumericPronunciationRevokeInput): Promise<MutateNumericSpeechResult>;
@@ -117,11 +120,13 @@ function block(reason: NumericSpeechBlocked["reason"], code: NarrationValidation
 const storage = () => block("unavailable", "numeric-storage-failed", "Numeric speech state could not be read or atomically saved. Restore writable narration storage and valid recovery journals; preserve unsupported or damaged files for inspection.");
 const stale = (message = "Pronunciation revision or source changed; reload current pronunciation state before retrying.") => block("conflict", "numeric-choice-stale", message);
 const sourceHash = (source: NumericSpeechSource) => digest(source);
-function binding(projectId: string, approval: NarrationScriptApprovalMetadata, segment: Segment, expression: NumericExpression, mode: NumericPronunciationMode): string {
+/** Shared occurrence/source binding for persisted choices and original audio previews. */
+export function numericPronunciationBinding(projectId: string, approval: NarrationScriptApprovalMetadata, segment: Segment, expression: NumericExpression, mode: NumericPronunciationMode): string {
   return digest({ policy: NUMERIC_SPEECH_POLICY, projectId, scriptApproval: approval, segmentId: segment.segmentId,
     text: segment.text, expressionId: expression.expressionId, range: expression.range, mode,
     ...(mode === "existing-audio" ? { audio: segment.audio } : {}) });
 }
+const binding = numericPronunciationBinding;
 function revokeBinding(source: NumericSpeechSource, decision: NumericPronunciationDecision): string {
   return digest({ operation: "revoke", sourceHash: sourceHash(source), decisionHash: decision.hash });
 }
@@ -362,6 +367,11 @@ export function createNumericSpeechService(dependencies: NumericSpeechServiceDep
     } catch { return storage(); }
   };
   return { readNumericSpeech: read,
+    async readNumericPronunciationPreview(input) {
+      if (!dependencies.previewAvailability?.readNumericPronunciationPreview)
+        return block("unavailable", "numeric-preview-unavailable", "Numeric audio preview is unavailable. Configure the registered-source preview adapter before confirming existing audio.");
+      return dependencies.previewAvailability.readNumericPronunciationPreview(input);
+    },
     setNumericPronunciation: input => mutate(input, "set"), revokeNumericPronunciation: input => mutate(input, "revoke"),
     async readCurrent(input) {
       const state = await read(input); if (state.status === "blocked") return state;

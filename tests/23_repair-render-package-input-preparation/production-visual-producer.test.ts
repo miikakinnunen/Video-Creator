@@ -43,7 +43,7 @@ it("inspects authorized unresolved inputs without writes and exposes the current
   } });
   expect(await readdir(p.projectPath, { recursive: true })).toEqual(files);
   expect(await p.runtime().workspace.loadProject!({ projectId: p.projectId })).toEqual(before);
-});
+}, 30_000);
 
 it("records through production persistence, refreshes identities, reuses identical declarations and rejects replacement", async () => {
   const p = await project();
@@ -65,7 +65,7 @@ it("records through production persistence, refreshes identities, reuses identic
   expect((await p.visual.persistence.read({ projectId: p.projectId }))).toMatchObject({ status: "current", materialization: { entries: [
     { sceneId: "scene-1", status: "fulfilled" }, ...[2, 3, 4, 5, 6].map((n) => ({ sceneId: `scene-${n}`, status: "unresolved" }))
   ] } });
-});
+}, 30_000);
 
 it.each(["wrong-project", "missing-authorization", "unregistered-task", "changed-authorization"] as const)("rejects %s without changing visual or task evidence", async (failure) => {
   const p = await project();
