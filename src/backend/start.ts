@@ -1,3 +1,4 @@
+import { createNumericSpeechRuntime } from "../narration/numeric-speech-runtime.js";
 /**
  * Local-only startup entry point for the shell backend.
  * It wires default local services for manual development, but it does not own
@@ -376,7 +377,9 @@ export function createLocalShellServerDependencies(
       await atomicWrite(join(projectPath, narrationSpeechTimingPath), serializeSpeechTiming(timing));
     }
   };
+  const numericSpeech = createNumericSpeechRuntime({ workspace, artifacts, approvals, now, createId });
   const productionTiming = createProductionSpeechTimingService({
+    numericSpeechReader: numericSpeech,
     now,
     narrationReader: {
       async readCurrent(input) {
@@ -420,6 +423,7 @@ export function createLocalShellServerDependencies(
     approvalReader,
     providerSelection,
     providerFactory: narrationProviderFactory,
+    numericSpeechReader: numericSpeech,
     productionTiming,
     pacingPolicy: effectivePacingPolicy,
     timelineReadiness: {
@@ -428,7 +432,7 @@ export function createLocalShellServerDependencies(
       }
     }
   });
-  timeline = createProductionTimelineRuntime({ workspace, artifacts, approvals, productionTiming, now, createId,
+  timeline = createProductionTimelineRuntime({ workspace, artifacts, approvals, productionTiming, now, createId, numericSpeechReader: numericSpeech,
     pacingPolicy: effectivePacingPolicy,
     speechEdgeOptions: { executable: narrationPython, modelDirectory: defaultSceneSpeechEdgeModelDirectory(cacheRoot),
       workerPath: join(options.repositoryRoot ?? process.cwd(), "scripts/acoustic_boundary_worker.py"),
@@ -525,6 +529,7 @@ export function createLocalShellServerDependencies(
     approvals,
     assets,
     narration,
+    numericSpeech,
     sceneImages: visualRuntime.sceneImages,
     timeline,
     ...(handoffs === undefined ? {} : { handoffs }),

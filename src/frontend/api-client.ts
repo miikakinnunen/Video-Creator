@@ -1,3 +1,4 @@
+import type { SetNumericPronunciationRequestBody, RevokeNumericPronunciationRequestBody, ReadNumericSpeechResult, MutateNumericSpeechResult, ReadNumericPronunciationPreviewResult } from "../shared/numeric-speech-contracts.js";
 /**
  * Typed API client for the local React operator shell.
  * This module owns browser-to-backend route calls and JSON body construction,
@@ -104,6 +105,11 @@ export type ShellOutputDownloadKind = "video" | ShellOutputCaptionKind;
 
 /** Public client contract consumed by the React app and frontend smoke tests. */
 export interface ShellApiClient {
+  readNumericSpeech(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ReadNumericSpeechResult>;
+  setNumericPronunciation(projectId: string, body: SetNumericPronunciationRequestBody, options?: { readonly signal?: AbortSignal }): Promise<MutateNumericSpeechResult>;
+  revokeNumericPronunciation(projectId: string, body: RevokeNumericPronunciationRequestBody, options?: { readonly signal?: AbortSignal }): Promise<MutateNumericSpeechResult>;
+  readNumericPronunciationPreview(projectId: string, input: { readonly expressionId: string; readonly binding: string }, options?: { readonly signal?: AbortSignal }): Promise<ReadNumericPronunciationPreviewResult>;
+
   /** Optional for older injected shell clients; production always provides image routes. */
   readSceneVisuals?(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<SceneVisualStateResponseDto>;
   attachSceneImage?(projectId: string, metadata: AttachSceneImageMetadata, image: Blob, options?: { readonly signal?: AbortSignal }): Promise<SceneImageMutationResponseDto>;
@@ -325,6 +331,24 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/approvals`, { method: "POST", body }),
     requestRegeneration: (projectId, body) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/regenerate`, { method: "POST", body }),
+    readNumericSpeech: (projectId, options) => request(fetchImpl, baseUrl, numericRoute(projectId), { signal: options?.signal }),
+    setNumericPronunciation: (projectId, body, options) => request(fetchImpl, baseUrl, numericRoute(projectId), { method: "POST", body, signal: options?.signal }),
+    revokeNumericPronunciation: (projectId, body, options) => request(fetchImpl, baseUrl, numericRoute(projectId), { method: "DELETE", body, signal: options?.signal }),
+    readNumericPronunciationPreview: async (projectId, input, options) => {
+      const route = `${numericRoute(projectId)}/preview?${new URLSearchParams(input)}`;
+      const response = await fetchImpl(`${baseUrl}${route}`, { signal: options?.signal });
+      if (!response.ok || !response.headers.get("content-type")?.startsWith("audio/wav")) {
+        const payload = await response.json();
+        if (!response.ok) throw new ShellApiError(route, response.status, payload);
+        return payload as ReadNumericPronunciationPreviewResult;
+      }
+      const metadata = JSON.parse(response.headers.get("x-numeric-preview") ?? "null");
+      if (!metadata || metadata.status !== "ready" || metadata.expressionId !== input.expressionId || metadata.binding !== input.binding)
+        throw new Error("Numeric preview identity changed; reload pronunciation state before listening.");
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      options?.signal?.throwIfAborted();
+      return { ...metadata, bytes };
+    },
     readNarrationPreview: (projectId) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/preview`),
     generateNarration: (projectId) =>
@@ -396,7 +420,7 @@ function outputDeliveryUrl(
 }
 
 interface RequestOptions {
-  readonly method?: "GET" | "POST";
+  readonly method?: "GET" | "POST" | "DELETE";
   readonly body?: unknown;
   readonly signal?: AbortSignal;
 }
@@ -420,3 +444,5 @@ async function request<T>(fetchImpl: ShellFetch, baseUrl: string, route: string,
 
 function imageRoute(projectId: string): string { return `/api/projects/${encodeURIComponent(projectId)}/visuals`; }
 function invalidImageResponse(): Error { return new Error("Invalid scene image response. Refresh and review current scene assignments before retrying."); }
+
+function numericRoute(projectId: string) { return `/api/projects/${encodeURIComponent(projectId)}/narration/numeric-speech`; }

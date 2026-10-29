@@ -6,7 +6,7 @@ import { NUMERIC_SPEECH_POLICY, parseNumericSpeech } from "../shared/numeric-spe
 import { matchPacingLexicalUnits } from "../shared/speech-lexical-equivalence.js";
 import { speechLexicalSpans } from "../shared/speech-lexical-spans.js";
 import { effectiveCaptionSupport } from "./effective-caption-support.js";
-import { NUMERIC_REFERENCE_POLICY, resolveAcousticReferenceGroups, type AcousticReferenceGroupInput,
+import { NUMERIC_REFERENCE_POLICY, resolveAcousticReferenceGroups, type AcousticReferenceInput, type AcousticReferenceGroupInput,
   type AcousticReferenceGroup, type AcousticReferenceResult, type NumericReferenceIssue } from "./numeric-acoustic-references.js";
 import type { ProductionTimelineCurrentInputs } from "./timeline-input-reader.js";
 
@@ -25,8 +25,8 @@ export type MeasuredAcousticReferenceInputs = Pick<ProductionTimelineCurrentInpu
   readonly narration: { readonly segments: readonly Pick<ProductionTimelineCurrentInputs["narration"]["segments"][number], "segmentId" | "text" | "inputAudioHash" | "durationSeconds" | "speechPlan">[] };
   readonly speechTiming: Omit<ProductionTimelineCurrentInputs["speechTiming"], "identity">;
 };
-export function resolveTimelineAcousticReferenceGroups(inputs: MeasuredAcousticReferenceInputs): AcousticReferenceResult {
-  const groups: AcousticReferenceGroup[] = [], issues: NumericReferenceIssue[] = [];
+export function prepareTimelineAcousticReferenceInputs(inputs: MeasuredAcousticReferenceInputs): { sources: AcousticReferenceInput[]; issues: NumericReferenceIssue[] } {
+  const sources: AcousticReferenceInput[] = [], issues: NumericReferenceIssue[] = [];
   for (const source of inputs.narration.segments) {
     const timing = inputs.speechTiming.segments.find(s => s.segmentId === source.segmentId);
     const words = timing?.phrases?.flatMap(p => (p.words ?? []).map(w => ({ ...w, phraseId: p.phraseId }))) ?? [];
@@ -75,9 +75,18 @@ export function resolveTimelineAcousticReferenceGroups(inputs: MeasuredAcousticR
         }
       }
     } catch (error) { issue(error instanceof Error ? error.message : "Invalid effective caption support."); continue; }
-    const result = resolveAcousticReferenceGroups({ segmentId: source.segmentId, approvedText: source.text,
+    sources.push({ segmentId: source.segmentId, approvedText: source.text,
       inputAudioHash: source.inputAudioHash, rawTimingHash, durationSeconds: source.durationSeconds,
       sourceWords: words, groups: supports, speechPlan: source.speechPlan, authorities: inputs.numericSpeechAuthorities?.[source.segmentId], candidateEvidence: inputs.numericSpeechCandidateEvidence?.[source.segmentId] });
+  }
+  return { sources, issues };
+}
+
+export function resolveTimelineAcousticReferenceGroups(inputs: MeasuredAcousticReferenceInputs): AcousticReferenceResult {
+  const prepared = prepareTimelineAcousticReferenceInputs(inputs);
+  const groups: AcousticReferenceGroup[] = [], issues = [...prepared.issues];
+  for (const source of prepared.sources) {
+    const result = resolveAcousticReferenceGroups(source);
     if (result.status === "blocked") issues.push(...result.issues);
     else groups.push(...result.groups);
   }

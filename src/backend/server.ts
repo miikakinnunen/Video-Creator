@@ -1,3 +1,5 @@
+import { registerNumericSpeechRoutes } from "./numeric-speech-routes.js";
+import type { NumericSpeechService } from "../narration/numeric-speech-service.js";
 /**
  * Fastify server factory for the local frontend/backend shell.
  * It owns HTTP route registration and dependency injection wiring, but it does
@@ -95,6 +97,7 @@ export interface LocalShellServerDependencies {
   readonly handoffs?: Partial<AgentSkillHandoffService>;
   /** Narration/subtitle service boundary for route-backed media preparation operations. */
   readonly narration?: Partial<NarrationSubtitleService>;
+  readonly numericSpeech?: NumericSpeechService;
   /** Production timeline boundary used by the narration-stage operator workflow. */
   readonly timeline?: Pick<ProductionTimelineService, "generate">;
   /** Storyboard renderer service boundary for route-backed render and output operations. */
@@ -129,8 +132,9 @@ export function createLocalShellServer(
   options: LocalShellServerOptions = {}
 ): FastifyInstance {
   const server = Fastify({ logger: options.logger ?? false });
-  void server.register(cors, { origin: true });
+  void server.register(cors, { origin: true, exposedHeaders: ["x-numeric-preview"] });
   registerSceneImageRoutes(server, dependencies.sceneImages);
+  registerNumericSpeechRoutes(server, dependencies.numericSpeech);
   server.addHook("onReady", async () => {
     if (dependencies.sceneImages === undefined) return;
     const discovered = await dependencies.workspace.discoverProjects();

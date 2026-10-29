@@ -1281,3 +1281,11 @@ export type { PacedTimelineGeneration, PacedTimelineGenerationDependencies } fro
 
 export { reconcileScriptSpeechTiming, resolveReconciledSpeechTiming } from "./narration/script-word-reconciliation.js";
 export type { ScriptSpeechTimingInput, ReconcileScriptSpeechTimingResult } from "./narration/script-word-reconciliation.js";
+
+export { createNumericSpeechService, numericPronunciationBinding, numericSpeechDocumentPath } from "./narration/numeric-speech-service.js";
+export type { NumericSpeechService, NumericSpeechServiceDependencies, NumericSpeechSource, NumericSpeechSourceReader, NumericSpeechReadState, NumericSpeechBlocked, NumericPronunciationSetInput, NumericPronunciationRevokeInput, NumericPronunciationDecision, NumericPronunciationMode, ReadNumericSpeechResult, MutateNumericSpeechResult } from "./narration/numeric-speech-service.js";
+export { createNumericPronunciationPreviewAdapter, numericPronunciationPreviewLimits } from "./narration/numeric-pronunciation-preview.js";
+export type { NumericPronunciationPreviewInput, ReadNumericPronunciationPreviewResult, NumericPronunciationPreviewAdapter, NumericPreviewRegisteredAudioReader } from "./narration/numeric-pronunciation-preview.js";
+export { createNumericSpeechRuntime } from "./narration/numeric-speech-runtime.js";
+export { runNumericSpeechCommand } from "./entrypoint/numeric-speech-command.js";
+export type { NumericSpeechCommandInput } from "./entrypoint/numeric-speech-command.js";

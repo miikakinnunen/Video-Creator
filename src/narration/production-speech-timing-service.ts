@@ -328,7 +328,8 @@ async function readNumericContext(dependencies: { readonly numericSpeechReader?:
     const issues = numericNarrationAuthorityIssues(narration, numeric?.snapshot, hashes);
     if (issues.length) return { status: "blocked", issues };
     const audioPlans = Object.fromEntries(narration.segments.filter(s => s.speechPlan?.plan.sourceMap.length).map(s => [s.segmentId, s.speechPlan!]));
-    const needed = numeric !== undefined || Object.keys(audioPlans).length > 0
+    const needed = [numeric?.snapshot.authorities, numeric?.snapshot.candidateEvidence, numeric?.snapshot.newSynthesisChoices]
+      .some(values => Object.values(values ?? {}).some(entries => entries.length > 0)) || Object.keys(audioPlans).length > 0
       || narration.segments.some(s => /\p{N}/u.test(s.text)) || timing?.segments.some(s => s.phrases.some(p => /\p{N}/u.test(p.text)));
     return { status: "ready", ...(needed ? { numericSpeech: { audioPlans,
       authorities: numeric?.snapshot.authorities, candidateEvidence: numeric?.snapshot.candidateEvidence } } : {}) };

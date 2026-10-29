@@ -1,3 +1,4 @@
+import { createNumericSpeechRuntime } from "../narration/numeric-speech-runtime.js";
 /**
  * Runnable producer orchestration over production domain factories. Owns
  * containment, command setup and a cooperative cross-process producer lock.
@@ -81,12 +82,14 @@ async function runUnlocked(input: RenderPackageVisualCommandInput): Promise<Rend
     } } });
     const approvals = createApprovalWorkflowReader({ workspace, now, artifactMetadataReader: artifacts });
     const readJson = async (path: string) => { try { return JSON.parse(await readFile(path, "utf8")) as unknown; } catch { return undefined; } };
+    const numericSpeechReader = createNumericSpeechRuntime({ workspace, artifacts, approvals, now, createId: randomUUID });
     const productionTiming = createProductionSpeechTimingReader({
+      numericSpeechReader,
       narrationReader: { async readCurrent() { const value = validateNarrationState(await readJson(join(projectPath, narrationActivePath))); return value.valid ? value.state : undefined; } },
       audioHasher: { async hash(input) { const file = await inspectProductionVisualFile({ projectPath, path: input.audioArtifactRef }); if (file.status !== "verified") throw new Error(`Restore current contained narration audio: ${input.audioArtifactRef}.`); return file.contentHash; } },
       timingStore: { async readCurrent() { return await readJson(join(projectPath, narrationSpeechTimingPath)) as SpeechTimingFile | undefined; } }
     });
-    const timeline = createProductionTimelineRuntime({ workspace, artifacts, approvals, productionTiming, now, createId: randomUUID });
+    const timeline = createProductionTimelineRuntime({ workspace, artifacts, approvals, productionTiming, numericSpeechReader, now, createId: randomUUID });
     const visual = createProductionVisualRuntime({ workspace, artifacts, approvals, now, createId: randomUUID,
       projectLocator: { resolve: async (input) => input.projectId === projectId ? { status: "ready", projectPath } : { status: "not-found" } }
     });

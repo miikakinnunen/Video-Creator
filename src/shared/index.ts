@@ -6,3 +6,5 @@
 export * from "./shell-contracts.js";
 export * from "./correction-guidance-contracts.js";
 export * from "./scene-image-contracts.js";
+
+export type { SetNumericPronunciationRequestBody, RevokeNumericPronunciationRequestBody, ReadNumericSpeechResult, MutateNumericSpeechResult, ReadNumericPronunciationPreviewResult } from "./numeric-speech-contracts.js";
