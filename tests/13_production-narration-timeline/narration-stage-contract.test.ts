@@ -22,6 +22,7 @@ describe("unified narration-stage shell contract", () => {
       "generate-audio",
       "generate-timing",
       "review-caption-failure",
+      "review-numeric-speech",
       "export-subtitles",
       "generate-timeline",
       "ready-for-render",

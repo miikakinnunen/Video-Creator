@@ -4,6 +4,7 @@
  * but they do not persist project files, validate domain artifacts, or own
  * workflow mutations.
  */
+import { isNumericSpeechIssueCode } from "../shared/numeric-speech-issues.js";
 import type { ProjectSummary } from "../workspace/workspace-service.js";
 import type { ProviderConfigurationValidationResult, ProviderSelections } from "../providers/provider-configuration-service.js";
 import type { ReadSourceReadinessResult } from "../sources/source-discovery-capture-service.js";
@@ -331,10 +332,8 @@ function sourceIssueSummaries(result: Extract<ReadSourceReadinessResult, { reado
 }
 
 function createValidationIssue(issue: { readonly code: string; readonly message: string; readonly field?: string }): ShellValidationIssueDto {
-  return {
-    code: issue.code,
-    message: issue.message,
-    ...(issue.field === undefined ? {} : { field: issue.field })
+  return isNumericSpeechIssueCode(issue.code) ? { ...issue } : {
+    code: issue.code, message: issue.message, ...(issue.field === undefined ? {} : { field: issue.field })
   };
 }
 

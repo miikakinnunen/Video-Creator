@@ -1,4 +1,6 @@
 /** Version dispatch for intended caption wording against immutable recognition. No I/O. */
+import type { NumericSpeechIssueDetails, NumericSpeechIssueCode } from "../shared/numeric-speech-issues.js";
+import { numericSpeechRecovery } from "../shared/numeric-speech-issues.js";
 import type { CaptionCorrespondenceConflict, EffectiveCaptionSegment, SpeechTimingFile, SpeechTimingSegment } from "./index.js";
 import { reconcileScriptSpeechTimingV1 } from "./script-word-reconciliation-v1.js";
 import { reconcileScriptSpeechTimingV2 } from "./script-word-reconciliation-v2.js";
@@ -20,7 +22,7 @@ export interface ScriptSpeechTimingInput {
 }
 export type ReconcileScriptSpeechTimingResult =
   | { readonly status: "resolved"; readonly timing: SpeechTimingFile; readonly segments: readonly SpeechTimingSegment[]; readonly effectiveSegments?: readonly EffectiveCaptionSegment[] }
-  | { readonly status: "blocked"; readonly issues: readonly { readonly segmentId?: string; readonly message: string; readonly conflict?: CaptionCorrespondenceConflict }[] };
+  | { readonly status: "blocked"; readonly issues: readonly (NumericSpeechIssueDetails & { readonly code?: NumericSpeechIssueCode; readonly segmentId?: string; readonly message: string; readonly conflict?: CaptionCorrespondenceConflict })[] };
 
 const blocked = (segmentId: string | undefined, detail: string): ReconcileScriptSpeechTimingResult => ({
   status: "blocked", issues: [{ segmentId, message: `${detail} Review approved text and measured alignment; refresh source captions from current alignment or regenerate unsafe alignment.` }]
@@ -38,7 +40,8 @@ export function resolveReconciledSpeechTiming(input: ScriptSpeechTimingInput): R
     const result = reconcileScriptSpeechTimingV4(input);
     if (result.status === "blocked") return result;
     return hashSpeechTiming(input.timing) === hashSpeechTiming(result.timing) ? result
-      : blocked(undefined, "Missing, stale or invalid numeric reconciliation authority.");
+      : { status: "blocked", issues: [{ code: "numeric-choice-stale", message: "Missing, stale or invalid numeric reconciliation authority.",
+          remediation: numericSpeechRecovery("numeric-choice-stale") }] };
   }
   if (envelope?.schemaVersion === 2 && envelope.algorithmVersion === 3) {
     const result = reconcileScriptSpeechTimingV3(input, { bundleMissingArticles: envelope.policy?.missingArticleSupport === "following-measured-word-v1" });

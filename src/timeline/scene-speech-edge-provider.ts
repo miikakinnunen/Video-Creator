@@ -1,5 +1,7 @@
 /** Runs the independent local model only on cache misses. Evidence is persisted
  * inside the coordinated timeline successor, so a failed attempt activates none. */
+import { NumericAcousticReferenceError } from "./timeline-acoustic-reference-groups.js";
+import { numericSpeechRecovery } from "../shared/numeric-speech-issues.js";
 import { createHash, randomUUID } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
@@ -53,7 +55,9 @@ export function createSceneSpeechEdgeProvider(options: SceneSpeechEdgeProcessOpt
       return blocked("unsafe-scene-boundary", "Acoustic verification request does not bind current source inputs. Refresh current source timing and regenerate.");
     let contexts: ReturnType<typeof createSpeechEdgeContexts>;
     try { contexts = createSpeechEdgeContexts(request.inputs, request.boundaries); }
-    catch (error) { return blocked("unsafe-scene-boundary", `${error instanceof Error ? error.message : "Invalid independent alignment context."} Review approved narration and word alignment.`); }
+    catch (error) {
+      if (error instanceof NumericAcousticReferenceError) return { status: "blocked", issues: error.issues.map(i => ({ ...i, remediation: numericSpeechRecovery(i.code) })) };
+      return blocked("unsafe-scene-boundary", `${error instanceof Error ? error.message : "Invalid independent alignment context."} Review approved narration and word alignment.`); }
     const hasCurrentContexts = (evidence: SceneSpeechEdgeEvidence) => evidence.boundaries.every((b, i) => b.crops.every((c, j) =>
       c.contextHash === contexts[i].crops[j].contextHash));
     try {

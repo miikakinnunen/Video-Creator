@@ -3,6 +3,7 @@
  * injected narration, audio hashing, alignment, and persistence boundaries. It
  * does not know workspace paths, construct process adapters, or format cues.
  */
+import type { NumericSpeechIssueDetails } from "../shared/numeric-speech-issues.js";
 import { speechTimingSchemaVersion, type CaptionCorrespondenceConflict, type EffectiveCaptionSegment, type NarrationStateFile, type SpeechTimingEngineProvenance, type SpeechTimingFile, type SpeechTimingSegment, type SpeechTimingValidationIssue } from "./index.js";
 import type { SpeechAlignmentInput, SpeechTimingAdapter } from "./speech-alignment-adapter.js";
 import { reconcileScriptSpeechTiming, resolveReconciledSpeechTiming, type ScriptSpeechTimingInput } from "./script-word-reconciliation.js";
@@ -75,7 +76,7 @@ export type ProductionSpeechTimingIssueCode =
   | SpeechTimingValidationIssue["code"];
 
 /** Structured production timing issue returned by generation or readiness. */
-export interface ProductionSpeechTimingIssue {
+export interface ProductionSpeechTimingIssue extends NumericSpeechIssueDetails {
   /** Machine-readable recovery category. */
   readonly code: ProductionSpeechTimingIssueCode;
   /** Segment affected by the issue, when applicable. */
@@ -270,7 +271,7 @@ async function readProductionSpeechTiming(dependencies: Parameters<typeof create
       if (!validation.valid) return { status: "stale", timing, issues: validation.issues };
       if (timing.reconciliation !== undefined) {
         const result = resolveReconciledSpeechTiming({ timing, approvedSegments: eligible.segments, numericSpeech });
-        if (result.status === "blocked") return { status: "stale", timing, issues: result.issues.map(issue => ({ ...issue, code: "malformed-field" as const })) };
+        if (result.status === "blocked") return { status: "stale", timing, issues: reconciliationBlocked(result.issues).issues };
         return { status: "ready", timing, effectiveSegments: result.segments, effectiveCaptionSegments: result.effectiveSegments, issues: [] };
       }
       return { status: "ready", timing, issues: [] };
@@ -303,8 +304,8 @@ function eligibleSegments(narration: NarrationStateFile | undefined): { readonly
   return issues.length > 0 ? { status: "blocked", issues } : { status: "eligible", segments };
 }
 
-function reconciliationBlocked(issues: readonly { readonly segmentId?: string; readonly message: string; readonly conflict?: CaptionCorrespondenceConflict }[]): Extract<GenerateProductionSpeechTimingResult, { status: "blocked" }> {
-  return { status: "blocked", issues: issues.map(issue => ({ ...issue, code: issue.conflict ? "caption-correspondence-unresolved" as const : "malformed-field" as const })) };
+function reconciliationBlocked(issues: Extract<ReturnType<typeof reconcileScriptSpeechTiming>, { status: "blocked" }>["issues"]): Extract<GenerateProductionSpeechTimingResult, { status: "blocked" }> {
+  return { status: "blocked", issues: issues.map(issue => ({ ...issue, code: issue.code ?? (issue.conflict ? "caption-correspondence-unresolved" as const : "malformed-field" as const) })) };
 }
 
 const sourceIdentity = (segments: readonly VerifiedSegment[]) => JSON.stringify(segments.map(s => ({ segmentId: s.segmentId, text: s.text, media: s.media, speechPlan: s.speechPlan, providerMetadata: s.providerMetadata })));

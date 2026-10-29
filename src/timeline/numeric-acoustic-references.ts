@@ -84,6 +84,12 @@ function parseOne(text: string, mode?: Omit<NumericInterpretation, "range">): Nu
  * hash binds selected speech/provenance as well as exact original group support.
  * Historical candidate automation remains disabled until the empirical policy
  * in task 2.7 qualifies a family; missing authority yields review, never a default. */
+export function numericAcousticGroupBinding(input: AcousticReferenceInput, groupId: string): string {
+  return hashText(key({ policy: NUMERIC_REFERENCE_POLICY, segmentId: input.segmentId, approvedText: input.approvedText,
+    inputAudioHash: input.inputAudioHash, rawTimingHash: input.rawTimingHash, durationSeconds: input.durationSeconds,
+    sourceWords: input.sourceWords, groups: input.groups, groupId }));
+}
+
 export function resolveAcousticReferenceGroups(input: AcousticReferenceInput): AcousticReferenceResult {
   const issues: NumericReferenceIssue[] = [], groups: AcousticReferenceGroup[] = [];
   const rawIds = input.sourceWords.map(w => w.wordId), seen = new Set<string>();
@@ -96,7 +102,7 @@ export function resolveAcousticReferenceGroups(input: AcousticReferenceInput): A
   const consumedCandidate = new Set<NumericCandidateEvidence>();
   let approvedEnd = 0, lastWord = -1;
   for (const group of input.groups) {
-    const bindingHash = hashText(key({ policy: NUMERIC_REFERENCE_POLICY, ...sourceBinding, groupId: group.groupId }));
+    const bindingHash = numericAcousticGroupBinding(input, group.groupId);
     const groupText = input.approvedText.slice(group.approvedRange.start, group.approvedRange.end);
     const issue = (code: NumericReferenceIssue["code"], message: string, expression?: NumericExpression) => {
       issues.push({ code, message, segmentId: input.segmentId, groupId: group.groupId,

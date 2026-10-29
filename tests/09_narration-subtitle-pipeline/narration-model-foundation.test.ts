@@ -61,6 +61,7 @@ describe("narration model foundation", () => {
       "numeric-semantic-conflict",
       "numeric-runtime-unavailable",
       "numeric-storage-failed",
+      "numeric-preview-unavailable",
       "unsupported-schema-version",
       "malformed-field"
     ]);

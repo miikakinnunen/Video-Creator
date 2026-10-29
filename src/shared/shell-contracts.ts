@@ -4,6 +4,7 @@
  * routes, frontend client code, and smoke tests; it does not read project
  * files, validate persisted artifacts, or call domain services directly.
  */
+import type { NumericSpeechIssueDetails } from "./numeric-speech-issues.js";
 import type { AgentHandoffTaskStatusValue } from "../agent-handoff/index.js";
 import type { CreateAgentHandoffTaskInput } from "../agent-handoff/agent-skill-handoff-service.js";
 import type { ApprovalReadStatus, ApprovalStage, UnlockTarget } from "../approvals/index.js";
@@ -64,6 +65,7 @@ export const narrationRecommendedNextActions = [
   "generate-audio",
   "generate-timing",
   "review-caption-failure",
+  "review-numeric-speech",
   "export-subtitles",
   "generate-timeline",
   "ready-for-render",
@@ -460,7 +462,7 @@ export interface ShellPlaceholderDto {
 }
 
 /** Narration/subtitle issue DTO safe for backend, frontend, and CLI display. */
-export interface ShellNarrationIssueDto {
+export interface ShellNarrationIssueDto extends NumericSpeechIssueDetails {
   readonly conflict?: CaptionCorrespondenceConflict;
   readonly replacementSpanId?: string;
   readonly sourceStartSeconds?: number;
@@ -747,7 +749,10 @@ export interface ShellRecoveryDto {
 }
 
 /** Generic validation or readiness issue used across route responses. */
-export interface ShellValidationIssueDto {
+export interface ShellValidationIssueDto extends NumericSpeechIssueDetails {
+  readonly segmentId?: string;
+  readonly sceneId?: string;
+  readonly scriptSectionId?: string;
   /** Machine-readable issue code from a domain service or shell adapter. */
   readonly code: string;
   /** Human-readable detail safe for frontend display. */

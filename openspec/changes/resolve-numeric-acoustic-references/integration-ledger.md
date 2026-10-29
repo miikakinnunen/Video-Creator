@@ -38,14 +38,15 @@ Verification:
 <a id="icl-3"></a>
 #### ICL-3: Unsupported references reach actual-source operator recovery
 
-Status: Open
+Status: In progress
 Project row: PIL-48
 Source: [design](design.md) and [audits](planning-audit.md)
 Needed by: `resolve-numeric-acoustic-references` and `improve-acoustic-boundary-recovery`
 Required closure:
 - Expose actual-expression blockers and correct next actions through persisted stage/workflow and mounted Narration, with new/existing audio pronunciation controls rather than routine script rewrite. Keep saved wording distinct from safe cuts; sibling retains general cut-review presentation. Owner: Tasks 4.1–4.4/4.7 and 5.1/5.4–5.6.
 Verification:
-- Planned, not executed: Stage/restart/command/route/client tests; mounted/browser keyboard/narrow/current-project recovery and package/render blocking; independent unsafe-cut rejection after pronunciation save.
+- Task 4.1: structured actual-expression numeric issues survive current reconciliation/timing, diagnostic persistence, default-startup timing HTTP/client, stage/workflow and restarted render-preflight. A valid cached successor clears failure without changing WAVs or invoking synthesis/recognition; independent unsafe cuts remain blocked. [Proof](evidence/phase-2.md#task-41).
+- Remaining: pronunciation service/operations, contained previews and mounted keyboard/narrow/current-project controls 4.2–4.7; independent actual-audio/browser/package/save/revoke acceptance 5.1/5.4–5.6. Sibling general cut review retains its separate owner.
 
 <a id="icl-4"></a>
 #### ICL-4: Numeric extension and runtime setup stay reproducible
@@ -88,6 +89,7 @@ Required closure:
 - Use approved bounded `numeric-expression-v1:<sha256 hex>` IDs across current authority/storage/transport, recomputed against complete source identity and original range. Parser/current authority implementation is verified in 3.1; persistence/transport/preview integration remains 4.2/4.5–4.6. [Approved contract and proof](evidence/phase-2.md#task-31).
 - Implement read/set/revoke/preview through real service/storage/default startup/commands/HTTP/client/UI with expected revisions, source bindings, semantic custom-reading validation and listening confirmation. Contain/play bound preview, preserve history, guard races/revoke/restart and never treat a choice as cut authority. Owner: Tasks 4.2–4.7 and 5.6.
 Verification:
+- Task 4.5: revisioned semantic read/set/revoke, immutable decision history/plans, normalized current reader and narration-journal recovery are verified at injected source/preview boundaries. Actual preview adapter remains 4.6 and default startup/commands/HTTP/client 4.2. [Proof](evidence/phase-2.md#task-45).
 - Task 3.1: bounded source/occurrence IDs implemented and tested with long source segments; no choice/preview runtime reachability claimed. [Proof](evidence/phase-2.md#task-31).
 - Planned, not executed: Real operation transport/UI/browser loop for new and existing audio, invalid semantic override/stale source/revision/repeated IDs, playable contained/cancelled preview, save/reload/revoke and fault recovery tests.
 

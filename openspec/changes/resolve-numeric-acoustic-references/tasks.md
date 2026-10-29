@@ -50,11 +50,11 @@ Why not an even split:
 
 ## 4. Typed operator recovery and pronunciation lifecycle
 
-- [ ] 4.1 Carry pronunciation-required, unsupported, semantic-conflict, stale-choice and runtime issues with actual expression/segment/ranges/IDs/support through persistence and stage/workflow/next-action composition; omit fabricated first-scene attribution and distinguish saved pronunciation from safe-cut evidence.
+- [x] 4.1 Carry pronunciation-required, unsupported, semantic-conflict, stale-choice and runtime issues with actual expression/segment/ranges/IDs/support through persistence and stage/workflow/next-action composition; omit fabricated first-scene attribution and distinguish saved pronunciation from safe-cut evidence.
 - [ ] 4.2 Wire public service exports/commands, default startup, typed GET/POST/DELETE numeric-speech routes and preview route/client, plus existing timeline/package/render readiness; verify all operation success/failure contracts through real injected services, restart and recovery clearing.
 - [ ] 4.3 Mount Narration spoken previews, alternatives, validated custom entry, draft/saved/stale/revoked states and save/revoke/listening-confirmation controls before synthesis and for existing-audio recovery; preserve display text and give actual regenerate-versus-cached-refresh next steps with keyboard/narrow/current-project guards.
 - [ ] 4.4 Document all numeric families/limits/defaults, currency/date choices, custom-reading validation, new versus existing audio behavior, review/revoke and policy migration; verify existing pinned model/Python/ONNX/FFmpeg/storage first-use failures without implicit downloads or hidden switches.
-- [ ] 4.5 Implement revisioned read/set/revoke service persistence for new-synthesis versus existing-audio choices, immutable history and atomic source rechecks; test concurrent/stale/tampered/unknown-version/repeated-expression mutations, permissions, interruption, revoke and restart.
+- [x] 4.5 Implement revisioned read/set/revoke service persistence for new-synthesis versus existing-audio choices, immutable history and atomic source rechecks; test concurrent/stale/tampered/unknown-version/repeated-expression mutations, permissions, interruption, revoke and restart.
 - [ ] 4.6 Implement contained bounded browser-playable preview from registered WAVs and original group support, server-owned expression/binding input, cancellation and size/range limits; test source replacement/path escape/missing support and prevent blind existing-audio confirmation.
 - [ ] 4.7 Verify the full service→command/default startup→HTTP/client→mounted UI loop for all pronunciation operations; protect obsolete reads/mutations/audio previews and prove saving/revoking never invokes TTS/recognition or directly authorizes cuts.
 
@@ -71,5 +71,14 @@ Integration closure obligations: [integration-ledger.md](integration-ledger.md).
 
 User continuation preference (2026-10-28): after every completed task, ask whether
 to continue and wait before beginning the next task. [Decision](evidence/phase-2.md#task-by-task-continuation-preference).
+
+User clarification (2026-10-29): continue one task at a time and ask between tasks;
+do not write or replace handoffs unless the user explicitly asks to stop with
+the tasks. [Decision](evidence/phase-2.md#continuation-and-handoff-clarification).
+
+Approved execution-order correction (user: "i approve", 2026-10-29): task 4.2 requires the real service and preview
+owned by 4.5/4.6. Execution order is 4.5 → 4.6 → 4.2 → 4.3 → 4.4 → 4.7, followed
+by the already deferred 3.3 gate. IDs, scope, checkboxes and phase boundaries are
+unchanged; proceed one task at a time. [Finding](evidence/phase-2.md#section-4-operation-dependency-order).
 
 Approved execution correction (2026-10-27): tasks 1.2–1.3 characterize the baseline and validate acceptance data. Tasks 2.1–2.3 and 2.5–2.7 must begin their corresponding behavior families with public RED and reach GREEN within each task. Task 2.4 verifies matrix-wide compatibility; no skipped/expected-failure test establishes acceptance. See [contract inventory](contract-inventory.md#task-order-issue-and-proposed-correction) and [approval](evidence/phase-1.md#task-order-correction-approval).

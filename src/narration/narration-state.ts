@@ -3,6 +3,7 @@
  * state. It does not read or write files, invoke providers, mutate manifests,
  * or decide approval freshness.
  */
+import { isNumericSpeechIssueCode, validNumericSpeechIssueDetails } from "../shared/numeric-speech-issues.js";
 import { hashText } from "../schemas/manifest-serialization.js";
 import { validateNumericAudioSpeechPlan } from "./numeric-speech-current.js";
 import {
@@ -102,8 +103,10 @@ export function validateNarrationState(
       issues.push({ code: "malformed-field", field: "captionFormattingIssues", message: "Caption formatting issues must be an array." });
     } else for (const [index, entry] of candidate.captionFormattingIssues.entries()) {
       const field = `captionFormattingIssues.${index}`;
-      if (!isRecord(entry) || !["caption-timing-unsatisfied", "caption-correspondence-unresolved", "caption-storage-failed"].includes(String(entry.code)) || typeof entry.message !== "string" || entry.message.length === 0 ||
-          typeof entry.segmentId !== "string" || !Array.isArray(candidate.segments) || !candidate.segments.some((segment) => isRecord(segment) && segment.segmentId === entry.segmentId) ||
+      if (!isRecord(entry) || (!isNumericSpeechIssueCode(entry.code) && !["caption-timing-unsatisfied", "caption-correspondence-unresolved", "caption-storage-failed"].includes(String(entry.code))) || typeof entry.message !== "string" || entry.message.length === 0 ||
+          (isNumericSpeechIssueCode(entry.code)
+            ? entry.segmentId !== undefined && (typeof entry.segmentId !== "string" || !entry.segmentId.length) || !validNumericSpeechIssueDetails(entry)
+            : typeof entry.segmentId !== "string" || !Array.isArray(candidate.segments) || !candidate.segments.some((segment) => isRecord(segment) && segment.segmentId === entry.segmentId)) ||
           typeof entry.remediation !== "string" || entry.remediation.length === 0 ||
           ["cueId"].some((key) => entry[key] !== undefined && (typeof entry[key] !== "string" || entry[key].length === 0)) ||
           ["measuredDurationSeconds", "requiredDurationSeconds"].some((key) => entry[key] !== undefined && (typeof entry[key] !== "number" || !Number.isFinite(entry[key]) || entry[key] < 0))) {

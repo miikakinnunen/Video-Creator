@@ -1,3 +1,4 @@
+import { isNumericSpeechIssueCode, numericSpeechRecovery } from "../shared/numeric-speech-issues.js";
 import { containedProjectFile } from "../filesystem/contained-project-files.js";
 import { narrationActivationStamp } from "../narration/narration-activation.js";
 import { createPacedTimelineGeneration } from "./paced-timeline-generation.js";
@@ -155,6 +156,7 @@ export function createProductionTimelineRuntime(
           source.status === "ready" &&
           result.issues.some(
             (i) =>
+              isNumericSpeechIssueCode(i.code) ||
               i.code === "unsafe-scene-boundary" ||
               i.code === "pacing-caption-formatting-failed" ||
               i.code === "pacing-tool-unavailable" ||
@@ -336,7 +338,7 @@ export function createProductionTimelineRuntimeInputReader(
           return {
             status: "blocked" as const,
             issues: readiness.issues.length
-              ? readiness.issues.map((issue) => ({
+              ? readiness.issues.map((issue) => isNumericSpeechIssueCode(issue.code) ? ({ ...issue, code: issue.code, remediation: issue.remediation ?? numericSpeechRecovery(issue.code) }) : ({
                   code:
                     readiness.status === "stale"
                       ? ("stale-speech-timing" as const)

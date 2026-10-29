@@ -2,6 +2,7 @@
  * Composes the shell-facing narration workflow from current domain snapshots.
  * It owns no storage, route wiring, mutation side effects, or clock access.
  */
+import { isNumericSpeechIssueCode } from "../shared/numeric-speech-issues.js";
 import type {
   ShellNarrationLastSuccessDto,
   ShellNarrationStageArtifactDto,
@@ -34,7 +35,10 @@ export function composeNarrationStage(input: ComposeNarrationStageInput): ShellN
   const hasTimeline = currentKinds.has("production-timeline");
   const hasPacingFailure = input.pacing?.status === "blocked" && input.pacing.issues.some(issue =>
     ["unsafe-scene-boundary", "pacing-caption-formatting-failed", "pacing-tool-unavailable", "pacing-media-invalid", "pacing-storage-failed"].includes(issue.code));
-  const recommendedNextAction = !hasProductionAudio
+  const hasNumericFailure = [...input.issues, ...input.pacing?.issues ?? []].some(i => isNumericSpeechIssueCode(i.code));
+  const recommendedNextAction = hasNumericFailure
+    ? "review-numeric-speech"
+    : !hasProductionAudio
     ? "generate-audio"
     : hasCaptionFailure
       ? "review-caption-failure"
@@ -47,7 +51,7 @@ export function composeNarrationStage(input: ComposeNarrationStageInput): ShellN
           : !hasTimeline
             ? "generate-timeline"
             : input.pacing ? "prepare-package" : "ready-for-render";
-  const readinessStatus = hasCaptionFailure || hasPacingFailure
+  const readinessStatus = hasNumericFailure || hasCaptionFailure || hasPacingFailure
     ? "blocked"
     : hasTimeline
       ? input.warnings.length > 0 ? "warning" : "ready"

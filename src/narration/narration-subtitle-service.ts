@@ -1,3 +1,4 @@
+import { isNumericSpeechIssueCode, numericSpeechRecovery } from "../shared/numeric-speech-issues.js";
 import type { ScenePacingPolicy } from "../timeline/scene-pacing-policy.js";
 import type { ProductionTimelineFile, ProductionTimelineIssue } from "../timeline/index.js";
 import { defaultCaptionFormatterOptions } from "./caption-policy.js";
@@ -775,10 +776,10 @@ async function generateSubtitleTiming(
     }
     const generated = await dependencies.productionTiming.generate(input);
     if (generated.status === "blocked") {
-      if (generated.issues.some(issue => issue.code === "caption-correspondence-unresolved" || issue.code === "caption-storage-failed"))
+      if (generated.issues.some(issue => isNumericSpeechIssueCode(issue.code) || issue.code === "caption-correspondence-unresolved" || issue.code === "caption-storage-failed"))
         return recordCaptionFailure(dependencies, workspace.projectPath, state, generated.issues.map(issue => ({ ...productionTimingIssueToNarrationIssue(issue),
-          segmentId: issue.segmentId ?? state.segments[0].segmentId,
-          remediation: issue.code === "caption-storage-failed" ? "Restore writable narration storage, then refresh cached alignment." : "Review the original passage and listen to the affected section; retry timing for bad recognition or regenerate that section when actual speech is wrong." })));
+          ...(issue.segmentId ? { segmentId: issue.segmentId } : {}),
+          remediation: issue.remediation ?? (isNumericSpeechIssueCode(issue.code) ? numericSpeechRecovery(issue.code) : issue.code === "caption-storage-failed" ? "Restore writable narration storage, then refresh cached alignment." : "Review the original passage and listen to the affected section; retry timing for bad recognition or regenerate that section when actual speech is wrong.") })));
       return { status: "blocked", issues: generated.issues.map(productionTimingIssueToNarrationIssue) };
     }
     const enforceBindings = input.alignmentMode === "reuse-current" || generated.timing.reconciliation !== undefined;
@@ -1077,7 +1078,7 @@ async function readReadiness(
   if (dependencies.productionTiming && state.segments.every(s => s.media?.kind === "verified-audio")) {
     const source = await dependencies.productionTiming.readiness(input);
     if (source.status === "stale") return { ...blockedReadiness(source.issues.map(productionTimingIssueToNarrationIssue), state), status: "stale", subtitleExportRefs: [] };
-    if (source.status === "blocked" && state.cues.length) return { ...blockedReadiness(source.issues.map(productionTimingIssueToNarrationIssue), state), subtitleExportRefs: [] };
+    if (source.status === "blocked" && (state.cues.length || source.issues.some(i => isNumericSpeechIssueCode(i.code)))) return { ...blockedReadiness(source.issues.map(productionTimingIssueToNarrationIssue), state), subtitleExportRefs: [] };
     if (source.status === "ready" && state.cues.length && source.timing.reconciliation) {
       try {
         const rich = JSON.parse(await readFile(join(workspace.projectPath, narrationRichCaptionPath), "utf8"));
@@ -1569,7 +1570,7 @@ function globalizeFormattedCues(
 }
 
 function productionTimingIssueToNarrationIssue(issue: ProductionSpeechTimingIssue): NarrationValidationIssue {
-  const supportedCode = [
+  const supportedCode = isNumericSpeechIssueCode(issue.code) ? issue.code : [
     "missing-audio",
     "mock-audio-not-renderable",
     "legacy-metadata-audio",
@@ -1582,10 +1583,9 @@ function productionTimingIssueToNarrationIssue(issue: ProductionSpeechTimingIssu
     ? issue.code as NarrationValidationIssue["code"]
     : "malformed-field";
   return {
+    ...issue,
     code: supportedCode,
-    ...(issue.segmentId === undefined ? {} : { segmentId: issue.segmentId }),
-    message: issue.message,
-    ...(issue.conflict ? { conflict: issue.conflict } : {})
+    ...(isNumericSpeechIssueCode(issue.code) ? { remediation: issue.remediation ?? numericSpeechRecovery(issue.code) } : {})
   };
 }
 

@@ -29,6 +29,7 @@ const blocked = (message: string): Blocked => ({ status: "blocked", issues: [{ c
   message, setupDocument: "docs/narration-runtime.md", remediation: "Restore writable narration storage and readable transaction journals. After interruption, confirm the owner process stopped before removing .narration-mutation.lock/owner.json and its empty lock directory; retain journals, then retry recovery." }] });
 const owns = (root: string) => leases.getStore()?.active === true && leases.getStore()?.root === resolve(root);
 const allowedPath = (path: string) => path === "project.json" || path === "artifacts/narration/active.json"
+  || path === "artifacts/narration/numeric-speech.json"
   || /^artifacts\/narration\/audio\/[a-zA-Z0-9_.-]+\.(wav|json)$/.test(path)
   || /^artifacts\/narration\/versions\/v[1-9][0-9]*\/active\.json$/.test(path);
 

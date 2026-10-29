@@ -3,6 +3,8 @@
  * read upstream artifacts, allocate spans, persist files, register manifests,
  * or wire runtime commands; dedicated timeline modules own those behaviors.
  */
+import { numericSpeechIssueCodes } from "../shared/numeric-speech-issues.js";
+import type { NumericSpeechIssueDetails } from "../shared/numeric-speech-issues.js";
 import type { ScriptSectionKind } from "../artifacts/index.js";
 import type { ScenePacingPlan } from "./scene-pacing-plan.js";
 
@@ -38,9 +40,7 @@ export const productionTimelineReadinessStatuses = ["ready", "blocked", "stale"]
 
 /** Stable issue codes shared by timeline validation, readiness, and recovery. */
 export const productionTimelineIssueCodes = [
-  "numeric-choice-stale",
-  "numeric-runtime-unavailable",
-  "numeric-storage-failed",
+  ...numericSpeechIssueCodes,
   "pacing-publication-failed",
   "pacing-caption-formatting-failed",
   "pacing-media-invalid",
@@ -198,7 +198,7 @@ export interface ProductionTimelineFile {
 }
 
 /** Structured timeline validation, readiness, or recovery issue. */
-export interface ProductionTimelineIssue {
+export interface ProductionTimelineIssue extends NumericSpeechIssueDetails {
   readonly code: ProductionTimelineIssueCode;
   readonly message: string;
   readonly field?: string;

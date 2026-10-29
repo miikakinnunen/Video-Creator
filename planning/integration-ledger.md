@@ -55,7 +55,7 @@ local integration closure ledgers to relevant records here.
 | PIL-45 | In progress | Acoustic references and contextual cut evidence must share versioned authority | `resolve-numeric-acoustic-references; improve-acoustic-boundary-recovery` | active |
 | PIL-46 | Open | Boundary review must be reachable and source-bound across service storage and consumers | `improve-acoustic-boundary-recovery` | active |
 | PIL-47 | Open | Acoustic runtime and preview dependencies need reproducible setup and actionable failures | `improve-acoustic-boundary-recovery` | active |
-| PIL-48 | Open | Narration UI must expose actionable boundary review without duplicate warning noise | `resolve-numeric-acoustic-references; improve-acoustic-boundary-recovery` | active |
+| PIL-48 | In progress | Narration UI must expose actionable boundary review without duplicate warning noise | `resolve-numeric-acoustic-references; improve-acoustic-boundary-recovery` | active |
 | PIL-49 | In progress | New acoustic review and package paths must consume current caption correction authority | `resolve-numeric-acoustic-references; improve-acoustic-boundary-recovery` | active |
 | PIL-50 | Closed | Versioned replacement spans must reach source caption publication | `reconcile-anchored-caption-spans` | archive |
 | PIL-51 | Closed | Replacement spans must survive pacing and frozen output | `reconcile-anchored-caption-spans` | archive |
@@ -168,7 +168,7 @@ Verification:
 
 ## PIL-48: Narration UI must expose actionable boundary review without duplicate warning noise
 
-Status: Open
+Status: In progress
 Introduced by: `improve-acoustic-boundary-recovery` proposal
 Needed by: `resolve-numeric-acoustic-references; improve-acoustic-boundary-recovery`
 Change record: [ICL-4](../openspec/changes/improve-acoustic-boundary-recovery/integration-ledger.md#icl-4)
@@ -176,6 +176,7 @@ Required closure:
 - Actual-source numeric diagnostics and mounted pronunciation/next-action presentation are owned by `resolve-numeric-acoustic-references` tasks 4.1–4.7/5.1/5.4–5.6, with decision/preview operations tracked in PIL-55. `improve-acoustic-boundary-recovery` retains general cut-candidate review and broader warning presentation. [Numeric change record](../openspec/changes/resolve-numeric-acoustic-references/integration-ledger.md#icl-3).
 - Show exact boundary-side diagnostics, contained audio preview and explicit candidate confirmation/revocation in mounted Narration; separate deduplicated caption warnings and guard stale responses, keyboard/narrow presentation and current next-action state.
 Verification:
+- Numeric task 4.1: actual-expression diagnostics, persisted cached-refresh recovery and typed stage/workflow/default-startup timing HTTP/client/restart/render-preflight are verified; pronunciation operations/mounted controls remain 4.2–4.7 and independent browser/package acceptance Phase 3. Saved wording does not establish safe cuts. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-41).
 - Planned: typed stage/route/client/mounted frontend and browser cases for review/save/reload/revoke, setup and weak-evidence recovery, distinct word warnings and obsolete action responses.
 
 ## PIL-49: New acoustic review and package paths must consume current caption correction authority
@@ -236,5 +237,6 @@ Required closure:
 - Use approved bounded source/occurrence expression IDs across current authority/storage/transport; parser implementation is verified in numeric task 3.1, while persistence/transport/preview integration remains 4.2/4.5–4.6. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-31).
 - Wire semantic source-bound read/set/revoke and contained playable preview through service/storage/default startup/public commands/HTTP/client/Narration, with revisions/history/listening confirmation, stale/race/revoke recovery and no cut authorization. Owner: numeric change tasks 4.2–4.7 and 5.6.
 Verification:
+- Numeric task 4.5: actual revisioned choice persistence/service/current-reader boundary, semantic/revision/source guards, immutable history/revoke and crash recovery are verified. Real preview adapter remains 4.6, default startup/commands/HTTP/client 4.2 and mounted controls 4.3/4.7. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-45).
 - Numeric task 3.1: bounded IDs implemented and verified for long/repeated/source-bound expressions; no choice/preview runtime reachability claimed. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-31).
 - Planned, not executed: real operation route/client/browser loop, source/semantic/revision guards, preview containment/cancellation, save/reload/revoke and downstream invalidation checks.

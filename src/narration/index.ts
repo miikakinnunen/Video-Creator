@@ -3,6 +3,7 @@
  * providers, read project workspaces, persist files, or expose project-local
  * narration layout; service and runtime modules own those behaviors.
  */
+import type { NumericSpeechIssueDetails } from "../shared/numeric-speech-issues.js";
 import type { ApprovalStage } from "../approvals/index.js";
 import type { ProviderId } from "../providers/provider-registry.js";
 
@@ -59,6 +60,7 @@ export const narrationValidationIssueCodes = [
   "numeric-semantic-conflict",
   "numeric-runtime-unavailable",
   "numeric-storage-failed",
+  "numeric-preview-unavailable",
   "unsupported-schema-version",
   "malformed-field"
 ] as const;
@@ -425,7 +427,7 @@ export interface NarrationWarning {
 }
 
 /** Structured issue returned by validation, readiness, provider, and preflight operations. */
-export interface NarrationValidationIssue {
+export interface NarrationValidationIssue extends NumericSpeechIssueDetails {
   /** Machine-readable issue category for caller branching and recovery. */
   readonly code: NarrationValidationIssueCode;
   /** Dot-delimited field path affected by malformed persisted state, when applicable. */

@@ -1790,6 +1790,7 @@ function formatNarrationNextAction(action: ShellNarrationStageDto["recommendedNe
     "generate-audio": "Generate narration audio",
     "generate-timing": "Generate speech timing",
     "review-caption-failure": "Review caption failure",
+    "review-numeric-speech": "Review numeric speech",
     "export-subtitles": "Export subtitles",
     "generate-timeline": "Generate production timeline",
     "ready-for-render": "Ready for render",

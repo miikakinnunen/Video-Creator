@@ -142,6 +142,8 @@ function narrationCard(resource: ShellWorkflowProjectionInput["narration"]): She
   const complete = value.recommendedNextAction === "ready-for-render" || value.recommendedNextAction === "prepare-package";
   return card("narration_subtitles", complete ? "completed" : value.readiness.status === "stale" ? "stale" : "blocked",
     complete ? value.recommendedNextAction === "prepare-package" ? "Paced narration and timeline are ready. Prepare a successor package." : "Production narration and timeline are ready for render."
+      : value.recommendedNextAction === "review-numeric-speech"
+        ? "Review numeric speech recovery in Narration; saved pronunciation does not establish a safe cut."
       : value.recommendedNextAction === "review-caption-failure"
         ? "Review caption failure details before retrying subtitle timing."
         : `Next narration action: ${value.recommendedNextAction}.`,
