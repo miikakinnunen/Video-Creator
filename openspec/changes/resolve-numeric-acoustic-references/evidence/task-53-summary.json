@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "status": "TASK_VERIFIED",
+  "cases": [
+    {
+      "family": "cardinal",
+      "status": "blocked",
+      "proofFile": "task-53-main-result.json",
+      "originalWavHash": "sha256:20692c460a6c7cad6a81bd36a85ef2c7bac411390f99b4d3d70e4928fc2ef290",
+      "samplePreservation": null,
+      "issues": [
+        {
+          "code": "unsafe-scene-boundary",
+          "sceneId": "scene-0",
+          "segmentId": "script-context",
+          "scriptSectionId": "context",
+          "message": "Independent word evidence is weak or its context crops disagree. Review source speech/scene alignment and regenerate verified acoustic evidence."
+        }
+      ],
+      "boundaryIssues": []
+    },
+    {
+      "family": "large-cardinal",
+      "status": "planned",
+      "proofFile": "task-53-main-result.json",
+      "originalWavHash": "sha256:a07f512630cda3eefca26af7c332ab4236134d48dc0e8a2d88961f1a0c3c4bb4",
+      "samplePreservation": {
+        "frames": 86981,
+        "sourcePcmHash": "sha256:539682b25f7ed5c67ee64bad77777ec6699e8099a9fd43e182cdd44164675e9e",
+        "restoredPcmHash": "sha256:539682b25f7ed5c67ee64bad77777ec6699e8099a9fd43e182cdd44164675e9e",
+        "byteEqual": true
+      },
+      "issues": [],
+      "boundaryIssues": []
+    },
+    {
+      "family": "ordinal",
+      "status": "planned",
+      "proofFile": "task-53-main-result.json",
+      "originalWavHash": "sha256:357345c301d0cfc55e5aa06337f49ab136b1be68abb83e34a60b6c971fec6582",
+      "samplePreservation": {
+        "frames": 59694,
+        "sourcePcmHash": "sha256:6041518fece1a1a8b2b755af8ae08f56d38bab22528ce9aea465720012b4b1a5",
+        "restoredPcmHash": "sha256:6041518fece1a1a8b2b755af8ae08f56d38bab22528ce9aea465720012b4b1a5",
+        "byteEqual": true
+      },
+      "issues": [],
+      "boundaryIssues": []
+    },
+    {
+      "family": "year",
+      "status": "planned",
+      "proofFile": "task-53-main-result.json",
+      "originalWavHash": "sha256:4d78f15096987267322ec3dd9e48ddebc33b1a6fcc4cdd89e244b55d3630f6eb",
+      "samplePreservation": {
+        "frames": 64852,
+        "sourcePcmHash": "sha256:2b110f86ddc46ea9288847624337c312428b58caba693583f355257193419efa",
+        "restoredPcmHash": "sha256:2b110f86ddc46ea9288847624337c312428b58caba693583f355257193419efa",
+        "byteEqual": true
+      },
+      "issues": [],
+      "boundaryIssues": []
+    },
+    {
+      "family": "decimal",
+      "status": "blocked",
+      "proofFile": "task-53-main-result.json",
+      "originalWavHash": "sha256:f0f15a31ecfb2e7f283ae69fd6f548cd6637bd7f3eb64ab29b98ebb8f7e60a2b",
+      "samplePreservation": null,
+      "issues": [
+        {
+          "code": "unsafe-scene-boundary",
+          "sceneId": "scene-0",
+          "segmentId": "script-context",
+          "scriptSectionId": "context",
+          "message": "Independent word evidence is weak or its context crops disagree. Review source speech/scene alignment and regenerate verified acoustic evidence."
+        }
+      ],
+      "boundaryIssues": []
+    },
+    {
+      "family": "percentage",
+      "status": "planned",
+      "proofFile": "task-53-percentage-result.json",
+      "originalWavHash": "sha256:e9f10017917874668565a2a2e78d129c4986ba0147ab919939768649243c34ab",
+      "samplePreservation": {
+        "frames": 73649,
+        "sourcePcmHash": "sha256:7279b820d0c09ef93a2f2ab992aca00ff444033d54513350f941988346dfaa82",
+        "restoredPcmHash": "sha256:7279b820d0c09ef93a2f2ab992aca00ff444033d54513350f941988346dfaa82",
+        "byteEqual": true
+      },
+      "issues": [],
+      "boundaryIssues": []
+    },
+    {
+      "family": "date",
+      "status": "planned",
+      "proofFile": "task-53-main-result.json",
+      "originalWavHash": "sha256:0433e2efb927afb4e0ed259e3adabdac0644316ee5ecb63b0f0bd536202e84e3",
+      "samplePreservation": {
+        "frames": 81648,
+        "sourcePcmHash": "sha256:fe2cf75956d6fd9fe6b044fe1687b29194012a647602736a5288ed0636516621",
+        "restoredPcmHash": "sha256:fe2cf75956d6fd9fe6b044fe1687b29194012a647602736a5288ed0636516621",
+        "byteEqual": true
+      },
+      "issues": [],
+      "boundaryIssues": []
+    },
+    {
+      "family": "digits",
+      "status": "planned",
+      "proofFile": "task-53-main-result.json",
+      "originalWavHash": "sha256:54e5ca64e9b7ae84a44ecd979f3cbedb419889f403f8cda261301da4de5137b9",
+      "samplePreservation": {
+        "frames": 69258,
+        "sourcePcmHash": "sha256:2c4dca56b368b487c0f6660a46eee6a781ce119c319a10fe624afb950366d2b6",
+        "restoredPcmHash": "sha256:2c4dca56b368b487c0f6660a46eee6a781ce119c319a10fe624afb950366d2b6",
+        "byteEqual": true
+      },
+      "issues": [],
+      "boundaryIssues": []
+    },
+    {
+      "family": "no-quiet",
+      "status": "blocked",
+      "proofFile": "task-53-pcm-negative-result.json",
+      "originalWavHash": "sha256:fd797e5a0c03c42e61a7c99b99c4533888406684837bfa9c7bc8f4d79a13b6c7",
+      "samplePreservation": null,
+      "issues": [
+        {
+          "code": "unsafe-scene-boundary",
+          "sceneId": "scene-0",
+          "segmentId": "script-context",
+          "scriptSectionId": "context",
+          "message": "No complete native quiet interval satisfies independent ownership, guards and displacement. Review source speech/scene alignment and regenerate verified acoustic evidence."
+        }
+      ],
+      "boundaryIssues": []
+    },
+    {
+      "family": "silent-number",
+      "status": "blocked",
+      "proofFile": "task-53-main-result.json",
+      "originalWavHash": "sha256:09ccbd1576100a09059beb211d886103f8c44afd61d202307566b71b3d6d3a66",
+      "samplePreservation": null,
+      "issues": [
+        {
+          "code": "unsafe-scene-boundary",
+          "sceneId": "scene-0",
+          "segmentId": "script-context",
+          "scriptSectionId": "context",
+          "message": "Independent word evidence is weak or its context crops disagree. Review source speech/scene alignment and regenerate verified acoustic evidence."
+        }
+      ],
+      "boundaryIssues": []
+    },
+    {
+      "family": "money",
+      "status": "planned",
+      "proofFile": "task-53-money-result.json",
+      "originalWavHash": "sha256:5e1716a9263524326f9a10996253196a907ee48c9075798c7296e258f2abab47",
+      "samplePreservation": {
+        "frames": 79786,
+        "sourcePcmHash": "sha256:580c50833f9b3e6b931d1581416f5991e9f72b5e6f2e407dd92580bfb2d76eba",
+        "restoredPcmHash": "sha256:580c50833f9b3e6b931d1581416f5991e9f72b5e6f2e407dd92580bfb2d76eba",
+        "byteEqual": true
+      },
+      "issues": [],
+      "boundaryIssues": []
+    }
+  ],
+  "acceptedSourceFrames": 515868,
+  "automaticHistoricalFamilies": [],
+  "ttsCalls": 12,
+  "recognitionCalls": 0,
+  "providerWorkerCallsIncludingInvestigations": 18,
+  "historicalLexicalProbeProcesses": 1,
+  "listeningEvidence": "task-53-listening-review.json",
+  "historicalExcerptCropResolved": true
+}

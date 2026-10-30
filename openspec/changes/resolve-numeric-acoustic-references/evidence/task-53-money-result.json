@@ -1,0 +1,1983 @@
+{
+  "schemaVersion": 1,
+  "status": "PROBE_COMPLETE",
+  "root": "/tmp/numeric-53-money",
+  "fixtureProvenance": {
+    "schemaVersion": 1,
+    "ttsCalls": 2,
+    "recognitionCalls": 0,
+    "voice": "af_heart",
+    "modelSha256": "6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb",
+    "voicesSha256": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
+    "cases": [
+      {
+        "family": "money",
+        "display": "USD 12.50",
+        "spoken": "twelve dollars and fifty cents",
+        "file": "money.wav",
+        "sampleRate": 24000,
+        "channels": 1,
+        "frames": 79786,
+        "audioHash": "sha256:5e1716a9263524326f9a10996253196a907ee48c9075798c7296e258f2abab47",
+        "outgoingStartFrame": 4800,
+        "outgoingEndFrame": 46936,
+        "incomingStartFrame": 56536,
+        "incomingEndFrame": 74986
+      }
+    ],
+    "limitations": [
+      "Controlled concatenated synthesis, not natural historical speech or listening confirmation.",
+      "Complete utterance support only; no internal numeric word timestamps.",
+      "No automatic historical family qualification or operator project writes."
+    ]
+  },
+  "model": {
+    "modelId": "Xenova/wav2vec2-large-xlsr-53-english",
+    "revision": "1069a135be5e7a72b173421acc29111b0763adf8",
+    "modelSha256": "86b7d6b8603fd4dec80d92edae4bc71ebab57ef4dd671883ffe20c13eb95444c",
+    "vocabSha256": "f7a204596a4f25139bf3e0e3f6d5d205f16cd58fb6aa29e29bb70240a60401e4",
+    "configSha256": "8ac7a635ac47c45a30fb8145f463f4f40db2706c544e385c54dd98e831b422ff",
+    "preprocessorSha256": "2c594304e9d9832162bedd5345051df29e8daf458a845cbed58c6ede23ceeae3"
+  },
+  "cutLimits": {
+    "maximumAbsoluteAmplitude": 0.001,
+    "minimumQuietSeconds": 0.04,
+    "minimumWordMeanProbability": 0.85,
+    "minimumCharacterProbability": 0.5,
+    "maximumCropEdgeSpreadSeconds": 0.04,
+    "maximumRawEndpointDisplacementSeconds": 0.75,
+    "maximumOutgoingTailSeconds": 0.4,
+    "maximumIncomingEdgeDistanceSeconds": 0.1,
+    "modelFrameToleranceSeconds": 0.025,
+    "insertionOwnershipGuardSeconds": 0.025
+  },
+  "workerCalls": 1,
+  "recognitionCalls": 0,
+  "automaticHistoricalFamilies": [],
+  "listeningStatus": "pending-human-review",
+  "cases": [
+    {
+      "family": "money",
+      "display": "USD 12.50. Continue.",
+      "spoken": "twelve dollars and fifty cents",
+      "expected": "calibration-positive",
+      "audioHash": "sha256:5e1716a9263524326f9a10996253196a907ee48c9075798c7296e258f2abab47",
+      "fixtureInputs": {
+        "editorial": {
+          "scriptApproval": {
+            "stage": "script",
+            "artifactId": "script",
+            "artifactVersion": 2,
+            "artifactHash": "sha256:script",
+            "approvalId": "script-approval",
+            "approvedAt": "2026-07-11T18:00:00.000Z"
+          },
+          "storyboardApproval": {
+            "stage": "storyboard",
+            "artifactId": "storyboard",
+            "artifactVersion": 2,
+            "artifactHash": "sha256:storyboard",
+            "approvalId": "storyboard-approval",
+            "approvedAt": "2026-07-11T18:05:00.000Z"
+          },
+          "scriptSections": [
+            {
+              "kind": "context",
+              "text": "USD 12.50. Continue.",
+              "claimIds": []
+            }
+          ],
+          "storyboardScenes": [
+            {
+              "sceneId": "scene-0",
+              "order": 1,
+              "scriptSectionIds": [
+                "context"
+              ],
+              "startSeconds": 0,
+              "endSeconds": 1,
+              "visualDescription": "Wide shot of buses arriving at a downtown stop.",
+              "visualRequirement": {
+                "requirementId": "visual-scene-1",
+                "kind": "source-capture",
+                "brief": "Wide shot of buses arriving at a downtown stop.",
+                "sourceRefs": [
+                  {
+                    "sourceId": "source-1",
+                    "evidenceRef": "sources/source-1/content.json#paragraph-4"
+                  }
+                ]
+              },
+              "narration": "USD 12.50.",
+              "onScreenText": "Transit budget vote",
+              "sourceRefs": [
+                {
+                  "sourceId": "source-1",
+                  "evidenceRef": "sources/source-1/content.json#paragraph-4"
+                }
+              ],
+              "notes": "Use neutral civic visuals."
+            },
+            {
+              "sceneId": "scene-1",
+              "order": 2,
+              "scriptSectionIds": [
+                "context"
+              ],
+              "startSeconds": 1,
+              "endSeconds": 2,
+              "visualDescription": "Wide shot of buses arriving at a downtown stop.",
+              "visualRequirement": {
+                "requirementId": "visual-scene-1",
+                "kind": "source-capture",
+                "brief": "Wide shot of buses arriving at a downtown stop.",
+                "sourceRefs": [
+                  {
+                    "sourceId": "source-1",
+                    "evidenceRef": "sources/source-1/content.json#paragraph-4"
+                  }
+                ]
+              },
+              "narration": "Continue.",
+              "onScreenText": "Transit budget vote",
+              "sourceRefs": [
+                {
+                  "sourceId": "source-1",
+                  "evidenceRef": "sources/source-1/content.json#paragraph-4"
+                }
+              ],
+              "notes": "Use neutral civic visuals."
+            }
+          ]
+        },
+        "narration": {
+          "identity": {
+            "artifactId": "narration-state",
+            "artifactRef": "artifacts/narration/active.json",
+            "schemaVersion": 2,
+            "version": 3,
+            "hash": "sha256:narration"
+          },
+          "segments": [
+            {
+              "segmentId": "script-context",
+              "scriptSectionId": "context",
+              "text": "USD 12.50. Continue.",
+              "audioArtifactRef": "money.wav",
+              "inputAudioHash": "sha256:5e1716a9263524326f9a10996253196a907ee48c9075798c7296e258f2abab47",
+              "durationSeconds": 3.3244166666666666,
+              "sampleRate": 24000,
+              "channels": 1
+            }
+          ]
+        },
+        "speechTiming": {
+          "identity": {
+            "artifactId": "speech-timing",
+            "artifactRef": "artifacts/narration/speech-timing.json",
+            "schemaVersion": 1,
+            "version": 2,
+            "hash": "sha256:timing"
+          },
+          "segments": [
+            {
+              "segmentId": "script-context",
+              "audioArtifactRef": "money.wav",
+              "durationSeconds": 3.3244166666666666,
+              "inputAudioHash": "sha256:5e1716a9263524326f9a10996253196a907ee48c9075798c7296e258f2abab47",
+              "phrases": [
+                {
+                  "phraseId": "numeric",
+                  "text": "twelve dollars and fifty cents.",
+                  "startSeconds": 0.2,
+                  "endSeconds": 2.155666666666667,
+                  "confidence": 1,
+                  "provenance": "forced-aligned",
+                  "words": [
+                    {
+                      "phraseId": "numeric",
+                      "text": "twelve dollars and fifty cents.",
+                      "startSeconds": 0.2,
+                      "endSeconds": 2.155666666666667,
+                      "wordId": "numeric-whole",
+                      "confidence": 1,
+                      "provenance": "forced-aligned"
+                    }
+                  ]
+                },
+                {
+                  "phraseId": "next",
+                  "text": "Continue.",
+                  "startSeconds": 2.155666666666667,
+                  "endSeconds": 3.124416666666667,
+                  "confidence": 1,
+                  "provenance": "forced-aligned",
+                  "words": [
+                    {
+                      "phraseId": "next",
+                      "text": "Continue.",
+                      "startSeconds": 2.155666666666667,
+                      "endSeconds": 3.124416666666667,
+                      "wordId": "next-whole",
+                      "confidence": 1,
+                      "provenance": "forced-aligned"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "reconciliation": {
+            "schemaVersion": 3,
+            "algorithmVersion": 4,
+            "rawTimingHash": "sha256:a3178a5e85cf769c9a9686297bb3cdeb6e120cf41e2fba3933ca0dc817943aa3",
+            "approvedTextHash": "sha256:508f7b8965d4f88b02b5e29e4f63076a03a587b1d553b05e1a06d2bf7d93bd78",
+            "policy": {
+              "missingArticleSupport": "following-measured-word-v1",
+              "maxConflictTokens": 4,
+              "maxSupportSeconds": 3,
+              "minimumOriginalAnchors": 4,
+              "anchorWindowTokens": 8
+            },
+            "corrections": [],
+            "replacements": [],
+            "effectiveSegments": [
+              {
+                "segmentId": "script-context",
+                "durationSeconds": 3.3244166666666666,
+                "units": [
+                  {
+                    "unitId": "unit-script-context-1",
+                    "segmentId": "script-context",
+                    "text": "USD 12.50.",
+                    "approvedRange": {
+                      "tokenStart": 0,
+                      "tokenEnd": 3,
+                      "characterStart": 0,
+                      "characterEnd": 10
+                    },
+                    "sourceWordIds": [
+                      "numeric-whole"
+                    ],
+                    "sourcePhraseIds": [
+                      "numeric"
+                    ],
+                    "startSeconds": 0.2,
+                    "endSeconds": 2.155666666666667,
+                    "kind": "measured-word",
+                    "basis": "reviewed-equivalence"
+                  },
+                  {
+                    "unitId": "unit-script-context-2",
+                    "segmentId": "script-context",
+                    "text": "Continue.",
+                    "approvedRange": {
+                      "tokenStart": 3,
+                      "tokenEnd": 4,
+                      "characterStart": 11,
+                      "characterEnd": 20
+                    },
+                    "sourceWordIds": [
+                      "next-whole"
+                    ],
+                    "sourcePhraseIds": [
+                      "next"
+                    ],
+                    "startSeconds": 2.155666666666667,
+                    "endSeconds": 3.124416666666667,
+                    "kind": "measured-word",
+                    "basis": "original"
+                  }
+                ]
+              }
+            ],
+            "numericAuthority": {
+              "schemaVersion": 1,
+              "normalizationPolicy": "english-numeric-speech-v1",
+              "referencePolicy": "numeric-acoustic-reference-v1",
+              "candidatePolicy": "numeric-lexical-candidates-v1",
+              "encoderPolicy": "english-acoustic-nfkd-v1",
+              "groups": [
+                {
+                  "groupId": "unit-script-context-1",
+                  "displayText": "USD 12.50.",
+                  "approvedRange": {
+                    "start": 0,
+                    "end": 10
+                  },
+                  "sourceWordIds": [
+                    "numeric-whole"
+                  ],
+                  "sourcePhraseIds": [
+                    "numeric"
+                  ],
+                  "startSeconds": 0.2,
+                  "endSeconds": 2.155666666666667,
+                  "segmentId": "script-context",
+                  "bindingHash": "sha256:d37b15e5a217f0c03bf3ace27392ba9470b471c7782005206f3ae6864916b607",
+                  "referenceText": "TWELVE DOLLARS AND FIFTY CENTS",
+                  "spokenText": "twelve dollars and fifty cents.",
+                  "selections": [
+                    {
+                      "expressionId": "numeric-expression-v1:22ec1d9db0dfc156eea9fe5cf6ec4e6bb3d09cc079c4af52aa8550a592723223",
+                      "spokenText": "twelve dollars and fifty cents",
+                      "provenance": "counterpart",
+                      "authorities": []
+                    }
+                  ]
+                },
+                {
+                  "groupId": "unit-script-context-2",
+                  "displayText": "Continue.",
+                  "approvedRange": {
+                    "start": 11,
+                    "end": 20
+                  },
+                  "sourceWordIds": [
+                    "next-whole"
+                  ],
+                  "sourcePhraseIds": [
+                    "next"
+                  ],
+                  "startSeconds": 2.155666666666667,
+                  "endSeconds": 3.124416666666667,
+                  "segmentId": "script-context",
+                  "bindingHash": "sha256:e29121ddb837a52e5fd37684c24f8d09f2d2d2769ec5c3ed0ced7e0f7a3176e9",
+                  "referenceText": "CONTINUE",
+                  "spokenText": "Continue.",
+                  "selections": []
+                }
+              ],
+              "candidateEvidence": {},
+              "authorityHash": "sha256:89835898b77bd90699a38d50589092a7a3a314b85f1416c5d487e0afaf88ff55"
+            }
+          },
+          "effectiveCaptionSegments": [
+            {
+              "segmentId": "script-context",
+              "durationSeconds": 3.3244166666666666,
+              "units": [
+                {
+                  "unitId": "unit-script-context-1",
+                  "segmentId": "script-context",
+                  "text": "USD 12.50.",
+                  "approvedRange": {
+                    "tokenStart": 0,
+                    "tokenEnd": 3,
+                    "characterStart": 0,
+                    "characterEnd": 10
+                  },
+                  "sourceWordIds": [
+                    "numeric-whole"
+                  ],
+                  "sourcePhraseIds": [
+                    "numeric"
+                  ],
+                  "startSeconds": 0.2,
+                  "endSeconds": 2.155666666666667,
+                  "kind": "measured-word",
+                  "basis": "reviewed-equivalence"
+                },
+                {
+                  "unitId": "unit-script-context-2",
+                  "segmentId": "script-context",
+                  "text": "Continue.",
+                  "approvedRange": {
+                    "tokenStart": 3,
+                    "tokenEnd": 4,
+                    "characterStart": 11,
+                    "characterEnd": 20
+                  },
+                  "sourceWordIds": [
+                    "next-whole"
+                  ],
+                  "sourcePhraseIds": [
+                    "next"
+                  ],
+                  "startSeconds": 2.155666666666667,
+                  "endSeconds": 3.124416666666667,
+                  "kind": "measured-word",
+                  "basis": "original"
+                }
+              ]
+            }
+          ]
+        },
+        "captions": {
+          "identity": {
+            "richJsonArtifactRef": "artifacts/narration/subtitles.json",
+            "srtArtifactRef": "artifacts/narration/subtitles.srt",
+            "vttArtifactRef": "artifacts/narration/subtitles.vtt",
+            "cueSetHash": "sha256:cues"
+          },
+          "cues": [
+            {
+              "cueId": "numeric",
+              "segmentId": "script-context",
+              "startSeconds": 0.2,
+              "endSeconds": 2.155666666666667
+            },
+            {
+              "cueId": "next",
+              "segmentId": "script-context",
+              "startSeconds": 2.155666666666667,
+              "endSeconds": 3.124416666666667
+            }
+          ]
+        }
+      },
+      "reconciliation": {
+        "status": "resolved",
+        "timing": {
+          "schemaVersion": 1,
+          "projectId": "calibration",
+          "createdAt": "2026-10-30T00:00:00Z",
+          "updatedAt": "2026-10-30T00:00:00Z",
+          "provenance": {
+            "engine": "controlled-whole-utterance-fixture",
+            "model": "kokoro",
+            "modelRevision": "v1",
+            "language": "en"
+          },
+          "segments": [
+            {
+              "segmentId": "script-context",
+              "audioArtifactRef": "money.wav",
+              "durationSeconds": 3.3244166666666666,
+              "inputAudioHash": "sha256:5e1716a9263524326f9a10996253196a907ee48c9075798c7296e258f2abab47",
+              "phrases": [
+                {
+                  "phraseId": "numeric",
+                  "text": "twelve dollars and fifty cents.",
+                  "startSeconds": 0.2,
+                  "endSeconds": 2.155666666666667,
+                  "confidence": 1,
+                  "provenance": "forced-aligned",
+                  "words": [
+                    {
+                      "phraseId": "numeric",
+                      "text": "twelve dollars and fifty cents.",
+                      "startSeconds": 0.2,
+                      "endSeconds": 2.155666666666667,
+                      "wordId": "numeric-whole",
+                      "confidence": 1,
+                      "provenance": "forced-aligned"
+                    }
+                  ]
+                },
+                {
+                  "phraseId": "next",
+                  "text": "Continue.",
+                  "startSeconds": 2.155666666666667,
+                  "endSeconds": 3.124416666666667,
+                  "confidence": 1,
+                  "provenance": "forced-aligned",
+                  "words": [
+                    {
+                      "phraseId": "next",
+                      "text": "Continue.",
+                      "startSeconds": 2.155666666666667,
+                      "endSeconds": 3.124416666666667,
+                      "wordId": "next-whole",
+                      "confidence": 1,
+                      "provenance": "forced-aligned"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "reconciliation": {
+            "schemaVersion": 3,
+            "algorithmVersion": 4,
+            "rawTimingHash": "sha256:a3178a5e85cf769c9a9686297bb3cdeb6e120cf41e2fba3933ca0dc817943aa3",
+            "approvedTextHash": "sha256:508f7b8965d4f88b02b5e29e4f63076a03a587b1d553b05e1a06d2bf7d93bd78",
+            "policy": {
+              "missingArticleSupport": "following-measured-word-v1",
+              "maxConflictTokens": 4,
+              "maxSupportSeconds": 3,
+              "minimumOriginalAnchors": 4,
+              "anchorWindowTokens": 8
+            },
+            "corrections": [],
+            "replacements": [],
+            "effectiveSegments": [
+              {
+                "segmentId": "script-context",
+                "durationSeconds": 3.3244166666666666,
+                "units": [
+                  {
+                    "unitId": "unit-script-context-1",
+                    "segmentId": "script-context",
+                    "text": "USD 12.50.",
+                    "approvedRange": {
+                      "tokenStart": 0,
+                      "tokenEnd": 3,
+                      "characterStart": 0,
+                      "characterEnd": 10
+                    },
+                    "sourceWordIds": [
+                      "numeric-whole"
+                    ],
+                    "sourcePhraseIds": [
+                      "numeric"
+                    ],
+                    "startSeconds": 0.2,
+                    "endSeconds": 2.155666666666667,
+                    "kind": "measured-word",
+                    "basis": "reviewed-equivalence"
+                  },
+                  {
+                    "unitId": "unit-script-context-2",
+                    "segmentId": "script-context",
+                    "text": "Continue.",
+                    "approvedRange": {
+                      "tokenStart": 3,
+                      "tokenEnd": 4,
+                      "characterStart": 11,
+                      "characterEnd": 20
+                    },
+                    "sourceWordIds": [
+                      "next-whole"
+                    ],
+                    "sourcePhraseIds": [
+                      "next"
+                    ],
+                    "startSeconds": 2.155666666666667,
+                    "endSeconds": 3.124416666666667,
+                    "kind": "measured-word",
+                    "basis": "original"
+                  }
+                ]
+              }
+            ],
+            "numericAuthority": {
+              "schemaVersion": 1,
+              "normalizationPolicy": "english-numeric-speech-v1",
+              "referencePolicy": "numeric-acoustic-reference-v1",
+              "candidatePolicy": "numeric-lexical-candidates-v1",
+              "encoderPolicy": "english-acoustic-nfkd-v1",
+              "groups": [
+                {
+                  "groupId": "unit-script-context-1",
+                  "displayText": "USD 12.50.",
+                  "approvedRange": {
+                    "start": 0,
+                    "end": 10
+                  },
+                  "sourceWordIds": [
+                    "numeric-whole"
+                  ],
+                  "sourcePhraseIds": [
+                    "numeric"
+                  ],
+                  "startSeconds": 0.2,
+                  "endSeconds": 2.155666666666667,
+                  "segmentId": "script-context",
+                  "bindingHash": "sha256:d37b15e5a217f0c03bf3ace27392ba9470b471c7782005206f3ae6864916b607",
+                  "referenceText": "TWELVE DOLLARS AND FIFTY CENTS",
+                  "spokenText": "twelve dollars and fifty cents.",
+                  "selections": [
+                    {
+                      "expressionId": "numeric-expression-v1:22ec1d9db0dfc156eea9fe5cf6ec4e6bb3d09cc079c4af52aa8550a592723223",
+                      "spokenText": "twelve dollars and fifty cents",
+                      "provenance": "counterpart",
+                      "authorities": []
+                    }
+                  ]
+                },
+                {
+                  "groupId": "unit-script-context-2",
+                  "displayText": "Continue.",
+                  "approvedRange": {
+                    "start": 11,
+                    "end": 20
+                  },
+                  "sourceWordIds": [
+                    "next-whole"
+                  ],
+                  "sourcePhraseIds": [
+                    "next"
+                  ],
+                  "startSeconds": 2.155666666666667,
+                  "endSeconds": 3.124416666666667,
+                  "segmentId": "script-context",
+                  "bindingHash": "sha256:e29121ddb837a52e5fd37684c24f8d09f2d2d2769ec5c3ed0ced7e0f7a3176e9",
+                  "referenceText": "CONTINUE",
+                  "spokenText": "Continue.",
+                  "selections": []
+                }
+              ],
+              "candidateEvidence": {},
+              "authorityHash": "sha256:89835898b77bd90699a38d50589092a7a3a314b85f1416c5d487e0afaf88ff55"
+            }
+          }
+        },
+        "segments": [
+          {
+            "segmentId": "script-context",
+            "audioArtifactRef": "money.wav",
+            "durationSeconds": 3.3244166666666666,
+            "inputAudioHash": "sha256:5e1716a9263524326f9a10996253196a907ee48c9075798c7296e258f2abab47",
+            "phrases": [
+              {
+                "phraseId": "numeric",
+                "text": "twelve dollars and fifty cents.",
+                "startSeconds": 0.2,
+                "endSeconds": 2.155666666666667,
+                "confidence": 1,
+                "provenance": "forced-aligned",
+                "words": [
+                  {
+                    "phraseId": "numeric",
+                    "text": "twelve dollars and fifty cents.",
+                    "startSeconds": 0.2,
+                    "endSeconds": 2.155666666666667,
+                    "wordId": "numeric-whole",
+                    "confidence": 1,
+                    "provenance": "forced-aligned"
+                  }
+                ]
+              },
+              {
+                "phraseId": "next",
+                "text": "Continue.",
+                "startSeconds": 2.155666666666667,
+                "endSeconds": 3.124416666666667,
+                "confidence": 1,
+                "provenance": "forced-aligned",
+                "words": [
+                  {
+                    "phraseId": "next",
+                    "text": "Continue.",
+                    "startSeconds": 2.155666666666667,
+                    "endSeconds": 3.124416666666667,
+                    "wordId": "next-whole",
+                    "confidence": 1,
+                    "provenance": "forced-aligned"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "effectiveSegments": [
+          {
+            "segmentId": "script-context",
+            "durationSeconds": 3.3244166666666666,
+            "units": [
+              {
+                "unitId": "unit-script-context-1",
+                "segmentId": "script-context",
+                "text": "USD 12.50.",
+                "approvedRange": {
+                  "tokenStart": 0,
+                  "tokenEnd": 3,
+                  "characterStart": 0,
+                  "characterEnd": 10
+                },
+                "sourceWordIds": [
+                  "numeric-whole"
+                ],
+                "sourcePhraseIds": [
+                  "numeric"
+                ],
+                "startSeconds": 0.2,
+                "endSeconds": 2.155666666666667,
+                "kind": "measured-word",
+                "basis": "reviewed-equivalence"
+              },
+              {
+                "unitId": "unit-script-context-2",
+                "segmentId": "script-context",
+                "text": "Continue.",
+                "approvedRange": {
+                  "tokenStart": 3,
+                  "tokenEnd": 4,
+                  "characterStart": 11,
+                  "characterEnd": 20
+                },
+                "sourceWordIds": [
+                  "next-whole"
+                ],
+                "sourcePhraseIds": [
+                  "next"
+                ],
+                "startSeconds": 2.155666666666667,
+                "endSeconds": 3.124416666666667,
+                "kind": "measured-word",
+                "basis": "original"
+              }
+            ]
+          }
+        ]
+      },
+      "references": {
+        "status": "resolved",
+        "policy": "numeric-acoustic-reference-v1",
+        "groups": [
+          {
+            "groupId": "unit-script-context-1",
+            "displayText": "USD 12.50.",
+            "approvedRange": {
+              "start": 0,
+              "end": 10
+            },
+            "sourceWordIds": [
+              "numeric-whole"
+            ],
+            "sourcePhraseIds": [
+              "numeric"
+            ],
+            "startSeconds": 0.2,
+            "endSeconds": 2.155666666666667,
+            "segmentId": "script-context",
+            "bindingHash": "sha256:d37b15e5a217f0c03bf3ace27392ba9470b471c7782005206f3ae6864916b607",
+            "referenceText": "TWELVE DOLLARS AND FIFTY CENTS",
+            "spokenText": "twelve dollars and fifty cents.",
+            "selections": [
+              {
+                "expressionId": "numeric-expression-v1:22ec1d9db0dfc156eea9fe5cf6ec4e6bb3d09cc079c4af52aa8550a592723223",
+                "spokenText": "twelve dollars and fifty cents",
+                "provenance": "counterpart",
+                "authorities": []
+              }
+            ]
+          },
+          {
+            "groupId": "unit-script-context-2",
+            "displayText": "Continue.",
+            "approvedRange": {
+              "start": 11,
+              "end": 20
+            },
+            "sourceWordIds": [
+              "next-whole"
+            ],
+            "sourcePhraseIds": [
+              "next"
+            ],
+            "startSeconds": 2.155666666666667,
+            "endSeconds": 3.124416666666667,
+            "segmentId": "script-context",
+            "bindingHash": "sha256:e29121ddb837a52e5fd37684c24f8d09f2d2d2769ec5c3ed0ced7e0f7a3176e9",
+            "referenceText": "CONTINUE",
+            "spokenText": "Continue.",
+            "selections": []
+          }
+        ],
+        "authorityHash": "sha256:7630d2857771eb6f22609cd47dda01dadcbce2df795f01d563b7eea2dabfb04e"
+      },
+      "boundaryMatch": {
+        "status": "matched",
+        "boundaries": [
+          {
+            "outgoingSceneId": "scene-0",
+            "incomingSceneId": "scene-1",
+            "outgoingSegmentId": "script-context",
+            "incomingSegmentId": "script-context",
+            "outgoingPhraseId": "numeric",
+            "incomingPhraseId": "next",
+            "outgoingWordId": "numeric-whole",
+            "incomingWordId": "next-whole",
+            "sourceSpeechEndSeconds": 2.155666666666667,
+            "sourceNextSpeechSeconds": 2.155666666666667
+          }
+        ]
+      },
+      "contexts": [
+        {
+          "referenceAuthority": {
+            "schemaVersion": 1,
+            "normalizationPolicy": "english-numeric-speech-v1",
+            "referencePolicy": "numeric-acoustic-reference-v1",
+            "candidatePolicy": "numeric-lexical-candidates-v1",
+            "encoderPolicy": "english-acoustic-nfkd-v1",
+            "groups": [
+              {
+                "groupId": "unit-script-context-1",
+                "displayText": "USD 12.50.",
+                "approvedRange": {
+                  "start": 0,
+                  "end": 10
+                },
+                "sourceWordIds": [
+                  "numeric-whole"
+                ],
+                "sourcePhraseIds": [
+                  "numeric"
+                ],
+                "startSeconds": 0.2,
+                "endSeconds": 2.155666666666667,
+                "segmentId": "script-context",
+                "bindingHash": "sha256:d37b15e5a217f0c03bf3ace27392ba9470b471c7782005206f3ae6864916b607",
+                "referenceText": "TWELVE DOLLARS AND FIFTY CENTS",
+                "spokenText": "twelve dollars and fifty cents.",
+                "selections": [
+                  {
+                    "expressionId": "numeric-expression-v1:22ec1d9db0dfc156eea9fe5cf6ec4e6bb3d09cc079c4af52aa8550a592723223",
+                    "spokenText": "twelve dollars and fifty cents",
+                    "provenance": "counterpart",
+                    "authorities": []
+                  }
+                ]
+              },
+              {
+                "groupId": "unit-script-context-2",
+                "displayText": "Continue.",
+                "approvedRange": {
+                  "start": 11,
+                  "end": 20
+                },
+                "sourceWordIds": [
+                  "next-whole"
+                ],
+                "sourcePhraseIds": [
+                  "next"
+                ],
+                "startSeconds": 2.155666666666667,
+                "endSeconds": 3.124416666666667,
+                "segmentId": "script-context",
+                "bindingHash": "sha256:e29121ddb837a52e5fd37684c24f8d09f2d2d2769ec5c3ed0ced7e0f7a3176e9",
+                "referenceText": "CONTINUE",
+                "spokenText": "Continue.",
+                "selections": []
+              }
+            ],
+            "candidateEvidence": {},
+            "authorityHash": "sha256:89835898b77bd90699a38d50589092a7a3a314b85f1416c5d487e0afaf88ff55"
+          },
+          "outgoingSceneId": "scene-0",
+          "incomingSceneId": "scene-1",
+          "outgoingWordId": "numeric-whole",
+          "incomingWordId": "next-whole",
+          "outgoingSegmentId": "script-context",
+          "incomingSegmentId": "script-context",
+          "crops": [
+            {
+              "paddingSeconds": 0.1,
+              "sourceStartSeconds": 0.1,
+              "ranges": [
+                {
+                  "segmentId": "script-context",
+                  "sampleRate": 24000,
+                  "channels": 1,
+                  "startFrame": 2400,
+                  "endFrame": 77386
+                }
+              ],
+              "groups": [
+                {
+                  "referenceText": "TWELVE DOLLARS AND FIFTY CENTS",
+                  "wordIds": [
+                    "numeric-whole"
+                  ],
+                  "segmentId": "script-context"
+                },
+                {
+                  "referenceText": "CONTINUE",
+                  "wordIds": [
+                    "next-whole"
+                  ],
+                  "segmentId": "script-context"
+                }
+              ],
+              "contextHash": "sha256:6eaaf6b0b723d0ece7bffecab7cfaed54571969a2005c15c534976b916fdd91b"
+            },
+            {
+              "paddingSeconds": 0.18,
+              "sourceStartSeconds": 0.02,
+              "ranges": [
+                {
+                  "segmentId": "script-context",
+                  "sampleRate": 24000,
+                  "channels": 1,
+                  "startFrame": 480,
+                  "endFrame": 79306
+                }
+              ],
+              "groups": [
+                {
+                  "referenceText": "TWELVE DOLLARS AND FIFTY CENTS",
+                  "wordIds": [
+                    "numeric-whole"
+                  ],
+                  "segmentId": "script-context"
+                },
+                {
+                  "referenceText": "CONTINUE",
+                  "wordIds": [
+                    "next-whole"
+                  ],
+                  "segmentId": "script-context"
+                }
+              ],
+              "contextHash": "sha256:f153f482ff7d6db18216b517d05be479e7b31db74e2f11358c726cc336f52a5c"
+            }
+          ]
+        }
+      ],
+      "requestBytes": 1679,
+      "wireReferences": [
+        [
+          [
+            {
+              "referenceText": "TWELVE DOLLARS AND FIFTY CENTS",
+              "wordIds": [
+                "numeric-whole"
+              ],
+              "segmentId": "script-context"
+            },
+            {
+              "referenceText": "CONTINUE",
+              "wordIds": [
+                "next-whole"
+              ],
+              "segmentId": "script-context"
+            }
+          ],
+          [
+            {
+              "referenceText": "TWELVE DOLLARS AND FIFTY CENTS",
+              "wordIds": [
+                "numeric-whole"
+              ],
+              "segmentId": "script-context"
+            },
+            {
+              "referenceText": "CONTINUE",
+              "wordIds": [
+                "next-whole"
+              ],
+              "segmentId": "script-context"
+            }
+          ]
+        ]
+      ],
+      "workerProcess": {
+        "status": "exited",
+        "exitCode": 0
+      },
+      "workerResponse": {
+        "schemaVersion": 1,
+        "requestId": "97c4fd4d-54e9-48a9-819f-64fa1b421ca7",
+        "status": "completed",
+        "outputFile": "acoustic-evidence.json",
+        "data": {
+          "status": "verified",
+          "boundaries": [
+            {
+              "outgoingSceneId": "scene-0",
+              "incomingSceneId": "scene-1",
+              "crops": [
+                {
+                  "paddingSeconds": 0.1,
+                  "outgoing": {
+                    "wordId": "numeric-whole",
+                    "referenceText": "TWELVE DOLLARS AND FIFTY CENTS",
+                    "startSeconds": 0.22,
+                    "endSeconds": 1.845,
+                    "characterProbabilities": [
+                      0.9999735951423645,
+                      0.9999851584434509,
+                      0.9999896287918091,
+                      0.9999908208847046,
+                      0.9998987913131714,
+                      0.9999617338180542,
+                      0.9999875426292419,
+                      0.9999933838844299,
+                      0.9999765157699585,
+                      0.9999814629554749,
+                      0.999984860420227,
+                      0.9999929666519165,
+                      0.999938428401947,
+                      0.9999052286148071,
+                      0.9999018311500549,
+                      0.9996780157089233,
+                      0.9999327063560486,
+                      0.9999322891235352,
+                      0.9999586343765259,
+                      0.9999129772186279,
+                      0.9980362057685852,
+                      0.9997230172157288,
+                      0.9999856948852539,
+                      0.9998948574066162,
+                      0.8730503022670746,
+                      0.9989834427833557
+                    ]
+                  },
+                  "incoming": {
+                    "wordId": "next-whole",
+                    "referenceText": "CONTINUE",
+                    "startSeconds": 2.3800000000000003,
+                    "endSeconds": 2.985,
+                    "characterProbabilities": [
+                      0.9994186758995056,
+                      0.9990719556808472,
+                      0.9958722591400146,
+                      0.9946990609169006,
+                      0.9465928077697754,
+                      0.9152170419692993,
+                      0.9508427977561951,
+                      0.8899248242378235
+                    ]
+                  }
+                },
+                {
+                  "paddingSeconds": 0.18,
+                  "outgoing": {
+                    "wordId": "numeric-whole",
+                    "referenceText": "TWELVE DOLLARS AND FIFTY CENTS",
+                    "startSeconds": 0.22,
+                    "endSeconds": 1.845,
+                    "characterProbabilities": [
+                      0.9999681115150452,
+                      0.9999818205833435,
+                      0.9999891519546509,
+                      0.9999904632568359,
+                      0.9999009966850281,
+                      0.9999659657478333,
+                      0.9999874830245972,
+                      0.9999938607215881,
+                      0.9999769926071167,
+                      0.9999809861183167,
+                      0.9999847412109375,
+                      0.9999929666519165,
+                      0.999931812286377,
+                      0.9999055862426758,
+                      0.9998996257781982,
+                      0.9997121095657349,
+                      0.9999310374259949,
+                      0.9999186992645264,
+                      0.9999590516090393,
+                      0.9999216794967651,
+                      0.9976963996887207,
+                      0.9717080295085907,
+                      0.9999852180480957,
+                      0.9998909831047058,
+                      0.9999116063117981,
+                      0.9992690682411194
+                    ]
+                  },
+                  "incoming": {
+                    "wordId": "next-whole",
+                    "referenceText": "CONTINUE",
+                    "startSeconds": 2.38,
+                    "endSeconds": 2.985,
+                    "characterProbabilities": [
+                      0.9991858601570129,
+                      0.9986980557441711,
+                      0.9935976266860962,
+                      0.9922818541526794,
+                      0.9092910885810852,
+                      0.8725879788398743,
+                      0.9523314833641052,
+                      0.87498539686203
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "runtime": {
+            "python": "3.12.13",
+            "numpy": "2.2.6",
+            "onnxruntime": "1.27.0"
+          }
+        }
+      },
+      "provider": {
+        "status": "verified",
+        "evidence": {
+          "schemaVersion": 2,
+          "algorithmVersion": 3,
+          "referenceAuthority": {
+            "schemaVersion": 1,
+            "normalizationPolicy": "english-numeric-speech-v1",
+            "referencePolicy": "numeric-acoustic-reference-v1",
+            "candidatePolicy": "numeric-lexical-candidates-v1",
+            "encoderPolicy": "english-acoustic-nfkd-v1",
+            "groups": [
+              {
+                "groupId": "unit-script-context-1",
+                "displayText": "USD 12.50.",
+                "approvedRange": {
+                  "start": 0,
+                  "end": 10
+                },
+                "sourceWordIds": [
+                  "numeric-whole"
+                ],
+                "sourcePhraseIds": [
+                  "numeric"
+                ],
+                "startSeconds": 0.2,
+                "endSeconds": 2.155666666666667,
+                "segmentId": "script-context",
+                "bindingHash": "sha256:d37b15e5a217f0c03bf3ace27392ba9470b471c7782005206f3ae6864916b607",
+                "referenceText": "TWELVE DOLLARS AND FIFTY CENTS",
+                "spokenText": "twelve dollars and fifty cents.",
+                "selections": [
+                  {
+                    "expressionId": "numeric-expression-v1:22ec1d9db0dfc156eea9fe5cf6ec4e6bb3d09cc079c4af52aa8550a592723223",
+                    "spokenText": "twelve dollars and fifty cents",
+                    "provenance": "counterpart",
+                    "authorities": []
+                  }
+                ]
+              },
+              {
+                "groupId": "unit-script-context-2",
+                "displayText": "Continue.",
+                "approvedRange": {
+                  "start": 11,
+                  "end": 20
+                },
+                "sourceWordIds": [
+                  "next-whole"
+                ],
+                "sourcePhraseIds": [
+                  "next"
+                ],
+                "startSeconds": 2.155666666666667,
+                "endSeconds": 3.124416666666667,
+                "segmentId": "script-context",
+                "bindingHash": "sha256:e29121ddb837a52e5fd37684c24f8d09f2d2d2769ec5c3ed0ced7e0f7a3176e9",
+                "referenceText": "CONTINUE",
+                "spokenText": "Continue.",
+                "selections": []
+              }
+            ],
+            "candidateEvidence": {},
+            "authorityHash": "sha256:89835898b77bd90699a38d50589092a7a3a314b85f1416c5d487e0afaf88ff55"
+          },
+          "bindingHash": "sha256:740aa9d0a3dddf830d2666eadf9a80a4abf9d128f6290ed7b23083ae0c09332a",
+          "model": {
+            "modelId": "Xenova/wav2vec2-large-xlsr-53-english",
+            "revision": "1069a135be5e7a72b173421acc29111b0763adf8",
+            "modelSha256": "86b7d6b8603fd4dec80d92edae4bc71ebab57ef4dd671883ffe20c13eb95444c",
+            "vocabSha256": "f7a204596a4f25139bf3e0e3f6d5d205f16cd58fb6aa29e29bb70240a60401e4",
+            "configSha256": "8ac7a635ac47c45a30fb8145f463f4f40db2706c544e385c54dd98e831b422ff",
+            "preprocessorSha256": "2c594304e9d9832162bedd5345051df29e8daf458a845cbed58c6ede23ceeae3"
+          },
+          "runtime": {
+            "python": "3.12.13",
+            "numpy": "2.2.6",
+            "onnxruntime": "1.27.0"
+          },
+          "boundaries": [
+            {
+              "outgoingSceneId": "scene-0",
+              "incomingSceneId": "scene-1",
+              "crops": [
+                {
+                  "paddingSeconds": 0.1,
+                  "outgoing": {
+                    "wordId": "numeric-whole",
+                    "referenceText": "TWELVE DOLLARS AND FIFTY CENTS",
+                    "startSeconds": 0.22,
+                    "endSeconds": 1.845,
+                    "characterProbabilities": [
+                      0.9999735951423645,
+                      0.9999851584434509,
+                      0.9999896287918091,
+                      0.9999908208847046,
+                      0.9998987913131714,
+                      0.9999617338180542,
+                      0.9999875426292419,
+                      0.9999933838844299,
+                      0.9999765157699585,
+                      0.9999814629554749,
+                      0.999984860420227,
+                      0.9999929666519165,
+                      0.999938428401947,
+                      0.9999052286148071,
+                      0.9999018311500549,
+                      0.9996780157089233,
+                      0.9999327063560486,
+                      0.9999322891235352,
+                      0.9999586343765259,
+                      0.9999129772186279,
+                      0.9980362057685852,
+                      0.9997230172157288,
+                      0.9999856948852539,
+                      0.9998948574066162,
+                      0.8730503022670746,
+                      0.9989834427833557
+                    ]
+                  },
+                  "incoming": {
+                    "wordId": "next-whole",
+                    "referenceText": "CONTINUE",
+                    "startSeconds": 2.3800000000000003,
+                    "endSeconds": 2.985,
+                    "characterProbabilities": [
+                      0.9994186758995056,
+                      0.9990719556808472,
+                      0.9958722591400146,
+                      0.9946990609169006,
+                      0.9465928077697754,
+                      0.9152170419692993,
+                      0.9508427977561951,
+                      0.8899248242378235
+                    ]
+                  },
+                  "contextHash": "sha256:6eaaf6b0b723d0ece7bffecab7cfaed54571969a2005c15c534976b916fdd91b"
+                },
+                {
+                  "paddingSeconds": 0.18,
+                  "outgoing": {
+                    "wordId": "numeric-whole",
+                    "referenceText": "TWELVE DOLLARS AND FIFTY CENTS",
+                    "startSeconds": 0.22,
+                    "endSeconds": 1.845,
+                    "characterProbabilities": [
+                      0.9999681115150452,
+                      0.9999818205833435,
+                      0.9999891519546509,
+                      0.9999904632568359,
+                      0.9999009966850281,
+                      0.9999659657478333,
+                      0.9999874830245972,
+                      0.9999938607215881,
+                      0.9999769926071167,
+                      0.9999809861183167,
+                      0.9999847412109375,
+                      0.9999929666519165,
+                      0.999931812286377,
+                      0.9999055862426758,
+                      0.9998996257781982,
+                      0.9997121095657349,
+                      0.9999310374259949,
+                      0.9999186992645264,
+                      0.9999590516090393,
+                      0.9999216794967651,
+                      0.9976963996887207,
+                      0.9717080295085907,
+                      0.9999852180480957,
+                      0.9998909831047058,
+                      0.9999116063117981,
+                      0.9992690682411194
+                    ]
+                  },
+                  "incoming": {
+                    "wordId": "next-whole",
+                    "referenceText": "CONTINUE",
+                    "startSeconds": 2.38,
+                    "endSeconds": 2.985,
+                    "characterProbabilities": [
+                      0.9991858601570129,
+                      0.9986980557441711,
+                      0.9935976266860962,
+                      0.9922818541526794,
+                      0.9092910885810852,
+                      0.8725879788398743,
+                      0.9523314833641052,
+                      0.87498539686203
+                    ]
+                  },
+                  "contextHash": "sha256:f153f482ff7d6db18216b517d05be479e7b31db74e2f11358c726cc336f52a5c"
+                }
+              ]
+            }
+          ],
+          "evidenceHash": "sha256:549d5613b85c068af01fb20681fa1f0a6f6cdbac37f39833abd34e1348888ba1"
+        }
+      },
+      "planner": {
+        "status": "planned",
+        "plan": {
+          "schemaVersion": 3,
+          "numericAuthorityHash": "sha256:ab073930cf8753fbfa6af85bf4714c1a305fb05722f2d6cac6436b6acffa2cf7",
+          "acousticEvidence": {
+            "schemaVersion": 2,
+            "algorithmVersion": 3,
+            "referenceAuthority": {
+              "schemaVersion": 1,
+              "normalizationPolicy": "english-numeric-speech-v1",
+              "referencePolicy": "numeric-acoustic-reference-v1",
+              "candidatePolicy": "numeric-lexical-candidates-v1",
+              "encoderPolicy": "english-acoustic-nfkd-v1",
+              "groups": [
+                {
+                  "groupId": "unit-script-context-1",
+                  "displayText": "USD 12.50.",
+                  "approvedRange": {
+                    "start": 0,
+                    "end": 10
+                  },
+                  "sourceWordIds": [
+                    "numeric-whole"
+                  ],
+                  "sourcePhraseIds": [
+                    "numeric"
+                  ],
+                  "startSeconds": 0.2,
+                  "endSeconds": 2.155666666666667,
+                  "segmentId": "script-context",
+                  "bindingHash": "sha256:d37b15e5a217f0c03bf3ace27392ba9470b471c7782005206f3ae6864916b607",
+                  "referenceText": "TWELVE DOLLARS AND FIFTY CENTS",
+                  "spokenText": "twelve dollars and fifty cents.",
+                  "selections": [
+                    {
+                      "expressionId": "numeric-expression-v1:22ec1d9db0dfc156eea9fe5cf6ec4e6bb3d09cc079c4af52aa8550a592723223",
+                      "spokenText": "twelve dollars and fifty cents",
+                      "provenance": "counterpart",
+                      "authorities": []
+                    }
+                  ]
+                },
+                {
+                  "groupId": "unit-script-context-2",
+                  "displayText": "Continue.",
+                  "approvedRange": {
+                    "start": 11,
+                    "end": 20
+                  },
+                  "sourceWordIds": [
+                    "next-whole"
+                  ],
+                  "sourcePhraseIds": [
+                    "next"
+                  ],
+                  "startSeconds": 2.155666666666667,
+                  "endSeconds": 3.124416666666667,
+                  "segmentId": "script-context",
+                  "bindingHash": "sha256:e29121ddb837a52e5fd37684c24f8d09f2d2d2769ec5c3ed0ced7e0f7a3176e9",
+                  "referenceText": "CONTINUE",
+                  "spokenText": "Continue.",
+                  "selections": []
+                }
+              ],
+              "candidateEvidence": {},
+              "authorityHash": "sha256:89835898b77bd90699a38d50589092a7a3a314b85f1416c5d487e0afaf88ff55"
+            },
+            "bindingHash": "sha256:740aa9d0a3dddf830d2666eadf9a80a4abf9d128f6290ed7b23083ae0c09332a",
+            "model": {
+              "modelId": "Xenova/wav2vec2-large-xlsr-53-english",
+              "revision": "1069a135be5e7a72b173421acc29111b0763adf8",
+              "modelSha256": "86b7d6b8603fd4dec80d92edae4bc71ebab57ef4dd671883ffe20c13eb95444c",
+              "vocabSha256": "f7a204596a4f25139bf3e0e3f6d5d205f16cd58fb6aa29e29bb70240a60401e4",
+              "configSha256": "8ac7a635ac47c45a30fb8145f463f4f40db2706c544e385c54dd98e831b422ff",
+              "preprocessorSha256": "2c594304e9d9832162bedd5345051df29e8daf458a845cbed58c6ede23ceeae3"
+            },
+            "runtime": {
+              "python": "3.12.13",
+              "numpy": "2.2.6",
+              "onnxruntime": "1.27.0"
+            },
+            "boundaries": [
+              {
+                "outgoingSceneId": "scene-0",
+                "incomingSceneId": "scene-1",
+                "crops": [
+                  {
+                    "paddingSeconds": 0.1,
+                    "outgoing": {
+                      "wordId": "numeric-whole",
+                      "referenceText": "TWELVE DOLLARS AND FIFTY CENTS",
+                      "startSeconds": 0.22,
+                      "endSeconds": 1.845,
+                      "characterProbabilities": [
+                        0.9999735951423645,
+                        0.9999851584434509,
+                        0.9999896287918091,
+                        0.9999908208847046,
+                        0.9998987913131714,
+                        0.9999617338180542,
+                        0.9999875426292419,
+                        0.9999933838844299,
+                        0.9999765157699585,
+                        0.9999814629554749,
+                        0.999984860420227,
+                        0.9999929666519165,
+                        0.999938428401947,
+                        0.9999052286148071,
+                        0.9999018311500549,
+                        0.9996780157089233,
+                        0.9999327063560486,
+                        0.9999322891235352,
+                        0.9999586343765259,
+                        0.9999129772186279,
+                        0.9980362057685852,
+                        0.9997230172157288,
+                        0.9999856948852539,
+                        0.9998948574066162,
+                        0.8730503022670746,
+                        0.9989834427833557
+                      ]
+                    },
+                    "incoming": {
+                      "wordId": "next-whole",
+                      "referenceText": "CONTINUE",
+                      "startSeconds": 2.3800000000000003,
+                      "endSeconds": 2.985,
+                      "characterProbabilities": [
+                        0.9994186758995056,
+                        0.9990719556808472,
+                        0.9958722591400146,
+                        0.9946990609169006,
+                        0.9465928077697754,
+                        0.9152170419692993,
+                        0.9508427977561951,
+                        0.8899248242378235
+                      ]
+                    },
+                    "contextHash": "sha256:6eaaf6b0b723d0ece7bffecab7cfaed54571969a2005c15c534976b916fdd91b"
+                  },
+                  {
+                    "paddingSeconds": 0.18,
+                    "outgoing": {
+                      "wordId": "numeric-whole",
+                      "referenceText": "TWELVE DOLLARS AND FIFTY CENTS",
+                      "startSeconds": 0.22,
+                      "endSeconds": 1.845,
+                      "characterProbabilities": [
+                        0.9999681115150452,
+                        0.9999818205833435,
+                        0.9999891519546509,
+                        0.9999904632568359,
+                        0.9999009966850281,
+                        0.9999659657478333,
+                        0.9999874830245972,
+                        0.9999938607215881,
+                        0.9999769926071167,
+                        0.9999809861183167,
+                        0.9999847412109375,
+                        0.9999929666519165,
+                        0.999931812286377,
+                        0.9999055862426758,
+                        0.9998996257781982,
+                        0.9997121095657349,
+                        0.9999310374259949,
+                        0.9999186992645264,
+                        0.9999590516090393,
+                        0.9999216794967651,
+                        0.9976963996887207,
+                        0.9717080295085907,
+                        0.9999852180480957,
+                        0.9998909831047058,
+                        0.9999116063117981,
+                        0.9992690682411194
+                      ]
+                    },
+                    "incoming": {
+                      "wordId": "next-whole",
+                      "referenceText": "CONTINUE",
+                      "startSeconds": 2.38,
+                      "endSeconds": 2.985,
+                      "characterProbabilities": [
+                        0.9991858601570129,
+                        0.9986980557441711,
+                        0.9935976266860962,
+                        0.9922818541526794,
+                        0.9092910885810852,
+                        0.8725879788398743,
+                        0.9523314833641052,
+                        0.87498539686203
+                      ]
+                    },
+                    "contextHash": "sha256:f153f482ff7d6db18216b517d05be479e7b31db74e2f11358c726cc336f52a5c"
+                  }
+                ]
+              }
+            ],
+            "evidenceHash": "sha256:549d5613b85c068af01fb20681fa1f0a6f6cdbac37f39833abd34e1348888ba1"
+          },
+          "policy": {
+            "algorithmVersion": 3,
+            "scenePauseSeconds": 1,
+            "sceneVisualLeadInSeconds": 0.4
+          },
+          "policyHash": "sha256:57d28f24b4199573749aa7463af64bb1d00b4249adfc6047abff820c79769fea",
+          "sourceInputs": {
+            "scriptApproval": {
+              "stage": "script",
+              "artifactId": "script",
+              "artifactVersion": 2,
+              "artifactHash": "sha256:script",
+              "approvalId": "script-approval",
+              "approvedAt": "2026-07-11T18:00:00.000Z"
+            },
+            "storyboardApproval": {
+              "stage": "storyboard",
+              "artifactId": "storyboard",
+              "artifactVersion": 2,
+              "artifactHash": "sha256:storyboard",
+              "approvalId": "storyboard-approval",
+              "approvedAt": "2026-07-11T18:05:00.000Z"
+            },
+            "narration": {
+              "artifactId": "narration-state",
+              "artifactRef": "artifacts/narration/active.json",
+              "schemaVersion": 2,
+              "version": 3,
+              "hash": "sha256:narration"
+            },
+            "speechTiming": {
+              "artifactId": "speech-timing",
+              "artifactRef": "artifacts/narration/speech-timing.json",
+              "schemaVersion": 1,
+              "version": 2,
+              "hash": "sha256:timing"
+            },
+            "captions": {
+              "richJsonArtifactRef": "artifacts/narration/subtitles.json",
+              "srtArtifactRef": "artifacts/narration/subtitles.srt",
+              "vttArtifactRef": "artifacts/narration/subtitles.vtt",
+              "cueSetHash": "sha256:cues"
+            }
+          },
+          "sourceRanges": [
+            {
+              "rangeId": "source-range-1",
+              "segmentId": "script-context",
+              "sourceAudioArtifactRef": "money.wav",
+              "sourceAudioHash": "sha256:5e1716a9263524326f9a10996253196a907ee48c9075798c7296e258f2abab47",
+              "sampleRate": 24000,
+              "channels": 1,
+              "sourceStartFrame": 0,
+              "sourceEndFrame": 51608,
+              "productionStartSeconds": 0,
+              "productionEndSeconds": 2.150333333333333
+            },
+            {
+              "rangeId": "source-range-2",
+              "segmentId": "script-context",
+              "sourceAudioArtifactRef": "money.wav",
+              "sourceAudioHash": "sha256:5e1716a9263524326f9a10996253196a907ee48c9075798c7296e258f2abab47",
+              "sampleRate": 24000,
+              "channels": 1,
+              "sourceStartFrame": 51608,
+              "sourceEndFrame": 79786,
+              "productionStartSeconds": 2.690375,
+              "productionEndSeconds": 3.8644583333333333
+            }
+          ],
+          "insertedSilences": [
+            {
+              "silenceId": "scene-silence-1",
+              "afterRangeId": "source-range-1",
+              "sampleRate": 24000,
+              "channels": 1,
+              "frameCount": 12961,
+              "startSeconds": 2.150333333333333,
+              "endSeconds": 2.690375
+            }
+          ],
+          "boundaries": [
+            {
+              "outgoingSceneId": "scene-0",
+              "incomingSceneId": "scene-1",
+              "outgoingSegmentId": "script-context",
+              "incomingSegmentId": "script-context",
+              "outgoingPhraseId": "numeric",
+              "incomingPhraseId": "next",
+              "outgoingWordId": "numeric-whole",
+              "incomingWordId": "next-whole",
+              "sourceSpeechEndSeconds": 2.155666666666667,
+              "sourceNextSpeechSeconds": 2.155666666666667,
+              "derivedSourceSpeechEndSeconds": 1.9257083333333334,
+              "derivedSourceNextSpeechSeconds": 2.385666666666667,
+              "acousticDecision": {
+                "method": "ctc-refined",
+                "evidenceHash": "sha256:549d5613b85c068af01fb20681fa1f0a6f6cdbac37f39833abd34e1348888ba1",
+                "quietStart": {
+                  "segmentId": "script-context",
+                  "frame": 46217
+                },
+                "quietEnd": {
+                  "segmentId": "script-context",
+                  "frame": 57256
+                }
+              },
+              "existingSilenceSeconds": 0.45995833333333347,
+              "quietEvidence": {
+                "maximumAbsoluteAmplitude": 0.001,
+                "minimumQuietFrames": 480,
+                "wordGuardFrames": 240,
+                "segmentId": "script-context",
+                "insertionFrame": 51608
+              },
+              "insertedSilenceId": "scene-silence-1",
+              "productionSpeechEndSeconds": 1.9257083333333334,
+              "productionNextSpeechSeconds": 2.9257083333333336,
+              "visualSwitchSeconds": 2.5257083333333337
+            }
+          ],
+          "sceneVisibility": [
+            {
+              "sceneId": "scene-0",
+              "startSeconds": 0,
+              "endSeconds": 2.5257083333333337
+            },
+            {
+              "sceneId": "scene-1",
+              "startSeconds": 2.5257083333333337,
+              "endSeconds": 3.8644583333333333
+            }
+          ],
+          "captionMappings": []
+        },
+        "totalDurationSeconds": 3.8644583333333333
+      },
+      "status": "planned",
+      "currentEvidenceValid": true,
+      "sourceDriftRejected": true,
+      "materialized": {
+        "status": "materialized",
+        "plan": {
+          "schemaVersion": 3,
+          "numericAuthorityHash": "sha256:ab073930cf8753fbfa6af85bf4714c1a305fb05722f2d6cac6436b6acffa2cf7",
+          "acousticEvidence": {
+            "schemaVersion": 2,
+            "algorithmVersion": 3,
+            "referenceAuthority": {
+              "schemaVersion": 1,
+              "normalizationPolicy": "english-numeric-speech-v1",
+              "referencePolicy": "numeric-acoustic-reference-v1",
+              "candidatePolicy": "numeric-lexical-candidates-v1",
+              "encoderPolicy": "english-acoustic-nfkd-v1",
+              "groups": [
+                {
+                  "groupId": "unit-script-context-1",
+                  "displayText": "USD 12.50.",
+                  "approvedRange": {
+                    "start": 0,
+                    "end": 10
+                  },
+                  "sourceWordIds": [
+                    "numeric-whole"
+                  ],
+                  "sourcePhraseIds": [
+                    "numeric"
+                  ],
+                  "startSeconds": 0.2,
+                  "endSeconds": 2.155666666666667,
+                  "segmentId": "script-context",
+                  "bindingHash": "sha256:d37b15e5a217f0c03bf3ace27392ba9470b471c7782005206f3ae6864916b607",
+                  "referenceText": "TWELVE DOLLARS AND FIFTY CENTS",
+                  "spokenText": "twelve dollars and fifty cents.",
+                  "selections": [
+                    {
+                      "expressionId": "numeric-expression-v1:22ec1d9db0dfc156eea9fe5cf6ec4e6bb3d09cc079c4af52aa8550a592723223",
+                      "spokenText": "twelve dollars and fifty cents",
+                      "provenance": "counterpart",
+                      "authorities": []
+                    }
+                  ]
+                },
+                {
+                  "groupId": "unit-script-context-2",
+                  "displayText": "Continue.",
+                  "approvedRange": {
+                    "start": 11,
+                    "end": 20
+                  },
+                  "sourceWordIds": [
+                    "next-whole"
+                  ],
+                  "sourcePhraseIds": [
+                    "next"
+                  ],
+                  "startSeconds": 2.155666666666667,
+                  "endSeconds": 3.124416666666667,
+                  "segmentId": "script-context",
+                  "bindingHash": "sha256:e29121ddb837a52e5fd37684c24f8d09f2d2d2769ec5c3ed0ced7e0f7a3176e9",
+                  "referenceText": "CONTINUE",
+                  "spokenText": "Continue.",
+                  "selections": []
+                }
+              ],
+              "candidateEvidence": {},
+              "authorityHash": "sha256:89835898b77bd90699a38d50589092a7a3a314b85f1416c5d487e0afaf88ff55"
+            },
+            "bindingHash": "sha256:740aa9d0a3dddf830d2666eadf9a80a4abf9d128f6290ed7b23083ae0c09332a",
+            "model": {
+              "modelId": "Xenova/wav2vec2-large-xlsr-53-english",
+              "revision": "1069a135be5e7a72b173421acc29111b0763adf8",
+              "modelSha256": "86b7d6b8603fd4dec80d92edae4bc71ebab57ef4dd671883ffe20c13eb95444c",
+              "vocabSha256": "f7a204596a4f25139bf3e0e3f6d5d205f16cd58fb6aa29e29bb70240a60401e4",
+              "configSha256": "8ac7a635ac47c45a30fb8145f463f4f40db2706c544e385c54dd98e831b422ff",
+              "preprocessorSha256": "2c594304e9d9832162bedd5345051df29e8daf458a845cbed58c6ede23ceeae3"
+            },
+            "runtime": {
+              "python": "3.12.13",
+              "numpy": "2.2.6",
+              "onnxruntime": "1.27.0"
+            },
+            "boundaries": [
+              {
+                "outgoingSceneId": "scene-0",
+                "incomingSceneId": "scene-1",
+                "crops": [
+                  {
+                    "paddingSeconds": 0.1,
+                    "outgoing": {
+                      "wordId": "numeric-whole",
+                      "referenceText": "TWELVE DOLLARS AND FIFTY CENTS",
+                      "startSeconds": 0.22,
+                      "endSeconds": 1.845,
+                      "characterProbabilities": [
+                        0.9999735951423645,
+                        0.9999851584434509,
+                        0.9999896287918091,
+                        0.9999908208847046,
+                        0.9998987913131714,
+                        0.9999617338180542,
+                        0.9999875426292419,
+                        0.9999933838844299,
+                        0.9999765157699585,
+                        0.9999814629554749,
+                        0.999984860420227,
+                        0.9999929666519165,
+                        0.999938428401947,
+                        0.9999052286148071,
+                        0.9999018311500549,
+                        0.9996780157089233,
+                        0.9999327063560486,
+                        0.9999322891235352,
+                        0.9999586343765259,
+                        0.9999129772186279,
+                        0.9980362057685852,
+                        0.9997230172157288,
+                        0.9999856948852539,
+                        0.9998948574066162,
+                        0.8730503022670746,
+                        0.9989834427833557
+                      ]
+                    },
+                    "incoming": {
+                      "wordId": "next-whole",
+                      "referenceText": "CONTINUE",
+                      "startSeconds": 2.3800000000000003,
+                      "endSeconds": 2.985,
+                      "characterProbabilities": [
+                        0.9994186758995056,
+                        0.9990719556808472,
+                        0.9958722591400146,
+                        0.9946990609169006,
+                        0.9465928077697754,
+                        0.9152170419692993,
+                        0.9508427977561951,
+                        0.8899248242378235
+                      ]
+                    },
+                    "contextHash": "sha256:6eaaf6b0b723d0ece7bffecab7cfaed54571969a2005c15c534976b916fdd91b"
+                  },
+                  {
+                    "paddingSeconds": 0.18,
+                    "outgoing": {
+                      "wordId": "numeric-whole",
+                      "referenceText": "TWELVE DOLLARS AND FIFTY CENTS",
+                      "startSeconds": 0.22,
+                      "endSeconds": 1.845,
+                      "characterProbabilities": [
+                        0.9999681115150452,
+                        0.9999818205833435,
+                        0.9999891519546509,
+                        0.9999904632568359,
+                        0.9999009966850281,
+                        0.9999659657478333,
+                        0.9999874830245972,
+                        0.9999938607215881,
+                        0.9999769926071167,
+                        0.9999809861183167,
+                        0.9999847412109375,
+                        0.9999929666519165,
+                        0.999931812286377,
+                        0.9999055862426758,
+                        0.9998996257781982,
+                        0.9997121095657349,
+                        0.9999310374259949,
+                        0.9999186992645264,
+                        0.9999590516090393,
+                        0.9999216794967651,
+                        0.9976963996887207,
+                        0.9717080295085907,
+                        0.9999852180480957,
+                        0.9998909831047058,
+                        0.9999116063117981,
+                        0.9992690682411194
+                      ]
+                    },
+                    "incoming": {
+                      "wordId": "next-whole",
+                      "referenceText": "CONTINUE",
+                      "startSeconds": 2.38,
+                      "endSeconds": 2.985,
+                      "characterProbabilities": [
+                        0.9991858601570129,
+                        0.9986980557441711,
+                        0.9935976266860962,
+                        0.9922818541526794,
+                        0.9092910885810852,
+                        0.8725879788398743,
+                        0.9523314833641052,
+                        0.87498539686203
+                      ]
+                    },
+                    "contextHash": "sha256:f153f482ff7d6db18216b517d05be479e7b31db74e2f11358c726cc336f52a5c"
+                  }
+                ]
+              }
+            ],
+            "evidenceHash": "sha256:549d5613b85c068af01fb20681fa1f0a6f6cdbac37f39833abd34e1348888ba1"
+          },
+          "policy": {
+            "algorithmVersion": 3,
+            "scenePauseSeconds": 1,
+            "sceneVisualLeadInSeconds": 0.4
+          },
+          "policyHash": "sha256:57d28f24b4199573749aa7463af64bb1d00b4249adfc6047abff820c79769fea",
+          "sourceInputs": {
+            "scriptApproval": {
+              "stage": "script",
+              "artifactId": "script",
+              "artifactVersion": 2,
+              "artifactHash": "sha256:script",
+              "approvalId": "script-approval",
+              "approvedAt": "2026-07-11T18:00:00.000Z"
+            },
+            "storyboardApproval": {
+              "stage": "storyboard",
+              "artifactId": "storyboard",
+              "artifactVersion": 2,
+              "artifactHash": "sha256:storyboard",
+              "approvalId": "storyboard-approval",
+              "approvedAt": "2026-07-11T18:05:00.000Z"
+            },
+            "narration": {
+              "artifactId": "narration-state",
+              "artifactRef": "artifacts/narration/active.json",
+              "schemaVersion": 2,
+              "version": 3,
+              "hash": "sha256:narration"
+            },
+            "speechTiming": {
+              "artifactId": "speech-timing",
+              "artifactRef": "artifacts/narration/speech-timing.json",
+              "schemaVersion": 1,
+              "version": 2,
+              "hash": "sha256:timing"
+            },
+            "captions": {
+              "richJsonArtifactRef": "artifacts/narration/subtitles.json",
+              "srtArtifactRef": "artifacts/narration/subtitles.srt",
+              "vttArtifactRef": "artifacts/narration/subtitles.vtt",
+              "cueSetHash": "sha256:cues"
+            }
+          },
+          "sourceRanges": [
+            {
+              "rangeId": "source-range-1",
+              "segmentId": "script-context",
+              "sourceAudioArtifactRef": "money.wav",
+              "sourceAudioHash": "sha256:5e1716a9263524326f9a10996253196a907ee48c9075798c7296e258f2abab47",
+              "sampleRate": 24000,
+              "channels": 1,
+              "sourceStartFrame": 0,
+              "sourceEndFrame": 51608,
+              "productionStartSeconds": 0,
+              "productionEndSeconds": 2.150333333333333,
+              "derivedMedia": {
+                "artifactRef": "artifacts/production-timeline/media/9e2144d0c375c698665d21cc6c56d51cdc2da275806c9448ecacccbaac12cdd5.wav",
+                "hash": "sha256:9e2144d0c375c698665d21cc6c56d51cdc2da275806c9448ecacccbaac12cdd5",
+                "frameCount": 51608
+              }
+            },
+            {
+              "rangeId": "source-range-2",
+              "segmentId": "script-context",
+              "sourceAudioArtifactRef": "money.wav",
+              "sourceAudioHash": "sha256:5e1716a9263524326f9a10996253196a907ee48c9075798c7296e258f2abab47",
+              "sampleRate": 24000,
+              "channels": 1,
+              "sourceStartFrame": 51608,
+              "sourceEndFrame": 79786,
+              "productionStartSeconds": 2.690375,
+              "productionEndSeconds": 3.8644583333333333,
+              "derivedMedia": {
+                "artifactRef": "artifacts/production-timeline/media/e9e87bdf7265c157b7f1f9b84717952189946338578f0a30907ea0b314568ead.wav",
+                "hash": "sha256:e9e87bdf7265c157b7f1f9b84717952189946338578f0a30907ea0b314568ead",
+                "frameCount": 28178
+              }
+            }
+          ],
+          "insertedSilences": [
+            {
+              "silenceId": "scene-silence-1",
+              "afterRangeId": "source-range-1",
+              "sampleRate": 24000,
+              "channels": 1,
+              "frameCount": 12961,
+              "startSeconds": 2.150333333333333,
+              "endSeconds": 2.690375
+            }
+          ],
+          "boundaries": [
+            {
+              "outgoingSceneId": "scene-0",
+              "incomingSceneId": "scene-1",
+              "outgoingSegmentId": "script-context",
+              "incomingSegmentId": "script-context",
+              "outgoingPhraseId": "numeric",
+              "incomingPhraseId": "next",
+              "outgoingWordId": "numeric-whole",
+              "incomingWordId": "next-whole",
+              "sourceSpeechEndSeconds": 2.155666666666667,
+              "sourceNextSpeechSeconds": 2.155666666666667,
+              "derivedSourceSpeechEndSeconds": 1.9257083333333334,
+              "derivedSourceNextSpeechSeconds": 2.385666666666667,
+              "acousticDecision": {
+                "method": "ctc-refined",
+                "evidenceHash": "sha256:549d5613b85c068af01fb20681fa1f0a6f6cdbac37f39833abd34e1348888ba1",
+                "quietStart": {
+                  "segmentId": "script-context",
+                  "frame": 46217
+                },
+                "quietEnd": {
+                  "segmentId": "script-context",
+                  "frame": 57256
+                }
+              },
+              "existingSilenceSeconds": 0.45995833333333347,
+              "quietEvidence": {
+                "maximumAbsoluteAmplitude": 0.001,
+                "minimumQuietFrames": 480,
+                "wordGuardFrames": 240,
+                "segmentId": "script-context",
+                "insertionFrame": 51608
+              },
+              "insertedSilenceId": "scene-silence-1",
+              "productionSpeechEndSeconds": 1.9257083333333334,
+              "productionNextSpeechSeconds": 2.9257083333333336,
+              "visualSwitchSeconds": 2.5257083333333337
+            }
+          ],
+          "sceneVisibility": [
+            {
+              "sceneId": "scene-0",
+              "startSeconds": 0,
+              "endSeconds": 2.5257083333333337
+            },
+            {
+              "sceneId": "scene-1",
+              "startSeconds": 2.5257083333333337,
+              "endSeconds": 3.8644583333333333
+            }
+          ],
+          "captionMappings": []
+        }
+      },
+      "sourceSamplesPreserved": {
+        "frames": 79786,
+        "sourcePcmHash": "sha256:580c50833f9b3e6b931d1581416f5991e9f72b5e6f2e407dd92580bfb2d76eba",
+        "restoredPcmHash": "sha256:580c50833f9b3e6b931d1581416f5991e9f72b5e6f2e407dd92580bfb2d76eba",
+        "byteEqual": true
+      },
+      "listeningFile": "money-paced.wav",
+      "inputsAndWavUnchanged": true
+    }
+  ]
+}

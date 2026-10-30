@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "path": "/tmp/numeric-53-listening-review.wav",
+  "sha256": "9ff31c2d4d027fe54cbfbafc2d839331cc47c568a80de89258f954aeb9d20fc2",
+  "status": "paced-pairs-accepted-historical-excerpt-crop-identified",
+  "tracks": [
+    {
+      "family": "cardinal",
+      "kind": "source",
+      "spoken": "twelve",
+      "startSeconds": 0.0,
+      "endSeconds": 2.2264583333333334
+    },
+    {
+      "family": "large-cardinal",
+      "kind": "source",
+      "spoken": "one million two hundred fifty thousand",
+      "startSeconds": 2.7264583333333334,
+      "endSeconds": 6.350666666666666
+    },
+    {
+      "family": "large-cardinal",
+      "kind": "paced",
+      "spoken": "one million two hundred fifty thousand",
+      "startSeconds": 6.850666666666666,
+      "endSeconds": 11.014916666666666
+    },
+    {
+      "family": "ordinal",
+      "kind": "source",
+      "spoken": "twenty first",
+      "startSeconds": 11.514916666666666,
+      "endSeconds": 14.002166666666668
+    },
+    {
+      "family": "ordinal",
+      "kind": "paced",
+      "spoken": "twenty first",
+      "startSeconds": 14.502166666666668,
+      "endSeconds": 17.529458333333334
+    },
+    {
+      "family": "year",
+      "kind": "source",
+      "spoken": "nineteen eighty nine",
+      "startSeconds": 18.029458333333334,
+      "endSeconds": 20.731625
+    },
+    {
+      "family": "year",
+      "kind": "paced",
+      "spoken": "nineteen eighty nine",
+      "startSeconds": 21.231625,
+      "endSeconds": 24.473833333333335
+    },
+    {
+      "family": "decimal",
+      "kind": "source",
+      "spoken": "minus twelve point five zero",
+      "startSeconds": 24.973833333333335,
+      "endSeconds": 28.325791666666667
+    },
+    {
+      "family": "percentage",
+      "kind": "source",
+      "spoken": "twelve point five percent",
+      "startSeconds": 28.825791666666667,
+      "endSeconds": 31.8945
+    },
+    {
+      "family": "percentage",
+      "kind": "paced",
+      "spoken": "twelve point five percent",
+      "startSeconds": 32.3945,
+      "endSeconds": 36.00325
+    },
+    {
+      "family": "money",
+      "kind": "source",
+      "spoken": "twelve dollars and fifty cents",
+      "startSeconds": 36.50325,
+      "endSeconds": 39.827666666666666
+    },
+    {
+      "family": "money",
+      "kind": "paced",
+      "spoken": "twelve dollars and fifty cents",
+      "startSeconds": 40.327666666666666,
+      "endSeconds": 44.192125
+    },
+    {
+      "family": "date",
+      "kind": "source",
+      "spoken": "June fourth nineteen eighty nine",
+      "startSeconds": 44.692125,
+      "endSeconds": 48.094125
+    },
+    {
+      "family": "date",
+      "kind": "paced",
+      "spoken": "June fourth nineteen eighty nine",
+      "startSeconds": 48.594125,
+      "endSeconds": 52.53616666666667
+    },
+    {
+      "family": "digits",
+      "kind": "source",
+      "spoken": "zero zero seven",
+      "startSeconds": 53.03616666666667,
+      "endSeconds": 55.92191666666667
+    },
+    {
+      "family": "digits",
+      "kind": "paced",
+      "spoken": "zero zero seven",
+      "startSeconds": 56.42191666666667,
+      "endSeconds": 59.84770833333334
+    },
+    {
+      "family": "historical-12",
+      "kind": "original excerpt 27.8\u201329.0 s",
+      "spoken": "at twelve years old",
+      "startSeconds": 60.34770833333334,
+      "endSeconds": 61.54770833333333
+    }
+  ],
+  "durablePath": "task-53-listening-review.wav",
+  "userReview": {
+    "quote": "from what i hear everything sounds fine, at the 60second mark the 12 years old clips a bit, dont know if that is intentional but sounds like \"emet twelve years old\"",
+    "acceptedScope": "Seven original/paced cut comparisons; final historical excerpt issue investigated separately.",
+    "historicalExcerptFinding": "The review montage copies original 27.8\u201329.0 seconds exactly. Its start lies inside raw word him (27.70\u201327.94 s); its end lies inside old (28.56\u201329.04 s). This is review assembly clipping, not a paced cut or change to source audio.",
+    "replacementArtifact": "task-53-historical-context.wav",
+    "replacementSourceRangeSeconds": [
+      26.94,
+      32.64
+    ],
+    "replacementSha256": "906b0770ce2989a4d0571dfa671fbde18b214ea21e4d85309771f51df118e46e",
+    "replacementListeningStatus": "not independently reviewed; supplied for context only"
+  }
+}

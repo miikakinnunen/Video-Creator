@@ -24,10 +24,13 @@ function thoughtEnds(text: string): ReadonlySet<number> {
   return new Set(words.flatMap((word, index) => {
     const end = word.index! + word[0].length;
     const tail = normalized.slice(end, words[index + 1]?.index ?? normalized.length);
+    // A percentage suffix belongs to the preceding numeric token. Sentence
+    // punctuation must still follow it; the decimal point is never a completion.
+    const terminalTail = /\p{N}$/u.test(word[0]) && tail.startsWith("%") ? tail.slice(1) : tail;
     // Known nonterminal abbreviations stay inside the thought; never expand
     // them into words or treat the aligner's punctuation as extra evidence.
     const abbreviation = /\b(?:mr|mrs|ms|dr|prof|sr|jr|st|vs|etc|e\.g|i\.e)$/u.test(normalized.slice(0, end));
-    return !abbreviation && /^[.!?]+[”"'\])]*(?:\s+|$)/u.test(tail) ? [index + 1] : [];
+    return !abbreviation && /^[.!?]+[”"'\])]*(?:\s+|$)/u.test(terminalTail) ? [index + 1] : [];
   }));
 }
 

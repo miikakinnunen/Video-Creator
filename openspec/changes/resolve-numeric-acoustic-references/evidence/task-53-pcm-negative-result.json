@@ -1,0 +1,1373 @@
+{
+  "schemaVersion": 1,
+  "status": "PROBE_COMPLETE",
+  "root": "/tmp/numeric-53-recordings",
+  "fixtureProvenance": {
+    "schemaVersion": 1,
+    "ttsCalls": 10,
+    "recognitionCalls": 0,
+    "voice": "af_heart",
+    "modelSha256": "6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb",
+    "voicesSha256": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
+    "cases": [
+      {
+        "family": "cardinal",
+        "display": "12",
+        "spoken": "twelve",
+        "file": "cardinal.wav",
+        "sampleRate": 24000,
+        "channels": 1,
+        "frames": 53435,
+        "audioHash": "sha256:20692c460a6c7cad6a81bd36a85ef2c7bac411390f99b4d3d70e4928fc2ef290",
+        "outgoingStartFrame": 4800,
+        "outgoingEndFrame": 20585,
+        "incomingStartFrame": 30185,
+        "incomingEndFrame": 48635
+      },
+      {
+        "family": "large-cardinal",
+        "display": "1250000",
+        "spoken": "one million two hundred fifty thousand",
+        "file": "large-cardinal.wav",
+        "sampleRate": 24000,
+        "channels": 1,
+        "frames": 86981,
+        "audioHash": "sha256:a07f512630cda3eefca26af7c332ab4236134d48dc0e8a2d88961f1a0c3c4bb4",
+        "outgoingStartFrame": 4800,
+        "outgoingEndFrame": 54131,
+        "incomingStartFrame": 63731,
+        "incomingEndFrame": 82181
+      },
+      {
+        "family": "ordinal",
+        "display": "21st",
+        "spoken": "twenty first",
+        "file": "ordinal.wav",
+        "sampleRate": 24000,
+        "channels": 1,
+        "frames": 59694,
+        "audioHash": "sha256:357345c301d0cfc55e5aa06337f49ab136b1be68abb83e34a60b6c971fec6582",
+        "outgoingStartFrame": 4800,
+        "outgoingEndFrame": 26844,
+        "incomingStartFrame": 36444,
+        "incomingEndFrame": 54894
+      },
+      {
+        "family": "year",
+        "display": "1989",
+        "spoken": "nineteen eighty nine",
+        "file": "year.wav",
+        "sampleRate": 24000,
+        "channels": 1,
+        "frames": 64852,
+        "audioHash": "sha256:4d78f15096987267322ec3dd9e48ddebc33b1a6fcc4cdd89e244b55d3630f6eb",
+        "outgoingStartFrame": 4800,
+        "outgoingEndFrame": 32002,
+        "incomingStartFrame": 41602,
+        "incomingEndFrame": 60052
+      },
+      {
+        "family": "decimal",
+        "display": "-12.50",
+        "spoken": "minus twelve point five zero",
+        "file": "decimal.wav",
+        "sampleRate": 24000,
+        "channels": 1,
+        "frames": 80447,
+        "audioHash": "sha256:f0f15a31ecfb2e7f283ae69fd6f548cd6637bd7f3eb64ab29b98ebb8f7e60a2b",
+        "outgoingStartFrame": 4800,
+        "outgoingEndFrame": 47597,
+        "incomingStartFrame": 57197,
+        "incomingEndFrame": 75647
+      },
+      {
+        "family": "percentage",
+        "display": "12.5%",
+        "spoken": "twelve point five percent",
+        "file": "percentage.wav",
+        "sampleRate": 24000,
+        "channels": 1,
+        "frames": 73649,
+        "audioHash": "sha256:e9f10017917874668565a2a2e78d129c4986ba0147ab919939768649243c34ab",
+        "outgoingStartFrame": 4800,
+        "outgoingEndFrame": 40799,
+        "incomingStartFrame": 50399,
+        "incomingEndFrame": 68849
+      },
+      {
+        "family": "date",
+        "display": "1989-06-04",
+        "spoken": "June fourth nineteen eighty nine",
+        "file": "date.wav",
+        "sampleRate": 24000,
+        "channels": 1,
+        "frames": 81648,
+        "audioHash": "sha256:0433e2efb927afb4e0ed259e3adabdac0644316ee5ecb63b0f0bd536202e84e3",
+        "outgoingStartFrame": 4800,
+        "outgoingEndFrame": 48798,
+        "incomingStartFrame": 58398,
+        "incomingEndFrame": 76848
+      },
+      {
+        "family": "digits",
+        "display": "007",
+        "spoken": "zero zero seven",
+        "file": "digits.wav",
+        "sampleRate": 24000,
+        "channels": 1,
+        "frames": 69258,
+        "audioHash": "sha256:54e5ca64e9b7ae84a44ecd979f3cbedb419889f403f8cda261301da4de5137b9",
+        "outgoingStartFrame": 4800,
+        "outgoingEndFrame": 36408,
+        "incomingStartFrame": 46008,
+        "incomingEndFrame": 64458
+      },
+      {
+        "family": "no-quiet",
+        "display": "21st",
+        "spoken": "twenty first",
+        "file": "no-quiet.wav",
+        "sampleRate": 24000,
+        "channels": 1,
+        "frames": 59694,
+        "audioHash": "sha256:fd797e5a0c03c42e61a7c99b99c4533888406684837bfa9c7bc8f4d79a13b6c7",
+        "outgoingStartFrame": 4800,
+        "outgoingEndFrame": 26844,
+        "incomingStartFrame": 36444,
+        "incomingEndFrame": 54894
+      },
+      {
+        "family": "silent-number",
+        "display": "12",
+        "spoken": "twelve",
+        "file": "silent-number.wav",
+        "sampleRate": 24000,
+        "channels": 1,
+        "frames": 53435,
+        "audioHash": "sha256:09ccbd1576100a09059beb211d886103f8c44afd61d202307566b71b3d6d3a66",
+        "outgoingStartFrame": 4800,
+        "outgoingEndFrame": 20585,
+        "incomingStartFrame": 30185,
+        "incomingEndFrame": 48635
+      }
+    ],
+    "limitations": [
+      "Controlled concatenated synthesis, not natural historical speech or listening confirmation.",
+      "Complete utterance support only; no internal numeric word timestamps.",
+      "No automatic historical family qualification or operator project writes."
+    ],
+    "fixtureCorrection": "Initial money wording omitted required and; excluded from this run pending correctly generated fixture. No source audio relabelled.",
+    "negativeRefinement": "No-quiet uses accepted ordinal recording with gap amplitude 66/32768, above unchanged PCM threshold, to isolate quiet-interval rejection."
+  },
+  "model": {
+    "modelId": "Xenova/wav2vec2-large-xlsr-53-english",
+    "revision": "1069a135be5e7a72b173421acc29111b0763adf8",
+    "modelSha256": "86b7d6b8603fd4dec80d92edae4bc71ebab57ef4dd671883ffe20c13eb95444c",
+    "vocabSha256": "f7a204596a4f25139bf3e0e3f6d5d205f16cd58fb6aa29e29bb70240a60401e4",
+    "configSha256": "8ac7a635ac47c45a30fb8145f463f4f40db2706c544e385c54dd98e831b422ff",
+    "preprocessorSha256": "2c594304e9d9832162bedd5345051df29e8daf458a845cbed58c6ede23ceeae3"
+  },
+  "cutLimits": {
+    "maximumAbsoluteAmplitude": 0.001,
+    "minimumQuietSeconds": 0.04,
+    "minimumWordMeanProbability": 0.85,
+    "minimumCharacterProbability": 0.5,
+    "maximumCropEdgeSpreadSeconds": 0.04,
+    "maximumRawEndpointDisplacementSeconds": 0.75,
+    "maximumOutgoingTailSeconds": 0.4,
+    "maximumIncomingEdgeDistanceSeconds": 0.1,
+    "modelFrameToleranceSeconds": 0.025,
+    "insertionOwnershipGuardSeconds": 0.025
+  },
+  "workerCalls": 1,
+  "recognitionCalls": 0,
+  "automaticHistoricalFamilies": [],
+  "listeningStatus": "pending-human-review",
+  "cases": [
+    {
+      "family": "no-quiet",
+      "display": "21st. Continue.",
+      "spoken": "twenty first",
+      "expected": "blocked",
+      "audioHash": "sha256:fd797e5a0c03c42e61a7c99b99c4533888406684837bfa9c7bc8f4d79a13b6c7",
+      "fixtureInputs": {
+        "editorial": {
+          "scriptApproval": {
+            "stage": "script",
+            "artifactId": "script",
+            "artifactVersion": 2,
+            "artifactHash": "sha256:script",
+            "approvalId": "script-approval",
+            "approvedAt": "2026-07-11T18:00:00.000Z"
+          },
+          "storyboardApproval": {
+            "stage": "storyboard",
+            "artifactId": "storyboard",
+            "artifactVersion": 2,
+            "artifactHash": "sha256:storyboard",
+            "approvalId": "storyboard-approval",
+            "approvedAt": "2026-07-11T18:05:00.000Z"
+          },
+          "scriptSections": [
+            {
+              "kind": "context",
+              "text": "21st. Continue.",
+              "claimIds": []
+            }
+          ],
+          "storyboardScenes": [
+            {
+              "sceneId": "scene-0",
+              "order": 1,
+              "scriptSectionIds": [
+                "context"
+              ],
+              "startSeconds": 0,
+              "endSeconds": 1,
+              "visualDescription": "Wide shot of buses arriving at a downtown stop.",
+              "visualRequirement": {
+                "requirementId": "visual-scene-1",
+                "kind": "source-capture",
+                "brief": "Wide shot of buses arriving at a downtown stop.",
+                "sourceRefs": [
+                  {
+                    "sourceId": "source-1",
+                    "evidenceRef": "sources/source-1/content.json#paragraph-4"
+                  }
+                ]
+              },
+              "narration": "21st.",
+              "onScreenText": "Transit budget vote",
+              "sourceRefs": [
+                {
+                  "sourceId": "source-1",
+                  "evidenceRef": "sources/source-1/content.json#paragraph-4"
+                }
+              ],
+              "notes": "Use neutral civic visuals."
+            },
+            {
+              "sceneId": "scene-1",
+              "order": 2,
+              "scriptSectionIds": [
+                "context"
+              ],
+              "startSeconds": 1,
+              "endSeconds": 2,
+              "visualDescription": "Wide shot of buses arriving at a downtown stop.",
+              "visualRequirement": {
+                "requirementId": "visual-scene-1",
+                "kind": "source-capture",
+                "brief": "Wide shot of buses arriving at a downtown stop.",
+                "sourceRefs": [
+                  {
+                    "sourceId": "source-1",
+                    "evidenceRef": "sources/source-1/content.json#paragraph-4"
+                  }
+                ]
+              },
+              "narration": "Continue.",
+              "onScreenText": "Transit budget vote",
+              "sourceRefs": [
+                {
+                  "sourceId": "source-1",
+                  "evidenceRef": "sources/source-1/content.json#paragraph-4"
+                }
+              ],
+              "notes": "Use neutral civic visuals."
+            }
+          ]
+        },
+        "narration": {
+          "identity": {
+            "artifactId": "narration-state",
+            "artifactRef": "artifacts/narration/active.json",
+            "schemaVersion": 2,
+            "version": 3,
+            "hash": "sha256:narration"
+          },
+          "segments": [
+            {
+              "segmentId": "script-context",
+              "scriptSectionId": "context",
+              "text": "21st. Continue.",
+              "audioArtifactRef": "no-quiet.wav",
+              "inputAudioHash": "sha256:fd797e5a0c03c42e61a7c99b99c4533888406684837bfa9c7bc8f4d79a13b6c7",
+              "durationSeconds": 2.48725,
+              "sampleRate": 24000,
+              "channels": 1
+            }
+          ]
+        },
+        "speechTiming": {
+          "identity": {
+            "artifactId": "speech-timing",
+            "artifactRef": "artifacts/narration/speech-timing.json",
+            "schemaVersion": 1,
+            "version": 2,
+            "hash": "sha256:timing"
+          },
+          "segments": [
+            {
+              "segmentId": "script-context",
+              "audioArtifactRef": "no-quiet.wav",
+              "durationSeconds": 2.48725,
+              "inputAudioHash": "sha256:fd797e5a0c03c42e61a7c99b99c4533888406684837bfa9c7bc8f4d79a13b6c7",
+              "phrases": [
+                {
+                  "phraseId": "numeric",
+                  "text": "twenty first.",
+                  "startSeconds": 0.2,
+                  "endSeconds": 1.3185,
+                  "confidence": 1,
+                  "provenance": "forced-aligned",
+                  "words": [
+                    {
+                      "phraseId": "numeric",
+                      "text": "twenty first.",
+                      "startSeconds": 0.2,
+                      "endSeconds": 1.3185,
+                      "wordId": "numeric-whole",
+                      "confidence": 1,
+                      "provenance": "forced-aligned"
+                    }
+                  ]
+                },
+                {
+                  "phraseId": "next",
+                  "text": "Continue.",
+                  "startSeconds": 1.3185,
+                  "endSeconds": 2.28725,
+                  "confidence": 1,
+                  "provenance": "forced-aligned",
+                  "words": [
+                    {
+                      "phraseId": "next",
+                      "text": "Continue.",
+                      "startSeconds": 1.3185,
+                      "endSeconds": 2.28725,
+                      "wordId": "next-whole",
+                      "confidence": 1,
+                      "provenance": "forced-aligned"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "reconciliation": {
+            "schemaVersion": 3,
+            "algorithmVersion": 4,
+            "rawTimingHash": "sha256:f3e83ed97a3571732b9c697655d9d411b8895686b03d7887a47d78fe14819111",
+            "approvedTextHash": "sha256:8adafc5253d8e486bd2e7ca2bbc8d1824eb090db20fdcafce52a2a933c4c1735",
+            "policy": {
+              "missingArticleSupport": "following-measured-word-v1",
+              "maxConflictTokens": 4,
+              "maxSupportSeconds": 3,
+              "minimumOriginalAnchors": 4,
+              "anchorWindowTokens": 8
+            },
+            "corrections": [],
+            "replacements": [],
+            "effectiveSegments": [
+              {
+                "segmentId": "script-context",
+                "durationSeconds": 2.48725,
+                "units": [
+                  {
+                    "unitId": "unit-script-context-1",
+                    "segmentId": "script-context",
+                    "text": "21st.",
+                    "approvedRange": {
+                      "tokenStart": 0,
+                      "tokenEnd": 1,
+                      "characterStart": 0,
+                      "characterEnd": 5
+                    },
+                    "sourceWordIds": [
+                      "numeric-whole"
+                    ],
+                    "sourcePhraseIds": [
+                      "numeric"
+                    ],
+                    "startSeconds": 0.2,
+                    "endSeconds": 1.3185,
+                    "kind": "measured-word",
+                    "basis": "reviewed-equivalence"
+                  },
+                  {
+                    "unitId": "unit-script-context-2",
+                    "segmentId": "script-context",
+                    "text": "Continue.",
+                    "approvedRange": {
+                      "tokenStart": 1,
+                      "tokenEnd": 2,
+                      "characterStart": 6,
+                      "characterEnd": 15
+                    },
+                    "sourceWordIds": [
+                      "next-whole"
+                    ],
+                    "sourcePhraseIds": [
+                      "next"
+                    ],
+                    "startSeconds": 1.3185,
+                    "endSeconds": 2.28725,
+                    "kind": "measured-word",
+                    "basis": "original"
+                  }
+                ]
+              }
+            ],
+            "numericAuthority": {
+              "schemaVersion": 1,
+              "normalizationPolicy": "english-numeric-speech-v1",
+              "referencePolicy": "numeric-acoustic-reference-v1",
+              "candidatePolicy": "numeric-lexical-candidates-v1",
+              "encoderPolicy": "english-acoustic-nfkd-v1",
+              "groups": [
+                {
+                  "groupId": "unit-script-context-1",
+                  "displayText": "21st.",
+                  "approvedRange": {
+                    "start": 0,
+                    "end": 5
+                  },
+                  "sourceWordIds": [
+                    "numeric-whole"
+                  ],
+                  "sourcePhraseIds": [
+                    "numeric"
+                  ],
+                  "startSeconds": 0.2,
+                  "endSeconds": 1.3185,
+                  "segmentId": "script-context",
+                  "bindingHash": "sha256:65d75a44207c9f066715d353c3d0df09a7636460eae34b41f147a176586483b1",
+                  "referenceText": "TWENTY FIRST",
+                  "spokenText": "twenty first.",
+                  "selections": [
+                    {
+                      "expressionId": "numeric-expression-v1:1873ba9db0d7f5317bd144831361ff61f4b8ab737d42ddda25da8e2ea680e920",
+                      "spokenText": "twenty first",
+                      "provenance": "counterpart",
+                      "authorities": []
+                    }
+                  ]
+                },
+                {
+                  "groupId": "unit-script-context-2",
+                  "displayText": "Continue.",
+                  "approvedRange": {
+                    "start": 6,
+                    "end": 15
+                  },
+                  "sourceWordIds": [
+                    "next-whole"
+                  ],
+                  "sourcePhraseIds": [
+                    "next"
+                  ],
+                  "startSeconds": 1.3185,
+                  "endSeconds": 2.28725,
+                  "segmentId": "script-context",
+                  "bindingHash": "sha256:46bfee4ab5d804e4a6152203faf7f1863a12af524c87e177d4cf5b56409fd6c6",
+                  "referenceText": "CONTINUE",
+                  "spokenText": "Continue.",
+                  "selections": []
+                }
+              ],
+              "candidateEvidence": {},
+              "authorityHash": "sha256:1b45a4dfc7e74e97ee4e23611a9e7e94562f688a8ac9c2e9bd56431b0014ac1b"
+            }
+          },
+          "effectiveCaptionSegments": [
+            {
+              "segmentId": "script-context",
+              "durationSeconds": 2.48725,
+              "units": [
+                {
+                  "unitId": "unit-script-context-1",
+                  "segmentId": "script-context",
+                  "text": "21st.",
+                  "approvedRange": {
+                    "tokenStart": 0,
+                    "tokenEnd": 1,
+                    "characterStart": 0,
+                    "characterEnd": 5
+                  },
+                  "sourceWordIds": [
+                    "numeric-whole"
+                  ],
+                  "sourcePhraseIds": [
+                    "numeric"
+                  ],
+                  "startSeconds": 0.2,
+                  "endSeconds": 1.3185,
+                  "kind": "measured-word",
+                  "basis": "reviewed-equivalence"
+                },
+                {
+                  "unitId": "unit-script-context-2",
+                  "segmentId": "script-context",
+                  "text": "Continue.",
+                  "approvedRange": {
+                    "tokenStart": 1,
+                    "tokenEnd": 2,
+                    "characterStart": 6,
+                    "characterEnd": 15
+                  },
+                  "sourceWordIds": [
+                    "next-whole"
+                  ],
+                  "sourcePhraseIds": [
+                    "next"
+                  ],
+                  "startSeconds": 1.3185,
+                  "endSeconds": 2.28725,
+                  "kind": "measured-word",
+                  "basis": "original"
+                }
+              ]
+            }
+          ]
+        },
+        "captions": {
+          "identity": {
+            "richJsonArtifactRef": "artifacts/narration/subtitles.json",
+            "srtArtifactRef": "artifacts/narration/subtitles.srt",
+            "vttArtifactRef": "artifacts/narration/subtitles.vtt",
+            "cueSetHash": "sha256:cues"
+          },
+          "cues": [
+            {
+              "cueId": "numeric",
+              "segmentId": "script-context",
+              "startSeconds": 0.2,
+              "endSeconds": 1.3185
+            },
+            {
+              "cueId": "next",
+              "segmentId": "script-context",
+              "startSeconds": 1.3185,
+              "endSeconds": 2.28725
+            }
+          ]
+        }
+      },
+      "reconciliation": {
+        "status": "resolved",
+        "timing": {
+          "schemaVersion": 1,
+          "projectId": "calibration",
+          "createdAt": "2026-10-30T00:00:00Z",
+          "updatedAt": "2026-10-30T00:00:00Z",
+          "provenance": {
+            "engine": "controlled-whole-utterance-fixture",
+            "model": "kokoro",
+            "modelRevision": "v1",
+            "language": "en"
+          },
+          "segments": [
+            {
+              "segmentId": "script-context",
+              "audioArtifactRef": "no-quiet.wav",
+              "durationSeconds": 2.48725,
+              "inputAudioHash": "sha256:fd797e5a0c03c42e61a7c99b99c4533888406684837bfa9c7bc8f4d79a13b6c7",
+              "phrases": [
+                {
+                  "phraseId": "numeric",
+                  "text": "twenty first.",
+                  "startSeconds": 0.2,
+                  "endSeconds": 1.3185,
+                  "confidence": 1,
+                  "provenance": "forced-aligned",
+                  "words": [
+                    {
+                      "phraseId": "numeric",
+                      "text": "twenty first.",
+                      "startSeconds": 0.2,
+                      "endSeconds": 1.3185,
+                      "wordId": "numeric-whole",
+                      "confidence": 1,
+                      "provenance": "forced-aligned"
+                    }
+                  ]
+                },
+                {
+                  "phraseId": "next",
+                  "text": "Continue.",
+                  "startSeconds": 1.3185,
+                  "endSeconds": 2.28725,
+                  "confidence": 1,
+                  "provenance": "forced-aligned",
+                  "words": [
+                    {
+                      "phraseId": "next",
+                      "text": "Continue.",
+                      "startSeconds": 1.3185,
+                      "endSeconds": 2.28725,
+                      "wordId": "next-whole",
+                      "confidence": 1,
+                      "provenance": "forced-aligned"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "reconciliation": {
+            "schemaVersion": 3,
+            "algorithmVersion": 4,
+            "rawTimingHash": "sha256:f3e83ed97a3571732b9c697655d9d411b8895686b03d7887a47d78fe14819111",
+            "approvedTextHash": "sha256:8adafc5253d8e486bd2e7ca2bbc8d1824eb090db20fdcafce52a2a933c4c1735",
+            "policy": {
+              "missingArticleSupport": "following-measured-word-v1",
+              "maxConflictTokens": 4,
+              "maxSupportSeconds": 3,
+              "minimumOriginalAnchors": 4,
+              "anchorWindowTokens": 8
+            },
+            "corrections": [],
+            "replacements": [],
+            "effectiveSegments": [
+              {
+                "segmentId": "script-context",
+                "durationSeconds": 2.48725,
+                "units": [
+                  {
+                    "unitId": "unit-script-context-1",
+                    "segmentId": "script-context",
+                    "text": "21st.",
+                    "approvedRange": {
+                      "tokenStart": 0,
+                      "tokenEnd": 1,
+                      "characterStart": 0,
+                      "characterEnd": 5
+                    },
+                    "sourceWordIds": [
+                      "numeric-whole"
+                    ],
+                    "sourcePhraseIds": [
+                      "numeric"
+                    ],
+                    "startSeconds": 0.2,
+                    "endSeconds": 1.3185,
+                    "kind": "measured-word",
+                    "basis": "reviewed-equivalence"
+                  },
+                  {
+                    "unitId": "unit-script-context-2",
+                    "segmentId": "script-context",
+                    "text": "Continue.",
+                    "approvedRange": {
+                      "tokenStart": 1,
+                      "tokenEnd": 2,
+                      "characterStart": 6,
+                      "characterEnd": 15
+                    },
+                    "sourceWordIds": [
+                      "next-whole"
+                    ],
+                    "sourcePhraseIds": [
+                      "next"
+                    ],
+                    "startSeconds": 1.3185,
+                    "endSeconds": 2.28725,
+                    "kind": "measured-word",
+                    "basis": "original"
+                  }
+                ]
+              }
+            ],
+            "numericAuthority": {
+              "schemaVersion": 1,
+              "normalizationPolicy": "english-numeric-speech-v1",
+              "referencePolicy": "numeric-acoustic-reference-v1",
+              "candidatePolicy": "numeric-lexical-candidates-v1",
+              "encoderPolicy": "english-acoustic-nfkd-v1",
+              "groups": [
+                {
+                  "groupId": "unit-script-context-1",
+                  "displayText": "21st.",
+                  "approvedRange": {
+                    "start": 0,
+                    "end": 5
+                  },
+                  "sourceWordIds": [
+                    "numeric-whole"
+                  ],
+                  "sourcePhraseIds": [
+                    "numeric"
+                  ],
+                  "startSeconds": 0.2,
+                  "endSeconds": 1.3185,
+                  "segmentId": "script-context",
+                  "bindingHash": "sha256:65d75a44207c9f066715d353c3d0df09a7636460eae34b41f147a176586483b1",
+                  "referenceText": "TWENTY FIRST",
+                  "spokenText": "twenty first.",
+                  "selections": [
+                    {
+                      "expressionId": "numeric-expression-v1:1873ba9db0d7f5317bd144831361ff61f4b8ab737d42ddda25da8e2ea680e920",
+                      "spokenText": "twenty first",
+                      "provenance": "counterpart",
+                      "authorities": []
+                    }
+                  ]
+                },
+                {
+                  "groupId": "unit-script-context-2",
+                  "displayText": "Continue.",
+                  "approvedRange": {
+                    "start": 6,
+                    "end": 15
+                  },
+                  "sourceWordIds": [
+                    "next-whole"
+                  ],
+                  "sourcePhraseIds": [
+                    "next"
+                  ],
+                  "startSeconds": 1.3185,
+                  "endSeconds": 2.28725,
+                  "segmentId": "script-context",
+                  "bindingHash": "sha256:46bfee4ab5d804e4a6152203faf7f1863a12af524c87e177d4cf5b56409fd6c6",
+                  "referenceText": "CONTINUE",
+                  "spokenText": "Continue.",
+                  "selections": []
+                }
+              ],
+              "candidateEvidence": {},
+              "authorityHash": "sha256:1b45a4dfc7e74e97ee4e23611a9e7e94562f688a8ac9c2e9bd56431b0014ac1b"
+            }
+          }
+        },
+        "segments": [
+          {
+            "segmentId": "script-context",
+            "audioArtifactRef": "no-quiet.wav",
+            "durationSeconds": 2.48725,
+            "inputAudioHash": "sha256:fd797e5a0c03c42e61a7c99b99c4533888406684837bfa9c7bc8f4d79a13b6c7",
+            "phrases": [
+              {
+                "phraseId": "numeric",
+                "text": "twenty first.",
+                "startSeconds": 0.2,
+                "endSeconds": 1.3185,
+                "confidence": 1,
+                "provenance": "forced-aligned",
+                "words": [
+                  {
+                    "phraseId": "numeric",
+                    "text": "twenty first.",
+                    "startSeconds": 0.2,
+                    "endSeconds": 1.3185,
+                    "wordId": "numeric-whole",
+                    "confidence": 1,
+                    "provenance": "forced-aligned"
+                  }
+                ]
+              },
+              {
+                "phraseId": "next",
+                "text": "Continue.",
+                "startSeconds": 1.3185,
+                "endSeconds": 2.28725,
+                "confidence": 1,
+                "provenance": "forced-aligned",
+                "words": [
+                  {
+                    "phraseId": "next",
+                    "text": "Continue.",
+                    "startSeconds": 1.3185,
+                    "endSeconds": 2.28725,
+                    "wordId": "next-whole",
+                    "confidence": 1,
+                    "provenance": "forced-aligned"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "effectiveSegments": [
+          {
+            "segmentId": "script-context",
+            "durationSeconds": 2.48725,
+            "units": [
+              {
+                "unitId": "unit-script-context-1",
+                "segmentId": "script-context",
+                "text": "21st.",
+                "approvedRange": {
+                  "tokenStart": 0,
+                  "tokenEnd": 1,
+                  "characterStart": 0,
+                  "characterEnd": 5
+                },
+                "sourceWordIds": [
+                  "numeric-whole"
+                ],
+                "sourcePhraseIds": [
+                  "numeric"
+                ],
+                "startSeconds": 0.2,
+                "endSeconds": 1.3185,
+                "kind": "measured-word",
+                "basis": "reviewed-equivalence"
+              },
+              {
+                "unitId": "unit-script-context-2",
+                "segmentId": "script-context",
+                "text": "Continue.",
+                "approvedRange": {
+                  "tokenStart": 1,
+                  "tokenEnd": 2,
+                  "characterStart": 6,
+                  "characterEnd": 15
+                },
+                "sourceWordIds": [
+                  "next-whole"
+                ],
+                "sourcePhraseIds": [
+                  "next"
+                ],
+                "startSeconds": 1.3185,
+                "endSeconds": 2.28725,
+                "kind": "measured-word",
+                "basis": "original"
+              }
+            ]
+          }
+        ]
+      },
+      "references": {
+        "status": "resolved",
+        "policy": "numeric-acoustic-reference-v1",
+        "groups": [
+          {
+            "groupId": "unit-script-context-1",
+            "displayText": "21st.",
+            "approvedRange": {
+              "start": 0,
+              "end": 5
+            },
+            "sourceWordIds": [
+              "numeric-whole"
+            ],
+            "sourcePhraseIds": [
+              "numeric"
+            ],
+            "startSeconds": 0.2,
+            "endSeconds": 1.3185,
+            "segmentId": "script-context",
+            "bindingHash": "sha256:65d75a44207c9f066715d353c3d0df09a7636460eae34b41f147a176586483b1",
+            "referenceText": "TWENTY FIRST",
+            "spokenText": "twenty first.",
+            "selections": [
+              {
+                "expressionId": "numeric-expression-v1:1873ba9db0d7f5317bd144831361ff61f4b8ab737d42ddda25da8e2ea680e920",
+                "spokenText": "twenty first",
+                "provenance": "counterpart",
+                "authorities": []
+              }
+            ]
+          },
+          {
+            "groupId": "unit-script-context-2",
+            "displayText": "Continue.",
+            "approvedRange": {
+              "start": 6,
+              "end": 15
+            },
+            "sourceWordIds": [
+              "next-whole"
+            ],
+            "sourcePhraseIds": [
+              "next"
+            ],
+            "startSeconds": 1.3185,
+            "endSeconds": 2.28725,
+            "segmentId": "script-context",
+            "bindingHash": "sha256:46bfee4ab5d804e4a6152203faf7f1863a12af524c87e177d4cf5b56409fd6c6",
+            "referenceText": "CONTINUE",
+            "spokenText": "Continue.",
+            "selections": []
+          }
+        ],
+        "authorityHash": "sha256:54ebed0599535d9b249a649630957c2a2f1ac38cf9f9a14c998c8522bf4c474b"
+      },
+      "boundaryMatch": {
+        "status": "matched",
+        "boundaries": [
+          {
+            "outgoingSceneId": "scene-0",
+            "incomingSceneId": "scene-1",
+            "outgoingSegmentId": "script-context",
+            "incomingSegmentId": "script-context",
+            "outgoingPhraseId": "numeric",
+            "incomingPhraseId": "next",
+            "outgoingWordId": "numeric-whole",
+            "incomingWordId": "next-whole",
+            "sourceSpeechEndSeconds": 1.3185,
+            "sourceNextSpeechSeconds": 1.3185
+          }
+        ]
+      },
+      "contexts": [
+        {
+          "referenceAuthority": {
+            "schemaVersion": 1,
+            "normalizationPolicy": "english-numeric-speech-v1",
+            "referencePolicy": "numeric-acoustic-reference-v1",
+            "candidatePolicy": "numeric-lexical-candidates-v1",
+            "encoderPolicy": "english-acoustic-nfkd-v1",
+            "groups": [
+              {
+                "groupId": "unit-script-context-1",
+                "displayText": "21st.",
+                "approvedRange": {
+                  "start": 0,
+                  "end": 5
+                },
+                "sourceWordIds": [
+                  "numeric-whole"
+                ],
+                "sourcePhraseIds": [
+                  "numeric"
+                ],
+                "startSeconds": 0.2,
+                "endSeconds": 1.3185,
+                "segmentId": "script-context",
+                "bindingHash": "sha256:65d75a44207c9f066715d353c3d0df09a7636460eae34b41f147a176586483b1",
+                "referenceText": "TWENTY FIRST",
+                "spokenText": "twenty first.",
+                "selections": [
+                  {
+                    "expressionId": "numeric-expression-v1:1873ba9db0d7f5317bd144831361ff61f4b8ab737d42ddda25da8e2ea680e920",
+                    "spokenText": "twenty first",
+                    "provenance": "counterpart",
+                    "authorities": []
+                  }
+                ]
+              },
+              {
+                "groupId": "unit-script-context-2",
+                "displayText": "Continue.",
+                "approvedRange": {
+                  "start": 6,
+                  "end": 15
+                },
+                "sourceWordIds": [
+                  "next-whole"
+                ],
+                "sourcePhraseIds": [
+                  "next"
+                ],
+                "startSeconds": 1.3185,
+                "endSeconds": 2.28725,
+                "segmentId": "script-context",
+                "bindingHash": "sha256:46bfee4ab5d804e4a6152203faf7f1863a12af524c87e177d4cf5b56409fd6c6",
+                "referenceText": "CONTINUE",
+                "spokenText": "Continue.",
+                "selections": []
+              }
+            ],
+            "candidateEvidence": {},
+            "authorityHash": "sha256:1b45a4dfc7e74e97ee4e23611a9e7e94562f688a8ac9c2e9bd56431b0014ac1b"
+          },
+          "outgoingSceneId": "scene-0",
+          "incomingSceneId": "scene-1",
+          "outgoingWordId": "numeric-whole",
+          "incomingWordId": "next-whole",
+          "outgoingSegmentId": "script-context",
+          "incomingSegmentId": "script-context",
+          "crops": [
+            {
+              "paddingSeconds": 0.1,
+              "sourceStartSeconds": 0.1,
+              "ranges": [
+                {
+                  "segmentId": "script-context",
+                  "sampleRate": 24000,
+                  "channels": 1,
+                  "startFrame": 2400,
+                  "endFrame": 57294
+                }
+              ],
+              "groups": [
+                {
+                  "referenceText": "TWENTY FIRST",
+                  "wordIds": [
+                    "numeric-whole"
+                  ],
+                  "segmentId": "script-context"
+                },
+                {
+                  "referenceText": "CONTINUE",
+                  "wordIds": [
+                    "next-whole"
+                  ],
+                  "segmentId": "script-context"
+                }
+              ],
+              "contextHash": "sha256:96c18b7ccf062d17c10a0c86a612abeb24ffba9e1f3ccd715c6015eaf3a65209"
+            },
+            {
+              "paddingSeconds": 0.18,
+              "sourceStartSeconds": 0.02,
+              "ranges": [
+                {
+                  "segmentId": "script-context",
+                  "sampleRate": 24000,
+                  "channels": 1,
+                  "startFrame": 480,
+                  "endFrame": 59214
+                }
+              ],
+              "groups": [
+                {
+                  "referenceText": "TWENTY FIRST",
+                  "wordIds": [
+                    "numeric-whole"
+                  ],
+                  "segmentId": "script-context"
+                },
+                {
+                  "referenceText": "CONTINUE",
+                  "wordIds": [
+                    "next-whole"
+                  ],
+                  "segmentId": "script-context"
+                }
+              ],
+              "contextHash": "sha256:9d820bb711b46fb6546a0d22175fdade60897c2e9f6efba14c169e46b065e0c5"
+            }
+          ]
+        }
+      ],
+      "requestBytes": 1656,
+      "wireReferences": [
+        [
+          [
+            {
+              "referenceText": "TWENTY FIRST",
+              "wordIds": [
+                "numeric-whole"
+              ],
+              "segmentId": "script-context"
+            },
+            {
+              "referenceText": "CONTINUE",
+              "wordIds": [
+                "next-whole"
+              ],
+              "segmentId": "script-context"
+            }
+          ],
+          [
+            {
+              "referenceText": "TWENTY FIRST",
+              "wordIds": [
+                "numeric-whole"
+              ],
+              "segmentId": "script-context"
+            },
+            {
+              "referenceText": "CONTINUE",
+              "wordIds": [
+                "next-whole"
+              ],
+              "segmentId": "script-context"
+            }
+          ]
+        ]
+      ],
+      "workerProcess": {
+        "status": "exited",
+        "exitCode": 0
+      },
+      "workerResponse": {
+        "schemaVersion": 1,
+        "requestId": "bfa52007-860f-4ae8-af04-fdd6d5399b27",
+        "status": "completed",
+        "outputFile": "acoustic-evidence.json",
+        "data": {
+          "status": "verified",
+          "boundaries": [
+            {
+              "outgoingSceneId": "scene-0",
+              "incomingSceneId": "scene-1",
+              "crops": [
+                {
+                  "paddingSeconds": 0.1,
+                  "outgoing": {
+                    "wordId": "numeric-whole",
+                    "referenceText": "TWENTY FIRST",
+                    "startSeconds": 0.24000000000000002,
+                    "endSeconds": 0.925,
+                    "characterProbabilities": [
+                      0.9999216794967651,
+                      0.9999856948852539,
+                      0.999957263469696,
+                      0.9999725818634033,
+                      0.9648832976818085,
+                      0.9970477223396301,
+                      0.9359581470489502,
+                      0.9932919144630432,
+                      0.9391880631446838,
+                      0.906734049320221,
+                      0.9858095049858093
+                    ]
+                  },
+                  "incoming": {
+                    "wordId": "next-whole",
+                    "referenceText": "CONTINUE",
+                    "startSeconds": 1.54,
+                    "endSeconds": 2.145,
+                    "characterProbabilities": [
+                      0.9998865127563477,
+                      0.9998205900192261,
+                      0.9992148280143738,
+                      0.9998766183853149,
+                      0.9951741099357605,
+                      0.9964184165000916,
+                      0.9847509860992432,
+                      0.9228954315185547
+                    ]
+                  }
+                },
+                {
+                  "paddingSeconds": 0.18,
+                  "outgoing": {
+                    "wordId": "numeric-whole",
+                    "referenceText": "TWENTY FIRST",
+                    "startSeconds": 0.22,
+                    "endSeconds": 0.925,
+                    "characterProbabilities": [
+                      0.9999229311943054,
+                      0.9999883770942688,
+                      0.9999670386314392,
+                      0.9999752044677734,
+                      0.9334248900413513,
+                      0.9984517693519592,
+                      0.9555076956748962,
+                      0.9948360323905945,
+                      0.9232655763626099,
+                      0.9222293496131897,
+                      0.987699031829834
+                    ]
+                  },
+                  "incoming": {
+                    "wordId": "next-whole",
+                    "referenceText": "CONTINUE",
+                    "startSeconds": 1.54,
+                    "endSeconds": 2.145,
+                    "characterProbabilities": [
+                      0.9999030828475952,
+                      0.9998590350151062,
+                      0.9992905259132385,
+                      0.9998834729194641,
+                      0.9956033825874329,
+                      0.9979292750358582,
+                      0.9910182952880859,
+                      0.9332236647605896
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "runtime": {
+            "python": "3.12.13",
+            "numpy": "2.2.6",
+            "onnxruntime": "1.27.0"
+          }
+        }
+      },
+      "provider": {
+        "status": "verified",
+        "evidence": {
+          "schemaVersion": 2,
+          "algorithmVersion": 3,
+          "referenceAuthority": {
+            "schemaVersion": 1,
+            "normalizationPolicy": "english-numeric-speech-v1",
+            "referencePolicy": "numeric-acoustic-reference-v1",
+            "candidatePolicy": "numeric-lexical-candidates-v1",
+            "encoderPolicy": "english-acoustic-nfkd-v1",
+            "groups": [
+              {
+                "groupId": "unit-script-context-1",
+                "displayText": "21st.",
+                "approvedRange": {
+                  "start": 0,
+                  "end": 5
+                },
+                "sourceWordIds": [
+                  "numeric-whole"
+                ],
+                "sourcePhraseIds": [
+                  "numeric"
+                ],
+                "startSeconds": 0.2,
+                "endSeconds": 1.3185,
+                "segmentId": "script-context",
+                "bindingHash": "sha256:65d75a44207c9f066715d353c3d0df09a7636460eae34b41f147a176586483b1",
+                "referenceText": "TWENTY FIRST",
+                "spokenText": "twenty first.",
+                "selections": [
+                  {
+                    "expressionId": "numeric-expression-v1:1873ba9db0d7f5317bd144831361ff61f4b8ab737d42ddda25da8e2ea680e920",
+                    "spokenText": "twenty first",
+                    "provenance": "counterpart",
+                    "authorities": []
+                  }
+                ]
+              },
+              {
+                "groupId": "unit-script-context-2",
+                "displayText": "Continue.",
+                "approvedRange": {
+                  "start": 6,
+                  "end": 15
+                },
+                "sourceWordIds": [
+                  "next-whole"
+                ],
+                "sourcePhraseIds": [
+                  "next"
+                ],
+                "startSeconds": 1.3185,
+                "endSeconds": 2.28725,
+                "segmentId": "script-context",
+                "bindingHash": "sha256:46bfee4ab5d804e4a6152203faf7f1863a12af524c87e177d4cf5b56409fd6c6",
+                "referenceText": "CONTINUE",
+                "spokenText": "Continue.",
+                "selections": []
+              }
+            ],
+            "candidateEvidence": {},
+            "authorityHash": "sha256:1b45a4dfc7e74e97ee4e23611a9e7e94562f688a8ac9c2e9bd56431b0014ac1b"
+          },
+          "bindingHash": "sha256:bdbb44e572539936cf62d0e40b683226885c6b661adae5050a0ddb18e54d483f",
+          "model": {
+            "modelId": "Xenova/wav2vec2-large-xlsr-53-english",
+            "revision": "1069a135be5e7a72b173421acc29111b0763adf8",
+            "modelSha256": "86b7d6b8603fd4dec80d92edae4bc71ebab57ef4dd671883ffe20c13eb95444c",
+            "vocabSha256": "f7a204596a4f25139bf3e0e3f6d5d205f16cd58fb6aa29e29bb70240a60401e4",
+            "configSha256": "8ac7a635ac47c45a30fb8145f463f4f40db2706c544e385c54dd98e831b422ff",
+            "preprocessorSha256": "2c594304e9d9832162bedd5345051df29e8daf458a845cbed58c6ede23ceeae3"
+          },
+          "runtime": {
+            "python": "3.12.13",
+            "numpy": "2.2.6",
+            "onnxruntime": "1.27.0"
+          },
+          "boundaries": [
+            {
+              "outgoingSceneId": "scene-0",
+              "incomingSceneId": "scene-1",
+              "crops": [
+                {
+                  "paddingSeconds": 0.1,
+                  "outgoing": {
+                    "wordId": "numeric-whole",
+                    "referenceText": "TWENTY FIRST",
+                    "startSeconds": 0.24000000000000002,
+                    "endSeconds": 0.925,
+                    "characterProbabilities": [
+                      0.9999216794967651,
+                      0.9999856948852539,
+                      0.999957263469696,
+                      0.9999725818634033,
+                      0.9648832976818085,
+                      0.9970477223396301,
+                      0.9359581470489502,
+                      0.9932919144630432,
+                      0.9391880631446838,
+                      0.906734049320221,
+                      0.9858095049858093
+                    ]
+                  },
+                  "incoming": {
+                    "wordId": "next-whole",
+                    "referenceText": "CONTINUE",
+                    "startSeconds": 1.54,
+                    "endSeconds": 2.145,
+                    "characterProbabilities": [
+                      0.9998865127563477,
+                      0.9998205900192261,
+                      0.9992148280143738,
+                      0.9998766183853149,
+                      0.9951741099357605,
+                      0.9964184165000916,
+                      0.9847509860992432,
+                      0.9228954315185547
+                    ]
+                  },
+                  "contextHash": "sha256:96c18b7ccf062d17c10a0c86a612abeb24ffba9e1f3ccd715c6015eaf3a65209"
+                },
+                {
+                  "paddingSeconds": 0.18,
+                  "outgoing": {
+                    "wordId": "numeric-whole",
+                    "referenceText": "TWENTY FIRST",
+                    "startSeconds": 0.22,
+                    "endSeconds": 0.925,
+                    "characterProbabilities": [
+                      0.9999229311943054,
+                      0.9999883770942688,
+                      0.9999670386314392,
+                      0.9999752044677734,
+                      0.9334248900413513,
+                      0.9984517693519592,
+                      0.9555076956748962,
+                      0.9948360323905945,
+                      0.9232655763626099,
+                      0.9222293496131897,
+                      0.987699031829834
+                    ]
+                  },
+                  "incoming": {
+                    "wordId": "next-whole",
+                    "referenceText": "CONTINUE",
+                    "startSeconds": 1.54,
+                    "endSeconds": 2.145,
+                    "characterProbabilities": [
+                      0.9999030828475952,
+                      0.9998590350151062,
+                      0.9992905259132385,
+                      0.9998834729194641,
+                      0.9956033825874329,
+                      0.9979292750358582,
+                      0.9910182952880859,
+                      0.9332236647605896
+                    ]
+                  },
+                  "contextHash": "sha256:9d820bb711b46fb6546a0d22175fdade60897c2e9f6efba14c169e46b065e0c5"
+                }
+              ]
+            }
+          ],
+          "evidenceHash": "sha256:6c513a66eed6c7fff6190ae7a79821da900def79f331ec81019ed212e19a3ebc"
+        }
+      },
+      "planner": {
+        "status": "blocked",
+        "issues": [
+          {
+            "code": "unsafe-scene-boundary",
+            "sceneId": "scene-0",
+            "segmentId": "script-context",
+            "scriptSectionId": "context",
+            "message": "No complete native quiet interval satisfies independent ownership, guards and displacement. Review source speech/scene alignment and regenerate verified acoustic evidence."
+          }
+        ]
+      },
+      "status": "blocked",
+      "currentEvidenceValid": true,
+      "sourceDriftRejected": true,
+      "inputsAndWavUnchanged": true
+    }
+  ]
+}
