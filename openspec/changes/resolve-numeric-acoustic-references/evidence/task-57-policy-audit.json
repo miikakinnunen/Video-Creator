@@ -1,0 +1,40 @@
+{
+  "src/timeline/speech-edge-contexts.ts": {
+    "unchangedFromHead": true,
+    "sha256": "a7ba25885f56c4da1e4b11ff07b57e8cce22fd8db0c3789fea4c91f9078de013"
+  },
+  "src/timeline/numeric-reference-authority.ts": {
+    "unchangedFromHead": true,
+    "sha256": "aa57bf5b3d8b1d9dd56a0b4c790e64814f7cbf080c7833a45f7ca66d48bc773c"
+  },
+  "src/timeline/numeric-candidate-policy.ts": {
+    "unchangedFromHead": true,
+    "sha256": "bf7d27a9d26285a24716075deae52ccd6f5980cd30e79f827edc8bb7897667e4"
+  },
+  "src/timeline/scene-pacing-policy.ts": {
+    "unchangedFromHead": true,
+    "sha256": "8966c279cb82ce3dad0359b32d05c77fedf96f2959e0764a01ac5f3c3581c197"
+  },
+  "scripts/acoustic_boundary_worker.py": {
+    "unchangedFromHead": true,
+    "sha256": "7d7d4324324639101d292ec2b0ae0a995353312febdd1609267a67d2763af746"
+  },
+  "runtime/narration/runtime-manifest.json": {
+    "unchangedFromHead": true,
+    "sha256": "0f93d9fc00b3d1764694fce5104054ec56573840374e5e2ffb631efe594e251f"
+  },
+  "runtime/narration/pyproject.toml": {
+    "unchangedFromHead": true,
+    "sha256": "bdf3fd688a9000a7481acc1a71180e9d560b9970e23c470ef1029a6abe96834b"
+  },
+  "runtime/narration/uv.lock": {
+    "unchangedFromHead": true,
+    "sha256": "1a5a18cc19343dbfc133ed5f7812998bb21f60194cf06b3fb446e3801b149c89"
+  },
+  "src/timeline/scene-acoustic-boundaries.ts": {
+    "unchangedOutsideEvidenceValidator": true,
+    "change": "Reuse already recomputed authority for endpoint reference lookup; validation predicates unchanged",
+    "sha256": "7e69a93043a8c0090dc3c5648670df55762ba8d4b5dd282db036ca71a0325168"
+  },
+  "requestLimitBytes": 4194304
+}

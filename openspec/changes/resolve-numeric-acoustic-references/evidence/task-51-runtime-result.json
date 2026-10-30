@@ -1,0 +1,267 @@
+{
+  "status": "PASS",
+  "root": "/tmp/caption-mounted-shell-BuvwKV",
+  "checks": [
+    {
+      "label": "numeric display → source exports → paced outputs → prepared/imported/approved frozen package",
+      "package": "ready",
+      "policy": {
+        "algorithmVersion": 3,
+        "scenePauseSeconds": 1,
+        "sceneVisualLeadInSeconds": 0.4
+      },
+      "numericAuthorityHash": "sha256:2a4ff13a9781168a9cd1e4b8e80207cd497d816b06a659245f9184aa3fd5fb34",
+      "modelCalls": [
+        6,
+        6
+      ]
+    },
+    {
+      "label": "restart retains source-bound numeric package authority",
+      "status": "PASS"
+    },
+    {
+      "label": "changed retrospective authority blocks old ready outputs before refresh",
+      "packageRequest": "blocked",
+      "packageReadiness": "blocked",
+      "createRequest": "blocked",
+      "renderer": "blocked",
+      "narration": "blocked",
+      "frozenExecution": "blocked"
+    },
+    {
+      "label": "cached refresh/export/pacing/restart permits successor preparation without reviving old package or models",
+      "status": "PASS"
+    },
+    {
+      "label": "obsolete mutation revision rejected over HTTP",
+      "status": 409
+    },
+    {
+      "label": "unknown-schema",
+      "packageRequest": "blocked",
+      "packageReadiness": "blocked",
+      "createRequest": "blocked",
+      "renderer": "blocked",
+      "narration": "blocked",
+      "frozenExecution": "blocked"
+    },
+    {
+      "label": "tampered-history",
+      "packageRequest": "blocked",
+      "packageReadiness": "blocked",
+      "createRequest": "blocked",
+      "renderer": "blocked",
+      "narration": "blocked",
+      "frozenExecution": "blocked"
+    }
+  ],
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/artifacts/import",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/artifacts/active",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/approvals",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/artifacts/active",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/approvals",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/artifacts/active",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/approvals",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/narration/generate",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/narration/timing",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/narration/export",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/narration/timeline",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/production-workflow",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/production-workflow/package/request",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/production-workflow/package/import",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/approvals",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/production-workflow",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/production-workflow",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/narration/numeric-speech/preview",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/production-workflow",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/narration/render-preflight",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/render/preflight",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/production-workflow/package/request",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/narration/timing",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/narration/export",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/narration/timeline",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/production-workflow",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/production-workflow",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/production-workflow/package/request",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/narration/numeric-speech",
+      "status": 409
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/production-workflow",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/narration/render-preflight",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/render/preflight",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/production-workflow/package/request",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/production-workflow",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/narration/render-preflight",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/render/preflight",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/production-workflow/package/request",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/49b9f4fd-964f-4a9a-ae96-4c5fa10fcaef/production-workflow",
+      "status": 200
+    }
+  ],
+  "cleaned": true
+}

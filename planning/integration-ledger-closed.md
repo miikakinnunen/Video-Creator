@@ -3,6 +3,19 @@
 > Full Closed and Not applicable PIL records. Resolve IDs from the active
 > ledger index; read archived blocks only when their evidence is relevant.
 
+<a id="pil-56"></a>
+## PIL-56: Repeated numeric authority exceeds the bounded acoustic worker request
+
+Status: Closed
+Introduced by: `resolve-numeric-acoustic-references` task 5.2 real-project acceptance
+Needed by: `resolve-numeric-acoustic-references` corrective task 5.7 verified; final whole-change resweep remains task 5.4
+Change record: [ICL-7](../openspec/changes/resolve-numeric-acoustic-references/integration-ledger.md#icl-7)
+Required closure:
+- Correct numeric authority duplication in the bounded acoustic worker transport while retaining full source/reference/choice/context/evidence validation, original crop/group ownership, 4 MiB request limit and independent cut/PCM/model thresholds. This numeric regression is not sibling-owned confidence calibration.
+- Public provider RED–GREEN and reference/stale-authority protections, then six-WAV cached rerun with zero TTS/recognition. Keep independent acoustic blockers honest and prevent package/render readiness before current safe evidence.
+Verification:
+- Task 5.7: public RED–GREEN and four installed-model transport/reference/source-drift cases, 2,941-test full suite/build, and actual default-startup HTTP/client six-WAV cache rerun pass. The pinned worker receives 31,865 bytes / twelve contexts and returns completed/verified twelve-boundary data. Complete durable authority/hash/crop checks and bounds retained; TTS/recognition zero; raw/WAV/source/editorial/history unchanged. Independent scene-5 native quiet-interval failure remains blocked through pacing/package/preflight/restart under PIL-45/49 and tasks 5.3–5.6. [Executed proof and six-item closure checklist](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-3.md#task-57), [runtime report](../openspec/changes/resolve-numeric-acoustic-references/evidence/task-57-project-result.json).
+
 ## PIL-1: Local source workflow must use real discovery, fetch, and extraction adapters instead of test-only boundaries
 
 Status: Closed

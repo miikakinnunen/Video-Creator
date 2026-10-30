@@ -1,0 +1,44 @@
+{
+  "status": "DIAGNOSED",
+  "projectPath": "/tmp/numeric-52-project-Mk97JY/story-of-jesus",
+  "rawInputMode": "validated-persisted-snapshot",
+  "contextCount": 12,
+  "contextBytes": 4638420,
+  "requestLimitBytes": 4194304,
+  "overLimitWithoutSourceEnvelope": true,
+  "uniqueAuthorityHashes": [
+    "sha256:124f53b82c7289f74408b2cedaea013e0b3b655175a3d312fde018db022ce9a8"
+  ],
+  "authorityBytesPerContext": [
+    384044,
+    384044,
+    384044,
+    384044,
+    384044,
+    384044,
+    384044,
+    384044,
+    384044,
+    384044,
+    384044,
+    384044
+  ],
+  "authorityGroupCountPerContext": [
+    907,
+    907,
+    907,
+    907,
+    907,
+    907,
+    907,
+    907,
+    907,
+    907,
+    907,
+    907
+  ],
+  "contextsHash": "ca098850a8be3667e79f328b2b52aa2c4529cd0ee76579e69398372fc5611096",
+  "diagnosticBytesWithoutRepeatedAuthority": 29628,
+  "boundaryCount": 12,
+  "limitations": "Counterfactual byte measurement only. No deduplicated request was sent and no cut/model acceptance is implied."
+}

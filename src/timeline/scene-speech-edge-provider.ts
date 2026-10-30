@@ -82,7 +82,9 @@ export function createSceneSpeechEdgeProvider(options: SceneSpeechEdgeProcessOpt
         cursor += source.durationSeconds;
       }
     } catch { return blocked("pacing-media-invalid", "Source audio is unavailable or outside the project. Restore verified source WAVs before pacing."); }
-    const payload = { modelDirectory, sources, contexts };
+    // The worker consumes crops, not the full source authority repeated on each
+    // context. Keep that authority in local context hashes and validated evidence.
+    const payload = { modelDirectory, sources, contexts: contexts.map(({ referenceAuthority: _authority, ...context }) => context) };
     if (Buffer.byteLength(JSON.stringify(payload)) > maximumBytes) return blocked("unsafe-scene-boundary", "Acoustic alignment contexts exceed the bounded worker request. Review scene/word grouping before regeneration.");
     let invocation: string | undefined;
     const storageFailure = () => blocked("pacing-storage-failed", "Acoustic temporary storage is unavailable. Restore a writable temporaryRoot with free space, then retry Generate timeline.");

@@ -140,6 +140,10 @@ export function validateSceneSpeechEdgeEvidence(value: unknown, inputs: Producti
     || value.boundaries.length !== boundaries.length) return false;
   const reference = resolveNumericReferenceAuthority(inputs);
   if (reference.status !== "resolved") return false;
+  // Every endpoint uses the same fully validated source authority. Resolving the
+  // whole source again per endpoint repeats group hashing across every crop.
+  const referenceFor = (segmentId: string, wordId: string) => reference.authority.groups
+    .find(group => group.segmentId === segmentId && group.sourceWordIds.includes(wordId))?.referenceText;
   if (value.schemaVersion === 2) {
     if (canonicalIdentity(value.referenceAuthority) !== canonicalIdentity(reference.authority)) return false;
   } else if (Object.values(inputs.numericSpeechAuthorities ?? {}).some(a => a.length)
@@ -153,8 +157,8 @@ export function validateSceneSpeechEdgeEvidence(value: unknown, inputs: Producti
     const incoming = inputs.narration.segments.find(s => s.segmentId === b.incomingSegmentId);
     return !!outgoing && !!incoming && row.crops.every((c, j) => c.contextHash === contexts[i].crops[j].contextHash
       && c.outgoing.wordId === b.outgoingWordId && c.incoming.wordId === b.incomingWordId
-      && c.outgoing.referenceText === sceneSpeechEdgeReference(inputs, b.outgoingSegmentId, b.outgoingWordId!)
-      && c.incoming.referenceText === sceneSpeechEdgeReference(inputs, b.incomingSegmentId, b.incomingWordId!)
+      && c.outgoing.referenceText === referenceFor(b.outgoingSegmentId, b.outgoingWordId!)
+      && c.incoming.referenceText === referenceFor(b.incomingSegmentId, b.incomingWordId!)
       && c.outgoing.endSeconds <= outgoing.durationSeconds && c.incoming.endSeconds <= incoming.durationSeconds);
   });
 }
