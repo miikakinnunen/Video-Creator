@@ -8,6 +8,7 @@ import type { FormEvent } from "react";
 import type { ReactElement } from "react";
 
 import { QualityReportPanel } from "./quality-report-panel.js";
+import { NumericSpeechPanel } from "./numeric-speech-panel.js";
 import { representativeSampleProjectId } from "../production-workflow/representative-sample-identity.js";
 import { initialShellAppState, shellAppReducer } from "./app-state.js";
 import type { ShellPackageMutationFeedback } from "./app-state.js";
@@ -1553,6 +1554,7 @@ function NarrationTab({
           <p key={`action-${issue.code}-${issue.message}`}>{issue.message}</p>
         ))}
         <NarrationStageSummary stage={stage} outcome={outcome} blockedAction={blockedAction} />
+        <NumericSpeechPanel key={projectId} apiClient={apiClient} projectId={projectId} disabled={actionDisabled} sourceVersion={stageData} onChanged={onActionComplete} />
         <NarrationActions
           disabled={actionDisabled}
           nextAction={stage?.recommendedNextAction}
@@ -1578,6 +1580,7 @@ function NarrationTab({
         <p key={`action-${issue.code}-${issue.message}`}>{issue.message}</p>
       ))}
       <NarrationStageSummary stage={stage} outcome={outcome} blockedAction={blockedAction} />
+      <NumericSpeechPanel key={projectId} apiClient={apiClient} projectId={projectId} disabled={actionDisabled} sourceVersion={stageData} onChanged={onActionComplete} />
       <NarrationActions
         disabled={actionDisabled}
         nextAction={stage?.recommendedNextAction}

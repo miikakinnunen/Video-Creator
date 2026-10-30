@@ -121,6 +121,11 @@ confidence, and timeout values are deliberately fixed because
 After the current script and schema-2 storyboard are approved, use the
 Narration/Subtitles tab in this order:
 
+Before generation, review numeric spoken previews and required currency/date
+choices in **Numeric pronunciation**. See the [numeric speech guide](numeric-speech.md)
+for supported families, defaults, existing-audio confirmation and revocation.
+Saving pronunciation never generates audio or establishes a safe cut.
+
 1. **Generate narration** to create or replace all segment WAVs, or regenerate
    one segment when only that section changed.
 2. **Generate subtitle timing** to align the approved text to verified audio
@@ -565,3 +570,46 @@ recovery. Missing or invalid FFprobe/output returns a setup blocker without
 activating claimed audio. Generation and recovery do not download dependencies.
 After changing synthesis pronunciation intent, explicitly regenerate affected
 segments; saving an intent alone does not replace audio.
+
+
+## Numeric speech first-use checks
+
+Use the [numeric speech guide](numeric-speech.md) for new versus existing audio,
+limits, semantic validation and policy/history recovery. The same pinned runtime
+manifest and existing configuration apply; do not install a second numeric model.
+
+| Failure or observation | Check and recovery |
+| --- | --- |
+| `numeric-pronunciation-required` | Review the exact expression. Select a required currency/date interpretation or listen and confirm an existing recording. A new-synthesis default does not establish historical speech. |
+| `numeric-expression-unsupported` / `numeric-semantic-conflict` | Check the complete expression and numeric meaning. Use supported notation/equivalent words; if actual speech has a different value/unit, use ordinary editorial/audio correction. No stripping symbols or overriding meaning. |
+| `numeric-choice-stale`, unsupported policy/history, or changed source | Reload current pronunciation state. Review/revoke a supported stale decision using its fresh binding. Preserve unknown-version or damaged history for inspection; restore a compatible document/application version instead of hand-editing hashes. Explicitly regenerate affected audio for changed synthesis intent, or refresh cached captions for a retrospective choice when raw timing is current. |
+| `narration-python-missing` or independent worker `pacing-tool-unavailable` | Confirm `runtime/narration/.venv/bin/python` exists, or correct the existing `NARRATION_PYTHON` override. Run `uv sync --project runtime/narration` explicitly; do not substitute an arbitrary system Python. |
+| Missing/incompatible packages, including ONNX Runtime | Run the offline verifier below. Restore the pinned environment with `uv sync --project runtime/narration`. Acoustic worker requires Python 3.12.13, NumPy 2.2.6 and ONNX Runtime 1.27.0. Source narration also requires the manifest's Kokoro, Whisper and language packages. |
+| Missing or invalid acoustic model identity | Run the explicit acoustic setup helper above; it checks all four pinned files. Preserve/repair the named cache installation. With an embedding caller's typed model-directory override, install to that exact directory. Ordinary startup uses the documented XDG cache; no numeric-specific directory switch exists. |
+| Independent worker failed, or model could not verify contexts | This broad tool failure can mean missing Python/ONNX/FFmpeg or incompatible runtime/model assets; it is not evidence of an unsafe cut or a precise diagnosis of the missing binary. Check all commands below and the pinned cache before retrying. Install FFmpeg/FFprobe if absent. Once tools are usable, an actual `unsafe-scene-boundary` still requires source/acoustic review. |
+| Missing/unusable FFprobe, `pacing-tool-unavailable` during media materialization, or `numeric-runtime-unavailable` during audio verification | Ensure both `ffprobe -version` and `ffmpeg -version` succeed in the backend's PATH. Install/repair FFmpeg/FFprobe before retrying explicit generation. Preview slicing itself does not need these binaries. |
+| `numeric-preview-unavailable` | Restore the exact current registered PCM16 WAV and original complete measured support. Reload and listen again; missing/stale/path-escaping/oversized/unsupported media cannot authorize listening confirmation. Do not supply a file path or guessed timestamps. |
+| `numeric-storage-failed` / `pacing-storage-failed`, or unresolved activation | Restore read/write/create/rename/remove access and free space for `artifacts/narration`, `project.json` and the configured temporary directory. Keep immutable history and recovery journals. Follow activation recovery above; never remove a lock while its operation is running. Reload before retrying a possibly committed mutation. |
+
+From the repository root, inspect the installed environment **without syncing or
+downloading anything**:
+
+```bash
+runtime/narration/.venv/bin/python -B scripts/verify_narration_runtime.py --json
+runtime/narration/.venv/bin/python -B -c 'import platform, numpy, onnxruntime; print(platform.python_version(), numpy.__version__, onnxruntime.__version__)'
+ffmpeg -version
+ffprobe -version
+```
+
+If `NARRATION_PYTHON` is set, use that executable for the two Python checks and
+confirm its versions match the manifest. `XDG_CACHE_HOME` must match the backend
+process's environment. `npm run verify:narration-runtime` is the normal convenience
+command after setup; the direct commands above also work when checking an offline
+installation without allowing uv to provision a missing environment.
+
+The narration verifier checks source narration assets and packages. It does not
+certify acoustic cut safety or verify the optional acoustic model's four hashes;
+Generate timeline's independent adapter verifies those before worker launch when
+needed. A strict verified quiet gap or compatible current cached evidence can be
+used without an acoustic model invocation. Model/runtime failure never forces
+resynthesis, recognition, a mock fallback or a download.

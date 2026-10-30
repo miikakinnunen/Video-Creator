@@ -1,0 +1,260 @@
+/** Narration pronunciation review. The server owns numeric semantics and source
+ * bindings; this view owns drafts, cancellation and preview object-URL lifetime.
+ * Saving intent or listening confirmation never generates media or grants cuts. */
+import { useEffect, useRef, useState, type ReactElement } from "react";
+import { ShellApiError, type ShellApiClient } from "./api-client.js";
+import type { ReadNumericSpeechResult, NumericSpeechBlocked,
+  SetNumericPronunciationRequestBody, RevokeNumericPronunciationRequestBody } from "../shared/numeric-speech-contracts.js";
+import type { NumericSpeechReadState, NumericPronunciationMode } from "../narration/numeric-speech-service.js";
+
+type Entry = NumericSpeechReadState["expressions"][number];
+type Decision = NumericSpeechReadState["decisions"][number];
+type Interpretation = NonNullable<SetNumericPronunciationRequestBody["interpretation"]>;
+type Mutation = { action: "set"; body: SetNumericPronunciationRequestBody } | { action: "revoke"; body: RevokeNumericPronunciationRequestBody };
+interface Props {
+  readonly apiClient: ShellApiClient; readonly projectId: string; readonly disabled: boolean;
+  readonly sourceVersion: unknown;
+  readonly onChanged: () => Promise<unknown>;
+}
+const interpretationLabel = (value: Interpretation) => value.currency ?? (value.dateOrder === "month-day" ? "Month / day / year"
+  : value.dateOrder === "day-month" ? "Day / month / year" : value.numberMode ?? "Default");
+const sameInterpretation = (a: Interpretation | undefined, b: Interpretation | undefined) =>
+  a?.currency === b?.currency && a?.dateOrder === b?.dateOrder && a?.numberMode === b?.numberMode;
+function failure(error: unknown): NumericSpeechBlocked {
+  const value = error instanceof ShellApiError ? error.payload : error;
+  if (value && typeof value === "object" && "status" in value && value.status === "blocked" && "issues" in value && Array.isArray(value.issues))
+    return value as NumericSpeechBlocked;
+  return { status: "blocked", reason: "unavailable", issues: [{ code: "numeric-runtime-unavailable",
+    message: "Pronunciation operation failed. Reload current pronunciation state and retry; check backend and narration storage if it remains unavailable." }] };
+}
+function Issues({ result }: { result?: NumericSpeechBlocked }): ReactElement | null {
+  return result ? <div role="alert">{result.issues.map((issue, index) => <div key={index}>
+    <p>{issue.segmentId ? `${issue.segmentId}: ` : ""}{issue.message}</p>
+    {issue.remediation ? <p>{issue.remediation}</p> : null}
+  </div>)}</div> : null;
+}
+
+export function NumericSpeechPanel({ apiClient, projectId, disabled, sourceVersion, onChanged }: Props): ReactElement {
+  const [state, setState] = useState<ReadNumericSpeechResult>();
+  const [problem, setProblem] = useState<NumericSpeechBlocked>();
+  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [needsReload, setNeedsReload] = useState(false);
+  const [notice, setNotice] = useState("");
+  const readSequence = useRef(0), actionSequence = useRef(0);
+  const readController = useRef<AbortController | undefined>(undefined);
+  const actionController = useRef<AbortController | undefined>(undefined);
+  const active = useRef(true);
+  useEffect(() => {
+    active.current = true;
+    return () => { active.current = false; readSequence.current++; actionSequence.current++; readController.current?.abort(); actionController.current?.abort(); };
+  }, [apiClient, projectId]);
+  useEffect(() => {
+    if (actionController.current) {
+      actionSequence.current++; actionController.current.abort(); actionController.current = undefined;
+      setBusy(false);
+      setNotice("Source context refreshed. Review current decisions before retrying an interrupted save or revoke.");
+    }
+    void load();
+  }, [apiClient, projectId, sourceVersion]);
+
+  async function load() {
+    const sequence = ++readSequence.current;
+    readController.current?.abort();
+    const controller = new AbortController(); readController.current = controller;
+    setLoading(true);
+    try {
+      const result = await apiClient.readNumericSpeech(projectId, { signal: controller.signal });
+      if (!active.current || sequence !== readSequence.current || controller.signal.aborted) return;
+      setState(previous => previous?.status === "ready" && result.status === "ready" && previous.revision > result.revision ? previous : result);
+      setNeedsReload(false); setProblem(undefined);
+    } catch (error) {
+      if (!active.current || sequence !== readSequence.current || controller.signal.aborted) return;
+      setProblem(failure(error)); setNeedsReload(true);
+    } finally {
+      if (active.current && sequence === readSequence.current) setLoading(false);
+    }
+  }
+  async function mutate(input: Mutation): Promise<boolean> {
+    if (actionController.current || busy || disabled || loading || needsReload) return false;
+    const sequence = ++actionSequence.current;
+    // A read begun before this write cannot replace its authoritative response.
+    readSequence.current++; readController.current?.abort();
+    const controller = new AbortController(); actionController.current = controller;
+    setBusy(true); setProblem(undefined); setNotice("");
+    try {
+      const result = input.action === "set"
+        ? await apiClient.setNumericPronunciation(projectId, input.body, { signal: controller.signal })
+        : await apiClient.revokeNumericPronunciation(projectId, input.body, { signal: controller.signal });
+      if (!active.current || sequence !== actionSequence.current || controller.signal.aborted) return false;
+      if (result.status === "blocked") { setProblem(result); setNeedsReload(result.reason === "conflict"); return false; }
+      setState(result.state);
+      setNotice(result.nextAction === "regenerate-audio"
+        ? `Explicitly regenerate audio for ${result.decision.segmentId}, then refresh timing, exports and timeline.`
+        : "Refresh source captions from cached timing, then export subtitles and regenerate the timeline. Existing audio is preserved; follow any remaining stage prerequisites.");
+      // This mutation committed. Keep further writes disabled until workflow
+      // refresh settles, but do not let its new projection abort this success.
+      actionController.current = undefined;
+      try { await onChanged(); }
+      catch {
+        if (active.current && sequence === actionSequence.current) setNotice("Pronunciation updated; refresh Narration to read current stage prerequisites.");
+      }
+      return active.current && sequence === actionSequence.current;
+    } catch (error) {
+      if (!active.current || sequence !== actionSequence.current || controller.signal.aborted) return false;
+      const result = failure(error); setProblem(result);
+      // Transport failure may have followed a committed write. Read before retry.
+      setNeedsReload(true); return false;
+    } finally {
+      if (active.current && sequence === actionSequence.current) { actionController.current = undefined; setBusy(false); }
+    }
+  }
+  const ready = state?.status === "ready" ? state : undefined;
+  const locked = disabled || busy || loading || needsReload;
+  return <section aria-label="Numeric pronunciation" className="vc-numeric-speech">
+    <h2>Numeric pronunciation</h2>
+    <p>Review spoken words while script and caption display stay intact. Pronunciation does not establish a safe cut or make a production package ready.</p>
+    <button type="button" disabled={busy || disabled || loading} onClick={() => void load()}>Reload pronunciation state</button>
+    {loading ? <p aria-live="polite">Loading pronunciation…</p> : null}
+    <Issues result={problem ?? (state?.status === "blocked" ? state : undefined)} />
+    {needsReload ? <p>Reload current pronunciation state before saving again. Unsaved wording remains a draft.</p> : null}
+    {notice ? <p aria-live="polite">{notice}</p> : null}
+    {ready?.expressions.length === 0 ? <p>No current numeric expressions.</p> : null}
+    {ready?.expressions.map(entry => <PronunciationForm key={`${entry.expression.expressionId}:${entry.bindings["new-synthesis"]}:${entry.bindings["existing-audio"] ?? ""}`}
+      entry={entry} state={ready} apiClient={apiClient} projectId={projectId} disabled={locked} mutate={mutate} />)}
+    {ready && ready.decisions.length > 0 ? <section aria-label="Saved pronunciation decisions">
+      <h3>Saved decisions</h3>
+      {ready.decisions.map(choice => <SavedDecision key={choice.decision.decisionId} choice={choice} revision={ready.revision} disabled={locked} mutate={mutate} />)}
+    </section> : null}
+    {ready && ready.history.length > 0 ? <details><summary>Pronunciation history ({ready.history.length})</summary>
+      <ol>{ready.history.map(item => <li key={item.decisionId}>{item.segmentId}: {item.expression.text} · {item.action} · {item.spokenText ?? item.reason} · {item.mode} · {item.actor} · {item.createdAt}</li>)}</ol>
+    </details> : null}
+  </section>;
+}
+
+function initialDraft(entry: Entry, state: NumericSpeechReadState, mode: NumericPronunciationMode) {
+  const saved = state.decisions.find(d => d.status === "saved" && d.decision.mode === mode && d.decision.expression.expressionId === entry.expression.expressionId)?.decision;
+  const interpretation = saved?.interpretation;
+  const option = entry.interpretationOptions.findIndex(o => sameInterpretation(o.interpretation, interpretation));
+  const expression = entry.expression.status === "choice-required" ? entry.interpretationOptions[option]?.expression : entry.expression;
+  return { mode, interpretation: option < 0 ? "" : String(option), customInterpretation: interpretation,
+    reading: saved?.customText !== undefined ? "custom" : saved?.readingId ?? (expression?.status === "parsed" ? expression.defaultReadingId : ""),
+    custom: saved?.customText ?? "" };
+}
+function PronunciationForm({ entry, state, apiClient, projectId, disabled, mutate }: {
+  entry: Entry; state: NumericSpeechReadState; apiClient: ShellApiClient; projectId: string; disabled: boolean;
+  mutate: (input: Mutation) => Promise<boolean>;
+}): ReactElement {
+  const [draft, setDraft] = useState(() => initialDraft(entry, state, "new-synthesis"));
+  const [dirty, setDirty] = useState(false), [confirmed, setConfirmed] = useState(false), [played, setPlayed] = useState(false);
+  const [preview, setPreview] = useState<string>(), [previewLoading, setPreviewLoading] = useState(false);
+  const [problem, setProblem] = useState<NumericSpeechBlocked>();
+  const previewController = useRef<AbortController | undefined>(undefined), previewSequence = useRef(0);
+  const previewUrl = useRef<string | undefined>(undefined), editSequence = useRef(0);
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; clearPreview(); }; }, []);
+  useEffect(() => { if (!dirty) setDraft(current => initialDraft(entry, state, current.mode)); }, [state.revision, dirty]);
+  function clearPreview() {
+    previewSequence.current++; previewController.current?.abort();
+    if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
+    previewUrl.current = undefined;
+  }
+  function edit(next: typeof draft) {
+    editSequence.current++; setDraft(next); setDirty(true); setConfirmed(false);
+    if (next.mode !== draft.mode) { clearPreview(); setPreview(undefined); setPlayed(false); setPreviewLoading(false); setProblem(undefined); }
+  }
+  const choice = entry.interpretationOptions[Number(draft.interpretation)];
+  const expression = entry.expression.status === "choice-required" ? draft.interpretation === "" ? undefined : choice?.expression : entry.expression;
+  const readings = expression?.status === "parsed" ? expression.readings : [];
+  const reading = readings.find(r => r.readingId === draft.reading);
+  const interpretation = entry.expression.status === "choice-required" ? choice?.interpretation
+    : draft.reading === "custom" ? draft.customInterpretation : reading?.interpretation;
+  const decision = state.decisions.find(d => d.decision.mode === draft.mode && d.decision.expression.expressionId === entry.expression.expressionId);
+  const wording = draft.reading === "custom" ? draft.custom : reading?.spokenText;
+  const supported = expression?.status === "parsed";
+  const saveDisabled = disabled || !supported || !wording?.trim()
+    || (draft.mode === "existing-audio" && (!preview || !played || !confirmed));
+  const id = `numeric-${entry.expression.expressionId}`;
+
+  async function loadPreview() {
+    clearPreview(); setPreview(undefined); setConfirmed(false); setPlayed(false); setPreviewLoading(true); setProblem(undefined);
+    const sequence = previewSequence.current, controller = new AbortController(); previewController.current = controller;
+    try {
+      const binding = entry.bindings["existing-audio"]!;
+      const result = await apiClient.readNumericPronunciationPreview(projectId, { expressionId: entry.expression.expressionId, binding }, { signal: controller.signal });
+      if (!mounted.current || sequence !== previewSequence.current || controller.signal.aborted) return;
+      if (result.status === "blocked") { setProblem(result); return; }
+      if (result.expressionId !== entry.expression.expressionId || result.binding !== binding) throw new Error("Obsolete preview");
+      const url = URL.createObjectURL(new Blob([new Uint8Array(result.bytes)], { type: "audio/wav" }));
+      previewUrl.current = url; setPreview(url);
+    } catch (error) {
+      if (mounted.current && sequence === previewSequence.current && !controller.signal.aborted) setProblem(failure(error));
+    } finally { if (mounted.current && sequence === previewSequence.current) setPreviewLoading(false); }
+  }
+  async function save() {
+    if (saveDisabled) return;
+    const sequence = editSequence.current;
+    const succeeded = await mutate({ action: "set", body: { expectedRevision: state.revision, expressionId: entry.expression.expressionId,
+      binding: entry.bindings[draft.mode]!, mode: draft.mode, actor: "local-operator",
+      ...(draft.reading === "custom" ? { customText: draft.custom } : { readingId: draft.reading }),
+      ...(interpretation ? { interpretation } : {}), ...(draft.mode === "existing-audio" ? { listeningConfirmed: true } : {}) } });
+    if (mounted.current && succeeded && sequence === editSequence.current) setDirty(false);
+  }
+  return <fieldset className="vc-numeric-expression" aria-label={`Pronunciation ${entry.segmentId} ${entry.expression.range.start}–${entry.expression.range.end}`}>
+    <legend>{entry.segmentId} · {entry.expression.text}</legend>
+    <p>{entry.displayText}</p>
+    <p>Source: <mark>{entry.expression.text}</mark> · characters {entry.expression.range.start}–{entry.expression.range.end}</p>
+    <strong>{dirty ? "Draft" : decision?.status ?? "Default preview"}</strong>
+    <label htmlFor={`${id}-purpose`}>Purpose</label>
+    <select id={`${id}-purpose`} value={draft.mode} onChange={e => { edit(initialDraft(entry, state, e.target.value as NumericPronunciationMode)); }}>
+      <option value="new-synthesis">New synthesis intent</option>
+      <option value="existing-audio" disabled={!entry.bindings["existing-audio"]}>Confirm existing recording</option>
+    </select>
+    {entry.expression.status === "choice-required" ? <>
+      <p>{entry.expression.reason}</p>
+      <label htmlFor={`${id}-interpretation`}>Interpretation</label>
+      <select id={`${id}-interpretation`} value={draft.interpretation} onChange={e => {
+        const next = entry.interpretationOptions[Number(e.target.value)]?.expression;
+        edit({ ...draft, interpretation: e.target.value, reading: e.target.value !== "" && next?.status === "parsed" ? next.defaultReadingId : "", custom: "" });
+      }}><option value="">Choose interpretation</option>{entry.interpretationOptions.map((option, index) => <option key={index} value={index} disabled={option.expression.status !== "parsed"}>
+        {interpretationLabel(option.interpretation)}{option.expression.status === "unsupported" ? ` — ${option.expression.reason}` : ""}
+      </option>)}</select>
+    </> : null}
+    {entry.expression.status === "unsupported" ? <p>{entry.expression.reason} Correct unsupported script content, reapprove and explicitly regenerate the affected recording.</p> : null}
+    <label htmlFor={`${id}-reading`}>Spoken reading</label>
+    <select id={`${id}-reading`} value={draft.reading} disabled={!supported} onChange={e => edit({ ...draft, reading: e.target.value,
+      customInterpretation: e.target.value === "custom" ? reading?.interpretation ?? draft.customInterpretation : undefined })}>
+      {!supported ? <option value="">Choose interpretation first</option> : null}
+      {readings.map(r => <option key={r.readingId} value={r.readingId}>{r.spokenText}</option>)}
+      <option value="custom">Enter equivalent spoken words</option>
+    </select>
+    {draft.reading === "custom" ? <><label htmlFor={`${id}-custom`}>Custom spoken words</label>
+      <input id={`${id}-custom`} value={draft.custom} maxLength={512} onChange={e => edit({ ...draft, custom: e.target.value })} />
+      <p>Save validates complete numeric meaning. If the recording says a different value or unit, correct the script or recording and regenerate explicitly.</p>
+    </> : null}
+    <p>Spoken preview: <output>{wording || "Choose spoken words"}</output></p>
+    {reading ? <p>Selection reason: {reading.selectionReason.replaceAll("-", " ")}</p> : null}
+    {draft.mode === "new-synthesis" ? <p>This previews a future request, not what an existing recording says. Saving requires explicit audio generation.</p> : <>
+      <button type="button" disabled={previewLoading || disabled} onClick={() => void loadPreview()}>Load recording preview</button>
+      {previewLoading ? <p aria-live="polite">Loading recording preview…</p> : null}
+      {preview ? <audio key={preview} aria-label="Original recording preview" src={preview} controls preload="none"
+        onEnded={() => setPlayed(true)} onError={() => { clearPreview(); setPreview(undefined); setPlayed(false); setConfirmed(false);
+          setProblem({ status: "blocked", reason: "unavailable", issues: [{ code: "numeric-preview-unavailable", message: "Recording playback failed. Reload a current playable preview before confirming." }] }); }} /> : null}
+      <label><input type="checkbox" checked={confirmed} disabled={!preview || !played || disabled} onChange={e => setConfirmed(e.target.checked)} />I listened and the recording uses these words</label>
+    </>}
+    <Issues result={problem} />
+    <button type="button" disabled={saveDisabled} onClick={() => void save()}>Save pronunciation</button>
+  </fieldset>;
+}
+function SavedDecision({ choice, revision, disabled, mutate }: { choice: Decision; revision: number; disabled: boolean; mutate: (input: Mutation) => Promise<boolean> }): ReactElement {
+  const [reason, setReason] = useState("");
+  const d = choice.decision, id = `revoke-${d.decisionId}`;
+  return <article>
+    <p>{d.segmentId} · {d.expression.text} · {d.mode} · <strong>{choice.status}</strong> · {d.spokenText}</p>
+    {choice.status !== "revoked" ? <><label htmlFor={id}>Revocation reason</label>
+      <input id={id} value={reason} maxLength={1024} onChange={e => setReason(e.target.value)} />
+      <button type="button" disabled={disabled || !reason.trim() || !choice.revokeBinding} onClick={() => void mutate({ action: "revoke", body: {
+        expressionId: d.expression.expressionId, expectedRevision: revision, binding: choice.revokeBinding!, actor: "local-operator", reason
+      } })}>Revoke pronunciation</button></> : null}
+  </article>;
+}

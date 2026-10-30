@@ -104,6 +104,12 @@ independent of changes to the current shared numeric parser.
   before wiring. Mutation fields: `expectedRevision`, `expressionId`, `binding`;
   set additionally has `mode`, exactly one `readingId`/`customText`, supported
   interpretation where needed, and existing-audio listening confirmation.
+- Approved 4.3 read projection (2026-10-30): each expression entry also returns
+  approved complete `displayText` and derived `interpretationOptions` containing
+  eligible interpretation plus the same occurrence reparsed by the server. Parsed
+  options supply existing readings; unsupported options remain unselectable.
+  These fields are not persisted; mutation contracts and numeric policy versions
+  are unchanged. [Approval/proof](evidence/phase-2.md#task-43).
 - Reads return `status: ready | blocked`, revision, plans, expression states and
   typed issues. Mutations return `status: saved | revoked | blocked` with current
   revision/state and next prerequisites. Invalid shape is HTTP 400, source/revision

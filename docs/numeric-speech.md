@@ -1,71 +1,184 @@
-# Numeric speech authority
+# Numeric speech and pronunciation review
 
-The shared parser in `src/shared/numeric-speech.ts` owns complete English numeric
-semantics under `english-numeric-speech-v1`. Original notation and UTF-16/token
-ranges survive normalization. Meanings use digit strings with explicit sign,
-fraction, currency, calendar date or digit sequence; they never use floating-point
-comparison. Original measured word/phrase IDs and outer support stay indivisible.
+Open **Narration & Subtitles → Numeric pronunciation** to review how approved
+numbers will be spoken or to confirm words in an existing recording. Script and
+caption notation stays visible alongside the spoken preview. Choices belong to
+one segment and exact occurrence: repeated `1989` expressions are independent.
 
-Current implementation is a pure parser/reading policy and acoustic reference boundary. Durable
-speech plans, synthesis preflight, saved pronunciation operations and mounted
-controls remain in the change's Phase 2. Pure speech-plan composition and custom
-reading validation are available; this page does not advertise the pending paths
-as available application features.
+## Supported English readings
 
-| Family | Semantic protection |
-| --- | --- |
-| Cardinal | Absolute value through 999999999999; valid English integer grouping |
-| Ordinal | Correct suffix and ordinal meaning, distinct from cardinal |
-| Year | Special year interpretation 1000–2099; quantity context stays cardinal |
-| Decimal | Explicit sign and up to six fractional digits, including trailing zeroes |
-| Percentage | Complete decimal/integer plus percent unit |
-| Money | USD/EUR/GBP/JPY; valid minor precision; bare dollar/yen symbols require interpretation |
-| Date | Valid calendar date; slash ordering requires explicit interpretation |
-| Digits | Original sequence/order and leading zeroes, distinct from quantity |
+The policy is `english-numeric-speech-v1`, using explicit English conventions.
+Workstation locale does not choose currencies, decimal separators or date order.
+Defaults describe a future synthesis request; they do not establish what an
+existing recording says.
 
-Numeric notation is limited to 64 UTF-16 code units. Complete spoken expressions
-and candidate/custom readings are limited to 512 on either correspondence side;
-the candidate cap is eight. An oversized or unsupported expression is rejected as
-a whole. Scientific notation, fractions and unsegmented mixed identifiers are
-unsupported. No OS locale supplies currency, decimal or date interpretation.
+| Family | Example and default reading | Limits and interpretation |
+| --- | --- | --- |
+| Cardinals and quantities | `12 years old` → twelve years old; `10000` → ten thousand; `1250000` → one million two hundred fifty thousand | Absolute integer value through 999999999999, including supported signs and correctly grouped thousands. Quantity/unit context such as `1989 items` stays cardinal. |
+| Ordinals | `21st century` → twenty first century; `100th` → one hundredth | Same integer bound; suffix must match the number. Signed ordinals and invalid suffixes such as `12st` are unsupported. |
+| Years | `in 1989` → in nineteen eighty nine; `1905` with year interpretation → nineteen oh five | Special year readings cover unsigned four-digit 1000–2099. Year context selects year wording; unmarked `1989` defaults to one thousand nine hundred eighty nine with selectable year/digit alternatives. `2005` in year mode defaults to two thousand five and offers twenty oh five. |
+| Signed decimals | `-12.50` → minus twelve point five zero; `+1.2` → plus one point two | Integer bound above; one through six fractional digits. Every fractional digit and explicit sign is preserved. No rounding. |
+| Percentages | `12.5%` → twelve point five percent | Integer/decimal limits above; percent is part of the meaning, so bare twelve point five is not an equivalent reading. |
+| Money | `USD 12.50` → twelve dollars and fifty cents; `GBP 1.01` → one pound and one penny; `EUR 12.5` → twelve point five euros | USD/EUR/GBP accept at most two fractional digits; JPY has no fractional amounts. A one-digit fraction uses point wording; two-digit fractions offer minor-unit and point alternatives. `£` and `€` establish GBP/EUR. Bare `$` and `¥` require explicit USD/JPY confirmation. Other currencies/symbol interpretations are unsupported. |
+| Calendar dates | `1989-06-04` → June fourth nineteen eighty nine; supported written month dates retain their calendar meaning | Valid four-digit calendar years 0001–9999; impossible dates and year 0000 are unsupported. `03/04/1989` requires month/day/year or day/month/year selection; invalid interpretations cannot be selected. Date years outside the special year-reading range use cardinal year wording. |
+| Digit sequences | `007` → zero zero seven; explicit digit alternative for `1989` → one nine eight nine | Preserve every digit, order and leading zero. Sequence meaning differs from quantity meaning. Signs/grouped integers cannot become digit sequences; quantity/unit context cannot be reinterpreted. |
 
-`matchPacingLexicalUnits` selects these semantics only with explicit `numericPolicy`.
-Its omitted-policy branch remains the recorded legacy authority. Existing
-reconciliation algorithms 1–3 must keep their historical validation semantics;
-future explicit refresh writes the separately versioned successor.
+Complete numeric notation is limited to **64 UTF-16 code units**. Complete
+English spoken expressions, candidate readings and custom entry are limited to
+**512 UTF-16 code units**, on either correspondence side. There are at most
+**eight candidate readings**. Other narration request limits still apply to the
+whole segment. Oversized expressions are rejected whole, without accepting a
+shorter prefix. Scientific notation (`1e3`), fractions (`1/2`), unsupported
+currency/decimal syntax and unsegmented mixed identifiers (`A12`) require normal
+content correction. These are not pronunciation overrides.
 
-`resolveAcousticReferenceGroups` validates complete source ownership and established
-spoken counterparts or normalized source-bound plan/listening-choice inputs.
-`resolveTimelineAcousticReferenceGroups` supplies the same groups to request
-construction and expected-reference lookup. These groups retain recognition-only
-removals and existing positive approved-gap support. A default reading or a top
-forced-alignment score is never historical speech evidence. No automatic candidate
-family is empirically qualified yet; unresolved digit-only groups require review.
-Pronunciation never changes cut-confidence, PCM, displacement or crop limits.
+## Before generating new audio
 
-Parsed expressions expose a stable default reading ID and an ordered finite
-reading list with selection reasons. Quantities use cardinals; explicit year
-context uses year wording; unmarked four-digit 1000–2099 quantities offer year and
-digit alternatives. Grouped quantities and quantity/unit contexts offer cardinal
-wording and reject reinterpretation as years or digit sequences. Signed values,
-ordinals, percentages and digit sequences keep their complete semantics.
+1. Approve the current script through the normal workflow, then open Narration.
+   Each numeric expression shows its surrounding display text, spoken preview
+   and selection reason.
+2. Keep the displayed default, select another eligible **Spoken reading**, or
+   select **Enter equivalent spoken words** and enter a complete English reading.
+   Choose **Interpretation** first for ambiguous currency/date notation. A blocked
+   interpretation leaves synthesis unavailable for the requested segment/batch.
+3. Use **Purpose → New synthesis intent**, then **Save pronunciation** for a
+   changed choice. Custom entry is validated by the server when saved. It must
+   preserve complete value, sign, precision, unit, ordinal, date or digit sequence
+   under the eligible interpretation. For example, twelve cannot become thirteen,
+   minus twelve cannot become twelve, and twelve percent cannot become twelve.
+4. Explicitly **Generate narration** or **Regenerate <segment>**. Saved wording
+   alone performs no TTS or recognition and does not replace existing audio.
+   Changing intent after synthesis makes the affected narration stale and requires
+   explicit regeneration. Ordinary defaults need no saved override.
+5. Generate subtitle timing, export subtitles and generate the production
+   timeline, then prepare/review/approve a successor package through the normal
+   [production workflow](narration-runtime.md#operator-workflow-and-artifacts).
 
-Currency names and minor units use the explicit ISO interpretation. Two-digit
-fractions use cents/pence (including spoken zero minor units); a one-digit money
-fraction uses point/digit wording to preserve its exact decimal precision.
-Calendar dates use English month names, ordinal days and bounded year wording.
-These rules use integer arithmetic and literal English tables, with no OS locale.
-They establish future synthesis intent; existing audio still needs established
-speech evidence or listening confirmation.
+The selected provider receives the exact composed speech words, while segment
+and caption display remains numeric. Verified audio stores the exact request,
+plan, approved-script and provider/audio identities. This records synthesis
+intent and provenance; later speech/cut verification still applies. Required
+unresolved choices block the requested batch before provider execution.
 
-`src/narration/numeric-speech-plan.ts` exports `composeNumericSpeechPlan` and
-`validateNumericReading`. Plans bind the approved script snapshot, document/choice
-revisions, original display hash, exact spoken request hash and each original versus
-spoken range in a schema-1 plan hash. Only numeric ranges expand; surrounding
-source bytes survive. Unknown, duplicate, stale or semantically invalid choices
-block the entire plan. Custom words must parse to the complete selected meaning;
-eligible year/digit/currency/date interpretations are explicit. Plan creation
-does not call TTS, verify speech, persist provenance or authorize a cut.
+## Review an existing recording
+
+A saved audio-bound speech plan or uniquely validated spoken counterpart may
+already establish wording. Historical digit-only `12`/`12` or `1989`/`1989`
+without such authority requires review: **no numeric family currently qualifies
+for automatic historical candidate selection**. A default or highest alignment
+score does not establish the spoken reading.
+
+1. Open the exact expression in Narration and select **Purpose → Confirm existing
+   recording**. This requires current registered audio and original measured
+   timing/support. If the option or preview is unavailable, restore those source
+   prerequisites; do not invent timestamps or confirm unheard audio.
+2. Select the spoken reading or enter equivalent words, with any required
+   interpretation. Click **Load recording preview**, play the bounded original
+   clip to completion, and tick **I listened and the recording uses these words**.
+   Changing wording clears confirmation. Missing/stale media or failed playback
+   keeps save disabled.
+3. Click **Save pronunciation**. The server checks exact source/revision/semantic
+   binding again. This saves a separate retrospective decision; script approval,
+   source WAV, raw recognition and historical synthesis provenance stay intact.
+4. Follow the returned next step: **Refresh captions from existing alignment**
+   when raw timing remains current, then export subtitles and regenerate the
+   timeline. Missing/stale raw timing needs an explicit timing operation first.
+   Existing-audio confirmation does not force TTS or recognition; saving never
+   performs either. Other readiness blockers still apply.
+
+Preview takes only the expression ID and binding. The server owns the registered
+WAV and complete expression support; paths and timestamps are not client inputs.
+Limits are **30 seconds** for the whole group, **4 MiB** for the response,
+**256 MiB** for the source and **4096 RIFF chunks**. Source audio must be native
+PCM16 mono/stereo at **8–96 kHz**. A group above the limit blocks rather than
+being truncated. The returned WAV uses outward-rounded half-open native frame
+bounds; it creates no internal measured word boundary or cut permission.
+
+If the recording actually says a different value/sign/unit/date, pronunciation
+review cannot repair it. Use normal script/alignment/content correction and
+explicit segment regeneration as appropriate. A saved reading can still fail
+independent acoustic confidence or PCM checks; follow that actual cut blocker.
+
+## Drafts, history, revocation and policy changes
+
+**Draft** means local unsaved wording; **saved** means a source-bound decision
+exists; **stale** means its source binding no longer matches; **revoked** retains
+the previous decision in history. Default preview is not a saved confirmation.
+Keyboard-labelled selects, input fields and buttons work at narrow widths.
+Project changes, replaced sources and obsolete replies cannot restore old drafts
+or audio previews over the current project. A newer local draft survives an
+older save completing. After a stale-revision or uncertain transport result, use
+**Reload pronunciation state**, inspect the current decisions and retry.
+
+In **Saved decisions**, enter a **Revocation reason** and choose **Revoke
+pronunciation**. Stale or orphaned decisions can also be revoked with a fresh
+server binding. Revocation preserves immutable history and recomputes current
+authority from what remains; it does not automatically regenerate anything.
+New-synthesis changes require explicit audio regeneration. Existing-audio changes
+invalidate downstream reference/caption/timeline/package authority while retaining
+WAVs. Follow the returned prerequisite rather than assuming old outputs are
+current. Revoking a choice may expose unresolved pronunciation again.
+
+Choices and plans are revisioned in `artifacts/narration/numeric-speech.json`
+(document schema 1), with immutable decision history and atomic source rechecks.
+Independently verified generated audio records speech plans in narration schema 3;
+retained legacy segments preserve their recorded provenance. See
+[activation/storage recovery](narration-runtime.md#narration-activation-recovery).
+Do not edit these documents or delete history to bypass a blocker.
+
+Policy updates do not reinterpret saved plans, historical choices, old caption
+corrections or frozen packages on read. Unsupported/unknown schema or policy
+versions remain blocked for current use; preserve them for inspection and restore
+a compatible application/document version. Supported stale decisions can be
+reviewed/revoked against current sources. Explicit regeneration or cached refresh
+creates successors under the current authority; approved historical package bytes
+remain unchanged. General cut review and confidence calibration have separate
+requirements; pronunciation never substitutes for them.
+
+## Runtime setup and troubleshooting
+
+Numeric parsing and choosing future wording require no model, credential or
+network service. New production audio still uses the existing pinned Kokoro
+runtime; timing uses the existing alignment runtime. Independent acoustic
+verification uses the existing pinned CTC model when refinement is required.
+Pronunciation review adds no provider, model download, environment variable or
+hidden locale switch. Original-WAV preview uses local PCM slicing, without TTS,
+ASR or an FFmpeg conversion. Generation/media verification and acoustic workers
+retain their normal FFprobe/FFmpeg requirements.
+
+Follow [clean-machine setup](narration-runtime.md#clean-machine-setup),
+[independent acoustic setup](narration-runtime.md#independent-acoustic-scene-edges)
+and [numeric dependency checks](narration-runtime.md#numeric-speech-first-use-checks).
+Missing runtime/storage/media stays blocked with existing successful history
+preserved. Reads, pronunciation save/revoke, preview and ordinary generation never
+download missing assets automatically; installation commands are explicit.
+
+## Shared authority and compatibility
+
+`src/shared/numeric-speech.ts` owns the complete parser and bounded readings.
+Meanings use digit strings with explicit sign/fraction/unit/date/sequence rather
+than floating-point comparisons. Original UTF-16/token ranges and measured
+word/phrase IDs with outer support remain indivisible. The browser consumes
+server-produced options and IDs; it does not contain a second numeric grammar.
+
+`composeNumericSpeechPlan` and `validateNumericReading` share that authority.
+Only numeric ranges expand in a request; surrounding source text is unchanged.
+Plans bind script, document/choice revisions, display/request hashes and exact
+source mappings. Plan composition itself does not invoke models or grant cuts.
+
+`matchPacingLexicalUnits` uses these semantics with explicit `numericPolicy`;
+its omitted-policy branch and reconciliation algorithms 1–3 retain recorded
+legacy semantics. Explicit current numeric caption refresh produces reconciliation
+schema 3/algorithm 4. Current acoustic evidence is schema 2/algorithm 3 and pacing
+is schema/algorithm 3. These authority versions do not rewrite raw measurements.
+
+`resolveAcousticReferenceGroups` and timeline consumers share complete reference
+groups for model requests and expected-evidence lookup. They retain recognition-
+only removals and validated original support. Selected wording/provenance,
+policy/plan/choice revisions and original ownership bind current readiness and
+cache identity. A compatible pause-only change may reuse cached evidence after
+restart; changed numeric authority cannot authorize a successor through an old
+ready flag. Acoustic confidence, PCM, displacement and crop limits are unchanged.
 
 ## Historical candidate evaluation
 

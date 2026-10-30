@@ -48,6 +48,32 @@ async function fixture(text = "We recorded 1989 then 1989.", audio = false) {
 }
 
 describe("source-bound revisioned pronunciation persistence", () => {
+  it("projects original display context and interpreted currency/date readings without saving or changing occurrence identity", async () => {
+    const f = await fixture("Pay $12.50 on 03/04/1989 then 02/29/1989.");
+    const read = await f.state();
+    expect(read.expressions).toHaveLength(3);
+    for (const entry of read.expressions) {
+      expect(entry.displayText).toBe(f.source.segments[0].text);
+      for (const option of entry.interpretationOptions) {
+        expect(option.expression.expressionId).toBe(entry.expression.expressionId);
+        expect(option.expression.range).toEqual(entry.expression.range);
+      }
+    }
+    const money = read.expressions[0].interpretationOptions[0];
+    expect(money).toMatchObject({ interpretation: { currency: "USD" }, expression: { status: "parsed", readings: expect.arrayContaining([
+      expect.objectContaining({ spokenText: "twelve dollars and fifty cents" })
+    ]) } });
+    expect(read.expressions[1].interpretationOptions.map(o => o.expression.status === "parsed" && o.expression.readings[0].spokenText))
+      .toEqual(["March fourth nineteen eighty nine", "April third nineteen eighty nine"]);
+    expect(read.expressions[2].interpretationOptions).toEqual([]);
+    const result = await f.service().setNumericPronunciation({ projectId: f.project.projectId, expectedRevision: 0,
+      expressionId: read.expressions[0].expression.expressionId, binding: read.expressions[0].bindings["new-synthesis"],
+      mode: "new-synthesis", actor: "test-operator", interpretation: money.interpretation,
+      readingId: money.expression.status === "parsed" ? money.expression.readings[0].readingId : "missing" });
+    expect(result.status).toBe("saved");
+    expect(f.preview).not.toHaveBeenCalled();
+  });
+
   it("reads drafts without writing and saves exact new-synthesis intent across restart", async () => {
     const f = await fixture();
     expect(await f.state()).toMatchObject({ revision: 0, expressions: [{ expression: { text: "1989" } }, { expression: { text: "1989" } }], history: [] });

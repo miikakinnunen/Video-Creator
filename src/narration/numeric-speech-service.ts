@@ -69,6 +69,10 @@ export interface NumericPronunciationDecision {
 export interface NumericSpeechReadState {
   readonly status: "ready"; readonly revision: number;
   readonly expressions: readonly { readonly segmentId: string; readonly expression: NumericExpression;
+    readonly displayText: string;
+    /** Derived alternatives at this exact original occurrence; unsupported
+     * interpretations remain explicit. Neither projection is persisted. */
+    readonly interpretationOptions: readonly { readonly interpretation: Omit<NumericInterpretation, "range">; readonly expression: NumericExpression }[];
     readonly bindings: { readonly "new-synthesis": string; readonly "existing-audio"?: string } }[];
   readonly decisions: readonly { readonly decision: NumericPronunciationDecision; readonly status: "saved" | "stale" | "revoked";
     readonly revokeBinding?: string }[];
@@ -163,7 +167,13 @@ function envelope(projectId: string, history: readonly NumericPronunciationDecis
 function readState(source: NumericSpeechSource, doc: NumericSpeechDocument): NumericSpeechReadState {
   return { status: "ready", revision: doc.revision, history: doc.history, plans: plansFor(source, doc.history, doc.revision),
     expressions: source.segments.flatMap(segment => parseNumericSpeech(segment.text, { policy: NUMERIC_SPEECH_POLICY, sourceId: segment.segmentId }).expressions.map(expression => ({
-      segmentId: segment.segmentId, expression, bindings: { "new-synthesis": binding(source.projectId, source.scriptApproval, segment, expression, "new-synthesis"),
+      segmentId: segment.segmentId, expression, displayText: segment.text,
+      interpretationOptions: expression.status === "choice-required" ? expression.interpretationChoices.map(interpretation => ({
+        interpretation,
+        expression: parseNumericSpeech(segment.text, { policy: NUMERIC_SPEECH_POLICY, sourceId: segment.segmentId,
+          interpretations: [{ ...interpretation, range: expression.range }] }).expressions.find(e => e.expressionId === expression.expressionId)!
+      })) : [],
+      bindings: { "new-synthesis": binding(source.projectId, source.scriptApproval, segment, expression, "new-synthesis"),
         ...(segment.audio ? { "existing-audio": binding(source.projectId, source.scriptApproval, segment, expression, "existing-audio") } : {}) } }))),
     decisions: currentSets(doc.history).map(({ decision, revoked }) => ({ decision, status: revoked ? "revoked" as const : isCurrent(source, decision) ? "saved" as const : "stale" as const,
       ...(!revoked ? { revokeBinding: revokeBinding(source, decision) } : {}) })) };

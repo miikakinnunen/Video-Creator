@@ -1,221 +1,252 @@
 <!-- MID-PHASE-HANDOFF:2 -->
-# Phase 2 requested task handoff after 4.2 — INCOMPLETE
+# Phase 2 requested task handoff after 4.4 — INCOMPLETE
 > User-selected stop within Section 4. Resume this phase; no section/phase completion is claimed.
 
 **Change/schema/branch:** `resolve-numeric-acoustic-references` / `spec-driven` /
 `resolve-numeric-acoustic-references`.
-**Trigger:** User declined continuation after verified 4.2 and explicitly said
-“no create the handoff”. [Checkpoint](evidence/phase-2.md#task-42-requested-session-handoff).
-**Progress:** **20/30 overall** · Phase 2 Sections 3–4: **9/13 complete**, 4 pending.
-**Last completed task:** **4.2 — default startup, public commands, typed HTTP/client and readiness integration**.
-**Next task:** **4.3 — mount Narration pronunciation controls**.
-**Remaining approved order:** **4.3 → 4.4 → 4.7 → 3.3 Phase 2 gate**.
-Do not start 3.3 merely because it is the first unchecked task. Phase 3 remains untouched.
+**Trigger:** User requested fresh-session handoff after completed 4.3/4.4:
+“Ok update the handoffs”. [Boundary and approval](evidence/phase-2.md#task-44-requested-next-session-handoff).
+**Progress:** **22/30 overall** · Phase 2 Sections 3–4: **11/13 complete**, 2 pending.
+**Last completed task:** **4.4 — numeric workflow documentation and runtime first-use checks**.
+**Next task:** **4.7 — full pronunciation operation-loop verification**.
+**Remaining approved order:** **4.7 → 3.3 Phase 2 gate**. Do not start 3.3 merely
+because it is the first unchecked task. Phase 3 remains untouched (six tasks).
 **Test directory:** `tests/32_resolve-numeric-acoustic-references/`.
-**Build check:** `npm run build` — PASS after the final 4.2 code/tests and full suite;
-[exact proof](evidence/phase-2.md#task-42-final-regression-and-completion).
-**Workspace:** 4.2 source/test/export/ledger/task/evidence changes are **uncommitted**.
-Preserve them and the previously saved producer/caption test-timeout fixes.
-No pending RED or partially implemented 4.3 control exists.
+**Build check:** `npm run build` — effective phase/final gate command, unchanged.
+Latest PASS was included in 4.3's `npm run build:shell` production bundle check;
+[proof](evidence/phase-2.md#task-43). Documentation-only 4.4 did not rerun a build.
+**Workspace:** All current 4.3/4.4 source/test/docs/ledger/task/evidence additions
+are **uncommitted**, including untracked panel/tests and evidence harnesses/results.
+Preserve them. Earlier 4.2 and timeout settings are present in committed code.
+No pending RED, partial 4.7 implementation or phase-gate attempt exists.
 
 ## Resume rules and verification
 
-1. Read the Required context and claim-specific Supporting evidence below;
-   cross-check code, checkboxes, public contracts and current ledgers. Do not
-   reload the whole phase evidence or recursively read old handoffs by default.
-2. Rerun the focused resume command before editing:
-   `./node_modules/.bin/vitest run tests/32_resolve-numeric-acoustic-references tests/31_reconcile-anchored-caption-spans/acoustic-spans.test.ts tests/29_add-natural-scene-pauses/acoustic-provider.test.ts tests/29_add-natural-scene-pauses/acoustic-pacing.test.ts tests/29_add-natural-scene-pauses/acoustic-captions.test.ts tests/09_narration-subtitle-pipeline/narration-model-foundation.test.ts --maxWorkers=2`
-   Expected selection is **25 files / 948 tests** (prior 942 plus six new operation
-   tests); record the actual fresh result. This exact post-4.2 subset was covered
-   by the final full run, not executed separately after the final changes.
-   The new operations include real loopback sockets; subprocess tests also need
-   normal execution. Follow current sandbox/approval rules; do not silently accept
-   empty child stdout as valid command proof.
-3. A clear fresh-session apply/resume request authorizes **4.3 only**. Reuse the
-   approved Phase 2 interfaces/order unless a material contract changes; do not
-   repeat approval of unchanged interfaces. Behavior work requires public RED.
+1. Read Required context and claim-specific Supporting evidence; cross-check code,
+   task boxes, current ledgers and public contracts. Do not recursively load old
+   handoffs or entire phase evidence by default.
+2. Before editing, rerun the exact affected regression:
+
+   `./node_modules/.bin/vitest run tests/32_resolve-numeric-acoustic-references tests/13_production-narration-timeline/narration-operator-workflow.test.tsx tests/08_local-frontend-backend-shell tests/31_reconcile-anchored-caption-spans/acoustic-spans.test.ts tests/29_add-natural-scene-pauses/acoustic-provider.test.ts tests/29_add-natural-scene-pauses/acoustic-pacing.test.ts tests/29_add-natural-scene-pauses/acoustic-captions.test.ts tests/09_narration-subtitle-pipeline/narration-model-foundation.test.ts --maxWorkers=2`
+
+   Last PASS: **30 files / 1007 tests**, including 18 mounted pronunciation tests
+   and 40 persistence tests. Follow current sandbox rules: loopback socket and
+   subprocess checks may need escalation; empty stdout is not successful proof.
+3. A fresh apply/resume request authorizes **4.7 only**. Reuse approved Phase 2
+   interfaces, execution order and the approved 4.3 additive read projection.
+   Task 4.7 is verification: map existing proof, run required checks and fill
+   actual proof gaps. Do not duplicate implementation tests or assume the smoke
+   completes every end-to-end acceptance. If a behavior defect is discovered,
+   classify it before editing and prove public RED before changing behavior.
 4. **After each completed task, ask whether to continue and wait.** No multi-task
-   batch. Write/replace handoffs only when the user explicitly requests a stop.
+   batch. Write/replace handoffs only when the user explicitly asks to stop.
 5. Use disposable `/tmp` fixtures and existing workspace overrides. Preserve
-   original operator project/script/WAV/raw/package bytes. Keep real TTS/ASR,
-   independent listening and frozen-output acceptance in their Phase 3 owners.
+   original operator project/script/WAV/raw/package bytes. Real provider speech,
+   independent listening and frozen-output acceptance remain Phase 3.
+6. Browser evidence harness invocation must include **NODE_ENV=test**:
 
-## Ready application boundary from 4.2
+   `env NODE_ENV=test ./node_modules/.bin/tsx openspec/changes/resolve-numeric-acoustic-references/evidence/task-43-browser-smoke.mts`
 
-- `src/backend/start.ts` constructs `createNumericSpeechRuntime` and injects it
-  into narration generation/readiness, production timing and timeline/pacing.
-  Existing package/render upstream readers consume those services. The standalone
-  `src/entrypoint/render-package-visual-command.ts` also constructs/injects the
-  reader into its timing/timeline graph; do not bypass it in later consumers.
-- `src/narration/numeric-speech-runtime.ts` reads approved display metadata,
-  committed narration and reusable original alignment without calling numeric-
-  dependent caption/timeline readiness. It reuses the existing numeric-policy
-  original-support engine and extracted `prepareTimelineAcousticReferenceInputs`
-  boundary. Source snapshots never contain service-owned choices or guessed timing.
-- Current original audio requires the exact `narration-audio-<segmentId>`
-  registration, stage/type/path, recorded registration identity and independently
-  verified WAV/raw support. Workspace registration hashes UTF-8-decoded contents;
-  raw WAV identity hashes bytes. Keep these **separate**, preserving the existing
-  registration format. Hashing uses bounded streams and the 256 MiB source limit.
-- The normalized current reader brackets an absent decision document with
-  activation/document checks, avoiding full source reconstruction for ordinary
-  readiness. Present documents use the real source-checked service. Empty numeric
-  snapshots must not force algorithm 4 for nonnumeric text: actual numeric content,
-  plans or choices/evidence select numeric reconciliation. Preserve nonnumeric
-  algorithm-3 correction/warning behavior and the narration transaction barriers.
-- `src/index.ts` exports real service/runtime/preview factories and their types,
-  `numericPronunciationBinding`, limits/document path, and `runNumericSpeechCommand`.
-  The command in `src/entrypoint/numeric-speech-command.ts` supports
-  `read | set | revoke | preview`, receives the real service, and returns `ok: false`
-  for blocked results, unknown commands and absent adapters. No operation saves
-  by pretending an adapter exists; no save/revoke invokes TTS/recognition.
+   The existing imported `src/backend/start.ts` auto-starts its fixed-port default
+   server outside test mode. The harness now fails fast without test mode and
+   uses real default dependency construction with ephemeral servers and disposable
+   data. Check execution-safety rules before startup and close all owned resources.
 
-## Transport and client contracts for 4.3
+## Current application and transport contracts
 
+- Default `src/backend/start.ts` constructs `createNumericSpeechRuntime` and injects
+  it into narration generation/readiness, production timing and timeline/pacing.
+  Existing package/render readers consume that graph; standalone
+  `src/entrypoint/render-package-visual-command.ts` also injects the numeric reader.
+- Source reader in `src/narration/numeric-speech-runtime.ts` uses approved display,
+  committed narration and reusable original alignment without recursive numeric-
+  dependent caption/timeline readiness. It reuses
+  `prepareTimelineAcousticReferenceInputs`. Numeric choice/source snapshots never
+  contain invented support or service-owned choices as original source data.
+- Audio registration must be `narration-audio-<segmentId>` with exact stage/type/path,
+  registration identity and independently verified WAV/raw support. Workspace
+  registration hashes UTF-8-decoded contents while raw WAV hashes use bytes; these
+  remain separate identities. Current raw source limit is 256 MiB.
+- Empty numeric snapshots do not force algorithm 4 for nonnumeric text. Actual
+  numeric content, plans or choices/evidence select the numeric reconciliation
+  path. Preserve nonnumeric algorithm-3 behavior and committed-read barriers.
+- Public factories/types/bindings/limits and `runNumericSpeechCommand` are exported
+  from `src/index.ts`. Command supports `read | set | revoke | preview`; missing
+  adapters or unknown operations return `ok: false`. No save/revoke calls models.
 - GET/POST/JSON-body DELETE `/api/projects/:projectId/narration/numeric-speech`;
   GET `/api/projects/:projectId/narration/numeric-speech/preview?expressionId=...&binding=...`.
-  Route code: `src/backend/numeric-speech-routes.ts`; registered by `server.ts`.
-  Malformed input/JSON 400, unknown project/expression 404, stale source/revision
-  409, unavailable runtime/storage 503. Semantic/pronunciation domain blocks are
-  typed HTTP 200. Client project/path/time overrides cannot choose ownership.
-- `ShellApiClient` in `src/frontend/api-client.ts` exposes:
-  `readNumericSpeech(projectId, options?)`,
-  `setNumericPronunciation(projectId, body, options?)`,
-  `revokeNumericPronunciation(projectId, body, options?)`, and
-  `readNumericPronunciationPreview(projectId, { expressionId, binding }, options?)`.
-  Every options object accepts `signal?: AbortSignal`. Non-2xx results throw
-  `ShellApiError` with typed `payload`; domain blocked responses resolve normally.
-- Read result is `ready | blocked`. Ready carries revision, per-segment plans,
-  expressions with exact source ranges/IDs and mode-specific bindings, current
-  decision states `saved | stale | revoked`, and immutable history. Mutation
-  results are `saved | revoked | blocked` with current state/revision and actual
-  `nextAction: regenerate-audio | refresh-cached-captions`.
-- Set uses expectedRevision, expressionId, mode-specific binding, actor,
-  `mode: new-synthesis | existing-audio`, exactly one readingId/customText and
-  eligible interpretation. Existing-audio set also requires available verified
-  preview support and explicit listeningConfirmed. Revoke uses the decision's
-  **fresh revokeBinding**, expectedRevision, expressionId, actor and reason.
-  Never reuse an expression's set/preview binding for revocation.
-- Preview success is bounded `audio/wav`; `x-numeric-preview` metadata is exposed
-  through CORS and no-store is set. The client returns `ready` with Uint8Array
-  bytes plus exact expression/binding/segment/group/audio/raw/support/native-frame
-  metadata, checking returned expression/binding. Failure is typed blocked JSON
-  or ShellApiError. The server derives original support, handles disconnects and
-  produces no temporary file. Existing limits remain 30 s complete measured group,
-  4 MiB response, 256 MiB source and 4096 RIFF chunks; native PCM16 mono/stereo
-  8–96 kHz with outward half-open frame rounding. Oversize groups block, not truncate.
-- Shared transport aliases are in `src/shared/numeric-speech-contracts.ts` and
-  `src/shared/index.ts`; exact service shapes remain in `numeric-speech-service.ts`.
-  UI owns Blob/object-URL creation/disposal, cancellation and obsolete-response
-  guards; none of those mounted controls has been implemented yet.
+  Route is `src/backend/numeric-speech-routes.ts`, registered by `server.ts`.
+  Malformed JSON/input 400, unknown project/expression 404, stale binding/revision
+  409, unavailable runtime/storage 503; domain semantic/pronunciation blocks are
+  typed HTTP 200. Client paths/times cannot choose source ownership.
+- `ShellApiClient` exposes `readNumericSpeech`, `setNumericPronunciation`,
+  `revokeNumericPronunciation`, `readNumericPronunciationPreview`, all with optional
+  AbortSignal. Non-2xx throws `ShellApiError` with typed payload; domain blocks
+  resolve normally. Shared contracts alias actual service types.
+- Read is `ready | blocked`. Ready has revision, per-segment plans, exact expression
+  IDs/ranges/mode bindings, current `saved | stale | revoked` decisions and history.
+  **Approved 4.3 additions:** every expression entry includes complete approved
+  `displayText` and `interpretationOptions: { interpretation, expression }[]`.
+  Server reparses the exact original occurrence under eligible currency/date
+  interpretations, retaining ID/range; parsed options supply existing readings,
+  unsupported options remain unselectable. These are derived read fields, not
+  persisted schema changes. Browser imports numeric/service shapes as types only.
+- Set needs expectedRevision, exact expressionId and mode-specific binding, actor,
+  `new-synthesis | existing-audio`, one readingId/customText and eligible
+  interpretation. Existing audio additionally needs available bound preview and
+  explicit listeningConfirmed. Revoke uses its decision's **fresh revokeBinding**,
+  expectedRevision, actor and reason; do not reuse an expression set/preview binding.
+- Mutation result is `saved | revoked | blocked` with current state/revision and
+  actual `nextAction: regenerate-audio | refresh-cached-captions`. Saving does not
+  execute either next action or grant independent cut authority.
+- Preview is bounded `audio/wav`, no-store with CORS-exposed `x-numeric-preview`.
+  Client returns bytes plus bound expression/segment/group/audio/raw/native-frame
+  metadata, checking expression/binding. Server derives complete original support,
+  handles cancellation and creates no temporary preview file. Bounds: 30 s group,
+  4 MiB response, 256 MiB source, 4096 RIFF chunks, PCM16 mono/stereo 8–96 kHz;
+  outward-rounded half-open frames; oversized groups block rather than truncate.
 
-## Task 4.3 scope and navigation
+## Mounted UI and 4.7 navigation
 
-Mount source display versus spoken previews, eligible alternatives and validated
-custom entry, explicit interpretation choices, draft/saved/stale/revoked states,
-save/revoke and existing-audio listening confirmation both before synthesis and
-for current-recording recovery. Preserve display text/audio/raw/history; new
-intent requires explicit segment generation, retrospective choices guide cached
-refresh, and neither establishes a safe cut. Cover keyboard/narrow layout and
-current-project/read/mutation/preview races without losing a newer draft.
+`src/frontend/numeric-speech-panel.tsx` is mounted by **both** ready and blocked
+`NarrationTab` branches in `src/frontend/App.tsx`, keyed by project. It owns drafts,
+read/mutation/preview sequences, AbortControllers and Blob/object-URL cleanup.
+Source-bound form keys replace obsolete audio/forms. No second numeric grammar
+or runtime hashing is imported into the browser.
 
-Inspect `src/frontend/App.tsx`: `NarrationTab`, its blocked and ready branches,
-`NarrationActions`, `NarrationStageSummary`, and existing action/project guards;
-`src/frontend/styles.css` and existing mounted test helpers as needed. Numeric
-operation data is available through the API client and is not yet mounted in
-Narration. `review-numeric-speech` recovery text already exists from 4.1.
+- Source context, expression/ranges, selected words/reasons, alternatives and
+  required interpretations remain visible; custom entry is server-validated.
+  State/history includes draft/saved/stale/revoked and orphan revocation.
+- New synthesis intent requires explicit affected-segment generation. Existing
+  recording mode requires loaded bound audio, playback completion and explicit
+  confirmation for current wording. Editing wording clears confirmation.
+- Newer drafts survive older save completion/reload. Old project/read/mutation/
+  preview replies are discarded; source replacement disposes the old object URL.
+  Stale/uncertain mutation responses require current reload before retry.
+- **Carried race fix:** after accepted save/revoke, hold further writes disabled
+  until `onChanged` workflow refresh settles. Clear the committed operation's
+  controller before that refresh so its source projection cannot cancel success.
+  External source refresh during a still-pending mutation aborts its UI result and
+  reloads current decisions. The backend may already have committed; do not assume
+  cancellation undoes a server write. Avoid reintroducing save→refresh→revoke races.
+- Current UI tests (`numeric-controls.test.tsx`) use public mounted UI with
+  injected API replies. They prove local presentation/races, not real persistence
+  for every scenario. `numeric-operations.test.ts` uses real service/default graph/
+  routes/client/commands. The real browser harness joins startup/HTTP/client/App
+  for basic new/existing save, revoke and native playback with synthetic audio.
+  **4.7 still owns the comprehensive loop map**, including failure/restart/recovery,
+  stale response protection and no implicit TTS/ASR or safe-cut claims. Reuse the
+  existing tests/harness to identify what remains unproven before adding anything.
+- Browser harness waits for workflow refresh before subsequent operations and
+  fixture setup generation. It checks desktop/narrow widths, real PCM playback,
+  listening-gated save, actual next steps, HTTP status and model-call counters.
+  This is not human listening or live-provider speech acceptance (Phase 3).
 
-Parsed expressions expose readings/default/selection reasons; choice-required
-expressions expose interpretationChoices. Inspect the exact API data before
-planning UI transformations. The shared parser currently imports the Node-based
-hash authority: do not casually import runtime hashing into the browser or fork
-numeric grammar to render controls. Surface any materially new public contract
-rather than silently extending transport. This is a navigation constraint, not
-an approved new API or completed browser proof.
+## Version, persistence and runtime invariants
+
+[Carried Phase 2 contracts](evidence/phase-2.md#phase-2-carried-contracts-after-45)
+remain required, except their old pending statements for default wiring/preview/
+controls/docs are superseded by completed 4.6/4.2/4.3/4.4.
+
+- One policy `english-numeric-speech-v1`; bounded source/occurrence IDs are
+  `numeric-expression-v1:<64 lowercase SHA-256 hex>`. Recompute from policy,
+  source identity, full original text and range; equal values do not share IDs.
+- Choice document schema 1 at `artifacts/narration/numeric-speech.json`; exact
+  new-synthesis plan/request binds independent audio/provider/script identity.
+  Narration schema 3, numeric correction schema 3/algorithm 4, acoustic schema 2/
+  algorithm 3, pacing schema/algorithm 3. Legacy readers keep recorded provenance.
+- Preserve narration lease/journal/source-recheck/restart barriers, content-addressed
+  audio history and committed source reads. No fictional historical TTS request.
+- Original raw IDs/timing/confidence/support, display, WAV and approved packages
+  are immutable inputs. Complete measured groups cannot be split into invented
+  internal cuts. Recognition removals remain acoustically represented.
+- Automatic historical candidate eligibility is **empty for every family**.
+  Defaults, highest scores and manual pronunciation choices do not waive model,
+  PCM, confidence or crop requirements. Sibling owns general contextual cut review.
+- No new provider/model/credential/env var, network fallback or automatic download.
+  [Numeric guide](../../../docs/numeric-speech.md) and
+  [first-use setup](../../../docs/narration-runtime.md#numeric-speech-first-use-checks)
+  document existing requirements and migration. Python/ONNX/FFmpeg worker failures
+  can share broad tool messages: use explicit documented checks, not a claim that
+  the message precisely identifies a missing binary.
+- Vitest root and both projects retain **30 s default**; explicit limits remain.
+  Preserve earlier five 30 s producer budgets and caption 10 s waits / 60 s total.
+  [Default decision](evidence/phase-2.md#user-requested-vitest-default-timeout),
+  [earlier explicit budgets](evidence/phase-2.md#user-requested-timeout-recheck).
 
 ## Required context
 
-- Complete [tasks/phase plan](tasks.md), [proposal](proposal.md), [design](design.md)
-  and capability specs: [numeric](specs/numeric-speech-normalization/spec.md),
-  [narration](specs/narration-subtitle-pipeline/spec.md),
-  [timeline](specs/production-timeline/spec.md),
-  [shell](specs/local-frontend-backend-shell/spec.md).
+- Complete [task plan](tasks.md), [proposal](proposal.md), [design](design.md),
+  [numeric spec](specs/numeric-speech-normalization/spec.md),
+  [narration spec](specs/narration-subtitle-pipeline/spec.md),
+  [timeline spec](specs/production-timeline/spec.md),
+  [shell spec](specs/local-frontend-backend-shell/spec.md).
 - [Phase 2 interface approval](evidence/phase-2.md#resume-audit-and-proposed-interface),
-  [transport/side effects](contract-inventory.md#phase-2-transport-and-side-effect-contract),
-  [approved execution order](evidence/phase-2.md#section-4-ordering-approval),
-  [continuation/handoff rule](evidence/phase-2.md#continuation-and-handoff-clarification).
-- [Carried Phase 2 contracts](evidence/phase-2.md#phase-2-carried-contracts-after-45):
-  exact schema/algorithm/policy identities, plan/audio/provider/source mappings,
-  transaction barriers, raw/group/caption ownership and empty automatic-candidate
-  eligibility. Earlier statements there that default wiring/preview are pending
-  are superseded by implemented 4.6/4.2; mounted controls remain pending.
-- Complete service/preview/client contracts and their current tests:
-  `src/narration/numeric-speech-service.ts`, `numeric-pronunciation-preview.ts`,
-  `numeric-speech-runtime.ts`, `src/shared/numeric-speech-contracts.ts`,
-  `src/frontend/api-client.ts`, `tests/32_resolve-numeric-acoustic-references/numeric-operations.test.ts`,
-  `numeric-choice-persistence.test.ts`, `numeric-pronunciation-preview.test.ts`.
-  Load shared numeric plan/current/issue/reference modules as consumed; preserve
-  the existing finite grammar and independent cut authority.
+  [transport and approved 4.3 projection](contract-inventory.md#phase-2-transport-and-side-effect-contract),
+  [4.3 projection approval/proof](evidence/phase-2.md#task-43),
+  [execution order](evidence/phase-2.md#section-4-ordering-approval),
+  [task/handoff preference](evidence/phase-2.md#continuation-and-handoff-clarification),
+  [carried source/version contracts](evidence/phase-2.md#phase-2-carried-contracts-after-45).
+- Complete consumed service/runtime/preview/client shapes and tests:
+  `src/narration/numeric-speech-service.ts`, `numeric-speech-runtime.ts`,
+  `numeric-pronunciation-preview.ts`, `src/shared/numeric-speech-contracts.ts`,
+  `src/frontend/api-client.ts`, `numeric-speech-panel.tsx`, `App.tsx` Narration
+  composition; `src/backend/numeric-speech-routes.ts`, `start.ts` numeric wiring;
+  `src/entrypoint/numeric-speech-command.ts` and public exports in `src/index.ts`.
+- Tests `tests/32_resolve-numeric-acoustic-references/numeric-operations.test.ts`,
+  `numeric-controls.test.tsx`, `numeric-choice-persistence.test.ts`,
+  `numeric-pronunciation-preview.test.ts`; reuse their helpers and public boundaries.
+- [Browser harness](evidence/task-43-browser-smoke.mts) and
+  [offline first-use harness](evidence/task-44-runtime-probe.mts) as needed.
+  Runtime probe needs already installed pinned model/runtime and makes no download;
+  do not substitute missing local assets with an apparent pass.
 - [Planning audit](planning-audit.md), [local ledger](integration-ledger.md),
-  [project active index](../../../planning/integration-ledger.md), relevant
-  PIL-45/48/49/54/55 blocks; [archive](../../../planning/integration-ledger-closed.md)
+  [project index](../../../planning/integration-ledger.md), relevant active
+  PIL-45/48/49/54/55 blocks. [Archive](../../../planning/integration-ledger-closed.md)
   only for needed historical proof. Shared schema:
   `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
-## Supporting evidence and verification limits
+## Supporting evidence and limitations
 
-- [4.2 proof and contract/scenario map](evidence/phase-2.md#task-42): public RED,
-  source/registration/command/HTTP/client/startup wiring and six passing real-
-  operation tests, including restart/cache refresh/revoke, real loopback WAV,
-  malformed/unknown/stale/domain/storage failures and no implicit model calls.
-- [4.2 final full result](evidence/phase-2.md#task-42-final-regression-and-completion):
-  **402 files / 2913 tests passed; 2 files / 5 tests failed; 6 files / 8 opt-in
-  tests skipped**. All 20 numeric files / 891 tests passed. Five unchanged 5 s
-  producer test limits timed out. All five subsequently passed unchanged on both
-  isolated committed baseline and current code with comparable timings; this does
-  **not** make the full run green or reproduce full-run baseline failure.
-  ICL-4 tasks **3.3/5.4** retain clean-full-run resource/timing ownership. No limits,
-  assertions or opt-in policies changed in 4.2. Build, strict OpenSpec and diff pass.
-- [4.5 persistence proof](evidence/phase-2.md#task-45) and
-  [4.6 preview proof](evidence/phase-2.md#task-46) retain immutable history,
-  containment/native samples/support/revision/race/save/recovery guarantees.
-- [Earlier timeout-budget fixes](evidence/phase-2.md#user-requested-timeout-recheck):
-  preserve the five 30 s producer budgets and caption waits 10 s/overall 60 s.
-  Those exact earlier cases passed in the latest full run; the new five full-run
-  timeout cases are different; the later user-requested default change below now
-  gives them 30 s. The historical full-suite failure remains recorded.
-- [Actual-source recovery](evidence/phase-2.md#task-41) retains persisted issues,
-  stage/workflow and independent unsafe-cut recovery. New mounted pronunciation
-  controls/browser/listening and live-provider/Phase 3 acceptance remain unproven.
-
-## Later user-requested test configuration update
-
-After this handoff was created, the user requested a higher Vitest default.
-`vitest.config.ts` now resolves **30 s** at root and in both Node/frontend projects;
-explicit per-test limits remain unchanged. The five full-run timeout cases pass
-under the new default without CLI overrides. The full suite has not been rerun
-with this setting, so the clean-full-run gate remains 3.3/5.4. Preserve this config
-change alongside the uncommitted 4.2 work. [Proof](evidence/phase-2.md#user-requested-vitest-default-timeout).
-Task/progress/resume/continuation instructions above are unchanged; no 4.3 work began.
+- [4.3 proof](evidence/phase-2.md#task-43): public projection/mounted/race REDs,
+  30 files/1007 tests, production build, runtime browser save/revoke/playback,
+  cancellation/draft guards and scope limits.
+  [Final browser results](evidence/task-43-browser-result.json): ten numeric API
+  replies all 200, zero browser errors, desktop 1440 and narrow 390, synthetic
+  source audio. All servers/browser closed and disposable project removed.
+- [4.4 proof](evidence/phase-2.md#task-44): 15 files/531 tests, nine controlled
+  first-use failures, usable installed offline runtime and documentation links.
+  [Failure results](evidence/task-44-runtime-results.json),
+  [installed baseline](evidence/task-44-installed-runtime.json). No live-provider
+  synthesis, recognition or independent human listening was performed.
+- [4.2 operations](evidence/phase-2.md#task-42),
+  [4.5 persistence](evidence/phase-2.md#task-45),
+  [4.6 preview](evidence/phase-2.md#task-46),
+  [4.1 actual-source recovery](evidence/phase-2.md#task-41) support the inherited
+  default-service/registration/transport/restart/history/support claims.
+- [Last full result](evidence/phase-2.md#task-42-final-regression-and-completion):
+  402 files/2913 tests passed, 2 files/5 tests failed from the then-5 s producer
+  limits, 6 files/8 opt-in tests skipped. Subsequent isolated checks and a higher
+  30 s default passed those cases; **no clean full-suite rerun has been recorded**.
+  The later 1007-test and 531-test selections do not close that gate. Owners 3.3/5.4.
+- [Previous handoff preserved](evidence/phase-2.md#superseded-handoff-after-42-before-43-44).
 
 ## Integration state and remaining owners
 
 Project **2 Open / 5 In progress / 3 Deferred / 45 Closed**; local **6 In progress**.
-No Closed/Deferred transition, declared blocked-by change or new model, credential,
-environment, port setting or download. Unrelated PIL-6/36/37 deferrals are unused.
+No new obligation, Closed/Deferred transition or declared blocked-by change.
+Unrelated PIL-6/36/37 deferrals are not consumed.
 
-- ICL-6/PIL-55: service/persistence/preview/default startup/commands/HTTP/client
-  verified. **4.3** mounted controls, **4.7** full mounted loop/obsolete responses,
-  **5.6** independent listening/browser/legacy recovery remain.
-- ICL-3/PIL-48: actual-source recovery/transport verified; **4.3/4.7** presentation
-  and **Phase 3** browser/package proof remain. Sibling owns general cut review.
-- ICL-1/2/5 and PIL-45/49/54: shared references, correspondence, producer and
-  default authority wiring verified; independent real audio/provider/cache/package
-  acceptance remains **5.1–5.6**, with sibling contextual cut calibration separate.
-- ICL-4: family/setup/runtime documentation and first-use failures **4.4**;
-  clean full-suite/build/audit **3.3**; final closure **5.4**. Do not waive the
-  five full-run producer timeouts based only on isolated passing rechecks.
+- ICL-3/PIL-48 and ICL-6/PIL-55: presentation and basic real browser loop verified;
+  **4.7** comprehensive operation-loop proof; **5.1/5.4–5.6** independent actual-
+  audio/listening/browser/package acceptance. Sibling owns general cut review.
+- ICL-1/2/5 and PIL-45/49/54: shared references, correspondence, producer/default
+  authority wiring verified; independent runtime/provider/cache/package acceptance
+  **5.1–5.6**, with sibling contextual cut calibration separate.
+- ICL-4: documentation/first-use proof complete in **4.4**; clean focused/full suite,
+  build and phase audit **3.3**; independent pinned-worker speech/cut **5.3** and
+  final dependency/configuration/ownership/delta audits **5.4** remain.
 
 **Resume in a fresh session:**
-`$openspec-apply-change resolve-numeric-acoustic-references resume from handoff.md at task 4.3; ask after each completed task whether to continue, and write handoffs only when I ask to stop`
+`$openspec-apply-change resolve-numeric-acoustic-references resume from handoff.md at task 4.7; ask after each completed task whether to continue, and write handoffs only when I ask to stop`
 <!-- END-MID-PHASE-HANDOFF:2 -->

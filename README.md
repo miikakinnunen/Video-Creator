@@ -84,6 +84,7 @@ You also need an agent environment with the `video-script` skill for editorial g
 ## Further reading
 
 - [Editorial JSON import and validation](docs/editorial-artifacts.md)
+- [Numeric readings, pronunciation review and revocation](docs/numeric-speech.md)
 - [Narration runtime and recovery](docs/narration-runtime.md)
 - [Scene images, render packages and recovery](docs/render-package.md)
 - [Quality review, correction guidance and baselines](docs/production-workflow-quality.md)
