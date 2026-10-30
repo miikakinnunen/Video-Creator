@@ -221,6 +221,9 @@ function createApiClient(overrides: Partial<ShellApiClient> = {}): ShellApiClien
     async readActiveArtifacts() {
       return activeArtifactReviewState;
     },
+    async readNumericSpeech(): ReturnType<ShellApiClient["readNumericSpeech"]> {
+      return { status: "ready", revision: 0, expressions: [], decisions: [], history: [], plans: {} };
+    },
     async editArtifact() {
       return { status: "edited" };
     },

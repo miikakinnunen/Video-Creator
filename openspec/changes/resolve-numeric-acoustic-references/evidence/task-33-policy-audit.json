@@ -1,0 +1,73 @@
+{
+  "status": "PASS",
+  "records": [
+    {
+      "file": "src/timeline/scene-acoustic-boundaries.ts",
+      "symbol": "sceneSpeechEdgeModel",
+      "unchangedFrom": "92bb470",
+      "declaration": "export const sceneSpeechEdgeModel = Object.freeze({\n  modelId: \"Xenova/wav2vec2-large-xlsr-53-english\",\n  revision: \"1069a135be5e7a72b173421acc29111b0763adf8\",\n  modelSha256: \"86b7d6b8603fd4dec80d92edae4bc71ebab57ef4dd671883ffe20c13eb95444c\",\n  vocabSha256: \"f7a204596a4f25139bf3e0e3f6d5d205f16cd58fb6aa29e29bb70240a60401e4\",\n  configSha256: \"8ac7a635ac47c45a30fb8145f463f4f40db2706c544e385c54dd98e831b422ff\",\n  preprocessorSha256: \"2c594304e9d9832162bedd5345051df29e8daf458a845cbed58c6ede23ceeae3\",\n});"
+    },
+    {
+      "file": "src/timeline/scene-acoustic-boundaries.ts",
+      "symbol": "sceneSpeechEdgeRuntime",
+      "unchangedFrom": "92bb470",
+      "declaration": "export const sceneSpeechEdgeRuntime = Object.freeze({ python: \"3.12.13\", numpy: \"2.2.6\", onnxruntime: \"1.27.0\" });"
+    },
+    {
+      "file": "src/timeline/scene-acoustic-boundaries.ts",
+      "symbol": "sceneAcousticLimits",
+      "unchangedFrom": "92bb470",
+      "declaration": "export const sceneAcousticLimits = Object.freeze({\n  maximumAbsoluteAmplitude: .001, minimumQuietSeconds: .04,\n  minimumWordMeanProbability: .85, minimumCharacterProbability: .5,\n  maximumCropEdgeSpreadSeconds: .04, maximumRawEndpointDisplacementSeconds: .75,\n  maximumOutgoingTailSeconds: .4, maximumIncomingEdgeDistanceSeconds: .1,\n  modelFrameToleranceSeconds: .025, insertionOwnershipGuardSeconds: .025,\n});"
+    },
+    {
+      "file": "src/timeline/scene-silence-planner.ts",
+      "symbol": "maximumAbsoluteAmplitude",
+      "unchangedFrom": "92bb470",
+      "declaration": "const maximumAbsoluteAmplitude = 0.001;"
+    },
+    {
+      "file": "src/timeline/scene-silence-planner.ts",
+      "symbol": "minimumQuietSeconds",
+      "unchangedFrom": "92bb470",
+      "declaration": "const minimumQuietSeconds = 0.02;"
+    },
+    {
+      "file": "src/timeline/scene-silence-planner.ts",
+      "symbol": "wordGuardSeconds",
+      "unchangedFrom": "92bb470",
+      "declaration": "const wordGuardSeconds = 0.01;"
+    },
+    {
+      "file": "src/timeline/scene-silence-planner.ts",
+      "symbol": "maximumReadFrames",
+      "unchangedFrom": "92bb470",
+      "declaration": "const maximumReadFrames = 4096;"
+    },
+    {
+      "file": "src/timeline/numeric-candidate-policy.ts",
+      "symbol": "numericCandidatePolicy",
+      "unchangedFrom": "92bb470",
+      "declaration": "export const numericCandidatePolicy = Object.freeze({\n  policy: \"numeric-lexical-candidates-v1\" as const,\n  minimumMeanProbability: .95, minimumCharacterProbability: .8,\n  minimumCompetingSeparation: .1, maximumCropEdgeSpreadSeconds: .04,\n  eligibleFamilies: Object.freeze([] as NumericMeaning[\"kind\"][]),\n});"
+    },
+    {
+      "file": "package.json",
+      "unchangedFrom": "92bb470"
+    },
+    {
+      "file": "package-lock.json",
+      "unchangedFrom": "92bb470"
+    },
+    {
+      "file": "runtime/narration/pyproject.toml",
+      "unchangedFrom": "92bb470"
+    },
+    {
+      "file": "runtime/narration/uv.lock",
+      "unchangedFrom": "92bb470"
+    },
+    {
+      "file": "scripts/acoustic_boundary_worker.py",
+      "unchangedFrom": "92bb470"
+    }
+  ]
+}

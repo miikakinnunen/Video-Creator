@@ -15,6 +15,9 @@ async function openNarration() {
 const summary = () => within(screen.getByRole("region", { name: "Narration workflow status" }));
 async function settled() {
   await waitFor(() => expect(screen.getByRole("button", { name: "Refresh readiness" }).hasAttribute("disabled")).toBe(false));
+  // Numeric source reads use the narration activation barrier. Finish the
+  // mounted read before this sequential workflow starts another mutation.
+  await waitFor(() => expect(screen.queryByText("Loading pronunciation…")).toBeNull());
 }
 
 describe("caption recovery through startup, typed routes and mounted App", () => {
@@ -86,7 +89,8 @@ describe("caption recovery through startup, typed routes and mounted App", () =>
       const recovered = await act(async () => client.openProject(projectId));
       expect(recovered.readiness.find(card => card.stageId === "narration_subtitles")?.status).toBe("completed");
       expect(fixture.audioCalls).toBe(callsBeforeRecovery);
-      expect(fixture.requests.every(request => [200, 201, 409].includes(request.status))).toBe(true);
+      expect(fixture.requests.every(request => [200, 201, 409].includes(request.status)),
+        JSON.stringify(fixture.requests.filter(request => ![200, 201, 409].includes(request.status)), null, 2)).toBe(true);
     } finally {
       view?.unmount();
       await fixture.cleanup();

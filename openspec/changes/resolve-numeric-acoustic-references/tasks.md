@@ -43,7 +43,7 @@ Why not an even split:
 
 - [x] 3.1 Bind normalization/reference/candidate policy, selected wording/provenance, plan/choice revisions and complete group/source ownership into evidence/context and current correction validation; implement compatible validators/readers without rewriting legacy provenance/history.
 - [x] 3.2 Bind authority into narration, captions, timeline/pacing and package readiness so already-ready shortcuts cannot bypass changes; distinguish new-synthesis audio invalidation from retrospective-choice downstream invalidation, and verify immutable packages and pause-only cache reuse across restart.
-- [ ] 3.3 At the Phase 2 gate after Section 4, run focused producer/choice/reference/provider/semantic/acoustic/pacing/publication/transport tests plus required full suite/build; record exact outcomes and unchanged cut-safety thresholds.
+- [x] 3.3 At the Phase 2 gate after Section 4, run focused producer/choice/reference/provider/semantic/acoustic/pacing/publication/transport tests plus required full suite/build; record exact outcomes and unchanged cut-safety thresholds.
 - [x] 3.4 Integrate numeric plan preflight into requested batch/segment narration generation, send exact spokenText to the selected provider while retaining segment display text, and block unresolved required choices before provider calls.
 - [x] 3.5 Atomically persist exact speech plan/request with independently verified audio/provider/script identities using existing promotion/source-recheck/history recovery; test plan/audio mismatch, commit races, interrupted promotion and explicit regeneration after plan changes.
 - [x] 3.6 Integrate complete numeric semantic/source-map correspondence into timing/caption refresh across new and legacy audio; retain digit display and indivisible support, reject numeric meaning conflicts and permit current-cache refresh after retrospective choice without implicit ASR/TTS.
@@ -56,7 +56,7 @@ Why not an even split:
 - [x] 4.4 Document all numeric families/limits/defaults, currency/date choices, custom-reading validation, new versus existing audio behavior, review/revoke and policy migration; verify existing pinned model/Python/ONNX/FFmpeg/storage first-use failures without implicit downloads or hidden switches.
 - [x] 4.5 Implement revisioned read/set/revoke service persistence for new-synthesis versus existing-audio choices, immutable history and atomic source rechecks; test concurrent/stale/tampered/unknown-version/repeated-expression mutations, permissions, interruption, revoke and restart.
 - [x] 4.6 Implement contained bounded browser-playable preview from registered WAVs and original group support, server-owned expression/binding input, cancellation and size/range limits; test source replacement/path escape/missing support and prevent blind existing-audio confirmation.
-- [ ] 4.7 Verify the full service→command/default startup→HTTP/client→mounted UI loop for all pronunciation operations; protect obsolete reads/mutations/audio previews and prove saving/revoking never invokes TTS/recognition or directly authorizes cuts.
+- [x] 4.7 Verify the full service→command/default startup→HTTP/client→mounted UI loop for all pronunciation operations; protect obsolete reads/mutations/audio previews and prove saving/revoking never invokes TTS/recognition or directly authorizes cuts.
 
 ## 5. End-to-end proof and closure
 
@@ -82,3 +82,5 @@ by the already deferred 3.3 gate. IDs, scope, checkboxes and phase boundaries ar
 unchanged; proceed one task at a time. [Finding](evidence/phase-2.md#section-4-operation-dependency-order).
 
 Approved execution correction (2026-10-27): tasks 1.2–1.3 characterize the baseline and validate acceptance data. Tasks 2.1–2.3 and 2.5–2.7 must begin their corresponding behavior families with public RED and reach GREEN within each task. Task 2.4 verifies matrix-wide compatibility; no skipped/expected-failure test establishes acceptance. See [contract inventory](contract-inventory.md#task-order-issue-and-proposed-correction) and [approval](evidence/phase-1.md#task-order-correction-approval).
+
+Phase 2 verified: [gate evidence](evidence/phase-2.md#phase-gate) and [public contracts/dependency audit](phase-2-public-contract-audit.md). Phase 3 remains pending; handoffs follow the user preference above.
