@@ -114,6 +114,15 @@ No worker payload, plan/choice format, model or cut-safety policy changes.
 
 ## Migration Plan
 
+Task 5.6's approved [scene-piece contract](task-56-scene-piece-proposal.md)
+extends the same original numeric phrase/piece proof to semantic scene matching.
+Only source-proved complete numeric groups may contain otherwise nonlexical
+pieces; all IDs, original outer support and unconditional timing/provenance
+checks remain. Missing symbols/stale effective claims block, and downstream
+complete-thought/acoustic/PCM checks still decide cut safety. No version change
+or grammar relaxation is introduced. Default startup decision IDs are unique
+across restart; previously saved IDs/history are preserved without migration.
+
 Deploy legacy-aware readers before new plan/choice writes. Existing recordings remain intact and acquire separate current-audio resolution on explicit generation/review; never backfill fictional TTS provenance. New generation writes audio-bound speech plans. Refresh cached captions if numeric mapping changes, regenerate production successors and prepare/approve a new package through normal workflows. Policy updates stale affected authority without rewriting history. Rollback keeps newer artifacts inspectable as unsupported history; old consumers cannot authorize new versions by dropping their provenance fields.
 
 ## Open Questions

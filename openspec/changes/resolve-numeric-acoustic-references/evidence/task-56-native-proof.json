@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "segments": [
+    {
+      "segmentId": "script-hook",
+      "ranges": 2,
+      "frames": 107520,
+      "exactNativeReconstruction": true
+    },
+    {
+      "segmentId": "script-context",
+      "ranges": 2,
+      "frames": 107520,
+      "exactNativeReconstruction": true
+    },
+    {
+      "segmentId": "script-timeline",
+      "ranges": 2,
+      "frames": 107520,
+      "exactNativeReconstruction": true
+    },
+    {
+      "segmentId": "script-why-it-matters",
+      "ranges": 2,
+      "frames": 107520,
+      "exactNativeReconstruction": true
+    },
+    {
+      "segmentId": "script-competing-interpretations",
+      "ranges": 2,
+      "frames": 107520,
+      "exactNativeReconstruction": true
+    },
+    {
+      "segmentId": "script-grounded-conclusion",
+      "ranges": 1,
+      "frames": 107520,
+      "exactNativeReconstruction": true
+    }
+  ],
+  "frames": 645120,
+  "ranges": 11
+}

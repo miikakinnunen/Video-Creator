@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 2,
+  "projectId": "bbbc19c5-0be7-40e2-9c19-f10b5e25da0f",
+  "scriptApproval": {
+    "stage": "script",
+    "artifactId": "script",
+    "artifactVersion": 3,
+    "artifactHash": "sha256:236d4f35d4e9d6ae88f06df9455d0810de08dd48039daca0ca3ffdef149f07f2",
+    "approvalId": "source-9",
+    "approvedAt": "2026-10-31T15:01:42.993Z"
+  },
+  "segments": [
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-hook.wav",
+      "durationSeconds": 4.48,
+      "generatedAt": "2026-10-31T07:30:44.205Z",
+      "media": {
+        "artifactRef": "artifacts/narration/audio/script-hook.wav",
+        "byteSize": 215084,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "container": "wav",
+        "durationSeconds": 4.48,
+        "kind": "verified-audio",
+        "sampleRate": 24000
+      },
+      "order": 1,
+      "providerId": "kokoro-local",
+      "providerMetadata": {
+        "id": "kokoro-local",
+        "model": "kokoro-v1.0.int8",
+        "schemaVersion": 1,
+        "speed": 1,
+        "version": "0.5.0",
+        "voice": "af_heart"
+      },
+      "segmentId": "script-hook",
+      "sourceKind": "hook",
+      "status": "generated",
+      "text": "In 1989, the rate was 12.5% for 12 people.",
+      "timingQuality": "exact",
+      "warnings": []
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-context.wav",
+      "durationSeconds": 4.48,
+      "generatedAt": "2026-10-31T07:30:44.205Z",
+      "media": {
+        "artifactRef": "artifacts/narration/audio/script-context.wav",
+        "byteSize": 215084,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "container": "wav",
+        "durationSeconds": 4.48,
+        "kind": "verified-audio",
+        "sampleRate": 24000
+      },
+      "order": 2,
+      "providerId": "kokoro-local",
+      "providerMetadata": {
+        "id": "kokoro-local",
+        "model": "kokoro-v1.0.int8",
+        "schemaVersion": 1,
+        "speed": 1,
+        "version": "0.5.0",
+        "voice": "af_heart"
+      },
+      "segmentId": "script-context",
+      "sourceKind": "context",
+      "status": "generated",
+      "text": "In 1989, the rate was 12.5% for 12 people.",
+      "timingQuality": "exact",
+      "warnings": []
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-timeline.wav",
+      "durationSeconds": 4.48,
+      "generatedAt": "2026-10-31T07:30:44.205Z",
+      "media": {
+        "artifactRef": "artifacts/narration/audio/script-timeline.wav",
+        "byteSize": 215084,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "container": "wav",
+        "durationSeconds": 4.48,
+        "kind": "verified-audio",
+        "sampleRate": 24000
+      },
+      "order": 3,
+      "providerId": "kokoro-local",
+      "providerMetadata": {
+        "id": "kokoro-local",
+        "model": "kokoro-v1.0.int8",
+        "schemaVersion": 1,
+        "speed": 1,
+        "version": "0.5.0",
+        "voice": "af_heart"
+      },
+      "segmentId": "script-timeline",
+      "sourceKind": "timeline",
+      "status": "generated",
+      "text": "In 1989, the rate was 12.5% for 12 people.",
+      "timingQuality": "exact",
+      "warnings": []
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-why-it-matters.wav",
+      "durationSeconds": 4.48,
+      "generatedAt": "2026-10-31T07:30:44.205Z",
+      "media": {
+        "artifactRef": "artifacts/narration/audio/script-why-it-matters.wav",
+        "byteSize": 215084,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "container": "wav",
+        "durationSeconds": 4.48,
+        "kind": "verified-audio",
+        "sampleRate": 24000
+      },
+      "order": 4,
+      "providerId": "kokoro-local",
+      "providerMetadata": {
+        "id": "kokoro-local",
+        "model": "kokoro-v1.0.int8",
+        "schemaVersion": 1,
+        "speed": 1,
+        "version": "0.5.0",
+        "voice": "af_heart"
+      },
+      "segmentId": "script-why-it-matters",
+      "sourceKind": "why_it_matters",
+      "status": "generated",
+      "text": "In 1989, the rate was 12.5% for 12 people.",
+      "timingQuality": "exact",
+      "warnings": []
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-competing-interpretations.wav",
+      "durationSeconds": 4.48,
+      "generatedAt": "2026-10-31T07:30:44.205Z",
+      "media": {
+        "artifactRef": "artifacts/narration/audio/script-competing-interpretations.wav",
+        "byteSize": 215084,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "container": "wav",
+        "durationSeconds": 4.48,
+        "kind": "verified-audio",
+        "sampleRate": 24000
+      },
+      "order": 5,
+      "providerId": "kokoro-local",
+      "providerMetadata": {
+        "id": "kokoro-local",
+        "model": "kokoro-v1.0.int8",
+        "schemaVersion": 1,
+        "speed": 1,
+        "version": "0.5.0",
+        "voice": "af_heart"
+      },
+      "segmentId": "script-competing-interpretations",
+      "sourceKind": "competing_interpretations",
+      "status": "generated",
+      "text": "In 1989, the rate was 12.5% for 12 people.",
+      "timingQuality": "exact",
+      "warnings": []
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-grounded-conclusion.wav",
+      "durationSeconds": 4.48,
+      "generatedAt": "2026-10-31T07:30:44.205Z",
+      "media": {
+        "artifactRef": "artifacts/narration/audio/script-grounded-conclusion.wav",
+        "byteSize": 215084,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "container": "wav",
+        "durationSeconds": 4.48,
+        "kind": "verified-audio",
+        "sampleRate": 24000
+      },
+      "order": 6,
+      "providerId": "kokoro-local",
+      "providerMetadata": {
+        "id": "kokoro-local",
+        "model": "kokoro-v1.0.int8",
+        "schemaVersion": 1,
+        "speed": 1,
+        "version": "0.5.0",
+        "voice": "af_heart"
+      },
+      "segmentId": "script-grounded-conclusion",
+      "sourceKind": "grounded_conclusion",
+      "status": "generated",
+      "text": "In 1989, the rate was 12.5% for 12 people.",
+      "timingQuality": "exact",
+      "warnings": []
+    }
+  ],
+  "cues": [],
+  "exports": [],
+  "warnings": [],
+  "versionHistory": [],
+  "createdAt": "2026-10-31T15:01:43.058Z",
+  "updatedAt": "2026-10-31T15:01:43.058Z"
+}

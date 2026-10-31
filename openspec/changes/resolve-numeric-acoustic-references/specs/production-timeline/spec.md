@@ -74,6 +74,14 @@ The system SHALL consume the common normalization policy and validated complete-
 - **WHEN** a complete numeric expression spans measured pieces including a standalone sign, currency symbol or percent marker
 - **THEN** request and expected-reference resolution use the same source-validated phrase-to-piece mapping, include every original piece in one indivisible outer support group and reject missing, tampered or stale phrase proof
 
+#### Scenario: Semantic scene matching retains original numeric symbols
+- **WHEN** current source-proved numeric reconciliation spans original measured pieces such as `12`, `.5` and `%`
+- **THEN** semantic scene matching retains all original IDs/outer support as an indivisible numeric group and continues ordinary complete-thought and acoustic/PCM verification without inventing an internal cut
+
+#### Scenario: Copied effective groups cannot replace missing numeric source proof
+- **WHEN** original numeric symbols/phrase coverage or effective group membership/support is missing, changed or inconsistent
+- **THEN** semantic scene matching blocks despite copied effective claims and preserves all existing provenance/timing checks and legacy validation
+
 ### Requirement: Numeric pronunciation authority participates in current production freshness
 The system SHALL bind normalization/reference/candidate-policy identities, selected text/provenance, plan/choice revisions and exact original expression/group ownership into evidence/context identity and current pacing/timeline readiness. Legacy artifacts SHALL remain readable without mutation or fictional provenance. Explicit existing-audio choice updates SHALL preserve source WAVs while invalidating relevant downstream authority; new-synthesis choice updates SHALL require explicit audio regeneration. Pause-only tuning SHALL reuse compatible current evidence. Numeric reference success SHALL NOT establish acoustic or render readiness.
 

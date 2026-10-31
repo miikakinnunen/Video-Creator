@@ -38,6 +38,28 @@ function setInput(s: NumericSpeechReadState, mode: NumericPronunciationMode = "n
 }
 
 describe("normal numeric speech operations", () => {
+  it("keeps pronunciation decision identities unique when default startup saves again after restart", async () => {
+    const f = await fixture();
+    try {
+      const { createLocalShellServerDependencies } = await import("../../src/backend/start.js");
+      let runtime = createLocalShellServerDependencies({ workspaceRoot: f.root });
+      const first = state(await runtime.numericSpeech.readNumericSpeech({ projectId: f.projectId }));
+      const saved = await runtime.numericSpeech.setNumericPronunciation({ projectId: f.projectId, ...setInput(first) });
+      expect(saved).toMatchObject({ status: "saved", revision: 1 });
+      runtime = createLocalShellServerDependencies({ workspaceRoot: f.root });
+      const restarted = state(await runtime.numericSpeech.readNumericSpeech({ projectId: f.projectId }));
+      expect(restarted.history).toEqual(saved.status === "saved" ? saved.state.history : []);
+      const secondEntry = restarted.expressions[1];
+      const second = await runtime.numericSpeech.setNumericPronunciation({ projectId: f.projectId, ...setInput(restarted),
+        expressionId: secondEntry.expression.expressionId, binding: secondEntry.bindings["new-synthesis"] });
+      expect(second).toMatchObject({ status: "saved", revision: 2 });
+      const final = state(await runtime.numericSpeech.readNumericSpeech({ projectId: f.projectId }));
+      expect(final.history[0]).toEqual(restarted.history[0]);
+      expect(new Set(final.history.map(d => d.decisionId)).size).toBe(2);
+      expect(f.audioCalls).toBe(0); expect(f.alignmentCalls).toBe(0);
+    } finally { await f.cleanup(); }
+  });
+
   it("reports missing command adapters and unknown operations without apparent success", async () => {
     expect(await publicApi.runNumericSpeechCommand({ command: "read", projectId: "missing", service: undefined } as any)).toMatchObject({ ok: false, data: { status: "blocked", reason: "unavailable" } });
     expect(await publicApi.runNumericSpeechCommand({ command: "other", projectId: "missing" } as any)).toMatchObject({ ok: false, data: { status: "blocked", reason: "invalid-request" } });

@@ -31,15 +31,16 @@ export type ReadNumericPronunciationPreviewResult = NumericSpeechBlocked | {
   readonly bytes: Uint8Array;
   readonly expressionId: string; readonly binding: string; readonly segmentId: string; readonly groupId: string;
   readonly groupBinding: string; readonly inputAudioHash: string; readonly rawTimingHash: string;
-  /** Original outer support with an outward-rounded half-open native frame crop. */
+  /** Original target support; context padding never changes these measurements. */
   readonly startSeconds: number; readonly endSeconds: number;
+  /** Actual playback crop, including bounded surrounding context, in native frames. */
   readonly startFrame: number; readonly endFrame: number; readonly sampleRate: number; readonly channels: number;
 };
 export interface NumericPronunciationPreviewAdapter extends NumericPronunciationPreviewAvailability {
   readNumericPronunciationPreview(input: NumericPronunciationPreviewInput): Promise<ReadNumericPronunciationPreviewResult>;
 }
 export const numericPronunciationPreviewLimits = Object.freeze({
-  maximumSeconds: 30, maximumResponseBytes: 4 * 1024 * 1024,
+  contextSeconds: 1, maximumSeconds: 30, maximumResponseBytes: 4 * 1024 * 1024,
   maximumSourceBytes: 256 * 1024 * 1024, maximumWaveChunks: 4096
 });
 class PreviewFailure extends Error {}
@@ -109,10 +110,21 @@ export function createNumericPronunciationPreviewAdapter(options: {
       const wave = await inspectPcmWave(file, input.signal, numericPronunciationPreviewLimits.maximumWaveChunks);
       if (wave.channels > 2 || wave.sampleRate < 8000 || wave.sampleRate > 96000) throw new PreviewFailure("Preview requires mono/stereo PCM16 WAV at 8–96 kHz.");
       if (Math.abs(wave.frames / wave.sampleRate - audio.durationSeconds) > .0000005 + 1e-12) throw new PreviewFailure("Original duration differs from native WAV samples.");
-      const startFrame = Math.floor(group.startSeconds * wave.sampleRate), endFrame = Math.ceil(group.endSeconds * wave.sampleRate);
-      const length = (endFrame - startFrame) * wave.channels * 2;
-      if (!Number.isSafeInteger(startFrame) || !Number.isSafeInteger(endFrame) || startFrame < 0 || endFrame <= startFrame || endFrame > wave.frames
-        || length + 44 > numericPronunciationPreviewLimits.maximumResponseBytes) throw new PreviewFailure("Complete native preview range is invalid or exceeds the 4 MiB response limit.");
+      const targetStartFrame = Math.floor(group.startSeconds * wave.sampleRate), targetEndFrame = Math.ceil(group.endSeconds * wave.sampleRate);
+      const targetFrames = targetEndFrame - targetStartFrame, bytesPerFrame = wave.channels * 2;
+      if (!Number.isSafeInteger(targetStartFrame) || !Number.isSafeInteger(targetEndFrame) || targetStartFrame < 0
+        || targetFrames <= 0 || targetEndFrame > wave.frames
+        || targetFrames * bytesPerFrame + 44 > numericPronunciationPreviewLimits.maximumResponseBytes)
+        throw new PreviewFailure("Complete native preview range is invalid or exceeds the 4 MiB response limit.");
+      // Context is for listening only. Keep the complete original target and
+      // reduce padding, rather than truncating speech, at duration/byte limits.
+      // A full 30-second target may include one extra outward-rounding frame.
+      const maximumFrames = Math.min(Math.max(targetFrames, Math.floor(numericPronunciationPreviewLimits.maximumSeconds * wave.sampleRate)),
+        Math.floor((numericPronunciationPreviewLimits.maximumResponseBytes - 44) / bytesPerFrame));
+      const paddingFrames = Math.min(Math.round(numericPronunciationPreviewLimits.contextSeconds * wave.sampleRate),
+        Math.floor((maximumFrames - targetFrames) / 2));
+      const startFrame = Math.max(0, targetStartFrame - paddingFrames), endFrame = Math.min(wave.frames, targetEndFrame + paddingFrames);
+      const length = (endFrame - startFrame) * bytesPerFrame;
       if (await hashPcmFile(file, input.signal, numericPronunciationPreviewLimits.maximumSourceBytes) !== audio.inputAudioHash) throw new PreviewFailure("Registered WAV bytes changed. Restore current original audio.");
       const bytes = Buffer.concat([pcmWaveHeader(length, wave.sampleRate, wave.channels),
         await readPcmBytes(file, length, wave.dataOffset + startFrame * wave.channels * 2, input.signal)]);

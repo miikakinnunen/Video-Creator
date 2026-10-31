@@ -71,6 +71,7 @@ import { createProductionTimelineRuntime } from "../timeline/production-timeline
 import { createLocalShellServer } from "./server.js";
 import { createOutputDeliveryService, type OutputDeliveryService } from "./output-delivery-service.js";
 import { homedir, tmpdir } from "node:os";
+import { randomUUID } from "node:crypto";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 
 /** Default local backend host for browser-only development. */
@@ -124,8 +125,7 @@ export function createLocalShellServerDependencies(
   options: LocalShellServerDependencyOptions = {}
 ) {
   const workspaceRoot = options.workspaceRoot ?? process.env.VIDEO_CREATOR_WORKSPACE_ROOT ?? process.cwd();
-  let idCounter = 0;
-  const createId = options.createId ?? (() => `local-shell-${++idCounter}`);
+  const createId = options.createId ?? (() => `local-shell-${randomUUID()}`);
   const now = options.now ?? (() => new Date().toISOString());
   const environment = options.environment ?? process.env;
   const effectivePacingPolicy = { ...(options.pacingPolicy ?? defaultScenePacingPolicy), algorithmVersion: 2 as const };

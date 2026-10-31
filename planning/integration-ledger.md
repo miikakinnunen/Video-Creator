@@ -62,8 +62,11 @@ local integration closure ledgers to relevant records here.
 | PIL-52 | Closed | Automatic caption correction and precise recovery must reach operators | `reconcile-anchored-caption-spans` | archive |
 | PIL-53 | Closed | Replacement successors must preserve source bindings and legacy history | `reconcile-anchored-caption-spans` | archive |
 | PIL-54 | Closed | Numeric speech plans must bind synthesis and shared caption correspondence | `resolve-numeric-acoustic-references` | archive |
-| PIL-55 | In progress | Pronunciation choices and bounded previews must reach normal operator workflows | `resolve-numeric-acoustic-references` | active |
+| PIL-55 | Closed | Pronunciation choices and bounded previews must reach normal operator workflows | `resolve-numeric-acoustic-references` | archive |
 | PIL-56 | Closed | Repeated numeric authority exceeds the bounded acoustic worker request | `resolve-numeric-acoustic-references` task 5.7 verified; final resweep 5.4 | archive |
+| PIL-57 | Closed | Shared numeric reference authority reaches current production consumers | `resolve-numeric-acoustic-references` | archive |
+| PIL-58 | Closed | Numeric effective support reaches legacy captions pacing and packages | `resolve-numeric-acoustic-references` | archive |
+| PIL-59 | Closed | Numeric source recovery is reachable in Narration | `resolve-numeric-acoustic-references` | archive |
 
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
@@ -131,9 +134,10 @@ PIL-44 is Closed; its full record and current proof are in the [project archive]
 
 Status: In progress
 Introduced by: `improve-acoustic-boundary-recovery` proposal
-Needed by: `resolve-numeric-acoustic-references; improve-acoustic-boundary-recovery`
+Needed by: `improve-acoustic-boundary-recovery`
 Change record: [ICL-1](../openspec/changes/improve-acoustic-boundary-recovery/integration-ledger.md#icl-1)
 Required closure:
+- Delivered numeric scope is separately tracked by PIL-57; this shared record remains open only for the named sibling portion below. No numeric closure claims sibling implementation.
 - Numeric speech normalization, audio-bound plans/choices, evaluated reading selection and current-path reference/cache/timeline freshness are owned by `resolve-numeric-acoustic-references` tasks 1.1–3.6/5.1–5.6. `improve-acoustic-boundary-recovery` consumes that authority and retains contextual cut-confidence acceptance. Both portions need separate proof. [Numeric change record](../openspec/changes/resolve-numeric-acoustic-references/integration-ledger.md#icl-1).
 - Use one model-compatible reference policy for construction/validation/cache identity, preserve caption spelling/native source support, and enable contextual cut acceptance only with evaluated endpoint/PCM/crop/ambiguity safeguards.
 Verification:
@@ -179,9 +183,10 @@ Verification:
 
 Status: In progress
 Introduced by: `improve-acoustic-boundary-recovery` proposal
-Needed by: `resolve-numeric-acoustic-references; improve-acoustic-boundary-recovery`
+Needed by: `improve-acoustic-boundary-recovery`
 Change record: [ICL-4](../openspec/changes/improve-acoustic-boundary-recovery/integration-ledger.md#icl-4)
 Required closure:
+- Delivered numeric scope is separately tracked by PIL-59; this shared record remains open only for the named sibling portion below. No numeric closure claims sibling implementation.
 - Actual-source numeric diagnostics and mounted pronunciation/next-action presentation are owned by `resolve-numeric-acoustic-references` tasks 4.1–4.7/5.1/5.4–5.6, with decision/preview operations tracked in PIL-55. `improve-acoustic-boundary-recovery` retains general cut-candidate review and broader warning presentation. [Numeric change record](../openspec/changes/resolve-numeric-acoustic-references/integration-ledger.md#icl-3).
 - Show exact boundary-side diagnostics, contained audio preview and explicit candidate confirmation/revocation in mounted Narration; separate deduplicated caption warnings and guard stale responses, keyboard/narrow presentation and current next-action state.
 Verification:
@@ -198,9 +203,10 @@ Verification:
 
 Status: In progress
 Introduced by: `improve-acoustic-boundary-recovery` proposal; separated from PIL-43 during caption final audit
-Needed by: `resolve-numeric-acoustic-references; improve-acoustic-boundary-recovery`
+Needed by: `improve-acoustic-boundary-recovery`
 Change record: [ICL-5](../openspec/changes/improve-acoustic-boundary-recovery/integration-ledger.md#icl-5)
 Required closure:
+- Delivered numeric scope is separately tracked by PIL-58; this shared record remains open only for the named sibling portion below. No numeric closure claims sibling implementation.
 - Shared numeric semantics, speech mappings and pronunciation authority across current/legacy effective units into exports/pacing/package readiness are owned by `resolve-numeric-acoustic-references` tasks 1.2–3.6/5.1–5.6. Future contextual/operator-reviewed cut consumers remain owned by `improve-acoustic-boundary-recovery`; previous caption history remains unchanged. [Numeric change record](../openspec/changes/resolve-numeric-acoustic-references/integration-ledger.md#icl-2).
 - Consume the existing versioned effective-word result, including algorithm-3 replacement spans introduced by `reconcile-anchored-caption-spans`, in new acoustic encoding/review/decision/package paths; prove legacy/current refresh compatibility and corrected-word source export → acoustic review → paced exports/package readiness across restart, without script edits or invented acoustic authority. Owner: sibling Tasks 2.1, 3.1, 4.4 and 6.2.
 Verification:
@@ -239,24 +245,18 @@ PIL-54 is Closed; its producer/caption/request/provenance closure is in the
 listening acceptance remains task 5.6 / PIL-55.
 
 
-## PIL-55: Pronunciation choices and bounded previews must reach normal operator workflows
-
-Status: In progress
-Introduced by: `resolve-numeric-acoustic-references` revised proposal
-Needed by: `resolve-numeric-acoustic-references`
-Change record: [ICL-6](../openspec/changes/resolve-numeric-acoustic-references/integration-ledger.md#icl-6)
-Required closure:
-- Use approved bounded source/occurrence expression IDs across current authority/storage/transport; parser is verified in 3.1, persistence in 4.5 and preview adapter in 4.6; runtime construction/transport is verified in 4.2/4.7. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-31).
-- Wire semantic source-bound read/set/revoke and contained playable preview through service/storage/default startup/public commands/HTTP/client/Narration, with revisions/history/listening confirmation, stale/race/revoke recovery and no cut authorization. Owner: numeric change tasks 4.2–4.7 and 5.6.
-Verification:
-- Numeric Phase 2 gate: complete service/command/default-startup/HTTP/client/mounted operation loop, source-bound preview, revision/history/recovery/races and no implicit models/cut authorization pass. Independent actual-audio/listening/legacy/package acceptance remains 5.6. [Gate proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#phase-gate).
-- Numeric task 4.7: all four public operations, default startup/HTTP/client/mounted browser loop, restart/history/failure and obsolete-response guards verified; no implicit TTS/recognition or cut authorization. Independent actual-audio/listening/legacy/package acceptance remains 5.6. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-47).
-- Numeric task 4.3: real client-mounted pronunciation controls, original WAV playback/listening confirmation, source-bound save/revoke and history are verified with cancellation/race tests and desktop/narrow browser smoke. Comprehensive loop proof remains 4.7 and independent listening/legacy acceptance 5.6. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-43).
-- Numeric task 4.2 runtime operation proof: Real source/registered-audio readers, default startup, read/set/revoke/preview commands and typed HTTP/client are verified, including loopback WAV delivery, restart and cache recovery. Mounted controls remain 4.3/4.7 and independent listening/browser acceptance 5.6. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-42). Broader checks remain recorded in that evidence; no whole-change closure.
-- Numeric task 4.6: contained registered-WAV preview/read and real save validation verified with native samples, source/binding rechecks, cancellation, bounds and escape/missing-support negatives. Runtime startup/transport 4.2, controls 4.3/4.7 and listening/browser proof 5.6 remain. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-46).
-- Numeric task 4.5: actual revisioned choice persistence/service/current-reader boundary, semantic/revision/source guards, immutable history/revoke and crash recovery are verified. Registered-WAV preview is verified in 4.6; default startup/commands/HTTP/client 4.2 and controls 4.3/4.7 remain. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-45).
-- Numeric task 3.1: bounded IDs implemented and verified for long/repeated/source-bound expressions; no choice/preview runtime reachability claimed. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-31).
-- Planned, not executed: real default operation route/client/browser loop, browser playback/cancellation, default source/revision guards and save/reload/revoke/downstream integration acceptance.
+<a id="pil-55"></a>
+PIL-55 is Closed; [lifecycle acceptance and closure](integration-ledger-closed.md#pil-55).
 
 <a id="pil-56"></a>
 PIL-56 is Closed; transport correction, real six-WAV worker reachability and closure proof are in the [project archive](integration-ledger-closed.md#pil-56). Independent scene-5 cut safety remains with PIL-45/49 and numeric task 5.3.
+
+
+<a id="pil-57"></a>
+PIL-57 is Closed; [scoped numeric closure](integration-ledger-closed.md#pil-57).
+
+<a id="pil-58"></a>
+PIL-58 is Closed; [scoped numeric closure](integration-ledger-closed.md#pil-58).
+
+<a id="pil-59"></a>
+PIL-59 is Closed; [scoped numeric closure](integration-ledger-closed.md#pil-59).

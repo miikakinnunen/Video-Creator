@@ -942,3 +942,64 @@ Required closure:
 - Owner tasks: 1.3, 2.5, 3.4, 4.3–4.5 of this change.
 Verification:
 - Frozen v1/v2 and absent-marker v3 semantics, current policy tamper protection, original raw/WAV identities and six-WAV source recovery verified in [task 4.3](../openspec/changes/archive/2026-10-27-reconcile-anchored-caption-spans/evidence/phase-2.md#task-43-article-repair-and-acceptance); immutable approved bytes/stale requests/restart/full output in [task 4.4](../openspec/changes/archive/2026-10-27-reconcile-anchored-caption-spans/evidence/phase-2.md#task-44). Source race/storage/history proof from Phase 1 plus [current whole-change gate](../openspec/changes/archive/2026-10-27-reconcile-anchored-caption-spans/evidence/phase-2.md#final-gate) pass. Sibling new acoustic consumers remain explicitly owned by PIL-49.
+
+<a id="pil-55"></a>
+## PIL-55: Pronunciation choices and bounded previews must reach normal operator workflows
+
+Status: Closed
+Introduced by: `resolve-numeric-acoustic-references` revised proposal
+Needed by: `resolve-numeric-acoustic-references`
+Change record: [ICL-6](../openspec/changes/resolve-numeric-acoustic-references/integration-ledger.md#icl-6)
+Required closure:
+- Use approved bounded source/occurrence expression IDs across current authority/storage/transport; parser is verified in 3.1, persistence in 4.5 and preview adapter in 4.6; runtime construction/transport is verified in 4.2/4.7. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-31).
+- Wire semantic source-bound read/set/revoke and contained playable preview through service/storage/default startup/public commands/HTTP/client/Narration, with revisions/history/listening confirmation, stale/race/revoke recovery and no cut authorization. Owner: numeric change tasks 4.2–4.7 and 5.6.
+Verification:
+- Numeric task 5.6 completes actual listened legacy pronunciation lifecycle through mounted operations/default restart, cached numeric captions and approved package/revocation, with exact source preservation and independent native-PCM cut blocking. Public startup ID and scene-piece defects corrected RED→GREEN. [Acceptance map and closure checklist](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-3.md#task-56-runtime-completion-and-lifecycle-closure). Earlier pending entries below are historical and superseded for this scoped obligation.
+- Numeric task 5.6 verifies actual listening-confirmed mounted legacy saves/restart/cache refresh and corrects default-startup decision-ID reuse through public RED→GREEN. Independent legacy/package acceptance remains pending a source-proved numeric scene-piece correction; record stays In progress. [Current proof/pause](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-3.md#task-56-scene-consumer-gap-and-interface-pause), [proposed contract](../openspec/changes/resolve-numeric-acoustic-references/task-56-scene-piece-proposal.md).
+- Numeric Phase 2 gate: complete service/command/default-startup/HTTP/client/mounted operation loop, source-bound preview, revision/history/recovery/races and no implicit models/cut authorization pass. Independent actual-audio/listening/legacy/package acceptance remains 5.6. [Gate proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#phase-gate).
+- Numeric task 4.7: all four public operations, default startup/HTTP/client/mounted browser loop, restart/history/failure and obsolete-response guards verified; no implicit TTS/recognition or cut authorization. Independent actual-audio/listening/legacy/package acceptance remains 5.6. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-47).
+- Numeric task 4.3: real client-mounted pronunciation controls, original WAV playback/listening confirmation, source-bound save/revoke and history are verified with cancellation/race tests and desktop/narrow browser smoke. Comprehensive loop proof remains 4.7 and independent listening/legacy acceptance 5.6. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-43).
+- Numeric task 4.2 runtime operation proof: Real source/registered-audio readers, default startup, read/set/revoke/preview commands and typed HTTP/client are verified, including loopback WAV delivery, restart and cache recovery. Mounted controls remain 4.3/4.7 and independent listening/browser acceptance 5.6. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-42). Broader checks remain recorded in that evidence; no whole-change closure.
+- Numeric task 4.6: contained registered-WAV preview/read and real save validation verified with native samples, source/binding rechecks, cancellation, bounds and escape/missing-support negatives. Runtime startup/transport 4.2, controls 4.3/4.7 and listening/browser proof 5.6 remain. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-46).
+- Numeric task 4.5: actual revisioned choice persistence/service/current-reader boundary, semantic/revision/source guards, immutable history/revoke and crash recovery are verified. Registered-WAV preview is verified in 4.6; default startup/commands/HTTP/client 4.2 and controls 4.3/4.7 remain. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-45).
+- Numeric task 3.1: bounded IDs implemented and verified for long/repeated/source-bound expressions; no choice/preview runtime reachability claimed. [Proof](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-2.md#task-31).
+- Planned, not executed: real default operation route/client/browser loop, browser playback/cancellation, default source/revision guards and save/reload/revoke/downstream integration acceptance.
+
+
+<a id="pil-57"></a>
+## PIL-57: Shared numeric reference authority reaches current production consumers
+
+Status: Closed
+Introduced by: `resolve-numeric-acoustic-references` final scoped ownership audit; numeric portion split from PIL-45
+Needed by: `resolve-numeric-acoustic-references`
+Change record: [ICL-1](../openspec/changes/resolve-numeric-acoustic-references/integration-ledger.md#icl-1)
+Required closure:
+- Shared parser/plans/choices and one complete request/expected resolver bind source/group/policy authority and current caches/readiness; preserve original support and cut limits. Numeric scope only; contextual cut calibration stays PIL-45.
+Verification:
+- Final whole-change suite 409 files / 2,977 tests, build/strict validation and complete indexed source/configuration/ownership audit pass. Concrete reference/currentness, caption/native/package and listened operator recovery proof maps all six closure items; no sibling cut-review implementation is claimed. [Scoped closure checklist](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-3.md#whole-change-final-gate).
+
+
+<a id="pil-58"></a>
+## PIL-58: Numeric effective support reaches legacy captions pacing and packages
+
+Status: Closed
+Introduced by: `resolve-numeric-acoustic-references` final scoped ownership audit; numeric portion split from PIL-49
+Needed by: `resolve-numeric-acoustic-references`
+Change record: [ICL-2](../openspec/changes/resolve-numeric-acoustic-references/integration-ledger.md#icl-2)
+Required closure:
+- Current and legacy numeric source ownership/display pass caption exports, real paced successors and structural package readiness/revocation across restart without source rewrites. Future contextual cut consumers stay PIL-49.
+Verification:
+- Final whole-change suite 409 files / 2,977 tests, build/strict validation and complete indexed source/configuration/ownership audit pass. Concrete reference/currentness, caption/native/package and listened operator recovery proof maps all six closure items; no sibling cut-review implementation is claimed. [Scoped closure checklist](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-3.md#whole-change-final-gate).
+
+
+<a id="pil-59"></a>
+## PIL-59: Numeric source recovery is reachable in Narration
+
+Status: Closed
+Introduced by: `resolve-numeric-acoustic-references` final scoped ownership audit; numeric portion split from PIL-48
+Needed by: `resolve-numeric-acoustic-references`
+Change record: [ICL-3](../openspec/changes/resolve-numeric-acoustic-references/integration-ledger.md#icl-3)
+Required closure:
+- Actual-expression typed recovery, source-bound previews/listening/custom selection/save/reload/revoke and correct numeric next actions are reachable in default startup and mounted Narration. General cut-candidate review remains PIL-48.
+Verification:
+- Final whole-change suite 409 files / 2,977 tests, build/strict validation and complete indexed source/configuration/ownership audit pass. Concrete reference/currentness, caption/native/package and listened operator recovery proof maps all six closure items; no sibling cut-review implementation is claimed. [Scoped closure checklist](../openspec/changes/resolve-numeric-acoustic-references/evidence/phase-3.md#whole-change-final-gate).

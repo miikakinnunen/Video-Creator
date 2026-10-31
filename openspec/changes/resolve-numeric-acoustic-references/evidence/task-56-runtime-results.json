@@ -1,0 +1,231 @@
+{
+  "status": "PASS",
+  "records": [
+    {
+      "scenario": "missing-model",
+      "launches": 0,
+      "result": {
+        "status": "blocked",
+        "issues": [
+          {
+            "code": "pacing-tool-unavailable",
+            "message": "Pinned acoustic model is unavailable. Run uv sync --project runtime/narration, then uv run --project runtime/narration python scripts/setup_acoustic_alignment.py. For a custom modelDirectory, pass --model-directory with that same directory. Retry Generate timeline.",
+            "sceneId": "scene-3",
+            "segmentId": "script-context",
+            "scriptSectionId": "context"
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "invalid-model",
+      "launches": 0,
+      "result": {
+        "status": "blocked",
+        "issues": [
+          {
+            "code": "pacing-tool-unavailable",
+            "message": "Pinned acoustic model identity is invalid. Run uv sync --project runtime/narration, then uv run --project runtime/narration python scripts/setup_acoustic_alignment.py. For a custom modelDirectory, pass --model-directory with that same directory. Retry Generate timeline.",
+            "sceneId": "scene-3",
+            "segmentId": "script-context",
+            "scriptSectionId": "context"
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "missing-python",
+      "launches": 1,
+      "result": {
+        "status": "blocked",
+        "issues": [
+          {
+            "code": "pacing-tool-unavailable",
+            "message": "Independent acoustic worker failed (worker-failed). Run uv sync --project runtime/narration, then uv run --project runtime/narration python scripts/setup_acoustic_alignment.py. For a custom modelDirectory, pass --model-directory with that same directory. Retry Generate timeline.",
+            "sceneId": "scene-3",
+            "segmentId": "script-context",
+            "scriptSectionId": "context"
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "missing-onnx",
+      "launches": 1,
+      "result": {
+        "status": "blocked",
+        "issues": [
+          {
+            "code": "pacing-tool-unavailable",
+            "message": "Independent acoustic worker failed (worker-failed). Run uv sync --project runtime/narration, then uv run --project runtime/narration python scripts/setup_acoustic_alignment.py. For a custom modelDirectory, pass --model-directory with that same directory. Retry Generate timeline.",
+            "sceneId": "scene-3",
+            "segmentId": "script-context",
+            "scriptSectionId": "context"
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "missing-ffmpeg",
+      "launches": 1,
+      "result": {
+        "status": "blocked",
+        "issues": [
+          {
+            "code": "pacing-tool-unavailable",
+            "message": "Independent acoustic model could not verify these contexts. Run uv sync --project runtime/narration, then uv run --project runtime/narration python scripts/setup_acoustic_alignment.py. For a custom modelDirectory, pass --model-directory with that same directory. Retry Generate timeline.",
+            "sceneId": "scene-3",
+            "segmentId": "script-context",
+            "scriptSectionId": "context"
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "offline-verifier-missing-python",
+      "result": {
+        "status": "blocked",
+        "issues": [
+          {
+            "code": "narration-python-missing",
+            "message": "Pinned narration Python or its verifier could not be started.",
+            "remediation": "Run `uv sync --project runtime/narration` and retry.",
+            "setupDocument": "docs/narration-runtime.md"
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "empty-cache-and-missing-ffprobe",
+      "result": {
+        "status": "blocked",
+        "issues": [
+          {
+            "code": "kokoro-model-missing",
+            "message": "Kokoro model missing.",
+            "remediation": "Download the pinned Kokoro ONNX model using the command in the setup document.",
+            "setupDocument": "docs/narration-runtime.md"
+          },
+          {
+            "code": "kokoro-voices-missing",
+            "message": "Kokoro voices missing.",
+            "remediation": "Download the pinned Kokoro voice catalog using the command in the setup document.",
+            "setupDocument": "docs/narration-runtime.md"
+          },
+          {
+            "code": "alignment-model-missing",
+            "message": "Alignment model missing.",
+            "remediation": "Download the pinned faster-whisper revision using the command in the setup document.",
+            "setupDocument": "docs/narration-runtime.md"
+          },
+          {
+            "code": "ffprobe-missing",
+            "message": "Ffprobe missing.",
+            "remediation": "Install FFmpeg/FFprobe and ensure `ffprobe` is on PATH.",
+            "setupDocument": "docs/narration-runtime.md"
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "invalid-ffprobe",
+      "result": {
+        "status": "blocked",
+        "issues": [
+          {
+            "code": "kokoro-model-missing",
+            "message": "Kokoro model missing.",
+            "remediation": "Download the pinned Kokoro ONNX model using the command in the setup document.",
+            "setupDocument": "docs/narration-runtime.md"
+          },
+          {
+            "code": "kokoro-voices-missing",
+            "message": "Kokoro voices missing.",
+            "remediation": "Download the pinned Kokoro voice catalog using the command in the setup document.",
+            "setupDocument": "docs/narration-runtime.md"
+          },
+          {
+            "code": "alignment-model-missing",
+            "message": "Alignment model missing.",
+            "remediation": "Download the pinned faster-whisper revision using the command in the setup document.",
+            "setupDocument": "docs/narration-runtime.md"
+          },
+          {
+            "code": "ffprobe-missing",
+            "message": "Ffprobe unusable.",
+            "remediation": "Repair FFprobe so `ffprobe -version` succeeds.",
+            "setupDocument": "docs/narration-runtime.md"
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "missing-pinned-packages-with-site-disabled",
+      "result": {
+        "status": "blocked",
+        "issues": [
+          {
+            "code": "language-tooling-missing",
+            "message": "Required package espeakng-loader is missing or incompatible.",
+            "remediation": "Run `uv sync --project runtime/narration`; expected espeakng-loader 0.2.4.",
+            "setupDocument": "docs/narration-runtime.md"
+          },
+          {
+            "code": "narration-package-missing",
+            "message": "Required package kokoro-onnx is missing or incompatible.",
+            "remediation": "Run `uv sync --project runtime/narration`; expected kokoro-onnx 0.5.0.",
+            "setupDocument": "docs/narration-runtime.md"
+          },
+          {
+            "code": "narration-package-missing",
+            "message": "Required package faster-whisper is missing or incompatible.",
+            "remediation": "Run `uv sync --project runtime/narration`; expected faster-whisper 1.2.1.",
+            "setupDocument": "docs/narration-runtime.md"
+          },
+          {
+            "code": "narration-package-missing",
+            "message": "Required package numpy is missing or incompatible.",
+            "remediation": "Run `uv sync --project runtime/narration`; expected numpy 2.2.6.",
+            "setupDocument": "docs/narration-runtime.md"
+          },
+          {
+            "code": "language-tooling-missing",
+            "message": "Required package phonemizer-fork is missing or incompatible.",
+            "remediation": "Run `uv sync --project runtime/narration`; expected phonemizer-fork 3.3.2.",
+            "setupDocument": "docs/narration-runtime.md"
+          },
+          {
+            "code": "narration-package-missing",
+            "message": "Required package soundfile is missing or incompatible.",
+            "remediation": "Run `uv sync --project runtime/narration`; expected soundfile 0.13.1.",
+            "setupDocument": "docs/narration-runtime.md"
+          },
+          {
+            "code": "narration-package-missing",
+            "message": "Required package onnxruntime is missing or incompatible.",
+            "remediation": "Run `uv sync --project runtime/narration`; expected onnxruntime 1.27.0.",
+            "setupDocument": "docs/narration-runtime.md"
+          },
+          {
+            "code": "kokoro-model-missing",
+            "message": "Kokoro model missing.",
+            "remediation": "Download the pinned Kokoro ONNX model using the command in the setup document.",
+            "setupDocument": "docs/narration-runtime.md"
+          },
+          {
+            "code": "kokoro-voices-missing",
+            "message": "Kokoro voices missing.",
+            "remediation": "Download the pinned Kokoro voice catalog using the command in the setup document.",
+            "setupDocument": "docs/narration-runtime.md"
+          },
+          {
+            "code": "alignment-model-missing",
+            "message": "Alignment model missing.",
+            "remediation": "Download the pinned faster-whisper revision using the command in the setup document.",
+            "setupDocument": "docs/narration-runtime.md"
+          }
+        ]
+      }
+    }
+  ]
+}

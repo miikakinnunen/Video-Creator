@@ -58,18 +58,19 @@ describe("registered original-source pronunciation previews", () => {
     if (result.status !== "ready") throw new Error(JSON.stringify(result));
     const proofPath = join(f.root, "preview-validation.wav"); await writeFile(proofPath, result.bytes);
     expect(await createFfprobeMediaProbe()(proofPath)).toMatchObject({ status: "probed", container: "wav", codec: "pcm_s16le",
-      sampleRate: 24000, channels: 1, durationSeconds: .75, byteSize: 36044 });
+      sampleRate: 24000, channels: 1, durationSeconds: 2, byteSize: 96044 });
   });
-  it("returns a playable WAV of the exact second occurrence's native support without changing source or creating files", async () => {
+  it("adds one second of native context around the exact occurrence, bounded by the recording edges", async () => {
     const f = await fixture(), request = await f.request(1), before = structuredClone(f.source);
     const result = await f.service().readNumericPronunciationPreview(request);
     expect(result.status, JSON.stringify(result)).toBe("ready"); if (result.status !== "ready") return;
     expect(result).toMatchObject({ contentType: "audio/wav", expressionId: request.expressionId, binding: request.binding,
-      segmentId: "s", groupId: "g3", startFrame: 36000, endFrame: 60000, sampleRate: 24000, channels: 1 });
+      segmentId: "s", groupId: "g3", startSeconds: 1.5, endSeconds: 2.5,
+      startFrame: 12000, endFrame: 72000, sampleRate: 24000, channels: 1 });
     const output = Buffer.from(result.bytes);
     expect(output.toString("ascii", 0, 4)).toBe("RIFF"); expect(output.toString("ascii", 8, 12)).toBe("WAVE");
-    expect(output.readUInt32LE(4)).toBe(output.length - 8); expect(output.readUInt32LE(40)).toBe(48000);
-    expect(output.subarray(44)).toEqual(f.bytes.subarray(44 + 36000 * 2, 44 + 60000 * 2));
+    expect(output.readUInt32LE(4)).toBe(output.length - 8); expect(output.readUInt32LE(40)).toBe(120000);
+    expect(output.subarray(44)).toEqual(f.bytes.subarray(44 + 12000 * 2, 44 + 72000 * 2));
     expect(await readFile(f.path)).toEqual(f.bytes); expect(f.source).toEqual(before);
     await expect(readFile(join(f.root, "artifacts/narration/numeric-speech.json"))).rejects.toMatchObject({ code: "ENOENT" });
   });
@@ -82,7 +83,31 @@ describe("registered original-source pronunciation previews", () => {
       groups: [{ ...original.groups[0], approvedRange: { start: 0, end: 9 }, displayText: "1989 then",
         sourceWordIds: ["w1", "w2"], startSeconds: start, endSeconds: end }, original.groups[2]] };
     f.setSource({ ...f.source, segments: [{ ...f.source.segments[0], audio }] });
-    expect(await f.preview.readNumericPronunciationPreview(await f.request())).toMatchObject({ status: "ready", startFrame: 6000, endFrame: 33601 });
+    expect(await f.preview.readNumericPronunciationPreview(await f.request())).toMatchObject({ status: "ready",
+      startSeconds: start, endSeconds: end, startFrame: 0, endFrame: 57601 });
+  });
+
+  it.each(["duration", "bytes"])("reduces context at the %s limit while retaining the complete target", async limit => {
+    const f = await fixture(), rate = limit === "bytes" ? 96000 : 24000, channels = limit === "bytes" ? 2 : 1;
+    const seconds = limit === "bytes" ? 15 : 32, start = 1, end = limit === "bytes" ? 11 : 30.5;
+    const bytes = wav(seconds, rate, channels); await writeFile(f.path, bytes);
+    const original = f.source.segments[0].audio!;
+    const sourceWords = original.sourceWords.map((w, i) => ({ ...w,
+      startSeconds: start + i * (end - start) / 3, endSeconds: i === 2 ? end : start + (i + 1) * (end - start) / 3 }));
+    const audio = { ...original, durationSeconds: seconds, inputAudioHash: hashBytes(bytes), sourceWords,
+      groups: [{ ...original.groups[0], displayText: original.approvedText, approvedRange: { start: 0, end: 14 },
+        sourceWordIds: sourceWords.map(w => w.wordId), startSeconds: start, endSeconds: end }] };
+    f.setSource({ ...f.source, segments: [{ ...f.source.segments[0], audio }] });
+    f.setRegistered({ audioArtifactRef: "artifacts/narration/audio/source.wav", inputAudioHash: audio.inputAudioHash });
+    const result = await f.preview.readNumericPronunciationPreview(await f.request());
+    expect(result.status, JSON.stringify(result.status === "blocked" ? result : {})).toBe("ready");
+    if (result.status !== "ready") throw new Error("Expected complete target with bounded context");
+    expect(result.startSeconds).toBe(start); expect(result.endSeconds).toBe(end);
+    expect(result.startFrame).toBeLessThan(start * rate); expect(result.endFrame).toBeGreaterThan(end * rate);
+    expect(result.endFrame - result.startFrame).toBeLessThanOrEqual(30 * rate);
+    expect(result.bytes.length).toBeLessThanOrEqual(4 * 1024 * 1024);
+    expect(Buffer.from(result.bytes).subarray(44).equals(bytes.subarray(44 + result.startFrame * channels * 2, 44 + result.endFrame * channels * 2))).toBe(true);
+    expect((await readFile(f.path)).equals(bytes)).toBe(true);
   });
 
   it.each(["no-registration", "missing-file", "hash", "registry-hash", "escape", "symlink", "parent-symlink", "truncated", "codec", "duration", "no-groups", "partial-group", "empty-support", "range", "nan", "raw-identity"])("rejects unavailable or invalid %s and blocks listening-confirmed save", async kind => {

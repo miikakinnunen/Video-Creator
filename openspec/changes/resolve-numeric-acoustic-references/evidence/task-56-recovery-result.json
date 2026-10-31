@@ -1,0 +1,4767 @@
+{
+  "status": "FAIL",
+  "listeningAcceptance": {
+    "statement": "all are correct",
+    "date": "2026-10-31",
+    "scope": "exact year/twelve/percent native application previews with full source supplied",
+    "previews": [
+      {
+        "name": "year",
+        "status": "ready",
+        "contentType": "audio/wav",
+        "expressionId": "numeric-expression-v1:df7d128d03cc31e51af3c9b8913317f183782d849b91813120acb0a8236172d7",
+        "binding": "sha256:d158e447911ffa5ee15c3bd5b40abcc73edec78b7d2db2971d74dd6e3244f1ef",
+        "segmentId": "script-hook",
+        "groupId": "unit-script-hook-2",
+        "groupBinding": "sha256:a50eee0f8806886163f11e80190ef5d7d2ae941e05d66ea3987f468cbc48880c",
+        "inputAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+        "rawTimingHash": "sha256:bf9dbef36846f072396145f0f2dbbb46bb4e494c684b3fdc51c9a4ade526096c",
+        "startSeconds": 0.26,
+        "endSeconds": 0.88,
+        "startFrame": 6240,
+        "endFrame": 21120,
+        "sampleRate": 24000,
+        "channels": 1,
+        "hash": "sha256:3c1a0c67070753daa13a4ca3bd4338a517065788e2d8dce554371a311bf8b33a",
+        "artifact": "task-56-preview-year.wav"
+      },
+      {
+        "name": "percent",
+        "status": "ready",
+        "contentType": "audio/wav",
+        "expressionId": "numeric-expression-v1:2ef6899e38a29b83de21122e501e6257008fb040744fb392a6244efcfec07246",
+        "binding": "sha256:8b3d0ea87c9b7f264fb18d86bce1bef30e942d8f41c296c5b3abf56e500e09d5",
+        "segmentId": "script-hook",
+        "groupId": "unit-script-hook-6",
+        "groupBinding": "sha256:1f13983491589195ba98a3125deaebe61d3765c463f17e5681c416925d8e33f3",
+        "inputAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+        "rawTimingHash": "sha256:bf9dbef36846f072396145f0f2dbbb46bb4e494c684b3fdc51c9a4ade526096c",
+        "startSeconds": 2.1,
+        "endSeconds": 3.58,
+        "startFrame": 50400,
+        "endFrame": 85920,
+        "sampleRate": 24000,
+        "channels": 1,
+        "hash": "sha256:bbf1e837e050457789d5d32ccc3a99e2ba186c7bf24d8226d384e7e7995245da",
+        "artifact": "task-56-preview-percent.wav"
+      },
+      {
+        "name": "twelve",
+        "status": "ready",
+        "contentType": "audio/wav",
+        "expressionId": "numeric-expression-v1:754d7ced1cfb4b370ab22564bfe16953523101e824f9ace43fdcaba2d3cd265a",
+        "binding": "sha256:2b3ac52b79cf97be7079b86dad247df42ffb11b2ca8fb08e6dac58d43309fba5",
+        "segmentId": "script-hook",
+        "groupId": "unit-script-hook-8",
+        "groupBinding": "sha256:50ab4ad83af16d036a66624382dcfceaf26043cfb695e194e956c7b25ac475b4",
+        "inputAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+        "rawTimingHash": "sha256:bf9dbef36846f072396145f0f2dbbb46bb4e494c684b3fdc51c9a4ade526096c",
+        "startSeconds": 3.76,
+        "endSeconds": 4.08,
+        "startFrame": 90240,
+        "endFrame": 97920,
+        "sampleRate": 24000,
+        "channels": 1,
+        "hash": "sha256:ff6a7cf760e8fc05653d1f5aaf997ae59e6a4425072a62b61adf2af94867502b",
+        "artifact": "task-56-preview-twelve.wav"
+      }
+    ]
+  },
+  "root": "/tmp/caption-mounted-shell-BPIzl2",
+  "projectId": "bbbc19c5-0be7-40e2-9c19-f10b5e25da0f",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/numeric-speech-panel.tsx"
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech/preview"
+    },
+    {
+      "browser": true,
+      "method": "POST",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/timing",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/export",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/timeline",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/production-workflow",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/production-workflow/package/request",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/production-workflow/package/import",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/approvals",
+      "status": 200
+    }
+  ],
+  "checks": [
+    {
+      "scenario": "mounted listen/select/custom/save for 18 exact occurrence IDs, human-accepted same recorded bytes, raw/WAV/script/state unchanged",
+      "revision": 20
+    },
+    {
+      "scenario": "actual backend restart and mounted reload preserve all saved choices/history",
+      "revision": 20
+    },
+    {
+      "scenario": "explicit cached refresh/export retains numeric display and original support without TTS/ASR or invented speech plans",
+      "display": "In 1989, the rate was 12.5% for 12 people."
+    },
+    {
+      "scenario": "real legacy source captions/pacing/prepared-imported-approved structural package execution input stays current across restart",
+      "packageHash": "sha256:5462fbc1eb2cd664e5e496f83d744b3b9ff705a1fd0d948b1bf09464fc5eccb6"
+    }
+  ],
+  "errors": [],
+  "calls": {
+    "synthesis": 0,
+    "recognition": 0
+  },
+  "editorialBaseline": {
+    "createdAt": "2026-06-30T09:00:00.000Z",
+    "projectId": "bbbc19c5-0be7-40e2-9c19-f10b5e25da0f",
+    "researchBrief": {
+      "metadata": {
+        "artifactId": "research-brief",
+        "createdAt": "2026-06-30T09:00:00.000Z",
+        "kind": "research_brief",
+        "schemaVersion": 3,
+        "title": "Research Brief",
+        "updatedAt": "2026-06-30T09:00:00.000Z"
+      },
+      "openQuestions": [
+        "Whether late-night routes receive the same frequency increase."
+      ],
+      "summaries": [
+        {
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "excerpt": "Council members approved funding for more frequent buses.",
+              "sourceId": "source-1"
+            }
+          ],
+          "summaryId": "summary-1",
+          "text": "The council approved a transit budget that increases bus frequency on core routes."
+        }
+      ],
+      "thesis": "The vote changes how the city funds bus frequency and maintenance.",
+      "topic": "City transit budget vote"
+    },
+    "reviewFlags": [],
+    "schemaVersion": 3,
+    "script": {
+      "metadata": {
+        "artifactId": "script",
+        "createdAt": "2026-06-30T09:00:00.000Z",
+        "kind": "script",
+        "schemaVersion": 3,
+        "title": "Explainer Script",
+        "updatedAt": "2026-06-30T09:00:00.000Z"
+      },
+      "notes": [
+        "Keep tone neutral and avoid implying guaranteed outcomes beyond the sources."
+      ],
+      "sections": [
+        {
+          "claimIds": [
+            "claim-1"
+          ],
+          "kind": "hook",
+          "text": "In 1989, the rate was 12.5% for 12 people."
+        },
+        {
+          "claimIds": [
+            "claim-1"
+          ],
+          "kind": "context",
+          "text": "In 1989, the rate was 12.5% for 12 people."
+        },
+        {
+          "claimIds": [
+            "claim-1"
+          ],
+          "kind": "timeline",
+          "text": "In 1989, the rate was 12.5% for 12 people."
+        },
+        {
+          "claimIds": [
+            "claim-1"
+          ],
+          "kind": "why_it_matters",
+          "text": "In 1989, the rate was 12.5% for 12 people."
+        },
+        {
+          "claimIds": [
+            "claim-1"
+          ],
+          "kind": "competing_interpretations",
+          "text": "In 1989, the rate was 12.5% for 12 people."
+        },
+        {
+          "claimIds": [
+            "claim-1"
+          ],
+          "kind": "grounded_conclusion",
+          "text": "In 1989, the rate was 12.5% for 12 people."
+        }
+      ]
+    },
+    "sourceClaimsMap": {
+      "claims": [
+        {
+          "claimId": "claim-1",
+          "important": true,
+          "notes": "Matches the research brief summary.",
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "excerpt": "Council members approved funding for more frequent buses.",
+              "sourceId": "source-1"
+            }
+          ],
+          "text": "The council approved a transit budget that increases bus frequency on core routes."
+        },
+        {
+          "claimId": "claim-2",
+          "important": true,
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-2/content.json#paragraph-2",
+              "excerpt": "The new budget applies to the next fiscal year.",
+              "sourceId": "source-2"
+            }
+          ],
+          "text": "The funding change begins in the next fiscal year."
+        },
+        {
+          "claimId": "claim-3",
+          "important": true,
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-3/content.json#paragraph-6",
+              "excerpt": "Frequency improvements are associated with shorter waits.",
+              "sourceId": "source-3"
+            }
+          ],
+          "text": "More frequent buses can reduce wait times for riders."
+        }
+      ],
+      "metadata": {
+        "artifactId": "source-claims-map",
+        "createdAt": "2026-06-30T09:00:00.000Z",
+        "kind": "source_claims_map",
+        "schemaVersion": 3,
+        "title": "Source Claims Map",
+        "updatedAt": "2026-06-30T09:00:00.000Z"
+      }
+    },
+    "sourceCollectionHash": "sha256:5db02c4a98ff8f0f02d45d9ad60044577f6d80c668de76dfe971ffb611c94ee4",
+    "storyboard": {
+      "metadata": {
+        "artifactId": "storyboard",
+        "createdAt": "2026-06-30T09:00:00.000Z",
+        "kind": "storyboard",
+        "schemaVersion": 3,
+        "title": "Storyboard",
+        "updatedAt": "2026-06-30T09:00:00.000Z"
+      },
+      "scenes": [
+        {
+          "endSeconds": 4.48,
+          "narration": "In 1989, the rate was 12.5% for 12 people.",
+          "notes": "Use neutral civic visuals.",
+          "onScreenText": "Transit budget vote",
+          "order": 1,
+          "sceneId": "scene-1",
+          "scriptSectionIds": [
+            "hook"
+          ],
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "sourceId": "source-1"
+            }
+          ],
+          "startSeconds": 0,
+          "visualDescription": "Wide shot of buses arriving at a downtown stop.",
+          "visualRequirement": {
+            "brief": "Controlled legacy numeric acceptance graphic",
+            "kind": "generated-graphic",
+            "requirementId": "graphic-1"
+          }
+        },
+        {
+          "endSeconds": 8.96,
+          "narration": "In 1989, the rate was 12.5% for 12 people.",
+          "notes": "Use neutral civic visuals.",
+          "onScreenText": "Transit budget vote",
+          "order": 2,
+          "sceneId": "scene-2",
+          "scriptSectionIds": [
+            "context"
+          ],
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "sourceId": "source-1"
+            }
+          ],
+          "startSeconds": 4.48,
+          "visualDescription": "Wide shot of buses arriving at a downtown stop.",
+          "visualRequirement": {
+            "brief": "Controlled legacy numeric acceptance graphic",
+            "kind": "generated-graphic",
+            "requirementId": "graphic-2"
+          }
+        },
+        {
+          "endSeconds": 13.440000000000001,
+          "narration": "In 1989, the rate was 12.5% for 12 people.",
+          "notes": "Use neutral civic visuals.",
+          "onScreenText": "Transit budget vote",
+          "order": 3,
+          "sceneId": "scene-3",
+          "scriptSectionIds": [
+            "timeline"
+          ],
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "sourceId": "source-1"
+            }
+          ],
+          "startSeconds": 8.96,
+          "visualDescription": "Wide shot of buses arriving at a downtown stop.",
+          "visualRequirement": {
+            "brief": "Controlled legacy numeric acceptance graphic",
+            "kind": "generated-graphic",
+            "requirementId": "graphic-3"
+          }
+        },
+        {
+          "endSeconds": 17.92,
+          "narration": "In 1989, the rate was 12.5% for 12 people.",
+          "notes": "Use neutral civic visuals.",
+          "onScreenText": "Transit budget vote",
+          "order": 4,
+          "sceneId": "scene-4",
+          "scriptSectionIds": [
+            "why_it_matters"
+          ],
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "sourceId": "source-1"
+            }
+          ],
+          "startSeconds": 13.440000000000001,
+          "visualDescription": "Wide shot of buses arriving at a downtown stop.",
+          "visualRequirement": {
+            "brief": "Controlled legacy numeric acceptance graphic",
+            "kind": "generated-graphic",
+            "requirementId": "graphic-4"
+          }
+        },
+        {
+          "endSeconds": 22.400000000000002,
+          "narration": "In 1989, the rate was 12.5% for 12 people.",
+          "notes": "Use neutral civic visuals.",
+          "onScreenText": "Transit budget vote",
+          "order": 5,
+          "sceneId": "scene-5",
+          "scriptSectionIds": [
+            "competing_interpretations"
+          ],
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "sourceId": "source-1"
+            }
+          ],
+          "startSeconds": 17.92,
+          "visualDescription": "Wide shot of buses arriving at a downtown stop.",
+          "visualRequirement": {
+            "brief": "Controlled legacy numeric acceptance graphic",
+            "kind": "generated-graphic",
+            "requirementId": "graphic-5"
+          }
+        },
+        {
+          "endSeconds": 26.880000000000003,
+          "narration": "In 1989, the rate was 12.5% for 12 people.",
+          "notes": "Use neutral civic visuals.",
+          "onScreenText": "Transit budget vote",
+          "order": 6,
+          "sceneId": "scene-6",
+          "scriptSectionIds": [
+            "grounded_conclusion"
+          ],
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "sourceId": "source-1"
+            }
+          ],
+          "startSeconds": 22.400000000000002,
+          "visualDescription": "Wide shot of buses arriving at a downtown stop.",
+          "visualRequirement": {
+            "brief": "Controlled legacy numeric acceptance graphic",
+            "kind": "generated-graphic",
+            "requirementId": "graphic-6"
+          }
+        }
+      ]
+    },
+    "updatedAt": "2026-10-31T15:01:42.936Z",
+    "version": {
+      "active": true,
+      "artifactRef": "artifacts/research-script-storyboard/active.json",
+      "createdAt": "2026-10-31T15:01:42.936Z",
+      "hash": "sha256:2b770b1ba81f2a499fc629703dcaa571f433b21064880166df68336d23395329",
+      "updatedAt": "2026-10-31T15:01:42.936Z",
+      "version": 3
+    },
+    "versionHistory": [
+      {
+        "active": false,
+        "artifactRef": "artifacts/research-script-storyboard/active.json",
+        "createdAt": "2026-06-30T09:00:00.000Z",
+        "hash": "sha256:artifact-set-v1",
+        "updatedAt": "2026-06-30T09:00:00.000Z",
+        "version": 1
+      },
+      {
+        "active": false,
+        "artifactRef": "artifacts/research-script-storyboard/active.json",
+        "createdAt": "2026-10-31T15:01:42.841Z",
+        "hash": "sha256:111c046cb05a670a8f2fc7c9c9b23a59c37f5f497571adc919fe6b263edb6311",
+        "updatedAt": "2026-10-31T15:01:42.841Z",
+        "version": 2
+      },
+      {
+        "active": true,
+        "artifactRef": "artifacts/research-script-storyboard/active.json",
+        "createdAt": "2026-10-31T15:01:42.936Z",
+        "hash": "sha256:2b770b1ba81f2a499fc629703dcaa571f433b21064880166df68336d23395329",
+        "updatedAt": "2026-10-31T15:01:42.936Z",
+        "version": 3
+      }
+    ]
+  },
+  "resumedRevision": 19,
+  "timelineGeneration": {
+    "status": "succeeded",
+    "outcome": {
+      "action": "generate-timeline",
+      "status": "succeeded",
+      "completedAt": "2026-10-31T15:27:55.974Z",
+      "changedSegmentIds": [],
+      "invalidated": []
+    },
+    "stage": {
+      "projectId": "bbbc19c5-0be7-40e2-9c19-f10b5e25da0f",
+      "pacing": {
+        "policy": {
+          "algorithmVersion": 2,
+          "scenePauseSeconds": 1,
+          "sceneVisualLeadInSeconds": 0.4
+        },
+        "status": "current",
+        "issues": []
+      },
+      "segments": [
+        {
+          "segmentId": "script-hook",
+          "sourceLabel": "hook",
+          "textPreview": "In 1989, the rate was 12.5% for 12 people.",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-hook.wav",
+          "durationSeconds": 4.48,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        },
+        {
+          "segmentId": "script-context",
+          "sourceLabel": "context",
+          "textPreview": "In 1989, the rate was 12.5% for 12 people.",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-context.wav",
+          "durationSeconds": 4.48,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        },
+        {
+          "segmentId": "script-timeline",
+          "sourceLabel": "timeline",
+          "textPreview": "In 1989, the rate was 12.5% for 12 people.",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-timeline.wav",
+          "durationSeconds": 4.48,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        },
+        {
+          "segmentId": "script-why-it-matters",
+          "sourceLabel": "why_it_matters",
+          "textPreview": "In 1989, the rate was 12.5% for 12 people.",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-why-it-matters.wav",
+          "durationSeconds": 4.48,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        },
+        {
+          "segmentId": "script-competing-interpretations",
+          "sourceLabel": "competing_interpretations",
+          "textPreview": "In 1989, the rate was 12.5% for 12 people.",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-competing-interpretations.wav",
+          "durationSeconds": 4.48,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        },
+        {
+          "segmentId": "script-grounded-conclusion",
+          "sourceLabel": "grounded_conclusion",
+          "textPreview": "In 1989, the rate was 12.5% for 12 people.",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-grounded-conclusion.wav",
+          "durationSeconds": 4.48,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        }
+      ],
+      "totalMeasuredDurationSeconds": 26.880000000000003,
+      "timing": {
+        "status": "current",
+        "cueCount": 12
+      },
+      "artifacts": [
+        {
+          "kind": "speech-timing",
+          "current": true
+        },
+        {
+          "kind": "rich-captions",
+          "current": true,
+          "artifactRef": "artifacts/production-timeline/captions/2257f70aa816e30021f4a7e82256ce42f1dc6f7232ddc8479abdf670f6dfe3e5/subtitles.json"
+        },
+        {
+          "kind": "subtitle-srt",
+          "current": true,
+          "artifactRef": "artifacts/production-timeline/captions/2257f70aa816e30021f4a7e82256ce42f1dc6f7232ddc8479abdf670f6dfe3e5/subtitles.srt"
+        },
+        {
+          "kind": "subtitle-vtt",
+          "current": true,
+          "artifactRef": "artifacts/production-timeline/captions/2257f70aa816e30021f4a7e82256ce42f1dc6f7232ddc8479abdf670f6dfe3e5/subtitles.vtt"
+        },
+        {
+          "kind": "production-timeline",
+          "current": true
+        }
+      ],
+      "invalidations": [],
+      "issues": [],
+      "warnings": [],
+      "readiness": {
+        "status": "ready",
+        "issues": [],
+        "warnings": [],
+        "audioArtifactRefs": [
+          "artifacts/narration/audio/script-hook.wav",
+          "artifacts/narration/audio/script-context.wav",
+          "artifacts/narration/audio/script-timeline.wav",
+          "artifacts/narration/audio/script-why-it-matters.wav",
+          "artifacts/narration/audio/script-competing-interpretations.wav",
+          "artifacts/narration/audio/script-grounded-conclusion.wav"
+        ],
+        "subtitleExportRefs": [
+          "artifacts/production-timeline/captions/2257f70aa816e30021f4a7e82256ce42f1dc6f7232ddc8479abdf670f6dfe3e5/subtitles.srt",
+          "artifacts/production-timeline/captions/2257f70aa816e30021f4a7e82256ce42f1dc6f7232ddc8479abdf670f6dfe3e5/subtitles.vtt"
+        ]
+      },
+      "recommendedNextAction": "prepare-package"
+    }
+  },
+  "package": {
+    "version": 1,
+    "hash": "sha256:5462fbc1eb2cd664e5e496f83d744b3b9ff705a1fd0d948b1bf09464fc5eccb6",
+    "files": [
+      {
+        "path": "render-package/manifest.json",
+        "hash": "sha256:b5ae06ab7368bb6128dc0532f8e516946477011b799dad07705e6cbbd650d5bd"
+      },
+      {
+        "path": "agent-handoff/tasks/local-shell-c0c30800-eb8e-485d-a78c-393bc780f111/request.json",
+        "hash": "sha256:a7bf20594065633ad082df8a971903532549bde9e62abda4cf8bb746a1110cc7"
+      },
+      {
+        "path": "render-package/audio/source-range-1.wav",
+        "hash": "sha256:5c7f9ea41877ce6818ea5886ab03a0dfaf8a8e56737856a7dd624dbf7a35bc07"
+      },
+      {
+        "path": "render-package/audio/source-range-2.wav",
+        "hash": "sha256:f7625d486c709602e32d62d9ee70615063a231d25e3a0dc192f0f1c6faae9aaa"
+      },
+      {
+        "path": "render-package/audio/source-range-3.wav",
+        "hash": "sha256:5c7f9ea41877ce6818ea5886ab03a0dfaf8a8e56737856a7dd624dbf7a35bc07"
+      },
+      {
+        "path": "render-package/audio/source-range-4.wav",
+        "hash": "sha256:f7625d486c709602e32d62d9ee70615063a231d25e3a0dc192f0f1c6faae9aaa"
+      },
+      {
+        "path": "render-package/audio/source-range-5.wav",
+        "hash": "sha256:5c7f9ea41877ce6818ea5886ab03a0dfaf8a8e56737856a7dd624dbf7a35bc07"
+      },
+      {
+        "path": "render-package/audio/source-range-6.wav",
+        "hash": "sha256:f7625d486c709602e32d62d9ee70615063a231d25e3a0dc192f0f1c6faae9aaa"
+      },
+      {
+        "path": "render-package/audio/source-range-7.wav",
+        "hash": "sha256:5c7f9ea41877ce6818ea5886ab03a0dfaf8a8e56737856a7dd624dbf7a35bc07"
+      },
+      {
+        "path": "render-package/audio/source-range-8.wav",
+        "hash": "sha256:f7625d486c709602e32d62d9ee70615063a231d25e3a0dc192f0f1c6faae9aaa"
+      },
+      {
+        "path": "render-package/audio/source-range-9.wav",
+        "hash": "sha256:5c7f9ea41877ce6818ea5886ab03a0dfaf8a8e56737856a7dd624dbf7a35bc07"
+      },
+      {
+        "path": "render-package/audio/source-range-10.wav",
+        "hash": "sha256:f7625d486c709602e32d62d9ee70615063a231d25e3a0dc192f0f1c6faae9aaa"
+      },
+      {
+        "path": "render-package/audio/source-range-11.wav",
+        "hash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834"
+      },
+      {
+        "path": "render-package/captions/en.vtt",
+        "hash": "sha256:26e28ba4408903194131d79b5cb71c8a05c5490bc0bf99286c2a491ac66989ae"
+      },
+      {
+        "path": "render-package/index.html",
+        "hash": "sha256:1236e720db1e8c19fcc09da97fb895108eabd4d9aa96a97a979bc11b831cff4f"
+      },
+      {
+        "path": "render-package/previews/structural.svg",
+        "hash": "sha256:c63ddc2f9275258adf78501dbe84ab45548b860a1e76284f5fee46536ce6615e"
+      },
+      {
+        "path": "render-package/attribution.md",
+        "hash": "sha256:2191ebdf4b9e5c8c5c41ca38c832bfef6449ede948250c5014c216827fad071a"
+      },
+      {
+        "path": "render-package/report.md",
+        "hash": "sha256:54a20abacf42347e69a8295709cb0f38c1d8573c105e008726fd32be30666a22"
+      }
+    ],
+    "pacing": {
+      "acousticEvidence": {
+        "algorithmVersion": 3,
+        "bindingHash": "sha256:bbbbfec58d73a0d3bce464ee4c4a37045eb450f16c4fb7bf9c6fa45d9ddc1dd5",
+        "boundaries": [
+          {
+            "crops": [
+              {
+                "contextHash": "sha256:124a9463839c1ca9d73bef2b199fa1e1fcc54bbcb5c6efcdbf9e279d8cc8355e",
+                "incoming": {
+                  "characterProbabilities": [
+                    0.9996270537376404,
+                    0.9988191723823547
+                  ],
+                  "endSeconds": 0.10499999999999962,
+                  "referenceText": "IN",
+                  "startSeconds": 0.03999999999999959,
+                  "wordId": "word-script-context-1-1"
+                },
+                "outgoing": {
+                  "characterProbabilities": [
+                    0.999988853931427,
+                    0.9999179244041443,
+                    0.9999769926071167,
+                    0.9996029138565063,
+                    0.999943196773529,
+                    0.9998936057090759
+                  ],
+                  "endSeconds": 4.325000000000001,
+                  "referenceText": "PEOPLE",
+                  "startSeconds": 4.04,
+                  "wordId": "word-script-hook-1-11"
+                },
+                "paddingSeconds": 0.1
+              },
+              {
+                "contextHash": "sha256:10988d8ec19dbf3e98555868be261b40b0f73150c41b040a81856cb24c7aeb25",
+                "incoming": {
+                  "characterProbabilities": [
+                    0.9997421503067017,
+                    0.9991569519042969
+                  ],
+                  "endSeconds": 0.10499999999999962,
+                  "referenceText": "IN",
+                  "startSeconds": 0.03999999999999959,
+                  "wordId": "word-script-context-1-1"
+                },
+                "outgoing": {
+                  "characterProbabilities": [
+                    0.9999895095825195,
+                    0.9999205470085144,
+                    0.9999757409095764,
+                    0.9996983408927917,
+                    0.9999464750289917,
+                    0.9998496770858765
+                  ],
+                  "endSeconds": 4.325,
+                  "referenceText": "PEOPLE",
+                  "startSeconds": 4.04,
+                  "wordId": "word-script-hook-1-11"
+                },
+                "paddingSeconds": 0.18
+              }
+            ],
+            "incomingSceneId": "scene-2",
+            "outgoingSceneId": "scene-1"
+          },
+          {
+            "crops": [
+              {
+                "contextHash": "sha256:faf88c1ce77c737a00cae6fe3b46fdcd6874c47d19708542553a8325819b260b",
+                "incoming": {
+                  "characterProbabilities": [
+                    0.9996270537376404,
+                    0.9988191723823547
+                  ],
+                  "endSeconds": 0.10499999999999962,
+                  "referenceText": "IN",
+                  "startSeconds": 0.03999999999999959,
+                  "wordId": "word-script-timeline-1-1"
+                },
+                "outgoing": {
+                  "characterProbabilities": [
+                    0.999988853931427,
+                    0.9999179244041443,
+                    0.9999769926071167,
+                    0.9996029138565063,
+                    0.999943196773529,
+                    0.9998936057090759
+                  ],
+                  "endSeconds": 4.325000000000001,
+                  "referenceText": "PEOPLE",
+                  "startSeconds": 4.04,
+                  "wordId": "word-script-context-1-11"
+                },
+                "paddingSeconds": 0.1
+              },
+              {
+                "contextHash": "sha256:2285d5e2a5785d086de4be45f36d3e8c58810c08220538708938627b5396f0ab",
+                "incoming": {
+                  "characterProbabilities": [
+                    0.9997421503067017,
+                    0.9991569519042969
+                  ],
+                  "endSeconds": 0.10499999999999962,
+                  "referenceText": "IN",
+                  "startSeconds": 0.03999999999999959,
+                  "wordId": "word-script-timeline-1-1"
+                },
+                "outgoing": {
+                  "characterProbabilities": [
+                    0.9999895095825195,
+                    0.9999205470085144,
+                    0.9999757409095764,
+                    0.9996983408927917,
+                    0.9999464750289917,
+                    0.9998496770858765
+                  ],
+                  "endSeconds": 4.325,
+                  "referenceText": "PEOPLE",
+                  "startSeconds": 4.04,
+                  "wordId": "word-script-context-1-11"
+                },
+                "paddingSeconds": 0.18
+              }
+            ],
+            "incomingSceneId": "scene-3",
+            "outgoingSceneId": "scene-2"
+          },
+          {
+            "crops": [
+              {
+                "contextHash": "sha256:0f9e9547791c9236fe5561fa49b89edde9f8f781b0cb82bf467b80ddbdb62829",
+                "incoming": {
+                  "characterProbabilities": [
+                    0.9996270537376404,
+                    0.9988191723823547
+                  ],
+                  "endSeconds": 0.10499999999999962,
+                  "referenceText": "IN",
+                  "startSeconds": 0.03999999999999959,
+                  "wordId": "word-script-why-it-matters-1-1"
+                },
+                "outgoing": {
+                  "characterProbabilities": [
+                    0.999988853931427,
+                    0.9999179244041443,
+                    0.9999769926071167,
+                    0.9996029138565063,
+                    0.999943196773529,
+                    0.9998936057090759
+                  ],
+                  "endSeconds": 4.325000000000001,
+                  "referenceText": "PEOPLE",
+                  "startSeconds": 4.04,
+                  "wordId": "word-script-timeline-1-11"
+                },
+                "paddingSeconds": 0.1
+              },
+              {
+                "contextHash": "sha256:8e89ed0ed77a869b3ac538de5cb16e89801712a15d73bc3852c392edaa9c410d",
+                "incoming": {
+                  "characterProbabilities": [
+                    0.9997421503067017,
+                    0.9991569519042969
+                  ],
+                  "endSeconds": 0.10499999999999962,
+                  "referenceText": "IN",
+                  "startSeconds": 0.03999999999999959,
+                  "wordId": "word-script-why-it-matters-1-1"
+                },
+                "outgoing": {
+                  "characterProbabilities": [
+                    0.9999895095825195,
+                    0.9999205470085144,
+                    0.9999757409095764,
+                    0.9996983408927917,
+                    0.9999464750289917,
+                    0.9998496770858765
+                  ],
+                  "endSeconds": 4.325,
+                  "referenceText": "PEOPLE",
+                  "startSeconds": 4.04,
+                  "wordId": "word-script-timeline-1-11"
+                },
+                "paddingSeconds": 0.18
+              }
+            ],
+            "incomingSceneId": "scene-4",
+            "outgoingSceneId": "scene-3"
+          },
+          {
+            "crops": [
+              {
+                "contextHash": "sha256:e6424faca07b327139956da705dff6ac5166acc49eaec8cfd1b35e2a6fd2bcd4",
+                "incoming": {
+                  "characterProbabilities": [
+                    0.9996270537376404,
+                    0.9988191723823547
+                  ],
+                  "endSeconds": 0.10499999999999962,
+                  "referenceText": "IN",
+                  "startSeconds": 0.03999999999999959,
+                  "wordId": "word-script-competing-interpretations-1-1"
+                },
+                "outgoing": {
+                  "characterProbabilities": [
+                    0.999988853931427,
+                    0.9999179244041443,
+                    0.9999769926071167,
+                    0.9996029138565063,
+                    0.999943196773529,
+                    0.9998936057090759
+                  ],
+                  "endSeconds": 4.325000000000001,
+                  "referenceText": "PEOPLE",
+                  "startSeconds": 4.04,
+                  "wordId": "word-script-why-it-matters-1-11"
+                },
+                "paddingSeconds": 0.1
+              },
+              {
+                "contextHash": "sha256:06359ba3c0daf45229d6570773c8f15ed544370dc1dbf73b57313831c97075ed",
+                "incoming": {
+                  "characterProbabilities": [
+                    0.9997421503067017,
+                    0.9991569519042969
+                  ],
+                  "endSeconds": 0.10499999999999962,
+                  "referenceText": "IN",
+                  "startSeconds": 0.03999999999999959,
+                  "wordId": "word-script-competing-interpretations-1-1"
+                },
+                "outgoing": {
+                  "characterProbabilities": [
+                    0.9999895095825195,
+                    0.9999205470085144,
+                    0.9999757409095764,
+                    0.9996983408927917,
+                    0.9999464750289917,
+                    0.9998496770858765
+                  ],
+                  "endSeconds": 4.325,
+                  "referenceText": "PEOPLE",
+                  "startSeconds": 4.04,
+                  "wordId": "word-script-why-it-matters-1-11"
+                },
+                "paddingSeconds": 0.18
+              }
+            ],
+            "incomingSceneId": "scene-5",
+            "outgoingSceneId": "scene-4"
+          },
+          {
+            "crops": [
+              {
+                "contextHash": "sha256:13d97825f6f342dc82501b0e6726ff3eac63829698a9b50ece53dace64cca8e7",
+                "incoming": {
+                  "characterProbabilities": [
+                    0.9996270537376404,
+                    0.9988191723823547
+                  ],
+                  "endSeconds": 0.10499999999999962,
+                  "referenceText": "IN",
+                  "startSeconds": 0.03999999999999959,
+                  "wordId": "word-script-grounded-conclusion-1-1"
+                },
+                "outgoing": {
+                  "characterProbabilities": [
+                    0.999988853931427,
+                    0.9999179244041443,
+                    0.9999769926071167,
+                    0.9996029138565063,
+                    0.999943196773529,
+                    0.9998936057090759
+                  ],
+                  "endSeconds": 4.325000000000001,
+                  "referenceText": "PEOPLE",
+                  "startSeconds": 4.04,
+                  "wordId": "word-script-competing-interpretations-1-11"
+                },
+                "paddingSeconds": 0.1
+              },
+              {
+                "contextHash": "sha256:143f96e0b2e8f4c01991902b351144a18c70a8ea06c1ad494f76c30e1a150c59",
+                "incoming": {
+                  "characterProbabilities": [
+                    0.9997421503067017,
+                    0.9991569519042969
+                  ],
+                  "endSeconds": 0.1050000000000014,
+                  "referenceText": "IN",
+                  "startSeconds": 0.04000000000000137,
+                  "wordId": "word-script-grounded-conclusion-1-1"
+                },
+                "outgoing": {
+                  "characterProbabilities": [
+                    0.9999895095825195,
+                    0.9999205470085144,
+                    0.9999757409095764,
+                    0.9996983408927917,
+                    0.9999464750289917,
+                    0.9998496770858765
+                  ],
+                  "endSeconds": 4.325000000000002,
+                  "referenceText": "PEOPLE",
+                  "startSeconds": 4.040000000000002,
+                  "wordId": "word-script-competing-interpretations-1-11"
+                },
+                "paddingSeconds": 0.18
+              }
+            ],
+            "incomingSceneId": "scene-6",
+            "outgoingSceneId": "scene-5"
+          }
+        ],
+        "evidenceHash": "sha256:703c9643f6d0de416d2d3f6441858d0c3467f76fd3cfa8b832b77ce5f1e931b5",
+        "model": {
+          "configSha256": "8ac7a635ac47c45a30fb8145f463f4f40db2706c544e385c54dd98e831b422ff",
+          "modelId": "Xenova/wav2vec2-large-xlsr-53-english",
+          "modelSha256": "86b7d6b8603fd4dec80d92edae4bc71ebab57ef4dd671883ffe20c13eb95444c",
+          "preprocessorSha256": "2c594304e9d9832162bedd5345051df29e8daf458a845cbed58c6ede23ceeae3",
+          "revision": "1069a135be5e7a72b173421acc29111b0763adf8",
+          "vocabSha256": "f7a204596a4f25139bf3e0e3f6d5d205f16cd58fb6aa29e29bb70240a60401e4"
+        },
+        "referenceAuthority": {
+          "authorityHash": "sha256:3708a91448619df3ecda9a638123ae9634a497b574bdf4e38670cd8cefd95ab7",
+          "candidateEvidence": {},
+          "candidatePolicy": "numeric-lexical-candidates-v1",
+          "encoderPolicy": "english-acoustic-nfkd-v1",
+          "groups": [
+            {
+              "approvedRange": {
+                "end": 2,
+                "start": 0
+              },
+              "bindingHash": "sha256:a8d39ae2df7a21d9f0c7468bfe006bc25296107428d68edd0392aeb34fb65e97",
+              "displayText": "In",
+              "endSeconds": 0.26,
+              "groupId": "unit-script-hook-1",
+              "referenceText": "IN",
+              "segmentId": "script-hook",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-hook-1"
+              ],
+              "sourceWordIds": [
+                "word-script-hook-1-1"
+              ],
+              "spokenText": "In",
+              "startSeconds": 0
+            },
+            {
+              "approvedRange": {
+                "end": 8,
+                "start": 3
+              },
+              "bindingHash": "sha256:a50eee0f8806886163f11e80190ef5d7d2ae941e05d66ea3987f468cbc48880c",
+              "displayText": "1989,",
+              "endSeconds": 0.88,
+              "groupId": "unit-script-hook-2",
+              "referenceText": "NINETEEN EIGHTY NINE",
+              "segmentId": "script-hook",
+              "selections": [
+                {
+                  "authorities": [
+                    {
+                      "authorityId": "local-shell-383d5132-b5e8-4b28-8382-be0ecc1f9696",
+                      "bindingHash": "sha256:a50eee0f8806886163f11e80190ef5d7d2ae941e05d66ea3987f468cbc48880c",
+                      "expressionId": "numeric-expression-v1:df7d128d03cc31e51af3c9b8913317f183782d849b91813120acb0a8236172d7",
+                      "interpretation": {
+                        "numberMode": "year"
+                      },
+                      "kind": "existing-audio-choice",
+                      "listeningConfirmed": true,
+                      "policy": "english-numeric-speech-v1",
+                      "revision": 20,
+                      "schemaVersion": 1,
+                      "spokenText": "nineteen eighty nine"
+                    }
+                  ],
+                  "expressionId": "numeric-expression-v1:df7d128d03cc31e51af3c9b8913317f183782d849b91813120acb0a8236172d7",
+                  "provenance": "existing-audio-choice",
+                  "spokenText": "nineteen eighty nine"
+                }
+              ],
+              "sourcePhraseIds": [
+                "phrase-script-hook-1"
+              ],
+              "sourceWordIds": [
+                "word-script-hook-1-2"
+              ],
+              "spokenText": "nineteen eighty nine,",
+              "startSeconds": 0.26
+            },
+            {
+              "approvedRange": {
+                "end": 12,
+                "start": 9
+              },
+              "bindingHash": "sha256:50a55d0c75143cedb800eefa7af89b295398ac34360e61a5ca3a4871d65c8716",
+              "displayText": "the",
+              "endSeconds": 1.62,
+              "groupId": "unit-script-hook-3",
+              "referenceText": "THE",
+              "segmentId": "script-hook",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-hook-1"
+              ],
+              "sourceWordIds": [
+                "word-script-hook-1-3"
+              ],
+              "spokenText": "the",
+              "startSeconds": 1.48
+            },
+            {
+              "approvedRange": {
+                "end": 17,
+                "start": 13
+              },
+              "bindingHash": "sha256:9f3c10c51e09117f6b6f99e55368517aafed94fa4eddd117274c2db84618fb49",
+              "displayText": "rate",
+              "endSeconds": 1.82,
+              "groupId": "unit-script-hook-4",
+              "referenceText": "RATE",
+              "segmentId": "script-hook",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-hook-1"
+              ],
+              "sourceWordIds": [
+                "word-script-hook-1-4"
+              ],
+              "spokenText": "rate",
+              "startSeconds": 1.62
+            },
+            {
+              "approvedRange": {
+                "end": 21,
+                "start": 18
+              },
+              "bindingHash": "sha256:fc30ddc937b32cb71e1c985034472ce92e9f8b2373beb8635f11f779612dba56",
+              "displayText": "was",
+              "endSeconds": 2.1,
+              "groupId": "unit-script-hook-5",
+              "referenceText": "WAS",
+              "segmentId": "script-hook",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-hook-1"
+              ],
+              "sourceWordIds": [
+                "word-script-hook-1-5"
+              ],
+              "spokenText": "was",
+              "startSeconds": 1.82
+            },
+            {
+              "approvedRange": {
+                "end": 27,
+                "start": 22
+              },
+              "bindingHash": "sha256:1f13983491589195ba98a3125deaebe61d3765c463f17e5681c416925d8e33f3",
+              "displayText": "12.5%",
+              "endSeconds": 3.58,
+              "groupId": "unit-script-hook-6",
+              "referenceText": "TWELVE POINT FIVE PERCENT",
+              "segmentId": "script-hook",
+              "selections": [
+                {
+                  "authorities": [
+                    {
+                      "authorityId": "local-shell-2",
+                      "bindingHash": "sha256:1f13983491589195ba98a3125deaebe61d3765c463f17e5681c416925d8e33f3",
+                      "expressionId": "numeric-expression-v1:2ef6899e38a29b83de21122e501e6257008fb040744fb392a6244efcfec07246",
+                      "kind": "existing-audio-choice",
+                      "listeningConfirmed": true,
+                      "policy": "english-numeric-speech-v1",
+                      "revision": 2,
+                      "schemaVersion": 1,
+                      "spokenText": "twelve point five percent"
+                    }
+                  ],
+                  "expressionId": "numeric-expression-v1:2ef6899e38a29b83de21122e501e6257008fb040744fb392a6244efcfec07246",
+                  "provenance": "existing-audio-choice",
+                  "spokenText": "twelve point five percent"
+                }
+              ],
+              "sourcePhraseIds": [
+                "phrase-script-hook-1"
+              ],
+              "sourceWordIds": [
+                "word-script-hook-1-6",
+                "word-script-hook-1-7",
+                "word-script-hook-1-8"
+              ],
+              "spokenText": "twelve point five percent",
+              "startSeconds": 2.1
+            },
+            {
+              "approvedRange": {
+                "end": 31,
+                "start": 28
+              },
+              "bindingHash": "sha256:3d0ce10cba7f6876f15fa69653b0b86a6096129e6a2bafc9c9962d8b098aa716",
+              "displayText": "for",
+              "endSeconds": 3.76,
+              "groupId": "unit-script-hook-7",
+              "referenceText": "FOR",
+              "segmentId": "script-hook",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-hook-1"
+              ],
+              "sourceWordIds": [
+                "word-script-hook-1-9"
+              ],
+              "spokenText": "for",
+              "startSeconds": 3.58
+            },
+            {
+              "approvedRange": {
+                "end": 34,
+                "start": 32
+              },
+              "bindingHash": "sha256:50ab4ad83af16d036a66624382dcfceaf26043cfb695e194e956c7b25ac475b4",
+              "displayText": "12",
+              "endSeconds": 4.08,
+              "groupId": "unit-script-hook-8",
+              "referenceText": "TWELVE",
+              "segmentId": "script-hook",
+              "selections": [
+                {
+                  "authorities": [
+                    {
+                      "authorityId": "local-shell-3",
+                      "bindingHash": "sha256:50ab4ad83af16d036a66624382dcfceaf26043cfb695e194e956c7b25ac475b4",
+                      "expressionId": "numeric-expression-v1:754d7ced1cfb4b370ab22564bfe16953523101e824f9ace43fdcaba2d3cd265a",
+                      "kind": "existing-audio-choice",
+                      "listeningConfirmed": true,
+                      "policy": "english-numeric-speech-v1",
+                      "revision": 3,
+                      "schemaVersion": 1,
+                      "spokenText": "twelve"
+                    }
+                  ],
+                  "expressionId": "numeric-expression-v1:754d7ced1cfb4b370ab22564bfe16953523101e824f9ace43fdcaba2d3cd265a",
+                  "provenance": "existing-audio-choice",
+                  "spokenText": "twelve"
+                }
+              ],
+              "sourcePhraseIds": [
+                "phrase-script-hook-1"
+              ],
+              "sourceWordIds": [
+                "word-script-hook-1-10"
+              ],
+              "spokenText": "twelve",
+              "startSeconds": 3.76
+            },
+            {
+              "approvedRange": {
+                "end": 42,
+                "start": 35
+              },
+              "bindingHash": "sha256:3e010731d5abda846fb5fdfa4c19616a702b0e04dbd1cccec9e35436af29e38d",
+              "displayText": "people.",
+              "endSeconds": 4.34,
+              "groupId": "unit-script-hook-9",
+              "referenceText": "PEOPLE",
+              "segmentId": "script-hook",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-hook-1"
+              ],
+              "sourceWordIds": [
+                "word-script-hook-1-11"
+              ],
+              "spokenText": "people.",
+              "startSeconds": 4.08
+            },
+            {
+              "approvedRange": {
+                "end": 2,
+                "start": 0
+              },
+              "bindingHash": "sha256:8174ab41a6e8a35b1ead3ea12d8116e8d9c9978f63fdfb31df7b22c6885d147c",
+              "displayText": "In",
+              "endSeconds": 0.26,
+              "groupId": "unit-script-context-1",
+              "referenceText": "IN",
+              "segmentId": "script-context",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-context-1"
+              ],
+              "sourceWordIds": [
+                "word-script-context-1-1"
+              ],
+              "spokenText": "In",
+              "startSeconds": 0
+            },
+            {
+              "approvedRange": {
+                "end": 8,
+                "start": 3
+              },
+              "bindingHash": "sha256:8131d568f53aa71d63a9048bc4a2f89d703a4f5158069e920478a3fea06e8087",
+              "displayText": "1989,",
+              "endSeconds": 0.88,
+              "groupId": "unit-script-context-2",
+              "referenceText": "NINETEEN EIGHTY NINE",
+              "segmentId": "script-context",
+              "selections": [
+                {
+                  "authorities": [
+                    {
+                      "authorityId": "local-shell-4",
+                      "bindingHash": "sha256:8131d568f53aa71d63a9048bc4a2f89d703a4f5158069e920478a3fea06e8087",
+                      "expressionId": "numeric-expression-v1:59f0615b3df37ad241524d1fb8eb2272191d71828316a79a99140932ac406249",
+                      "interpretation": {
+                        "numberMode": "year"
+                      },
+                      "kind": "existing-audio-choice",
+                      "listeningConfirmed": true,
+                      "policy": "english-numeric-speech-v1",
+                      "revision": 4,
+                      "schemaVersion": 1,
+                      "spokenText": "nineteen eighty nine"
+                    }
+                  ],
+                  "expressionId": "numeric-expression-v1:59f0615b3df37ad241524d1fb8eb2272191d71828316a79a99140932ac406249",
+                  "provenance": "existing-audio-choice",
+                  "spokenText": "nineteen eighty nine"
+                }
+              ],
+              "sourcePhraseIds": [
+                "phrase-script-context-1"
+              ],
+              "sourceWordIds": [
+                "word-script-context-1-2"
+              ],
+              "spokenText": "nineteen eighty nine,",
+              "startSeconds": 0.26
+            },
+            {
+              "approvedRange": {
+                "end": 12,
+                "start": 9
+              },
+              "bindingHash": "sha256:c8d1c250bdc5bae5e2f7db36c18c25d73b87e1f5d3ecb0c09222a57a2fb15eed",
+              "displayText": "the",
+              "endSeconds": 1.62,
+              "groupId": "unit-script-context-3",
+              "referenceText": "THE",
+              "segmentId": "script-context",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-context-1"
+              ],
+              "sourceWordIds": [
+                "word-script-context-1-3"
+              ],
+              "spokenText": "the",
+              "startSeconds": 1.48
+            },
+            {
+              "approvedRange": {
+                "end": 17,
+                "start": 13
+              },
+              "bindingHash": "sha256:059f61cc948fd1c02f1dd4242c03ff99fc264ef2d2ec674428498a9489a7c460",
+              "displayText": "rate",
+              "endSeconds": 1.82,
+              "groupId": "unit-script-context-4",
+              "referenceText": "RATE",
+              "segmentId": "script-context",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-context-1"
+              ],
+              "sourceWordIds": [
+                "word-script-context-1-4"
+              ],
+              "spokenText": "rate",
+              "startSeconds": 1.62
+            },
+            {
+              "approvedRange": {
+                "end": 21,
+                "start": 18
+              },
+              "bindingHash": "sha256:6cffe4b6cef286061a8a46d638ad91d03b26afae626dd488b85c2f19f735cfa7",
+              "displayText": "was",
+              "endSeconds": 2.1,
+              "groupId": "unit-script-context-5",
+              "referenceText": "WAS",
+              "segmentId": "script-context",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-context-1"
+              ],
+              "sourceWordIds": [
+                "word-script-context-1-5"
+              ],
+              "spokenText": "was",
+              "startSeconds": 1.82
+            },
+            {
+              "approvedRange": {
+                "end": 27,
+                "start": 22
+              },
+              "bindingHash": "sha256:57ad1f5bb2caba7bce53942282bd97abfa89decb9aa7d6348ac2c366b5b47483",
+              "displayText": "12.5%",
+              "endSeconds": 3.58,
+              "groupId": "unit-script-context-6",
+              "referenceText": "TWELVE POINT FIVE PERCENT",
+              "segmentId": "script-context",
+              "selections": [
+                {
+                  "authorities": [
+                    {
+                      "authorityId": "local-shell-5",
+                      "bindingHash": "sha256:57ad1f5bb2caba7bce53942282bd97abfa89decb9aa7d6348ac2c366b5b47483",
+                      "expressionId": "numeric-expression-v1:b53f96601281709c4ca88f76bc9f34b3c835e06748fbacab2f697733b28fb071",
+                      "kind": "existing-audio-choice",
+                      "listeningConfirmed": true,
+                      "policy": "english-numeric-speech-v1",
+                      "revision": 5,
+                      "schemaVersion": 1,
+                      "spokenText": "twelve point five percent"
+                    }
+                  ],
+                  "expressionId": "numeric-expression-v1:b53f96601281709c4ca88f76bc9f34b3c835e06748fbacab2f697733b28fb071",
+                  "provenance": "existing-audio-choice",
+                  "spokenText": "twelve point five percent"
+                }
+              ],
+              "sourcePhraseIds": [
+                "phrase-script-context-1"
+              ],
+              "sourceWordIds": [
+                "word-script-context-1-6",
+                "word-script-context-1-7",
+                "word-script-context-1-8"
+              ],
+              "spokenText": "twelve point five percent",
+              "startSeconds": 2.1
+            },
+            {
+              "approvedRange": {
+                "end": 31,
+                "start": 28
+              },
+              "bindingHash": "sha256:72df6d1b6955ba02a1dbac2d6ffe254114496f2c985cfb55d67f774c520e48c6",
+              "displayText": "for",
+              "endSeconds": 3.76,
+              "groupId": "unit-script-context-7",
+              "referenceText": "FOR",
+              "segmentId": "script-context",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-context-1"
+              ],
+              "sourceWordIds": [
+                "word-script-context-1-9"
+              ],
+              "spokenText": "for",
+              "startSeconds": 3.58
+            },
+            {
+              "approvedRange": {
+                "end": 34,
+                "start": 32
+              },
+              "bindingHash": "sha256:9e658c5884d3c87525a9d36abc1af3cb0d028cb4cd604d290ab71ae0160ce658",
+              "displayText": "12",
+              "endSeconds": 4.08,
+              "groupId": "unit-script-context-8",
+              "referenceText": "TWELVE",
+              "segmentId": "script-context",
+              "selections": [
+                {
+                  "authorities": [
+                    {
+                      "authorityId": "local-shell-6",
+                      "bindingHash": "sha256:9e658c5884d3c87525a9d36abc1af3cb0d028cb4cd604d290ab71ae0160ce658",
+                      "expressionId": "numeric-expression-v1:dbf31516db3a56bef5d3aa8742c13375ba834677a0aac9511822f203008dadd9",
+                      "kind": "existing-audio-choice",
+                      "listeningConfirmed": true,
+                      "policy": "english-numeric-speech-v1",
+                      "revision": 6,
+                      "schemaVersion": 1,
+                      "spokenText": "twelve"
+                    }
+                  ],
+                  "expressionId": "numeric-expression-v1:dbf31516db3a56bef5d3aa8742c13375ba834677a0aac9511822f203008dadd9",
+                  "provenance": "existing-audio-choice",
+                  "spokenText": "twelve"
+                }
+              ],
+              "sourcePhraseIds": [
+                "phrase-script-context-1"
+              ],
+              "sourceWordIds": [
+                "word-script-context-1-10"
+              ],
+              "spokenText": "twelve",
+              "startSeconds": 3.76
+            },
+            {
+              "approvedRange": {
+                "end": 42,
+                "start": 35
+              },
+              "bindingHash": "sha256:4cfa54e6fdc4381a4d67562f3327160a891fa779c5317be057a5555315c5c379",
+              "displayText": "people.",
+              "endSeconds": 4.34,
+              "groupId": "unit-script-context-9",
+              "referenceText": "PEOPLE",
+              "segmentId": "script-context",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-context-1"
+              ],
+              "sourceWordIds": [
+                "word-script-context-1-11"
+              ],
+              "spokenText": "people.",
+              "startSeconds": 4.08
+            },
+            {
+              "approvedRange": {
+                "end": 2,
+                "start": 0
+              },
+              "bindingHash": "sha256:bbb03fbbbc835fca6e50eb35adf134c37934d157627f75e30e03eb97e57d8355",
+              "displayText": "In",
+              "endSeconds": 0.26,
+              "groupId": "unit-script-timeline-1",
+              "referenceText": "IN",
+              "segmentId": "script-timeline",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-timeline-1"
+              ],
+              "sourceWordIds": [
+                "word-script-timeline-1-1"
+              ],
+              "spokenText": "In",
+              "startSeconds": 0
+            },
+            {
+              "approvedRange": {
+                "end": 8,
+                "start": 3
+              },
+              "bindingHash": "sha256:63ce8fb5a12c9ff893a83a6d3f45663e20230677314ab463f771996eac1c63d3",
+              "displayText": "1989,",
+              "endSeconds": 0.88,
+              "groupId": "unit-script-timeline-2",
+              "referenceText": "NINETEEN EIGHTY NINE",
+              "segmentId": "script-timeline",
+              "selections": [
+                {
+                  "authorities": [
+                    {
+                      "authorityId": "local-shell-7",
+                      "bindingHash": "sha256:63ce8fb5a12c9ff893a83a6d3f45663e20230677314ab463f771996eac1c63d3",
+                      "expressionId": "numeric-expression-v1:02b58ebc9a69404bda4f67ec52769d6e3636bc1c5e98dee8109b3fd8dd02481e",
+                      "interpretation": {
+                        "numberMode": "year"
+                      },
+                      "kind": "existing-audio-choice",
+                      "listeningConfirmed": true,
+                      "policy": "english-numeric-speech-v1",
+                      "revision": 7,
+                      "schemaVersion": 1,
+                      "spokenText": "nineteen eighty nine"
+                    }
+                  ],
+                  "expressionId": "numeric-expression-v1:02b58ebc9a69404bda4f67ec52769d6e3636bc1c5e98dee8109b3fd8dd02481e",
+                  "provenance": "existing-audio-choice",
+                  "spokenText": "nineteen eighty nine"
+                }
+              ],
+              "sourcePhraseIds": [
+                "phrase-script-timeline-1"
+              ],
+              "sourceWordIds": [
+                "word-script-timeline-1-2"
+              ],
+              "spokenText": "nineteen eighty nine,",
+              "startSeconds": 0.26
+            },
+            {
+              "approvedRange": {
+                "end": 12,
+                "start": 9
+              },
+              "bindingHash": "sha256:c7ab06c2d55e6fe2258f932345e840f4ae30312e075bbe0dbcbe454ff1e4e7bd",
+              "displayText": "the",
+              "endSeconds": 1.62,
+              "groupId": "unit-script-timeline-3",
+              "referenceText": "THE",
+              "segmentId": "script-timeline",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-timeline-1"
+              ],
+              "sourceWordIds": [
+                "word-script-timeline-1-3"
+              ],
+              "spokenText": "the",
+              "startSeconds": 1.48
+            },
+            {
+              "approvedRange": {
+                "end": 17,
+                "start": 13
+              },
+              "bindingHash": "sha256:5efe5222978f634d4f7ef409a3e8813f87513e30d2e69ffd8f9f99d70d548ef0",
+              "displayText": "rate",
+              "endSeconds": 1.82,
+              "groupId": "unit-script-timeline-4",
+              "referenceText": "RATE",
+              "segmentId": "script-timeline",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-timeline-1"
+              ],
+              "sourceWordIds": [
+                "word-script-timeline-1-4"
+              ],
+              "spokenText": "rate",
+              "startSeconds": 1.62
+            },
+            {
+              "approvedRange": {
+                "end": 21,
+                "start": 18
+              },
+              "bindingHash": "sha256:5c271084767d52914ffa17970f71bd4f8da055ac4c14d7846f334b84c698f44e",
+              "displayText": "was",
+              "endSeconds": 2.1,
+              "groupId": "unit-script-timeline-5",
+              "referenceText": "WAS",
+              "segmentId": "script-timeline",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-timeline-1"
+              ],
+              "sourceWordIds": [
+                "word-script-timeline-1-5"
+              ],
+              "spokenText": "was",
+              "startSeconds": 1.82
+            },
+            {
+              "approvedRange": {
+                "end": 27,
+                "start": 22
+              },
+              "bindingHash": "sha256:fb0ea18139079d1991a2f0385d33b1a720841111f2a9d4f424bffd5ed084fa20",
+              "displayText": "12.5%",
+              "endSeconds": 3.58,
+              "groupId": "unit-script-timeline-6",
+              "referenceText": "TWELVE POINT FIVE PERCENT",
+              "segmentId": "script-timeline",
+              "selections": [
+                {
+                  "authorities": [
+                    {
+                      "authorityId": "local-shell-8",
+                      "bindingHash": "sha256:fb0ea18139079d1991a2f0385d33b1a720841111f2a9d4f424bffd5ed084fa20",
+                      "expressionId": "numeric-expression-v1:0356ed3f8cf1d1fdca3b60924e99f1888d0108a33aedd11654425476e3503d1c",
+                      "kind": "existing-audio-choice",
+                      "listeningConfirmed": true,
+                      "policy": "english-numeric-speech-v1",
+                      "revision": 8,
+                      "schemaVersion": 1,
+                      "spokenText": "twelve point five percent"
+                    }
+                  ],
+                  "expressionId": "numeric-expression-v1:0356ed3f8cf1d1fdca3b60924e99f1888d0108a33aedd11654425476e3503d1c",
+                  "provenance": "existing-audio-choice",
+                  "spokenText": "twelve point five percent"
+                }
+              ],
+              "sourcePhraseIds": [
+                "phrase-script-timeline-1"
+              ],
+              "sourceWordIds": [
+                "word-script-timeline-1-6",
+                "word-script-timeline-1-7",
+                "word-script-timeline-1-8"
+              ],
+              "spokenText": "twelve point five percent",
+              "startSeconds": 2.1
+            },
+            {
+              "approvedRange": {
+                "end": 31,
+                "start": 28
+              },
+              "bindingHash": "sha256:d723c7eb08051f82a1c84a5d4cd3e14ebd9ab1cc09b4fa55cda72cf5fa81b773",
+              "displayText": "for",
+              "endSeconds": 3.76,
+              "groupId": "unit-script-timeline-7",
+              "referenceText": "FOR",
+              "segmentId": "script-timeline",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-timeline-1"
+              ],
+              "sourceWordIds": [
+                "word-script-timeline-1-9"
+              ],
+              "spokenText": "for",
+              "startSeconds": 3.58
+            },
+            {
+              "approvedRange": {
+                "end": 34,
+                "start": 32
+              },
+              "bindingHash": "sha256:d69a4fac0cc5bea266a7e128fc90a1a371ae026330c9615e15a15a4d4e6725fe",
+              "displayText": "12",
+              "endSeconds": 4.08,
+              "groupId": "unit-script-timeline-8",
+              "referenceText": "TWELVE",
+              "segmentId": "script-timeline",
+              "selections": [
+                {
+                  "authorities": [
+                    {
+                      "authorityId": "local-shell-9",
+                      "bindingHash": "sha256:d69a4fac0cc5bea266a7e128fc90a1a371ae026330c9615e15a15a4d4e6725fe",
+                      "expressionId": "numeric-expression-v1:f75e40fea26366abfdf60095aab68b1631696c9ea76a6cea463fa42caba9c08d",
+                      "kind": "existing-audio-choice",
+                      "listeningConfirmed": true,
+                      "policy": "english-numeric-speech-v1",
+                      "revision": 9,
+                      "schemaVersion": 1,
+                      "spokenText": "twelve"
+                    }
+                  ],
+                  "expressionId": "numeric-expression-v1:f75e40fea26366abfdf60095aab68b1631696c9ea76a6cea463fa42caba9c08d",
+                  "provenance": "existing-audio-choice",
+                  "spokenText": "twelve"
+                }
+              ],
+              "sourcePhraseIds": [
+                "phrase-script-timeline-1"
+              ],
+              "sourceWordIds": [
+                "word-script-timeline-1-10"
+              ],
+              "spokenText": "twelve",
+              "startSeconds": 3.76
+            },
+            {
+              "approvedRange": {
+                "end": 42,
+                "start": 35
+              },
+              "bindingHash": "sha256:65d690d0263ef718619fb6e20bd2d1146040b80e2d65a449d1d7d808310ff7af",
+              "displayText": "people.",
+              "endSeconds": 4.34,
+              "groupId": "unit-script-timeline-9",
+              "referenceText": "PEOPLE",
+              "segmentId": "script-timeline",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-timeline-1"
+              ],
+              "sourceWordIds": [
+                "word-script-timeline-1-11"
+              ],
+              "spokenText": "people.",
+              "startSeconds": 4.08
+            },
+            {
+              "approvedRange": {
+                "end": 2,
+                "start": 0
+              },
+              "bindingHash": "sha256:1e33bbf815db85035eeb26af3655d6750aed0d608bab3d7722e51bd5b7eab1a2",
+              "displayText": "In",
+              "endSeconds": 0.26,
+              "groupId": "unit-script-why-it-matters-1",
+              "referenceText": "IN",
+              "segmentId": "script-why-it-matters",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-why-it-matters-1"
+              ],
+              "sourceWordIds": [
+                "word-script-why-it-matters-1-1"
+              ],
+              "spokenText": "In",
+              "startSeconds": 0
+            },
+            {
+              "approvedRange": {
+                "end": 8,
+                "start": 3
+              },
+              "bindingHash": "sha256:9ccb4ff41d9dd7c974d0db43ecc2e448833e2ef7644f54a911fb8453cd83d218",
+              "displayText": "1989,",
+              "endSeconds": 0.88,
+              "groupId": "unit-script-why-it-matters-2",
+              "referenceText": "NINETEEN EIGHTY NINE",
+              "segmentId": "script-why-it-matters",
+              "selections": [
+                {
+                  "authorities": [
+                    {
+                      "authorityId": "local-shell-10",
+                      "bindingHash": "sha256:9ccb4ff41d9dd7c974d0db43ecc2e448833e2ef7644f54a911fb8453cd83d218",
+                      "expressionId": "numeric-expression-v1:15fdee8832754326b2f272dd8e3ce07a2fc27dba06378c7d818bcec3afd8b998",
+                      "interpretation": {
+                        "numberMode": "year"
+                      },
+                      "kind": "existing-audio-choice",
+                      "listeningConfirmed": true,
+                      "policy": "english-numeric-speech-v1",
+                      "revision": 10,
+                      "schemaVersion": 1,
+                      "spokenText": "nineteen eighty nine"
+                    }
+                  ],
+                  "expressionId": "numeric-expression-v1:15fdee8832754326b2f272dd8e3ce07a2fc27dba06378c7d818bcec3afd8b998",
+                  "provenance": "existing-audio-choice",
+                  "spokenText": "nineteen eighty nine"
+                }
+              ],
+              "sourcePhraseIds": [
+                "phrase-script-why-it-matters-1"
+              ],
+              "sourceWordIds": [
+                "word-script-why-it-matters-1-2"
+              ],
+              "spokenText": "nineteen eighty nine,",
+              "startSeconds": 0.26
+            },
+            {
+              "approvedRange": {
+                "end": 12,
+                "start": 9
+              },
+              "bindingHash": "sha256:c52d3d3d7ad2a4bc7238f585580167d7c04100a490538c5b67b6524ada1d127f",
+              "displayText": "the",
+              "endSeconds": 1.62,
+              "groupId": "unit-script-why-it-matters-3",
+              "referenceText": "THE",
+              "segmentId": "script-why-it-matters",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-why-it-matters-1"
+              ],
+              "sourceWordIds": [
+                "word-script-why-it-matters-1-3"
+              ],
+              "spokenText": "the",
+              "startSeconds": 1.48
+            },
+            {
+              "approvedRange": {
+                "end": 17,
+                "start": 13
+              },
+              "bindingHash": "sha256:605fb007ec8513668aca2133b648c98f82fb3f9c7beda551a571e487e138380d",
+              "displayText": "rate",
+              "endSeconds": 1.82,
+              "groupId": "unit-script-why-it-matters-4",
+              "referenceText": "RATE",
+              "segmentId": "script-why-it-matters",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-why-it-matters-1"
+              ],
+              "sourceWordIds": [
+                "word-script-why-it-matters-1-4"
+              ],
+              "spokenText": "rate",
+              "startSeconds": 1.62
+            },
+            {
+              "approvedRange": {
+                "end": 21,
+                "start": 18
+              },
+              "bindingHash": "sha256:913e6c5f35f94609e41a5aa5ea1090d60b1cbff0a8228f292727c6c8f6309560",
+              "displayText": "was",
+              "endSeconds": 2.1,
+              "groupId": "unit-script-why-it-matters-5",
+              "referenceText": "WAS",
+              "segmentId": "script-why-it-matters",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-why-it-matters-1"
+              ],
+              "sourceWordIds": [
+                "word-script-why-it-matters-1-5"
+              ],
+              "spokenText": "was",
+              "startSeconds": 1.82
+            },
+            {
+              "approvedRange": {
+                "end": 27,
+                "start": 22
+              },
+              "bindingHash": "sha256:ce30f2990eb18f05c993193c3314bc8b86de93f3d2feac997df2df6a6b16c08d",
+              "displayText": "12.5%",
+              "endSeconds": 3.58,
+              "groupId": "unit-script-why-it-matters-6",
+              "referenceText": "TWELVE POINT FIVE PERCENT",
+              "segmentId": "script-why-it-matters",
+              "selections": [
+                {
+                  "authorities": [
+                    {
+                      "authorityId": "local-shell-11",
+                      "bindingHash": "sha256:ce30f2990eb18f05c993193c3314bc8b86de93f3d2feac997df2df6a6b16c08d",
+                      "expressionId": "numeric-expression-v1:42dea12b4e7012e7762fd2c817ff1abad288e22546b4c99fa2ba330551f4ae01",
+                      "kind": "existing-audio-choice",
+                      "listeningConfirmed": true,
+                      "policy": "english-numeric-speech-v1",
+                      "revision": 11,
+                      "schemaVersion": 1,
+                      "spokenText": "twelve point five percent"
+                    }
+                  ],
+                  "expressionId": "numeric-expression-v1:42dea12b4e7012e7762fd2c817ff1abad288e22546b4c99fa2ba330551f4ae01",
+                  "provenance": "existing-audio-choice",
+                  "spokenText": "twelve point five percent"
+                }
+              ],
+              "sourcePhraseIds": [
+                "phrase-script-why-it-matters-1"
+              ],
+              "sourceWordIds": [
+                "word-script-why-it-matters-1-6",
+                "word-script-why-it-matters-1-7",
+                "word-script-why-it-matters-1-8"
+              ],
+              "spokenText": "twelve point five percent",
+              "startSeconds": 2.1
+            },
+            {
+              "approvedRange": {
+                "end": 31,
+                "start": 28
+              },
+              "bindingHash": "sha256:1c6c176a28bac4fe23bf274f8cb57c2813507ae4401b0a402fda84deeab26614",
+              "displayText": "for",
+              "endSeconds": 3.76,
+              "groupId": "unit-script-why-it-matters-7",
+              "referenceText": "FOR",
+              "segmentId": "script-why-it-matters",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-why-it-matters-1"
+              ],
+              "sourceWordIds": [
+                "word-script-why-it-matters-1-9"
+              ],
+              "spokenText": "for",
+              "startSeconds": 3.58
+            },
+            {
+              "approvedRange": {
+                "end": 34,
+                "start": 32
+              },
+              "bindingHash": "sha256:6bab6a385606c2114f68b148c92919bc29bc1a2336c3626aeb192b7c356a3111",
+              "displayText": "12",
+              "endSeconds": 4.08,
+              "groupId": "unit-script-why-it-matters-8",
+              "referenceText": "TWELVE",
+              "segmentId": "script-why-it-matters",
+              "selections": [
+                {
+                  "authorities": [
+                    {
+                      "authorityId": "local-shell-12",
+                      "bindingHash": "sha256:6bab6a385606c2114f68b148c92919bc29bc1a2336c3626aeb192b7c356a3111",
+                      "expressionId": "numeric-expression-v1:e1582fc430450ec5878d7c489e6547b48793715d875902fa3918c13c8499bf0e",
+                      "kind": "existing-audio-choice",
+                      "listeningConfirmed": true,
+                      "policy": "english-numeric-speech-v1",
+                      "revision": 12,
+                      "schemaVersion": 1,
+                      "spokenText": "twelve"
+                    }
+                  ],
+                  "expressionId": "numeric-expression-v1:e1582fc430450ec5878d7c489e6547b48793715d875902fa3918c13c8499bf0e",
+                  "provenance": "existing-audio-choice",
+                  "spokenText": "twelve"
+                }
+              ],
+              "sourcePhraseIds": [
+                "phrase-script-why-it-matters-1"
+              ],
+              "sourceWordIds": [
+                "word-script-why-it-matters-1-10"
+              ],
+              "spokenText": "twelve",
+              "startSeconds": 3.76
+            },
+            {
+              "approvedRange": {
+                "end": 42,
+                "start": 35
+              },
+              "bindingHash": "sha256:403d10adc30b74d2cd3a49984cc3028fe0c2d30f98a4c3f68c771bd48d876bc8",
+              "displayText": "people.",
+              "endSeconds": 4.34,
+              "groupId": "unit-script-why-it-matters-9",
+              "referenceText": "PEOPLE",
+              "segmentId": "script-why-it-matters",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-why-it-matters-1"
+              ],
+              "sourceWordIds": [
+                "word-script-why-it-matters-1-11"
+              ],
+              "spokenText": "people.",
+              "startSeconds": 4.08
+            },
+            {
+              "approvedRange": {
+                "end": 2,
+                "start": 0
+              },
+              "bindingHash": "sha256:835f7ed1d0edce6e717bb13b1721eedad49776d40d68d84426eefc11efd58625",
+              "displayText": "In",
+              "endSeconds": 0.26,
+              "groupId": "unit-script-competing-interpretations-1",
+              "referenceText": "IN",
+              "segmentId": "script-competing-interpretations",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-competing-interpretations-1"
+              ],
+              "sourceWordIds": [
+                "word-script-competing-interpretations-1-1"
+              ],
+              "spokenText": "In",
+              "startSeconds": 0
+            },
+            {
+              "approvedRange": {
+                "end": 8,
+                "start": 3
+              },
+              "bindingHash": "sha256:6154a4d3a28dc34bbe8a451b8f687b490305a0a5d4d7542e5dd749f356050258",
+              "displayText": "1989,",
+              "endSeconds": 0.88,
+              "groupId": "unit-script-competing-interpretations-2",
+              "referenceText": "NINETEEN EIGHTY NINE",
+              "segmentId": "script-competing-interpretations",
+              "selections": [
+                {
+                  "authorities": [
+                    {
+                      "authorityId": "local-shell-13",
+                      "bindingHash": "sha256:6154a4d3a28dc34bbe8a451b8f687b490305a0a5d4d7542e5dd749f356050258",
+                      "expressionId": "numeric-expression-v1:1e12e4ed6723712dd306e4c68d806ccd03d9b412c34e3db7aa18590b428b9759",
+                      "interpretation": {
+                        "numberMode": "year"
+                      },
+                      "kind": "existing-audio-choice",
+                      "listeningConfirmed": true,
+                      "policy": "english-numeric-speech-v1",
+                      "revision": 13,
+                      "schemaVersion": 1,
+                      "spokenText": "nineteen eighty nine"
+                    }
+                  ],
+                  "expressionId": "numeric-expression-v1:1e12e4ed6723712dd306e4c68d806ccd03d9b412c34e3db7aa18590b428b9759",
+                  "provenance": "existing-audio-choice",
+                  "spokenText": "nineteen eighty nine"
+                }
+              ],
+              "sourcePhraseIds": [
+                "phrase-script-competing-interpretations-1"
+              ],
+              "sourceWordIds": [
+                "word-script-competing-interpretations-1-2"
+              ],
+              "spokenText": "nineteen eighty nine,",
+              "startSeconds": 0.26
+            },
+            {
+              "approvedRange": {
+                "end": 12,
+                "start": 9
+              },
+              "bindingHash": "sha256:995d15d4406448f99027b2a988d9310561a01f4ea0db127f3da2d37266abf154",
+              "displayText": "the",
+              "endSeconds": 1.62,
+              "groupId": "unit-script-competing-interpretations-3",
+              "referenceText": "THE",
+              "segmentId": "script-competing-interpretations",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-competing-interpretations-1"
+              ],
+              "sourceWordIds": [
+                "word-script-competing-interpretations-1-3"
+              ],
+              "spokenText": "the",
+              "startSeconds": 1.48
+            },
+            {
+              "approvedRange": {
+                "end": 17,
+                "start": 13
+              },
+              "bindingHash": "sha256:ba3abd55c7658653eab02b22a5a41d4e8f96a4f58d7f68a0c321b18018052b9b",
+              "displayText": "rate",
+              "endSeconds": 1.82,
+              "groupId": "unit-script-competing-interpretations-4",
+              "referenceText": "RATE",
+              "segmentId": "script-competing-interpretations",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-competing-interpretations-1"
+              ],
+              "sourceWordIds": [
+                "word-script-competing-interpretations-1-4"
+              ],
+              "spokenText": "rate",
+              "startSeconds": 1.62
+            },
+            {
+              "approvedRange": {
+                "end": 21,
+                "start": 18
+              },
+              "bindingHash": "sha256:13eba3448878c9712f95054d302d4643cdf2cea5b710f14aa6d2465515285cf1",
+              "displayText": "was",
+              "endSeconds": 2.1,
+              "groupId": "unit-script-competing-interpretations-5",
+              "referenceText": "WAS",
+              "segmentId": "script-competing-interpretations",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-competing-interpretations-1"
+              ],
+              "sourceWordIds": [
+                "word-script-competing-interpretations-1-5"
+              ],
+              "spokenText": "was",
+              "startSeconds": 1.82
+            },
+            {
+              "approvedRange": {
+                "end": 27,
+                "start": 22
+              },
+              "bindingHash": "sha256:7d0641bded9e987da47ff0f46c94ce3ed0e35ffbe8ca96f27ddfa6e772c0381e",
+              "displayText": "12.5%",
+              "endSeconds": 3.58,
+              "groupId": "unit-script-competing-interpretations-6",
+              "referenceText": "TWELVE POINT FIVE PERCENT",
+              "segmentId": "script-competing-interpretations",
+              "selections": [
+                {
+                  "authorities": [
+                    {
+                      "authorityId": "local-shell-14",
+                      "bindingHash": "sha256:7d0641bded9e987da47ff0f46c94ce3ed0e35ffbe8ca96f27ddfa6e772c0381e",
+                      "expressionId": "numeric-expression-v1:0145fc1d4b2469f98cf00dfbd6d241c00a48fb95ea50b72cb70a268d45c71b65",
+                      "kind": "existing-audio-choice",
+                      "listeningConfirmed": true,
+                      "policy": "english-numeric-speech-v1",
+                      "revision": 14,
+                      "schemaVersion": 1,
+                      "spokenText": "twelve point five percent"
+                    }
+                  ],
+                  "expressionId": "numeric-expression-v1:0145fc1d4b2469f98cf00dfbd6d241c00a48fb95ea50b72cb70a268d45c71b65",
+                  "provenance": "existing-audio-choice",
+                  "spokenText": "twelve point five percent"
+                }
+              ],
+              "sourcePhraseIds": [
+                "phrase-script-competing-interpretations-1"
+              ],
+              "sourceWordIds": [
+                "word-script-competing-interpretations-1-6",
+                "word-script-competing-interpretations-1-7",
+                "word-script-competing-interpretations-1-8"
+              ],
+              "spokenText": "twelve point five percent",
+              "startSeconds": 2.1
+            },
+            {
+              "approvedRange": {
+                "end": 31,
+                "start": 28
+              },
+              "bindingHash": "sha256:741980246a4d07e1570f6807927182333310b2337d1bdda9a06aae1ffcb1d83d",
+              "displayText": "for",
+              "endSeconds": 3.76,
+              "groupId": "unit-script-competing-interpretations-7",
+              "referenceText": "FOR",
+              "segmentId": "script-competing-interpretations",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-competing-interpretations-1"
+              ],
+              "sourceWordIds": [
+                "word-script-competing-interpretations-1-9"
+              ],
+              "spokenText": "for",
+              "startSeconds": 3.58
+            },
+            {
+              "approvedRange": {
+                "end": 34,
+                "start": 32
+              },
+              "bindingHash": "sha256:33378c37cdae952bc7bc64909f5b033bf454392653affa0a9aa7afd5d813535b",
+              "displayText": "12",
+              "endSeconds": 4.08,
+              "groupId": "unit-script-competing-interpretations-8",
+              "referenceText": "TWELVE",
+              "segmentId": "script-competing-interpretations",
+              "selections": [
+                {
+                  "authorities": [
+                    {
+                      "authorityId": "local-shell-19ca9de2-fee1-4ddd-9c39-0ab8a625d339",
+                      "bindingHash": "sha256:33378c37cdae952bc7bc64909f5b033bf454392653affa0a9aa7afd5d813535b",
+                      "expressionId": "numeric-expression-v1:f467c9cd72b93a16adec57c7fb06c67e1bbd2935be0bb9dca4718a198edd1579",
+                      "kind": "existing-audio-choice",
+                      "listeningConfirmed": true,
+                      "policy": "english-numeric-speech-v1",
+                      "revision": 15,
+                      "schemaVersion": 1,
+                      "spokenText": "twelve"
+                    }
+                  ],
+                  "expressionId": "numeric-expression-v1:f467c9cd72b93a16adec57c7fb06c67e1bbd2935be0bb9dca4718a198edd1579",
+                  "provenance": "existing-audio-choice",
+                  "spokenText": "twelve"
+                }
+              ],
+              "sourcePhraseIds": [
+                "phrase-script-competing-interpretations-1"
+              ],
+              "sourceWordIds": [
+                "word-script-competing-interpretations-1-10"
+              ],
+              "spokenText": "twelve",
+              "startSeconds": 3.76
+            },
+            {
+              "approvedRange": {
+                "end": 42,
+                "start": 35
+              },
+              "bindingHash": "sha256:fb37dc07ac8c62fce8be1e9f194ddfd348d8dc8026e93c78083cd2f2b4eeaee2",
+              "displayText": "people.",
+              "endSeconds": 4.34,
+              "groupId": "unit-script-competing-interpretations-9",
+              "referenceText": "PEOPLE",
+              "segmentId": "script-competing-interpretations",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-competing-interpretations-1"
+              ],
+              "sourceWordIds": [
+                "word-script-competing-interpretations-1-11"
+              ],
+              "spokenText": "people.",
+              "startSeconds": 4.08
+            },
+            {
+              "approvedRange": {
+                "end": 2,
+                "start": 0
+              },
+              "bindingHash": "sha256:1195f9addd15eed650337ed512d9bd00034bd0ecabd3a6b32b03dfc11a2102ae",
+              "displayText": "In",
+              "endSeconds": 0.26,
+              "groupId": "unit-script-grounded-conclusion-1",
+              "referenceText": "IN",
+              "segmentId": "script-grounded-conclusion",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-grounded-conclusion-1"
+              ],
+              "sourceWordIds": [
+                "word-script-grounded-conclusion-1-1"
+              ],
+              "spokenText": "In",
+              "startSeconds": 0
+            },
+            {
+              "approvedRange": {
+                "end": 8,
+                "start": 3
+              },
+              "bindingHash": "sha256:6599772e8628b37bc747387eaa2263a0e2397335cd83ba7e77e0b77393a8728b",
+              "displayText": "1989,",
+              "endSeconds": 0.88,
+              "groupId": "unit-script-grounded-conclusion-2",
+              "referenceText": "NINETEEN EIGHTY NINE",
+              "segmentId": "script-grounded-conclusion",
+              "selections": [
+                {
+                  "authorities": [
+                    {
+                      "authorityId": "local-shell-1c38b076-b578-4f59-8d43-c296da018586",
+                      "bindingHash": "sha256:6599772e8628b37bc747387eaa2263a0e2397335cd83ba7e77e0b77393a8728b",
+                      "expressionId": "numeric-expression-v1:69c2e034aebd8d7ead2f15273d2dbd6419ab84c7b02a59250c634a879006e049",
+                      "interpretation": {
+                        "numberMode": "year"
+                      },
+                      "kind": "existing-audio-choice",
+                      "listeningConfirmed": true,
+                      "policy": "english-numeric-speech-v1",
+                      "revision": 16,
+                      "schemaVersion": 1,
+                      "spokenText": "nineteen eighty nine"
+                    }
+                  ],
+                  "expressionId": "numeric-expression-v1:69c2e034aebd8d7ead2f15273d2dbd6419ab84c7b02a59250c634a879006e049",
+                  "provenance": "existing-audio-choice",
+                  "spokenText": "nineteen eighty nine"
+                }
+              ],
+              "sourcePhraseIds": [
+                "phrase-script-grounded-conclusion-1"
+              ],
+              "sourceWordIds": [
+                "word-script-grounded-conclusion-1-2"
+              ],
+              "spokenText": "nineteen eighty nine,",
+              "startSeconds": 0.26
+            },
+            {
+              "approvedRange": {
+                "end": 12,
+                "start": 9
+              },
+              "bindingHash": "sha256:5d5619748a883f41c479d9cd4b53df4d4e6caa37d06c1edc098ab2455d1b585f",
+              "displayText": "the",
+              "endSeconds": 1.62,
+              "groupId": "unit-script-grounded-conclusion-3",
+              "referenceText": "THE",
+              "segmentId": "script-grounded-conclusion",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-grounded-conclusion-1"
+              ],
+              "sourceWordIds": [
+                "word-script-grounded-conclusion-1-3"
+              ],
+              "spokenText": "the",
+              "startSeconds": 1.48
+            },
+            {
+              "approvedRange": {
+                "end": 17,
+                "start": 13
+              },
+              "bindingHash": "sha256:780f5c7b7d5dac4feaa767a221b15074d15af12b8130ca6c1ab18641c54b9f2f",
+              "displayText": "rate",
+              "endSeconds": 1.82,
+              "groupId": "unit-script-grounded-conclusion-4",
+              "referenceText": "RATE",
+              "segmentId": "script-grounded-conclusion",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-grounded-conclusion-1"
+              ],
+              "sourceWordIds": [
+                "word-script-grounded-conclusion-1-4"
+              ],
+              "spokenText": "rate",
+              "startSeconds": 1.62
+            },
+            {
+              "approvedRange": {
+                "end": 21,
+                "start": 18
+              },
+              "bindingHash": "sha256:e5157d84f84a834f1aac4f5dae8a6909b5fbaacb23c88cb15b7488c5f9ecfe2e",
+              "displayText": "was",
+              "endSeconds": 2.1,
+              "groupId": "unit-script-grounded-conclusion-5",
+              "referenceText": "WAS",
+              "segmentId": "script-grounded-conclusion",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-grounded-conclusion-1"
+              ],
+              "sourceWordIds": [
+                "word-script-grounded-conclusion-1-5"
+              ],
+              "spokenText": "was",
+              "startSeconds": 1.82
+            },
+            {
+              "approvedRange": {
+                "end": 27,
+                "start": 22
+              },
+              "bindingHash": "sha256:b0bc8d5e0558019e1780bdf10ca3681d45a4b5eee469458c74755cfa89c728e8",
+              "displayText": "12.5%",
+              "endSeconds": 3.58,
+              "groupId": "unit-script-grounded-conclusion-6",
+              "referenceText": "TWELVE POINT FIVE PERCENT",
+              "segmentId": "script-grounded-conclusion",
+              "selections": [
+                {
+                  "authorities": [
+                    {
+                      "authorityId": "local-shell-413cc715-1344-4420-8335-2e17152ef76a",
+                      "bindingHash": "sha256:b0bc8d5e0558019e1780bdf10ca3681d45a4b5eee469458c74755cfa89c728e8",
+                      "expressionId": "numeric-expression-v1:74fce549a3b9c3a7cf6c149d997e500e0cdae9e92ade961560e23c6a623e7122",
+                      "kind": "existing-audio-choice",
+                      "listeningConfirmed": true,
+                      "policy": "english-numeric-speech-v1",
+                      "revision": 17,
+                      "schemaVersion": 1,
+                      "spokenText": "twelve point five percent"
+                    }
+                  ],
+                  "expressionId": "numeric-expression-v1:74fce549a3b9c3a7cf6c149d997e500e0cdae9e92ade961560e23c6a623e7122",
+                  "provenance": "existing-audio-choice",
+                  "spokenText": "twelve point five percent"
+                }
+              ],
+              "sourcePhraseIds": [
+                "phrase-script-grounded-conclusion-1"
+              ],
+              "sourceWordIds": [
+                "word-script-grounded-conclusion-1-6",
+                "word-script-grounded-conclusion-1-7",
+                "word-script-grounded-conclusion-1-8"
+              ],
+              "spokenText": "twelve point five percent",
+              "startSeconds": 2.1
+            },
+            {
+              "approvedRange": {
+                "end": 31,
+                "start": 28
+              },
+              "bindingHash": "sha256:7d1e1b74eedcad7a15bd5e52fcbca97a3f9209ba406b219c671378e69430a9dc",
+              "displayText": "for",
+              "endSeconds": 3.76,
+              "groupId": "unit-script-grounded-conclusion-7",
+              "referenceText": "FOR",
+              "segmentId": "script-grounded-conclusion",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-grounded-conclusion-1"
+              ],
+              "sourceWordIds": [
+                "word-script-grounded-conclusion-1-9"
+              ],
+              "spokenText": "for",
+              "startSeconds": 3.58
+            },
+            {
+              "approvedRange": {
+                "end": 34,
+                "start": 32
+              },
+              "bindingHash": "sha256:596cb922c97725ebf3e0d78d501f0990d80808e2b1adc456f69d2a1de4391601",
+              "displayText": "12",
+              "endSeconds": 4.08,
+              "groupId": "unit-script-grounded-conclusion-8",
+              "referenceText": "TWELVE",
+              "segmentId": "script-grounded-conclusion",
+              "selections": [
+                {
+                  "authorities": [
+                    {
+                      "authorityId": "local-shell-049ed340-5ba7-40ae-9b9d-51bd843bde01",
+                      "bindingHash": "sha256:596cb922c97725ebf3e0d78d501f0990d80808e2b1adc456f69d2a1de4391601",
+                      "expressionId": "numeric-expression-v1:a4289253afe5acb1d9da8142f2bbb7c1477df9610c2aa912c12cec6bdcf23758",
+                      "kind": "existing-audio-choice",
+                      "listeningConfirmed": true,
+                      "policy": "english-numeric-speech-v1",
+                      "revision": 18,
+                      "schemaVersion": 1,
+                      "spokenText": "twelve"
+                    }
+                  ],
+                  "expressionId": "numeric-expression-v1:a4289253afe5acb1d9da8142f2bbb7c1477df9610c2aa912c12cec6bdcf23758",
+                  "provenance": "existing-audio-choice",
+                  "spokenText": "twelve"
+                }
+              ],
+              "sourcePhraseIds": [
+                "phrase-script-grounded-conclusion-1"
+              ],
+              "sourceWordIds": [
+                "word-script-grounded-conclusion-1-10"
+              ],
+              "spokenText": "twelve",
+              "startSeconds": 3.76
+            },
+            {
+              "approvedRange": {
+                "end": 42,
+                "start": 35
+              },
+              "bindingHash": "sha256:b2c89177a553c85903b74c51ae2ba7269085d00e666ad094b81044f7fddc1f31",
+              "displayText": "people.",
+              "endSeconds": 4.34,
+              "groupId": "unit-script-grounded-conclusion-9",
+              "referenceText": "PEOPLE",
+              "segmentId": "script-grounded-conclusion",
+              "selections": [],
+              "sourcePhraseIds": [
+                "phrase-script-grounded-conclusion-1"
+              ],
+              "sourceWordIds": [
+                "word-script-grounded-conclusion-1-11"
+              ],
+              "spokenText": "people.",
+              "startSeconds": 4.08
+            }
+          ],
+          "normalizationPolicy": "english-numeric-speech-v1",
+          "referencePolicy": "numeric-acoustic-reference-v1",
+          "schemaVersion": 1
+        },
+        "runtime": {
+          "numpy": "2.2.6",
+          "onnxruntime": "1.27.0",
+          "python": "3.12.13"
+        },
+        "schemaVersion": 2
+      },
+      "boundaries": [
+        {
+          "acousticDecision": {
+            "evidenceHash": "sha256:703c9643f6d0de416d2d3f6441858d0c3467f76fd3cfa8b832b77ce5f1e931b5",
+            "method": "ctc-refined",
+            "quietEnd": {
+              "frame": 718,
+              "segmentId": "script-context"
+            },
+            "quietStart": {
+              "frame": 105975,
+              "segmentId": "script-hook"
+            }
+          },
+          "derivedSourceNextSpeechSeconds": 0.029916666666666814,
+          "derivedSourceSpeechEndSeconds": 4.415625,
+          "existingSilenceSeconds": 0.09429166666666688,
+          "incomingPhraseId": "phrase-script-context-1",
+          "incomingSceneId": "scene-2",
+          "incomingSegmentId": "script-context",
+          "incomingWordId": "word-script-context-1-1",
+          "insertedSilenceId": "scene-silence-1",
+          "outgoingPhraseId": "phrase-script-hook-1",
+          "outgoingSceneId": "scene-1",
+          "outgoingSegmentId": "script-hook",
+          "outgoingWordId": "word-script-hook-1-11",
+          "productionNextSpeechSeconds": 5.415625,
+          "productionSpeechEndSeconds": 4.415625,
+          "quietEvidence": {
+            "insertionFrame": 106987,
+            "maximumAbsoluteAmplitude": 0.001,
+            "minimumQuietFrames": 480,
+            "segmentId": "script-hook",
+            "wordGuardFrames": 240
+          },
+          "sourceNextSpeechSeconds": 0,
+          "sourceSpeechEndSeconds": 4.34,
+          "visualSwitchSeconds": 5.015625
+        },
+        {
+          "acousticDecision": {
+            "evidenceHash": "sha256:703c9643f6d0de416d2d3f6441858d0c3467f76fd3cfa8b832b77ce5f1e931b5",
+            "method": "ctc-refined",
+            "quietEnd": {
+              "frame": 718,
+              "segmentId": "script-timeline"
+            },
+            "quietStart": {
+              "frame": 105975,
+              "segmentId": "script-context"
+            }
+          },
+          "derivedSourceNextSpeechSeconds": 0.029916666666666814,
+          "derivedSourceSpeechEndSeconds": 4.415625,
+          "existingSilenceSeconds": 0.09429166666666688,
+          "incomingPhraseId": "phrase-script-timeline-1",
+          "incomingSceneId": "scene-3",
+          "incomingSegmentId": "script-timeline",
+          "incomingWordId": "word-script-timeline-1-1",
+          "insertedSilenceId": "scene-silence-2",
+          "outgoingPhraseId": "phrase-script-context-1",
+          "outgoingSceneId": "scene-2",
+          "outgoingSegmentId": "script-context",
+          "outgoingWordId": "word-script-context-1-11",
+          "productionNextSpeechSeconds": 10.801333333333334,
+          "productionSpeechEndSeconds": 9.801333333333334,
+          "quietEvidence": {
+            "insertionFrame": 106987,
+            "maximumAbsoluteAmplitude": 0.001,
+            "minimumQuietFrames": 480,
+            "segmentId": "script-context",
+            "wordGuardFrames": 240
+          },
+          "sourceNextSpeechSeconds": 0,
+          "sourceSpeechEndSeconds": 4.34,
+          "visualSwitchSeconds": 10.401333333333334
+        },
+        {
+          "acousticDecision": {
+            "evidenceHash": "sha256:703c9643f6d0de416d2d3f6441858d0c3467f76fd3cfa8b832b77ce5f1e931b5",
+            "method": "ctc-refined",
+            "quietEnd": {
+              "frame": 718,
+              "segmentId": "script-why-it-matters"
+            },
+            "quietStart": {
+              "frame": 105975,
+              "segmentId": "script-timeline"
+            }
+          },
+          "derivedSourceNextSpeechSeconds": 0.029916666666666814,
+          "derivedSourceSpeechEndSeconds": 4.415625,
+          "existingSilenceSeconds": 0.09429166666666688,
+          "incomingPhraseId": "phrase-script-why-it-matters-1",
+          "incomingSceneId": "scene-4",
+          "incomingSegmentId": "script-why-it-matters",
+          "incomingWordId": "word-script-why-it-matters-1-1",
+          "insertedSilenceId": "scene-silence-3",
+          "outgoingPhraseId": "phrase-script-timeline-1",
+          "outgoingSceneId": "scene-3",
+          "outgoingSegmentId": "script-timeline",
+          "outgoingWordId": "word-script-timeline-1-11",
+          "productionNextSpeechSeconds": 16.187041666666666,
+          "productionSpeechEndSeconds": 15.187041666666667,
+          "quietEvidence": {
+            "insertionFrame": 106987,
+            "maximumAbsoluteAmplitude": 0.001,
+            "minimumQuietFrames": 480,
+            "segmentId": "script-timeline",
+            "wordGuardFrames": 240
+          },
+          "sourceNextSpeechSeconds": 0,
+          "sourceSpeechEndSeconds": 4.34,
+          "visualSwitchSeconds": 15.787041666666665
+        },
+        {
+          "acousticDecision": {
+            "evidenceHash": "sha256:703c9643f6d0de416d2d3f6441858d0c3467f76fd3cfa8b832b77ce5f1e931b5",
+            "method": "ctc-refined",
+            "quietEnd": {
+              "frame": 718,
+              "segmentId": "script-competing-interpretations"
+            },
+            "quietStart": {
+              "frame": 105975,
+              "segmentId": "script-why-it-matters"
+            }
+          },
+          "derivedSourceNextSpeechSeconds": 0.029916666666665037,
+          "derivedSourceSpeechEndSeconds": 4.415625000000002,
+          "existingSilenceSeconds": 0.09429166666666333,
+          "incomingPhraseId": "phrase-script-competing-interpretations-1",
+          "incomingSceneId": "scene-5",
+          "incomingSegmentId": "script-competing-interpretations",
+          "incomingWordId": "word-script-competing-interpretations-1-1",
+          "insertedSilenceId": "scene-silence-4",
+          "outgoingPhraseId": "phrase-script-why-it-matters-1",
+          "outgoingSceneId": "scene-4",
+          "outgoingSegmentId": "script-why-it-matters",
+          "outgoingWordId": "word-script-why-it-matters-1-11",
+          "productionNextSpeechSeconds": 21.572749999999996,
+          "productionSpeechEndSeconds": 20.572750000000003,
+          "quietEvidence": {
+            "insertionFrame": 106987,
+            "maximumAbsoluteAmplitude": 0.001,
+            "minimumQuietFrames": 480,
+            "segmentId": "script-why-it-matters",
+            "wordGuardFrames": 240
+          },
+          "sourceNextSpeechSeconds": 0,
+          "sourceSpeechEndSeconds": 4.34,
+          "visualSwitchSeconds": 21.172749999999997
+        },
+        {
+          "acousticDecision": {
+            "evidenceHash": "sha256:703c9643f6d0de416d2d3f6441858d0c3467f76fd3cfa8b832b77ce5f1e931b5",
+            "method": "ctc-refined",
+            "quietEnd": {
+              "frame": 718,
+              "segmentId": "script-grounded-conclusion"
+            },
+            "quietStart": {
+              "frame": 105975,
+              "segmentId": "script-competing-interpretations"
+            }
+          },
+          "derivedSourceNextSpeechSeconds": 0.029916666666665037,
+          "derivedSourceSpeechEndSeconds": 4.415624999999999,
+          "existingSilenceSeconds": 0.09429166666666688,
+          "incomingPhraseId": "phrase-script-grounded-conclusion-1",
+          "incomingSceneId": "scene-6",
+          "incomingSegmentId": "script-grounded-conclusion",
+          "incomingWordId": "word-script-grounded-conclusion-1-1",
+          "insertedSilenceId": "scene-silence-5",
+          "outgoingPhraseId": "phrase-script-competing-interpretations-1",
+          "outgoingSceneId": "scene-5",
+          "outgoingSegmentId": "script-competing-interpretations",
+          "outgoingWordId": "word-script-competing-interpretations-1-11",
+          "productionNextSpeechSeconds": 26.95845833333333,
+          "productionSpeechEndSeconds": 25.95845833333333,
+          "quietEvidence": {
+            "insertionFrame": 106987,
+            "maximumAbsoluteAmplitude": 0.001,
+            "minimumQuietFrames": 480,
+            "segmentId": "script-competing-interpretations",
+            "wordGuardFrames": 240
+          },
+          "sourceNextSpeechSeconds": 0,
+          "sourceSpeechEndSeconds": 4.34,
+          "visualSwitchSeconds": 26.55845833333333
+        }
+      ],
+      "captionMappings": [
+        {
+          "cueId": "paced-cue-1",
+          "endSeconds": 1,
+          "replacementSpanIds": [],
+          "sceneId": "scene-1",
+          "segmentId": "script-hook",
+          "sourcePhraseIds": [
+            "phrase-script-hook-1"
+          ],
+          "sourceWordIds": [
+            "word-script-hook-1-1",
+            "word-script-hook-1-2"
+          ],
+          "startSeconds": 0,
+          "unitIds": [
+            "unit-script-hook-1",
+            "unit-script-hook-2"
+          ],
+          "unitTiming": [
+            {
+              "derivedEndSeconds": 0.26,
+              "derivedStartSeconds": 0,
+              "kind": "measured-word",
+              "originalEndSeconds": 0.26,
+              "originalStartSeconds": 0,
+              "productionEndSeconds": 0.26,
+              "productionStartSeconds": 0,
+              "sourceWordIds": [
+                "word-script-hook-1-1"
+              ],
+              "unitId": "unit-script-hook-1"
+            },
+            {
+              "derivedEndSeconds": 0.88,
+              "derivedStartSeconds": 0.26,
+              "kind": "measured-word",
+              "originalEndSeconds": 0.88,
+              "originalStartSeconds": 0.26,
+              "productionEndSeconds": 0.88,
+              "productionStartSeconds": 0.26,
+              "sourceWordIds": [
+                "word-script-hook-1-2"
+              ],
+              "unitId": "unit-script-hook-2"
+            }
+          ],
+          "wordTiming": [
+            {
+              "derivedEndSeconds": 0.26,
+              "derivedStartSeconds": 0,
+              "originalEndSeconds": 0.26,
+              "originalStartSeconds": 0,
+              "phraseId": "phrase-script-hook-1",
+              "productionEndSeconds": 0.26,
+              "productionStartSeconds": 0,
+              "wordId": "word-script-hook-1-1"
+            },
+            {
+              "derivedEndSeconds": 0.88,
+              "derivedStartSeconds": 0.26,
+              "originalEndSeconds": 0.88,
+              "originalStartSeconds": 0.26,
+              "phraseId": "phrase-script-hook-1",
+              "productionEndSeconds": 0.88,
+              "productionStartSeconds": 0.26,
+              "wordId": "word-script-hook-1-2"
+            }
+          ]
+        },
+        {
+          "cueId": "paced-cue-2",
+          "endSeconds": 4.416,
+          "replacementSpanIds": [],
+          "sceneId": "scene-1",
+          "segmentId": "script-hook",
+          "sourcePhraseIds": [
+            "phrase-script-hook-1"
+          ],
+          "sourceWordIds": [
+            "word-script-hook-1-3",
+            "word-script-hook-1-4",
+            "word-script-hook-1-5",
+            "word-script-hook-1-6",
+            "word-script-hook-1-7",
+            "word-script-hook-1-8",
+            "word-script-hook-1-9",
+            "word-script-hook-1-10",
+            "word-script-hook-1-11"
+          ],
+          "startSeconds": 1.48,
+          "unitIds": [
+            "unit-script-hook-3",
+            "unit-script-hook-4",
+            "unit-script-hook-5",
+            "unit-script-hook-6",
+            "unit-script-hook-7",
+            "unit-script-hook-8",
+            "unit-script-hook-9"
+          ],
+          "unitTiming": [
+            {
+              "derivedEndSeconds": 1.62,
+              "derivedStartSeconds": 1.48,
+              "kind": "measured-word",
+              "originalEndSeconds": 1.62,
+              "originalStartSeconds": 1.48,
+              "productionEndSeconds": 1.62,
+              "productionStartSeconds": 1.48,
+              "sourceWordIds": [
+                "word-script-hook-1-3"
+              ],
+              "unitId": "unit-script-hook-3"
+            },
+            {
+              "derivedEndSeconds": 1.82,
+              "derivedStartSeconds": 1.62,
+              "kind": "measured-word",
+              "originalEndSeconds": 1.82,
+              "originalStartSeconds": 1.62,
+              "productionEndSeconds": 1.82,
+              "productionStartSeconds": 1.62,
+              "sourceWordIds": [
+                "word-script-hook-1-4"
+              ],
+              "unitId": "unit-script-hook-4"
+            },
+            {
+              "derivedEndSeconds": 2.1,
+              "derivedStartSeconds": 1.82,
+              "kind": "measured-word",
+              "originalEndSeconds": 2.1,
+              "originalStartSeconds": 1.82,
+              "productionEndSeconds": 2.1,
+              "productionStartSeconds": 1.82,
+              "sourceWordIds": [
+                "word-script-hook-1-5"
+              ],
+              "unitId": "unit-script-hook-5"
+            },
+            {
+              "derivedEndSeconds": 3.58,
+              "derivedStartSeconds": 2.1,
+              "kind": "measured-word",
+              "originalEndSeconds": 3.58,
+              "originalStartSeconds": 2.1,
+              "productionEndSeconds": 3.58,
+              "productionStartSeconds": 2.1,
+              "sourceWordIds": [
+                "word-script-hook-1-6",
+                "word-script-hook-1-7",
+                "word-script-hook-1-8"
+              ],
+              "unitId": "unit-script-hook-6"
+            },
+            {
+              "derivedEndSeconds": 3.76,
+              "derivedStartSeconds": 3.58,
+              "kind": "measured-word",
+              "originalEndSeconds": 3.76,
+              "originalStartSeconds": 3.58,
+              "productionEndSeconds": 3.76,
+              "productionStartSeconds": 3.58,
+              "sourceWordIds": [
+                "word-script-hook-1-9"
+              ],
+              "unitId": "unit-script-hook-7"
+            },
+            {
+              "derivedEndSeconds": 4.08,
+              "derivedStartSeconds": 3.76,
+              "kind": "measured-word",
+              "originalEndSeconds": 4.08,
+              "originalStartSeconds": 3.76,
+              "productionEndSeconds": 4.08,
+              "productionStartSeconds": 3.76,
+              "sourceWordIds": [
+                "word-script-hook-1-10"
+              ],
+              "unitId": "unit-script-hook-8"
+            },
+            {
+              "derivedEndSeconds": 4.415625,
+              "derivedStartSeconds": 4.08,
+              "kind": "measured-word",
+              "originalEndSeconds": 4.34,
+              "originalStartSeconds": 4.08,
+              "productionEndSeconds": 4.415625,
+              "productionStartSeconds": 4.08,
+              "sourceWordIds": [
+                "word-script-hook-1-11"
+              ],
+              "unitId": "unit-script-hook-9"
+            }
+          ],
+          "wordTiming": [
+            {
+              "derivedEndSeconds": 1.62,
+              "derivedStartSeconds": 1.48,
+              "originalEndSeconds": 1.62,
+              "originalStartSeconds": 1.48,
+              "phraseId": "phrase-script-hook-1",
+              "productionEndSeconds": 1.62,
+              "productionStartSeconds": 1.48,
+              "wordId": "word-script-hook-1-3"
+            },
+            {
+              "derivedEndSeconds": 1.82,
+              "derivedStartSeconds": 1.62,
+              "originalEndSeconds": 1.82,
+              "originalStartSeconds": 1.62,
+              "phraseId": "phrase-script-hook-1",
+              "productionEndSeconds": 1.82,
+              "productionStartSeconds": 1.62,
+              "wordId": "word-script-hook-1-4"
+            },
+            {
+              "derivedEndSeconds": 2.1,
+              "derivedStartSeconds": 1.82,
+              "originalEndSeconds": 2.1,
+              "originalStartSeconds": 1.82,
+              "phraseId": "phrase-script-hook-1",
+              "productionEndSeconds": 2.1,
+              "productionStartSeconds": 1.82,
+              "wordId": "word-script-hook-1-5"
+            },
+            {
+              "derivedEndSeconds": 3.76,
+              "derivedStartSeconds": 3.58,
+              "originalEndSeconds": 3.76,
+              "originalStartSeconds": 3.58,
+              "phraseId": "phrase-script-hook-1",
+              "productionEndSeconds": 3.76,
+              "productionStartSeconds": 3.58,
+              "wordId": "word-script-hook-1-9"
+            },
+            {
+              "derivedEndSeconds": 4.08,
+              "derivedStartSeconds": 3.76,
+              "originalEndSeconds": 4.08,
+              "originalStartSeconds": 3.76,
+              "phraseId": "phrase-script-hook-1",
+              "productionEndSeconds": 4.08,
+              "productionStartSeconds": 3.76,
+              "wordId": "word-script-hook-1-10"
+            },
+            {
+              "derivedEndSeconds": 4.415625,
+              "derivedStartSeconds": 4.08,
+              "evidenceHash": "sha256:703c9643f6d0de416d2d3f6441858d0c3467f76fd3cfa8b832b77ce5f1e931b5",
+              "originalEndSeconds": 4.34,
+              "originalStartSeconds": 4.08,
+              "phraseId": "phrase-script-hook-1",
+              "productionEndSeconds": 4.415625,
+              "productionStartSeconds": 4.08,
+              "wordId": "word-script-hook-1-11"
+            }
+          ]
+        },
+        {
+          "cueId": "paced-cue-3",
+          "endSeconds": 6.386,
+          "replacementSpanIds": [],
+          "sceneId": "scene-2",
+          "segmentId": "script-context",
+          "sourcePhraseIds": [
+            "phrase-script-context-1"
+          ],
+          "sourceWordIds": [
+            "word-script-context-1-1",
+            "word-script-context-1-2"
+          ],
+          "startSeconds": 5.386,
+          "unitIds": [
+            "unit-script-context-1",
+            "unit-script-context-2"
+          ],
+          "unitTiming": [
+            {
+              "derivedEndSeconds": 0.26,
+              "derivedStartSeconds": 0.029916666666666814,
+              "kind": "measured-word",
+              "originalEndSeconds": 0.26,
+              "originalStartSeconds": 0,
+              "productionEndSeconds": 5.645708333333333,
+              "productionStartSeconds": 5.415625,
+              "sourceWordIds": [
+                "word-script-context-1-1"
+              ],
+              "unitId": "unit-script-context-1"
+            },
+            {
+              "derivedEndSeconds": 0.88,
+              "derivedStartSeconds": 0.26,
+              "kind": "measured-word",
+              "originalEndSeconds": 0.88,
+              "originalStartSeconds": 0.26,
+              "productionEndSeconds": 6.265708333333333,
+              "productionStartSeconds": 5.645708333333333,
+              "sourceWordIds": [
+                "word-script-context-1-2"
+              ],
+              "unitId": "unit-script-context-2"
+            }
+          ],
+          "wordTiming": [
+            {
+              "derivedEndSeconds": 0.26,
+              "derivedStartSeconds": 0.029916666666666814,
+              "evidenceHash": "sha256:703c9643f6d0de416d2d3f6441858d0c3467f76fd3cfa8b832b77ce5f1e931b5",
+              "originalEndSeconds": 0.26,
+              "originalStartSeconds": 0,
+              "phraseId": "phrase-script-context-1",
+              "productionEndSeconds": 5.645708333333333,
+              "productionStartSeconds": 5.415625,
+              "wordId": "word-script-context-1-1"
+            },
+            {
+              "derivedEndSeconds": 0.88,
+              "derivedStartSeconds": 0.26,
+              "originalEndSeconds": 0.88,
+              "originalStartSeconds": 0.26,
+              "phraseId": "phrase-script-context-1",
+              "productionEndSeconds": 6.265708333333333,
+              "productionStartSeconds": 5.645708333333333,
+              "wordId": "word-script-context-1-2"
+            }
+          ]
+        },
+        {
+          "cueId": "paced-cue-4",
+          "endSeconds": 9.801,
+          "replacementSpanIds": [],
+          "sceneId": "scene-2",
+          "segmentId": "script-context",
+          "sourcePhraseIds": [
+            "phrase-script-context-1"
+          ],
+          "sourceWordIds": [
+            "word-script-context-1-3",
+            "word-script-context-1-4",
+            "word-script-context-1-5",
+            "word-script-context-1-6",
+            "word-script-context-1-7",
+            "word-script-context-1-8",
+            "word-script-context-1-9",
+            "word-script-context-1-10",
+            "word-script-context-1-11"
+          ],
+          "startSeconds": 6.866,
+          "unitIds": [
+            "unit-script-context-3",
+            "unit-script-context-4",
+            "unit-script-context-5",
+            "unit-script-context-6",
+            "unit-script-context-7",
+            "unit-script-context-8",
+            "unit-script-context-9"
+          ],
+          "unitTiming": [
+            {
+              "derivedEndSeconds": 1.62,
+              "derivedStartSeconds": 1.48,
+              "kind": "measured-word",
+              "originalEndSeconds": 1.62,
+              "originalStartSeconds": 1.48,
+              "productionEndSeconds": 7.005708333333334,
+              "productionStartSeconds": 6.865708333333334,
+              "sourceWordIds": [
+                "word-script-context-1-3"
+              ],
+              "unitId": "unit-script-context-3"
+            },
+            {
+              "derivedEndSeconds": 1.82,
+              "derivedStartSeconds": 1.62,
+              "kind": "measured-word",
+              "originalEndSeconds": 1.82,
+              "originalStartSeconds": 1.62,
+              "productionEndSeconds": 7.205708333333334,
+              "productionStartSeconds": 7.005708333333334,
+              "sourceWordIds": [
+                "word-script-context-1-4"
+              ],
+              "unitId": "unit-script-context-4"
+            },
+            {
+              "derivedEndSeconds": 2.1,
+              "derivedStartSeconds": 1.82,
+              "kind": "measured-word",
+              "originalEndSeconds": 2.1,
+              "originalStartSeconds": 1.82,
+              "productionEndSeconds": 7.485708333333333,
+              "productionStartSeconds": 7.205708333333334,
+              "sourceWordIds": [
+                "word-script-context-1-5"
+              ],
+              "unitId": "unit-script-context-5"
+            },
+            {
+              "derivedEndSeconds": 3.58,
+              "derivedStartSeconds": 2.1,
+              "kind": "measured-word",
+              "originalEndSeconds": 3.58,
+              "originalStartSeconds": 2.1,
+              "productionEndSeconds": 8.965708333333334,
+              "productionStartSeconds": 7.485708333333333,
+              "sourceWordIds": [
+                "word-script-context-1-6",
+                "word-script-context-1-7",
+                "word-script-context-1-8"
+              ],
+              "unitId": "unit-script-context-6"
+            },
+            {
+              "derivedEndSeconds": 3.76,
+              "derivedStartSeconds": 3.58,
+              "kind": "measured-word",
+              "originalEndSeconds": 3.76,
+              "originalStartSeconds": 3.58,
+              "productionEndSeconds": 9.145708333333333,
+              "productionStartSeconds": 8.965708333333334,
+              "sourceWordIds": [
+                "word-script-context-1-9"
+              ],
+              "unitId": "unit-script-context-7"
+            },
+            {
+              "derivedEndSeconds": 4.08,
+              "derivedStartSeconds": 3.76,
+              "kind": "measured-word",
+              "originalEndSeconds": 4.08,
+              "originalStartSeconds": 3.76,
+              "productionEndSeconds": 9.465708333333334,
+              "productionStartSeconds": 9.145708333333333,
+              "sourceWordIds": [
+                "word-script-context-1-10"
+              ],
+              "unitId": "unit-script-context-8"
+            },
+            {
+              "derivedEndSeconds": 4.415625,
+              "derivedStartSeconds": 4.08,
+              "kind": "measured-word",
+              "originalEndSeconds": 4.34,
+              "originalStartSeconds": 4.08,
+              "productionEndSeconds": 9.801333333333334,
+              "productionStartSeconds": 9.465708333333334,
+              "sourceWordIds": [
+                "word-script-context-1-11"
+              ],
+              "unitId": "unit-script-context-9"
+            }
+          ],
+          "wordTiming": [
+            {
+              "derivedEndSeconds": 1.62,
+              "derivedStartSeconds": 1.48,
+              "originalEndSeconds": 1.62,
+              "originalStartSeconds": 1.48,
+              "phraseId": "phrase-script-context-1",
+              "productionEndSeconds": 7.005708333333334,
+              "productionStartSeconds": 6.865708333333334,
+              "wordId": "word-script-context-1-3"
+            },
+            {
+              "derivedEndSeconds": 1.82,
+              "derivedStartSeconds": 1.62,
+              "originalEndSeconds": 1.82,
+              "originalStartSeconds": 1.62,
+              "phraseId": "phrase-script-context-1",
+              "productionEndSeconds": 7.205708333333334,
+              "productionStartSeconds": 7.005708333333334,
+              "wordId": "word-script-context-1-4"
+            },
+            {
+              "derivedEndSeconds": 2.1,
+              "derivedStartSeconds": 1.82,
+              "originalEndSeconds": 2.1,
+              "originalStartSeconds": 1.82,
+              "phraseId": "phrase-script-context-1",
+              "productionEndSeconds": 7.485708333333333,
+              "productionStartSeconds": 7.205708333333334,
+              "wordId": "word-script-context-1-5"
+            },
+            {
+              "derivedEndSeconds": 3.76,
+              "derivedStartSeconds": 3.58,
+              "originalEndSeconds": 3.76,
+              "originalStartSeconds": 3.58,
+              "phraseId": "phrase-script-context-1",
+              "productionEndSeconds": 9.145708333333333,
+              "productionStartSeconds": 8.965708333333334,
+              "wordId": "word-script-context-1-9"
+            },
+            {
+              "derivedEndSeconds": 4.08,
+              "derivedStartSeconds": 3.76,
+              "originalEndSeconds": 4.08,
+              "originalStartSeconds": 3.76,
+              "phraseId": "phrase-script-context-1",
+              "productionEndSeconds": 9.465708333333334,
+              "productionStartSeconds": 9.145708333333333,
+              "wordId": "word-script-context-1-10"
+            },
+            {
+              "derivedEndSeconds": 4.415625,
+              "derivedStartSeconds": 4.08,
+              "evidenceHash": "sha256:703c9643f6d0de416d2d3f6441858d0c3467f76fd3cfa8b832b77ce5f1e931b5",
+              "originalEndSeconds": 4.34,
+              "originalStartSeconds": 4.08,
+              "phraseId": "phrase-script-context-1",
+              "productionEndSeconds": 9.801333333333334,
+              "productionStartSeconds": 9.465708333333334,
+              "wordId": "word-script-context-1-11"
+            }
+          ]
+        },
+        {
+          "cueId": "paced-cue-5",
+          "endSeconds": 11.772,
+          "replacementSpanIds": [],
+          "sceneId": "scene-3",
+          "segmentId": "script-timeline",
+          "sourcePhraseIds": [
+            "phrase-script-timeline-1"
+          ],
+          "sourceWordIds": [
+            "word-script-timeline-1-1",
+            "word-script-timeline-1-2"
+          ],
+          "startSeconds": 10.772,
+          "unitIds": [
+            "unit-script-timeline-1",
+            "unit-script-timeline-2"
+          ],
+          "unitTiming": [
+            {
+              "derivedEndSeconds": 0.26,
+              "derivedStartSeconds": 0.029916666666666814,
+              "kind": "measured-word",
+              "originalEndSeconds": 0.26,
+              "originalStartSeconds": 0,
+              "productionEndSeconds": 11.031416666666667,
+              "productionStartSeconds": 10.801333333333334,
+              "sourceWordIds": [
+                "word-script-timeline-1-1"
+              ],
+              "unitId": "unit-script-timeline-1"
+            },
+            {
+              "derivedEndSeconds": 0.88,
+              "derivedStartSeconds": 0.26,
+              "kind": "measured-word",
+              "originalEndSeconds": 0.88,
+              "originalStartSeconds": 0.26,
+              "productionEndSeconds": 11.651416666666668,
+              "productionStartSeconds": 11.031416666666667,
+              "sourceWordIds": [
+                "word-script-timeline-1-2"
+              ],
+              "unitId": "unit-script-timeline-2"
+            }
+          ],
+          "wordTiming": [
+            {
+              "derivedEndSeconds": 0.26,
+              "derivedStartSeconds": 0.029916666666666814,
+              "evidenceHash": "sha256:703c9643f6d0de416d2d3f6441858d0c3467f76fd3cfa8b832b77ce5f1e931b5",
+              "originalEndSeconds": 0.26,
+              "originalStartSeconds": 0,
+              "phraseId": "phrase-script-timeline-1",
+              "productionEndSeconds": 11.031416666666667,
+              "productionStartSeconds": 10.801333333333334,
+              "wordId": "word-script-timeline-1-1"
+            },
+            {
+              "derivedEndSeconds": 0.88,
+              "derivedStartSeconds": 0.26,
+              "originalEndSeconds": 0.88,
+              "originalStartSeconds": 0.26,
+              "phraseId": "phrase-script-timeline-1",
+              "productionEndSeconds": 11.651416666666668,
+              "productionStartSeconds": 11.031416666666667,
+              "wordId": "word-script-timeline-1-2"
+            }
+          ]
+        },
+        {
+          "cueId": "paced-cue-6",
+          "endSeconds": 15.187,
+          "replacementSpanIds": [],
+          "sceneId": "scene-3",
+          "segmentId": "script-timeline",
+          "sourcePhraseIds": [
+            "phrase-script-timeline-1"
+          ],
+          "sourceWordIds": [
+            "word-script-timeline-1-3",
+            "word-script-timeline-1-4",
+            "word-script-timeline-1-5",
+            "word-script-timeline-1-6",
+            "word-script-timeline-1-7",
+            "word-script-timeline-1-8",
+            "word-script-timeline-1-9",
+            "word-script-timeline-1-10",
+            "word-script-timeline-1-11"
+          ],
+          "startSeconds": 12.251,
+          "unitIds": [
+            "unit-script-timeline-3",
+            "unit-script-timeline-4",
+            "unit-script-timeline-5",
+            "unit-script-timeline-6",
+            "unit-script-timeline-7",
+            "unit-script-timeline-8",
+            "unit-script-timeline-9"
+          ],
+          "unitTiming": [
+            {
+              "derivedEndSeconds": 1.62,
+              "derivedStartSeconds": 1.48,
+              "kind": "measured-word",
+              "originalEndSeconds": 1.62,
+              "originalStartSeconds": 1.48,
+              "productionEndSeconds": 12.391416666666668,
+              "productionStartSeconds": 12.251416666666668,
+              "sourceWordIds": [
+                "word-script-timeline-1-3"
+              ],
+              "unitId": "unit-script-timeline-3"
+            },
+            {
+              "derivedEndSeconds": 1.82,
+              "derivedStartSeconds": 1.62,
+              "kind": "measured-word",
+              "originalEndSeconds": 1.82,
+              "originalStartSeconds": 1.62,
+              "productionEndSeconds": 12.591416666666667,
+              "productionStartSeconds": 12.391416666666668,
+              "sourceWordIds": [
+                "word-script-timeline-1-4"
+              ],
+              "unitId": "unit-script-timeline-4"
+            },
+            {
+              "derivedEndSeconds": 2.1,
+              "derivedStartSeconds": 1.82,
+              "kind": "measured-word",
+              "originalEndSeconds": 2.1,
+              "originalStartSeconds": 1.82,
+              "productionEndSeconds": 12.871416666666667,
+              "productionStartSeconds": 12.591416666666667,
+              "sourceWordIds": [
+                "word-script-timeline-1-5"
+              ],
+              "unitId": "unit-script-timeline-5"
+            },
+            {
+              "derivedEndSeconds": 3.58,
+              "derivedStartSeconds": 2.1,
+              "kind": "measured-word",
+              "originalEndSeconds": 3.58,
+              "originalStartSeconds": 2.1,
+              "productionEndSeconds": 14.351416666666667,
+              "productionStartSeconds": 12.871416666666667,
+              "sourceWordIds": [
+                "word-script-timeline-1-6",
+                "word-script-timeline-1-7",
+                "word-script-timeline-1-8"
+              ],
+              "unitId": "unit-script-timeline-6"
+            },
+            {
+              "derivedEndSeconds": 3.76,
+              "derivedStartSeconds": 3.58,
+              "kind": "measured-word",
+              "originalEndSeconds": 3.76,
+              "originalStartSeconds": 3.58,
+              "productionEndSeconds": 14.531416666666667,
+              "productionStartSeconds": 14.351416666666667,
+              "sourceWordIds": [
+                "word-script-timeline-1-9"
+              ],
+              "unitId": "unit-script-timeline-7"
+            },
+            {
+              "derivedEndSeconds": 4.08,
+              "derivedStartSeconds": 3.76,
+              "kind": "measured-word",
+              "originalEndSeconds": 4.08,
+              "originalStartSeconds": 3.76,
+              "productionEndSeconds": 14.851416666666667,
+              "productionStartSeconds": 14.531416666666667,
+              "sourceWordIds": [
+                "word-script-timeline-1-10"
+              ],
+              "unitId": "unit-script-timeline-8"
+            },
+            {
+              "derivedEndSeconds": 4.415625,
+              "derivedStartSeconds": 4.08,
+              "kind": "measured-word",
+              "originalEndSeconds": 4.34,
+              "originalStartSeconds": 4.08,
+              "productionEndSeconds": 15.187041666666667,
+              "productionStartSeconds": 14.851416666666667,
+              "sourceWordIds": [
+                "word-script-timeline-1-11"
+              ],
+              "unitId": "unit-script-timeline-9"
+            }
+          ],
+          "wordTiming": [
+            {
+              "derivedEndSeconds": 1.62,
+              "derivedStartSeconds": 1.48,
+              "originalEndSeconds": 1.62,
+              "originalStartSeconds": 1.48,
+              "phraseId": "phrase-script-timeline-1",
+              "productionEndSeconds": 12.391416666666668,
+              "productionStartSeconds": 12.251416666666668,
+              "wordId": "word-script-timeline-1-3"
+            },
+            {
+              "derivedEndSeconds": 1.82,
+              "derivedStartSeconds": 1.62,
+              "originalEndSeconds": 1.82,
+              "originalStartSeconds": 1.62,
+              "phraseId": "phrase-script-timeline-1",
+              "productionEndSeconds": 12.591416666666667,
+              "productionStartSeconds": 12.391416666666668,
+              "wordId": "word-script-timeline-1-4"
+            },
+            {
+              "derivedEndSeconds": 2.1,
+              "derivedStartSeconds": 1.82,
+              "originalEndSeconds": 2.1,
+              "originalStartSeconds": 1.82,
+              "phraseId": "phrase-script-timeline-1",
+              "productionEndSeconds": 12.871416666666667,
+              "productionStartSeconds": 12.591416666666667,
+              "wordId": "word-script-timeline-1-5"
+            },
+            {
+              "derivedEndSeconds": 3.76,
+              "derivedStartSeconds": 3.58,
+              "originalEndSeconds": 3.76,
+              "originalStartSeconds": 3.58,
+              "phraseId": "phrase-script-timeline-1",
+              "productionEndSeconds": 14.531416666666667,
+              "productionStartSeconds": 14.351416666666667,
+              "wordId": "word-script-timeline-1-9"
+            },
+            {
+              "derivedEndSeconds": 4.08,
+              "derivedStartSeconds": 3.76,
+              "originalEndSeconds": 4.08,
+              "originalStartSeconds": 3.76,
+              "phraseId": "phrase-script-timeline-1",
+              "productionEndSeconds": 14.851416666666667,
+              "productionStartSeconds": 14.531416666666667,
+              "wordId": "word-script-timeline-1-10"
+            },
+            {
+              "derivedEndSeconds": 4.415625,
+              "derivedStartSeconds": 4.08,
+              "evidenceHash": "sha256:703c9643f6d0de416d2d3f6441858d0c3467f76fd3cfa8b832b77ce5f1e931b5",
+              "originalEndSeconds": 4.34,
+              "originalStartSeconds": 4.08,
+              "phraseId": "phrase-script-timeline-1",
+              "productionEndSeconds": 15.187041666666667,
+              "productionStartSeconds": 14.851416666666667,
+              "wordId": "word-script-timeline-1-11"
+            }
+          ]
+        },
+        {
+          "cueId": "paced-cue-7",
+          "endSeconds": 17.158,
+          "replacementSpanIds": [],
+          "sceneId": "scene-4",
+          "segmentId": "script-why-it-matters",
+          "sourcePhraseIds": [
+            "phrase-script-why-it-matters-1"
+          ],
+          "sourceWordIds": [
+            "word-script-why-it-matters-1-1",
+            "word-script-why-it-matters-1-2"
+          ],
+          "startSeconds": 16.158,
+          "unitIds": [
+            "unit-script-why-it-matters-1",
+            "unit-script-why-it-matters-2"
+          ],
+          "unitTiming": [
+            {
+              "derivedEndSeconds": 0.26,
+              "derivedStartSeconds": 0.029916666666666814,
+              "kind": "measured-word",
+              "originalEndSeconds": 0.26,
+              "originalStartSeconds": 0,
+              "productionEndSeconds": 16.417125000000002,
+              "productionStartSeconds": 16.187041666666666,
+              "sourceWordIds": [
+                "word-script-why-it-matters-1-1"
+              ],
+              "unitId": "unit-script-why-it-matters-1"
+            },
+            {
+              "derivedEndSeconds": 0.88,
+              "derivedStartSeconds": 0.26,
+              "kind": "measured-word",
+              "originalEndSeconds": 0.88,
+              "originalStartSeconds": 0.26,
+              "productionEndSeconds": 17.037125,
+              "productionStartSeconds": 16.417125000000002,
+              "sourceWordIds": [
+                "word-script-why-it-matters-1-2"
+              ],
+              "unitId": "unit-script-why-it-matters-2"
+            }
+          ],
+          "wordTiming": [
+            {
+              "derivedEndSeconds": 0.26,
+              "derivedStartSeconds": 0.029916666666666814,
+              "evidenceHash": "sha256:703c9643f6d0de416d2d3f6441858d0c3467f76fd3cfa8b832b77ce5f1e931b5",
+              "originalEndSeconds": 0.26,
+              "originalStartSeconds": 0,
+              "phraseId": "phrase-script-why-it-matters-1",
+              "productionEndSeconds": 16.417125000000002,
+              "productionStartSeconds": 16.187041666666666,
+              "wordId": "word-script-why-it-matters-1-1"
+            },
+            {
+              "derivedEndSeconds": 0.88,
+              "derivedStartSeconds": 0.26,
+              "originalEndSeconds": 0.88,
+              "originalStartSeconds": 0.26,
+              "phraseId": "phrase-script-why-it-matters-1",
+              "productionEndSeconds": 17.037125,
+              "productionStartSeconds": 16.417125000000002,
+              "wordId": "word-script-why-it-matters-1-2"
+            }
+          ]
+        },
+        {
+          "cueId": "paced-cue-8",
+          "endSeconds": 20.573,
+          "replacementSpanIds": [],
+          "sceneId": "scene-4",
+          "segmentId": "script-why-it-matters",
+          "sourcePhraseIds": [
+            "phrase-script-why-it-matters-1"
+          ],
+          "sourceWordIds": [
+            "word-script-why-it-matters-1-3",
+            "word-script-why-it-matters-1-4",
+            "word-script-why-it-matters-1-5",
+            "word-script-why-it-matters-1-6",
+            "word-script-why-it-matters-1-7",
+            "word-script-why-it-matters-1-8",
+            "word-script-why-it-matters-1-9",
+            "word-script-why-it-matters-1-10",
+            "word-script-why-it-matters-1-11"
+          ],
+          "startSeconds": 17.637,
+          "unitIds": [
+            "unit-script-why-it-matters-3",
+            "unit-script-why-it-matters-4",
+            "unit-script-why-it-matters-5",
+            "unit-script-why-it-matters-6",
+            "unit-script-why-it-matters-7",
+            "unit-script-why-it-matters-8",
+            "unit-script-why-it-matters-9"
+          ],
+          "unitTiming": [
+            {
+              "derivedEndSeconds": 1.62,
+              "derivedStartSeconds": 1.48,
+              "kind": "measured-word",
+              "originalEndSeconds": 1.62,
+              "originalStartSeconds": 1.48,
+              "productionEndSeconds": 17.777125,
+              "productionStartSeconds": 17.637125,
+              "sourceWordIds": [
+                "word-script-why-it-matters-1-3"
+              ],
+              "unitId": "unit-script-why-it-matters-3"
+            },
+            {
+              "derivedEndSeconds": 1.82,
+              "derivedStartSeconds": 1.62,
+              "kind": "measured-word",
+              "originalEndSeconds": 1.82,
+              "originalStartSeconds": 1.62,
+              "productionEndSeconds": 17.977125,
+              "productionStartSeconds": 17.777125,
+              "sourceWordIds": [
+                "word-script-why-it-matters-1-4"
+              ],
+              "unitId": "unit-script-why-it-matters-4"
+            },
+            {
+              "derivedEndSeconds": 2.1,
+              "derivedStartSeconds": 1.82,
+              "kind": "measured-word",
+              "originalEndSeconds": 2.1,
+              "originalStartSeconds": 1.82,
+              "productionEndSeconds": 18.257125000000002,
+              "productionStartSeconds": 17.977125,
+              "sourceWordIds": [
+                "word-script-why-it-matters-1-5"
+              ],
+              "unitId": "unit-script-why-it-matters-5"
+            },
+            {
+              "derivedEndSeconds": 3.58,
+              "derivedStartSeconds": 2.1,
+              "kind": "measured-word",
+              "originalEndSeconds": 3.58,
+              "originalStartSeconds": 2.1,
+              "productionEndSeconds": 19.737125,
+              "productionStartSeconds": 18.257125000000002,
+              "sourceWordIds": [
+                "word-script-why-it-matters-1-6",
+                "word-script-why-it-matters-1-7",
+                "word-script-why-it-matters-1-8"
+              ],
+              "unitId": "unit-script-why-it-matters-6"
+            },
+            {
+              "derivedEndSeconds": 3.76,
+              "derivedStartSeconds": 3.58,
+              "kind": "measured-word",
+              "originalEndSeconds": 3.76,
+              "originalStartSeconds": 3.58,
+              "productionEndSeconds": 19.917125,
+              "productionStartSeconds": 19.737125,
+              "sourceWordIds": [
+                "word-script-why-it-matters-1-9"
+              ],
+              "unitId": "unit-script-why-it-matters-7"
+            },
+            {
+              "derivedEndSeconds": 4.08,
+              "derivedStartSeconds": 3.76,
+              "kind": "measured-word",
+              "originalEndSeconds": 4.08,
+              "originalStartSeconds": 3.76,
+              "productionEndSeconds": 20.237125,
+              "productionStartSeconds": 19.917125,
+              "sourceWordIds": [
+                "word-script-why-it-matters-1-10"
+              ],
+              "unitId": "unit-script-why-it-matters-8"
+            },
+            {
+              "derivedEndSeconds": 4.415625000000002,
+              "derivedStartSeconds": 4.08,
+              "kind": "measured-word",
+              "originalEndSeconds": 4.34,
+              "originalStartSeconds": 4.08,
+              "productionEndSeconds": 20.572750000000003,
+              "productionStartSeconds": 20.237125,
+              "sourceWordIds": [
+                "word-script-why-it-matters-1-11"
+              ],
+              "unitId": "unit-script-why-it-matters-9"
+            }
+          ],
+          "wordTiming": [
+            {
+              "derivedEndSeconds": 1.62,
+              "derivedStartSeconds": 1.48,
+              "originalEndSeconds": 1.62,
+              "originalStartSeconds": 1.48,
+              "phraseId": "phrase-script-why-it-matters-1",
+              "productionEndSeconds": 17.777125,
+              "productionStartSeconds": 17.637125,
+              "wordId": "word-script-why-it-matters-1-3"
+            },
+            {
+              "derivedEndSeconds": 1.82,
+              "derivedStartSeconds": 1.62,
+              "originalEndSeconds": 1.82,
+              "originalStartSeconds": 1.62,
+              "phraseId": "phrase-script-why-it-matters-1",
+              "productionEndSeconds": 17.977125,
+              "productionStartSeconds": 17.777125,
+              "wordId": "word-script-why-it-matters-1-4"
+            },
+            {
+              "derivedEndSeconds": 2.1,
+              "derivedStartSeconds": 1.82,
+              "originalEndSeconds": 2.1,
+              "originalStartSeconds": 1.82,
+              "phraseId": "phrase-script-why-it-matters-1",
+              "productionEndSeconds": 18.257125000000002,
+              "productionStartSeconds": 17.977125,
+              "wordId": "word-script-why-it-matters-1-5"
+            },
+            {
+              "derivedEndSeconds": 3.76,
+              "derivedStartSeconds": 3.58,
+              "originalEndSeconds": 3.76,
+              "originalStartSeconds": 3.58,
+              "phraseId": "phrase-script-why-it-matters-1",
+              "productionEndSeconds": 19.917125,
+              "productionStartSeconds": 19.737125,
+              "wordId": "word-script-why-it-matters-1-9"
+            },
+            {
+              "derivedEndSeconds": 4.08,
+              "derivedStartSeconds": 3.76,
+              "originalEndSeconds": 4.08,
+              "originalStartSeconds": 3.76,
+              "phraseId": "phrase-script-why-it-matters-1",
+              "productionEndSeconds": 20.237125,
+              "productionStartSeconds": 19.917125,
+              "wordId": "word-script-why-it-matters-1-10"
+            },
+            {
+              "derivedEndSeconds": 4.415625000000002,
+              "derivedStartSeconds": 4.08,
+              "evidenceHash": "sha256:703c9643f6d0de416d2d3f6441858d0c3467f76fd3cfa8b832b77ce5f1e931b5",
+              "originalEndSeconds": 4.34,
+              "originalStartSeconds": 4.08,
+              "phraseId": "phrase-script-why-it-matters-1",
+              "productionEndSeconds": 20.572750000000003,
+              "productionStartSeconds": 20.237125,
+              "wordId": "word-script-why-it-matters-1-11"
+            }
+          ]
+        },
+        {
+          "cueId": "paced-cue-9",
+          "endSeconds": 22.543,
+          "replacementSpanIds": [],
+          "sceneId": "scene-5",
+          "segmentId": "script-competing-interpretations",
+          "sourcePhraseIds": [
+            "phrase-script-competing-interpretations-1"
+          ],
+          "sourceWordIds": [
+            "word-script-competing-interpretations-1-1",
+            "word-script-competing-interpretations-1-2"
+          ],
+          "startSeconds": 21.543,
+          "unitIds": [
+            "unit-script-competing-interpretations-1",
+            "unit-script-competing-interpretations-2"
+          ],
+          "unitTiming": [
+            {
+              "derivedEndSeconds": 0.26,
+              "derivedStartSeconds": 0.029916666666665037,
+              "kind": "measured-word",
+              "originalEndSeconds": 0.26,
+              "originalStartSeconds": 0,
+              "productionEndSeconds": 21.802833333333332,
+              "productionStartSeconds": 21.572749999999996,
+              "sourceWordIds": [
+                "word-script-competing-interpretations-1-1"
+              ],
+              "unitId": "unit-script-competing-interpretations-1"
+            },
+            {
+              "derivedEndSeconds": 0.88,
+              "derivedStartSeconds": 0.26,
+              "kind": "measured-word",
+              "originalEndSeconds": 0.88,
+              "originalStartSeconds": 0.26,
+              "productionEndSeconds": 22.42283333333333,
+              "productionStartSeconds": 21.802833333333332,
+              "sourceWordIds": [
+                "word-script-competing-interpretations-1-2"
+              ],
+              "unitId": "unit-script-competing-interpretations-2"
+            }
+          ],
+          "wordTiming": [
+            {
+              "derivedEndSeconds": 0.26,
+              "derivedStartSeconds": 0.029916666666665037,
+              "evidenceHash": "sha256:703c9643f6d0de416d2d3f6441858d0c3467f76fd3cfa8b832b77ce5f1e931b5",
+              "originalEndSeconds": 0.26,
+              "originalStartSeconds": 0,
+              "phraseId": "phrase-script-competing-interpretations-1",
+              "productionEndSeconds": 21.802833333333332,
+              "productionStartSeconds": 21.572749999999996,
+              "wordId": "word-script-competing-interpretations-1-1"
+            },
+            {
+              "derivedEndSeconds": 0.88,
+              "derivedStartSeconds": 0.26,
+              "originalEndSeconds": 0.88,
+              "originalStartSeconds": 0.26,
+              "phraseId": "phrase-script-competing-interpretations-1",
+              "productionEndSeconds": 22.42283333333333,
+              "productionStartSeconds": 21.802833333333332,
+              "wordId": "word-script-competing-interpretations-1-2"
+            }
+          ]
+        },
+        {
+          "cueId": "paced-cue-10",
+          "endSeconds": 25.958,
+          "replacementSpanIds": [],
+          "sceneId": "scene-5",
+          "segmentId": "script-competing-interpretations",
+          "sourcePhraseIds": [
+            "phrase-script-competing-interpretations-1"
+          ],
+          "sourceWordIds": [
+            "word-script-competing-interpretations-1-3",
+            "word-script-competing-interpretations-1-4",
+            "word-script-competing-interpretations-1-5",
+            "word-script-competing-interpretations-1-6",
+            "word-script-competing-interpretations-1-7",
+            "word-script-competing-interpretations-1-8",
+            "word-script-competing-interpretations-1-9",
+            "word-script-competing-interpretations-1-10",
+            "word-script-competing-interpretations-1-11"
+          ],
+          "startSeconds": 23.023,
+          "unitIds": [
+            "unit-script-competing-interpretations-3",
+            "unit-script-competing-interpretations-4",
+            "unit-script-competing-interpretations-5",
+            "unit-script-competing-interpretations-6",
+            "unit-script-competing-interpretations-7",
+            "unit-script-competing-interpretations-8",
+            "unit-script-competing-interpretations-9"
+          ],
+          "unitTiming": [
+            {
+              "derivedEndSeconds": 1.62,
+              "derivedStartSeconds": 1.48,
+              "kind": "measured-word",
+              "originalEndSeconds": 1.62,
+              "originalStartSeconds": 1.48,
+              "productionEndSeconds": 23.16283333333333,
+              "productionStartSeconds": 23.02283333333333,
+              "sourceWordIds": [
+                "word-script-competing-interpretations-1-3"
+              ],
+              "unitId": "unit-script-competing-interpretations-3"
+            },
+            {
+              "derivedEndSeconds": 1.82,
+              "derivedStartSeconds": 1.62,
+              "kind": "measured-word",
+              "originalEndSeconds": 1.82,
+              "originalStartSeconds": 1.62,
+              "productionEndSeconds": 23.36283333333333,
+              "productionStartSeconds": 23.16283333333333,
+              "sourceWordIds": [
+                "word-script-competing-interpretations-1-4"
+              ],
+              "unitId": "unit-script-competing-interpretations-4"
+            },
+            {
+              "derivedEndSeconds": 2.1,
+              "derivedStartSeconds": 1.82,
+              "kind": "measured-word",
+              "originalEndSeconds": 2.1,
+              "originalStartSeconds": 1.82,
+              "productionEndSeconds": 23.642833333333332,
+              "productionStartSeconds": 23.36283333333333,
+              "sourceWordIds": [
+                "word-script-competing-interpretations-1-5"
+              ],
+              "unitId": "unit-script-competing-interpretations-5"
+            },
+            {
+              "derivedEndSeconds": 3.58,
+              "derivedStartSeconds": 2.1,
+              "kind": "measured-word",
+              "originalEndSeconds": 3.58,
+              "originalStartSeconds": 2.1,
+              "productionEndSeconds": 25.122833333333332,
+              "productionStartSeconds": 23.642833333333332,
+              "sourceWordIds": [
+                "word-script-competing-interpretations-1-6",
+                "word-script-competing-interpretations-1-7",
+                "word-script-competing-interpretations-1-8"
+              ],
+              "unitId": "unit-script-competing-interpretations-6"
+            },
+            {
+              "derivedEndSeconds": 3.76,
+              "derivedStartSeconds": 3.58,
+              "kind": "measured-word",
+              "originalEndSeconds": 3.76,
+              "originalStartSeconds": 3.58,
+              "productionEndSeconds": 25.302833333333332,
+              "productionStartSeconds": 25.122833333333332,
+              "sourceWordIds": [
+                "word-script-competing-interpretations-1-9"
+              ],
+              "unitId": "unit-script-competing-interpretations-7"
+            },
+            {
+              "derivedEndSeconds": 4.08,
+              "derivedStartSeconds": 3.76,
+              "kind": "measured-word",
+              "originalEndSeconds": 4.08,
+              "originalStartSeconds": 3.76,
+              "productionEndSeconds": 25.622833333333332,
+              "productionStartSeconds": 25.302833333333332,
+              "sourceWordIds": [
+                "word-script-competing-interpretations-1-10"
+              ],
+              "unitId": "unit-script-competing-interpretations-8"
+            },
+            {
+              "derivedEndSeconds": 4.415624999999999,
+              "derivedStartSeconds": 4.08,
+              "kind": "measured-word",
+              "originalEndSeconds": 4.34,
+              "originalStartSeconds": 4.08,
+              "productionEndSeconds": 25.95845833333333,
+              "productionStartSeconds": 25.622833333333332,
+              "sourceWordIds": [
+                "word-script-competing-interpretations-1-11"
+              ],
+              "unitId": "unit-script-competing-interpretations-9"
+            }
+          ],
+          "wordTiming": [
+            {
+              "derivedEndSeconds": 1.62,
+              "derivedStartSeconds": 1.48,
+              "originalEndSeconds": 1.62,
+              "originalStartSeconds": 1.48,
+              "phraseId": "phrase-script-competing-interpretations-1",
+              "productionEndSeconds": 23.16283333333333,
+              "productionStartSeconds": 23.02283333333333,
+              "wordId": "word-script-competing-interpretations-1-3"
+            },
+            {
+              "derivedEndSeconds": 1.82,
+              "derivedStartSeconds": 1.62,
+              "originalEndSeconds": 1.82,
+              "originalStartSeconds": 1.62,
+              "phraseId": "phrase-script-competing-interpretations-1",
+              "productionEndSeconds": 23.36283333333333,
+              "productionStartSeconds": 23.16283333333333,
+              "wordId": "word-script-competing-interpretations-1-4"
+            },
+            {
+              "derivedEndSeconds": 2.1,
+              "derivedStartSeconds": 1.82,
+              "originalEndSeconds": 2.1,
+              "originalStartSeconds": 1.82,
+              "phraseId": "phrase-script-competing-interpretations-1",
+              "productionEndSeconds": 23.642833333333332,
+              "productionStartSeconds": 23.36283333333333,
+              "wordId": "word-script-competing-interpretations-1-5"
+            },
+            {
+              "derivedEndSeconds": 3.76,
+              "derivedStartSeconds": 3.58,
+              "originalEndSeconds": 3.76,
+              "originalStartSeconds": 3.58,
+              "phraseId": "phrase-script-competing-interpretations-1",
+              "productionEndSeconds": 25.302833333333332,
+              "productionStartSeconds": 25.122833333333332,
+              "wordId": "word-script-competing-interpretations-1-9"
+            },
+            {
+              "derivedEndSeconds": 4.08,
+              "derivedStartSeconds": 3.76,
+              "originalEndSeconds": 4.08,
+              "originalStartSeconds": 3.76,
+              "phraseId": "phrase-script-competing-interpretations-1",
+              "productionEndSeconds": 25.622833333333332,
+              "productionStartSeconds": 25.302833333333332,
+              "wordId": "word-script-competing-interpretations-1-10"
+            },
+            {
+              "derivedEndSeconds": 4.415624999999999,
+              "derivedStartSeconds": 4.08,
+              "evidenceHash": "sha256:703c9643f6d0de416d2d3f6441858d0c3467f76fd3cfa8b832b77ce5f1e931b5",
+              "originalEndSeconds": 4.34,
+              "originalStartSeconds": 4.08,
+              "phraseId": "phrase-script-competing-interpretations-1",
+              "productionEndSeconds": 25.95845833333333,
+              "productionStartSeconds": 25.622833333333332,
+              "wordId": "word-script-competing-interpretations-1-11"
+            }
+          ]
+        },
+        {
+          "cueId": "paced-cue-11",
+          "endSeconds": 27.929,
+          "replacementSpanIds": [],
+          "sceneId": "scene-6",
+          "segmentId": "script-grounded-conclusion",
+          "sourcePhraseIds": [
+            "phrase-script-grounded-conclusion-1"
+          ],
+          "sourceWordIds": [
+            "word-script-grounded-conclusion-1-1",
+            "word-script-grounded-conclusion-1-2"
+          ],
+          "startSeconds": 26.929,
+          "unitIds": [
+            "unit-script-grounded-conclusion-1",
+            "unit-script-grounded-conclusion-2"
+          ],
+          "unitTiming": [
+            {
+              "derivedEndSeconds": 0.26,
+              "derivedStartSeconds": 0.029916666666665037,
+              "kind": "measured-word",
+              "originalEndSeconds": 0.26,
+              "originalStartSeconds": 0,
+              "productionEndSeconds": 27.188541666666666,
+              "productionStartSeconds": 26.95845833333333,
+              "sourceWordIds": [
+                "word-script-grounded-conclusion-1-1"
+              ],
+              "unitId": "unit-script-grounded-conclusion-1"
+            },
+            {
+              "derivedEndSeconds": 0.88,
+              "derivedStartSeconds": 0.26,
+              "kind": "measured-word",
+              "originalEndSeconds": 0.88,
+              "originalStartSeconds": 0.26,
+              "productionEndSeconds": 27.808541666666663,
+              "productionStartSeconds": 27.188541666666666,
+              "sourceWordIds": [
+                "word-script-grounded-conclusion-1-2"
+              ],
+              "unitId": "unit-script-grounded-conclusion-2"
+            }
+          ],
+          "wordTiming": [
+            {
+              "derivedEndSeconds": 0.26,
+              "derivedStartSeconds": 0.029916666666665037,
+              "evidenceHash": "sha256:703c9643f6d0de416d2d3f6441858d0c3467f76fd3cfa8b832b77ce5f1e931b5",
+              "originalEndSeconds": 0.26,
+              "originalStartSeconds": 0,
+              "phraseId": "phrase-script-grounded-conclusion-1",
+              "productionEndSeconds": 27.188541666666666,
+              "productionStartSeconds": 26.95845833333333,
+              "wordId": "word-script-grounded-conclusion-1-1"
+            },
+            {
+              "derivedEndSeconds": 0.88,
+              "derivedStartSeconds": 0.26,
+              "originalEndSeconds": 0.88,
+              "originalStartSeconds": 0.26,
+              "phraseId": "phrase-script-grounded-conclusion-1",
+              "productionEndSeconds": 27.808541666666663,
+              "productionStartSeconds": 27.188541666666666,
+              "wordId": "word-script-grounded-conclusion-1-2"
+            }
+          ]
+        },
+        {
+          "cueId": "paced-cue-12",
+          "endSeconds": 31.269,
+          "replacementSpanIds": [],
+          "sceneId": "scene-6",
+          "segmentId": "script-grounded-conclusion",
+          "sourcePhraseIds": [
+            "phrase-script-grounded-conclusion-1"
+          ],
+          "sourceWordIds": [
+            "word-script-grounded-conclusion-1-3",
+            "word-script-grounded-conclusion-1-4",
+            "word-script-grounded-conclusion-1-5",
+            "word-script-grounded-conclusion-1-6",
+            "word-script-grounded-conclusion-1-7",
+            "word-script-grounded-conclusion-1-8",
+            "word-script-grounded-conclusion-1-9",
+            "word-script-grounded-conclusion-1-10",
+            "word-script-grounded-conclusion-1-11"
+          ],
+          "startSeconds": 28.409,
+          "unitIds": [
+            "unit-script-grounded-conclusion-3",
+            "unit-script-grounded-conclusion-4",
+            "unit-script-grounded-conclusion-5",
+            "unit-script-grounded-conclusion-6",
+            "unit-script-grounded-conclusion-7",
+            "unit-script-grounded-conclusion-8",
+            "unit-script-grounded-conclusion-9"
+          ],
+          "unitTiming": [
+            {
+              "derivedEndSeconds": 1.62,
+              "derivedStartSeconds": 1.48,
+              "kind": "measured-word",
+              "originalEndSeconds": 1.62,
+              "originalStartSeconds": 1.48,
+              "productionEndSeconds": 28.548541666666665,
+              "productionStartSeconds": 28.408541666666665,
+              "sourceWordIds": [
+                "word-script-grounded-conclusion-1-3"
+              ],
+              "unitId": "unit-script-grounded-conclusion-3"
+            },
+            {
+              "derivedEndSeconds": 1.82,
+              "derivedStartSeconds": 1.62,
+              "kind": "measured-word",
+              "originalEndSeconds": 1.82,
+              "originalStartSeconds": 1.62,
+              "productionEndSeconds": 28.748541666666664,
+              "productionStartSeconds": 28.548541666666665,
+              "sourceWordIds": [
+                "word-script-grounded-conclusion-1-4"
+              ],
+              "unitId": "unit-script-grounded-conclusion-4"
+            },
+            {
+              "derivedEndSeconds": 2.1,
+              "derivedStartSeconds": 1.82,
+              "kind": "measured-word",
+              "originalEndSeconds": 2.1,
+              "originalStartSeconds": 1.82,
+              "productionEndSeconds": 29.028541666666666,
+              "productionStartSeconds": 28.748541666666664,
+              "sourceWordIds": [
+                "word-script-grounded-conclusion-1-5"
+              ],
+              "unitId": "unit-script-grounded-conclusion-5"
+            },
+            {
+              "derivedEndSeconds": 3.58,
+              "derivedStartSeconds": 2.1,
+              "kind": "measured-word",
+              "originalEndSeconds": 3.58,
+              "originalStartSeconds": 2.1,
+              "productionEndSeconds": 30.508541666666666,
+              "productionStartSeconds": 29.028541666666666,
+              "sourceWordIds": [
+                "word-script-grounded-conclusion-1-6",
+                "word-script-grounded-conclusion-1-7",
+                "word-script-grounded-conclusion-1-8"
+              ],
+              "unitId": "unit-script-grounded-conclusion-6"
+            },
+            {
+              "derivedEndSeconds": 3.76,
+              "derivedStartSeconds": 3.58,
+              "kind": "measured-word",
+              "originalEndSeconds": 3.76,
+              "originalStartSeconds": 3.58,
+              "productionEndSeconds": 30.688541666666666,
+              "productionStartSeconds": 30.508541666666666,
+              "sourceWordIds": [
+                "word-script-grounded-conclusion-1-9"
+              ],
+              "unitId": "unit-script-grounded-conclusion-7"
+            },
+            {
+              "derivedEndSeconds": 4.08,
+              "derivedStartSeconds": 3.76,
+              "kind": "measured-word",
+              "originalEndSeconds": 4.08,
+              "originalStartSeconds": 3.76,
+              "productionEndSeconds": 31.008541666666666,
+              "productionStartSeconds": 30.688541666666666,
+              "sourceWordIds": [
+                "word-script-grounded-conclusion-1-10"
+              ],
+              "unitId": "unit-script-grounded-conclusion-8"
+            },
+            {
+              "derivedEndSeconds": 4.34,
+              "derivedStartSeconds": 4.08,
+              "kind": "measured-word",
+              "originalEndSeconds": 4.34,
+              "originalStartSeconds": 4.08,
+              "productionEndSeconds": 31.268541666666664,
+              "productionStartSeconds": 31.008541666666666,
+              "sourceWordIds": [
+                "word-script-grounded-conclusion-1-11"
+              ],
+              "unitId": "unit-script-grounded-conclusion-9"
+            }
+          ],
+          "wordTiming": [
+            {
+              "derivedEndSeconds": 1.62,
+              "derivedStartSeconds": 1.48,
+              "originalEndSeconds": 1.62,
+              "originalStartSeconds": 1.48,
+              "phraseId": "phrase-script-grounded-conclusion-1",
+              "productionEndSeconds": 28.548541666666665,
+              "productionStartSeconds": 28.408541666666665,
+              "wordId": "word-script-grounded-conclusion-1-3"
+            },
+            {
+              "derivedEndSeconds": 1.82,
+              "derivedStartSeconds": 1.62,
+              "originalEndSeconds": 1.82,
+              "originalStartSeconds": 1.62,
+              "phraseId": "phrase-script-grounded-conclusion-1",
+              "productionEndSeconds": 28.748541666666664,
+              "productionStartSeconds": 28.548541666666665,
+              "wordId": "word-script-grounded-conclusion-1-4"
+            },
+            {
+              "derivedEndSeconds": 2.1,
+              "derivedStartSeconds": 1.82,
+              "originalEndSeconds": 2.1,
+              "originalStartSeconds": 1.82,
+              "phraseId": "phrase-script-grounded-conclusion-1",
+              "productionEndSeconds": 29.028541666666666,
+              "productionStartSeconds": 28.748541666666664,
+              "wordId": "word-script-grounded-conclusion-1-5"
+            },
+            {
+              "derivedEndSeconds": 3.76,
+              "derivedStartSeconds": 3.58,
+              "originalEndSeconds": 3.76,
+              "originalStartSeconds": 3.58,
+              "phraseId": "phrase-script-grounded-conclusion-1",
+              "productionEndSeconds": 30.688541666666666,
+              "productionStartSeconds": 30.508541666666666,
+              "wordId": "word-script-grounded-conclusion-1-9"
+            },
+            {
+              "derivedEndSeconds": 4.08,
+              "derivedStartSeconds": 3.76,
+              "originalEndSeconds": 4.08,
+              "originalStartSeconds": 3.76,
+              "phraseId": "phrase-script-grounded-conclusion-1",
+              "productionEndSeconds": 31.008541666666666,
+              "productionStartSeconds": 30.688541666666666,
+              "wordId": "word-script-grounded-conclusion-1-10"
+            },
+            {
+              "derivedEndSeconds": 4.34,
+              "derivedStartSeconds": 4.08,
+              "originalEndSeconds": 4.34,
+              "originalStartSeconds": 4.08,
+              "phraseId": "phrase-script-grounded-conclusion-1",
+              "productionEndSeconds": 31.268541666666664,
+              "productionStartSeconds": 31.008541666666666,
+              "wordId": "word-script-grounded-conclusion-1-11"
+            }
+          ]
+        }
+      ],
+      "insertedSilences": [
+        {
+          "afterRangeId": "source-range-1",
+          "channels": 1,
+          "endSeconds": 5.3635,
+          "frameCount": 21737,
+          "sampleRate": 24000,
+          "silenceId": "scene-silence-1",
+          "startSeconds": 4.457791666666667
+        },
+        {
+          "afterRangeId": "source-range-3",
+          "channels": 1,
+          "endSeconds": 10.749208333333334,
+          "frameCount": 21737,
+          "sampleRate": 24000,
+          "silenceId": "scene-silence-2",
+          "startSeconds": 9.8435
+        },
+        {
+          "afterRangeId": "source-range-5",
+          "channels": 1,
+          "endSeconds": 16.13491666666667,
+          "frameCount": 21737,
+          "sampleRate": 24000,
+          "silenceId": "scene-silence-3",
+          "startSeconds": 15.229208333333334
+        },
+        {
+          "afterRangeId": "source-range-7",
+          "channels": 1,
+          "endSeconds": 21.520625,
+          "frameCount": 21737,
+          "sampleRate": 24000,
+          "silenceId": "scene-silence-4",
+          "startSeconds": 20.614916666666666
+        },
+        {
+          "afterRangeId": "source-range-9",
+          "channels": 1,
+          "endSeconds": 26.906333333333333,
+          "frameCount": 21737,
+          "sampleRate": 24000,
+          "silenceId": "scene-silence-5",
+          "startSeconds": 26.000625
+        }
+      ],
+      "numericAuthorityHash": "sha256:0c561f57a1b9825d5ddb858a93da0e2753a3d30bda2f09367e56ebd04326aaac",
+      "policy": {
+        "algorithmVersion": 3,
+        "scenePauseSeconds": 1,
+        "sceneVisualLeadInSeconds": 0.4
+      },
+      "policyHash": "sha256:57d28f24b4199573749aa7463af64bb1d00b4249adfc6047abff820c79769fea",
+      "productionCaptions": {
+        "cueSetHash": "sha256:239e5123a4c863997fd8b098e80a9ae203301f2066bc42fdb4140903952829f0",
+        "richJsonArtifactRef": "artifacts/production-timeline/captions/2257f70aa816e30021f4a7e82256ce42f1dc6f7232ddc8479abdf670f6dfe3e5/subtitles.json",
+        "srtArtifactRef": "artifacts/production-timeline/captions/2257f70aa816e30021f4a7e82256ce42f1dc6f7232ddc8479abdf670f6dfe3e5/subtitles.srt",
+        "vttArtifactRef": "artifacts/production-timeline/captions/2257f70aa816e30021f4a7e82256ce42f1dc6f7232ddc8479abdf670f6dfe3e5/subtitles.vtt"
+      },
+      "sceneVisibility": [
+        {
+          "endSeconds": 5.015625,
+          "sceneId": "scene-1",
+          "startSeconds": 0
+        },
+        {
+          "endSeconds": 10.401333333333334,
+          "sceneId": "scene-2",
+          "startSeconds": 5.015625
+        },
+        {
+          "endSeconds": 15.787041666666665,
+          "sceneId": "scene-3",
+          "startSeconds": 10.401333333333334
+        },
+        {
+          "endSeconds": 21.172749999999997,
+          "sceneId": "scene-4",
+          "startSeconds": 15.787041666666665
+        },
+        {
+          "endSeconds": 26.55845833333333,
+          "sceneId": "scene-5",
+          "startSeconds": 21.172749999999997
+        },
+        {
+          "endSeconds": 31.408541666666665,
+          "sceneId": "scene-6",
+          "startSeconds": 26.55845833333333
+        }
+      ],
+      "schemaVersion": 3,
+      "sourceInputs": {
+        "captions": {
+          "cueSetHash": "sha256:9c6cb358cb140408ce47b1fd38b362b4e7fbe268b63f01564b58a8505b8c9499",
+          "richJsonArtifactRef": "artifacts/narration/subtitles.json",
+          "sourceExportHash": "sha256:836ed3a124d7b4b6913dc81ace33bc68d6c2b1be1fc7293f332aa8f814998ce0",
+          "srtArtifactRef": "artifacts/narration/subtitles.srt",
+          "vttArtifactRef": "artifacts/narration/subtitles.vtt"
+        },
+        "narration": {
+          "artifactId": "narration-state",
+          "artifactRef": "artifacts/narration/active.json",
+          "hash": "sha256:7bcefe28c48516a6eec02308fd6d54863380a951a2caabbbc7d99daefc6963d8",
+          "schemaVersion": 2,
+          "version": 4
+        },
+        "scriptApproval": {
+          "approvalId": "source-9",
+          "approvedAt": "2026-10-31T15:01:42.993Z",
+          "artifactHash": "sha256:236d4f35d4e9d6ae88f06df9455d0810de08dd48039daca0ca3ffdef149f07f2",
+          "artifactId": "script",
+          "artifactVersion": 3,
+          "stage": "script"
+        },
+        "speechTiming": {
+          "artifactId": "speech-timing",
+          "artifactRef": "artifacts/narration/speech-timing.json",
+          "hash": "sha256:5d523a4dad6206f1769395b5526864253d0991820c5533e9b30b26ae82d49e55",
+          "schemaVersion": 1,
+          "version": 1
+        },
+        "storyboardApproval": {
+          "approvalId": "source-11",
+          "approvedAt": "2026-10-31T15:01:43.018Z",
+          "artifactHash": "sha256:e80b67e4b3429754ef0dc3670d7f0c075dfe5e38c9f3baf141a13b6dfb30e0c1",
+          "artifactId": "storyboard",
+          "artifactVersion": 3,
+          "stage": "storyboard"
+        }
+      },
+      "sourceRanges": [
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/5c7f9ea41877ce6818ea5886ab03a0dfaf8a8e56737856a7dd624dbf7a35bc07.wav",
+            "frameCount": 106987,
+            "hash": "sha256:5c7f9ea41877ce6818ea5886ab03a0dfaf8a8e56737856a7dd624dbf7a35bc07"
+          },
+          "productionEndSeconds": 4.457791666666667,
+          "productionStartSeconds": 0,
+          "rangeId": "source-range-1",
+          "sampleRate": 24000,
+          "segmentId": "script-hook",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-hook.wav",
+          "sourceAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+          "sourceEndFrame": 106987,
+          "sourceStartFrame": 0
+        },
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/f7625d486c709602e32d62d9ee70615063a231d25e3a0dc192f0f1c6faae9aaa.wav",
+            "frameCount": 533,
+            "hash": "sha256:f7625d486c709602e32d62d9ee70615063a231d25e3a0dc192f0f1c6faae9aaa"
+          },
+          "productionEndSeconds": 5.3857083333333335,
+          "productionStartSeconds": 5.3635,
+          "rangeId": "source-range-2",
+          "sampleRate": 24000,
+          "segmentId": "script-hook",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-hook.wav",
+          "sourceAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+          "sourceEndFrame": 107520,
+          "sourceStartFrame": 106987
+        },
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/5c7f9ea41877ce6818ea5886ab03a0dfaf8a8e56737856a7dd624dbf7a35bc07.wav",
+            "frameCount": 106987,
+            "hash": "sha256:5c7f9ea41877ce6818ea5886ab03a0dfaf8a8e56737856a7dd624dbf7a35bc07"
+          },
+          "productionEndSeconds": 9.8435,
+          "productionStartSeconds": 5.3857083333333335,
+          "rangeId": "source-range-3",
+          "sampleRate": 24000,
+          "segmentId": "script-context",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-context.wav",
+          "sourceAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+          "sourceEndFrame": 106987,
+          "sourceStartFrame": 0
+        },
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/f7625d486c709602e32d62d9ee70615063a231d25e3a0dc192f0f1c6faae9aaa.wav",
+            "frameCount": 533,
+            "hash": "sha256:f7625d486c709602e32d62d9ee70615063a231d25e3a0dc192f0f1c6faae9aaa"
+          },
+          "productionEndSeconds": 10.771416666666667,
+          "productionStartSeconds": 10.749208333333334,
+          "rangeId": "source-range-4",
+          "sampleRate": 24000,
+          "segmentId": "script-context",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-context.wav",
+          "sourceAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+          "sourceEndFrame": 107520,
+          "sourceStartFrame": 106987
+        },
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/5c7f9ea41877ce6818ea5886ab03a0dfaf8a8e56737856a7dd624dbf7a35bc07.wav",
+            "frameCount": 106987,
+            "hash": "sha256:5c7f9ea41877ce6818ea5886ab03a0dfaf8a8e56737856a7dd624dbf7a35bc07"
+          },
+          "productionEndSeconds": 15.229208333333334,
+          "productionStartSeconds": 10.771416666666667,
+          "rangeId": "source-range-5",
+          "sampleRate": 24000,
+          "segmentId": "script-timeline",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-timeline.wav",
+          "sourceAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+          "sourceEndFrame": 106987,
+          "sourceStartFrame": 0
+        },
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/f7625d486c709602e32d62d9ee70615063a231d25e3a0dc192f0f1c6faae9aaa.wav",
+            "frameCount": 533,
+            "hash": "sha256:f7625d486c709602e32d62d9ee70615063a231d25e3a0dc192f0f1c6faae9aaa"
+          },
+          "productionEndSeconds": 16.157125,
+          "productionStartSeconds": 16.13491666666667,
+          "rangeId": "source-range-6",
+          "sampleRate": 24000,
+          "segmentId": "script-timeline",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-timeline.wav",
+          "sourceAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+          "sourceEndFrame": 107520,
+          "sourceStartFrame": 106987
+        },
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/5c7f9ea41877ce6818ea5886ab03a0dfaf8a8e56737856a7dd624dbf7a35bc07.wav",
+            "frameCount": 106987,
+            "hash": "sha256:5c7f9ea41877ce6818ea5886ab03a0dfaf8a8e56737856a7dd624dbf7a35bc07"
+          },
+          "productionEndSeconds": 20.614916666666666,
+          "productionStartSeconds": 16.157125,
+          "rangeId": "source-range-7",
+          "sampleRate": 24000,
+          "segmentId": "script-why-it-matters",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-why-it-matters.wav",
+          "sourceAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+          "sourceEndFrame": 106987,
+          "sourceStartFrame": 0
+        },
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/f7625d486c709602e32d62d9ee70615063a231d25e3a0dc192f0f1c6faae9aaa.wav",
+            "frameCount": 533,
+            "hash": "sha256:f7625d486c709602e32d62d9ee70615063a231d25e3a0dc192f0f1c6faae9aaa"
+          },
+          "productionEndSeconds": 21.54283333333333,
+          "productionStartSeconds": 21.520625,
+          "rangeId": "source-range-8",
+          "sampleRate": 24000,
+          "segmentId": "script-why-it-matters",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-why-it-matters.wav",
+          "sourceAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+          "sourceEndFrame": 107520,
+          "sourceStartFrame": 106987
+        },
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/5c7f9ea41877ce6818ea5886ab03a0dfaf8a8e56737856a7dd624dbf7a35bc07.wav",
+            "frameCount": 106987,
+            "hash": "sha256:5c7f9ea41877ce6818ea5886ab03a0dfaf8a8e56737856a7dd624dbf7a35bc07"
+          },
+          "productionEndSeconds": 26.000625,
+          "productionStartSeconds": 21.54283333333333,
+          "rangeId": "source-range-9",
+          "sampleRate": 24000,
+          "segmentId": "script-competing-interpretations",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-competing-interpretations.wav",
+          "sourceAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+          "sourceEndFrame": 106987,
+          "sourceStartFrame": 0
+        },
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/f7625d486c709602e32d62d9ee70615063a231d25e3a0dc192f0f1c6faae9aaa.wav",
+            "frameCount": 533,
+            "hash": "sha256:f7625d486c709602e32d62d9ee70615063a231d25e3a0dc192f0f1c6faae9aaa"
+          },
+          "productionEndSeconds": 26.928541666666664,
+          "productionStartSeconds": 26.906333333333333,
+          "rangeId": "source-range-10",
+          "sampleRate": 24000,
+          "segmentId": "script-competing-interpretations",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-competing-interpretations.wav",
+          "sourceAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+          "sourceEndFrame": 107520,
+          "sourceStartFrame": 106987
+        },
+        {
+          "channels": 1,
+          "derivedMedia": {
+            "artifactRef": "artifacts/production-timeline/media/0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834.wav",
+            "frameCount": 107520,
+            "hash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834"
+          },
+          "productionEndSeconds": 31.408541666666665,
+          "productionStartSeconds": 26.928541666666664,
+          "rangeId": "source-range-11",
+          "sampleRate": 24000,
+          "segmentId": "script-grounded-conclusion",
+          "sourceAudioArtifactRef": "artifacts/narration/audio/script-grounded-conclusion.wav",
+          "sourceAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+          "sourceEndFrame": 107520,
+          "sourceStartFrame": 0
+        }
+      ]
+    }
+  },
+  "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole('region', { name: 'Numeric pronunciation', exact: true }).getByRole('group').first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"to.be.visible\" with timeout 5000ms\n  - waiting for getByRole('region', { name: 'Numeric pronunciation', exact: true }).getByRole('group').first()\n",
+  "stack": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole('region', { name: 'Numeric pronunciation', exact: true }).getByRole('group').first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"to.be.visible\" with timeout 5000ms\n  - waiting for getByRole('region', { name: 'Numeric pronunciation', exact: true }).getByRole('group').first()\n\n    at captureRawStack (/home/miika/GitHub/video_creator/node_modules/playwright-core/lib/coreBundle.js:3172:17)\n    at callMatcherAsStep (/home/miika/GitHub/video_creator/node_modules/playwright/lib/matchers/expect.js:12877:57)\n    at Object.toBeVisible (/home/miika/GitHub/video_creator/node_modules/playwright/lib/matchers/expect.js:12867:23)\n    at openNarration (/home/miika/GitHub/video_creator/openspec/changes/resolve-numeric-acoustic-references/evidence/task-56-recovery.mts:73:50)\n    at async <anonymous> (/home/miika/GitHub/video_creator/openspec/changes/resolve-numeric-acoustic-references/evidence/task-56-recovery.mts:171:11)",
+  "browserText": "Projects\nProduction workflow\n01\nSources\nComplete\n02\nResearch Brief\nComplete\n03\nScript\nComplete\n04\nStoryboard\nComplete\n05\nNarration & Subtitles\nComplete\n06\nRender\nBlocked\n07\nReview & Publish\nBlocked\nCaption service verification\n\ncaption-service-verification\n\nLoading Narration & Subtitles\n\nSTEP 5\n\n5 Narration & Subtitles\nComplete\n\nGenerate narration, timing, subtitles, and production-ready media evidence.\n\nPaced narration and timeline are ready. Prepare a successor package.\n\nGenerate narration\nNumeric pronunciation\n\nReview spoken words while script and caption display stay intact. Pronunciation does not establish a safe cut or make a production package ready.\n\nReload pronunciation state\n\nLoading pronunciation…\n\nGenerate narrationGenerate subtitle timingRefresh captions from existing alignment\n\nReuse the existing alignment without generating audio or running speech recognition. If alignment is missing or stale, generate subtitle timing first.\n\nExport subtitlesGenerate production timelineRefresh readiness\nComplete when\n\nContinue to Render.\n\nRefresh Narration & Subtitles\nProject health\nSelected stage\nNarration & Subtitles\nLast valid stage\nRender\nNeeds attention\n2\nStale\n0\n\nPaced narration and timeline are ready. Prepare a successor package.\n\ndiscovery\n\nbrave-search\n\nNeeds configuration\n\ntts\n\nkokoro-local\n\nConfigured",
+  "retainedRoot": "/tmp/caption-mounted-shell-BPIzl2"
+}

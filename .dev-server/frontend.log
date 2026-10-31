@@ -2,7 +2,9 @@
 > video-creator@0.1.0 dev:frontend
 > vite --config vite.config.ts
 
+5:58:21 PM [vite] (client) Re-optimizing dependencies because vite config has changed
 
-  VITE v7.3.6  ready in 162 ms
+  VITE v7.3.6  ready in 123 ms
 
   ➜  Local:   http://127.0.0.1:5173/
+6:18:08 PM [vite] (client) hmr update /numeric-speech-panel.tsx

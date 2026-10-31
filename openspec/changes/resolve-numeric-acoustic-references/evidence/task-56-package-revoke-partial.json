@@ -1,0 +1,169 @@
+{
+  "status": "FAIL",
+  "checks": [
+    {
+      "label": "actual approved legacy package remains executable before revoke"
+    }
+  ],
+  "calls": {
+    "synthesis": 0,
+    "recognition": 0
+  },
+  "resumedRevision": 20,
+  "beforeStage": {
+    "status": "ready",
+    "issues": [],
+    "warnings": [],
+    "audioArtifactRefs": [
+      "artifacts/narration/audio/script-hook.wav",
+      "artifacts/narration/audio/script-context.wav",
+      "artifacts/narration/audio/script-timeline.wav",
+      "artifacts/narration/audio/script-why-it-matters.wav",
+      "artifacts/narration/audio/script-competing-interpretations.wav",
+      "artifacts/narration/audio/script-grounded-conclusion.wav"
+    ],
+    "subtitleExportRefs": [
+      "artifacts/narration/subtitles.srt",
+      "artifacts/narration/subtitles.vtt"
+    ],
+    "stage": {
+      "projectId": "bbbc19c5-0be7-40e2-9c19-f10b5e25da0f",
+      "pacing": {
+        "policy": {
+          "algorithmVersion": 2,
+          "scenePauseSeconds": 1,
+          "sceneVisualLeadInSeconds": 0.4
+        },
+        "status": "current",
+        "issues": []
+      },
+      "segments": [
+        {
+          "segmentId": "script-hook",
+          "sourceLabel": "hook",
+          "textPreview": "In 1989, the rate was 12.5% for 12 people.",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-hook.wav",
+          "durationSeconds": 4.48,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        },
+        {
+          "segmentId": "script-context",
+          "sourceLabel": "context",
+          "textPreview": "In 1989, the rate was 12.5% for 12 people.",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-context.wav",
+          "durationSeconds": 4.48,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        },
+        {
+          "segmentId": "script-timeline",
+          "sourceLabel": "timeline",
+          "textPreview": "In 1989, the rate was 12.5% for 12 people.",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-timeline.wav",
+          "durationSeconds": 4.48,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        },
+        {
+          "segmentId": "script-why-it-matters",
+          "sourceLabel": "why_it_matters",
+          "textPreview": "In 1989, the rate was 12.5% for 12 people.",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-why-it-matters.wav",
+          "durationSeconds": 4.48,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        },
+        {
+          "segmentId": "script-competing-interpretations",
+          "sourceLabel": "competing_interpretations",
+          "textPreview": "In 1989, the rate was 12.5% for 12 people.",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-competing-interpretations.wav",
+          "durationSeconds": 4.48,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        },
+        {
+          "segmentId": "script-grounded-conclusion",
+          "sourceLabel": "grounded_conclusion",
+          "textPreview": "In 1989, the rate was 12.5% for 12 people.",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-grounded-conclusion.wav",
+          "durationSeconds": 4.48,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        }
+      ],
+      "totalMeasuredDurationSeconds": 26.880000000000003,
+      "timing": {
+        "status": "current",
+        "cueCount": 12
+      },
+      "artifacts": [
+        {
+          "kind": "speech-timing",
+          "current": true
+        },
+        {
+          "kind": "rich-captions",
+          "current": true,
+          "artifactRef": "artifacts/production-timeline/captions/2257f70aa816e30021f4a7e82256ce42f1dc6f7232ddc8479abdf670f6dfe3e5/subtitles.json"
+        },
+        {
+          "kind": "subtitle-srt",
+          "current": true,
+          "artifactRef": "artifacts/production-timeline/captions/2257f70aa816e30021f4a7e82256ce42f1dc6f7232ddc8479abdf670f6dfe3e5/subtitles.srt"
+        },
+        {
+          "kind": "subtitle-vtt",
+          "current": true,
+          "artifactRef": "artifacts/production-timeline/captions/2257f70aa816e30021f4a7e82256ce42f1dc6f7232ddc8479abdf670f6dfe3e5/subtitles.vtt"
+        },
+        {
+          "kind": "production-timeline",
+          "current": true
+        }
+      ],
+      "invalidations": [],
+      "issues": [],
+      "warnings": [],
+      "readiness": {
+        "status": "ready",
+        "issues": [],
+        "warnings": [],
+        "audioArtifactRefs": [
+          "artifacts/narration/audio/script-hook.wav",
+          "artifacts/narration/audio/script-context.wav",
+          "artifacts/narration/audio/script-timeline.wav",
+          "artifacts/narration/audio/script-why-it-matters.wav",
+          "artifacts/narration/audio/script-competing-interpretations.wav",
+          "artifacts/narration/audio/script-grounded-conclusion.wav"
+        ],
+        "subtitleExportRefs": [
+          "artifacts/production-timeline/captions/2257f70aa816e30021f4a7e82256ce42f1dc6f7232ddc8479abdf670f6dfe3e5/subtitles.srt",
+          "artifacts/production-timeline/captions/2257f70aa816e30021f4a7e82256ce42f1dc6f7232ddc8479abdf670f6dfe3e5/subtitles.vtt"
+        ]
+      },
+      "recommendedNextAction": "prepare-package"
+    }
+  },
+  "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole('region', { name: 'Numeric pronunciation', exact: true }).getByRole('region', { name: 'Saved pronunciation decisions' }).getByRole('article').filter({ hasText: 'script-hook · 1989' }).getByText('revoked', { exact: true })\nExpected: visible\nTimeout: 30000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"to.be.visible\" with timeout 30000ms\n  - waiting for getByRole('region', { name: 'Numeric pronunciation', exact: true }).getByRole('region', { name: 'Saved pronunciation decisions' }).getByRole('article').filter({ hasText: 'script-hook · 1989' }).getByText('revoked', { exact: true })\n",
+  "stack": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole('region', { name: 'Numeric pronunciation', exact: true }).getByRole('region', { name: 'Saved pronunciation decisions' }).getByRole('article').filter({ hasText: 'script-hook · 1989' }).getByText('revoked', { exact: true })\nExpected: visible\nTimeout: 30000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"to.be.visible\" with timeout 30000ms\n  - waiting for getByRole('region', { name: 'Numeric pronunciation', exact: true }).getByRole('region', { name: 'Saved pronunciation decisions' }).getByRole('article').filter({ hasText: 'script-hook · 1989' }).getByText('revoked', { exact: true })\n\n    at captureRawStack (/home/miika/GitHub/video_creator/node_modules/playwright-core/lib/coreBundle.js:3172:17)\n    at callMatcherAsStep (/home/miika/GitHub/video_creator/node_modules/playwright/lib/matchers/expect.js:12877:57)\n    at Object.toBeVisible (/home/miika/GitHub/video_creator/node_modules/playwright/lib/matchers/expect.js:12867:23)\n    at <anonymous> (/home/miika/GitHub/video_creator/openspec/changes/resolve-numeric-acoustic-references/evidence/task-56-revoke.mts:56:63)"
+}

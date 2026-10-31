@@ -4,6 +4,8 @@ import type { ProductionTimelineIssue } from "./index.js";
 import type { PacingBoundaryDecision } from "./scene-pacing-plan.js";
 import { matchPacingLexicalUnits, pacingLexicalTokens as tokens } from "./pacing-lexical-equivalence.js";
 import { effectiveCaptionSupport } from "./effective-caption-support.js";
+import { projectMeasuredNumericText, parseMeasuredNumericText } from "../shared/measured-numeric-text.js";
+import { NUMERIC_SPEECH_POLICY, parseNumericSpeech } from "../shared/numeric-speech.js";
 
 export type SceneSpeechBoundary = Pick<PacingBoundaryDecision,
   "outgoingSceneId" | "incomingSceneId" | "outgoingSegmentId" | "incomingSegmentId" |
@@ -15,6 +17,45 @@ export type MatchSceneSpeechBoundariesResult =
 
 type Unit = { segmentId: string; section: string; phraseId: string; wordId?: string; spanId?: string; incomingWordId?: string; start: number; end: number; offset: number; from: number; to: number; complete: boolean };
 const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((word, i) => word === b[i]);
+
+/** Current numeric groups may own measured symbol pieces. Equality between
+ * recorded/explicit groups alone cannot prove their original source coverage. */
+function numericSymbolSupport(inputs: ProductionTimelineCurrentInputs, segmentId: string): ReadonlySet<string> {
+  const proof = inputs.speechTiming.reconciliation;
+  if (proof?.schemaVersion !== 3 || proof.algorithmVersion !== 4) return new Set();
+  const timing = inputs.speechTiming.segments.find(s => s.segmentId === segmentId)!;
+  const selected = effectiveCaptionSupport(inputs, segmentId)!;
+  const projection = projectMeasuredNumericText(timing.phrases ?? []);
+  const originals = (timing.phrases ?? []).flatMap(p => (p.words ?? []).map(w => ({ ...w, phraseId: p.phraseId })));
+  const byId = new Map(originals.map((w, i) => [w.wordId, { word: w, index: i }]));
+  const invalid = new Set(projection.invalidPhraseIds);
+  for (const unit of selected.units) {
+    if (!unit.sourceWordIds.length) continue;
+    const source = unit.sourceWordIds.map(id => byId.get(id));
+    if (source.some(w => !w) || !Number.isFinite(unit.startSeconds) || !Number.isFinite(unit.endSeconds)
+      || source.some((w, i) => i > 0 && w!.index !== source[i - 1]!.index + 1)
+      || Math.abs(unit.startSeconds - source[0]!.word.startSeconds) > 1e-7
+      || Math.abs(unit.endSeconds - source.at(-1)!.word.endSeconds) > 1e-7
+      || !same(unit.sourcePhraseIds, [...new Set(source.map(w => w!.word.phraseId))]))
+      throw new Error("Effective numeric source identities or original support disagree.");
+    if (source.length > 1 && source.some(w => invalid.has(w!.word.phraseId))
+      && parseNumericSpeech(unit.text, { policy: NUMERIC_SPEECH_POLICY, sourceId: segmentId }).expressions.length)
+      throw new Error("Original numeric phrase/piece coverage is incomplete.");
+  }
+  const symbols = new Set<string>();
+  for (const expression of parseMeasuredNumericText(projection, { sourceId: segmentId })) {
+    if (expression.status === "unsupported") continue;
+    const pieces = projection.pieces.filter(p => p.start < expression.range.end && p.end > expression.range.start);
+    const nonlexical = pieces.filter(p => !tokens(byId.get(p.wordId)!.word.text).length);
+    if (!nonlexical.length) continue;
+    const owners = selected.units.filter(u => pieces.every(p => u.sourceWordIds.includes(p.wordId)));
+    if (pieces.some(p => invalid.has(p.phraseId)) || owners.length !== 1
+      || pieces.some(p => selected.units.some(u => u !== owners[0] && u.sourceWordIds.includes(p.wordId))))
+      throw new Error("Original numeric symbols require one complete indivisible support group.");
+    for (const p of nonlexical) symbols.add(p.wordId);
+  }
+  return symbols;
+}
 /** Approved punctuation is authoritative after exact lexical matching. A
  * sentence endpoint needs terminal punctuation followed by space/end, so a
  * decimal point inside a number cannot become a speech boundary. */
@@ -73,18 +114,23 @@ export function matchSceneSpeechBoundaries(inputs: ProductionTimelineCurrentInpu
     // Word endpoints are measured independently of phrase containers. Track
     // speech order across the whole segment, including mixed phrase-only joins.
     let wordEnd = 0;
+    let numericSymbols: ReadonlySet<string>;
+    try { numericSymbols = numericSymbolSupport(inputs, segment.segmentId); }
+    catch (error) { return fail((error as Error).message, first, segment); }
     for (const phrase of timing[0].phrases) {
       if (phrase.provenance === "estimated" || !phrase.phraseId || ids.has(`p:${phrase.phraseId}`) || !Number.isFinite(phrase.startSeconds) || !Number.isFinite(phrase.endSeconds)
         || phrase.startSeconds < previous - 1e-7 || phrase.endSeconds <= phrase.startSeconds || phrase.endSeconds > segment.durationSeconds + 1e-7) return fail("Overlapping or invalid phrase timing.", first, segment);
       ids.add(`p:${phrase.phraseId}`);
       const aligned = phrase.words?.length ? phrase.words : [phrase];
-      if (phrase.words?.length && !same(tokens(phrase.text), tokens(phrase.words.map(w => w.text).join(" ")))) return fail("Phrase/word text conflicts.", first, segment);
+      const numericProof = inputs.speechTiming.reconciliation?.schemaVersion === 3 && inputs.speechTiming.reconciliation.algorithmVersion === 4;
+      const measuredText = numericProof ? projectMeasuredNumericText([phrase]).text : phrase.words?.map(w => w.text).join(" ") ?? phrase.text;
+      if (phrase.words?.length && !same(tokens(phrase.text), tokens(measuredText))) return fail("Phrase/word text conflicts.", first, segment);
       for (const unit of aligned) {
         const wordId = "wordId" in unit ? unit.wordId : undefined;
         if (wordId !== undefined && (!wordId || ids.has(`w:${wordId}`))) return fail("Duplicate word identity.", first, segment);
         if (wordId !== undefined) ids.add(`w:${wordId}`);
         const lexical = tokens(unit.text);
-        if (unit.provenance === "estimated" || !lexical.length || !Number.isFinite(unit.startSeconds) || !Number.isFinite(unit.endSeconds)
+        if (unit.provenance === "estimated" || (!lexical.length && !(wordId && numericSymbols.has(wordId))) || !Number.isFinite(unit.startSeconds) || !Number.isFinite(unit.endSeconds)
           || unit.startSeconds < 0 || unit.startSeconds < wordEnd - 1e-7 || unit.endSeconds <= unit.startSeconds || unit.endSeconds > segment.durationSeconds + 1e-7) return fail("Ambiguous or missing word timing.", first, segment);
         const from = segmentTokens.length;
         segmentTokens.push(...lexical);

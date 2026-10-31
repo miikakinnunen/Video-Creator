@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "oldHandoffSha256": "fccc4aebadc330a48970258057b50206d04bf3582bc9e18b06a873a3d5360d05",
+  "roundTripPreserved": true,
+  "historicalHeading": "## Superseded handoff after task 5.5 final retirement",
+  "noticeSha256": "83edc24fb643f0cec2452dbd7d376b74c9565faaba78ebe2de115e4f3c25c405",
+  "newPhaseHandoff": false
+}

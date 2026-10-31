@@ -1,0 +1,1765 @@
+{
+  "status": "PREPARED_AWAITING_LISTENING",
+  "fixtureKind": "controlled legacy-format real-speech replay",
+  "root": "/tmp/caption-mounted-shell-BPIzl2",
+  "checks": [],
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/artifacts/import",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/artifacts/active",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/approvals",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/artifacts/active",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/approvals",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/artifacts/active",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/approvals",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech/preview",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech/preview",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech/preview",
+      "status": 200
+    }
+  ],
+  "limitation": "Captured 5.5 speech replayed in six fixture sections, not an unknown historical recording or six independently recorded passages.",
+  "projectId": "bbbc19c5-0be7-40e2-9c19-f10b5e25da0f",
+  "projectPath": "/tmp/caption-mounted-shell-BPIzl2/caption-service-verification",
+  "freeze": {
+    "at": "2026-10-31T15:01:43.058Z",
+    "audioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+    "files": [
+      {
+        "path": "artifacts/narration/active.json",
+        "hash": "sha256:66a1cbdf4f4e2fa3ace129be31575f1fc2f16e1c86b9199f44f4e2efaabba14d"
+      },
+      {
+        "path": "artifacts/narration/speech-alignment-raw.json",
+        "hash": "sha256:373d4c00a4bf02cf59d375b848307892d9bbf9edfeb8d2f4943c42c28f48e4c0"
+      },
+      {
+        "path": "artifacts/narration/audio/script-hook.wav",
+        "hash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834"
+      },
+      {
+        "path": "artifacts/narration/audio/script-context.wav",
+        "hash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834"
+      },
+      {
+        "path": "artifacts/narration/audio/script-timeline.wav",
+        "hash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834"
+      },
+      {
+        "path": "artifacts/narration/audio/script-why-it-matters.wav",
+        "hash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834"
+      },
+      {
+        "path": "artifacts/narration/audio/script-competing-interpretations.wav",
+        "hash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834"
+      },
+      {
+        "path": "artifacts/narration/audio/script-grounded-conclusion.wav",
+        "hash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834"
+      }
+    ]
+  },
+  "artifactSet": {
+    "createdAt": "2026-06-30T09:00:00.000Z",
+    "projectId": "bbbc19c5-0be7-40e2-9c19-f10b5e25da0f",
+    "researchBrief": {
+      "metadata": {
+        "artifactId": "research-brief",
+        "createdAt": "2026-06-30T09:00:00.000Z",
+        "kind": "research_brief",
+        "schemaVersion": 3,
+        "title": "Research Brief",
+        "updatedAt": "2026-06-30T09:00:00.000Z"
+      },
+      "openQuestions": [
+        "Whether late-night routes receive the same frequency increase."
+      ],
+      "summaries": [
+        {
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "excerpt": "Council members approved funding for more frequent buses.",
+              "sourceId": "source-1"
+            }
+          ],
+          "summaryId": "summary-1",
+          "text": "The council approved a transit budget that increases bus frequency on core routes."
+        }
+      ],
+      "thesis": "The vote changes how the city funds bus frequency and maintenance.",
+      "topic": "City transit budget vote"
+    },
+    "reviewFlags": [],
+    "schemaVersion": 3,
+    "script": {
+      "metadata": {
+        "artifactId": "script",
+        "createdAt": "2026-06-30T09:00:00.000Z",
+        "kind": "script",
+        "schemaVersion": 3,
+        "title": "Explainer Script",
+        "updatedAt": "2026-06-30T09:00:00.000Z"
+      },
+      "notes": [
+        "Keep tone neutral and avoid implying guaranteed outcomes beyond the sources."
+      ],
+      "sections": [
+        {
+          "claimIds": [
+            "claim-1"
+          ],
+          "kind": "hook",
+          "text": "In 1989, the rate was 12.5% for 12 people."
+        },
+        {
+          "claimIds": [
+            "claim-1"
+          ],
+          "kind": "context",
+          "text": "In 1989, the rate was 12.5% for 12 people."
+        },
+        {
+          "claimIds": [
+            "claim-1"
+          ],
+          "kind": "timeline",
+          "text": "In 1989, the rate was 12.5% for 12 people."
+        },
+        {
+          "claimIds": [
+            "claim-1"
+          ],
+          "kind": "why_it_matters",
+          "text": "In 1989, the rate was 12.5% for 12 people."
+        },
+        {
+          "claimIds": [
+            "claim-1"
+          ],
+          "kind": "competing_interpretations",
+          "text": "In 1989, the rate was 12.5% for 12 people."
+        },
+        {
+          "claimIds": [
+            "claim-1"
+          ],
+          "kind": "grounded_conclusion",
+          "text": "In 1989, the rate was 12.5% for 12 people."
+        }
+      ]
+    },
+    "sourceClaimsMap": {
+      "claims": [
+        {
+          "claimId": "claim-1",
+          "important": true,
+          "notes": "Matches the research brief summary.",
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "excerpt": "Council members approved funding for more frequent buses.",
+              "sourceId": "source-1"
+            }
+          ],
+          "text": "The council approved a transit budget that increases bus frequency on core routes."
+        },
+        {
+          "claimId": "claim-2",
+          "important": true,
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-2/content.json#paragraph-2",
+              "excerpt": "The new budget applies to the next fiscal year.",
+              "sourceId": "source-2"
+            }
+          ],
+          "text": "The funding change begins in the next fiscal year."
+        },
+        {
+          "claimId": "claim-3",
+          "important": true,
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-3/content.json#paragraph-6",
+              "excerpt": "Frequency improvements are associated with shorter waits.",
+              "sourceId": "source-3"
+            }
+          ],
+          "text": "More frequent buses can reduce wait times for riders."
+        }
+      ],
+      "metadata": {
+        "artifactId": "source-claims-map",
+        "createdAt": "2026-06-30T09:00:00.000Z",
+        "kind": "source_claims_map",
+        "schemaVersion": 3,
+        "title": "Source Claims Map",
+        "updatedAt": "2026-06-30T09:00:00.000Z"
+      }
+    },
+    "sourceCollectionHash": "sha256:5db02c4a98ff8f0f02d45d9ad60044577f6d80c668de76dfe971ffb611c94ee4",
+    "storyboard": {
+      "metadata": {
+        "artifactId": "storyboard",
+        "createdAt": "2026-06-30T09:00:00.000Z",
+        "kind": "storyboard",
+        "schemaVersion": 3,
+        "title": "Storyboard",
+        "updatedAt": "2026-06-30T09:00:00.000Z"
+      },
+      "scenes": [
+        {
+          "endSeconds": 4.48,
+          "narration": "In 1989, the rate was 12.5% for 12 people.",
+          "notes": "Use neutral civic visuals.",
+          "onScreenText": "Transit budget vote",
+          "order": 1,
+          "sceneId": "scene-1",
+          "scriptSectionIds": [
+            "hook"
+          ],
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "sourceId": "source-1"
+            }
+          ],
+          "startSeconds": 0,
+          "visualDescription": "Wide shot of buses arriving at a downtown stop.",
+          "visualRequirement": {
+            "requirementId": "graphic-1",
+            "kind": "generated-graphic",
+            "brief": "Controlled legacy numeric acceptance graphic"
+          }
+        },
+        {
+          "endSeconds": 8.96,
+          "narration": "In 1989, the rate was 12.5% for 12 people.",
+          "notes": "Use neutral civic visuals.",
+          "onScreenText": "Transit budget vote",
+          "order": 2,
+          "sceneId": "scene-2",
+          "scriptSectionIds": [
+            "context"
+          ],
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "sourceId": "source-1"
+            }
+          ],
+          "startSeconds": 4.48,
+          "visualDescription": "Wide shot of buses arriving at a downtown stop.",
+          "visualRequirement": {
+            "requirementId": "graphic-2",
+            "kind": "generated-graphic",
+            "brief": "Controlled legacy numeric acceptance graphic"
+          }
+        },
+        {
+          "endSeconds": 13.440000000000001,
+          "narration": "In 1989, the rate was 12.5% for 12 people.",
+          "notes": "Use neutral civic visuals.",
+          "onScreenText": "Transit budget vote",
+          "order": 3,
+          "sceneId": "scene-3",
+          "scriptSectionIds": [
+            "timeline"
+          ],
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "sourceId": "source-1"
+            }
+          ],
+          "startSeconds": 8.96,
+          "visualDescription": "Wide shot of buses arriving at a downtown stop.",
+          "visualRequirement": {
+            "requirementId": "graphic-3",
+            "kind": "generated-graphic",
+            "brief": "Controlled legacy numeric acceptance graphic"
+          }
+        },
+        {
+          "endSeconds": 17.92,
+          "narration": "In 1989, the rate was 12.5% for 12 people.",
+          "notes": "Use neutral civic visuals.",
+          "onScreenText": "Transit budget vote",
+          "order": 4,
+          "sceneId": "scene-4",
+          "scriptSectionIds": [
+            "why_it_matters"
+          ],
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "sourceId": "source-1"
+            }
+          ],
+          "startSeconds": 13.440000000000001,
+          "visualDescription": "Wide shot of buses arriving at a downtown stop.",
+          "visualRequirement": {
+            "requirementId": "graphic-4",
+            "kind": "generated-graphic",
+            "brief": "Controlled legacy numeric acceptance graphic"
+          }
+        },
+        {
+          "endSeconds": 22.400000000000002,
+          "narration": "In 1989, the rate was 12.5% for 12 people.",
+          "notes": "Use neutral civic visuals.",
+          "onScreenText": "Transit budget vote",
+          "order": 5,
+          "sceneId": "scene-5",
+          "scriptSectionIds": [
+            "competing_interpretations"
+          ],
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "sourceId": "source-1"
+            }
+          ],
+          "startSeconds": 17.92,
+          "visualDescription": "Wide shot of buses arriving at a downtown stop.",
+          "visualRequirement": {
+            "requirementId": "graphic-5",
+            "kind": "generated-graphic",
+            "brief": "Controlled legacy numeric acceptance graphic"
+          }
+        },
+        {
+          "endSeconds": 26.880000000000003,
+          "narration": "In 1989, the rate was 12.5% for 12 people.",
+          "notes": "Use neutral civic visuals.",
+          "onScreenText": "Transit budget vote",
+          "order": 6,
+          "sceneId": "scene-6",
+          "scriptSectionIds": [
+            "grounded_conclusion"
+          ],
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "sourceId": "source-1"
+            }
+          ],
+          "startSeconds": 22.400000000000002,
+          "visualDescription": "Wide shot of buses arriving at a downtown stop.",
+          "visualRequirement": {
+            "requirementId": "graphic-6",
+            "kind": "generated-graphic",
+            "brief": "Controlled legacy numeric acceptance graphic"
+          }
+        }
+      ]
+    },
+    "updatedAt": "2026-10-31T15:01:42.841Z",
+    "version": {
+      "active": true,
+      "artifactRef": "artifacts/research-script-storyboard/active.json",
+      "createdAt": "2026-10-31T15:01:42.841Z",
+      "hash": "sha256:111c046cb05a670a8f2fc7c9c9b23a59c37f5f497571adc919fe6b263edb6311",
+      "updatedAt": "2026-10-31T15:01:42.841Z",
+      "version": 2
+    },
+    "versionHistory": [
+      {
+        "active": false,
+        "artifactRef": "artifacts/research-script-storyboard/active.json",
+        "createdAt": "2026-06-30T09:00:00.000Z",
+        "hash": "sha256:artifact-set-v1",
+        "updatedAt": "2026-06-30T09:00:00.000Z",
+        "version": 1
+      },
+      {
+        "active": true,
+        "artifactRef": "artifacts/research-script-storyboard/active.json",
+        "createdAt": "2026-10-31T15:01:42.841Z",
+        "hash": "sha256:111c046cb05a670a8f2fc7c9c9b23a59c37f5f497571adc919fe6b263edb6311",
+        "updatedAt": "2026-10-31T15:01:42.841Z",
+        "version": 2
+      }
+    ]
+  },
+  "initialNumeric": {
+    "status": "ready",
+    "revision": 0,
+    "history": [],
+    "plans": {
+      "script-hook": {
+        "status": "resolved",
+        "plan": {
+          "schemaVersion": 1,
+          "policy": "english-numeric-speech-v1",
+          "segmentId": "script-hook",
+          "scriptApproval": {
+            "stage": "script",
+            "artifactId": "script",
+            "artifactVersion": 3,
+            "artifactHash": "sha256:236d4f35d4e9d6ae88f06df9455d0810de08dd48039daca0ca3ffdef149f07f2",
+            "approvalId": "source-9",
+            "approvedAt": "2026-10-31T15:01:42.993Z"
+          },
+          "documentRevision": 0,
+          "displayText": "In 1989, the rate was 12.5% for 12 people.",
+          "displayTextHash": "sha256:a53d2a2487e0e2fac28e28d0215dcc89483cc859bc54c17d4f82bac39b0141b5",
+          "spokenText": "In nineteen eighty nine, the rate was twelve point five percent for twelve people.",
+          "spokenTextHash": "sha256:4988afc59726d0d9f05312da9b19bd16be1aeafb6a61e1bb931a13983e4f2fc0",
+          "sourceMap": [
+            {
+              "expressionId": "numeric-expression-v1:df7d128d03cc31e51af3c9b8913317f183782d849b91813120acb0a8236172d7",
+              "displayRange": {
+                "start": 3,
+                "end": 7
+              },
+              "spokenRange": {
+                "start": 3,
+                "end": 23
+              },
+              "spokenText": "nineteen eighty nine",
+              "meaning": {
+                "kind": "year",
+                "integer": "1989",
+                "sign": "none"
+              },
+              "selectionReason": "default",
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"nineteen eighty nine\",{\"numberMode\":\"year\"}]",
+              "interpretation": {
+                "numberMode": "year"
+              }
+            },
+            {
+              "expressionId": "numeric-expression-v1:2ef6899e38a29b83de21122e501e6257008fb040744fb392a6244efcfec07246",
+              "displayRange": {
+                "start": 22,
+                "end": 27
+              },
+              "spokenRange": {
+                "start": 38,
+                "end": 63
+              },
+              "spokenText": "twelve point five percent",
+              "meaning": {
+                "kind": "percentage",
+                "integer": "12",
+                "fraction": "5",
+                "sign": "none"
+              },
+              "selectionReason": "default",
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"percentage\",\"integer\":\"12\",\"fraction\":\"5\",\"sign\":\"none\"},\"twelve point five percent\",null]"
+            },
+            {
+              "expressionId": "numeric-expression-v1:754d7ced1cfb4b370ab22564bfe16953523101e824f9ace43fdcaba2d3cd265a",
+              "displayRange": {
+                "start": 32,
+                "end": 34
+              },
+              "spokenRange": {
+                "start": 68,
+                "end": 74
+              },
+              "spokenText": "twelve",
+              "meaning": {
+                "kind": "cardinal",
+                "integer": "12",
+                "sign": "none"
+              },
+              "selectionReason": "default",
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"cardinal\",\"integer\":\"12\",\"sign\":\"none\"},\"twelve\",null]"
+            }
+          ],
+          "planHash": "sha256:fc30bc8e620103cd3e8dc60d4f92d767548ddbb69b6a1be58d3bcf3f068956ac"
+        }
+      },
+      "script-context": {
+        "status": "resolved",
+        "plan": {
+          "schemaVersion": 1,
+          "policy": "english-numeric-speech-v1",
+          "segmentId": "script-context",
+          "scriptApproval": {
+            "stage": "script",
+            "artifactId": "script",
+            "artifactVersion": 3,
+            "artifactHash": "sha256:236d4f35d4e9d6ae88f06df9455d0810de08dd48039daca0ca3ffdef149f07f2",
+            "approvalId": "source-9",
+            "approvedAt": "2026-10-31T15:01:42.993Z"
+          },
+          "documentRevision": 0,
+          "displayText": "In 1989, the rate was 12.5% for 12 people.",
+          "displayTextHash": "sha256:a53d2a2487e0e2fac28e28d0215dcc89483cc859bc54c17d4f82bac39b0141b5",
+          "spokenText": "In nineteen eighty nine, the rate was twelve point five percent for twelve people.",
+          "spokenTextHash": "sha256:4988afc59726d0d9f05312da9b19bd16be1aeafb6a61e1bb931a13983e4f2fc0",
+          "sourceMap": [
+            {
+              "expressionId": "numeric-expression-v1:59f0615b3df37ad241524d1fb8eb2272191d71828316a79a99140932ac406249",
+              "displayRange": {
+                "start": 3,
+                "end": 7
+              },
+              "spokenRange": {
+                "start": 3,
+                "end": 23
+              },
+              "spokenText": "nineteen eighty nine",
+              "meaning": {
+                "kind": "year",
+                "integer": "1989",
+                "sign": "none"
+              },
+              "selectionReason": "default",
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"nineteen eighty nine\",{\"numberMode\":\"year\"}]",
+              "interpretation": {
+                "numberMode": "year"
+              }
+            },
+            {
+              "expressionId": "numeric-expression-v1:b53f96601281709c4ca88f76bc9f34b3c835e06748fbacab2f697733b28fb071",
+              "displayRange": {
+                "start": 22,
+                "end": 27
+              },
+              "spokenRange": {
+                "start": 38,
+                "end": 63
+              },
+              "spokenText": "twelve point five percent",
+              "meaning": {
+                "kind": "percentage",
+                "integer": "12",
+                "fraction": "5",
+                "sign": "none"
+              },
+              "selectionReason": "default",
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"percentage\",\"integer\":\"12\",\"fraction\":\"5\",\"sign\":\"none\"},\"twelve point five percent\",null]"
+            },
+            {
+              "expressionId": "numeric-expression-v1:dbf31516db3a56bef5d3aa8742c13375ba834677a0aac9511822f203008dadd9",
+              "displayRange": {
+                "start": 32,
+                "end": 34
+              },
+              "spokenRange": {
+                "start": 68,
+                "end": 74
+              },
+              "spokenText": "twelve",
+              "meaning": {
+                "kind": "cardinal",
+                "integer": "12",
+                "sign": "none"
+              },
+              "selectionReason": "default",
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"cardinal\",\"integer\":\"12\",\"sign\":\"none\"},\"twelve\",null]"
+            }
+          ],
+          "planHash": "sha256:004a05de403efc06edb8932767fbec168d1d35d1d2b960fd81c542d1593e0468"
+        }
+      },
+      "script-timeline": {
+        "status": "resolved",
+        "plan": {
+          "schemaVersion": 1,
+          "policy": "english-numeric-speech-v1",
+          "segmentId": "script-timeline",
+          "scriptApproval": {
+            "stage": "script",
+            "artifactId": "script",
+            "artifactVersion": 3,
+            "artifactHash": "sha256:236d4f35d4e9d6ae88f06df9455d0810de08dd48039daca0ca3ffdef149f07f2",
+            "approvalId": "source-9",
+            "approvedAt": "2026-10-31T15:01:42.993Z"
+          },
+          "documentRevision": 0,
+          "displayText": "In 1989, the rate was 12.5% for 12 people.",
+          "displayTextHash": "sha256:a53d2a2487e0e2fac28e28d0215dcc89483cc859bc54c17d4f82bac39b0141b5",
+          "spokenText": "In nineteen eighty nine, the rate was twelve point five percent for twelve people.",
+          "spokenTextHash": "sha256:4988afc59726d0d9f05312da9b19bd16be1aeafb6a61e1bb931a13983e4f2fc0",
+          "sourceMap": [
+            {
+              "expressionId": "numeric-expression-v1:02b58ebc9a69404bda4f67ec52769d6e3636bc1c5e98dee8109b3fd8dd02481e",
+              "displayRange": {
+                "start": 3,
+                "end": 7
+              },
+              "spokenRange": {
+                "start": 3,
+                "end": 23
+              },
+              "spokenText": "nineteen eighty nine",
+              "meaning": {
+                "kind": "year",
+                "integer": "1989",
+                "sign": "none"
+              },
+              "selectionReason": "default",
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"nineteen eighty nine\",{\"numberMode\":\"year\"}]",
+              "interpretation": {
+                "numberMode": "year"
+              }
+            },
+            {
+              "expressionId": "numeric-expression-v1:0356ed3f8cf1d1fdca3b60924e99f1888d0108a33aedd11654425476e3503d1c",
+              "displayRange": {
+                "start": 22,
+                "end": 27
+              },
+              "spokenRange": {
+                "start": 38,
+                "end": 63
+              },
+              "spokenText": "twelve point five percent",
+              "meaning": {
+                "kind": "percentage",
+                "integer": "12",
+                "fraction": "5",
+                "sign": "none"
+              },
+              "selectionReason": "default",
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"percentage\",\"integer\":\"12\",\"fraction\":\"5\",\"sign\":\"none\"},\"twelve point five percent\",null]"
+            },
+            {
+              "expressionId": "numeric-expression-v1:f75e40fea26366abfdf60095aab68b1631696c9ea76a6cea463fa42caba9c08d",
+              "displayRange": {
+                "start": 32,
+                "end": 34
+              },
+              "spokenRange": {
+                "start": 68,
+                "end": 74
+              },
+              "spokenText": "twelve",
+              "meaning": {
+                "kind": "cardinal",
+                "integer": "12",
+                "sign": "none"
+              },
+              "selectionReason": "default",
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"cardinal\",\"integer\":\"12\",\"sign\":\"none\"},\"twelve\",null]"
+            }
+          ],
+          "planHash": "sha256:81e96b807ab7b47db82c76593629a6b82d20f2e516848a9986fa061518cac7eb"
+        }
+      },
+      "script-why-it-matters": {
+        "status": "resolved",
+        "plan": {
+          "schemaVersion": 1,
+          "policy": "english-numeric-speech-v1",
+          "segmentId": "script-why-it-matters",
+          "scriptApproval": {
+            "stage": "script",
+            "artifactId": "script",
+            "artifactVersion": 3,
+            "artifactHash": "sha256:236d4f35d4e9d6ae88f06df9455d0810de08dd48039daca0ca3ffdef149f07f2",
+            "approvalId": "source-9",
+            "approvedAt": "2026-10-31T15:01:42.993Z"
+          },
+          "documentRevision": 0,
+          "displayText": "In 1989, the rate was 12.5% for 12 people.",
+          "displayTextHash": "sha256:a53d2a2487e0e2fac28e28d0215dcc89483cc859bc54c17d4f82bac39b0141b5",
+          "spokenText": "In nineteen eighty nine, the rate was twelve point five percent for twelve people.",
+          "spokenTextHash": "sha256:4988afc59726d0d9f05312da9b19bd16be1aeafb6a61e1bb931a13983e4f2fc0",
+          "sourceMap": [
+            {
+              "expressionId": "numeric-expression-v1:15fdee8832754326b2f272dd8e3ce07a2fc27dba06378c7d818bcec3afd8b998",
+              "displayRange": {
+                "start": 3,
+                "end": 7
+              },
+              "spokenRange": {
+                "start": 3,
+                "end": 23
+              },
+              "spokenText": "nineteen eighty nine",
+              "meaning": {
+                "kind": "year",
+                "integer": "1989",
+                "sign": "none"
+              },
+              "selectionReason": "default",
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"nineteen eighty nine\",{\"numberMode\":\"year\"}]",
+              "interpretation": {
+                "numberMode": "year"
+              }
+            },
+            {
+              "expressionId": "numeric-expression-v1:42dea12b4e7012e7762fd2c817ff1abad288e22546b4c99fa2ba330551f4ae01",
+              "displayRange": {
+                "start": 22,
+                "end": 27
+              },
+              "spokenRange": {
+                "start": 38,
+                "end": 63
+              },
+              "spokenText": "twelve point five percent",
+              "meaning": {
+                "kind": "percentage",
+                "integer": "12",
+                "fraction": "5",
+                "sign": "none"
+              },
+              "selectionReason": "default",
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"percentage\",\"integer\":\"12\",\"fraction\":\"5\",\"sign\":\"none\"},\"twelve point five percent\",null]"
+            },
+            {
+              "expressionId": "numeric-expression-v1:e1582fc430450ec5878d7c489e6547b48793715d875902fa3918c13c8499bf0e",
+              "displayRange": {
+                "start": 32,
+                "end": 34
+              },
+              "spokenRange": {
+                "start": 68,
+                "end": 74
+              },
+              "spokenText": "twelve",
+              "meaning": {
+                "kind": "cardinal",
+                "integer": "12",
+                "sign": "none"
+              },
+              "selectionReason": "default",
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"cardinal\",\"integer\":\"12\",\"sign\":\"none\"},\"twelve\",null]"
+            }
+          ],
+          "planHash": "sha256:c2755e853af08c29df51238e1be471b8ec5d1a6c61503fde3422473c40491bb7"
+        }
+      },
+      "script-competing-interpretations": {
+        "status": "resolved",
+        "plan": {
+          "schemaVersion": 1,
+          "policy": "english-numeric-speech-v1",
+          "segmentId": "script-competing-interpretations",
+          "scriptApproval": {
+            "stage": "script",
+            "artifactId": "script",
+            "artifactVersion": 3,
+            "artifactHash": "sha256:236d4f35d4e9d6ae88f06df9455d0810de08dd48039daca0ca3ffdef149f07f2",
+            "approvalId": "source-9",
+            "approvedAt": "2026-10-31T15:01:42.993Z"
+          },
+          "documentRevision": 0,
+          "displayText": "In 1989, the rate was 12.5% for 12 people.",
+          "displayTextHash": "sha256:a53d2a2487e0e2fac28e28d0215dcc89483cc859bc54c17d4f82bac39b0141b5",
+          "spokenText": "In nineteen eighty nine, the rate was twelve point five percent for twelve people.",
+          "spokenTextHash": "sha256:4988afc59726d0d9f05312da9b19bd16be1aeafb6a61e1bb931a13983e4f2fc0",
+          "sourceMap": [
+            {
+              "expressionId": "numeric-expression-v1:1e12e4ed6723712dd306e4c68d806ccd03d9b412c34e3db7aa18590b428b9759",
+              "displayRange": {
+                "start": 3,
+                "end": 7
+              },
+              "spokenRange": {
+                "start": 3,
+                "end": 23
+              },
+              "spokenText": "nineteen eighty nine",
+              "meaning": {
+                "kind": "year",
+                "integer": "1989",
+                "sign": "none"
+              },
+              "selectionReason": "default",
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"nineteen eighty nine\",{\"numberMode\":\"year\"}]",
+              "interpretation": {
+                "numberMode": "year"
+              }
+            },
+            {
+              "expressionId": "numeric-expression-v1:0145fc1d4b2469f98cf00dfbd6d241c00a48fb95ea50b72cb70a268d45c71b65",
+              "displayRange": {
+                "start": 22,
+                "end": 27
+              },
+              "spokenRange": {
+                "start": 38,
+                "end": 63
+              },
+              "spokenText": "twelve point five percent",
+              "meaning": {
+                "kind": "percentage",
+                "integer": "12",
+                "fraction": "5",
+                "sign": "none"
+              },
+              "selectionReason": "default",
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"percentage\",\"integer\":\"12\",\"fraction\":\"5\",\"sign\":\"none\"},\"twelve point five percent\",null]"
+            },
+            {
+              "expressionId": "numeric-expression-v1:f467c9cd72b93a16adec57c7fb06c67e1bbd2935be0bb9dca4718a198edd1579",
+              "displayRange": {
+                "start": 32,
+                "end": 34
+              },
+              "spokenRange": {
+                "start": 68,
+                "end": 74
+              },
+              "spokenText": "twelve",
+              "meaning": {
+                "kind": "cardinal",
+                "integer": "12",
+                "sign": "none"
+              },
+              "selectionReason": "default",
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"cardinal\",\"integer\":\"12\",\"sign\":\"none\"},\"twelve\",null]"
+            }
+          ],
+          "planHash": "sha256:51aee6e60bcfcc577c02d22f20efaf78b70c3d5262a1f3850466bd7def744c03"
+        }
+      },
+      "script-grounded-conclusion": {
+        "status": "resolved",
+        "plan": {
+          "schemaVersion": 1,
+          "policy": "english-numeric-speech-v1",
+          "segmentId": "script-grounded-conclusion",
+          "scriptApproval": {
+            "stage": "script",
+            "artifactId": "script",
+            "artifactVersion": 3,
+            "artifactHash": "sha256:236d4f35d4e9d6ae88f06df9455d0810de08dd48039daca0ca3ffdef149f07f2",
+            "approvalId": "source-9",
+            "approvedAt": "2026-10-31T15:01:42.993Z"
+          },
+          "documentRevision": 0,
+          "displayText": "In 1989, the rate was 12.5% for 12 people.",
+          "displayTextHash": "sha256:a53d2a2487e0e2fac28e28d0215dcc89483cc859bc54c17d4f82bac39b0141b5",
+          "spokenText": "In nineteen eighty nine, the rate was twelve point five percent for twelve people.",
+          "spokenTextHash": "sha256:4988afc59726d0d9f05312da9b19bd16be1aeafb6a61e1bb931a13983e4f2fc0",
+          "sourceMap": [
+            {
+              "expressionId": "numeric-expression-v1:69c2e034aebd8d7ead2f15273d2dbd6419ab84c7b02a59250c634a879006e049",
+              "displayRange": {
+                "start": 3,
+                "end": 7
+              },
+              "spokenRange": {
+                "start": 3,
+                "end": 23
+              },
+              "spokenText": "nineteen eighty nine",
+              "meaning": {
+                "kind": "year",
+                "integer": "1989",
+                "sign": "none"
+              },
+              "selectionReason": "default",
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"nineteen eighty nine\",{\"numberMode\":\"year\"}]",
+              "interpretation": {
+                "numberMode": "year"
+              }
+            },
+            {
+              "expressionId": "numeric-expression-v1:74fce549a3b9c3a7cf6c149d997e500e0cdae9e92ade961560e23c6a623e7122",
+              "displayRange": {
+                "start": 22,
+                "end": 27
+              },
+              "spokenRange": {
+                "start": 38,
+                "end": 63
+              },
+              "spokenText": "twelve point five percent",
+              "meaning": {
+                "kind": "percentage",
+                "integer": "12",
+                "fraction": "5",
+                "sign": "none"
+              },
+              "selectionReason": "default",
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"percentage\",\"integer\":\"12\",\"fraction\":\"5\",\"sign\":\"none\"},\"twelve point five percent\",null]"
+            },
+            {
+              "expressionId": "numeric-expression-v1:a4289253afe5acb1d9da8142f2bbb7c1477df9610c2aa912c12cec6bdcf23758",
+              "displayRange": {
+                "start": 32,
+                "end": 34
+              },
+              "spokenRange": {
+                "start": 68,
+                "end": 74
+              },
+              "spokenText": "twelve",
+              "meaning": {
+                "kind": "cardinal",
+                "integer": "12",
+                "sign": "none"
+              },
+              "selectionReason": "default",
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"cardinal\",\"integer\":\"12\",\"sign\":\"none\"},\"twelve\",null]"
+            }
+          ],
+          "planHash": "sha256:3c143a3002a35c92065cbf322085b54205dc452f8e474288e34ce41a8d1b4063"
+        }
+      }
+    },
+    "expressions": [
+      {
+        "segmentId": "script-hook",
+        "expression": {
+          "expressionId": "numeric-expression-v1:df7d128d03cc31e51af3c9b8913317f183782d849b91813120acb0a8236172d7",
+          "text": "1989",
+          "range": {
+            "start": 3,
+            "end": 7
+          },
+          "tokenRange": {
+            "start": 1,
+            "end": 2
+          },
+          "status": "parsed",
+          "meaning": {
+            "kind": "year",
+            "integer": "1989",
+            "sign": "none"
+          },
+          "readings": [
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"nineteen eighty nine\",{\"numberMode\":\"year\"}]",
+              "spokenText": "nineteen eighty nine",
+              "selectionReason": "year-context",
+              "interpretation": {
+                "numberMode": "year"
+              }
+            },
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"one thousand nine hundred eighty nine\",{\"numberMode\":\"year\"}]",
+              "spokenText": "one thousand nine hundred eighty nine",
+              "selectionReason": "year-context",
+              "interpretation": {
+                "numberMode": "year"
+              }
+            },
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"one nine eight nine\",{\"numberMode\":\"digits\"}]",
+              "spokenText": "one nine eight nine",
+              "selectionReason": "digit-sequence",
+              "interpretation": {
+                "numberMode": "digits"
+              }
+            }
+          ],
+          "defaultReadingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"nineteen eighty nine\",{\"numberMode\":\"year\"}]"
+        },
+        "displayText": "In 1989, the rate was 12.5% for 12 people.",
+        "interpretationOptions": [],
+        "bindings": {
+          "new-synthesis": "sha256:cb9486a390a58d55d198e497d473051cb7d3054380f4a4a611cd31fc1b6f6be2",
+          "existing-audio": "sha256:d158e447911ffa5ee15c3bd5b40abcc73edec78b7d2db2971d74dd6e3244f1ef"
+        }
+      },
+      {
+        "segmentId": "script-hook",
+        "expression": {
+          "expressionId": "numeric-expression-v1:2ef6899e38a29b83de21122e501e6257008fb040744fb392a6244efcfec07246",
+          "text": "12.5%",
+          "range": {
+            "start": 22,
+            "end": 27
+          },
+          "tokenRange": {
+            "start": 5,
+            "end": 7
+          },
+          "status": "parsed",
+          "meaning": {
+            "kind": "percentage",
+            "integer": "12",
+            "fraction": "5",
+            "sign": "none"
+          },
+          "readings": [
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"percentage\",\"integer\":\"12\",\"fraction\":\"5\",\"sign\":\"none\"},\"twelve point five percent\",null]",
+              "spokenText": "twelve point five percent",
+              "selectionReason": "percentage"
+            }
+          ],
+          "defaultReadingId": "[\"english-numeric-speech-v1\",{\"kind\":\"percentage\",\"integer\":\"12\",\"fraction\":\"5\",\"sign\":\"none\"},\"twelve point five percent\",null]"
+        },
+        "displayText": "In 1989, the rate was 12.5% for 12 people.",
+        "interpretationOptions": [],
+        "bindings": {
+          "new-synthesis": "sha256:7a110b1be909189c9964c9472f0ad43a6ea4f0a33a86f72b83341a320f3e9bfb",
+          "existing-audio": "sha256:8b3d0ea87c9b7f264fb18d86bce1bef30e942d8f41c296c5b3abf56e500e09d5"
+        }
+      },
+      {
+        "segmentId": "script-hook",
+        "expression": {
+          "expressionId": "numeric-expression-v1:754d7ced1cfb4b370ab22564bfe16953523101e824f9ace43fdcaba2d3cd265a",
+          "text": "12",
+          "range": {
+            "start": 32,
+            "end": 34
+          },
+          "tokenRange": {
+            "start": 8,
+            "end": 9
+          },
+          "status": "parsed",
+          "meaning": {
+            "kind": "cardinal",
+            "integer": "12",
+            "sign": "none"
+          },
+          "readings": [
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"cardinal\",\"integer\":\"12\",\"sign\":\"none\"},\"twelve\",null]",
+              "spokenText": "twelve",
+              "selectionReason": "cardinal-default"
+            }
+          ],
+          "defaultReadingId": "[\"english-numeric-speech-v1\",{\"kind\":\"cardinal\",\"integer\":\"12\",\"sign\":\"none\"},\"twelve\",null]"
+        },
+        "displayText": "In 1989, the rate was 12.5% for 12 people.",
+        "interpretationOptions": [],
+        "bindings": {
+          "new-synthesis": "sha256:840221725bf4df75884124ef6489cc6d08c3e609028a3fd8c639a3383ace2c61",
+          "existing-audio": "sha256:2b3ac52b79cf97be7079b86dad247df42ffb11b2ca8fb08e6dac58d43309fba5"
+        }
+      },
+      {
+        "segmentId": "script-context",
+        "expression": {
+          "expressionId": "numeric-expression-v1:59f0615b3df37ad241524d1fb8eb2272191d71828316a79a99140932ac406249",
+          "text": "1989",
+          "range": {
+            "start": 3,
+            "end": 7
+          },
+          "tokenRange": {
+            "start": 1,
+            "end": 2
+          },
+          "status": "parsed",
+          "meaning": {
+            "kind": "year",
+            "integer": "1989",
+            "sign": "none"
+          },
+          "readings": [
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"nineteen eighty nine\",{\"numberMode\":\"year\"}]",
+              "spokenText": "nineteen eighty nine",
+              "selectionReason": "year-context",
+              "interpretation": {
+                "numberMode": "year"
+              }
+            },
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"one thousand nine hundred eighty nine\",{\"numberMode\":\"year\"}]",
+              "spokenText": "one thousand nine hundred eighty nine",
+              "selectionReason": "year-context",
+              "interpretation": {
+                "numberMode": "year"
+              }
+            },
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"one nine eight nine\",{\"numberMode\":\"digits\"}]",
+              "spokenText": "one nine eight nine",
+              "selectionReason": "digit-sequence",
+              "interpretation": {
+                "numberMode": "digits"
+              }
+            }
+          ],
+          "defaultReadingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"nineteen eighty nine\",{\"numberMode\":\"year\"}]"
+        },
+        "displayText": "In 1989, the rate was 12.5% for 12 people.",
+        "interpretationOptions": [],
+        "bindings": {
+          "new-synthesis": "sha256:f3e2c8aade0ea17698b84fec6ac74e32623a1f76aa796e2ecd2e32f293885f07",
+          "existing-audio": "sha256:3c6caa95e946d26997535ee8b9824fe3083e0a59b85eee3bdad9034392cc7556"
+        }
+      },
+      {
+        "segmentId": "script-context",
+        "expression": {
+          "expressionId": "numeric-expression-v1:b53f96601281709c4ca88f76bc9f34b3c835e06748fbacab2f697733b28fb071",
+          "text": "12.5%",
+          "range": {
+            "start": 22,
+            "end": 27
+          },
+          "tokenRange": {
+            "start": 5,
+            "end": 7
+          },
+          "status": "parsed",
+          "meaning": {
+            "kind": "percentage",
+            "integer": "12",
+            "fraction": "5",
+            "sign": "none"
+          },
+          "readings": [
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"percentage\",\"integer\":\"12\",\"fraction\":\"5\",\"sign\":\"none\"},\"twelve point five percent\",null]",
+              "spokenText": "twelve point five percent",
+              "selectionReason": "percentage"
+            }
+          ],
+          "defaultReadingId": "[\"english-numeric-speech-v1\",{\"kind\":\"percentage\",\"integer\":\"12\",\"fraction\":\"5\",\"sign\":\"none\"},\"twelve point five percent\",null]"
+        },
+        "displayText": "In 1989, the rate was 12.5% for 12 people.",
+        "interpretationOptions": [],
+        "bindings": {
+          "new-synthesis": "sha256:58ed939fcc6908baae41a71167d3c6bf52945aa0b68b84ad41908c8e5943872d",
+          "existing-audio": "sha256:ab9e7a2f877ceb42692787981367d9c45c8f9ddb2897a9fe0032b79c97a801e9"
+        }
+      },
+      {
+        "segmentId": "script-context",
+        "expression": {
+          "expressionId": "numeric-expression-v1:dbf31516db3a56bef5d3aa8742c13375ba834677a0aac9511822f203008dadd9",
+          "text": "12",
+          "range": {
+            "start": 32,
+            "end": 34
+          },
+          "tokenRange": {
+            "start": 8,
+            "end": 9
+          },
+          "status": "parsed",
+          "meaning": {
+            "kind": "cardinal",
+            "integer": "12",
+            "sign": "none"
+          },
+          "readings": [
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"cardinal\",\"integer\":\"12\",\"sign\":\"none\"},\"twelve\",null]",
+              "spokenText": "twelve",
+              "selectionReason": "cardinal-default"
+            }
+          ],
+          "defaultReadingId": "[\"english-numeric-speech-v1\",{\"kind\":\"cardinal\",\"integer\":\"12\",\"sign\":\"none\"},\"twelve\",null]"
+        },
+        "displayText": "In 1989, the rate was 12.5% for 12 people.",
+        "interpretationOptions": [],
+        "bindings": {
+          "new-synthesis": "sha256:7121e39e2af71d38fbc6ae3c960b8bfeeb2c5dbde58e4e6091af19c4b7fc7f5e",
+          "existing-audio": "sha256:fb884a8bb47fec5ea717864cce33aeca5b39863a86be954cc6ed9eebe17a2e3d"
+        }
+      },
+      {
+        "segmentId": "script-timeline",
+        "expression": {
+          "expressionId": "numeric-expression-v1:02b58ebc9a69404bda4f67ec52769d6e3636bc1c5e98dee8109b3fd8dd02481e",
+          "text": "1989",
+          "range": {
+            "start": 3,
+            "end": 7
+          },
+          "tokenRange": {
+            "start": 1,
+            "end": 2
+          },
+          "status": "parsed",
+          "meaning": {
+            "kind": "year",
+            "integer": "1989",
+            "sign": "none"
+          },
+          "readings": [
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"nineteen eighty nine\",{\"numberMode\":\"year\"}]",
+              "spokenText": "nineteen eighty nine",
+              "selectionReason": "year-context",
+              "interpretation": {
+                "numberMode": "year"
+              }
+            },
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"one thousand nine hundred eighty nine\",{\"numberMode\":\"year\"}]",
+              "spokenText": "one thousand nine hundred eighty nine",
+              "selectionReason": "year-context",
+              "interpretation": {
+                "numberMode": "year"
+              }
+            },
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"one nine eight nine\",{\"numberMode\":\"digits\"}]",
+              "spokenText": "one nine eight nine",
+              "selectionReason": "digit-sequence",
+              "interpretation": {
+                "numberMode": "digits"
+              }
+            }
+          ],
+          "defaultReadingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"nineteen eighty nine\",{\"numberMode\":\"year\"}]"
+        },
+        "displayText": "In 1989, the rate was 12.5% for 12 people.",
+        "interpretationOptions": [],
+        "bindings": {
+          "new-synthesis": "sha256:8cd70ddbcc1925d1d6935a853fbc6eb1a9f8e459937aff5cfa6a7fbac5b62cd6",
+          "existing-audio": "sha256:c98a2794b723e2d321fa38438ef98123eabe6048bd9248a74537ea631629c5b4"
+        }
+      },
+      {
+        "segmentId": "script-timeline",
+        "expression": {
+          "expressionId": "numeric-expression-v1:0356ed3f8cf1d1fdca3b60924e99f1888d0108a33aedd11654425476e3503d1c",
+          "text": "12.5%",
+          "range": {
+            "start": 22,
+            "end": 27
+          },
+          "tokenRange": {
+            "start": 5,
+            "end": 7
+          },
+          "status": "parsed",
+          "meaning": {
+            "kind": "percentage",
+            "integer": "12",
+            "fraction": "5",
+            "sign": "none"
+          },
+          "readings": [
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"percentage\",\"integer\":\"12\",\"fraction\":\"5\",\"sign\":\"none\"},\"twelve point five percent\",null]",
+              "spokenText": "twelve point five percent",
+              "selectionReason": "percentage"
+            }
+          ],
+          "defaultReadingId": "[\"english-numeric-speech-v1\",{\"kind\":\"percentage\",\"integer\":\"12\",\"fraction\":\"5\",\"sign\":\"none\"},\"twelve point five percent\",null]"
+        },
+        "displayText": "In 1989, the rate was 12.5% for 12 people.",
+        "interpretationOptions": [],
+        "bindings": {
+          "new-synthesis": "sha256:ca390c51fcf16eec906c997306589aa1a5c2ae282589b4dd0ec259e7b5f46e57",
+          "existing-audio": "sha256:be69116f5364c144f9447e9b6cc2a62e48ac830b33b5ea2bbfd6f2ee285f101f"
+        }
+      },
+      {
+        "segmentId": "script-timeline",
+        "expression": {
+          "expressionId": "numeric-expression-v1:f75e40fea26366abfdf60095aab68b1631696c9ea76a6cea463fa42caba9c08d",
+          "text": "12",
+          "range": {
+            "start": 32,
+            "end": 34
+          },
+          "tokenRange": {
+            "start": 8,
+            "end": 9
+          },
+          "status": "parsed",
+          "meaning": {
+            "kind": "cardinal",
+            "integer": "12",
+            "sign": "none"
+          },
+          "readings": [
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"cardinal\",\"integer\":\"12\",\"sign\":\"none\"},\"twelve\",null]",
+              "spokenText": "twelve",
+              "selectionReason": "cardinal-default"
+            }
+          ],
+          "defaultReadingId": "[\"english-numeric-speech-v1\",{\"kind\":\"cardinal\",\"integer\":\"12\",\"sign\":\"none\"},\"twelve\",null]"
+        },
+        "displayText": "In 1989, the rate was 12.5% for 12 people.",
+        "interpretationOptions": [],
+        "bindings": {
+          "new-synthesis": "sha256:bb3349f30c8960155c23424d954903338b436556e4e7a9c2565b8da08d7e1069",
+          "existing-audio": "sha256:0eab813209027fd7c3521232ba9f1cd7f892363761feda8caabc241fcdd1047f"
+        }
+      },
+      {
+        "segmentId": "script-why-it-matters",
+        "expression": {
+          "expressionId": "numeric-expression-v1:15fdee8832754326b2f272dd8e3ce07a2fc27dba06378c7d818bcec3afd8b998",
+          "text": "1989",
+          "range": {
+            "start": 3,
+            "end": 7
+          },
+          "tokenRange": {
+            "start": 1,
+            "end": 2
+          },
+          "status": "parsed",
+          "meaning": {
+            "kind": "year",
+            "integer": "1989",
+            "sign": "none"
+          },
+          "readings": [
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"nineteen eighty nine\",{\"numberMode\":\"year\"}]",
+              "spokenText": "nineteen eighty nine",
+              "selectionReason": "year-context",
+              "interpretation": {
+                "numberMode": "year"
+              }
+            },
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"one thousand nine hundred eighty nine\",{\"numberMode\":\"year\"}]",
+              "spokenText": "one thousand nine hundred eighty nine",
+              "selectionReason": "year-context",
+              "interpretation": {
+                "numberMode": "year"
+              }
+            },
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"one nine eight nine\",{\"numberMode\":\"digits\"}]",
+              "spokenText": "one nine eight nine",
+              "selectionReason": "digit-sequence",
+              "interpretation": {
+                "numberMode": "digits"
+              }
+            }
+          ],
+          "defaultReadingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"nineteen eighty nine\",{\"numberMode\":\"year\"}]"
+        },
+        "displayText": "In 1989, the rate was 12.5% for 12 people.",
+        "interpretationOptions": [],
+        "bindings": {
+          "new-synthesis": "sha256:b4c32abf4564ab018b7e1c32a45a4d62512bfe8888ffa776aa32b12af89c6ac9",
+          "existing-audio": "sha256:b7eb3920aad9af3c09a76693d807c54a402912ca20111f9b36378d9cb51e22d8"
+        }
+      },
+      {
+        "segmentId": "script-why-it-matters",
+        "expression": {
+          "expressionId": "numeric-expression-v1:42dea12b4e7012e7762fd2c817ff1abad288e22546b4c99fa2ba330551f4ae01",
+          "text": "12.5%",
+          "range": {
+            "start": 22,
+            "end": 27
+          },
+          "tokenRange": {
+            "start": 5,
+            "end": 7
+          },
+          "status": "parsed",
+          "meaning": {
+            "kind": "percentage",
+            "integer": "12",
+            "fraction": "5",
+            "sign": "none"
+          },
+          "readings": [
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"percentage\",\"integer\":\"12\",\"fraction\":\"5\",\"sign\":\"none\"},\"twelve point five percent\",null]",
+              "spokenText": "twelve point five percent",
+              "selectionReason": "percentage"
+            }
+          ],
+          "defaultReadingId": "[\"english-numeric-speech-v1\",{\"kind\":\"percentage\",\"integer\":\"12\",\"fraction\":\"5\",\"sign\":\"none\"},\"twelve point five percent\",null]"
+        },
+        "displayText": "In 1989, the rate was 12.5% for 12 people.",
+        "interpretationOptions": [],
+        "bindings": {
+          "new-synthesis": "sha256:efdbf1cab1fc17d15f8237463d426f0e5fccf9961ef3d37eeb24139b8d1d1450",
+          "existing-audio": "sha256:7df18df9491c01e7d4280494aed91bcee46414f8b6b6a7fc57d77db16cc2061d"
+        }
+      },
+      {
+        "segmentId": "script-why-it-matters",
+        "expression": {
+          "expressionId": "numeric-expression-v1:e1582fc430450ec5878d7c489e6547b48793715d875902fa3918c13c8499bf0e",
+          "text": "12",
+          "range": {
+            "start": 32,
+            "end": 34
+          },
+          "tokenRange": {
+            "start": 8,
+            "end": 9
+          },
+          "status": "parsed",
+          "meaning": {
+            "kind": "cardinal",
+            "integer": "12",
+            "sign": "none"
+          },
+          "readings": [
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"cardinal\",\"integer\":\"12\",\"sign\":\"none\"},\"twelve\",null]",
+              "spokenText": "twelve",
+              "selectionReason": "cardinal-default"
+            }
+          ],
+          "defaultReadingId": "[\"english-numeric-speech-v1\",{\"kind\":\"cardinal\",\"integer\":\"12\",\"sign\":\"none\"},\"twelve\",null]"
+        },
+        "displayText": "In 1989, the rate was 12.5% for 12 people.",
+        "interpretationOptions": [],
+        "bindings": {
+          "new-synthesis": "sha256:84a194d6461784a5124969542de7b92358ec19394460ee9ddaff6436837e3427",
+          "existing-audio": "sha256:81d09ca912f9255b0443b0f1c2254fa3b2bcebea9277c112f61a68b3cf2d6d56"
+        }
+      },
+      {
+        "segmentId": "script-competing-interpretations",
+        "expression": {
+          "expressionId": "numeric-expression-v1:1e12e4ed6723712dd306e4c68d806ccd03d9b412c34e3db7aa18590b428b9759",
+          "text": "1989",
+          "range": {
+            "start": 3,
+            "end": 7
+          },
+          "tokenRange": {
+            "start": 1,
+            "end": 2
+          },
+          "status": "parsed",
+          "meaning": {
+            "kind": "year",
+            "integer": "1989",
+            "sign": "none"
+          },
+          "readings": [
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"nineteen eighty nine\",{\"numberMode\":\"year\"}]",
+              "spokenText": "nineteen eighty nine",
+              "selectionReason": "year-context",
+              "interpretation": {
+                "numberMode": "year"
+              }
+            },
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"one thousand nine hundred eighty nine\",{\"numberMode\":\"year\"}]",
+              "spokenText": "one thousand nine hundred eighty nine",
+              "selectionReason": "year-context",
+              "interpretation": {
+                "numberMode": "year"
+              }
+            },
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"one nine eight nine\",{\"numberMode\":\"digits\"}]",
+              "spokenText": "one nine eight nine",
+              "selectionReason": "digit-sequence",
+              "interpretation": {
+                "numberMode": "digits"
+              }
+            }
+          ],
+          "defaultReadingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"nineteen eighty nine\",{\"numberMode\":\"year\"}]"
+        },
+        "displayText": "In 1989, the rate was 12.5% for 12 people.",
+        "interpretationOptions": [],
+        "bindings": {
+          "new-synthesis": "sha256:e62b27f7798c9fe7266217a16a9a3edfc4508d2bf2defd87b2edbbde0f0608dc",
+          "existing-audio": "sha256:0f29018b1d8b80d3c2fe0d7836838507e3596940af650cda90a22d57117473cc"
+        }
+      },
+      {
+        "segmentId": "script-competing-interpretations",
+        "expression": {
+          "expressionId": "numeric-expression-v1:0145fc1d4b2469f98cf00dfbd6d241c00a48fb95ea50b72cb70a268d45c71b65",
+          "text": "12.5%",
+          "range": {
+            "start": 22,
+            "end": 27
+          },
+          "tokenRange": {
+            "start": 5,
+            "end": 7
+          },
+          "status": "parsed",
+          "meaning": {
+            "kind": "percentage",
+            "integer": "12",
+            "fraction": "5",
+            "sign": "none"
+          },
+          "readings": [
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"percentage\",\"integer\":\"12\",\"fraction\":\"5\",\"sign\":\"none\"},\"twelve point five percent\",null]",
+              "spokenText": "twelve point five percent",
+              "selectionReason": "percentage"
+            }
+          ],
+          "defaultReadingId": "[\"english-numeric-speech-v1\",{\"kind\":\"percentage\",\"integer\":\"12\",\"fraction\":\"5\",\"sign\":\"none\"},\"twelve point five percent\",null]"
+        },
+        "displayText": "In 1989, the rate was 12.5% for 12 people.",
+        "interpretationOptions": [],
+        "bindings": {
+          "new-synthesis": "sha256:590832f3e7ac87a73d1520abdf5db1474ef2d9f4df24f5ce77ed78a5cf234d8e",
+          "existing-audio": "sha256:96a2349baf24031d511833c4ffa68cd89a04490a7076c30e4343bc1c8a3eb66a"
+        }
+      },
+      {
+        "segmentId": "script-competing-interpretations",
+        "expression": {
+          "expressionId": "numeric-expression-v1:f467c9cd72b93a16adec57c7fb06c67e1bbd2935be0bb9dca4718a198edd1579",
+          "text": "12",
+          "range": {
+            "start": 32,
+            "end": 34
+          },
+          "tokenRange": {
+            "start": 8,
+            "end": 9
+          },
+          "status": "parsed",
+          "meaning": {
+            "kind": "cardinal",
+            "integer": "12",
+            "sign": "none"
+          },
+          "readings": [
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"cardinal\",\"integer\":\"12\",\"sign\":\"none\"},\"twelve\",null]",
+              "spokenText": "twelve",
+              "selectionReason": "cardinal-default"
+            }
+          ],
+          "defaultReadingId": "[\"english-numeric-speech-v1\",{\"kind\":\"cardinal\",\"integer\":\"12\",\"sign\":\"none\"},\"twelve\",null]"
+        },
+        "displayText": "In 1989, the rate was 12.5% for 12 people.",
+        "interpretationOptions": [],
+        "bindings": {
+          "new-synthesis": "sha256:99908d7832bf913ec8c613fdbfbbabc563c27498781ad368880a43227066d33c",
+          "existing-audio": "sha256:2e7595b66e842f60d2ba2119bc695007c90d6038d291a2d7450b17c67fde1094"
+        }
+      },
+      {
+        "segmentId": "script-grounded-conclusion",
+        "expression": {
+          "expressionId": "numeric-expression-v1:69c2e034aebd8d7ead2f15273d2dbd6419ab84c7b02a59250c634a879006e049",
+          "text": "1989",
+          "range": {
+            "start": 3,
+            "end": 7
+          },
+          "tokenRange": {
+            "start": 1,
+            "end": 2
+          },
+          "status": "parsed",
+          "meaning": {
+            "kind": "year",
+            "integer": "1989",
+            "sign": "none"
+          },
+          "readings": [
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"nineteen eighty nine\",{\"numberMode\":\"year\"}]",
+              "spokenText": "nineteen eighty nine",
+              "selectionReason": "year-context",
+              "interpretation": {
+                "numberMode": "year"
+              }
+            },
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"one thousand nine hundred eighty nine\",{\"numberMode\":\"year\"}]",
+              "spokenText": "one thousand nine hundred eighty nine",
+              "selectionReason": "year-context",
+              "interpretation": {
+                "numberMode": "year"
+              }
+            },
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"one nine eight nine\",{\"numberMode\":\"digits\"}]",
+              "spokenText": "one nine eight nine",
+              "selectionReason": "digit-sequence",
+              "interpretation": {
+                "numberMode": "digits"
+              }
+            }
+          ],
+          "defaultReadingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"nineteen eighty nine\",{\"numberMode\":\"year\"}]"
+        },
+        "displayText": "In 1989, the rate was 12.5% for 12 people.",
+        "interpretationOptions": [],
+        "bindings": {
+          "new-synthesis": "sha256:414436c153646b0bceb2562caca290df3338aa159317de101818df772ec32f1a",
+          "existing-audio": "sha256:8df0088b2df7b3a2d4964e78f114a7482d3660d6315d8266d6ef5dd9c9545c1a"
+        }
+      },
+      {
+        "segmentId": "script-grounded-conclusion",
+        "expression": {
+          "expressionId": "numeric-expression-v1:74fce549a3b9c3a7cf6c149d997e500e0cdae9e92ade961560e23c6a623e7122",
+          "text": "12.5%",
+          "range": {
+            "start": 22,
+            "end": 27
+          },
+          "tokenRange": {
+            "start": 5,
+            "end": 7
+          },
+          "status": "parsed",
+          "meaning": {
+            "kind": "percentage",
+            "integer": "12",
+            "fraction": "5",
+            "sign": "none"
+          },
+          "readings": [
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"percentage\",\"integer\":\"12\",\"fraction\":\"5\",\"sign\":\"none\"},\"twelve point five percent\",null]",
+              "spokenText": "twelve point five percent",
+              "selectionReason": "percentage"
+            }
+          ],
+          "defaultReadingId": "[\"english-numeric-speech-v1\",{\"kind\":\"percentage\",\"integer\":\"12\",\"fraction\":\"5\",\"sign\":\"none\"},\"twelve point five percent\",null]"
+        },
+        "displayText": "In 1989, the rate was 12.5% for 12 people.",
+        "interpretationOptions": [],
+        "bindings": {
+          "new-synthesis": "sha256:d5adff43962c9ce0a3bba094d0430c6afeb36f6f427189512ebb115992e5d554",
+          "existing-audio": "sha256:1b978ee4201c1c5514913cbe57d1fb203fcb84e7d96eefbd452d51455ae9d255"
+        }
+      },
+      {
+        "segmentId": "script-grounded-conclusion",
+        "expression": {
+          "expressionId": "numeric-expression-v1:a4289253afe5acb1d9da8142f2bbb7c1477df9610c2aa912c12cec6bdcf23758",
+          "text": "12",
+          "range": {
+            "start": 32,
+            "end": 34
+          },
+          "tokenRange": {
+            "start": 8,
+            "end": 9
+          },
+          "status": "parsed",
+          "meaning": {
+            "kind": "cardinal",
+            "integer": "12",
+            "sign": "none"
+          },
+          "readings": [
+            {
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"cardinal\",\"integer\":\"12\",\"sign\":\"none\"},\"twelve\",null]",
+              "spokenText": "twelve",
+              "selectionReason": "cardinal-default"
+            }
+          ],
+          "defaultReadingId": "[\"english-numeric-speech-v1\",{\"kind\":\"cardinal\",\"integer\":\"12\",\"sign\":\"none\"},\"twelve\",null]"
+        },
+        "displayText": "In 1989, the rate was 12.5% for 12 people.",
+        "interpretationOptions": [],
+        "bindings": {
+          "new-synthesis": "sha256:0eb6cd96fdea5c395338e8ed1eee3cf7179d3766a5091318e1f0a3d7c0232b23",
+          "existing-audio": "sha256:8ffc50aea75c9d5140487248c12826e0cd067d2e3581e4c76fa63912390fe9a7"
+        }
+      }
+    ],
+    "decisions": []
+  },
+  "previews": [
+    {
+      "name": "year",
+      "status": "ready",
+      "contentType": "audio/wav",
+      "expressionId": "numeric-expression-v1:df7d128d03cc31e51af3c9b8913317f183782d849b91813120acb0a8236172d7",
+      "binding": "sha256:d158e447911ffa5ee15c3bd5b40abcc73edec78b7d2db2971d74dd6e3244f1ef",
+      "segmentId": "script-hook",
+      "groupId": "unit-script-hook-2",
+      "groupBinding": "sha256:a50eee0f8806886163f11e80190ef5d7d2ae941e05d66ea3987f468cbc48880c",
+      "inputAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+      "rawTimingHash": "sha256:bf9dbef36846f072396145f0f2dbbb46bb4e494c684b3fdc51c9a4ade526096c",
+      "startSeconds": 0.26,
+      "endSeconds": 0.88,
+      "startFrame": 6240,
+      "endFrame": 21120,
+      "sampleRate": 24000,
+      "channels": 1,
+      "hash": "sha256:3c1a0c67070753daa13a4ca3bd4338a517065788e2d8dce554371a311bf8b33a",
+      "artifact": "task-56-preview-year.wav"
+    },
+    {
+      "name": "percent",
+      "status": "ready",
+      "contentType": "audio/wav",
+      "expressionId": "numeric-expression-v1:2ef6899e38a29b83de21122e501e6257008fb040744fb392a6244efcfec07246",
+      "binding": "sha256:8b3d0ea87c9b7f264fb18d86bce1bef30e942d8f41c296c5b3abf56e500e09d5",
+      "segmentId": "script-hook",
+      "groupId": "unit-script-hook-6",
+      "groupBinding": "sha256:1f13983491589195ba98a3125deaebe61d3765c463f17e5681c416925d8e33f3",
+      "inputAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+      "rawTimingHash": "sha256:bf9dbef36846f072396145f0f2dbbb46bb4e494c684b3fdc51c9a4ade526096c",
+      "startSeconds": 2.1,
+      "endSeconds": 3.58,
+      "startFrame": 50400,
+      "endFrame": 85920,
+      "sampleRate": 24000,
+      "channels": 1,
+      "hash": "sha256:bbf1e837e050457789d5d32ccc3a99e2ba186c7bf24d8226d384e7e7995245da",
+      "artifact": "task-56-preview-percent.wav"
+    },
+    {
+      "name": "twelve",
+      "status": "ready",
+      "contentType": "audio/wav",
+      "expressionId": "numeric-expression-v1:754d7ced1cfb4b370ab22564bfe16953523101e824f9ace43fdcaba2d3cd265a",
+      "binding": "sha256:2b3ac52b79cf97be7079b86dad247df42ffb11b2ca8fb08e6dac58d43309fba5",
+      "segmentId": "script-hook",
+      "groupId": "unit-script-hook-8",
+      "groupBinding": "sha256:50ab4ad83af16d036a66624382dcfceaf26043cfb695e194e956c7b25ac475b4",
+      "inputAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+      "rawTimingHash": "sha256:bf9dbef36846f072396145f0f2dbbb46bb4e494c684b3fdc51c9a4ade526096c",
+      "startSeconds": 3.76,
+      "endSeconds": 4.08,
+      "startFrame": 90240,
+      "endFrame": 97920,
+      "sampleRate": 24000,
+      "channels": 1,
+      "hash": "sha256:ff6a7cf760e8fc05653d1f5aaf997ae59e6a4425072a62b61adf2af94867502b",
+      "artifact": "task-56-preview-twelve.wav"
+    }
+  ],
+  "calls": {
+    "synthesis": 0,
+    "recognition": 0
+  },
+  "retainedRoot": "/tmp/caption-mounted-shell-BPIzl2"
+}

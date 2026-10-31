@@ -236,6 +236,7 @@ function PronunciationForm({ entry, state, apiClient, projectId, disabled, mutat
     {reading ? <p>Selection reason: {reading.selectionReason.replaceAll("-", " ")}</p> : null}
     {draft.mode === "new-synthesis" ? <p>This previews a future request, not what an existing recording says. Saving requires explicit audio generation.</p> : <>
       <button type="button" disabled={previewLoading || disabled} onClick={() => void loadPreview()}>Load recording preview</button>
+      <p>The recording preview includes up to one second before and after this expression.</p>
       {previewLoading ? <p aria-live="polite">Loading recording preview…</p> : null}
       {preview ? <audio key={preview} aria-label="Original recording preview" src={preview} controls preload="none"
         onEnded={() => setPlayed(true)} onError={() => { clearPreview(); setPreview(undefined); setPlayed(false); setConfirmed(false);

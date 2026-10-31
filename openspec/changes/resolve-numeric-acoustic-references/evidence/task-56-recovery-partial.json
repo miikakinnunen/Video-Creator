@@ -1,0 +1,831 @@
+{
+  "status": "FAIL",
+  "listeningAcceptance": {
+    "statement": "all are correct",
+    "date": "2026-10-31",
+    "scope": "exact year/twelve/percent native application previews with full source supplied",
+    "previews": [
+      {
+        "name": "year",
+        "status": "ready",
+        "contentType": "audio/wav",
+        "expressionId": "numeric-expression-v1:df7d128d03cc31e51af3c9b8913317f183782d849b91813120acb0a8236172d7",
+        "binding": "sha256:d158e447911ffa5ee15c3bd5b40abcc73edec78b7d2db2971d74dd6e3244f1ef",
+        "segmentId": "script-hook",
+        "groupId": "unit-script-hook-2",
+        "groupBinding": "sha256:a50eee0f8806886163f11e80190ef5d7d2ae941e05d66ea3987f468cbc48880c",
+        "inputAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+        "rawTimingHash": "sha256:bf9dbef36846f072396145f0f2dbbb46bb4e494c684b3fdc51c9a4ade526096c",
+        "startSeconds": 0.26,
+        "endSeconds": 0.88,
+        "startFrame": 6240,
+        "endFrame": 21120,
+        "sampleRate": 24000,
+        "channels": 1,
+        "hash": "sha256:3c1a0c67070753daa13a4ca3bd4338a517065788e2d8dce554371a311bf8b33a",
+        "artifact": "task-56-preview-year.wav"
+      },
+      {
+        "name": "percent",
+        "status": "ready",
+        "contentType": "audio/wav",
+        "expressionId": "numeric-expression-v1:2ef6899e38a29b83de21122e501e6257008fb040744fb392a6244efcfec07246",
+        "binding": "sha256:8b3d0ea87c9b7f264fb18d86bce1bef30e942d8f41c296c5b3abf56e500e09d5",
+        "segmentId": "script-hook",
+        "groupId": "unit-script-hook-6",
+        "groupBinding": "sha256:1f13983491589195ba98a3125deaebe61d3765c463f17e5681c416925d8e33f3",
+        "inputAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+        "rawTimingHash": "sha256:bf9dbef36846f072396145f0f2dbbb46bb4e494c684b3fdc51c9a4ade526096c",
+        "startSeconds": 2.1,
+        "endSeconds": 3.58,
+        "startFrame": 50400,
+        "endFrame": 85920,
+        "sampleRate": 24000,
+        "channels": 1,
+        "hash": "sha256:bbf1e837e050457789d5d32ccc3a99e2ba186c7bf24d8226d384e7e7995245da",
+        "artifact": "task-56-preview-percent.wav"
+      },
+      {
+        "name": "twelve",
+        "status": "ready",
+        "contentType": "audio/wav",
+        "expressionId": "numeric-expression-v1:754d7ced1cfb4b370ab22564bfe16953523101e824f9ace43fdcaba2d3cd265a",
+        "binding": "sha256:2b3ac52b79cf97be7079b86dad247df42ffb11b2ca8fb08e6dac58d43309fba5",
+        "segmentId": "script-hook",
+        "groupId": "unit-script-hook-8",
+        "groupBinding": "sha256:50ab4ad83af16d036a66624382dcfceaf26043cfb695e194e956c7b25ac475b4",
+        "inputAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+        "rawTimingHash": "sha256:bf9dbef36846f072396145f0f2dbbb46bb4e494c684b3fdc51c9a4ade526096c",
+        "startSeconds": 3.76,
+        "endSeconds": 4.08,
+        "startFrame": 90240,
+        "endFrame": 97920,
+        "sampleRate": 24000,
+        "channels": 1,
+        "hash": "sha256:ff6a7cf760e8fc05653d1f5aaf997ae59e6a4425072a62b61adf2af94867502b",
+        "artifact": "task-56-preview-twelve.wav"
+      }
+    ]
+  },
+  "root": "/tmp/caption-mounted-shell-BPIzl2",
+  "projectId": "bbbc19c5-0be7-40e2-9c19-f10b5e25da0f",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/numeric-speech-panel.tsx"
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech/preview"
+    },
+    {
+      "browser": true,
+      "method": "POST",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech/preview"
+    },
+    {
+      "browser": true,
+      "method": "POST",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech/preview"
+    },
+    {
+      "browser": true,
+      "method": "POST",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech/preview"
+    },
+    {
+      "browser": true,
+      "method": "POST",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech/preview"
+    },
+    {
+      "browser": true,
+      "method": "POST",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech/preview"
+    },
+    {
+      "browser": true,
+      "method": "POST",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech/preview"
+    },
+    {
+      "browser": true,
+      "method": "POST",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech/preview"
+    },
+    {
+      "browser": true,
+      "method": "POST",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech/preview"
+    },
+    {
+      "browser": true,
+      "method": "POST",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech/preview"
+    },
+    {
+      "browser": true,
+      "method": "POST",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech/preview"
+    },
+    {
+      "browser": true,
+      "method": "POST",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech/preview"
+    },
+    {
+      "browser": true,
+      "method": "POST",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech/preview"
+    },
+    {
+      "browser": true,
+      "method": "POST",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech/preview"
+    },
+    {
+      "browser": true,
+      "method": "POST",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "browser": true,
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    }
+  ],
+  "checks": [],
+  "errors": [],
+  "calls": {
+    "synthesis": 0,
+    "recognition": 0
+  },
+  "editorialBaseline": {
+    "createdAt": "2026-06-30T09:00:00.000Z",
+    "projectId": "bbbc19c5-0be7-40e2-9c19-f10b5e25da0f",
+    "researchBrief": {
+      "metadata": {
+        "artifactId": "research-brief",
+        "createdAt": "2026-06-30T09:00:00.000Z",
+        "kind": "research_brief",
+        "schemaVersion": 3,
+        "title": "Research Brief",
+        "updatedAt": "2026-06-30T09:00:00.000Z"
+      },
+      "openQuestions": [
+        "Whether late-night routes receive the same frequency increase."
+      ],
+      "summaries": [
+        {
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "excerpt": "Council members approved funding for more frequent buses.",
+              "sourceId": "source-1"
+            }
+          ],
+          "summaryId": "summary-1",
+          "text": "The council approved a transit budget that increases bus frequency on core routes."
+        }
+      ],
+      "thesis": "The vote changes how the city funds bus frequency and maintenance.",
+      "topic": "City transit budget vote"
+    },
+    "reviewFlags": [],
+    "schemaVersion": 3,
+    "script": {
+      "metadata": {
+        "artifactId": "script",
+        "createdAt": "2026-06-30T09:00:00.000Z",
+        "kind": "script",
+        "schemaVersion": 3,
+        "title": "Explainer Script",
+        "updatedAt": "2026-06-30T09:00:00.000Z"
+      },
+      "notes": [
+        "Keep tone neutral and avoid implying guaranteed outcomes beyond the sources."
+      ],
+      "sections": [
+        {
+          "claimIds": [
+            "claim-1"
+          ],
+          "kind": "hook",
+          "text": "In 1989, the rate was 12.5% for 12 people."
+        },
+        {
+          "claimIds": [
+            "claim-1"
+          ],
+          "kind": "context",
+          "text": "In 1989, the rate was 12.5% for 12 people."
+        },
+        {
+          "claimIds": [
+            "claim-1"
+          ],
+          "kind": "timeline",
+          "text": "In 1989, the rate was 12.5% for 12 people."
+        },
+        {
+          "claimIds": [
+            "claim-1"
+          ],
+          "kind": "why_it_matters",
+          "text": "In 1989, the rate was 12.5% for 12 people."
+        },
+        {
+          "claimIds": [
+            "claim-1"
+          ],
+          "kind": "competing_interpretations",
+          "text": "In 1989, the rate was 12.5% for 12 people."
+        },
+        {
+          "claimIds": [
+            "claim-1"
+          ],
+          "kind": "grounded_conclusion",
+          "text": "In 1989, the rate was 12.5% for 12 people."
+        }
+      ]
+    },
+    "sourceClaimsMap": {
+      "claims": [
+        {
+          "claimId": "claim-1",
+          "important": true,
+          "notes": "Matches the research brief summary.",
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "excerpt": "Council members approved funding for more frequent buses.",
+              "sourceId": "source-1"
+            }
+          ],
+          "text": "The council approved a transit budget that increases bus frequency on core routes."
+        },
+        {
+          "claimId": "claim-2",
+          "important": true,
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-2/content.json#paragraph-2",
+              "excerpt": "The new budget applies to the next fiscal year.",
+              "sourceId": "source-2"
+            }
+          ],
+          "text": "The funding change begins in the next fiscal year."
+        },
+        {
+          "claimId": "claim-3",
+          "important": true,
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-3/content.json#paragraph-6",
+              "excerpt": "Frequency improvements are associated with shorter waits.",
+              "sourceId": "source-3"
+            }
+          ],
+          "text": "More frequent buses can reduce wait times for riders."
+        }
+      ],
+      "metadata": {
+        "artifactId": "source-claims-map",
+        "createdAt": "2026-06-30T09:00:00.000Z",
+        "kind": "source_claims_map",
+        "schemaVersion": 3,
+        "title": "Source Claims Map",
+        "updatedAt": "2026-06-30T09:00:00.000Z"
+      }
+    },
+    "sourceCollectionHash": "sha256:5db02c4a98ff8f0f02d45d9ad60044577f6d80c668de76dfe971ffb611c94ee4",
+    "storyboard": {
+      "metadata": {
+        "artifactId": "storyboard",
+        "createdAt": "2026-06-30T09:00:00.000Z",
+        "kind": "storyboard",
+        "schemaVersion": 3,
+        "title": "Storyboard",
+        "updatedAt": "2026-06-30T09:00:00.000Z"
+      },
+      "scenes": [
+        {
+          "endSeconds": 4.48,
+          "narration": "In 1989, the rate was 12.5% for 12 people.",
+          "notes": "Use neutral civic visuals.",
+          "onScreenText": "Transit budget vote",
+          "order": 1,
+          "sceneId": "scene-1",
+          "scriptSectionIds": [
+            "hook"
+          ],
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "sourceId": "source-1"
+            }
+          ],
+          "startSeconds": 0,
+          "visualDescription": "Wide shot of buses arriving at a downtown stop.",
+          "visualRequirement": {
+            "brief": "Controlled legacy numeric acceptance graphic",
+            "kind": "generated-graphic",
+            "requirementId": "graphic-1"
+          }
+        },
+        {
+          "endSeconds": 8.96,
+          "narration": "In 1989, the rate was 12.5% for 12 people.",
+          "notes": "Use neutral civic visuals.",
+          "onScreenText": "Transit budget vote",
+          "order": 2,
+          "sceneId": "scene-2",
+          "scriptSectionIds": [
+            "context"
+          ],
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "sourceId": "source-1"
+            }
+          ],
+          "startSeconds": 4.48,
+          "visualDescription": "Wide shot of buses arriving at a downtown stop.",
+          "visualRequirement": {
+            "brief": "Controlled legacy numeric acceptance graphic",
+            "kind": "generated-graphic",
+            "requirementId": "graphic-2"
+          }
+        },
+        {
+          "endSeconds": 13.440000000000001,
+          "narration": "In 1989, the rate was 12.5% for 12 people.",
+          "notes": "Use neutral civic visuals.",
+          "onScreenText": "Transit budget vote",
+          "order": 3,
+          "sceneId": "scene-3",
+          "scriptSectionIds": [
+            "timeline"
+          ],
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "sourceId": "source-1"
+            }
+          ],
+          "startSeconds": 8.96,
+          "visualDescription": "Wide shot of buses arriving at a downtown stop.",
+          "visualRequirement": {
+            "brief": "Controlled legacy numeric acceptance graphic",
+            "kind": "generated-graphic",
+            "requirementId": "graphic-3"
+          }
+        },
+        {
+          "endSeconds": 17.92,
+          "narration": "In 1989, the rate was 12.5% for 12 people.",
+          "notes": "Use neutral civic visuals.",
+          "onScreenText": "Transit budget vote",
+          "order": 4,
+          "sceneId": "scene-4",
+          "scriptSectionIds": [
+            "why_it_matters"
+          ],
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "sourceId": "source-1"
+            }
+          ],
+          "startSeconds": 13.440000000000001,
+          "visualDescription": "Wide shot of buses arriving at a downtown stop.",
+          "visualRequirement": {
+            "brief": "Controlled legacy numeric acceptance graphic",
+            "kind": "generated-graphic",
+            "requirementId": "graphic-4"
+          }
+        },
+        {
+          "endSeconds": 22.400000000000002,
+          "narration": "In 1989, the rate was 12.5% for 12 people.",
+          "notes": "Use neutral civic visuals.",
+          "onScreenText": "Transit budget vote",
+          "order": 5,
+          "sceneId": "scene-5",
+          "scriptSectionIds": [
+            "competing_interpretations"
+          ],
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "sourceId": "source-1"
+            }
+          ],
+          "startSeconds": 17.92,
+          "visualDescription": "Wide shot of buses arriving at a downtown stop.",
+          "visualRequirement": {
+            "brief": "Controlled legacy numeric acceptance graphic",
+            "kind": "generated-graphic",
+            "requirementId": "graphic-5"
+          }
+        },
+        {
+          "endSeconds": 26.880000000000003,
+          "narration": "In 1989, the rate was 12.5% for 12 people.",
+          "notes": "Use neutral civic visuals.",
+          "onScreenText": "Transit budget vote",
+          "order": 6,
+          "sceneId": "scene-6",
+          "scriptSectionIds": [
+            "grounded_conclusion"
+          ],
+          "sourceRefs": [
+            {
+              "evidenceRef": "sources/source-1/content.json#paragraph-4",
+              "sourceId": "source-1"
+            }
+          ],
+          "startSeconds": 22.400000000000002,
+          "visualDescription": "Wide shot of buses arriving at a downtown stop.",
+          "visualRequirement": {
+            "brief": "Controlled legacy numeric acceptance graphic",
+            "kind": "generated-graphic",
+            "requirementId": "graphic-6"
+          }
+        }
+      ]
+    },
+    "updatedAt": "2026-10-31T15:01:42.936Z",
+    "version": {
+      "active": true,
+      "artifactRef": "artifacts/research-script-storyboard/active.json",
+      "createdAt": "2026-10-31T15:01:42.936Z",
+      "hash": "sha256:2b770b1ba81f2a499fc629703dcaa571f433b21064880166df68336d23395329",
+      "updatedAt": "2026-10-31T15:01:42.936Z",
+      "version": 3
+    },
+    "versionHistory": [
+      {
+        "active": false,
+        "artifactRef": "artifacts/research-script-storyboard/active.json",
+        "createdAt": "2026-06-30T09:00:00.000Z",
+        "hash": "sha256:artifact-set-v1",
+        "updatedAt": "2026-06-30T09:00:00.000Z",
+        "version": 1
+      },
+      {
+        "active": false,
+        "artifactRef": "artifacts/research-script-storyboard/active.json",
+        "createdAt": "2026-10-31T15:01:42.841Z",
+        "hash": "sha256:111c046cb05a670a8f2fc7c9c9b23a59c37f5f497571adc919fe6b263edb6311",
+        "updatedAt": "2026-10-31T15:01:42.841Z",
+        "version": 2
+      },
+      {
+        "active": true,
+        "artifactRef": "artifacts/research-script-storyboard/active.json",
+        "createdAt": "2026-10-31T15:01:42.936Z",
+        "hash": "sha256:2b770b1ba81f2a499fc629703dcaa571f433b21064880166df68336d23395329",
+        "updatedAt": "2026-10-31T15:01:42.936Z",
+        "version": 3
+      }
+    ]
+  },
+  "error": "Error: expect(locator).toBeEnabled() failed\n\nLocator:  getByRole('region', { name: 'Numeric pronunciation', exact: true }).getByRole('button', { name: 'Reload pronunciation state' })\nExpected: enabled\nReceived: disabled\nTimeout:  5000ms\n\nCall log:\n  - Expect \"to.be.enabled\" with timeout 5000ms\n  - waiting for getByRole('region', { name: 'Numeric pronunciation', exact: true }).getByRole('button', { name: 'Reload pronunciation state' })\n    14 × locator resolved to <button disabled type=\"button\">Reload pronunciation state</button>\n       - unexpected value \"disabled\"\n",
+  "stack": "Error: expect(locator).toBeEnabled() failed\n\nLocator:  getByRole('region', { name: 'Numeric pronunciation', exact: true }).getByRole('button', { name: 'Reload pronunciation state' })\nExpected: enabled\nReceived: disabled\nTimeout:  5000ms\n\nCall log:\n  - Expect \"to.be.enabled\" with timeout 5000ms\n  - waiting for getByRole('region', { name: 'Numeric pronunciation', exact: true }).getByRole('button', { name: 'Reload pronunciation state' })\n    14 × locator resolved to <button disabled type=\"button\">Reload pronunciation state</button>\n       - unexpected value \"disabled\"\n\n    at captureRawStack (/home/miika/GitHub/video_creator/node_modules/playwright-core/lib/coreBundle.js:3172:17)\n    at callMatcherAsStep (/home/miika/GitHub/video_creator/node_modules/playwright/lib/matchers/expect.js:12877:57)\n    at Object.toBeEnabled (/home/miika/GitHub/video_creator/node_modules/playwright/lib/matchers/expect.js:12867:23)\n    at <anonymous> (/home/miika/GitHub/video_creator/openspec/changes/resolve-numeric-acoustic-references/evidence/task-56-recovery.mts:107:85)",
+  "browserText": "Projects\nProduction workflow\nChoose production step: Narration & Subtitles\n01\nSources\nComplete\n02\nResearch Brief\nComplete\n03\nScript\nComplete\n04\nStoryboard\nComplete\n05\nNarration & Subtitles\nBlocked\n06\nRender\nBlocked\n07\nReview & Publish\nBlocked\nCaption service verification\n\ncaption-service-verification\n\nSTEP 5\n\n5 Narration & Subtitles\nBlocked\n\nGenerate narration, timing, subtitles, and production-ready media evidence.\n\nReview numeric speech recovery in Narration; saved pronunciation does not establish a safe cut.\n\nReview numeric speech\n—\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n—\nProduction timeline has not been generated.\n\nNext action: Review numeric speech\n\nScene pause: 1 seconds; visual lead-in: 0.4 seconds.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-context\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-context\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-context\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-timeline\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-timeline\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-context\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-context\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-timeline\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-why-it-matters\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-why-it-matters\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-timeline\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-context\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-timeline\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-why-it-matters\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-why-it-matters\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-timeline\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-timeline\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-why-it-matters\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-why-it-matters\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-timeline\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-timeline\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-why-it-matters\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-why-it-matters\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-timeline\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-timeline\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-why-it-matters\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-why-it-matters\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-timeline\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-why-it-matters\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-why-it-matters\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-why-it-matters\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-why-it-matters\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-why-it-matters\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-why-it-matters\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-why-it-matters\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-why-it-matters\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-competing-interpretations\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nListen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence.\n\nSegment: script-grounded-conclusion\n\nReview this expression in Narration. For existing audio, listen and confirm an equivalent reading, then refresh source captions from cached alignment and regenerate the timeline. For new synthesis, resolve the reading before explicitly generating audio. Pronunciation does not establish a safe cut.\n\nProduction timeline has not been generated.\n\nNumeric pronunciation\n\nReview spoken words while script and caption display stay intact. Pronunciation does not establish a safe cut or make a production package ready.\n\nReload pronunciation state\n\nRefresh source captions from cached timing, then export subtitles and regenerate the timeline. Existing audio is preserved; follow any remaining stage prerequisites.\n\nscript-hook · 1989\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 1989 · characters 3–7\n\nsaved\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\nnineteen eighty nine\none thousand nine hundred eighty nine\none nine eight nine\nEnter equivalent spoken words\nCustom spoken words\n\nSave validates complete numeric meaning. If the recording says a different value or unit, correct the script or recording and regenerate explicitly.\n\nSpoken preview: nineteen eighty nine\n\nLoad recording preview\nI listened and the recording uses these words\nSave pronunciation\nscript-hook · 12.5%\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12.5% · characters 22–27\n\nsaved\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve point five percent\nEnter equivalent spoken words\n\nSpoken preview: twelve point five percent\n\nSelection reason: percentage\n\nLoad recording preview\nI listened and the recording uses these words\nSave pronunciation\nscript-hook · 12\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12 · characters 32–34\n\nsaved\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve\nEnter equivalent spoken words\n\nSpoken preview: twelve\n\nSelection reason: cardinal default\n\nLoad recording preview\nI listened and the recording uses these words\nSave pronunciation\nscript-context · 1989\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 1989 · characters 3–7\n\nsaved\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\nnineteen eighty nine\none thousand nine hundred eighty nine\none nine eight nine\nEnter equivalent spoken words\n\nSpoken preview: nineteen eighty nine\n\nSelection reason: year context\n\nLoad recording preview\nI listened and the recording uses these words\nSave pronunciation\nscript-context · 12.5%\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12.5% · characters 22–27\n\nsaved\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve point five percent\nEnter equivalent spoken words\n\nSpoken preview: twelve point five percent\n\nSelection reason: percentage\n\nLoad recording preview\nI listened and the recording uses these words\nSave pronunciation\nscript-context · 12\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12 · characters 32–34\n\nsaved\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve\nEnter equivalent spoken words\n\nSpoken preview: twelve\n\nSelection reason: cardinal default\n\nLoad recording preview\nI listened and the recording uses these words\nSave pronunciation\nscript-timeline · 1989\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 1989 · characters 3–7\n\nsaved\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\nnineteen eighty nine\none thousand nine hundred eighty nine\none nine eight nine\nEnter equivalent spoken words\n\nSpoken preview: nineteen eighty nine\n\nSelection reason: year context\n\nLoad recording preview\nI listened and the recording uses these words\nSave pronunciation\nscript-timeline · 12.5%\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12.5% · characters 22–27\n\nsaved\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve point five percent\nEnter equivalent spoken words\n\nSpoken preview: twelve point five percent\n\nSelection reason: percentage\n\nLoad recording preview\nI listened and the recording uses these words\nSave pronunciation\nscript-timeline · 12\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12 · characters 32–34\n\nsaved\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve\nEnter equivalent spoken words\n\nSpoken preview: twelve\n\nSelection reason: cardinal default\n\nLoad recording preview\nI listened and the recording uses these words\nSave pronunciation\nscript-why-it-matters · 1989\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 1989 · characters 3–7\n\nsaved\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\nnineteen eighty nine\none thousand nine hundred eighty nine\none nine eight nine\nEnter equivalent spoken words\n\nSpoken preview: nineteen eighty nine\n\nSelection reason: year context\n\nLoad recording preview\nI listened and the recording uses these words\nSave pronunciation\nscript-why-it-matters · 12.5%\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12.5% · characters 22–27\n\nsaved\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve point five percent\nEnter equivalent spoken words\n\nSpoken preview: twelve point five percent\n\nSelection reason: percentage\n\nLoad recording preview\nI listened and the recording uses these words\nSave pronunciation\nscript-why-it-matters · 12\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12 · characters 32–34\n\nsaved\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve\nEnter equivalent spoken words\n\nSpoken preview: twelve\n\nSelection reason: cardinal default\n\nLoad recording preview\nI listened and the recording uses these words\nSave pronunciation\nscript-competing-interpretations · 1989\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 1989 · characters 3–7\n\nsaved\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\nnineteen eighty nine\none thousand nine hundred eighty nine\none nine eight nine\nEnter equivalent spoken words\n\nSpoken preview: nineteen eighty nine\n\nSelection reason: year context\n\nLoad recording preview\nI listened and the recording uses these words\nSave pronunciation\nscript-competing-interpretations · 12.5%\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12.5% · characters 22–27\n\nsaved\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve point five percent\nEnter equivalent spoken words\n\nSpoken preview: twelve point five percent\n\nSelection reason: percentage\n\nLoad recording preview\nI listened and the recording uses these words\nSave pronunciation\nscript-competing-interpretations · 12\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12 · characters 32–34\n\nDefault preview\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve\nEnter equivalent spoken words\n\nSpoken preview: twelve\n\nSelection reason: cardinal default\n\nThis previews a future request, not what an existing recording says. Saving requires explicit audio generation.\n\nSave pronunciation\nscript-grounded-conclusion · 1989\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 1989 · characters 3–7\n\nDefault preview\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\nnineteen eighty nine\none thousand nine hundred eighty nine\none nine eight nine\nEnter equivalent spoken words\n\nSpoken preview: nineteen eighty nine\n\nSelection reason: year context\n\nThis previews a future request, not what an existing recording says. Saving requires explicit audio generation.\n\nSave pronunciation\nscript-grounded-conclusion · 12.5%\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12.5% · characters 22–27\n\nDefault preview\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve point five percent\nEnter equivalent spoken words\n\nSpoken preview: twelve point five percent\n\nSelection reason: percentage\n\nThis previews a future request, not what an existing recording says. Saving requires explicit audio generation.\n\nSave pronunciation\nscript-grounded-conclusion · 12\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12 · characters 32–34\n\nDefault preview\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve\nEnter equivalent spoken words\n\nSpoken preview: twelve\n\nSelection reason: cardinal default\n\nThis previews a future request, not what an existing recording says. Saving requires explicit audio generation.\n\nSave pronunciation\nSaved decisions\n\nscript-hook · 1989 · existing-audio · saved · nineteen eighty nine\n\nRevocation reason\nRevoke pronunciation\n\nscript-hook · 12.5% · existing-audio · saved · twelve point five percent\n\nRevocation reason\nRevoke pronunciation\n\nscript-hook · 12 · existing-audio · saved · twelve\n\nRevocation reason\nRevoke pronunciation\n\nscript-context · 1989 · existing-audio · saved · nineteen eighty nine\n\nRevocation reason\nRevoke pronunciation\n\nscript-context · 12.5% · existing-audio · saved · twelve point five percent\n\nRevocation reason\nRevoke pronunciation\n\nscript-context · 12 · existing-audio · saved · twelve\n\nRevocation reason\nRevoke pronunciation\n\nscript-timeline · 1989 · existing-audio · saved · nineteen eighty nine\n\nRevocation reason\nRevoke pronunciation\n\nscript-timeline · 12.5% · existing-audio · saved · twelve point five percent\n\nRevocation reason\nRevoke pronunciation\n\nscript-timeline · 12 · existing-audio · saved · twelve\n\nRevocation reason\nRevoke pronunciation\n\nscript-why-it-matters · 1989 · existing-audio · saved · nineteen eighty nine\n\nRevocation reason\nRevoke pronunciation\n\nscript-why-it-matters · 12.5% · existing-audio · saved · twelve point five percent\n\nRevocation reason\nRevoke pronunciation\n\nscript-why-it-matters · 12 · existing-audio · saved · twelve\n\nRevocation reason\nRevoke pronunciation\n\nscript-competing-interpretations · 1989 · existing-audio · saved · nineteen eighty nine\n\nRevocation reason\nRevoke pronunciation\n\nscript-competing-interpretations · 12.5% · existing-audio · saved · twelve point five percent\n\nRevocation reason\nRevoke pronunciation\nPronunciation history (14)\nGenerate narrationGenerate subtitle timingRefresh captions from existing alignment\n\nReuse the existing alignment without generating audio or running speech recognition. If alignment is missing or stale, generate subtitle timing first.\n\nExport subtitlesGenerate production timelineRefresh readiness\nscript-hook\n\nIn 1989, the rate was 12.5% for 12 people.\n\ngenerated\n\nkokoro-local\n\nMeasured duration: 4.48 seconds\n\nRegenerate script-hook\nscript-context\n\nIn 1989, the rate was 12.5% for 12 people.\n\ngenerated\n\nkokoro-local\n\nMeasured duration: 4.48 seconds\n\nRegenerate script-context\nscript-timeline\n\nIn 1989, the rate was 12.5% for 12 people.\n\ngenerated\n\nkokoro-local\n\nMeasured duration: 4.48 seconds\n\nRegenerate script-timeline\nscript-why-it-matters\n\nIn 1989, the rate was 12.5% for 12 people.\n\ngenerated\n\nkokoro-local\n\nMeasured duration: 4.48 seconds\n\nRegenerate script-why-it-matters\nscript-competing-interpretations\n\nIn 1989, the rate was 12.5% for 12 people.\n\ngenerated\n\nkokoro-local\n\nMeasured duration: 4.48 seconds\n\nRegenerate script-competing-interpretations\nscript-grounded-conclusion\n\nIn 1989, the rate was 12.5% for 12 people.\n\ngenerated\n\nkokoro-local\n\nMeasured duration: 4.48 seconds\n\nRegenerate script-grounded-conclusion\nComplete when\n\nResolve the Narration & Subtitles blockers to continue.\n\nRefresh Narration & Subtitles\nProject health\nSelected stage\nNarration & Subtitles\nLast valid stage\nNarration & Subtitles\nNeeds attention\n3\nStale\n0\n\nReview numeric speech recovery in Narration; saved pronunciation does not establish a safe cut.\n\ndiscovery\n\nbrave-search\n\nNeeds configuration\n\ntts\n\nkokoro-local\n\nConfigured",
+  "retainedRoot": "/tmp/caption-mounted-shell-BPIzl2"
+}

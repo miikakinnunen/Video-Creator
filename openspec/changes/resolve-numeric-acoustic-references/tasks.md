@@ -65,7 +65,7 @@ Why not an even split:
 - [x] 5.3 Run real pinned-worker numeric/reference/cut positives and negatives across supported families, inspect/listen to cut evidence and establish no lost/reordered source samples; record independent blockers without threshold tuning or unsupported success claims.
 - [x] 5.4 Run final focused/full tests, build, browser checks, strict OpenSpec and dependency/configuration/link/ownership audits; reconcile overlapping sibling deltas and update closure only against actual proof, preserving original project/package history.
 - [x] 5.5 Prove a fresh digit-written 12/year/decimal-percent narration uses the reviewed speech plan in real provider requests and durable audio provenance, while captions retain numeric display; verify ambiguous currency/date choice blocks before synthesis and plan changes require explicit regeneration.
-- [ ] 5.6 Prove legacy digit-only 1989/12 recovery through safe automatic selection or listen/select/enter/save/reload/revoke with no script/WAV/raw rewrite or forced synthesis; test semantic-conflict rejection, decision/source races and independent unsafe-cut rejection through browser and production package/readiness paths.
+- [x] 5.6 Prove legacy digit-only 1989/12 recovery through safe automatic selection or listen/select/enter/save/reload/revoke with no script/WAV/raw rewrite or forced synthesis; test semantic-conflict rejection, decision/source races and independent unsafe-cut rejection through browser and production package/readiness paths.
 - [x] 5.7 Correct repeated numeric authority in the bounded worker transport using public-provider RED–GREEN; preserve complete durable authority/hash validation, crop/reference/source ownership and request/cut/PCM/model limits, then rerun the retained six-WAV cache without TTS/recognition and close ICL-7/PIL-56 only against transport-specific proof.
 
 Integration closure obligations: [integration-ledger.md](integration-ledger.md). Dependency and configuration inventory: [planning-audit.md](planning-audit.md). At proposal revision, the original 18 task IDs were retained and expanded to 30 without execution evidence or a handoff to migrate. Current completion is recorded by the checkboxes above.
@@ -86,13 +86,12 @@ Approved execution correction (2026-10-27): tasks 1.2–1.3 characterize the bas
 
 Phase 2 verified: [gate evidence](evidence/phase-2.md#phase-gate) and [public contracts/dependency audit](phase-2-public-contract-audit.md). Phase 3 progress follows below; handoffs follow the user preference above.
 
-Phase 3: tasks **5.1–5.5 and corrective 5.7 verified**; **30/31 overall,
-6/7 in Phase 3**. [Task 5.5 actual producer/mapping/closure proof](evidence/phase-3.md#task-55-full-regression-and-scoped-closure).
-The approved measured-piece mapping fixes the real caption blocker with original
-source proof; full suite/build and real cache/explicit-regeneration checks pass.
-ICL-4/5/7 are Closed; other legacy/sibling obligations remain In progress.
-Next: **5.6**, then the prescribed whole-change final gate. Ask/wait between
-tasks. The user-requested [current incomplete Phase 3 handoff](handoff.md) resumes task
-5.6 after clearing context. [Request/checks/history](evidence/phase-3.md#handoff-after-task-55).
-No task 5.6 work has begun. Continue one task at a time and create further
-handoffs only on explicit request.
+Phase 3: **all seven tasks verified; 31/31 overall**.
+Task 5.6 [runtime acceptance and lifecycle closure](evidence/phase-3.md#task-56-runtime-completion-and-lifecycle-closure)
+includes listened legacy recovery, approved source-piece/startup corrections,
+zero-call cached captions, native sample preservation, approved structural
+package/revoke/restart and independent no-quiet cut rejection.
+The [whole-change final gate](evidence/phase-3.md#whole-change-final-gate) passed:
+2,977 tests, build, strict validation and scoped integration closure. All seven
+local records are Closed. The [completion notice](handoff.md) retires the old
+resume instructions; a later all-done audit still requires its own final gate.

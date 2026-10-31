@@ -1,0 +1,3069 @@
+{
+  "schemaVersion": 1,
+  "cues": [
+    {
+      "cueId": "cue-script-hook-1",
+      "segmentId": "script-hook",
+      "phraseIds": [
+        "phrase-script-hook-1"
+      ],
+      "index": 1,
+      "unitIds": [
+        "unit-script-hook-1",
+        "unit-script-hook-2"
+      ],
+      "sourceWordIds": [
+        "word-script-hook-1-1",
+        "word-script-hook-1-2"
+      ],
+      "replacementSpanIds": [],
+      "startSeconds": 0,
+      "endSeconds": 1,
+      "lines": [
+        "In 1989,"
+      ],
+      "text": "In 1989,"
+    },
+    {
+      "cueId": "cue-script-hook-2",
+      "segmentId": "script-hook",
+      "phraseIds": [
+        "phrase-script-hook-1"
+      ],
+      "index": 2,
+      "unitIds": [
+        "unit-script-hook-3",
+        "unit-script-hook-4",
+        "unit-script-hook-5",
+        "unit-script-hook-6",
+        "unit-script-hook-7",
+        "unit-script-hook-8",
+        "unit-script-hook-9"
+      ],
+      "sourceWordIds": [
+        "word-script-hook-1-3",
+        "word-script-hook-1-4",
+        "word-script-hook-1-5",
+        "word-script-hook-1-6",
+        "word-script-hook-1-7",
+        "word-script-hook-1-8",
+        "word-script-hook-1-9",
+        "word-script-hook-1-10",
+        "word-script-hook-1-11"
+      ],
+      "replacementSpanIds": [],
+      "startSeconds": 1.48,
+      "endSeconds": 4.34,
+      "lines": [
+        "the rate was 12.5% for 12 people."
+      ],
+      "text": "the rate was 12.5% for 12 people."
+    },
+    {
+      "cueId": "cue-script-context-3",
+      "segmentId": "script-context",
+      "phraseIds": [
+        "phrase-script-context-1"
+      ],
+      "index": 3,
+      "unitIds": [
+        "unit-script-context-1",
+        "unit-script-context-2"
+      ],
+      "sourceWordIds": [
+        "word-script-context-1-1",
+        "word-script-context-1-2"
+      ],
+      "replacementSpanIds": [],
+      "startSeconds": 4.48,
+      "endSeconds": 5.48,
+      "lines": [
+        "In 1989,"
+      ],
+      "text": "In 1989,"
+    },
+    {
+      "cueId": "cue-script-context-4",
+      "segmentId": "script-context",
+      "phraseIds": [
+        "phrase-script-context-1"
+      ],
+      "index": 4,
+      "unitIds": [
+        "unit-script-context-3",
+        "unit-script-context-4",
+        "unit-script-context-5",
+        "unit-script-context-6",
+        "unit-script-context-7",
+        "unit-script-context-8",
+        "unit-script-context-9"
+      ],
+      "sourceWordIds": [
+        "word-script-context-1-3",
+        "word-script-context-1-4",
+        "word-script-context-1-5",
+        "word-script-context-1-6",
+        "word-script-context-1-7",
+        "word-script-context-1-8",
+        "word-script-context-1-9",
+        "word-script-context-1-10",
+        "word-script-context-1-11"
+      ],
+      "replacementSpanIds": [],
+      "startSeconds": 5.96,
+      "endSeconds": 8.82,
+      "lines": [
+        "the rate was 12.5% for 12 people."
+      ],
+      "text": "the rate was 12.5% for 12 people."
+    },
+    {
+      "cueId": "cue-script-timeline-5",
+      "segmentId": "script-timeline",
+      "phraseIds": [
+        "phrase-script-timeline-1"
+      ],
+      "index": 5,
+      "unitIds": [
+        "unit-script-timeline-1",
+        "unit-script-timeline-2"
+      ],
+      "sourceWordIds": [
+        "word-script-timeline-1-1",
+        "word-script-timeline-1-2"
+      ],
+      "replacementSpanIds": [],
+      "startSeconds": 8.96,
+      "endSeconds": 9.96,
+      "lines": [
+        "In 1989,"
+      ],
+      "text": "In 1989,"
+    },
+    {
+      "cueId": "cue-script-timeline-6",
+      "segmentId": "script-timeline",
+      "phraseIds": [
+        "phrase-script-timeline-1"
+      ],
+      "index": 6,
+      "unitIds": [
+        "unit-script-timeline-3",
+        "unit-script-timeline-4",
+        "unit-script-timeline-5",
+        "unit-script-timeline-6",
+        "unit-script-timeline-7",
+        "unit-script-timeline-8",
+        "unit-script-timeline-9"
+      ],
+      "sourceWordIds": [
+        "word-script-timeline-1-3",
+        "word-script-timeline-1-4",
+        "word-script-timeline-1-5",
+        "word-script-timeline-1-6",
+        "word-script-timeline-1-7",
+        "word-script-timeline-1-8",
+        "word-script-timeline-1-9",
+        "word-script-timeline-1-10",
+        "word-script-timeline-1-11"
+      ],
+      "replacementSpanIds": [],
+      "startSeconds": 10.44,
+      "endSeconds": 13.3,
+      "lines": [
+        "the rate was 12.5% for 12 people."
+      ],
+      "text": "the rate was 12.5% for 12 people."
+    },
+    {
+      "cueId": "cue-script-why-it-matters-7",
+      "segmentId": "script-why-it-matters",
+      "phraseIds": [
+        "phrase-script-why-it-matters-1"
+      ],
+      "index": 7,
+      "unitIds": [
+        "unit-script-why-it-matters-1",
+        "unit-script-why-it-matters-2"
+      ],
+      "sourceWordIds": [
+        "word-script-why-it-matters-1-1",
+        "word-script-why-it-matters-1-2"
+      ],
+      "replacementSpanIds": [],
+      "startSeconds": 13.441,
+      "endSeconds": 14.441,
+      "lines": [
+        "In 1989,"
+      ],
+      "text": "In 1989,"
+    },
+    {
+      "cueId": "cue-script-why-it-matters-8",
+      "segmentId": "script-why-it-matters",
+      "phraseIds": [
+        "phrase-script-why-it-matters-1"
+      ],
+      "index": 8,
+      "unitIds": [
+        "unit-script-why-it-matters-3",
+        "unit-script-why-it-matters-4",
+        "unit-script-why-it-matters-5",
+        "unit-script-why-it-matters-6",
+        "unit-script-why-it-matters-7",
+        "unit-script-why-it-matters-8",
+        "unit-script-why-it-matters-9"
+      ],
+      "sourceWordIds": [
+        "word-script-why-it-matters-1-3",
+        "word-script-why-it-matters-1-4",
+        "word-script-why-it-matters-1-5",
+        "word-script-why-it-matters-1-6",
+        "word-script-why-it-matters-1-7",
+        "word-script-why-it-matters-1-8",
+        "word-script-why-it-matters-1-9",
+        "word-script-why-it-matters-1-10",
+        "word-script-why-it-matters-1-11"
+      ],
+      "replacementSpanIds": [],
+      "startSeconds": 14.92,
+      "endSeconds": 17.78,
+      "lines": [
+        "the rate was 12.5% for 12 people."
+      ],
+      "text": "the rate was 12.5% for 12 people."
+    },
+    {
+      "cueId": "cue-script-competing-interpretations-9",
+      "segmentId": "script-competing-interpretations",
+      "phraseIds": [
+        "phrase-script-competing-interpretations-1"
+      ],
+      "index": 9,
+      "unitIds": [
+        "unit-script-competing-interpretations-1",
+        "unit-script-competing-interpretations-2"
+      ],
+      "sourceWordIds": [
+        "word-script-competing-interpretations-1-1",
+        "word-script-competing-interpretations-1-2"
+      ],
+      "replacementSpanIds": [],
+      "startSeconds": 17.92,
+      "endSeconds": 18.92,
+      "lines": [
+        "In 1989,"
+      ],
+      "text": "In 1989,"
+    },
+    {
+      "cueId": "cue-script-competing-interpretations-10",
+      "segmentId": "script-competing-interpretations",
+      "phraseIds": [
+        "phrase-script-competing-interpretations-1"
+      ],
+      "index": 10,
+      "unitIds": [
+        "unit-script-competing-interpretations-3",
+        "unit-script-competing-interpretations-4",
+        "unit-script-competing-interpretations-5",
+        "unit-script-competing-interpretations-6",
+        "unit-script-competing-interpretations-7",
+        "unit-script-competing-interpretations-8",
+        "unit-script-competing-interpretations-9"
+      ],
+      "sourceWordIds": [
+        "word-script-competing-interpretations-1-3",
+        "word-script-competing-interpretations-1-4",
+        "word-script-competing-interpretations-1-5",
+        "word-script-competing-interpretations-1-6",
+        "word-script-competing-interpretations-1-7",
+        "word-script-competing-interpretations-1-8",
+        "word-script-competing-interpretations-1-9",
+        "word-script-competing-interpretations-1-10",
+        "word-script-competing-interpretations-1-11"
+      ],
+      "replacementSpanIds": [],
+      "startSeconds": 19.4,
+      "endSeconds": 22.26,
+      "lines": [
+        "the rate was 12.5% for 12 people."
+      ],
+      "text": "the rate was 12.5% for 12 people."
+    },
+    {
+      "cueId": "cue-script-grounded-conclusion-11",
+      "segmentId": "script-grounded-conclusion",
+      "phraseIds": [
+        "phrase-script-grounded-conclusion-1"
+      ],
+      "index": 11,
+      "unitIds": [
+        "unit-script-grounded-conclusion-1",
+        "unit-script-grounded-conclusion-2"
+      ],
+      "sourceWordIds": [
+        "word-script-grounded-conclusion-1-1",
+        "word-script-grounded-conclusion-1-2"
+      ],
+      "replacementSpanIds": [],
+      "startSeconds": 22.401,
+      "endSeconds": 23.401,
+      "lines": [
+        "In 1989,"
+      ],
+      "text": "In 1989,"
+    },
+    {
+      "cueId": "cue-script-grounded-conclusion-12",
+      "segmentId": "script-grounded-conclusion",
+      "phraseIds": [
+        "phrase-script-grounded-conclusion-1"
+      ],
+      "index": 12,
+      "unitIds": [
+        "unit-script-grounded-conclusion-3",
+        "unit-script-grounded-conclusion-4",
+        "unit-script-grounded-conclusion-5",
+        "unit-script-grounded-conclusion-6",
+        "unit-script-grounded-conclusion-7",
+        "unit-script-grounded-conclusion-8",
+        "unit-script-grounded-conclusion-9"
+      ],
+      "sourceWordIds": [
+        "word-script-grounded-conclusion-1-3",
+        "word-script-grounded-conclusion-1-4",
+        "word-script-grounded-conclusion-1-5",
+        "word-script-grounded-conclusion-1-6",
+        "word-script-grounded-conclusion-1-7",
+        "word-script-grounded-conclusion-1-8",
+        "word-script-grounded-conclusion-1-9",
+        "word-script-grounded-conclusion-1-10",
+        "word-script-grounded-conclusion-1-11"
+      ],
+      "replacementSpanIds": [],
+      "startSeconds": 23.88,
+      "endSeconds": 26.74,
+      "lines": [
+        "the rate was 12.5% for 12 people."
+      ],
+      "text": "the rate was 12.5% for 12 people."
+    }
+  ],
+  "reconciliation": {
+    "schemaVersion": 3,
+    "algorithmVersion": 4,
+    "rawTimingHash": "sha256:b1e08f9a0ce29b752090431df998dd6030a75697dc0df731c69b4be49e975f14",
+    "approvedTextHash": "sha256:ffccaca45b339a563c8f6670bd861747d5ac3480cd79f049ec10e2398b383307",
+    "policy": {
+      "missingArticleSupport": "following-measured-word-v1",
+      "maxConflictTokens": 4,
+      "maxSupportSeconds": 3,
+      "minimumOriginalAnchors": 4,
+      "anchorWindowTokens": 8
+    },
+    "corrections": [],
+    "replacements": [],
+    "effectiveSegments": [
+      {
+        "segmentId": "script-hook",
+        "durationSeconds": 4.48,
+        "units": [
+          {
+            "unitId": "unit-script-hook-1",
+            "segmentId": "script-hook",
+            "text": "In",
+            "approvedRange": {
+              "tokenStart": 0,
+              "tokenEnd": 1,
+              "characterStart": 0,
+              "characterEnd": 2
+            },
+            "sourceWordIds": [
+              "word-script-hook-1-1"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-hook-1"
+            ],
+            "startSeconds": 0,
+            "endSeconds": 0.26,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-hook-2",
+            "segmentId": "script-hook",
+            "text": "1989,",
+            "approvedRange": {
+              "tokenStart": 1,
+              "tokenEnd": 2,
+              "characterStart": 3,
+              "characterEnd": 8
+            },
+            "sourceWordIds": [
+              "word-script-hook-1-2"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-hook-1"
+            ],
+            "startSeconds": 0.26,
+            "endSeconds": 0.88,
+            "kind": "measured-word",
+            "basis": "reviewed-equivalence"
+          },
+          {
+            "unitId": "unit-script-hook-3",
+            "segmentId": "script-hook",
+            "text": "the",
+            "approvedRange": {
+              "tokenStart": 2,
+              "tokenEnd": 3,
+              "characterStart": 9,
+              "characterEnd": 12
+            },
+            "sourceWordIds": [
+              "word-script-hook-1-3"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-hook-1"
+            ],
+            "startSeconds": 1.48,
+            "endSeconds": 1.62,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-hook-4",
+            "segmentId": "script-hook",
+            "text": "rate",
+            "approvedRange": {
+              "tokenStart": 3,
+              "tokenEnd": 4,
+              "characterStart": 13,
+              "characterEnd": 17
+            },
+            "sourceWordIds": [
+              "word-script-hook-1-4"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-hook-1"
+            ],
+            "startSeconds": 1.62,
+            "endSeconds": 1.82,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-hook-5",
+            "segmentId": "script-hook",
+            "text": "was",
+            "approvedRange": {
+              "tokenStart": 4,
+              "tokenEnd": 5,
+              "characterStart": 18,
+              "characterEnd": 21
+            },
+            "sourceWordIds": [
+              "word-script-hook-1-5"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-hook-1"
+            ],
+            "startSeconds": 1.82,
+            "endSeconds": 2.1,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-hook-6",
+            "segmentId": "script-hook",
+            "text": "12.5%",
+            "approvedRange": {
+              "tokenStart": 5,
+              "tokenEnd": 7,
+              "characterStart": 22,
+              "characterEnd": 27
+            },
+            "sourceWordIds": [
+              "word-script-hook-1-6",
+              "word-script-hook-1-7",
+              "word-script-hook-1-8"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-hook-1"
+            ],
+            "startSeconds": 2.1,
+            "endSeconds": 3.58,
+            "kind": "measured-word",
+            "basis": "reviewed-equivalence"
+          },
+          {
+            "unitId": "unit-script-hook-7",
+            "segmentId": "script-hook",
+            "text": "for",
+            "approvedRange": {
+              "tokenStart": 7,
+              "tokenEnd": 8,
+              "characterStart": 28,
+              "characterEnd": 31
+            },
+            "sourceWordIds": [
+              "word-script-hook-1-9"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-hook-1"
+            ],
+            "startSeconds": 3.58,
+            "endSeconds": 3.76,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-hook-8",
+            "segmentId": "script-hook",
+            "text": "12",
+            "approvedRange": {
+              "tokenStart": 8,
+              "tokenEnd": 9,
+              "characterStart": 32,
+              "characterEnd": 34
+            },
+            "sourceWordIds": [
+              "word-script-hook-1-10"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-hook-1"
+            ],
+            "startSeconds": 3.76,
+            "endSeconds": 4.08,
+            "kind": "measured-word",
+            "basis": "reviewed-equivalence"
+          },
+          {
+            "unitId": "unit-script-hook-9",
+            "segmentId": "script-hook",
+            "text": "people.",
+            "approvedRange": {
+              "tokenStart": 9,
+              "tokenEnd": 10,
+              "characterStart": 35,
+              "characterEnd": 42
+            },
+            "sourceWordIds": [
+              "word-script-hook-1-11"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-hook-1"
+            ],
+            "startSeconds": 4.08,
+            "endSeconds": 4.34,
+            "kind": "measured-word",
+            "basis": "original"
+          }
+        ]
+      },
+      {
+        "segmentId": "script-context",
+        "durationSeconds": 4.48,
+        "units": [
+          {
+            "unitId": "unit-script-context-1",
+            "segmentId": "script-context",
+            "text": "In",
+            "approvedRange": {
+              "tokenStart": 0,
+              "tokenEnd": 1,
+              "characterStart": 0,
+              "characterEnd": 2
+            },
+            "sourceWordIds": [
+              "word-script-context-1-1"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-context-1"
+            ],
+            "startSeconds": 0,
+            "endSeconds": 0.26,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-context-2",
+            "segmentId": "script-context",
+            "text": "1989,",
+            "approvedRange": {
+              "tokenStart": 1,
+              "tokenEnd": 2,
+              "characterStart": 3,
+              "characterEnd": 8
+            },
+            "sourceWordIds": [
+              "word-script-context-1-2"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-context-1"
+            ],
+            "startSeconds": 0.26,
+            "endSeconds": 0.88,
+            "kind": "measured-word",
+            "basis": "reviewed-equivalence"
+          },
+          {
+            "unitId": "unit-script-context-3",
+            "segmentId": "script-context",
+            "text": "the",
+            "approvedRange": {
+              "tokenStart": 2,
+              "tokenEnd": 3,
+              "characterStart": 9,
+              "characterEnd": 12
+            },
+            "sourceWordIds": [
+              "word-script-context-1-3"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-context-1"
+            ],
+            "startSeconds": 1.48,
+            "endSeconds": 1.62,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-context-4",
+            "segmentId": "script-context",
+            "text": "rate",
+            "approvedRange": {
+              "tokenStart": 3,
+              "tokenEnd": 4,
+              "characterStart": 13,
+              "characterEnd": 17
+            },
+            "sourceWordIds": [
+              "word-script-context-1-4"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-context-1"
+            ],
+            "startSeconds": 1.62,
+            "endSeconds": 1.82,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-context-5",
+            "segmentId": "script-context",
+            "text": "was",
+            "approvedRange": {
+              "tokenStart": 4,
+              "tokenEnd": 5,
+              "characterStart": 18,
+              "characterEnd": 21
+            },
+            "sourceWordIds": [
+              "word-script-context-1-5"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-context-1"
+            ],
+            "startSeconds": 1.82,
+            "endSeconds": 2.1,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-context-6",
+            "segmentId": "script-context",
+            "text": "12.5%",
+            "approvedRange": {
+              "tokenStart": 5,
+              "tokenEnd": 7,
+              "characterStart": 22,
+              "characterEnd": 27
+            },
+            "sourceWordIds": [
+              "word-script-context-1-6",
+              "word-script-context-1-7",
+              "word-script-context-1-8"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-context-1"
+            ],
+            "startSeconds": 2.1,
+            "endSeconds": 3.58,
+            "kind": "measured-word",
+            "basis": "reviewed-equivalence"
+          },
+          {
+            "unitId": "unit-script-context-7",
+            "segmentId": "script-context",
+            "text": "for",
+            "approvedRange": {
+              "tokenStart": 7,
+              "tokenEnd": 8,
+              "characterStart": 28,
+              "characterEnd": 31
+            },
+            "sourceWordIds": [
+              "word-script-context-1-9"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-context-1"
+            ],
+            "startSeconds": 3.58,
+            "endSeconds": 3.76,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-context-8",
+            "segmentId": "script-context",
+            "text": "12",
+            "approvedRange": {
+              "tokenStart": 8,
+              "tokenEnd": 9,
+              "characterStart": 32,
+              "characterEnd": 34
+            },
+            "sourceWordIds": [
+              "word-script-context-1-10"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-context-1"
+            ],
+            "startSeconds": 3.76,
+            "endSeconds": 4.08,
+            "kind": "measured-word",
+            "basis": "reviewed-equivalence"
+          },
+          {
+            "unitId": "unit-script-context-9",
+            "segmentId": "script-context",
+            "text": "people.",
+            "approvedRange": {
+              "tokenStart": 9,
+              "tokenEnd": 10,
+              "characterStart": 35,
+              "characterEnd": 42
+            },
+            "sourceWordIds": [
+              "word-script-context-1-11"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-context-1"
+            ],
+            "startSeconds": 4.08,
+            "endSeconds": 4.34,
+            "kind": "measured-word",
+            "basis": "original"
+          }
+        ]
+      },
+      {
+        "segmentId": "script-timeline",
+        "durationSeconds": 4.48,
+        "units": [
+          {
+            "unitId": "unit-script-timeline-1",
+            "segmentId": "script-timeline",
+            "text": "In",
+            "approvedRange": {
+              "tokenStart": 0,
+              "tokenEnd": 1,
+              "characterStart": 0,
+              "characterEnd": 2
+            },
+            "sourceWordIds": [
+              "word-script-timeline-1-1"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-timeline-1"
+            ],
+            "startSeconds": 0,
+            "endSeconds": 0.26,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-timeline-2",
+            "segmentId": "script-timeline",
+            "text": "1989,",
+            "approvedRange": {
+              "tokenStart": 1,
+              "tokenEnd": 2,
+              "characterStart": 3,
+              "characterEnd": 8
+            },
+            "sourceWordIds": [
+              "word-script-timeline-1-2"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-timeline-1"
+            ],
+            "startSeconds": 0.26,
+            "endSeconds": 0.88,
+            "kind": "measured-word",
+            "basis": "reviewed-equivalence"
+          },
+          {
+            "unitId": "unit-script-timeline-3",
+            "segmentId": "script-timeline",
+            "text": "the",
+            "approvedRange": {
+              "tokenStart": 2,
+              "tokenEnd": 3,
+              "characterStart": 9,
+              "characterEnd": 12
+            },
+            "sourceWordIds": [
+              "word-script-timeline-1-3"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-timeline-1"
+            ],
+            "startSeconds": 1.48,
+            "endSeconds": 1.62,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-timeline-4",
+            "segmentId": "script-timeline",
+            "text": "rate",
+            "approvedRange": {
+              "tokenStart": 3,
+              "tokenEnd": 4,
+              "characterStart": 13,
+              "characterEnd": 17
+            },
+            "sourceWordIds": [
+              "word-script-timeline-1-4"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-timeline-1"
+            ],
+            "startSeconds": 1.62,
+            "endSeconds": 1.82,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-timeline-5",
+            "segmentId": "script-timeline",
+            "text": "was",
+            "approvedRange": {
+              "tokenStart": 4,
+              "tokenEnd": 5,
+              "characterStart": 18,
+              "characterEnd": 21
+            },
+            "sourceWordIds": [
+              "word-script-timeline-1-5"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-timeline-1"
+            ],
+            "startSeconds": 1.82,
+            "endSeconds": 2.1,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-timeline-6",
+            "segmentId": "script-timeline",
+            "text": "12.5%",
+            "approvedRange": {
+              "tokenStart": 5,
+              "tokenEnd": 7,
+              "characterStart": 22,
+              "characterEnd": 27
+            },
+            "sourceWordIds": [
+              "word-script-timeline-1-6",
+              "word-script-timeline-1-7",
+              "word-script-timeline-1-8"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-timeline-1"
+            ],
+            "startSeconds": 2.1,
+            "endSeconds": 3.58,
+            "kind": "measured-word",
+            "basis": "reviewed-equivalence"
+          },
+          {
+            "unitId": "unit-script-timeline-7",
+            "segmentId": "script-timeline",
+            "text": "for",
+            "approvedRange": {
+              "tokenStart": 7,
+              "tokenEnd": 8,
+              "characterStart": 28,
+              "characterEnd": 31
+            },
+            "sourceWordIds": [
+              "word-script-timeline-1-9"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-timeline-1"
+            ],
+            "startSeconds": 3.58,
+            "endSeconds": 3.76,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-timeline-8",
+            "segmentId": "script-timeline",
+            "text": "12",
+            "approvedRange": {
+              "tokenStart": 8,
+              "tokenEnd": 9,
+              "characterStart": 32,
+              "characterEnd": 34
+            },
+            "sourceWordIds": [
+              "word-script-timeline-1-10"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-timeline-1"
+            ],
+            "startSeconds": 3.76,
+            "endSeconds": 4.08,
+            "kind": "measured-word",
+            "basis": "reviewed-equivalence"
+          },
+          {
+            "unitId": "unit-script-timeline-9",
+            "segmentId": "script-timeline",
+            "text": "people.",
+            "approvedRange": {
+              "tokenStart": 9,
+              "tokenEnd": 10,
+              "characterStart": 35,
+              "characterEnd": 42
+            },
+            "sourceWordIds": [
+              "word-script-timeline-1-11"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-timeline-1"
+            ],
+            "startSeconds": 4.08,
+            "endSeconds": 4.34,
+            "kind": "measured-word",
+            "basis": "original"
+          }
+        ]
+      },
+      {
+        "segmentId": "script-why-it-matters",
+        "durationSeconds": 4.48,
+        "units": [
+          {
+            "unitId": "unit-script-why-it-matters-1",
+            "segmentId": "script-why-it-matters",
+            "text": "In",
+            "approvedRange": {
+              "tokenStart": 0,
+              "tokenEnd": 1,
+              "characterStart": 0,
+              "characterEnd": 2
+            },
+            "sourceWordIds": [
+              "word-script-why-it-matters-1-1"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-why-it-matters-1"
+            ],
+            "startSeconds": 0,
+            "endSeconds": 0.26,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-why-it-matters-2",
+            "segmentId": "script-why-it-matters",
+            "text": "1989,",
+            "approvedRange": {
+              "tokenStart": 1,
+              "tokenEnd": 2,
+              "characterStart": 3,
+              "characterEnd": 8
+            },
+            "sourceWordIds": [
+              "word-script-why-it-matters-1-2"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-why-it-matters-1"
+            ],
+            "startSeconds": 0.26,
+            "endSeconds": 0.88,
+            "kind": "measured-word",
+            "basis": "reviewed-equivalence"
+          },
+          {
+            "unitId": "unit-script-why-it-matters-3",
+            "segmentId": "script-why-it-matters",
+            "text": "the",
+            "approvedRange": {
+              "tokenStart": 2,
+              "tokenEnd": 3,
+              "characterStart": 9,
+              "characterEnd": 12
+            },
+            "sourceWordIds": [
+              "word-script-why-it-matters-1-3"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-why-it-matters-1"
+            ],
+            "startSeconds": 1.48,
+            "endSeconds": 1.62,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-why-it-matters-4",
+            "segmentId": "script-why-it-matters",
+            "text": "rate",
+            "approvedRange": {
+              "tokenStart": 3,
+              "tokenEnd": 4,
+              "characterStart": 13,
+              "characterEnd": 17
+            },
+            "sourceWordIds": [
+              "word-script-why-it-matters-1-4"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-why-it-matters-1"
+            ],
+            "startSeconds": 1.62,
+            "endSeconds": 1.82,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-why-it-matters-5",
+            "segmentId": "script-why-it-matters",
+            "text": "was",
+            "approvedRange": {
+              "tokenStart": 4,
+              "tokenEnd": 5,
+              "characterStart": 18,
+              "characterEnd": 21
+            },
+            "sourceWordIds": [
+              "word-script-why-it-matters-1-5"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-why-it-matters-1"
+            ],
+            "startSeconds": 1.82,
+            "endSeconds": 2.1,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-why-it-matters-6",
+            "segmentId": "script-why-it-matters",
+            "text": "12.5%",
+            "approvedRange": {
+              "tokenStart": 5,
+              "tokenEnd": 7,
+              "characterStart": 22,
+              "characterEnd": 27
+            },
+            "sourceWordIds": [
+              "word-script-why-it-matters-1-6",
+              "word-script-why-it-matters-1-7",
+              "word-script-why-it-matters-1-8"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-why-it-matters-1"
+            ],
+            "startSeconds": 2.1,
+            "endSeconds": 3.58,
+            "kind": "measured-word",
+            "basis": "reviewed-equivalence"
+          },
+          {
+            "unitId": "unit-script-why-it-matters-7",
+            "segmentId": "script-why-it-matters",
+            "text": "for",
+            "approvedRange": {
+              "tokenStart": 7,
+              "tokenEnd": 8,
+              "characterStart": 28,
+              "characterEnd": 31
+            },
+            "sourceWordIds": [
+              "word-script-why-it-matters-1-9"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-why-it-matters-1"
+            ],
+            "startSeconds": 3.58,
+            "endSeconds": 3.76,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-why-it-matters-8",
+            "segmentId": "script-why-it-matters",
+            "text": "12",
+            "approvedRange": {
+              "tokenStart": 8,
+              "tokenEnd": 9,
+              "characterStart": 32,
+              "characterEnd": 34
+            },
+            "sourceWordIds": [
+              "word-script-why-it-matters-1-10"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-why-it-matters-1"
+            ],
+            "startSeconds": 3.76,
+            "endSeconds": 4.08,
+            "kind": "measured-word",
+            "basis": "reviewed-equivalence"
+          },
+          {
+            "unitId": "unit-script-why-it-matters-9",
+            "segmentId": "script-why-it-matters",
+            "text": "people.",
+            "approvedRange": {
+              "tokenStart": 9,
+              "tokenEnd": 10,
+              "characterStart": 35,
+              "characterEnd": 42
+            },
+            "sourceWordIds": [
+              "word-script-why-it-matters-1-11"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-why-it-matters-1"
+            ],
+            "startSeconds": 4.08,
+            "endSeconds": 4.34,
+            "kind": "measured-word",
+            "basis": "original"
+          }
+        ]
+      },
+      {
+        "segmentId": "script-competing-interpretations",
+        "durationSeconds": 4.48,
+        "units": [
+          {
+            "unitId": "unit-script-competing-interpretations-1",
+            "segmentId": "script-competing-interpretations",
+            "text": "In",
+            "approvedRange": {
+              "tokenStart": 0,
+              "tokenEnd": 1,
+              "characterStart": 0,
+              "characterEnd": 2
+            },
+            "sourceWordIds": [
+              "word-script-competing-interpretations-1-1"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-competing-interpretations-1"
+            ],
+            "startSeconds": 0,
+            "endSeconds": 0.26,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-competing-interpretations-2",
+            "segmentId": "script-competing-interpretations",
+            "text": "1989,",
+            "approvedRange": {
+              "tokenStart": 1,
+              "tokenEnd": 2,
+              "characterStart": 3,
+              "characterEnd": 8
+            },
+            "sourceWordIds": [
+              "word-script-competing-interpretations-1-2"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-competing-interpretations-1"
+            ],
+            "startSeconds": 0.26,
+            "endSeconds": 0.88,
+            "kind": "measured-word",
+            "basis": "reviewed-equivalence"
+          },
+          {
+            "unitId": "unit-script-competing-interpretations-3",
+            "segmentId": "script-competing-interpretations",
+            "text": "the",
+            "approvedRange": {
+              "tokenStart": 2,
+              "tokenEnd": 3,
+              "characterStart": 9,
+              "characterEnd": 12
+            },
+            "sourceWordIds": [
+              "word-script-competing-interpretations-1-3"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-competing-interpretations-1"
+            ],
+            "startSeconds": 1.48,
+            "endSeconds": 1.62,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-competing-interpretations-4",
+            "segmentId": "script-competing-interpretations",
+            "text": "rate",
+            "approvedRange": {
+              "tokenStart": 3,
+              "tokenEnd": 4,
+              "characterStart": 13,
+              "characterEnd": 17
+            },
+            "sourceWordIds": [
+              "word-script-competing-interpretations-1-4"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-competing-interpretations-1"
+            ],
+            "startSeconds": 1.62,
+            "endSeconds": 1.82,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-competing-interpretations-5",
+            "segmentId": "script-competing-interpretations",
+            "text": "was",
+            "approvedRange": {
+              "tokenStart": 4,
+              "tokenEnd": 5,
+              "characterStart": 18,
+              "characterEnd": 21
+            },
+            "sourceWordIds": [
+              "word-script-competing-interpretations-1-5"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-competing-interpretations-1"
+            ],
+            "startSeconds": 1.82,
+            "endSeconds": 2.1,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-competing-interpretations-6",
+            "segmentId": "script-competing-interpretations",
+            "text": "12.5%",
+            "approvedRange": {
+              "tokenStart": 5,
+              "tokenEnd": 7,
+              "characterStart": 22,
+              "characterEnd": 27
+            },
+            "sourceWordIds": [
+              "word-script-competing-interpretations-1-6",
+              "word-script-competing-interpretations-1-7",
+              "word-script-competing-interpretations-1-8"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-competing-interpretations-1"
+            ],
+            "startSeconds": 2.1,
+            "endSeconds": 3.58,
+            "kind": "measured-word",
+            "basis": "reviewed-equivalence"
+          },
+          {
+            "unitId": "unit-script-competing-interpretations-7",
+            "segmentId": "script-competing-interpretations",
+            "text": "for",
+            "approvedRange": {
+              "tokenStart": 7,
+              "tokenEnd": 8,
+              "characterStart": 28,
+              "characterEnd": 31
+            },
+            "sourceWordIds": [
+              "word-script-competing-interpretations-1-9"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-competing-interpretations-1"
+            ],
+            "startSeconds": 3.58,
+            "endSeconds": 3.76,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-competing-interpretations-8",
+            "segmentId": "script-competing-interpretations",
+            "text": "12",
+            "approvedRange": {
+              "tokenStart": 8,
+              "tokenEnd": 9,
+              "characterStart": 32,
+              "characterEnd": 34
+            },
+            "sourceWordIds": [
+              "word-script-competing-interpretations-1-10"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-competing-interpretations-1"
+            ],
+            "startSeconds": 3.76,
+            "endSeconds": 4.08,
+            "kind": "measured-word",
+            "basis": "reviewed-equivalence"
+          },
+          {
+            "unitId": "unit-script-competing-interpretations-9",
+            "segmentId": "script-competing-interpretations",
+            "text": "people.",
+            "approvedRange": {
+              "tokenStart": 9,
+              "tokenEnd": 10,
+              "characterStart": 35,
+              "characterEnd": 42
+            },
+            "sourceWordIds": [
+              "word-script-competing-interpretations-1-11"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-competing-interpretations-1"
+            ],
+            "startSeconds": 4.08,
+            "endSeconds": 4.34,
+            "kind": "measured-word",
+            "basis": "original"
+          }
+        ]
+      },
+      {
+        "segmentId": "script-grounded-conclusion",
+        "durationSeconds": 4.48,
+        "units": [
+          {
+            "unitId": "unit-script-grounded-conclusion-1",
+            "segmentId": "script-grounded-conclusion",
+            "text": "In",
+            "approvedRange": {
+              "tokenStart": 0,
+              "tokenEnd": 1,
+              "characterStart": 0,
+              "characterEnd": 2
+            },
+            "sourceWordIds": [
+              "word-script-grounded-conclusion-1-1"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-grounded-conclusion-1"
+            ],
+            "startSeconds": 0,
+            "endSeconds": 0.26,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-grounded-conclusion-2",
+            "segmentId": "script-grounded-conclusion",
+            "text": "1989,",
+            "approvedRange": {
+              "tokenStart": 1,
+              "tokenEnd": 2,
+              "characterStart": 3,
+              "characterEnd": 8
+            },
+            "sourceWordIds": [
+              "word-script-grounded-conclusion-1-2"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-grounded-conclusion-1"
+            ],
+            "startSeconds": 0.26,
+            "endSeconds": 0.88,
+            "kind": "measured-word",
+            "basis": "reviewed-equivalence"
+          },
+          {
+            "unitId": "unit-script-grounded-conclusion-3",
+            "segmentId": "script-grounded-conclusion",
+            "text": "the",
+            "approvedRange": {
+              "tokenStart": 2,
+              "tokenEnd": 3,
+              "characterStart": 9,
+              "characterEnd": 12
+            },
+            "sourceWordIds": [
+              "word-script-grounded-conclusion-1-3"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-grounded-conclusion-1"
+            ],
+            "startSeconds": 1.48,
+            "endSeconds": 1.62,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-grounded-conclusion-4",
+            "segmentId": "script-grounded-conclusion",
+            "text": "rate",
+            "approvedRange": {
+              "tokenStart": 3,
+              "tokenEnd": 4,
+              "characterStart": 13,
+              "characterEnd": 17
+            },
+            "sourceWordIds": [
+              "word-script-grounded-conclusion-1-4"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-grounded-conclusion-1"
+            ],
+            "startSeconds": 1.62,
+            "endSeconds": 1.82,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-grounded-conclusion-5",
+            "segmentId": "script-grounded-conclusion",
+            "text": "was",
+            "approvedRange": {
+              "tokenStart": 4,
+              "tokenEnd": 5,
+              "characterStart": 18,
+              "characterEnd": 21
+            },
+            "sourceWordIds": [
+              "word-script-grounded-conclusion-1-5"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-grounded-conclusion-1"
+            ],
+            "startSeconds": 1.82,
+            "endSeconds": 2.1,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-grounded-conclusion-6",
+            "segmentId": "script-grounded-conclusion",
+            "text": "12.5%",
+            "approvedRange": {
+              "tokenStart": 5,
+              "tokenEnd": 7,
+              "characterStart": 22,
+              "characterEnd": 27
+            },
+            "sourceWordIds": [
+              "word-script-grounded-conclusion-1-6",
+              "word-script-grounded-conclusion-1-7",
+              "word-script-grounded-conclusion-1-8"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-grounded-conclusion-1"
+            ],
+            "startSeconds": 2.1,
+            "endSeconds": 3.58,
+            "kind": "measured-word",
+            "basis": "reviewed-equivalence"
+          },
+          {
+            "unitId": "unit-script-grounded-conclusion-7",
+            "segmentId": "script-grounded-conclusion",
+            "text": "for",
+            "approvedRange": {
+              "tokenStart": 7,
+              "tokenEnd": 8,
+              "characterStart": 28,
+              "characterEnd": 31
+            },
+            "sourceWordIds": [
+              "word-script-grounded-conclusion-1-9"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-grounded-conclusion-1"
+            ],
+            "startSeconds": 3.58,
+            "endSeconds": 3.76,
+            "kind": "measured-word",
+            "basis": "original"
+          },
+          {
+            "unitId": "unit-script-grounded-conclusion-8",
+            "segmentId": "script-grounded-conclusion",
+            "text": "12",
+            "approvedRange": {
+              "tokenStart": 8,
+              "tokenEnd": 9,
+              "characterStart": 32,
+              "characterEnd": 34
+            },
+            "sourceWordIds": [
+              "word-script-grounded-conclusion-1-10"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-grounded-conclusion-1"
+            ],
+            "startSeconds": 3.76,
+            "endSeconds": 4.08,
+            "kind": "measured-word",
+            "basis": "reviewed-equivalence"
+          },
+          {
+            "unitId": "unit-script-grounded-conclusion-9",
+            "segmentId": "script-grounded-conclusion",
+            "text": "people.",
+            "approvedRange": {
+              "tokenStart": 9,
+              "tokenEnd": 10,
+              "characterStart": 35,
+              "characterEnd": 42
+            },
+            "sourceWordIds": [
+              "word-script-grounded-conclusion-1-11"
+            ],
+            "sourcePhraseIds": [
+              "phrase-script-grounded-conclusion-1"
+            ],
+            "startSeconds": 4.08,
+            "endSeconds": 4.34,
+            "kind": "measured-word",
+            "basis": "original"
+          }
+        ]
+      }
+    ],
+    "numericAuthority": {
+      "schemaVersion": 1,
+      "normalizationPolicy": "english-numeric-speech-v1",
+      "referencePolicy": "numeric-acoustic-reference-v1",
+      "candidatePolicy": "numeric-lexical-candidates-v1",
+      "encoderPolicy": "english-acoustic-nfkd-v1",
+      "groups": [
+        {
+          "groupId": "unit-script-hook-1",
+          "displayText": "In",
+          "approvedRange": {
+            "start": 0,
+            "end": 2
+          },
+          "sourceWordIds": [
+            "word-script-hook-1-1"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-hook-1"
+          ],
+          "startSeconds": 0,
+          "endSeconds": 0.26,
+          "segmentId": "script-hook",
+          "bindingHash": "sha256:a8d39ae2df7a21d9f0c7468bfe006bc25296107428d68edd0392aeb34fb65e97",
+          "referenceText": "IN",
+          "spokenText": "In",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-hook-2",
+          "displayText": "1989,",
+          "approvedRange": {
+            "start": 3,
+            "end": 8
+          },
+          "sourceWordIds": [
+            "word-script-hook-1-2"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-hook-1"
+          ],
+          "startSeconds": 0.26,
+          "endSeconds": 0.88,
+          "segmentId": "script-hook",
+          "bindingHash": "sha256:a50eee0f8806886163f11e80190ef5d7d2ae941e05d66ea3987f468cbc48880c",
+          "referenceText": "NINETEEN EIGHTY NINE",
+          "spokenText": "nineteen eighty nine,",
+          "selections": [
+            {
+              "expressionId": "numeric-expression-v1:df7d128d03cc31e51af3c9b8913317f183782d849b91813120acb0a8236172d7",
+              "spokenText": "nineteen eighty nine",
+              "provenance": "existing-audio-choice",
+              "authorities": [
+                {
+                  "kind": "existing-audio-choice",
+                  "schemaVersion": 1,
+                  "policy": "english-numeric-speech-v1",
+                  "authorityId": "local-shell-383d5132-b5e8-4b28-8382-be0ecc1f9696",
+                  "revision": 20,
+                  "expressionId": "numeric-expression-v1:df7d128d03cc31e51af3c9b8913317f183782d849b91813120acb0a8236172d7",
+                  "bindingHash": "sha256:a50eee0f8806886163f11e80190ef5d7d2ae941e05d66ea3987f468cbc48880c",
+                  "spokenText": "nineteen eighty nine",
+                  "interpretation": {
+                    "numberMode": "year"
+                  },
+                  "listeningConfirmed": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "unit-script-hook-3",
+          "displayText": "the",
+          "approvedRange": {
+            "start": 9,
+            "end": 12
+          },
+          "sourceWordIds": [
+            "word-script-hook-1-3"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-hook-1"
+          ],
+          "startSeconds": 1.48,
+          "endSeconds": 1.62,
+          "segmentId": "script-hook",
+          "bindingHash": "sha256:50a55d0c75143cedb800eefa7af89b295398ac34360e61a5ca3a4871d65c8716",
+          "referenceText": "THE",
+          "spokenText": "the",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-hook-4",
+          "displayText": "rate",
+          "approvedRange": {
+            "start": 13,
+            "end": 17
+          },
+          "sourceWordIds": [
+            "word-script-hook-1-4"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-hook-1"
+          ],
+          "startSeconds": 1.62,
+          "endSeconds": 1.82,
+          "segmentId": "script-hook",
+          "bindingHash": "sha256:9f3c10c51e09117f6b6f99e55368517aafed94fa4eddd117274c2db84618fb49",
+          "referenceText": "RATE",
+          "spokenText": "rate",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-hook-5",
+          "displayText": "was",
+          "approvedRange": {
+            "start": 18,
+            "end": 21
+          },
+          "sourceWordIds": [
+            "word-script-hook-1-5"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-hook-1"
+          ],
+          "startSeconds": 1.82,
+          "endSeconds": 2.1,
+          "segmentId": "script-hook",
+          "bindingHash": "sha256:fc30ddc937b32cb71e1c985034472ce92e9f8b2373beb8635f11f779612dba56",
+          "referenceText": "WAS",
+          "spokenText": "was",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-hook-6",
+          "displayText": "12.5%",
+          "approvedRange": {
+            "start": 22,
+            "end": 27
+          },
+          "sourceWordIds": [
+            "word-script-hook-1-6",
+            "word-script-hook-1-7",
+            "word-script-hook-1-8"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-hook-1"
+          ],
+          "startSeconds": 2.1,
+          "endSeconds": 3.58,
+          "segmentId": "script-hook",
+          "bindingHash": "sha256:1f13983491589195ba98a3125deaebe61d3765c463f17e5681c416925d8e33f3",
+          "referenceText": "TWELVE POINT FIVE PERCENT",
+          "spokenText": "twelve point five percent",
+          "selections": [
+            {
+              "expressionId": "numeric-expression-v1:2ef6899e38a29b83de21122e501e6257008fb040744fb392a6244efcfec07246",
+              "spokenText": "twelve point five percent",
+              "provenance": "existing-audio-choice",
+              "authorities": [
+                {
+                  "kind": "existing-audio-choice",
+                  "schemaVersion": 1,
+                  "policy": "english-numeric-speech-v1",
+                  "authorityId": "local-shell-2",
+                  "revision": 2,
+                  "expressionId": "numeric-expression-v1:2ef6899e38a29b83de21122e501e6257008fb040744fb392a6244efcfec07246",
+                  "bindingHash": "sha256:1f13983491589195ba98a3125deaebe61d3765c463f17e5681c416925d8e33f3",
+                  "spokenText": "twelve point five percent",
+                  "listeningConfirmed": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "unit-script-hook-7",
+          "displayText": "for",
+          "approvedRange": {
+            "start": 28,
+            "end": 31
+          },
+          "sourceWordIds": [
+            "word-script-hook-1-9"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-hook-1"
+          ],
+          "startSeconds": 3.58,
+          "endSeconds": 3.76,
+          "segmentId": "script-hook",
+          "bindingHash": "sha256:3d0ce10cba7f6876f15fa69653b0b86a6096129e6a2bafc9c9962d8b098aa716",
+          "referenceText": "FOR",
+          "spokenText": "for",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-hook-8",
+          "displayText": "12",
+          "approvedRange": {
+            "start": 32,
+            "end": 34
+          },
+          "sourceWordIds": [
+            "word-script-hook-1-10"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-hook-1"
+          ],
+          "startSeconds": 3.76,
+          "endSeconds": 4.08,
+          "segmentId": "script-hook",
+          "bindingHash": "sha256:50ab4ad83af16d036a66624382dcfceaf26043cfb695e194e956c7b25ac475b4",
+          "referenceText": "TWELVE",
+          "spokenText": "twelve",
+          "selections": [
+            {
+              "expressionId": "numeric-expression-v1:754d7ced1cfb4b370ab22564bfe16953523101e824f9ace43fdcaba2d3cd265a",
+              "spokenText": "twelve",
+              "provenance": "existing-audio-choice",
+              "authorities": [
+                {
+                  "kind": "existing-audio-choice",
+                  "schemaVersion": 1,
+                  "policy": "english-numeric-speech-v1",
+                  "authorityId": "local-shell-3",
+                  "revision": 3,
+                  "expressionId": "numeric-expression-v1:754d7ced1cfb4b370ab22564bfe16953523101e824f9ace43fdcaba2d3cd265a",
+                  "bindingHash": "sha256:50ab4ad83af16d036a66624382dcfceaf26043cfb695e194e956c7b25ac475b4",
+                  "spokenText": "twelve",
+                  "listeningConfirmed": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "unit-script-hook-9",
+          "displayText": "people.",
+          "approvedRange": {
+            "start": 35,
+            "end": 42
+          },
+          "sourceWordIds": [
+            "word-script-hook-1-11"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-hook-1"
+          ],
+          "startSeconds": 4.08,
+          "endSeconds": 4.34,
+          "segmentId": "script-hook",
+          "bindingHash": "sha256:3e010731d5abda846fb5fdfa4c19616a702b0e04dbd1cccec9e35436af29e38d",
+          "referenceText": "PEOPLE",
+          "spokenText": "people.",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-context-1",
+          "displayText": "In",
+          "approvedRange": {
+            "start": 0,
+            "end": 2
+          },
+          "sourceWordIds": [
+            "word-script-context-1-1"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-context-1"
+          ],
+          "startSeconds": 0,
+          "endSeconds": 0.26,
+          "segmentId": "script-context",
+          "bindingHash": "sha256:8174ab41a6e8a35b1ead3ea12d8116e8d9c9978f63fdfb31df7b22c6885d147c",
+          "referenceText": "IN",
+          "spokenText": "In",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-context-2",
+          "displayText": "1989,",
+          "approvedRange": {
+            "start": 3,
+            "end": 8
+          },
+          "sourceWordIds": [
+            "word-script-context-1-2"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-context-1"
+          ],
+          "startSeconds": 0.26,
+          "endSeconds": 0.88,
+          "segmentId": "script-context",
+          "bindingHash": "sha256:8131d568f53aa71d63a9048bc4a2f89d703a4f5158069e920478a3fea06e8087",
+          "referenceText": "NINETEEN EIGHTY NINE",
+          "spokenText": "nineteen eighty nine,",
+          "selections": [
+            {
+              "expressionId": "numeric-expression-v1:59f0615b3df37ad241524d1fb8eb2272191d71828316a79a99140932ac406249",
+              "spokenText": "nineteen eighty nine",
+              "provenance": "existing-audio-choice",
+              "authorities": [
+                {
+                  "kind": "existing-audio-choice",
+                  "schemaVersion": 1,
+                  "policy": "english-numeric-speech-v1",
+                  "authorityId": "local-shell-4",
+                  "revision": 4,
+                  "expressionId": "numeric-expression-v1:59f0615b3df37ad241524d1fb8eb2272191d71828316a79a99140932ac406249",
+                  "bindingHash": "sha256:8131d568f53aa71d63a9048bc4a2f89d703a4f5158069e920478a3fea06e8087",
+                  "spokenText": "nineteen eighty nine",
+                  "interpretation": {
+                    "numberMode": "year"
+                  },
+                  "listeningConfirmed": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "unit-script-context-3",
+          "displayText": "the",
+          "approvedRange": {
+            "start": 9,
+            "end": 12
+          },
+          "sourceWordIds": [
+            "word-script-context-1-3"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-context-1"
+          ],
+          "startSeconds": 1.48,
+          "endSeconds": 1.62,
+          "segmentId": "script-context",
+          "bindingHash": "sha256:c8d1c250bdc5bae5e2f7db36c18c25d73b87e1f5d3ecb0c09222a57a2fb15eed",
+          "referenceText": "THE",
+          "spokenText": "the",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-context-4",
+          "displayText": "rate",
+          "approvedRange": {
+            "start": 13,
+            "end": 17
+          },
+          "sourceWordIds": [
+            "word-script-context-1-4"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-context-1"
+          ],
+          "startSeconds": 1.62,
+          "endSeconds": 1.82,
+          "segmentId": "script-context",
+          "bindingHash": "sha256:059f61cc948fd1c02f1dd4242c03ff99fc264ef2d2ec674428498a9489a7c460",
+          "referenceText": "RATE",
+          "spokenText": "rate",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-context-5",
+          "displayText": "was",
+          "approvedRange": {
+            "start": 18,
+            "end": 21
+          },
+          "sourceWordIds": [
+            "word-script-context-1-5"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-context-1"
+          ],
+          "startSeconds": 1.82,
+          "endSeconds": 2.1,
+          "segmentId": "script-context",
+          "bindingHash": "sha256:6cffe4b6cef286061a8a46d638ad91d03b26afae626dd488b85c2f19f735cfa7",
+          "referenceText": "WAS",
+          "spokenText": "was",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-context-6",
+          "displayText": "12.5%",
+          "approvedRange": {
+            "start": 22,
+            "end": 27
+          },
+          "sourceWordIds": [
+            "word-script-context-1-6",
+            "word-script-context-1-7",
+            "word-script-context-1-8"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-context-1"
+          ],
+          "startSeconds": 2.1,
+          "endSeconds": 3.58,
+          "segmentId": "script-context",
+          "bindingHash": "sha256:57ad1f5bb2caba7bce53942282bd97abfa89decb9aa7d6348ac2c366b5b47483",
+          "referenceText": "TWELVE POINT FIVE PERCENT",
+          "spokenText": "twelve point five percent",
+          "selections": [
+            {
+              "expressionId": "numeric-expression-v1:b53f96601281709c4ca88f76bc9f34b3c835e06748fbacab2f697733b28fb071",
+              "spokenText": "twelve point five percent",
+              "provenance": "existing-audio-choice",
+              "authorities": [
+                {
+                  "kind": "existing-audio-choice",
+                  "schemaVersion": 1,
+                  "policy": "english-numeric-speech-v1",
+                  "authorityId": "local-shell-5",
+                  "revision": 5,
+                  "expressionId": "numeric-expression-v1:b53f96601281709c4ca88f76bc9f34b3c835e06748fbacab2f697733b28fb071",
+                  "bindingHash": "sha256:57ad1f5bb2caba7bce53942282bd97abfa89decb9aa7d6348ac2c366b5b47483",
+                  "spokenText": "twelve point five percent",
+                  "listeningConfirmed": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "unit-script-context-7",
+          "displayText": "for",
+          "approvedRange": {
+            "start": 28,
+            "end": 31
+          },
+          "sourceWordIds": [
+            "word-script-context-1-9"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-context-1"
+          ],
+          "startSeconds": 3.58,
+          "endSeconds": 3.76,
+          "segmentId": "script-context",
+          "bindingHash": "sha256:72df6d1b6955ba02a1dbac2d6ffe254114496f2c985cfb55d67f774c520e48c6",
+          "referenceText": "FOR",
+          "spokenText": "for",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-context-8",
+          "displayText": "12",
+          "approvedRange": {
+            "start": 32,
+            "end": 34
+          },
+          "sourceWordIds": [
+            "word-script-context-1-10"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-context-1"
+          ],
+          "startSeconds": 3.76,
+          "endSeconds": 4.08,
+          "segmentId": "script-context",
+          "bindingHash": "sha256:9e658c5884d3c87525a9d36abc1af3cb0d028cb4cd604d290ab71ae0160ce658",
+          "referenceText": "TWELVE",
+          "spokenText": "twelve",
+          "selections": [
+            {
+              "expressionId": "numeric-expression-v1:dbf31516db3a56bef5d3aa8742c13375ba834677a0aac9511822f203008dadd9",
+              "spokenText": "twelve",
+              "provenance": "existing-audio-choice",
+              "authorities": [
+                {
+                  "kind": "existing-audio-choice",
+                  "schemaVersion": 1,
+                  "policy": "english-numeric-speech-v1",
+                  "authorityId": "local-shell-6",
+                  "revision": 6,
+                  "expressionId": "numeric-expression-v1:dbf31516db3a56bef5d3aa8742c13375ba834677a0aac9511822f203008dadd9",
+                  "bindingHash": "sha256:9e658c5884d3c87525a9d36abc1af3cb0d028cb4cd604d290ab71ae0160ce658",
+                  "spokenText": "twelve",
+                  "listeningConfirmed": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "unit-script-context-9",
+          "displayText": "people.",
+          "approvedRange": {
+            "start": 35,
+            "end": 42
+          },
+          "sourceWordIds": [
+            "word-script-context-1-11"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-context-1"
+          ],
+          "startSeconds": 4.08,
+          "endSeconds": 4.34,
+          "segmentId": "script-context",
+          "bindingHash": "sha256:4cfa54e6fdc4381a4d67562f3327160a891fa779c5317be057a5555315c5c379",
+          "referenceText": "PEOPLE",
+          "spokenText": "people.",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-timeline-1",
+          "displayText": "In",
+          "approvedRange": {
+            "start": 0,
+            "end": 2
+          },
+          "sourceWordIds": [
+            "word-script-timeline-1-1"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-timeline-1"
+          ],
+          "startSeconds": 0,
+          "endSeconds": 0.26,
+          "segmentId": "script-timeline",
+          "bindingHash": "sha256:bbb03fbbbc835fca6e50eb35adf134c37934d157627f75e30e03eb97e57d8355",
+          "referenceText": "IN",
+          "spokenText": "In",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-timeline-2",
+          "displayText": "1989,",
+          "approvedRange": {
+            "start": 3,
+            "end": 8
+          },
+          "sourceWordIds": [
+            "word-script-timeline-1-2"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-timeline-1"
+          ],
+          "startSeconds": 0.26,
+          "endSeconds": 0.88,
+          "segmentId": "script-timeline",
+          "bindingHash": "sha256:63ce8fb5a12c9ff893a83a6d3f45663e20230677314ab463f771996eac1c63d3",
+          "referenceText": "NINETEEN EIGHTY NINE",
+          "spokenText": "nineteen eighty nine,",
+          "selections": [
+            {
+              "expressionId": "numeric-expression-v1:02b58ebc9a69404bda4f67ec52769d6e3636bc1c5e98dee8109b3fd8dd02481e",
+              "spokenText": "nineteen eighty nine",
+              "provenance": "existing-audio-choice",
+              "authorities": [
+                {
+                  "kind": "existing-audio-choice",
+                  "schemaVersion": 1,
+                  "policy": "english-numeric-speech-v1",
+                  "authorityId": "local-shell-7",
+                  "revision": 7,
+                  "expressionId": "numeric-expression-v1:02b58ebc9a69404bda4f67ec52769d6e3636bc1c5e98dee8109b3fd8dd02481e",
+                  "bindingHash": "sha256:63ce8fb5a12c9ff893a83a6d3f45663e20230677314ab463f771996eac1c63d3",
+                  "spokenText": "nineteen eighty nine",
+                  "interpretation": {
+                    "numberMode": "year"
+                  },
+                  "listeningConfirmed": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "unit-script-timeline-3",
+          "displayText": "the",
+          "approvedRange": {
+            "start": 9,
+            "end": 12
+          },
+          "sourceWordIds": [
+            "word-script-timeline-1-3"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-timeline-1"
+          ],
+          "startSeconds": 1.48,
+          "endSeconds": 1.62,
+          "segmentId": "script-timeline",
+          "bindingHash": "sha256:c7ab06c2d55e6fe2258f932345e840f4ae30312e075bbe0dbcbe454ff1e4e7bd",
+          "referenceText": "THE",
+          "spokenText": "the",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-timeline-4",
+          "displayText": "rate",
+          "approvedRange": {
+            "start": 13,
+            "end": 17
+          },
+          "sourceWordIds": [
+            "word-script-timeline-1-4"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-timeline-1"
+          ],
+          "startSeconds": 1.62,
+          "endSeconds": 1.82,
+          "segmentId": "script-timeline",
+          "bindingHash": "sha256:5efe5222978f634d4f7ef409a3e8813f87513e30d2e69ffd8f9f99d70d548ef0",
+          "referenceText": "RATE",
+          "spokenText": "rate",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-timeline-5",
+          "displayText": "was",
+          "approvedRange": {
+            "start": 18,
+            "end": 21
+          },
+          "sourceWordIds": [
+            "word-script-timeline-1-5"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-timeline-1"
+          ],
+          "startSeconds": 1.82,
+          "endSeconds": 2.1,
+          "segmentId": "script-timeline",
+          "bindingHash": "sha256:5c271084767d52914ffa17970f71bd4f8da055ac4c14d7846f334b84c698f44e",
+          "referenceText": "WAS",
+          "spokenText": "was",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-timeline-6",
+          "displayText": "12.5%",
+          "approvedRange": {
+            "start": 22,
+            "end": 27
+          },
+          "sourceWordIds": [
+            "word-script-timeline-1-6",
+            "word-script-timeline-1-7",
+            "word-script-timeline-1-8"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-timeline-1"
+          ],
+          "startSeconds": 2.1,
+          "endSeconds": 3.58,
+          "segmentId": "script-timeline",
+          "bindingHash": "sha256:fb0ea18139079d1991a2f0385d33b1a720841111f2a9d4f424bffd5ed084fa20",
+          "referenceText": "TWELVE POINT FIVE PERCENT",
+          "spokenText": "twelve point five percent",
+          "selections": [
+            {
+              "expressionId": "numeric-expression-v1:0356ed3f8cf1d1fdca3b60924e99f1888d0108a33aedd11654425476e3503d1c",
+              "spokenText": "twelve point five percent",
+              "provenance": "existing-audio-choice",
+              "authorities": [
+                {
+                  "kind": "existing-audio-choice",
+                  "schemaVersion": 1,
+                  "policy": "english-numeric-speech-v1",
+                  "authorityId": "local-shell-8",
+                  "revision": 8,
+                  "expressionId": "numeric-expression-v1:0356ed3f8cf1d1fdca3b60924e99f1888d0108a33aedd11654425476e3503d1c",
+                  "bindingHash": "sha256:fb0ea18139079d1991a2f0385d33b1a720841111f2a9d4f424bffd5ed084fa20",
+                  "spokenText": "twelve point five percent",
+                  "listeningConfirmed": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "unit-script-timeline-7",
+          "displayText": "for",
+          "approvedRange": {
+            "start": 28,
+            "end": 31
+          },
+          "sourceWordIds": [
+            "word-script-timeline-1-9"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-timeline-1"
+          ],
+          "startSeconds": 3.58,
+          "endSeconds": 3.76,
+          "segmentId": "script-timeline",
+          "bindingHash": "sha256:d723c7eb08051f82a1c84a5d4cd3e14ebd9ab1cc09b4fa55cda72cf5fa81b773",
+          "referenceText": "FOR",
+          "spokenText": "for",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-timeline-8",
+          "displayText": "12",
+          "approvedRange": {
+            "start": 32,
+            "end": 34
+          },
+          "sourceWordIds": [
+            "word-script-timeline-1-10"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-timeline-1"
+          ],
+          "startSeconds": 3.76,
+          "endSeconds": 4.08,
+          "segmentId": "script-timeline",
+          "bindingHash": "sha256:d69a4fac0cc5bea266a7e128fc90a1a371ae026330c9615e15a15a4d4e6725fe",
+          "referenceText": "TWELVE",
+          "spokenText": "twelve",
+          "selections": [
+            {
+              "expressionId": "numeric-expression-v1:f75e40fea26366abfdf60095aab68b1631696c9ea76a6cea463fa42caba9c08d",
+              "spokenText": "twelve",
+              "provenance": "existing-audio-choice",
+              "authorities": [
+                {
+                  "kind": "existing-audio-choice",
+                  "schemaVersion": 1,
+                  "policy": "english-numeric-speech-v1",
+                  "authorityId": "local-shell-9",
+                  "revision": 9,
+                  "expressionId": "numeric-expression-v1:f75e40fea26366abfdf60095aab68b1631696c9ea76a6cea463fa42caba9c08d",
+                  "bindingHash": "sha256:d69a4fac0cc5bea266a7e128fc90a1a371ae026330c9615e15a15a4d4e6725fe",
+                  "spokenText": "twelve",
+                  "listeningConfirmed": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "unit-script-timeline-9",
+          "displayText": "people.",
+          "approvedRange": {
+            "start": 35,
+            "end": 42
+          },
+          "sourceWordIds": [
+            "word-script-timeline-1-11"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-timeline-1"
+          ],
+          "startSeconds": 4.08,
+          "endSeconds": 4.34,
+          "segmentId": "script-timeline",
+          "bindingHash": "sha256:65d690d0263ef718619fb6e20bd2d1146040b80e2d65a449d1d7d808310ff7af",
+          "referenceText": "PEOPLE",
+          "spokenText": "people.",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-why-it-matters-1",
+          "displayText": "In",
+          "approvedRange": {
+            "start": 0,
+            "end": 2
+          },
+          "sourceWordIds": [
+            "word-script-why-it-matters-1-1"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-why-it-matters-1"
+          ],
+          "startSeconds": 0,
+          "endSeconds": 0.26,
+          "segmentId": "script-why-it-matters",
+          "bindingHash": "sha256:1e33bbf815db85035eeb26af3655d6750aed0d608bab3d7722e51bd5b7eab1a2",
+          "referenceText": "IN",
+          "spokenText": "In",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-why-it-matters-2",
+          "displayText": "1989,",
+          "approvedRange": {
+            "start": 3,
+            "end": 8
+          },
+          "sourceWordIds": [
+            "word-script-why-it-matters-1-2"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-why-it-matters-1"
+          ],
+          "startSeconds": 0.26,
+          "endSeconds": 0.88,
+          "segmentId": "script-why-it-matters",
+          "bindingHash": "sha256:9ccb4ff41d9dd7c974d0db43ecc2e448833e2ef7644f54a911fb8453cd83d218",
+          "referenceText": "NINETEEN EIGHTY NINE",
+          "spokenText": "nineteen eighty nine,",
+          "selections": [
+            {
+              "expressionId": "numeric-expression-v1:15fdee8832754326b2f272dd8e3ce07a2fc27dba06378c7d818bcec3afd8b998",
+              "spokenText": "nineteen eighty nine",
+              "provenance": "existing-audio-choice",
+              "authorities": [
+                {
+                  "kind": "existing-audio-choice",
+                  "schemaVersion": 1,
+                  "policy": "english-numeric-speech-v1",
+                  "authorityId": "local-shell-10",
+                  "revision": 10,
+                  "expressionId": "numeric-expression-v1:15fdee8832754326b2f272dd8e3ce07a2fc27dba06378c7d818bcec3afd8b998",
+                  "bindingHash": "sha256:9ccb4ff41d9dd7c974d0db43ecc2e448833e2ef7644f54a911fb8453cd83d218",
+                  "spokenText": "nineteen eighty nine",
+                  "interpretation": {
+                    "numberMode": "year"
+                  },
+                  "listeningConfirmed": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "unit-script-why-it-matters-3",
+          "displayText": "the",
+          "approvedRange": {
+            "start": 9,
+            "end": 12
+          },
+          "sourceWordIds": [
+            "word-script-why-it-matters-1-3"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-why-it-matters-1"
+          ],
+          "startSeconds": 1.48,
+          "endSeconds": 1.62,
+          "segmentId": "script-why-it-matters",
+          "bindingHash": "sha256:c52d3d3d7ad2a4bc7238f585580167d7c04100a490538c5b67b6524ada1d127f",
+          "referenceText": "THE",
+          "spokenText": "the",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-why-it-matters-4",
+          "displayText": "rate",
+          "approvedRange": {
+            "start": 13,
+            "end": 17
+          },
+          "sourceWordIds": [
+            "word-script-why-it-matters-1-4"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-why-it-matters-1"
+          ],
+          "startSeconds": 1.62,
+          "endSeconds": 1.82,
+          "segmentId": "script-why-it-matters",
+          "bindingHash": "sha256:605fb007ec8513668aca2133b648c98f82fb3f9c7beda551a571e487e138380d",
+          "referenceText": "RATE",
+          "spokenText": "rate",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-why-it-matters-5",
+          "displayText": "was",
+          "approvedRange": {
+            "start": 18,
+            "end": 21
+          },
+          "sourceWordIds": [
+            "word-script-why-it-matters-1-5"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-why-it-matters-1"
+          ],
+          "startSeconds": 1.82,
+          "endSeconds": 2.1,
+          "segmentId": "script-why-it-matters",
+          "bindingHash": "sha256:913e6c5f35f94609e41a5aa5ea1090d60b1cbff0a8228f292727c6c8f6309560",
+          "referenceText": "WAS",
+          "spokenText": "was",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-why-it-matters-6",
+          "displayText": "12.5%",
+          "approvedRange": {
+            "start": 22,
+            "end": 27
+          },
+          "sourceWordIds": [
+            "word-script-why-it-matters-1-6",
+            "word-script-why-it-matters-1-7",
+            "word-script-why-it-matters-1-8"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-why-it-matters-1"
+          ],
+          "startSeconds": 2.1,
+          "endSeconds": 3.58,
+          "segmentId": "script-why-it-matters",
+          "bindingHash": "sha256:ce30f2990eb18f05c993193c3314bc8b86de93f3d2feac997df2df6a6b16c08d",
+          "referenceText": "TWELVE POINT FIVE PERCENT",
+          "spokenText": "twelve point five percent",
+          "selections": [
+            {
+              "expressionId": "numeric-expression-v1:42dea12b4e7012e7762fd2c817ff1abad288e22546b4c99fa2ba330551f4ae01",
+              "spokenText": "twelve point five percent",
+              "provenance": "existing-audio-choice",
+              "authorities": [
+                {
+                  "kind": "existing-audio-choice",
+                  "schemaVersion": 1,
+                  "policy": "english-numeric-speech-v1",
+                  "authorityId": "local-shell-11",
+                  "revision": 11,
+                  "expressionId": "numeric-expression-v1:42dea12b4e7012e7762fd2c817ff1abad288e22546b4c99fa2ba330551f4ae01",
+                  "bindingHash": "sha256:ce30f2990eb18f05c993193c3314bc8b86de93f3d2feac997df2df6a6b16c08d",
+                  "spokenText": "twelve point five percent",
+                  "listeningConfirmed": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "unit-script-why-it-matters-7",
+          "displayText": "for",
+          "approvedRange": {
+            "start": 28,
+            "end": 31
+          },
+          "sourceWordIds": [
+            "word-script-why-it-matters-1-9"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-why-it-matters-1"
+          ],
+          "startSeconds": 3.58,
+          "endSeconds": 3.76,
+          "segmentId": "script-why-it-matters",
+          "bindingHash": "sha256:1c6c176a28bac4fe23bf274f8cb57c2813507ae4401b0a402fda84deeab26614",
+          "referenceText": "FOR",
+          "spokenText": "for",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-why-it-matters-8",
+          "displayText": "12",
+          "approvedRange": {
+            "start": 32,
+            "end": 34
+          },
+          "sourceWordIds": [
+            "word-script-why-it-matters-1-10"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-why-it-matters-1"
+          ],
+          "startSeconds": 3.76,
+          "endSeconds": 4.08,
+          "segmentId": "script-why-it-matters",
+          "bindingHash": "sha256:6bab6a385606c2114f68b148c92919bc29bc1a2336c3626aeb192b7c356a3111",
+          "referenceText": "TWELVE",
+          "spokenText": "twelve",
+          "selections": [
+            {
+              "expressionId": "numeric-expression-v1:e1582fc430450ec5878d7c489e6547b48793715d875902fa3918c13c8499bf0e",
+              "spokenText": "twelve",
+              "provenance": "existing-audio-choice",
+              "authorities": [
+                {
+                  "kind": "existing-audio-choice",
+                  "schemaVersion": 1,
+                  "policy": "english-numeric-speech-v1",
+                  "authorityId": "local-shell-12",
+                  "revision": 12,
+                  "expressionId": "numeric-expression-v1:e1582fc430450ec5878d7c489e6547b48793715d875902fa3918c13c8499bf0e",
+                  "bindingHash": "sha256:6bab6a385606c2114f68b148c92919bc29bc1a2336c3626aeb192b7c356a3111",
+                  "spokenText": "twelve",
+                  "listeningConfirmed": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "unit-script-why-it-matters-9",
+          "displayText": "people.",
+          "approvedRange": {
+            "start": 35,
+            "end": 42
+          },
+          "sourceWordIds": [
+            "word-script-why-it-matters-1-11"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-why-it-matters-1"
+          ],
+          "startSeconds": 4.08,
+          "endSeconds": 4.34,
+          "segmentId": "script-why-it-matters",
+          "bindingHash": "sha256:403d10adc30b74d2cd3a49984cc3028fe0c2d30f98a4c3f68c771bd48d876bc8",
+          "referenceText": "PEOPLE",
+          "spokenText": "people.",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-competing-interpretations-1",
+          "displayText": "In",
+          "approvedRange": {
+            "start": 0,
+            "end": 2
+          },
+          "sourceWordIds": [
+            "word-script-competing-interpretations-1-1"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-competing-interpretations-1"
+          ],
+          "startSeconds": 0,
+          "endSeconds": 0.26,
+          "segmentId": "script-competing-interpretations",
+          "bindingHash": "sha256:835f7ed1d0edce6e717bb13b1721eedad49776d40d68d84426eefc11efd58625",
+          "referenceText": "IN",
+          "spokenText": "In",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-competing-interpretations-2",
+          "displayText": "1989,",
+          "approvedRange": {
+            "start": 3,
+            "end": 8
+          },
+          "sourceWordIds": [
+            "word-script-competing-interpretations-1-2"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-competing-interpretations-1"
+          ],
+          "startSeconds": 0.26,
+          "endSeconds": 0.88,
+          "segmentId": "script-competing-interpretations",
+          "bindingHash": "sha256:6154a4d3a28dc34bbe8a451b8f687b490305a0a5d4d7542e5dd749f356050258",
+          "referenceText": "NINETEEN EIGHTY NINE",
+          "spokenText": "nineteen eighty nine,",
+          "selections": [
+            {
+              "expressionId": "numeric-expression-v1:1e12e4ed6723712dd306e4c68d806ccd03d9b412c34e3db7aa18590b428b9759",
+              "spokenText": "nineteen eighty nine",
+              "provenance": "existing-audio-choice",
+              "authorities": [
+                {
+                  "kind": "existing-audio-choice",
+                  "schemaVersion": 1,
+                  "policy": "english-numeric-speech-v1",
+                  "authorityId": "local-shell-13",
+                  "revision": 13,
+                  "expressionId": "numeric-expression-v1:1e12e4ed6723712dd306e4c68d806ccd03d9b412c34e3db7aa18590b428b9759",
+                  "bindingHash": "sha256:6154a4d3a28dc34bbe8a451b8f687b490305a0a5d4d7542e5dd749f356050258",
+                  "spokenText": "nineteen eighty nine",
+                  "interpretation": {
+                    "numberMode": "year"
+                  },
+                  "listeningConfirmed": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "unit-script-competing-interpretations-3",
+          "displayText": "the",
+          "approvedRange": {
+            "start": 9,
+            "end": 12
+          },
+          "sourceWordIds": [
+            "word-script-competing-interpretations-1-3"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-competing-interpretations-1"
+          ],
+          "startSeconds": 1.48,
+          "endSeconds": 1.62,
+          "segmentId": "script-competing-interpretations",
+          "bindingHash": "sha256:995d15d4406448f99027b2a988d9310561a01f4ea0db127f3da2d37266abf154",
+          "referenceText": "THE",
+          "spokenText": "the",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-competing-interpretations-4",
+          "displayText": "rate",
+          "approvedRange": {
+            "start": 13,
+            "end": 17
+          },
+          "sourceWordIds": [
+            "word-script-competing-interpretations-1-4"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-competing-interpretations-1"
+          ],
+          "startSeconds": 1.62,
+          "endSeconds": 1.82,
+          "segmentId": "script-competing-interpretations",
+          "bindingHash": "sha256:ba3abd55c7658653eab02b22a5a41d4e8f96a4f58d7f68a0c321b18018052b9b",
+          "referenceText": "RATE",
+          "spokenText": "rate",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-competing-interpretations-5",
+          "displayText": "was",
+          "approvedRange": {
+            "start": 18,
+            "end": 21
+          },
+          "sourceWordIds": [
+            "word-script-competing-interpretations-1-5"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-competing-interpretations-1"
+          ],
+          "startSeconds": 1.82,
+          "endSeconds": 2.1,
+          "segmentId": "script-competing-interpretations",
+          "bindingHash": "sha256:13eba3448878c9712f95054d302d4643cdf2cea5b710f14aa6d2465515285cf1",
+          "referenceText": "WAS",
+          "spokenText": "was",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-competing-interpretations-6",
+          "displayText": "12.5%",
+          "approvedRange": {
+            "start": 22,
+            "end": 27
+          },
+          "sourceWordIds": [
+            "word-script-competing-interpretations-1-6",
+            "word-script-competing-interpretations-1-7",
+            "word-script-competing-interpretations-1-8"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-competing-interpretations-1"
+          ],
+          "startSeconds": 2.1,
+          "endSeconds": 3.58,
+          "segmentId": "script-competing-interpretations",
+          "bindingHash": "sha256:7d0641bded9e987da47ff0f46c94ce3ed0e35ffbe8ca96f27ddfa6e772c0381e",
+          "referenceText": "TWELVE POINT FIVE PERCENT",
+          "spokenText": "twelve point five percent",
+          "selections": [
+            {
+              "expressionId": "numeric-expression-v1:0145fc1d4b2469f98cf00dfbd6d241c00a48fb95ea50b72cb70a268d45c71b65",
+              "spokenText": "twelve point five percent",
+              "provenance": "existing-audio-choice",
+              "authorities": [
+                {
+                  "kind": "existing-audio-choice",
+                  "schemaVersion": 1,
+                  "policy": "english-numeric-speech-v1",
+                  "authorityId": "local-shell-14",
+                  "revision": 14,
+                  "expressionId": "numeric-expression-v1:0145fc1d4b2469f98cf00dfbd6d241c00a48fb95ea50b72cb70a268d45c71b65",
+                  "bindingHash": "sha256:7d0641bded9e987da47ff0f46c94ce3ed0e35ffbe8ca96f27ddfa6e772c0381e",
+                  "spokenText": "twelve point five percent",
+                  "listeningConfirmed": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "unit-script-competing-interpretations-7",
+          "displayText": "for",
+          "approvedRange": {
+            "start": 28,
+            "end": 31
+          },
+          "sourceWordIds": [
+            "word-script-competing-interpretations-1-9"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-competing-interpretations-1"
+          ],
+          "startSeconds": 3.58,
+          "endSeconds": 3.76,
+          "segmentId": "script-competing-interpretations",
+          "bindingHash": "sha256:741980246a4d07e1570f6807927182333310b2337d1bdda9a06aae1ffcb1d83d",
+          "referenceText": "FOR",
+          "spokenText": "for",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-competing-interpretations-8",
+          "displayText": "12",
+          "approvedRange": {
+            "start": 32,
+            "end": 34
+          },
+          "sourceWordIds": [
+            "word-script-competing-interpretations-1-10"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-competing-interpretations-1"
+          ],
+          "startSeconds": 3.76,
+          "endSeconds": 4.08,
+          "segmentId": "script-competing-interpretations",
+          "bindingHash": "sha256:33378c37cdae952bc7bc64909f5b033bf454392653affa0a9aa7afd5d813535b",
+          "referenceText": "TWELVE",
+          "spokenText": "twelve",
+          "selections": [
+            {
+              "expressionId": "numeric-expression-v1:f467c9cd72b93a16adec57c7fb06c67e1bbd2935be0bb9dca4718a198edd1579",
+              "spokenText": "twelve",
+              "provenance": "existing-audio-choice",
+              "authorities": [
+                {
+                  "kind": "existing-audio-choice",
+                  "schemaVersion": 1,
+                  "policy": "english-numeric-speech-v1",
+                  "authorityId": "local-shell-19ca9de2-fee1-4ddd-9c39-0ab8a625d339",
+                  "revision": 15,
+                  "expressionId": "numeric-expression-v1:f467c9cd72b93a16adec57c7fb06c67e1bbd2935be0bb9dca4718a198edd1579",
+                  "bindingHash": "sha256:33378c37cdae952bc7bc64909f5b033bf454392653affa0a9aa7afd5d813535b",
+                  "spokenText": "twelve",
+                  "listeningConfirmed": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "unit-script-competing-interpretations-9",
+          "displayText": "people.",
+          "approvedRange": {
+            "start": 35,
+            "end": 42
+          },
+          "sourceWordIds": [
+            "word-script-competing-interpretations-1-11"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-competing-interpretations-1"
+          ],
+          "startSeconds": 4.08,
+          "endSeconds": 4.34,
+          "segmentId": "script-competing-interpretations",
+          "bindingHash": "sha256:fb37dc07ac8c62fce8be1e9f194ddfd348d8dc8026e93c78083cd2f2b4eeaee2",
+          "referenceText": "PEOPLE",
+          "spokenText": "people.",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-grounded-conclusion-1",
+          "displayText": "In",
+          "approvedRange": {
+            "start": 0,
+            "end": 2
+          },
+          "sourceWordIds": [
+            "word-script-grounded-conclusion-1-1"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-grounded-conclusion-1"
+          ],
+          "startSeconds": 0,
+          "endSeconds": 0.26,
+          "segmentId": "script-grounded-conclusion",
+          "bindingHash": "sha256:1195f9addd15eed650337ed512d9bd00034bd0ecabd3a6b32b03dfc11a2102ae",
+          "referenceText": "IN",
+          "spokenText": "In",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-grounded-conclusion-2",
+          "displayText": "1989,",
+          "approvedRange": {
+            "start": 3,
+            "end": 8
+          },
+          "sourceWordIds": [
+            "word-script-grounded-conclusion-1-2"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-grounded-conclusion-1"
+          ],
+          "startSeconds": 0.26,
+          "endSeconds": 0.88,
+          "segmentId": "script-grounded-conclusion",
+          "bindingHash": "sha256:6599772e8628b37bc747387eaa2263a0e2397335cd83ba7e77e0b77393a8728b",
+          "referenceText": "NINETEEN EIGHTY NINE",
+          "spokenText": "nineteen eighty nine,",
+          "selections": [
+            {
+              "expressionId": "numeric-expression-v1:69c2e034aebd8d7ead2f15273d2dbd6419ab84c7b02a59250c634a879006e049",
+              "spokenText": "nineteen eighty nine",
+              "provenance": "existing-audio-choice",
+              "authorities": [
+                {
+                  "kind": "existing-audio-choice",
+                  "schemaVersion": 1,
+                  "policy": "english-numeric-speech-v1",
+                  "authorityId": "local-shell-1c38b076-b578-4f59-8d43-c296da018586",
+                  "revision": 16,
+                  "expressionId": "numeric-expression-v1:69c2e034aebd8d7ead2f15273d2dbd6419ab84c7b02a59250c634a879006e049",
+                  "bindingHash": "sha256:6599772e8628b37bc747387eaa2263a0e2397335cd83ba7e77e0b77393a8728b",
+                  "spokenText": "nineteen eighty nine",
+                  "interpretation": {
+                    "numberMode": "year"
+                  },
+                  "listeningConfirmed": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "unit-script-grounded-conclusion-3",
+          "displayText": "the",
+          "approvedRange": {
+            "start": 9,
+            "end": 12
+          },
+          "sourceWordIds": [
+            "word-script-grounded-conclusion-1-3"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-grounded-conclusion-1"
+          ],
+          "startSeconds": 1.48,
+          "endSeconds": 1.62,
+          "segmentId": "script-grounded-conclusion",
+          "bindingHash": "sha256:5d5619748a883f41c479d9cd4b53df4d4e6caa37d06c1edc098ab2455d1b585f",
+          "referenceText": "THE",
+          "spokenText": "the",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-grounded-conclusion-4",
+          "displayText": "rate",
+          "approvedRange": {
+            "start": 13,
+            "end": 17
+          },
+          "sourceWordIds": [
+            "word-script-grounded-conclusion-1-4"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-grounded-conclusion-1"
+          ],
+          "startSeconds": 1.62,
+          "endSeconds": 1.82,
+          "segmentId": "script-grounded-conclusion",
+          "bindingHash": "sha256:780f5c7b7d5dac4feaa767a221b15074d15af12b8130ca6c1ab18641c54b9f2f",
+          "referenceText": "RATE",
+          "spokenText": "rate",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-grounded-conclusion-5",
+          "displayText": "was",
+          "approvedRange": {
+            "start": 18,
+            "end": 21
+          },
+          "sourceWordIds": [
+            "word-script-grounded-conclusion-1-5"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-grounded-conclusion-1"
+          ],
+          "startSeconds": 1.82,
+          "endSeconds": 2.1,
+          "segmentId": "script-grounded-conclusion",
+          "bindingHash": "sha256:e5157d84f84a834f1aac4f5dae8a6909b5fbaacb23c88cb15b7488c5f9ecfe2e",
+          "referenceText": "WAS",
+          "spokenText": "was",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-grounded-conclusion-6",
+          "displayText": "12.5%",
+          "approvedRange": {
+            "start": 22,
+            "end": 27
+          },
+          "sourceWordIds": [
+            "word-script-grounded-conclusion-1-6",
+            "word-script-grounded-conclusion-1-7",
+            "word-script-grounded-conclusion-1-8"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-grounded-conclusion-1"
+          ],
+          "startSeconds": 2.1,
+          "endSeconds": 3.58,
+          "segmentId": "script-grounded-conclusion",
+          "bindingHash": "sha256:b0bc8d5e0558019e1780bdf10ca3681d45a4b5eee469458c74755cfa89c728e8",
+          "referenceText": "TWELVE POINT FIVE PERCENT",
+          "spokenText": "twelve point five percent",
+          "selections": [
+            {
+              "expressionId": "numeric-expression-v1:74fce549a3b9c3a7cf6c149d997e500e0cdae9e92ade961560e23c6a623e7122",
+              "spokenText": "twelve point five percent",
+              "provenance": "existing-audio-choice",
+              "authorities": [
+                {
+                  "kind": "existing-audio-choice",
+                  "schemaVersion": 1,
+                  "policy": "english-numeric-speech-v1",
+                  "authorityId": "local-shell-413cc715-1344-4420-8335-2e17152ef76a",
+                  "revision": 17,
+                  "expressionId": "numeric-expression-v1:74fce549a3b9c3a7cf6c149d997e500e0cdae9e92ade961560e23c6a623e7122",
+                  "bindingHash": "sha256:b0bc8d5e0558019e1780bdf10ca3681d45a4b5eee469458c74755cfa89c728e8",
+                  "spokenText": "twelve point five percent",
+                  "listeningConfirmed": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "unit-script-grounded-conclusion-7",
+          "displayText": "for",
+          "approvedRange": {
+            "start": 28,
+            "end": 31
+          },
+          "sourceWordIds": [
+            "word-script-grounded-conclusion-1-9"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-grounded-conclusion-1"
+          ],
+          "startSeconds": 3.58,
+          "endSeconds": 3.76,
+          "segmentId": "script-grounded-conclusion",
+          "bindingHash": "sha256:7d1e1b74eedcad7a15bd5e52fcbca97a3f9209ba406b219c671378e69430a9dc",
+          "referenceText": "FOR",
+          "spokenText": "for",
+          "selections": []
+        },
+        {
+          "groupId": "unit-script-grounded-conclusion-8",
+          "displayText": "12",
+          "approvedRange": {
+            "start": 32,
+            "end": 34
+          },
+          "sourceWordIds": [
+            "word-script-grounded-conclusion-1-10"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-grounded-conclusion-1"
+          ],
+          "startSeconds": 3.76,
+          "endSeconds": 4.08,
+          "segmentId": "script-grounded-conclusion",
+          "bindingHash": "sha256:596cb922c97725ebf3e0d78d501f0990d80808e2b1adc456f69d2a1de4391601",
+          "referenceText": "TWELVE",
+          "spokenText": "twelve",
+          "selections": [
+            {
+              "expressionId": "numeric-expression-v1:a4289253afe5acb1d9da8142f2bbb7c1477df9610c2aa912c12cec6bdcf23758",
+              "spokenText": "twelve",
+              "provenance": "existing-audio-choice",
+              "authorities": [
+                {
+                  "kind": "existing-audio-choice",
+                  "schemaVersion": 1,
+                  "policy": "english-numeric-speech-v1",
+                  "authorityId": "local-shell-049ed340-5ba7-40ae-9b9d-51bd843bde01",
+                  "revision": 18,
+                  "expressionId": "numeric-expression-v1:a4289253afe5acb1d9da8142f2bbb7c1477df9610c2aa912c12cec6bdcf23758",
+                  "bindingHash": "sha256:596cb922c97725ebf3e0d78d501f0990d80808e2b1adc456f69d2a1de4391601",
+                  "spokenText": "twelve",
+                  "listeningConfirmed": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupId": "unit-script-grounded-conclusion-9",
+          "displayText": "people.",
+          "approvedRange": {
+            "start": 35,
+            "end": 42
+          },
+          "sourceWordIds": [
+            "word-script-grounded-conclusion-1-11"
+          ],
+          "sourcePhraseIds": [
+            "phrase-script-grounded-conclusion-1"
+          ],
+          "startSeconds": 4.08,
+          "endSeconds": 4.34,
+          "segmentId": "script-grounded-conclusion",
+          "bindingHash": "sha256:b2c89177a553c85903b74c51ae2ba7269085d00e666ad094b81044f7fddc1f31",
+          "referenceText": "PEOPLE",
+          "spokenText": "people.",
+          "selections": []
+        }
+      ],
+      "candidateEvidence": {},
+      "authorityHash": "sha256:3708a91448619df3ecda9a638123ae9634a497b574bdf4e38670cd8cefd95ab7"
+    }
+  }
+}

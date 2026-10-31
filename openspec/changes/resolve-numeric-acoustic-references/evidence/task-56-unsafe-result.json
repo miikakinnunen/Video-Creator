@@ -1,0 +1,834 @@
+{
+  "status": "PASS",
+  "root": "/tmp/numeric56-noquiet-Reaqn4",
+  "fixtureKind": "isolated synthetic nonquiet tail on real captured speech",
+  "checks": [
+    "all accepted numeric previews remain exact native samples",
+    "18 source-bound confirmed choices and cached refresh do not authorize a nonquiet cut",
+    "actual native acoustic/PCM blocker remains visible in mounted Narration and package/render preflight",
+    "original listening project raw/WAV inputs unchanged"
+  ],
+  "calls": {
+    "synthesis": 0,
+    "recognition": 0
+  },
+  "negativeFreeze": {
+    "rawHash": "sha256:19831399bd157d4ab83cc22058736f8dffc3c14e1861fd09306be420331c8020",
+    "changes": [
+      {
+        "segmentId": "script-hook",
+        "originalHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+        "negativeHash": "sha256:d89d753c6e0dd94c51e990ae3ea4c3f01b9d23bb30e4b8a3e4e990d75428f00e",
+        "speechEnd": 4.34,
+        "nonquietFromFrame": 104160,
+        "tailAmplitude": 8000
+      },
+      {
+        "segmentId": "script-context",
+        "originalHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+        "negativeHash": "sha256:d89d753c6e0dd94c51e990ae3ea4c3f01b9d23bb30e4b8a3e4e990d75428f00e",
+        "speechEnd": 4.34,
+        "nonquietFromFrame": 104160,
+        "tailAmplitude": 8000
+      },
+      {
+        "segmentId": "script-timeline",
+        "originalHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+        "negativeHash": "sha256:d89d753c6e0dd94c51e990ae3ea4c3f01b9d23bb30e4b8a3e4e990d75428f00e",
+        "speechEnd": 4.34,
+        "nonquietFromFrame": 104160,
+        "tailAmplitude": 8000
+      },
+      {
+        "segmentId": "script-why-it-matters",
+        "originalHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+        "negativeHash": "sha256:d89d753c6e0dd94c51e990ae3ea4c3f01b9d23bb30e4b8a3e4e990d75428f00e",
+        "speechEnd": 4.34,
+        "nonquietFromFrame": 104160,
+        "tailAmplitude": 8000
+      },
+      {
+        "segmentId": "script-competing-interpretations",
+        "originalHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+        "negativeHash": "sha256:d89d753c6e0dd94c51e990ae3ea4c3f01b9d23bb30e4b8a3e4e990d75428f00e",
+        "speechEnd": 4.34,
+        "nonquietFromFrame": 104160,
+        "tailAmplitude": 8000
+      },
+      {
+        "segmentId": "script-grounded-conclusion",
+        "originalHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+        "negativeHash": "sha256:d89d753c6e0dd94c51e990ae3ea4c3f01b9d23bb30e4b8a3e4e990d75428f00e",
+        "speechEnd": 4.34,
+        "nonquietFromFrame": 104160,
+        "tailAmplitude": 8000
+      }
+    ],
+    "numericPreviewSamplesUnchanged": true
+  },
+  "timeline": {
+    "status": "blocked",
+    "issues": [
+      {
+        "code": "unsafe-scene-boundary",
+        "sceneId": "scene-1",
+        "segmentId": "script-hook",
+        "scriptSectionId": "hook",
+        "message": "No complete native quiet interval satisfies independent ownership, guards and displacement. Review source speech/scene alignment and regenerate verified acoustic evidence."
+      }
+    ],
+    "stage": {
+      "projectId": "bbbc19c5-0be7-40e2-9c19-f10b5e25da0f",
+      "pacing": {
+        "policy": {
+          "algorithmVersion": 2,
+          "scenePauseSeconds": 1,
+          "sceneVisualLeadInSeconds": 0.4
+        },
+        "status": "blocked",
+        "issues": [
+          {
+            "code": "unsafe-scene-boundary",
+            "sceneId": "scene-1",
+            "segmentId": "script-hook",
+            "scriptSectionId": "hook",
+            "message": "No complete native quiet interval satisfies independent ownership, guards and displacement. Review source speech/scene alignment and regenerate verified acoustic evidence."
+          }
+        ]
+      },
+      "segments": [
+        {
+          "segmentId": "script-hook",
+          "sourceLabel": "hook",
+          "textPreview": "In 1989, the rate was 12.5% for 12 people.",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-hook.wav",
+          "durationSeconds": 4.48,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        },
+        {
+          "segmentId": "script-context",
+          "sourceLabel": "context",
+          "textPreview": "In 1989, the rate was 12.5% for 12 people.",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-context.wav",
+          "durationSeconds": 4.48,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        },
+        {
+          "segmentId": "script-timeline",
+          "sourceLabel": "timeline",
+          "textPreview": "In 1989, the rate was 12.5% for 12 people.",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-timeline.wav",
+          "durationSeconds": 4.48,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        },
+        {
+          "segmentId": "script-why-it-matters",
+          "sourceLabel": "why_it_matters",
+          "textPreview": "In 1989, the rate was 12.5% for 12 people.",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-why-it-matters.wav",
+          "durationSeconds": 4.48,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        },
+        {
+          "segmentId": "script-competing-interpretations",
+          "sourceLabel": "competing_interpretations",
+          "textPreview": "In 1989, the rate was 12.5% for 12 people.",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-competing-interpretations.wav",
+          "durationSeconds": 4.48,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        },
+        {
+          "segmentId": "script-grounded-conclusion",
+          "sourceLabel": "grounded_conclusion",
+          "textPreview": "In 1989, the rate was 12.5% for 12 people.",
+          "status": "generated",
+          "providerId": "kokoro-local",
+          "audioArtifactRef": "artifacts/narration/audio/script-grounded-conclusion.wav",
+          "durationSeconds": 4.48,
+          "timingQuality": "exact",
+          "warnings": [],
+          "audioValidity": "verified"
+        }
+      ],
+      "totalMeasuredDurationSeconds": 26.880000000000003,
+      "timing": {
+        "status": "current",
+        "cueCount": 12
+      },
+      "artifacts": [
+        {
+          "kind": "speech-timing",
+          "current": true
+        },
+        {
+          "kind": "rich-captions",
+          "current": true
+        },
+        {
+          "kind": "subtitle-srt",
+          "current": true,
+          "artifactRef": "artifacts/narration/subtitles.srt"
+        },
+        {
+          "kind": "subtitle-vtt",
+          "current": true,
+          "artifactRef": "artifacts/narration/subtitles.vtt"
+        },
+        {
+          "kind": "production-timeline",
+          "current": false
+        }
+      ],
+      "invalidations": [],
+      "issues": [
+        {
+          "code": "unsafe-scene-boundary",
+          "sceneId": "scene-1",
+          "segmentId": "script-hook",
+          "scriptSectionId": "hook",
+          "message": "No complete native quiet interval satisfies independent ownership, guards and displacement. Review source speech/scene alignment and regenerate verified acoustic evidence."
+        }
+      ],
+      "warnings": [],
+      "readiness": {
+        "status": "blocked",
+        "issues": [
+          {
+            "code": "unsafe-scene-boundary",
+            "sceneId": "scene-1",
+            "segmentId": "script-hook",
+            "scriptSectionId": "hook",
+            "message": "No complete native quiet interval satisfies independent ownership, guards and displacement. Review source speech/scene alignment and regenerate verified acoustic evidence."
+          }
+        ],
+        "warnings": [],
+        "audioArtifactRefs": [
+          "artifacts/narration/audio/script-hook.wav",
+          "artifacts/narration/audio/script-context.wav",
+          "artifacts/narration/audio/script-timeline.wav",
+          "artifacts/narration/audio/script-why-it-matters.wav",
+          "artifacts/narration/audio/script-competing-interpretations.wav",
+          "artifacts/narration/audio/script-grounded-conclusion.wav"
+        ],
+        "subtitleExportRefs": [
+          "artifacts/narration/subtitles.srt",
+          "artifacts/narration/subtitles.vtt"
+        ]
+      },
+      "recommendedNextAction": "review-pacing-failure"
+    }
+  },
+  "workflow": {
+    "projectId": "bbbc19c5-0be7-40e2-9c19-f10b5e25da0f",
+    "packageRequest": {
+      "state": "blocked",
+      "issues": [
+        {
+          "code": "unsafe-scene-boundary",
+          "sceneId": "scene-1",
+          "segmentId": "script-hook",
+          "scriptSectionId": "hook",
+          "message": "No complete native quiet interval satisfies independent ownership, guards and displacement. Review source speech/scene alignment and regenerate verified acoustic evidence."
+        }
+      ]
+    },
+    "packageHandoffs": {
+      "state": "available",
+      "value": {
+        "tasks": [
+          {
+            "taskId": "local-shell-c0c30800-eb8e-485d-a78c-393bc780f111",
+            "taskKind": "render-package",
+            "targetSkill": "codex",
+            "createdAt": "2026-10-31T15:28:12.832Z",
+            "updatedAt": "2026-10-31T15:31:30.681Z",
+            "taskStatus": "imported",
+            "validation": {
+              "status": "valid",
+              "issues": []
+            },
+            "resultAvailable": true
+          }
+        ],
+        "issues": [],
+        "selection": {
+          "state": "recommended",
+          "taskId": "local-shell-c0c30800-eb8e-485d-a78c-393bc780f111"
+        }
+      }
+    },
+    "packageHandoff": {
+      "state": "available",
+      "value": {
+        "createdAt": "2026-10-31T15:28:12.832Z",
+        "latestResultRef": "agent-handoff/tasks/local-shell-c0c30800-eb8e-485d-a78c-393bc780f111/result.json",
+        "schemaVersion": 1,
+        "status": "imported",
+        "targetSkill": "codex",
+        "taskId": "local-shell-c0c30800-eb8e-485d-a78c-393bc780f111",
+        "taskKind": "render-package",
+        "updatedAt": "2026-10-31T15:31:30.681Z",
+        "validation": {
+          "issues": [],
+          "status": "valid"
+        }
+      }
+    },
+    "packagePreview": {
+      "state": "available",
+      "value": {
+        "status": "active",
+        "identity": {
+          "projectId": "bbbc19c5-0be7-40e2-9c19-f10b5e25da0f",
+          "packageId": "persisted-first-run",
+          "packageVersion": 1,
+          "packageHash": "sha256:5462fbc1eb2cd664e5e496f83d744b3b9ff705a1fd0d948b1bf09464fc5eccb6"
+        },
+        "manifest": {
+          "schemaId": "video-render-package.v1",
+          "schemaVersion": 1,
+          "projectId": "bbbc19c5-0be7-40e2-9c19-f10b5e25da0f",
+          "packageId": "persisted-first-run",
+          "packageRoot": "render-package",
+          "generator": {
+            "skillId": "video-render-package",
+            "skillVersion": "test-fixture"
+          },
+          "upstream": {
+            "storyboardApproval": {
+              "artifactId": "storyboard",
+              "artifactVersion": 3,
+              "artifactHash": "sha256:e80b67e4b3429754ef0dc3670d7f0c075dfe5e38c9f3baf141a13b6dfb30e0c1",
+              "approvalId": "source-11",
+              "approvedAt": "2026-10-31T15:01:43.018Z"
+            },
+            "productionTimeline": {
+              "artifactId": "production-timeline",
+              "artifactVersion": 1,
+              "artifactHash": "sha256:866e070e9660b2acf0ba7d630ee9d71924e9b8aea702f98590c515ab19840bbd",
+              "durationMs": 31409
+            },
+            "narration": {
+              "artifactId": "narration-state",
+              "artifactVersion": 4,
+              "artifactHash": "sha256:c25cfccfc05006ae2c8e0ad9294d30f86884e8be70f02602f48c6562adcfcd56"
+            },
+            "captions": {
+              "artifactId": "narration-subtitles-rich",
+              "artifactVersion": 3,
+              "artifactHash": "sha256:b9ecbbb82a8fbb95ffe124e8feb0346c9cbe33a78cf0a5992aec39f795ac5531"
+            },
+            "visualMaterialization": {
+              "artifactId": "visual-materialization",
+              "artifactVersion": 7,
+              "artifactHash": "sha256:b319cd1c41c5aaee10e6481d35b841c7a460ecfff28d4597441ecef9f61f9268"
+            },
+            "assetRegistry": {
+              "artifactId": "asset-registry",
+              "artifactVersion": 1,
+              "artifactHash": "sha256:9224e2b42be56c63c9cf20169970b0aea2049d7bfb39cd0d96a8bdc881fd8c79"
+            }
+          },
+          "renderSettings": {
+            "entrypoint": "render-package/index.html",
+            "width": 1280,
+            "height": 720,
+            "fps": 30,
+            "durationMs": 31409,
+            "background": "#172a36",
+            "audioMixPolicy": "replace"
+          },
+          "audioTracks": [
+            {
+              "trackId": "source-range-1",
+              "order": 0,
+              "path": "render-package/audio/source-range-1.wav",
+              "gainDb": 0
+            },
+            {
+              "trackId": "source-range-2",
+              "order": 1,
+              "path": "render-package/audio/source-range-2.wav",
+              "gainDb": 0
+            },
+            {
+              "trackId": "source-range-3",
+              "order": 2,
+              "path": "render-package/audio/source-range-3.wav",
+              "gainDb": 0
+            },
+            {
+              "trackId": "source-range-4",
+              "order": 3,
+              "path": "render-package/audio/source-range-4.wav",
+              "gainDb": 0
+            },
+            {
+              "trackId": "source-range-5",
+              "order": 4,
+              "path": "render-package/audio/source-range-5.wav",
+              "gainDb": 0
+            },
+            {
+              "trackId": "source-range-6",
+              "order": 5,
+              "path": "render-package/audio/source-range-6.wav",
+              "gainDb": 0
+            },
+            {
+              "trackId": "source-range-7",
+              "order": 6,
+              "path": "render-package/audio/source-range-7.wav",
+              "gainDb": 0
+            },
+            {
+              "trackId": "source-range-8",
+              "order": 7,
+              "path": "render-package/audio/source-range-8.wav",
+              "gainDb": 0
+            },
+            {
+              "trackId": "source-range-9",
+              "order": 8,
+              "path": "render-package/audio/source-range-9.wav",
+              "gainDb": 0
+            },
+            {
+              "trackId": "source-range-10",
+              "order": 9,
+              "path": "render-package/audio/source-range-10.wav",
+              "gainDb": 0
+            },
+            {
+              "trackId": "source-range-11",
+              "order": 10,
+              "path": "render-package/audio/source-range-11.wav",
+              "gainDb": 0
+            }
+          ],
+          "captions": [
+            {
+              "captionId": "captions-en",
+              "order": 0,
+              "path": "render-package/captions/en.vtt",
+              "format": "vtt",
+              "language": "en"
+            }
+          ],
+          "compositionFiles": [
+            "render-package/index.html"
+          ],
+          "generatedVisuals": [],
+          "frozenMedia": [],
+          "previews": [
+            {
+              "previewId": "structural",
+              "kind": "snapshot",
+              "path": "render-package/previews/structural.svg",
+              "timelineMs": 1000
+            }
+          ],
+          "qualityReview": {
+            "captionRegions": [
+              {
+                "regionId": "main",
+                "captionId": "captions-en",
+                "bounds": {
+                  "x": 0.1,
+                  "y": 0.75,
+                  "width": 0.8,
+                  "height": 0.2
+                }
+              }
+            ],
+            "sceneRoles": [
+              {
+                "sceneId": "scene-1",
+                "role": "original-graphic"
+              },
+              {
+                "sceneId": "scene-2",
+                "role": "original-graphic"
+              },
+              {
+                "sceneId": "scene-3",
+                "role": "original-graphic"
+              },
+              {
+                "sceneId": "scene-4",
+                "role": "original-graphic"
+              },
+              {
+                "sceneId": "scene-5",
+                "role": "original-graphic"
+              },
+              {
+                "sceneId": "scene-6",
+                "role": "original-graphic"
+              }
+            ],
+            "visualRequirementRoles": [
+              {
+                "sceneId": "scene-1",
+                "visualRequirementId": "graphic-1",
+                "role": "original-graphic"
+              },
+              {
+                "sceneId": "scene-2",
+                "visualRequirementId": "graphic-2",
+                "role": "original-graphic"
+              },
+              {
+                "sceneId": "scene-3",
+                "visualRequirementId": "graphic-3",
+                "role": "original-graphic"
+              },
+              {
+                "sceneId": "scene-4",
+                "visualRequirementId": "graphic-4",
+                "role": "original-graphic"
+              },
+              {
+                "sceneId": "scene-5",
+                "visualRequirementId": "graphic-5",
+                "role": "original-graphic"
+              },
+              {
+                "sceneId": "scene-6",
+                "visualRequirementId": "graphic-6",
+                "role": "original-graphic"
+              }
+            ],
+            "attributions": [
+              {
+                "attributionId": "synthetic",
+                "memberPath": "render-package/attribution.md",
+                "assetIds": []
+              }
+            ],
+            "reviewPoints": [
+              {
+                "reviewPointId": "scene-1",
+                "sceneId": "scene-1",
+                "visualRequirementId": "graphic-1",
+                "timestampMs": 2508,
+                "role": "representative-frame",
+                "expectedEvidenceMemberPaths": [
+                  "render-package/previews/structural.svg"
+                ],
+                "attributionIds": [
+                  "synthetic"
+                ]
+              },
+              {
+                "reviewPointId": "scene-2",
+                "sceneId": "scene-2",
+                "visualRequirementId": "graphic-2",
+                "timestampMs": 7708,
+                "role": "representative-frame",
+                "expectedEvidenceMemberPaths": [
+                  "render-package/previews/structural.svg"
+                ],
+                "attributionIds": [
+                  "synthetic"
+                ]
+              },
+              {
+                "reviewPointId": "scene-3",
+                "sceneId": "scene-3",
+                "visualRequirementId": "graphic-3",
+                "timestampMs": 13094,
+                "role": "representative-frame",
+                "expectedEvidenceMemberPaths": [
+                  "render-package/previews/structural.svg"
+                ],
+                "attributionIds": [
+                  "synthetic"
+                ]
+              },
+              {
+                "reviewPointId": "scene-4",
+                "sceneId": "scene-4",
+                "visualRequirementId": "graphic-4",
+                "timestampMs": 18480,
+                "role": "representative-frame",
+                "expectedEvidenceMemberPaths": [
+                  "render-package/previews/structural.svg"
+                ],
+                "attributionIds": [
+                  "synthetic"
+                ]
+              },
+              {
+                "reviewPointId": "scene-5",
+                "sceneId": "scene-5",
+                "visualRequirementId": "graphic-5",
+                "timestampMs": 23866,
+                "role": "representative-frame",
+                "expectedEvidenceMemberPaths": [
+                  "render-package/previews/structural.svg"
+                ],
+                "attributionIds": [
+                  "synthetic"
+                ]
+              },
+              {
+                "reviewPointId": "scene-6",
+                "sceneId": "scene-6",
+                "visualRequirementId": "graphic-6",
+                "timestampMs": 28984,
+                "role": "representative-frame",
+                "expectedEvidenceMemberPaths": [
+                  "render-package/previews/structural.svg"
+                ],
+                "attributionIds": [
+                  "synthetic"
+                ]
+              }
+            ]
+          },
+          "attributionRefs": [
+            "render-package/attribution.md"
+          ],
+          "warnings": [],
+          "validation": {
+            "status": "valid",
+            "issues": []
+          },
+          "members": [
+            {
+              "path": "render-package/audio/source-range-1.wav",
+              "role": "audio",
+              "mediaType": "audio/wav",
+              "byteSize": 214018,
+              "contentHash": "sha256:5c7f9ea41877ce6818ea5886ab03a0dfaf8a8e56737856a7dd624dbf7a35bc07"
+            },
+            {
+              "path": "render-package/audio/source-range-2.wav",
+              "role": "audio",
+              "mediaType": "audio/wav",
+              "byteSize": 1110,
+              "contentHash": "sha256:f7625d486c709602e32d62d9ee70615063a231d25e3a0dc192f0f1c6faae9aaa"
+            },
+            {
+              "path": "render-package/audio/source-range-3.wav",
+              "role": "audio",
+              "mediaType": "audio/wav",
+              "byteSize": 214018,
+              "contentHash": "sha256:5c7f9ea41877ce6818ea5886ab03a0dfaf8a8e56737856a7dd624dbf7a35bc07"
+            },
+            {
+              "path": "render-package/audio/source-range-4.wav",
+              "role": "audio",
+              "mediaType": "audio/wav",
+              "byteSize": 1110,
+              "contentHash": "sha256:f7625d486c709602e32d62d9ee70615063a231d25e3a0dc192f0f1c6faae9aaa"
+            },
+            {
+              "path": "render-package/audio/source-range-5.wav",
+              "role": "audio",
+              "mediaType": "audio/wav",
+              "byteSize": 214018,
+              "contentHash": "sha256:5c7f9ea41877ce6818ea5886ab03a0dfaf8a8e56737856a7dd624dbf7a35bc07"
+            },
+            {
+              "path": "render-package/audio/source-range-6.wav",
+              "role": "audio",
+              "mediaType": "audio/wav",
+              "byteSize": 1110,
+              "contentHash": "sha256:f7625d486c709602e32d62d9ee70615063a231d25e3a0dc192f0f1c6faae9aaa"
+            },
+            {
+              "path": "render-package/audio/source-range-7.wav",
+              "role": "audio",
+              "mediaType": "audio/wav",
+              "byteSize": 214018,
+              "contentHash": "sha256:5c7f9ea41877ce6818ea5886ab03a0dfaf8a8e56737856a7dd624dbf7a35bc07"
+            },
+            {
+              "path": "render-package/audio/source-range-8.wav",
+              "role": "audio",
+              "mediaType": "audio/wav",
+              "byteSize": 1110,
+              "contentHash": "sha256:f7625d486c709602e32d62d9ee70615063a231d25e3a0dc192f0f1c6faae9aaa"
+            },
+            {
+              "path": "render-package/audio/source-range-9.wav",
+              "role": "audio",
+              "mediaType": "audio/wav",
+              "byteSize": 214018,
+              "contentHash": "sha256:5c7f9ea41877ce6818ea5886ab03a0dfaf8a8e56737856a7dd624dbf7a35bc07"
+            },
+            {
+              "path": "render-package/audio/source-range-10.wav",
+              "role": "audio",
+              "mediaType": "audio/wav",
+              "byteSize": 1110,
+              "contentHash": "sha256:f7625d486c709602e32d62d9ee70615063a231d25e3a0dc192f0f1c6faae9aaa"
+            },
+            {
+              "path": "render-package/audio/source-range-11.wav",
+              "role": "audio",
+              "mediaType": "audio/wav",
+              "byteSize": 215084,
+              "contentHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834"
+            },
+            {
+              "path": "render-package/captions/en.vtt",
+              "role": "captions",
+              "mediaType": "text/vtt",
+              "byteSize": 784,
+              "contentHash": "sha256:26e28ba4408903194131d79b5cb71c8a05c5490bc0bf99286c2a491ac66989ae"
+            },
+            {
+              "path": "render-package/index.html",
+              "role": "composition-entrypoint",
+              "mediaType": "text/html",
+              "byteSize": 7119,
+              "contentHash": "sha256:1236e720db1e8c19fcc09da97fb895108eabd4d9aa96a97a979bc11b831cff4f"
+            },
+            {
+              "path": "render-package/previews/structural.svg",
+              "role": "preview",
+              "mediaType": "image/svg+xml",
+              "byteSize": 150,
+              "contentHash": "sha256:c63ddc2f9275258adf78501dbe84ab45548b860a1e76284f5fee46536ce6615e"
+            },
+            {
+              "path": "render-package/attribution.md",
+              "role": "attribution",
+              "mediaType": "text/markdown",
+              "byteSize": 79,
+              "contentHash": "sha256:2191ebdf4b9e5c8c5c41ca38c832bfef6449ede948250c5014c216827fad071a"
+            },
+            {
+              "path": "render-package/report.md",
+              "role": "report",
+              "mediaType": "text/markdown",
+              "byteSize": 121,
+              "contentHash": "sha256:54a20abacf42347e69a8295709cb0f38c1d8573c105e008726fd32be30666a22"
+            }
+          ],
+          "packageVersion": 1,
+          "packageHash": "sha256:5462fbc1eb2cd664e5e496f83d744b3b9ff705a1fd0d948b1bf09464fc5eccb6",
+          "createdAt": "2026-10-31T15:31:26.921Z",
+          "updatedAt": "2026-10-31T15:31:26.921Z"
+        },
+        "history": [
+          {
+            "projectId": "bbbc19c5-0be7-40e2-9c19-f10b5e25da0f",
+            "packageId": "persisted-first-run",
+            "packageVersion": 1,
+            "packageHash": "sha256:5462fbc1eb2cd664e5e496f83d744b3b9ff705a1fd0d948b1bf09464fc5eccb6"
+          }
+        ],
+        "failedAttempts": []
+      }
+    },
+    "packageReadiness": {
+      "state": "blocked",
+      "issues": [
+        {
+          "code": "missing-upstream-input",
+          "message": "The canonical production timeline is not current.",
+          "recovery": "regenerate-render-package",
+          "field": "productionTimeline"
+        }
+      ],
+      "value": {
+        "status": "blocked",
+        "identity": {
+          "projectId": "bbbc19c5-0be7-40e2-9c19-f10b5e25da0f",
+          "packageId": "persisted-first-run",
+          "packageVersion": 1,
+          "packageHash": "sha256:5462fbc1eb2cd664e5e496f83d744b3b9ff705a1fd0d948b1bf09464fc5eccb6"
+        },
+        "issues": [
+          {
+            "code": "missing-upstream-input",
+            "field": "productionTimeline",
+            "message": "The canonical production timeline is not current.",
+            "recovery": "regenerate-render-package"
+          }
+        ],
+        "warnings": []
+      }
+    },
+    "packageApproval": {
+      "state": "blocked",
+      "issues": [
+        {
+          "code": "stale",
+          "message": "The workflow resource is blocked."
+        }
+      ],
+      "value": {
+        "status": "stale",
+        "stage": "render_package",
+        "approval": {
+          "approvalId": "local-shell-68345bd3-349d-4014-9509-7ae06e899640",
+          "stage": "render_package",
+          "artifactId": "render-package-manifest",
+          "artifactVersion": 1,
+          "artifactHash": "sha256:5462fbc1eb2cd664e5e496f83d744b3b9ff705a1fd0d948b1bf09464fc5eccb6",
+          "approver": "task56-controlled-structural-acceptance",
+          "approvedAt": "2026-10-31T15:31:36.379Z"
+        },
+        "warning": {
+          "stage": "render_package",
+          "approved": {
+            "stage": "render_package",
+            "artifactId": "render-package-manifest",
+            "artifactVersion": 1,
+            "artifactHash": "sha256:5462fbc1eb2cd664e5e496f83d744b3b9ff705a1fd0d948b1bf09464fc5eccb6"
+          },
+          "current": {
+            "stage": "render_package",
+            "artifactId": "render-package-manifest",
+            "artifactVersion": 1,
+            "artifactHash": "sha256:5462fbc1eb2cd664e5e496f83d744b3b9ff705a1fd0d948b1bf09464fc5eccb6"
+          },
+          "recoveryDetail": "Review and approve the current render_package artifact before continuing."
+        }
+      }
+    },
+    "technicalRender": {
+      "state": "empty",
+      "message": "No successful technical render exists."
+    },
+    "qualityReport": {
+      "state": "empty",
+      "message": "No exact technical-output identity is available for assessment evidence."
+    },
+    "frames": {
+      "state": "empty",
+      "message": "No exact technical-output identity is available for assessment evidence."
+    },
+    "review": {
+      "state": "empty",
+      "message": "No exact technical-output identity is available for assessment evidence."
+    }
+  },
+  "browserText": "Projects\nProduction workflow\n01\nSources\nComplete\n02\nResearch Brief\nComplete\n03\nScript\nComplete\n04\nStoryboard\nComplete\n05\nNarration & Subtitles\nBlocked\n06\nRender\nBlocked\n07\nReview & Publish\nBlocked\nCaption service verification\n\ncaption-service-verification\n\nLoading Narration & Subtitles\n\nSTEP 5\n\n5 Narration & Subtitles\nBlocked\n\nGenerate narration, timing, subtitles, and production-ready media evidence.\n\nNext narration action: review-pacing-failure.\n\nGenerate narration\n—\nNo complete native quiet interval satisfies independent ownership, guards and displacement. Review source speech/scene alignment and regenerate verified acoustic evidence.\nNumeric pronunciation\n\nReview spoken words while script and caption display stay intact. Pronunciation does not establish a safe cut or make a production package ready.\n\nReload pronunciation state\nscript-hook · 1989\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 1989 · characters 3–7\n\nDefault preview\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\nnineteen eighty nine\none thousand nine hundred eighty nine\none nine eight nine\nEnter equivalent spoken words\n\nSpoken preview: nineteen eighty nine\n\nSelection reason: year context\n\nThis previews a future request, not what an existing recording says. Saving requires explicit audio generation.\n\nSave pronunciation\nscript-hook · 12.5%\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12.5% · characters 22–27\n\nDefault preview\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve point five percent\nEnter equivalent spoken words\n\nSpoken preview: twelve point five percent\n\nSelection reason: percentage\n\nThis previews a future request, not what an existing recording says. Saving requires explicit audio generation.\n\nSave pronunciation\nscript-hook · 12\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12 · characters 32–34\n\nDefault preview\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve\nEnter equivalent spoken words\n\nSpoken preview: twelve\n\nSelection reason: cardinal default\n\nThis previews a future request, not what an existing recording says. Saving requires explicit audio generation.\n\nSave pronunciation\nscript-context · 1989\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 1989 · characters 3–7\n\nDefault preview\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\nnineteen eighty nine\none thousand nine hundred eighty nine\none nine eight nine\nEnter equivalent spoken words\n\nSpoken preview: nineteen eighty nine\n\nSelection reason: year context\n\nThis previews a future request, not what an existing recording says. Saving requires explicit audio generation.\n\nSave pronunciation\nscript-context · 12.5%\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12.5% · characters 22–27\n\nDefault preview\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve point five percent\nEnter equivalent spoken words\n\nSpoken preview: twelve point five percent\n\nSelection reason: percentage\n\nThis previews a future request, not what an existing recording says. Saving requires explicit audio generation.\n\nSave pronunciation\nscript-context · 12\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12 · characters 32–34\n\nDefault preview\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve\nEnter equivalent spoken words\n\nSpoken preview: twelve\n\nSelection reason: cardinal default\n\nThis previews a future request, not what an existing recording says. Saving requires explicit audio generation.\n\nSave pronunciation\nscript-timeline · 1989\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 1989 · characters 3–7\n\nDefault preview\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\nnineteen eighty nine\none thousand nine hundred eighty nine\none nine eight nine\nEnter equivalent spoken words\n\nSpoken preview: nineteen eighty nine\n\nSelection reason: year context\n\nThis previews a future request, not what an existing recording says. Saving requires explicit audio generation.\n\nSave pronunciation\nscript-timeline · 12.5%\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12.5% · characters 22–27\n\nDefault preview\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve point five percent\nEnter equivalent spoken words\n\nSpoken preview: twelve point five percent\n\nSelection reason: percentage\n\nThis previews a future request, not what an existing recording says. Saving requires explicit audio generation.\n\nSave pronunciation\nscript-timeline · 12\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12 · characters 32–34\n\nDefault preview\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve\nEnter equivalent spoken words\n\nSpoken preview: twelve\n\nSelection reason: cardinal default\n\nThis previews a future request, not what an existing recording says. Saving requires explicit audio generation.\n\nSave pronunciation\nscript-why-it-matters · 1989\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 1989 · characters 3–7\n\nDefault preview\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\nnineteen eighty nine\none thousand nine hundred eighty nine\none nine eight nine\nEnter equivalent spoken words\n\nSpoken preview: nineteen eighty nine\n\nSelection reason: year context\n\nThis previews a future request, not what an existing recording says. Saving requires explicit audio generation.\n\nSave pronunciation\nscript-why-it-matters · 12.5%\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12.5% · characters 22–27\n\nDefault preview\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve point five percent\nEnter equivalent spoken words\n\nSpoken preview: twelve point five percent\n\nSelection reason: percentage\n\nThis previews a future request, not what an existing recording says. Saving requires explicit audio generation.\n\nSave pronunciation\nscript-why-it-matters · 12\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12 · characters 32–34\n\nDefault preview\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve\nEnter equivalent spoken words\n\nSpoken preview: twelve\n\nSelection reason: cardinal default\n\nThis previews a future request, not what an existing recording says. Saving requires explicit audio generation.\n\nSave pronunciation\nscript-competing-interpretations · 1989\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 1989 · characters 3–7\n\nDefault preview\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\nnineteen eighty nine\none thousand nine hundred eighty nine\none nine eight nine\nEnter equivalent spoken words\n\nSpoken preview: nineteen eighty nine\n\nSelection reason: year context\n\nThis previews a future request, not what an existing recording says. Saving requires explicit audio generation.\n\nSave pronunciation\nscript-competing-interpretations · 12.5%\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12.5% · characters 22–27\n\nDefault preview\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve point five percent\nEnter equivalent spoken words\n\nSpoken preview: twelve point five percent\n\nSelection reason: percentage\n\nThis previews a future request, not what an existing recording says. Saving requires explicit audio generation.\n\nSave pronunciation\nscript-competing-interpretations · 12\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12 · characters 32–34\n\nDefault preview\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve\nEnter equivalent spoken words\n\nSpoken preview: twelve\n\nSelection reason: cardinal default\n\nThis previews a future request, not what an existing recording says. Saving requires explicit audio generation.\n\nSave pronunciation\nscript-grounded-conclusion · 1989\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 1989 · characters 3–7\n\nDefault preview\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\nnineteen eighty nine\none thousand nine hundred eighty nine\none nine eight nine\nEnter equivalent spoken words\n\nSpoken preview: nineteen eighty nine\n\nSelection reason: year context\n\nThis previews a future request, not what an existing recording says. Saving requires explicit audio generation.\n\nSave pronunciation\nscript-grounded-conclusion · 12.5%\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12.5% · characters 22–27\n\nDefault preview\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve point five percent\nEnter equivalent spoken words\n\nSpoken preview: twelve point five percent\n\nSelection reason: percentage\n\nThis previews a future request, not what an existing recording says. Saving requires explicit audio generation.\n\nSave pronunciation\nscript-grounded-conclusion · 12\n\nIn 1989, the rate was 12.5% for 12 people.\n\nSource: 12 · characters 32–34\n\nDefault preview\nPurpose\nNew synthesis intent\nConfirm existing recording\nSpoken reading\ntwelve\nEnter equivalent spoken words\n\nSpoken preview: twelve\n\nSelection reason: cardinal default\n\nThis previews a future request, not what an existing recording says. Saving requires explicit audio generation.\n\nSave pronunciation\nSaved decisions\n\nscript-hook · 1989 · existing-audio · saved · nineteen eighty nine\n\nRevocation reason\nRevoke pronunciation\n\nscript-hook · 12.5% · existing-audio · saved · twelve point five percent\n\nRevocation reason\nRevoke pronunciation\n\nscript-hook · 12 · existing-audio · saved · twelve\n\nRevocation reason\nRevoke pronunciation\n\nscript-context · 1989 · existing-audio · saved · nineteen eighty nine\n\nRevocation reason\nRevoke pronunciation\n\nscript-context · 12.5% · existing-audio · saved · twelve point five percent\n\nRevocation reason\nRevoke pronunciation\n\nscript-context · 12 · existing-audio · saved · twelve\n\nRevocation reason\nRevoke pronunciation\n\nscript-timeline · 1989 · existing-audio · saved · nineteen eighty nine\n\nRevocation reason\nRevoke pronunciation\n\nscript-timeline · 12.5% · existing-audio · saved · twelve point five percent\n\nRevocation reason\nRevoke pronunciation\n\nscript-timeline · 12 · existing-audio · saved · twelve\n\nRevocation reason\nRevoke pronunciation\n\nscript-why-it-matters · 1989 · existing-audio · saved · nineteen eighty nine\n\nRevocation reason\nRevoke pronunciation\n\nscript-why-it-matters · 12.5% · existing-audio · saved · twelve point five percent\n\nRevocation reason\nRevoke pronunciation\n\nscript-why-it-matters · 12 · existing-audio · saved · twelve\n\nRevocation reason\nRevoke pronunciation\n\nscript-competing-interpretations · 1989 · existing-audio · saved · nineteen eighty nine\n\nRevocation reason\nRevoke pronunciation\n\nscript-competing-interpretations · 12.5% · existing-audio · saved · twelve point five percent\n\nRevocation reason\nRevoke pronunciation\n\nscript-competing-interpretations · 12 · existing-audio · saved · twelve\n\nRevocation reason\nRevoke pronunciation\n\nscript-grounded-conclusion · 1989 · existing-audio · saved · nineteen eighty nine\n\nRevocation reason\nRevoke pronunciation\n\nscript-grounded-conclusion · 12.5% · existing-audio · saved · twelve point five percent\n\nRevocation reason\nRevoke pronunciation\n\nscript-grounded-conclusion · 12 · existing-audio · saved · twelve\n\nRevocation reason\nRevoke pronunciation\nPronunciation history (18)\nGenerate narrationGenerate subtitle timingRefresh captions from existing alignment\n\nReuse the existing alignment without generating audio or running speech recognition. If alignment is missing or stale, generate subtitle timing first.\n\nExport subtitlesGenerate production timelineRefresh readiness\nComplete when\n\nResolve the Narration & Subtitles blockers to continue.\n\nRefresh Narration & Subtitles\nProject health\nSelected stage\nNarration & Subtitles\nLast valid stage\nNarration & Subtitles\nNeeds attention\n3\nStale\n0\n\nNext narration action: review-pacing-failure.\n\ndiscovery\n\nbrave-search\n\nNeeds configuration\n\ntts\n\nkokoro-local\n\nConfigured",
+  "cleaned": true
+}

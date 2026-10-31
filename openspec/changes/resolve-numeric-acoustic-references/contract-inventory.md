@@ -1,5 +1,19 @@
 # Numeric speech contract inventory
 
+## Approved scene-piece consumer contract — task 5.6
+
+2026-10-31: user **“Approve this approach”** approves the complete
+[scene-piece proposal](task-56-scene-piece-proposal.md). Existing public
+`matchSceneSpeechBoundaries(ProductionTimelineCurrentInputs)` and
+`matched | blocked` results remain. Current numeric reconciliation validates
+original phrase/piece coverage and complete effective group IDs/outer support
+before accepting nonlexical numeric pieces. Missing/tampered original symbols
+or copied stale group claims block. All original timing/identity/provenance,
+legacy behavior, indivisibility, complete-thought, acoustic and PCM checks stay.
+No schema/policy/dependency change; no internal timing or cut authorization.
+Startup also now uses restart-unique opaque `local-shell-<UUID>` IDs by default;
+explicit ID injection and all existing persisted IDs/history remain unchanged.
+
 Task 1.1 design output, 2026-10-27. These are implementation contracts, not
 claims that the new formats or runtime operations already exist.
 

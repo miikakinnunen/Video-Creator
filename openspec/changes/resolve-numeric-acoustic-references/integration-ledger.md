@@ -1,18 +1,21 @@
 # Integration Closure Ledger
 > Maintained by apply runs. Project ledger: [active index](../../../planning/integration-ledger.md); [archive](../../../planning/integration-ledger-closed.md).
-> Current apply state; task evidence is linked below. No whole-change closure claimed.
+> All seven numeric obligations Closed; [verified whole-change gate](evidence/phase-3.md#whole-change-final-gate). Historical verification entries below retain their original scope.
 > Phase 1 gate: [verified evidence and audit](evidence/phase-1.md#phase-gate).
 
 <a id="icl-1"></a>
 #### ICL-1: Shared numeric references and production authority
 
-Status: In progress
-Project row: PIL-45
+Status: Closed
+Project row: PIL-57
 Source: [design](design.md) and [audits](planning-audit.md)
-Needed by: `resolve-numeric-acoustic-references` and `improve-acoustic-boundary-recovery`
+Needed by: `resolve-numeric-acoustic-references`
 Required closure:
 - Use shared numeric semantics/plans/choices and evaluated bounded historical reading selection in one request/expected resolver; bind all authority into caches and ready-plan freshness. Preserve cut thresholds. Sibling contextual cut acceptance remains separately Open. Owner: Tasks 1.1–3.3, 2.7 and 5.1–5.4.
 Verification:
+- Final scoped numeric closure verified against actual runtime acceptance and all six checklist items; full suite 2,977 passed, build/strict/current source/configuration/ownership audit pass. General sibling cut-review/calibration remains separately owned and unclaimed. [Current closure map](evidence/phase-3.md#whole-change-final-gate). Earlier pending entries below are historical.
+- Final ownership audit isolates delivered numeric scope in PIL-57; shared PIL-45 remains In progress for the named sibling portion. Runtime acceptance is verified; final full-suite/build/audit closure is pending. [Scoped audit](final-public-contract-audit.md).
+- Task 5.6 actual legacy listening/save/restart/cache refresh resolves pronunciation, but scene matching rejects proved `%` support; public RED also exposes missing-symbol/copied-group acceptance. This numeric consumer gap remains owned here pending the [scene-piece contract](task-56-scene-piece-proposal.md), with no cut-policy change. [Current pause](evidence/phase-3.md#task-56-scene-consumer-gap-and-interface-pause).
 - Task 5.5 approved source phrase/piece mapping now preserves complete split numeric IDs/symbols/outer support in caption and acoustic references. Public RED→GREEN, current real cached refresh, 2,959-test full suite/build and unchanged policy audit pass. Shared sibling contextual calibration/final closure remain separately owned. [Current completion/closure proof](evidence/phase-3.md#task-55-full-regression-and-scoped-closure).
 - Task 5.5 actual provider/recognition probe exposes split numeric measured-piece mapping: original phrase 12.5% is represented by 12 / .5 / %. Shared reference source projection needs the proposed source-bound mapping before current caption/acoustic acceptance can close. Public positive RED retained; exact mapping decision is pending approval in task 5.5. [Actual proof/pause](evidence/phase-3.md#task-55), [proposed contract](task-55-measured-piece-proposal.md).
 - Task 5.4 current reference/authority/cache and installed-asset transport regressions, full suite/build, source/contract/ownership audit pass. Numeric real-family/cut/listening proof remains verified in 5.3. Shared sibling contextual calibration and final integration closure remain separately owned; no cut threshold changed. [Current audit proof](evidence/phase-3.md#task-54).
@@ -30,13 +33,16 @@ Verification:
 <a id="icl-2"></a>
 #### ICL-2: Numeric effective-unit compatibility reaches canonical successors
 
-Status: In progress
-Project row: PIL-49
+Status: Closed
+Project row: PIL-58
 Source: [design](design.md) and [audits](planning-audit.md)
-Needed by: `resolve-numeric-acoustic-references` and `improve-acoustic-boundary-recovery`
+Needed by: `resolve-numeric-acoustic-references`
 Required closure:
 - Consume new complete numeric semantics with legacy/current effective units, replacement/removal support, source maps and indivisible original IDs/support; preserve display text/raw/audio and propagate correct freshness through exports/pacing/package preparation. Future contextual cut-review consumers remain sibling-owned. Owner: Tasks 1.2–2.6, 3.2/3.6 and 5.1–5.6.
 Verification:
+- Final scoped numeric closure verified against actual runtime acceptance and all six checklist items; full suite 2,977 passed, build/strict/current source/configuration/ownership audit pass. General sibling cut-review/calibration remains separately owned and unclaimed. [Current closure map](evidence/phase-3.md#whole-change-final-gate). Earlier pending entries below are historical.
+- Final ownership audit isolates delivered numeric scope in PIL-58; shared PIL-49 remains In progress for the named sibling portion. Runtime acceptance is verified; final full-suite/build/audit closure is pending. [Scoped audit](final-public-contract-audit.md).
+- Task 5.6 actual cached captions/exports retain digit display and immutable measured support, but normal timeline generation blocks on standalone `%` before validated effective groups. Successful legacy pacing/package acceptance remains pending the [proposed scene-consumer correction](task-56-scene-piece-proposal.md). [Current pause](evidence/phase-3.md#task-56-scene-consumer-gap-and-interface-pause).
 - Task 5.5 fixes the real 12 / .5 / % representation using validated original phrase proof, with all IDs and 2.10–3.58 s support retained. Real six-WAV cache refresh/exports preserve raw/audio and numeric display; current/legacy full regression passes. Remaining independent legacy application/listening/package acceptance belongs to 5.6; sibling cut consumers remain separate. [Current completion/closure proof](evidence/phase-3.md#task-55-full-regression-and-scoped-closure).
 - Task 5.5 blocked on real original 12 / .5 / % pieces despite intact phrase text and audio-bound plan. Current public positive RED preserves all three IDs and full outer support; two semantic negatives pass. No raw/audio edit or caption success claimed. Task 5.5 owns proposed current source-mapping correction, then remaining 5.6/sibling acceptance stays separate. [Actual proof/pause](evidence/phase-3.md#task-55), [proposed contract](task-55-measured-piece-proposal.md).
 - Task 5.4 current/legacy semantic/support, caption/pacing/publication and frozen-package regression pass with the fresh full suite/build. Original six WAV hashes match capture. Independent application producer/legacy acceptance remains 5.5/5.6; sibling cut-review consumers remain separate. [Current audit proof](evidence/phase-3.md#task-54).
@@ -54,13 +60,15 @@ Verification:
 <a id="icl-3"></a>
 #### ICL-3: Unsupported references reach actual-source operator recovery
 
-Status: In progress
-Project row: PIL-48
+Status: Closed
+Project row: PIL-59
 Source: [design](design.md) and [audits](planning-audit.md)
-Needed by: `resolve-numeric-acoustic-references` and `improve-acoustic-boundary-recovery`
+Needed by: `resolve-numeric-acoustic-references`
 Required closure:
 - Expose actual-expression blockers and correct next actions through persisted stage/workflow and mounted Narration, with new/existing audio pronunciation controls rather than routine script rewrite. Keep saved wording distinct from safe cuts; sibling retains general cut-review presentation. Owner: Tasks 4.1–4.4/4.7 and 5.1/5.4–5.6.
 Verification:
+- Final scoped numeric closure verified against actual runtime acceptance and all six checklist items; full suite 2,977 passed, build/strict/current source/configuration/ownership audit pass. General sibling cut-review/calibration remains separately owned and unclaimed. [Current closure map](evidence/phase-3.md#whole-change-final-gate). Earlier pending entries below are historical.
+- Final ownership audit isolates delivered numeric scope in PIL-59; shared PIL-48 remains In progress for the named sibling portion. Runtime acceptance is verified; final full-suite/build/audit closure is pending. [Scoped audit](final-public-contract-audit.md).
 - Task 5.4 fresh default-startup HTTP/client/mounted desktop/narrow browser save/revoke/PCM playback and actual next-action checks pass. Actual legacy audio/listening/package acceptance remains 5.6; sibling general cut review remains separate. [Current audit proof](evidence/phase-3.md#task-54).
 - Task 5.1: live typed package preparation/readiness and narration/renderer preflight consistently block changed/unsupported/tampered pronunciation authority across restart; fixture cached-refresh recovery preserves outputs and model counters. Independent actual-audio/browser/listening acceptance remains 5.4–5.6; sibling cut review stays separate. [Proof](evidence/phase-3.md#task-51).
 - Phase 2 gate: actual-source recovery, mounted operation loop and prerequisite/unsafe-cut separation pass. Independent actual-audio/browser/package recovery remains 5.1/5.4–5.6; sibling general cut review remains separate. [Gate proof](evidence/phase-2.md#phase-gate).
@@ -114,7 +122,7 @@ Verification:
 <a id="icl-6"></a>
 #### ICL-6: Pronunciation choice and preview lifecycle reaches every operator surface
 
-Status: In progress
+Status: Closed
 Project row: PIL-55
 Source: [design](design.md) and [audits](planning-audit.md)
 Needed by: `resolve-numeric-acoustic-references`
@@ -122,6 +130,8 @@ Required closure:
 - Use approved bounded `numeric-expression-v1:<sha256 hex>` IDs across current authority/storage/transport, recomputed against complete source identity and original range. Parser/current authority implementation is verified in 3.1; persistence/transport/preview integration is verified in 4.2/4.5–4.7. [Approved contract and proof](evidence/phase-2.md#task-31).
 - Implement read/set/revoke/preview through real service/storage/default startup/commands/HTTP/client/UI with expected revisions, source bindings, semantic custom-reading validation and listening confirmation. Contain/play bound preview, preserve history, guard races/revoke/restart and never treat a choice as cut authority. Owner: Tasks 4.2–4.7 and 5.6.
 Verification:
+- Task 5.6 closes the scoped pronunciation lifecycle: actual human listening, mounted save/reload/revoke, default restart, semantic/source races, cached captions, approved structural package and independently blocked no-quiet PCM all verified with zero TTS/ASR. Startup ID reuse and scene-piece validation have public RED→GREEN; frozen inputs/output members and native samples are preserved. Immediate UI mutation-display timeout requires explicit reload; current revoked state is verified after reload/restart. [Acceptance map and six closure checks](evidence/phase-3.md#task-56-runtime-completion-and-lifecycle-closure).
+- Task 5.6 human listening and mounted save/restart/cache refresh verified; default-startup decision-ID reuse after restart reproduced publicly and corrected RED→GREEN without altering history. Full legacy/package acceptance remains blocked by the numeric scene-consumer gap. [Current proof/pause](evidence/phase-3.md#task-56-scene-consumer-gap-and-interface-pause), [proposal](task-56-scene-piece-proposal.md). No closure claimed.
 - Phase 2 gate: complete service/command/default-startup/HTTP/client/mounted operation loop, source-bound preview, revision/history/recovery/races and no implicit models/cut authorization pass. Independent actual-audio/listening/legacy/package acceptance remains 5.6. [Gate proof](evidence/phase-2.md#phase-gate).
 - Task 4.7: all four command/service/HTTP/client operations, real mounted browser save/revoke/playback, restart/history/failure recovery and obsolete-response guards verified; no implicit TTS/recognition or cut authorization. Independent listening/legacy/package acceptance remains 5.6. [Proof](evidence/phase-2.md#task-47).
 - Task 4.3: pronunciation controls are mounted through the real client, with playback/confirmation, draft/history/revoke and obsolete-response/object-URL guards. Real startup/HTTP/browser playback/save/revoke pass; 4.7 owns comprehensive loop proof and 5.6 independent listening/legacy acceptance. [Proof](evidence/phase-2.md#task-43).

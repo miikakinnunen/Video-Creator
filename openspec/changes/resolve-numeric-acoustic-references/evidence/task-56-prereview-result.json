@@ -1,0 +1,71 @@
+{
+  "status": "PASS_AWAITING_HUMAN_LISTENING",
+  "requests": [
+    {
+      "method": "GET",
+      "status": 200,
+      "path": "/numeric-speech-panel.tsx"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "path": "/api/projects/bbbc19c5-0be7-40e2-9c19-f10b5e25da0f/narration/numeric-speech/preview"
+    }
+  ],
+  "checks": [
+    {
+      "scenario": "different numeric meaning rejected through real HTTP/client",
+      "result": {
+        "status": "blocked",
+        "reason": "domain",
+        "issues": [
+          {
+            "code": "numeric-semantic-conflict",
+            "message": "Reading must preserve complete value, sign, precision, unit, ordinal, calendar date and digit sequence.",
+            "segmentId": "script-hook",
+            "expression": "1989",
+            "expressionId": "numeric-expression-v1:df7d128d03cc31e51af3c9b8913317f183782d849b91813120acb0a8236172d7",
+            "range": {
+              "start": 3,
+              "end": 7
+            },
+            "remediation": "Listen to the affected source passage and compare its numeric meaning with the approved script. Correct the script, recognition or affected narration as appropriate; a pronunciation choice cannot override different meaning."
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "obsolete decision revision rejected",
+      "httpStatus": 409
+    },
+    {
+      "scenario": "registration/source replacement after read rejects old preview and mutation",
+      "httpStatus": 409,
+      "isolated": true
+    },
+    {
+      "scenario": "mounted desktop/narrow keyboard/custom entry and native preview playback; no blind confirmation/save",
+      "overflow": {
+        "client": 342,
+        "scroll": 342,
+        "right": 366,
+        "width": 390
+      }
+    }
+  ],
+  "errors": [],
+  "calls": {
+    "synthesis": 0,
+    "recognition": 0
+  }
+}

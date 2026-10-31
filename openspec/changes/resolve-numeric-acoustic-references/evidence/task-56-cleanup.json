@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "removedRoot": "/tmp/caption-mounted-shell-BPIzl2",
+  "noOwnedServerOrWorkerRetained": true,
+  "durableEvidence": [
+    "task-56-frozen-raw.json",
+    "task-56-initial-state.json",
+    "task-56-source.wav",
+    "task-56-package-manifest.json",
+    "task-56-paced-timeline.json",
+    "task-56-captions.json",
+    "task-56-native-proof.json",
+    "task-56-package-revoke-result.json",
+    "task-56-unsafe-result.json"
+  ]
+}

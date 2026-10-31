@@ -75,6 +75,9 @@ score does not establish the spoken reading.
 2. Select the spoken reading or enter equivalent words, with any required
    interpretation. Click **Load recording preview**, play the bounded original
    clip to completion, and tick **I listened and the recording uses these words**.
+   The preview includes up to one second before and after the complete target
+   expression, bounded by the recording edges. Surrounding context is reduced
+   near the duration/byte limits; the target itself stays complete.
    Changing wording clears confirmation. Missing/stale media or failed playback
    keeps save disabled.
 3. Click **Save pronunciation**. The server checks exact source/revision/semantic
@@ -88,11 +91,13 @@ score does not establish the spoken reading.
 
 Preview takes only the expression ID and binding. The server owns the registered
 WAV and complete expression support; paths and timestamps are not client inputs.
-Limits are **30 seconds** for the whole group, **4 MiB** for the response,
+Limits are **30 seconds** for the whole group and contextual clip (allowing
+native-frame outward rounding of the target), **4 MiB** for the response,
 **256 MiB** for the source and **4096 RIFF chunks**. Source audio must be native
 PCM16 mono/stereo at **8–96 kHz**. A group above the limit blocks rather than
 being truncated. The returned WAV uses outward-rounded half-open native frame
-bounds; it creates no internal measured word boundary or cut permission.
+bounds including listening context; the target's original measured support and
+binding remain unchanged. It creates no internal measured word boundary or cut permission.
 
 If the recording actually says a different value/sign/unit/date, pronunciation
 review cannot repair it. Use normal script/alignment/content correction and

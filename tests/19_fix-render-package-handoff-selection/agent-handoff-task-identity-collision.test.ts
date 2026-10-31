@@ -26,6 +26,9 @@ describe("collision-safe agent handoff task identity", () => {
         workspaceRoot: workspace.rootPath,
         repositoryRoot: process.cwd(),
         environment: {},
+        // Deliberately replay the historical restart-local allocator. Default
+        // startup now uses durable unique IDs; collision handling stays covered.
+        createId: createTaskIdCandidateFixture(["local-shell-1", "local-shell-2"]).createId,
         now: () => now
       });
       const createdProject = await firstRuntime.workspace.createProject?.({
@@ -61,6 +64,7 @@ describe("collision-safe agent handoff task identity", () => {
         workspaceRoot: workspace.rootPath,
         repositoryRoot: process.cwd(),
         environment: {},
+        createId: createTaskIdCandidateFixture(["local-shell-1", "local-shell-2"]).createId,
         now: () => "2026-07-19T10:00:00.000Z"
       });
       if (restartedRuntime.handoffs?.createTaskRequest === undefined) {
