@@ -66,6 +66,10 @@ The system SHALL create versioned production speech timing from verified narrati
 - **WHEN** a current listening-confirmed numeric reading changes correspondence/reference authority for unchanged source WAVs and reusable raw alignment
 - **THEN** explicit refresh creates correctly bound caption successors without changing original IDs/timing/confidence or invoking TTS/recognition and normally invalidates downstream production state
 
+#### Scenario: Valid recognition survives unresolved caption correspondence
+- **WHEN** structurally valid recognition for current verified audio cannot yet produce reconciled captions
+- **THEN** the system retains source-bound reusable raw timing separately from caption readiness, preserves the original-location failure after reload, and permits explicit cached refresh without TTS or Whisper calls
+
 ### Requirement: Bounded script-word reconciliation preserves recognition
 The system SHALL apply the approved isolated-substitution contract, preserve raw timing and bind validated correction provenance to raw timing and approved wording. Reads SHALL NOT rewrite legacy data. Accepted one-to-one reviewed spelling equivalents SHALL also select the approved script token for effective captions and record the replacement even when correspondence already reports a match. The reviewed equivalence families currently include `Schrödinger`/`Schrodinger` and the complete instrument name `Geiger counter`/`jiger counter`. Generic isolated substitutions SHALL use the sentence-edge bounded unique context policy without requiring a name-specific exception. One-to-one spelling replacements SHALL require individual measured words and finite positive corrected-segment duration, with unsafe or bundled replacement measurements remaining blocked. Supported numeric expressions SHALL use the shared versioned normalization and complete-expression meaning, including valid selected speech-plan/choice mappings; compound expressions retain their reviewed matching. Different token counts SHALL retain indivisible measured timing and current display representation behavior. Numeric sign/value/unit/ordinal/date/sequence differences SHALL remain protected. Legacy correction envelopes retain their recorded semantics on read; explicit refresh creates new authority without rewriting recognition or inventing internal timings.
 
@@ -96,3 +100,15 @@ The system SHALL apply the approved isolated-substitution contract, preserve raw
 #### Scenario: Changed numeric meaning is not a caption correction
 - **WHEN** speech changes a sign, percentage/currency unit, ordinal, date interpretation or digit sequence
 - **THEN** surrounding anchors or a pronunciation choice cannot authorize that semantic substitution
+
+#### Scenario: Legacy correction semantics remain frozen
+- **WHEN** algorithm-1 or algorithm-2 correction data is read after algorithm 3 is available
+- **THEN** the reader validates it under its original semantics without rewriting it, and explicit generate/refresh is required to produce a version-3 successor
+
+#### Scenario: Recognition splits a complete numeric expression into measured pieces
+- **WHEN** original recognition phrase text contains `12.5%` and exact ordered measured pieces are `12`, `.5` and `%`
+- **THEN** current correspondence uses the original phrase-to-piece proof to retain numeric display with all three original IDs and full outer support as one indivisible group, without rewriting raw text, confidence or timing
+
+#### Scenario: Numeric piece joining lacks original source proof
+- **WHEN** original phrase text disagrees with measured pieces, a required numeric symbol is missing, or the original phrase itself has unsupported spaced notation
+- **THEN** a saved synthesis plan cannot manufacture agreement and current correspondence remains blocked without globally relaxing numeric grammar

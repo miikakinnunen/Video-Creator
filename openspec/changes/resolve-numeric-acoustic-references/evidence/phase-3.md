@@ -1177,3 +1177,803 @@ interfaces. Do not start 5.1/5.2/5.7 again from historical handoffs.
 ### Handoff after 5.3 verification
 
 Draft/history/link/state audit — PASS: 160 file/anchor links; all 56 project index IDs/statuses/locations and local reciprocal statuses; exact 28/31 tasks (5.4–5.6 pending); matching branch; durable JSON and both listening WAV hashes; both retained six-WAV raw hashes. Complete predecessor preserved with rebased links and original hash. Published exactly one incomplete Phase 3 handoff, with no temporary sibling. Six focused boundary tests and strict OpenSpec pass; no implementation or next task started.
+
+## Task 5.4
+
+2026-10-31. Fresh apply invocation resumed incomplete Phase 3 / Section 5 at
+28/31 overall, 4/7 in phase. Matching branch; startup working tree clean because
+prior work is committed at `8035020`. Reused the recorded interface approval,
+`npm run build` decision and one-task/ask-between-tasks preference. Loaded the
+complete proposal/design/tasks/four capability specs, current handoff, Phase 2
+contract inventory, transport contract, setup/numeric guides, relevant Phase 3
+proof and project/local ledger records. No handoff replacement or next-task work.
+
+Classification: **verification**, runtime capability audit. Existing public
+checks/browser/strict schema/build and source/ledger/link audits observe the
+contract; a new failing test would not add signal for unchanged behavior. If
+this classification is wrong, these public runtime checks fail and any behavior
+fix must start a separate public RED within this task. Consumes existing
+ICL-1–7/PIL-45/48/49/54/55/56; no new external requirement or deferral.
+
+### Resume and selected verification
+
+`./node_modules/.bin/vitest run tests/32_resolve-numeric-acoustic-references/numeric-boundaries.test.ts tests/32_resolve-numeric-acoustic-references/numeric-worker-transport.test.ts tests/32_resolve-numeric-acoustic-references/numeric-cache.test.ts tests/29_add-natural-scene-pauses/acoustic-provider.test.ts tests/29_add-natural-scene-pauses/acoustic-pacing.test.ts tests/31_reconcile-anchored-caption-spans/acoustic-spans.test.ts --maxWorkers=2`
+— PASS, exit 0, **6 files / 58 tests**, 19.23 s; all four installed-model transport
+cases execute. Current source matches the handoff's code/contract/approval claims.
+
+`npm run build` — PASS, exit 0, `tsc --noEmit`.
+
+The initial sandboxed `npm test -- --maxWorkers=2` was interrupted (exit 130)
+after multiple package-subprocess JSON failures and confirmed loopback
+`listen EPERM 127.0.0.1` failures. It establishes no full-suite gate.
+A read-only disposable direct producer inspection returned valid complete JSON;
+that diagnostic was interrupted after returning output because it did not exit;
+it had imported startup without NODE_ENV=test. No product change or weakened
+assertion followed. The required socket-enabled full rerun is recorded below
+once complete. An isolated package selection was interrupted with the original
+run rather than adding contention to the required clean run. Supplemental failed
+log: `/tmp/numeric-54-full.log`.
+
+### Browser, setup and artifacts
+
+`env NODE_ENV=test node --import tsx openspec/changes/resolve-numeric-acoustic-references/evidence/task-43-browser-smoke.mts`
+— PASS, exit 0, with socket/browser access after one initial sandbox listener
+EPERM. Disposable default-startup fixture → Fastify HTTP → typed client → mounted
+Chrome/Vite UI covers new intent custom save, revoke/history, PCM WAV preview
+playback to completion, explicit existing-audio confirmation/save and correct
+regeneration-versus-cached-refresh guidance. All **nine numeric HTTP responses
+are 200**, no browser page errors, 1440px desktop / 390px narrow, no panel overflow
+and keyboard-focusable reading select. Save/revoke/preview do not change injected
+TTS/alignment counters. Synthetic audio/injected generation are UI regression
+proof, not 5.5/5.6 real provider/historical listening acceptance.
+[Report](task-54-browser-result.json), visually inspected
+[desktop](task-54-desktop.png) / [narrow](task-54-narrow.png). Owned servers,
+browser and fixture close/clean in finally; generated screenshots/logs under
+/tmp are supplemental copies, not active runtime state.
+
+`node --import tsx openspec/changes/resolve-numeric-acoustic-references/evidence/task-44-runtime-probe.mts`
+— PASS, exit 0, **nine direct offline first-use cases**: absent/invalid model,
+missing Python, controlled missing ONNX, FFmpeg, source verifier Python,
+empty-cache/missing FFprobe, unusable FFprobe and missing pinned packages. Typed
+blocked/remediation/setup-document contracts pass, source PCM unchanged, empty
+cache remains empty, owned temporary root removed. [Results](task-54-runtime-results.json).
+
+`runtime/narration/.venv/bin/python -B scripts/verify_narration_runtime.py --json`
+— PASS, exit 0, **usable/offline** installed baseline; no sync/download.
+[Result](task-54-installed-runtime.json).
+
+### Contract, canonical and ownership resweep
+
+[Complete audit](../task-54-public-contract-audit.md) traces exports, default and
+standalone startup, public service/command/HTTP/client/mounted UI, producer and
+activation, raw/caption readers, shared original groups/context/evidence,
+ready-plan freshness, pacing/publication and package/render consumers. It
+retains complete Phase 2 discriminants/versions and 5.7 transport safety.
+No hidden dependency/configuration or intentionally unexposed consumed operation.
+No formal blocked-by change; unrelated deferrals remain unconsumed.
+
+Mechanical artifact correction restores two canonical caption scenarios verbatim
+(raw retention after unresolved correspondence; frozen legacy correction semantics).
+Rebased only the sibling's two overlapping complete timeline/shell requirements
+to retain shared numeric references, exact frame bounds and typed actual-source
+recovery without overwriting its contextual/review scenarios or task state.
+This is preservation of already approved contracts, not a runtime behavior/design
+change. An audit-script paragraph-selection assertion caught an invocation error
+before sibling writes; the corrected selection and both strict validators pass.
+No canonical specs or archived caption history changed.
+
+Fresh source audit rechecks all six original operator WAVs against captured
+hashes. The retained `/tmp/numeric-52-project-sb3saW` copy is absent; its WAV/raw
+hashes cannot be rechecked now and no such claim is made. Historical durable
+5.2/5.7/5.3 reports remain proof of their exact recorded runs. No recognition
+reacquisition, TTS, project mutation or six-WAV production success is claimed.
+The independent scene-5 native quiet-interval blocker remains separate. Audit
+helper first exposed the absent temporary copy; it now explicitly reports that
+limitation instead of asserting its continued availability.
+
+### Full regression
+
+`npm test -- --maxWorkers=2` with socket access — **PASS**, exit 0,
+**407 files passed / six existing opt-in files skipped; 2,947 tests passed /
+eight existing opt-in tests skipped**, 380.02 s. All numeric installed-model
+transport cases and the formerly failing package/loopback cases execute and pass.
+No product/test code changed. Supplemental `/tmp/numeric-54-full-unrestricted.log`.
+The initial sandbox errors are not counted as a passing run or hidden by this
+result. Existing opt-ins cover actual render/creative/sample checks, not new
+numeric omissions. Independent tasks 5.5/5.6 and the later final gate remain.
+
+### Focused gate and closure checklist
+
+`./node_modules/.bin/vitest run tests/32_resolve-numeric-acoustic-references tests/29_add-natural-scene-pauses/acoustic-provider.test.ts tests/29_add-natural-scene-pauses/acoustic-pacing.test.ts tests/29_add-natural-scene-pauses/acoustic-captions.test.ts tests/29_add-natural-scene-pauses/acoustic-reference.test.ts tests/29_add-natural-scene-pauses/pacing-publication.test.ts tests/31_reconcile-anchored-caption-spans/acoustic-spans.test.ts tests/31_reconcile-anchored-caption-spans/publication-barrier.test.ts --maxWorkers=2`
+with socket access — **PASS**, exit 0, **30 files / 990 tests / zero skipped**,
+38.39 s. Covers numeric parser/readings/semantic negatives, plans/choices and
+preflight/atomic production, current/legacy correspondence, request/expected
+reference authority, candidate rejection, cache/readiness/restart, revisioned
+storage/contained preview, typed operations/mounted race guards, worker transport,
+PCM/model cut rejection and coordinated publication. All four installed-asset
+transport cases execute. Supplemental `/tmp/numeric-54-focused.log`.
+
+Post-suite `npm run build` — PASS, exit 0, `tsc --noEmit`.
+Both `openspec validate resolve-numeric-acoustic-references --strict` and
+`openspec validate improve-acoustic-boundary-recovery --strict` — PASS.
+`git diff --check` — PASS. No product/test source, cut thresholds, runtime/model
+pins, package/uv manifests or dependency locks changed in task 5.4.
+
+ICL-4 six-point closure assessment:
+
+1. **Implemented:** the complete numeric/setup guides and shared extension
+   policy describe all delivered families/limits/defaults, explicit interpretation,
+   new/existing authority, custom validation, review/revoke and policy migration.
+2. **Reachable:** default service/command/HTTP/client/mounted browser paths are
+   live in fresh checks, including PCM playback, save/revoke and actual next steps.
+   Real worker/cut listening proof remains the verified durable 5.3 evidence;
+   this audit introduces no hidden dependency on sibling cut-review controls.
+3. **Verified:** 990 focused and 2,947 full tests, build, fresh browser, nine
+   offline first-use probes and usable installed runtime all pass. Family/real
+   cut/listening proof is explicitly mapped in 5.3, not inferred from unit tests.
+4. **Configuration-safe:** actionable absent/invalid model/Python/ONNX/packages/
+   FFmpeg/FFprobe and storage tests plus discoverable setup; no new environment,
+   credential, model/provider, port, library or implicit download.
+5. **Dependency-complete:** no formal blocking change or consumed operation left
+   unexposed. Sibling overlap rebased; numeric versus contextual cut-review
+   ownership remains explicit. Remaining independent acceptance has exact owners
+   5.5/5.6, unrelated to this setup/extension obligation.
+6. **Current evidence:** this task and the complete public-contract/dependency/
+   overlap audit, retained current browser/setup reports and inspected 5.3
+   family/cut/listening evidence support the scoped closure. Absent temporary
+   raw-cache data is honestly unavailable for a new hash check; durable reports
+   retain the recorded proof. No unexecuted real-provider/legacy acceptance or
+   six-WAV package/render success is asserted.
+
+**ICL-4 → Closed** (local-only record). ICL-7/PIL-56 remains Closed after current
+transport/stale-authority cases and inspected real default-startup transport
+report. ICL-1/2/3/5/6 remain In progress with exact remaining acceptance/sibling
+owners; project PIL-45/48/49/54/55 remain In progress. No Deferred transition.
+Project counts unchanged: **2 Open / 5 In progress / 3 Deferred / 46 Closed**.
+Local: **five In progress / two Closed**. Whole-change final resweep remains
+mandatory after 5.5/5.6; no whole-change completion or archive readiness.
+
+**Task 5.4 verified — 29/31 overall, Phase 3 5/7.** Next task 5.5, real application
+provider request/plan/audio provenance acceptance. Task 5.6 legacy digit-only
+listening/browser/package acceptance remains pending. Leave handoff unchanged
+and ask/wait before starting 5.5 under the user's explicit continuation rule.
+
+### Final task-state audit
+
+`python3 openspec/changes/resolve-numeric-acoustic-references/evidence/task-54-audit.py`
+— PASS, exit 0: **151 literal links/anchors**, 56 unique index rows with matching
+status/title/location, all six local PIL links/statuses resolved, all modified
+requirements preserve canonical scenarios, six original WAVs and five policy/
+worker/runtime hashes unchanged, dependency manifests/locks unchanged and
+handoff byte-identical to HEAD. [Durable report](task-54-audit.json); unavailable
+temporary copies/raw recheck are explicit fields, not passing hash assertions.
+
+Current project counts **2 Open / 5 In progress / 3 Deferred / 46 Closed**;
+local **five In progress / two Closed**. ICL-4 closes only its scoped setup/
+extension obligation. No cross-change project record newly closes. Task 5.4
+checkbox and current task summary reflect **29 complete / two remaining**;
+5.5/5.6 are still pending. No new handoff, next-task work or completion notice.
+
+## Task 5.5
+
+2026-10-31. User said “continue” after verified 5.4. Same Phase 3 interfaces and
+one-task/ask-between-tasks/handoff preferences remain. On entry: **29/31 overall,
+5/7 in Phase 3**; ICL-4/7 Closed, five local In progress. Task 5.4's uncommitted
+artifacts are preserved. Only task 5.5 is in scope; task 5.6 has not started.
+
+Initial classification: **verification**, runtime capability target. Actual
+provider requests, verified media/provenance, caption display, ambiguous-choice
+preflight and explicit regeneration are the required proof. Existing public
+checks and real-process assertions protect this classification; no new test was
+needed until the actual mapping defect below. Consumes ICL-1/2/5 and PIL-45/49/54.
+No new external dependency/configuration/deferral. Real local model execution is
+explicitly authorized by this task; no provider/model/configuration switch.
+
+### Actual provider probe and partial acceptance
+
+`env NODE_ENV=test node --import tsx openspec/changes/resolve-numeric-acoustic-references/evidence/task-55-provider-probe.mts /tmp/numeric-55-result.json /tmp/numeric-55`
+with loopback/process access — **FAIL**, exit 1 at actual caption reconciliation.
+This is not a completed task or passing acceptance run. [Durable report](task-55-blocked-result.json),
+[exact current raw timing](task-55-raw.json), [current state](task-55-state.json),
+[generated hook audio](task-55-initial.wav). Supplemental `/tmp/numeric-55-provider.log`.
+
+Uses normal default service/storage/startup/HTTP/client with official production
+Kokoro/verifier/alignment/media constructors and unchanged pinned options. An
+executor observation wrapper records exact real stdin text/hash and forwards all
+processes to the real executor; no fake synthesis/recognition/probability/media
+inspection. Only discovery and editorial content are synthetic. Runtime temps
+are under an owned /tmp root; no operator project, package or raw source changed.
+
+Verified before the genuine failure:
+
+- A separate project batch has an earlier valid `12`, then `$12.50` and
+  `03/04/1989`. Normal HTTP returns **409** with both typed actual-expression
+  pronunciation-required issues and zero provider/verifier/TTS/recognition calls.
+- Three source-bound new-synthesis choices were explicitly selected/saved through
+  real numeric HTTP/client operations for the main project, without model calls.
+  This is scripted acceptance selection, not a fabricated human listening review.
+- Reviewed intent display `In 1989, the rate was 12.5% for 12 people.` produces exact
+  request `In nineteen eighty nine, the rate was twelve point five percent for
+  twelve people.` with three original source ranges and choice revisions.
+- **Six real Kokoro calls**, all exit 0/completed with real kokoro-local provider
+  metadata. Every worker receives the exact composed text for its segment; the
+  other five nonnumeric segments remain unchanged. Existing pinned voice
+  af_heart/en-US/speed 1 and model identity are retained.
+- All six actual WAVs pass independently repeated FFprobe and
+  validateNumericAudioSpeechPlan checks: schema-3 state, exact request/plan,
+  approved display/script binding, audio bytes/hash and provider identities.
+  The generated hook is 4.48 s, SHA-256
+  `0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834`.
+- **Six real tiny.en recognition calls**, all exit 0. Raw data is persisted
+  separately before the actual correspondence failure; no implicit reacquisition
+  or source/audio rewrite. No acoustic cut or package/render acceptance is claimed.
+
+Initial harness setup attempts were distinct from the real run: imported fixture
+source IDs were placeholders rather than actual generated source IDs; diagnostic
+output and binding those references corrected that invalid fixture. Next, expected
+ambiguous-generation HTTP 409 was incorrectly awaited as a success response;
+the harness now asserts the actual typed rejection. All those attempts made
+**zero TTS / zero recognition** calls. Their three owned fixture roots were
+removed after servers exited. Neither expected failure weakened an application
+assertion or justified a product change.
+
+### Genuine measured-piece correspondence blocker
+
+The raw recognized phrase text is exactly the approved display sentence, but
+its original word objects split the percentage into **`12` (2.10–2.44), `.5`
+(2.44–3.14), `%` (3.14–3.58)**. Current matching joins those strings as `12 .5 %`;
+the strict complete-expression parser does not accept that text. The service
+returns **numeric-semantic-conflict**, HTTP 409, script-hook, original range
+22–27 and exact source IDs. The UI stage retains **review-numeric-speech** and
+blocked caption readiness; no false caption/export success is recorded.
+
+This is a product integration gap in representing original measured numeric
+pieces, not an invalid number, bad TTS request or missing model. Reclassified
+this discovered family to **behavior**, runtime capability target. GIVEN the
+intact original numeric phrase and its split measured pieces, WHEN current
+caption/reference authority resolves them, THEN it must preserve the complete
+original expression/IDs/outer support and numeric display. Changed fraction or
+missing percent must still block despite saved synthesis intent.
+
+`./node_modules/.bin/vitest run tests/32_resolve-numeric-acoustic-references/split-numeric-measurements.test.ts --maxWorkers=1`
+— meaningful public **RED**, exit 1: **one positive failed / two semantic negatives
+passed**, 351 ms. Uses a portable captured raw/plan fixture with exact original
+IDs/timing/confidence. The positive actually receives the same public blocked
+correspondence; no product code was removed or mocked to create failure.
+The intended positive also asserts the percent symbol's ID and full 2.10–3.58 s
+support so deleting punctuation or omitting source ownership cannot satisfy it.
+
+Independent existing producer checks:
+`./node_modules/.bin/vitest run tests/32_resolve-numeric-acoustic-references/narration-preflight.test.ts tests/32_resolve-numeric-acoustic-references/narration-activation.test.ts tests/32_resolve-numeric-acoustic-references/narration-authority-readiness.test.ts tests/32_resolve-numeric-acoustic-references/numeric-caption-publication.test.ts --maxWorkers=2`
+— PASS, exit 0, **4 files / 46 tests**, 12.07 s. These checks do not cover the
+new real measured-piece defect; their pass is not task 5.5 completion.
+`npm run build` — PASS, exit 0, including the new public RED regression's types.
+
+### Material interface decision and exact pause state
+
+[Concrete contract proposal](../task-55-measured-piece-proposal.md) identifies the
+caption/acoustic source mapping seams. Proposed fix uses validated original
+recognition phrase-to-piece correspondence rather than relaxing numeric grammar
+or guessing from approved text/plan; includes standalone symbols in one complete
+indivisible source group and binds/replays the same proof through acoustic
+reference inputs/hashes. Exact new source-projection/type/hash/version choices
+must be frozen before production edits. No product implementation is made.
+
+The skill explicitly requires proposing artifact updates and pausing before a
+material design decision. Approval is needed for this shared source-mapping
+approach; no other task or silent cut-threshold/semantic relaxation begins.
+Pending runtime acceptance after approval: mapping RED→GREEN, real cached
+caption refresh/display without additional recognition, then changed-plan
+restart/explicit single-segment regeneration and history preservation.
+
+**Task 5.5 remains unchecked; 29/31 overall, Phase 3 5/7.** Current workspace has
+one intentional public RED. Task 5.4's earlier gate remains historical proof,
+not a claim this new regression passes. ICL-1/2/5 and PIL-45/49/54 remain
+In progress with the exact blocker/proposal and task 5.5 ownership; ICL-4/7
+closures and unrelated/sibling ownership are unchanged. No new ledger ID,
+Closed/Deferred transition or handoff replacement.
+
+Owned real copy deliberately retained for cache-only follow-up:
+`/tmp/numeric-55-project-SSwmc0/fresh-numeric-real-narration`. All server/worker
+processes from the probe have exited. Durable WAV/raw/state/report and test
+capture survive loss of /tmp. No further synthesis has run: **TTS 6 / ASR 6**.
+No changed-plan regeneration, caption/export success or full task acceptance is
+claimed. User instruction forbids replacing handoff without an explicit request;
+this is an issue pause recorded in task evidence, not a new handoff.
+
+Pause-state checks: strict OpenSpec validation and `git diff --check` PASS.
+The read-only ledger/source/link audit passes **159 links/anchors**, unchanged
+project/local counts and original operator WAV/policy hashes. Captured raw/state
+bytes match the retained real project; captured WAV matches its independently
+recorded hash. Raw SHA-256 is
+`595c55f7d35922efeec317825b826b2b99810da136b62674f151e0b3ce64fcd2`.
+The application probe and the one positive regression remain failed; these
+state checks do not turn either into acceptance.
+
+### Approved measured-piece implementation
+
+2026-10-31. After the concrete proposal and brief explanation, the user said
+**“ok do that”**. This approves the shared original phrase-to-piece mapping.
+Task 5.5 resumes in the same phase; no other task begins. The former issue pause
+and failing probe remain historical evidence, not current completion state.
+The exact additive contract was frozen in
+[contract inventory](../contract-inventory.md#approved-measured-piece-contract--task-55)
+before product edits, and design/spec/operator documentation now reflects it.
+
+Coherent behavior cycle: complete numeric expressions across original measured
+pieces, including symbols. Expanded public RED before implementation:
+`./node_modules/.bin/vitest run tests/32_resolve-numeric-acoustic-references/split-numeric-measurements.test.ts --maxWorkers=1`
+— exit 1, **seven positive/authority cases failed, five negatives passed**,
+410 ms. Same command after implementation — **GREEN**, exit 0, **12/12**, 411 ms.
+The original captured positive/semantic negatives remain included. New cases cover
+split sign/currency/date/ordinal, repeated percentages, disagreeing phrase text,
+unsupported original spaced notation, missing symbols and tampered/missing
+acoustic source proof. All go through public reconciliation/reference boundaries.
+
+Implementation:
+
+- `src/shared/measured-numeric-text.ts` validates complete ordered original
+  phrase/piece character coverage and derives joins only inside expressions
+  accepted by the unchanged numeric parser. Other words retain their separators.
+  Parser expression token ranges map back to original measured lexical pieces.
+- Current anchored correspondence uses this projection instead of inserting
+  spaces inside proved numeric expressions. The support engine includes
+  nonlexical numeric pieces in the same complete source group. Captured percent
+  retains **all three original IDs, 2.10–3.58 s**; no timestamps/confidence/raw
+  objects change. Legacy replay without numericPolicy retains its behavior.
+- `prepareTimelineAcousticReferenceInputs` emits optional `measuredPhrases` proof
+  only for joined phrases. Resolver validates exact original ordered IDs and
+  full phrase coverage, reprojects original source text and uses that same
+  complete observed expression. Group/source bindings include the proof when
+  present. Existing nonsplit bindings and persisted formats remain unchanged;
+  these split inputs previously had no valid current authority to reuse.
+- Full current source/authority replay and context hash validation still apply.
+  No provider request, worker transport, numeric grammar/reading policy,
+  model/confidence/PCM/cut threshold or package history format changes.
+
+An initial build caught optional `timing.phrases` access in the new adapter;
+using its explicit empty-array fallback fixed the type error. `npm run build`
+then passes. This was not a product semantic failure. After GREEN, avoided
+repeated whole-section scans by indexing original word ownership once and
+parsing phrase expressions only when measured pieces are adjacent; same behavior.
+
+After implementation:
+`./node_modules/.bin/vitest run tests/32_resolve-numeric-acoustic-references tests/31_reconcile-anchored-caption-spans tests/30_improve-caption-boundary-reconciliation tests/29_add-natural-scene-pauses/acoustic-provider.test.ts tests/29_add-natural-scene-pauses/acoustic-pacing.test.ts tests/29_add-natural-scene-pauses/pacing-lexical-equivalence.test.ts --maxWorkers=2`
+with loopback access — PASS, exit 0, **54 files passed / one existing opt-in file
+skipped; 1,237 tests passed / two existing opt-in tests skipped**, 89.33 s.
+Supplemental `/tmp/numeric-55-mapping-focused.log`.
+
+After the green efficiency refactor:
+`./node_modules/.bin/vitest run tests/32_resolve-numeric-acoustic-references/split-numeric-measurements.test.ts tests/32_resolve-numeric-acoustic-references/numeric-correspondence.test.ts tests/32_resolve-numeric-acoustic-references/reference-groups.test.ts --maxWorkers=2`
+— PASS, exit 0, **3 files / 249 tests**, 645 ms. Supplemental
+`/tmp/numeric-55-refactor.log`. A fresh full suite/build covers the shared-module
+change after all final source/test edits; results follow when complete.
+
+### Real cache recovery and explicit regeneration acceptance
+
+`env NODE_ENV=test node --import tsx openspec/changes/resolve-numeric-acoustic-references/evidence/task-55-provider-probe.mts /tmp/numeric-55-successor.json /tmp/numeric-55-successor openspec/changes/resolve-numeric-acoustic-references/evidence/task-55-blocked-result.json`
+with loopback/process access — **PASS**, exit 0. [Current report](task-55-successor-result.json).
+Supplemental `/tmp/numeric-55-successor.log`. The script can also start a fresh
+fixture without the last argument; this successor explicitly resumes the retained
+initial real project and verifies every original WAV/hash/plan and the exact
+raw cache before touching diagnostic successors. Process observation wraps only
+the real executor; the official production constructors/options are retained.
+
+Acceptance map:
+
+- **Exact real provider request/plan/audio:** initial six Kokoro requests and
+  independent FFprobe/audio-bound plan validation are preserved in the original
+  and successor reports. All original source maps, display/script binding,
+  policy and provider identities match. Saved intent describes future requests,
+  not a fictional listening confirmation or cut permission.
+- **Caption/display success:** explicit `reuse-current` refresh and normal
+  JSON/SRT/VTT export now succeed. Visible hook text is exactly
+  **`In 1989, the rate was 12.5% for 12 people.`** Numeric display is not expanded
+  into speech words. The six-WAV/raw recovery makes **zero new TTS / zero new
+  recognition** calls. Raw SHA-256 remains
+  `595c55f7d35922efeec317825b826b2b99810da136b62674f151e0b3ce64fcd2`.
+- **Restart/current authority:** source plan/audio/history survives restart;
+  narration readiness is **warning with zero blocking issues**, because a
+  separately recognized lowercase `the` receives the existing case-only `The`
+  correction warning. Its unperformed listening review is not invented here.
+  An initial harness assertion incorrectly required literal ready; the corrected
+  check accepts documented ready/warning only with **empty issues**, records the
+  actual warning and retains all audio/caption acceptance assertions. That first
+  recovery attempt made no additional model calls.
+- **Choice changes require explicit regeneration:** save a source-bound year
+  alternative `one thousand nine hundred eighty nine`. Response requests
+  **regenerate-audio**; active audio/state/raw remain byte-identical and no worker
+  runs. Numeric-choice-stale identifies script-hook and survives restart.
+  Only explicit HTTP segment regeneration invokes Kokoro again, with exact new
+  speech text. Other five segments remain deeply equal; old hook WAV and old
+  speech plan remain in immutable history. No implicit recognition occurs.
+- **Independently inspected successor:** generated hook audio hash changes from
+  `0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834`
+  to `7db5e2d1565e7f8ce604fbf9184498ee1a3b1b7df60d415e0b09bde95ade3b41`.
+  Old plan hash `2ac0458686de21ef9ed57a61d07e10d5e7b318b159f40b6856e1d9a6b50230d2`
+  and new plan hash `3814b35fec86004972f216d6607c109cba760d057defbddf73cc499a0815ae0c`
+  differ and each verifies against actual audio/provider/request/script binding.
+- **Ambiguous batch:** initial separate currency/date batch already returned
+  typed actual-expression HTTP 409 before even provider verification, zero TTS /
+  recognition. The successor retains that exact observed proof, not a rerun or a
+  claim that unresolved choices were synthesized.
+- **Counts/lifecycle:** total investigation **seven real TTS / six real ASR**;
+  approved follow-up adds **one TTS / zero ASR**. All servers/workers close and
+  the disposable root is removed on success. No operator project, original
+  editorial input, raw timing, model asset or frozen package was changed. No
+  timeline cut/package/render success is claimed by this synthesis task.
+
+Durable audio: [initial hook](task-55-initial.wav),
+[byte-identical recovered initial hook](task-55-successor-initial.wav),
+[explicit regenerated hook](task-55-regenerated.wav).
+Independent report audit confirms recovered initialAudio equals all six captured
+records, initial hook WAV copies are identical, raw hash equals the original
+capture and regenerated WAV bytes match their independently inspected hash.
+The old retained `/tmp/numeric-55-project-SSwmc0` copy is now cleaned; current
+proof survives in these reports/capture/media rather than requiring /tmp.
+
+### Task 5.5 full regression and scoped closure
+
+`npm test -- --maxWorkers=2` with loopback access — **PASS**, exit 0,
+**408 files passed / six existing opt-in files skipped; 2,959 tests passed /
+eight existing opt-in tests skipped**, 386.42 s. Supplemental
+`/tmp/numeric-55-full.log`. All twelve measured-piece cases and four
+installed-asset transport cases execute. No product/test edits follow this run.
+`npm run build` — PASS, exit 0, `tsc --noEmit`; supplemental
+`/tmp/numeric-55-build.log`.
+
+Strict OpenSpec validation and `git diff --check` pass. The
+[policy/dependency audit](task-55-policy-audit.json) verifies unchanged numeric
+grammar/lexical authority, acoustic/candidate/pacing policies, actual worker,
+runtime manifest/uv files and package manifests/locks against HEAD. No new
+environment setting, service, tool, model/provider, port or download path.
+Existing setup/first-use proof from 5.4 remains applicable; real official
+provider/verifier/recognition/media constructors ran successfully here.
+
+ICL-5 / PIL-54 closure checklist:
+
+1. **Implemented:** requested-batch numeric preflight, source-mapped exact
+   speech request, independently verified atomic audio/plan/provider binding,
+   current caption correspondence/display and plan-change invalidation exist.
+   The approved measured-piece behavior completes the real percentage path
+   while retaining every original symbol/ID/support and strict numeric meaning.
+2. **Reachable:** real default service graph → normal HTTP/client → official
+   Kokoro and Whisper process adapters → independent FFprobe → persisted plan/
+   audio → cached source captions/exports → restart and explicit segment
+   regeneration. Observation is only at the real process boundary; source
+   discovery/editorial content is an explicitly synthetic acceptance fixture.
+3. **Verified:** actual seven TTS/six recognition report, exact six initial
+   provider requests/provenance, zero-call ambiguous preflight and saves, public
+   RED→GREEN, 1,237 affected tests, 249 after-refactor checks, 2,959 full tests,
+   build and strict validation. New request changes only after explicit
+   regeneration; old audio/plan/raw and the other five segments are preserved.
+4. **Configuration-safe:** no external requirement introduced; existing pinned
+   model/Python/provider/FFprobe/FFmpeg/storage setup and first-use failures are
+   documented and verified. Real runtime verification succeeds without downloads.
+5. **Dependency-complete:** the new derived phrase proof is supplied and validated
+   across current caption/source/reference/hash consumers, not an unbound
+   helper-only fix. Existing nonsplit bindings and legacy history/replay remain.
+   Independent legacy existing-audio/listening/package work remains task 5.6 and
+   sibling cut calibration/review retains its named owner; neither is claimed
+   by this producer-specific record or required to silently authorize synthesis.
+6. **Current evidence:** this section and the actual successor report/audio,
+   source/grammar/policy audit and mapped public/runtime checks are the closure
+   proof. Prior failed probe/RED and the former proposal/pause remain historical;
+   generic suite success alone is not the basis of closure.
+
+All six pass for this scoped producer obligation: **ICL-5 / PIL-54 → Closed**.
+Other local ICL-1/2/3/6 remain In progress for exact remaining legacy/sibling
+owners. ICL-4/7 remain Closed. Project counts **2 Open / 4 In progress /
+3 Deferred / 47 Closed**; local **four In progress / three Closed**.
+No Deferred transition or whole-change completion is claimed.
+
+**Task 5.5 complete — 30/31 overall, Phase 3 6/7.** Next: task 5.6's actual legacy
+digit-only audio/listening/browser/package lifecycle acceptance, then the
+prescribed whole-change final gate. No task 5.6 work has started. Preserve the
+current handoff as instructed; ask/wait before continuing to the next task.
+
+Final task-state audit: CLI reports **30 complete / one remaining (5.6)**,
+state ready. Strict validation and diff check PASS. The read-only
+[ledger/source/link audit](task-55-state-audit.json) passes **162 links/anchors**,
+56 unique index IDs with matching status/title/location, all local project
+links/statuses and canonical scenario preservation. Original operator WAVs,
+cut/model/runtime hashes and dependency manifests remain unchanged. PIL-54 is
+Closed/archive and reciprocal ICL-5 Closed; every remaining record retains its
+named owner. `handoff.md` remains byte-identical to HEAD. No task 5.6 work or
+new phase handoff was started. Whole-change final gate is still mandatory.
+
+## Superseded handoff after task 5.3
+
+Historical incomplete Phase 3 task-boundary handoff, originally after task 5.3
+(28/31, next 5.4). Superseded by the user-requested handoff after task 5.5;
+not a resume point. Complete content retained below; relative links are rebased
+from the change root to this evidence directory. Original handoff SHA-256:
+`33f0e160b6156b6acc34cf8486f8797530facf4c1e2da1cc3f81fa181e3afebf`. Markers are explicitly historical.
+
+<!-- HISTORICAL-MID-PHASE-HANDOFF:3 -->
+# Phase 3 Task Handoff — INCOMPLETE
+
+**Change/schema/branch:** `resolve-numeric-acoustic-references` / `spec-driven` /
+`resolve-numeric-acoustic-references`.
+**Trigger:** User explicitly requested “ok create the handoff” after task 5.3
+and its listening review. This is a task boundary within Section 5, not section,
+phase or whole-change completion.
+**Progress:** **28/31 overall; Phase 3 4/7 complete**.
+**Scope:** Phase 3 — Real-runtime acceptance and closure, Section 5.
+Complete: **5.1, 5.2, 5.3 and corrective 5.7**. Pending: **5.4, 5.5, 5.6**.
+**Last completed task:** **5.3 — real numeric worker/reference/cut verification,
+sample preservation, percentage boundary fix and user listening acceptance**.
+**Next task:** **5.4 — focused/full tests, build, browser, strict OpenSpec and
+dependency/configuration/link/ownership audits, including sibling overlap**.
+**Test directory:** `tests/32_resolve-numeric-acoustic-references/`.
+**Build check:** `npm run build` (`tsc --noEmit`), unchanged; PASS after task 5.3's
+final source/test changes. [Proof](phase-3.md#percentage-sentence-completion--public-red-and-green).
+**Workspace:** task 5.3's product change, regression test, reports, audio and
+task/ledger/evidence/handoff updates are uncommitted. Preserve them all. No
+pending RED, partial next task or owned running probe/server remains.
+
+## Resume procedure and approvals
+
+1. Select **incomplete Phase 3 / Section 5 / task 5.4**. Cross-check task boxes,
+   evidence, code, ledger counts and retained assets; do not restart completed
+   tasks from historical handoffs.
+2. Phase 3 interface approval was “it does”; corrective 5.7 was approved with
+   “sure”. Reuse those approvals for unchanged contracts. The 31-task plan and
+   original IDs/phase boundaries are unchanged.
+3. **One task at a time; ask and wait between tasks.** The user explicitly
+   forbids writing/replacing handoffs unless asked to stop/create one. This
+   request authorizes this handoff and stop, not task 5.4 in this session.
+   A fresh apply invocation resumes 5.4 after the normal cross-checks.
+4. Rerun the focused resume selection below before edits. New behavior defects
+   require public RED before fixes; materially new contracts require a checkpoint.
+5. Task 5.4 remains the next listed audit task, but **5.5 and 5.6 are still
+   unexecuted**. A passing 5.4 suite cannot establish their real provider/legacy/
+   browser acceptance or close their records. The skill's final gate still runs
+   after every task is checked. Do not silently reorder IDs or waive remaining
+   work to call 5.4 “final”.
+
+Boundary assessment: the user reported **363K context used** and selected a
+fresh-session handoff. The next audits span full tests, browser, configuration,
+ownership and sibling deltas, followed by two substantial real-runtime tasks.
+There is no incomplete implementation cycle; decisions and exact proof are
+durable. Reorientation has lower risk than carrying the accumulated context.
+
+## Task 5.3 outcome and product change
+
+- Real installed, hash-verified Kokoro/CTC/FFprobe checks cover all eight numeric
+  families plus a large-cardinal example. Controlled fixture generation made
+  **12 explicit TTS / zero recognition** calls; real provider investigation made
+  **18 worker executions**, plus one historical lexical probe process. These
+  fixtures do not satisfy 5.5's application-level synthesis/provenance acceptance.
+- **Seven actual CTC-refined cuts** (large cardinal, ordinal, year, percentage,
+  money, date, digits) materialized into independently probed native chunks.
+  Reconstruction preserves **515,868 original frames byte-for-byte**, in order.
+  Inputs, original group IDs/support/display and source WAVs remain unchanged.
+- Cardinal and signed-decimal references resolve, but those controlled cuts
+  remain blocked by weak edge characters. Silence is rejected. A separate
+  ordinal negative passes both model crops' confidence limits but fails native
+  quiet-interval ownership with gap amplitude 66/32768 above the unchanged .001
+  PCM limit. No thresholds/model pins or automatic family eligibility changed.
+- Real percentage input exposed a semantic completion bug: `12.5%. Continue.`
+  resolved the reference but did not find a complete sentence boundary.
+  `src/timeline/scene-speech-boundaries.ts:thoughtEnds` now skips a `%` suffix
+  after a numeric token when inspecting following terminal punctuation. Actual
+  punctuation is still required; abbreviation/decimal/group protections remain.
+  Public matcher RED had four failures/two passing negatives; all six now pass.
+  The real percentage rerun then passes worker → planner → native materializer.
+  No export/interface/schema/policy version changed. Regression:
+  `tests/32_resolve-numeric-acoustic-references/numeric-boundaries.test.ts`.
+- **User listening acceptance is complete.** User reported the comparisons sound
+  fine, flagging only the final historical excerpt at ~60 s. That excerpt is
+  original source **27.8–29.0 s**, beginning inside “him” (27.70–27.94) and ending
+  inside “old” (28.56–29.04). Byte comparison proves review-assembly cropping,
+  not a paced cut or source rewrite. Preserve the reviewed montage unchanged.
+  A separate **26.94–32.64 s** contextual excerpt is supplied. Do not request
+  another acceptance of the already accepted paced pairs or call the snippet
+  a production cut defect. [Exact acceptance and crop proof](phase-3.md#user-listening-acceptance-and-historical-excerpt-crop).
+- Durable [summary](task-53-summary.json) chooses successor reports.
+  The main report retains its historical pre-fix percentage boundary rejection;
+  current percentage proof is in `task-53-percentage-result.json`.
+
+## Real-project outcome retained from 5.2 and 5.7
+
+Original `/mnt/e/Video_Projects/story-of-jesus` is unchanged. All six original and
+retained-copy WAV hashes match capture. Original project has no complete raw
+cache; old pre-session copies were absent. Task 5.2 explicitly acquired six ASR /
+zero TTS on a copy, then reused the raw cache with zero ASR/TTS. It produced
+**99 cues**, not the lost older capture's 98. Current shared authority resolves
+**907 groups**, including measured `12` → `TWELVE` by approved counterpart,
+original word `word-script-timeline-13-4`, support **28.10–28.36 s**.
+
+Task 5.7's cache-only default-startup HTTP/client run made **TTS 0 / ASR 0 /
+worker 1**. Twelve contexts fit **31,865 request bytes** under the unchanged
+4 MiB bound. The real worker returns completed/verified twelve-boundary data.
+**TWELVE is outside those crops**; that run proves reachability/transport,
+not acoustic verification of the numeric group. ICL-7/PIL-56 remains Closed.
+
+The actual project still blocks **scene-5 / script-timeline**: “No complete
+native quiet interval satisfies independent ownership, guards and displacement.”
+Package preparation, render preflight and restart retain that blocker. No
+six-WAV pacing/package/render success is claimed. Pronunciation cannot cure an
+independent unsafe cut; sibling contextual calibration remains separately owned.
+
+Retained disposable roots (verify availability/hashes before use):
+
+- `/tmp/numeric-52-project-sb3saW/story-of-jesus` — latest six-WAV cache copy.
+- `/tmp/numeric-52-project-Mk97JY/story-of-jesus` — initial acquired-raw copy.
+- Raw SHA-256: `794abd777e3231483d3c53ffbc24b06494f1f7959e44affbba70e635c059bb55`.
+- `/tmp/numeric-53-recordings` and `/tmp/numeric-53-money` — generated calibration
+  sources/chunks. Durable results/audio are in change-local `evidence/task-53-*`.
+
+The existing `evidence/task-52-project-probe.mts` **copies its source** and forbids
+TTS/cached recognition, but explicitly acquires raw data when absent. Inspect
+cache availability before a zero-ASR run; never mutate the operator project.
+Use `NODE_ENV=test` before importing `src/backend/start.ts`; use `node --import
+tsx` to avoid the tsx CLI IPC socket. Loopback HTTP tests require socket access;
+the sandbox produced `listen EPERM 127.0.0.1`, resolved by the permitted escalation.
+No implicit download/provider/recognition fallback or broad process termination.
+
+## Still-binding contracts
+
+- Read the complete [Phase 2 public-contract audit](../phase-2-public-contract-audit.md)
+  for exact unions, registration/routes, versions, source-reader non-recursion,
+  atomic publication/recovery and stale UI guards; this summary does not replace it.
+- Policy `english-numeric-speech-v1`; occurrence ID
+  `numeric-expression-v1:<64 lowercase SHA-256 hex>`; plan/choice schema 1;
+  narration schema 3; reconciliation schema 3/algorithm 4; acoustic schema 2/
+  algorithm 3; pacing schema/algorithm 3. Legacy readers/history stay intact.
+- Keep full numeric reference authority in local contexts, hashes and durable
+  evidence. Worker transport omits only its repeated full `referenceAuthority`;
+  preserve every crop/range/group/reference/ID/context hash. Validator reuses its
+  freshly recomputed authority synchronously for endpoint lookups. Full source,
+  reference, evidence and context predicates remain mandatory.
+- Default startup injects one numeric runtime into narration/timing/timeline;
+  package/render and standalone visual commands consume it. Read original
+  approval/registered WAV/raw support without choice-dependent readiness recursion.
+  Registration hashes decoded UTF-8; original WAV identity hashes bytes.
+- Save/revoke/preview/read require exact occurrence/source/revision guards.
+  Existing-audio confirmation needs current playable preview/listening. Revoke
+  uses fresh decision-specific **revokeBinding**, not set/preview binding.
+  Operations invoke no TTS/ASR and authorize no cuts. New intent needs explicit
+  audio generation; retrospective choices allow explicit reusable-cache refresh.
+- UI keeps approved display/server options, rejects obsolete responses, reloads
+  uncertain writes and guards workflow refresh. Preview remains PCM16 mono/stereo
+  8–96 kHz, 30 s / 4 MiB response, 256 MiB source / 4096 RIFF chunks.
+- Preserve original script/editorial/WAV/raw IDs/support and frozen packages.
+  No internal group timestamps/cuts or fictional legacy speech plans. Historical
+  automatic eligibility is empty. Vitest default stays 30 s; explicit budgets
+  and opt-in policies remain. No model/cut threshold tuning is approved.
+
+## Verification and focused resume
+
+Current task 5.3 proof: **1,003 distinct focused tests pass** across an initial
+28-file run (1,002 pass / one socket denial) and a socket-enabled rerun of all
+six numeric-operation tests. Build and strict OpenSpec pass. This is not a claim
+of one clean 1,003-test invocation or a full-suite gate after the percentage fix.
+Historical 5.7 full suite: 406 files / 2,941 tests passed, six existing opt-in
+files / eight tests skipped. **It predates the percentage fix**. Task 5.4 must
+run a fresh full suite/build/browser/audits; whole-change final gate remains later.
+
+At this handoff, the six percentage boundary tests passed again; only notes,
+listening acceptance metadata and the contextual excerpt changed after task
+verification. No redundant full/runtime test was needed for these handoff edits.
+
+Rerun on resume before edits (**six files / 58 tests** expected, with all four
+installed-model transport cases executing):
+
+```sh
+./node_modules/.bin/vitest run tests/32_resolve-numeric-acoustic-references/numeric-boundaries.test.ts tests/32_resolve-numeric-acoustic-references/numeric-worker-transport.test.ts tests/32_resolve-numeric-acoustic-references/numeric-cache.test.ts tests/29_add-natural-scene-pauses/acoustic-provider.test.ts tests/29_add-natural-scene-pauses/acoustic-pacing.test.ts tests/31_reconcile-anchored-caption-spans/acoustic-spans.test.ts --maxWorkers=2
+```
+
+## Required context
+
+- Complete [tasks](../tasks.md), [proposal](../proposal.md), [design](../design.md) and all
+  four complete capability specs: [numeric](../specs/numeric-speech-normalization/spec.md),
+  [narration](../specs/narration-subtitle-pipeline/spec.md),
+  [timeline](../specs/production-timeline/spec.md), [shell](../specs/local-frontend-backend-shell/spec.md).
+- Complete [public-contract audit](../phase-2-public-contract-audit.md),
+  [transport/side-effect contract](../contract-inventory.md#phase-2-transport-and-side-effect-contract),
+  [planning audit](../planning-audit.md), [numeric guide](../../../../docs/numeric-speech.md)
+  and [runtime setup](../../../../docs/narration-runtime.md): final whole-change sweep.
+- [Phase 3 approval](phase-3.md#interface-approval-and-scope), complete
+  [5.3 proof](phase-3.md#task-53), complete
+  [5.7 correction/closure](phase-3.md#task-57),
+  [5.2 source/reacquisition limits](phase-3.md#task-52),
+  [continuation/handoff preference](phase-2.md#continuation-and-handoff-clarification).
+- [Change ledger](../integration-ledger.md), [project index/active records](../../../../planning/integration-ledger.md),
+  relevant full PIL-45/48/49/54/55 and archived [PIL-56](../../../../planning/integration-ledger-closed.md#pil-56).
+  Shared schema: `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
+- Source surfaces: numeric parser/lexical/service/runtime/current/plan/preview,
+  reconciliation/support/reference authority, speech-edge contexts/provider/
+  validation, scene speech matching/planner/materializer, normal timing/timeline/
+  package/readiness/startup and mounted UI. Sweep their exports and consumers
+  against task 5.4 rather than treating passing unit tests as runtime closure.
+
+## Supporting evidence
+
+- [Latest task map](task-53-summary.json),
+  [source/policy audit](task-53-source-audit.json),
+  [user feedback/crop manifest](task-53-listening-review.json),
+  [reviewed audio](task-53-listening-review.wav),
+  [fuller original context](task-53-historical-context.wav).
+- [5.1 runtime fixture](task-51-runtime-result.json),
+  [5.7 real-project result](task-57-project-result.json),
+  [5.7 policy audit](task-57-policy-audit.json),
+  [historical candidate probe](task-53-historical-candidates.json).
+- [This handoff request/checks](phase-3.md#handoff-after-task-53).
+  The predecessor is preserved as historical evidence, not another resume point.
+
+## Integration state and remaining owners
+
+Project **2 Open / 5 In progress / 3 Deferred / 46 Closed**; change **six In
+progress / one Closed**. No formal blocked-by change or new external dependency.
+Unrelated PIL-6/36/37 deferrals are not consumed. No task 5.3 record closes merely
+because its focused/runtime/listening proof passes.
+
+- **ICL-7/PIL-56 Closed:** bounded worker transport proof remains verified.
+- **ICL-1/PIL-45 In progress:** numeric real-family/cut/listening proof now done;
+  final numeric audit 5.4 and sibling contextual calibration remain separate.
+- **ICL-2/PIL-49 In progress:** native sample preservation done; final/current/
+  legacy/application/package acceptance remains 5.4–5.6; sibling consumers separate.
+- **ICL-3/PIL-48 In progress:** actual audio/browser/package recovery 5.4–5.6;
+  sibling general boundary-review presentation separately owned.
+- **ICL-4 In progress:** real worker/setup/cut/listening proof done; dependency,
+  configuration, overlapping deltas and ownership audit remains 5.4.
+- **ICL-5/PIL-54 In progress:** real application provider request/audio/provenance
+  acceptance 5.5. Direct fixture synthesis does not close it.
+- **ICL-6/PIL-55 In progress:** source-bound existing-audio legacy listening/
+  browser/save/reload/revoke/package acceptance 5.6. Calibration listening does
+  not close that application workflow.
+
+**Resume:** Clear context, then run:
+`$openspec-apply-change resolve-numeric-acoustic-references`
+
+Resume **task 5.4**, one task at a time. Do not suggest verify/archive or claim
+full completion until 5.4–5.6 and the prescribed final gate actually pass.
+<!-- END-HISTORICAL-MID-PHASE-HANDOFF:3 -->
+
+## Handoff after task 5.5
+
+2026-10-31. User reported **391K context used**, asked whether this was a good
+handoff point, then explicitly instructed **“do the handoffs”**. Task 5.5 is
+verified; no pending RED, partial next-task work or owned runtime process remains.
+The next task 5.6 spans legacy digit-only source preservation, actual listening/
+browser interaction, revision/source races, independent unsafe-cut rejection and
+production package/readiness, followed by the mandatory whole-change final gate.
+The current context already carries detailed source/provenance/contract reasoning.
+A fresh session reduces context load; durable fixtures, exact public contracts,
+commands/reports and ledger ownership make recovery straightforward.
+
+This authorizes replacing the current handoff and stopping at this task boundary.
+It does not declare Section 5/Phase 3 complete or start task 5.6. The prior complete
+handoff is preserved above, with all links rebased and markers made historical.
+Build check remains `npm run build`; effective decision and current PASS proof
+remain in task 5.5's full regression/closure section. No app behavior changed
+while preparing this handoff, so no redundant full-suite/build rerun is required.
+
+Handoff verification:
+
+`./node_modules/.bin/vitest run tests/32_resolve-numeric-acoustic-references/split-numeric-measurements.test.ts tests/32_resolve-numeric-acoustic-references/numeric-choice-persistence.test.ts tests/32_resolve-numeric-acoustic-references/numeric-pronunciation-preview.test.ts tests/32_resolve-numeric-acoustic-references/numeric-operations.test.ts tests/32_resolve-numeric-acoustic-references/numeric-controls.test.tsx tests/32_resolve-numeric-acoustic-references/numeric-cache.test.ts --maxWorkers=2`
+with loopback access — **PASS**, exit 0, **6 files / 109 tests**, 22.27 s.
+Supplemental `/tmp/numeric-55-handoff-focus.log`. This is focused handoff proof,
+not another whole-change final gate or task 5.6 execution.
+
+Pre-replacement ledger/source/link audit passed. Draft plus archived predecessor
+verification resolved **82 Markdown file/anchor references**. The complete old
+handoff was preserved before atomic replacement. One current MID-PHASE marker
+remains, with 30/31 tasks, build continuity and exact next task 5.6. Tasks now
+link the current resume point; no checkbox or ledger status changed in this turn.
+
+The audit helper's historical handoff-equals-HEAD assertion now has explicit
+`--allow-handoff-update` for this user-authorized uncommitted replacement. It
+retains every ledger/link/source check; authorization and archive/hash verification
+are recorded here rather than pretending the new handoff equals HEAD. This is a
+mechanical audit utility update, with no application behavior change.
+Current handoff SHA-256: `fccc4aebadc330a48970258057b50206d04bf3582bc9e18b06a873a3d5360d05`.
+
+Final replacement audit PASS: **177 current Markdown links/anchors**, project
+2 Open / 4 In progress / 3 Deferred / 47 Closed, local four In progress / three
+Closed; all original operator WAV/policy hashes unchanged. Strict OpenSpec and
+diff validation pass. New handoff hash matches its
+[check manifest](handoff-after-task-55-checks.json); temporary sibling is removed.
+Exactly one active handoff remains. Stop for context clear; task 5.6 is unstarted.

@@ -198,3 +198,34 @@ This preserves all requested scenarios and independent ownership while making
 Section 1 a green, resumable inventory/characterization boundary. Alternatively,
 the user can choose a larger task-plan restructuring; implementation should not
 silently reinterpret the existing test-first task descriptions.
+
+## Approved measured-piece contract — task 5.5
+
+2026-10-31 user approval: “ok do that”, after the measured-piece proposal and
+brief explanation. Current behavior family: original phrase numeric text can
+span several original measured word objects, including standalone symbols.
+
+- New pure shared projection: `projectMeasuredNumericText(phrases)` derives
+  numeric-only separator joins from exact ordered phrase/piece coverage. Parser
+  grammar remains unchanged. Parser expression token ranges are mapped back to
+  original measured lexical-piece indices; nonnumeric matching remains unchanged.
+- Caption matching and the current support engine share that projection. All
+  original piece IDs/phrase IDs, confidence/timing and outer group support remain;
+  nonlexical numeric symbols join the same indivisible group. Legacy algorithm-3
+  replay without numericPolicy remains unchanged.
+- `AcousticReferenceInput.measuredPhrases?` is an optional original-source
+  projection: `{ phraseId, text, sourceWordIds }[]`, supplied only for phrases
+  requiring numeric piece joins. Resolver validates exact original ordered IDs/
+  text coverage, recomputes the projection and uses the corresponding source
+  slice. No client timestamp/text override or trust in approved display/plan.
+- Include this optional original phrase proof in current group/source bindings
+  only when present. Source rawTimingHash already binds the complete original
+  phrases; current readers rederive proof. Existing successful nonsplit inputs
+  retain their original bindings. New split inputs had no successful current
+  authority to reuse; no stored schema/policy/algorithm bump or migration is
+  needed for this additive derived input. Shape/hash/source replay remain strict;
+  absent proof cannot make split pieces ready. Existing document history stays
+  byte-identical on read. This is not a new worker field or request schema.
+- Provider/plan/choice formats, numeric reading grammar, cut/model/PCM thresholds
+  and worker size limits are unchanged. Tests map all positive/negative scenarios
+  through public reconciliation and reference consumers before completion.

@@ -1,0 +1,86 @@
+{
+  "status": "PASS",
+  "errors": [],
+  "projectCounts": {
+    "Closed": 47,
+    "Deferred": 3,
+    "In progress": 4,
+    "Open": 2
+  },
+  "localCounts": {
+    "In progress": 4,
+    "Closed": 3
+  },
+  "checkedLinks": 162,
+  "archiveRecoveries": [],
+  "canonicalScenarioChecks": [
+    {
+      "capability": "local-frontend-backend-shell",
+      "requirement": "Acoustic refinement uses the existing production recovery workflow",
+      "missing": []
+    },
+    {
+      "capability": "narration-subtitle-pipeline",
+      "requirement": "TTS providers generate script segments independently",
+      "missing": []
+    },
+    {
+      "capability": "narration-subtitle-pipeline",
+      "requirement": "Subtitle timing is generated from narration timing",
+      "missing": []
+    },
+    {
+      "capability": "narration-subtitle-pipeline",
+      "requirement": "Bounded script-word reconciliation preserves recognition",
+      "missing": []
+    },
+    {
+      "capability": "production-timeline",
+      "requirement": "Refined scene boundaries require independent bound acoustic evidence",
+      "missing": []
+    }
+  ],
+  "wavs": [
+    {
+      "path": "/mnt/e/Video_Projects/story-of-jesus/artifacts/narration/audio/script-hook.wav",
+      "sha256": "bedfdfc94af32aeea4017e7ef72f26456211bad8f5333bb44491ab537f05bea4"
+    },
+    {
+      "path": "/mnt/e/Video_Projects/story-of-jesus/artifacts/narration/audio/script-context.wav",
+      "sha256": "4ec74b6974ce60131fd4a19f0f83eeba0f3e1f68dd51d2ffe5fcead65220e377"
+    },
+    {
+      "path": "/mnt/e/Video_Projects/story-of-jesus/artifacts/narration/audio/script-timeline.wav",
+      "sha256": "8428edb3b26a6b9be9336172981c2b272689efa8cef3069f06db129996f53999"
+    },
+    {
+      "path": "/mnt/e/Video_Projects/story-of-jesus/artifacts/narration/audio/script-why-it-matters.wav",
+      "sha256": "fb4d1d2d8474f9302a61ba65097b94af85ce7b044f0d2c490059e336ef2502e2"
+    },
+    {
+      "path": "/mnt/e/Video_Projects/story-of-jesus/artifacts/narration/audio/script-competing-interpretations.wav",
+      "sha256": "36ceb4f49e45325ad8399b56a52f133c28815c8ff0d477374e98fca9aab2bee1"
+    },
+    {
+      "path": "/mnt/e/Video_Projects/story-of-jesus/artifacts/narration/audio/script-grounded-conclusion.wav",
+      "sha256": "f4c209bf2cdcb9d3f009ca722194fb849da2dc6a40cbba4f906ea25739df53ab"
+    }
+  ],
+  "unavailableTemporaryCopies": [
+    "/tmp/numeric-52-project-sb3saW/story-of-jesus/artifacts/narration/audio/script-hook.wav",
+    "/tmp/numeric-52-project-sb3saW/story-of-jesus/artifacts/narration/audio/script-context.wav",
+    "/tmp/numeric-52-project-sb3saW/story-of-jesus/artifacts/narration/audio/script-timeline.wav",
+    "/tmp/numeric-52-project-sb3saW/story-of-jesus/artifacts/narration/audio/script-why-it-matters.wav",
+    "/tmp/numeric-52-project-sb3saW/story-of-jesus/artifacts/narration/audio/script-competing-interpretations.wav",
+    "/tmp/numeric-52-project-sb3saW/story-of-jesus/artifacts/narration/audio/script-grounded-conclusion.wav"
+  ],
+  "rawSha256": null,
+  "rawRecheck": "unavailable; historical durable reports only",
+  "policyHashes": {
+    "src/timeline/scene-acoustic-boundaries.ts": "7e69a93043a8c0090dc3c5648670df55762ba8d4b5dd282db036ca71a0325168",
+    "src/timeline/scene-speech-edge-provider.ts": "1c55b3f528c661ec59f11f3a48ce9862e2d63e916f0e6491610185f47f1028ae",
+    "src/timeline/numeric-candidate-policy.ts": "bf7d27a9d26285a24716075deae52ccd6f5980cd30e79f827edc8bb7897667e4",
+    "scripts/acoustic_boundary_worker.py": "7d7d4324324639101d292ec2b0ae0a995353312febdd1609267a67d2763af746",
+    "runtime/narration/runtime-manifest.json": "0f93d9fc00b3d1764694fce5104054ec56573840374e5e2ffb631efe594e251f"
+  }
+}

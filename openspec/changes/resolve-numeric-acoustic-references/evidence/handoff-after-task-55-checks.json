@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "userRequest": "do the handoffs",
+  "boundary": "incomplete Phase 3 / Section 5 after task 5.5",
+  "completeTasks": 30,
+  "totalTasks": 31,
+  "phaseComplete": 6,
+  "phaseTotal": 7,
+  "nextTask": "5.6",
+  "buildCommand": "npm run build",
+  "focused": {
+    "passedFiles": 6,
+    "passedTests": 109,
+    "durationSeconds": 22.27
+  },
+  "priorHandoffSha256": "33f0e160b6156b6acc34cf8486f8797530facf4c1e2da1cc3f81fa181e3afebf",
+  "handoffSha256": "fccc4aebadc330a48970258057b50206d04bf3582bc9e18b06a873a3d5360d05",
+  "preservedAt": "phase-3.md#superseded-handoff-after-task-53",
+  "draftAndArchiveLinksChecked": 82,
+  "finalAudit": {
+    "checkedLinks": 177,
+    "projectCounts": {
+      "Closed": 47,
+      "Deferred": 3,
+      "In progress": 4,
+      "Open": 2
+    },
+    "localCounts": {
+      "In progress": 4,
+      "Closed": 3
+    }
+  },
+  "strictValidation": "PASS",
+  "diffCheck": "PASS"
+}

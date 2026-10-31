@@ -1,0 +1,231 @@
+{
+  "description": "Actual pinned Kokoro/tiny.en application capture from task 5.5, without rewriting original word tokens or support.",
+  "rawTiming": {
+    "createdAt": "2026-10-31T07:31:05.309Z",
+    "projectId": "2e2b2e9f-a4fb-4247-b4f3-d2c42023234b",
+    "provenance": {
+      "engine": "faster-whisper",
+      "language": "en",
+      "model": "Systran/faster-whisper-tiny.en",
+      "modelRevision": "0d3d19a32d3338f10357c0889762bd8d64bbdeba"
+    },
+    "schemaVersion": 1,
+    "segments": [
+      {
+        "audioArtifactRef": "artifacts/narration/audio/script-hook.0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834.wav",
+        "durationSeconds": 4.48,
+        "inputAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+        "phrases": [
+          {
+            "confidence": 0.7924840229396077,
+            "endSeconds": 4.34,
+            "phraseId": "phrase-script-hook-1",
+            "provenance": "transcribed",
+            "startSeconds": 0,
+            "text": "In 1989, the rate was 12.5% for 12 people.",
+            "words": [
+              {
+                "confidence": 0.9596749544143677,
+                "endSeconds": 0.26,
+                "provenance": "transcribed",
+                "startSeconds": 0,
+                "text": "In",
+                "wordId": "word-script-hook-1-1"
+              },
+              {
+                "confidence": 0.9956398010253906,
+                "endSeconds": 0.88,
+                "provenance": "transcribed",
+                "startSeconds": 0.26,
+                "text": "1989,",
+                "wordId": "word-script-hook-1-2"
+              },
+              {
+                "confidence": 0.9938777089118958,
+                "endSeconds": 1.62,
+                "provenance": "transcribed",
+                "startSeconds": 1.48,
+                "text": "the",
+                "wordId": "word-script-hook-1-3"
+              },
+              {
+                "confidence": 0.9983100891113281,
+                "endSeconds": 1.82,
+                "provenance": "transcribed",
+                "startSeconds": 1.62,
+                "text": "rate",
+                "wordId": "word-script-hook-1-4"
+              },
+              {
+                "confidence": 0.9992620348930359,
+                "endSeconds": 2.1,
+                "provenance": "transcribed",
+                "startSeconds": 1.82,
+                "text": "was",
+                "wordId": "word-script-hook-1-5"
+              },
+              {
+                "confidence": 0.9935840964317322,
+                "endSeconds": 2.44,
+                "provenance": "transcribed",
+                "startSeconds": 2.1,
+                "text": "12",
+                "wordId": "word-script-hook-1-6"
+              },
+              {
+                "confidence": 0.9934139847755432,
+                "endSeconds": 3.14,
+                "provenance": "transcribed",
+                "startSeconds": 2.44,
+                "text": ".5",
+                "wordId": "word-script-hook-1-7"
+              },
+              {
+                "confidence": 0.8367720246315002,
+                "endSeconds": 3.58,
+                "provenance": "transcribed",
+                "startSeconds": 3.14,
+                "text": "%",
+                "wordId": "word-script-hook-1-8"
+              },
+              {
+                "confidence": 0.9959868788719177,
+                "endSeconds": 3.76,
+                "provenance": "transcribed",
+                "startSeconds": 3.58,
+                "text": "for",
+                "wordId": "word-script-hook-1-9"
+              },
+              {
+                "confidence": 0.9705287218093872,
+                "endSeconds": 4.08,
+                "provenance": "transcribed",
+                "startSeconds": 3.76,
+                "text": "12",
+                "wordId": "word-script-hook-1-10"
+              },
+              {
+                "confidence": 0.9954370856285095,
+                "endSeconds": 4.34,
+                "provenance": "transcribed",
+                "startSeconds": 4.08,
+                "text": "people.",
+                "wordId": "word-script-hook-1-11"
+              }
+            ]
+          }
+        ],
+        "segmentId": "script-hook"
+      }
+    ],
+    "updatedAt": "2026-10-31T07:31:05.309Z"
+  },
+  "displayText": "In 1989, the rate was 12.5% for 12 people.",
+  "speechPlan": {
+    "inputAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+    "plan": {
+      "displayText": "In 1989, the rate was 12.5% for 12 people.",
+      "displayTextHash": "sha256:a53d2a2487e0e2fac28e28d0215dcc89483cc859bc54c17d4f82bac39b0141b5",
+      "documentRevision": 3,
+      "planHash": "sha256:2ac0458686de21ef9ed57a61d07e10d5e7b318b159f40b6856e1d9a6b50230d2",
+      "policy": "english-numeric-speech-v1",
+      "schemaVersion": 1,
+      "scriptApproval": {
+        "approvalId": "cfe7f0bb-a0fb-49fe-90f0-eabdc98c1c2b",
+        "approvedAt": "2026-10-31T07:30:37.478Z",
+        "artifactHash": "sha256:16691e5c50df7fed5fcec6d3beaeedc99a10ecd4076f1a3f59ad88e2aa4ff5d1",
+        "artifactId": "script",
+        "artifactVersion": 2,
+        "stage": "script"
+      },
+      "segmentId": "script-hook",
+      "sourceMap": [
+        {
+          "choice": {
+            "choiceId": "c3a4b48d-3614-4fcc-92bf-a5b26727ddbb",
+            "revision": 1
+          },
+          "displayRange": {
+            "end": 7,
+            "start": 3
+          },
+          "expressionId": "numeric-expression-v1:df7d128d03cc31e51af3c9b8913317f183782d849b91813120acb0a8236172d7",
+          "interpretation": {
+            "numberMode": "year"
+          },
+          "meaning": {
+            "integer": "1989",
+            "kind": "year",
+            "sign": "none"
+          },
+          "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"nineteen eighty nine\",{\"numberMode\":\"year\"}]",
+          "selectionReason": "selected",
+          "spokenRange": {
+            "end": 23,
+            "start": 3
+          },
+          "spokenText": "nineteen eighty nine"
+        },
+        {
+          "choice": {
+            "choiceId": "68dcecfd-ad7e-41ef-bdaa-5e8a3a6b1f27",
+            "revision": 2
+          },
+          "displayRange": {
+            "end": 27,
+            "start": 22
+          },
+          "expressionId": "numeric-expression-v1:2ef6899e38a29b83de21122e501e6257008fb040744fb392a6244efcfec07246",
+          "meaning": {
+            "fraction": "5",
+            "integer": "12",
+            "kind": "percentage",
+            "sign": "none"
+          },
+          "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"percentage\",\"integer\":\"12\",\"fraction\":\"5\",\"sign\":\"none\"},\"twelve point five percent\",null]",
+          "selectionReason": "selected",
+          "spokenRange": {
+            "end": 63,
+            "start": 38
+          },
+          "spokenText": "twelve point five percent"
+        },
+        {
+          "choice": {
+            "choiceId": "717dd47a-5de8-40ba-a78e-74cc51fae2eb",
+            "revision": 3
+          },
+          "displayRange": {
+            "end": 34,
+            "start": 32
+          },
+          "expressionId": "numeric-expression-v1:754d7ced1cfb4b370ab22564bfe16953523101e824f9ace43fdcaba2d3cd265a",
+          "meaning": {
+            "integer": "12",
+            "kind": "cardinal",
+            "sign": "none"
+          },
+          "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"cardinal\",\"integer\":\"12\",\"sign\":\"none\"},\"twelve\",null]",
+          "selectionReason": "selected",
+          "spokenRange": {
+            "end": 74,
+            "start": 68
+          },
+          "spokenText": "twelve"
+        }
+      ],
+      "spokenText": "In nineteen eighty nine, the rate was twelve point five percent for twelve people.",
+      "spokenTextHash": "sha256:4988afc59726d0d9f05312da9b19bd16be1aeafb6a61e1bb931a13983e4f2fc0"
+    },
+    "providerMetadata": {
+      "id": "kokoro-local",
+      "model": "kokoro-v1.0.int8",
+      "schemaVersion": 1,
+      "speed": 1,
+      "version": "0.5.0",
+      "voice": "af_heart"
+    },
+    "providerRequestText": "In nineteen eighty nine, the rate was twelve point five percent for twelve people.",
+    "schemaVersion": 1
+  }
+}

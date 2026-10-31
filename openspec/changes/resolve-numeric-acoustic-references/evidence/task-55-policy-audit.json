@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "unchangedGrammarPolicyRuntimeAndDependencyHashes": {
+    "src/shared/numeric-speech.ts": "0b455eb12cc460f6ea2f9093a5b67abd73de3e7c635e17f97ddf2a0cb772af79",
+    "src/shared/speech-lexical-equivalence.ts": "4ef002d6cedbd412142bd54f7c11574fd8a54b383ac8545d2948ce94762936fa",
+    "src/timeline/scene-acoustic-boundaries.ts": "7e69a93043a8c0090dc3c5648670df55762ba8d4b5dd282db036ca71a0325168",
+    "src/timeline/scene-speech-edge-provider.ts": "1c55b3f528c661ec59f11f3a48ce9862e2d63e916f0e6491610185f47f1028ae",
+    "src/timeline/numeric-candidate-policy.ts": "bf7d27a9d26285a24716075deae52ccd6f5980cd30e79f827edc8bb7897667e4",
+    "src/timeline/scene-pacing-policy.ts": "8966c279cb82ce3dad0359b32d05c77fedf96f2959e0764a01ac5f3c3581c197",
+    "scripts/acoustic_boundary_worker.py": "7d7d4324324639101d292ec2b0ae0a995353312febdd1609267a67d2763af746",
+    "runtime/narration/runtime-manifest.json": "0f93d9fc00b3d1764694fce5104054ec56573840374e5e2ffb631efe594e251f",
+    "runtime/narration/pyproject.toml": "bdf3fd688a9000a7481acc1a71180e9d560b9970e23c470ef1029a6abe96834b",
+    "runtime/narration/uv.lock": "1a5a18cc19343dbfc133ed5f7812998bb21f60194cf06b3fb446e3801b149c89",
+    "package.json": "da9de1f991891c841f5aef7f15fbd54f39a90dcc76c7f25d9ca3eeefaea36180",
+    "package-lock.json": "a4286facf78a33705d4fec3642624e2787caa06c389c77d73edbfc8bd5dc8462"
+  },
+  "realCounts": {
+    "synthesis": 7,
+    "recognition": 6
+  },
+  "rawSha256": "595c55f7d35922efeec317825b826b2b99810da136b62674f151e0b3ce64fcd2",
+  "captions": "In 1989, the rate was 12.5% for 12 people.",
+  "cleaned": true,
+  "publicRegression": {
+    "passed": 12,
+    "failed": 0
+  },
+  "fullSuite": {
+    "passedFiles": 408,
+    "passedTests": 2959,
+    "skippedFiles": 6,
+    "skippedTests": 8
+  },
+  "build": "npm run build: PASS",
+  "additiveInput": "AcousticReferenceInput.measuredPhrases; source/group hash bound; omitted for existing nonsplit inputs"
+}

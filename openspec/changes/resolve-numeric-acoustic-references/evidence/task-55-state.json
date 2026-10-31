@@ -1,0 +1,566 @@
+{
+  "captionFormattingIssues": [
+    {
+      "code": "numeric-semantic-conflict",
+      "conflict": {
+        "afterAnchors": [
+          {
+            "approvedTokenIndex": 7,
+            "observedTokenIndex": 7,
+            "phraseId": "phrase-script-hook-1",
+            "wordId": "word-script-hook-1-9"
+          }
+        ],
+        "approvedRange": {
+          "characterEnd": 27,
+          "characterStart": 22,
+          "tokenEnd": 7,
+          "tokenStart": 5
+        },
+        "approvedText": "12.5%",
+        "beforeAnchors": [
+          {
+            "approvedTokenIndex": 2,
+            "observedTokenIndex": 2,
+            "phraseId": "phrase-script-hook-1",
+            "wordId": "word-script-hook-1-3"
+          },
+          {
+            "approvedTokenIndex": 3,
+            "observedTokenIndex": 3,
+            "phraseId": "phrase-script-hook-1",
+            "wordId": "word-script-hook-1-4"
+          },
+          {
+            "approvedTokenIndex": 4,
+            "observedTokenIndex": 4,
+            "phraseId": "phrase-script-hook-1",
+            "wordId": "word-script-hook-1-5"
+          }
+        ],
+        "endSeconds": 3.14,
+        "observedText": "12 .5",
+        "reason": "Original conflict changes protected numeric or negation meaning.",
+        "sourcePhraseIds": [
+          "phrase-script-hook-1"
+        ],
+        "sourceWordIds": [
+          "word-script-hook-1-6",
+          "word-script-hook-1-7"
+        ],
+        "startSeconds": 2.1
+      },
+      "endSeconds": 3.14,
+      "expression": "12.5%",
+      "expressionId": "numeric-expression-v1:2ef6899e38a29b83de21122e501e6257008fb040744fb392a6244efcfec07246",
+      "message": "Original conflict changes protected numeric or negation meaning. Original phrase-script-hook-1/word-script-hook-1-6 at 2.1-3.14s: observed “12 .5”, approved[5] “12.5%”. Review original evidence; refresh source captions from current alignment or regenerate unsafe alignment; listen to the affected narration section.",
+      "range": {
+        "end": 27,
+        "start": 22
+      },
+      "remediation": "Listen to the affected source passage and compare its numeric meaning with the approved script. Correct the script, recognition or affected narration as appropriate; a pronunciation choice cannot override different meaning.",
+      "segmentId": "script-hook",
+      "sourcePhraseIds": [
+        "phrase-script-hook-1"
+      ],
+      "sourceWordIds": [
+        "word-script-hook-1-6",
+        "word-script-hook-1-7"
+      ],
+      "startSeconds": 2.1
+    }
+  ],
+  "createdAt": "2026-10-31T07:30:59.935Z",
+  "cues": [],
+  "exports": [],
+  "projectId": "2e2b2e9f-a4fb-4247-b4f3-d2c42023234b",
+  "schemaVersion": 3,
+  "scriptApproval": {
+    "approvalId": "cfe7f0bb-a0fb-49fe-90f0-eabdc98c1c2b",
+    "approvedAt": "2026-10-31T07:30:37.478Z",
+    "artifactHash": "sha256:16691e5c50df7fed5fcec6d3beaeedc99a10ecd4076f1a3f59ad88e2aa4ff5d1",
+    "artifactId": "script",
+    "artifactVersion": 2,
+    "stage": "script"
+  },
+  "segments": [
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-hook.0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834.wav",
+      "durationSeconds": 4.48,
+      "generatedAt": "2026-10-31T07:30:44.205Z",
+      "media": {
+        "artifactRef": "artifacts/narration/audio/script-hook.0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834.wav",
+        "byteSize": 215084,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "container": "wav",
+        "durationSeconds": 4.48,
+        "kind": "verified-audio",
+        "sampleRate": 24000
+      },
+      "order": 1,
+      "providerId": "kokoro-local",
+      "providerMetadata": {
+        "id": "kokoro-local",
+        "model": "kokoro-v1.0.int8",
+        "schemaVersion": 1,
+        "speed": 1,
+        "version": "0.5.0",
+        "voice": "af_heart"
+      },
+      "segmentId": "script-hook",
+      "sourceKind": "hook",
+      "speechPlan": {
+        "inputAudioHash": "sha256:0b6b95f513f14386c43858a483fa7f65c6998fad05ef17d6b586ff848f83a834",
+        "plan": {
+          "displayText": "In 1989, the rate was 12.5% for 12 people.",
+          "displayTextHash": "sha256:a53d2a2487e0e2fac28e28d0215dcc89483cc859bc54c17d4f82bac39b0141b5",
+          "documentRevision": 3,
+          "planHash": "sha256:2ac0458686de21ef9ed57a61d07e10d5e7b318b159f40b6856e1d9a6b50230d2",
+          "policy": "english-numeric-speech-v1",
+          "schemaVersion": 1,
+          "scriptApproval": {
+            "approvalId": "cfe7f0bb-a0fb-49fe-90f0-eabdc98c1c2b",
+            "approvedAt": "2026-10-31T07:30:37.478Z",
+            "artifactHash": "sha256:16691e5c50df7fed5fcec6d3beaeedc99a10ecd4076f1a3f59ad88e2aa4ff5d1",
+            "artifactId": "script",
+            "artifactVersion": 2,
+            "stage": "script"
+          },
+          "segmentId": "script-hook",
+          "sourceMap": [
+            {
+              "choice": {
+                "choiceId": "c3a4b48d-3614-4fcc-92bf-a5b26727ddbb",
+                "revision": 1
+              },
+              "displayRange": {
+                "end": 7,
+                "start": 3
+              },
+              "expressionId": "numeric-expression-v1:df7d128d03cc31e51af3c9b8913317f183782d849b91813120acb0a8236172d7",
+              "interpretation": {
+                "numberMode": "year"
+              },
+              "meaning": {
+                "integer": "1989",
+                "kind": "year",
+                "sign": "none"
+              },
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"year\",\"integer\":\"1989\",\"sign\":\"none\"},\"nineteen eighty nine\",{\"numberMode\":\"year\"}]",
+              "selectionReason": "selected",
+              "spokenRange": {
+                "end": 23,
+                "start": 3
+              },
+              "spokenText": "nineteen eighty nine"
+            },
+            {
+              "choice": {
+                "choiceId": "68dcecfd-ad7e-41ef-bdaa-5e8a3a6b1f27",
+                "revision": 2
+              },
+              "displayRange": {
+                "end": 27,
+                "start": 22
+              },
+              "expressionId": "numeric-expression-v1:2ef6899e38a29b83de21122e501e6257008fb040744fb392a6244efcfec07246",
+              "meaning": {
+                "fraction": "5",
+                "integer": "12",
+                "kind": "percentage",
+                "sign": "none"
+              },
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"percentage\",\"integer\":\"12\",\"fraction\":\"5\",\"sign\":\"none\"},\"twelve point five percent\",null]",
+              "selectionReason": "selected",
+              "spokenRange": {
+                "end": 63,
+                "start": 38
+              },
+              "spokenText": "twelve point five percent"
+            },
+            {
+              "choice": {
+                "choiceId": "717dd47a-5de8-40ba-a78e-74cc51fae2eb",
+                "revision": 3
+              },
+              "displayRange": {
+                "end": 34,
+                "start": 32
+              },
+              "expressionId": "numeric-expression-v1:754d7ced1cfb4b370ab22564bfe16953523101e824f9ace43fdcaba2d3cd265a",
+              "meaning": {
+                "integer": "12",
+                "kind": "cardinal",
+                "sign": "none"
+              },
+              "readingId": "[\"english-numeric-speech-v1\",{\"kind\":\"cardinal\",\"integer\":\"12\",\"sign\":\"none\"},\"twelve\",null]",
+              "selectionReason": "selected",
+              "spokenRange": {
+                "end": 74,
+                "start": 68
+              },
+              "spokenText": "twelve"
+            }
+          ],
+          "spokenText": "In nineteen eighty nine, the rate was twelve point five percent for twelve people.",
+          "spokenTextHash": "sha256:4988afc59726d0d9f05312da9b19bd16be1aeafb6a61e1bb931a13983e4f2fc0"
+        },
+        "providerMetadata": {
+          "id": "kokoro-local",
+          "model": "kokoro-v1.0.int8",
+          "schemaVersion": 1,
+          "speed": 1,
+          "version": "0.5.0",
+          "voice": "af_heart"
+        },
+        "providerRequestText": "In nineteen eighty nine, the rate was twelve point five percent for twelve people.",
+        "schemaVersion": 1
+      },
+      "status": "generated",
+      "text": "In 1989, the rate was 12.5% for 12 people.",
+      "timingQuality": "exact",
+      "warnings": []
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-context.5dfbd0c6cabff12b788a5c92c19467e6993beddd13cc5cb142889d8601cc6b53.wav",
+      "durationSeconds": 1.301333,
+      "generatedAt": "2026-10-31T07:30:47.426Z",
+      "media": {
+        "artifactRef": "artifacts/narration/audio/script-context.5dfbd0c6cabff12b788a5c92c19467e6993beddd13cc5cb142889d8601cc6b53.wav",
+        "byteSize": 62508,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "container": "wav",
+        "durationSeconds": 1.301333,
+        "kind": "verified-audio",
+        "sampleRate": 24000
+      },
+      "order": 2,
+      "providerId": "kokoro-local",
+      "providerMetadata": {
+        "id": "kokoro-local",
+        "model": "kokoro-v1.0.int8",
+        "schemaVersion": 1,
+        "speed": 1,
+        "version": "0.5.0",
+        "voice": "af_heart"
+      },
+      "segmentId": "script-context",
+      "sourceKind": "context",
+      "speechPlan": {
+        "inputAudioHash": "sha256:5dfbd0c6cabff12b788a5c92c19467e6993beddd13cc5cb142889d8601cc6b53",
+        "plan": {
+          "displayText": "These are the results.",
+          "displayTextHash": "sha256:45d700811b8c6e2fde1b0d99f6ba3bad0b713996f47f14885fd49720524c7f43",
+          "documentRevision": 3,
+          "planHash": "sha256:447fd66156a885dc2ae263381c53d59190125fd2500458c249c78162ad9f15f5",
+          "policy": "english-numeric-speech-v1",
+          "schemaVersion": 1,
+          "scriptApproval": {
+            "approvalId": "cfe7f0bb-a0fb-49fe-90f0-eabdc98c1c2b",
+            "approvedAt": "2026-10-31T07:30:37.478Z",
+            "artifactHash": "sha256:16691e5c50df7fed5fcec6d3beaeedc99a10ecd4076f1a3f59ad88e2aa4ff5d1",
+            "artifactId": "script",
+            "artifactVersion": 2,
+            "stage": "script"
+          },
+          "segmentId": "script-context",
+          "sourceMap": [],
+          "spokenText": "These are the results.",
+          "spokenTextHash": "sha256:45d700811b8c6e2fde1b0d99f6ba3bad0b713996f47f14885fd49720524c7f43"
+        },
+        "providerMetadata": {
+          "id": "kokoro-local",
+          "model": "kokoro-v1.0.int8",
+          "schemaVersion": 1,
+          "speed": 1,
+          "version": "0.5.0",
+          "voice": "af_heart"
+        },
+        "providerRequestText": "These are the results.",
+        "schemaVersion": 1
+      },
+      "status": "generated",
+      "text": "These are the results.",
+      "timingQuality": "exact",
+      "warnings": []
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-timeline.83db73dd81f55aac1eebec7482d45d4828bc747c1c441889ae48ba3d93f9864a.wav",
+      "durationSeconds": 1.365333,
+      "generatedAt": "2026-10-31T07:30:50.597Z",
+      "media": {
+        "artifactRef": "artifacts/narration/audio/script-timeline.83db73dd81f55aac1eebec7482d45d4828bc747c1c441889ae48ba3d93f9864a.wav",
+        "byteSize": 65580,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "container": "wav",
+        "durationSeconds": 1.365333,
+        "kind": "verified-audio",
+        "sampleRate": 24000
+      },
+      "order": 3,
+      "providerId": "kokoro-local",
+      "providerMetadata": {
+        "id": "kokoro-local",
+        "model": "kokoro-v1.0.int8",
+        "schemaVersion": 1,
+        "speed": 1,
+        "version": "0.5.0",
+        "voice": "af_heart"
+      },
+      "segmentId": "script-timeline",
+      "sourceKind": "timeline",
+      "speechPlan": {
+        "inputAudioHash": "sha256:83db73dd81f55aac1eebec7482d45d4828bc747c1c441889ae48ba3d93f9864a",
+        "plan": {
+          "displayText": "The study continued.",
+          "displayTextHash": "sha256:5e093a20a6043d950a1d5b677a11327e34ae952351c3ec2a8e1c9941743e8c99",
+          "documentRevision": 3,
+          "planHash": "sha256:26e78dabd9171606cf5d745fa45f5c19757c5e4896daffa1151050924eed0dad",
+          "policy": "english-numeric-speech-v1",
+          "schemaVersion": 1,
+          "scriptApproval": {
+            "approvalId": "cfe7f0bb-a0fb-49fe-90f0-eabdc98c1c2b",
+            "approvedAt": "2026-10-31T07:30:37.478Z",
+            "artifactHash": "sha256:16691e5c50df7fed5fcec6d3beaeedc99a10ecd4076f1a3f59ad88e2aa4ff5d1",
+            "artifactId": "script",
+            "artifactVersion": 2,
+            "stage": "script"
+          },
+          "segmentId": "script-timeline",
+          "sourceMap": [],
+          "spokenText": "The study continued.",
+          "spokenTextHash": "sha256:5e093a20a6043d950a1d5b677a11327e34ae952351c3ec2a8e1c9941743e8c99"
+        },
+        "providerMetadata": {
+          "id": "kokoro-local",
+          "model": "kokoro-v1.0.int8",
+          "schemaVersion": 1,
+          "speed": 1,
+          "version": "0.5.0",
+          "voice": "af_heart"
+        },
+        "providerRequestText": "The study continued.",
+        "schemaVersion": 1
+      },
+      "status": "generated",
+      "text": "The study continued.",
+      "timingQuality": "exact",
+      "warnings": []
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-why-it-matters.8318fccdea60c7cd6bc3801db7b819f232ff907f64aa78bea6fc44518a8dee4f.wav",
+      "durationSeconds": 1.472,
+      "generatedAt": "2026-10-31T07:30:54.017Z",
+      "media": {
+        "artifactRef": "artifacts/narration/audio/script-why-it-matters.8318fccdea60c7cd6bc3801db7b819f232ff907f64aa78bea6fc44518a8dee4f.wav",
+        "byteSize": 70700,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "container": "wav",
+        "durationSeconds": 1.472,
+        "kind": "verified-audio",
+        "sampleRate": 24000
+      },
+      "order": 4,
+      "providerId": "kokoro-local",
+      "providerMetadata": {
+        "id": "kokoro-local",
+        "model": "kokoro-v1.0.int8",
+        "schemaVersion": 1,
+        "speed": 1,
+        "version": "0.5.0",
+        "voice": "af_heart"
+      },
+      "segmentId": "script-why-it-matters",
+      "sourceKind": "why_it_matters",
+      "speechPlan": {
+        "inputAudioHash": "sha256:8318fccdea60c7cd6bc3801db7b819f232ff907f64aa78bea6fc44518a8dee4f",
+        "plan": {
+          "displayText": "Details are provided.",
+          "displayTextHash": "sha256:a1bf83857269552555ea0e31107ac607042239b299318adafa17c303092d6a1e",
+          "documentRevision": 3,
+          "planHash": "sha256:c3ac34abe810957b76ba02517c0a7b837b8429f0d4ce4d463902d0353179869b",
+          "policy": "english-numeric-speech-v1",
+          "schemaVersion": 1,
+          "scriptApproval": {
+            "approvalId": "cfe7f0bb-a0fb-49fe-90f0-eabdc98c1c2b",
+            "approvedAt": "2026-10-31T07:30:37.478Z",
+            "artifactHash": "sha256:16691e5c50df7fed5fcec6d3beaeedc99a10ecd4076f1a3f59ad88e2aa4ff5d1",
+            "artifactId": "script",
+            "artifactVersion": 2,
+            "stage": "script"
+          },
+          "segmentId": "script-why-it-matters",
+          "sourceMap": [],
+          "spokenText": "Details are provided.",
+          "spokenTextHash": "sha256:a1bf83857269552555ea0e31107ac607042239b299318adafa17c303092d6a1e"
+        },
+        "providerMetadata": {
+          "id": "kokoro-local",
+          "model": "kokoro-v1.0.int8",
+          "schemaVersion": 1,
+          "speed": 1,
+          "version": "0.5.0",
+          "voice": "af_heart"
+        },
+        "providerRequestText": "Details are provided.",
+        "schemaVersion": 1
+      },
+      "status": "generated",
+      "text": "Details are provided.",
+      "timingQuality": "exact",
+      "warnings": []
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-competing-interpretations.b2fd5fb0ca4ba642297cf06959d61d96364f2cda4394748f3db76ef5a7fecbe5.wav",
+      "durationSeconds": 1.194667,
+      "generatedAt": "2026-10-31T07:30:56.949Z",
+      "media": {
+        "artifactRef": "artifacts/narration/audio/script-competing-interpretations.b2fd5fb0ca4ba642297cf06959d61d96364f2cda4394748f3db76ef5a7fecbe5.wav",
+        "byteSize": 57388,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "container": "wav",
+        "durationSeconds": 1.194667,
+        "kind": "verified-audio",
+        "sampleRate": 24000
+      },
+      "order": 5,
+      "providerId": "kokoro-local",
+      "providerMetadata": {
+        "id": "kokoro-local",
+        "model": "kokoro-v1.0.int8",
+        "schemaVersion": 1,
+        "speed": 1,
+        "version": "0.5.0",
+        "voice": "af_heart"
+      },
+      "segmentId": "script-competing-interpretations",
+      "sourceKind": "competing_interpretations",
+      "speechPlan": {
+        "inputAudioHash": "sha256:b2fd5fb0ca4ba642297cf06959d61d96364f2cda4394748f3db76ef5a7fecbe5",
+        "plan": {
+          "displayText": "Other views differ.",
+          "displayTextHash": "sha256:51cadf2db6f8c91cc72d0e4aab60dbdfaa91973ce7f854f7a4e529b2f2652c66",
+          "documentRevision": 3,
+          "planHash": "sha256:d664738fd68bf4afb8460d1e28dc760a800970b9c0a6a095af6f18796544d744",
+          "policy": "english-numeric-speech-v1",
+          "schemaVersion": 1,
+          "scriptApproval": {
+            "approvalId": "cfe7f0bb-a0fb-49fe-90f0-eabdc98c1c2b",
+            "approvedAt": "2026-10-31T07:30:37.478Z",
+            "artifactHash": "sha256:16691e5c50df7fed5fcec6d3beaeedc99a10ecd4076f1a3f59ad88e2aa4ff5d1",
+            "artifactId": "script",
+            "artifactVersion": 2,
+            "stage": "script"
+          },
+          "segmentId": "script-competing-interpretations",
+          "sourceMap": [],
+          "spokenText": "Other views differ.",
+          "spokenTextHash": "sha256:51cadf2db6f8c91cc72d0e4aab60dbdfaa91973ce7f854f7a4e529b2f2652c66"
+        },
+        "providerMetadata": {
+          "id": "kokoro-local",
+          "model": "kokoro-v1.0.int8",
+          "schemaVersion": 1,
+          "speed": 1,
+          "version": "0.5.0",
+          "voice": "af_heart"
+        },
+        "providerRequestText": "Other views differ.",
+        "schemaVersion": 1
+      },
+      "status": "generated",
+      "text": "Other views differ.",
+      "timingQuality": "exact",
+      "warnings": []
+    },
+    {
+      "audioArtifactRef": "artifacts/narration/audio/script-grounded-conclusion.02ddd13a2efbd8acf996121a4e990d78dcc0105bf5e65d75996d010fb0f93003.wav",
+      "durationSeconds": 1.365333,
+      "generatedAt": "2026-10-31T07:30:59.935Z",
+      "media": {
+        "artifactRef": "artifacts/narration/audio/script-grounded-conclusion.02ddd13a2efbd8acf996121a4e990d78dcc0105bf5e65d75996d010fb0f93003.wav",
+        "byteSize": 65580,
+        "channels": 1,
+        "codec": "pcm_s16le",
+        "container": "wav",
+        "durationSeconds": 1.365333,
+        "kind": "verified-audio",
+        "sampleRate": 24000
+      },
+      "order": 6,
+      "providerId": "kokoro-local",
+      "providerMetadata": {
+        "id": "kokoro-local",
+        "model": "kokoro-v1.0.int8",
+        "schemaVersion": 1,
+        "speed": 1,
+        "version": "0.5.0",
+        "voice": "af_heart"
+      },
+      "segmentId": "script-grounded-conclusion",
+      "sourceKind": "grounded_conclusion",
+      "speechPlan": {
+        "inputAudioHash": "sha256:02ddd13a2efbd8acf996121a4e990d78dcc0105bf5e65d75996d010fb0f93003",
+        "plan": {
+          "displayText": "The review is complete.",
+          "displayTextHash": "sha256:c5b6ffee9a515dd0efd22f80c704231f7839af8ef3e2b3ea6856aaeb906f606d",
+          "documentRevision": 3,
+          "planHash": "sha256:b2a9d3a20212c00168ae56dea38e86022116a7dfe221cf067f97e80e377c001d",
+          "policy": "english-numeric-speech-v1",
+          "schemaVersion": 1,
+          "scriptApproval": {
+            "approvalId": "cfe7f0bb-a0fb-49fe-90f0-eabdc98c1c2b",
+            "approvedAt": "2026-10-31T07:30:37.478Z",
+            "artifactHash": "sha256:16691e5c50df7fed5fcec6d3beaeedc99a10ecd4076f1a3f59ad88e2aa4ff5d1",
+            "artifactId": "script",
+            "artifactVersion": 2,
+            "stage": "script"
+          },
+          "segmentId": "script-grounded-conclusion",
+          "sourceMap": [],
+          "spokenText": "The review is complete.",
+          "spokenTextHash": "sha256:c5b6ffee9a515dd0efd22f80c704231f7839af8ef3e2b3ea6856aaeb906f606d"
+        },
+        "providerMetadata": {
+          "id": "kokoro-local",
+          "model": "kokoro-v1.0.int8",
+          "schemaVersion": 1,
+          "speed": 1,
+          "version": "0.5.0",
+          "voice": "af_heart"
+        },
+        "providerRequestText": "The review is complete.",
+        "schemaVersion": 1
+      },
+      "status": "generated",
+      "text": "The review is complete.",
+      "timingQuality": "exact",
+      "warnings": []
+    }
+  ],
+  "updatedAt": "2026-10-31T07:31:05.588Z",
+  "version": {
+    "active": true,
+    "artifactRef": "artifacts/narration/active.json",
+    "createdAt": "2026-10-31T07:31:05.588Z",
+    "hash": "sha256:6256f59d7f6377ceabbe23f0381ddbf9db721902c1463bf4c85a1bad6ce361b3",
+    "updatedAt": "2026-10-31T07:31:05.588Z",
+    "version": 2
+  },
+  "versionHistory": [
+    {
+      "active": true,
+      "artifactRef": "artifacts/narration/active.json",
+      "createdAt": "2026-10-31T07:30:59.935Z",
+      "hash": "sha256:512df014ed85221b9fa26cbd82e40f836e3ddc27b35a05e50b9d09a2e8db4823",
+      "updatedAt": "2026-10-31T07:30:59.935Z",
+      "version": 1
+    }
+  ],
+  "warnings": []
+}

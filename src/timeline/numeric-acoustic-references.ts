@@ -5,6 +5,7 @@ import { validateNumericAudioSpeechPlan, type NumericAudioSpeechPlan } from "../
 import { NUMERIC_SPEECH_POLICY, parseNumericSpeech, resolveNumericSpeechCounterpart, type NumericExpression, type NumericInterpretation, type NumericMeaning, type NumericRange } from "../shared/numeric-speech.js";
 import { pacingLexicalTokens } from "../shared/speech-lexical-equivalence.js";
 import { speechLexicalSpans } from "../shared/speech-lexical-spans.js";
+import { projectMeasuredNumericText } from "../shared/measured-numeric-text.js";
 import { englishAcousticReference } from "./acoustic-reference.js";
 import { hashText } from "../schemas/manifest-serialization.js";
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
@@ -45,6 +46,9 @@ export interface AcousticReferenceInput {
   readonly inputAudioHash: string; readonly rawTimingHash: string;
   readonly durationSeconds: number;
   readonly sourceWords: readonly AcousticReferenceSourceWord[];
+  /** Original phrase proof for numeric joins between measured pieces. Readers
+   * rederive it from raw timing; the resolver verifies exact ordered coverage. */
+  readonly measuredPhrases?: readonly { readonly phraseId: string; readonly text: string; readonly sourceWordIds: readonly string[] }[];
   readonly groups: readonly AcousticReferenceGroupInput[];
   readonly authorities?: readonly NumericAcousticAuthority[];
   readonly candidateEvidence?: readonly NumericCandidateEvidence[];
@@ -87,7 +91,8 @@ function parseOne(text: string, mode?: Omit<NumericInterpretation, "range">): Nu
 export function numericAcousticGroupBinding(input: AcousticReferenceInput, groupId: string): string {
   return hashText(key({ policy: NUMERIC_REFERENCE_POLICY, segmentId: input.segmentId, approvedText: input.approvedText,
     inputAudioHash: input.inputAudioHash, rawTimingHash: input.rawTimingHash, durationSeconds: input.durationSeconds,
-    sourceWords: input.sourceWords, groups: input.groups, groupId }));
+    sourceWords: input.sourceWords, groups: input.groups, groupId,
+    ...(input.measuredPhrases ? { measuredPhrases: input.measuredPhrases } : {}) }));
 }
 
 export function resolveAcousticReferenceGroups(input: AcousticReferenceInput): AcousticReferenceResult {
@@ -95,11 +100,22 @@ export function resolveAcousticReferenceGroups(input: AcousticReferenceInput): A
   const rawIds = input.sourceWords.map(w => w.wordId), seen = new Set<string>();
   const uniqueGroupIds = new Set(input.groups.map(g => g.groupId)).size === input.groups.length;
   const sourceBinding = { segmentId: input.segmentId, approvedText: input.approvedText, inputAudioHash: input.inputAudioHash,
-    rawTimingHash: input.rawTimingHash, durationSeconds: input.durationSeconds, sourceWords: input.sourceWords, groups: input.groups };
+    rawTimingHash: input.rawTimingHash, durationSeconds: input.durationSeconds, sourceWords: input.sourceWords, groups: input.groups,
+    ...(input.measuredPhrases ? { measuredPhrases: input.measuredPhrases } : {}) };
   const approved = parseNumericSpeech(input.approvedText, { policy: NUMERIC_SPEECH_POLICY, sourceId: input.segmentId }).expressions;
   const lexical = speechLexicalSpans(input.approvedText);
   const consumedAuthority = new Set<NumericAcousticAuthority>();
   const consumedCandidate = new Set<NumericCandidateEvidence>();
+  const phrases = [...new Set(input.sourceWords.map(w => w.phraseId))].map(phraseId => {
+    const words = input.sourceWords.filter(w => w.phraseId === phraseId);
+    const proof = input.measuredPhrases?.find(p => p.phraseId === phraseId);
+    return { phraseId, text: proof?.text ?? words.map(w => w.text).join(" "), words };
+  });
+  const projection = input.measuredPhrases ? projectMeasuredNumericText(phrases) : undefined;
+  const validPhraseProof = !input.measuredPhrases || new Set(input.measuredPhrases.map(p => p.phraseId)).size === input.measuredPhrases.length
+    && input.measuredPhrases.every(p => typeof p.text === "string" && p.sourceWordIds.length > 0
+      && key(p.sourceWordIds) === key(input.sourceWords.filter(w => w.phraseId === p.phraseId).map(w => w.wordId))
+      && !projection!.invalidPhraseIds.includes(p.phraseId));
   let approvedEnd = 0, lastWord = -1;
   for (const group of input.groups) {
     const bindingHash = numericAcousticGroupBinding(input, group.groupId);
@@ -127,11 +143,13 @@ export function resolveAcousticReferenceGroups(input: AcousticReferenceInput): A
         : source.length > 0 && source.length === indices.length && indices.every((n, i) => n >= 0 && n > lastWord && (!i || n === indices[i - 1] + 1))
           && !group.sourceWordIds.some(id => seen.has(id)) && key([...new Set(source.map(w => w.phraseId))]) === key(group.sourcePhraseIds)
           && Math.min(...source.map(w => w.startSeconds)) === group.startSeconds && Math.max(...source.map(w => w.endSeconds)) === group.endSeconds);
-    if (!validGroup) { issue("numeric-choice-stale", "Incomplete, overlapping, stale or invalid original reference-group support."); continue; }
+    if (!validGroup || !validPhraseProof) { issue("numeric-choice-stale", "Incomplete, overlapping, stale or invalid original reference-group support."); continue; }
     for (const id of group.sourceWordIds) seen.add(id);
     if (indices.length) lastWord = indices.at(-1)!;
     if (!removal) approvedEnd = group.approvedRange.end;
-    const observedText = source.map(w => w.text).join(" ");
+    const firstPiece = projection?.pieces.find(p => p.wordId === source[0]?.wordId);
+    const lastPiece = projection?.pieces.find(p => p.wordId === source.at(-1)?.wordId);
+    const observedText = firstPiece && lastPiece ? projection!.text.slice(firstPiece.start, lastPiece.end) : source.map(w => w.text).join(" ");
     const observed = parseNumericSpeech(observedText, { policy: NUMERIC_SPEECH_POLICY, sourceId: input.segmentId + ":raw" }).expressions;
     const expressions = removal ? observed : approved.filter(e => e.range.start >= group.approvedRange.start && e.range.end <= group.approvedRange.end);
     if (!removal && approved.some(e => e.range.start < group.approvedRange.end && e.range.end > group.approvedRange.start && !expressions.includes(e))) {

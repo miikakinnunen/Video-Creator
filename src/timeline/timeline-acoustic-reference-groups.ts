@@ -5,6 +5,7 @@ import { canonicalIdentity } from "../visual-materialization/scene-image-authori
 import { NUMERIC_SPEECH_POLICY, parseNumericSpeech } from "../shared/numeric-speech.js";
 import { matchPacingLexicalUnits } from "../shared/speech-lexical-equivalence.js";
 import { speechLexicalSpans } from "../shared/speech-lexical-spans.js";
+import { projectMeasuredNumericText } from "../shared/measured-numeric-text.js";
 import { effectiveCaptionSupport } from "./effective-caption-support.js";
 import { NUMERIC_REFERENCE_POLICY, resolveAcousticReferenceGroups, type AcousticReferenceInput, type AcousticReferenceGroupInput,
   type AcousticReferenceGroup, type AcousticReferenceResult, type NumericReferenceIssue } from "./numeric-acoustic-references.js";
@@ -30,6 +31,9 @@ export function prepareTimelineAcousticReferenceInputs(inputs: MeasuredAcousticR
   for (const source of inputs.narration.segments) {
     const timing = inputs.speechTiming.segments.find(s => s.segmentId === source.segmentId);
     const words = timing?.phrases?.flatMap(p => (p.words ?? []).map(w => ({ ...w, phraseId: p.phraseId }))) ?? [];
+    const projection = projectMeasuredNumericText(timing?.phrases ?? []);
+    const measuredPhrases = (timing?.phrases ?? []).filter(p => projection.joinedPhraseIds.includes(p.phraseId))
+      .map(p => ({ phraseId: p.phraseId, text: p.text, sourceWordIds: p.words!.map(w => w.wordId) })) ?? [];
     const rawTimingHash = hashText(canonicalIdentity({ segmentId: source.segmentId, inputAudioHash: timing?.inputAudioHash, phrases: timing?.phrases }));
     const issue = (message: string) => issues.push({ code: "numeric-choice-stale", message, segmentId: source.segmentId, groupId: "",
       expression: source.text, range: { start: 0, end: source.text.length }, bindingHash: rawTimingHash,
@@ -77,7 +81,8 @@ export function prepareTimelineAcousticReferenceInputs(inputs: MeasuredAcousticR
     } catch (error) { issue(error instanceof Error ? error.message : "Invalid effective caption support."); continue; }
     sources.push({ segmentId: source.segmentId, approvedText: source.text,
       inputAudioHash: source.inputAudioHash, rawTimingHash, durationSeconds: source.durationSeconds,
-      sourceWords: words, groups: supports, speechPlan: source.speechPlan, authorities: inputs.numericSpeechAuthorities?.[source.segmentId], candidateEvidence: inputs.numericSpeechCandidateEvidence?.[source.segmentId] });
+      sourceWords: words, groups: supports, ...(measuredPhrases.length ? { measuredPhrases } : {}),
+      speechPlan: source.speechPlan, authorities: inputs.numericSpeechAuthorities?.[source.segmentId], candidateEvidence: inputs.numericSpeechCandidateEvidence?.[source.segmentId] });
   }
   return { sources, issues };
 }

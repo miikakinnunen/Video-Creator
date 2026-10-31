@@ -1,0 +1,57 @@
+{
+  "checks": [
+    "native browser PCM WAV playback, explicit listening confirmation and existing-audio save; cached-refresh guidance; unchanged synthesis/alignment counters",
+    "default startup + real HTTP/client + mounted save/revoke; no TTS/recognition",
+    "desktop 1440 and narrow 390; no panel overflow; keyboard-focusable select"
+  ],
+  "requests": [
+    {
+      "status": 200,
+      "method": "GET",
+      "path": "/api/projects/cd4142d7-1fb9-4c77-ab76-b84520d49028/narration/numeric-speech"
+    },
+    {
+      "status": 200,
+      "method": "POST",
+      "path": "/api/projects/cd4142d7-1fb9-4c77-ab76-b84520d49028/narration/numeric-speech"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "path": "/api/projects/cd4142d7-1fb9-4c77-ab76-b84520d49028/narration/numeric-speech"
+    },
+    {
+      "status": 200,
+      "method": "DELETE",
+      "path": "/api/projects/cd4142d7-1fb9-4c77-ab76-b84520d49028/narration/numeric-speech"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "path": "/api/projects/cd4142d7-1fb9-4c77-ab76-b84520d49028/narration/numeric-speech"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "path": "/api/projects/cd4142d7-1fb9-4c77-ab76-b84520d49028/narration/numeric-speech"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "path": "/api/projects/cd4142d7-1fb9-4c77-ab76-b84520d49028/narration/numeric-speech/preview"
+    },
+    {
+      "status": 200,
+      "method": "POST",
+      "path": "/api/projects/cd4142d7-1fb9-4c77-ab76-b84520d49028/narration/numeric-speech"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "path": "/api/projects/cd4142d7-1fb9-4c77-ab76-b84520d49028/narration/numeric-speech"
+    }
+  ],
+  "errors": [],
+  "root": "/tmp/caption-mounted-shell-Iv1bRx",
+  "status": "PASS"
+}

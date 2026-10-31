@@ -63,8 +63,8 @@ Why not an even split:
 - [x] 5.1 Exercise numeric fixtures through normal startup/commands/HTTP/client, source refresh/export, pacing, restart, package preparation and render preflight; prove unsupported/stale decisions remain blocked and preserved outputs are not falsely current.
 - [x] 5.2 Run the copy-only Story of Jesus probe with all six unchanged WAVs, reusable raw timing and zero TTS/recognition where current; distinguish reference/candidate/review/model/PCM/caption/package outcomes and protect source/editorial/raw inputs while permitting diagnostic successor updates.
 - [x] 5.3 Run real pinned-worker numeric/reference/cut positives and negatives across supported families, inspect/listen to cut evidence and establish no lost/reordered source samples; record independent blockers without threshold tuning or unsupported success claims.
-- [ ] 5.4 Run final focused/full tests, build, browser checks, strict OpenSpec and dependency/configuration/link/ownership audits; reconcile overlapping sibling deltas and update closure only against actual proof, preserving original project/package history.
-- [ ] 5.5 Prove a fresh digit-written 12/year/decimal-percent narration uses the reviewed speech plan in real provider requests and durable audio provenance, while captions retain numeric display; verify ambiguous currency/date choice blocks before synthesis and plan changes require explicit regeneration.
+- [x] 5.4 Run final focused/full tests, build, browser checks, strict OpenSpec and dependency/configuration/link/ownership audits; reconcile overlapping sibling deltas and update closure only against actual proof, preserving original project/package history.
+- [x] 5.5 Prove a fresh digit-written 12/year/decimal-percent narration uses the reviewed speech plan in real provider requests and durable audio provenance, while captions retain numeric display; verify ambiguous currency/date choice blocks before synthesis and plan changes require explicit regeneration.
 - [ ] 5.6 Prove legacy digit-only 1989/12 recovery through safe automatic selection or listen/select/enter/save/reload/revoke with no script/WAV/raw rewrite or forced synthesis; test semantic-conflict rejection, decision/source races and independent unsafe-cut rejection through browser and production package/readiness paths.
 - [x] 5.7 Correct repeated numeric authority in the bounded worker transport using public-provider RED–GREEN; preserve complete durable authority/hash validation, crop/reference/source ownership and request/cut/PCM/model limits, then rerun the retained six-WAV cache without TTS/recognition and close ICL-7/PIL-56 only against transport-specific proof.
 
@@ -86,4 +86,13 @@ Approved execution correction (2026-10-27): tasks 1.2–1.3 characterize the bas
 
 Phase 2 verified: [gate evidence](evidence/phase-2.md#phase-gate) and [public contracts/dependency audit](phase-2-public-contract-audit.md). Phase 3 progress follows below; handoffs follow the user preference above.
 
-Phase 3: tasks 5.1–5.3 and approved corrective 5.7 verified; **28/31 overall, 4/7 in Phase 3**. [Fixture proof](evidence/phase-3.md#task-51), [real-project inventory](evidence/phase-3.md#task-52), [transport correction and closure](evidence/phase-3.md#task-57). ICL-7/PIL-56 Closed: the actual worker now receives bounded requests and returns verified data; the independent scene-5 native quiet-interval blocker still prevents pacing/package/render. User approved added task **5.7 before 5.3**, preserving existing IDs/phase boundaries. Task **5.3** is verified: real family/worker/PCM inspection, the discovered percentage boundary fix and user listening acceptance pass. The clipped historical review snippet was an excerpt assembly issue, independently verified against original PCM; a fuller contextual excerpt is preserved. Next task **5.4** resumes after clearing context using the user-requested handoff. [Current proof and listening artifact](evidence/phase-3.md#task-53). User requested the current [incomplete Phase 3 handoff](handoff.md); resume there after clearing context. [Latest handoff request and preservation](evidence/phase-3.md#handoff-after-task-53).
+Phase 3: tasks **5.1–5.5 and corrective 5.7 verified**; **30/31 overall,
+6/7 in Phase 3**. [Task 5.5 actual producer/mapping/closure proof](evidence/phase-3.md#task-55-full-regression-and-scoped-closure).
+The approved measured-piece mapping fixes the real caption blocker with original
+source proof; full suite/build and real cache/explicit-regeneration checks pass.
+ICL-4/5/7 are Closed; other legacy/sibling obligations remain In progress.
+Next: **5.6**, then the prescribed whole-change final gate. Ask/wait between
+tasks. The user-requested [current incomplete Phase 3 handoff](handoff.md) resumes task
+5.6 after clearing context. [Request/checks/history](evidence/phase-3.md#handoff-after-task-55).
+No task 5.6 work has begun. Continue one task at a time and create further
+handoffs only on explicit request.

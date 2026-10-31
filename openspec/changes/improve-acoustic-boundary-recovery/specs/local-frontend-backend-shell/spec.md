@@ -33,7 +33,7 @@ The system SHALL lazily resolve the independent speech-edge provider through
 normal backend startup and existing timeline operations when strict aligned-gap
 verification requires refinement. Missing or invalid local model/runtime assets,
 unsafe evidence and storage failures SHALL have actionable existing-stage recovery
-and SHALL NOT silently fall back to unverified cuts or source regeneration. The default runtime SHALL expose read/confirm/revoke boundary review through the timeline service, typed command, HTTP routes/client and mounted Narration UI with source-bound bounded audio preview and no arbitrary filesystem access.
+and SHALL NOT silently fall back to unverified cuts or source regeneration. The default runtime SHALL expose read/confirm/revoke boundary review through the timeline service, typed command, HTTP routes/client and mounted Narration UI with source-bound bounded audio preview and no arbitrary filesystem access. Numeric pronunciation preparation SHALL use the shared speech service and return typed actual-expression/segment recovery distinct from runtime setup, semantic mismatch and evaluated unsafe cuts. The existing Narration workflow SHALL expose pronunciation review without requiring script rewrites for supported digit-only numbers. Typed recovery and choice freshness SHALL survive normal startup, command/HTTP/client, persistence, stage/next-action, package/render readiness and reload.
 
 #### Scenario: Refinement needs an unavailable local model
 - **WHEN** current inputs require acoustic refinement but the pinned model/runtime is unavailable or fails identity validation

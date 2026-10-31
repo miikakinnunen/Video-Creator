@@ -1,4 +1,5 @@
 import { speechLexicalSpans } from "../shared/speech-lexical-spans.js";
+import { projectMeasuredNumericText, parseMeasuredNumericText } from "../shared/measured-numeric-text.js";
 /** Pure algorithm-3 correspondence against original measurements. Owns matching
  * and anchor proof; effective text, persistence and caption allocation belong to
  * its callers. No corrected token can enter the matching input.
@@ -41,13 +42,14 @@ export function matchAnchoredCaptionCorrespondence(input: {
   if (segment.phrases.some(p => !p.words?.length)) return fail(0, 0, "Individual original word measurements are required.");
   const n = approved.length, m = observed.length;
   const leftNumeric = input.numericPolicy ? parseNumericSpeech(approvedText, { policy: input.numericPolicy, sourceId: segment.segmentId, interpretations: input.numericInterpretations }).expressions : [];
-  const rawText = segment.phrases.flatMap(p => (p.words ?? []).map(w => w.text)).join(" ");
-  const rawExpressions = input.numericPolicy ? parseNumericSpeech(rawText, { policy: input.numericPolicy, sourceId: "raw" }).expressions : [];
+  const projection = input.numericPolicy ? projectMeasuredNumericText(segment.phrases) : undefined;
+  const rawText = projection?.text ?? segment.phrases.flatMap(p => (p.words ?? []).map(w => w.text)).join(" ");
+  const rawExpressions = projection ? parseMeasuredNumericText(projection, { sourceId: "raw" }) : [];
   const rawInterpretations = rawExpressions.flatMap((expression, i) => {
     const selected = input.numericInterpretations?.find(mode => mode.range.start === leftNumeric[i]?.range.start && mode.range.end === leftNumeric[i]?.range.end);
     return selected ? [{ ...selected, range: expression.range }] : [];
   });
-  const rightNumeric = input.numericPolicy ? parseNumericSpeech(rawText, { policy: input.numericPolicy, sourceId: "raw", interpretations: rawInterpretations }).expressions : [];
+  const rightNumeric = projection ? parseMeasuredNumericText(projection, { sourceId: "raw", interpretations: rawInterpretations }) : [];
   const leftAt = Array.from({ length: n }, (_, i) => leftNumeric.find(e => e.tokenRange.start <= i && e.tokenRange.end > i));
   const rightAt = Array.from({ length: m }, (_, i) => rightNumeric.find(e => e.tokenRange.start <= i && e.tokenRange.end > i));
   const meanings = new Map([...leftNumeric, ...rightNumeric].map(e => [e, e.status === "parsed" ? JSON.stringify(e.meaning) : undefined]));
@@ -84,7 +86,7 @@ export function matchAnchoredCaptionCorrespondence(input: {
   });
   const originalWords = segment.phrases.flatMap(p => p.words!).filter(word => pacingLexicalTokens(word.text).length > 0);
   const reviewed = matchPacingLexicalUnits({ approvedText, measuredTexts: originalWords.map(w => w.text), protectedEdges: edges, numericPolicy: input.numericPolicy });
-  if (reviewed.status === "matched" && !input.numericInterpretations?.length) {
+  if (reviewed.status === "matched" && !input.numericInterpretations?.length && !projection?.joinedPhraseIds.length) {
     const groups: AnchoredCorrespondenceGroup[] = [];
     let observedStart = 0;
     for (let i = 0; i < originalWords.length;) {

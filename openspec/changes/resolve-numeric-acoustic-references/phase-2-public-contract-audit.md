@@ -349,3 +349,16 @@ incomplete-caption-coverage
 duration-mismatch
 persistence-failed
 ```
+
+## Task 5.5 additive measured-piece source contract
+
+The approved [contract inventory](contract-inventory.md#approved-measured-piece-contract--task-55)
+adds optional `AcousticReferenceInput.measuredPhrases` original phrase proof only
+for joined numeric source pieces. `src/shared/measured-numeric-text.ts` derives
+numeric joins and original lexical-piece ranges; current caption support includes
+symbols in the complete group. The reference adapter emits phraseId/text/ordered
+sourceWordIds; the resolver verifies coverage, rederives the same text and binds
+proof in source/group identities. No worker payload or persisted version changes;
+old nonsplit bindings and legacy replay remain unchanged. This supplements,
+rather than rewrites, the recorded Phase 2 gate's historical contract.
+Current task proof is in [Phase 3](evidence/phase-3.md#task-55).

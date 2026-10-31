@@ -32,6 +32,10 @@ boundary words under the reviewed acoustic contract, including a calibrated cont
 recognition/audio immutable, record separately derived endpoints and native
 insertion evidence, and reject uncertain, ambiguous, stale or excessive movement.
 
+The English acoustic adapter SHALL consume the shared versioned numeric speech resolution and complete validated lexical groups, including digit-only expressions resolved through audio-bound plans, compatible spoken counterparts, verified candidate selection or source-bound listening choices. Context construction and expected-evidence validation SHALL use the same reference text/provenance/groups and Unicode compatibility decomposition, combining-mark removal and uppercasing. Approved/caption display, raw recognition and indivisible measured identities/support SHALL remain intact. Reference/normalization policy and plan/choice authority SHALL bind contexts, evidence and current production freshness. Unresolved pronunciation and unsupported syntax SHALL carry typed actual-source recovery rather than fabricated first-boundary attribution. Neither a speech plan nor a pronunciation choice SHALL waive acoustic confidence or PCM checks.
+
+For the pinned model's 25 ms analysis-window support, an inferred acoustic interval crossing its owning source boundary by no more than 25 ms, with a numerical tolerance of 0.0000001 seconds, SHALL be intersected with that source's native duration. Nonfinite values, nonpositive duration, larger overruns or empty/reversed intersection SHALL be rejected. This adjustment SHALL NOT modify raw Whisper timestamps or source audio.
+
 #### Scenario: Partial noisy gap has a corroborated quiet interval
 - **WHEN** a uniquely matched completed thought has sound in its nominal aligned gap but independently corroborated edge words and one guarded native quiet interval satisfy all reviewed limits
 - **THEN** generation uses that verified interval, counts only its actual natural silence, retains every source sample once and records original versus derived endpoints without rewriting recognition
@@ -75,4 +79,8 @@ insertion evidence, and reject uncertain, ambiguous, stale or excessive movement
 #### Scenario: Review cannot force a cut through speech
 - **WHEN** a caller supplies an arbitrary point, a stale candidate, a quiet phoneme, ambiguous ownership or an interval lacking the required speech guards
 - **THEN** confirmation is rejected without changing current decisions or active timeline/media/captions
+
+#### Scenario: Unsupported acoustic reference identifies its origin
+- **WHEN** shared resolution still leaves an unsupported reference or unresolved pronunciation, including an unsupported script
+- **THEN** generation returns typed actual-expression/segment recovery, including pronunciation review where eligible, rather than rejecting literal digits without resolution or dropping speech
 

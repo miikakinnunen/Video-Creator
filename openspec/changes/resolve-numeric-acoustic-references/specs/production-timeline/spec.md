@@ -70,6 +70,10 @@ The system SHALL consume the common normalization policy and validated complete-
 - **WHEN** caption reconciliation removes recognized speech from presentation
 - **THEN** its original material/support remains represented in acoustic verification and cannot disappear to justify a cut
 
+#### Scenario: Measured numeric symbols retain bound phrase evidence
+- **WHEN** a complete numeric expression spans measured pieces including a standalone sign, currency symbol or percent marker
+- **THEN** request and expected-reference resolution use the same source-validated phrase-to-piece mapping, include every original piece in one indivisible outer support group and reject missing, tampered or stale phrase proof
+
 ### Requirement: Numeric pronunciation authority participates in current production freshness
 The system SHALL bind normalization/reference/candidate-policy identities, selected text/provenance, plan/choice revisions and exact original expression/group ownership into evidence/context identity and current pacing/timeline readiness. Legacy artifacts SHALL remain readable without mutation or fictional provenance. Explicit existing-audio choice updates SHALL preserve source WAVs while invalidating relevant downstream authority; new-synthesis choice updates SHALL require explicit audio regeneration. Pause-only tuning SHALL reuse compatible current evidence. Numeric reference success SHALL NOT establish acoustic or render readiness.
 

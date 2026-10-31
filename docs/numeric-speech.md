@@ -161,6 +161,14 @@ than floating-point comparisons. Original UTF-16/token ranges and measured
 word/phrase IDs with outer support remain indivisible. The browser consumes
 server-produced options and IDs; it does not contain a second numeric grammar.
 
+Recognition may split an expression such as `12.5%` into measured pieces
+`12`, `.5` and `%`. Current captions and acoustic references join them only when
+the original recognition phrase proves that exact text and ordered coverage.
+All piece IDs, including the symbol, retain their complete outer support; raw
+recognition and audio stay unchanged. Conflicting phrase text, missing symbols
+or unsupported spaced notation remain blocked. A synthesis plan cannot supply
+missing recognition evidence.
+
 `composeNumericSpeechPlan` and `validateNumericReading` share that authority.
 Only numeric ranges expand in a request; surrounding source text is unchanged.
 Plans bind script, document/choice revisions, display/request hashes and exact

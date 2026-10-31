@@ -1,4 +1,5 @@
 import { speechLexicalSpans } from "../shared/speech-lexical-spans.js";
+import { projectMeasuredNumericText, parseMeasuredNumericText } from "../shared/measured-numeric-text.js";
 /** Algorithm-3 effective-unit producer and reusable original-support engine.
  * Only algorithm 4 supplies numericPolicy; legacy replay retains omitted-policy
  * behavior. Does not publish artifacts or infer internal word measurements.
@@ -58,10 +59,19 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
     // Nonlexical measured words supply display text and timing, never anchors.
     // Locate them only in the exact approved gap between correspondence groups.
     const symbols: { word: SpeechTimingWord; phraseId: string; approvedRange: ApprovedCaptionRange }[] = [];
+    const projection = options.numericPolicy ? projectMeasuredNumericText(segment.phrases) : undefined;
+    const numericBundles = projection?.joinedPhraseIds.length ? parseMeasuredNumericText(projection, { sourceId: "raw" })
+      .filter(e => e.status !== "unsupported").map(e => ({ ...e,
+        pieces: projection.pieces.filter(p => p.start < e.range.end && p.end > e.range.start) })) : [];
+    const bundledSymbols = new Map<string, typeof match.groups[number]>();
     let observedPosition = 0;
     for (const phrase of segment.phrases) for (const word of phrase.words ?? []) {
       const count = pacingLexicalTokens(word.text).length;
       if (count) { observedPosition += count; continue; }
+      const bundle = numericBundles.find(e => e.pieces.some(p => p.wordId === word.wordId));
+      const owner = bundle && match.groups.find(g => g.kind !== "replacement"
+        && g.observedStart <= bundle.tokenRange.start && g.observedEnd >= bundle.tokenRange.end);
+      if (owner) { bundledSymbols.set(word.wordId, owner); continue; }
       if (match.groups.some(group => group.observedStart < observedPosition && group.observedEnd > observedPosition))
         return blocked(segment.segmentId, "Nonlexical measured text lies inside an indivisible correspondence group.");
       const previous = match.groups.findLast(group => group.observedEnd <= observedPosition);
@@ -100,12 +110,17 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
       } else groups.push(group);
     }
     const units: EffectiveCaptionUnit[] = [];
+    const originals = segment.phrases.flatMap(p => (p.words ?? []).map(word => ({ word, phraseId: p.phraseId })));
+    const originalById = new Map(originals.map((o, i) => [o.word.wordId, { ...o, index: i }]));
     for (const [index, group] of groups.entries()) {
       const approvedRange = range(group.approvedStart, group.approvedEnd);
       const approvedText = approved.text.slice(approvedRange.characterStart, approvedRange.characterEnd);
       const source = observed.slice(group.observedStart, group.observedEnd);
-      const words = [...new Map(source.map(o => [o.word.wordId, o.word])).values()];
-      const sourceWordIds = words.map(w => w.wordId), sourcePhraseIds = [...new Set(source.length ? source.map(o => o.phrase.phraseId)
+      const ownedIds = new Set(source.map(o => o.word.wordId));
+      for (const [wordId, owner] of bundledSymbols) if (owner.observedStart >= group.observedStart && owner.observedEnd <= group.observedEnd) ownedIds.add(wordId);
+      const owned = [...ownedIds].map(id => originalById.get(id)!).sort((a, b) => a.index - b.index);
+      const words = owned.map(o => o.word);
+      const sourceWordIds = words.map(w => w.wordId), sourcePhraseIds = [...new Set(owned.length ? owned.map(o => o.phraseId)
         : [observed[group.observedStart - 1]?.phrase.phraseId, observed[group.observedStart]?.phrase.phraseId].filter((id): id is string => !!id))];
       const startSeconds = words[0]?.startSeconds ?? observed[group.observedStart - 1]?.word.endSeconds;
       const endSeconds = words.at(-1)?.endSeconds ?? observed[group.observedStart]?.word.startSeconds;

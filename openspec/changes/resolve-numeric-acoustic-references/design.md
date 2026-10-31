@@ -91,6 +91,27 @@ This change owns numeric normalization, narration plans, pronunciation decisions
 - [New persistence or preview leaks/races] → containment, bounded registered-audio ranges, revisions, commit-time source checks, cancellation and fault/restart tests.
 - [Scope exceeds a local adapter patch] → three explicit phases: shared policy, producer/recovery integration, then independent real-runtime acceptance; no new model/provider required.
 
+## Approved measured-piece refinement (task 5.5)
+
+The real application probe found intact original phrase text `12.5%` with
+measured pieces `12`, `.5`, `%`. User approval (2026-10-31: “ok do that”)
+authorizes exact original phrase-to-piece mapping, not a relaxed numeric grammar.
+`projectMeasuredNumericText` derives numeric-only separator joins after complete
+ordered original phrase coverage, and remaps expression token ranges to original
+measured lexical-piece indices. Current caption support includes standalone
+numeric symbols in the same indivisible original group.
+
+The acoustic input carries optional `measuredPhrases` proof (phraseId, original
+text, ordered sourceWordIds) only for joined phrases. Both reference consumers
+recompute/validate it against original source words; current group/source hashes
+bind the proof. Existing nonsplit inputs retain their bindings. Split inputs had
+no valid successful authority under the previous implementation, so this adds no
+persisted schema/policy/algorithm migration. Raw phrase hashes already bind all
+original text/measurements; source readers rederive rather than trust a cached
+projection. Saved plans cannot override a conflicting or missing source symbol.
+Full contract: [inventory](contract-inventory.md#approved-measured-piece-contract--task-55).
+No worker payload, plan/choice format, model or cut-safety policy changes.
+
 ## Migration Plan
 
 Deploy legacy-aware readers before new plan/choice writes. Existing recordings remain intact and acquire separate current-audio resolution on explicit generation/review; never backfill fictional TTS provenance. New generation writes audio-bound speech plans. Refresh cached captions if numeric mapping changes, regenerate production successors and prepare/approve a new package through normal workflows. Policy updates stale affected authority without rewriting history. Rollback keeps newer artifacts inspectable as unsupported history; old consumers cannot authorize new versions by dropping their provenance fields.
