@@ -25,7 +25,7 @@ export const sceneAcousticLimits = Object.freeze({
   maximumAbsoluteAmplitude: .001, minimumQuietSeconds: .04,
   minimumWordMeanProbability: .85, minimumCharacterProbability: .5,
   maximumCropEdgeSpreadSeconds: .04, maximumRawEndpointDisplacementSeconds: .75,
-  maximumOutgoingTailSeconds: .4, maximumIncomingEdgeDistanceSeconds: .1,
+  maximumOutgoingTailSeconds: .5, maximumIncomingEdgeDistanceSeconds: .1,
   modelFrameToleranceSeconds: .025, insertionOwnershipGuardSeconds: .025,
 });
 

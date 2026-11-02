@@ -10,7 +10,7 @@ The follow-up [code investigation](investigation.md) records source locations an
 
 **Goals:** Restore compatible existing pronunciation consumption; reduce repeated pure validation work measurably; make initial project discovery independent of full readiness; preserve correctness, authority and recovery through normal runtime paths.
 
-**Non-Goals:** New pronunciation semantics, a new persisted hash format, automatic history rewrites, global serializer changes, weaker acoustic thresholds, contextual cut-review implementation, new model/tool setup, or a guaranteed full render of the investigated project. No production project mutation is required for implementation acceptance.
+**Non-Goals:** New pronunciation semantics, a new persisted hash format, automatic history rewrites, global serializer changes, acoustic policy changes beyond the explicitly approved outgoing-tail adjustment in Decision 5, contextual cut-review implementation, new model/tool setup, or a guaranteed full render of the investigated project. No production project mutation is required for implementation acceptance.
 
 ## Decisions
 
@@ -57,6 +57,12 @@ Alternatives rejected: changing `/api/projects` to return pending values silentl
 The backend `onReady` hook discovers projects and awaits sequential image recovery before serving routes. Image recovery can clean files, recover journals and perform a synced write probe. A discovery endpoint does not bypass that startup barrier. Preserve recovery ordering in this change and measure process start → server ready separately from ready server → discovery/cards and project open. Do not describe endpoint-level improvements as eliminating all startup blocking.
 
 `narrationActivationStamp` also scans/hashes accumulated journals and brackets that work with recovery scans; repeated barriers are not constant-cost. Include projects with accumulated transaction history in profiling, alongside large numeric histories. Keep the activation contract that detects transactions completed between checks. Journal compaction, a persistent epoch/index and moving image recovery out of startup are not authorized implementation shortcuts here; report residual cost as a limitation rather than silently broadening scope.
+
+### 5. Allow a 500 ms outgoing-tail distance while retaining the one-second pause target
+
+User-approved follow-up (2026-11-02): increase `sceneAcousticLimits.maximumOutgoingTailSeconds` in `src/timeline/scene-acoustic-boundaries.ts` from `0.4` to `0.5` seconds application-wide. This limits the distance from the independent model's outgoing word end to the start of a candidate quiet interval; it does not set pause duration. The default `scenePauseSeconds` remains `1`, and all other acoustic checks remain unchanged. Acoustic evidence bindings include these limits, so incompatible cached evidence requires explicit regeneration.
+
+The real scene-5 candidate contained 169.3 ms of verified quiet but started 441.5 ms after the model's word end, failing only the former 400 ms limit. With 500 ms, default generation on a disposable project copy published a valid, ready 13-scene timeline; this boundary received 830.7 ms of inserted silence for a one-second total pause. Regression cases accept 450/500 ms and reject 501 ms; 137 focused tests and the build passed. Original source files and all 70 live-project files were preserved. This verifies the reported case and existing regression coverage, not broader empirical calibration or human listening/render acceptance. [Investigation and verification](evidence/scene-5-investigation/README.md#user-authorized-500ms-change--verified).
 
 ## Risks / Trade-offs
 

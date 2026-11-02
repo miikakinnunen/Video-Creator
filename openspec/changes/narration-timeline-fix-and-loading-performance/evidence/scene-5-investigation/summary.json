@@ -1,0 +1,163 @@
+{
+  "boundary": {
+    "outgoingSceneId": "scene-5",
+    "incomingSceneId": "scene-6",
+    "outgoingSegmentId": "script-timeline",
+    "incomingSegmentId": "script-timeline",
+    "outgoingPhraseId": "phrase-script-timeline-31",
+    "incomingPhraseId": "phrase-script-timeline-32",
+    "outgoingWordId": "word-script-timeline-31-10",
+    "incomingWordId": "word-script-timeline-32-1",
+    "sourceSpeechEndSeconds": 70.98,
+    "sourceNextSpeechSeconds": 71.5
+  },
+  "sourceAudioHash": "sha256:8428edb3b26a6b9be9336172981c2b272689efa8cef3069f06db129996f53999",
+  "limits": {
+    "maximumAbsoluteAmplitude": 0.001,
+    "minimumQuietSeconds": 0.04,
+    "minimumWordMeanProbability": 0.85,
+    "minimumCharacterProbability": 0.5,
+    "maximumCropEdgeSpreadSeconds": 0.04,
+    "maximumRawEndpointDisplacementSeconds": 0.75,
+    "maximumOutgoingTailSeconds": 0.4,
+    "maximumIncomingEdgeDistanceSeconds": 0.1,
+    "modelFrameToleranceSeconds": 0.025,
+    "insertionOwnershipGuardSeconds": 0.025
+  },
+  "independentCrops": [
+    {
+      "paddingSeconds": 0.1,
+      "outgoing": {
+        "wordId": "word-script-timeline-31-10",
+        "referenceText": "PERSON",
+        "startSeconds": 70.44,
+        "endSeconds": 70.805,
+        "characterProbabilities": [
+          0.9999839663505554,
+          0.9999870657920837,
+          0.999949038028717,
+          0.9999666810035706,
+          0.9985357224941254,
+          0.9999121427536011
+        ]
+      },
+      "incoming": {
+        "wordId": "word-script-timeline-32-1",
+        "referenceText": "ONE",
+        "startSeconds": 71.46000000000001,
+        "endSeconds": 71.545,
+        "characterProbabilities": [
+          0.9995410442352295,
+          0.9999112486839294,
+          0.9994663596153259
+        ]
+      },
+      "contextHash": "sha256:e752c5c5beb9da4947e031fad23928004c6bbdc9e5a7e820edc2004bc6d71302"
+    },
+    {
+      "paddingSeconds": 0.18,
+      "outgoing": {
+        "wordId": "word-script-timeline-31-10",
+        "referenceText": "PERSON",
+        "startSeconds": 70.44,
+        "endSeconds": 70.805,
+        "characterProbabilities": [
+          0.9999743700027466,
+          0.9999825358390808,
+          0.9999281764030457,
+          0.9999422430992126,
+          0.9999503493309021,
+          0.9999189972877502
+        ]
+      },
+      "incoming": {
+        "wordId": "word-script-timeline-32-1",
+        "referenceText": "ONE",
+        "startSeconds": 71.46000000000001,
+        "endSeconds": 71.54500000000002,
+        "characterProbabilities": [
+          0.9995272755622864,
+          0.9999251365661621,
+          0.9407970011234283
+        ]
+      },
+      "contextHash": "sha256:09fba64a2c8ecebb40e4f06344c00568edebdb1cabd65e03912c87b1834c84b3"
+    }
+  ],
+  "rawGapWaveform": {
+    "startSeconds": 70.98,
+    "endSeconds": 71.5,
+    "durationSeconds": 0.52,
+    "frames": 12480,
+    "framesAboveThreshold": 2812,
+    "percentAboveThreshold": 22.53205128205128,
+    "peakAmplitude": 0.431060791015625,
+    "rmsAmplitude": 0.05146083926307869
+  },
+  "quietRunCount": 859,
+  "rejectionCounts": {
+    "less than minimum 40ms quiet": 857,
+    "raw endpoint displacement": 311,
+    "quiet starts before independent outgoing end": 382,
+    "quiet ends more than 100ms before incoming speech": 801,
+    "no guarded insertion window": 857,
+    "outgoing-tail distance exceeds 400ms": 61,
+    "quiet ends beyond incoming model tolerance": 37
+  },
+  "qualifyingDurationCandidates": [
+    {
+      "startSeconds": 70.91383333333333,
+      "endSeconds": 70.95729166666666,
+      "durationSeconds": 0.0434583333333336,
+      "outgoingTailSeconds": [
+        0.10883333333332246,
+        0.10883333333332246
+      ],
+      "incomingEdgeDistanceSeconds": [
+        -0.5027083333333451,
+        -0.5027083333333451
+      ],
+      "rawEndpointShiftSeconds": [
+        -0.0661666666666747,
+        -0.5427083333333371
+      ],
+      "guardedInsertionWindowSeconds": [
+        70.93383333333333,
+        70.93729166666667
+      ],
+      "rejections": [
+        "quiet ends more than 100ms before incoming speech"
+      ]
+    },
+    {
+      "startSeconds": 71.24654166666667,
+      "endSeconds": 71.41583333333334,
+      "durationSeconds": 0.16929166666666617,
+      "outgoingTailSeconds": [
+        0.44154166666666583,
+        0.44154166666666583
+      ],
+      "incomingEdgeDistanceSeconds": [
+        -0.04416666666666913,
+        -0.04416666666666913
+      ],
+      "rawEndpointShiftSeconds": [
+        0.2665416666666687,
+        -0.08416666666666117
+      ],
+      "guardedInsertionWindowSeconds": [
+        71.26654166666667,
+        71.39583333333334
+      ],
+      "rejections": [
+        "outgoing-tail distance exceeds 400ms"
+      ]
+    }
+  ],
+  "reviewClip": {
+    "path": "boundary-review.wav",
+    "sourceStartSeconds": 69.5,
+    "sourceEndSeconds": 73.5
+  },
+  "limitsOfConclusion": "Independent model timing is corroborating evidence, not a perfect word endpoint or proof of silence. Waveform sound is confirmed but not classified as speech/breath/noise by listening. No threshold change or safe-cut acceptance is proposed as verified."
+}

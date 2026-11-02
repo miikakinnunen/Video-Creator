@@ -1,0 +1,61 @@
+{
+  "outgoingTailLimitSeconds": 0.5,
+  "pauseTargetSeconds": 1,
+  "generationStatus": "generated",
+  "issues": [],
+  "scene5BlockerResolved": true,
+  "readinessStatus": "ready",
+  "validationValid": true,
+  "coverage": {
+    "audioArtifactCount": 6,
+    "captionCueCount": 99,
+    "narrationSegmentCount": 6,
+    "nonSpeechDurationSeconds": 8.964541666666667,
+    "sceneCount": 13,
+    "scriptSectionCount": 6,
+    "spokenDurationSeconds": 311.97866666666664,
+    "toleranceSeconds": 0.001,
+    "totalDurationSeconds": 320.94320833333336
+  },
+  "scene5": {
+    "acousticDecision": {
+      "evidenceHash": "sha256:4836b9c6a3860ee073c0bda59ae7bc2948b2a684f200b1ffdfb7174b1a00d580",
+      "method": "ctc-refined",
+      "quietEnd": {
+        "frame": 1713980,
+        "segmentId": "script-timeline"
+      },
+      "quietStart": {
+        "frame": 1709917,
+        "segmentId": "script-timeline"
+      }
+    },
+    "derivedSourceNextSpeechSeconds": 71.41583333333334,
+    "derivedSourceSpeechEndSeconds": 71.24654166666667,
+    "existingSilenceSeconds": 0.16929166666666617,
+    "incomingPhraseId": "phrase-script-timeline-32",
+    "incomingSceneId": "scene-6",
+    "incomingSegmentId": "script-timeline",
+    "incomingWordId": "word-script-timeline-32-1",
+    "insertedSilenceId": "scene-silence-5",
+    "outgoingPhraseId": "phrase-script-timeline-31",
+    "outgoingSceneId": "scene-5",
+    "outgoingSegmentId": "script-timeline",
+    "outgoingWordId": "word-script-timeline-31-10",
+    "productionNextSpeechSeconds": 118.71312500000002,
+    "productionSpeechEndSeconds": 117.71312500000002,
+    "quietEvidence": {
+      "insertionFrame": 1711948,
+      "maximumAbsoluteAmplitude": 0.001,
+      "minimumQuietFrames": 480,
+      "segmentId": "script-timeline",
+      "wordGuardFrames": 240
+    },
+    "sourceNextSpeechSeconds": 71.5,
+    "sourceSpeechEndSeconds": 70.98,
+    "visualSwitchSeconds": 118.31312500000001
+  },
+  "preservedCopyFiles": 49,
+  "preservedLiveFiles": 70,
+  "limitations": "No human listening acceptance; no rendering/package generation. Original audio/raw choices preserved. Timeline action invokes independent acoustic verification as needed; no TTS/Whisper requested."
+}

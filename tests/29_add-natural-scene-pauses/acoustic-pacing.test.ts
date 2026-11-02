@@ -5,6 +5,31 @@ import { createPacedTimelineFixture } from "./fixtures/paced-timeline.js";
 import { createSpeechEdgeContexts } from "../../src/timeline/speech-edge-contexts.js";
 
 describe("independently corroborated native scene cuts through the public planner", () => {
+  it.each([
+    { tailSeconds: .45, status: "planned" },
+    { tailSeconds: .5, status: "planned" },
+    { tailSeconds: .501, status: "blocked" },
+  ])("keeps the one-second pause target with a $tailSeconds-second outgoing tail ($status)", async ({ tailSeconds, status }) => {
+    const f = fixture();
+    f.samples.fill(.2);
+    f.samples.fill(0, 2500, 2560);
+    f.changeEvidence(e => {
+      for (const crop of e.boundaries[0].crops) {
+        crop.outgoing.endSeconds = 2.5 - tailSeconds;
+        crop.incoming.startSeconds = 2.58;
+      }
+    });
+    const result = await planScenePacing(f);
+    expect(result.status).toBe(status);
+    if (result.status === "planned") {
+      expect(result.plan.boundaries[0].existingSilenceSeconds).toBeCloseTo(.06);
+      expect(result.plan.insertedSilences[0].frameCount).toBe(940);
+      expect(result.plan.boundaries[0].productionNextSpeechSeconds - result.plan.boundaries[0].productionSpeechEndSeconds).toBeCloseTo(1);
+    } else {
+      expect(result.issues[0].code).toBe("unsafe-scene-boundary");
+    }
+  });
+
   it.each([undefined, "sha256:stale-context"])("rejects missing or stale persisted crop binding %s", async contextHash => {
     const f = fixture();
     f.changeEvidence(e => { e.boundaries[0].crops[0].contextHash = contextHash; });

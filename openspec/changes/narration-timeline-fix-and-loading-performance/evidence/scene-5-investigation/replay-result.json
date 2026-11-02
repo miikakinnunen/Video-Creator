@@ -1,0 +1,17 @@
+{
+  "evidenceValid": true,
+  "minCharacterProbability": 0.9407970011234283,
+  "minWordMeanProbability": 0.9800831377506256,
+  "result": {
+    "status": "blocked",
+    "issues": [
+      {
+        "code": "unsafe-scene-boundary",
+        "sceneId": "scene-5",
+        "segmentId": "script-timeline",
+        "scriptSectionId": "timeline",
+        "message": "No complete native quiet interval satisfies independent ownership, guards and displacement. Review source speech/scene alignment and regenerate verified acoustic evidence."
+      }
+    ]
+  }
+}
