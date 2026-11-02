@@ -82,3 +82,81 @@ List CPU samples are dominated by filesystem lstat/read/write/realpath/close,
 recovery/idle/GC and hashing. Startup/image recovery, browser cards, heavy production
 journals, and health responsiveness remain Phase 2 tasks 5.1–5.2. No cross-request
 cache, coalescing, startup relocation or journal compaction was added.
+
+
+## Representative application comparison (task 5.2)
+
+Run from repository root (local HTTP/Chrome requires socket/process permissions):
+
+```bash
+NODE_ENV=test node --import tsx openspec/changes/narration-timeline-fix-and-loading-performance/evidence/application-profile.mts openspec/changes/narration-timeline-fix-and-loading-performance/evidence/profiles
+```
+
+Profiling-tool prerequisites (owner: the operator rerunning this evidence): use
+Node >=22 and the repository's installed npm dependencies; `git` must contain the
+pinned revision and `tar` must be on PATH to unpack its source snapshot. Check
+`git cat-file -e 6a46a266add943fce2716224d4580010cad35938`, `tar --version`, and an
+installed Chrome browser (Playwright channel `chrome`, as in repository browser
+configuration). If Git reports an unknown object, restore the pinned repository
+history; if unpacking reports `spawn tar ENOENT`, install tar on the profiling
+host; if Playwright reports a missing Chrome executable, install Chrome before
+rerunning. Local socket and browser-process permission is required. These are
+measurement-host prerequisites, not new application startup dependencies. No
+model/runtime provisioning or network download is part of these scripts.
+
+[Application latency/results](application-latency.json) compares pinned revision
+`6a46a266add943fce2716224d4580010cad35938` against current source, each in a disposable
+source tree and workspace copied from the **same captured** Story of Jesus project.
+Workload: six segments (68/70/553/71/68/77 measured words), 11 history events,
+2,722,860-byte numeric document, 11 existing transaction journals and one lightweight
+sibling. One sample/operation/version, Node v22.19.0, local Linux filesystem and
+warm OS caches. These are application measurements, separate from instrumented
+microbenchmarks above. CPU sampling is enabled for both versions' HTTP/numeric/
+compact/list/open measurements. No inference, live writes, new cache or SLA.
+
+| Operation | Before | After |
+|---|---:|---:|
+| Process start → backend ready | 470 ms | 469 ms |
+| listen/onReady recovery | 34 ms | 49 ms |
+| Sequential image recovery (sum) | 13 ms | 31 ms |
+| Numeric HTTP | 14.817 s | 2.477 s |
+| Compact authority | 14.648 s | 2.478 s |
+| Canonical authoritative list | 133.016 s | 23.452 s |
+| Authoritative project open | 131.869 s | 23.649 s |
+| Ready-server discovery | unavailable | 1.285 ms |
+| Initial browser cards (ready backend; includes Vite compile/navigation) | 132.521 s | 0.966 s |
+| Numeric HTTP with 111 journals | 15.977 s | 4.272 s |
+| Compact with 111 journals | 16.461 s | 4.496 s |
+
+Browser network is exactly `/api/projects` before and `/api/projects/discovery`
+after. Browser compilation/cache roots are separate; this is process-cold with
+warm OS data, not a disk/machine cold-start benchmark. Startup image recovery
+still completes sequentially before routes serve; discovery does not bypass it.
+
+100 genuine no-op committed activation transactions are added through the public
+activation boundary before heavy-journal reads; document bytes stay unchanged.
+This isolates retained journal cost without fake manifests/journals or compaction.
+Both numeric and compact reads stay ready and preserve the exact decision document.
+
+Independent parent HTTP health probes, 100ms after each completed probe:
+max health latency during numeric/list/open is 6.317/6.427/12.444 s before versus
+0.216/0.474/1.087 s after. Heavy-journal numeric max is 6.033 s before / 0.200 s
+after; discovery companion health is 0.51 ms. Probe counts and every sample are
+retained in JSON. Idle health is 12.0 / 5.4 ms. Single samples and serialized
+probe spacing are diagnostic, not latency guarantees or concurrency/load tests.
+
+[Before CPU](before-application.cpuprofile) has 272,429 samples, dominated by
+canonical serialization (canonical 96,718 and canonicalIdentity 54,648 at leading
+call sites), GC (20,360), activation recovery (11,376), crypto updates and string
+decoding. [After CPU](after-application.cpuprofile), 48,581 samples, has activation
+recovery (11,559), GC (5,282), string decoding, crypto updates and filesystem work
+as leading costs. Counts are sampling observations, not deterministic work counts;
+those remain in the prior same-document micro oracle summaries. Call sites may
+repeat a function name. No CPU percentage is extrapolated to production scale.
+
+Residual limitation: authoritative open/list still take ~23–24 seconds and health
+can still wait ~1 second under this workload. Source reconstruction, full byte
+hashing, independent raw/envelope validation, retained journal recovery, repeated
+I/O and overlapping callers remain. Browser discovery avoids initial whole-workspace
+readiness; it does not remove explicit-open cost. No startup relocation, cache,
+coalescing, persistent epoch, journal compaction or acoustic-threshold change.

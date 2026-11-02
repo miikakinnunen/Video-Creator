@@ -64,11 +64,11 @@ local integration closure ledgers to relevant records here.
 | PIL-54 | Closed | Numeric speech plans must bind synthesis and shared caption correspondence | `resolve-numeric-acoustic-references` | archive |
 | PIL-55 | Closed | Pronunciation choices and bounded previews must reach normal operator workflows | `resolve-numeric-acoustic-references` | archive |
 | PIL-56 | Closed | Repeated numeric authority exceeds the bounded acoustic worker request | `resolve-numeric-acoustic-references` task 5.7 verified; final resweep 5.4 | archive |
-| PIL-57 | In progress | Shared numeric reference authority reaches current production consumers | `narration-timeline-fix-and-loading-performance` | active |
+| PIL-57 | Closed | Shared numeric reference authority reaches current production consumers | `narration-timeline-fix-and-loading-performance` | archive |
 | PIL-58 | Closed | Numeric effective support reaches legacy captions pacing and packages | `resolve-numeric-acoustic-references` | archive |
 | PIL-59 | Closed | Numeric source recovery is reachable in Narration | `resolve-numeric-acoustic-references` | archive |
-| PIL-60 | In progress | Numeric read reuse must preserve exact historical and current authority | `narration-timeline-fix-and-loading-performance` | active |
-| PIL-61 | In progress | Initial project discovery must reach browser without workflow projection | `narration-timeline-fix-and-loading-performance` | active |
+| PIL-60 | Closed | Numeric read reuse must preserve exact historical and current authority | `narration-timeline-fix-and-loading-performance` | archive |
+| PIL-61 | Closed | Initial project discovery must reach browser without workflow projection | `narration-timeline-fix-and-loading-performance` | archive |
 
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
@@ -255,22 +255,8 @@ PIL-56 is Closed; transport correction, real six-WAV worker reachability and clo
 
 
 <a id="pil-57"></a>
-## PIL-57: Shared numeric reference authority reaches current production consumers
+PIL-57 is Closed; [current closure and proof](integration-ledger-closed.md#pil-57).
 
-Status: In progress
-Introduced by: `resolve-numeric-acoustic-references` final scoped ownership audit; numeric portion split from PIL-45
-Needed by: `narration-timeline-fix-and-loading-performance`
-Change record: [ICL-1](../openspec/changes/narration-timeline-fix-and-loading-performance/integration-ledger.md#icl-1)
-Required closure:
-- Preserve exact saved pronunciation bindings while retaining conservative full-input pacing/acoustic hashing. Test intentional downstream invalidation, actionable explicit regeneration and compatible reuse without rewriting frozen history. Share pure evidence helpers without calling production readiness from the numeric source reader; keep binding/playback duration separation and current scene tolerance.
-- Reopened by `narration-timeline-fix-and-loading-performance`: the issue investigation demonstrates saving and production adapters bind different raw/effective words and duration representations. Independently rederive compatible saved bindings from current validated original evidence, retaining effective captions, sample-exact playback and all stale/listening/acoustic guards. Tasks 1.1/2.1–2.4 own repair and runtime successor/blocker proof.
-- Shared parser/plans/choices and one complete request/expected resolver bind source/group/policy authority and current caches/readiness; preserve original support and cut limits. Numeric scope only; contextual cut calibration stays PIL-45.
-Verification:
-- Phase 1 full gate passes 414 files / 2,997 tests plus post-suite build; current runtime/cache/publication smokes preserve this obligation. [Gate](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-1.md#phase-gate), [surface/ownership audit](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-1.md#phase-1-public-surface-and-integration-audit). Representative application/measurements and final closure remain Phase 2 tasks 5.1–5.4.
-- Sections 1–2 verify exact saved original bindings through default adapters, unchanged source/decision bytes, source/listening negatives and conservative downstream cache invalidation/reuse. [Runtime proof](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-1.md#task-22), [negative/cache proof](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-1.md#task-23).
-- Default action publishes a coordinated successor, preserves sample coverage/corrected captions and clears obsolete blockers; independent acoustic/unsafe-link failures preserve prior state and restart. Final representative application/whole-change closure remains tasks 5.1/5.3/5.4; Section 3 must preserve these guarantees. [Proof](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-1.md#task-24).
-- Historical predecessor closure (not current repair proof):
-- Final whole-change suite 409 files / 2,977 tests, build/strict validation and complete indexed source/configuration/ownership audit pass. Concrete reference/currentness, caption/native/package and listened operator recovery proof maps all six closure items; no sibling cut-review implementation is claimed. [Scoped closure checklist](../openspec/changes/archive/2026-11-02-resolve-numeric-acoustic-references/evidence/phase-3.md#whole-change-final-gate).
 
 <a id="pil-58"></a>
 PIL-58 is Closed; [scoped numeric closure](integration-ledger-closed.md#pil-58).
@@ -279,34 +265,8 @@ PIL-58 is Closed; [scoped numeric closure](integration-ledger-closed.md#pil-58).
 PIL-59 is Closed; [scoped numeric closure](integration-ledger-closed.md#pil-59).
 
 <a id="pil-60"></a>
+PIL-60 is Closed; [current closure and proof](integration-ledger-closed.md#pil-60).
 
-## PIL-60: Numeric read reuse must preserve exact historical and current authority
-
-Status: In progress
-Introduced by: `narration-timeline-fix-and-loading-performance` proposal integration audit
-Needed by: `narration-timeline-fix-and-loading-performance`
-Change record: [ICL-2](../openspec/changes/narration-timeline-fix-and-loading-performance/integration-ledger.md#icl-2)
-Required closure:
-- Include reusable word/phrase indexes and invariant duplicate/support checks with unchanged diagnostics. Preserve distinct raw timing reconciliation and persisted-envelope validation plus transaction detection across accumulated journals; profile repeated traversal/reconciliation and journal barrier cost. Performance-only identity comparisons use identical validated inputs and are separate from intended evidence-adapter invalidation.
-- Wire operation-scoped compatible binding/history reuse and compact current snapshots through real numeric runtime and downstream readiness consumers; preserve rereads, actual-content equality, mutation rechecks, source/activation barriers and both media identity contracts. Tasks 1.2/3.1–3.6 own implementation and measurement.
-Verification:
-- Phase 1 full gate passes 414 files / 2,997 tests plus post-suite build; current runtime/cache/publication smokes preserve this obligation. [Gate](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-1.md#phase-gate), [surface/ownership audit](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-1.md#phase-1-public-surface-and-integration-audit). Representative application/measurements and final closure remain Phase 2 tasks 5.1–5.4.
-- Tasks 3.1–3.5 verify exact original binding/UI/compact identities, operation-local canonical/history/index reuse, per-expression replay, rehashed tamper rejection and 16 UI/compact source/document/activation/absence race cases. [Compatibility](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-1.md#task-31), [history/index](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-1.md#task-32), [compact](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-1.md#task-33), [races](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-1.md#task-34).
-- Same-document pinned-original comparison passes; canonical visits fall from 33,481,549 to 225,412 for compact reads; duplicate-word sets 3,318 to 1. Full binding hashing, source I/O/journals and independent raw/envelope reconciliation remain. [Profiles and limitations](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-1.md#task-35).
-- Remaining owner: Phase 2 tasks 5.2–5.4 for representative browser/cold-start/health/journal-heavy application acceptance and final closure. No whole-change closure claimed.
 
 <a id="pil-61"></a>
-
-## PIL-61: Initial project discovery must reach browser without workflow projection
-
-Status: In progress
-Introduced by: `narration-timeline-fix-and-loading-performance` proposal integration audit
-Needed by: `narration-timeline-fix-and-loading-performance`
-Change record: [ICL-3](../openspec/changes/narration-timeline-fix-and-loading-performance/integration-ledger.md#icl-3)
-Required closure:
-- Guard open/create successes and failures with navigation request ownership, including return-to-browser, newer pending/error slots and late creation card reconciliation without navigation takeover. Measure cold startup/image recovery separately from ready-server discovery/card/open latency; retain current recovery ordering.
-- Wire a distinct typed manifest-discovery route through default backend, API client, initial frontend state and pending/error cards. Retain authoritative list/open/select/resume, projection sequencing and newer dashboard/mutation state; avoid automatic readiness fan-out. Tasks 4.1–4.5/5.1–5.4 own delivery and application proof.
-Verification:
-- Typed manifest-only discovery is registered through the default server and client. Real workspace route tests retain invalid recovery and bypass deferred/failing workflow readers while canonical list/open/select/resume/readiness remain authoritative. [Backend proof](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-2.md#task-41), [client/projection proof](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-2.md#task-42).
-- Initial pending cards, local retry, owned navigation/errors, return cancellation, late creation and metadata/authority reconciliation pass mounted tests and affected UI/quality sweeps (196 tests across 33 files). [Ownership proof](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-2.md#task-44), [scenario map/sweep](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-2.md#task-45).
-- Remaining owner: tasks 5.1–5.4 for representative default backend/client/browser acceptance, cold-start versus ready-server discovery/card/open/health and journal-heavy measurements, whole-change regressions and final closure. Startup recovery is preserved; no latency SLA or whole-change closure claimed.
+PIL-61 is Closed; [current closure and proof](integration-ledger-closed.md#pil-61).

@@ -1,0 +1,93 @@
+{
+  "results": [
+    {
+      "width": 1440,
+      "dimensions": [
+        {
+          "name": "pending browser",
+          "client": 1440,
+          "scroll": 1440
+        },
+        {
+          "name": "Narration",
+          "client": 1440,
+          "scroll": 1440
+        },
+        {
+          "name": "Script",
+          "client": 1440,
+          "scroll": 1440
+        },
+        {
+          "name": "Storyboard",
+          "client": 1440,
+          "scroll": 1440
+        },
+        {
+          "name": "Review & Publish",
+          "client": 1440,
+          "scroll": 1440
+        }
+      ],
+      "requests": [
+        "GET /api/projects/discovery",
+        "GET /api/projects/d93a03ba-428a-4a0a-89ee-13b24c2d13e7",
+        "GET /api/projects/d93a03ba-428a-4a0a-89ee-13b24c2d13e7/narration/numeric-speech",
+        "GET /api/projects/d93a03ba-428a-4a0a-89ee-13b24c2d13e7/narration/preview",
+        "GET /api/projects/d93a03ba-428a-4a0a-89ee-13b24c2d13e7/narration/numeric-speech",
+        "GET /api/projects/d93a03ba-428a-4a0a-89ee-13b24c2d13e7/artifacts/active",
+        "GET /api/projects/d93a03ba-428a-4a0a-89ee-13b24c2d13e7/artifacts/active",
+        "GET /api/projects/d93a03ba-428a-4a0a-89ee-13b24c2d13e7/visuals",
+        "GET /api/projects/d93a03ba-428a-4a0a-89ee-13b24c2d13e7/render",
+        "GET /api/projects/d93a03ba-428a-4a0a-89ee-13b24c2d13e7/production-workflow"
+      ],
+      "pageErrors": [],
+      "keyboard": "Enter opens project/selects tabs; ArrowDown moves Script → Storyboard focus; explicit output inspection"
+    },
+    {
+      "width": 390,
+      "dimensions": [
+        {
+          "name": "pending browser",
+          "client": 390,
+          "scroll": 390
+        },
+        {
+          "name": "Narration",
+          "client": 390,
+          "scroll": 390
+        },
+        {
+          "name": "Script",
+          "client": 390,
+          "scroll": 390
+        },
+        {
+          "name": "Storyboard",
+          "client": 390,
+          "scroll": 390
+        },
+        {
+          "name": "Review & Publish",
+          "client": 390,
+          "scroll": 390
+        }
+      ],
+      "requests": [
+        "GET /api/projects/discovery",
+        "GET /api/projects/d93a03ba-428a-4a0a-89ee-13b24c2d13e7",
+        "GET /api/projects/d93a03ba-428a-4a0a-89ee-13b24c2d13e7/narration/numeric-speech",
+        "GET /api/projects/d93a03ba-428a-4a0a-89ee-13b24c2d13e7/narration/preview",
+        "GET /api/projects/d93a03ba-428a-4a0a-89ee-13b24c2d13e7/narration/numeric-speech",
+        "GET /api/projects/d93a03ba-428a-4a0a-89ee-13b24c2d13e7/artifacts/active",
+        "GET /api/projects/d93a03ba-428a-4a0a-89ee-13b24c2d13e7/artifacts/active",
+        "GET /api/projects/d93a03ba-428a-4a0a-89ee-13b24c2d13e7/visuals",
+        "GET /api/projects/d93a03ba-428a-4a0a-89ee-13b24c2d13e7/render",
+        "GET /api/projects/d93a03ba-428a-4a0a-89ee-13b24c2d13e7/production-workflow"
+      ],
+      "pageErrors": [],
+      "keyboard": "Enter opens project/selects tabs; ArrowDown moves Script → Storyboard focus; explicit output inspection"
+    }
+  ],
+  "limitations": "Default runtime with synthetic controlled fixture prepared before read-only browser smoke; no speech-quality or real render claim."
+}

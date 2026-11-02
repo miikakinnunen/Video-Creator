@@ -1,0 +1,581 @@
+{
+  "initialRequests": [
+    {
+      "method": "GET",
+      "path": "/api/projects/discovery",
+      "status": 200
+    }
+  ],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/projects/discovery",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/5d7f64e1-bea1-4a01-8c25-4e99a5111e9a/sources/issues",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/92926c92-f6cc-4284-a7d6-5ec30a099d2a",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/92926c92-f6cc-4284-a7d6-5ec30a099d2a/sources/issues",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/12e2f705-ea7c-4b30-b341-6b4a71276074",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/12e2f705-ea7c-4b30-b341-6b4a71276074/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/12e2f705-ea7c-4b30-b341-6b4a71276074/narration/preview",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/12e2f705-ea7c-4b30-b341-6b4a71276074/narration/numeric-speech",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/12e2f705-ea7c-4b30-b341-6b4a71276074/narration/timeline",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/12e2f705-ea7c-4b30-b341-6b4a71276074",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/12e2f705-ea7c-4b30-b341-6b4a71276074/narration/preview",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/12e2f705-ea7c-4b30-b341-6b4a71276074/narration/numeric-speech",
+      "status": 200
+    }
+  ],
+  "workflowReads": 21,
+  "copiedProject": {
+    "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+    "selectedStage": "sources",
+    "numericStatus": "ready",
+    "generation": {
+      "status": "blocked",
+      "issues": [
+        {
+          "code": "unsafe-scene-boundary",
+          "sceneId": "scene-5",
+          "segmentId": "script-timeline",
+          "scriptSectionId": "timeline",
+          "message": "No complete native quiet interval satisfies independent ownership, guards and displacement. Review source speech/scene alignment and regenerate verified acoustic evidence."
+        }
+      ],
+      "stage": {
+        "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+        "pacing": {
+          "policy": {
+            "algorithmVersion": 2,
+            "scenePauseSeconds": 1,
+            "sceneVisualLeadInSeconds": 0.4
+          },
+          "status": "blocked",
+          "issues": [
+            {
+              "code": "unsafe-scene-boundary",
+              "sceneId": "scene-5",
+              "segmentId": "script-timeline",
+              "scriptSectionId": "timeline",
+              "message": "No complete native quiet interval satisfies independent ownership, guards and displacement. Review source speech/scene alignment and regenerate verified acoustic evidence."
+            }
+          ]
+        },
+        "segments": [
+          {
+            "segmentId": "script-hook",
+            "sourceLabel": "hook",
+            "textPreview": "What does the life of Jesus reveal about the love of God? The Christian story leads us from a child laid in a manger to ",
+            "status": "generated",
+            "providerId": "kokoro-local",
+            "audioArtifactRef": "artifacts/narration/audio/script-hook.wav",
+            "durationSeconds": 19.946667,
+            "timingQuality": "exact",
+            "warnings": [],
+            "audioValidity": "verified"
+          },
+          {
+            "segmentId": "script-context",
+            "sourceLabel": "context",
+            "textPreview": "Jesus lived among the Jewish people in the first century, in a land under Roman power. His story belongs within that wor",
+            "status": "generated",
+            "providerId": "kokoro-local",
+            "audioArtifactRef": "artifacts/narration/audio/script-context.wav",
+            "durationSeconds": 23.722667,
+            "timingQuality": "exact",
+            "warnings": [],
+            "audioValidity": "verified"
+          },
+          {
+            "segmentId": "script-timeline",
+            "sourceLabel": "timeline",
+            "textPreview": "The story begins with Mary receiving a startling message: she will bear a son, Jesus. In Luke's telling, Mary and Joseph",
+            "status": "generated",
+            "providerId": "kokoro-local",
+            "audioArtifactRef": "artifacts/narration/audio/script-timeline.wav",
+            "durationSeconds": 192.298667,
+            "timingQuality": "exact",
+            "warnings": [],
+            "audioValidity": "verified"
+          },
+          {
+            "segmentId": "script-why-it-matters",
+            "sourceLabel": "why_it_matters",
+            "textPreview": "For those who follow Jesus, these events shape both hope and responsibility. The cross speaks to the need for forgivenes",
+            "status": "generated",
+            "providerId": "kokoro-local",
+            "audioArtifactRef": "artifacts/narration/audio/script-why-it-matters.wav",
+            "durationSeconds": 24.832,
+            "timingQuality": "exact",
+            "warnings": [],
+            "audioValidity": "verified"
+          },
+          {
+            "segmentId": "script-competing-interpretations",
+            "sourceLabel": "competing_interpretations",
+            "textPreview": "Christians do not explain every detail of Jesus' life in the same way. The Gospel accounts have different emphases, and ",
+            "status": "generated",
+            "providerId": "kokoro-local",
+            "audioArtifactRef": "artifacts/narration/audio/script-competing-interpretations.wav",
+            "durationSeconds": 25.386667,
+            "timingQuality": "exact",
+            "warnings": [],
+            "audioValidity": "verified"
+          },
+          {
+            "segmentId": "script-grounded-conclusion",
+            "sourceLabel": "grounded_conclusion",
+            "textPreview": "The story of Jesus leads from Bethlehem to the roads of Galilee, to Jerusalem, and to the proclamation of resurrection. ",
+            "status": "generated",
+            "providerId": "kokoro-local",
+            "audioArtifactRef": "artifacts/narration/audio/script-grounded-conclusion.wav",
+            "durationSeconds": 25.792,
+            "timingQuality": "exact",
+            "warnings": [],
+            "audioValidity": "verified"
+          }
+        ],
+        "totalMeasuredDurationSeconds": 311.97866799999997,
+        "timing": {
+          "status": "current",
+          "cueCount": 99
+        },
+        "artifacts": [
+          {
+            "kind": "speech-timing",
+            "current": true
+          },
+          {
+            "kind": "rich-captions",
+            "current": true
+          },
+          {
+            "kind": "subtitle-srt",
+            "current": true,
+            "artifactRef": "artifacts/narration/subtitles.srt"
+          },
+          {
+            "kind": "subtitle-vtt",
+            "current": true,
+            "artifactRef": "artifacts/narration/subtitles.vtt"
+          },
+          {
+            "kind": "production-timeline",
+            "current": false
+          }
+        ],
+        "invalidations": [],
+        "issues": [
+          {
+            "code": "unsafe-scene-boundary",
+            "sceneId": "scene-5",
+            "segmentId": "script-timeline",
+            "scriptSectionId": "timeline",
+            "message": "No complete native quiet interval satisfies independent ownership, guards and displacement. Review source speech/scene alignment and regenerate verified acoustic evidence."
+          }
+        ],
+        "warnings": [
+          {
+            "code": "script-word-reconciled",
+            "message": "Intended caption corrected “gospels” to “Gospels” at 13.88s; listening review is required to confirm the spoken audio.",
+            "replacement": {
+              "approvedText": "Gospels",
+              "endSeconds": 14.22,
+              "observedText": "gospels",
+              "sourceWordIds": [
+                "word-script-context-5-2"
+              ],
+              "startSeconds": 13.88
+            },
+            "segmentId": "script-context"
+          },
+          {
+            "code": "script-word-reconciled",
+            "message": "Intended caption corrected “Shepherd's” to “Shepherds” at 12.48s; listening review is required to confirm the spoken audio.",
+            "replacement": {
+              "approvedText": "Shepherds",
+              "endSeconds": 12.9,
+              "observedText": "Shepherd's",
+              "sourceWordIds": [
+                "word-script-timeline-7-1"
+              ],
+              "startSeconds": 12.48
+            },
+            "segmentId": "script-timeline"
+          },
+          {
+            "code": "script-word-reconciled",
+            "message": "Intended caption corrected “gospels” to “Gospels” at 24.1s; listening review is required to confirm the spoken audio.",
+            "replacement": {
+              "approvedText": "Gospels",
+              "endSeconds": 24.48,
+              "observedText": "gospels",
+              "sourceWordIds": [
+                "word-script-timeline-12-2"
+              ],
+              "startSeconds": 24.1
+            },
+            "segmentId": "script-timeline"
+          },
+          {
+            "code": "script-word-reconciled",
+            "message": "Intended caption corrected “son.” to “Son.” at 39.12s; listening review is required to confirm the spoken audio.",
+            "replacement": {
+              "approvedText": "Son.",
+              "endSeconds": 39.56,
+              "observedText": "son.",
+              "sourceWordIds": [
+                "word-script-timeline-17-8"
+              ],
+              "startSeconds": 39.12
+            },
+            "segmentId": "script-timeline"
+          },
+          {
+            "code": "script-word-reconciled",
+            "message": "Intended caption corrected “tense” to “tends” at 80.34s; listening review is required to confirm the spoken audio.",
+            "replacement": {
+              "approvedText": "tends",
+              "endSeconds": 80.52,
+              "observedText": "tense",
+              "sourceWordIds": [
+                "word-script-timeline-35-2"
+              ],
+              "startSeconds": 80.34
+            },
+            "segmentId": "script-timeline"
+          },
+          {
+            "code": "script-word-reconciled",
+            "message": "Intended caption corrected “gospel” to “Gospel” at 94.94s; listening review is required to confirm the spoken audio.",
+            "replacement": {
+              "approvedText": "Gospel",
+              "endSeconds": 95.26,
+              "observedText": "gospel",
+              "sourceWordIds": [
+                "word-script-timeline-42-2"
+              ],
+              "startSeconds": 94.94
+            },
+            "segmentId": "script-timeline"
+          },
+          {
+            "code": "script-word-reconciled",
+            "message": "Intended caption corrected “and” to “in” at 97.84s; listening review is required to confirm the spoken audio.",
+            "replacement": {
+              "approvedText": "in",
+              "endSeconds": 98.08,
+              "observedText": "and",
+              "sourceWordIds": [
+                "word-script-timeline-43-5"
+              ],
+              "startSeconds": 97.84
+            },
+            "segmentId": "script-timeline"
+          },
+          {
+            "code": "script-word-reconciled",
+            "message": "Intended caption corrected “towards” to “toward” at 120.18s; listening review is required to confirm the spoken audio.",
+            "replacement": {
+              "approvedText": "toward",
+              "endSeconds": 120.58,
+              "observedText": "towards",
+              "sourceWordIds": [
+                "word-script-timeline-53-4"
+              ],
+              "startSeconds": 120.18
+            },
+            "segmentId": "script-timeline"
+          },
+          {
+            "code": "script-word-reconciled",
+            "message": "Intended caption corrected “gospels” to “Gospels” at 121.68s; listening review is required to confirm the spoken audio.",
+            "replacement": {
+              "approvedText": "Gospels",
+              "endSeconds": 122.1,
+              "observedText": "gospels",
+              "sourceWordIds": [
+                "word-script-timeline-54-2"
+              ],
+              "startSeconds": 121.68
+            },
+            "segmentId": "script-timeline"
+          },
+          {
+            "code": "script-word-reconciled",
+            "message": "Intended caption corrected “He” to “he” at 158.78s; listening review is required to confirm the spoken audio.",
+            "replacement": {
+              "approvedText": "he",
+              "endSeconds": 158.9,
+              "observedText": "He",
+              "sourceWordIds": [
+                "word-script-timeline-71-1"
+              ],
+              "startSeconds": 158.78
+            },
+            "segmentId": "script-timeline"
+          },
+          {
+            "code": "script-word-reconciled",
+            "message": "Intended caption corrected “gospel” to “Gospel” at 4.56s; listening review is required to confirm the spoken audio.",
+            "replacement": {
+              "approvedText": "Gospel",
+              "endSeconds": 4.88,
+              "observedText": "gospel",
+              "sourceWordIds": [
+                "word-script-competing-interpretations-2-2"
+              ],
+              "startSeconds": 4.56
+            },
+            "segmentId": "script-competing-interpretations"
+          }
+        ],
+        "readiness": {
+          "status": "blocked",
+          "issues": [
+            {
+              "code": "unsafe-scene-boundary",
+              "sceneId": "scene-5",
+              "segmentId": "script-timeline",
+              "scriptSectionId": "timeline",
+              "message": "No complete native quiet interval satisfies independent ownership, guards and displacement. Review source speech/scene alignment and regenerate verified acoustic evidence."
+            }
+          ],
+          "warnings": [
+            {
+              "code": "script-word-reconciled",
+              "message": "Intended caption corrected “gospels” to “Gospels” at 13.88s; listening review is required to confirm the spoken audio.",
+              "replacement": {
+                "approvedText": "Gospels",
+                "endSeconds": 14.22,
+                "observedText": "gospels",
+                "sourceWordIds": [
+                  "word-script-context-5-2"
+                ],
+                "startSeconds": 13.88
+              },
+              "segmentId": "script-context"
+            },
+            {
+              "code": "script-word-reconciled",
+              "message": "Intended caption corrected “Shepherd's” to “Shepherds” at 12.48s; listening review is required to confirm the spoken audio.",
+              "replacement": {
+                "approvedText": "Shepherds",
+                "endSeconds": 12.9,
+                "observedText": "Shepherd's",
+                "sourceWordIds": [
+                  "word-script-timeline-7-1"
+                ],
+                "startSeconds": 12.48
+              },
+              "segmentId": "script-timeline"
+            },
+            {
+              "code": "script-word-reconciled",
+              "message": "Intended caption corrected “gospels” to “Gospels” at 24.1s; listening review is required to confirm the spoken audio.",
+              "replacement": {
+                "approvedText": "Gospels",
+                "endSeconds": 24.48,
+                "observedText": "gospels",
+                "sourceWordIds": [
+                  "word-script-timeline-12-2"
+                ],
+                "startSeconds": 24.1
+              },
+              "segmentId": "script-timeline"
+            },
+            {
+              "code": "script-word-reconciled",
+              "message": "Intended caption corrected “son.” to “Son.” at 39.12s; listening review is required to confirm the spoken audio.",
+              "replacement": {
+                "approvedText": "Son.",
+                "endSeconds": 39.56,
+                "observedText": "son.",
+                "sourceWordIds": [
+                  "word-script-timeline-17-8"
+                ],
+                "startSeconds": 39.12
+              },
+              "segmentId": "script-timeline"
+            },
+            {
+              "code": "script-word-reconciled",
+              "message": "Intended caption corrected “tense” to “tends” at 80.34s; listening review is required to confirm the spoken audio.",
+              "replacement": {
+                "approvedText": "tends",
+                "endSeconds": 80.52,
+                "observedText": "tense",
+                "sourceWordIds": [
+                  "word-script-timeline-35-2"
+                ],
+                "startSeconds": 80.34
+              },
+              "segmentId": "script-timeline"
+            },
+            {
+              "code": "script-word-reconciled",
+              "message": "Intended caption corrected “gospel” to “Gospel” at 94.94s; listening review is required to confirm the spoken audio.",
+              "replacement": {
+                "approvedText": "Gospel",
+                "endSeconds": 95.26,
+                "observedText": "gospel",
+                "sourceWordIds": [
+                  "word-script-timeline-42-2"
+                ],
+                "startSeconds": 94.94
+              },
+              "segmentId": "script-timeline"
+            },
+            {
+              "code": "script-word-reconciled",
+              "message": "Intended caption corrected “and” to “in” at 97.84s; listening review is required to confirm the spoken audio.",
+              "replacement": {
+                "approvedText": "in",
+                "endSeconds": 98.08,
+                "observedText": "and",
+                "sourceWordIds": [
+                  "word-script-timeline-43-5"
+                ],
+                "startSeconds": 97.84
+              },
+              "segmentId": "script-timeline"
+            },
+            {
+              "code": "script-word-reconciled",
+              "message": "Intended caption corrected “towards” to “toward” at 120.18s; listening review is required to confirm the spoken audio.",
+              "replacement": {
+                "approvedText": "toward",
+                "endSeconds": 120.58,
+                "observedText": "towards",
+                "sourceWordIds": [
+                  "word-script-timeline-53-4"
+                ],
+                "startSeconds": 120.18
+              },
+              "segmentId": "script-timeline"
+            },
+            {
+              "code": "script-word-reconciled",
+              "message": "Intended caption corrected “gospels” to “Gospels” at 121.68s; listening review is required to confirm the spoken audio.",
+              "replacement": {
+                "approvedText": "Gospels",
+                "endSeconds": 122.1,
+                "observedText": "gospels",
+                "sourceWordIds": [
+                  "word-script-timeline-54-2"
+                ],
+                "startSeconds": 121.68
+              },
+              "segmentId": "script-timeline"
+            },
+            {
+              "code": "script-word-reconciled",
+              "message": "Intended caption corrected “He” to “he” at 158.78s; listening review is required to confirm the spoken audio.",
+              "replacement": {
+                "approvedText": "he",
+                "endSeconds": 158.9,
+                "observedText": "He",
+                "sourceWordIds": [
+                  "word-script-timeline-71-1"
+                ],
+                "startSeconds": 158.78
+              },
+              "segmentId": "script-timeline"
+            },
+            {
+              "code": "script-word-reconciled",
+              "message": "Intended caption corrected “gospel” to “Gospel” at 4.56s; listening review is required to confirm the spoken audio.",
+              "replacement": {
+                "approvedText": "Gospel",
+                "endSeconds": 4.88,
+                "observedText": "gospel",
+                "sourceWordIds": [
+                  "word-script-competing-interpretations-2-2"
+                ],
+                "startSeconds": 4.56
+              },
+              "segmentId": "script-competing-interpretations"
+            }
+          ],
+          "audioArtifactRefs": [
+            "artifacts/narration/audio/script-hook.wav",
+            "artifacts/narration/audio/script-context.wav",
+            "artifacts/narration/audio/script-timeline.wav",
+            "artifacts/narration/audio/script-why-it-matters.wav",
+            "artifacts/narration/audio/script-competing-interpretations.wav",
+            "artifacts/narration/audio/script-grounded-conclusion.wav"
+          ],
+          "subtitleExportRefs": [
+            "artifacts/narration/subtitles.srt",
+            "artifacts/narration/subtitles.vtt"
+          ]
+        },
+        "recommendedNextAction": "review-pacing-failure"
+      }
+    }
+  },
+  "controlled": {
+    "coverage": {
+      "audioArtifactCount": 6,
+      "captionCueCount": 12,
+      "narrationSegmentCount": 6,
+      "nonSpeechDurationSeconds": 4.179791666666667,
+      "sceneCount": 12,
+      "scriptSectionCount": 6,
+      "spokenDurationSeconds": 31.44025,
+      "toleranceSeconds": 0.001,
+      "totalDurationSeconds": 35.62004166666668
+    },
+    "sourcePreserved": true
+  },
+  "liveFilesPreserved": 70,
+  "pageErrors": [],
+  "limitations": "Controlled audio/alignment are synthetic; real copy may retain independent acoustic/coverage prerequisites. No live writes or TTS/recognition requested by acceptance."
+}

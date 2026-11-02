@@ -20,7 +20,7 @@ Why not an even split:
 <!-- END-PHASE-PLAN -->
 
 Integration obligations: [standalone ledger](integration-ledger.md).
-Current resume point: [Phase 2 Section 4 handoff — incomplete](handoff.md).
+Implementation status: [verified completion notice](handoff.md).
 
 ## 1. Reproduce adapter identity and establish baseline
 
@@ -53,7 +53,7 @@ Current resume point: [Phase 2 Section 4 handoff — incomplete](handoff.md).
 
 ## 5. Verify application behavior and close integration obligations
 
-- [ ] 5.1 Run default backend/client/browser acceptance on an isolated representative project or copy: initial cards appear without full readiness work, another project remains accessible, project open uses authoritative state and confirmed choices reach timeline generation without source/history rewrites. Report any additional independent blockers separately.
-- [ ] 5.2 Compare before/after numeric and initial discovery/list/open latency and backend health responsiveness under the same representative workload; separately measure cold startup/image recovery, ready-server discovery/cards, and journal-heavy reads while preserving startup/recovery barriers; retain CPU/work-count evidence and scope limitations, without inventing an SLA or relying on scratch probe files.
-- [ ] 5.3 Run affected shell/workflow/numeric/timeline/caption/package regressions, npm run build, the full test suite and git diff --check; verify keyboard/narrow browser layout and that no TTS/recognition, new configuration or live-project mutation was introduced by read/discovery changes.
-- [ ] 5.4 Audit runtime reachability, dependency/configuration ownership and reciprocal local/project ledger links; close PIL-57/60/61 only with concrete current evidence, preserve sibling PIL-45–49 scope and record final limitations.
+- [x] 5.1 Run default backend/client/browser acceptance on an isolated representative project or copy: initial cards appear without full readiness work, another project remains accessible, project open uses authoritative state and confirmed choices reach timeline generation without source/history rewrites. Report any additional independent blockers separately.
+- [x] 5.2 Compare before/after numeric and initial discovery/list/open latency and backend health responsiveness under the same representative workload; separately measure cold startup/image recovery, ready-server discovery/cards, and journal-heavy reads while preserving startup/recovery barriers; retain CPU/work-count evidence and scope limitations, without inventing an SLA or relying on scratch probe files.
+- [x] 5.3 Run affected shell/workflow/numeric/timeline/caption/package regressions, npm run build, the full test suite and git diff --check; verify keyboard/narrow browser layout and that no TTS/recognition, new configuration or live-project mutation was introduced by read/discovery changes.
+- [x] 5.4 Audit runtime reachability, dependency/configuration ownership and reciprocal local/project ledger links; close PIL-57/60/61 only with concrete current evidence, preserve sibling PIL-45–49 scope and record final limitations.

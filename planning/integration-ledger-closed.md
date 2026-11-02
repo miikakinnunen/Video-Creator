@@ -967,7 +967,23 @@ Verification:
 
 
 <a id="pil-57"></a>
-PIL-57 was reopened for the original-evidence adapter mismatch; its full record and preserved historical verification are in the [active ledger](integration-ledger.md#pil-57).
+## PIL-57: Shared numeric reference authority reaches current production consumers
+
+Status: Closed
+Introduced by: `resolve-numeric-acoustic-references` final scoped ownership audit; numeric portion split from PIL-45
+Needed by: `narration-timeline-fix-and-loading-performance`
+Change record: [ICL-1](../openspec/changes/narration-timeline-fix-and-loading-performance/integration-ledger.md#icl-1)
+Required closure:
+- Preserve exact saved pronunciation bindings while retaining conservative full-input pacing/acoustic hashing. Test intentional downstream invalidation, actionable explicit regeneration and compatible reuse without rewriting frozen history. Share pure evidence helpers without calling production readiness from the numeric source reader; keep binding/playback duration separation and current scene tolerance.
+- Reopened by `narration-timeline-fix-and-loading-performance`: the issue investigation demonstrates saving and production adapters bind different raw/effective words and duration representations. Independently rederive compatible saved bindings from current validated original evidence, retaining effective captions, sample-exact playback and all stale/listening/acoustic guards. Tasks 1.1/2.1–2.4 own repair and runtime successor/blocker proof.
+- Shared parser/plans/choices and one complete request/expected resolver bind source/group/policy authority and current caches/readiness; preserve original support and cut limits. Numeric scope only; contextual cut calibration stays PIL-45.
+Verification:
+- Current default HTTP/client/Chrome acceptance publishes a valid controlled successor and preserves source/history/live bytes. Real copy retains independent scene-5 acoustic blocking without numeric-choice-stale. [Application proof](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-2.md#task-51).
+- Independently validated original support/binding/playback contract, stale/listening/source negatives and coordinated corrected/sample-exact publication remain proven. [Boundary/cache proof](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-1.md#task-23), [publication/safety](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-1.md#task-24). Current cache smoke and 3,014 regression tests/build pass; all six closure checks pass. [Current regressions](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-2.md#task-53), [closure checklist](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-2.md#task-54).
+- Historical predecessor closure (not current repair proof):
+- Final whole-change suite 409 files / 2,977 tests, build/strict validation and complete indexed source/configuration/ownership audit pass. Concrete reference/currentness, caption/native/package and listened operator recovery proof maps all six closure items; no sibling cut-review implementation is claimed. [Scoped closure checklist](../openspec/changes/archive/2026-11-02-resolve-numeric-acoustic-references/evidence/phase-3.md#whole-change-final-gate).
+
+
 
 <a id="pil-58"></a>
 ## PIL-58: Numeric effective support reaches legacy captions pacing and packages
@@ -993,3 +1009,33 @@ Required closure:
 - Actual-expression typed recovery, source-bound previews/listening/custom selection/save/reload/revoke and correct numeric next actions are reachable in default startup and mounted Narration. General cut-candidate review remains PIL-48.
 Verification:
 - Final whole-change suite 409 files / 2,977 tests, build/strict validation and complete indexed source/configuration/ownership audit pass. Concrete reference/currentness, caption/native/package and listened operator recovery proof maps all six closure items; no sibling cut-review implementation is claimed. [Scoped closure checklist](../openspec/changes/archive/2026-11-02-resolve-numeric-acoustic-references/evidence/phase-3.md#whole-change-final-gate).
+
+<a id="pil-60"></a>
+
+## PIL-60: Numeric read reuse must preserve exact historical and current authority
+
+Status: Closed
+Introduced by: `narration-timeline-fix-and-loading-performance` proposal integration audit
+Needed by: `narration-timeline-fix-and-loading-performance`
+Change record: [ICL-2](../openspec/changes/narration-timeline-fix-and-loading-performance/integration-ledger.md#icl-2)
+Required closure:
+- Include reusable word/phrase indexes and invariant duplicate/support checks with unchanged diagnostics. Preserve distinct raw timing reconciliation and persisted-envelope validation plus transaction detection across accumulated journals; profile repeated traversal/reconciliation and journal barrier cost. Performance-only identity comparisons use identical validated inputs and are separate from intended evidence-adapter invalidation.
+- Wire operation-scoped compatible binding/history reuse and compact current snapshots through real numeric runtime and downstream readiness consumers; preserve rereads, actual-content equality, mutation rechecks, source/activation barriers and both media identity contracts. Tasks 1.2/3.1–3.6 own implementation and measurement.
+Verification:
+- Same-input exact identity/work-count oracle verifies compatible preparation, per-expression history/index reuse and compact reads; current tamper/race/activation/media/reconciliation regressions pass. [Deterministic oracle](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-1.md#task-35), [races](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-1.md#task-34), [current regressions](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-2.md#task-53).
+- Representative same-snapshot default HTTP/browser/startup/health and 11→111 journal comparison passes, saved document preserved: numeric 14.817→2.477 s; explicit open 131.869→23.649 s. Residual hashing/recovery/I/O and timing limits retained. [Measurement proof](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-2.md#task-52), [all-six closure audit](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-2.md#task-54).
+
+<a id="pil-61"></a>
+
+## PIL-61: Initial project discovery must reach browser without workflow projection
+
+Status: Closed
+Introduced by: `narration-timeline-fix-and-loading-performance` proposal integration audit
+Needed by: `narration-timeline-fix-and-loading-performance`
+Change record: [ICL-3](../openspec/changes/narration-timeline-fix-and-loading-performance/integration-ledger.md#icl-3)
+Required closure:
+- Guard open/create successes and failures with navigation request ownership, including return-to-browser, newer pending/error slots and late creation card reconciliation without navigation takeover. Measure cold startup/image recovery separately from ready-server discovery/card/open latency; retain current recovery ordering.
+- Wire a distinct typed manifest-discovery route through default backend, API client, initial frontend state and pending/error cards. Retain authoritative list/open/select/resume, projection sequencing and newer dashboard/mutation state; avoid automatic readiness fan-out. Tasks 4.1–4.5/5.1–5.4 own delivery and application proof.
+Verification:
+- Typed manifest-only route/client/default App reach real browser pending cards with zero initial workflow reads, authoritative real/sibling open and local recovery; mounted request ownership covers all late open/create success/failure cases. [Route/client](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-2.md#task-42), [ownership scenarios](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-2.md#task-45), [actual browser](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-2.md#task-51).
+- Initial cards 132.521→0.966 s, discovery 1.285 ms, startup/image recovery measured separately; full regressions/build and loaded desktop/narrow keyboard smoke pass. [Measurements](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-2.md#task-52), [browser/regressions](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-2.md#task-53), [all-six closure audit](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-2.md#task-54). No fan-out/cache/startup/config change or latency SLA.
