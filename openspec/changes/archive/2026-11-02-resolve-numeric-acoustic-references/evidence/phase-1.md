@@ -708,7 +708,7 @@ Original base directory was the change root; links below were adjusted on reloca
 - [Timeline spec](../specs/production-timeline/spec.md): complete; group ownership, reference/evidence/cache/freshness and cut safeguards.
 - [Shell spec](../specs/local-frontend-backend-shell/spec.md): complete; future reachable typed recovery and pronunciation lifecycle.
 - [Design](../design.md), [proposal](../proposal.md), [dependency/configuration audit](../planning-audit.md): complete; intended behavior, phase ownership, empirical-policy limitations and setup owners.
-- [Change ledger](../integration-ledger.md): all six records; [project active index](../../../../planning/integration-ledger.md) and relevant PIL-45/48/49/54/55 records. Archive exists at [project archive](../../../../planning/integration-ledger-closed.md); no wholesale archive read is needed.
+- [Change ledger](../integration-ledger.md): all six records; [project active index](../../../../../planning/integration-ledger.md) and relevant PIL-45/48/49/54/55 records. Archive exists at [project archive](../../../../../planning/integration-ledger-closed.md); no wholesale archive read is needed.
 - All three files in `tests/32_resolve-numeric-acoustic-references/`: current diagnostics, typed acceptance data and integrity tests. Inspect the actual production seams named in the inventory before implementing.
 
 **Supporting evidence:**
@@ -738,16 +738,16 @@ Historical completed-phase checkpoint, superseded by the user-requested Phase 2 
 
 **Change/schema/branch:** `resolve-numeric-acoustic-references` / `spec-driven` / `resolve-numeric-acoustic-references`
 **Progress:** 11/30 overall; Phase 1: 11/11; Phase 1 of 3 complete.
-**Gate:** 391 files / 2611 tests passed, 6 files / 8 opt-in tests skipped; post-suite build passed. [Exact current proof and limitations](../evidence/phase-1.md#phase-gate).
+**Gate:** 391 files / 2611 tests passed, 6 files / 8 opt-in tests skipped; post-suite build passed. [Exact current proof and limitations](phase-1.md#phase-gate).
 **Build check:** `npm run build` (carried approved command, run after the final suite).
 **Test directory:** `tests/32_resolve-numeric-acoustic-references/`.
 
 **Decisions carried forward:**
-- Shared `english-numeric-speech-v1` parser owns exact complete semantics and bounded English readings. User approved separate 64 UTF-16 notation / 512 spoken-expression limits; integer maximum 999999999999, six fractional digits and eight-reading cap remain. [Approval](../evidence/phase-1.md#expression-limit-correction-approval).
+- Shared `english-numeric-speech-v1` parser owns exact complete semantics and bounded English readings. User approved separate 64 UTF-16 notation / 512 spoken-expression limits; integer maximum 999999999999, six fractional digits and eight-reading cap remain. [Approval](phase-1.md#expression-limit-correction-approval).
 - Original UTF-16/token ranges and complete measured IDs/outer support remain indivisible. Default lexical matching remains frozen for recorded reconciliation; explicit new-policy matching and acoustic grouping use the shared parser. Preserve raw/confidence/audio/caption identities, removals, missing articles and all acoustic/PCM/crop/frame cut limits.
 - Both `createSpeechEdgeContexts` and `sceneSpeechEdgeReference` now use `resolveTimelineAcousticReferenceGroups`. Structured actual-source issues exist at that boundary; provider persistence/stage projection still needs 4.1. `ProductionTimelineCurrentInputs.numericSpeechAuthorities` and `.numericSpeechCandidateEvidence` are normalized optional injected handoffs, not runtime storage readers or disk schemas.
 - Pure `composeNumericSpeechPlan` / `validateNumericReading` bind exact intent, script/document/choice snapshots and original versus spoken maps. They perform no synthesis, recognition, persistence or independent audio verification. Normal narration still sends `segment.text`; 3.4–3.5 must wire exact spoken requests and atomic verified audio provenance.
-- Candidate policy `numeric-lexical-candidates-v1` freezes mean >= .95, every character >= .8, competitor separation >= .1, crop spread <= .04 seconds for .1/.18 crops. **No automatic family is qualified.** Real historical 12 had highest TWELVE means but failed minimum-character/crop criteria; all eight families remain review-required. No selected-success result or score/default fallback exists. [Empirical evidence](../evidence/phase-1.md#task-27), [durable scores](../evidence/numeric-candidate-evaluation.json).
+- Candidate policy `numeric-lexical-candidates-v1` freezes mean >= .95, every character >= .8, competitor separation >= .1, crop spread <= .04 seconds for .1/.18 crops. **No automatic family is qualified.** Real historical 12 had highest TWELVE means but failed minimum-character/crop criteria; all eight families remain review-required. No selected-success result or score/default fallback exists. [Empirical evidence](phase-1.md#task-27), [durable scores](numeric-candidate-evaluation.json).
 - Allocated production successors remain narration schema 3, reconciliation schema 3/algorithm 4, acoustic schema 2/algorithm 3, pacing schema/algorithm 3. None has a new runtime writer yet. Plan schema 1 is implemented as pure intent only. Preserve historical readers and explicit-successor rules from the inventory.
 - At Phase 2's interface checkpoint, settle bounded public/persisted expression-ID representation before 3.1/4.2/4.6: current internal IDs encode complete source text, so direct preview URL transport can exceed bounds. ICL-6/PIL-55 owns this. No new ID format was silently adopted.
 
@@ -775,13 +775,13 @@ Historical completed-phase checkpoint, superseded by the user-requested Phase 2 
 - [Numeric spec](../specs/numeric-speech-normalization/spec.md), [narration spec](../specs/narration-subtitle-pipeline/spec.md), [timeline spec](../specs/production-timeline/spec.md), [shell spec](../specs/local-frontend-backend-shell/spec.md): complete capabilities before using them.
 - [Public contract audit](../phase-1-public-contract-audit.md) and [inventory](../contract-inventory.md): complete; all current contracts, future allocations and pending ID seam.
 - Current public modules: `src/shared/numeric-speech.ts`, `speech-lexical-spans.ts`, `speech-lexical-equivalence.ts`; `src/narration/numeric-speech-plan.ts`; `src/timeline/numeric-acoustic-references.ts`, `numeric-candidate-policy.ts`, `timeline-acoustic-reference-groups.ts`, `speech-edge-contexts.ts`, `scene-acoustic-boundaries.ts`, `timeline-input-reader.ts`. Inspect actual implementation/types before consuming or versioning them.
-- All files in `tests/32_resolve-numeric-acoustic-references/` and [developer policy](../../../../docs/numeric-speech.md): matrix, public proof and reproducible empirical probe.
-- [Change ledger](../integration-ledger.md); [project active index](../../../../planning/integration-ledger.md) and relevant PIL-45/48/49/54/55 blocks. [Archive](../../../../planning/integration-ledger-closed.md) exists; no wholesale archive read needed.
+- All files in `tests/32_resolve-numeric-acoustic-references/` and [developer policy](../../../../../docs/numeric-speech.md): matrix, public proof and reproducible empirical probe.
+- [Change ledger](../integration-ledger.md); [project active index](../../../../../planning/integration-ledger.md) and relevant PIL-45/48/49/54/55 blocks. [Archive](../../../../../planning/integration-ledger-closed.md) exists; no wholesale archive read needed.
 
 **Supporting evidence:**
-- [Approved phase/interface](../evidence/phase-1.md#approved-interface-and-scope), [task-order correction](../evidence/phase-1.md#task-order-correction-approval), [length correction](../evidence/phase-1.md#expression-limit-correction-approval).
-- [Parser](../evidence/phase-1.md#task-21), [resolver](../evidence/phase-1.md#task-22), [consumer wiring](../evidence/phase-1.md#task-23), [compatibility](../evidence/phase-1.md#task-24), [readings](../evidence/phase-1.md#task-25), [plans/custom semantics](../evidence/phase-1.md#task-26), [candidate empirical policy](../evidence/phase-1.md#task-27).
-- [Current full gate](../evidence/phase-1.md#phase-gate), [superseded Section 1 handoff](../evidence/phase-1.md#superseded-section-1-handoff). Earlier failed/aborted runs are historical and do not replace the current gate.
+- [Approved phase/interface](phase-1.md#approved-interface-and-scope), [task-order correction](phase-1.md#task-order-correction-approval), [length correction](phase-1.md#expression-limit-correction-approval).
+- [Parser](phase-1.md#task-21), [resolver](phase-1.md#task-22), [consumer wiring](phase-1.md#task-23), [compatibility](phase-1.md#task-24), [readings](phase-1.md#task-25), [plans/custom semantics](phase-1.md#task-26), [candidate empirical policy](phase-1.md#task-27).
+- [Current full gate](phase-1.md#phase-gate), [superseded Section 1 handoff](phase-1.md#superseded-section-1-handoff). Earlier failed/aborted runs are historical and do not replace the current gate.
 
 **Integration closure status:** Project: 4 Open / 3 In progress / 3 Deferred / 45 Closed (55 index IDs). Local: 2 Open / 4 In progress. No newly Closed/Deferred record. ICL-1/2/4/5 remain boundary-only In progress with exact Phase 2/3 owners; ICL-3/6 remain Open. PIL-45/49/54 In progress; PIL-48/55 Open. [Exact remaining owners](../phase-1-public-contract-audit.md#current-versions-and-deferred-runtime-ownership). Unrelated Deferred PIL-6/36/37 are not consumed.
 

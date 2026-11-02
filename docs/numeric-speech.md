@@ -212,7 +212,7 @@ results always request pronunciation review even when synthetic scores pass the
 numeric criteria. Enabling a family requires a separately evaluated policy
 successor with independent labels, positives, competing readings and negatives.
 
-The [durable probe report](../openspec/changes/resolve-numeric-acoustic-references/evidence/numeric-candidate-evaluation.json)
+The [durable probe report](../openspec/changes/archive/2026-11-02-resolve-numeric-acoustic-references/evidence/numeric-candidate-evaluation.json)
 contains source/model/runtime hashes, original support, both crop scores and label
 limitations. Reproduce it with the already installed pinned runtime/model:
 

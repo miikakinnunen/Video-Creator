@@ -8,7 +8,7 @@ The revision adds `numeric-speech-normalization` and modifies narration, timelin
 
 The original 18 task IDs and four Open ICL IDs remain; descriptions expand under the user's authorized revision, twelve new task IDs and two Open ICL records are appended. There are no checked tasks, inline ledger/handoff, implementation evidence or competing companion files in this change to migrate. No empty execution evidence or handoff is created. Shared ledger schema: `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
-Sources: [issue analysis](../../../planning/issues/2026-10-27-numeric-acoustic-reference-blocker.md), shared lexical authority, current TTS request `segment.text`, raw/effective-caption source ownership, evidence and readiness code. Prior diagnostic evidence demonstrates the old failure only; all revised policy/producer/review acceptance is unexecuted.
+Sources: [issue analysis](../../../../planning/issues/2026-10-27-numeric-acoustic-reference-blocker.md), shared lexical authority, current TTS request `segment.text`, raw/effective-caption source ownership, evidence and readiness code. Prior diagnostic evidence demonstrates the old failure only; all revised policy/producer/review acceptance is unexecuted.
 
 ## Dependency-surface audit
 

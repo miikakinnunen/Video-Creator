@@ -2,7 +2,7 @@
 
 Current numeric matching handles a small reviewed English digit/word family, while acoustic references require letters. Algorithm-3 caption units deliberately preserve some numeric display forms. The old proposal selected a spoken counterpart only when the script or recognition already provided one; `12`/`12` and `1989`/`1989` remained blocked. This revision supersedes that restriction and the old requirement to rewrite a script to repair pronunciation.
 
-The existing narration service sends `segment.text` to its provider; a new speech plan must keep that approved display text separate from the provider's exact spoken request. Reconciliation v1/v2 and current algorithm-3 consumers, raw alignment and original measured support remain compatibility constraints. The [numeric issue](../../../planning/issues/2026-10-27-numeric-acoustic-reference-blocker.md) establishes the historical regression, not proof of this design.
+The existing narration service sends `segment.text` to its provider; a new speech plan must keep that approved display text separate from the provider's exact spoken request. Reconciliation v1/v2 and current algorithm-3 consumers, raw alignment and original measured support remain compatibility constraints. The [numeric issue](../../../../planning/issues/2026-10-27-numeric-acoustic-reference-blocker.md) establishes the historical regression, not proof of this design.
 
 ## Goals / Non-Goals
 

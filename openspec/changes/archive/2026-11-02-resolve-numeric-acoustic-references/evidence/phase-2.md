@@ -577,7 +577,7 @@ not a Phase 2 full-suite/runtime gate.
 - Current plan/current-reader/reconciliation/context/evidence/pacing modules and
   tests named in Phase 2 task evidence, plus normal provider generation in
   `src/narration/narration-subtitle-service.ts` before 3.4.
-- [Local ledger](../integration-ledger.md), [project index](../../../../planning/integration-ledger.md)
+- [Local ledger](../integration-ledger.md), [project index](../../../../../planning/integration-ledger.md)
   and relevant PIL-45/48/49/54/55. No formal blocked-by change is declared.
 
 **Integration:** Project 3 Open / 4 In progress / 3 Deferred / 45 Closed;
@@ -800,7 +800,7 @@ Task 3.3 is deliberately reserved for the Phase 2 gate **after Section 4**;
 do not select it merely because it is the first unchecked CLI entry.
 **Test directory:** `tests/32_resolve-numeric-acoustic-references/`.
 **Build check:** `npm run build` — passed after the final containment fix;
-[command and proof](../evidence/phase-2.md#task-35).
+[command and proof](phase-2.md#task-35).
 **Continuation rule:** Finish exactly one task, update evidence/ledgers/checkbox,
 then ask whether to continue or write handoff notes and wait. The user has not
 authorized task 3.6 in this session. A clear new-session resume request may
@@ -816,7 +816,7 @@ or tests have started; there is no unresolved RED cycle or product failure.
 ## Resume procedure and next task
 
 1. Cross-check current code, checkboxes, ledgers and the supporting proofs below.
-   Reuse the [approved Phase 2 interfaces](../evidence/phase-2.md#resume-audit-and-proposed-interface)
+   Reuse the [approved Phase 2 interfaces](phase-2.md#resume-audit-and-proposed-interface)
    unless a material contract changes. Resume the same incomplete phase.
 2. Rerun this exact focused command before editing:
    `./node_modules/.bin/vitest run tests/32_resolve-numeric-acoustic-references tests/31_reconcile-anchored-caption-spans/acoustic-spans.test.ts tests/29_add-natural-scene-pauses/acoustic-provider.test.ts tests/29_add-natural-scene-pauses/acoustic-pacing.test.ts tests/29_add-natural-scene-pauses/acoustic-captions.test.ts --maxWorkers=2`
@@ -928,19 +928,19 @@ or tests have started; there is no unresolved RED cycle or product failure.
   publication and span tests in `tests/26_align-caption-quality-contracts/`,
   `tests/30_improve-caption-boundary-reconciliation/` and
   `tests/31_reconcile-anchored-caption-spans/`.
-- [Local ledger](../integration-ledger.md), [project index](../../../../planning/integration-ledger.md)
+- [Local ledger](../integration-ledger.md), [project index](../../../../../planning/integration-ledger.md)
   and relevant PIL-45/48/49/54/55. Shared schema:
   `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
 ## Supporting evidence and verification limits
 
-- [Phase 2 interface approval](../evidence/phase-2.md#resume-audit-and-proposed-interface).
-- [Per-task continuation preference](../evidence/phase-2.md#task-by-task-continuation-preference).
-- [3.1 authority/envelope proof](../evidence/phase-2.md#task-31),
-  [3.2 readiness/cache proof](../evidence/phase-2.md#task-32),
-  [3.4 preflight proof](../evidence/phase-2.md#task-34),
-  [3.5 producer/recovery proof](../evidence/phase-2.md#task-35).
-- [This handoff's focused check and reconciliation](../evidence/phase-2.md#task-35-handoff-checkpoint).
+- [Phase 2 interface approval](phase-2.md#resume-audit-and-proposed-interface).
+- [Per-task continuation preference](phase-2.md#task-by-task-continuation-preference).
+- [3.1 authority/envelope proof](phase-2.md#task-31),
+  [3.2 readiness/cache proof](phase-2.md#task-32),
+  [3.4 preflight proof](phase-2.md#task-34),
+  [3.5 producer/recovery proof](phase-2.md#task-35).
+- [This handoff's focused check and reconciliation](phase-2.md#task-35-handoff-checkpoint).
 - Task 3.5 combined affected acceptance: **1354 passed / 2 opt-in skipped**.
   The broad run passed 1353 with one strengthened containment failure, then
   the post-fix four-file generation selection passed 46/46. This is combined
@@ -1038,7 +1038,7 @@ merely because it is the first unchecked CLI task. Section 4's seven tasks and
 then 3.3 remain before Phase 2 completion. Phase 3 is unstarted.
 **Test directory:** `tests/32_resolve-numeric-acoustic-references/`.
 **Build check:** `npm run build` — PASS after the clean affected suite;
-[proof](../evidence/phase-2.md#task-36-completed-task-verification).
+[proof](phase-2.md#task-36-completed-task-verification).
 **Continuation rule:** A clear new-session apply/resume request may authorize
 4.1. Finish exactly one task, record proof/ledger/checkbox state, then ask whether
 to continue or create handoff notes and wait. Reuse the approved unchanged Phase 2
@@ -1180,11 +1180,11 @@ start. No 4.1 implementation/tests have started; no unresolved RED/product failu
   publication and span tests in `tests/26_align-caption-quality-contracts/`,
   `tests/30_improve-caption-boundary-reconciliation/` and
   `tests/31_reconcile-anchored-caption-spans/`.
-- [Local ledger](../integration-ledger.md), [project index](../../../../planning/integration-ledger.md)
+- [Local ledger](../integration-ledger.md), [project index](../../../../../planning/integration-ledger.md)
   and relevant PIL-45/48/49/54/55. Shared schema:
   `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
-- [Task 3.6 public contracts and scenario map](../evidence/phase-2.md#task-36):
+- [Task 3.6 public contracts and scenario map](phase-2.md#task-36):
   verified audio-plan handoff, complete numeric matching, raw support, source/
   paced publication and remaining structured-issue limitations. Read this section
   before adapting its results for task 4.1.
@@ -1201,15 +1201,15 @@ start. No 4.1 implementation/tests have started; no unresolved RED/product failu
 
 ## Supporting evidence and verification limits
 
-- [Approved Phase 2 interfaces](../evidence/phase-2.md#resume-audit-and-proposed-interface)
-  and [per-task continuation preference](../evidence/phase-2.md#task-by-task-continuation-preference).
-- [3.1 authority/envelopes](../evidence/phase-2.md#task-31),
-  [3.2 freshness/cache](../evidence/phase-2.md#task-32),
-  [3.4 preflight](../evidence/phase-2.md#task-34),
-  [3.5 atomic producer/recovery](../evidence/phase-2.md#task-35).
-- [3.6 RED/GREEN/scenario/public-contract proof](../evidence/phase-2.md#task-36),
-  [clean completed-task verification](../evidence/phase-2.md#task-36-completed-task-verification)
-  and [this handoff's focused check/audit](../evidence/phase-2.md#task-36-handoff-checkpoint).
+- [Approved Phase 2 interfaces](phase-2.md#resume-audit-and-proposed-interface)
+  and [per-task continuation preference](phase-2.md#task-by-task-continuation-preference).
+- [3.1 authority/envelopes](phase-2.md#task-31),
+  [3.2 freshness/cache](phase-2.md#task-32),
+  [3.4 preflight](phase-2.md#task-34),
+  [3.5 atomic producer/recovery](phase-2.md#task-35).
+- [3.6 RED/GREEN/scenario/public-contract proof](phase-2.md#task-36),
+  [clean completed-task verification](phase-2.md#task-36-completed-task-verification)
+  and [this handoff's focused check/audit](phase-2.md#task-36-handoff-checkpoint).
 - Clean final affected suite: **117 files / 1436 tests passed**; one opt-in file /
   two tests skipped. Build and strict OpenSpec checks passed. This is a clean
   affected-suite result, not a whole-repository or Phase 2 gate.
@@ -1223,7 +1223,7 @@ start. No 4.1 implementation/tests have started; no unresolved RED/product failu
 
 ## Integration state and unfinished owners
 
-Project [active index](../../../../planning/integration-ledger.md) / [archive](../../../../planning/integration-ledger-closed.md):
+Project [active index](../../../../../planning/integration-ledger.md) / [archive](../../../../../planning/integration-ledger-closed.md):
 **3 Open / 4 In progress / 3 Deferred / 45 Closed**.
 [Change ledger](../integration-ledger.md): **1 Open / 5 In progress**.
 Relevant reciprocal PIL-45/48/49/54/55 links/statuses match. No Closed/Deferred
@@ -1423,7 +1423,7 @@ merely because it is the first unchecked CLI task. Section 4's seven tasks and
 then 3.3 remain before Phase 2 completion. Phase 3 is unstarted.
 **Test directory:** `tests/32_resolve-numeric-acoustic-references/`.
 **Build check:** `npm run build` — PASS after the clean affected suite;
-[proof](../evidence/phase-2.md#task-36-completed-task-verification).
+[proof](phase-2.md#task-36-completed-task-verification).
 **Continuation rule:** A clear new-session apply/resume request may authorize
 the 3.6 follow-up. Finish exactly one task, record proof/ledger/checkbox state, then ask whether
 to continue or create handoff notes and wait. Reuse the approved unchanged Phase 2
@@ -1438,7 +1438,7 @@ remains; no implementation/test edit has been made for that finding.
 
 ## Resume procedure and next task
 
-1. Read [the post-handoff review finding](../evidence/phase-2.md#task-36-post-handoff-review-finding)
+1. Read [the post-handoff review finding](phase-2.md#task-36-post-handoff-review-finding)
    first. It supersedes the previous 3.6 completion/4.1-next instructions.
 2. Reproduce current numeric reconciliation with approved `We recorded 1989 today.`
    and measured `We recorded nineteen eighty nine today.`, `numericSpeech: {}`.
@@ -1565,11 +1565,11 @@ remains; no implementation/test edit has been made for that finding.
   publication and span tests in `tests/26_align-caption-quality-contracts/`,
   `tests/30_improve-caption-boundary-reconciliation/` and
   `tests/31_reconcile-anchored-caption-spans/`.
-- [Local ledger](../integration-ledger.md), [project index](../../../../planning/integration-ledger.md)
+- [Local ledger](../integration-ledger.md), [project index](../../../../../planning/integration-ledger.md)
   and relevant PIL-45/48/49/54/55. Shared schema:
   `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
-- [Task 3.6 public contracts and scenario map](../evidence/phase-2.md#task-36):
+- [Task 3.6 public contracts and scenario map](phase-2.md#task-36):
   verified audio-plan handoff, complete numeric matching, raw support, source/
   paced publication and remaining structured-issue limitations. Read this section
   before adapting its results for task 4.1.
@@ -1586,17 +1586,17 @@ remains; no implementation/test edit has been made for that finding.
 
 ## Supporting evidence and verification limits
 
-- **Current blocking acceptance gap:** [post-handoff review finding](../evidence/phase-2.md#task-36-post-handoff-review-finding). Prior passing runs prove their covered cases; task 3.6 remains incomplete.
+- **Current blocking acceptance gap:** [post-handoff review finding](phase-2.md#task-36-post-handoff-review-finding). Prior passing runs prove their covered cases; task 3.6 remains incomplete.
 
-- [Approved Phase 2 interfaces](../evidence/phase-2.md#resume-audit-and-proposed-interface)
-  and [per-task continuation preference](../evidence/phase-2.md#task-by-task-continuation-preference).
-- [3.1 authority/envelopes](../evidence/phase-2.md#task-31),
-  [3.2 freshness/cache](../evidence/phase-2.md#task-32),
-  [3.4 preflight](../evidence/phase-2.md#task-34),
-  [3.5 atomic producer/recovery](../evidence/phase-2.md#task-35).
-- [3.6 RED/GREEN/scenario/public-contract proof](../evidence/phase-2.md#task-36),
-  [clean completed-task verification](../evidence/phase-2.md#task-36-completed-task-verification)
-  and [this handoff's focused check/audit](../evidence/phase-2.md#task-36-handoff-checkpoint).
+- [Approved Phase 2 interfaces](phase-2.md#resume-audit-and-proposed-interface)
+  and [per-task continuation preference](phase-2.md#task-by-task-continuation-preference).
+- [3.1 authority/envelopes](phase-2.md#task-31),
+  [3.2 freshness/cache](phase-2.md#task-32),
+  [3.4 preflight](phase-2.md#task-34),
+  [3.5 atomic producer/recovery](phase-2.md#task-35).
+- [3.6 RED/GREEN/scenario/public-contract proof](phase-2.md#task-36),
+  [clean completed-task verification](phase-2.md#task-36-completed-task-verification)
+  and [this handoff's focused check/audit](phase-2.md#task-36-handoff-checkpoint).
 - Clean final affected suite: **117 files / 1436 tests passed**; one opt-in file /
   two tests skipped. Build and strict OpenSpec checks passed. This is a clean
   affected-suite result, not a whole-repository or Phase 2 gate.
@@ -1610,7 +1610,7 @@ remains; no implementation/test edit has been made for that finding.
 
 ## Integration state and unfinished owners
 
-Project [active index](../../../../planning/integration-ledger.md) / [archive](../../../../planning/integration-ledger-closed.md):
+Project [active index](../../../../../planning/integration-ledger.md) / [archive](../../../../../planning/integration-ledger-closed.md):
 **3 Open / 4 In progress / 3 Deferred / 45 Closed**.
 [Change ledger](../integration-ledger.md): **1 Open / 5 In progress**.
 Relevant reciprocal PIL-45/48/49/54/55 links/statuses match. No Closed/Deferred
@@ -1948,7 +1948,7 @@ The disposable baseline checkout and dependency symlink were removed.
   publication and span tests in `tests/26_align-caption-quality-contracts/`,
   `tests/30_improve-caption-boundary-reconciliation/` and
   `tests/31_reconcile-anchored-caption-spans/`.
-- [Local ledger](../integration-ledger.md), [project index](../../../../planning/integration-ledger.md)
+- [Local ledger](../integration-ledger.md), [project index](../../../../../planning/integration-ledger.md)
   and relevant PIL-45/48/49/54/55. Shared schema:
   `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
@@ -2006,7 +2006,7 @@ The disposable baseline checkout and dependency symlink were removed.
 
 ## Integration state and unfinished owners
 
-Project [active index](../../../../planning/integration-ledger.md) / [archive](../../../../planning/integration-ledger-closed.md):
+Project [active index](../../../../../planning/integration-ledger.md) / [archive](../../../../../planning/integration-ledger-closed.md):
 **3 Open / 4 In progress / 3 Deferred / 45 Closed**.
 [Change ledger](../integration-ledger.md): **1 Open / 5 In progress**.
 Relevant PIL-45/48/49/54/55 links/statuses match; no Closed/Deferred transition
@@ -2447,7 +2447,7 @@ that commit. Task 4.1 code/tests/planning changes are uncommitted. Preserve them
   publication and span tests in `tests/26_align-caption-quality-contracts/`,
   `tests/30_improve-caption-boundary-reconciliation/` and
   `tests/31_reconcile-anchored-caption-spans/`.
-- [Local ledger](../integration-ledger.md), [project index](../../../../planning/integration-ledger.md)
+- [Local ledger](../integration-ledger.md), [project index](../../../../../planning/integration-ledger.md)
   and relevant PIL-45/48/49/54/55. Shared schema:
   `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
@@ -2490,7 +2490,7 @@ that commit. Task 4.1 code/tests/planning changes are uncommitted. Preserve them
 
 ## Integration state and unfinished owners
 
-Project [active index](../../../../planning/integration-ledger.md) / [archive](../../../../planning/integration-ledger-closed.md):
+Project [active index](../../../../../planning/integration-ledger.md) / [archive](../../../../../planning/integration-ledger-closed.md):
 **2 Open / 5 In progress / 3 Deferred / 45 Closed**.
 [Local ledger](../integration-ledger.md): **6 In progress**.
 Task 4.1 moved ICL-3/PIL-48 Open → In progress; no Closed/Deferred transition,
@@ -3038,9 +3038,9 @@ controls into 4.6. Record any discovered major contract gap before implementing 
 - [Phase 1 public contract audit](../phase-1-public-contract-audit.md): full shared
   family/reading/group contracts; its old ID representation/production versions
   are superseded by the approved Phase 2 contracts above.
-- [Local ledger](../integration-ledger.md), [project active index](../../../../planning/integration-ledger.md)
+- [Local ledger](../integration-ledger.md), [project active index](../../../../../planning/integration-ledger.md)
   and relevant PIL-45/48/49/54/55. Project archive
-  [integration-ledger-closed.md](../../../../planning/integration-ledger-closed.md)
+  [integration-ledger-closed.md](../../../../../planning/integration-ledger-closed.md)
   is read only for relevant historical proof. Shared schema:
   `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
@@ -3372,7 +3372,7 @@ Prior 4.1/4.5 work is committed in `df04b3f`; 3.6 is in `a07de09`.
 
 ## Ready service and persistence contracts from 4.5
 
-- [numeric-speech-service.ts](../../../../src/narration/numeric-speech-service.ts)
+- [numeric-speech-service.ts](../../../../../src/narration/numeric-speech-service.ts)
   exports `createNumericSpeechService`, `NumericSpeechSourceReader`, revisioned
   read/set/revoke types and normalized `readCurrent`. It now also exposes
   `readNumericPronunciationPreview` through the injected real adapter.
@@ -3410,7 +3410,7 @@ Prior 4.1/4.5 work is committed in `df04b3f`; 3.6 is in `a07de09`.
 
 ## Ready preview contracts from 4.6
 
-- [numeric-pronunciation-preview.ts](../../../../src/narration/numeric-pronunciation-preview.ts)
+- [numeric-pronunciation-preview.ts](../../../../../src/narration/numeric-pronunciation-preview.ts)
   exports `createNumericPronunciationPreviewAdapter`, request/result types,
   `NumericPreviewRegisteredAudioReader` and frozen limits. It supplies both
   `verify` for save guards and `readNumericPronunciationPreview` for service reads;
@@ -3433,7 +3433,7 @@ Prior 4.1/4.5 work is committed in `df04b3f`; 3.6 is in `a07de09`.
   256 MiB source, 4096 RIFF chunks. Oversized groups block rather than truncate.
   Cancellation covers source/registry waits and media work; handles close.
   Output is in memory: **no service temporary file** or new registration needed.
-- [pcm-wave.ts](../../../../src/filesystem/pcm-wave.ts) extracts the existing native
+- [pcm-wave.ts](../../../../../src/filesystem/pcm-wave.ts) extracts the existing native
   parser/reader/hash/header helpers shared with pacing. No model, conversion,
   network dependency or cut threshold changed. FFprobe independently verifies
   emitted preview format in tests; actual browser/listening acceptance is later.
@@ -3500,8 +3500,8 @@ default wiring/UI remain pending. Do not load the entire archived handoff/histor
   `numeric-speech-plan.ts`, `narration-activation.ts`;
   `src/timeline/numeric-acoustic-references.ts`, `timeline-acoustic-reference-groups.ts`;
   `src/shared/numeric-speech-issues.ts`, and the earlier carried contracts above.
-- [Local ledger](../integration-ledger.md), [project active index](../../../../planning/integration-ledger.md)
-  and relevant PIL-45/48/49/54/55 blocks. [Project archive](../../../../planning/integration-ledger-closed.md)
+- [Local ledger](../integration-ledger.md), [project active index](../../../../../planning/integration-ledger.md)
+  and relevant PIL-45/48/49/54/55 blocks. [Project archive](../../../../../planning/integration-ledger-closed.md)
   only for relevant historical evidence. Shared schema remains
   `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
@@ -3812,7 +3812,7 @@ an unsupported claim or behavior change. No test was added or altered in 4.4.
 
 ### Documentation and acceptance map
 
-- [Numeric speech guide](../../../../docs/numeric-speech.md): all eight complete
+- [Numeric speech guide](../../../../../docs/numeric-speech.md): all eight complete
   expression families, positive examples, exact limits/defaults and protected
   meaning; explicit currency/date interpretation and bounded year/digit
   alternatives; custom validation; new-synthesis request/provenance versus
@@ -3821,7 +3821,7 @@ an unsupported claim or behavior change. No test was added or altered in 4.4.
   next steps. Documents original-support/PCM preview limits, empty automatic
   historical eligibility, unchanged cut authority and version/history migration.
   Removed obsolete statements that persistence and mounted UI are pending.
-- [First-use checks](../../../../docs/narration-runtime.md#numeric-speech-first-use-checks):
+- [First-use checks](../../../../../docs/narration-runtime.md#numeric-speech-first-use-checks):
   discoverable commands and actionable recovery for Python/packages/ONNX, pinned
   model/cache identity, FFmpeg/FFprobe, source previews, revision/policy and
   permissions/storage/journals. Explicitly documents the broad worker tool-failure
@@ -3957,7 +3957,7 @@ uncommitted-work statements describe that older checkpoint, not current git stat
 **Change/schema/branch:** `resolve-numeric-acoustic-references` / `spec-driven` /
 `resolve-numeric-acoustic-references`.
 **Trigger:** User declined continuation after verified 4.2 and explicitly said
-“no create the handoff”. [Checkpoint](../evidence/phase-2.md#task-42-requested-session-handoff).
+“no create the handoff”. [Checkpoint](phase-2.md#task-42-requested-session-handoff).
 **Progress:** **20/30 overall** · Phase 2 Sections 3–4: **9/13 complete**, 4 pending.
 **Last completed task:** **4.2 — default startup, public commands, typed HTTP/client and readiness integration**.
 **Next task:** **4.3 — mount Narration pronunciation controls**.
@@ -3965,7 +3965,7 @@ uncommitted-work statements describe that older checkpoint, not current git stat
 Do not start 3.3 merely because it is the first unchecked task. Phase 3 remains untouched.
 **Test directory:** `tests/32_resolve-numeric-acoustic-references/`.
 **Build check:** `npm run build` — PASS after the final 4.2 code/tests and full suite;
-[exact proof](../evidence/phase-2.md#task-42-final-regression-and-completion).
+[exact proof](phase-2.md#task-42-final-regression-and-completion).
 **Workspace:** 4.2 source/test/export/ledger/task/evidence changes are **uncommitted**.
 Preserve them and the previously saved producer/caption test-timeout fixes.
 No pending RED or partially implemented 4.3 control exists.
@@ -4092,11 +4092,11 @@ an approved new API or completed browser proof.
   [narration](../specs/narration-subtitle-pipeline/spec.md),
   [timeline](../specs/production-timeline/spec.md),
   [shell](../specs/local-frontend-backend-shell/spec.md).
-- [Phase 2 interface approval](../evidence/phase-2.md#resume-audit-and-proposed-interface),
+- [Phase 2 interface approval](phase-2.md#resume-audit-and-proposed-interface),
   [transport/side effects](../contract-inventory.md#phase-2-transport-and-side-effect-contract),
-  [approved execution order](../evidence/phase-2.md#section-4-ordering-approval),
-  [continuation/handoff rule](../evidence/phase-2.md#continuation-and-handoff-clarification).
-- [Carried Phase 2 contracts](../evidence/phase-2.md#phase-2-carried-contracts-after-45):
+  [approved execution order](phase-2.md#section-4-ordering-approval),
+  [continuation/handoff rule](phase-2.md#continuation-and-handoff-clarification).
+- [Carried Phase 2 contracts](phase-2.md#phase-2-carried-contracts-after-45):
   exact schema/algorithm/policy identities, plan/audio/provider/source mappings,
   transaction barriers, raw/group/caption ownership and empty automatic-candidate
   eligibility. Earlier statements there that default wiring/preview are pending
@@ -4109,18 +4109,18 @@ an approved new API or completed browser proof.
   Load shared numeric plan/current/issue/reference modules as consumed; preserve
   the existing finite grammar and independent cut authority.
 - [Planning audit](../planning-audit.md), [local ledger](../integration-ledger.md),
-  [project active index](../../../../planning/integration-ledger.md), relevant
-  PIL-45/48/49/54/55 blocks; [archive](../../../../planning/integration-ledger-closed.md)
+  [project active index](../../../../../planning/integration-ledger.md), relevant
+  PIL-45/48/49/54/55 blocks; [archive](../../../../../planning/integration-ledger-closed.md)
   only for needed historical proof. Shared schema:
   `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
 ## Supporting evidence and verification limits
 
-- [4.2 proof and contract/scenario map](../evidence/phase-2.md#task-42): public RED,
+- [4.2 proof and contract/scenario map](phase-2.md#task-42): public RED,
   source/registration/command/HTTP/client/startup wiring and six passing real-
   operation tests, including restart/cache refresh/revoke, real loopback WAV,
   malformed/unknown/stale/domain/storage failures and no implicit model calls.
-- [4.2 final full result](../evidence/phase-2.md#task-42-final-regression-and-completion):
+- [4.2 final full result](phase-2.md#task-42-final-regression-and-completion):
   **402 files / 2913 tests passed; 2 files / 5 tests failed; 6 files / 8 opt-in
   tests skipped**. All 20 numeric files / 891 tests passed. Five unchanged 5 s
   producer test limits timed out. All five subsequently passed unchanged on both
@@ -4128,15 +4128,15 @@ an approved new API or completed browser proof.
   **not** make the full run green or reproduce full-run baseline failure.
   ICL-4 tasks **3.3/5.4** retain clean-full-run resource/timing ownership. No limits,
   assertions or opt-in policies changed in 4.2. Build, strict OpenSpec and diff pass.
-- [4.5 persistence proof](../evidence/phase-2.md#task-45) and
-  [4.6 preview proof](../evidence/phase-2.md#task-46) retain immutable history,
+- [4.5 persistence proof](phase-2.md#task-45) and
+  [4.6 preview proof](phase-2.md#task-46) retain immutable history,
   containment/native samples/support/revision/race/save/recovery guarantees.
-- [Earlier timeout-budget fixes](../evidence/phase-2.md#user-requested-timeout-recheck):
+- [Earlier timeout-budget fixes](phase-2.md#user-requested-timeout-recheck):
   preserve the five 30 s producer budgets and caption waits 10 s/overall 60 s.
   Those exact earlier cases passed in the latest full run; the new five full-run
   timeout cases are different; the later user-requested default change below now
   gives them 30 s. The historical full-suite failure remains recorded.
-- [Actual-source recovery](../evidence/phase-2.md#task-41) retains persisted issues,
+- [Actual-source recovery](phase-2.md#task-41) retains persisted issues,
   stage/workflow and independent unsafe-cut recovery. New mounted pronunciation
   controls/browser/listening and live-provider/Phase 3 acceptance remain unproven.
 
@@ -4147,7 +4147,7 @@ After this handoff was created, the user requested a higher Vitest default.
 explicit per-test limits remain unchanged. The five full-run timeout cases pass
 under the new default without CLI overrides. The full suite has not been rerun
 with this setting, so the clean-full-run gate remains 3.3/5.4. Preserve this config
-change alongside the uncommitted 4.2 work. [Proof](../evidence/phase-2.md#user-requested-vitest-default-timeout).
+change alongside the uncommitted 4.2 work. [Proof](phase-2.md#user-requested-vitest-default-timeout).
 Task/progress/resume/continuation instructions above are unchanged; no 4.3 work began.
 
 ## Integration state and remaining owners
@@ -4744,8 +4744,8 @@ controls/docs are superseded by completed 4.6/4.2/4.3/4.4.
   Defaults, highest scores and manual pronunciation choices do not waive model,
   PCM, confidence or crop requirements. Sibling owns general contextual cut review.
 - No new provider/model/credential/env var, network fallback or automatic download.
-  [Numeric guide](../../../../docs/numeric-speech.md) and
-  [first-use setup](../../../../docs/narration-runtime.md#numeric-speech-first-use-checks)
+  [Numeric guide](../../../../../docs/numeric-speech.md) and
+  [first-use setup](../../../../../docs/narration-runtime.md#numeric-speech-first-use-checks)
   document existing requirements and migration. Python/ONNX/FFmpeg worker failures
   can share broad tool messages: use explicit documented checks, not a claim that
   the message precisely identifies a missing binary.
@@ -4781,8 +4781,8 @@ controls/docs are superseded by completed 4.6/4.2/4.3/4.4.
   Runtime probe needs already installed pinned model/runtime and makes no download;
   do not substitute missing local assets with an apparent pass.
 - [Planning audit](../planning-audit.md), [local ledger](../integration-ledger.md),
-  [project index](../../../../planning/integration-ledger.md), relevant active
-  PIL-45/48/49/54/55 blocks. [Archive](../../../../planning/integration-ledger-closed.md)
+  [project index](../../../../../planning/integration-ledger.md), relevant active
+  PIL-45/48/49/54/55 blocks. [Archive](../../../../../planning/integration-ledger-closed.md)
   only for needed historical proof. Shared schema:
   `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
@@ -4994,8 +4994,8 @@ and version/transport decisions are recorded in the audit and interface approval
   [approved derived projection](phase-2.md#task-43), and
   [task/handoff preference](phase-2.md#continuation-and-handoff-clarification).
 - [Local ledger](../integration-ledger.md), [planning dependency audit](../planning-audit.md),
-  [project index](../../../../planning/integration-ledger.md), relevant full active
-  PIL-45/48/49/54/55 blocks. [Archive](../../../../planning/integration-ledger-closed.md)
+  [project index](../../../../../planning/integration-ledger.md), relevant full active
+  PIL-45/48/49/54/55 blocks. [Archive](../../../../../planning/integration-ledger-closed.md)
   only for specifically relied-on historical evidence. Shared schema source:
   `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 - Consumed public/service/current-source contracts: `src/narration/numeric-speech-service.ts`,
@@ -5007,8 +5007,8 @@ and version/transport decisions are recorded in the audit and interface approval
   shared numeric/shell contracts, `src/frontend/api-client.ts`, panel and App.
 - Existing operation/persistence/preview/control/authority/readiness/publication
   tests in `tests/32_resolve-numeric-acoustic-references/`; reuse public fixture
-  boundaries. [Numeric guide](../../../../docs/numeric-speech.md) and
-  [runtime setup/recovery](../../../../docs/narration-runtime.md).
+  boundaries. [Numeric guide](../../../../../docs/numeric-speech.md) and
+  [runtime setup/recovery](../../../../../docs/narration-runtime.md).
 
 ## Supporting evidence and proof limits
 

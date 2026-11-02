@@ -29,4 +29,4 @@ Changes affect shared numeric/lexical policy, narration provider requests and pr
 
 The change grows from a reference-only repair into a shared numeric speech workflow. Existing task IDs and Open ledger IDs are retained and extended. It remains an independently implementable prerequisite for numeric authority consumed by `improve-acoustic-boundary-recovery`; that sibling owns contextual cut-confidence calibration and cut review. Numeric pronunciation review/preview is owned here and cannot depend on those unimplemented controls. Both overlapping deltas must be rebased before archive.
 
-Context: [numeric blocker](../../../planning/issues/2026-10-27-numeric-acoustic-reference-blocker.md) and the current shared lexical authority. This is application planning; no operator project is modified.
+Context: [numeric blocker](../../../../planning/issues/2026-10-27-numeric-acoustic-reference-blocker.md) and the current shared lexical authority. This is application planning; no operator project is modified.

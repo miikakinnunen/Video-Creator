@@ -256,7 +256,7 @@ ICL-1/2/5 and PIL-45/49/54 → independent 5.1–5.6 acceptance; ICL-3/6 and PIL
 speech/cut and final configuration/ownership/delta checks 5.3/5.4. Sibling contextual
 cut confidence and general cut review remain separately owned. The complete
 closure requirements remain in [local ledger](integration-ledger.md) and
-[project index](../../../planning/integration-ledger.md). No Closed/Deferred
+[project index](../../../../planning/integration-ledger.md). No Closed/Deferred
 transition is justified by a generic suite pass; actual final closure is Phase 3.
 
 

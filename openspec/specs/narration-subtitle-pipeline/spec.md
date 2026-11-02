@@ -19,7 +19,7 @@ The system SHALL allow narration and subtitle generation only when the project h
 - **THEN** the system reports narration readiness as stale or blocked with the script metadata mismatch
 
 ### Requirement: TTS providers generate script segments independently
-The system SHALL generate narration through a pluggable TTS provider interface that supports independent segment generation, uses the selected `tts` provider, and reports a segment as renderable only after a readable playable audio stream has been independently inspected.
+The system SHALL generate narration through a pluggable TTS provider interface that supports independent segment generation, uses the selected `tts` provider, and reports a segment as renderable only after a readable playable audio stream has been independently inspected. Numeric expressions SHALL be resolved through the shared speech-plan policy before requested provider execution. The provider SHALL receive exact composed spoken text while approved display text remains unchanged. Independently verified audio SHALL bind the exact speech plan/request, script approval and provider identity; unresolved required choices or activation races SHALL NOT produce a falsely current narration result.
 
 #### Scenario: Use selected production local TTS provider
 - **WHEN** `kokoro-local` is selected and a caller generates narration
@@ -40,6 +40,14 @@ The system SHALL generate narration through a pluggable TTS provider interface t
 #### Scenario: Mock output is non-renderable
 - **WHEN** `mock-tts` generates deterministic development metadata
 - **THEN** the system labels the result as mock and does not allow it to satisfy narration, subtitle, timeline, or render readiness
+
+#### Scenario: Numeric synthesis has durable spoken provenance
+- **WHEN** approved display text contains `12`, `1989` or `12.5%` with resolved numeric readings
+- **THEN** provider requests use composed speech words and verified audio records exact plan/request provenance while preview/caption display retains the approved numeric notation
+
+#### Scenario: Pronunciation choice required before synthesis
+- **WHEN** a requested synthesis batch contains unresolved required currency/date interpretation
+- **THEN** generation returns numeric-pronunciation-required before provider calls for that batch and retains prior valid audio
 
 ### Requirement: Segment preview metadata is readable
 The system SHALL expose segment-level preview metadata for generated and pending narration segments, including audio validity and recovery, without requiring callers to inspect project file paths directly.
@@ -68,7 +76,7 @@ The system SHALL support regenerating a single segment while preserving unaffect
 - **THEN** the system rejects the request with an unknown-segment issue and preserves current narration state
 
 ### Requirement: Subtitle timing is generated from narration timing
-The system SHALL create versioned production speech timing from verified narration audio and SHALL NOT report subtitle readiness from estimated duration-only metadata. Effective caption wording SHALL consume the current validated script-word reconciliation result, preserve raw recognition and measured timing, and distinguish accepted replacements from unresolved correspondence.
+The system SHALL create versioned production speech timing from verified narration audio and SHALL NOT report subtitle readiness from estimated duration-only metadata. Effective caption wording SHALL consume the current validated script-word reconciliation result, preserve raw recognition and measured timing, and distinguish accepted replacements from unresolved correspondence. Numeric speech-plan/choice mappings SHALL be validated against current source identity and raw measured support before caption publication; speech words SHALL NOT replace numeric display solely to satisfy the acoustic model. Changed retrospective reference authority SHALL permit explicit cached caption refresh when current raw alignment is reusable, without implicit TTS/recognition.
 
 #### Scenario: Generate production timing from audio
 - **WHEN** all required narration segments have verified audio streams
@@ -97,6 +105,10 @@ The system SHALL create versioned production speech timing from verified narrati
 #### Scenario: Cached refresh upgrades explicit correction policy
 - **WHEN** an operator explicitly refreshes source captions from current unchanged alignment under the new reconciliation policy
 - **THEN** generation writes a versioned correction/caption successor without TTS or Whisper calls and invalidates changed downstream bindings normally
+
+#### Scenario: Existing-audio pronunciation refresh preserves measured support
+- **WHEN** a current listening-confirmed numeric reading changes correspondence/reference authority for unchanged source WAVs and reusable raw alignment
+- **THEN** explicit refresh creates correctly bound caption successors without changing original IDs/timing/confidence or invoking TTS/recognition and normally invalidates downstream production state
 
 #### Scenario: Valid recognition survives unresolved caption correspondence
 - **WHEN** structurally valid recognition for current verified audio cannot yet produce reconciled captions
@@ -304,7 +316,7 @@ The system SHALL format production captions through the shared source-to-product
 - **THEN** pacing maps the entire span through the source-to-production map with the same approved wording and proof, without a word-count mismatch or a caption crossing inserted silence
 
 ### Requirement: Bounded script-word reconciliation preserves recognition
-The system SHALL apply the approved isolated-substitution and bounded anchor-span contracts, preserve raw timing and bind validated correction provenance to raw timing and approved wording. Reads SHALL NOT rewrite legacy data. Accepted one-to-one reviewed spelling equivalents SHALL also select the approved script token for effective captions and record the replacement even when correspondence already reports a match. The reviewed equivalence families currently include `Schrödinger`/`Schrodinger` and the complete instrument name `Geiger counter`/`jiger counter`. Eligible short token-count mismatches and adjacent substitutions SHALL use version-3 anchor spans with approved script wording and unchanged measured outer support, without claiming individual replacement-word measurements. Generic isolated substitutions SHALL use the sentence-edge bounded unique context policy without requiring a name-specific exception. One-to-one spelling replacements SHALL require individual measured words and finite positive corrected-segment duration, with unsafe measurements remaining blocked; bundled replacement spans SHALL be represented explicitly rather than as individual measured words. Supported numeric/compound expressions with different token counts SHALL retain their indivisible measured timing and existing representation behavior.
+The system SHALL apply the approved isolated-substitution and bounded anchor-span contracts, preserve raw timing and bind validated correction provenance to raw timing and approved wording. Reads SHALL NOT rewrite legacy data. Accepted one-to-one reviewed spelling equivalents SHALL also select the approved script token for effective captions and record the replacement even when correspondence already reports a match. The reviewed equivalence families currently include `Schrödinger`/`Schrodinger` and the complete instrument name `Geiger counter`/`jiger counter`. Eligible short token-count mismatches and adjacent substitutions SHALL use version-3 anchor spans with approved script wording and unchanged measured outer support, without claiming individual replacement-word measurements. Generic isolated substitutions SHALL use the sentence-edge bounded unique context policy without requiring a name-specific exception. One-to-one spelling replacements SHALL require individual measured words and finite positive corrected-segment duration, with unsafe measurements remaining blocked; bundled replacement spans SHALL be represented explicitly rather than as individual measured words. Supported numeric expressions SHALL use the shared versioned normalization and complete-expression meaning, including valid selected speech-plan/choice mappings; compound expressions retain their reviewed matching. Different token counts SHALL retain indivisible measured timing and current display representation behavior. Numeric sign/value/unit/ordinal/date/sequence differences SHALL remain protected. Legacy correction envelopes retain their recorded semantics on read; explicit refresh creates new authority without rewriting recognition or inventing internal timings.
 
 #### Scenario: Refresh captions from cached alignment
 - **WHEN** explicit source-caption generation selects reuse-current with current verified raw timing
@@ -326,9 +338,25 @@ The system SHALL apply the approved isolated-substitution and bounded anchor-spa
 - **WHEN** a measured `jiger` lacks the corresponding `counter` token and does not qualify for the existing isolated-substitution contract
 - **THEN** recognition remains unresolved rather than treating every isolated `jiger` as an accepted substitute
 
+#### Scenario: Numeric punctuation carries meaning through reconciliation
+- **WHEN** current approved `12.5%`, USD money or an ISO date corresponds uniquely to the established spoken expression
+- **THEN** reconciliation maps the complete expression through shared semantic authority, retains display notation and original group support and never strips symbols to match a bare numeric fragment
+
+#### Scenario: Changed numeric meaning is not a caption correction
+- **WHEN** speech changes a sign, percentage/currency unit, ordinal, date interpretation or digit sequence
+- **THEN** surrounding anchors or a pronunciation choice cannot authorize that semantic substitution
+
 #### Scenario: Legacy correction semantics remain frozen
 - **WHEN** algorithm-1 or algorithm-2 correction data is read after algorithm 3 is available
 - **THEN** the reader validates it under its original semantics without rewriting it, and explicit generate/refresh is required to produce a version-3 successor
+
+#### Scenario: Recognition splits a complete numeric expression into measured pieces
+- **WHEN** original recognition phrase text contains `12.5%` and exact ordered measured pieces are `12`, `.5` and `%`
+- **THEN** current correspondence uses the original phrase-to-piece proof to retain numeric display with all three original IDs and full outer support as one indivisible group, without rewriting raw text, confidence or timing
+
+#### Scenario: Numeric piece joining lacks original source proof
+- **WHEN** original phrase text disagrees with measured pieces, a required numeric symbol is missing, or the original phrase itself has unsupported spaced notation
+- **THEN** a saved synthesis plan cannot manufacture agreement and current correspondence remains blocked without globally relaxing numeric grammar
 
 ### Requirement: Refined production captions preserve raw and derived timing separately
 The system SHALL bind production-only edge endpoint changes to validated

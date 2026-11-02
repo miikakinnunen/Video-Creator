@@ -1506,8 +1506,8 @@ tsx CLI's IPC listener where useful. Own and close all processes/files.
   complete [5.7 correction/proof/closure](phase-3.md#task-57),
   [task/handoff preference](phase-2.md#continuation-and-handoff-clarification).
 - [Local ledger](../integration-ledger.md), [planning dependency audit](../planning-audit.md),
-  [project index](../../../../planning/integration-ledger.md), relevant full active
-  PIL-45/48/49/54/55; archived [PIL-56](../../../../planning/integration-ledger-closed.md#pil-56)
+  [project index](../../../../../planning/integration-ledger.md), relevant full active
+  PIL-45/48/49/54/55; archived [PIL-56](../../../../../planning/integration-ledger-closed.md#pil-56)
   for the relied-on transport closure. Shared schema:
   `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 - Consumed code: shared numeric/parser/lexical authority; numeric speech service/
@@ -1515,8 +1515,8 @@ tsx CLI's IPC listener where useful. Own and close all processes/files.
   `speech-edge-contexts.ts`, `scene-speech-edge-provider.ts`,
   `scene-acoustic-boundaries.ts`, `scene-pacing-planner.ts`; normal source/timing/
   timeline/package readers and startup. Reuse public fixtures and existing tests.
-- [Numeric guide](../../../../docs/numeric-speech.md),
-  [runtime setup](../../../../docs/narration-runtime.md),
+- [Numeric guide](../../../../../docs/numeric-speech.md),
+  [runtime setup](../../../../../docs/narration-runtime.md),
   [candidate evaluation](numeric-candidate-evaluation.json) and
   `tests/32_resolve-numeric-acoustic-references/evaluate-pinned-candidates.py`.
   That evaluation qualified no automatic historical family.
@@ -2279,15 +2279,15 @@ installed-model transport cases executing):
   [timeline](../specs/production-timeline/spec.md), [shell](../specs/local-frontend-backend-shell/spec.md).
 - Complete [public-contract audit](../phase-2-public-contract-audit.md),
   [transport/side-effect contract](../contract-inventory.md#phase-2-transport-and-side-effect-contract),
-  [planning audit](../planning-audit.md), [numeric guide](../../../../docs/numeric-speech.md)
-  and [runtime setup](../../../../docs/narration-runtime.md): final whole-change sweep.
+  [planning audit](../planning-audit.md), [numeric guide](../../../../../docs/numeric-speech.md)
+  and [runtime setup](../../../../../docs/narration-runtime.md): final whole-change sweep.
 - [Phase 3 approval](phase-3.md#interface-approval-and-scope), complete
   [5.3 proof](phase-3.md#task-53), complete
   [5.7 correction/closure](phase-3.md#task-57),
   [5.2 source/reacquisition limits](phase-3.md#task-52),
   [continuation/handoff preference](phase-2.md#continuation-and-handoff-clarification).
-- [Change ledger](../integration-ledger.md), [project index/active records](../../../../planning/integration-ledger.md),
-  relevant full PIL-45/48/49/54/55 and archived [PIL-56](../../../../planning/integration-ledger-closed.md#pil-56).
+- [Change ledger](../integration-ledger.md), [project index/active records](../../../../../planning/integration-ledger.md),
+  relevant full PIL-45/48/49/54/55 and archived [PIL-56](../../../../../planning/integration-ledger-closed.md#pil-56).
   Shared schema: `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 - Source surfaces: numeric parser/lexical/service/runtime/current/plan/preview,
   reconciliation/support/reference authority, speech-edge contexts/provider/
@@ -2406,7 +2406,7 @@ approved measured-piece fix and explicit regeneration acceptance**.
 save/reload/revoke, semantic/source races and independent cut/package readiness**.
 **Test directory:** `tests/32_resolve-numeric-acoustic-references/`.
 **Build check:** `npm run build` (`tsc --noEmit`), unchanged and PASS after all
-final task 5.5 source/test changes. [Current gate proof](../evidence/phase-3.md#task-55-full-regression-and-scoped-closure).
+final task 5.5 source/test changes. [Current gate proof](phase-3.md#task-55-full-regression-and-scoped-closure).
 **Workspace:** task 5.4/5.5 changes, captured fixtures/reports/audio, source,
 tests and this handoff are **uncommitted**. Preserve tracked and untracked files.
 No pending RED, partial task 5.6 or owned running server/worker remains.
@@ -2435,7 +2435,7 @@ No pending RED, partial task 5.6 or owned running server/worker remains.
 Boundary assessment: task 5.5 is fully verified and all decisions/proof are
 durable. The next task spans real legacy audio, browser/listening, races and
 package/readiness; the final gate spans the whole change. The user's reported
-context load makes a fresh session appropriate. [Request/history](../evidence/phase-3.md#handoff-after-task-55).
+context load makes a fresh session appropriate. [Request/history](phase-3.md#handoff-after-task-55).
 
 ## Current implementation and proof
 
@@ -2444,7 +2444,7 @@ context load makes a fresh session appropriate. [Request/history](../evidence/ph
   ownership audit passed. Restored two canonical caption scenarios verbatim and
   rebased only the sibling's overlapping timeline/shell requirement blocks.
   Sibling task state/implementation claims and archived caption history stayed
-  unchanged. [Audit](../task-54-public-contract-audit.md), [proof](../evidence/phase-3.md#task-54).
+  unchanged. [Audit](../task-54-public-contract-audit.md), [proof](phase-3.md#task-54).
 - **5.5:** actual normal application → official real Kokoro/verifier/Whisper/
   FFprobe adapters; observation only wraps the real process executor. Six initial
   TTS calls use exact saved speech plans, retain digit display and bind verified
@@ -2544,7 +2544,7 @@ Current full suite after all final 5.5 source/tests:
 `npm test -- --maxWorkers=2` → **408 files / 2,959 tests pass**, six existing
 opt-in files/eight tests skipped, 386.42 s. `npm run build` and strict OpenSpec
 pass. All twelve measured-piece and four installed-asset transport cases execute.
-[Exact evidence](../evidence/phase-3.md#task-55-full-regression-and-scoped-closure).
+[Exact evidence](phase-3.md#task-55-full-regression-and-scoped-closure).
 
 The same handoff selection **PASSed: six files / 109 tests**, exit 0, 22.27 s.
 Rerun before resume edits:
@@ -2572,36 +2572,36 @@ checks remain enforced. Verify this handoff against its task/evidence state.
   and [measured-piece contract](../contract-inventory.md#approved-measured-piece-contract--task-55).
   Preserve complete discriminants/versions, source non-recursion and stale UI guards.
 - [Planning audit](../planning-audit.md), [5.4 public/dependency/ownership audit](../task-54-public-contract-audit.md),
-  [numeric guide](../../../../docs/numeric-speech.md) and [runtime setup](../../../../docs/narration-runtime.md).
-- [Phase 3 interface approval](../evidence/phase-3.md#interface-approval-and-scope),
-  [task 5.5 approved implementation](../evidence/phase-3.md#approved-measured-piece-implementation),
-  [actual cached recovery/regeneration](../evidence/phase-3.md#real-cache-recovery-and-explicit-regeneration-acceptance),
-  [5.5 closure](../evidence/phase-3.md#task-55-full-regression-and-scoped-closure),
-  [5.3 listening/limits](../evidence/phase-3.md#task-53),
-  [5.7 transport/closure](../evidence/phase-3.md#task-57),
-  [5.2 source/cache limits](../evidence/phase-3.md#task-52).
-- [User continuation/handoff rule](../evidence/phase-2.md#continuation-and-handoff-clarification),
-  [current handoff request/checks](../evidence/phase-3.md#handoff-after-task-55).
-- [Local ledger](../integration-ledger.md), [project index/active records](../../../../planning/integration-ledger.md),
-  relevant PIL-45/48/49/55 and archived [PIL-54](../../../../planning/integration-ledger-closed.md#pil-54)
-  / [PIL-56](../../../../planning/integration-ledger-closed.md#pil-56).
+  [numeric guide](../../../../../docs/numeric-speech.md) and [runtime setup](../../../../../docs/narration-runtime.md).
+- [Phase 3 interface approval](phase-3.md#interface-approval-and-scope),
+  [task 5.5 approved implementation](phase-3.md#approved-measured-piece-implementation),
+  [actual cached recovery/regeneration](phase-3.md#real-cache-recovery-and-explicit-regeneration-acceptance),
+  [5.5 closure](phase-3.md#task-55-full-regression-and-scoped-closure),
+  [5.3 listening/limits](phase-3.md#task-53),
+  [5.7 transport/closure](phase-3.md#task-57),
+  [5.2 source/cache limits](phase-3.md#task-52).
+- [User continuation/handoff rule](phase-2.md#continuation-and-handoff-clarification),
+  [current handoff request/checks](phase-3.md#handoff-after-task-55).
+- [Local ledger](../integration-ledger.md), [project index/active records](../../../../../planning/integration-ledger.md),
+  relevant PIL-45/48/49/55 and archived [PIL-54](../../../../../planning/integration-ledger-closed.md#pil-54)
+  / [PIL-56](../../../../../planning/integration-ledger-closed.md#pil-56).
   Shared schema: `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
 ## Supporting evidence
 
-- [5.5 actual successor report](../evidence/task-55-successor-result.json),
-  [original blocked capture](../evidence/task-55-blocked-result.json),
-  [original raw](../evidence/task-55-raw.json), [state](../evidence/task-55-state.json),
-  [initial WAV](../evidence/task-55-initial.wav), [regenerated WAV](../evidence/task-55-regenerated.wav),
-  [policy/dependency audit](../evidence/task-55-policy-audit.json).
-- [5.4 browser report](../evidence/task-54-browser-result.json),
-  [offline first-use checks](../evidence/task-54-runtime-results.json),
-  [installed runtime](../evidence/task-54-installed-runtime.json).
-- [5.3 final map](../evidence/task-53-summary.json),
-  [actual user acceptance/crop proof](../evidence/phase-3.md#user-listening-acceptance-and-historical-excerpt-crop),
-  [5.7 worker report](../evidence/task-57-project-result.json),
-  [5.1 fixture/package proof](../evidence/task-51-runtime-result.json).
-- [Complete predecessor preserved](../evidence/phase-3.md#superseded-handoff-after-task-53).
+- [5.5 actual successor report](task-55-successor-result.json),
+  [original blocked capture](task-55-blocked-result.json),
+  [original raw](task-55-raw.json), [state](task-55-state.json),
+  [initial WAV](task-55-initial.wav), [regenerated WAV](task-55-regenerated.wav),
+  [policy/dependency audit](task-55-policy-audit.json).
+- [5.4 browser report](task-54-browser-result.json),
+  [offline first-use checks](task-54-runtime-results.json),
+  [installed runtime](task-54-installed-runtime.json).
+- [5.3 final map](task-53-summary.json),
+  [actual user acceptance/crop proof](phase-3.md#user-listening-acceptance-and-historical-excerpt-crop),
+  [5.7 worker report](task-57-project-result.json),
+  [5.1 fixture/package proof](task-51-runtime-result.json).
+- [Complete predecessor preserved](phase-3.md#superseded-handoff-after-task-53).
 
 ## Integration state and remaining owners
 
