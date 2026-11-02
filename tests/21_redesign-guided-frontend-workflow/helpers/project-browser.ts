@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 
 export async function findProjectResumeButton(projectTitle: string): Promise<HTMLElement> {
   const card = await screen.findByRole("article", { name: projectTitle });
-  return within(card).getByRole("button", { name: /^Resume / });
+  return within(card).getByRole("button", { name: /^(Resume |Open project$)/ });
 }
 
 function workflowTabName(stageLabel: string): RegExp {

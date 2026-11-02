@@ -1,6 +1,6 @@
 # Integration Closure Ledger
 > Maintained by apply runs. Project ledger: [active index](../../../planning/integration-ledger.md).
-> Phase 1 Sections 1–3 have verified implementation and full-gate evidence. Current statuses and remaining closure owners are authoritative; no whole-change closure is claimed.
+> Phase 1 Sections 1–3 have full-gate evidence; Phase 2 Section 4 has focused implementation/regression evidence. Section 5 application/measurement/final closure remains. No whole-change closure is claimed.
 
 <a id="icl-1"></a>
 
@@ -40,7 +40,7 @@ Verification:
 
 #### ICL-3: Initial project discovery must reach browser without workflow projection
 
-Status: Open
+Status: In progress
 Project row: PIL-61
 Source: Issues 2–3; corresponding delta requirements and design Decisions 2–3.
 Needed by: `narration-timeline-fix-and-loading-performance`
@@ -48,8 +48,9 @@ Required closure:
 - Guard open/create successes and failures with navigation request ownership, including return-to-browser, newer pending/error slots and late creation card reconciliation without navigation takeover. Measure cold startup/image recovery separately from ready-server discovery/card/open latency; retain current recovery ordering.
 - Wire a distinct typed manifest-discovery route through default backend, API client, initial frontend state and pending/error cards. Retain authoritative list/open/select/resume, projection sequencing and newer dashboard/mutation state; avoid automatic readiness fan-out. Tasks 4.1–4.5/5.1–5.4 own delivery and application proof.
 Verification:
-- Planned, unexecuted: competing A/B opens and obsolete failures, creation after navigation, browser-return guards, owned pending slots and separate cold-start/ready-server measurements.
-- Planned, unexecuted: deferred-workflow discovery route/client/mounted browser tests, local error/retry and late-response guards, authoritative resume/progression regression and representative initial loading/health latency comparison.
+- Typed manifest-only discovery is registered through the default server and client. Real workspace route tests retain invalid recovery and bypass deferred/failing workflow readers while canonical list/open/select/resume/readiness remain authoritative. [Backend proof](evidence/phase-2.md#task-41), [client/projection proof](evidence/phase-2.md#task-42).
+- Initial pending cards, local retry, owned navigation/errors, return cancellation, late creation and metadata/authority reconciliation pass mounted tests and affected UI/quality sweeps (196 tests across 33 files). [Ownership proof](evidence/phase-2.md#task-44), [scenario map/sweep](evidence/phase-2.md#task-45).
+- Remaining owner: tasks 5.1–5.4 for representative default backend/client/browser acceptance, cold-start versus ready-server discovery/card/open/health and journal-heavy measurements, whole-change regressions and final closure. Startup recovery is preserved; no latency SLA or whole-change closure claimed.
 
 Investigation context: [follow-up findings and read-only probes](investigation.md). Those observations do not close any implementation obligation.
 

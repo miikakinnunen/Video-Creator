@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 
 /**
  * Public React specifications for the operator render-package workflow.
@@ -54,7 +55,7 @@ describe("production workflow frontend package controls", () => {
       stages: [{ stageId: "render" as const, status: "ready" as const }, { stageId: "outputs" as const, status: "ready" as const }]
     };
     render(<App apiClient={client({
-      listProjects: async () => ({ projects: [sampleProject], invalidProjects: [] }),
+      discoverProjects: async () => asProjectDiscovery(({ projects: [sampleProject], invalidProjects: [] })),
       openProject: async () => ({
         project: sampleProject,
         selectedStage: "render",
@@ -252,8 +253,8 @@ async function openRenderTab(): Promise<void> {
 
 function client(overrides: Partial<ShellApiClient>): ShellApiClient {
   return {
-    async listProjects() {
-      return {
+    async discoverProjects() {
+      return asProjectDiscovery({
         projects: [{
           projectId,
           folderName: "production-project",
@@ -264,7 +265,7 @@ function client(overrides: Partial<ShellApiClient>): ShellApiClient {
           stages: [{ stageId: "render", status: "ready" }, { stageId: "outputs", status: "ready" }]
         }],
         invalidProjects: []
-      };
+      });
     },
     async openProject() {
       return {

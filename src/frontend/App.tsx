@@ -22,6 +22,7 @@ import {
   ActionableFeedback,
   InspectorRegion,
   ProjectCard,
+  DiscoveryProjectCard,
   RecoveryNotice,
   SelectedStageComposition,
   WorkflowStep,
@@ -110,25 +111,34 @@ export function App({
   const [projectQuery, setProjectQuery] = useState("");
   const [browserValidation, setBrowserValidation] = useState<string | undefined>();
   const [workflowNavigationOpen, setWorkflowNavigationOpen] = useState(isWideViewport);
+  const requestSequence = useRef(0);
+  const navigationRequest = useRef(0);
+  const workflowRequest = useRef(0);
+
+  async function refreshProjects(isActive: () => boolean = () => true): Promise<void> {
+    const requestId = ++requestSequence.current;
+    dispatch({ type: "load-projects-start", requestId });
+    try {
+      const projectList = await apiClient.discoverProjects();
+      if (isActive()) dispatch({ type: "load-projects-success", projectList, requestId });
+    } catch (error) {
+      if (isActive()) dispatch({ type: "load-projects-error", message: safeShellErrorMessage(error), requestId });
+    }
+  }
+
+  function returnToBrowser(): void {
+    navigationRequest.current = ++requestSequence.current;
+    writePackageTaskIdToUrl(undefined, "replace");
+    dispatch({ type: "return-to-browser", requestId: navigationRequest.current });
+  }
 
   useEffect(() => {
     let active = true;
-    dispatch({ type: "load-projects-start" });
-    void apiClient
-      .listProjects()
-      .then((projectList) => {
-        if (active) {
-          dispatch({ type: "load-projects-success", projectList });
-        }
-      })
-      .catch((error: unknown) => {
-        if (active) {
-          dispatch({ type: "route-error", message: safeShellErrorMessage(error) });
-        }
-      });
+    void refreshProjects(() => active);
 
     return () => {
       active = false;
+      navigationRequest.current = ++requestSequence.current;
     };
   }, [apiClient]);
 
@@ -231,27 +241,38 @@ export function App({
     }
 
     setBrowserValidation(undefined);
-    dispatch({ type: "create-project-start" });
+    const requestId = ++requestSequence.current;
+    navigationRequest.current = requestId;
+    dispatch({ type: "create-project-start", requestId });
     try {
       const created = await apiClient.createProject({ source: { kind: "topic", value } });
+      dispatch({ type: "project-create-summary", project: created.project, requestId });
+      if (navigationRequest.current !== requestId) {
+        dispatch({ type: "create-project-complete", requestId });
+        return;
+      }
       const dashboard = await apiClient.openProject(created.project.projectId);
-      dispatch({ type: "project-created", dashboard });
-      setProjectQuery("");
+      dispatch({ type: "project-created", dashboard, requestId });
+      if (navigationRequest.current === requestId) setProjectQuery("");
     } catch (error) {
-      dispatch({ type: "route-error", message: error instanceof Error ? error.message : String(error) });
+      dispatch({ type: "create-project-error", message: safeShellErrorMessage(error), requestId });
     }
   }
 
   async function handleOpenProject(projectId: string): Promise<void> {
-    dispatch({ type: "open-project-start" });
+    const requestId = ++requestSequence.current;
+    navigationRequest.current = requestId;
+    const packageTaskId = readPackageTaskIdFromUrl();
+    dispatch({ type: "open-project-start", projectId, requestId });
     try {
-      dispatch({ type: "open-project-success", dashboard: await apiClient.openProject(projectId) });
-      const packageTaskId = readPackageTaskIdFromUrl();
+      const dashboard = await apiClient.openProject(projectId);
+      if (navigationRequest.current !== requestId) return;
+      dispatch({ type: "open-project-success", dashboard, requestId });
       if (packageTaskId !== undefined) {
         dispatch({ type: "select-package-task", projectId, taskId: packageTaskId });
       }
     } catch (error) {
-      dispatch({ type: "route-error", message: error instanceof Error ? error.message : String(error) });
+      dispatch({ type: "open-project-error", projectId, requestId, message: safeShellErrorMessage(error) });
     }
   }
 
@@ -278,9 +299,12 @@ export function App({
   // Late mutations may update their project's badges, but cannot reclaim an inspected tab.
   async function refreshWorkflow(projectId: string, actionStage: ShellStageId, advance?: "import" | "approval", observer?: { readonly token: string; readonly signal: AbortSignal }): Promise<unknown> {
     if (currentState.current.dashboard?.project.projectId !== projectId) return undefined;
+    const requestId = ++requestSequence.current, navigation = navigationRequest.current;
+    workflowRequest.current = requestId;
+    dispatch({ type: "workflow-refresh-start", requestId });
     const recommendedAtAction = state.dashboard?.project.lastValidStage;
     if (observer === undefined) dispatch({ type: "stage-action-start" });
-    const observerCurrent = () => observer === undefined || (!observer.signal.aborted && currentState.current.stageActionToken === observer.token && currentState.current.selectedStage === actionStage);
+    const observerCurrent = () => workflowRequest.current === requestId && navigationRequest.current === navigation && (observer === undefined || (!observer.signal.aborted && currentState.current.stageActionToken === observer.token && currentState.current.selectedStage === actionStage));
     let dashboard: ShellDashboardDto | undefined;
     try {
       dashboard = await apiClient.openProject(projectId);
@@ -296,13 +320,13 @@ export function App({
       const stageData = await loadStageData(apiClient, projectId, stageId, packageTaskId);
       if (currentState.current.dashboard?.project.projectId !== projectId || !observerCurrent()) return undefined;
       dispatch(readSequence === stageReadSequence.current
-        ? { type: "workflow-refresh-success", dashboard, expectedStage, stageId, stageData }
-        : { type: "workflow-refresh-success", dashboard });
+        ? { type: "workflow-refresh-success", dashboard, expectedStage, stageId, stageData, requestId }
+        : { type: "workflow-refresh-success", dashboard, requestId });
       return stageData;
     } catch (error) {
       if (currentState.current.dashboard?.project.projectId === projectId && observerCurrent()) {
         if (observer !== undefined) throw error;
-        if (dashboard !== undefined) dispatch({ type: "workflow-refresh-success", dashboard });
+        if (dashboard !== undefined) dispatch({ type: "workflow-refresh-success", dashboard, requestId });
         dispatch({ type: "route-error", message: safeShellErrorMessage(error) });
       }
       return undefined;
@@ -322,10 +346,7 @@ export function App({
       <WorkspaceShell
         navigation={(
           <>
-            <button type="button" className="vc-workspace-back" onClick={() => {
-              writePackageTaskIdToUrl(undefined, "replace");
-              dispatch({ type: "return-to-browser" });
-            }}>
+            <button type="button" className="vc-workspace-back" onClick={returnToBrowser}>
               Projects
             </button>
             <h2>Production workflow</h2>
@@ -435,6 +456,8 @@ export function App({
     <main>
       <section aria-labelledby="projects-heading">
         <h1 id="projects-heading">Projects</h1>
+        {state.openingProjectId === undefined && !creating ? null : <button type="button" onClick={returnToBrowser}>Projects</button>}
+        <button type="button" onClick={() => void refreshProjects()} disabled={loading}>Refresh projects</button>
         {loading ? <p role="status">Loading projects</p> : null}
         {browserValidation === undefined ? null : <p role="alert">{browserValidation}</p>}
         {browserValidation !== undefined || state.routeError === undefined ? null : (
@@ -459,6 +482,11 @@ export function App({
         {state.projectList !== undefined && projects.length === 0 ? <p>No projects yet</p> : null}
         <div className="vc-project-list">
           {projects.map((project) => (
+            "workflowStatus" in project ? <DiscoveryProjectCard key={project.projectId}
+              title={project.title} updatedAt={project.updatedAt}
+              pending={state.openingProjectId === project.projectId}
+              error={state.projectErrors?.[project.projectId]}
+              onOpen={() => void handleOpenProject(project.projectId)} /> :
             <ProjectCard
               key={project.projectId}
               title={project.title}
@@ -469,6 +497,8 @@ export function App({
               updatedAt={project.updatedAt}
               resumeLabel={`Resume ${formatStageLabel(project.lastValidStage ?? "sources")}`}
               onResume={() => void handleOpenProject(project.projectId)}
+              pending={state.openingProjectId === project.projectId}
+              error={state.projectErrors?.[project.projectId]}
             />
           ))}
         </div>

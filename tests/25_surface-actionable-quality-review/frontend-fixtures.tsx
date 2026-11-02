@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 
 /** Public React specifications for quality assessment and publish review. */
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -26,8 +27,8 @@ export async function openRender(): Promise<void> {
 
 export function qualityClient(overrides: Partial<ShellApiClient>): ShellApiClient {
   return {
-    async listProjects() {
-      return {
+    async discoverProjects() {
+      return asProjectDiscovery({
         projects: [{
           projectId,
           folderName: "quality-project",
@@ -38,7 +39,7 @@ export function qualityClient(overrides: Partial<ShellApiClient>): ShellApiClien
           stages: [{ stageId: "render", status: "ready" }, { stageId: "outputs", status: "ready" }]
         }],
         invalidProjects: []
-      };
+      });
     },
     async openProject() {
       return {

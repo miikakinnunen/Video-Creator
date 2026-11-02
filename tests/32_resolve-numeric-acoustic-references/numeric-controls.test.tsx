@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -35,8 +36,8 @@ function saved(read: NumericSpeechReadState, mode: "new-synthesis" | "existing-a
     state: { ...read, revision: read.revision + 1, history: [decision], decisions: [{ decision, status: "saved", revokeBinding: "fresh-revoke-binding" }] } };
 }
 function client(read = state(), overrides: Partial<ShellApiClient> = {}) {
-  const project = { projectId: "project-1", folderName: "project-one", title: "Project One", source: { kind: "topic", value: "numbers" }, updatedAt: "2026-10-30T08:00:00Z", lastValidStage: "research_brief", stages: [] };
-  return { listProjects: vi.fn(async () => ({ projects: [project], invalidProjects: [] })),
+  const project = { projectId: "project-1", folderName: "project-one", title: "Project One", source: { kind: "topic" as const, value: "numbers" }, updatedAt: "2026-10-30T08:00:00Z", lastValidStage: "research_brief", stages: [] };
+  return { discoverProjects: vi.fn(async () => asProjectDiscovery(({ projects: [project], invalidProjects: [] }))),
     openProject: vi.fn(async () => ({ project, selectedStage: "research_brief", providers: { selections: {}, providers: [] }, readiness: [] })),
     readNarrationPreview: vi.fn(async () => ({ status: "blocked", issues: [] })),
     readNumericSpeech: vi.fn(async () => read),
@@ -239,7 +240,7 @@ it.each(["read", "save"])("ignores an obsolete project's %s response after navig
   const first = state(), next = state("Recorded in 2000."), pendingRead = deferred<NumericSpeechReadState>(), pendingSave = deferred<MutateNumericSpeechResult>();
   const api = client(first);
   const project = (projectId: string) => ({ projectId, folderName: projectId, title: projectId === "project-1" ? "Project One" : "Project Two", source: { kind: "topic" as const, value: "numbers" }, updatedAt: "2026-10-30T08:00:00Z", lastValidStage: "research_brief" as const, stages: [] });
-  vi.mocked(api.listProjects).mockResolvedValue({ projects: [project("project-1"), project("project-2")], invalidProjects: [] });
+  vi.mocked(api.discoverProjects).mockResolvedValue(asProjectDiscovery({ projects: [project("project-1"), project("project-2")], invalidProjects: [] }));
   vi.mocked(api.openProject).mockImplementation(async id => ({ project: project(id), selectedStage: "research_brief", providers: { selections: {}, providers: [] }, readiness: [] }));
   vi.mocked(api.readNumericSpeech).mockImplementation(async id => id === "project-2" ? next : operation === "read" ? pendingRead.promise : first);
   vi.mocked(api.setNumericPronunciation).mockReturnValue(pendingSave.promise);

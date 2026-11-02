@@ -61,6 +61,7 @@ import type {
   SubmitProductionReviewRequestBody,
   ShellDashboardDto,
   ShellProjectSummaryDto,
+  ShellProjectDiscoveryDto,
   ShellProviderSummaryDto,
   ShellRenderStageDataDto,
   ShellRenderStageResourceDto,
@@ -198,6 +199,18 @@ export function createLocalShellServer(
     code: "representative-sample-unavailable",
     message: "Representative sample execution is not configured."
   }));
+
+  server.get<{ Reply: ShellProjectDiscoveryDto }>("/api/projects/discovery", async () => {
+    const discovery = await dependencies.workspace.discoverProjects();
+    return {
+      projects: discovery.projects.map(({ projectId, folderName, title, source, updatedAt }) => ({
+        projectId, folderName, title, source, updatedAt, workflowStatus: "pending" as const
+      })),
+      invalidProjects: discovery.invalidProjects.map(({ folderName, reason, recoveryOptions }) => ({
+        folderName, reason, recoveryOptions
+      }))
+    };
+  });
 
   server.get("/api/projects", async () => {
     const discovery = await dependencies.workspace.discoverProjects();

@@ -3,7 +3,12 @@
  * This module owns reducer transitions for project selection and stage state,
  * but it does not fetch backend routes or render browser DOM.
  */
-import type { ShellDashboardDto, ShellProjectListDto, ShellRecoveryDto, ShellStageId } from "../shared/index.js";
+import type { ShellDashboardDto, ShellProjectListDto, ShellProjectDiscoveryDto, ShellDiscoveredProjectDto, ShellProjectSummaryDto, ShellRecoveryDto, ShellStageId } from "../shared/index.js";
+
+export interface ShellBrowserProjects {
+  readonly projects: readonly (ShellDiscoveredProjectDto | ShellProjectSummaryDto)[];
+  readonly invalidProjects: ShellProjectDiscoveryDto["invalidProjects"];
+}
 
 /** Named async work slots used to disable controls while route actions run. */
 export type ShellActionKey = "project-list" | "project-create" | "project-open" | "stage-action";
@@ -19,8 +24,15 @@ export interface ShellPackageMutationFeedback {
 
 /** State container consumed by the top-level React app. */
 export interface ShellAppState {
-  /** Project browser data returned by `/api/projects`. */
-  readonly projectList?: ShellProjectListDto;
+  /** Discovery metadata enriched only by authoritative dashboard results. */
+  readonly projectList?: ShellBrowserProjects;
+  readonly projectErrors?: Readonly<Record<string, string | undefined>>;
+  readonly openingProjectId?: string;
+  readonly navigationRequest?: number;
+  readonly discoveryRequest?: number;
+  readonly creationRequest?: number;
+  readonly projectRevisions?: Readonly<Record<string, number>>;
+  readonly workflowRequest?: number;
   /** Selected dashboard state returned by project open/select routes. */
   readonly dashboard?: ShellDashboardDto;
   /** Active stage tab visible in the dashboard. */
@@ -42,12 +54,18 @@ export interface ShellAppState {
 }
 
 /** User or route event applied to the shell state model. */
-export type ShellAppAction =
+export type ShellAppAction = (
   | { readonly type: "load-projects-start" }
-  | { readonly type: "load-projects-success"; readonly projectList: ShellProjectListDto }
+  | { readonly type: "load-projects-success"; readonly projectList: ShellProjectListDto | ShellProjectDiscoveryDto }
   | { readonly type: "route-error"; readonly message: string }
+  | { readonly type: "load-projects-error"; readonly message: string }
+  | { readonly type: "create-project-error"; readonly message: string }
+  | { readonly type: "create-project-complete" }
+  | { readonly type: "project-create-summary"; readonly project: ShellProjectSummaryDto }
+  | { readonly type: "workflow-refresh-start" }
   | { readonly type: "create-project-start" }
-  | { readonly type: "open-project-start" }
+  | { readonly type: "open-project-start"; readonly projectId?: string }
+  | { readonly type: "open-project-error"; readonly projectId: string; readonly message: string }
   | { readonly type: "open-project-success"; readonly dashboard: ShellDashboardDto }
   | { readonly type: "project-created"; readonly dashboard: ShellDashboardDto }
   | { readonly type: "return-to-browser" }
@@ -60,7 +78,8 @@ export type ShellAppAction =
   | { readonly type: "workflow-refresh-success"; readonly dashboard: ShellDashboardDto;
       readonly expectedStage?: ShellStageId; readonly stageId?: ShellStageId; readonly stageData?: unknown }
   | { readonly type: "stage-load-success"; readonly stageData: unknown }
-  | { readonly type: "stage-action-complete"; readonly token?: string };
+  | { readonly type: "stage-action-complete"; readonly token?: string }
+) & { readonly requestId?: number };
 
 /** Initial state used before project discovery completes. */
 export const initialShellAppState: ShellAppState = {
@@ -78,21 +97,39 @@ export const initialShellAppState: ShellAppState = {
 export function shellAppReducer(state: ShellAppState, action: ShellAppAction): ShellAppState {
   switch (action.type) {
     case "load-projects-start":
-      return { ...state, routeError: undefined, pendingActions: addPending(state.pendingActions, "project-list") };
+      return { ...state, discoveryRequest: action.requestId, routeError: undefined, pendingActions: addPending(state.pendingActions, "project-list") };
     case "load-projects-success":
-      return {
-        ...state,
-        projectList: action.projectList,
-        routeError: undefined,
-        pendingActions: removePending(state.pendingActions, "project-list")
-      };
+      if (action.requestId !== undefined && state.discoveryRequest !== action.requestId) return state;
+      return { ...state, projectList: mergeDiscovery(state, action.projectList, action.requestId),
+        pendingActions: removePending(state.pendingActions, "project-list") };
+    case "load-projects-error":
+      if (action.requestId !== undefined && state.discoveryRequest !== action.requestId) return state;
+      return { ...state, routeError: action.message, pendingActions: removePending(state.pendingActions, "project-list") };
     case "route-error":
       return { ...state, routeError: action.message, pendingActions: state.stageActionToken === undefined ? new Set() : new Set(["stage-action"]) };
     case "create-project-start":
-      return { ...state, routeError: undefined, pendingActions: addPending(state.pendingActions, "project-create") };
+      return { ...state, navigationRequest: action.requestId, creationRequest: action.requestId,
+        openingProjectId: undefined, routeError: undefined,
+        pendingActions: addPending(removePending(state.pendingActions, "project-open"), "project-create") };
+    case "project-create-summary":
+      return { ...state, ...withProject(state, action.project, action.requestId) };
+    case "create-project-error":
+      if (action.requestId !== undefined && state.creationRequest !== action.requestId) return state;
+      return { ...state, creationRequest: undefined,
+        ...(action.requestId === undefined || state.navigationRequest === action.requestId ? { routeError: action.message } : {}),
+        pendingActions: removePending(state.pendingActions, "project-create") };
+    case "create-project-complete":
+      if (action.requestId !== undefined && state.creationRequest !== action.requestId) return state;
+      return { ...state, creationRequest: undefined, pendingActions: removePending(state.pendingActions, "project-create") };
+    case "workflow-refresh-start":
+      return { ...state, workflowRequest: action.requestId };
     case "open-project-start":
       return {
         ...state,
+        navigationRequest: action.requestId,
+        stageActionToken: undefined,
+        openingProjectId: action.projectId,
+        projectErrors: { ...state.projectErrors, ...(action.projectId ? { [action.projectId]: undefined } : {}) },
         dashboard: undefined,
         recovery: undefined,
         stageData: undefined,
@@ -100,11 +137,19 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
         packageMutationFeedback: undefined,
         routeError: undefined,
         selectedStage: "sources",
-        pendingActions: addPending(state.pendingActions, "project-open")
+        pendingActions: addPending(removePending(state.pendingActions, "stage-action"), "project-open")
       };
+    case "open-project-error":
+      if (action.requestId !== undefined && state.navigationRequest !== action.requestId) return state;
+      return { ...state, openingProjectId: undefined,
+        projectErrors: { ...state.projectErrors, [action.projectId]: action.message },
+        pendingActions: removePending(state.pendingActions, "project-open") };
     case "open-project-success":
+      if (action.requestId !== undefined && state.navigationRequest !== action.requestId) return state;
       return {
         ...state,
+        ...withProject(state, action.dashboard.project, action.requestId),
+        openingProjectId: undefined,
         dashboard: action.dashboard,
         selectedStage: action.dashboard.selectedStage,
         recovery: action.dashboard.recovery,
@@ -112,30 +157,29 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
         routeError: undefined,
         pendingActions: removePending(state.pendingActions, "project-open")
       };
-    case "project-created":
-      return {
-        ...state,
-        projectList: {
-          projects: [...(state.projectList?.projects ?? []), action.dashboard.project],
-          invalidProjects: state.projectList?.invalidProjects ?? []
-        },
-        dashboard: action.dashboard,
-        selectedStage: action.dashboard.selectedStage,
-        recovery: action.dashboard.recovery,
-        stageData: undefined,
-        routeError: undefined,
-        pendingActions: removePending(state.pendingActions, "project-create")
-      };
+    case "project-created": {
+      const current = action.requestId === undefined || state.navigationRequest === action.requestId;
+      const ownsCreation = action.requestId === undefined || state.creationRequest === action.requestId;
+      return { ...state, ...withProject(state, action.dashboard.project, action.requestId),
+        ...(current ? { dashboard: action.dashboard, selectedStage: action.dashboard.selectedStage,
+          recovery: action.dashboard.recovery, stageData: undefined, packageTaskSelection: undefined,
+          packageMutationFeedback: undefined, routeError: undefined } : {}),
+        ...(ownsCreation ? { creationRequest: undefined,
+          pendingActions: removePending(state.pendingActions, "project-create") } : {}) };
+    }
     case "return-to-browser":
       return {
         ...state,
+        navigationRequest: action.requestId ?? (state.navigationRequest ?? 0) + 1,
+        openingProjectId: undefined,
+        stageData: undefined,
         stageActionToken: undefined,
         dashboard: undefined,
         recovery: undefined,
         packageTaskSelection: undefined,
         packageMutationFeedback: undefined,
         routeError: undefined,
-        pendingActions: new Set()
+        pendingActions: removePending(removePending(state.pendingActions, "project-open"), "stage-action")
       };
     case "select-package-task":
       return {
@@ -157,17 +201,14 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
     case "stage-action-start":
       return { ...state, stageActionToken: action.token, routeError: undefined, pendingActions: addPending(state.pendingActions, "stage-action") };
     case "workflow-refresh-success": {
-      if (state.dashboard?.project.projectId !== action.dashboard.project.projectId) return state;
+      if (state.dashboard?.project.projectId !== action.dashboard.project.projectId
+        || action.requestId !== undefined && state.workflowRequest !== action.requestId) return state;
       // A tab chosen while the read was pending owns its content and selection.
       const stillSelected = state.selectedStage === action.expectedStage && action.stageId !== undefined;
       return {
         ...state,
         dashboard: action.dashboard,
-        projectList: state.projectList === undefined ? undefined : {
-          ...state.projectList,
-          projects: state.projectList.projects.map((project) => project.projectId === action.dashboard.project.projectId
-            ? action.dashboard.project : project)
-        },
+        ...withProject(state, action.dashboard.project, action.requestId),
         ...(stillSelected ? { selectedStage: action.stageId, stageData: action.stageData } : {}),
         recovery: action.dashboard.recovery,
         routeError: undefined,
@@ -195,4 +236,33 @@ function removePending(actions: ReadonlySet<ShellActionKey>, action: ShellAction
   const next = new Set(actions);
   next.delete(action);
   return next;
+}
+
+/** A discovery response may update metadata, never replace authoritative progress. */
+function mergeDiscovery(state: ShellAppState, incoming: ShellBrowserProjects, requestId?: number): ShellBrowserProjects {
+  const previous = new Map(state.projectList?.projects.map(project => [project.projectId, project]));
+  const seen = new Set(incoming.projects.map(project => project.projectId));
+  const projects = incoming.projects.map(project => {
+    const current = previous.get(project.projectId);
+    if (!current) return project;
+    if (requestId !== undefined && (state.projectRevisions?.[project.projectId] ?? 0) > requestId) return current;
+    if ("workflowStatus" in project && "stages" in current) {
+      const { workflowStatus, ...metadata } = project;
+      return { ...current, ...metadata };
+    }
+    return project;
+  });
+  for (const project of previous.values()) {
+    if (!seen.has(project.projectId) && requestId !== undefined && (state.projectRevisions?.[project.projectId] ?? 0) > requestId) projects.push(project);
+  }
+  return { projects, invalidProjects: incoming.invalidProjects };
+}
+
+function withProject(state: ShellAppState, project: ShellProjectSummaryDto, requestId?: number): Pick<ShellAppState, "projectList" | "projectRevisions"> {
+  if (requestId !== undefined && (state.projectRevisions?.[project.projectId] ?? 0) > requestId) return {};
+  const projects = [...(state.projectList?.projects ?? [])];
+  const index = projects.findIndex(candidate => candidate.projectId === project.projectId);
+  if (index < 0) projects.push(project); else projects[index] = project;
+  return { projectList: { projects, invalidProjects: state.projectList?.invalidProjects ?? [] },
+    projectRevisions: { ...state.projectRevisions, [project.projectId]: requestId ?? 0 } };
 }

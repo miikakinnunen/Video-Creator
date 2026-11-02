@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { App } from "../../src/frontend/App.js";
@@ -23,7 +24,7 @@ it("offers pending removal, blocks conflicting controls, and refreshes counts wh
     readiness: { readyCount: 0, pendingCount: removed ? 1 : 2, issueCount: 0, readySourceIds: [], activeSourceIds: removed ? ["keep"] : ["remove", "keep"], issueBuckets: {} },
     approval: { status: "missing" }, issues: []
   }));
-  const client = { listProjects: async () => ({ projects: [project], invalidProjects: [] }), openProject: async () => dashboard, readSourceIssues, removeSource } as unknown as ShellApiClient;
+  const client = { discoverProjects: async () => asProjectDiscovery(({ projects: [project], invalidProjects: [] })), openProject: async () => dashboard, readSourceIssues, removeSource } as unknown as ShellApiClient;
   const view = render(<App apiClient={client} />);
   fireEvent.click(await findProjectResumeButton("Curation"));
   const row = (await screen.findByRole("heading", { name: "Remove candidate" })).closest("article")!;

@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { findProjectResumeButton } from "./helpers/project-browser.js";
+import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -61,8 +63,8 @@ describe("guided workflow navigator", () => {
   it("numbers semantic steps, keeps blocked and upcoming work inspectable, and resets selection on project switch", async () => {
     const openProject = vi.fn(async (projectId: string) => dashboard(projectId === "project-1" ? projectOne : projectTwo));
     const apiClient = {
-      async listProjects() {
-        return { projects: [projectOne, projectTwo], invalidProjects: [] };
+      async discoverProjects() {
+        return asProjectDiscovery({ projects: [projectOne, projectTwo], invalidProjects: [] });
       },
       openProject,
       async readActiveArtifacts() {
@@ -89,7 +91,7 @@ describe("guided workflow navigator", () => {
 
     render(<App apiClient={apiClient} />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Resume Script" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
     expect(await screen.findByRole("heading", { name: "Project One" })).toBeTruthy();
 
     expect(screen.getByRole("navigation", { name: "Production workflow" })).toBeTruthy();
@@ -118,7 +120,7 @@ describe("guided workflow navigator", () => {
     expect(within(outputsComposition).getByRole("region", { name: "Render outputs" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Projects" }));
-    fireEvent.click(screen.getByRole("button", { name: "Resume Sources" }));
+    fireEvent.click(await findProjectResumeButton("Project Two"));
     await waitFor(() => expect(openProject).toHaveBeenLastCalledWith("project-2"));
     expect(await screen.findByRole("heading", { name: "Project Two" })).toBeTruthy();
     expect(screen.getByRole("tab", { name: "1 Sources In progress" }).getAttribute("aria-selected")).toBe("true");
@@ -127,8 +129,8 @@ describe("guided workflow navigator", () => {
 
   it("uses the shared guided composition for Sources and editorial stages without hiding route-backed controls", async () => {
     const apiClient = {
-      async listProjects() {
-        return { projects: [projectOne], invalidProjects: [] };
+      async discoverProjects() {
+        return asProjectDiscovery({ projects: [projectOne], invalidProjects: [] });
       },
       async openProject() {
         return dashboard(projectOne);
@@ -156,7 +158,7 @@ describe("guided workflow navigator", () => {
     } as unknown as ShellApiClient;
 
     render(<App apiClient={apiClient} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Resume Script" }));
+    fireEvent.click(await findProjectResumeButton("Project One"));
     await screen.findByRole("heading", { name: "Project One" });
 
     const editorialStages = [

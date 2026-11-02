@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { findProjectResumeButton, findWorkflowTab } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
@@ -152,8 +153,8 @@ function invalidatedArtifacts(
 
 function createApiClient(overrides: Partial<ShellApiClient>): ShellApiClient {
   return {
-    async listProjects() {
-      return { projects: [{ projectId: "project-1", folderName: "project-one", title: "Project One", source: { kind: "topic", value: "narration" }, updatedAt: "2026-07-13T08:00:00.000Z", lastValidStage: "research_brief", stages: [] }], invalidProjects: [] };
+    async discoverProjects() {
+      return asProjectDiscovery({ projects: [{ projectId: "project-1", folderName: "project-one", title: "Project One", source: { kind: "topic", value: "narration" }, updatedAt: "2026-07-13T08:00:00.000Z", lastValidStage: "research_brief", stages: [] }], invalidProjects: [] });
     },
     async openProject() {
       return { project: { projectId: "project-1", folderName: "project-one", title: "Project One", source: { kind: "topic", value: "narration" }, updatedAt: "2026-07-13T08:00:00.000Z", lastValidStage: "research_brief", stages: [] }, selectedStage: "research_brief", providers: { selections: {}, providers: [] }, readiness: [] };

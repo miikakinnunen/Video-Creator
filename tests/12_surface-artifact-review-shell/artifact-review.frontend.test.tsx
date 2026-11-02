@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 
 /**
  * Browser-facing regression coverage for the active artifact review workflow.
@@ -186,8 +187,8 @@ async function editVisibleField(label: string, value: string): Promise<void> {
 
 function createApiClient(overrides: Partial<ShellApiClient> = {}): ShellApiClient {
   return {
-    async listProjects() {
-      return {
+    async discoverProjects() {
+      return asProjectDiscovery({
         projects: [
           {
             projectId: "project-1",
@@ -200,7 +201,7 @@ function createApiClient(overrides: Partial<ShellApiClient> = {}): ShellApiClien
           }
         ],
         invalidProjects: []
-      };
+      });
     },
     async openProject() {
       return {

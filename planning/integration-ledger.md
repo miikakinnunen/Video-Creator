@@ -68,7 +68,7 @@ local integration closure ledgers to relevant records here.
 | PIL-58 | Closed | Numeric effective support reaches legacy captions pacing and packages | `resolve-numeric-acoustic-references` | archive |
 | PIL-59 | Closed | Numeric source recovery is reachable in Narration | `resolve-numeric-acoustic-references` | archive |
 | PIL-60 | In progress | Numeric read reuse must preserve exact historical and current authority | `narration-timeline-fix-and-loading-performance` | active |
-| PIL-61 | Open | Initial project discovery must reach browser without workflow projection | `narration-timeline-fix-and-loading-performance` | active |
+| PIL-61 | In progress | Initial project discovery must reach browser without workflow projection | `narration-timeline-fix-and-loading-performance` | active |
 
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
@@ -299,7 +299,7 @@ Verification:
 
 ## PIL-61: Initial project discovery must reach browser without workflow projection
 
-Status: Open
+Status: In progress
 Introduced by: `narration-timeline-fix-and-loading-performance` proposal integration audit
 Needed by: `narration-timeline-fix-and-loading-performance`
 Change record: [ICL-3](../openspec/changes/narration-timeline-fix-and-loading-performance/integration-ledger.md#icl-3)
@@ -307,5 +307,6 @@ Required closure:
 - Guard open/create successes and failures with navigation request ownership, including return-to-browser, newer pending/error slots and late creation card reconciliation without navigation takeover. Measure cold startup/image recovery separately from ready-server discovery/card/open latency; retain current recovery ordering.
 - Wire a distinct typed manifest-discovery route through default backend, API client, initial frontend state and pending/error cards. Retain authoritative list/open/select/resume, projection sequencing and newer dashboard/mutation state; avoid automatic readiness fan-out. Tasks 4.1–4.5/5.1–5.4 own delivery and application proof.
 Verification:
-- Planned, unexecuted: competing A/B opens and obsolete failures, creation after navigation, browser-return guards, owned pending slots and separate cold-start/ready-server measurements.
-- Planned, unexecuted: deferred-workflow discovery route/client/mounted browser tests, local error/retry and late-response guards, authoritative resume/progression regression and representative initial loading/health latency comparison.
+- Typed manifest-only discovery is registered through the default server and client. Real workspace route tests retain invalid recovery and bypass deferred/failing workflow readers while canonical list/open/select/resume/readiness remain authoritative. [Backend proof](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-2.md#task-41), [client/projection proof](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-2.md#task-42).
+- Initial pending cards, local retry, owned navigation/errors, return cancellation, late creation and metadata/authority reconciliation pass mounted tests and affected UI/quality sweeps (196 tests across 33 files). [Ownership proof](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-2.md#task-44), [scenario map/sweep](../openspec/changes/narration-timeline-fix-and-loading-performance/evidence/phase-2.md#task-45).
+- Remaining owner: tasks 5.1–5.4 for representative default backend/client/browser acceptance, cold-start versus ready-server discovery/card/open/health and journal-heavy measurements, whole-change regressions and final closure. Startup recovery is preserved; no latency SLA or whole-change closure claimed.

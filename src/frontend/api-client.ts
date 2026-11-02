@@ -35,6 +35,7 @@ import type {
   ShellNarrationMutationResponseDto,
   ShellNarrationRenderPreflightDto,
   ShellProjectListDto,
+  ShellProjectDiscoveryDto,
   ShellProductionWorkflowDto,
   ShellProviderSummaryDto,
   ShellRenderLogsDto,
@@ -105,6 +106,8 @@ export type ShellOutputDownloadKind = "video" | ShellOutputCaptionKind;
 
 /** Public client contract consumed by the React app and frontend smoke tests. */
 export interface ShellApiClient {
+  /** Lists manifest metadata without domain workflow projection. */
+  discoverProjects(): Promise<ShellProjectDiscoveryDto>;
   readNumericSpeech(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ReadNumericSpeechResult>;
   setNumericPronunciation(projectId: string, body: SetNumericPronunciationRequestBody, options?: { readonly signal?: AbortSignal }): Promise<MutateNumericSpeechResult>;
   revokeNumericPronunciation(projectId: string, body: RevokeNumericPronunciationRequestBody, options?: { readonly signal?: AbortSignal }): Promise<MutateNumericSpeechResult>;
@@ -278,6 +281,7 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
     },
     resolveReviewFlag: (projectId, flagId, body) => request(fetchImpl, baseUrl,
       `/api/projects/${encodeURIComponent(projectId)}/artifacts/review-flags/${encodeURIComponent(flagId)}/resolve`, { method: "POST", body }),
+    discoverProjects: () => request(fetchImpl, baseUrl, "/api/projects/discovery"),
     listProjects: () => request(fetchImpl, baseUrl, "/api/projects"),
     createProject: (body) => request(fetchImpl, baseUrl, "/api/projects", { method: "POST", body }),
     openProject: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}`),

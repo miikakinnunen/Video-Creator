@@ -1,3 +1,4 @@
+import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 import { fireEvent, screen } from "@testing-library/react";
 import { findProjectResumeButton } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
 import type { ShellApiClient } from "../../src/frontend/api-client.js";
@@ -15,8 +16,8 @@ export function qualityClient(overrides: Partial<ShellApiClient>): ShellApiClien
     buildOutputMediaUrl() { return "/fixture-output.mp4"; },
     buildOutputCaptionUrl() { return "/fixture-output.vtt"; },
     buildOutputDownloadUrl() { return "/fixture-output-download"; },
-    async listProjects() {
-      return {
+    async discoverProjects() {
+      return asProjectDiscovery({
         projects: [{
           projectId,
           folderName: "quality-project",
@@ -27,7 +28,7 @@ export function qualityClient(overrides: Partial<ShellApiClient>): ShellApiClien
           stages: [{ stageId: "render", status: "ready" }, { stageId: "outputs", status: "ready" }]
         }],
         invalidProjects: []
-      };
+      });
     },
     async openProject() {
       return {

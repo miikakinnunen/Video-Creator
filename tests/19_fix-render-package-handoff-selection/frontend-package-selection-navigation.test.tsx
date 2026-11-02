@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { findProjectResumeButton, getWorkflowTab } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
@@ -82,7 +83,7 @@ describe("render-package selection navigation", () => {
 function client(readProductionWorkflow: ShellApiClient["readProductionWorkflow"], includeSecondProject = false): ShellApiClient {
   const projects = [project("project-1", "Project One"), ...(includeSecondProject ? [project("project-2", "Project Two")] : [])];
   return {
-    listProjects: async () => ({ projects, invalidProjects: [] }),
+    discoverProjects: async () => asProjectDiscovery(({ projects, invalidProjects: [] })),
     openProject: async (projectId: string) => ({
       project: projects.find((candidate) => candidate.projectId === projectId)!,
       selectedStage: "render",

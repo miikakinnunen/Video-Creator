@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 
 /** Composed frontend smoke for the production workflow and polling lifecycle. */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -70,8 +71,8 @@ describe("production workflow frontend smoke", () => {
 
 function smokeClient(overrides: Partial<ShellApiClient>): ShellApiClient {
   return {
-    async listProjects() {
-      return {
+    async discoverProjects() {
+      return asProjectDiscovery({
         projects: [{
           projectId,
           folderName: "production-smoke",
@@ -82,7 +83,7 @@ function smokeClient(overrides: Partial<ShellApiClient>): ShellApiClient {
           stages: [{ stageId: "render", status: "ready" }, { stageId: "outputs", status: "ready" }]
         }],
         invalidProjects: []
-      };
+      });
     },
     async openProject() {
       return {

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { App } from "../../src/frontend/App.js";
@@ -22,7 +23,7 @@ function setup(initial: ShellStageId, next: ShellStageId = initial) {
   let changed = false;
   const mutate = vi.fn(async () => { changed = true; return { status: "succeeded" }; });
   const client = {
-    listProjects: async () => ({ projects: [dashboard(initial).project], invalidProjects: [] }),
+    discoverProjects: async () => asProjectDiscovery(({ projects: [dashboard(initial).project], invalidProjects: [] })),
     openProject: vi.fn(async () => dashboard(changed ? next : initial, changed ? 1 : 0)),
     readSourceIssues: vi.fn(async () => ({ status: "ready", sources: [{ sourceId: "candidate", title: "Candidate", url: "https://example.com", status: changed ? "removed" : "pending", issues: [], artifacts: [] }],
       readiness: { readyCount: 0, pendingCount: 1, issueCount: 0, readySourceIds: [], activeSourceIds: ["candidate"], issueBuckets: {} }, approval: { status: "missing" }, issues: [] })),

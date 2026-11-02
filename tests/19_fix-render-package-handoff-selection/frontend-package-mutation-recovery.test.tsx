@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { findProjectResumeButton } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
@@ -108,7 +109,7 @@ function client(overrides: Partial<ShellApiClient>): ShellApiClient {
     stages: [{ stageId: "render" as const, status: "ready" as const }]
   };
   return {
-    listProjects: async () => ({ projects: [project], invalidProjects: [] }),
+    discoverProjects: async () => asProjectDiscovery(({ projects: [project], invalidProjects: [] })),
     openProject: async () => ({
       project,
       selectedStage: "render",

@@ -794,3 +794,52 @@ Sections 4–5. New phase interface checkpoint is required before task 4.1.
 **Resume:** Clear context, then `$openspec-apply-change narration-timeline-fix-and-loading-performance` (or `/opsx:apply narration-timeline-fix-and-loading-performance`). Detect this incomplete Phase 1 handoff, cross-check required proof/code/ledgers and rerun focused verification before task 3.1.
 <!-- END-HISTORICAL-MID-PHASE-HANDOFF:1 -->
 
+
+## Superseded handoff — completed Phase 1 (historical)
+
+Superseded by the user-selected Phase 2 Section 4 mid-phase handoff.
+Original completed-phase boundary retained below; links rebased for this file.
+
+<!-- HISTORICAL-PHASE-HANDOFF:1 -->
+# Phase 1 Handoff — Sections 1–3 complete
+
+**Change/schema/branch:** `narration-timeline-fix-and-loading-performance` / `spec-driven` / `narration-timeline-fix-and-loading-performance`.
+**Progress:** 12/21 overall · Phase 1: 12/12 complete. Phase 2: Sections 4–5, nine tasks pending.
+**Gate:** 414 files / 2,997 tests passed; six files / eight opt-in cases skipped. Post-suite build, strict OpenSpec validation and diff check pass. [Exact gate proof](phase-1.md#phase-gate).
+**Build check:** `npm run build` (retain exactly).
+**Test directory:** `tests/33_narration-timeline-fix-and-loading-performance/`.
+
+**Decisions carried forward:**
+- [Original evidence](../../../../src/timeline/original-speech-evidence.ts) and optional [speechTiming.originalEvidence](../../../../src/timeline/timeline-input-reader.ts) carry original phrases/raw/audio/script ownership and exact `bindingDurationSeconds`, separately from corrected caption/effective support and sample-exact playback. Keep scene matcher tolerance `1e-7`; never replace playback duration with binding metadata.
+- [Numeric runtime](../../../../src/narration/numeric-speech-runtime.ts) independently reconstructs original support; never call production readiness from its source reader. [Production adapter](../../../../src/timeline/production-timeline-runtime.ts) and [acoustic preparation](../../../../src/timeline/timeline-acoustic-reference-groups.ts) validate current ownership and consume equivalent original evidence. Missing/inconsistent or corrected-only proof blocks; valid original legacy adapters remain supported.
+- [Numeric bindings/resolver](../../../../src/timeline/numeric-acoustic-references.ts) expose operation-local `prepareNumericAcousticGroupBinding(input)` and `prepareAcousticReferenceResolver(input)` (`bindingFor(groupId)`, `resolve(authorities?)`). Readonly inputs must remain unchanged for a preparation's lifetime. Do not retain preparation across requests; historical events evaluate their own selected authorities and expression-local issue tolerance.
+- [Numeric service](../../../../src/narration/numeric-speech-service.ts) shares private validated source/document reads. UI and compact paths retain both source/document reads, actual byte equality before validation reuse, activation/absence barriers, current-set/revocation rules and fresh mutation loads. Compact reads omit UI projection. Preserve distinct PCM and legacy registration identities.
+- Saved bindings/documents and identical-input production/reference authorities are compatible. Original-evidence metadata intentionally changes conservative downstream full-input hashes, so prior plans/caches can require explicit regeneration. Do not rewrite source/history or accept mismatched caches; numeric success does not waive acoustic/native PCM verification.
+- No cross-request cache/coalescing, journal compaction, startup recovery relocation, new configuration or live-project mutation. Both raw reconciliation and persisted-envelope replay remain independent.
+
+**Patterns and complete contracts:** [Mandatory public surface/integration audit](phase-1.md#phase-1-public-surface-and-integration-audit) enumerates new helper result alternatives, existing resolver/authority/issue values, exact routes/registration, operation lifetime and conventions later phases must preserve. Read it before extending these boundaries. No persisted schema or public numeric service signature changed.
+**Design divergence:** none; [audit](phase-1.md#phase-1-public-surface-and-integration-audit).
+
+**Next phase covers:** Sections 4–5 — lightweight manifest discovery, typed backend/client/browser state and pending/error cards, navigation/request ownership, representative default-app/browser/health/cold-start/journal measurements and final closure. Next task **4.1**: distinct discovery DTO and `GET /api/projects/discovery`, backed only by workspace discovery. Preserve authoritative list/open/select/resume/readiness and projection sequencing. A new-phase interface checkpoint is required before implementation.
+
+**Focused checks for next phase:**
+- `npm test -- tests/33_narration-timeline-fix-and-loading-performance tests/32_resolve-numeric-acoustic-references/numeric-choice-persistence.test.ts tests/32_resolve-numeric-acoustic-references/numeric-operations.test.ts --maxWorkers=2` — compatible bindings/history, compact authority and real route/client/restart. Socket/producer tests require execution outside restricted sandbox; do not weaken them for sandbox-only failures.
+- `NODE_ENV=test node --import tsx openspec/changes/narration-timeline-fix-and-loading-performance/evidence/verify-numeric-read-races.mts` — 16 UI/compact source/document/activation/absence checks, accumulated journals, byte preservation.
+
+**Required context:**
+- [Tasks and phase plan](../tasks.md), complete [proposal](../proposal.md), [design](../design.md) Decisions 2–4, Risks, Migration and audits; complete [shell delta](../specs/local-frontend-backend-shell/spec.md) and [shipped shell spec](../../../specs/local-frontend-backend-shell/spec.md) for discovery/projection/navigation.
+- Complete [numeric delta](../specs/numeric-speech-normalization/spec.md), [timeline delta](../specs/production-timeline/spec.md), [shipped numeric](../../../specs/numeric-speech-normalization/spec.md) and [shipped timeline](../../../specs/production-timeline/spec.md) when consuming those paths. [Public contract audit](phase-1.md#phase-1-public-surface-and-integration-audit) and public surfaces above carry Phase 1 constraints.
+- [Backend startup](../../../../src/backend/start.ts), [server/projection](../../../../src/backend/server.ts), [API client](../../../../src/frontend/api-client.ts), [shell DTOs](../../../../src/shared/shell-contracts.ts): sources before workflow projection, sequential first-use approvals, post-domain manifest reload and startup image recovery remain significant.
+- [Profile methodology and results](profiles/README.md), [after summary](profiles/after-summary.json), retained baseline and `tests/33_narration-timeline-fix-and-loading-performance/{run-profile.mjs,profile-numeric-reads.ts,large-history-fixture.ts}` for comparable application measurements.
+- [Local ledger](../integration-ledger.md), [project index](../../../../planning/integration-ledger.md), archive `planning/integration-ledger-closed.md` (relevant records only); shared schema `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
+
+**Supporting evidence:**
+- [Binding preparation](phase-1.md#task-31), [history/index preparation](phase-1.md#task-32), [compact reads](phase-1.md#task-33), [race proof](phase-1.md#task-34), [same-document original comparison/profiles](phase-1.md#task-35), [regressions/current runtime smokes](phase-1.md#task-36), [full gate](phase-1.md#phase-gate).
+- Same-document old/new UI/compact identities match exactly. Micro UI/current ~6.7s → ~250/247ms instrumented, canonical visits 33,481,549 → 245,428/225,412; duplicate sets 3,318 → 1; full binding byte hashing remains ~85.4MB/read. Separate small default-app numeric/current/timeline/list ~222/233/566/1501ms; overlapping reads ~806ms. Single profiled samples are not production latency/SLA; app readiness is blocked before explicit generation both baseline/after. Filesystem/journal/startup/browser/health costs remain separately owned in 5.1–5.2.
+- [Current successor and safety](phase-1.md#task-36): coherent six-source/twelve-scene timeline/media/caption successor, exact native coverage/corrected wording and normal blocker clearing; independent acoustic/unsafe-cut failures preserve prior state. Actual production-scale/cold-start/browser acceptance and full render readiness are not claimed.
+
+**Integration closure status:** Project: 50 Closed, 3 Deferred, 5 In progress, 3 Open. Local: 2 In progress, 1 Open. ICL-1/PIL-57 repair and ICL-2/PIL-60 optimization pass Phase 1 but remain In progress for final representative application/measurement/whole-change tasks 5.1–5.4. ICL-3/PIL-61 Open is owned by 4.1–4.5/5.1–5.4. Links/statuses reciprocal; no closure transition. Sibling PIL-45–49 retain their scope. Unrelated Deferred PIL-6/36/37 have separate named owners and are not prerequisites.
+
+**Working tree:** Uncommitted. Preserve all implementation/artifact changes and pre-existing unrelated edits, including `planning/integration-ledger-closed.md`. Temporary fixtures and profiling copies cleaned; retained profiles/evidence are intentional.
+**Resume:** Clear context → `$openspec-apply-change narration-timeline-fix-and-loading-performance` (or `/opsx:apply narration-timeline-fix-and-loading-performance`). Cross-check this completed Phase 1 handoff and obtain the normal Phase 2 interface approval before task 4.1.
+<!-- END-HISTORICAL-PHASE-HANDOFF:1 -->

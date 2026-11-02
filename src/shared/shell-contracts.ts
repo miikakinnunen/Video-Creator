@@ -183,6 +183,22 @@ export interface ShellProjectListDto {
   readonly invalidProjects: readonly ShellInvalidProjectDto[];
 }
 
+/** Manifest metadata; no field claims validated workflow progress. */
+export interface ShellDiscoveredProjectDto {
+  readonly projectId: string;
+  readonly folderName: string;
+  readonly title: string;
+  readonly source: ProjectSource;
+  readonly updatedAt: string;
+  readonly workflowStatus: "pending";
+}
+
+/** Lightweight workspace discovery, separate from authoritative summaries. */
+export interface ShellProjectDiscoveryDto {
+  readonly projects: readonly ShellDiscoveredProjectDto[];
+  readonly invalidProjects: readonly ShellInvalidProjectDto[];
+}
+
 /** Minimal per-stage status used by project rows and tab badges. */
 export interface ShellStageBadgeDto {
   /** Dashboard stage represented by the badge. */

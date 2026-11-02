@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -9,8 +10,8 @@ describe("operator feedback layering", () => {
   it("preserves readable stage evidence while placing transport detail behind concise recovery guidance", async () => {
     let reads = 0;
     const apiClient = {
-      async listProjects() {
-        return {
+      async discoverProjects() {
+        return asProjectDiscovery({
           projects: [{
             projectId: "project-1",
             folderName: "project-one",
@@ -21,7 +22,7 @@ describe("operator feedback layering", () => {
             stages: [{ stageId: "sources" as const, status: "in-progress" as const }]
           }],
           invalidProjects: []
-        };
+        });
       },
       async openProject() {
         return {
@@ -54,7 +55,7 @@ describe("operator feedback layering", () => {
     } as unknown as ShellApiClient;
 
     render(<App apiClient={apiClient} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Resume Sources" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Open project" }));
     expect(await screen.findByRole("heading", { name: "Readable source" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Refresh Sources" }));

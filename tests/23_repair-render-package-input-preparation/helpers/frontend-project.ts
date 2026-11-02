@@ -1,3 +1,4 @@
+import { asProjectDiscovery } from "../../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 import type { ShellApiClient } from "../../../src/frontend/api-client.js";
 export const projectId = "project-production-frontend";
 export const preparedRequest = {
@@ -8,8 +9,8 @@ export const preparedRequest = {
 };
 export function client(overrides: Partial<ShellApiClient>): ShellApiClient {
   return {
-    async listProjects() {
-      return {
+    async discoverProjects() {
+      return asProjectDiscovery({
         projects: [{
           projectId,
           folderName: "production-project",
@@ -20,7 +21,7 @@ export function client(overrides: Partial<ShellApiClient>): ShellApiClient {
           stages: [{ stageId: "render", status: "ready" }, { stageId: "outputs", status: "ready" }]
         }],
         invalidProjects: []
-      };
+      });
     },
     async openProject() {
       return {

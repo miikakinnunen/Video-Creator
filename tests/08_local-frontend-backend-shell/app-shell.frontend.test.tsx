@@ -1,3 +1,4 @@
+import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 /**
  * Frontend workflow smoke tests for the local operator shell.
  * These tests exercise the React app through user-visible behavior with an
@@ -13,8 +14,8 @@ import { ShellApiError } from "../../src/frontend/api-client.js";
 
 function createApiClient(overrides: Partial<ShellApiClient> = {}): ShellApiClient {
   return {
-    async listProjects() {
-      return {
+    async discoverProjects() {
+      return asProjectDiscovery({
         projects: [
           {
             projectId: "project-1",
@@ -35,7 +36,7 @@ function createApiClient(overrides: Partial<ShellApiClient> = {}): ShellApiClien
           }
         ],
         invalidProjects: []
-      };
+      });
     },
     async createProject() {
       throw new Error("createProject was not expected.");
@@ -187,7 +188,7 @@ describe("App", () => {
 
     expect(await screen.findByRole("heading", { name: "Projects" })).toBeTruthy();
     expect(await findProjectResumeButton("Project One")).toBeTruthy();
-    expect(screen.getByText("Research Brief")).toBeTruthy();
+    expect(screen.getByText("Workflow status pending")).toBeTruthy();
   });
 
   it("supports empty, validation, create, select, and reopen project browser states", async () => {
@@ -220,8 +221,8 @@ describe("App", () => {
     render(
       <App
         apiClient={createApiClient({
-          async listProjects() {
-            return { projects: [], invalidProjects: [] };
+          async discoverProjects() {
+            return asProjectDiscovery({ projects: [], invalidProjects: [] });
           },
           createProject,
           openProject,
@@ -472,8 +473,8 @@ describe("App", () => {
     render(
       <App
         apiClient={createApiClient({
-          async listProjects() {
-            return {
+          async discoverProjects() {
+            return asProjectDiscovery({
               projects: [
                 {
                   projectId: "project-1",
@@ -495,14 +496,14 @@ describe("App", () => {
                 }
               ],
               invalidProjects: []
-            };
+            });
           },
           openProject
         })}
       />
     );
 
-    expect(await screen.findByText("Resume Storyboard")).toBeTruthy();
+    expect((await screen.findAllByText("Workflow status pending")).length).toBe(2);
     fireEvent.click(await findProjectResumeButton("Project One"));
     expect(await screen.findByRole("heading", { name: "Project One" })).toBeTruthy();
     expect(getWorkflowTab("Storyboard").getAttribute("aria-selected")).toBe("true");
@@ -1033,8 +1034,8 @@ describe("App", () => {
     render(
       <App
         apiClient={createApiClient({
-          async listProjects() {
-            return {
+          async discoverProjects() {
+            return asProjectDiscovery({
               projects: [
                 {
                   projectId: "project-1",
@@ -1053,7 +1054,7 @@ describe("App", () => {
                   recoveryOptions: ["repair", "import-backup", "create-repaired-copy"]
                 }
               ]
-            };
+            });
           },
           async openProject() {
             return {

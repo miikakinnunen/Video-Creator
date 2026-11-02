@@ -20,7 +20,7 @@ Why not an even split:
 <!-- END-PHASE-PLAN -->
 
 Integration obligations: [standalone ledger](integration-ledger.md).
-Current resume point: [Phase 1 handoff](handoff.md).
+Current resume point: [Phase 2 Section 4 handoff — incomplete](handoff.md).
 
 ## 1. Reproduce adapter identity and establish baseline
 
@@ -45,11 +45,11 @@ Current resume point: [Phase 1 handoff](handoff.md).
 
 ## 4. Expose lightweight manifest discovery
 
-- [ ] 4.1 Add a distinct typed discovery DTO and GET /api/projects/discovery backed only by workspace discovery, preserving invalid-manifest recovery and the existing canonical list/open/select/resume/readiness contracts and projection sequencing.
-- [ ] 4.2 Wire the default route and typed API client; add real-service route tests showing deferred or failing workflow readers are not called by discovery and canonical list/dashboard routes retain authoritative progression.
-- [ ] 4.3 Switch initial frontend loading to discovery and render explicit pending cards with title/update metadata and Open project, omitting fabricated stage labels/counts; retain authoritative open/resume navigation and keep card failures local and retryable.
-- [ ] 4.4 Reconcile discovery metadata and authoritative dashboard/mutation summaries with project/request-generation guards, including open/create successes and failures, return-to-browser cancellation, owned pending/error slots and creation completion that updates cards without reclaiming navigation; avoid automatic full-workspace status fan-out and preserve explicit inspection/project switching behavior.
-- [ ] 4.5 Add mounted frontend tests for delayed workflow alongside another project, pending/error/retry cards, correct authoritative resume, refresh/create/reopen interactions and late responses after newer dashboard/mutation results or project switches. Cover A-open/B-open/B-success/A-success, stale open failures during newer work, return-to-browser before completion and create completion after newer navigation.
+- [x] 4.1 Add a distinct typed discovery DTO and GET /api/projects/discovery backed only by workspace discovery, preserving invalid-manifest recovery and the existing canonical list/open/select/resume/readiness contracts and projection sequencing.
+- [x] 4.2 Wire the default route and typed API client; add real-service route tests showing deferred or failing workflow readers are not called by discovery and canonical list/dashboard routes retain authoritative progression.
+- [x] 4.3 Switch initial frontend loading to discovery and render explicit pending cards with title/update metadata and Open project, omitting fabricated stage labels/counts; retain authoritative open/resume navigation and keep card failures local and retryable.
+- [x] 4.4 Reconcile discovery metadata and authoritative dashboard/mutation summaries with project/request-generation guards, including open/create successes and failures, return-to-browser cancellation, owned pending/error slots and creation completion that updates cards without reclaiming navigation; avoid automatic full-workspace status fan-out and preserve explicit inspection/project switching behavior.
+- [x] 4.5 Add mounted frontend tests for delayed workflow alongside another project, pending/error/retry cards, correct authoritative resume, refresh/create/reopen interactions and late responses after newer dashboard/mutation results or project switches. Cover A-open/B-open/B-success/A-success, stale open failures during newer work, return-to-browser before completion and create completion after newer navigation.
 
 ## 5. Verify application behavior and close integration obligations
 

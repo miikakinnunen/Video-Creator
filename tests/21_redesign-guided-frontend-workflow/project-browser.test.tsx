@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -8,8 +9,8 @@ import { App, type ShellApiClient } from "../../src/frontend/index.js";
 describe("guided project browser", () => {
   it("renders one structured project card with one unambiguous resume action", async () => {
     const apiClient = {
-      async listProjects() {
-        return {
+      async discoverProjects() {
+        return asProjectDiscovery({
           projects: [
             {
               projectId: "project-1",
@@ -30,7 +31,7 @@ describe("guided project browser", () => {
             }
           ],
           invalidProjects: []
-        };
+        });
       }
     } as unknown as ShellApiClient;
 
@@ -38,11 +39,11 @@ describe("guided project browser", () => {
 
     const card = await screen.findByRole("article", { name: "Project One" });
     expect(within(card).getByRole("heading", { name: "Project One" })).toBeTruthy();
-    expect(within(card).getByText("Research Brief")).toBeTruthy();
-    expect(within(card).getByText("1 of 7 steps complete")).toBeTruthy();
+    expect(within(card).getByText("Workflow status pending")).toBeTruthy();
+    expect(within(card).queryByRole("progressbar")).toBeNull();
     expect(card.querySelector('time[datetime="2026-06-30T12:01:00.000Z"]')).toBeTruthy();
     expect(within(card).getAllByRole("button")).toHaveLength(1);
-    expect(within(card).getByRole("button", { name: "Resume Research Brief" })).toBeTruthy();
+    expect(within(card).getByRole("button", { name: "Open project" })).toBeTruthy();
     expect(screen.getAllByText("Project One")).toHaveLength(1);
   });
 
@@ -76,8 +77,8 @@ describe("guided project browser", () => {
       ]
     }));
     const apiClient = {
-      async listProjects() {
-        return { projects: [], invalidProjects: [] };
+      async discoverProjects() {
+        return asProjectDiscovery({ projects: [], invalidProjects: [] });
       },
       async createProject() {
         return { project };
