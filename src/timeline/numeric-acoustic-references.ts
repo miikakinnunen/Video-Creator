@@ -89,163 +89,200 @@ function parseOne(text: string, mode?: Omit<NumericInterpretation, "range">): Nu
  * Historical candidate automation remains disabled until the empirical policy
  * in task 2.7 qualifies a family; missing authority yields review, never a default. */
 export function numericAcousticGroupBinding(input: AcousticReferenceInput, groupId: string): string {
-  return hashText(key({ policy: NUMERIC_REFERENCE_POLICY, segmentId: input.segmentId, approvedText: input.approvedText,
+  return prepareNumericAcousticGroupBinding(input)(groupId);
+}
+
+/** Snapshot invariant canonical fields for this operation only. Each group still
+ * hashes the complete canonical bytes: groupId precedes the large suffix, so a
+ * shared hash prefix cannot eliminate that cost. No persisted identity changes. */
+export function prepareNumericAcousticGroupBinding(input: AcousticReferenceInput): (groupId: string) => string {
+  const fields = { policy: NUMERIC_REFERENCE_POLICY, segmentId: input.segmentId, approvedText: input.approvedText,
     inputAudioHash: input.inputAudioHash, rawTimingHash: input.rawTimingHash, durationSeconds: input.durationSeconds,
-    sourceWords: input.sourceWords, groups: input.groups, groupId,
-    ...(input.measuredPhrases ? { measuredPhrases: input.measuredPhrases } : {}) }));
+    sourceWords: input.sourceWords, groups: input.groups,
+    ...(input.measuredPhrases ? { measuredPhrases: input.measuredPhrases } : {}) };
+  const entries = Object.entries(fields).filter(([, value]) => value !== undefined)
+    .sort(([a], [b]) => a.localeCompare(b));
+  const field = ([name, value]: [string, unknown]) => `${JSON.stringify(name)}:${key(value)}`;
+  const prefix = entries.filter(([name]) => name.localeCompare("groupId") < 0).map(field).join(",");
+  const suffix = entries.filter(([name]) => name.localeCompare("groupId") > 0).map(field).join(",");
+  return groupId => hashText(`{${prefix ? prefix + "," : ""}"groupId":${JSON.stringify(groupId)}${suffix ? "," + suffix : ""}}`);
 }
 
 export function resolveAcousticReferenceGroups(input: AcousticReferenceInput): AcousticReferenceResult {
-  const issues: NumericReferenceIssue[] = [], groups: AcousticReferenceGroup[] = [];
-  const rawIds = input.sourceWords.map(w => w.wordId), seen = new Set<string>();
+  return prepareAcousticReferenceResolver(input).resolve();
+}
+
+/** Owns only operation-local pure evidence work. Callers must independently
+ * validate current sources/documents; every resolve evaluates its own authority
+ * set and preserves expression-local diagnostics, including historical choices. */
+export function prepareAcousticReferenceResolver(input: AcousticReferenceInput) {
+  const rawIds = input.sourceWords.map(w => w.wordId);
+  const wordIndex = new Map<string, number>();
+  const wordsByPhrase = new Map<string, AcousticReferenceSourceWord[]>();
+  for (const [index, word] of input.sourceWords.entries()) {
+    if (!wordIndex.has(word.wordId)) wordIndex.set(word.wordId, index);
+    const words = wordsByPhrase.get(word.phraseId) ?? [];
+    words.push(word); wordsByPhrase.set(word.phraseId, words);
+  }
+  const uniqueWords = new Set(rawIds).size === rawIds.length;
   const uniqueGroupIds = new Set(input.groups.map(g => g.groupId)).size === input.groups.length;
   const sourceBinding = { segmentId: input.segmentId, approvedText: input.approvedText, inputAudioHash: input.inputAudioHash,
     rawTimingHash: input.rawTimingHash, durationSeconds: input.durationSeconds, sourceWords: input.sourceWords, groups: input.groups,
     ...(input.measuredPhrases ? { measuredPhrases: input.measuredPhrases } : {}) };
   const approved = parseNumericSpeech(input.approvedText, { policy: NUMERIC_SPEECH_POLICY, sourceId: input.segmentId }).expressions;
   const lexical = speechLexicalSpans(input.approvedText);
-  const consumedAuthority = new Set<NumericAcousticAuthority>();
-  const consumedCandidate = new Set<NumericCandidateEvidence>();
-  const phrases = [...new Set(input.sourceWords.map(w => w.phraseId))].map(phraseId => {
-    const words = input.sourceWords.filter(w => w.phraseId === phraseId);
-    const proof = input.measuredPhrases?.find(p => p.phraseId === phraseId);
+  const phraseProofs = new Map<string, NonNullable<AcousticReferenceInput["measuredPhrases"]>[number]>();
+  for (const proof of input.measuredPhrases ?? []) if (!phraseProofs.has(proof.phraseId)) phraseProofs.set(proof.phraseId, proof);
+  const phrases = [...wordsByPhrase].map(([phraseId, words]) => {
+    const proof = phraseProofs.get(phraseId);
     return { phraseId, text: proof?.text ?? words.map(w => w.text).join(" "), words };
   });
   const projection = input.measuredPhrases ? projectMeasuredNumericText(phrases) : undefined;
   const validPhraseProof = !input.measuredPhrases || new Set(input.measuredPhrases.map(p => p.phraseId)).size === input.measuredPhrases.length
     && input.measuredPhrases.every(p => typeof p.text === "string" && p.sourceWordIds.length > 0
-      && key(p.sourceWordIds) === key(input.sourceWords.filter(w => w.phraseId === p.phraseId).map(w => w.wordId))
+      && key(p.sourceWordIds) === key((wordsByPhrase.get(p.phraseId) ?? []).map(w => w.wordId))
       && !projection!.invalidPhraseIds.includes(p.phraseId));
-  let approvedEnd = 0, lastWord = -1;
-  for (const group of input.groups) {
-    const bindingHash = numericAcousticGroupBinding(input, group.groupId);
-    const groupText = input.approvedText.slice(group.approvedRange.start, group.approvedRange.end);
-    const issue = (code: NumericReferenceIssue["code"], message: string, expression?: NumericExpression) => {
-      issues.push({ code, message, segmentId: input.segmentId, groupId: group.groupId,
-        expression: expression?.text ?? (group.supportKind === "removed" ? group.displayText : groupText),
-        ...(expression ? { expressionId: expression.expressionId } : {}), range: expression?.range ?? group.approvedRange,
-        bindingHash, sourceWordIds: group.sourceWordIds, sourcePhraseIds: group.sourcePhraseIds,
-        startSeconds: group.startSeconds, endSeconds: group.endSeconds });
-    };
-    const indices = group.sourceWordIds.map(id => rawIds.indexOf(id));
+  const groupBinding = prepareNumericAcousticGroupBinding(input);
+  const pieces = new Map(projection?.pieces.map(p => [p.wordId, p]));
+  const support = input.groups.map(group => {
+    const indices = group.sourceWordIds.map(id => wordIndex.get(id) ?? -1);
     const source = indices.map(i => input.sourceWords[i]).filter(Boolean);
-    const gap = group.supportKind === "approved-gap", removal = group.supportKind === "removed";
     const splitToken = lexical.some(t => (t.start < group.approvedRange.start && t.end > group.approvedRange.start)
       || (t.start < group.approvedRange.end && t.end > group.approvedRange.end));
     const validWords = source.every(w => finite(w.startSeconds) && finite(w.endSeconds) && w.startSeconds >= 0 && w.endSeconds > w.startSeconds && w.endSeconds <= input.durationSeconds);
-    const validGroup = finite(input.durationSeconds) && input.durationSeconds > 0 && input.inputAudioHash && input.rawTimingHash
-      && new Set(rawIds).size === rawIds.length && uniqueGroupIds && group.groupId && validRange(group.approvedRange, input.approvedText.length)
-      && !splitToken && (removal || (group.approvedRange.start >= approvedEnd && !pacingLexicalTokens(input.approvedText.slice(approvedEnd, group.approvedRange.start)).length))
-      && finite(group.startSeconds) && finite(group.endSeconds) && group.startSeconds >= 0 && group.endSeconds > group.startSeconds && group.endSeconds <= input.durationSeconds
-      && validWords && group.sourcePhraseIds.length > 0 && group.sourcePhraseIds.every(id => input.sourceWords.some(w => w.phraseId === id))
-      && (!removal || group.approvedRange.start === group.approvedRange.end)
-      && (gap ? !source.length && !group.sourceWordIds.length && input.sourceWords.every(w => w.endSeconds <= group.startSeconds || w.startSeconds >= group.endSeconds)
-        : source.length > 0 && source.length === indices.length && indices.every((n, i) => n >= 0 && n > lastWord && (!i || n === indices[i - 1] + 1))
-          && !group.sourceWordIds.some(id => seen.has(id)) && key([...new Set(source.map(w => w.phraseId))]) === key(group.sourcePhraseIds)
-          && Math.min(...source.map(w => w.startSeconds)) === group.startSeconds && Math.max(...source.map(w => w.endSeconds)) === group.endSeconds);
-    if (!validGroup || !validPhraseProof) { issue("numeric-choice-stale", "Incomplete, overlapping, stale or invalid original reference-group support."); continue; }
-    for (const id of group.sourceWordIds) seen.add(id);
-    if (indices.length) lastWord = indices.at(-1)!;
-    if (!removal) approvedEnd = group.approvedRange.end;
-    const firstPiece = projection?.pieces.find(p => p.wordId === source[0]?.wordId);
-    const lastPiece = projection?.pieces.find(p => p.wordId === source.at(-1)?.wordId);
+    const firstPiece = source.length ? pieces.get(source[0].wordId) : undefined;
+    const lastPiece = source.length ? pieces.get(source.at(-1)!.wordId) : undefined;
     const observedText = firstPiece && lastPiece ? projection!.text.slice(firstPiece.start, lastPiece.end) : source.map(w => w.text).join(" ");
-    const observed = parseNumericSpeech(observedText, { policy: NUMERIC_SPEECH_POLICY, sourceId: input.segmentId + ":raw" }).expressions;
-    const expressions = removal ? observed : approved.filter(e => e.range.start >= group.approvedRange.start && e.range.end <= group.approvedRange.end);
-    if (!removal && approved.some(e => e.range.start < group.approvedRange.end && e.range.end > group.approvedRange.start && !expressions.includes(e))) {
-      issue("numeric-choice-stale", "A reference group splits a complete numeric expression."); continue;
-    }
-    if (!gap && expressions.length !== observed.length) { issue("numeric-semantic-conflict", "Approved and measured numeric expressions do not correspond completely.", expressions[0]); continue; }
-    let selectedText = removal ? observedText : groupText;
-    const selections: AcousticReferenceGroup["selections"][number][] = [];
-    for (let index = expressions.length - 1; index >= 0; index--) {
-      const original = expressions[index];
-      const authorities = [...input.authorities?.filter(a => a.expressionId === original.expressionId) ?? []];
-      for (const authority of authorities) consumedAuthority.add(authority);
-      if (input.speechPlan && !removal) {
-        const saved = input.speechPlan;
-        if (!validateNumericAudioSpeechPlan(saved, { scriptApproval: saved.plan?.scriptApproval },
-          { segmentId: input.segmentId, text: input.approvedText, providerId: saved.providerMetadata?.id,
-            providerMetadata: saved.providerMetadata }, input.inputAudioHash)) {
-          issue("numeric-choice-stale", "Audio-bound speech plan is invalid for current source.", original); continue;
+    return { indices, source, splitToken, validWords, observedText, bindingHash: groupBinding(group.groupId) };
+  });
+  return { bindingFor: groupBinding, resolve(currentAuthorities: readonly NumericAcousticAuthority[] | undefined = input.authorities): AcousticReferenceResult {
+    const issues: NumericReferenceIssue[] = [], groups: AcousticReferenceGroup[] = [];
+    const seen = new Set<string>();
+    const consumedAuthority = new Set<NumericAcousticAuthority>();
+    const consumedCandidate = new Set<NumericCandidateEvidence>();
+    let approvedEnd = 0, lastWord = -1;
+    for (const [groupIndex, group] of input.groups.entries()) {
+      const { bindingHash, indices, source, splitToken, validWords, observedText } = support[groupIndex];
+      const groupText = input.approvedText.slice(group.approvedRange.start, group.approvedRange.end);
+      const issue = (code: NumericReferenceIssue["code"], message: string, expression?: NumericExpression) => {
+        issues.push({ code, message, segmentId: input.segmentId, groupId: group.groupId,
+          expression: expression?.text ?? (group.supportKind === "removed" ? group.displayText : groupText),
+          ...(expression ? { expressionId: expression.expressionId } : {}), range: expression?.range ?? group.approvedRange,
+          bindingHash, sourceWordIds: group.sourceWordIds, sourcePhraseIds: group.sourcePhraseIds,
+          startSeconds: group.startSeconds, endSeconds: group.endSeconds });
+      };
+      const gap = group.supportKind === "approved-gap", removal = group.supportKind === "removed";
+      const validGroup = finite(input.durationSeconds) && input.durationSeconds > 0 && input.inputAudioHash && input.rawTimingHash
+        && uniqueWords && uniqueGroupIds && group.groupId && validRange(group.approvedRange, input.approvedText.length)
+        && !splitToken && (removal || (group.approvedRange.start >= approvedEnd && !pacingLexicalTokens(input.approvedText.slice(approvedEnd, group.approvedRange.start)).length))
+        && finite(group.startSeconds) && finite(group.endSeconds) && group.startSeconds >= 0 && group.endSeconds > group.startSeconds && group.endSeconds <= input.durationSeconds
+        && validWords && group.sourcePhraseIds.length > 0 && group.sourcePhraseIds.every(id => wordsByPhrase.has(id))
+        && (!removal || group.approvedRange.start === group.approvedRange.end)
+        && (gap ? !source.length && !group.sourceWordIds.length && input.sourceWords.every(w => w.endSeconds <= group.startSeconds || w.startSeconds >= group.endSeconds)
+          : source.length > 0 && source.length === indices.length && indices.every((n, i) => n >= 0 && n > lastWord && (!i || n === indices[i - 1] + 1))
+            && !group.sourceWordIds.some(id => seen.has(id)) && key([...new Set(source.map(w => w.phraseId))]) === key(group.sourcePhraseIds)
+            && Math.min(...source.map(w => w.startSeconds)) === group.startSeconds && Math.max(...source.map(w => w.endSeconds)) === group.endSeconds);
+      if (!validGroup || !validPhraseProof) { issue("numeric-choice-stale", "Incomplete, overlapping, stale or invalid original reference-group support."); continue; }
+      for (const id of group.sourceWordIds) seen.add(id);
+      if (indices.length) lastWord = indices.at(-1)!;
+      if (!removal) approvedEnd = group.approvedRange.end;
+      const observed = parseNumericSpeech(observedText, { policy: NUMERIC_SPEECH_POLICY, sourceId: input.segmentId + ":raw" }).expressions;
+      const expressions = removal ? observed : approved.filter(e => e.range.start >= group.approvedRange.start && e.range.end <= group.approvedRange.end);
+      if (!removal && approved.some(e => e.range.start < group.approvedRange.end && e.range.end > group.approvedRange.start && !expressions.includes(e))) {
+        issue("numeric-choice-stale", "A reference group splits a complete numeric expression."); continue;
+      }
+      if (!gap && expressions.length !== observed.length) { issue("numeric-semantic-conflict", "Approved and measured numeric expressions do not correspond completely.", expressions[0]); continue; }
+      let selectedText = removal ? observedText : groupText;
+      const selections: AcousticReferenceGroup["selections"][number][] = [];
+      for (let index = expressions.length - 1; index >= 0; index--) {
+        const original = expressions[index];
+        const authorities = [...currentAuthorities?.filter(a => a.expressionId === original.expressionId) ?? []];
+        for (const authority of authorities) consumedAuthority.add(authority);
+        if (input.speechPlan && !removal) {
+          const saved = input.speechPlan;
+          if (!validateNumericAudioSpeechPlan(saved, { scriptApproval: saved.plan?.scriptApproval },
+            { segmentId: input.segmentId, text: input.approvedText, providerId: saved.providerMetadata?.id,
+              providerMetadata: saved.providerMetadata }, input.inputAudioHash)) {
+            issue("numeric-choice-stale", "Audio-bound speech plan is invalid for current source.", original); continue;
+          }
+          const mapping = saved.plan.sourceMap.find(m => m.expressionId === original.expressionId);
+          if (!mapping || mapping.displayRange.start !== original.range.start || mapping.displayRange.end !== original.range.end) {
+            issue("numeric-choice-stale", "Speech plan lacks complete current expression ownership.", original); continue;
+          }
+          authorities.push({ schemaVersion: 1, policy: NUMERIC_SPEECH_POLICY, kind: "speech-plan", expressionId: original.expressionId,
+            bindingHash, authorityId: saved.plan.planHash, spokenText: mapping.spokenText, interpretation: mapping.interpretation });
         }
-        const mapping = saved.plan.sourceMap.find(m => m.expressionId === original.expressionId);
-        if (!mapping || mapping.displayRange.start !== original.range.start || mapping.displayRange.end !== original.range.end) {
-          issue("numeric-choice-stale", "Speech plan lacks complete current expression ownership.", original); continue;
+        if (authorities.some(a => a.schemaVersion !== 1 || a.policy !== NUMERIC_SPEECH_POLICY || !a.authorityId || a.bindingHash !== bindingHash
+          || (a.kind !== "speech-plan" && (a.kind !== "existing-audio-choice" || a.listeningConfirmed !== true || !Number.isInteger(a.revision) || a.revision < 1)))) {
+          issue("numeric-choice-stale", "Pronunciation authority is stale, unsupported or lacks current listening confirmation.", original); continue;
         }
-        authorities.push({ schemaVersion: 1, policy: NUMERIC_SPEECH_POLICY, kind: "speech-plan", expressionId: original.expressionId,
-          bindingHash, authorityId: saved.plan.planHash, spokenText: mapping.spokenText, interpretation: mapping.interpretation });
-      }
-      if (authorities.some(a => a.schemaVersion !== 1 || a.policy !== NUMERIC_SPEECH_POLICY || !a.authorityId || a.bindingHash !== bindingHash
-        || (a.kind !== "speech-plan" && (a.kind !== "existing-audio-choice" || a.listeningConfirmed !== true || !Number.isInteger(a.revision) || a.revision < 1)))) {
-        issue("numeric-choice-stale", "Pronunciation authority is stale, unsupported or lacks current listening confirmation.", original); continue;
-      }
-      let expression = original;
-      let mode = authorities[0]?.interpretation ?? (original.status === "parsed" && original.meaning.kind === "year" ? { numberMode: "year" as const } : undefined);
-      const raw = observed[index];
-      // A uniquely established year counterpart supplies interpretation, while
-      // an unmarked digit-only default supplies no historical evidence.
-      if (!mode && raw) {
-        expression = resolveNumericSpeechCounterpart(input.approvedText, original, raw, { policy: NUMERIC_SPEECH_POLICY, sourceId: input.segmentId });
-        if (expression.status === "parsed" && expression.meaning.kind === "year") mode = { numberMode: "year" };
-      }
-      if (mode) {
-        const reparsed = parseNumericSpeech(input.approvedText, { policy: NUMERIC_SPEECH_POLICY, sourceId: input.segmentId,
-          interpretations: [{ range: original.range, ...mode }] }).expressions.find(e => e.expressionId === original.expressionId);
-        if (reparsed) expression = reparsed;
-      }
-      if (expression.status !== "parsed") { issue(expression.code, expression.reason, original); continue; }
-      const candidateEvidence = input.candidateEvidence?.filter(e => e.expressionId === original.expressionId) ?? [];
-      for (const candidate of candidateEvidence) consumedCandidate.add(candidate);
-      let candidateReason: string | undefined;
-      if (candidateEvidence.length) {
-        const evidence = candidateEvidence[0];
-        const complete = candidateEvidence.length === 1 && evidence.candidates.length === expression.readings.length
-          && evidence.candidates.every(c => expression.readings.some(r => r.readingId === c.readingId && r.spokenText === c.spokenText));
-        const evaluated = complete ? evaluateNumericCandidateEvidence({ expressionId: original.expressionId, bindingHash,
-          family: expression.meaning.kind, startSeconds: group.startSeconds, endSeconds: group.endSeconds }, evidence) : undefined;
-        if (!evaluated || evaluated.status === "blocked") {
-          issue("numeric-choice-stale", "Candidate evidence is stale, partial or not bound to the complete current reading set.", original); continue;
+        let expression = original;
+        let mode = authorities[0]?.interpretation ?? (original.status === "parsed" && original.meaning.kind === "year" ? { numberMode: "year" as const } : undefined);
+        const raw = observed[index];
+        // A uniquely established year counterpart supplies interpretation, while
+        // an unmarked digit-only default supplies no historical evidence.
+        if (!mode && raw) {
+          expression = resolveNumericSpeechCounterpart(input.approvedText, original, raw, { policy: NUMERIC_SPEECH_POLICY, sourceId: input.segmentId });
+          if (expression.status === "parsed" && expression.meaning.kind === "year") mode = { numberMode: "year" };
         }
-        candidateReason = evaluated.reason;
+        if (mode) {
+          const reparsed = parseNumericSpeech(input.approvedText, { policy: NUMERIC_SPEECH_POLICY, sourceId: input.segmentId,
+            interpretations: [{ range: original.range, ...mode }] }).expressions.find(e => e.expressionId === original.expressionId);
+          if (reparsed) expression = reparsed;
+        }
+        if (expression.status !== "parsed") { issue(expression.code, expression.reason, original); continue; }
+        const candidateEvidence = input.candidateEvidence?.filter(e => e.expressionId === original.expressionId) ?? [];
+        for (const candidate of candidateEvidence) consumedCandidate.add(candidate);
+        let candidateReason: string | undefined;
+        if (candidateEvidence.length) {
+          const evidence = candidateEvidence[0];
+          const complete = candidateEvidence.length === 1 && evidence.candidates.length === expression.readings.length
+            && evidence.candidates.every(c => expression.readings.some(r => r.readingId === c.readingId && r.spokenText === c.spokenText));
+          const evaluated = complete ? evaluateNumericCandidateEvidence({ expressionId: original.expressionId, bindingHash,
+            family: expression.meaning.kind, startSeconds: group.startSeconds, endSeconds: group.endSeconds }, evidence) : undefined;
+          if (!evaluated || evaluated.status === "blocked") {
+            issue("numeric-choice-stale", "Candidate evidence is stale, partial or not bound to the complete current reading set.", original); continue;
+          }
+          candidateReason = evaluated.reason;
+        }
+        const rawExpression = mode && raw ? parseOne(raw.text, mode) : raw;
+        if (!gap && (rawExpression?.status !== "parsed" || !sameMeaning(expression.meaning, rawExpression.meaning))) {
+          issue("numeric-semantic-conflict", "Measured numeric meaning differs from approved expression or selected interpretation.", original); continue;
+        }
+        const counterparts = [expression, rawExpression].filter((e): e is NumericExpression & { status: "parsed" } => !!e && e.status === "parsed" && spoken(e));
+        const readings = [...counterparts.map(e => e.text), ...authorities.map(a => a.spokenText)];
+        const normalized = readings.map(r => englishAcousticReference(pacingLexicalTokens(r).join(" ")));
+        if (new Set(normalized).size > 1) { issue("numeric-semantic-conflict", "Current spoken authorities disagree; pronunciation cannot override established speech.", original); continue; }
+        const reading = readings[0];
+        if (!reading) { issue("numeric-pronunciation-required", "Listen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence."
+          + (candidateReason ? ` Candidate evaluation: ${candidateReason}.` : ""), original); continue; }
+        const checked = parseOne(reading, mode ?? (expression.meaning.kind === "year" ? { numberMode: "year" } : undefined));
+        if (checked?.status !== "parsed" || !sameMeaning(checked.meaning, expression.meaning)) { issue("numeric-semantic-conflict", "Selected speech does not preserve complete numeric meaning.", original); continue; }
+        const offset = removal ? 0 : group.approvedRange.start;
+        selectedText = selectedText.slice(0, original.range.start - offset) + reading + selectedText.slice(original.range.end - offset);
+        selections.unshift({ expressionId: original.expressionId, spokenText: reading,
+          provenance: authorities.some(a => a.kind === "existing-audio-choice") ? "existing-audio-choice" : authorities.length ? "speech-plan" : "counterpart", authorities });
       }
-      const rawExpression = mode && raw ? parseOne(raw.text, mode) : raw;
-      if (!gap && (rawExpression?.status !== "parsed" || !sameMeaning(expression.meaning, rawExpression.meaning))) {
-        issue("numeric-semantic-conflict", "Measured numeric meaning differs from approved expression or selected interpretation.", original); continue;
+      const referenceText = englishAcousticReference(pacingLexicalTokens(selectedText).join(" "));
+      if (!/^[A-Z]+(?:[' ][A-Z]+)*$/.test(referenceText)) {
+        if (!issues.some(i => i.groupId === group.groupId)) issue("numeric-expression-unsupported", "Acoustic model requires supported English lexical material; speech cannot be stripped.");
+        continue;
       }
-      const counterparts = [expression, rawExpression].filter((e): e is NumericExpression & { status: "parsed" } => !!e && e.status === "parsed" && spoken(e));
-      const readings = [...counterparts.map(e => e.text), ...authorities.map(a => a.spokenText)];
-      const normalized = readings.map(r => englishAcousticReference(pacingLexicalTokens(r).join(" ")));
-      if (new Set(normalized).size > 1) { issue("numeric-semantic-conflict", "Current spoken authorities disagree; pronunciation cannot override established speech.", original); continue; }
-      const reading = readings[0];
-      if (!reading) { issue("numeric-pronunciation-required", "Listen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence."
-        + (candidateReason ? ` Candidate evaluation: ${candidateReason}.` : ""), original); continue; }
-      const checked = parseOne(reading, mode ?? (expression.meaning.kind === "year" ? { numberMode: "year" } : undefined));
-      if (checked?.status !== "parsed" || !sameMeaning(checked.meaning, expression.meaning)) { issue("numeric-semantic-conflict", "Selected speech does not preserve complete numeric meaning.", original); continue; }
-      const offset = removal ? 0 : group.approvedRange.start;
-      selectedText = selectedText.slice(0, original.range.start - offset) + reading + selectedText.slice(original.range.end - offset);
-      selections.unshift({ expressionId: original.expressionId, spokenText: reading,
-        provenance: authorities.some(a => a.kind === "existing-audio-choice") ? "existing-audio-choice" : authorities.length ? "speech-plan" : "counterpart", authorities });
+      groups.push({ ...group, segmentId: input.segmentId, bindingHash, referenceText, spokenText: selectedText, selections });
     }
-    const referenceText = englishAcousticReference(pacingLexicalTokens(selectedText).join(" "));
-    if (!/^[A-Z]+(?:[' ][A-Z]+)*$/.test(referenceText)) {
-      if (!issues.some(i => i.groupId === group.groupId)) issue("numeric-expression-unsupported", "Acoustic model requires supported English lexical material; speech cannot be stripped.");
-      continue;
+    if (seen.size !== rawIds.length || pacingLexicalTokens(input.approvedText.slice(approvedEnd)).length || currentAuthorities?.some(a => !consumedAuthority.has(a))
+      || input.candidateEvidence?.some(e => !consumedCandidate.has(e))) {
+      const group = input.groups[0];
+      if (group) issues.push({ code: "numeric-choice-stale", segmentId: input.segmentId, groupId: group.groupId,
+        expression: input.approvedText, range: { start: 0, end: input.approvedText.length }, bindingHash: hashText(key(sourceBinding)),
+        sourceWordIds: rawIds, sourcePhraseIds: [...new Set(input.sourceWords.map(w => w.phraseId))], startSeconds: 0,
+        endSeconds: input.durationSeconds, message: "Incomplete source coverage or pronunciation authority targets an unknown expression." });
     }
-    groups.push({ ...group, segmentId: input.segmentId, bindingHash, referenceText, spokenText: selectedText, selections });
-  }
-  if (seen.size !== rawIds.length || pacingLexicalTokens(input.approvedText.slice(approvedEnd)).length || input.authorities?.some(a => !consumedAuthority.has(a))
-    || input.candidateEvidence?.some(e => !consumedCandidate.has(e))) {
-    const group = input.groups[0];
-    if (group) issues.push({ code: "numeric-choice-stale", segmentId: input.segmentId, groupId: group.groupId,
-      expression: input.approvedText, range: { start: 0, end: input.approvedText.length }, bindingHash: hashText(key(sourceBinding)),
+    if (!input.groups.length) return { status: "blocked", policy: NUMERIC_REFERENCE_POLICY, issues: [{ code: "numeric-choice-stale", segmentId: input.segmentId,
+      groupId: "", expression: input.approvedText, range: { start: 0, end: input.approvedText.length }, bindingHash: hashText(key(sourceBinding)),
       sourceWordIds: rawIds, sourcePhraseIds: [...new Set(input.sourceWords.map(w => w.phraseId))], startSeconds: 0,
-      endSeconds: input.durationSeconds, message: "Incomplete source coverage or pronunciation authority targets an unknown expression." });
-  }
-  if (!input.groups.length) return { status: "blocked", policy: NUMERIC_REFERENCE_POLICY, issues: [{ code: "numeric-choice-stale", segmentId: input.segmentId,
-    groupId: "", expression: input.approvedText, range: { start: 0, end: input.approvedText.length }, bindingHash: hashText(key(sourceBinding)),
-    sourceWordIds: rawIds, sourcePhraseIds: [...new Set(input.sourceWords.map(w => w.phraseId))], startSeconds: 0,
-    endSeconds: input.durationSeconds, message: "Complete validated reference groups are required." }] };
-  return issues.length ? { status: "blocked", policy: NUMERIC_REFERENCE_POLICY, issues }
-    : { status: "resolved", policy: NUMERIC_REFERENCE_POLICY, groups, authorityHash: hashText(key({ policy: NUMERIC_REFERENCE_POLICY, groups })) };
+      endSeconds: input.durationSeconds, message: "Complete validated reference groups are required." }] };
+    return issues.length ? { status: "blocked", policy: NUMERIC_REFERENCE_POLICY, issues }
+      : { status: "resolved", policy: NUMERIC_REFERENCE_POLICY, groups, authorityHash: hashText(key({ policy: NUMERIC_REFERENCE_POLICY, groups })) };
+  } };
 }

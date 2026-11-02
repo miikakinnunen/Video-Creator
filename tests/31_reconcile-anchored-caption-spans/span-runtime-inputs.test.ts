@@ -25,6 +25,7 @@ describe("replacement span timeline input adapter", () => {
         await writeFile(join(root, path), data);
       };
       const state = createNarrationStateFixture({
+        projectId: f.raw.projectId,
         segments: [createNarrationSegmentFixture({
           ...source, sourceKind: "context", timingQuality: "exact",
           media: { kind: "verified-audio", artifactRef: source.audioArtifactRef, durationSeconds: source.durationSeconds,
@@ -46,7 +47,7 @@ describe("replacement span timeline input adapter", () => {
           effectiveSegments: f.resolved.segments, effectiveCaptionSegments: f.resolved.effectiveSegments, issues: [] }) },
         now: () => state.updatedAt, createId: () => "fixture"
       } as unknown as ProductionTimelineRuntimeDependencies;
-      const result = await factory(dependencies).read({ projectId: "project-test" });
+      const result = await factory(dependencies).read({ projectId: f.raw.projectId });
       expect(result, JSON.stringify(result)).toMatchObject({ status: "ready" });
       if (result.status !== "ready") throw new Error(JSON.stringify(result));
       expect(result.value.speechTiming.segments[0].phrases).toEqual(fixture.phrases);

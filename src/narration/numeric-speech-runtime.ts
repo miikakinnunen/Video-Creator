@@ -17,6 +17,7 @@ import { reconcileScriptSpeechTimingV3 } from "./script-word-reconciliation-v3.j
 import { NUMERIC_SPEECH_POLICY, parseNumericSpeech } from "../shared/numeric-speech.js";
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
 import { prepareTimelineAcousticReferenceInputs } from "../timeline/timeline-acoustic-reference-groups.js";
+import { prepareOriginalSpeechEvidence } from "../timeline/original-speech-evidence.js";
 import { createNumericSpeechService, numericSpeechDocumentPath, type NumericSpeechSource, type NumericSpeechSourceReader } from "./numeric-speech-service.js";
 import { createNumericPronunciationPreviewAdapter, numericPronunciationPreviewLimits, type NumericPreviewRegisteredAudioReader } from "./numeric-pronunciation-preview.js";
 async function audioIdentities(projectPath: string, artifactRef: string, signal?: AbortSignal) {
@@ -87,8 +88,10 @@ export function createNumericSpeechRuntime(dependencies: {
         const source = { segmentId: display.segmentId, text: display.text, inputAudioHash: timing.inputAudioHash,
           durationSeconds: timing.durationSeconds,
           ...(segment.speechPlan && validateNumericAudioSpeechPlan(segment.speechPlan, state.state, segment, timing.inputAudioHash) ? { speechPlan: segment.speechPlan } : {}) };
+        const original = prepareOriginalSpeechEvidence({ projectId: input.projectId, timing: support.timing, segments: [source] });
+        if (original.status !== "ready") continue;
         const prepared = prepareTimelineAcousticReferenceInputs({ narration: { segments: [source] }, speechTiming: {
-          segments: [timing], reconciliation: support.timing.reconciliation, effectiveCaptionSegments: support.effectiveSegments } });
+          originalEvidence: original.evidence, segments: [timing], reconciliation: support.timing.reconciliation, effectiveCaptionSegments: support.effectiveSegments } });
         if (!prepared.issues.length && prepared.sources.length === 1) segments[index] = { ...display, audio: prepared.sources[0] };
       }
     }

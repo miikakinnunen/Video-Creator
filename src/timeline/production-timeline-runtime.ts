@@ -41,6 +41,7 @@ import {
 } from "../narration/narration-subtitle-service.js";
 import type { ProductionSpeechTimingService } from "../narration/production-speech-timing-service.js";
 import { createProductionTimelineInputReader } from "./timeline-input-reader.js";
+import { prepareOriginalSpeechEvidence } from "./original-speech-evidence.js";
 import { createProductionTimelinePersistence } from "./timeline-persistence.js";
 import { createProductionTimelineService } from "./production-timeline-service.js";
 import type { ProductionTimelineIssueCode } from "./index.js";
@@ -356,9 +357,26 @@ export function createProductionTimelineRuntimeInputReader(
         const projectPath = await locateProject(input.projectId);
         const rawState = projectPath ? await readJsonOptional(join(projectPath, narrationActivePath)) : undefined;
         const state = validateNarrationState(rawState);
+        if (!state.valid) return timelineBlocked("missing-narration", "Current source narration is required to bind original measured evidence.");
+        if (dependencies.numericSpeechReader) {
+          const [approved, script] = await Promise.all([artifacts.loadActiveArtifactSet(input), approvals.readApproval({ ...input, stage: "script" })]);
+          if (approved.status !== "loaded" || script.status !== "current"
+            || canonicalIdentity(state.state.scriptApproval) !== canonicalIdentity(approvalIdentity(script.approval, "script"))
+            || state.state.segments.some(s => {
+              const section = approved.artifactSet.script.sections.find(a => a.kind === s.sourceKind);
+              return !section || s.text !== (section.text.length ? section.text : section.absenceReason ?? "");
+            })) return timelineBlocked("stale-speech-timing", "Original measured evidence does not own the current approved script. Refresh current narration/captions before generating the timeline.");
+        }
+        const originals = prepareOriginalSpeechEvidence({ projectId: input.projectId, timing: readiness.timing,
+          segments: await Promise.all(state.state.segments.map(async segment => ({ segmentId: segment.segmentId, text: segment.text,
+            durationSeconds: segment.media?.durationSeconds ?? segment.durationSeconds ?? 0,
+            inputAudioHash: segment.media?.kind === "verified-audio" && projectPath
+              ? hashBuffer(await readFile(await containedProjectFile(projectPath, segment.media.artifactRef))) : "" }))) });
+        if (originals.status !== "ready") return timelineBlocked("stale-speech-timing", originals.message);
         return {
           status: "current" as const,
           value: {
+            originalEvidence: originals.evidence,
             identity: {
               artifactId: "speech-timing",
               artifactRef: narrationSpeechTimingPath,

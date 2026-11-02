@@ -53,6 +53,9 @@ export interface ProductionTimelineTimingSegmentInput {
 }
 
 export interface ProductionTimelineSpeechTimingInput {
+  /** Original measured binding evidence, separate from effective caption words
+   * and sample-clock playback durations. Source adapters validate ownership. */
+  readonly originalEvidence?: import("./original-speech-evidence.js").OriginalSpeechEvidence;
   readonly reconciliation?: import("../narration/index.js").SpeechTimingReconciliation;
   /** Validated by the source timing reader; raw phrases remain measurement authority. */
   readonly effectiveCaptionSegments?: readonly import("../narration/index.js").EffectiveCaptionSegment[];

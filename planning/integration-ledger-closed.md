@@ -967,17 +967,7 @@ Verification:
 
 
 <a id="pil-57"></a>
-## PIL-57: Shared numeric reference authority reaches current production consumers
-
-Status: Closed
-Introduced by: `resolve-numeric-acoustic-references` final scoped ownership audit; numeric portion split from PIL-45
-Needed by: `resolve-numeric-acoustic-references`
-Change record: [ICL-1](../openspec/changes/archive/2026-11-02-resolve-numeric-acoustic-references/integration-ledger.md#icl-1)
-Required closure:
-- Shared parser/plans/choices and one complete request/expected resolver bind source/group/policy authority and current caches/readiness; preserve original support and cut limits. Numeric scope only; contextual cut calibration stays PIL-45.
-Verification:
-- Final whole-change suite 409 files / 2,977 tests, build/strict validation and complete indexed source/configuration/ownership audit pass. Concrete reference/currentness, caption/native/package and listened operator recovery proof maps all six closure items; no sibling cut-review implementation is claimed. [Scoped closure checklist](../openspec/changes/archive/2026-11-02-resolve-numeric-acoustic-references/evidence/phase-3.md#whole-change-final-gate).
-
+PIL-57 was reopened for the original-evidence adapter mismatch; its full record and preserved historical verification are in the [active ledger](integration-ledger.md#pil-57).
 
 <a id="pil-58"></a>
 ## PIL-58: Numeric effective support reaches legacy captions pacing and packages

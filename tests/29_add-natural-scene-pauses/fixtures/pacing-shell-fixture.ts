@@ -10,7 +10,7 @@ import { createShellApiClient } from "../../../src/frontend/api-client.js";
 import { createArtifactSetFixture } from "../../06_research-script-storyboard-artifacts/fixtures/artifact-fixtures.js";
 
 /** Production startup, routes and persistence; only external search/audio/alignment are injected. */
-export async function pacingShellFixture(config: { substituteWord?: boolean | "sentence-start"; roundedDuration?: boolean; speechEdgeModelDirectory?: string; numeric?: boolean } = {}) {
+export async function pacingShellFixture(config: { substituteWord?: boolean | "sentence-start"; roundedDuration?: boolean; speechEdgeModelDirectory?: string; numeric?: boolean; numericAtEnd?: boolean } = {}) {
   const { createLocalShellServerDependencies } =
     await import("../../../src/backend/start.js");
   const root = await mkdtemp(join(tmpdir(), "caption-mounted-shell-"));
@@ -18,6 +18,9 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
 
   let audioCalls = 0;
   const fixture = createPacingFixture({ sampleRate: 24000 });
+  const numericText = (text: string, spoken = false) => config.numeric
+    ? config.numericAtEnd ? text.replace("pattern", spoken ? "twelve" : "12")
+      : text.replace(" and ", spoken ? " twelve " : " 12 ") : text;
   const duration = config.roundedDuration ? 5.24 + 1 / 24000 : 5.24;
   let alignmentCalls = 0;
   let unsafe = false;
@@ -113,14 +116,14 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
               };
               return {
                 ...phrase,
-                text: config.numeric ? phrase.text.replace(" and ", " twelve ") : phrase.text,
+                text: numericText(phrase.text, true),
                 phraseId: `${input.segmentId}-${index}`,
                 startSeconds: phrase.startSeconds + 0.31,
                 endSeconds: phrase.endSeconds + 0.31,
                 words: phrase.words!.map((word) => ({
                   ...word,
                   wordId: `${input.segmentId}-${word.wordId}`,
-                  text: config.numeric && word.text === "and" ? "twelve" : config.substituteWord === "sentence-start" && word.wordId === "word-1-1" ? "Lite"
+                  text: config.numeric && (config.numericAtEnd ? word.text === "pattern." : word.text === "and") ? (config.numericAtEnd ? "twelve." : "twelve") : config.substituteWord === "sentence-start" && word.wordId === "word-1-1" ? "Lite"
                     : config.substituteWord === true && word.wordId === "word-1-3" ? "a" : word.text,
                   startSeconds: word.startSeconds + 0.31,
                   endSeconds: word.endSeconds + 0.31,
@@ -209,7 +212,7 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
       ...base.script,
       sections: base.script.sections.map((section) => ({
         ...section,
-        text: config.numeric ? fixture.inputs.narration.segments[0].text.replace(" and ", " 12 ") : fixture.inputs.narration.segments[0].text,
+        text: numericText(fixture.inputs.narration.segments[0].text),
         claimIds: ["claim-1"],
         absenceReason: undefined,
       })),
@@ -231,7 +234,7 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
               requirementId: `visual-${i * 2 + j + 1}`,
             },
             scriptSectionIds: [section.kind],
-            narration: config.numeric ? phrase.text.replace(" and ", " 12 ") : phrase.text,
+            narration: numericText(phrase.text),
           })),
         ),
       },

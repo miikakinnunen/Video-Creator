@@ -29,7 +29,11 @@ export type MeasuredAcousticReferenceInputs = Pick<ProductionTimelineCurrentInpu
 export function prepareTimelineAcousticReferenceInputs(inputs: MeasuredAcousticReferenceInputs): { sources: AcousticReferenceInput[]; issues: NumericReferenceIssue[] } {
   const sources: AcousticReferenceInput[] = [], issues: NumericReferenceIssue[] = [];
   for (const source of inputs.narration.segments) {
-    const timing = inputs.speechTiming.segments.find(s => s.segmentId === source.segmentId);
+    const evidence = inputs.speechTiming.originalEvidence;
+    const original = evidence?.segments.filter(s => s.segmentId === source.segmentId);
+    const playback = inputs.speechTiming.segments.find(s => s.segmentId === source.segmentId);
+    const timing = original?.length === 1 ? { ...original[0], durationSeconds: original[0].bindingDurationSeconds } : playback;
+    const bindingDuration = original?.length === 1 ? original[0].bindingDurationSeconds : source.durationSeconds;
     const words = timing?.phrases?.flatMap(p => (p.words ?? []).map(w => ({ ...w, phraseId: p.phraseId }))) ?? [];
     const projection = projectMeasuredNumericText(timing?.phrases ?? []);
     const measuredPhrases = (timing?.phrases ?? []).filter(p => projection.joinedPhraseIds.includes(p.phraseId))
@@ -38,6 +42,20 @@ export function prepareTimelineAcousticReferenceInputs(inputs: MeasuredAcousticR
     const issue = (message: string) => issues.push({ code: "numeric-choice-stale", message, segmentId: source.segmentId, groupId: "",
       expression: source.text, range: { start: 0, end: source.text.length }, bindingHash: rawTimingHash,
       sourceWordIds: words.map(w => w.wordId), sourcePhraseIds: [...new Set(words.map(w => w.phraseId))], startSeconds: 0, endSeconds: source.durationSeconds });
+    const proof = inputs.speechTiming.reconciliation;
+    if (evidence && (original?.length !== 1 || evidence.segments.length !== inputs.narration.segments.length
+      || evidence.approvedTextHash !== hashText(JSON.stringify(inputs.narration.segments.map(s => ({ segmentId: s.segmentId, text: s.text }))))
+      || proof && (proof.rawTimingHash !== evidence.rawTimingHash || proof.approvedTextHash !== evidence.approvedTextHash)
+      || !playback || playback.inputAudioHash !== source.inputAudioHash
+      || !Number.isFinite(bindingDuration) || Math.abs(bindingDuration - source.durationSeconds) > .0000005 + 1e-12)) {
+      issue("Missing or inconsistent original measured evidence. Restore current source timing and refresh source captions."); continue;
+    }
+    // Legacy injected adapters already supply measured phrases. A correction's
+    // observed word must still be present; corrected-only words cannot prove it.
+    if (!evidence && proof?.corrections.some(c => c.segmentId === source.segmentId
+      && words.find(w => w.wordId === c.wordId && w.phraseId === c.phraseId)?.text !== c.observedText)) {
+      issue("Original measured phrases are missing; corrected caption words cannot replace original evidence. Refresh source captions."); continue;
+    }
     if (!words.length || timing?.phrases?.some(p => !p.words?.length) || (timing?.inputAudioHash && timing.inputAudioHash !== source.inputAudioHash)) {
       issue("Complete current measured words are required for independent alignment."); continue;
     }
@@ -80,7 +98,7 @@ export function prepareTimelineAcousticReferenceInputs(inputs: MeasuredAcousticR
       }
     } catch (error) { issue(error instanceof Error ? error.message : "Invalid effective caption support."); continue; }
     sources.push({ segmentId: source.segmentId, approvedText: source.text,
-      inputAudioHash: source.inputAudioHash, rawTimingHash, durationSeconds: source.durationSeconds,
+      inputAudioHash: source.inputAudioHash, rawTimingHash, durationSeconds: bindingDuration,
       sourceWords: words, groups: supports, ...(measuredPhrases.length ? { measuredPhrases } : {}),
       speechPlan: source.speechPlan, authorities: inputs.numericSpeechAuthorities?.[source.segmentId], candidateEvidence: inputs.numericSpeechCandidateEvidence?.[source.segmentId] });
   }

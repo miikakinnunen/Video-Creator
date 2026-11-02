@@ -7,7 +7,7 @@ import type { NumericSpeechCurrentReader } from "./numeric-speech-current.js";
 import type { NumericSpeechPlanResult } from "./numeric-speech-plan.js";
 import { NUMERIC_SPEECH_POLICY, parseNumericSpeech } from "../shared/numeric-speech.js";
 import { composeNumericSpeechPlan, validateNumericReading, type NumericSpeechPlanChoice } from "./numeric-speech-plan.js";
-import { numericAcousticGroupBinding, resolveAcousticReferenceGroups, type NumericAcousticAuthority } from "../timeline/numeric-acoustic-references.js";
+import { numericAcousticGroupBinding, prepareAcousticReferenceResolver, resolveAcousticReferenceGroups, type NumericAcousticAuthority } from "../timeline/numeric-acoustic-references.js";
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
 import { hashText } from "../schemas/manifest-serialization.js";
 import { containedProjectFile, readContainedProjectFile } from "../filesystem/contained-project-files.js";
@@ -188,6 +188,9 @@ function validDocument(doc: NumericSpeechDocument, projectId: string): boolean {
     const { hash: savedHash, ...base } = doc;
     if (savedHash !== digest(base)) return false;
     const previous: NumericPronunciationDecision[] = [], decisionIds = new Set<string>();
+    // Equality of complete recorded evidence, never event hashes/revisions, owns
+    // this operation-local reuse. Decision/chain/listening checks still replay.
+    const recordedEvidence = new Map<string, ReturnType<typeof prepareAcousticReferenceResolver>>();
     for (const rawDecision of doc.history) {
       const d = rawDecision as NumericPronunciationDecision;
       if (!record(d) || d.schemaVersion !== 1 || d.revision !== previous.length + 1 || !text(d.decisionId) || decisionIds.has(d.decisionId)
@@ -203,7 +206,13 @@ function validDocument(doc: NumericSpeechDocument, projectId: string): boolean {
         if (Number(d.readingId !== undefined) + Number(d.customText !== undefined) !== 1 || !text(d.spokenText)) return false;
         const composed = selection(segment, expression, { ...d, projectId, expressionId: d.expression.expressionId, expectedRevision: previous.length, binding: d.binding });
         if (composed.status !== "valid" || composed.spokenText !== d.spokenText || !same(composed.meaning, d.meaning) || !same(composed.interpretation, d.interpretation)) return false;
-        if (d.mode === "existing-audio" && (d.listeningConfirmed !== true || !segment.audio || !validExistingChoice(segment, expression, d))) return false;
+        if (d.mode === "existing-audio") {
+          if (d.listeningConfirmed !== true || !segment.audio) return false;
+          const evidenceKey = canonicalIdentity(segment.audio);
+          let prepared = recordedEvidence.get(evidenceKey);
+          if (!prepared) { prepared = prepareAcousticReferenceResolver(segment.audio); recordedEvidence.set(evidenceKey, prepared); }
+          if (!validExistingChoice(segment, expression, d, prepared)) return false;
+        }
       } else if (d.action === "revoke") {
         const target = currentSets(previous).find(s => key(s.decision) === key(d));
         if (!target || target.revoked || target.decision.decisionId !== d.targetDecisionId || !text(d.reason) || !hash(d.revocationSourceHash)
@@ -225,14 +234,27 @@ function validDocument(doc: NumericSpeechDocument, projectId: string): boolean {
     return true;
   } catch { return false; }
 }
-async function load(source: NumericSpeechSource): Promise<NumericSpeechDocument | NumericSpeechBlocked> {
+interface ValidatedDocumentRead {
+  readonly bytes: Buffer | undefined;
+  readonly document: NumericSpeechDocument;
+}
+async function loadDocument(source: NumericSpeechSource, previous?: ValidatedDocumentRead): Promise<ValidatedDocumentRead | NumericSpeechBlocked> {
   const bytes = await readContainedProjectFile(source.projectPath, numericSpeechDocumentPath);
-  if (!bytes) return envelope(source.projectId, [], {});
+  // The second read is mandatory, including absence. Reuse validation only for
+  // equal actual bytes; claimed hash/revision cannot establish this equality.
+  if (previous && (bytes === undefined ? previous.bytes === undefined : previous.bytes?.equals(bytes))) return previous;
+  if (!bytes) return { bytes, document: envelope(source.projectId, [], {}) };
   if (bytes.length > maximumDocumentBytes) return storage();
   let doc: NumericSpeechDocument;
   try { doc = JSON.parse(bytes.toString()); } catch { return storage(); }
-  return validDocument(doc, source.projectId) ? doc : stale("Numeric speech history or schema/policy is unsupported or invalid. Preserve the document for inspection; restore a valid version before changing choices.");
+  return validDocument(doc, source.projectId) ? { bytes, document: doc }
+    : stale("Numeric speech history or schema/policy is unsupported or invalid. Preserve the document for inspection; restore a valid version before changing choices.");
 }
+async function load(source: NumericSpeechSource): Promise<NumericSpeechDocument | NumericSpeechBlocked> {
+  const result = await loadDocument(source);
+  return "status" in result ? result : result.document;
+}
+
 function validApproval(approval: NarrationScriptApprovalMetadata): boolean {
   return record(approval) && approval.stage === "script" && text(approval.artifactId) && Number.isSafeInteger(approval.artifactVersion)
     && approval.artifactVersion > 0 && text(approval.artifactHash) && text(approval.approvalId) && Number.isFinite(Date.parse(approval.approvedAt));
@@ -261,17 +283,18 @@ function selection(segment: Segment, expression: NumericExpression, input: Numer
   return reading ? validateNumericReading(expression, reading.spokenText, input.interpretation ?? reading.interpretation)
     : { status: "blocked" as const, code: "numeric-choice-stale" as const, message: "Selected reading is not current." };
 }
-function authority(segment: Segment, expression: NumericExpression, decision: Pick<NumericPronunciationDecision, "decisionId" | "revision" | "spokenText" | "interpretation">): NumericAcousticAuthority | undefined {
+function authority(segment: Segment, expression: NumericExpression, decision: Pick<NumericPronunciationDecision, "decisionId" | "revision" | "spokenText" | "interpretation">, bindingFor?: (groupId: string) => string): NumericAcousticAuthority | undefined {
   const group = segment.audio?.groups.find(g => g.approvedRange.start <= expression.range.start && g.approvedRange.end >= expression.range.end);
   return group && { kind: "existing-audio-choice", schemaVersion: 1, policy: NUMERIC_SPEECH_POLICY, authorityId: decision.decisionId,
-    expressionId: expression.expressionId, bindingHash: numericAcousticGroupBinding(segment.audio!, group.groupId), revision: decision.revision,
+    expressionId: expression.expressionId, bindingHash: bindingFor ? bindingFor(group.groupId) : numericAcousticGroupBinding(segment.audio!, group.groupId), revision: decision.revision,
     listeningConfirmed: true, spokenText: decision.spokenText!, interpretation: decision.interpretation };
 }
-function validExistingChoice(segment: Segment, expression: NumericExpression, decision: Pick<NumericPronunciationDecision, "decisionId" | "revision" | "spokenText" | "interpretation" | "referenceBinding">): boolean {
+function validExistingChoice(segment: Segment, expression: NumericExpression, decision: Pick<NumericPronunciationDecision, "decisionId" | "revision" | "spokenText" | "interpretation" | "referenceBinding">, prepared?: ReturnType<typeof prepareAcousticReferenceResolver>): boolean {
   if (!segment.audio) return false;
-  const a = authority(segment, expression, decision);
+  const a = authority(segment, expression, decision, prepared?.bindingFor);
   if (!a || decision.referenceBinding !== a.bindingHash) return false;
-  const result = resolveAcousticReferenceGroups({ ...segment.audio, authorities: [...segment.audio.authorities ?? [], a] });
+  const authorities = [...segment.audio.authorities ?? [], a];
+  const result = prepared ? prepared.resolve(authorities) : resolveAcousticReferenceGroups({ ...segment.audio, authorities });
   return result.status === "resolved" || !result.issues.some(i => i.expressionId === expression.expressionId || !i.expressionId);
 }
 function validMutation(input: NumericPronunciationSetInput | NumericPronunciationRevokeInput, action: "set" | "revoke"): boolean {
@@ -296,14 +319,22 @@ export function createNumericSpeechService(dependencies: NumericSpeechServiceDep
       return validSource(value, projectId) ? structuredClone(value) : block("unavailable", "numeric-runtime-unavailable", "Current approved numeric speech source is invalid. Restore approved script and verified source bindings.");
     } catch { return block("unavailable", "numeric-runtime-unavailable", "Current numeric speech sources are unavailable. Restore readable approved script, verified audio and raw timing before retrying."); }
   };
-  const read = async (input: { readonly projectId: string }): Promise<ReadNumericSpeechResult> => {
+  const validatedRead = async (input: { readonly projectId: string }): Promise<{ source: NumericSpeechSource; document: NumericSpeechDocument } | NumericSpeechBlocked> => {
     try {
       const s = await source(input.projectId); if ("status" in s) return s;
       const before = await narrationActivationStamp(s); if (before.status === "blocked") return { ...before, reason: "unavailable" };
-      const doc = await load(s); if ("status" in doc) return doc;
-      const identity = sourceHash(s), next = await source(input.projectId), latest = await load(s), after = await narrationActivationStamp(s);
-      if ("status" in next || "status" in latest || after.status !== "ready" || before.identity !== after.identity || identity !== sourceHash(next) || doc.hash !== latest.hash) return stale();
-      return readState(s, doc);
+      const first = await loadDocument(s); if ("status" in first) return first;
+      const identity = sourceHash(s), next = await source(input.projectId);
+      const latest = await loadDocument(s, first), after = await narrationActivationStamp(s);
+      if ("status" in next || "status" in latest || after.status !== "ready" || before.identity !== after.identity
+        || identity !== sourceHash(next) || first.document.hash !== latest.document.hash) return stale();
+      return { source: s, document: first.document };
+    } catch { return storage(); }
+  };
+  const read = async (input: { readonly projectId: string }): Promise<ReadNumericSpeechResult> => {
+    try {
+      const result = await validatedRead(input);
+      return "status" in result ? result : readState(result.source, result.document);
     } catch { return storage(); }
   };
   const mutate = async (input: NumericPronunciationSetInput | NumericPronunciationRevokeInput, action: "set" | "revoke"): Promise<MutateNumericSpeechResult> => {
@@ -384,12 +415,15 @@ export function createNumericSpeechService(dependencies: NumericSpeechServiceDep
     },
     setNumericPronunciation: input => mutate(input, "set"), revokeNumericPronunciation: input => mutate(input, "revoke"),
     async readCurrent(input) {
-      const state = await read(input); if (state.status === "blocked") return state;
-      const staleDecisions = state.decisions.filter(d => d.status === "stale");
+      try {
+      const result = await validatedRead(input); if ("status" in result) return result;
+      const { source: currentSource, document } = result;
+      const sets = currentSets(document.history);
+      const staleDecisions = sets.filter(s => !s.revoked && !isCurrent(currentSource, s.decision));
       if (staleDecisions.length) return { status: "blocked", issues: staleDecisions.map(({ decision }) => ({ code: "numeric-choice-stale" as const,
         message: "Saved pronunciation belongs to an obsolete source. Reload, reconfirm or revoke it before producing current outputs.",
         segmentId: decision.segmentId, expression: decision.expression.text, expressionId: decision.expression.expressionId, range: decision.expression.range })) };
-      const selected = state.decisions.filter(d => d.status === "saved").map(d => d.decision);
+      const selected = sets.filter(s => !s.revoked).map(s => s.decision);
       const newSynthesisChoices: Record<string, NumericSpeechPlanChoice[]> = {}, authorities: Record<string, NumericAcousticAuthority[]> = {};
       for (const d of selected) {
         if (d.mode === "new-synthesis") (newSynthesisChoices[d.segmentId] ??= []).push(asChoice(d));
@@ -397,6 +431,7 @@ export function createNumericSpeechService(dependencies: NumericSpeechServiceDep
           authorityId: d.decisionId, revision: d.revision, expressionId: d.expression.expressionId, bindingHash: d.referenceBinding!,
           spokenText: d.spokenText!, interpretation: d.interpretation, listeningConfirmed: true });
       }
-      return { status: "ready", snapshot: { policy: NUMERIC_SPEECH_POLICY, documentRevision: state.revision, newSynthesisChoices, authorities } };
+      return { status: "ready", snapshot: { policy: NUMERIC_SPEECH_POLICY, documentRevision: document.revision, newSynthesisChoices, authorities } };
+      } catch { return storage(); }
     } };
 }
