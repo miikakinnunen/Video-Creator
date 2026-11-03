@@ -1,0 +1,126 @@
+{
+  "unit": "sampled microseconds (diagnostic, not exclusive wall time per operation)",
+  "samples": 172642,
+  "topLeafFrames": [
+    [
+      "update crypto/hash",
+      41255205
+    ],
+    [
+      "update ",
+      38246519
+    ],
+    [
+      "(garbage collector) ",
+      21981453
+    ],
+    [
+      "recoverNarrationActivation narration/narration-activation.ts",
+      20846299
+    ],
+    [
+      "canonical visual-materialization/scene-image-authority.ts",
+      15576021
+    ],
+    [
+      "write node:string_decoder",
+      13507673
+    ],
+    [
+      "canonicalIdentity visual-materialization/scene-image-authority.ts",
+      8042231
+    ],
+    [
+      "tokenize shared/speech-lexical-equivalence.ts",
+      1713656
+    ],
+    [
+      "(idle) ",
+      1509587
+    ],
+    [
+      " diagnostics/read-inspection.ts",
+      1488114
+    ],
+    [
+      "write node:buffer",
+      1460079
+    ],
+    [
+      "lstat ",
+      1420793
+    ],
+    [
+      " visual-materialization/scene-image-authority.ts",
+      1276156
+    ],
+    [
+      "read ",
+      889096
+    ],
+    [
+      "base64Write ",
+      873061
+    ],
+    [
+      "structuredClone worker/js_transferable",
+      772277
+    ],
+    [
+      "(program) ",
+      714160
+    ],
+    [
+      "prepareAcousticReferenceResolver timeline/numeric-acoustic-references.ts",
+      705245
+    ],
+    [
+      "slice node:buffer",
+      650895
+    ],
+    [
+      " timeline/numeric-acoustic-references.ts",
+      548403
+    ],
+    [
+      "resolve timeline/numeric-acoustic-references.ts",
+      502240
+    ],
+    [
+      "Hash ",
+      442728
+    ],
+    [
+      " narration/anchored-caption-correspondence.ts",
+      406428
+    ],
+    [
+      "hashSpeechTiming narration/speech-timing.ts",
+      397055
+    ],
+    [
+      "parseNumericSpeech shared/numeric-speech.ts",
+      388691
+    ],
+    [
+      " shared/speech-lexical-equivalence.ts",
+      375060
+    ],
+    [
+      "matchAnchoredCaptionCorrespondence narration/anchored-caption-correspondence.ts",
+      338810
+    ],
+    [
+      "sortJsonValue narration/speech-timing.ts",
+      322730
+    ],
+    [
+      "realpath ",
+      306716
+    ],
+    [
+      "speechLexicalSpans shared/speech-lexical-spans.ts",
+      303772
+    ]
+  ]
+}

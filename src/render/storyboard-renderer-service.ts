@@ -1,3 +1,4 @@
+import { inspectRead, traceInspection, inspectedPackage, type InspectionDiagnostics } from "../diagnostics/read-inspection.js";
 /**
  * Owns the public storyboard renderer service boundary. It coordinates
  * storyboard, approval, asset, narration, tool, and workspace dependencies,
@@ -328,6 +329,8 @@ export interface RenderOutputPromoter {
 
 /** Dependencies injected into the storyboard renderer service. */
 export interface StoryboardRendererServiceDependencies {
+  /** Optional safe request-local timing sink; absent in normal operation. */
+  readonly inspectionDiagnostics?: InspectionDiagnostics;
   /** Supplies stable attempt identifiers. */
   readonly createId: () => string;
   /** Supplies ISO timestamps for attempt metadata and logs. */
@@ -484,7 +487,7 @@ export function createStoryboardRendererService(
     },
     async readPreflight(input) {
       if (hasPackagePreflightDependencies(dependencies)) {
-        return readPackagePreflight(dependencies, input);
+        return inspectRead(input.projectId, dependencies.inspectionDiagnostics, () => readPackagePreflight(dependencies, input));
       }
       return readMissingPackagePreflight(dependencies, input);
     },
@@ -608,16 +611,17 @@ async function readPackagePreflight(
   input: RenderProjectInput
 ): Promise<RenderPreflightResult> {
   const [readiness, approval, execution, timeline, ...toolResults] = await Promise.all([
-    dependencies.packageReadinessReader.checkReadiness(input),
-    dependencies.packageApprovalReader.readApproval({ ...input, stage: "render_package" }),
-    dependencies.executionInputReader.resolveExecutionInput(input),
-    dependencies.timelineReader.readTimeline(input),
-    dependencies.hyperframes.check(input),
-    dependencies.browser.check(input),
-    dependencies.ffmpeg.check(input),
-    dependencies.ffprobe.check(input),
-    dependencies.disk.check(input)
+    traceInspection("package-readiness", () => dependencies.packageReadinessReader.checkReadiness(input)),
+    traceInspection("package-approval", () => dependencies.packageApprovalReader.readApproval({ ...input, stage: "render_package" })),
+    traceInspection("execution-input", () => dependencies.executionInputReader.resolveExecutionInput(input)),
+    traceInspection("timeline", () => dependencies.timelineReader.readTimeline(input)),
+    traceInspection("hyperframes", () => dependencies.hyperframes.check(input)),
+    traceInspection("browser", () => dependencies.browser.check(input)),
+    traceInspection("ffmpeg", () => dependencies.ffmpeg.check(input)),
+    traceInspection("ffprobe", () => dependencies.ffprobe.check(input)),
+    traceInspection("disk", () => dependencies.disk.check(input))
   ]);
+  if (readiness.status === "ready") inspectedPackage(readiness.manifest);
   const blockingIssues: RenderIssue[] = [
     ...(timeline.status === "ready"
       ? []

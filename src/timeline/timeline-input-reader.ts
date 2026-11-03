@@ -1,3 +1,4 @@
+import { traceInspection } from "../diagnostics/read-inspection.js";
 /**
  * Composes current production-timeline inputs from injected domain readers.
  * It owns deterministic blocker aggregation, not upstream file layouts,
@@ -117,11 +118,11 @@ export function createProductionTimelineInputReader(
   return {
     async read(input) {
       const [editorial, narration, speechTiming, captions, numeric] = await Promise.all([
-        dependencies.editorial.readCurrent(input),
-        dependencies.narration.readCurrent(input),
-        dependencies.speechTiming.readCurrent(input),
-        dependencies.captions.readCurrent(input),
-        dependencies.numericSpeechReader?.readCurrent(input)
+        traceInspection("timeline-inputs.editorial.readCurrent", async () => dependencies.editorial.readCurrent(input)),
+        traceInspection("timeline-inputs.narration.readCurrent", async () => dependencies.narration.readCurrent(input)),
+        traceInspection("timeline-inputs.speechTiming.readCurrent", async () => dependencies.speechTiming.readCurrent(input)),
+        traceInspection("timeline-inputs.captions.readCurrent", async () => dependencies.captions.readCurrent(input)),
+        traceInspection("timeline-inputs.numericSpeechReader?.readCurrent", async () => dependencies.numericSpeechReader?.readCurrent(input))
       ]);
       const results = [editorial, narration, speechTiming, captions] as const;
       const issues = results.flatMap((result) => (result.status === "blocked" ? result.issues : []));

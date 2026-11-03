@@ -1,3 +1,4 @@
+import { traceInspection } from "../diagnostics/read-inspection.js";
 /** Owns narration's filesystem lease, write-ahead publication and conservative
  * restart recovery. Providers write only into owned staging; domain services
  * supply source rechecks and publication. Divergent newer documents are retained. */
@@ -58,20 +59,20 @@ async function lease<T>(root: string, operation: () => Promise<T>): Promise<T | 
 export async function recoverNarrationActivation(input: { projectPath: string; projectId: string }): Promise<Blocked | undefined> {
   if (owns(input.projectPath)) return;
   try {
-    const lock = await containedProjectFile(input.projectPath, lockName);
-    if (await exists(lock)) return blocked("Narration mutation lock is busy. Wait for activation to finish, then refresh.");
-    const directory = await containedProjectFile(input.projectPath, narrationTransactionsPath);
+    const lock = await traceInspection("activation.containedProjectFile", async () => containedProjectFile(input.projectPath, lockName));
+    if (await traceInspection("activation.exists", async () => exists(lock))) return blocked("Narration mutation lock is busy. Wait for activation to finish, then refresh.");
+    const directory = await traceInspection("activation.containedProjectFile", async () => containedProjectFile(input.projectPath, narrationTransactionsPath));
     let needsRecovery = false;
-    if (await exists(directory)) for (const id of await readdir(directory)) {
+    if (await traceInspection("activation.exists", async () => exists(directory))) for (const id of await traceInspection("activation.readdir", async () => readdir(directory))) {
       if (!/^[a-f0-9-]{36}$/.test(id)) throw new Error("Invalid narration transaction identity.");
-      const path = await containedProjectFile(input.projectPath, `${narrationTransactionsPath}/${id}/journal.json`);
-      const journal: Journal = JSON.parse(await readFile(path, "utf8"));
+      const path = await traceInspection("activation.containedProjectFile", async () => containedProjectFile(input.projectPath, `${narrationTransactionsPath}/${id}/journal.json`));
+      const journal: Journal = JSON.parse(await traceInspection("activation.readFile", async () => readFile(path, "utf8")));
       validateJournal(journal, id, input.projectId);
-      if (journal.status === "pending" || await exists(await containedProjectFile(input.projectPath, `${narrationTransactionsPath}/${id}/staging`))) needsRecovery = true;
+      if (journal.status === "pending" || await traceInspection("activation.exists", async () => exists(await traceInspection("activation.containedProjectFile", async () => containedProjectFile(input.projectPath, `${narrationTransactionsPath}/${id}/staging`))))) needsRecovery = true;
     }
-    if (await exists(lock)) return blocked("Narration mutation lock is busy. Wait for activation to finish, then refresh.");
+    if (await traceInspection("activation.exists", async () => exists(lock))) return blocked("Narration mutation lock is busy. Wait for activation to finish, then refresh.");
     if (!needsRecovery) return;
-    const result = await lease(input.projectPath, async () => { await recoverPending(input); return undefined; });
+    const result = await traceInspection("activation.lease", async () => lease(input.projectPath, async () => { await traceInspection("activation.recoverPending", async () => recoverPending(input)); return undefined; }));
     return result;
   } catch { return blocked("Narration activation recovery is incomplete. Preserve divergent newer files and transaction journals; restore recognized backups before retrying."); }
 }
@@ -92,16 +93,16 @@ export async function readCommittedNarrationDocument(input: { projectPath: strin
 export async function narrationActivationStamp(input: { projectPath: string; projectId: string }): Promise<
   { readonly status: "ready"; readonly identity: string } | Blocked
 > {
-  const recovery = await recoverNarrationActivation(input);
+  const recovery = await traceInspection("activation.recoverNarrationActivation", async () => recoverNarrationActivation(input));
   if (recovery) return recovery;
   try {
-    const directory = await containedProjectFile(input.projectPath, narrationTransactionsPath);
+    const directory = await traceInspection("activation.containedProjectFile", async () => containedProjectFile(input.projectPath, narrationTransactionsPath));
     const hash = createHash("sha256");
-    if (await exists(directory)) for (const id of (await readdir(directory)).sort()) {
+    if (await traceInspection("activation.exists", async () => exists(directory))) for (const id of (await traceInspection("activation.readdir", async () => readdir(directory))).sort()) {
       hash.update(id);
-      hash.update(await readFile(await containedProjectFile(input.projectPath, `${narrationTransactionsPath}/${id}/journal.json`)));
+      hash.update(await traceInspection("activation.readFile", async () => readFile(await traceInspection("activation.containedProjectFile", async () => containedProjectFile(input.projectPath, `${narrationTransactionsPath}/${id}/journal.json`)))));
     }
-    const after = await recoverNarrationActivation(input);
+    const after = await traceInspection("activation.recoverNarrationActivation", async () => recoverNarrationActivation(input));
     return after ?? { status: "ready", identity: `sha256:${hash.digest("hex")}` };
   } catch { return blocked("Narration transaction identity could not be read. Restore readable contained recovery journals and retry."); }
 }

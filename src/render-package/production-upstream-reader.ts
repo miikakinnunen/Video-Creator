@@ -1,3 +1,4 @@
+import { traceInspection } from "../diagnostics/read-inspection.js";
 /**
  * Adapts current public capability reads into the exact upstream identity
  * snapshot used by render-package freshness checks. Persistence layout stays
@@ -29,9 +30,9 @@ export function createProductionRenderPackageUpstreamReader(
   return {
     async readCurrent(projectId) {
       const [loaded, timeline, materialization, assets] = await Promise.all([
-        dependencies.workspace.loadProject({ projectId }),
-        dependencies.timeline.readiness({ projectId }),
-        dependencies.materialization.readState({ projectId }),
+        traceInspection("package-upstream.workspace.loadProject", async () => dependencies.workspace.loadProject({ projectId })),
+        traceInspection("package-upstream.timeline.readiness", async () => dependencies.timeline.readiness({ projectId })),
+        traceInspection("package-upstream.materialization.readState", async () => dependencies.materialization.readState({ projectId })),
         // Concurrent renderer readiness/approval reads must not acquire a
         // mutation lease merely to inspect an already prepared registry.
         dependencies.assets.inspectAssetRegistry !== undefined
@@ -74,7 +75,7 @@ export function createProductionRenderPackageUpstreamReader(
       }
 
       let pacing;
-      try { pacing = await readPacingPackageInputs(loaded.snapshot.projectPath, timeline.timeline); }
+      try { pacing = await traceInspection("package-upstream.readPacingPackageInputs", async () => readPacingPackageInputs(loaded.snapshot.projectPath, timeline.timeline)); }
       catch { return { status: "blocked", issues: [missing("pacing", "Restore current mapped caption bytes or regenerate the pacing timeline before preparing a package.")] }; }
       return {
         status: "current",

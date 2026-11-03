@@ -1,3 +1,4 @@
+import { traceInspection } from "../diagnostics/read-inspection.js";
 /**
  * Coordinates package validation, activation, freshness, approval metadata,
  * and frozen execution input without exposing persistence layout.
@@ -55,7 +56,7 @@ export function createRenderPackageService(
   };
 
   const checkReadiness = async (projectId: string): Promise<RenderPackageReadinessResult> => {
-    const state = await dependencies.persistence.readState({ projectId });
+    const state = await traceInspection("package.persistence.readState", async () => dependencies.persistence.readState({ projectId }));
     if (state.status !== "active") {
       return blocked([
         {
@@ -65,7 +66,7 @@ export function createRenderPackageService(
         }
       ]);
     }
-    const located = await dependencies.projectLocator.resolve({ projectId });
+    const located = await traceInspection("package.projectLocator.resolve", async () => dependencies.projectLocator.resolve({ projectId }));
     if (located.status === "not-found") {
       return blocked([
         {
@@ -75,12 +76,12 @@ export function createRenderPackageService(
         }
       ]);
     }
-    const read = await dependencies.inputReader.read({
+    const read = await traceInspection("package.inputReader.read", async () => dependencies.inputReader.read({
       projectId,
       projectPath: located.projectPath,
       identity: state.identity,
       manifest: state.manifest
-    });
+    }));
     return read.status === "blocked" ? blocked(read.issues, state.identity) : deriveRenderPackageReadiness(read.value);
   };
 
@@ -104,7 +105,7 @@ export function createRenderPackageService(
     checkReadiness: (input) => checkReadiness(input.projectId),
 
     async readApprovalMetadata(input) {
-      const readiness = await checkReadiness(input.projectId);
+      const readiness = await traceInspection("package.checkReadiness", async () => checkReadiness(input.projectId));
       if (readiness.status !== "ready") return { status: "blocked", issues: readiness.issues };
       return {
         status: "ready",
@@ -118,12 +119,12 @@ export function createRenderPackageService(
     },
 
     async resolveExecutionInput(input) {
-      const readiness = await checkReadiness(input.projectId);
+      const readiness = await traceInspection("package.checkReadiness", async () => checkReadiness(input.projectId));
       if (readiness.status !== "ready") return { status: "blocked", issues: readiness.issues };
-      const approval = await dependencies.approvalReader.readCurrent({
+      const approval = await traceInspection("package.approvalReader.readCurrent", async () => dependencies.approvalReader.readCurrent({
         ...readiness.identity,
         artifactId: renderPackageArtifactId
-      });
+      }));
       if (
         approval.status !== "current" ||
         approval.packageVersion !== readiness.identity.packageVersion ||

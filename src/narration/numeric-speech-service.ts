@@ -1,3 +1,4 @@
+import { traceInspection } from "../diagnostics/read-inspection.js";
 /** Revisioned pronunciation intent and historical-audio decisions. Default
  * startup and playable preview adapters are separate integration owners. */
 import type { NumericExpression, NumericInterpretation, NumericMeaning } from "../shared/numeric-speech.js";
@@ -239,7 +240,7 @@ interface ValidatedDocumentRead {
   readonly document: NumericSpeechDocument;
 }
 async function loadDocument(source: NumericSpeechSource, previous?: ValidatedDocumentRead): Promise<ValidatedDocumentRead | NumericSpeechBlocked> {
-  const bytes = await readContainedProjectFile(source.projectPath, numericSpeechDocumentPath);
+  const bytes = await traceInspection("numeric.readContainedProjectFile", async () => readContainedProjectFile(source.projectPath, numericSpeechDocumentPath));
   // The second read is mandatory, including absence. Reuse validation only for
   // equal actual bytes; claimed hash/revision cannot establish this equality.
   if (previous && (bytes === undefined ? previous.bytes === undefined : previous.bytes?.equals(bytes))) return previous;
@@ -314,18 +315,18 @@ function validMutation(input: NumericPronunciationSetInput | NumericPronunciatio
 export function createNumericSpeechService(dependencies: NumericSpeechServiceDependencies): NumericSpeechService {
   const source = async (projectId: string) => {
     try {
-      const value = await dependencies.sourceReader.readCurrent({ projectId });
+      const value = await traceInspection("numeric.sourceReader.readCurrent", async () => dependencies.sourceReader.readCurrent({ projectId }));
       if (!value) return block("not-found", "numeric-choice-stale", "Project or current approved numeric speech source was not found.");
       return validSource(value, projectId) ? structuredClone(value) : block("unavailable", "numeric-runtime-unavailable", "Current approved numeric speech source is invalid. Restore approved script and verified source bindings.");
     } catch { return block("unavailable", "numeric-runtime-unavailable", "Current numeric speech sources are unavailable. Restore readable approved script, verified audio and raw timing before retrying."); }
   };
   const validatedRead = async (input: { readonly projectId: string }): Promise<{ source: NumericSpeechSource; document: NumericSpeechDocument } | NumericSpeechBlocked> => {
     try {
-      const s = await source(input.projectId); if ("status" in s) return s;
-      const before = await narrationActivationStamp(s); if (before.status === "blocked") return { ...before, reason: "unavailable" };
-      const first = await loadDocument(s); if ("status" in first) return first;
-      const identity = sourceHash(s), next = await source(input.projectId);
-      const latest = await loadDocument(s, first), after = await narrationActivationStamp(s);
+      const s = await traceInspection("numeric.source", async () => source(input.projectId)); if ("status" in s) return s;
+      const before = await traceInspection("numeric.narrationActivationStamp", async () => narrationActivationStamp(s)); if (before.status === "blocked") return { ...before, reason: "unavailable" };
+      const first = await traceInspection("numeric.loadDocument", async () => loadDocument(s)); if ("status" in first) return first;
+      const identity = sourceHash(s), next = await traceInspection("numeric.source", async () => source(input.projectId));
+      const latest = await traceInspection("numeric.loadDocument", async () => loadDocument(s, first)), after = await traceInspection("numeric.narrationActivationStamp", async () => narrationActivationStamp(s));
       if ("status" in next || "status" in latest || after.status !== "ready" || before.identity !== after.identity
         || identity !== sourceHash(next) || first.document.hash !== latest.document.hash) return stale();
       return { source: s, document: first.document };
@@ -416,7 +417,7 @@ export function createNumericSpeechService(dependencies: NumericSpeechServiceDep
     setNumericPronunciation: input => mutate(input, "set"), revokeNumericPronunciation: input => mutate(input, "revoke"),
     async readCurrent(input) {
       try {
-      const result = await validatedRead(input); if ("status" in result) return result;
+      const result = await traceInspection("numeric.validatedRead", async () => validatedRead(input)); if ("status" in result) return result;
       const { source: currentSource, document } = result;
       const sets = currentSets(document.history);
       const staleDecisions = sets.filter(s => !s.revoked && !isCurrent(currentSource, s.decision));

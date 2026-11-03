@@ -23,10 +23,10 @@ Integration obligations: [standalone ledger](integration-ledger.md). Source scop
 
 ## 1. Establish the production bottleneck
 
-- [ ] 1.1 Read the archived performance change/evidence and shipped specs; establish current worktree and running backend revision, authoritative project/task/package/approval identities, storage/workload counts and preservation baseline. Do not repeat mutations, author content or start a live render.
-- [ ] 1.2 Add injectable request/operation diagnostics around all preflight dependencies and nested package/approval/timeline/numeric/activation work actually reached, including elapsed outcomes, invocation counts, outstanding operations and cancellation state; keep source content and absolute paths out of public diagnostics.
-- [ ] 1.3 Capture one controlled preflight baseline on the preserved actual project when accessible and a disposable captured snapshot; distinguish elapsed I/O/tool/CPU cost, deadline/disconnect behavior and surviving work. After settlement, characterize one controlled overlapping read without page reload fan-out; retain durable evidence and limitations.
-- [ ] 1.4 Classify measured costs against the archived change as integration gap, regression, acknowledged residual work or unrelated dependency. Record the selected minimal optimization, synchronous-work scheduling/isolation choice and narrow-refresh route strategy in design/evidence before implementing Section 2; do not assume numeric validation is responsible.
+- [x] 1.1 Read the archived performance change/evidence and shipped specs; establish current worktree and running backend revision, authoritative project/task/package/approval identities, storage/workload counts and preservation baseline. Do not repeat mutations, author content or start a live render.
+- [x] 1.2 Add injectable request/operation diagnostics around all preflight dependencies and nested package/approval/timeline/numeric/activation work actually reached, including elapsed outcomes, invocation counts, outstanding operations and cancellation state; keep source content and absolute paths out of public diagnostics.
+- [x] 1.3 Capture one controlled preflight baseline on the preserved actual project when accessible and a disposable captured snapshot; distinguish elapsed I/O/tool/CPU cost, deadline/disconnect behavior and surviving work. After settlement, characterize one controlled overlapping read without page reload fan-out; retain durable evidence and limitations.
+- [x] 1.4 Classify measured costs against the archived change as integration gap, regression, acknowledged residual work or unrelated dependency. Record the selected minimal optimization, synchronous-work scheduling/isolation choice and narrow-refresh route strategy in design/evidence before implementing Section 2; do not assume numeric validation is responsible.
 
 ## 2. Implement consistent bounded inspection
 

@@ -1,3 +1,4 @@
+import { traceInspection } from "../diagnostics/read-inspection.js";
 /**
  * Owns production speech-timing generation and freshness orchestration across
  * injected narration, audio hashing, alignment, and persistence boundaries. It
@@ -237,22 +238,22 @@ export function createProductionSpeechTimingReader(dependencies: {
 }
 
 async function readProductionSpeechTiming(dependencies: Parameters<typeof createProductionSpeechTimingReader>[0], input: ProductionSpeechTimingInput): Promise<ProductionSpeechTimingReadinessResult> {
-      const narration = await dependencies.narrationReader.readCurrent(input);
+      const narration = await traceInspection("speech-timing.narrationReader.readCurrent", async () => dependencies.narrationReader.readCurrent(input));
       const eligible = eligibleSegments(narration);
       if (eligible.status === "blocked") return eligible;
       const rawStore = dependencies.rawStore ?? dependencies.timingStore as ProductionSpeechTimingStore;
-      const latest = await rawStore.readRaw?.(input);
-      const timing = await dependencies.timingStore.readCurrent(input);
+      const latest = await traceInspection("speech-timing.rawStore.readRaw", async () => rawStore.readRaw?.(input));
+      const timing = await traceInspection("speech-timing.timingStore.readCurrent", async () => dependencies.timingStore.readCurrent(input));
       const currentAudioHashes: Record<string, string> = {};
       for (const segment of eligible.segments) {
         try {
-          currentAudioHashes[segment.segmentId] = await dependencies.audioHasher.hash({ projectId: input.projectId, audioArtifactRef: segment.media.artifactRef });
+          currentAudioHashes[segment.segmentId] = await traceInspection("speech-timing.audioHasher.hash", async () => dependencies.audioHasher.hash({ projectId: input.projectId, audioArtifactRef: segment.media.artifactRef }));
         } catch {
           return { status: "blocked", issues: [{ code: "missing-audio", segmentId: segment.segmentId,
             message: "Source narration audio cannot be read. Restore readable source audio or regenerate the affected narration section, then regenerate timing." }] };
         }
       }
-      const numeric = await readNumericContext(dependencies, input, narration!, currentAudioHashes, latest ?? timing);
+      const numeric = await traceInspection("speech-timing.readNumericContext", async () => readNumericContext(dependencies, input, narration!, currentAudioHashes, latest ?? timing));
       if (numeric.status === "blocked") return timing ? { status: "stale", timing, issues: numeric.issues } : numeric;
       const numericSpeech = numeric.numericSpeech;
       const hasRetrospectiveAuthority = Object.values(numericSpeech?.authorities ?? {}).some(a => a.length)
@@ -323,7 +324,7 @@ async function readNumericContext(dependencies: { readonly numericSpeechReader?:
   timing?: SpeechTimingFile): Promise<{ status: "ready"; numericSpeech?: ScriptSpeechTimingInput["numericSpeech"] }
     | { status: "blocked"; issues: readonly ProductionSpeechTimingIssue[] }> {
   try {
-    const numeric = await dependencies.numericSpeechReader?.readCurrent(input);
+    const numeric = await traceInspection("speech-timing.numericSpeechReader?.readCurrent", async () => dependencies.numericSpeechReader?.readCurrent(input));
     if (numeric?.status === "blocked") return numeric;
     const issues = numericNarrationAuthorityIssues(narration, numeric?.snapshot, hashes);
     if (issues.length) return { status: "blocked", issues };

@@ -1,3 +1,4 @@
+import { traceInspection } from "../diagnostics/read-inspection.js";
 /**
  * Owns the public approval workflow service boundary. It coordinates approval
  * persistence, artifact freshness reads, and workspace manifest updates, but
@@ -611,7 +612,7 @@ async function readApproval(
   input: ReadApprovalInput,
   initialize = true
 ): Promise<ReadApprovalResult> {
-  const workspace = await ensureApprovalWorkspace(dependencies, input, initialize);
+  const workspace = await traceInspection("approval.ensureApprovalWorkspace", async () => ensureApprovalWorkspace(dependencies, input, initialize));
   if (workspace.status !== "ready") {
     return workspace;
   }
@@ -633,7 +634,7 @@ async function readApproval(
     };
   }
 
-  const metadata = await readCurrentApprovalMetadata(dependencies, input);
+  const metadata = await traceInspection("approval.readCurrentApprovalMetadata", async () => readCurrentApprovalMetadata(dependencies, input));
   if (metadata.status !== "available") {
     return {
       status: "stale",
@@ -818,7 +819,7 @@ async function ensureApprovalWorkspace(
 
   let loaded: Awaited<ReturnType<NonNullable<WorkspaceService["loadProject"]>>>;
   try {
-    loaded = await dependencies.workspace.loadProject(input);
+    loaded = await traceInspection("approval.workspace.loadProject", async () => dependencies.workspace.loadProject!(input));
   } catch (error) {
     return {
       status: "dependency-failed",
@@ -840,12 +841,12 @@ async function ensureApprovalWorkspace(
   const projectPath = loaded.snapshot.projectPath;
 
   if (initialize) {
-    await mkdir(join(projectPath, approvalRootDirectory), { recursive: true });
-    await mkdir(join(projectPath, invalidationDiagnosticsDirectory), { recursive: true });
+    await traceInspection("approval.mkdir", async () => mkdir(join(projectPath, approvalRootDirectory), { recursive: true }));
+    await traceInspection("approval.mkdir", async () => mkdir(join(projectPath, invalidationDiagnosticsDirectory), { recursive: true }));
   }
 
   const absoluteStatePath = join(projectPath, statePath);
-  const existingState = await readApprovalState(absoluteStatePath);
+  const existingState = await traceInspection("approval.readApprovalState", async () => readApprovalState(absoluteStatePath));
   if (existingState === undefined && !initialize) return { status: "not-found", projectId: input.projectId };
   const state =
     existingState ??
@@ -859,7 +860,7 @@ async function ensureApprovalWorkspace(
     } satisfies ApprovalStateFile);
 
   if (existingState === undefined) {
-    await writeFile(absoluteStatePath, `${JSON.stringify(state, null, 2)}\n`, "utf8");
+    await traceInspection("approval.writeFile", async () => writeFile(absoluteStatePath, `${JSON.stringify(state, null, 2)}\n`, "utf8"));
   }
 
   return {
@@ -991,9 +992,9 @@ async function readCurrentApprovalMetadata(
     return { status: "unavailable", stage: input.stage, reason: "not-found" };
   }
 
-  const result = await dependencies.renderPackageMetadataReader.readApprovalMetadata({
+  const result = await traceInspection("approval.renderPackageMetadataReader.readApprovalMetadata", async () => dependencies.renderPackageMetadataReader!.readApprovalMetadata({
     projectId: input.projectId
-  });
+  }));
   if (result.status === "blocked") {
     return {
       status: "unavailable",

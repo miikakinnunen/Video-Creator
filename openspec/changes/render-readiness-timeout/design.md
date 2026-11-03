@@ -85,3 +85,109 @@ Existing external prerequisites are repository-pinned HyperFrames, managed/confi
 - Which measured dependencies dominate the approved package path, and does the running backend match this branch? Section 1 resolves this before optimization.
 - Does bounded yielding suffice for measured CPU spans, or is a worker needed? Section 2 must resolve and document this before claiming deadline compliance.
 - Can the existing production-workflow resource be independently bounded and refreshed narrowly, or does it need an additive narrow read? Resolve from the measured route graph before Phase 2 implementation; retain typed client and default-startup closure either way.
+
+## Measured implementation selection — task 1.4
+
+The [task 1.3 experiment](evidence/phase-1.md#task-13) is the selection baseline,
+not successful-ready acceptance. Single graph settles in 185 s after a 90 s
+caller disconnect; two overlapping graphs each take 365 s. Actual backend is
+unreachable; all 404 live/captured/copied files remain byte-identical. Counts are
+four package validations, five timeline validations and thirty compact numeric
+reads **per preflight**. Tool spans all settle within ~1.1 s. V8 samples identify
+repeated numeric binding hashing plus serialization, GC and activation recovery.
+HTTP health round-trip reaches 56.6 s during overlap. Instrumentation and warm
+ext4 copies limit extrapolation to the actual 9p project storage.
+
+### Cost classification against the archived change
+
+- **Integration gap:** renderer readiness, approval metadata and execution input
+  independently rebuild equivalent package/upstream/member evidence; execution's
+  approval read rebuilds it again. Default timeline readiness reconstructs inputs
+  before delegating to validation, which reconstructs them again; speech timing,
+  caption and direct numeric consumers independently read compact authority.
+  The archived change did not coordinate these package/preflight graphs.
+- **Acknowledged residual work:** complete suffix byte hashing per numeric group,
+  canonical serialization, raw/envelope validation, repeated source reconstruction
+  and retained-journal barriers remain expensive even on the shipped compact
+  path. This experiment reaches `readCurrent` rather than discarded UI projection.
+- **No evidenced regression:** current same-input/numeric/authority suites pass;
+  this newly approved eighteen-track package was not the earlier six-segment
+  preflight workload, and no comparable archived ready-preflight measurement
+  exists. Neither a regression nor a universal absence of regressions is inferred.
+- **External dependency risk, not this measured bottleneck:** unbounded tool
+  discovery still requires five-second timeout/kill/reap behavior, but no tool
+  hangs in this baseline. Actual 9p I/O remains an unmeasured additional cost.
+
+### Selected minimal reuse and scheduling
+
+Implement one internal inspection owner for validated package/current approval/
+execution/timeline inputs. Construct it from real reads; share measured equivalent
+work only while that operation is alive. Consolidate the four package graphs and
+repeated timeline input work. Where remaining profiling proves identical pure
+numeric group-binding/support preparation is recomputed by independent consumers,
+reuse that pure preparation only for **identical actual validated inputs and
+policy**, keeping independent raw and persisted-envelope acceptance checks.
+Do not replace source/document rereads, byte comparisons, containment/member hashes,
+activation barriers or exact approval binding with claimed identity keys. Finish
+with current authority barriers; reject races rather than combine evidence. Do
+not broaden the existing numeric binding format or add a completed-result cache.
+
+Select **terminable worker isolation for the expensive default domain-inspection
+graph**, rather than relying on a Promise.race or adding opportunistic timer
+checks around synchronous hashing/serialization. Parent runtime owns the 15 s
+clock, per-project admission and response publication. Worker owns only bounded
+read-side package/approval/timeline/numeric inspection, not render enqueue or
+command execution. Keep tool discovery children owned by the parent with their
+separate five-second/remaining-budget cancellation and kill/reap handling; worker
+termination must not orphan discovery children. Do not terminate the worker before
+its owned cleanup is known, or free admission before worker exit and remaining
+uncancellable work/child cleanup settle. Prove timer responsiveness and actual
+termination in default-runtime tests; injected boundary tests alone cannot close
+this obligation. Existing startup configuration supplies internal workspace and
+repository locations; HTTP callers cannot provide worker filesystem paths.
+No additional binary, credential, model, env variable or package is introduced.
+
+Whole-graph duplication reduction is the first optimization; remeasure before
+broadening pure-work reuse. Isolation guarantees only bounded failure, not an
+under-ten-second ready result. If the minimal safe reuse misses the ready target,
+retain the miss as Open acceptance rather than weaken currentness or silently
+extend the budget. Independent enqueue and pre-command revalidation remain outside
+and cannot consume a preflight's validated context.
+
+### Selected narrow refresh route strategy
+
+The existing full workflow always reads package request preparation, full package
+readiness/approval and quality resources; Render/Outputs currently await that
+aggregate plus render-stage, after `openProject` in mutation refresh. No current
+endpoint supplies the required package evidence with a single readiness graph.
+The measured graph repetition and this unconditional route graph justify an
+**additive narrow read** rather than making the existing full aggregate mandatory
+for immediate acknowledgment and readiness.
+
+Target `GET /api/projects/:projectId/production-workflow/package-readiness`, with
+optional `packageTaskId`, and a distinct typed client result containing project
+identity plus typed resources for selected handoff collection/status, manifest-owned
+package preview/readiness/approval, and render-stage preflight/attempt/log/output.
+Use the existing partial-resource discriminants (`available`, `blocked`, `empty`,
+`unavailable`) and named retryable busy/timeout/check failures; an omitted check
+must not become ready. The exact DTO must be checked against current shared types
+before implementation. One operation owns the expensive package/approval/preflight
+reads; durable task/preview/attempt/log/output resources remain independently
+readable and bounded when inspection fails or admission is busy. No authoring
+request preparation, quality assessment or full dashboard projection is required
+on this read, and it performs no mutation/render start.
+
+Preserve existing endpoints and canonical dashboard projection. Independently
+bound required resources in the full workflow too; do not merely move an
+unbounded wait behind a different aggregate. Default runtime/HTTP/typed-client
+wiring is owned by 3.1–3.3; immediate mutation acknowledgment, narrow refresh and
+independent guarded dashboard reconciliation are owned by Phase 2 task 4.2.
+
+### Still-open implementation acceptance
+
+Tasks 2.1–3.4 own operation authority/race protection, worker cancellation/exit,
+parent discovery cleanup, per-project admission, typed route/client reachability
+and backend gate. ICL-1/PIL-62 remains In progress, ICL-3/PIL-64 Open; final
+representative successful-ready timing and setup acceptance remain 5.1–5.4.
+ICL-2/PIL-63 stays Open for Phase 2 UI. Nothing in this selection certifies that
+current preflight is bounded, current UI feedback is fixed or a render may start.

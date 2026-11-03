@@ -1,6 +1,6 @@
 # Integration Closure Ledger
 
-> Maintained by apply runs. Project ledger: [active index](../../../planning/integration-ledger.md); [closed records](../../../planning/integration-ledger-closed.md). All verification below is planned and unexecuted.
+> Maintained by apply runs. Project ledger: [active index](../../../planning/integration-ledger.md); [closed records](../../../planning/integration-ledger-closed.md). Executed proof is linked per record; remaining acceptance stays explicit.
 
 ## Audit scope
 
@@ -12,7 +12,7 @@ External configuration audit: existing repository-pinned HyperFrames, managed/co
 
 #### ICL-1: Bounded render readiness must preserve current package authority
 
-Status: Open
+Status: In progress
 Project row: PIL-62
 Source: [design decisions](design.md#decisions), [tasks](tasks.md) and proposal dependency/configuration audits
 Needed by: render-readiness-timeout
@@ -20,6 +20,8 @@ Required closure:
 - Wire operation-scoped validated inspection through default package/approval/renderer adapters, preflight and partial render/workflow routes; retain current bytes, upstream/document/activation barriers and independent launch revalidation.
 - Prove named deadline failures, per-project admission and cleanup without duplicate work or a completed cache; measure representative successful-ready latency separately from bounded failure. Tasks 1.1–3.4 and 5.1/5.3/5.4 own closure.
 Verification:
+- Measured copied approved workload: 185 s graph settlement; overlapping graphs ~365 s each; 4 package / 5 timeline / 30 compact numeric validations per request, live/snapshot/copy 404-file preservation verified. Actual backend unreachable; successful-ready acceptance unproven. [Measurement and limits](evidence/phase-1.md#task-13). Selected operation reuse, worker isolation and narrow refresh remain unimplemented under tasks 2.1–3.4.
+- Diagnostic boundary verified: public preflight timing/correlation, safe nested events, cancellation observation and late settlement; [task 1.2 proof](evidence/phase-1.md#task-12). Bounded runtime closure remains with tasks 2.1–3.4/5.1/5.3/5.4.
 - Planned, not executed: existing renderer preflight/approval/package-start and default-runtime route/client tests extended for non-resolving checks, tamper/races, launch invalidation, busy/disconnect cleanup and partial resources; durable actual/captured-project before/after measurements.
 
 <a id="icl-2"></a>
