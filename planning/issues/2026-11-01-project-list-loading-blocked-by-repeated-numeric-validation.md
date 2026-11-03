@@ -2,11 +2,13 @@
 
 Date: 2026-11-01 (Europe/Helsinki)
 
-Scope: Investigation of the workspace application's front page remaining on “Loading projects,” followed by the Story of Jesus narration-to-production-timeline blocker. Issue 1 covers the evidence-identity mismatch that rejects already confirmed pronunciation choices; Issues 2–3 cover computation cost and initial loading. The issues are ordered by recommended implementation priority. No implementation fix has been made or verified.
+Scope: Investigation of the workspace application's front page remaining on “Loading projects,” followed by the Story of Jesus narration-to-production-timeline blocker. Issue 1 covers the evidence-identity mismatch that rejects already confirmed pronunciation choices; Issues 2–3 cover computation cost and initial loading. The issues are ordered by recommended implementation priority. All three issues were solved by `narration-timeline-fix-and-loading-performance`, archived on 2026-11-03. The investigation and proposals below are retained as historical context; code locations and observations describe the investigated state.
 
 ## Issue 1: Production timeline rejects confirmed pronunciations because its evidence differs from pronunciation saving
 
-Status: Unsolved
+Status: Solved
+
+Resolved: 2026-11-03. Validated original measured evidence now supplies pronunciation and timeline bindings while corrected captions and sample-exact playback timing remain separate. Runtime integration and isolated successor-generation checks passed; saved decisions remain unchanged. See [Phase 1 evidence](../../openspec/changes/archive/2026-11-03-narration-timeline-fix-and-loading-performance/evidence/phase-1.md) and [application acceptance](../../openspec/changes/archive/2026-11-03-narration-timeline-fix-and-loading-performance/evidence/phase-2.md). Independent acoustic safety blockers remain outside this issue.
 
 Description:
 The user attempted to generate a production timeline for `/mnt/e/Video_Projects/story-of-jesus` (project ID `5d7f64e1-bea1-4a01-8c25-4e99a5111e9a`) from the Narration tab. The attempt produced four `numeric-choice-stale` issues rather than publishing a production timeline. The saved pronunciation decisions have listening confirmation, but timeline reference construction computes different binding hashes from the same underlying original support.
@@ -48,7 +50,9 @@ Solution proposal:
 
 ## Issue 2: Numeric pronunciation reads repeatedly serialize and hash full timing structures
 
-Status: Unsolved
+Status: Solved
+
+Resolved: 2026-11-03. Operation-scoped canonical preparation, shared invariant/history validation, indexed support and a compact current-authority reader reduce repeated work while preserving binding hashes, freshness barriers and tamper rejection. Profiling and regression checks passed. See [Phase 1 evidence](../../openspec/changes/archive/2026-11-03-narration-timeline-fix-and-loading-performance/evidence/phase-1.md) and [final verification](../../openspec/changes/archive/2026-11-03-narration-timeline-fix-and-loading-performance/handoff.md). Explicit project opening still performs expensive authoritative validation.
 
 Description:
 Reading saved numeric pronunciation decisions performs expensive validation repeatedly. `validDocument` walks the decision history, and each existing-audio set decision invokes `validExistingChoice`. That function calls `resolveAcousticReferenceGroups` for the segment. The resolver walks every timing group, calling `numericAcousticGroupBinding` for each group. Each binding canonicalizes and hashes an object containing the full source-word and group arrays, plus optional measured phrases, even though much of that data is shared between groups.
@@ -93,7 +97,9 @@ The following findings were confirmed by a second code inspection on 2026-11-01.
 
 ## Issue 3: Initial project discovery waits for complete workflow validation of every project
 
-Status: Unsolved
+Status: Solved
+
+Resolved: 2026-11-03. Initial browser loading now uses the typed manifest-only discovery endpoint and explicit pending cards, without full-workspace workflow fan-out. Opening retains authoritative progression; card failures and stale navigation responses are handled locally. Route, mounted frontend and isolated application acceptance checks passed. See [Phase 2 evidence](../../openspec/changes/archive/2026-11-03-narration-timeline-fix-and-loading-performance/evidence/phase-2.md) and [final verification](../../openspec/changes/archive/2026-11-03-narration-timeline-fix-and-loading-performance/handoff.md).
 
 Description:
 `GET /api/projects` discovers manifests, then awaits `readProjectedProject` for every discovered project using `Promise.all`. That projection reads source readiness, artifacts, approvals, narration, production workflow, and render status before returning the list. A single expensive project's validation therefore holds up the entire front page. Downstream workflow reads can also reach overlapping narration/timeline evidence, multiplying work; exact duplicate call counts have not yet been measured.
@@ -127,6 +133,8 @@ Solution proposal:
 - **Preserve source-read sequencing.** `readProjectedProject` intentionally finishes source readiness before dependent reads, serializes first-use editorial approval reads, and reloads the manifest afterward because some reads register metadata. Those comments describe existing initialization/write ordering. Do not parallelize or globally memoize those operations as part of making discovery cheap. Manifest discovery itself already exists in `workspace.discoverProjects` and does not need the full projection.
 
 ## Investigation state and side effects
+
+The following records the original 2026-11-01 investigation, before implementation. Completion evidence is linked in each issue’s resolution above.
 
 - No application source changes, project edits, or new test projects were made as part of this investigation. No fix tests were run.
 - Read requests were sent to the running app; some domain reads can initialize/register metadata, so absence of all filesystem side effects in the external workspace was not independently verified.

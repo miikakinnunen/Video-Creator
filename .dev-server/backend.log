@@ -2,15 +2,3 @@
 > video-creator@0.1.0 dev:backend
 > tsx watch src/backend/start.ts
 
-Debugger listening on ws://127.0.0.1:9229/629739de-4d18-4d8d-af95-9a2af7ae5436
-For help, see: https://nodejs.org/en/docs/inspector
-Debugger attached.
-Debugger ending on ws://127.0.0.1:9229/629739de-4d18-4d8d-af95-9a2af7ae5436
-For help, see: https://nodejs.org/en/docs/inspector
-Debugger attached.
-Debugger ending on ws://127.0.0.1:9229/629739de-4d18-4d8d-af95-9a2af7ae5436
-For help, see: https://nodejs.org/en/docs/inspector
-Debugger attached.
-Debugger ending on ws://127.0.0.1:9229/629739de-4d18-4d8d-af95-9a2af7ae5436
-For help, see: https://nodejs.org/en/docs/inspector
-Debugger attached.

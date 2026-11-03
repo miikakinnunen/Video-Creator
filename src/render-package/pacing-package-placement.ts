@@ -46,6 +46,12 @@ export function createPacingPackagePlacementInspector(): RenderPackagePacingInsp
       const seenCues = new Set<string>();
       const seenIds = new Set<string>();
       const { plan } = pacing;
+      const packageEnd = manifest.renderSettings.durationMs / 1000;
+      const canonicalEnd = plan.sceneVisibility.reduce((end, scene) => Math.max(end, scene.endSeconds), 0);
+      // Package duration is rounded to milliseconds; canonical clips retain
+      // sample precision. Permit that exact tail only at the package boundary.
+      const packageWindowEnd = Math.round(canonicalEnd * 1000) === manifest.renderSettings.durationMs
+        ? Math.max(packageEnd, canonicalEnd) : packageEnd;
       const captionText = new Map(pacing.captions.map(c => [c.cueId, c.text]));
       const walk = async (path: string, offset: number, windowEnd: number, stack: readonly string[], compositionId?: string) => {
         if (stack.includes(path) || stack.length > 32) throw new Error("Remove cyclic or excessively nested compositions.");
@@ -58,6 +64,7 @@ export function createPacingPackagePlacementInspector(): RenderPackagePacingInsp
         if (compositionId && rootAttrs["data-composition-id"] !== compositionId) throw new Error(`Match the nested composition identity in ${path}.`);
         const duration = Number(rootAttrs["data-duration"]);
         if (!Number.isFinite(duration) || duration <= 0 || (!stack.length && !close(duration, manifest.renderSettings.durationMs / 1000))) fail("duration", "Composition duration must match the canonical production clock.", path);
+        const compositionEnd = !stack.length && close(duration, packageEnd) ? packageWindowEnd : offset + duration;
         for (const node of all.filter(node => node.tagName === "script")) {
           const a = attrs(node);
 
@@ -76,7 +83,7 @@ export function createPacingPackagePlacementInspector(): RenderPackagePacingInsp
           const start = offset + Number(a["data-start"]);
           const end = start + Number(a["data-duration"]);
           const visibleClip = (a.class ?? "").split(/\s+/u).includes("clip");
-          if (node.parentNode !== root || !a.id || !("data-track-index" in a) || !Number.isInteger(Number(a["data-track-index"])) || !Number.isFinite(start) || !Number.isFinite(end) || end <= start || start < offset - 1e-7 || end > Math.min(windowEnd, offset + duration) + 1e-7 || ((sceneId || cueId) && !visibleClip)) {
+          if (node.parentNode !== root || !a.id || !("data-track-index" in a) || !Number.isInteger(Number(a["data-track-index"])) || !Number.isFinite(start) || !Number.isFinite(end) || end <= start || start < offset - 1e-7 || end > Math.min(windowEnd, compositionEnd) + 1e-7 || ((sceneId || cueId) && !visibleClip)) {
             fail("placement", "Canonical clips must be direct root children with explicit finite timing and visible clip registration.", path);
             continue;
           }
@@ -107,7 +114,7 @@ export function createPacingPackagePlacementInspector(): RenderPackagePacingInsp
       try {
         for (const track of manifest.captions) if (byPath.get(track.path)?.contentHash !== pacing.subtitleHashes[track.format]) fail("captions", "Freeze exact mapped subtitle bytes.", track.path);
         if (!manifest.captions.length) fail("captions", "Include the mapped production subtitle track.");
-        await walk(manifest.renderSettings.entrypoint, 0, manifest.renderSettings.durationMs / 1000, []);
+        await walk(manifest.renderSettings.entrypoint, 0, packageWindowEnd, []);
         for (const range of plan.sourceRanges) if (!seenAudio.has(range.rangeId)) fail(`audio.${range.rangeId}`, "A canonical derived narration chunk is missing.");
         for (const scene of plan.sceneVisibility) if (!seenScenes.has(scene.sceneId)) fail(`scenes.${scene.sceneId}`, "A canonical visible scene is missing.");
         for (const cue of plan.captionMappings) if (!seenCues.has(cue.cueId)) fail(`captions.${cue.cueId}`, "A mapped visible caption cue is missing.");
