@@ -1,4 +1,5 @@
 import type { InspectionDiagnostics } from "../diagnostics/read-inspection.js";
+import type { RenderInspectionExecutor, RenderInspectionPolicy } from "./render-inspection.js";
 import { shareInspectionRead } from "../diagnostics/read-inspection-operation.js";
 /**
  * Production composition root for the local package-bound render runtime.
@@ -50,6 +51,8 @@ import {
 const defaultMinimumDiskBytes = 1_073_741_824;
 
 export interface ProductionRenderRuntimeOverrides {
+  readonly inspectionExecutor?: RenderInspectionExecutor;
+  readonly inspectionPolicy?: RenderInspectionPolicy;
   readonly inspectionDiagnostics?: InspectionDiagnostics;
   readonly packages?: RenderPackageService;
   readonly packageAdapters?: ProductionRendererPackageAdapters;
@@ -146,6 +149,8 @@ export function createProductionRenderRuntime(
   };
 
   const renderer = createStoryboardRendererService({
+    inspectionExecutor: dependencies.overrides?.inspectionExecutor,
+    inspectionPolicy: dependencies.overrides?.inspectionPolicy,
     ...(dependencies.overrides?.inspectionDiagnostics ? { inspectionDiagnostics: dependencies.overrides.inspectionDiagnostics } : {}),
     createId: dependencies.createId,
     now: dependencies.now,

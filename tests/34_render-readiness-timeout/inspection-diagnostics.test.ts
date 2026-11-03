@@ -7,7 +7,7 @@ import type { InspectionDiagnosticEvent } from "../../src/diagnostics/read-inspe
 
 // A ready result includes a fresh domain pass after the environment settles.
 const checks = ["preflight", "package-readiness", "package-approval", "execution-input", "timeline", "hyperframes", "browser", "ffmpeg", "ffprobe", "disk",
-  "package-readiness", "package-approval", "execution-input", "timeline"];
+  "package-readiness", "package-approval", "execution-input", "timeline", "activation-barriers"];
 
 describe("preflight inspection diagnostics", () => {
   it("correlates nested package reads and observes cancellation without changing read outcomes", async () => {
@@ -54,7 +54,7 @@ describe("preflight inspection diagnostics", () => {
     expect(new Set(events.map(e => e.requestId)).size).toBe(1);
   });
 
-  it("tracks unfinished work after aggregate rejection and redacts rejection contents", async () => {
+  it("tracks unfinished work after a typed check failure and redacts rejection contents", async () => {
     const events: InspectionDiagnosticEvent[] = [];
     let finish!: (value: any) => void;
     const dependencies = createStoryboardRendererDependenciesFixture();
@@ -64,7 +64,9 @@ describe("preflight inspection diagnostics", () => {
       ffmpeg: { check: async () => { throw new Error("/private/secret/source-content"); } },
       disk: { check: () => new Promise(resolve => { finish = resolve; }) }
     });
-    await expect(service.readPreflight({ projectId: renderFixtureProjectId })).rejects.toThrow();
+    await expect(service.readPreflight({ projectId: renderFixtureProjectId })).resolves.toMatchObject({
+      status: "blocked", blockingIssues: [expect.objectContaining({ code: "inspection-check-failed", check: "ffmpeg" })]
+    });
     expect(events.find(e => e.operation === "preflight" && e.event === "settled")?.outstanding).toEqual(expect.arrayContaining([expect.objectContaining({ operation: "disk" })]));
     finish(await dependencies.disk.check({ projectId: renderFixtureProjectId }));
     await new Promise(resolve => setImmediate(resolve));

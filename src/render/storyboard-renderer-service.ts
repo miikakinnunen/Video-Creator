@@ -1,5 +1,6 @@
 import { inspectRead, traceInspection, inspectedPackage, type InspectionDiagnostics } from "../diagnostics/read-inspection.js";
 import { freshInspectionPass, runReadInspection, verifyInspectionBarriers } from "../diagnostics/read-inspection-operation.js";
+import { beginRenderInspection, inspectionTools, recordInspectionTool, recordInspectionIssues, type RenderInspectionExecutor, type RenderInspectionPolicy } from "./render-inspection.js";
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
 /**
  * Owns the public storyboard renderer service boundary. It coordinates
@@ -331,6 +332,8 @@ export interface RenderOutputPromoter {
 
 /** Dependencies injected into the storyboard renderer service. */
 export interface StoryboardRendererServiceDependencies {
+  readonly inspectionExecutor?: RenderInspectionExecutor;
+  readonly inspectionPolicy?: RenderInspectionPolicy;
   /** Optional safe request-local timing sink; absent in normal operation. */
   readonly inspectionDiagnostics?: InspectionDiagnostics;
   /** Supplies stable attempt identifiers. */
@@ -417,7 +420,7 @@ export interface StoryboardRendererService {
    * @param input - Project identity to inspect.
    * @returns Ready or blocked preflight with issues, warnings, and tool metadata.
    */
-  readPreflight(input: RenderProjectInput): Promise<RenderPreflightResult>;
+  readPreflight(input: RenderProjectInput & { readonly signal?: AbortSignal }): Promise<RenderPreflightResult>;
   /**
    * Starts a local render attempt when preflight has no blocking issues.
    *
@@ -488,10 +491,13 @@ export function createStoryboardRendererService(
       return planComposition(dependencies, input);
     },
     async readPreflight(input) {
-      if (hasPackagePreflightDependencies(dependencies)) {
-        return inspectRead(input.projectId, dependencies.inspectionDiagnostics, () => readPackagePreflight(dependencies, input));
-      }
-      return readMissingPackagePreflight(dependencies, input);
+      return inspectRead(input.projectId, dependencies.inspectionDiagnostics, () => beginRenderInspection(input, {
+        policy: dependencies.inspectionPolicy,
+        executor: dependencies.inspectionExecutor,
+        read: () => hasPackagePreflightDependencies(dependencies)
+          ? readPackagePreflight(dependencies, input) : readMissingPackagePreflight(dependencies, input),
+        checkTool: tool => dependencies[tool].check(input)
+      }).result);
     },
     async startRender(input) {
       await ensureReconciled(input);
@@ -566,13 +572,15 @@ async function readMissingPackagePreflight(
   dependencies: StoryboardRendererServiceDependencies,
   input: RenderProjectInput
 ): Promise<RenderPreflightResult> {
+  recordInspectionIssues([{ code: "missing-render-package", severity: "blocking",
+    message: "A current approved render package is required. Import and approve a video-render-package.v1 before rendering." }]);
   const [timeline, ...toolResults] = await Promise.all([
-    dependencies.timelineReader.readTimeline(input),
-    dependencies.hyperframes.check(input),
-    dependencies.browser.check(input),
-    dependencies.ffmpeg.check(input),
-    dependencies.ffprobe.check(input),
-    dependencies.disk.check(input)
+    traceInspection("timeline", () => dependencies.timelineReader.readTimeline(input)),
+    ...inspectionTools.map(tool => traceInspection(tool, async () => {
+      const value = await dependencies[tool].check(input);
+      recordInspectionTool(tool, value);
+      return value;
+    }))
   ]);
   const blockingIssues: RenderIssue[] = [{
     code: "missing-render-package",
@@ -608,27 +616,25 @@ function hasPackagePreflightDependencies(
     dependencies.executionInputReader !== undefined;
 }
 
-async function readPackagePreflight(
+export async function readPackagePreflight(
   dependencies: PackageAwareRendererDependencies,
   input: RenderProjectInput
 ): Promise<RenderPreflightResult> {
   return runReadInspection(input.projectId, async () => {
     let tools: readonly RenderToolCheckResult[] = [];
     const first = await readPackagePreflightPass(dependencies, input, async () => {
-      tools = await Promise.all([
-        traceInspection("hyperframes", () => dependencies.hyperframes.check(input)),
-        traceInspection("browser", () => dependencies.browser.check(input)),
-        traceInspection("ffmpeg", () => dependencies.ffmpeg.check(input)),
-        traceInspection("ffprobe", () => dependencies.ffprobe.check(input)),
-        traceInspection("disk", () => dependencies.disk.check(input))
-      ]);
+      tools = await Promise.all(inspectionTools.map(tool => traceInspection(tool, async () => {
+        const value = await dependencies[tool].check(input);
+        recordInspectionTool(tool, value);
+        return value;
+      })));
       return tools;
     });
     if (first.status !== "ready") return first;
     // Never authorize from a completed earlier pass: current bytes, sources,
     // documents and approval metadata are read again before publishing ready.
     const latest = await freshInspectionPass(() => readPackagePreflightPass(dependencies, input, async () => tools));
-    const unchanged = await verifyInspectionBarriers();
+    const unchanged = await traceInspection("activation-barriers", () => verifyInspectionBarriers());
     if (latest.status === "ready" && unchanged &&
         canonicalIdentity(first.renderPackage) === canonicalIdentity(latest.renderPackage)) return latest;
     const { renderPackage: _obsolete, ...safe } = latest;
@@ -650,10 +656,25 @@ async function readPackagePreflightPass(
     // upstream reads. Do not let a direct timeline read populate shared evidence
     // before that barrier exists; a whole intervening transaction could be missed.
     const readiness = await traceInspection("package-readiness", () => dependencies.packageReadinessReader.checkReadiness(input));
+    recordInspectionIssues(readiness.status === "ready" ? [] : readiness.issues.map(issue => packageIssueToRenderIssue(issue, readiness.status)),
+      readiness.warnings.map(warning => ({ code: "rights-warning", severity: "warning", message: warning.message,
+        ...(warning.memberPath ? { memberPath: warning.memberPath } : {}), ...(warning.assetId ? { assetId: warning.assetId } : {}) })));
     const [approval, execution, timeline] = await Promise.all([
-      traceInspection("package-approval", () => dependencies.packageApprovalReader.readApproval({ ...input, stage: "render_package" })),
-      traceInspection("execution-input", () => dependencies.executionInputReader.resolveExecutionInput(input)),
-      traceInspection("timeline", () => dependencies.timelineReader.readTimeline(input))
+      traceInspection("package-approval", async () => {
+        const value = await dependencies.packageApprovalReader.readApproval({ ...input, stage: "render_package" });
+        if (value.status !== "current") recordInspectionIssues([packageApprovalToIssue(value)]);
+        return value;
+      }),
+      traceInspection("execution-input", async () => {
+        const value = await dependencies.executionInputReader.resolveExecutionInput(input);
+        if (value.status === "blocked") recordInspectionIssues(value.issues.map(issue => packageIssueToRenderIssue(issue, "blocked")));
+        return value;
+      }),
+      traceInspection("timeline", async () => {
+        const value = await dependencies.timelineReader.readTimeline(input);
+        if (value.status !== "ready") recordInspectionIssues(value.issues.map(issue => productionTimelineIssueToRenderIssue(issue, value)));
+        return value;
+      })
     ]);
     return [readiness, approval, execution, timeline] as const;
   };

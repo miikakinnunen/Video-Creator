@@ -3,6 +3,7 @@
  * share work. A fresh pass discards those results, and completion disables reuse
  * even for async descendants. Persistent results and mutation authority are not owned here. */
 import { AsyncLocalStorage } from "node:async_hooks";
+import { inspectionCheckpoint } from "../render/render-inspection.js";
 
 interface Inspection {
   readonly projectId: string;
@@ -31,6 +32,7 @@ export function freshInspectionPass<T>(read: () => Promise<T>): Promise<T> {
 /** Keys are private service instances, never caller-supplied hashes/revisions.
  * The read itself still performs its complete current evidence validation. */
 export function shareInspectionRead<T>(projectId: string, key: object, read: () => Promise<T>): Promise<T> {
+  inspectionCheckpoint();
   const pass = scope.getStore();
   if (!pass?.inspection.active || pass.inspection.projectId !== projectId) return read();
   const existing = pass.reads.get(key);
@@ -55,8 +57,12 @@ export async function retainInspectionBarrier(projectId: string, key: object, ca
 
 /** Runs after the final domain pass; failed or changed authority cannot be ready. */
 export async function verifyInspectionBarriers(): Promise<boolean> {
+  inspectionCheckpoint();
   const pass = scope.getStore();
   if (!pass?.inspection.active) return false;
-  for (const barrier of pass.inspection.barriers.values()) if (!await (await barrier)()) return false;
+  for (const barrier of pass.inspection.barriers.values()) {
+    inspectionCheckpoint();
+    if (!await (await barrier)()) return false;
+  }
   return true;
 }

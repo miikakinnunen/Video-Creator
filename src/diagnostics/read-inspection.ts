@@ -3,6 +3,7 @@
  * Domain modules supply constant operation names, never content or file paths. */
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
+import { inspectionCheck } from "../render/render-inspection.js";
 
 export interface InspectionDiagnosticEvent {
   readonly requestId: string;
@@ -48,6 +49,10 @@ export function inspectRead<T>(projectId: string, diagnostics: InspectionDiagnos
 
 /** Instruments a nested read only when an enclosing inspection opted in. */
 export async function traceInspection<T>(operation: string, read: () => Promise<T>): Promise<T> {
+  return inspectionCheck(operation, () => traceDiagnostic(operation, read));
+}
+
+async function traceDiagnostic<T>(operation: string, read: () => Promise<T>): Promise<T> {
   const context = scope.getStore();
   if (!context) return read();
   const { state, parentSpanId } = context;

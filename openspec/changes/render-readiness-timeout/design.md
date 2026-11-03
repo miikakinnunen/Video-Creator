@@ -147,6 +147,23 @@ this obligation. Existing startup configuration supplies internal workspace and
 repository locations; HTTP callers cannot provide worker filesystem paths.
 No additional binary, credential, model, env variable or package is introduced.
 
+### Approved worker recovery policy — task 2.3
+
+The full default startup graph performs implicit initialization and narration
+transaction recovery during some reads. A terminable worker must not run these
+writes. User approved strict read-only worker inspection after the source audit.
+Compose existing read-only editorial, approval and source readers with the shared
+production speech-timing, numeric, timeline, visual and package validators. Keep
+raw/envelope reads and all current-byte/activation/final-pass barriers. The worker
+must not import the backend startup module or construct provider executors.
+
+Within worker inspection, validate the same narration journals/locks and decline
+pending recovery or staging cleanup before acquiring any write lease. Return a
+named `activation-recovery` check failure with existing recovery guidance. Normal
+domain narration recovery remains the repair owner; ordinary callers retain its
+existing behavior. Parent response settlement and actual worker/uncancellable
+read settlement are separate; task 2.5 holds admission through the latter.
+
 Whole-graph duplication reduction is the first optimization; remeasure before
 broadening pure-work reuse. Isolation guarantees only bounded failure, not an
 under-ten-second ready result. If the minimal safe reuse misses the ready target,

@@ -83,6 +83,9 @@ export const renderIssueSeverities = ["blocking", "warning"] as const;
 
 /** Machine-readable render issue codes shared by service, command, backend, and UI callers. */
 export const renderIssueCodes = [
+  "inspection-timeout",
+  "inspection-check-failed",
+  "inspection-cancelled",
   "malformed-storyboard",
   "missing-timing",
   "overlapping-timing",
@@ -283,6 +286,11 @@ export type RenderToolCheckResult =
 
 /** Structured render issue returned by validation, preflight, and attempts. */
 export interface RenderIssue {
+  /** Safe constant operation name; never exception text or a filesystem path. */
+  readonly check?: string;
+  readonly recovery?: "retry-readiness-check";
+  readonly elapsedMs?: number;
+  readonly budgetMs?: number;
   /** Machine-readable issue category for caller branching and UI grouping. */
   readonly code: RenderIssueCode;
   /** Whether this issue blocks render start or is only advisory. */

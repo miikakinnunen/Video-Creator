@@ -59,7 +59,8 @@ import { createProductionVisualRuntime, inspectProductionVisualFile } from "../v
 import type { StaticSceneImageDecoderOptions } from "../visual-materialization/static-scene-image-decoder.js";
 import { createProductionRenderRuntime, type ProductionRenderRuntimeOverrides } from "../render/production-render-runtime.js";
 import type { StoryboardRendererService } from "../render/storyboard-renderer-service.js";
-import type { RenderPackageReferenceInspection, RenderPackageService } from "../render-package/index.js";
+import type { RenderPackageService } from "../render-package/index.js";
+import { inspectRenderPackageReferences } from "../render-package/production-reference-inspector.js";
 import { createProductionQualityRuntime } from "../quality/production-quality-runtime.js";
 import { createProductionWorkflowService, type ProductionWorkflowService } from "../production-workflow/production-workflow-service.js";
 import { createProductionPackagePreparationInspector } from "../production-workflow/production-package-preparation-inspector.js";
@@ -558,23 +559,6 @@ function hashBuffer(value: Uint8Array): string {
 function isContainedPath(projectPath: string, candidatePath: string): boolean {
   const contained = relative(resolve(projectPath), resolve(projectPath, candidatePath));
   return contained.length > 0 && !contained.startsWith("..") && !isAbsolute(contained);
-}
-
-async function inspectRenderPackageReferences(
-  member: { readonly path: string; readonly resolvedProjectPath: string }
-): Promise<RenderPackageReferenceInspection> {
-  if (!/\.(?:html?|css|js|mjs|cjs|json)$/i.test(member.path)) {
-    return { sourcePath: member.path, localReferences: [], remoteReferences: [] };
-  }
-  const source = await readFile(member.resolvedProjectPath, "utf8");
-  const references = [...source.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']|url\(\s*["']?([^"')]+)|(?:import|from)\s*["']([^"']+)["']/g)]
-    .map((match) => match[1] ?? match[2] ?? match[3])
-    .filter((value): value is string => value !== undefined && value.length > 0 && !value.startsWith("#"));
-  const remoteReferences = references.filter((value) => /^(?:https?:|data:|\/\/)/i.test(value));
-  const localReferences = references.filter((value) => !remoteReferences.includes(value)).map((value) =>
-    value.startsWith("/") ? value : join(dirname(member.path), value)
-  );
-  return { sourcePath: member.path, localReferences, remoteReferences };
 }
 
 async function atomicWrite(path: string, contents: string): Promise<void> {

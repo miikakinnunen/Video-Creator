@@ -13,6 +13,12 @@ import type { NarrationValidationIssue } from "./index.js";
 export const narrationTransactionsPath = "artifacts/narration/transactions";
 const lockName = ".narration-mutation.lock";
 const leases = new AsyncLocalStorage<{ root: string; active: boolean }>();
+const inspectionOnly = new AsyncLocalStorage<boolean>();
+
+/** A terminable inspector must never acquire a publication/recovery write lease. */
+export function inspectNarrationWithoutRecovery<T>(read: () => Promise<T>): Promise<T> {
+  return inspectionOnly.run(true, read);
+}
 interface Document { path: string; original: string | null; originalHash: string; allowed: string[] }
 interface Journal {
   schemaVersion: 1; transactionId: string; projectId: string;
@@ -72,6 +78,7 @@ export async function recoverNarrationActivation(input: { projectPath: string; p
     }
     if (await traceInspection("activation.exists", async () => exists(lock))) return blocked("Narration mutation lock is busy. Wait for activation to finish, then refresh.");
     if (!needsRecovery) return;
+    if (inspectionOnly.getStore()) return blocked("Narration activation requires recovery. Inspection is read-only; preserve journals and use the normal narration recovery operation before retrying readiness.");
     const result = await traceInspection("activation.lease", async () => lease(input.projectPath, async () => { await traceInspection("activation.recoverPending", async () => recoverPending(input)); return undefined; }));
     return result;
   } catch { return blocked("Narration activation recovery is incomplete. Preserve divergent newer files and transaction journals; restore recognized backups before retrying."); }
