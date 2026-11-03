@@ -1,4 +1,6 @@
 import { traceInspection } from "../diagnostics/read-inspection.js";
+import { retainInspectionBarrier, shareInspectionRead } from "../diagnostics/read-inspection-operation.js";
+import { narrationActivationStamp } from "../narration/narration-activation.js";
 /**
  * Coordinates package validation, activation, freshness, approval metadata,
  * and frozen execution input without exposing persistence layout.
@@ -20,6 +22,8 @@ import { deriveRenderPackageReadiness } from "./render-package-readiness.js";
 export function createRenderPackageService(
   dependencies: RenderPackageServiceDependencies
 ): RenderPackageService {
+  const readinessKey = {};
+  const activationKey = {};
   const validateCandidate = async (input: RenderPackageCandidateInput): Promise<RenderPackageReadinessResult> => {
     const structural = validateRenderPackageManifest(input.manifest);
     if (!structural.valid) return blocked(structural.issues);
@@ -55,7 +59,7 @@ export function createRenderPackageService(
     return read.status === "blocked" ? blocked(read.issues) : deriveRenderPackageReadiness(read.value);
   };
 
-  const checkReadiness = async (projectId: string): Promise<RenderPackageReadinessResult> => {
+  const checkReadiness = (projectId: string): Promise<RenderPackageReadinessResult> => shareInspectionRead(projectId, readinessKey, async () => {
     const state = await traceInspection("package.persistence.readState", async () => dependencies.persistence.readState({ projectId }));
     if (state.status !== "active") {
       return blocked([
@@ -76,6 +80,14 @@ export function createRenderPackageService(
         }
       ]);
     }
+    await retainInspectionBarrier(projectId, activationKey, async () => {
+      const input = { projectId, projectPath: located.projectPath };
+      const before = await narrationActivationStamp(input);
+      return async () => {
+        const after = await narrationActivationStamp(input);
+        return before.status === "ready" && after.status === "ready" && before.identity === after.identity;
+      };
+    });
     const read = await traceInspection("package.inputReader.read", async () => dependencies.inputReader.read({
       projectId,
       projectPath: located.projectPath,
@@ -83,7 +95,7 @@ export function createRenderPackageService(
       manifest: state.manifest
     }));
     return read.status === "blocked" ? blocked(read.issues, state.identity) : deriveRenderPackageReadiness(read.value);
-  };
+  });
 
   return {
     validateCandidate,

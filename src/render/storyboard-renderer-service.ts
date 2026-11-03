@@ -1,4 +1,6 @@
 import { inspectRead, traceInspection, inspectedPackage, type InspectionDiagnostics } from "../diagnostics/read-inspection.js";
+import { freshInspectionPass, runReadInspection, verifyInspectionBarriers } from "../diagnostics/read-inspection-operation.js";
+import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
 /**
  * Owns the public storyboard renderer service boundary. It coordinates
  * storyboard, approval, asset, narration, tool, and workspace dependencies,
@@ -610,19 +612,66 @@ async function readPackagePreflight(
   dependencies: PackageAwareRendererDependencies,
   input: RenderProjectInput
 ): Promise<RenderPreflightResult> {
-  const [readiness, approval, execution, timeline, ...toolResults] = await Promise.all([
-    traceInspection("package-readiness", () => dependencies.packageReadinessReader.checkReadiness(input)),
-    traceInspection("package-approval", () => dependencies.packageApprovalReader.readApproval({ ...input, stage: "render_package" })),
-    traceInspection("execution-input", () => dependencies.executionInputReader.resolveExecutionInput(input)),
-    traceInspection("timeline", () => dependencies.timelineReader.readTimeline(input)),
-    traceInspection("hyperframes", () => dependencies.hyperframes.check(input)),
-    traceInspection("browser", () => dependencies.browser.check(input)),
-    traceInspection("ffmpeg", () => dependencies.ffmpeg.check(input)),
-    traceInspection("ffprobe", () => dependencies.ffprobe.check(input)),
-    traceInspection("disk", () => dependencies.disk.check(input))
-  ]);
+  return runReadInspection(input.projectId, async () => {
+    let tools: readonly RenderToolCheckResult[] = [];
+    const first = await readPackagePreflightPass(dependencies, input, async () => {
+      tools = await Promise.all([
+        traceInspection("hyperframes", () => dependencies.hyperframes.check(input)),
+        traceInspection("browser", () => dependencies.browser.check(input)),
+        traceInspection("ffmpeg", () => dependencies.ffmpeg.check(input)),
+        traceInspection("ffprobe", () => dependencies.ffprobe.check(input)),
+        traceInspection("disk", () => dependencies.disk.check(input))
+      ]);
+      return tools;
+    });
+    if (first.status !== "ready") return first;
+    // Never authorize from a completed earlier pass: current bytes, sources,
+    // documents and approval metadata are read again before publishing ready.
+    const latest = await freshInspectionPass(() => readPackagePreflightPass(dependencies, input, async () => tools));
+    const unchanged = await verifyInspectionBarriers();
+    if (latest.status === "ready" && unchanged &&
+        canonicalIdentity(first.renderPackage) === canonicalIdentity(latest.renderPackage)) return latest;
+    const { renderPackage: _obsolete, ...safe } = latest;
+    return { ...safe, status: "blocked", blockingIssues: [
+      ...latest.blockingIssues,
+      { code: "stale-render-package", severity: "blocking",
+        message: "Package, approval or upstream authority changed during inspection. Refresh readiness and review the current package before rendering." }
+    ] };
+  });
+}
+
+async function readPackagePreflightPass(
+  dependencies: PackageAwareRendererDependencies,
+  input: RenderProjectInput,
+  readTools: () => Promise<readonly RenderToolCheckResult[]>
+): Promise<RenderPreflightResult> {
+  const readDomain = async () => {
+    // The package owner captures the operation's activation barrier before its
+    // upstream reads. Do not let a direct timeline read populate shared evidence
+    // before that barrier exists; a whole intervening transaction could be missed.
+    const readiness = await traceInspection("package-readiness", () => dependencies.packageReadinessReader.checkReadiness(input));
+    const [approval, execution, timeline] = await Promise.all([
+      traceInspection("package-approval", () => dependencies.packageApprovalReader.readApproval({ ...input, stage: "render_package" })),
+      traceInspection("execution-input", () => dependencies.executionInputReader.resolveExecutionInput(input)),
+      traceInspection("timeline", () => dependencies.timelineReader.readTimeline(input))
+    ]);
+    return [readiness, approval, execution, timeline] as const;
+  };
+  const [[readiness, approval, execution, timeline], toolResults] = await Promise.all([readDomain(), readTools()]);
   if (readiness.status === "ready") inspectedPackage(readiness.manifest);
+  const mixedAuthority = readiness.status === "ready" && approval.status === "current" && execution.status === "ready" && (
+    readiness.identity.projectId !== execution.input.projectId ||
+    readiness.identity.packageId !== execution.input.packageId ||
+    readiness.identity.packageVersion !== execution.input.packageVersion ||
+    readiness.identity.packageHash !== execution.input.packageHash ||
+    approval.approval.artifactVersion !== execution.input.packageVersion ||
+    approval.approval.artifactHash !== execution.input.packageHash ||
+    approval.approval.approvalId !== execution.input.approvalId ||
+    canonicalIdentity(readiness.members) !== canonicalIdentity(execution.input.members)
+  );
   const blockingIssues: RenderIssue[] = [
+    ...(mixedAuthority ? [{ code: "stale-render-package" as const, severity: "blocking" as const,
+      message: "Package inspection returned mismatched package, member or approval identities. Refresh readiness before rendering." }] : []),
     ...(timeline.status === "ready"
       ? []
       : timeline.issues.map((issue) => productionTimelineIssueToRenderIssue(issue, timeline))),
@@ -653,7 +702,7 @@ async function readPackagePreflight(
       : []),
     ...toolResults.flatMap((result) => (result.status === "unavailable" ? [result.issue] : []))
   ];
-  const packageReady = readiness.status === "ready" && approval.status === "current" && execution.status === "ready";
+  const packageReady = !mixedAuthority && readiness.status === "ready" && approval.status === "current" && execution.status === "ready";
   return {
     status: blockingIssues.length === 0 && packageReady && timeline.status === "ready" ? "ready" : "blocked",
     ...(timeline.status === "ready" ? { timeline: timelineSummary(timeline) } : {}),

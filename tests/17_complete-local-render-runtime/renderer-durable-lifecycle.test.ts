@@ -143,15 +143,22 @@ describe("durable asynchronous renderer lifecycle", () => {
 
   it("fails before command execution when the approved package changes at the launch seam", async () => {
     let executionReads = 0;
+    let preparing = false;
     let commandRuns = 0;
     const base = createStoryboardRendererDependenciesFixture();
     const dependencies = {
       ...base,
+      attemptWorkspace: {
+        async createAttemptWorkspace(input) {
+          preparing = true;
+          return base.attemptWorkspace.createAttemptWorkspace(input);
+        }
+      },
       executionInputReader: {
         async resolveExecutionInput(input: { readonly projectId: string }) {
           executionReads += 1;
           const result = await base.executionInputReader!.resolveExecutionInput(input);
-          if (executionReads === 1 || result.status === "blocked") return result;
+          if (!preparing || result.status === "blocked") return result;
           return { status: "ready" as const, input: { ...result.input, packageHash: "sha256:changed-at-launch" } };
         }
       },
@@ -167,7 +174,7 @@ describe("durable asynchronous renderer lifecycle", () => {
     await service.startRender({ projectId: renderFixtureProjectId });
     await drainRenderer(dependencies);
 
-    expect(executionReads).toBe(2);
+    expect(executionReads).toBe(3);
     expect(commandRuns).toBe(0);
     await expect(service.readStatus({ projectId: renderFixtureProjectId })).resolves.toMatchObject({
       status: "failed",

@@ -54,7 +54,7 @@ describe("renderer frozen package start", () => {
     await drainRenderer(fixture.service.dependencies);
     const status = await fixture.service.readStatus({ projectId: renderFixtureProjectId });
 
-    expect(fixture.executionReads()).toBe(2);
+    expect(fixture.executionReads()).toBe(3); // Two inspection passes, then fresh worker validation.
     expect(fixture.compositionWrites()).toBe(0);
     expect(fixture.commands).toEqual([{
       command: "hyperframes",
@@ -98,7 +98,7 @@ describe("renderer frozen package start", () => {
 
   it("blocks before command execution when package member identity changes after preflight", async () => {
     const fixture = createFixture({
-      secondExecution: {
+      launchExecution: {
         status: "blocked",
         issues: [{
           code: "changed-member-hash",
@@ -115,7 +115,7 @@ describe("renderer frozen package start", () => {
     await drainRenderer(fixture.service.dependencies);
     const status = await fixture.service.readStatus({ projectId: renderFixtureProjectId });
 
-    expect(fixture.executionReads()).toBe(2);
+    expect(fixture.executionReads()).toBe(3);
     expect(fixture.commands).toEqual([]);
     expect(fixture.compositionWrites()).toBe(0);
     expect(result).toEqual(expect.objectContaining({
@@ -138,7 +138,7 @@ describe("renderer frozen package start", () => {
   });
 });
 
-function createFixture(options: { readonly secondExecution?: ResolveRenderPackageExecutionInputResult } = {}) {
+function createFixture(options: { readonly launchExecution?: ResolveRenderPackageExecutionInputResult } = {}) {
   const base = createValidRenderPackageManifestFixture() as unknown as RenderPackageManifest;
   const source = {
     ...base,
@@ -185,9 +185,17 @@ function createFixture(options: { readonly secondExecution?: ResolveRenderPackag
     }
   };
   let executionReads = 0;
+  let preparing = false;
   let compositionWrites = 0;
   const commands: Array<{ readonly command: string; readonly args: readonly string[]; readonly cwd: string }> = [];
+  const defaults = createStoryboardRendererDependenciesFixture();
   const dependencies = createStoryboardRendererDependenciesFixture({
+    attemptWorkspace: {
+      async createAttemptWorkspace(input) {
+        preparing = true;
+        return defaults.attemptWorkspace.createAttemptWorkspace(input);
+      }
+    },
     packageReadinessReader: {
       checkReadiness: async () => ({
         status: "ready",
@@ -207,7 +215,7 @@ function createFixture(options: { readonly secondExecution?: ResolveRenderPackag
     executionInputReader: {
       resolveExecutionInput: async () => {
         executionReads += 1;
-        return executionReads === 1 ? readyExecution : (options.secondExecution ?? readyExecution);
+        return preparing ? (options.launchExecution ?? readyExecution) : readyExecution;
       }
     },
     compositionWorkspace: {

@@ -109,7 +109,7 @@ describe("renderer approved-package boundary", () => {
       projectId: renderFixtureProjectId
     });
 
-    expect(calls).toEqual(["readiness", "approval", "execution"]);
+    expect(calls).toEqual(["readiness", "approval", "execution", "readiness", "approval", "execution"]);
     expect(preflight).toEqual(expect.objectContaining({
       status: "ready",
       renderPackage: expect.objectContaining({

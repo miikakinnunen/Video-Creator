@@ -1,4 +1,5 @@
 import type { InspectionDiagnostics } from "../diagnostics/read-inspection.js";
+import { shareInspectionRead } from "../diagnostics/read-inspection-operation.js";
 /**
  * Production composition root for the local package-bound render runtime.
  * It owns adapter construction and launch-time tool resolution, while package
@@ -171,7 +172,9 @@ export function createProductionRenderRuntime(
         };
       }
     },
-    timelineReader: dependencies.overrides?.timelineReader ?? { readTimeline: (input) => dependencies.timeline.readiness(input) },
+    timelineReader: dependencies.overrides?.timelineReader ?? {
+      readTimeline: (input) => shareInspectionRead(input.projectId, dependencies.timeline, () => dependencies.timeline.readiness(input))
+    },
     ...packageAdapters,
     approvalReader: dependencies.overrides?.approvalReader ?? {
       async readStoryboardApproval(input) {

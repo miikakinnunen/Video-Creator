@@ -191,3 +191,39 @@ and backend gate. ICL-1/PIL-62 remains In progress, ICL-3/PIL-64 Open; final
 representative successful-ready timing and setup acceptance remain 5.1–5.4.
 ICL-2/PIL-63 stays Open for Phase 2 UI. Nothing in this selection certifies that
 current preflight is bounded, current UI feedback is fixed or a render may start.
+
+### Operation authority implementation — task 2.2
+
+The internal inspection scope is constructed by renderer orchestration, not from a
+caller-supplied context/hash. Private service-instance tokens share only identical
+reads in a single validation pass. The default renderer timeline adapter and
+package upstream reader use the same timeline service token. The scope is disabled
+at settlement, including for async descendants; subsequent public calls are fresh.
+No numeric document, source, reconciliation or mutation reader is memoized.
+
+A successful inspection uses two passes: share complete package/member/upstream
+validation for readiness, approval metadata and execution consumers in the first
+pass; after environment checks settle, discard pass results and repeat the domain
+reads from current evidence. Compare the exact package/execution/approval evidence
+between passes. Within either pass, mismatched package ID/version/hash, member
+identity or approval binding cannot be ready. Existing typed stale/member/upstream
+issues and refresh guidance report races; no new public DTO or persisted schema.
+
+The package owner captures the real narration activation stamp before upstream
+inspection; all consumers run after that owner's readiness read has begun and
+validated. Direct timeline inspection cannot populate the shared slot before the
+initial activation stamp. A final stamp check detects a transaction that starts
+and completes during the operation even if active source files remain unchanged.
+Tools still execute concurrently with the domain reads and are not repeated for
+the final pass. A new request and render launch do not receive the prior scope.
+
+Focused evidence reduces four complete package/member validations to two per
+successful preflight (one per pass), and default upstream/renderer timeline wiring
+performs two timeline validations in total in the controlled fixture. Standalone
+package operations still validate independently. Deliberately retain the runtime
+pacing-blocker and semantic-coverage reads, each reader's source/document rereads,
+independent raw/envelope checks, member containment/hash checks and launch
+revalidation. Representative numeric counts and successful-ready latency must be
+measured in 5.1; these work counts are not under-ten-second acceptance. Worker,
+deadline, cleanup and admission policy remain tasks 2.3–2.5, with default route
+acceptance in Section 3. See [task proof](evidence/phase-1.md#task-22).

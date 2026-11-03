@@ -5,7 +5,9 @@ import { createRenderPackageInputReader, type RenderPackageManifest } from "../.
 import { createValidRenderPackageManifestFixture } from "../15_render-package-handoff-lifecycle/fixtures/render-package-fixtures.js";
 import type { InspectionDiagnosticEvent } from "../../src/diagnostics/read-inspection.js";
 
-const checks = ["preflight", "package-readiness", "package-approval", "execution-input", "timeline", "hyperframes", "browser", "ffmpeg", "ffprobe", "disk"];
+// A ready result includes a fresh domain pass after the environment settles.
+const checks = ["preflight", "package-readiness", "package-approval", "execution-input", "timeline", "hyperframes", "browser", "ffmpeg", "ffprobe", "disk",
+  "package-readiness", "package-approval", "execution-input", "timeline"];
 
 describe("preflight inspection diagnostics", () => {
   it("correlates nested package reads and observes cancellation without changing read outcomes", async () => {
@@ -48,7 +50,7 @@ describe("preflight inspection diagnostics", () => {
     expect(final).toMatchObject({ projectId: renderFixtureProjectId, operation: "preflight", outcome: "fulfilled", outstanding: [], cancelled: false });
     expect(final.packageIdentity).toMatchObject({ packageId: "render-package-main" });
     expect(final.elapsedMs).toBeGreaterThan(0);
-    expect(final.invocations["package-readiness"]).toBe(1);
+    expect(final.invocations["package-readiness"]).toBe(2);
     expect(new Set(events.map(e => e.requestId)).size).toBe(1);
   });
 

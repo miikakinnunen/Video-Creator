@@ -1,4 +1,5 @@
 import { traceInspection } from "../diagnostics/read-inspection.js";
+import { shareInspectionRead } from "../diagnostics/read-inspection-operation.js";
 /**
  * Adapts current public capability reads into the exact upstream identity
  * snapshot used by render-package freshness checks. Persistence layout stays
@@ -31,7 +32,7 @@ export function createProductionRenderPackageUpstreamReader(
     async readCurrent(projectId) {
       const [loaded, timeline, materialization, assets] = await Promise.all([
         traceInspection("package-upstream.workspace.loadProject", async () => dependencies.workspace.loadProject({ projectId })),
-        traceInspection("package-upstream.timeline.readiness", async () => dependencies.timeline.readiness({ projectId })),
+        traceInspection("package-upstream.timeline.readiness", () => shareInspectionRead(projectId, dependencies.timeline, () => dependencies.timeline.readiness({ projectId }))),
         traceInspection("package-upstream.materialization.readState", async () => dependencies.materialization.readState({ projectId })),
         // Concurrent renderer readiness/approval reads must not acquire a
         // mutation lease merely to inspect an already prepared registry.
