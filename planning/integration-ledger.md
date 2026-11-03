@@ -69,6 +69,9 @@ local integration closure ledgers to relevant records here.
 | PIL-59 | Closed | Numeric source recovery is reachable in Narration | `resolve-numeric-acoustic-references` | archive |
 | PIL-60 | Closed | Numeric read reuse must preserve exact historical and current authority | `narration-timeline-fix-and-loading-performance` | archive |
 | PIL-61 | Closed | Initial project discovery must reach browser without workflow projection | `narration-timeline-fix-and-loading-performance` | archive |
+| PIL-62 | Open | Bounded render readiness must preserve current package authority | `render-readiness-timeout` | active |
+| PIL-63 | Open | Saved package actions must reach explicit readiness outcomes in the shell | `render-readiness-timeout` | active |
+| PIL-64 | Open | Render inspection deadlines and local tools need actionable setup and cleanup | `render-readiness-timeout` | active |
 
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
@@ -270,3 +273,45 @@ PIL-60 is Closed; [current closure and proof](integration-ledger-closed.md#pil-6
 
 <a id="pil-61"></a>
 PIL-61 is Closed; [current closure and proof](integration-ledger-closed.md#pil-61).
+
+<a id="pil-62"></a>
+
+## PIL-62: Bounded render readiness must preserve current package authority
+
+Status: Open
+Introduced by: `render-readiness-timeout` proposal integration audit
+Needed by: `render-readiness-timeout`
+Change record: [ICL-1](../openspec/changes/render-readiness-timeout/integration-ledger.md#icl-1)
+Required closure:
+- Wire operation-scoped validated inspection through default package/approval/renderer adapters, preflight and partial render/workflow routes; retain current bytes, upstream/document/activation barriers and independent launch revalidation.
+- Prove named deadline failures, per-project admission and cleanup without duplicate work or a completed cache; measure representative successful-ready latency separately from bounded failure. Tasks 1.1–3.4 and 5.1/5.3/5.4 own closure.
+Verification:
+- Planned, not executed: existing renderer preflight/approval/package-start and default-runtime route/client tests extended for non-resolving checks, tamper/races, launch invalidation, busy/disconnect cleanup and partial resources; durable actual/captured-project before/after measurements.
+
+<a id="pil-63"></a>
+
+## PIL-63: Saved package actions must reach explicit readiness outcomes in the shell
+
+Status: Open
+Introduced by: `render-readiness-timeout` proposal integration audit
+Needed by: `render-readiness-timeout`
+Change record: [ICL-2](../openspec/changes/render-readiness-timeout/integration-ledger.md#icl-2)
+Required closure:
+- Wire identity-bound import/approval success, checking, failed and refreshed states through typed mutation/client/refresh/presentation contracts, independent of slow project opening.
+- Preserve exact selected-task domain failures and readable evidence; provide read-only retry and latest matching preflight gating with project/task/package/navigation ownership. Tasks 4.1–4.5 and 5.3/5.4 own closure.
+Verification:
+- Planned, not executed: delayed post-success import/approval refresh, error/busy/retry/ready and obsolete-response mounted/frontend tests plus default startup HTTP/client/projection and browser workflow; assert no repeated mutations or stale Start render enablement.
+
+<a id="pil-64"></a>
+
+## PIL-64: Render inspection deadlines and local tools need actionable setup and cleanup
+
+Status: Open
+Introduced by: `render-readiness-timeout` proposal integration audit
+Needed by: `render-readiness-timeout`
+Change record: [ICL-3](../openspec/changes/render-readiness-timeout/integration-ledger.md#icl-3)
+Required closure:
+- Bound tool-discovery processes without shortening render/output execution, terminate/reap on timeout/disconnect and surface named tool/disk/inspection recovery.
+- Document effective inspection budgets and existing pinned HyperFrames, managed/configured Chrome, FFmpeg/FFprobe and project-storage prerequisites in findable setup docs. No new credentials/provider/model/port are introduced. Tasks 2.3–2.5, 3.1 and 5.2–5.4 own closure.
+Verification:
+- Planned, not executed: real controlled-child discovery timeout/cleanup tests, existing production tool-adapter/default-startup missing-tool and disk failure tests, deterministic deadline tests, README/docs/render-package.md setup review and bounded read-only smoke.
