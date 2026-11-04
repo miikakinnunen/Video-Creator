@@ -174,7 +174,7 @@ describe("durable asynchronous renderer lifecycle", () => {
     await service.startRender({ projectId: renderFixtureProjectId });
     await drainRenderer(dependencies);
 
-    expect(executionReads).toBe(3);
+    expect(executionReads).toBe(4); // Two inspection passes, enqueue, then the changed launch input.
     expect(commandRuns).toBe(0);
     await expect(service.readStatus({ projectId: renderFixtureProjectId })).resolves.toMatchObject({
       status: "failed",

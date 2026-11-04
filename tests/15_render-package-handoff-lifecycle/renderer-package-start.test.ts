@@ -54,7 +54,7 @@ describe("renderer frozen package start", () => {
     await drainRenderer(fixture.service.dependencies);
     const status = await fixture.service.readStatus({ projectId: renderFixtureProjectId });
 
-    expect(fixture.executionReads()).toBe(3); // Two inspection passes, then fresh worker validation.
+    expect(fixture.executionReads()).toBe(5); // Two inspection passes, enqueue, worker preparation and final launch.
     expect(fixture.compositionWrites()).toBe(0);
     expect(fixture.commands).toEqual([{
       command: "hyperframes",
@@ -115,7 +115,7 @@ describe("renderer frozen package start", () => {
     await drainRenderer(fixture.service.dependencies);
     const status = await fixture.service.readStatus({ projectId: renderFixtureProjectId });
 
-    expect(fixture.executionReads()).toBe(3);
+    expect(fixture.executionReads()).toBe(4); // Worker validation rejects before final launch.
     expect(fixture.commands).toEqual([]);
     expect(fixture.compositionWrites()).toBe(0);
     expect(result).toEqual(expect.objectContaining({

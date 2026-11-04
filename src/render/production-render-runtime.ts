@@ -7,6 +7,7 @@ import { shareInspectionRead } from "../diagnostics/read-inspection-operation.js
  * authoring and backend route registration remain outside this module.
  */
 import { execFile } from "node:child_process";
+import { runToolDiscovery } from "./node-tool-discovery.js";
 import { access, statfs } from "node:fs/promises";
 import { join } from "node:path";
 import type { ApprovalWorkflowService } from "../approvals/approval-workflow-service.js";
@@ -272,7 +273,7 @@ function createDefaultTools(
     pathExists: async (path) => {
       try { await access(path); return true; } catch { return false; }
     },
-    run: (input) => runFile(input.command, input.args),
+    run: runToolDiscovery,
     availableDiskBytes: async (path) => {
       const details = await statfs(path);
       return details.bavail * details.bsize;

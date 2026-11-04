@@ -86,6 +86,7 @@ export const renderIssueCodes = [
   "inspection-timeout",
   "inspection-check-failed",
   "inspection-cancelled",
+  "inspection-busy",
   "malformed-storyboard",
   "missing-timing",
   "overlapping-timing",

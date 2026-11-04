@@ -209,6 +209,48 @@ representative successful-ready timing and setup acceptance remain 5.1–5.4.
 ICL-2/PIL-63 stays Open for Phase 2 UI. Nothing in this selection certifies that
 current preflight is bounded, current UI feedback is fixed or a render may start.
 
+### Admission implementation — task 2.5
+
+Each renderer service/runtime owns a project-keyed admission map. A competing
+preflight returns the existing blocked envelope with `inspection-busy`, check
+`inspection-admission`, elapsed occupancy/effective inspection-budget metadata
+and `retry-readiness-check`, without any package/timeline/tool validation or
+executable evidence. Different projects proceed independently. Only fulfilled
+`beginRenderInspection().settled` releases the slot, including after a ready
+response; timeout/disconnect/error response publication alone never releases it.
+Unconfirmed/failed cleanup keeps admission held rather than claiming work is
+gone. No completed inspection result or authority is retained/shared.
+
+Preserve the existing concurrent Start contract: another Start for the same
+runtime/project awaits only the in-flight mutation result and reports its newly
+queued attempt as `active-attempt`. It does not inspect or enqueue again; this
+in-flight mutation entry is removed on success/failure and is not readiness
+authority or a completed-result cache. A Start competing with an ordinary read
+inspection gets the same retryable busy blocker. Existing independent launch
+validation remains mandatory. Default route/disconnect/worker/shutdown acceptance
+is still 3.1–3.4. Expanded launch authority proof is recorded under task 2.6 below.
+
+### Launch authority implementation — task 2.6
+
+Enqueue now resolves current execution input outside the completed preflight
+operation, validates actual package/member/upstream/approval evidence and compares
+it with the exact requested package before creating an attempt. This closes the
+worker-result delivery window; an obsolete ready result cannot authorize enqueue.
+Keep the independent worker/workspace and prepared-view validation barriers.
+
+After any asynchronous command construction/tool discovery, resolve execution
+input again immediately before `commandExecutor.run` and compare exact package,
+approval, settings and member identities. A failure records a blocked/failed
+attempt with existing issue/recovery semantics and cleans a prepared execution
+view. This applies with or without an execution view. No preflight context or
+completed cache authorizes either boundary. Freshly approved replacement inputs
+before a new Start remain allowed; changed inputs during that Start are rejected.
+
+These are independent Start/launch authority reads, not additional preflight
+passes or discovery/render timeout policy. Their real workload cost is not
+measured by the disposable launch matrix; final performance/runtime acceptance
+remains 3.1–3.4/5.1–5.4. No schema, public parameter or configuration is added.
+
 ### Operation authority implementation — task 2.2
 
 The internal inspection scope is constructed by renderer orchestration, not from a

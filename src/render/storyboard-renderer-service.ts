@@ -1,6 +1,6 @@
 import { inspectRead, traceInspection, inspectedPackage, type InspectionDiagnostics } from "../diagnostics/read-inspection.js";
 import { freshInspectionPass, runReadInspection, verifyInspectionBarriers } from "../diagnostics/read-inspection-operation.js";
-import { beginRenderInspection, inspectionTools, recordInspectionTool, recordInspectionIssues, type RenderInspectionExecutor, type RenderInspectionPolicy } from "./render-inspection.js";
+import { beginRenderInspection, renderInspectionBudgetMs, inspectionTools, recordInspectionTool, recordInspectionIssues, type RenderInspectionExecutor, type RenderInspectionPolicy } from "./render-inspection.js";
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
 /**
  * Owns the public storyboard renderer service boundary. It coordinates
@@ -461,6 +461,9 @@ export function createStoryboardRendererService(
   dependencies: StoryboardRendererServiceDependencies
 ): StoryboardRendererService {
   const projectReconciliations = new Map<string, Promise<void>>();
+  // Runtime-local admission owns unfinished work, never completed readiness.
+  const inspections = new Map<string, { readonly started: number; readonly budgetMs: number }>();
+  const starts = new Map<string, Promise<StartRenderResult>>();
 
   async function ensureReconciled(input: RenderProjectInput): Promise<void> {
     const existing = projectReconciliations.get(input.projectId);
@@ -491,40 +494,72 @@ export function createStoryboardRendererService(
       return planComposition(dependencies, input);
     },
     async readPreflight(input) {
-      return inspectRead(input.projectId, dependencies.inspectionDiagnostics, () => beginRenderInspection(input, {
-        policy: dependencies.inspectionPolicy,
-        executor: dependencies.inspectionExecutor,
-        read: () => hasPackagePreflightDependencies(dependencies)
-          ? readPackagePreflight(dependencies, input) : readMissingPackagePreflight(dependencies, input),
-        checkTool: tool => dependencies[tool].check(input)
-      }).result);
+      return inspectRead(input.projectId, dependencies.inspectionDiagnostics, async () => {
+        const now = dependencies.inspectionPolicy?.now ?? (() => performance.now());
+        const active = inspections.get(input.projectId);
+        if (active) return {
+          status: "blocked", requiredAssetIds: [], subtitleArtifactRefs: [], warnings: [], tools: [],
+          blockingIssues: [{ code: "inspection-busy", severity: "blocking", check: "inspection-admission",
+            recovery: "retry-readiness-check", elapsedMs: Math.max(0, now() - active.started), budgetMs: active.budgetMs,
+            message: "Render readiness is still checking or cleaning up an earlier inspection. Retry the readiness check; no package mutation is needed." }]
+        };
+        inspections.set(input.projectId, { started: now(), budgetMs: dependencies.inspectionPolicy?.budgetMs ?? renderInspectionBudgetMs });
+        try {
+          const operation = beginRenderInspection(input, {
+            policy: dependencies.inspectionPolicy,
+            executor: dependencies.inspectionExecutor,
+            read: () => hasPackagePreflightDependencies(dependencies)
+              ? readPackagePreflight(dependencies, input) : readMissingPackagePreflight(dependencies, input),
+            checkTool: tool => dependencies[tool].check(input)
+          });
+          // A response (including ready) does not prove worker/read/child cleanup.
+          // Failed cleanup retains admission rather than starting duplicate work.
+          void operation.settled.then(() => { inspections.delete(input.projectId); }, () => undefined);
+          return operation.result;
+        } catch (error) {
+          inspections.delete(input.projectId);
+          throw error;
+        }
+      });
     },
     async startRender(input) {
-      await ensureReconciled(input);
-      const preflight = await this.readPreflight(input);
-      if (preflight.status === "blocked") {
+      // Duplicate mutations report the attempt created by the in-flight Start.
+      // This never shares inspection authority with a new enqueue or launch.
+      const pending = starts.get(input.projectId);
+      if (pending) {
+        const result = await pending;
+        return result.status === "started" ? { ...result, status: "active-attempt" } : result;
+      }
+      const start = (async (): Promise<StartRenderResult> => {
+        await ensureReconciled(input);
+        const preflight = await this.readPreflight(input);
+        if (preflight.status === "blocked") {
+          return {
+            status: "blocked",
+            issues: preflight.blockingIssues,
+            warnings: preflight.warnings
+          };
+        }
+        if (hasPackagePreflightDependencies(dependencies) && preflight.renderPackage !== undefined) {
+          return enqueueApprovedPackageRender(
+            dependencies,
+            input,
+            { ...preflight, renderPackage: preflight.renderPackage }
+          );
+        }
         return {
           status: "blocked",
-          issues: preflight.blockingIssues,
+          issues: [{
+            code: "missing-render-package",
+            severity: "blocking",
+            message: "The approved render-package execution boundary is unavailable."
+          }],
           warnings: preflight.warnings
         };
-      }
-      if (hasPackagePreflightDependencies(dependencies) && preflight.renderPackage !== undefined) {
-        return enqueueApprovedPackageRender(
-          dependencies,
-          input,
-          { ...preflight, renderPackage: preflight.renderPackage }
-        );
-      }
-      return {
-        status: "blocked",
-        issues: [{
-          code: "missing-render-package",
-          severity: "blocking",
-          message: "The approved render-package execution boundary is unavailable."
-        }],
-        warnings: preflight.warnings
-      };
+      })();
+      starts.set(input.projectId, start);
+      try { return await start; }
+      finally { starts.delete(input.projectId); }
     },
     async readStatus(input) {
       await ensureReconciled(input);
@@ -833,6 +868,15 @@ async function enqueueApprovedPackageRender(
   input: RenderProjectInput,
   preflight: RenderPreflightResult & { readonly renderPackage: NonNullable<RenderPreflightResult["renderPackage"]> }
 ): Promise<StartRenderResult> {
+  // Worker delivery and response publication are not enqueue authority.
+  const current = await dependencies.executionInputReader.resolveExecutionInput(input);
+  if (current.status === "blocked") return {
+    status: "blocked", issues: current.issues.map(issue => packageIssueToRenderIssue(issue, "blocked")), warnings: preflight.warnings
+  };
+  if (!sameExecutionIdentity(preflight.renderPackage, current.input)) return {
+    status: "blocked", issues: [{ code: "stale-render-package", severity: "blocking",
+      message: "Approved package identity changed before enqueue. Refresh readiness and review current inputs before rendering." }], warnings: preflight.warnings
+  };
   const attempt: RenderAttemptSummary = {
     attemptId: dependencies.createId(),
     status: "queued",
@@ -977,6 +1021,18 @@ async function runScheduledAttempt(
             fps: settings.fps,
             durationMs: settings.durationMs
           });
+      // Command construction may await tool discovery after view validation.
+      // Read current authority again immediately before the command boundary.
+      const launch = await dependencies.executionInputReader.resolveExecutionInput(input);
+      if (launch.status === "blocked") {
+        await failDurableAttempt(dependencies, input, attempt, launch.issues.map(issue => packageIssueToRenderIssue(issue, "blocked")));
+        return;
+      }
+      if (!sameExecutionIdentity(preflight.renderPackage, launch.input)) {
+        await failDurableAttempt(dependencies, input, attempt, [{ code: "stale-render-package", severity: "blocking",
+          message: "Approved package identity changed before command launch. Refresh readiness and review current inputs before rendering." }]);
+        return;
+      }
       execution = await dependencies.commandExecutor.run(command);
     } finally { await prepared?.cleanup(); }
     await appendCommandLogsDurably(dependencies, input, execution);

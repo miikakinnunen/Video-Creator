@@ -4,6 +4,8 @@
  */
 import { readFile, stat } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve } from "node:path";
+import { currentInspection } from "./render-inspection.js";
+import { ToolDiscoveryFailure, toolDiscoveryBudgetMs, type ToolDiscoveryOptions } from "./node-tool-discovery.js";
 
 import type { RenderIssue, RenderProjectInput, RenderToolAvailability } from "./index.js";
 import type {
@@ -29,7 +31,7 @@ export interface ProductionRenderToolAdaptersDependencies {
   readonly managedBrowserCommand?: RenderToolVersionCommand;
   readonly browserCandidates: () => readonly string[];
   readonly pathExists: (path: string) => Promise<boolean>;
-  readonly run: (input: RenderToolVersionCommand) => Promise<RenderToolVersionCommandResult>;
+  readonly run: (input: RenderToolVersionCommand, options: ToolDiscoveryOptions) => Promise<RenderToolVersionCommandResult>;
   readonly availableDiskBytes: (path: string) => Promise<number>;
   readonly minimumDiskBytes: number;
 }
@@ -111,10 +113,11 @@ async function checkHyperframes(
     if (memberPath.startsWith("..") || isAbsolute(memberPath)) throw new Error("unsafe package bin");
     const details = await stat(executable);
     if (!details.isFile()) throw new Error("missing package bin");
-    const executed = await dependencies.run({ command: executable, args: ["--version"] });
+    const executed = await discover(dependencies, { command: executable, args: ["--version"] });
     if (executed.exitCode !== 0) throw new Error("package bin failed");
     return available("hyperframes", executable, parsed.version);
-  } catch {
+  } catch (error) {
+    if (error instanceof ToolDiscoveryFailure) return discoveryUnavailable("hyperframes", error);
     return unavailable(
       "hyperframes",
       "tool-unavailable",
@@ -126,17 +129,23 @@ async function checkHyperframes(
 async function checkBrowser(
   dependencies: ProductionRenderToolAdaptersDependencies
 ): Promise<Awaited<ReturnType<RenderToolChecker["check"]>>> {
-  const managedCandidate = await resolveManagedBrowser(dependencies);
+  let managedCandidate: string | undefined;
+  try { managedCandidate = await resolveManagedBrowser(dependencies); }
+  catch (error) {
+    if (error instanceof ToolDiscoveryFailure) return discoveryUnavailable("hyperframes-browser", error);
+    throw error;
+  }
   for (const candidate of [managedCandidate, ...dependencies.browserCandidates()].filter(
     (value): value is string => value !== undefined
   )) {
     if (!await dependencies.pathExists(candidate)) continue;
     try {
-      const executed = await dependencies.run({ command: candidate, args: ["--version"] });
+      const executed = await discover(dependencies, { command: candidate, args: ["--version"] });
       if (executed.exitCode === 0) {
         return available("hyperframes-browser", candidate, numericVersion(executed.stdout || executed.stderr));
       }
-    } catch {
+    } catch (error) {
+      if (error instanceof ToolDiscoveryFailure) return discoveryUnavailable("hyperframes-browser", error);
       // Continue through configured candidates before returning remediation.
     }
   }
@@ -152,11 +161,12 @@ async function resolveManagedBrowser(
 ): Promise<string | undefined> {
   if (dependencies.managedBrowserCommand === undefined) return undefined;
   try {
-    const executed = await dependencies.run(dependencies.managedBrowserCommand);
+    const executed = await discover(dependencies, dependencies.managedBrowserCommand);
     if (executed.exitCode !== 0) return undefined;
     const candidate = executed.stdout.trim().split(/\r?\n/).at(-1)?.trim();
     return candidate === undefined || candidate.length === 0 ? undefined : candidate;
-  } catch {
+  } catch (error) {
+    if (error instanceof ToolDiscoveryFailure) throw error;
     return undefined;
   }
 }
@@ -166,11 +176,12 @@ async function checkPathTool(
   tool: "ffmpeg" | "ffprobe"
 ): Promise<Awaited<ReturnType<RenderToolChecker["check"]>>> {
   try {
-    const executed = await dependencies.run({ command: tool, args: ["-version"] });
+    const executed = await discover(dependencies, { command: tool, args: ["-version"] });
     if (executed.exitCode === 0) {
       return available(tool, tool, namedVersion(executed.stdout || executed.stderr));
     }
-  } catch {
+  } catch (error) {
+    if (error instanceof ToolDiscoveryFailure) return discoveryUnavailable(tool, error);
     // Missing PATH commands are mapped to the same actionable unavailable state.
   }
   const displayName = tool === "ffmpeg" ? "FFmpeg" : "FFprobe";
@@ -244,7 +255,7 @@ function unavailable(
   tool: RenderToolAvailability["tool"],
   code: RenderIssue["code"],
   message: string
-): Awaited<ReturnType<RenderToolChecker["check"]>> {
+): Extract<Awaited<ReturnType<RenderToolChecker["check"]>>, { status: "unavailable" }> {
   return {
     status: "unavailable",
     availability: { tool, status: "unavailable", message },
@@ -254,6 +265,24 @@ function unavailable(
 
 function numericVersion(output: string): string | undefined {
   return output.match(/\d+(?:\.\d+)+/)?.[0];
+}
+
+async function discover(dependencies: ProductionRenderToolAdaptersDependencies, input: RenderToolVersionCommand): Promise<RenderToolVersionCommandResult> {
+  const inspection = currentInspection();
+  const timeoutMs = Math.min(toolDiscoveryBudgetMs, inspection?.remainingMs ?? toolDiscoveryBudgetMs);
+  if (inspection?.signal.aborted) throw new ToolDiscoveryFailure("cancelled", timeoutMs, 0);
+  if (timeoutMs <= 0) throw new ToolDiscoveryFailure("timeout", timeoutMs, 0);
+  const result = await dependencies.run(input, { timeoutMs, ...(inspection ? { signal: inspection.signal } : {}) });
+  if (inspection?.signal.aborted) throw new ToolDiscoveryFailure("cancelled");
+  return result;
+}
+
+function discoveryUnavailable(tool: RenderToolAvailability["tool"], failure: ToolDiscoveryFailure): Awaited<ReturnType<RenderToolChecker["check"]>> {
+  const result = unavailable(tool, failure.reason === "timeout" ? "inspection-timeout" : "inspection-cancelled",
+    `${tool}: discovery ${failure.reason === "timeout" ? "timed out" : "was cancelled"}. Retry the readiness check; check the local tool installation if this persists.`);
+  return { ...result, issue: { ...result.issue, check: `tool-${tool === "hyperframes-browser" ? "browser" : tool}`, recovery: "retry-readiness-check",
+    ...(failure.budgetMs === undefined ? {} : { budgetMs: failure.budgetMs }),
+    ...(failure.elapsedMs === undefined ? {} : { elapsedMs: failure.elapsedMs }) } };
 }
 
 function namedVersion(output: string): string | undefined {
