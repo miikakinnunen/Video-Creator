@@ -1,3 +1,4 @@
+import type { RenderInspectionOutcome, RenderPackageInspectionResult } from "./render-inspection.js";
 import { inspectRead, traceInspection, inspectedPackage, type InspectionDiagnostics } from "../diagnostics/read-inspection.js";
 import { freshInspectionPass, runReadInspection, verifyInspectionBarriers } from "../diagnostics/read-inspection-operation.js";
 import { beginRenderInspection, renderInspectionBudgetMs, inspectionTools, recordInspectionTool, recordInspectionIssues, type RenderInspectionExecutor, type RenderInspectionPolicy } from "./render-inspection.js";
@@ -396,6 +397,9 @@ export interface StoryboardRendererServiceDependencies {
 
 /** Public storyboard renderer service interface. */
 export interface StoryboardRendererService {
+  /** Cancels inspections and waits for their actual worker/read/process settlement. */
+  shutdownInspections(): Promise<void>;
+  readPackageInspection(input: RenderProjectInput & { readonly signal?: AbortSignal }, options?: { readonly domainOnly?: boolean }): Promise<RenderPackageInspectionResult>;
   /** Capability name exposed for diagnostics and integration smoke tests. */
   readonly capability: typeof storyboardRendererCapability;
   /** Injected dependency bundle retained for deterministic tests and adapters. */
@@ -463,6 +467,8 @@ export function createStoryboardRendererService(
   const projectReconciliations = new Map<string, Promise<void>>();
   // Runtime-local admission owns unfinished work, never completed readiness.
   const inspections = new Map<string, { readonly started: number; readonly budgetMs: number }>();
+  const inspectionShutdown = new AbortController();
+  const inspectionSettlements = new Set<Promise<void>>();
   const starts = new Map<string, Promise<StartRenderResult>>();
 
   async function ensureReconciled(input: RenderProjectInput): Promise<void> {
@@ -484,9 +490,52 @@ export function createStoryboardRendererService(
     }
   }
 
+  async function inspectPackage(input: RenderProjectInput & { readonly signal?: AbortSignal }, domainOnly = false): Promise<RenderInspectionOutcome> {
+    input = { ...input, signal: input.signal
+      ? AbortSignal.any([input.signal, inspectionShutdown.signal]) : inspectionShutdown.signal };
+    const diagnostics = dependencies.inspectionDiagnostics;
+    return inspectRead(input.projectId, diagnostics && { ...diagnostics, signal: diagnostics.signal
+      ? AbortSignal.any([diagnostics.signal, input.signal!]) : input.signal }, async () => {
+      const now = dependencies.inspectionPolicy?.now ?? (() => performance.now());
+      const active = inspections.get(input.projectId);
+      if (active) return {
+        status: "blocked", requiredAssetIds: [], subtitleArtifactRefs: [], warnings: [], tools: [],
+        blockingIssues: [{ code: "inspection-busy", severity: "blocking", check: "inspection-admission",
+          recovery: "retry-readiness-check", elapsedMs: Math.max(0, now() - active.started), budgetMs: active.budgetMs,
+          message: "Render readiness is still checking or cleaning up an earlier inspection. Retry the readiness check; no package mutation is needed." }]
+      };
+      inspections.set(input.projectId, { started: now(), budgetMs: dependencies.inspectionPolicy?.budgetMs ?? renderInspectionBudgetMs });
+      try {
+        const operation = beginRenderInspection(input, {
+          policy: dependencies.inspectionPolicy,
+          executor: dependencies.inspectionExecutor,
+          domainOnly,
+          read: () => hasPackagePreflightDependencies(dependencies)
+            ? readPackagePreflight(dependencies, input, domainOnly) : readMissingPackagePreflight(dependencies, input),
+          checkTool: tool => dependencies[tool].check(input)
+        });
+        // A response (including ready) does not prove worker/read/child cleanup.
+        // Failed cleanup retains admission rather than starting duplicate work.
+        inspectionSettlements.add(operation.settled);
+        void operation.settled.then(() => {
+          inspections.delete(input.projectId);
+          inspectionSettlements.delete(operation.settled);
+        }, () => undefined);
+        return operation.result;
+      } catch (error) {
+        inspections.delete(input.projectId);
+        throw error;
+      }
+    });
+  }
+
   return {
     capability: storyboardRendererCapability,
     dependencies,
+    async shutdownInspections() {
+      inspectionShutdown.abort();
+      await Promise.all([...inspectionSettlements]);
+    },
     async validateTimeline(input) {
       return validateTimeline(dependencies, input);
     },
@@ -494,33 +543,12 @@ export function createStoryboardRendererService(
       return planComposition(dependencies, input);
     },
     async readPreflight(input) {
-      return inspectRead(input.projectId, dependencies.inspectionDiagnostics, async () => {
-        const now = dependencies.inspectionPolicy?.now ?? (() => performance.now());
-        const active = inspections.get(input.projectId);
-        if (active) return {
-          status: "blocked", requiredAssetIds: [], subtitleArtifactRefs: [], warnings: [], tools: [],
-          blockingIssues: [{ code: "inspection-busy", severity: "blocking", check: "inspection-admission",
-            recovery: "retry-readiness-check", elapsedMs: Math.max(0, now() - active.started), budgetMs: active.budgetMs,
-            message: "Render readiness is still checking or cleaning up an earlier inspection. Retry the readiness check; no package mutation is needed." }]
-        };
-        inspections.set(input.projectId, { started: now(), budgetMs: dependencies.inspectionPolicy?.budgetMs ?? renderInspectionBudgetMs });
-        try {
-          const operation = beginRenderInspection(input, {
-            policy: dependencies.inspectionPolicy,
-            executor: dependencies.inspectionExecutor,
-            read: () => hasPackagePreflightDependencies(dependencies)
-              ? readPackagePreflight(dependencies, input) : readMissingPackagePreflight(dependencies, input),
-            checkTool: tool => dependencies[tool].check(input)
-          });
-          // A response (including ready) does not prove worker/read/child cleanup.
-          // Failed cleanup retains admission rather than starting duplicate work.
-          void operation.settled.then(() => { inspections.delete(input.projectId); }, () => undefined);
-          return operation.result;
-        } catch (error) {
-          inspections.delete(input.projectId);
-          throw error;
-        }
-      });
+      const { packageInspection: _internal, ...preflight } = await inspectPackage(input);
+      return preflight;
+    },
+    async readPackageInspection(input, options) {
+      const { packageInspection, ...preflight } = await inspectPackage(input, options?.domainOnly);
+      return { preflight, ...packageInspection };
     },
     async startRender(input) {
       // Duplicate mutations report the attempt created by the in-flight Start.
@@ -653,11 +681,13 @@ function hasPackagePreflightDependencies(
 
 export async function readPackagePreflight(
   dependencies: PackageAwareRendererDependencies,
-  input: RenderProjectInput
-): Promise<RenderPreflightResult> {
-  return runReadInspection(input.projectId, async () => {
+  input: RenderProjectInput,
+  domainOnly = false
+): Promise<RenderInspectionOutcome> {
+  const result = await runReadInspection<RenderInspectionOutcome>(input.projectId, async () => {
     let tools: readonly RenderToolCheckResult[] = [];
     const first = await readPackagePreflightPass(dependencies, input, async () => {
+      if (domainOnly) return [];
       tools = await Promise.all(inspectionTools.map(tool => traceInspection(tool, async () => {
         const value = await dependencies[tool].check(input);
         recordInspectionTool(tool, value);
@@ -672,20 +702,26 @@ export async function readPackagePreflight(
     const unchanged = await traceInspection("activation-barriers", () => verifyInspectionBarriers());
     if (latest.status === "ready" && unchanged &&
         canonicalIdentity(first.renderPackage) === canonicalIdentity(latest.renderPackage)) return latest;
-    const { renderPackage: _obsolete, ...safe } = latest;
+    const { renderPackage: _obsolete, packageInspection: _unvalidated, ...safe } = latest;
     return { ...safe, status: "blocked", blockingIssues: [
       ...latest.blockingIssues,
       { code: "stale-render-package", severity: "blocking",
         message: "Package, approval or upstream authority changed during inspection. Refresh readiness and review the current package before rendering." }
     ] };
   });
+  if (!domainOnly) return result;
+  const { renderPackage: _execution, ...domain } = result;
+  return { ...domain, status: "blocked", blockingIssues: [...domain.blockingIssues, {
+    code: "tool-unavailable", severity: "blocking", check: "environment-not-inspected", recovery: "retry-readiness-check",
+    message: "Environment checks were not requested. Run complete render preflight before starting a render."
+  }] };
 }
 
 async function readPackagePreflightPass(
   dependencies: PackageAwareRendererDependencies,
   input: RenderProjectInput,
   readTools: () => Promise<readonly RenderToolCheckResult[]>
-): Promise<RenderPreflightResult> {
+): Promise<RenderInspectionOutcome> {
   const readDomain = async () => {
     // The package owner captures the operation's activation barrier before its
     // upstream reads. Do not let a direct timeline read populate shared evidence
@@ -759,8 +795,13 @@ async function readPackagePreflightPass(
     ...toolResults.flatMap((result) => (result.status === "unavailable" ? [result.issue] : []))
   ];
   const packageReady = !mixedAuthority && readiness.status === "ready" && approval.status === "current" && execution.status === "ready";
+  const domainConflicted = mixedAuthority || (readiness.status === "ready" && (
+    timeline.status !== "ready" || (approval.status === "current" && execution.status === "blocked") ||
+    (timeline.status === "ready" && execution.status === "ready" && !timelineIdentityMatches(execution.input.timelineIdentity, timeline))
+  ));
   return {
     status: blockingIssues.length === 0 && packageReady && timeline.status === "ready" ? "ready" : "blocked",
+    ...(domainConflicted ? {} : { packageInspection: { packageReadiness: readiness, packageApproval: approval } }),
     ...(timeline.status === "ready" ? { timeline: timelineSummary(timeline) } : {}),
     ...(packageReady
       ? {

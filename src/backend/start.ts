@@ -1,3 +1,4 @@
+import { createProductionWorkflowAuxiliary } from "../production-workflow/node-workflow-resource.js";
 import { createNumericSpeechRuntime } from "../narration/numeric-speech-runtime.js";
 /**
  * Local-only startup entry point for the shell backend.
@@ -450,7 +451,20 @@ export function createLocalShellServerDependencies(
   const { assets, materialization, fileReferences } = visualRuntime;
   const storyboardReader = visualRuntime.storyboard;
   const materializationPersistence = visualRuntime.persistence;
+  const inspectionConfiguration = {
+    workspaceRoot,
+    repositoryRoot: options.repositoryRoot ?? process.cwd(),
+    environment,
+    pacingPolicy: effectivePacingPolicy,
+    minimumRenderDiskBytes: options.minimumRenderDiskBytes,
+    speechEdgeOptions: (() => {
+      const { executor: _executor, ...serializable } = options.speechEdgeOptions ?? {};
+      return { executable: narrationPython, modelDirectory: defaultSceneSpeechEdgeModelDirectory(cacheRoot),
+        workerPath: join(options.repositoryRoot ?? process.cwd(), "scripts/acoustic_boundary_worker.py"), ...serializable };
+    })()
+  };
   const renderRuntime = options.renderer === undefined ? createProductionRenderRuntime({
+        inspectionConfiguration,
         repositoryRoot: options.repositoryRoot ?? process.cwd(),
         now,
         createId,
@@ -512,6 +526,8 @@ export function createLocalShellServerDependencies(
     ? undefined
     : options.productionWorkflow ?? (renderPackages !== undefined && renderer !== undefined
         ? createProductionWorkflowService({
+            auxiliary: createProductionWorkflowAuxiliary(inspectionConfiguration),
+            inspectionPolicy: options.renderRuntimeOverrides?.inspectionPolicy,
             packageRequests,
             assets,
             materialization,
@@ -524,6 +540,7 @@ export function createLocalShellServerDependencies(
         : undefined);
   return {
     workspace,
+    ...(renderRuntime === undefined ? {} : { shutdown: () => renderRuntime.shutdown() }),
     providerConfiguration,
     sources,
     artifacts,
@@ -589,7 +606,15 @@ export async function startLocalShellServer(): Promise<string> {
     ...createLocalShellServerDependencies()
   });
 
-  return server.listen({ host, port });
+  const shutdown = () => { void server.close().catch(() => { process.exitCode = 1; }); };
+  server.addHook("onClose", async () => {
+    process.removeListener("SIGINT", shutdown);
+    process.removeListener("SIGTERM", shutdown);
+  });
+  const address = await server.listen({ host, port });
+  process.once("SIGINT", shutdown);
+  process.once("SIGTERM", shutdown);
+  return address;
 }
 
 if (process.env.NODE_ENV !== "test") {

@@ -82,5 +82,5 @@ export function createProductionInspectionReaders(configuration: ProductionInspe
     environment: configuration.environment, minimumDiskBytes: configuration.minimumRenderDiskBytes,
     overrides: { toolAdapters: tools } });
   packages = runtime.packages;
-  return { workspace, dependencies: runtime.renderer.dependencies };
+  return { workspace, artifacts, approvals, timeline, visual, runtime, now, dependencies: runtime.renderer.dependencies };
 }

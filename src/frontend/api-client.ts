@@ -187,9 +187,9 @@ export interface ShellApiClient {
   /** Reads narration/subtitle preflight state for future render. */
   readNarrationRenderPreflight(projectId: string): Promise<ShellNarrationRenderPreflightDto>;
   /** Reads storyboard renderer preflight state for the Render tab. */
-  readRenderPreflight(projectId: string): Promise<ShellRenderPreflightDto>;
+  readRenderPreflight(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ShellRenderPreflightDto>;
   /** Reads independently available preflight, attempt, log, and output state. */
-  readRenderStage(projectId: string): Promise<ShellRenderStageDataDto>;
+  readRenderStage(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ShellRenderStageDataDto>;
   /** Starts a storyboard render attempt. */
   startRender(projectId: string): Promise<ShellStartRenderResponseDto>;
   /** Reads current or latest storyboard render status. */
@@ -205,6 +205,7 @@ export interface ShellApiClient {
   /** Builds an identity-based attachment URL for a discovered artifact. */
   buildOutputDownloadUrl(identity: ShellOutputIdentity & { readonly artifactKind: ShellOutputDownloadKind }): string;
   readProductionWorkflow(projectId: string, packageTaskId?: string): Promise<ShellProductionWorkflowDto>;
+  readProductionPackageReadiness(projectId: string, packageTaskId?: string, options?: { readonly signal?: AbortSignal }): Promise<import("../shared/shell-contracts.js").ShellProductionPackageReadinessDto>;
   readProductionCorrectionGuidance(projectId: string, body: ReadCorrectionGuidanceRequestBody, options?: { readonly signal?: AbortSignal }): Promise<ShellCorrectionGuidanceResponseDto>;
   createProductionPackageRequest(projectId: string, body: CreateProductionPackageRequestBody): Promise<ShellCreateProductionPackageRequestResponseDto>;
   readProductionPackageTask(projectId: string, taskId: string): Promise<ShellActionResponse>;
@@ -374,8 +375,8 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/readiness`),
     readNarrationRenderPreflight: (projectId) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/render-preflight`),
-    readRenderStage: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render`),
-    readRenderPreflight: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/preflight`),
+    readRenderStage: (projectId, options) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render`, { signal: options?.signal }),
+    readRenderPreflight: (projectId, options) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/preflight`, { signal: options?.signal }),
     startRender: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/start`, { method: "POST" }),
     readRenderStatus: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/status`),
     readRenderLogs: (projectId) => request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/render/logs`),
@@ -383,6 +384,8 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
     buildOutputMediaUrl: (identity) => outputDeliveryUrl(baseUrl, identity, "video", "media"),
     buildOutputCaptionUrl: ({ captionKind, ...identity }) => outputDeliveryUrl(baseUrl, identity, captionKind, "media"),
     buildOutputDownloadUrl: ({ artifactKind, ...identity }) => outputDeliveryUrl(baseUrl, identity, artifactKind, "download"),
+    readProductionPackageReadiness: (projectId, packageTaskId, options) => request(fetchImpl, baseUrl,
+      `/api/projects/${encodeURIComponent(projectId)}/production-workflow/package-readiness${packageTaskId === undefined ? "" : `?packageTaskId=${encodeURIComponent(packageTaskId)}`}`, { signal: options?.signal }),
     readProductionWorkflow: (projectId, packageTaskId) => request(fetchImpl, baseUrl,
       `/api/projects/${encodeURIComponent(projectId)}/production-workflow${packageTaskId === undefined ? "" : `?packageTaskId=${encodeURIComponent(packageTaskId)}`}`),
     async readProductionCorrectionGuidance(projectId, body, options) {

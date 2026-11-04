@@ -84,6 +84,8 @@ describe("default backend render runtime", () => {
         now: () => renderFixtureNow,
         createId: () => idSequence.shift() ?? "backend-render-id",
         renderRuntimeOverrides: {
+          // These virtual package/domain readers intentionally run in process.
+          inspectionExecutor: null,
           // Package readers below expose virtual source paths; the real adapter
           // is covered by the filesystem and production browser acceptance tests.
           packageExecution: { prepare: async ({ package: input }) => ({ cwd: input.packageRoot, entrypoint: input.entrypoint,

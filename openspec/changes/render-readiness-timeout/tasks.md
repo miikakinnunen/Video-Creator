@@ -39,7 +39,7 @@ Integration obligations: [standalone ledger](integration-ledger.md). Source scop
 
 ## 3. Wire typed partial resources and backend verification
 
-- [ ] 3.1 Wire bounded inspection through default runtime/adapters, direct preflight and aggregate render-stage routes; extend shared typed outcomes/client handling as needed. Preserve independently available attempt/log/output resources and safe check-specific diagnostics.
+- [x] 3.1 Wire bounded inspection through default runtime/adapters, direct preflight and aggregate render-stage routes; extend shared typed outcomes/client handling as needed. Preserve independently available attempt/log/output resources and safe check-specific diagnostics.
 - [ ] 3.2 Give production-workflow resources needed by the package/readiness refresh an independently bounded failure path. Implement the narrow refresh strategy chosen in 1.4, preserving canonical dashboard projection and existing endpoints; cover any additive endpoint through default startup and the typed client.
 - [ ] 3.3 Extend preflight/approval, package-start, tool and partial-route/client suites for delayed/non-resolving dependencies, unexpected failures, cross-project isolation, actual-content invalidation and no completed cache. Use deferred promises/fake clocks/work counts instead of wall-clock assertions in ordinary tests.
 - [ ] 3.4 Run affected backend integration/regression suites and build; update ledger evidence and write the Phase 1 handoff with measured bottlenecks, interfaces, deadline/cleanup ownership, policy constants, residual latency and exact Phase 2 acceptance still open.

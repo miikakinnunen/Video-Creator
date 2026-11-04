@@ -1,4 +1,4 @@
-/** Serializable configuration only. Default startup installs this seam in 3.1. */
+/** Serializable, trusted startup configuration; never accepted from HTTP input. */
 import type { LocalShellServerDependencyOptions } from "../backend/start.js";
 import { createNodeInspectionExecutor } from "./node-inspection-executor.js";
 

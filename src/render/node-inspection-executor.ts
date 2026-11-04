@@ -20,6 +20,7 @@ const { workerData, parentPort } = require('node:worker_threads');
   const result = await runInspection(workerData.input, {
     progress: checks => parentPort.postMessage({ type: 'progress', checks }),
     partial: evidence => parentPort.postMessage({ type: 'partial', evidence }),
+    diagnostic: workerData.diagnostics ? event => parentPort.postMessage({ type: 'diagnostic', event }) : undefined,
     checkTool: tool => new Promise((resolve, reject) => {
       const id = ++sequence;
       jobs.set(id, { resolve, reject });
@@ -34,7 +35,7 @@ const { workerData, parentPort } = require('node:worker_threads');
 export function createNodeInspectionExecutor(options: { readonly moduleUrl: URL; readonly configuration?: unknown }): RenderInspectionExecutor {
   return { start(input, hooks) {
     const worker = new Worker(bootstrap, { eval: true,
-      workerData: { moduleUrl: options.moduleUrl.href, input: { ...input, configuration: options.configuration } },
+      workerData: { moduleUrl: options.moduleUrl.href, input: { ...input, configuration: options.configuration }, diagnostics: hooks.diagnostic !== undefined },
       env: process.env
     });
     let resolve!: (value: RenderPreflightResult) => void;
@@ -49,6 +50,7 @@ export function createNodeInspectionExecutor(options: { readonly moduleUrl: URL;
       else if (message.type === "failure") failure();
       else if (message.type === "progress") hooks.progress(message.checks);
       else if (message.type === "partial") hooks.partial(message.evidence);
+      else if (message.type === "diagnostic") hooks.diagnostic?.(message.event);
       else if (message.type === "tool" && inspectionTools.includes(message.tool)) {
         void hooks.checkTool(message.tool as InspectionTool).then(value => {
           if (!exited) worker.postMessage({ type: "tool-result", id: message.id, value });

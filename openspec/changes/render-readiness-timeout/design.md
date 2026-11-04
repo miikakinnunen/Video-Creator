@@ -286,3 +286,33 @@ revalidation. Representative numeric counts and successful-ready latency must be
 measured in 5.1; these work counts are not under-ten-second acceptance. Worker,
 deadline, cleanup and admission policy remain tasks 2.3–2.5, with default route
 acceptance in Section 3. See [task proof](evidence/phase-1.md#task-22).
+
+### Default inspection wiring — task 3.1
+
+Default backend startup supplies trusted serializable inspection configuration
+to the production render runtime, which automatically installs the read-only
+production worker. Preserve effective pacing, environment, speech-edge paths and
+disk policy; exclude executable function overrides from worker configuration.
+Independently injected graphs may omit configuration or explicitly select
+`inspectionExecutor:null`; this is an injection boundary, not an operator flag.
+
+Renderer `shutdownInspections()` owns cancellation and actual inspection
+settlement. Runtime shutdown combines it with render execution shutdown; backend
+dependencies expose shutdown to Fastify `preClose`. The application handles
+SIGTERM/SIGINT through server close so discovery children are killed/reaped
+before clean exit. Admission remains held through unfinished parent reads and
+worker exit, including after a response has already returned.
+
+Direct preflight and aggregate render routes propagate abandoned-socket
+cancellation and remove listeners on completion. Typed client preflight/stage
+methods accept an optional AbortSignal. Existing typed blocked outcomes carry
+named timeout/busy/check failures and retry metadata without changing DTO
+discriminants or discarding sibling attempt/log/output results. Optional worker
+telemetry rebases nested spans/counts into the parent request, records actual
+cancellation, and tracks worker exit and parent-tool cleanup separately.
+
+Task 3.1 proves this default render inspection path using disposable real-worker,
+HTTP/client and application-signal fixtures. Production-workflow resource bounds
+and the additive narrow route remain 3.2; broader acceptance/gate remains 3.3–3.4;
+successful-ready workload latency and final setup/preservation remain 5.1–5.4.
+See [executed proof](evidence/phase-1.md#task-31).

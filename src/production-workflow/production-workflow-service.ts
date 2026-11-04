@@ -1,3 +1,6 @@
+import { createBoundedWorkflowReads, type WorkflowReadFailure } from "./bounded-workflow-reads.js";
+import type { RenderInspectionPolicy, RenderPackageInspectionResult } from "../render/render-inspection.js";
+import type { ShellRenderStageDataDto, ShellRenderStageResourceDto } from "../shared/shell-contracts.js";
 /**
  * Production workflow orchestration.
  *
@@ -49,7 +52,7 @@ export type ProductionWorkflowResource<T> =
   | { readonly state: "available"; readonly value: T }
   | { readonly state: "blocked"; readonly issues: readonly ProductionWorkflowIssue[]; readonly value?: T }
   | { readonly state: "empty"; readonly message: string }
-  | { readonly state: "unavailable"; readonly code: string; readonly message: string };
+  | { readonly state: "unavailable"; readonly code: string; readonly message: string; readonly check?: string; readonly elapsedMs?: number; readonly budgetMs?: number; readonly recovery?: "retry-readiness-check" };
 
 export interface ProductionWorkflowReviewResource {
   readonly classification: ReadQualityCandidateClassificationResult;
@@ -87,7 +90,13 @@ export interface ProductionWorkflowReadModel {
   readonly review: ProductionWorkflowResource<ProductionWorkflowReviewResource>;
 }
 
+export type ProductionPackageReadinessReadModel = Pick<ProductionWorkflowReadModel,
+  "projectId" | "packageHandoffs" | "packageHandoff" | "packagePreview" | "packageReadiness" | "packageApproval"> & {
+    readonly render: ShellRenderStageDataDto;
+  };
+
 export interface ProductionWorkflowReadInput {
+  readonly signal?: AbortSignal;
   readonly projectId: string;
   readonly packageTaskId?: string;
 }
@@ -117,6 +126,8 @@ export type CreateProductionPackageRequestResult = ProductionWorkflowMutationRes
   { readonly status: "blocked" | "conflict"; readonly issues: readonly ProductionPackagePreparationIssue[] };
 
 export interface ProductionWorkflowServiceDependencies {
+  readonly inspectionPolicy?: RenderInspectionPolicy;
+  readonly auxiliary?: { read(input: WorkflowAuxiliaryInput, signal: AbortSignal): Promise<WorkflowAuxiliaryResult> };
   readonly packageRequests?: Pick<ProductionPackageRequestBuilder, "prepare">;
   readonly assets?: Pick<AssetRightsRegistryService, "ensureAssetRegistry">;
   readonly materialization?: Pick<VisualMaterializationService, "prepareForAuthoring">;
@@ -125,7 +136,7 @@ export interface ProductionWorkflowServiceDependencies {
   >>;
   readonly packages?: Partial<Pick<RenderPackageService, "readState" | "checkReadiness">>;
   readonly approvals?: Partial<Pick<ApprovalWorkflowService, "readApproval" | "approve">>;
-  readonly renderer?: Partial<Pick<StoryboardRendererService, "discoverOutputs" | "readStatus" | "startRender">>;
+  readonly renderer?: Partial<Pick<StoryboardRendererService, "discoverOutputs" | "readStatus" | "readLogs" | "readPreflight" | "readPackageInspection" | "startRender">>;
   readonly quality?: Partial<Pick<
     PublishCandidateQualityService,
     "readCurrentReport" | "listReviewDecisions" | "readCandidateClassification" |
@@ -137,6 +148,8 @@ export interface ProductionWorkflowServiceDependencies {
 
 export interface ProductionWorkflowService {
   readonly capability: "production-workflow";
+  shutdownReads(): Promise<void>;
+  readPackageReadiness(input: ProductionWorkflowReadInput): Promise<ProductionPackageReadinessReadModel>;
   read(input: ProductionWorkflowReadInput): Promise<ProductionWorkflowReadModel>;
   /** Revalidates exact selection and returns correction instructions without writes. */
   readCorrectionGuidance(input: CorrectionGuidanceScope): Promise<CorrectionGuidanceResult>;
@@ -215,57 +228,137 @@ type ProductionWorkflowQualityResources = {
   readonly review: ProductionWorkflowReadModel["review"];
 };
 
+export type WorkflowQualityResources = ProductionWorkflowQualityResources & Pick<ProductionWorkflowReadModel, "qualityAssessment" | "frameComparison">;
+export type WorkflowAuxiliaryInput = { readonly kind: "package-request"; readonly projectId: string } |
+  { readonly kind: "quality"; readonly projectId: string; readonly output: RenderOutputSummary & { readonly outputHash: string } };
+export interface WorkflowAuxiliaryResult { readonly packageRequest?: ProductionPackageRequestResource; readonly quality?: WorkflowQualityResources; }
+
+/** Used by default read-only workers and explicitly injected service graphs. */
+export async function readWorkflowAuxiliary(dependencies: ProductionWorkflowServiceDependencies, input: WorkflowAuxiliaryInput): Promise<WorkflowAuxiliaryResult> {
+  return input.kind === "package-request" ? { packageRequest: await readPackageRequest(dependencies.packageRequests, input.projectId) }
+    : { quality: await readWorkflowQuality(dependencies, input.projectId, input.output) };
+}
+
+async function readWorkflowQuality(dependencies: ProductionWorkflowServiceDependencies, projectId: string,
+  output: (RenderOutputSummary & { readonly outputHash: string }) | undefined): Promise<WorkflowQualityResources> {
+  const quality = await readQualityResources(dependencies.quality, projectId, output);
+  const qualityAssessment = output && dependencies.qualityEvidence?.readCurrentAssessment
+    ? await safely<import("../quality/index.js").QualityAssessment>("Current quality assessment", async () => {
+      const read = await dependencies.qualityEvidence!.readCurrentAssessment!({ projectId, outputHash: output.outputHash });
+      return read.status === "found" ? available(read.value) : read.status === "missing" ? empty("No current assessment.") : blocked(read.issues, read.lastKnown);
+    }) : undefined;
+  const report = quality.report.state === "available" ? quality.report.value : undefined;
+  const frameComparison = output && report ? await safely<import("../quality/index.js").CompareQualityFrameBaselineResult>("Frame baseline comparison", async () => {
+    if (!dependencies.quality?.compareCurrentFrameBaseline) return unavailable("Frame baseline comparison is not configured. Restore the default quality service and refresh Render.");
+    const result = await dependencies.quality.compareCurrentFrameBaseline({ projectId, outputHash: output.outputHash, reportId: report.reportId, reportHash: report.reportHash });
+    return result.status === "stale" || result.status === "blocked" ? blocked(result.issues, result) : available(result);
+  }) : undefined;
+  return { ...quality, ...(qualityAssessment === undefined ? {} : { qualityAssessment }), ...(frameComparison === undefined ? {} : { frameComparison }) };
+}
+
+function failedQuality(failure: Extract<ProductionWorkflowResource<unknown>, { state: "unavailable" }>): WorkflowQualityResources {
+  return { report: failure, frames: failure, review: failure, qualityAssessment: failure, frameComparison: failure };
+}
+
+function inspectionFailure(failure: WorkflowReadFailure): RenderPackageInspectionResult {
+  return { preflight: { status: "blocked", requiredAssetIds: [], subtitleArtifactRefs: [], warnings: [], tools: [],
+    blockingIssues: [{ ...failure, severity: "blocking" }] } };
+}
+
+function missingInspection(preflight: RenderPackageInspectionResult["preflight"]): Extract<ProductionWorkflowResource<never>, { state: "unavailable" }> {
+  const issue = preflight.blockingIssues.find(value => value.code.startsWith("inspection-"));
+  return { state: "unavailable", code: issue?.code ?? "inspection-check-failed", check: issue?.check ?? "package-inspection",
+    message: issue?.message ?? "Current package authority is unavailable. Retry the readiness check.", recovery: "retry-readiness-check",
+    ...(issue?.elapsedMs === undefined ? {} : { elapsedMs: issue.elapsedMs }), ...(issue?.budgetMs === undefined ? {} : { budgetMs: issue.budgetMs }) };
+}
+
+function packageReadinessResource(result: RenderPackageReadinessResult): ProductionWorkflowReadModel["packageReadiness"] {
+  return result.status === "ready" ? available(result) : blocked(result.issues.map(issueFromUnknown), result);
+}
+
+function packageApprovalResource(result: Awaited<ReturnType<ApprovalWorkflowService["readApproval"]>>): ProductionWorkflowReadModel["packageApproval"] {
+  if (result.status === "current") return available(result.approval);
+  if (result.status === "missing" || result.status === "not-found") return empty("The current render package is not approved.");
+  if (result.status === "dependency-missing") return unavailable("Package approval is not configured.");
+  return blocked(issuesFrom(result), result);
+}
+
+async function readRenderParts(renderer: ProductionWorkflowServiceDependencies["renderer"], input: ProductionWorkflowReadInput,
+  scope: ReturnType<ReturnType<typeof createBoundedWorkflowReads>["request"]>): Promise<Omit<ShellRenderStageDataDto, "preflight">> {
+  async function resource<T>(name: string, read: (() => Promise<T>) | undefined, classify: (value: T) => "available" | "blocked" | "empty"): Promise<ShellRenderStageResourceDto<T>> {
+    if (!read) return { state: "unavailable", code: "renderer-unavailable", message: `Render ${name} is not configured.` };
+    return scope.read<ShellRenderStageResourceDto<T>>(name, async () => { const data = await read(); return { state: classify(data), data }; }, value => value);
+  }
+  const [attempt, logs, outputs] = await Promise.all([
+    resource("attempt", renderer?.readStatus ? () => renderer.readStatus!({ projectId: input.projectId }) : undefined, value => value.status === "none" ? "empty" : value.status === "blocked" ? "blocked" : "available"),
+    resource("logs", renderer?.readLogs ? () => renderer.readLogs!({ projectId: input.projectId }) : undefined, value => value.status === "no-render-attempt" ? "empty" : "available"),
+    resource("outputs", renderer?.discoverOutputs ? () => renderer.discoverOutputs!({ projectId: input.projectId }) : undefined, value => value.status === "no-outputs-yet" ? "empty" : "available")
+  ]);
+  return { attempt, logs, outputs };
+}
+
 /** Creates the layout-free aggregate production workflow read boundary. */
 export function createProductionWorkflowService(
   dependencies: ProductionWorkflowServiceDependencies
 ): ProductionWorkflowService {
   const preparingRequests = new Set<string>();
+  const reads = createBoundedWorkflowReads(dependencies.inspectionPolicy);
+  async function commonReads(input: ProductionWorkflowReadInput, scope: ReturnType<typeof reads.request>, domainOnly = false) {
+    // Independent durable reads start before awaiting any expensive inspection.
+    const collection = scope.read<ProductionWorkflowReadModel["packageHandoffs"]>("package-handoffs", () => readPackageHandoffs(dependencies.handoffs, input), value => value);
+    const preview = scope.read<ProductionWorkflowReadModel["packagePreview"]>("package-preview", () => readPackagePreview(dependencies.packages, input.projectId), value => value);
+    const inspectionPromise = dependencies.renderer?.readPackageInspection
+      ? scope.read<RenderPackageInspectionResult>("package-inspection", signal => dependencies.renderer!.readPackageInspection!({ projectId: input.projectId, signal }, { domainOnly }), inspectionFailure)
+      : undefined;
+    const readiness = inspectionPromise ? inspectionPromise.then(value => value.packageReadiness ? packageReadinessResource(value.packageReadiness) : missingInspection(value.preflight))
+      : scope.read<ProductionWorkflowReadModel["packageReadiness"]>("package-readiness", () => readPackageReadiness(dependencies.packages, input.projectId), value => value);
+    const approval = inspectionPromise ? inspectionPromise.then(value => value.packageApproval ? packageApprovalResource(value.packageApproval) : missingInspection(value.preflight))
+      : scope.read<ProductionWorkflowReadModel["packageApproval"]>("package-approval", () => readPackageApproval(dependencies.approvals, input.projectId), value => value);
+    const explicit = input.packageTaskId === undefined ? undefined : scope.read<ProductionWorkflowReadModel["packageHandoff"]>("package-handoff",
+      () => readPackageHandoff(dependencies.handoffs, input, unavailable("Handoff discovery is pending."), input.packageTaskId), failure => failure, `package-handoff:${input.packageTaskId}`);
+    const handoff = collection.then(value => {
+      if (explicit) return collectionHasValue(value) && !value.value.tasks.some(task => task.taskId === input.packageTaskId)
+        ? blocked([{ code: "package-handoff-task-not-found", message: "The selected render-package handoff task was not found." }]) : explicit;
+      return scope.read<ProductionWorkflowReadModel["packageHandoff"]>("package-handoff", () => readPackageHandoff(dependencies.handoffs, input, value, selectedPackageTaskId(value)), failure => failure,
+        `package-handoff:${selectedPackageTaskId(value) ?? "none"}`);
+    });
+    const [packageHandoffs, packageHandoff, packagePreview, packageReadiness, packageApproval, inspection] = await Promise.all([
+      collection, handoff, preview, readiness, approval,
+      inspectionPromise ?? scope.read<RenderPackageInspectionResult>("preflight", async signal => ({ preflight: dependencies.renderer?.readPreflight
+        ? await dependencies.renderer.readPreflight({ projectId: input.projectId, signal }) : inspectionFailure({ state: "unavailable", code: "inspection-check-failed", check: "preflight", elapsedMs: 0, budgetMs: 15_000, recovery: "retry-readiness-check", message: "Restore the default renderer and retry readiness." }).preflight }), inspectionFailure)
+    ]);
+    return { projectId: input.projectId, packageHandoffs, packageHandoff, packagePreview, packageReadiness, packageApproval, inspection };
+  }
   return {
     capability: "production-workflow",
     readCorrectionGuidance: input => readCorrectionGuidance(dependencies, structuredClone(input)),
+    shutdownReads: () => reads.shutdown(),
+    async readPackageReadiness(input) {
+      const scope = reads.request(input);
+      const common = commonReads(input, scope);
+      const stage = readRenderParts(dependencies.renderer, input, scope);
+      const [resources, render] = await Promise.all([common, stage]);
+      const { inspection: _inspection, ...packageResources } = resources;
+      return { ...packageResources, render: { ...render, preflight: { state: resources.inspection.preflight.status === "ready" ? "available" : "blocked", data: resources.inspection.preflight } } };
+    },
     async read(input) {
-      const technicalRender = await readTechnicalRender(dependencies.renderer, input.projectId);
-      const currentOutput = technicalRender.state === "available"
-        ? technicalRender.value.outputs.find(hasOutputHash)
-        : undefined;
-      const packageHandoffs = await readPackageHandoffs(dependencies.handoffs, input);
-      const packageTaskId = selectedPackageTaskId(packageHandoffs) ?? input.packageTaskId;
-      const [packageRequest, packageHandoff, packagePreview, packageReadiness, packageApproval, quality] = await Promise.all([
-        readPackageRequest(dependencies.packageRequests, input.projectId),
-        readPackageHandoff(dependencies.handoffs, input, packageHandoffs, packageTaskId),
-        readPackagePreview(dependencies.packages, input.projectId),
-        readPackageReadiness(dependencies.packages, input.projectId),
-        readPackageApproval(dependencies.approvals, input.projectId),
-        readQualityResources(dependencies.quality, input.projectId, currentOutput)
-      ]);
-      const qualityAssessment = currentOutput && dependencies.qualityEvidence?.readCurrentAssessment
-        ? await safely<import("../quality/index.js").QualityAssessment>("Current quality assessment", async () => {
-            const read = await dependencies.qualityEvidence!.readCurrentAssessment!({ projectId: input.projectId, outputHash: currentOutput.outputHash });
-            return read.status === "found" ? available(read.value) : read.status === "missing" ? empty("No current assessment.") : blocked<import("../quality/index.js").QualityAssessment>(read.issues, read.lastKnown);
-          }) : undefined;
-      const currentReport = quality.report.state === "available" ? quality.report.value : undefined;
-      const frameComparison = currentOutput && currentReport
-        ? await safely<import("../quality/index.js").CompareQualityFrameBaselineResult>("Frame baseline comparison", async () => {
-            if (!dependencies.quality?.compareCurrentFrameBaseline) return unavailable("Frame baseline comparison is not configured. Restore the default quality service and refresh Render.");
-            const comparison = await dependencies.quality.compareCurrentFrameBaseline({ projectId: input.projectId,
-              outputHash: currentOutput.outputHash, reportId: currentReport.reportId, reportHash: currentReport.reportHash });
-            return comparison.status === "stale" || comparison.status === "blocked" ? blocked(comparison.issues, comparison) : available(comparison);
-          }) : undefined;
-      return {
-        ...(frameComparison === undefined ? {} : { frameComparison }),
-        ...(qualityAssessment === undefined ? {} : { qualityAssessment }),
-        projectId: input.projectId,
-        packageRequest,
-        packageHandoffs,
-        packageHandoff,
-        packagePreview,
-        packageReadiness,
-        packageApproval,
-        technicalRender,
-        qualityReport: quality.report,
-        frames: quality.frames,
-        review: quality.review
-      };
+      const scope = reads.request(input);
+      const common = commonReads(input, scope, true);
+      const technical = scope.read<ProductionWorkflowReadModel["technicalRender"]>("technical-render", () => readTechnicalRender(dependencies.renderer, input.projectId), value => value);
+      const request = scope.read<ProductionPackageRequestResource>("package-request", async signal => dependencies.auxiliary
+        ? (await dependencies.auxiliary.read({ kind: "package-request", projectId: input.projectId }, signal)).packageRequest!
+        : readPackageRequest(dependencies.packageRequests, input.projectId), value => value);
+      const qualityPromise = technical.then(technicalRender => scope.read<WorkflowQualityResources>("quality", async signal => {
+        if (technicalRender.state === "unavailable") return failedQuality(technicalRender);
+        const currentOutput = technicalRender.state === "available" ? technicalRender.value.outputs.find(hasOutputHash) : undefined;
+        if (dependencies.auxiliary && currentOutput) return (await dependencies.auxiliary.read({ kind: "quality", projectId: input.projectId, output: currentOutput }, signal)).quality!;
+        return readWorkflowQuality(dependencies, input.projectId, currentOutput);
+      }, failedQuality));
+      const [resources, technicalRender, packageRequest, quality] = await Promise.all([common, technical, request, qualityPromise]);
+      const { inspection: _inspection, ...packageResources } = resources;
+      return { ...packageResources, packageRequest, technicalRender, qualityReport: quality.report, frames: quality.frames, review: quality.review,
+        ...(quality.qualityAssessment === undefined ? {} : { qualityAssessment: quality.qualityAssessment }),
+        ...(quality.frameComparison === undefined ? {} : { frameComparison: quality.frameComparison }) };
     },
     async createPackageRequest(input) {
       if (dependencies.handoffs?.createTaskRequest === undefined) return unavailableMutation("Package handoff is not configured.");

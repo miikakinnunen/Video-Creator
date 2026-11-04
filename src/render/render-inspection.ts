@@ -1,6 +1,19 @@
 /** Owns response deadlines separately from actual read/process settlement. */
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { RenderIssue, RenderPreflightResult, RenderProjectInput, RenderToolCheckResult } from "./index.js";
+import { createInspectionDiagnosticRelay, traceDiagnostic, type InspectionDiagnosticEvent } from "../diagnostics/read-inspection.js";
+import type { RenderPackageReadinessResult } from "../render-package/index.js";
+import type { ReadApprovalResult } from "../approvals/approval-workflow-service.js";
+
+export interface RenderPackageInspectionResult {
+  readonly preflight: RenderPreflightResult;
+  readonly packageReadiness?: RenderPackageReadinessResult;
+  readonly packageApproval?: ReadApprovalResult;
+}
+/** Internal worker payload. Public preflight deliberately strips domain evidence. */
+export type RenderInspectionOutcome = RenderPreflightResult & {
+  readonly packageInspection?: Omit<RenderPackageInspectionResult, "preflight">;
+};
 
 export const renderInspectionBudgetMs = 15_000;
 export interface RenderInspectionPolicy {
@@ -8,15 +21,16 @@ export interface RenderInspectionPolicy {
   readonly now?: () => number;
 }
 export interface RenderInspectionExecution {
-  readonly result: Promise<RenderPreflightResult>;
+  readonly result: Promise<RenderInspectionOutcome>;
   /** Resolves only after the worker exits. It must not merely detach a waiter. */
   stop(): Promise<void>;
 }
 export interface RenderInspectionExecutor {
-  start(input: RenderProjectInput, hooks: {
+  start(input: RenderProjectInput & { readonly domainOnly?: boolean }, hooks: {
     readonly progress: (checks: readonly string[]) => void;
     readonly checkTool: (tool: InspectionTool) => Promise<RenderToolCheckResult>;
     readonly partial: (evidence: InspectionPartial) => void;
+    readonly diagnostic?: (event: InspectionDiagnosticEvent) => void;
   }): RenderInspectionExecution;
 }
 export const inspectionTools = ["hyperframes", "browser", "ffmpeg", "ffprobe", "disk"] as const;
@@ -75,10 +89,11 @@ export function currentInspection(): { readonly signal: AbortSignal; readonly re
 export function beginRenderInspection(input: RenderProjectInput & { readonly signal?: AbortSignal }, options: {
   readonly policy?: RenderInspectionPolicy;
   readonly executor?: RenderInspectionExecutor;
-  readonly read: () => Promise<RenderPreflightResult>;
+  readonly read: () => Promise<RenderInspectionOutcome>;
   readonly checkTool: (tool: InspectionTool) => Promise<RenderToolCheckResult>;
   readonly onPartial?: (evidence: InspectionPartial) => void;
-}): { readonly result: Promise<RenderPreflightResult>; readonly settled: Promise<void> } {
+  readonly domainOnly?: boolean;
+}): { readonly result: Promise<RenderInspectionOutcome>; readonly settled: Promise<void> } {
   const now = options.policy?.now ?? (() => performance.now());
   const budgetMs = options.policy?.budgetMs ?? renderInspectionBudgetMs;
   if (!Number.isFinite(budgetMs) || budgetMs <= 0) throw new Error("Inspection budget must be a positive finite number of milliseconds.");
@@ -87,10 +102,11 @@ export function beginRenderInspection(input: RenderProjectInput & { readonly sig
     workerChecks: [], onPartial: options.onPartial };
   let execution: RenderInspectionExecution | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  let finish!: (result: RenderPreflightResult) => void;
+  let finish!: (result: RenderInspectionOutcome) => void;
   let responded = false;
-  const result = new Promise<RenderPreflightResult>(resolve => { finish = resolve; });
-  const respond = (value: RenderPreflightResult) => {
+  const diagnostics = createInspectionDiagnosticRelay();
+  const result = new Promise<RenderInspectionOutcome>(resolve => { finish = resolve; });
+  const respond = (value: RenderInspectionOutcome) => {
     if (responded) return;
     responded = true;
     clearTimeout(timer);
@@ -103,6 +119,7 @@ export function beginRenderInspection(input: RenderProjectInput & { readonly sig
       elapsedMs: Math.max(0, now() - state.started),
       message: `${check}: ${code === "inspection-timeout" ? "inspection deadline exceeded" : code === "inspection-cancelled" ? "inspection cancelled" : "inspection failed"}. Retry the readiness check; no package mutation is needed.`
     }));
+    diagnostics?.cancel();
     state.controller.abort();
     const partial = partialEvidence(state);
     respond({ status: "blocked", requiredAssetIds: [], subtitleArtifactRefs: [],
@@ -119,11 +136,12 @@ export function beginRenderInspection(input: RenderProjectInput & { readonly sig
   const work = scope.run(state, async () => {
     if (!options.executor) return options.read();
     state.workerChecks = ["inspection-worker-startup"];
-    execution = options.executor.start({ projectId: input.projectId }, {
+    execution = options.executor.start({ projectId: input.projectId, ...(options.domainOnly ? { domainOnly: true } : {}) }, {
       progress: checks => { if (!responded) state.workerChecks = checks; },
       partial: evidence => { if (!responded) state.workerPartial = evidence; },
+      diagnostic: diagnostics?.onEvent,
       checkTool: tool => scope.run(state, async () => {
-        const value = await inspectionCheck(tool, () => options.checkTool(tool));
+        const value = await inspectionCheck(tool, () => traceDiagnostic(`parent-tool.${tool}`, () => options.checkTool(tool)));
         state.tools.set(tool, value);
         return value;
       })
@@ -138,11 +156,13 @@ export function beginRenderInspection(input: RenderProjectInput & { readonly sig
   }, error => {
     if (!responded) fail("inspection-check-failed", [error instanceof InspectionCheckFailure ? error.check : options.executor ? "inspection-worker" : "inspection"]);
   });
-  const settled = result.then(async () => {
+  const cleanup = async () => {
     await execution?.stop();
+    diagnostics?.clear();
     await work.catch(() => undefined);
     while (state.reads.size) await Promise.allSettled([...state.reads]);
-  });
+  };
+  const settled = result.then(() => options.executor ? traceDiagnostic("inspection-cleanup", cleanup) : cleanup());
   // Settlement stays usable by admission even when a caller has disconnected.
   void settled.catch(() => undefined);
   return { result, settled };

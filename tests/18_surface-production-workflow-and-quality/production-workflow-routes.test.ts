@@ -76,7 +76,7 @@ describe("production workflow routes", () => {
       expect(response.json()).toMatchObject({ operation });
     }
 
-    expect(workflow.read).toHaveBeenCalledWith({ projectId, packageTaskId: "package-task" });
+    expect(workflow.read).toHaveBeenCalledWith({ projectId, packageTaskId: "package-task", signal: expect.any(AbortSignal) });
     expect(workflow.approvePackage).toHaveBeenCalledWith({ projectId, packageVersion: 3, packageHash: "package-hash-3", approver: "operator@example.com", notes: "Approved." });
     expect(workflow.startAssessment).toHaveBeenCalledWith({ projectId, outputHash: "output-hash" });
     expect(workflow.readRepresentativeFrame).toHaveBeenCalledWith({ projectId, assessmentId: "assessment-1", frameId: "frame-1" });

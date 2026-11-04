@@ -1,5 +1,6 @@
 import type { InspectionDiagnostics } from "../diagnostics/read-inspection.js";
 import type { RenderInspectionExecutor, RenderInspectionPolicy } from "./render-inspection.js";
+import { createProductionInspectionExecutor, type ProductionInspectionConfiguration } from "./production-inspection-executor.js";
 import { shareInspectionRead } from "../diagnostics/read-inspection-operation.js";
 /**
  * Production composition root for the local package-bound render runtime.
@@ -52,7 +53,8 @@ import {
 const defaultMinimumDiskBytes = 1_073_741_824;
 
 export interface ProductionRenderRuntimeOverrides {
-  readonly inspectionExecutor?: RenderInspectionExecutor;
+  /** null keeps an explicitly injected domain graph in process. */
+  readonly inspectionExecutor?: RenderInspectionExecutor | null;
   readonly inspectionPolicy?: RenderInspectionPolicy;
   readonly inspectionDiagnostics?: InspectionDiagnostics;
   readonly packages?: RenderPackageService;
@@ -75,6 +77,8 @@ export interface ProductionRenderRuntimeOverrides {
 }
 
 export interface ProductionRenderRuntimeDependencies {
+  /** Trusted default-startup configuration; absent for independently injected graphs. */
+  readonly inspectionConfiguration?: ProductionInspectionConfiguration;
   readonly repositoryRoot: string;
   readonly now: () => string;
   readonly createId: () => string;
@@ -150,7 +154,9 @@ export function createProductionRenderRuntime(
   };
 
   const renderer = createStoryboardRendererService({
-    inspectionExecutor: dependencies.overrides?.inspectionExecutor,
+    inspectionExecutor: dependencies.overrides?.inspectionExecutor === null ? undefined
+      : dependencies.overrides?.inspectionExecutor ?? (dependencies.inspectionConfiguration
+        ? createProductionInspectionExecutor(dependencies.inspectionConfiguration) : undefined),
     inspectionPolicy: dependencies.overrides?.inspectionPolicy,
     ...(dependencies.overrides?.inspectionDiagnostics ? { inspectionDiagnostics: dependencies.overrides.inspectionDiagnostics } : {}),
     createId: dependencies.createId,
@@ -239,7 +245,9 @@ export function createProductionRenderRuntime(
     outputPromoter
   });
 
-  return { renderer, packages, shutdown: execution.shutdown };
+  return { renderer, packages, async shutdown() {
+    await Promise.all([renderer.shutdownInspections(), execution.shutdown()]);
+  } };
 }
 
 function productionScheduler(): RenderAttemptScheduler {

@@ -6,7 +6,7 @@ import { beginRenderInspection, type InspectionTool, type RenderInspectionExecut
 import { readPackagePreflight } from "./storyboard-renderer-service.js";
 import type { ProductionInspectionConfiguration } from "./production-inspection-executor.js";
 
-export async function runInspection(input: { readonly projectId: string; readonly configuration: ProductionInspectionConfiguration },
+export async function runInspection(input: { readonly projectId: string; readonly configuration: ProductionInspectionConfiguration; readonly domainOnly?: boolean },
   hooks: Parameters<RenderInspectionExecutor["start"]>[1]) {
   const checker = (tool: InspectionTool) => ({ check: () => hooks.checkTool(tool) });
   const tools = { hyperframes: checker("hyperframes"), browser: checker("browser"),
@@ -18,7 +18,10 @@ export async function runInspection(input: { readonly projectId: string; readonl
   }
   const packageDependencies = { ...dependencies, packageReadinessReader: dependencies.packageReadinessReader,
     packageApprovalReader: dependencies.packageApprovalReader, executionInputReader: dependencies.executionInputReader };
-  return inspectNarrationWithoutRecovery(() => inspectRead(input.projectId, { onEvent: event => hooks.progress(event.outstanding.map(span => span.operation)) }, () =>
+  return inspectNarrationWithoutRecovery(() => inspectRead(input.projectId, { onEvent: event => {
+    hooks.progress(event.outstanding.map(span => span.operation));
+    hooks.diagnostic?.(event);
+  } }, () =>
     beginRenderInspection({ projectId: input.projectId }, {
       read: async () => {
         const loaded = await traceInspection("inspection-workspace", () => runtime.workspace.loadProject(input));
@@ -28,7 +31,7 @@ export async function runInspection(input: { readonly projectId: string; readonl
             blockingIssues: stamp.issues.map(issue => ({ code: "inspection-check-failed", severity: "blocking", check: "activation-recovery",
               recovery: "retry-readiness-check", message: issue.message + " " + issue.remediation })) };
         }
-        return readPackagePreflight(packageDependencies, { projectId: input.projectId });
+        return readPackagePreflight(packageDependencies, { projectId: input.projectId }, input.domainOnly);
       },
       checkTool: tool => tools[tool].check(), onPartial: hooks.partial
     }).result));

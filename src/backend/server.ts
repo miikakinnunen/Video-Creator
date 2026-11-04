@@ -8,7 +8,7 @@ import type { NumericSpeechService } from "../narration/numeric-speech-service.j
  */
 import cors from "@fastify/cors";
 import { registerSceneImageRoutes } from "./scene-image-routes.js";
-import Fastify, { type FastifyInstance } from "fastify";
+import Fastify, { type FastifyInstance, type FastifyRequest, type FastifyReply } from "fastify";
 
 import {
   createShellApprovalSummaries,
@@ -77,6 +77,8 @@ import type { ProjectSummary, WorkspaceService } from "../workspace/workspace-se
 
 /** Dependencies injected into the local shell server factory. */
 export interface LocalShellServerDependencies {
+  /** Default runtime lifecycle owner, invoked before waiting for active requests. */
+  readonly shutdown?: () => Promise<void>;
   /** Workspace service boundary that owns project discovery and manifest operations. */
   readonly workspace: Pick<WorkspaceService, "capability" | "discoverProjects"> & Partial<WorkspaceService>;
   /** Provider configuration service boundary that owns provider reads and validation. */
@@ -133,6 +135,7 @@ export function createLocalShellServer(
   options: LocalShellServerOptions = {}
 ): FastifyInstance {
   const server = Fastify({ logger: options.logger ?? false });
+  server.addHook("preClose", async () => { await Promise.all([dependencies.shutdown?.(), dependencies.productionWorkflow?.shutdownReads?.()]); });
   void server.register(cors, { origin: true, exposedHeaders: ["x-numeric-preview"] });
   registerSceneImageRoutes(server, dependencies.sceneImages);
   registerNumericSpeechRoutes(server, dependencies.numericSpeech);
@@ -154,11 +157,21 @@ export function createLocalShellServer(
     }
   }));
 
-  server.get<{ Params: { projectId: string }; Querystring: { packageTaskId?: string } }>("/api/projects/:projectId/production-workflow", async (request) =>
-    runProductionOperation(dependencies, "Production workflow is not configured.", (workflow) => workflow.read?.({
-      projectId: request.params.projectId,
+  server.get<{ Params: { projectId: string }; Querystring: { packageTaskId?: string } }>("/api/projects/:projectId/production-workflow/package-readiness", async (request, reply) => {
+    const cancellation = requestCancellation(request, reply);
+    try { return await runProductionOperation(dependencies, "Package readiness is not configured.", workflow => workflow.readPackageReadiness?.({
+      projectId: request.params.projectId, signal: cancellation.signal,
       ...(request.query.packageTaskId === undefined ? {} : { packageTaskId: request.query.packageTaskId })
-    })));
+    })); } finally { cancellation.dispose(); }
+  });
+  server.get<{ Params: { projectId: string }; Querystring: { packageTaskId?: string } }>("/api/projects/:projectId/production-workflow", async (request, reply) => {
+    const cancellation = requestCancellation(request, reply);
+    try { return await runProductionOperation(dependencies, "Production workflow is not configured.", (workflow) => workflow.read?.({
+      projectId: request.params.projectId,
+      signal: cancellation.signal,
+      ...(request.query.packageTaskId === undefined ? {} : { packageTaskId: request.query.packageTaskId })
+    })); } finally { cancellation.dispose(); }
+  });
   server.post<{ Params: { projectId: string }; Body: CreateProductionPackageRequestBody; Reply: ShellCreateProductionPackageRequestResponseDto }>("/api/projects/:projectId/production-workflow/package/request", async (request) =>
     runProductionOperation(dependencies, "Package handoff is not configured.", (workflow) => workflow.createPackageRequest?.({ projectId: request.params.projectId, request: request.body.request })));
   server.get<{ Params: { projectId: string; taskId: string } }>("/api/projects/:projectId/production-workflow/package/tasks/:taskId", async (request) =>
@@ -664,32 +677,35 @@ export function createLocalShellServer(
     return dependencies.narration.readRenderPreflight({ projectId: request.params.projectId });
   });
 
-  server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/render", async (request) => {
-    const input = { projectId: request.params.projectId };
-    const [preflight, attempt, logs, outputs] = await Promise.all([
-      readRenderStageResource(
-        dependencies.renderer?.readPreflight === undefined ? undefined : () => dependencies.renderer!.readPreflight!(input),
-        "preflight",
-        (result) => result.status === "blocked" ? "blocked" : "available"
-      ),
-      readRenderStageResource(
-        dependencies.renderer?.readStatus === undefined ? undefined : () => dependencies.renderer!.readStatus!(input),
-        "attempt status",
-        (result) => result.status === "none" ? "empty" : result.status === "blocked" ? "blocked" : "available"
-      ),
-      readRenderStageResource(
-        dependencies.renderer?.readLogs === undefined ? undefined : () => dependencies.renderer!.readLogs!(input),
-        "logs",
-        (result) => result.status === "no-render-attempt" ? "empty" : "available"
-      ),
-      readRenderStageResource(
-        dependencies.renderer?.discoverOutputs === undefined ? undefined : () => dependencies.renderer!.discoverOutputs!(input),
-        "outputs",
-        (result) => result.status === "no-outputs-yet" ? "empty" : "available"
-      )
-    ]);
+  server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/render", async (request, reply) => {
+    const cancellation = requestCancellation(request, reply);
+    const input = { projectId: request.params.projectId, signal: cancellation.signal };
+    try {
+      const [preflight, attempt, logs, outputs] = await Promise.all([
+        readRenderStageResource(
+          dependencies.renderer?.readPreflight === undefined ? undefined : () => dependencies.renderer!.readPreflight!(input),
+          "preflight",
+          (result) => result.status === "blocked" ? "blocked" : "available"
+        ),
+        readRenderStageResource(
+          dependencies.renderer?.readStatus === undefined ? undefined : () => dependencies.renderer!.readStatus!(input),
+          "attempt status",
+          (result) => result.status === "none" ? "empty" : result.status === "blocked" ? "blocked" : "available"
+        ),
+        readRenderStageResource(
+          dependencies.renderer?.readLogs === undefined ? undefined : () => dependencies.renderer!.readLogs!(input),
+          "logs",
+          (result) => result.status === "no-render-attempt" ? "empty" : "available"
+        ),
+        readRenderStageResource(
+          dependencies.renderer?.discoverOutputs === undefined ? undefined : () => dependencies.renderer!.discoverOutputs!(input),
+          "outputs",
+          (result) => result.status === "no-outputs-yet" ? "empty" : "available"
+        )
+      ]);
 
-    return { preflight, attempt, logs, outputs } satisfies ShellRenderStageDataDto;
+      return { preflight, attempt, logs, outputs } satisfies ShellRenderStageDataDto;
+    } finally { cancellation.dispose(); }
   });
 
   server.get<{ Params: { projectId: string } }>("/api/projects/:projectId/render/preflight", async (request, reply) => {
@@ -697,7 +713,10 @@ export function createLocalShellServer(
       return reply.code(503).send(createRendererUnavailableResponse());
     }
 
-    return dependencies.renderer.readPreflight({ projectId: request.params.projectId });
+    const cancellation = requestCancellation(request, reply);
+    try {
+      return await dependencies.renderer.readPreflight({ projectId: request.params.projectId, signal: cancellation.signal });
+    } finally { cancellation.dispose(); }
   });
 
   server.post<{ Params: { projectId: string } }>("/api/projects/:projectId/render/start", async (request, reply) => {
@@ -914,6 +933,20 @@ function productionWorkflowUnavailable(message: string) {
 
 function temporaryUnavailableMessage(message: string): string {
   return message.replace(/ (is|are) not configured\.$/u, (_match, verb: string) => ` ${verb} temporarily unavailable.`);
+}
+
+/** A normal response close is not cancellation; an abandoned socket is. */
+function requestCancellation(request: FastifyRequest, reply: FastifyReply) {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const close = () => { if (!reply.raw.writableEnded) abort(); };
+  request.raw.once("aborted", abort);
+  reply.raw.once("close", close);
+  if (request.raw.aborted || reply.raw.destroyed) abort();
+  return { signal: controller.signal, dispose() {
+    request.raw.removeListener("aborted", abort);
+    reply.raw.removeListener("close", close);
+  } };
 }
 
 async function readRenderStageResource<T>(

@@ -710,7 +710,8 @@ export interface ShellRendererUnavailableDto {
 }
 
 /** Failure code for one independently loaded render-stage resource. */
-export type ShellRenderSubreadUnavailableCode = "renderer-unavailable" | "render-subread-failed";
+export type ShellRenderSubreadUnavailableCode = "renderer-unavailable" | "render-subread-failed" |
+  "inspection-timeout" | "inspection-busy" | "inspection-cancelled" | "inspection-check-failed";
 
 /**
  * Independent resource state returned by the aggregate render-stage route.
@@ -724,6 +725,10 @@ export type ShellRenderStageResourceDto<T> =
       readonly state: "unavailable";
       readonly code: ShellRenderSubreadUnavailableCode;
       readonly message: string;
+      readonly check?: string;
+      readonly elapsedMs?: number;
+      readonly budgetMs?: number;
+      readonly recovery?: "retry-readiness-check";
     };
 
 /** Aggregate stage-data payload loaded independently by Render and Outputs tabs. */
@@ -1004,6 +1009,7 @@ export interface ChooseRecoveryRequestBody {
 
 /** Aggregate production workflow response consumed by Render and Outputs. */
 export type ShellProductionWorkflowDto = ProductionWorkflowReadModel;
+export type ShellProductionPackageReadinessDto = import("../production-workflow/production-workflow-service.js").ProductionPackageReadinessReadModel;
 
 /** Render-package handoff choices exposed by the aggregate shell route. */
 export type ShellProductionPackageHandoffCollectionDto = ProductionPackageHandoffCollection;

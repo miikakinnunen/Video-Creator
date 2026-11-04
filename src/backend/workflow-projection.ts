@@ -173,7 +173,10 @@ function productionCards(resource: ShellWorkflowProjectionInput["production"], r
       ? card("render", "in-progress", `Render attempt is ${attempt.status}.`, attempt.blockingIssues ?? [])
       : undefined);
   if (outputs.length === 0) {
-    const packageProblem = resourceProblem("render", value.packageReadiness);
+    // Known package absence remains a domain blocker while another inspection
+    // is busy/cleaning up; transient availability must not change progression.
+    const packageAbsent = value.packagePreview.state === "empty";
+    const packageProblem = packageAbsent ? undefined : resourceProblem("render", value.packageReadiness);
     const packageReadiness = value.packageReadiness.state === "available" || value.packageReadiness.state === "blocked"
       ? value.packageReadiness.value : undefined;
     const render = attemptCard ?? (packageReadiness?.status === "stale"
