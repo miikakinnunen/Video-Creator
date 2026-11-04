@@ -111,7 +111,9 @@ describe("production workflow render-package handoff selection", () => {
       state: "blocked",
       issues: [{ code: "package-handoff-task-not-found", message: "The selected render-package handoff task was not found." }]
     });
-    expect(readTaskStatus).not.toHaveBeenCalled();
+    // Selected status starts independently so stalled discovery cannot hide it;
+    // the authoritative collection must still reject this missing selection.
+    expect(readTaskStatus).toHaveBeenCalledExactlyOnceWith({ projectId, taskId: "task-missing" });
   });
 
   it("keeps sibling resources readable when collection discovery fails", async () => {

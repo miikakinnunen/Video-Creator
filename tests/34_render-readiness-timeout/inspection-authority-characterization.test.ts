@@ -20,6 +20,10 @@ import { activateNarration } from "../../src/narration/narration-activation.js";
 import { createStoryboardRendererDependenciesFixture, createRenderProductionTimelineFixture } from "../10_storyboard-renderer-output/fixtures/render-fixtures.js";
 import { representativePackageFiles, renderPackageReferenceInspectionFixtures } from "../15_render-package-handoff-lifecycle/fixtures/render-package-fixtures.js";
 import { createTempRenderPackageProject } from "../15_render-package-handoff-lifecycle/helpers/temp-render-package-project.js";
+import { createProductionWorkflowService } from "../../src/production-workflow/production-workflow-service.js";
+import { createLocalShellServerDependencies } from "../../src/backend/start.js";
+import { createLocalShellServer } from "../../src/backend/server.js";
+import { createShellApiClient } from "../../src/frontend/api-client.js";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -146,6 +150,55 @@ async function fixture(productionAdapters = false) {
 }
 
 describe("operation-scoped inspection authority", () => {
+  it.each(["during inspection", "after ready response"] as const)("narrow HTTP/client rejects changed actual bytes %s and rechecks restored content", async when => {
+    const f = await fixture();
+    const workflow = createProductionWorkflowService({ renderer: f.renderer, packages: f.service });
+    const dependencies = createLocalShellServerDependencies({ workspaceRoot: f.project.rootPath, renderer: f.renderer, productionWorkflow: workflow });
+    const server = createLocalShellServer({ ...dependencies, sceneImages: undefined });
+    const client = createShellApiClient({ fetch: async url => {
+      const response = await server.inject({ method: "GET", url: String(url) });
+      expect(response.statusCode).toBe(200);
+      return new Response(response.body, { status: response.statusCode });
+    } });
+    const path = "render-package/captions/en.vtt";
+    let pending: ReturnType<typeof client.readProductionPackageReadiness> | undefined;
+    try {
+      await server.ready();
+      if (when === "after ready response") f.releaseDisk.resolve();
+      pending = client.readProductionPackageReadiness(f.input.projectId);
+      await f.domainSettled.promise;
+      if (when === "after ready response") {
+        const ready = await pending;
+        expect(ready.render.preflight).toMatchObject({ state: "available", data: { status: "ready" } });
+        await new Promise<void>(resolve => setImmediate(resolve));
+      }
+      // Neither the manifest's claimed identity nor the byte count changes.
+      await writeFile(f.project.resolve(path), representativePackageFiles[path].replace("frozen", "BROKEN"));
+      f.releaseDisk.resolve();
+      const stale = when === "during inspection" ? await pending : await client.readProductionPackageReadiness(f.input.projectId);
+      expect(stale.packageReadiness.state).not.toBe("available");
+      expect(stale.render.preflight).toMatchObject({ state: "blocked", data: {
+        status: "blocked", blockingIssues: expect.arrayContaining([
+          expect.objectContaining({ code: "changed-render-package-member", memberPath: path })
+        ])
+      } });
+      if ("data" in stale.render.preflight) expect(stale.render.preflight.data.renderPackage).toBeUndefined();
+      await writeFile(f.project.resolve(path), representativePackageFiles[path]);
+      await new Promise<void>(resolve => setImmediate(resolve));
+      const restored = await client.readProductionPackageReadiness(f.input.projectId);
+      expect(restored.packageReadiness).toMatchObject({ state: "available", value: { identity: {
+        packageHash: f.manifest.packageHash
+      } } });
+      expect(restored.render.preflight).toMatchObject({ state: "available", data: { status: "ready" } });
+    } finally {
+      f.releaseDisk.resolve();
+      await pending;
+      await server.close();
+      await f.renderer.shutdownInspections();
+      await f.project.cleanup();
+    }
+  });
+
   it("keeps independent public package operations fresh while a preflight is still active", async () => {
     const f = await fixture();
     const pending = f.renderer.readPreflight(f.input);

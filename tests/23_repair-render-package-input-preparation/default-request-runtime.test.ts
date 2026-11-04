@@ -86,7 +86,7 @@ it("returns actionable missing preparation dependencies through the actual route
   if (initial.packageRequest.state !== "available") throw new Error(JSON.stringify(initial));
   const files = await readdir(p.projectPath, { recursive: true });
   const missing = createProductionWorkflowService({ handoffs: p.runtime().handoffs });
-  await p.serveWorkflow({ ...p.runtime().productionWorkflow, createPackageRequest: missing.createPackageRequest });
+  await p.serveWorkflow({ createPackageRequest: missing.createPackageRequest });
   expect(await p.client.createProductionPackageRequest(p.projectId, { request: initial.packageRequest.value })).toMatchObject({
     status: "unavailable", code: "production-workflow-dependency-unavailable", message: expect.stringMatching(/preparation/i)
   });

@@ -103,9 +103,12 @@ export async function defaultProject(optionsForFixture: { readonly visualRequire
     if (loaded.status !== "loaded") throw new Error("Project missing");
     return { projectId, projectPath: loaded.snapshot.projectPath, client, statuses, options, cleanup,
       runtime: () => runtime, server: () => server,
-      async serveWorkflow(productionWorkflow: Partial<ProductionWorkflowService>) {
+      async serveWorkflow(overrides: Partial<ProductionWorkflowService>) {
         await server.close();
-        server = createLocalShellServer({ ...runtime, productionWorkflow });
+        // Closing a server permanently stops its read services. Rebuild them
+        // before applying the focused mutation override to the replacement.
+        runtime = createLocalShellServerDependencies(options);
+        server = createLocalShellServer({ ...runtime, productionWorkflow: { ...runtime.productionWorkflow, ...overrides } });
       },
       async restart() { await server.close(); runtime = createLocalShellServerDependencies(options); server = createLocalShellServer(runtime); }
     };
