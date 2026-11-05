@@ -632,6 +632,16 @@ article {
   gap: var(--vc-space-4);
 }
 
+.workflow-panel {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+
+.workflow-panel select {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .workflow-step-summary,
 .workflow-next-action {
   margin: 0;

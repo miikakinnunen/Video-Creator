@@ -12,6 +12,7 @@ import { ShellApiError } from "../../src/frontend/api-client.js";
 import type { ShellRenderStageDataDto } from "../../src/shared/shell-contracts.js";
 
 const projectId = "project-production-smoke";
+const identity = { projectId, packageId: "smoke-package", packageVersion: 1, packageHash: "smoke-package-hash" };
 const outputHash = `sha256:${"1".repeat(64)}`;
 
 describe("production workflow frontend smoke", () => {
@@ -109,7 +110,10 @@ function renderStage(status: "rendering" | "succeeded"): ShellRenderStageDataDto
   return {
     preflight: {
       state: "available",
-      data: { status: "ready", blockingIssues: [], warnings: [], tools: [], requiredAssetIds: [], subtitleArtifactRefs: [] }
+      data: { status: "ready", blockingIssues: [], warnings: [], tools: [], requiredAssetIds: [], subtitleArtifactRefs: [],
+        renderPackage: { ...identity, approvalId: "smoke-approval", packageRoot: "render-package", entrypoint: "render-package/index.html",
+          renderSettings: { entrypoint: "render-package/index.html", width: 1920, height: 1080, fps: 30, durationMs: 2000, background: "black", audioMixPolicy: "replace" },
+          timelineIdentity: { artifactId: "production-timeline", artifactVersion: 1, artifactHash: "timeline-hash", durationMs: 2000 }, members: [], previews: [], packageWarnings: [] } }
     },
     attempt: {
       state: "available",
@@ -131,9 +135,9 @@ function workflow() {
     projectId,
     packageRequest: { state: "blocked", issues: [{ code: "already-imported", message: "A current package is already imported." }] },
     packageHandoff: { state: "empty", message: "No package task selected." },
-    packagePreview: { state: "empty", message: "Package preview remains readable from the active package route." },
-    packageReadiness: { state: "blocked", issues: [] },
-    packageApproval: { state: "empty", message: "No package approval fixture." },
+    packagePreview: { state: "available", value: { status: "active", identity } },
+    packageReadiness: { state: "available", value: { status: "ready", identity, warnings: [], issues: [] } },
+    packageApproval: { state: "available", value: { projectId, approvalId: "smoke-approval", artifactVersion: identity.packageVersion, artifactHash: identity.packageHash } },
     technicalRender: { state: "available", value: { status: "available", outputs: [technicalOutput()] } },
     qualityReport: { state: "empty", message: "No quality report exists for this technical output." },
     frames: { state: "empty", message: "No representative frames exist for this technical output." },

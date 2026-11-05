@@ -511,3 +511,783 @@ published by same-directory replacement after this pass. Post-publication
 same counts and 102 links; strict OpenSpec validation and `git diff --check` pass
 on the published state. The audit summary and focused proof
 are durable here; temporary script/log paths are supplemental.
+
+## Task 4.4
+
+### Resume and scope
+
+Resumed incomplete Phase 2 on `render-readiness-timeout`, schema `spec-driven`,
+17/23 overall and Phase 2 3/9. User confirmed **“Use 45ee884 and resume 4.4”**:
+the previous handoff's uncommitted/HEAD `812f872` description was superseded by
+clean commit `45ee884` (“Task 4.3 Done”). Task/source/contracts and ledger claims
+otherwise reconciled. Reused [approved interfaces](#approved-scope-and-interfaces),
+`tests/34_render-readiness-timeout/`, and build `npm run build`. The exact handoff
+resume command (six named package/presentation/selection files) passed **74/74
+across six files**, 7.88 s before edits. CLI instruction remained “Read context
+files, work through pending tasks, mark complete as you go. Pause if you hit
+blockers or need clarification.” No batch or next task was started.
+
+Read proposal/design, task plan, complete change capability specs, shipped shell/
+package/renderer contracts, required Phase 1 public sweep/approved worker DTO
+and Phase 2 approval/4.2/4.3/handoff proof; inspected current hook, reducer, package
+evidence/presentation, App reads/controls and actual preflight/approval shapes.
+Shared schema: `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
+Project index/active `planning/integration-ledger.md`, archive
+`planning/integration-ledger-closed.md`; relevant historical PIL-15/17/60/61 retain
+historical reachability/authority scope. No formal blocked-by change. Verified 64
+unique index IDs and reciprocal PIL-62–64/local links/statuses: **53 Closed / 3
+Deferred / 6 In progress / 2 Open**, local **3 In progress**.
+
+Classification: **behavior** — observable Start eligibility, mutation/read response
+ownership and recovery side effects. Completion level: **boundary implementation**
+through the mounted App/typed-client boundary; **4.5** owns default HTTP/client/
+projection/browser acceptance, **5.3–5.4** own final regression and audit. This task
+consumes/progresses ICL-2/PIL-63; no new obligation or status transition. Existing
+React/client/backend read contracts are consumed; no new dependency, env setting,
+credential, provider/model, port, persisted schema or configuration is introduced.
+Existing tool/storage setup documentation remains ICL-3/PIL-64, tasks 5.2–5.4.
+
+### Public RED and corrections
+
+Coherent family: latest exact current ready evidence grants Start, and every
+mutation/read completion respects its project/task/package/navigation/read owner.
+Shell scenarios: “Successful approval precedes delayed refresh”, “Ready retry
+enables only current package”, “Late refresh cannot change another context”,
+“Refresh failure differs from navigation supersession”, “Slow dashboard does not
+hide saved package action” and “HTTP success is not domain success”; renderer
+ready-package/exact-approval and missing/stale approval requirements also apply.
+
+- Initial public RED, before production edits:
+  `npm test -- tests/34_render-readiness-timeout/frontend-package-refresh-characterization.test.tsx --maxWorkers=1`
+  → **22 failed / 38 passed**. Failures observe pending/busy Start, mismatched or
+  missing package/approval/attempt/task authority, refresh failure expiry and old
+  narrow/dashboard publication. Existing active-attempt guarding already passed.
+  Replaced explicit unsafe gap assertions; preserved correct implementation.
+- Expanded mutation/navigation family: **one failed / 77 passed**; obsolete
+  domain-invalid import continued generating rerun feedback after leaving and
+  returning to Render. Mutation callback now receives its ownership predicate,
+  checked before rerun invocation and before feedback publication.
+- Generic refresh overlapping a newer action: **two failed / 108 passed**;
+  superseded generic loading remained owned after narrow readiness. A narrow
+  start releases only unowned superseded stage loading, retaining an assessment
+  action token. Generic read generation now begins before dashboard await.
+- Mutation/request cases exposed old transport errors (**two failures**) and
+  superseded local operation release (**six failures**). Mutation rejection and
+  local cleanup now respect the exact owner/operation sequence.
+- Reads completed while a mutation is still pending exposed **six failures** in
+  the request-change matrix. Per-project pending mutation counts and the read
+  generation at settlement veto Start until a later read begins. This prevents
+  pre-settlement readiness becoming authority after obsolete feedback is ignored.
+- Complete ready preflight without an authoring-task selection initially failed
+  **one selected test**; a current approved package does not require a selected
+  task. Explicit task selection still requires matching readable handoff evidence.
+- Activated-successor negative initially failed **one selected test**: old ready
+  evidence consistent with the origin package cannot unlock the saved successor.
+  Saved identity is only an additional veto; complete current evidence remains
+  required. A separate matching-successor positive passes.
+- Build corrections were TypeScript union narrowing in the new guard and test
+  fixtures. No compiler error or product assertion was relabeled as infrastructure.
+  The first broader frontend run found two legacy ready fixtures without real
+  package/approval contracts. Strengthened those fixtures and retained exact
+  legacy-versus-production Start delegation, output and polling assertions.
+
+Supplemental RED logs are `/tmp/readiness-task44-red.log`,
+`/tmp/readiness-task44-races-red.log`, `/tmp/readiness-task44-races2-red.log`,
+`/tmp/readiness-task44-mutation-red.log`, `/tmp/readiness-task44-release-red.log`,
+`/tmp/readiness-task44-inflight-red.log`, `/tmp/readiness-task44-no-task-red.log`
+and `/tmp/readiness-task44-successor-red.log`. Durable outcomes and causes above
+are authoritative; temporary logs are not required to recover them.
+
+### Delivered contracts and acceptance map
+
+- `App.tsx` checks raw **available ready** preflight with no blocking issues,
+  complete project/package/version/hash/approval identity and readable terminal/no
+  attempt state. When workflow resources are present, current preview/readiness
+  and the flat current **ApprovalRecord** must match that exact identity and
+  approval ID. Explicit task selection also requires current matching handoff
+  evidence and no domain/task recovery. Existing global recovery and mutation
+  failure guards remain. Missing workflow in an explicitly injected renderer-only
+  shell can use its complete approved preflight when no task is selected.
+  Retained display evidence never grants authority; a known saved identity can
+  only veto a different ready package.
+- Pending mutation/check, busy/timeout/check failure, unknown attempt, generic
+  refresh pending/error and stale identity all revoke Start. A dashboard-only
+  delay/failure does not revoke independently successful current readiness.
+  A later matching readiness retry or generic read restores eligibility without
+  another mutation. No new frontend wall-clock TTL was invented.
+- `usePackageAction` joins App's existing stage/read and dashboard generations
+  through injected `beginReadiness`, `beginDashboard` ownership predicates and
+  `readinessGeneration`. These are frontend orchestration seams, not HTTP or
+  persisted schemas. Generic refresh and polling respect the same stage read
+  sequence; generic refresh reserves it before awaiting dashboard. Saved feedback
+  remains separate from authority and older narrow/dashboard success or failure
+  cannot publish over a newer read/context.
+- The hook tracks pending mutations per project and the read generation when
+  each settles. Newer feedback/navigation can supersede acknowledgment, but
+  cannot convert a read started before mutation settlement into current render
+  authority. The hook's `authorityBlocked` is a veto wired only to Start, with
+  visible Refresh Render guidance. It is not a completed readiness cache.
+- Mutation runners provide an `isCurrent` callback. Import's existing selected
+  rerun recovery consults it before invoking rerun and before feedback publication;
+  stale transport/domain results cannot affect the new context. An operation
+  sequence releases only the superseded local operation, leaving newer controls
+  and busy/error ownership intact.
+- Reducer `package-readiness-start` clears obsolete unowned stage loading/error
+  at initiation, preserving an assessment-owned stage token. Result publication
+  retains current project/task validation and canonical dashboard projection.
+  Saved dashboard callbacks retain separate generation ownership.
+
+Final mounted package suite: **134 cases**, comprising the prior 41 and 93 new
+cases/expanded acceptance. Mapping:
+- Both actions × delayed dashboard/workflow/preflight, failure and busy cases:
+  immediate acknowledgment, pending/failed Start disabled, successful narrow
+  readiness remains usable while dashboard is pending/failed; read-only retry
+  and duplicate-call/selection assertions retained.
+- Fourteen authority negatives: preflight project/package/version/hash, approval
+  ID/version/hash, divergent preview, missing preflight identity/approval,
+  unknown/active attempt, wrong selected task, task recovery. Current ready
+  positives include no selected authoring task and the saved successor.
+- Generic refresh expiry/failure → fresh ready; old narrow ready/failure versus
+  newer busy; old dashboard success/failure versus newer error; old generic
+  success/failure versus newer saved action/readiness.
+- **30 mutation cases**: both actions × success/domain failure/transport failure
+  × navigation-return/project-reopen/task/package/request changes. Obsolete
+  acknowledgment/error/rerun is absent, Start respects settlement, controls are
+  released, and only a subsequent fresh read restores eligibility.
+- **24 retry cases**: both actions × late success/failure × project/task/
+  navigation/package/newer busy/newer error. No old publication, mutation/render
+  side effect, new-context error or loss of newer busy/error state.
+- **16 dashboard cases**: both actions × late success/failure × project/task/
+  navigation-return/package replacement. New package recovery survives; old
+  feedback/error/navigation does not return. Current recovery also blocks Start.
+- Existing structured domain failure, exact replacement-conflict, selected-task
+  recovery, canonical projection, independent outputs and polling/delegation
+  assertions remain covered by the frontend regression and focused legacy suites.
+
+### Final verification and state
+
+- `npm test -- tests/*/*.test.tsx tests/20_improve-render-outputs-workflow/workflow-presentation.test.ts --maxWorkers=1`
+  → **exit 0, 45 files / 353 tests passed**, no skips, **95.42 s** on final
+  production behavior. This run contains the 118-case version of the package
+  suite. The 16 additional dashboard matrix cases were added during that run;
+  all other test files and behavior code remained unchanged. Supplemental
+  `/tmp/readiness-task44-frontend-final.log`.
+- `npm test -- tests/34_render-readiness-timeout/frontend-package-refresh-characterization.test.tsx --maxWorkers=1`
+  → **exit 0, 1 file / 134 tests passed**, no skips, **8.67 s**, including all
+  16 added dashboard cases. Supplemental `/tmp/readiness-task44-focus-final.log`.
+  No production behavior changed after these passing checks; only the guard's
+  explanatory comment and evidence/ledger/checklist documentation changed.
+- `npm run build` → **exit 0**, final production and expanded test tree,
+  `tsc --noEmit`; supplemental `/tmp/readiness-task44-build-final.log`.
+- Nine existing act warnings remain confined to discovery-browser tests; the
+  package suite emits none. This is not a full repository/Phase 2/final gate.
+  Required final commands remain `npm test -- --maxWorkers=1` and `npm run build`.
+
+No live/captured project operation, provider/tool execution, real render, new
+local server/browser process or generated smoke artifact was created. Only
+frontend source/tests and this change's task/evidence/ledger documents changed.
+Backend fresh launch/member/upstream/approval checks and all Phase 1 deadline/
+cleanup/read-only worker invariants remain unchanged. Representative ready
+performance is still unproven and owned by 5.1; no performance closure is claimed.
+
+ICL-2/PIL-63 remains **In progress**, now with task-4.4 boundary proof. **4.5** owns
+default route/client/projection/browser integration; **5.3–5.4** own final
+regressions and audit. ICL-1/PIL-62 and ICL-3/PIL-64 remain unchanged. No Closed or
+Deferred transition. Task **4.4 complete**, **18/23 overall · Phase 2 4/9**.
+Stop for the user's continue-or-mid-phase-handoff decision before task 4.5.
+The previous handoff is still the historical task-4.3 resume checkpoint; this
+entry records the current completed-task boundary pending that decision.
+
+Post-checkbox audit: `openspec validate render-readiness-timeout --strict` and
+`git diff --check` pass. `openspec instructions apply --change
+render-readiness-timeout --json` confirms **18 complete / five remaining**.
+Targeted status/progress/link audit confirms Phase 2 4/9, PIL-62–64/local status
+agreement and both task-4.4 evidence anchors. No next-task implementation or
+handoff replacement was performed before the user's boundary choice.
+
+## Task 4.5 — in progress
+
+User selected **continue** after task 4.4. Same Phase 2 scope, approved interfaces,
+`tests/34_render-readiness-timeout/`, and build `npm run build`. Task remains
+**unchecked**: default browser acceptance has not completed. No Section 5 work
+has begun and no section/phase/final gate or integration closure is claimed.
+
+Initially classified **verification**, completion target **runtime capability**:
+run existing default-startup/route/client/projection and mounted suites plus a
+controlled disposable browser smoke. RED initially skipped because no new
+behavior was planned; the concrete checks would expose absent registration,
+wrong DTO consumption, stale authority, duplicate mutations and lost selection.
+ICL-2/PIL-63 is progressed, still In progress; final ownership remains 5.3–5.4.
+No new configuration, runtime dependency, provider/model or credential.
+
+### Executed integration and behavior correction
+
+- `npm test -- tests/34_render-readiness-timeout tests/19_fix-render-package-handoff-selection tests/18_surface-production-workflow-and-quality/production-workflow-routes.test.ts tests/18_surface-production-workflow-and-quality/production-workflow-startup.test.ts tests/18_surface-production-workflow-and-quality/production-workflow-backend-lifecycle.test.ts tests/22_repair-workflow-progression-and-source-curation/workflow-reconciliation.frontend.test.tsx --maxWorkers=1`
+  initially ran inside the sandbox: **six failed / 367 passed**. Four failures
+  were explicit localhost `listen EPERM`; two discovery process assertions also
+  failed (missing child output and timeout instead of output-limit error).
+  Rerunning the exact command with the necessary sandbox escalation passed
+  **23 files / 373 tests**, no skips. Do not count the first result as a passing
+  gate or erase its genuine assertion failures. All six failed scenarios pass
+  in the unrestricted rerun. Supplemental logs:
+  `/tmp/readiness-task45-integration.log` and
+  `/tmp/readiness-task45-integration-unrestricted.log`.
+- Integration contract inspection found a task-4.4 guard error: actual flat
+  `ApprovalRecord` has **no projectId**. Its enclosing project-scoped workflow
+  response and route provide project scope. Reclassified the correction as
+  **behavior**, retained owned package/preflight project checks, and replaced
+  the package fixture's fabricated approval fields with `currentApproval
+  satisfies ApprovalRecord` (stage/artifactId/version/hash/approvalId/actor/time).
+- Public RED before the correction:
+  `npm test -- tests/34_render-readiness-timeout/frontend-package-refresh-characterization.test.tsx -t 'without an authoring-task|saved successor' --maxWorkers=1`
+  → **two failed / 132 unselected**, ready Start disabled for real-shaped flat
+  approval. Removed only the nonexistent approval.projectId requirement;
+  exact enclosing workflow/preflight/package project, approval ID, artifact
+  version/hash and all other freshness/ownership guards remain.
+  Supplemental `/tmp/readiness-task45-approval-red.log`.
+- GREEN:
+  `npm test -- tests/34_render-readiness-timeout/frontend-package-refresh-characterization.test.tsx --maxWorkers=1`
+  → **134/134 passed**, 7.82 s, supplemental
+  `/tmp/readiness-task45-approval-green.log`.
+- Final production/test tree frontend regression:
+  `npm test -- tests/*/*.test.tsx tests/20_improve-render-outputs-workflow/workflow-presentation.test.ts --maxWorkers=1`
+  → **45 files / 369 tests passed**, no skips, **91.58 s**. Nine pre-existing
+  act warnings remain in discovery-browser cases; no package-suite warning.
+  Supplemental `/tmp/readiness-task45-frontend.log`.
+- `npm run build` → **exit 0**, `tsc --noEmit`, supplemental
+  `/tmp/readiness-task45-build.log`. `node --check
+  openspec/changes/render-readiness-timeout/evidence/task-45-runtime-smoke.mjs`
+  and `git diff --check` pass. No behavior changed after those checks.
+
+### Browser verification harness and exact pause
+
+Inspectable manual smoke (not a new test suite):
+[`task-45-runtime-smoke.mjs`](task-45-runtime-smoke.mjs), invoked from repository
+root with `node --import tsx
+openspec/changes/render-readiness-timeout/evidence/task-45-runtime-smoke.mjs`.
+Requires sandbox escalation for disposable loopback servers/Chromium.
+
+Planned proof uses existing `defaultProject`/persisted-package helpers to make a
+new `/tmp/video-creator-workspace-*` project with deterministic search/PCM speech/
+alignment. All package/task/upstream/member/approval services, startup/worker,
+HTTP routes, typed client, canonical projection, Vite and Chromium remain real.
+Only tool availability is deterministic, with controlled disk pending/rejection.
+Synthetic prior-success metadata is seeded through public attempt persistence
+and workspace registration to verify display preservation; it is not encoder,
+playable-media or representative performance evidence. No Start-render call is
+made. No live/captured approved project is used or modified.
+
+The intended browser sequence is HTTP-200 invalid member import with exact-task
+recovery → restored member, valid import → saved/checking → named disk inspection
+failure → one narrow GET retry (still unapproved) → exact approval → saved/checking
+→ failure → one narrow GET retry → matching ready, plus late-dashboard tab/task
+preservation, prior-output evidence and narrow viewport inspection. **These
+acceptance claims remain unproven until the smoke completes.**
+
+Executed launcher corrections/failure:
+1. The first launcher imported backend startup before setting NODE_ENV=test;
+   import attempted auto-start on 127.0.0.1:5174 and was denied `EPERM` inside
+   the sandbox. Moved the test environment assignment ahead of all dynamic
+   startup imports. No app mutation or render occurred; worktree inventory
+   showed only intended tracked edits and the new evidence harness.
+2. The first unrestricted disposable setup created/sealed the package but the
+   harness incorrectly expected finalizer status `finalized`; actual existing
+   status is `created`. Corrected the harness to its public finalizer contract.
+   Temporary project was cleaned up. Evidence root
+   `/tmp/readiness-task45-browser-R2T7MT` retains failure report.
+3. The next run sealed the disposable package and reached real browser default
+   GET routes (discovery, project projection, render, production workflow all
+   HTTP 200). It then checked Render-tab visibility before navigation completed,
+   attempted the hidden desktop `.vc-workflow-disclosure > summary`, and timed
+   out after 20 seconds. Screenshot/page text show Render actually loaded, the
+   exact selected task and seeded prior output remained visible; **no browser
+   import/approval or readiness-retry acceptance was reached**. Cleanup awaited
+   browser, Vite, Fastify and fixture workspace shutdown/removal. Failure report,
+   screenshot and synthetic page text:
+   `/tmp/readiness-task45-browser-uyV1im/{report.json,failure.png,failure-page.txt}`.
+
+Diagnosed correction: await attachment of the production tablist and target tab
+before its visibility/disclosure decision. The manual harness has **not yet been
+edited or rerun** for that correction. Apply's execution-safety reference says
+invocation mistakes may “rerun at most twice”; that correction limit was reached.
+An asynchronous user question requests explicit permission to fix synchronization
+and resume the smoke, or write an incomplete handoff. Dependent browser work is
+paused awaiting that answer; unaffected frontend/build checks above completed.
+
+Progress remains **18/23**, Phase 2 **4/9**. Task 4.5 is In progress, Section 4 and
+Phase 2 incomplete. ICL-2/PIL-63 remains In progress with this contract correction
+and partial verification; runtime/browser acceptance is still owned by 4.5.
+No Closed/Deferred transition. ICL-1/PIL-62 performance/preservation and
+ICL-3/PIL-64 setup/docs remain with Section 5. The current active handoff still
+represents the old 4.3 checkpoint; task-4.4 proof and this in-progress section are
+required current context before resuming. No handoff replacement is claimed.
+
+## Task 4.5 — verified acceptance
+
+This section supersedes the **pause/current-state instructions** in
+[4.5 in progress](#task-45--in-progress), preserving its unique contract RED,
+integration results and initial smoke history as historical evidence. The user
+explicitly authorized “yea fix it and continue” after the harness retry-limit
+pause. Task 4.5 is now complete; Section 4 is complete, Phase 2 remains incomplete.
+
+Classification ultimately **behavior**, completion level **runtime capability**
+for the default shell's import/approval/readiness/retry path. It began as
+verification; real contract and browser failures required scoped behavior fixes.
+No batch or Section 5 task was started. Existing Phase 2 interface approval,
+`tests/34_render-readiness-timeout/` and `npm run build` remain binding.
+
+### Integration findings, RED and implementation
+
+1. **Real approval shape:** the earlier public RED (two selected failures) and
+   134-case GREEN prove the correction to flat `ApprovalRecord`, which carries
+   approval ID/artifact version/hash but no projectId. Scope remains bound by
+   the route/workflow and package/preflight identities; no guard was weakened
+   against another project/package/version/hash/approval. See the preceding
+   [executed correction](#executed-integration-and-behavior-correction).
+2. **Initial/reopened busy has no saved action:** the real browser successfully
+   proved both saved-action flows and ready Start, then returned to Render.
+   Direct preflight could be ready while the independent full workflow returned
+   the legitimate inspection-busy resource. Start correctly stayed disabled,
+   but the UI exposed no narrow retry outside saved-action feedback. This is a
+   product reachability gap, not a failed harness invocation. Public runtime
+   RED: `/tmp/readiness-task45-browser-diIxhr/report.json`, with selected task,
+   readable preview/output and ready preflight beside busy workflow authority.
+3. Added three public mounted RED cases before the initial-retry implementation:
+   `npm test -- tests/34_render-readiness-timeout/frontend-package-refresh-characterization.test.tsx -t 'without a saved action' --maxWorkers=1`
+   → **three failed / 134 unselected**, missing Retry readiness check for initial
+   workflow busy/timeout or direct-preflight busy. Supplemental
+   `/tmp/readiness-task45-initial-retry-red.log`.
+4. `PackageActionState.kind` now additionally permits **inspect**. The hook's
+   existing `retry()` can create an inspection-only owner in the current context
+   when no failed saved action owns it. It performs one existing narrow GET,
+   reuses the same context/read-generation/cancellation/evidence guards and
+   publishes no mutation or dashboard work. Existing failed saved-action retry
+   retains its original acknowledgment. Inspection-only feedback is labeled
+   **Render readiness check**, never Package imported/Approval saved, and has
+   no saved identity or result that could confer authority. Duplicate clicks are
+   suppressed synchronously by the existing owner/read-status mechanism.
+5. The package UI exposes initial retry for unavailable package evidence or
+   unavailable/inspection-failed preflight, including reopened busy resources.
+   Genuine domain recovery remains visible; the new retry does not clear it or
+   rerun import/approval/authoring/render. Readable partial readiness stays
+   labeled current when only preview is unavailable. An initial GREEN candidate
+   incorrectly changed that label; restored it and retained the original test.
+   Type narrowing for failure details was corrected before final build.
+6. Added passing inspection-only transport-failure→retry and late-success/failure
+   after navigation cases. Their first invocation waited for DOM inside an act
+   callback that held the navigation update; moved the DOM wait before act.
+   This was test synchronization, not application RED. Final package suite is
+   **140 cases**: all previous 134 plus six initial/inspection-only recovery cases.
+7. The browser's functional assertions then passed, but its 390px check exposed
+   long canonical paths/hashes overflowing the package panel. Public visual RED:
+   `/tmp/readiness-task45-browser-YCajP3/failure.png` and its failed document-width
+   assertion. Scoped `.workflow-panel` styles use a shrinkable grid column and
+   text wrapping, with a constrained handoff select. No new low-signal CSS unit
+   test was added; the exact browser width assertion and screenshot verify it.
+
+These are frontend wiring/presentation changes to the approved read-only retry
+contract. There is no new backend endpoint/query, public persisted schema,
+credential, provider/model, port, runtime dependency, cache or launch policy.
+The additive frontend action discriminant and initial ownership branch are the
+new consumer contracts to carry into the final public-surface audit.
+
+### Smoke synchronization and cleanup
+
+The two-line tab attachment wait corrected the user-approved navigation issue.
+Subsequent actual inspection-busy responses identified distinct response versus
+cleanup and dashboard-read ownership; the admission policy was retained.
+The harness now observes existing **inspection-cleanup settled** diagnostics
+before fresh retries, keeps dashboard delivery independent, awaits the exact
+released dashboard response, and waits for reopened task resources before
+examining controls. Controlled disk entry has a bounded wait.
+
+An intermediate unbounded disk gate waited after approval's narrow read had
+already returned busy. A read-only preflight request to the specifically
+identified disposable backend released that gate so the harness's finally block
+could run. `/tmp/readiness-task45-browser-QQXHY1/report.json` records awaited
+browser/Vite/Fastify/workspace cleanup. No mutation or render was used for that
+recovery. All completed failed harness runs retained failed status; none is
+substituted for the final passing run.
+
+### Executed default-runtime browser acceptance
+
+Exact command, run outside the sandbox for disposable loopback/Chromium access:
+
+```bash
+node --import tsx openspec/changes/render-readiness-timeout/evidence/task-45-runtime-smoke.mjs
+```
+
+**Exit 0: 11 checks passed.** Inspectable
+[harness](task-45-runtime-smoke.mjs) and durable
+[full result/request report](task-45-runtime-smoke-report.json). Supplemental log
+`/tmp/readiness-task45-browser-pass.log`; screenshots under
+`/tmp/readiness-task45-browser-CMFwXE/`. The final narrow screenshot was visually
+inspected. The durable JSON/assertions/results below carry the proof; temporary
+screenshots/logs are supplemental.
+
+Actual startup and reachability:
+- Existing disposable production fixture prepares current sources/editorial,
+  PCM audio/alignment, pacing/timeline, registered graphics and a sealed package
+  through public services/helpers in a fresh `/tmp` workspace. Startup rebuilds
+  a fresh default graph, default read-only inspection workers, Fastify routes and
+  canonical projection. Vite serves the real App; Chromium uses its real typed
+  client over HTTP, with no fabricated route DTOs.
+- Search, speech/alignment and tool availability are existing deterministic
+  external boundaries. Controlled disk waiting/rejection creates actual named
+  inspection failures through the default worker/parent integration. Prior
+  output metadata is seeded through public attempt persistence and workspace
+  registration; this is readable-history proof, not playable-media/encoder proof.
+- Browser traffic records **21 HTTP 200 responses**. A successful transport can
+  carry domain-invalid import or blocked/busy/check-failed readiness; those
+  outcomes are inspected and never treated as successful mutation/ready authority.
+
+Acceptance-to-proof map:
+- **HTTP success is not domain success:** change a sealed candidate member, then
+  import the exact selected task. HTTP 200 / `invalid` retains its exact member
+  path/task recovery and seeded prior output, shows no saved action and disables
+  Start. Restore the fixture bytes before the deliberate successful import.
+- **Immediate import acknowledgment:** HTTP 200 / imported is visible while both
+  the disk check and separate dashboard delivery are held. Prior output remains
+  inspectable and Start stays disabled. A thrown disk check becomes blocked
+  preflight with **inspection-check-failed / check=disk**, saved acknowledgment
+  survives, and the read-only retry remains enabled.
+- **Fresh import retry:** after actual cleanup, one GET to package-readiness with
+  the exact selected task and no other browser request refreshes current package
+  evidence. Start remains disabled because real package approval is missing.
+- **Immediate exact approval acknowledgment:** one approval submits sealed version
+  and hash, returns approved, and shows Approval saved/checking before the held
+  check/dashboard. The same real disk-failure path preserves saved approval and
+  disabled Start. After actual cleanup, one narrow GET returns current ready
+  preflight, exact matching package/flat approval IDs and enables Start.
+- **Late dashboard and selection:** navigate explicitly to Sources before releasing
+  approval's dashboard response. Sources and task URL remain selected; stale
+  saved feedback does not return. Reopen Render, retain the exact handoff and
+  prior output, and use the newly available inspection-only retry if a normal
+  concurrent read reports busy. That retry is exactly one narrow GET, enables
+  Start only after current matching readiness and never invents a saved action.
+- **No duplicate side effects:** browser totals are **two imports** (one intentional
+  invalid, one valid), **one approval**, **one genuine invalid-import rerun
+  instruction**, **zero package-request creations**, **zero render starts** and
+  zero browser page errors. Five narrow GETs comprise two post-save checks and
+  three explicit retries; each retry's isolated request delta is exactly one GET.
+  Fixture setup created its task before browser counting, not as an implicit UI
+  replacement request. Canonical before/after open projections both select Render.
+- **Narrow inspection:** at **390 × 844**, exact-package Start remains enabled and
+  document scroll width does not exceed client width. Paths/hashes wrap and
+  readable package/approval/preview/output evidence remains visible.
+- **Preservation/cleanup:** candidate entrypoint bytes equal the original after
+  the temporary tamper/restore cycle. Awaited browser, Vite, backend and fixture
+  workspace cleanup all completed; the durable report records all four true.
+  No generated server/PID files remain in the repository. No live/captured
+  approved project, provider execution or render was used.
+
+### Final task checks
+
+- `npm test -- tests/34_render-readiness-timeout/frontend-package-refresh-characterization.test.tsx --maxWorkers=1`
+  → **exit 0, 140/140**, 7.80 s; final scoped proof before the CSS-only correction.
+  Supplemental `/tmp/readiness-task45-focus-final2.log`.
+- `npm test -- tests/*/*.test.tsx tests/20_improve-render-outputs-workflow/workflow-presentation.test.ts --maxWorkers=1`
+  → **exit 0, 45 files / 375 tests**, no skips, **96.03 s**, on final source/test
+  tree including the CSS correction and all 140 package cases. Supplemental
+  `/tmp/readiness-task45-frontend-final.log`. Existing nine discovery act warnings
+  remain; the package suite emits none.
+- `npm run build` → **exit 0**, final `tsc --noEmit`; supplemental
+  `/tmp/readiness-task45-build-final2.log`.
+- The earlier **23-file / 373-test** integration run remains subject-specific
+  backend/default route/worker/typed-client proof on unchanged backend code;
+  it is not presented as a new post-UI-correction suite. The actual final browser
+  run above reaches those unchanged default services with the new frontend.
+- `node --check openspec/changes/render-readiness-timeout/evidence/task-45-runtime-smoke.mjs`
+  and `git diff --check` pass. Strict OpenSpec, task/status/link audit follow the
+  checkbox update below; no further source behavior change is planned.
+
+ICL-2/PIL-63 remains **In progress**, now with default shell runtime acceptance;
+**5.3–5.4** still own repository-wide regressions and final integration audit.
+ICL-1/PIL-62 retains **5.1/5.3–5.4** representative performance/preservation;
+ICL-3/PIL-64 retains **5.2–5.4** setup/docs/configuration. This synthetic workload
+with deterministic tool availability is **not representative under-ten-second
+successful-ready proof**. No Closed/Deferred transition or whole-change gate.
+Task **4.5 complete**: **19/23 overall · Phase 2 5/9 · Section 4 all five done**.
+Stop before Section 5 for the user's continuation/handoff decision.
+
+## Section 4 continuation assessment
+
+Recommendation: **write a mid-phase handoff and continue in a fresh session**.
+- Current load: substantial UI authority, race ownership, real default runtime,
+  browser synchronization and verification evidence is loaded. No platform
+  context meter is available; no numerical remaining-token claim is made.
+  The UI findings are resolved and recorded rather than left as tacit state.
+- Next workload: Section 5 has four tasks covering the same-workload actual/
+  captured successful-ready measurements, budget/tool/setup documentation,
+  repository-wide regression/build/preservation checks, and final public-surface/
+  dependency/configuration/ledger closure. Representative performance remains
+  genuinely unproven and may require a material follow-up decision. That backend
+  measurement and final-audit scope benefits from focused fresh context.
+- Recoverability: task/ledger state, exact commands, 4.4/4.5 scenario evidence,
+  actual flat ApprovalRecord contract, inspection-only action type, read ownership
+  and durable browser report are inspectable. Next task is unambiguously 5.1;
+  build remains `npm run build`, final suite `npm test -- --maxWorkers=1`.
+  A new handoff can point at these exact sections and Phase 1's workload baseline
+  without loading superseded browser failures. The current handoff still records
+  the older 4.3 checkpoint until the user chooses its replacement.
+
+No Section 5 classification, measurement, documentation change or final gate has
+started. No new handoff is claimed before the user's choice.
+
+Post-checkbox task-4.5 audit: strict OpenSpec validation, diff whitespace and smoke
+syntax checks pass. CLI confirms **19/23 complete, four remaining, next 5.1**.
+Targeted audit verifies all current task-4.2–4.5 ledger evidence anchors,
+reciprocal PIL-62–64/local In-progress statuses, Phase 2 5/9 and the durable
+11-check passing report/cleanup. Project counts remain 53 Closed / 3 Deferred /
+6 In progress / 2 Open; local 3 In progress. No source changed after final
+passing browser/frontend/build checks. No section handoff replacement or
+Section 5 work occurred before the user's boundary decision.
+
+## Superseded task-4.3 handoff after Section 4
+
+Historical Phase 2 task-boundary checkpoint at 17/23 after 4.3. It is superseded
+by the completed Section 4 handoff at 19/23. Its worktree metadata and unfinished
+4.4/4.5 instructions describe that earlier boundary, not current state. Relative
+links are rebased for this evidence directory; active markers are historical.
+Reversing only those transformations reproduces the complete prior handoff
+byte-for-byte (SHA-256 83f862b4dff9d352eb1948eaa5eb64bee2e26fe59c68d7a2a9dae526e3b2b2bb).
+
+<!-- HISTORICAL-MID-PHASE-HANDOFF:2 -->
+# Phase 2 Task Handoff — INCOMPLETE
+
+**Change/schema/branch:** `render-readiness-timeout` / `spec-driven` / `render-readiness-timeout`.
+**User choice:** “Ok do the handoffs” after task 4.3; stop for fresh context.
+**Boundary:** User-selected task boundary; Section 4 and Phase 2 remain incomplete.
+**Progress:** **17/23 overall · Phase 2 3/9**. Sections 1–3 complete; Section 4:
+4.1–4.3 complete, 4.4–4.5 pending; Section 5: all four tasks pending.
+**Last completed task:** 4.3 — readable evidence, qualified recovery, read-only retry.
+**Next task:** **4.4** — latest matching ready preflight, no active attempt/current
+recovery guards, and project/task/package/navigation/request-generation races.
+**Test directory:** `tests/34_render-readiness-timeout/`.
+**Build check:** `npm run build` (`tsc --noEmit`), passed on final source; unchanged
+[approved decision](phase-2.md#approved-scope-and-interfaces).
+**Worktree:** HEAD `812f872` (“Phase 1 Complete”); all Phase 2 changes are uncommitted.
+Preserve tracked edits and **untracked** hook/panel/test/evidence files. No commit
+or task-4.4 implementation was created in this session.
+
+## Resume decisions
+
+- Resume **incomplete Phase 2 at 4.4**. Reuse approved scope/interfaces after
+  handoff/code/ledger cross-check and focused rerun; no repeated Phase 2 approval
+  unless an interface or contract materially changes.
+- Ask **after every completed task** whether to continue or create a mid-phase
+  handoff. Do not batch tasks or start the next task without that choice.
+- User reported 302K context used and ~100K reorientation cost. Fresh context was
+  selected for substantial race work; [assessment and audit targets](phase-2.md#task-boundary-handoff-after-43).
+  Read exact required sections below, not whole historical evidence files by default.
+- Behavior tasks require public RED–GREEN–REFACTOR. 4.1 was test-only
+  characterization; its old gap assertions were deliberately replaced in 4.2/4.3.
+  Some **Start eligibility gaps remain** in the 41-case mounted suite for 4.4 to
+  replace with meaningful failing acceptance. Do not preserve unsafe Start behavior.
+
+## Verified current state
+
+- Import/approval acknowledges authoritative **domain success** immediately for
+  the initiating project/task and known exact saved package. Existing import
+  `result.renderPackage.identity` and approval `artifactVersion/artifactHash`
+  suffice; no backend response/schema change was added.
+- `usePackageAction` starts narrow readiness and canonical `openProject` dashboard
+  reconciliation independently. Mutation outcomes: `saved | domain-failed |
+  superseded`; read outcomes: `success | failed | superseded`. State phase:
+  `mutating | checking | refreshed | refresh-failed`. Failed reads do not undo save.
+- Retry performs **only** `readProductionPackageReadiness(projectId, taskId,
+  {signal})`, preserving saved result/identity and dashboard outcome. Per-read
+  generation/status and cancellation suppress duplicate retry clicks. No repeat
+  import/approval/request/rerun/authoring/render or dashboard/full-stage fan-out.
+- `PackageReadableEvidence` is display-only history. `PackageEvidencePanel`
+  freshness: `current | checking | unavailable | prior`; preserved preview refs,
+  settings, identity, warnings and approval records are not current authority.
+  Actual member/upstream/task/HTTP-success domain failures remain visible. Post-save
+  `inspectedTaskStatus` distinguishes prior failed authoring from newly read recovery.
+- Narrow reducer merge replaces current package/render resources, keeps other
+  request/quality evidence; dashboard reducer applies canonical projection without
+  reclaiming tab/stage data or clearing unrelated pending/error state. Basic late
+  read/navigation cases pass. **Full authority/generation/race acceptance is 4.4.**
+- Existing package-control test client now implements the narrow API boundary;
+  exact approval identity and HTTP 409 replacement-conflict assertions are retained.
+
+## Next-task risks and exact seams
+
+**Observed unfinished behavior:** `RenderTab.canStart` in
+[`App.tsx`](../../../../src/frontend/App.tsx) still accepts old normalized ready status
+plus no active attempt/recovery. It does not yet revoke Start on pending/error or
+compare exact current package/approval/preflight identities. `readRenderStageData`
+also drops raw preflight package evidence in its normalized view.
+
+**Do not confuse feedback ownership with authority:** hook `owns()` allows origin
+or saved identity, and absent readable identity, to retain truthful acknowledgment.
+Retained evidence and saved approval must never unlock Start.
+
+Actual `ShellRenderPreflightDto` aliases `RenderPreflightResult`; its optional
+`renderPackage: RenderPackagePreflightSummary` extends execution input and carries
+project/package/version/hash and **approvalId**. Available workflow approval is the
+**ApprovalRecord itself**, with approvalId/artifactVersion/artifactHash. Some existing
+UI fixtures use underspecified ready preflight or nested approval wrappers. Expand
+fixtures to real authority contracts; do not let their omissions weaken new guards.
+
+Source-audit targets, **not executed failure claims**: hook/read generations versus
+generic `refreshWorkflow`/stage loading/polling; reducer publication currently has
+project/task checks without a unified request generation; local import recovery
+feedback uses project/task ref checks before hook completion. Exercise mutation,
+retry and dashboard late success/failure after project/task/package/navigation or
+newer request changes, including newer busy/error ownership. Precise targets are
+in the linked [handoff assessment](phase-2.md#task-boundary-handoff-after-43).
+
+## Focused verification to rerun on resume
+
+```bash
+npm test -- tests/34_render-readiness-timeout/frontend-package-refresh-characterization.test.tsx tests/20_improve-render-outputs-workflow/workflow-presentation.test.ts tests/19_fix-render-package-handoff-selection/frontend-package-mutation-recovery.test.tsx tests/19_fix-render-package-handoff-selection/frontend-package-handoff-selector.test.tsx tests/19_fix-render-package-handoff-selection/frontend-package-selection-navigation.test.tsx tests/18_surface-production-workflow-and-quality/production-workflow-package.frontend.test.tsx --maxWorkers=1
+```
+
+Handoff rerun: **6 files / 74 tests passed**, 6.99 s. Last complete frontend check:
+`npm test -- tests/*/*.test.tsx tests/20_improve-render-outputs-workflow/workflow-presentation.test.ts --maxWorkers=1`
+→ **45 files / 276 tests passed**, 98.60 s; `npm run build` passed. No source changed
+after those final checks. Nine act warnings are confined to existing discovery
+tests; package tests emit none. [Exact task proof](phase-2.md#task-43),
+[handoff proof](phase-2.md#task-boundary-handoff-after-43).
+This is **not** a Phase 2/full-repository/final gate. Retain
+`npm test -- --maxWorkers=1` and `npm run build` for the required final gate.
+
+## Required context
+
+- Complete [tasks/phase plan](../tasks.md), [proposal](../proposal.md), [design](../design.md)
+  and change specs: [shell](../specs/local-frontend-backend-shell/spec.md),
+  [renderer](../specs/storyboard-renderer-output/spec.md),
+  [package](../specs/render-package-lifecycle/spec.md).
+- Complete shipped [shell](../../../specs/local-frontend-backend-shell/spec.md),
+  [renderer](../../../specs/storyboard-renderer-output/spec.md),
+  [package](../../../specs/render-package-lifecycle/spec.md) for 4.4; shipped
+  [numeric](../../../specs/numeric-speech-normalization/spec.md) before dependent numeric
+  or representative-backend work, preserving Phase 1 authority semantics.
+- [Phase 2 interface approval](phase-2.md#approved-scope-and-interfaces),
+  [4.2 interfaces/ownership](phase-2.md#task-42),
+  [4.3 interfaces/scenario map](phase-2.md#task-43),
+  [current boundary/audit targets](phase-2.md#task-boundary-handoff-after-43).
+- [Phase 1 public contract sweep](phase-1.md#phase-1-public-surface-sweep)
+  and [approved backend DTO/worker contract](phase-1.md#task-32-interface-checkpoint--approved).
+  Reuse their read-only worker, deadline/cleanup and launch invariants below.
+  Do not bulk-load superseded handoffs or repeated historical test logs.
+- Current [`use-package-action.ts`](../../../../src/frontend/use-package-action.ts),
+  [`app-state.ts`](../../../../src/frontend/app-state.ts),
+  [`package-evidence-panel.tsx`](../../../../src/frontend/package-evidence-panel.tsx),
+  [`production-workflow-presentation.ts`](../../../../src/frontend/production-workflow-presentation.ts),
+  and App context/generic refresh, RenderTab, package controls and render-data parser.
+  Cross-check typed API/DTO and actual render-package/approval shapes as consumed;
+  [new mounted cases](../../../../tests/34_render-readiness-timeout/frontend-package-refresh-characterization.test.tsx)
+  plus the focused legacy selection/conflict/reconciliation tests anchor behavior.
+- [Local ledger](../integration-ledger.md); [project index/active](../../../../planning/integration-ledger.md)
+  PIL-62–64; [archive](../../../../planning/integration-ledger-closed.md) PIL-15/17/60/61
+  only for relied-on historical contracts. Shared schema:
+  `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
+
+## Backend and preservation invariants
+
+- **15,000 ms** inspection/workflow budget; discovery **min(5,000 ms, remaining)**;
+  render/output policies unchanged. Response deadline is not actual cleanup.
+  Renderer admission stays per project through worker exit/root/uncancellable I/O
+  settlement; workflow admission is per project/resource/task. No completed cache.
+- Preserve both fresh domain passes, actual member/source/document rereads,
+  compact numeric authority with independent raw/envelope checks, activation
+  barriers, exact approval binding, and fresh enqueue/immediate pre-command checks.
+- Workers remain strictly read-only/provider-free. Pending narration recovery
+  blocks before writes; ordinary narration owns repair. Auxiliary reads cannot
+  initialize/reconcile/execute providers/tools/assessments/download or import startup.
+  Full workflow preflight is domain-only/forced blocked; narrow/direct/Start run
+  full checks. Optional domain-evidence absence is not a missing-package verdict.
+- `GET /api/projects/:projectId/production-workflow/package-readiness?packageTaskId=...`
+  returns projectId, packageHandoffs, packageHandoff, packagePreview, packageReadiness,
+  packageApproval, render. Workflow resources use **state/value**, nested render
+  resources **state/data**, both `available | blocked | empty | unavailable`.
+  Named inspection busy/timeout/cancel/check failure is read-only retry, not authoring
+  failure. Existing domain blocked/empty results retain their genuine recovery.
+- Shutdown permanently stops service instances; create fresh graphs for restarted
+  fixtures. Preserve canonical dashboard projection and known missing-package versus
+  transient unavailable/stale precedence. No new config/dependency/persisted schema.
+- **Do not mutate/import/approve/regenerate or render** live
+  `/mnt/e/Video_Projects/story-of-jesus`. Preserve captured roots
+  `/tmp/render-readiness-captured/workspace/story-of-jesus` and
+  `/tmp/readiness-baseline-2/workspace/story-of-jesus`; consult
+  [preservation baseline](preservation-baseline.json) before recapture.
+  No live/captured work, render or new download was performed in 4.1–4.3.
+
+## Integration status and remaining owners
+
+Project **53 Closed / 3 Deferred / 6 In progress / 2 Open** (64 IDs); local
+**3 In progress**. No Closed/Deferred transition. No formal blocking change;
+other Deferred/acoustic owners unchanged.
+- **ICL-1/PIL-62:** 5.1 successful-ready measurement/performance follow-up;
+  5.3–5.4 final regression/preservation/authority audit. Original copied graph
+  ~185 s, overlap ~365 s; controlled package passes reduced four to two, timeline
+  calls to two. **Representative successful-ready under ten seconds is unproven**;
+  bounded timeout is not performance acceptance. Actual backend was inaccessible
+  in baseline; parent I/O can outlive response and retain admission.
+- **ICL-2/PIL-63:** 4.1–4.3 are verified UI boundaries; **4.4** matching Start/
+  complete race guards, **4.5** default HTTP/client/projection/browser acceptance,
+  **5.3–5.4** final audit remain. No whole frontend/runtime closure claimed.
+- **ICL-3/PIL-64:** **5.2** effective budgets/busy/check failure/retry/diagnostic
+  docs and existing tool/storage first-use setup; **5.3–5.4** final configuration
+  audit. Existing tool/worker cleanup proof remains Phase 1; no new env/key/model.
+  Eight opt-in render/browser/creative tests from the Phase 1 gate remain unrun.
+
+**History:** prior completed Phase 1 handoff is safely
+[archived](phase-1.md#superseded-phase-1-completed-handoff).
+**Resume:** clear context → `$openspec-apply-change render-readiness-timeout`.
+Resume **4.4** after incomplete-phase cross-check/focused rerun; stop after that
+completed task for the user's continue-or-handoff decision.
+<!-- END-HISTORICAL-MID-PHASE-HANDOFF:2 -->
+
+## Section 4 handoff verification
+
+User explicitly selected **“create the handoffs”** after the completed Section 4
+checkpoint. This is a user-selected incomplete-Phase-2 section handoff, not a
+Phase 2/final gate: **19/23 overall, Phase 2 5/9**, Section 4 all five tasks done,
+Section 5 all four pending, exact next task **5.1**. No Section 5 work was started.
+Recommendation and context/workload/recoverability factors are recorded in
+[the assessment](#section-4-continuation-assessment).
+
+Focused handoff command:
+`npm test -- tests/34_render-readiness-timeout/frontend-package-refresh-characterization.test.tsx --maxWorkers=1`
+→ **exit 0, 1 file / 140 tests passed**, no skips, **7.64 s**; supplemental
+`/tmp/readiness-section4-handoff-focus.log`. No production/test source changed
+since task 4.5's final **45 files / 375 frontend tests**, final `npm run build`,
+and **11-check default browser smoke**. Handoff edits are documentation only;
+final task proof and browser report remain authoritative. Final repository check
+`npm test -- --maxWorkers=1` and build remain required at 5.3/final gate.
+
+Current branch `render-readiness-timeout`, publication-time HEAD `45ee884`.
+Preserve all uncommitted 4.4/4.5 changes, plus untracked manual browser harness
+and durable JSON report. No commit or new browser/backend/project operation was
+created for this handoff. Existing live/captured workload was not measured or
+changed. Baseline metadata was inspected for accurate resume pointers only.
+
+Project index still has **64 unique IDs: 53 Closed / 3 Deferred / 6 In progress /
+2 Open**; local **3 In progress**. PIL-62–64/ICL-1–3 reciprocal statuses and proof
+links are reconciled. No closure/deferral/archive transition. Final configuration
+and performance owners remain the exact Section 5 tasks named in the current
+handoff and ledgers; other acoustic and Deferred owners remain unchanged.
+
+The previous complete 4.3 handoff is preserved under
+[historical checkpoint](#superseded-task-43-handoff-after-section-4), with historical
+markers and relative links rebased. Reversing only those transformations compares
+byte-for-byte with the old handoff (13,190 bytes); its SHA-256 is recorded with the
+archive copy. A temporary original recovery copy is supplemental at
+`/tmp/readiness-section4-prior-handoff.md`.
+
+The new `handoff.md.next` is published only after auditing progress/next task,
+branch/build continuity, code contracts, all scoped file/anchor links, reciprocal
+ledgers, browser report, predecessor preservation and the single active marker.
+
+Publication checks passed on both `handoff.md.next` and the atomically replaced
+`handoff.md`: 19/23 and Phase 2 5/9 counts, next 5.1, 64 unique project index IDs,
+reciprocal PIL-62–64/ICL statuses, **123 scoped file/anchor links**, actual source
+contracts/build continuity, the passing 11-check runtime report, one active
+mid-phase marker and complete prior-handoff reverse-transform SHA-256 equality.
+`openspec validate render-readiness-timeout --strict` and `git diff --check` pass;
+CLI confirms 19 complete / four remaining / next 5.1. The temporary sibling no
+longer exists. New handoff is the single authoritative incomplete-phase resume
+source. No source/test changes or Section 5 work occurred during publication.

@@ -1,0 +1,358 @@
+{
+  "checks": [
+    {
+      "name": "HTTP 200 domain-invalid import retains exact selected-task/member recovery and prior output",
+      "status": "invalid",
+      "httpStatus": 200
+    },
+    {
+      "name": "Package imported: acknowledgment before pending dashboard/check, then named read-only failure",
+      "httpStatus": 200,
+      "preflight": "blocked",
+      "code": "inspection-check-failed",
+      "check": "disk"
+    },
+    {
+      "name": "Failed inspection cleanup actually settled before fresh retry",
+      "requestId": "be28628e-0b0d-419a-8c16-7eec7175e9a5"
+    },
+    {
+      "name": "Retry performs exactly one narrow GET and no mutation/dashboard/full-stage read",
+      "ready": false,
+      "packageVersion": 1
+    },
+    {
+      "name": "Approval saved: acknowledgment before pending dashboard/check, then named read-only failure",
+      "httpStatus": 200,
+      "preflight": "blocked",
+      "code": "inspection-check-failed",
+      "check": "disk"
+    },
+    {
+      "name": "Failed inspection cleanup actually settled before fresh retry",
+      "requestId": "06c44add-61c1-4a1b-a48a-bcbb0b040655"
+    },
+    {
+      "name": "Retry performs exactly one narrow GET and no mutation/dashboard/full-stage read",
+      "ready": true,
+      "packageVersion": 1
+    },
+    {
+      "name": "Retry performs exactly one narrow GET and no mutation/dashboard/full-stage read",
+      "ready": true,
+      "packageVersion": 1
+    },
+    {
+      "name": "Reopened busy inspection retries read-only without inventing saved-action feedback"
+    },
+    {
+      "name": "Late dashboard preserves explicit tab/task; reloaded current readiness enables only exact approved package; no duplicate mutations or render starts",
+      "imports": 2,
+      "validImports": 1,
+      "domainInvalidImports": 1,
+      "approvals": 1,
+      "requestCreation": 0,
+      "renderStarts": 0,
+      "browserErrors": 0
+    },
+    {
+      "name": "Narrow viewport retains enabled exact-package Start without document overflow"
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/projects/discovery",
+      "query": "",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7",
+      "query": "",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/render",
+      "query": "",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow",
+      "query": "?packageTaskId=source-8",
+      "body": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow/package/import",
+      "query": "",
+      "body": "{\"taskId\":\"source-8\",\"outputRefs\":[\"render-package/manifest.json\",\"render-package/report.md\"]}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow/package/tasks/source-8/rerun",
+      "query": "",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7",
+      "query": "",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/render",
+      "query": "",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow",
+      "query": "?packageTaskId=source-8",
+      "body": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow/package/import",
+      "query": "",
+      "body": "{\"taskId\":\"source-8\",\"outputRefs\":[\"render-package/manifest.json\",\"render-package/report.md\"]}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow/package-readiness",
+      "query": "?packageTaskId=source-8",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7",
+      "query": "",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow/package-readiness",
+      "query": "?packageTaskId=source-8",
+      "body": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow/package/approve",
+      "query": "",
+      "body": "{\"packageVersion\":1,\"packageHash\":\"sha256:5f25cb6d90a27ca6d529255e766416a984030fcc9a90b3b7f28dd1dc206dd92a\",\"approver\":\"local-operator\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow/package-readiness",
+      "query": "?packageTaskId=source-8",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7",
+      "query": "",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow/package-readiness",
+      "query": "?packageTaskId=source-8",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/sources/issues",
+      "query": "",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/render",
+      "query": "",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow",
+      "query": "?packageTaskId=source-8",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow/package-readiness",
+      "query": "?packageTaskId=source-8",
+      "body": null
+    }
+  ],
+  "responses": [
+    {
+      "path": "/api/projects/discovery",
+      "status": 200
+    },
+    {
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7",
+      "status": 200
+    },
+    {
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow",
+      "status": 200
+    },
+    {
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/render",
+      "status": 200
+    },
+    {
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow/package/import",
+      "status": 200
+    },
+    {
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow/package/tasks/source-8/rerun",
+      "status": 200
+    },
+    {
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7",
+      "status": 200
+    },
+    {
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/render",
+      "status": 200
+    },
+    {
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow",
+      "status": 200
+    },
+    {
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow/package/import",
+      "status": 200
+    },
+    {
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow/package-readiness",
+      "status": 200
+    },
+    {
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow/package-readiness",
+      "status": 200
+    },
+    {
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7",
+      "status": 200
+    },
+    {
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow/package/approve",
+      "status": 200
+    },
+    {
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow/package-readiness",
+      "status": 200
+    },
+    {
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow/package-readiness",
+      "status": 200
+    },
+    {
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/sources/issues",
+      "status": 200
+    },
+    {
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7",
+      "status": 200
+    },
+    {
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow",
+      "status": 200
+    },
+    {
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/render",
+      "status": 200
+    },
+    {
+      "path": "/api/projects/a19752d3-a0a2-4cca-a535-a156339793b7/production-workflow/package-readiness",
+      "status": 200
+    }
+  ],
+  "limitations": [
+    "Search, PCM speech/alignment and tool availability use existing deterministic boundaries.",
+    "Prior successful-output metadata is seeded through public persistence/registration; no playable-media or encoder proof is claimed.",
+    "No render-start operation is invoked. The workload is disposable and is not representative performance proof."
+  ],
+  "projectId": "a19752d3-a0a2-4cca-a535-a156339793b7",
+  "taskId": "source-8",
+  "beforeProjection": {
+    "selectedStage": "render",
+    "lastValidStage": "render",
+    "stages": [
+      {
+        "stageId": "sources",
+        "status": "completed"
+      },
+      {
+        "stageId": "research_brief",
+        "status": "completed"
+      },
+      {
+        "stageId": "script",
+        "status": "completed"
+      },
+      {
+        "stageId": "storyboard",
+        "status": "completed"
+      },
+      {
+        "stageId": "narration_subtitles",
+        "status": "completed"
+      },
+      {
+        "stageId": "render",
+        "status": "ready"
+      },
+      {
+        "stageId": "outputs",
+        "status": "ready"
+      }
+    ]
+  },
+  "afterProjection": {
+    "selectedStage": "render",
+    "lastValidStage": "render",
+    "stages": [
+      {
+        "stageId": "sources",
+        "status": "completed"
+      },
+      {
+        "stageId": "research_brief",
+        "status": "completed"
+      },
+      {
+        "stageId": "script",
+        "status": "completed"
+      },
+      {
+        "stageId": "storyboard",
+        "status": "completed"
+      },
+      {
+        "stageId": "narration_subtitles",
+        "status": "completed"
+      },
+      {
+        "stageId": "render",
+        "status": "ready"
+      },
+      {
+        "stageId": "outputs",
+        "status": "ready"
+      }
+    ]
+  },
+  "status": "passed",
+  "cleanup": {
+    "browserClosed": true,
+    "frontendClosed": true,
+    "backendClosed": true,
+    "disposableWorkspaceRemoved": true
+  }
+}

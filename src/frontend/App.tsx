@@ -159,6 +159,17 @@ export function App({
   const currentPackagePreview = packageWorkflow?.packagePreview.state === "available" && isRecord(packageWorkflow.packagePreview.value) ? packageWorkflow.packagePreview.value : undefined;
   const packageAction = usePackageAction({
     apiClient,
+    readinessGeneration: () => stageReadSequence.current,
+    beginReadiness: () => {
+      const generation = ++stageReadSequence.current;
+      dispatch({ type: "package-readiness-start" });
+      return () => generation === stageReadSequence.current;
+    },
+    beginDashboard: () => {
+      const generation = ++requestSequence.current;
+      workflowRequest.current = generation;
+      return () => generation === workflowRequest.current;
+    },
     evidence: packageWorkflow,
     context: { projectId: selectedProjectId, taskId: selectedPackageTaskId, stageId: state.selectedStage,
       navigation: state.navigationRequest ?? 0,
@@ -224,14 +235,15 @@ export function App({
 
     let active = true;
     const timer = setTimeout(() => {
+      const readSequence = ++stageReadSequence.current;
       void loadStageData(apiClient, selectedProjectId, "render", selectedPackageTaskId)
         .then((stageData) => {
-          if (active) {
+          if (active && readSequence === stageReadSequence.current) {
             dispatch({ type: "stage-load-success", stageData });
           }
         })
         .catch((error: unknown) => {
-          if (active) {
+          if (active && readSequence === stageReadSequence.current) {
             dispatch({ type: "route-error", message: safeShellErrorMessage(error) });
           }
         });
@@ -316,6 +328,7 @@ export function App({
     if (currentState.current.dashboard?.project.projectId !== projectId) return undefined;
     const requestId = ++requestSequence.current, navigation = navigationRequest.current;
     workflowRequest.current = requestId;
+    const readSequence = ++stageReadSequence.current;
     dispatch({ type: "workflow-refresh-start", requestId });
     const recommendedAtAction = state.dashboard?.project.lastValidStage;
     if (observer === undefined) dispatch({ type: "stage-action-start" });
@@ -330,7 +343,6 @@ export function App({
         : advance === "import" ? "research_brief"
           : advance === "approval" && recommendedAtAction === actionStage
             ? dashboard.project.lastValidStage ?? dashboard.selectedStage : expectedStage;
-      const readSequence = ++stageReadSequence.current;
       const packageTaskId = latest.packageTaskSelection?.projectId === projectId ? latest.packageTaskSelection.taskId : undefined;
       const stageData = await loadStageData(apiClient, projectId, stageId, packageTaskId);
       if (currentState.current.dashboard?.project.projectId !== projectId || !observerCurrent()) return undefined;
@@ -339,7 +351,7 @@ export function App({
         : { type: "workflow-refresh-success", dashboard, requestId });
       return stageData;
     } catch (error) {
-      if (currentState.current.dashboard?.project.projectId === projectId && observerCurrent()) {
+      if (currentState.current.dashboard?.project.projectId === projectId && observerCurrent() && readSequence === stageReadSequence.current) {
         if (observer !== undefined) throw error;
         if (dashboard !== undefined) dispatch({ type: "workflow-refresh-success", dashboard, requestId });
         dispatch({ type: "route-error", message: safeShellErrorMessage(error) });
@@ -421,6 +433,8 @@ export function App({
                   ? navigationTarget.current.targetId.slice("scene-image-".length) : undefined}
                 stageLoadFailed={state.routeError !== undefined && state.stageData === undefined}
                 actionDisabled={recoveryActive}
+                readinessReadPending={stageLoading || state.routeError !== undefined}
+                packageAuthorityBlocked={packageAction.authorityBlocked}
                 workflow={workflow}
                 onNavigate={(stageId, targetId) => {
                   navigationTarget.current = targetId === undefined ? undefined : { projectId: dashboard.project.projectId, stageId, targetId };
@@ -547,6 +561,8 @@ interface StageContentProps {
   readonly stageData: unknown;
   readonly stageLoadFailed: boolean;
   readonly actionDisabled: boolean;
+  readonly readinessReadPending: boolean;
+  readonly packageAuthorityBlocked: boolean;
   readonly workflow: WorkflowPresentation;
   readonly selectedPackageTaskId?: string;
   readonly packageMutationFeedback?: ShellPackageMutationFeedback;
@@ -1965,6 +1981,8 @@ function RenderTab({
   projectId,
   stageData,
   actionDisabled,
+  readinessReadPending,
+  packageAuthorityBlocked,
   onActionStart,
   onActionComplete,
   onActionError,
@@ -1987,7 +2005,10 @@ function RenderTab({
   const data = readRenderStageData(stageData);
   const blockingIssues = data.preflight.status === "unavailable" ? [] : data.preflight.blockingIssues;
   const warnings = data.preflight.status === "unavailable" ? [] : data.preflight.warnings;
-  const canStart = data.preflight.status === "ready" && !data.attemptActive && !actionDisabled;
+  const canStart = !actionDisabled && !readinessReadPending && !packageAuthorityBlocked
+    && (packageAction === undefined || packageAction.phase === "refreshed")
+    && packageMutationFeedback === undefined
+    && hasCurrentRenderAuthority(stageData, projectId, selectedPackageTaskId, packageAction?.identity);
   const renderPresentation = data.status === undefined ? undefined : presentRenderAttempt({
     status: data.status.status,
     ...(data.status.attempt === undefined ? {} : { attemptId: data.status.attempt.attemptId }),
@@ -2086,6 +2107,7 @@ function RenderTab({
           {data.outputs.map((output) => <p key={output.artifactId}>{output.artifactRef}</p>)}
         </section>
       )}
+      {packageAuthorityBlocked ? <p>Package changes need a fresh readiness check after the pending action settles. Refresh Render to check again.</p> : null}
       <button id="start-render" type="button" disabled={!canStart} onClick={() => void runRenderAction()}>
         Start render
       </button>
@@ -2164,6 +2186,7 @@ function ProductionPackageWorkflow({
   const [taskStatus, setTaskStatus] = useState<string | undefined>();
   const [instruction, setInstruction] = useState<string | undefined>();
   const [operation, setOperation] = useState<PackageOperation | undefined>();
+  const operationSequence = useRef(0);
   const [issues, setIssues] = useState<readonly ValidationIssueView[]>([]);
   const packageHandoffs = workflow?.packageHandoffs;
   const collection = packageHandoffs?.state === "available"
@@ -2192,6 +2215,10 @@ function ProductionPackageWorkflow({
   const domainIssues = workflow === undefined ? [] : packageDomainIssues(workflow);
   const recoveryTaskStatus = packageAction?.kind === "import" && packageAction.phase !== "mutating" ? packageAction.inspectedTaskStatus : displayedTaskStatus;
   const domainRecoveryRequired = domainIssues.length > 0 || recoveryTaskStatus === "recovery-required" || recoveryTaskStatus === "failed" || persistedIssues.length > 0 || issues.length > 0;
+  const preflight = readRenderStageData(stageData).preflight;
+  const inspectionUnavailable = [workflow?.packageHandoffs, workflow?.packageHandoff, workflow?.packagePreview, workflow?.packageReadiness, workflow?.packageApproval]
+    .some(resource => resource?.state === "unavailable") || preflight.status === "unavailable"
+    || preflight.blockingIssues.some(issue => issue.code.startsWith("inspection-"));
   const readinessInspection = packageAction?.phase === "checking" ? "checking" as const
     : packageAction?.phase === "refresh-failed" || workflow?.packageReadiness.state === "unavailable" ? "unavailable" as const : undefined;
   const evidenceFreshness = (readableNow: boolean): PackageEvidenceFreshness =>
@@ -2228,17 +2255,21 @@ function ProductionPackageWorkflow({
   return (
     <section aria-label="Render package workflow" className="workflow-panel">
       <h2>Render package</h2>
+      {packageAction !== undefined || !inspectionUnavailable ? null : <section aria-label="Render readiness check">
+        <p>Readiness check unavailable.</p>
+        <button type="button" disabled={disabled} onClick={() => void onReadinessRetry()}>Retry readiness check</button>
+      </section>}
       {packageAction === undefined || packageAction.phase === "mutating" ? null : (
-        <section aria-label="Saved package action">
+        <section aria-label={packageAction.kind === "inspect" ? "Render readiness check" : "Saved package action"}>
           <p role="status">
-            {packageAction.kind === "import" ? "Package imported." : "Approval saved."}{" "}
+            {packageAction.kind === "import" ? "Package imported. " : packageAction.kind === "approve" ? "Approval saved. " : ""}
             {packageAction.phase === "checking" ? "Checking render readiness…" : packageAction.phase === "refreshed" ? "Readiness refreshed." : "Readiness refresh failed."}
           </p>
           {packageAction.identity === undefined ? null : <p>Saved package: {packageAction.identity.packageId ?? "current package"} · version {packageAction.identity.packageVersion} · {packageAction.identity.packageHash}</p>}
           {packageAction.readiness?.status === "failed" && packageAction.readiness.value === undefined ? [...new Set(packageAction.readiness.failures.map(failure => failure.message))].map(message => <p key={message}>{message}</p>) : null}
-          {packageAction.readiness?.status !== "failed" ? null : <>
+          {packageAction.readiness?.status !== "failed" && !(packageAction.kind === "inspect" && packageAction.phase === "checking") ? null : <>
             <button type="button" disabled={disabled || packageAction.phase === "checking"} onClick={() => void onReadinessRetry()}>Retry readiness check</button>
-            {packageAction.phase !== "refresh-failed" ? null : <details>
+            {packageAction.phase !== "refresh-failed" || packageAction.readiness?.status !== "failed" ? null : <details>
               <summary>Readiness check details</summary>
               {[...new Map(packageAction.readiness.failures.map(failure => [JSON.stringify(failure), failure])).values()].map(failure => <div key={JSON.stringify(failure)}>
                 <p>Check: {failure.check}</p>
@@ -2398,14 +2429,14 @@ function ProductionPackageWorkflow({
 
   async function importPackage(): Promise<void> {
     if (displayedTaskId === undefined || preparedRequest === undefined) return;
-    await runPackageOperation("import", async (initiatingIdentity) => {
+    await runPackageOperation("import", async (initiatingIdentity, isCurrent) => {
       const result = await apiClient.importProductionPackage(projectId, {
         taskId: displayedTaskId,
         outputRefs: preparedRequest.expectedOutputs.map((output) => output.path)
       });
-      if (!isCurrentIdentity(initiatingIdentity) || !isPackageRecoveryResult(result)) return result;
+      if (!isCurrent() || !isCurrentIdentity(initiatingIdentity) || !isPackageRecoveryResult(result)) return result;
       const rerun = await apiClient.generateProductionPackageRerun(projectId, displayedTaskId);
-      if (!isCurrentIdentity(initiatingIdentity)) return result;
+      if (!isCurrent() || !isCurrentIdentity(initiatingIdentity)) return result;
       const rerunRecord = isRecord(rerun) ? rerun : undefined;
       const instructionRecord = readRecord(rerunRecord, "instruction") ?? rerunRecord;
       onMutationFeedback({
@@ -2431,9 +2462,10 @@ function ProductionPackageWorkflow({
 
   async function runPackageOperation(
     nextOperation: PackageOperation,
-    action: (initiatingIdentity: string) => Promise<unknown>,
+    action: (initiatingIdentity: string, isCurrent: () => boolean) => Promise<unknown>,
     refresh = true
   ): Promise<void> {
+    const operationId = ++operationSequence.current;
     const initiatingIdentity = displayedIdentityRef.current;
     onMutationFeedback(undefined);
     setOperation(nextOperation);
@@ -2442,9 +2474,12 @@ function ProductionPackageWorkflow({
     if (!savedOperation) onActionStart();
     try {
       const outcome = savedOperation
-        ? await onPackageMutation(nextOperation, () => action(initiatingIdentity), identity)
-        : (await action(initiatingIdentity), undefined);
-      if (outcome?.status === "superseded") return;
+        ? await onPackageMutation(nextOperation, isCurrent => action(initiatingIdentity, isCurrent), identity)
+        : (await action(initiatingIdentity, () => isCurrentIdentity(initiatingIdentity)), undefined);
+      if (outcome?.status === "superseded") {
+        if (operationSequence.current === operationId && isCurrentIdentity(initiatingIdentity)) setOperation(undefined);
+        return;
+      }
       if (!isCurrentIdentity(initiatingIdentity)) return;
       setOperation(undefined);
       if (outcome?.status === "saved") return;
@@ -3299,6 +3334,42 @@ interface RenderStageDataView {
   readonly outputs: readonly OutputSummaryView[];
   readonly resourceMessages: readonly string[];
   readonly attemptActive: boolean;
+}
+
+/** Current route evidence grants authority. A saved identity can veto it, never grant it. */
+function hasCurrentRenderAuthority(value: unknown, projectId: string, taskId?: string, savedIdentity?: PackageIdentityView): boolean {
+  if (!isRecord(value)) return false;
+  const preflight = readRenderStageResource(value.preflight);
+  const attempt = readRenderStageResource(value.attempt);
+  if (preflight?.state !== "available" || !isRecord(preflight.data) || preflight.data.status !== "ready"
+    || !Array.isArray(preflight.data.blockingIssues) || preflight.data.blockingIssues.length !== 0
+    || !attempt || !["available", "empty"].includes(attempt.state) || !isRecord(attempt.data)
+    || !["none", "succeeded", "failed", "cancelled", "blocked"].includes(String(attempt.data.status))) return false;
+  const approved = readRecord(preflight.data, "renderPackage");
+  if (!approved || approved.projectId !== projectId || typeof approved.packageId !== "string"
+    || typeof approved.packageVersion !== "number" || typeof approved.packageHash !== "string"
+    || typeof approved.approvalId !== "string") return false;
+  if (savedIdentity && (savedIdentity.packageId !== approved.packageId || savedIdentity.packageVersion !== approved.packageVersion
+    || savedIdentity.packageHash !== approved.packageHash)) return false;
+  const workflow = readProductionWorkflowStageData(value);
+  if (!workflow) return taskId === undefined;
+  if (workflow.projectId !== projectId || packageDomainIssues(workflow).length > 0) return false;
+  if (workflow.packagePreview.state !== "available" || workflow.packageReadiness.state !== "available"
+    || workflow.packageApproval.state !== "available") return false;
+  if (taskId !== undefined) {
+    if (workflow.packageHandoffs.state !== "available" || workflow.packageHandoff.state !== "available") return false;
+    const handoff = workflow.packageHandoff.value;
+    if (!isRecord(handoff) || handoff.taskId !== taskId || ["recovery-required", "failed"].includes(String(handoff.status))) return false;
+  }
+  const preview = workflow.packagePreview.value;
+  const readiness = workflow.packageReadiness.value;
+  const approval = workflow.packageApproval.value;
+  const matches = (candidate: unknown): boolean => isRecord(candidate) && candidate.projectId === projectId
+    && candidate.packageId === approved.packageId && candidate.packageVersion === approved.packageVersion && candidate.packageHash === approved.packageHash;
+  return preview.status === "active" && matches(preview.identity) && isRecord(readiness) && readiness.status === "ready"
+    && matches(readiness.identity) && isRecord(approval)
+    && approval.approvalId === approved.approvalId && approval.artifactVersion === approved.packageVersion
+    && approval.artifactHash === approved.packageHash;
 }
 
 function readRenderStageData(value: unknown): RenderStageDataView {

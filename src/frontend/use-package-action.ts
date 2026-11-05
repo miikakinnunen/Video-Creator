@@ -42,7 +42,7 @@ export interface PackageActionState {
   readonly generation: number;
   readonly projectId: string;
   readonly taskId?: string;
-  readonly kind: "import" | "approve";
+  readonly kind: "import" | "approve" | "inspect";
   readonly phase: "mutating" | "checking" | "refreshed" | "refresh-failed";
   /** Exact mutation-result identity, or the reviewed identity submitted for approval. */
   readonly identity?: PackageActionIdentity;
@@ -60,7 +60,7 @@ export type PackageMutationOutcome =
 
 export type PackageMutationRunner = (
   kind: "import" | "approve",
-  mutate: () => Promise<unknown>,
+  mutate: (isCurrent: () => boolean) => Promise<unknown>,
   reviewedIdentity?: PackageActionIdentity
 ) => Promise<PackageMutationOutcome>;
 
@@ -73,6 +73,8 @@ interface Owner {
   evidence: PackageReadableEvidence;
   inspectedTaskStatus?: string;
   savedIdentity?: PackageActionIdentity;
+  readinessCurrent: () => boolean;
+  dashboardCurrent: () => boolean;
 }
 
 /**
@@ -84,15 +86,22 @@ export function usePackageAction(input: {
   readonly apiClient: ShellApiClient;
   readonly context: PackageActionContext;
   readonly evidence?: PackageEvidenceResources;
+  /** Joins the shell's read generations so generic refresh/polling can supersede this work. */
+  readonly beginReadiness: () => () => boolean;
+  readonly beginDashboard: () => () => boolean;
+  readonly readinessGeneration: () => number;
   readonly onReadiness: (value: ShellProductionPackageReadinessDto, taskId?: string) => void;
   readonly onDashboard: (value: ShellDashboardDto, taskId?: string) => void;
   readonly errorMessage: (error: unknown) => string;
-}): { readonly state?: PackageActionState; readonly run: PackageMutationRunner; readonly retry: () => Promise<void> } {
+}): { readonly state?: PackageActionState; readonly run: PackageMutationRunner; readonly retry: () => Promise<void>; readonly authorityBlocked: boolean } {
   const current = useRef(input);
   current.current = input;
   const sequence = useRef(0);
   const ownerRef = useRef<Owner | undefined>(undefined);
   const [state, setState] = useState<PackageActionState>();
+  const pendingMutations = useRef(new Map<string, number>());
+  const settledAtRead = useRef(new Map<string, number>());
+  const [, mutationSettled] = useState(0);
   const { projectId, taskId, stageId, navigation } = input.context;
   useEffect(() => () => { ownerRef.current?.controller.abort(); }, [projectId, taskId, stageId, navigation, input.apiClient]);
 
@@ -125,9 +134,10 @@ export function usePackageAction(input: {
 
   async function refresh(owner: Owner): Promise<void> {
     const generation = ++owner.readGeneration;
+    owner.readinessCurrent = current.current.beginReadiness();
     owner.readStatus = "checking";
     const outcome = await readReadiness(owner, owner.controller.signal);
-    if (!owns(owner) || generation !== owner.readGeneration || outcome.status === "superseded") return;
+    if (!owns(owner) || !owner.readinessCurrent() || generation !== owner.readGeneration || outcome.status === "superseded") return;
     owner.readStatus = outcome.status;
     owner.evidence = retainEvidence(outcome.value, owner.evidence);
     if (outcome.value?.packageHandoff.state === "available" && record(outcome.value.packageHandoff.value)
@@ -137,11 +147,23 @@ export function usePackageAction(input: {
   }
 
   async function retry(): Promise<void> {
-    const owner = ownerRef.current;
-    if (!owner || !owns(owner) || owner.readStatus !== "failed") return;
-    owner.controller.abort();
-    owner.controller = new AbortController();
-    update(owner, { phase: "checking" });
+    let owner = ownerRef.current;
+    if (owner && owns(owner) && owner.readinessCurrent()) {
+      if (owner.readStatus !== "failed") return;
+      owner.controller.abort();
+      owner.controller = new AbortController();
+      update(owner, { phase: "checking" });
+    } else {
+      const context = current.current.context;
+      if (context.projectId === undefined) return;
+      owner?.controller.abort();
+      owner = { generation: ++sequence.current, context, controller: new AbortController(),
+        readGeneration: 0, readStatus: "idle", evidence: retainEvidence(current.current.evidence),
+        readinessCurrent: current.current.beginReadiness(), dashboardCurrent: () => false };
+      ownerRef.current = owner;
+      setState({ generation: owner.generation, projectId: context.projectId, taskId: context.taskId,
+        kind: "inspect", phase: "checking", evidence: owner.evidence });
+    }
     // Only this narrow read is retried. The saved mutation and independent
     // dashboard reconciliation keep their original ownership and result.
     await refresh(owner);
@@ -151,14 +173,14 @@ export function usePackageAction(input: {
     let outcome: PackageRefreshOutcome<ShellDashboardDto>;
     try {
       const value = await current.current.apiClient.openProject(owner.context.projectId!);
-      if (!owns(owner)) return { status: "superseded" };
+      if (!owns(owner) || !owner.dashboardCurrent()) return { status: "superseded" };
       if (value.project.projectId !== owner.context.projectId) outcome = { status: "failed", failures: [{ check: "dashboard", code: "project-mismatch", message: "Dashboard belongs to another project." }] };
       else {
         current.current.onDashboard(value, owner.context.taskId);
         outcome = { status: "success", value };
       }
     } catch (error) {
-      outcome = owns(owner) ? { status: "failed", failures: [{ check: "dashboard", code: "read-failed", message: current.current.errorMessage(error) }] } : { status: "superseded" };
+      outcome = owns(owner) && owner.dashboardCurrent() ? { status: "failed", failures: [{ check: "dashboard", code: "read-failed", message: current.current.errorMessage(error) }] } : { status: "superseded" };
     }
     update(owner, { dashboard: outcome });
     return outcome;
@@ -169,17 +191,25 @@ export function usePackageAction(input: {
     if (context.projectId === undefined) return { status: "superseded" };
     ownerRef.current?.controller.abort();
     const owner: Owner = { generation: ++sequence.current, context, controller: new AbortController(),
-      readGeneration: 0, readStatus: "idle", evidence: retainEvidence(current.current.evidence) };
+      readGeneration: 0, readStatus: "idle", evidence: retainEvidence(current.current.evidence),
+      readinessCurrent: current.current.beginReadiness(), dashboardCurrent: current.current.beginDashboard() };
     ownerRef.current = owner;
+    pendingMutations.current.set(context.projectId, (pendingMutations.current.get(context.projectId) ?? 0) + 1);
     setState({ generation: owner.generation, projectId: context.projectId, taskId: context.taskId, kind, phase: "mutating", evidence: owner.evidence });
     let result: unknown;
-    try { result = await mutate(); }
+    try { result = await mutate(() => owns(owner) && owner.readinessCurrent()); }
     catch (error) {
-      if (!owns(owner)) return { status: "superseded" };
+      if (!owns(owner) || !owner.readinessCurrent()) return { status: "superseded" };
       setState(undefined);
       throw error;
+    } finally {
+      pendingMutations.current.set(context.projectId, pendingMutations.current.get(context.projectId)! - 1);
+      // A read begun before a mutation settled cannot establish post-mutation
+      // authority, even when navigation or a generic refresh superseded feedback.
+      settledAtRead.current.set(context.projectId, current.current.readinessGeneration());
+      mutationSettled(revision => revision + 1);
     }
-    if (!owns(owner)) return { status: "superseded" };
+    if (!owns(owner) || !owner.readinessCurrent()) return { status: "superseded" };
     if (!record(result) || result.status !== (kind === "import" ? "imported" : "approved")) {
       setState(undefined);
       return { status: "domain-failed", result };
@@ -201,7 +231,9 @@ export function usePackageAction(input: {
     return { status: "saved", result };
   };
 
-  return { state: ownerRef.current && owns(ownerRef.current) ? state : undefined, run, retry };
+  const authorityBlocked = projectId !== undefined && ((pendingMutations.current.get(projectId) ?? 0) > 0
+    || (settledAtRead.current.get(projectId) ?? -1) >= input.readinessGeneration());
+  return { state: ownerRef.current && owns(ownerRef.current) && ownerRef.current.readinessCurrent() ? state : undefined, run, retry, authorityBlocked };
 }
 
 function retainEvidence(value?: PackageEvidenceResources, previous: PackageReadableEvidence = {}): PackageReadableEvidence {

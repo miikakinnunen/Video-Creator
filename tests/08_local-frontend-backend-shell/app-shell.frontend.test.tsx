@@ -134,6 +134,13 @@ function createApiClient(overrides: Partial<ShellApiClient> = {}): ShellApiClien
           state: "available",
           data: {
             status: "ready",
+            renderPackage: {
+              projectId: "project-1", packageId: "shell-package", packageVersion: 1, packageHash: "shell-package-hash", approvalId: "shell-approval",
+              packageRoot: "render-package", entrypoint: "render-package/index.html",
+              renderSettings: { entrypoint: "render-package/index.html", width: 1920, height: 1080, fps: 30, durationMs: 2000, background: "black", audioMixPolicy: "replace" },
+              timelineIdentity: { artifactId: "production-timeline", artifactVersion: 1, artifactHash: "timeline-hash", durationMs: 2000 },
+              members: [], previews: [], packageWarnings: []
+            },
             requiredAssetIds: [],
             subtitleArtifactRefs: [],
             blockingIssues: [],

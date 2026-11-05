@@ -2,15 +2,20 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../src/frontend/App.js";
+import type { ApprovalRecord } from "../../src/approvals/index.js";
 import type { ShellApiClient } from "../../src/frontend/api-client.js";
 import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 import { findProjectResumeButton, getWorkflowTab } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
 
 // Package-action and read-only retry acceptance through the mounted App.
-// Explicit remaining Start-eligibility gaps are owned by task 4.4.
+// Start authority and response ownership are exercised through operator controls.
 const projectId = "refresh-project";
 const taskId = "selected-authored-task";
 const identity = { projectId, packageId: "readable-package", packageVersion: 2, packageHash: "package-hash-2" };
+const currentApproval = {
+  stage: "render_package", artifactId: "render-package-manifest", artifactVersion: identity.packageVersion,
+  artifactHash: identity.packageHash, approvalId: "saved-approval", approver: "local-operator", approvedAt: "2026-11-05T00:00:00Z"
+} satisfies ApprovalRecord;
 type Action = "import" | "approve";
 type Boundary = "dashboard" | "workflow" | "preflight";
 const actions = ["import", "approve"] as const;
@@ -42,6 +47,7 @@ describe.each(actions)("%s acknowledgment and independently owned refresh", acti
       expect(within(screen.getByRole("region", { name: "Saved package action" })).getByText(/Checking render readiness/i)).toBeTruthy();
       fireEvent.click(screen.getByRole("button", { name: action === "import" ? "Import render package" : "Approve current render package" }));
     }
+    expect(startButton().disabled).toBe(boundary !== "dashboard");
     assertSelectionAndNoDuplicates(fixture, action);
 
     // Settle owned test promises; no timing assertion or abandoned request.
@@ -80,8 +86,7 @@ describe.each(actions)("%s acknowledgment and independently owned refresh", acti
     expect(screen.getByRole("button", { name: "Retry readiness check" })).toBeTruthy();
     expect(screen.getByText(identity.packageId)).toBeTruthy();
     expect(screen.getByText(/Readiness refresh failed/i)).toBeTruthy();
-    // Full matching Start authority is still owned by task 4.4.
-    expect(startButton().disabled).toBe(boundary === "preflight");
+    expect(startButton().disabled).toBe(true);
     if (boundary === "workflow") {
       expect(screen.getByText("Current package step: Readiness check unavailable")).toBeTruthy();
       expect(screen.queryByText("Primary next action: Generate rerun instructions")).toBeNull();
@@ -309,6 +314,343 @@ it("binds saved import feedback to the activated successor identity before previ
   expect(within(saved).getByText(/Checking render readiness/i)).toBeTruthy();
   await act(async () => { fixture.release.resolve(); });
   expect(within(saved).getByText(/Package imported\./)).toBeTruthy();
+  expect(startButton().disabled).toBe(true);
+});
+
+describe("latest exact Start authority", () => {
+  it("allows current approved package without an authoring-task selection", async () => {
+    const fixture = setup("import", "dashboard");
+    window.history.replaceState(null, "", "/");
+    fixture.api.readProductionWorkflow.mockImplementation(async () => ({ ...workflow(undefined, true, "import", false),
+      packageHandoffs: { state: "empty", message: "No tasks." }, packageHandoff: { state: "empty", message: "No selected task." } }) as never);
+    render(<App apiClient={fixture.api as unknown as ShellApiClient} />);
+    fireEvent.click(await findProjectResumeButton("Refresh Project"));
+    await waitFor(() => expect(startButton().disabled).toBe(false));
+  });
+
+  it.each(["preflight-package", "preflight-project", "preflight-version", "preflight-hash", "approval-id", "approval-version", "approval-hash", "preview", "missing-preflight", "missing-approval", "unknown-attempt", "active-attempt", "task", "recovery"])("rejects %s evidence even beside ready status", async mismatch => {
+    const fixture = setup("import", "workflow");
+    const read = fixture.api.readProductionPackageReadiness.getMockImplementation()!;
+    fixture.api.readProductionPackageReadiness.mockImplementation(async (...args) => {
+      const value = JSON.parse(JSON.stringify(await read(...args)));
+      const preflight = value.render.preflight.data;
+      if (mismatch === "preflight-package") preflight.renderPackage.packageId = "other";
+      if (mismatch === "preflight-project") preflight.renderPackage.projectId = "other";
+      if (mismatch === "preflight-version") preflight.renderPackage.packageVersion++;
+      if (mismatch === "preflight-hash") preflight.renderPackage.packageHash = "other";
+      if (mismatch === "approval-id") value.packageApproval.value.approvalId = "other";
+      if (mismatch === "approval-version") value.packageApproval.value.artifactVersion++;
+      if (mismatch === "approval-hash") value.packageApproval.value.artifactHash = "other";
+      if (mismatch === "preview") value.packagePreview.value.identity.packageHash = "other";
+      if (mismatch === "missing-preflight") delete preflight.renderPackage;
+      if (mismatch === "missing-approval") value.packageApproval = { state: "empty", message: "Approval is missing." };
+      if (mismatch === "unknown-attempt") value.render.attempt = { state: "unavailable", message: "Attempt check failed." };
+      if (mismatch === "active-attempt") value.render.attempt = { state: "available", data: { status: "rendering", blockingIssues: [], warnings: [] } };
+      if (mismatch === "task") value.packageHandoff.value.taskId = "other";
+      if (mismatch === "recovery") value.packageHandoff.value.status = "recovery-required";
+      return value;
+    });
+    await openAndMutate(fixture, "import");
+    await act(async () => { fixture.release.resolve(); });
+    expect(startButton().disabled).toBe(true);
+    assertSelectionAndNoDuplicates(fixture, "import");
+  });
+
+  it("revokes ready during refresh and after refresh failure until a fresh matching read", async () => {
+    const fixture = setup("import", "dashboard");
+    await openAndMutate(fixture, "import");
+    expect(startButton().disabled).toBe(false);
+    const pending = deferred();
+    fixture.api.openProject.mockImplementationOnce(async () => { await pending.promise; throw new Error("Current refresh failed"); });
+    fireEvent.click(screen.getByRole("button", { name: "Refresh Render" }));
+    expect(startButton().disabled).toBe(true);
+    await act(async () => { pending.resolve(); });
+    expect(screen.getByText("Current refresh failed")).toBeTruthy();
+    expect(startButton().disabled).toBe(true);
+    await act(async () => { fixture.release.resolve(); });
+    expect(startButton().disabled).toBe(true);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Refresh Render" })); });
+    expect(startButton().disabled).toBe(false);
+    assertSelectionAndNoDuplicates(fixture, "import");
+  });
+
+  it.each(["ready", "failure"])("ignores older narrow %s after a newer busy refresh", async late => {
+    const fixture = setup("import", "workflow");
+    await openAndMutate(fixture, "import");
+    fixture.api.readProductionWorkflow.mockResolvedValueOnce(workflow(taskId, true, "import", true));
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Refresh Render" })); });
+    expect(startButton().disabled).toBe(true);
+    await act(async () => { late === "ready" ? fixture.release.resolve() : fixture.release.reject(new Error("Obsolete narrow failure")); });
+    expect(startButton().disabled).toBe(true);
+    expect(screen.getByText(busyResource.message)).toBeTruthy();
+    expect(screen.queryByText("Obsolete narrow failure")).toBeNull();
+    assertSelectionAndNoDuplicates(fixture, "import");
+  });
+
+  it.each(["success", "failure"])("ignores older dashboard %s after a newer refresh error", async late => {
+    const fixture = setup("import", "dashboard");
+    await openAndMutate(fixture, "import");
+    fixture.api.openProject.mockRejectedValueOnce(new Error("Newer dashboard error"));
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Refresh Render" })); });
+    await act(async () => { late === "success" ? fixture.release.resolve() : fixture.release.reject(new Error("Obsolete dashboard failure")); });
+    expect(screen.getByText("Newer dashboard error")).toBeTruthy();
+    expect(screen.queryByText("Obsolete dashboard failure")).toBeNull();
+    expect(startButton().disabled).toBe(true);
+  });
+});
+
+describe("overlapping generic refresh", () => {
+  it.each(["success", "failure"])("cannot publish older %s over a newer saved action and readiness", async outcome => {
+    const fixture = setup("import", "preflight");
+    render(<App apiClient={fixture.api as unknown as ShellApiClient} />);
+    fireEvent.click(await findProjectResumeButton("Refresh Project"));
+    await screen.findByRole("button", { name: "Import render package" });
+    const older = deferred();
+    fixture.api.readRenderStage.mockImplementationOnce(async () => {
+      await older.promise;
+      if (outcome === "failure") throw new Error("Older generic failure");
+      return renderStage(false, true);
+    });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Refresh Render" })); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Import render package" })); });
+    await act(async () => { fixture.release.resolve(); });
+    expect(startButton().disabled).toBe(false);
+    await act(async () => { older.resolve(); });
+    expect(startButton().disabled).toBe(false);
+    expect(screen.queryByText("Older generic failure")).toBeNull();
+    expect(screen.queryByText(busyResource.message)).toBeNull();
+    expect(screen.getByText(acknowledgment)).toBeTruthy();
+  });
+});
+
+describe.each(actions)("%s context and request ownership", action => {
+  it.each(["success", "domain-failure", "transport-failure"].flatMap(outcome => ["navigation", "project", "task", "package", "request"].map(context => [outcome, context])))("ignores mutation %s after a %s change", async (outcome, context) => {
+    const fixture = setup(action, "dashboard");
+    const mutation = deferred();
+    const run = action === "import" ? fixture.api.importProductionPackage : fixture.api.approveProductionPackage;
+    const original = run.getMockImplementation()!;
+    run.mockImplementationOnce(async () => {
+      await mutation.promise;
+      if (outcome === "transport-failure") throw new Error("Obsolete mutation error");
+      if (outcome === "domain-failure") return { status: "invalid", issues: [{ code: "changed-member-hash", message: "Obsolete mutation domain failure" }] };
+      return original();
+    });
+    await openAndMutate(fixture, action);
+    expect(startButton().disabled).toBe(true);
+    if (context === "navigation") {
+      fireEvent.click(getWorkflowTab("Sources"));
+      await waitFor(() => expect(getWorkflowTab("Sources").getAttribute("aria-selected")).toBe("true"));
+      fireEvent.click(getWorkflowTab("Render"));
+      await screen.findByRole("combobox", { name: "Render package handoff" });
+    } else if (context === "project") {
+      fireEvent.click(screen.getByRole("button", { name: "Projects" }));
+      fireEvent.click(await findProjectResumeButton("Refresh Project"));
+      await screen.findByRole("combobox", { name: "Render package handoff" });
+    } else if (context === "task") {
+      window.history.pushState(null, "", "/?packageTaskId=new-task");
+      await act(async () => { window.dispatchEvent(new PopStateEvent("popstate")); });
+    } else if (context === "request") {
+      await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Refresh Render" })); });
+      expect(startButton().disabled).toBe(true);
+    } else {
+      fixture.api.readProductionWorkflow.mockImplementationOnce(async () => {
+        const value = workflow(taskId, false, action, false);
+        value.packagePreview.value.identity = { ...identity, packageHash: "replacement-hash" };
+        if ("value" in value.packageReadiness) value.packageReadiness.value.identity = { ...identity, packageHash: "replacement-hash" };
+        return value;
+      });
+      await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Refresh Render" })); });
+    }
+    await act(async () => { mutation.resolve(); });
+    expect(screen.queryByText("Obsolete mutation error")).toBeNull();
+    expect(screen.queryByText("Obsolete mutation domain failure")).toBeNull();
+    expect(screen.queryByText(acknowledgment)).toBeNull();
+    expect(fixture.api.readProductionPackageReadiness).not.toHaveBeenCalled();
+    expect(fixture.api.generateProductionPackageRerun).not.toHaveBeenCalled();
+    if (context === "request") {
+      expect(startButton().disabled).toBe(true);
+      expect((screen.getByRole("button", { name: action === "import" ? "Import render package" : "Approve current render package" }) as HTMLButtonElement).disabled).toBe(false);
+      await act(async () => { fixture.release.resolve(); fireEvent.click(screen.getByRole("button", { name: "Refresh Render" })); });
+      expect(startButton().disabled).toBe(action === "approve" && outcome !== "success");
+    }
+  });
+
+  it.each(["project", "task", "navigation", "package"].flatMap(context => ["success", "failure"].map(outcome => [context, outcome])))("ignores dashboard after %s replacement and late %s", async (context, outcome) => {
+    const fixture = setup(action, "dashboard");
+    await openAndMutate(fixture, action);
+    expect(startButton().disabled).toBe(false);
+    if (context === "project") fireEvent.click(screen.getByRole("button", { name: "Projects" }));
+    else if (context === "task") {
+      window.history.pushState(null, "", "/?packageTaskId=new-task");
+      await act(async () => { window.dispatchEvent(new PopStateEvent("popstate")); });
+    } else if (context === "navigation") {
+      fireEvent.click(getWorkflowTab("Sources"));
+      await waitFor(() => expect(getWorkflowTab("Sources").getAttribute("aria-selected")).toBe("true"));
+      fireEvent.click(getWorkflowTab("Render"));
+      await screen.findByRole("combobox", { name: "Render package handoff" });
+    } else {
+      const prior = fixture.api.openProject.mock.results[0].value;
+      fixture.api.openProject.mockImplementationOnce(async () => ({ ...await prior, recovery: { kind: "external-edit", message: "New package recovery", choices: [] } }) as never);
+      fixture.api.readProductionWorkflow.mockImplementationOnce(async () => {
+        const value = workflow(taskId, true, action, false);
+        value.packagePreview.value.identity = { ...identity, packageHash: "replacement-hash" };
+        if ("value" in value.packageReadiness) value.packageReadiness.value.identity = { ...identity, packageHash: "replacement-hash" };
+        return value;
+      });
+      await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Refresh Render" })); });
+    }
+    await act(async () => { outcome === "success" ? fixture.release.resolve() : fixture.release.reject(new Error("Obsolete dashboard failure")); });
+    expect(screen.queryByText("Obsolete dashboard failure")).toBeNull();
+    expect(screen.queryByText(acknowledgment)).toBeNull();
+    if (context === "project") expect(screen.queryByRole("region", { name: "Render controls" })).toBeNull();
+    if (context === "package") {
+      expect(screen.getByText("New package recovery")).toBeTruthy();
+      expect(startButton().disabled).toBe(true);
+    }
+    expect(fixture.api.startRender).not.toHaveBeenCalled();
+  });
+
+  it.each(["project", "task", "navigation", "package", "busy", "error"].flatMap(context => ["success", "failure"].map(outcome => [context, outcome])))("ignores retry after a newer %s context and late %s", async (context, outcome) => {
+    const fixture = setup(action, "workflow", true);
+    await openAndMutate(fixture, action);
+    await act(async () => { fixture.release.resolve(); });
+    const retry = deferred();
+    fixture.api.readProductionPackageReadiness.mockImplementationOnce(async () => {
+      await retry.promise;
+      const { packageRequest, technicalRender, qualityReport, frames, review, ...resources } = workflow(taskId, true, action, false);
+      return { ...resources, render: renderStage(true, false) };
+    });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Retry readiness check" })); });
+    expect(startButton().disabled).toBe(true);
+    if (context === "project") {
+      fireEvent.click(screen.getByRole("button", { name: "Projects" }));
+    } else if (context === "task") {
+      window.history.pushState(null, "", "/?packageTaskId=new-task");
+      await act(async () => { window.dispatchEvent(new PopStateEvent("popstate")); });
+    } else if (context === "navigation") {
+      fireEvent.click(getWorkflowTab("Sources"));
+      await waitFor(() => expect(getWorkflowTab("Sources").getAttribute("aria-selected")).toBe("true"));
+    } else {
+      if (context === "error") fixture.api.openProject.mockRejectedValueOnce(new Error("Newer refresh failure"));
+      else fixture.api.readProductionWorkflow.mockImplementationOnce(async () => {
+        const value = workflow(taskId, true, action, context === "busy");
+        if (context === "package") value.packagePreview.value!.identity = { ...identity, packageHash: "replacement-hash" };
+        return value;
+      });
+      await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Refresh Render" })); });
+    }
+    await act(async () => { outcome === "success" ? retry.resolve() : retry.reject(new Error("Obsolete retry failure")); });
+    expect(screen.queryByText("Obsolete retry failure")).toBeNull();
+    expect(screen.queryByText(acknowledgment)).toBeNull();
+    if (context === "error") expect(screen.getByText("Newer refresh failure")).toBeTruthy();
+    if (context === "busy") expect(screen.getByText(busyResource.message)).toBeTruthy();
+    if (["package", "busy", "error", "task"].includes(context)) expect(startButton().disabled).toBe(true);
+    expect(fixture.api.readProductionPackageReadiness).toHaveBeenCalledTimes(2);
+    expect(fixture.api.startRender).not.toHaveBeenCalled();
+    expect(fixture.api.generateProductionPackageRerun).not.toHaveBeenCalled();
+  });
+});
+
+it("enables Start only when fresh readiness matches the saved successor too", async () => {
+  const fixture = setup("import", "workflow");
+  const successor = { ...identity, packageVersion: 3, packageHash: "successor-hash" };
+  const mutation = fixture.api.importProductionPackage.getMockImplementation()!;
+  fixture.api.importProductionPackage.mockImplementation(async () => { await mutation(); return { status: "imported", result: { renderPackage: { identity: successor } } }; });
+  const read = fixture.api.readProductionPackageReadiness.getMockImplementation()!;
+  fixture.api.readProductionPackageReadiness.mockImplementation(async (...args) => {
+    const value = JSON.parse(JSON.stringify(await read(...args)));
+    value.packagePreview.value.identity = successor;
+    value.packageReadiness.value.identity = successor;
+    value.packageApproval.value.artifactVersion = successor.packageVersion;
+    value.packageApproval.value.artifactHash = successor.packageHash;
+    value.render.preflight.data.renderPackage = { ...successor, approvalId: "saved-approval" };
+    return value;
+  });
+  await openAndMutate(fixture, "import");
+  expect(startButton().disabled).toBe(true);
+  await act(async () => { fixture.release.resolve(); });
+  expect(startButton().disabled).toBe(false);
+  assertSelectionAndNoDuplicates(fixture, "import");
+});
+
+describe("read-only readiness recovery without a saved action", () => {
+  it.each(["success", "failure"])("ignores an initial inspection's late %s after navigation", async outcome => {
+    const fixture = setup("import", "dashboard");
+    fixture.api.readProductionWorkflow.mockImplementation(async () => workflow(taskId, true, "import", true));
+    const gate = deferred();
+    const read = fixture.api.readProductionPackageReadiness.getMockImplementation()!;
+    fixture.api.readProductionPackageReadiness.mockImplementationOnce(async (...args) => {
+      await gate.promise;
+      if (outcome === "failure") throw new Error("Obsolete initial inspection");
+      return read(...args);
+    });
+    render(<App apiClient={fixture.api as unknown as ShellApiClient} />);
+    fireEvent.click(await findProjectResumeButton("Refresh Project"));
+    const retry = await screen.findByRole("button", { name: "Retry readiness check" });
+    await act(async () => { fireEvent.click(retry); });
+    fireEvent.click(getWorkflowTab("Sources"));
+    await act(async () => { gate.resolve(); });
+    expect(screen.queryByText("Obsolete initial inspection")).toBeNull();
+    expect(screen.queryByRole("region", { name: "Render readiness check" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Saved package action" })).toBeNull();
+    expect(getWorkflowTab("Sources").getAttribute("aria-selected")).toBe("true");
+    expect(fixture.api.importProductionPackage).not.toHaveBeenCalled();
+    expect(fixture.api.approveProductionPackage).not.toHaveBeenCalled();
+  });
+
+  it("retains inspection-only failure and retries it without mutation feedback", async () => {
+    const fixture = setup("import", "dashboard");
+    fixture.api.readProductionWorkflow.mockImplementation(async () => workflow(taskId, true, "import", true));
+    fixture.api.readProductionPackageReadiness.mockRejectedValueOnce(new Error("Initial readiness connection failed"));
+    render(<App apiClient={fixture.api as unknown as ShellApiClient} />);
+    fireEvent.click(await findProjectResumeButton("Refresh Project"));
+    const retry = await screen.findByRole("button", { name: "Retry readiness check" });
+    await act(async () => { fireEvent.click(retry); });
+    expect(screen.getByText("Initial readiness connection failed")).toBeTruthy();
+    expect(startButton().disabled).toBe(true);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Retry readiness check" })); });
+    expect(startButton().disabled).toBe(false);
+    expect(screen.queryByText(acknowledgment)).toBeNull();
+    expect(fixture.api.readProductionPackageReadiness).toHaveBeenCalledTimes(2);
+    expect(fixture.api.openProject).toHaveBeenCalledTimes(1);
+    expect(fixture.api.importProductionPackage).not.toHaveBeenCalled();
+    expect(fixture.api.approveProductionPackage).not.toHaveBeenCalled();
+  });
+
+  it.each(["workflow-busy", "workflow-timeout", "preflight-busy"])("retries initial %s through one narrow read without claiming a save", async failure => {
+    const fixture = setup("import", "dashboard");
+    if (failure.startsWith("workflow")) fixture.api.readProductionWorkflow.mockImplementation(async () => {
+      const value = workflow(taskId, true, "import", true);
+      if (failure === "workflow-timeout") return { ...value, packageReadiness: { ...busyResource, code: "inspection-timeout" } };
+      return value;
+    });
+    else fixture.api.readRenderStage.mockImplementation(async () => renderStage(true, true));
+    const gate = deferred();
+    const read = fixture.api.readProductionPackageReadiness.getMockImplementation()!;
+    fixture.api.readProductionPackageReadiness.mockImplementationOnce(async (...args) => { await gate.promise; return read(...args); });
+    render(<App apiClient={fixture.api as unknown as ShellApiClient} />);
+    fireEvent.click(await findProjectResumeButton("Refresh Project"));
+    const retry = await screen.findByRole("button", { name: "Retry readiness check" });
+    expect(startButton().disabled).toBe(true);
+    await act(async () => { fireEvent.click(retry); });
+    expect((screen.getByRole("button", { name: "Retry readiness check" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole("region", { name: "Render readiness check" }).textContent).toContain("Checking render readiness");
+    expect(screen.queryByRole("region", { name: "Saved package action" })).toBeNull();
+    expect(screen.queryByText(acknowledgment)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Retry readiness check" }));
+    expect(fixture.api.readProductionPackageReadiness).toHaveBeenCalledOnce();
+    await act(async () => { gate.resolve(); });
+    expect(startButton().disabled).toBe(false);
+    expect(screen.getByRole("region", { name: "Render readiness check" }).textContent).toContain("Readiness refreshed");
+    expect(fixture.api.openProject).toHaveBeenCalledTimes(1);
+    expect(fixture.api.readRenderStage).toHaveBeenCalledTimes(1);
+    expect(fixture.api.readProductionWorkflow).toHaveBeenCalledTimes(1);
+    expect(fixture.api.importProductionPackage).not.toHaveBeenCalled();
+    expect(fixture.api.approveProductionPackage).not.toHaveBeenCalled();
+    expect(fixture.api.createProductionPackageRequest).not.toHaveBeenCalled();
+    expect(fixture.api.startRender).not.toHaveBeenCalled();
+    expect((screen.getByRole("combobox", { name: "Render package handoff" }) as HTMLSelectElement).value).toBe(taskId);
+  });
 });
 
 function setup(action: Action, boundary: Boundary, busy = false) {
@@ -413,7 +755,7 @@ function workflow(selectedTaskId: string | undefined, mutated: boolean, action: 
         warnings: [{ code: "rights-warning", message: "Review frozen media rights." }] } } },
     packageReadiness: busy ? busyResource : { state: "available", value: { status: "ready", identity, warnings: [] } },
     packageApproval: busy ? busyResource : (mutated || action === "import")
-      ? { state: "available", value: { status: "current", approval: { approvalId: "saved-approval" } } }
+      ? { state: "available", value: currentApproval }
       : { state: "empty", message: "No approval yet." },
     technicalRender: { state: "empty", message: "No render." },
     qualityReport: { state: "empty", message: "No quality." },
@@ -433,7 +775,7 @@ function renderStage(ready: boolean, busy: boolean) {
     : ready ? [] : [{ code: "missing-render-package-approval", severity: "blocking", message: "Approval required." }];
   return {
     preflight: { state: issues.length ? "blocked" : "available", data: {
-      status: issues.length ? "blocked" : "ready", blockingIssues: issues, warnings: [], tools: [], renderPackage: identity
+      status: issues.length ? "blocked" : "ready", blockingIssues: issues, warnings: [], tools: [], renderPackage: { ...identity, approvalId: "saved-approval" }
     } },
     attempt: { state: "empty", data: { status: "none", blockingIssues: [], warnings: [], outputs: [] } },
     logs: { state: "empty", data: { status: "no-render-attempt", entries: [] } },

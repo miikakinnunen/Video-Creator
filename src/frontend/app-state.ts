@@ -63,6 +63,7 @@ export type ShellAppAction = (
   | { readonly type: "create-project-complete" }
   | { readonly type: "project-create-summary"; readonly project: ShellProjectSummaryDto }
   | { readonly type: "workflow-refresh-start" }
+  | { readonly type: "package-readiness-start" }
   | { readonly type: "package-readiness-result"; readonly value: ShellProductionPackageReadinessDto; readonly taskId?: string }
   | { readonly type: "package-dashboard-result"; readonly dashboard: ShellDashboardDto; readonly taskId?: string }
   | { readonly type: "create-project-start" }
@@ -125,6 +126,9 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
       return { ...state, creationRequest: undefined, pendingActions: removePending(state.pendingActions, "project-create") };
     case "workflow-refresh-start":
       return { ...state, workflowRequest: action.requestId };
+    case "package-readiness-start":
+      return { ...state, routeError: undefined,
+        pendingActions: state.stageActionToken === undefined ? removePending(state.pendingActions, "stage-action") : state.pendingActions };
     case "package-readiness-result": {
       if (state.dashboard?.project.projectId !== action.value.projectId || state.packageTaskSelection?.taskId !== action.taskId
         || state.selectedStage !== "render" || !isRecord(state.stageData) || !isRecord(state.stageData.productionWorkflow)) return state;
