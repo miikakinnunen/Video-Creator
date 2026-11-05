@@ -12,6 +12,8 @@ import { NumericSpeechPanel } from "./numeric-speech-panel.js";
 import { representativeSampleProjectId } from "../production-workflow/representative-sample-identity.js";
 import { initialShellAppState, shellAppReducer } from "./app-state.js";
 import type { ShellPackageMutationFeedback } from "./app-state.js";
+import { usePackageAction, type PackageActionState, type PackageMutationRunner } from "./use-package-action.js";
+import { PackageEvidencePanel, type PackageEvidenceFreshness } from "./package-evidence-panel.js";
 import { assessmentRecord, isAssessmentStatus, trackAssessment, defaultAssessmentTrackingOptions, type AssessmentObservation, type AssessmentTrackingOptions } from "./assessment-tracker.js";
 import { ShellApiError } from "./api-client.js";
 import type { ShellApiClient } from "./api-client.js";
@@ -152,6 +154,19 @@ export function App({
     state.packageMutationFeedback.taskId === selectedPackageTaskId
     ? state.packageMutationFeedback
     : undefined;
+  const packageWorkflow = readProductionWorkflowStageData(state.stageData);
+  const currentPackageReadiness = packageWorkflow?.packageReadiness.state === "available" && isRecord(packageWorkflow.packageReadiness.value) ? packageWorkflow.packageReadiness.value : undefined;
+  const currentPackagePreview = packageWorkflow?.packagePreview.state === "available" && isRecord(packageWorkflow.packagePreview.value) ? packageWorkflow.packagePreview.value : undefined;
+  const packageAction = usePackageAction({
+    apiClient,
+    evidence: packageWorkflow,
+    context: { projectId: selectedProjectId, taskId: selectedPackageTaskId, stageId: state.selectedStage,
+      navigation: state.navigationRequest ?? 0,
+      packageIdentity: readPackageIdentity(currentPackageReadiness) ?? readPackageIdentity(currentPackagePreview) },
+    onReadiness: (value, taskId) => dispatch({ type: "package-readiness-result", value, taskId }),
+    onDashboard: (dashboard, taskId) => dispatch({ type: "package-dashboard-result", dashboard, taskId, requestId: ++requestSequence.current }),
+    errorMessage: safeShellErrorMessage
+  });
 
   useEffect(() => {
     if (selectedProjectId === undefined) {
@@ -413,6 +428,9 @@ export function App({
                 }}
                 selectedPackageTaskId={selectedPackageTaskId}
                 packageMutationFeedback={packageMutationFeedback}
+                packageAction={packageAction.state}
+                onPackageMutation={packageAction.run}
+                onPackageReadinessRetry={packageAction.retry}
                 assessmentTrackingOptions={assessmentTrackingOptions}
                 assessmentHistory={assessmentHistory.current}
                 assessmentResume={assessmentResume}
@@ -532,6 +550,9 @@ interface StageContentProps {
   readonly workflow: WorkflowPresentation;
   readonly selectedPackageTaskId?: string;
   readonly packageMutationFeedback?: ShellPackageMutationFeedback;
+  readonly packageAction?: PackageActionState;
+  readonly onPackageMutation: PackageMutationRunner;
+  readonly onPackageReadinessRetry: () => Promise<void>;
   readonly assessmentTrackingOptions: AssessmentTrackingOptions;
   readonly assessmentHistory: Map<string, AssessmentObservation>;
   readonly assessmentResume: { current: (() => Promise<void>) | undefined };
@@ -1951,6 +1972,9 @@ function RenderTab({
   selectedPackageTaskId,
   onPackageTaskSelect,
   packageMutationFeedback,
+  packageAction,
+  onPackageMutation,
+  onPackageReadinessRetry,
   onPackageMutationFeedback,
   assessmentTrackingOptions,
   assessmentHistory,
@@ -1998,6 +2022,9 @@ function RenderTab({
         disabled={actionDisabled}
         selectedTaskId={selectedPackageTaskId}
         mutationFeedback={packageMutationFeedback}
+        packageAction={packageAction}
+        onPackageMutation={onPackageMutation}
+        onReadinessRetry={onPackageReadinessRetry}
         onSelectTask={onPackageTaskSelect}
         onMutationFeedback={onPackageMutationFeedback}
         onActionStart={onActionStart}
@@ -2088,6 +2115,9 @@ interface ProductionPackageWorkflowProps {
   readonly disabled: boolean;
   readonly selectedTaskId?: string;
   readonly mutationFeedback?: ShellPackageMutationFeedback;
+  readonly packageAction?: PackageActionState;
+  readonly onPackageMutation: PackageMutationRunner;
+  readonly onReadinessRetry: () => Promise<void>;
   readonly onSelectTask: (taskId: string) => void;
   readonly onMutationFeedback: (feedback?: ShellPackageMutationFeedback) => void;
   readonly onActionStart: () => void;
@@ -2109,6 +2139,9 @@ function ProductionPackageWorkflow({
   disabled,
   selectedTaskId,
   mutationFeedback,
+  packageAction,
+  onPackageMutation,
+  onReadinessRetry,
   onSelectTask,
   onMutationFeedback,
   onActionStart,
@@ -2149,18 +2182,29 @@ function ProductionPackageWorkflow({
   const persistedIssues = readValidationIssues(mutationFeedback?.result);
   const displayedInstruction = instruction ?? mutationFeedback?.instruction;
   const identity = readPackageIdentity(readiness) ?? readPackageIdentity(preview);
-  const manifest = readRecord(preview, "manifest") ?? readRecord(readiness, "manifest");
-  const packageId = readString(manifest, "packageId") ?? identity?.packageId;
-  const warningMessages = readPackageWarningMessages(preview, readiness, manifest);
+  const evidence = { preview: preview ?? packageAction?.evidence?.preview,
+    readiness: readiness ?? packageAction?.evidence?.readiness,
+    approval: workflow?.packageApproval.state === "available" && isRecord(workflow.packageApproval.value) ? workflow.packageApproval.value : packageAction?.evidence?.approval };
+  const manifest = readRecord(evidence.preview, "manifest") ?? readRecord(evidence.readiness, "manifest");
+  const warningMessages = readPackageWarningMessages(evidence.preview, evidence.readiness, manifest);
   const attributionIds = readPackageAttributionIds(manifest);
-  const controlsDisabled = disabled || operation !== undefined;
+  const controlsDisabled = disabled || operation !== undefined || packageAction?.phase === "mutating" || packageAction?.phase === "checking";
+  const domainIssues = workflow === undefined ? [] : packageDomainIssues(workflow);
+  const recoveryTaskStatus = packageAction?.kind === "import" && packageAction.phase !== "mutating" ? packageAction.inspectedTaskStatus : displayedTaskStatus;
+  const domainRecoveryRequired = domainIssues.length > 0 || recoveryTaskStatus === "recovery-required" || recoveryTaskStatus === "failed" || persistedIssues.length > 0 || issues.length > 0;
+  const readinessInspection = packageAction?.phase === "checking" ? "checking" as const
+    : packageAction?.phase === "refresh-failed" || workflow?.packageReadiness.state === "unavailable" ? "unavailable" as const : undefined;
+  const evidenceFreshness = (readableNow: boolean): PackageEvidenceFreshness =>
+    readinessInspection ?? (readableNow ? "current" : "prior");
   const packagePresentation = presentPackageLifecycle({
     inputPreparationRequired: preparation?.required,
     preparedRequestAvailable: preparedRequest !== undefined,
     ...(displayedTaskId === undefined ? {} : { taskId: displayedTaskId }),
     ...(displayedTaskStatus === undefined ? {} : { taskStatus: displayedTaskStatus }),
-    packageReady: readiness?.status === "ready",
-    packageApproved: workflow?.packageApproval.state === "available"
+    packageReady: readiness?.status === "ready" && !domainRecoveryRequired,
+    packageApproved: workflow?.packageApproval.state === "available" && !domainRecoveryRequired,
+    readinessInspection,
+    domainRecoveryRequired
   });
   const actionsById = new Map(packagePresentation.actions.map((action) => [action.id, action]));
   const primaryAction = packagePresentation.actions.find((action) => action.primary);
@@ -2184,6 +2228,32 @@ function ProductionPackageWorkflow({
   return (
     <section aria-label="Render package workflow" className="workflow-panel">
       <h2>Render package</h2>
+      {packageAction === undefined || packageAction.phase === "mutating" ? null : (
+        <section aria-label="Saved package action">
+          <p role="status">
+            {packageAction.kind === "import" ? "Package imported." : "Approval saved."}{" "}
+            {packageAction.phase === "checking" ? "Checking render readiness…" : packageAction.phase === "refreshed" ? "Readiness refreshed." : "Readiness refresh failed."}
+          </p>
+          {packageAction.identity === undefined ? null : <p>Saved package: {packageAction.identity.packageId ?? "current package"} · version {packageAction.identity.packageVersion} · {packageAction.identity.packageHash}</p>}
+          {packageAction.readiness?.status === "failed" && packageAction.readiness.value === undefined ? [...new Set(packageAction.readiness.failures.map(failure => failure.message))].map(message => <p key={message}>{message}</p>) : null}
+          {packageAction.readiness?.status !== "failed" ? null : <>
+            <button type="button" disabled={disabled || packageAction.phase === "checking"} onClick={() => void onReadinessRetry()}>Retry readiness check</button>
+            {packageAction.phase !== "refresh-failed" ? null : <details>
+              <summary>Readiness check details</summary>
+              {[...new Map(packageAction.readiness.failures.map(failure => [JSON.stringify(failure), failure])).values()].map(failure => <div key={JSON.stringify(failure)}>
+                <p>Check: {failure.check}</p>
+                <p>Outcome: {failure.code}</p>
+                {failure.budgetMs === undefined ? null : <p>Budget: {failure.budgetMs} ms</p>}
+                {failure.elapsedMs === undefined ? null : <p>Elapsed: {failure.elapsedMs} ms</p>}
+              </div>)}
+            </details>}
+          </>}
+          {packageAction.dashboard?.status === "failed" ? <>
+            <p>Dashboard refresh failed.</p>
+            {packageAction.dashboard.failures.map(failure => <p key={failure.check}>{failure.message}</p>)}
+          </> : null}
+        </section>
+      )}
       <p>External authoring: use Codex with the video-render-package skill.</p>
       <p>The application does not run Codex or supervise the external authoring task.</p>
       <p>After changing an image or framing, preserve prior tasks, packages and outputs. Current inputs require a fresh request → external authoring → import → review and approval → render.</p>
@@ -2235,7 +2305,8 @@ function ProductionPackageWorkflow({
       {displayedTaskStatus === undefined ? null : <p>{displayedTaskStatus}</p>}
       {displayedInstruction === undefined ? null : <p>{displayedInstruction}</p>}
       {operation === undefined ? null : <p role="status">{formatPackageOperation(operation)}</p>}
-      {productionResourceMessages(workflow).map((message) => <p key={message}>{message}</p>)}
+      {productionResourceMessages(workflow, packageAction?.phase === "checking").map((message) => <p key={message}>{message}</p>)}
+      {domainIssues.map(issue => packageIssueSubject(issue) === undefined ? null : <p key={`domain-${issue.code}-${packageIssueSubject(issue)}`}>{packageIssueSubject(issue)}</p>)}
       {[...persistedIssues, ...issues].map((issue) => (
         <div key={`${issue.code}-${issue.message}`}>
           <p>{issue.message}</p>
@@ -2270,9 +2341,7 @@ function ProductionPackageWorkflow({
       >
         {actionsById.get("import")?.label}
       </button>
-      {packageId === undefined ? null : <p>{packageId}</p>}
-      {warningMessages.map((message) => <p key={message}>{message}</p>)}
-      {attributionIds.map((attributionId) => <p key={attributionId}>{attributionId}</p>)}
+      <PackageEvidencePanel evidence={evidence} freshness={{ preview: evidenceFreshness(preview !== undefined), readiness: evidenceFreshness(readiness !== undefined), approval: evidenceFreshness(workflow.packageApproval.state === "available") }} warnings={warningMessages} attributions={attributionIds} />
       <button
         type="button"
         disabled={isPackageActionDisabled(actionsById, "approve", controlsDisabled)}
@@ -2334,9 +2403,9 @@ function ProductionPackageWorkflow({
         taskId: displayedTaskId,
         outputRefs: preparedRequest.expectedOutputs.map((output) => output.path)
       });
-      if (!isCurrentIdentity(initiatingIdentity) || !isPackageRecoveryResult(result)) return;
+      if (!isCurrentIdentity(initiatingIdentity) || !isPackageRecoveryResult(result)) return result;
       const rerun = await apiClient.generateProductionPackageRerun(projectId, displayedTaskId);
-      if (!isCurrentIdentity(initiatingIdentity)) return;
+      if (!isCurrentIdentity(initiatingIdentity)) return result;
       const rerunRecord = isRecord(rerun) ? rerun : undefined;
       const instructionRecord = readRecord(rerunRecord, "instruction") ?? rerunRecord;
       onMutationFeedback({
@@ -2347,6 +2416,7 @@ function ProductionPackageWorkflow({
           ? {}
           : { instruction: readString(instructionRecord, "instructionText") })
       });
+      return result;
     });
   }
 
@@ -2368,11 +2438,17 @@ function ProductionPackageWorkflow({
     onMutationFeedback(undefined);
     setOperation(nextOperation);
     setIssues([]);
-    onActionStart();
+    const savedOperation = nextOperation === "import" || nextOperation === "approve";
+    if (!savedOperation) onActionStart();
     try {
-      await action(initiatingIdentity);
+      const outcome = savedOperation
+        ? await onPackageMutation(nextOperation, () => action(initiatingIdentity), identity)
+        : (await action(initiatingIdentity), undefined);
+      if (outcome?.status === "superseded") return;
       if (!isCurrentIdentity(initiatingIdentity)) return;
       setOperation(undefined);
+      if (outcome?.status === "saved") return;
+      if (outcome?.status === "domain-failed" && nextOperation === "approve") setIssues(readValidationIssues(outcome.result));
       if (refresh) onActionComplete();
       else onActionCompleteWithoutRefresh();
     } catch (error) {
@@ -2449,13 +2525,21 @@ function readPackageAttributionIds(manifest: Record<string, unknown> | undefined
     isRecord(attribution) && typeof attribution.attributionId === "string" ? [attribution.attributionId] : []);
 }
 
-function productionResourceMessages(workflow: ShellProductionWorkflowDto): readonly string[] {
+function productionResourceMessages(workflow: ShellProductionWorkflowDto, checking = false): readonly string[] {
   const messages = new Set<string>();
   for (const resource of [workflow.packageRequest, workflow.packageHandoff, workflow.packagePreview, workflow.packageReadiness, workflow.packageApproval]) {
-    if (resource.state === "empty" || resource.state === "unavailable") messages.add(resource.message);
+    if (resource.state === "unavailable" || resource.state === "empty" && !checking) messages.add(resource.message);
     if (resource.state === "blocked") resource.issues.forEach((issue) => messages.add(issue.message));
   }
   return [...messages];
+}
+
+function packageDomainIssues(workflow: ShellProductionWorkflowDto): readonly ValidationIssueView[] {
+  const issues = [workflow.packageHandoff, workflow.packagePreview, workflow.packageReadiness, workflow.packageApproval]
+    .flatMap(resource => resource.state === "blocked" ? resource.issues : []);
+  const readiness = workflow.packageReadiness;
+  if (readiness.state === "available" && readiness.value.status !== "ready") issues.push(...readiness.value.issues);
+  return issues.filter(isValidationIssueView).filter(issue => !issue.code.startsWith("inspection-"));
 }
 
 function readPackageActionIssues(error: unknown): readonly ValidationIssueView[] {

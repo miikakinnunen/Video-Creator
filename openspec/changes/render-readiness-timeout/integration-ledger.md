@@ -29,7 +29,7 @@ Verification:
 
 #### ICL-2: Saved package actions must reach explicit readiness outcomes in the shell
 
-Status: Open
+Status: In progress
 Project row: PIL-63
 Source: [design decisions](design.md#decisions), [tasks](tasks.md) and proposal dependency/configuration audits
 Needed by: render-readiness-timeout
@@ -37,7 +37,8 @@ Required closure:
 - Wire identity-bound import/approval success, checking, failed and refreshed states through typed mutation/client/refresh/presentation contracts, independent of slow project opening.
 - Preserve exact selected-task domain failures and readable evidence; provide read-only retry and latest matching preflight gating with project/task/package/navigation ownership. Tasks 4.1–4.5 and 5.3/5.4 own closure.
 Verification:
-- Planned, not executed: delayed post-success import/approval refresh, error/busy/retry/ready and obsolete-response mounted/frontend tests plus default startup HTTP/client/projection and browser workflow; assert no repeated mutations or stale Start render enablement.
+- Task 4.3 adds display-only readable evidence/freshness, qualified prior authoring recovery, exact domain blockers and read-only narrow retry retaining the saved action. All 41 mounted package cases and 45-file / 276-test frontend/presentation regression plus build pass. [Retry/evidence scenario proof](evidence/phase-2.md#task-43); [saved acknowledgment/independent reads](evidence/phase-2.md#task-42); [original characterizations](evidence/phase-2.md#task-41).
+- Remaining owner: 4.4 completes matching Start authority and comprehensive identity/request/navigation race guards; 4.5 proves default route/client/projection/browser integration; 5.3–5.4 own final regressions and audit. Current proof is boundary implementation, not full frontend runtime acceptance or closure.
 
 <a id="icl-3"></a>
 

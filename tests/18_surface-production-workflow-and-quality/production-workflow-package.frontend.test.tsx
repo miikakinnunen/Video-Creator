@@ -182,6 +182,7 @@ describe("production workflow frontend package controls", () => {
       outputRefs: ["render-package/manifest.json", "render-package/report.md"]
     }));
 
+    await waitFor(() => expect((screen.getByRole("button", { name: "Get external authoring instructions" }) as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(screen.getByRole("button", { name: "Get external authoring instructions" }));
     await waitFor(() => expect(generateProductionPackageRerun).toHaveBeenCalledWith(projectId, "package-task-2"));
 
@@ -238,6 +239,7 @@ describe("production workflow frontend package controls", () => {
 
     resolveImport({ status: "imported" });
     await waitFor(() => expect(screen.queryByText("Importing render package")).toBeNull());
+    await waitFor(() => expect((screen.getByRole("button", { name: "Approve current render package" }) as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(screen.getByRole("button", { name: "Approve current render package" }));
 
     expect(await screen.findByText("Reload the replacement package before approval.")).toBeTruthy();
@@ -252,7 +254,7 @@ async function openRenderTab(): Promise<void> {
 }
 
 function client(overrides: Partial<ShellApiClient>): ShellApiClient {
-  return {
+  const apiClient = {
     async discoverProjects() {
       return asProjectDiscovery({
         projects: [{
@@ -293,11 +295,18 @@ function client(overrides: Partial<ShellApiClient>): ShellApiClient {
     },
     ...overrides
   } as unknown as ShellApiClient;
+  if (overrides.readProductionPackageReadiness === undefined) {
+    apiClient.readProductionPackageReadiness = async (id, taskId) => ({
+      ...await apiClient.readProductionWorkflow(id, taskId), render: await apiClient.readRenderStage(id)
+    });
+  }
+  return apiClient;
 }
 
 function workflow(overrides: Record<string, unknown> = {}) {
   return {
     projectId,
+    packageHandoffs: { state: "empty", message: "No discovered handoff collection." },
     packageRequest: { state: "available", value: preparedRequest },
     packageHandoff: { state: "empty", message: "No render-package handoff task has been selected." },
     packagePreview: { state: "empty", message: "No render package has been imported." },

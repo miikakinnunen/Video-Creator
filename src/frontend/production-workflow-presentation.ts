@@ -20,6 +20,9 @@ export interface PackageLifecyclePresentationInput {
   readonly taskStatus?: string;
   readonly packageReady?: boolean;
   readonly packageApproved?: boolean;
+  /** Inspection uncertainty qualifies guidance, unless real domain recovery is known. */
+  readonly readinessInspection?: "checking" | "unavailable";
+  readonly domainRecoveryRequired?: boolean;
 }
 
 export interface PackagePresentationAction {
@@ -45,7 +48,7 @@ export function presentPackageLifecycle(input: PackageLifecyclePresentationInput
       packageAction("status", "Refresh package task status", primaryAction, selectedTaskPrerequisites(input)),
       packageAction(
         "instructions",
-        input.taskStatus === "recovery-required" || input.taskStatus === "failed" || input.taskStatus === "imported"
+        !inspectionUncertain(input) && (input.taskStatus === "recovery-required" || input.taskStatus === "failed" || input.taskStatus === "imported")
           ? "Generate rerun instructions"
           : "Get external authoring instructions",
         primaryAction,
@@ -58,6 +61,7 @@ export function presentPackageLifecycle(input: PackageLifecyclePresentationInput
 }
 
 function packagePrimaryAction(input: PackageLifecyclePresentationInput): PackagePresentationActionId | undefined {
+  if (inspectionUncertain(input)) return undefined;
   if (input.packageApproved) return undefined;
   if (input.packageReady) return "approve";
   if (input.taskStatus === "recovery-required" || input.taskStatus === "failed" || input.taskStatus === "imported") {
@@ -69,6 +73,7 @@ function packagePrimaryAction(input: PackageLifecyclePresentationInput): Package
 }
 
 function packageCurrentStep(input: PackageLifecyclePresentationInput): string {
+  if (inspectionUncertain(input)) return input.readinessInspection === "checking" ? "Checking render readiness" : "Readiness check unavailable";
   if (input.packageApproved) return "Render package approved";
   if (input.packageReady) return "Approve current render package";
   if (input.taskStatus === "recovery-required" || input.taskStatus === "failed" || input.taskStatus === "imported") {
@@ -110,9 +115,14 @@ function importPrerequisites(input: PackageLifecyclePresentationInput): readonly
 }
 
 function approvalPrerequisites(input: PackageLifecyclePresentationInput): readonly string[] {
+  if (inspectionUncertain(input)) return [input.readinessInspection === "checking" ? "Wait for the current readiness check." : "Retry the readiness check before approving."];
   return input.packageReady
     ? []
     : ["Import a current render package.", "Resolve render package readiness issues."];
+}
+
+function inspectionUncertain(input: PackageLifecyclePresentationInput): boolean {
+  return input.readinessInspection !== undefined && !input.domainRecoveryRequired;
 }
 
 export interface RenderAttemptPresentationInput {

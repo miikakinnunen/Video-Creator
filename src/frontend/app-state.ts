@@ -3,7 +3,7 @@
  * This module owns reducer transitions for project selection and stage state,
  * but it does not fetch backend routes or render browser DOM.
  */
-import type { ShellDashboardDto, ShellProjectListDto, ShellProjectDiscoveryDto, ShellDiscoveredProjectDto, ShellProjectSummaryDto, ShellRecoveryDto, ShellStageId } from "../shared/index.js";
+import type { ShellDashboardDto, ShellProjectListDto, ShellProjectDiscoveryDto, ShellDiscoveredProjectDto, ShellProjectSummaryDto, ShellRecoveryDto, ShellStageId, ShellProductionPackageReadinessDto } from "../shared/index.js";
 
 export interface ShellBrowserProjects {
   readonly projects: readonly (ShellDiscoveredProjectDto | ShellProjectSummaryDto)[];
@@ -63,6 +63,8 @@ export type ShellAppAction = (
   | { readonly type: "create-project-complete" }
   | { readonly type: "project-create-summary"; readonly project: ShellProjectSummaryDto }
   | { readonly type: "workflow-refresh-start" }
+  | { readonly type: "package-readiness-result"; readonly value: ShellProductionPackageReadinessDto; readonly taskId?: string }
+  | { readonly type: "package-dashboard-result"; readonly dashboard: ShellDashboardDto; readonly taskId?: string }
   | { readonly type: "create-project-start" }
   | { readonly type: "open-project-start"; readonly projectId?: string }
   | { readonly type: "open-project-error"; readonly projectId: string; readonly message: string }
@@ -123,6 +125,17 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
       return { ...state, creationRequest: undefined, pendingActions: removePending(state.pendingActions, "project-create") };
     case "workflow-refresh-start":
       return { ...state, workflowRequest: action.requestId };
+    case "package-readiness-result": {
+      if (state.dashboard?.project.projectId !== action.value.projectId || state.packageTaskSelection?.taskId !== action.taskId
+        || state.selectedStage !== "render" || !isRecord(state.stageData) || !isRecord(state.stageData.productionWorkflow)) return state;
+      const { render, ...resources } = action.value;
+      return { ...state, stageData: { ...state.stageData, ...render,
+        productionWorkflow: { ...state.stageData.productionWorkflow, ...resources } } };
+    }
+    case "package-dashboard-result":
+      if (state.dashboard?.project.projectId !== action.dashboard.project.projectId || state.packageTaskSelection?.taskId !== action.taskId) return state;
+      return { ...state, dashboard: action.dashboard, recovery: action.dashboard.recovery,
+        ...withProject(state, action.dashboard.project, action.requestId) };
     case "open-project-start":
       return {
         ...state,
@@ -230,6 +243,10 @@ export function shellAppReducer(state: ShellAppState, action: ShellAppAction): S
 
 function addPending(actions: ReadonlySet<ShellActionKey>, action: ShellActionKey): ReadonlySet<ShellActionKey> {
   return new Set([...actions, action]);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
 }
 
 function removePending(actions: ReadonlySet<ShellActionKey>, action: ShellActionKey): ReadonlySet<ShellActionKey> {
