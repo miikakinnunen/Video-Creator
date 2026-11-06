@@ -1,0 +1,20 @@
+{
+  "checkedAt": "2026-11-06T19:01:45.312545+00:00",
+  "roots": {
+    "live": {
+      "root": "/mnt/e/Video_Projects/story-of-jesus",
+      "count": 404,
+      "bytes": 169192064,
+      "changedOrMissing": [],
+      "extra": []
+    },
+    "snapshot": {
+      "root": "/tmp/readiness-task51-uw88hk9g/snapshot/story-of-jesus",
+      "count": 404,
+      "bytes": 169192064,
+      "changedOrMissing": [],
+      "extra": []
+    }
+  },
+  "sourceHashDiscrepancies": []
+}

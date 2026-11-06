@@ -26,6 +26,10 @@ Verification:
 - Task 5.3 verifies current authority/launch/timeline/numeric/renderer regressions in the clean 3,355-test repository run plus build, all 32 canonical-tail cases, and byte-identical 404-file live/snapshot/measured preservation. [Current regression and preservation proof](evidence/phase-2.md#task-53).
 - Section 5 audit completed; representative successful readiness remains unproven. The user authorized continuing this same change: 6.1 profiles the preserved worker workload, 6.2 selects/reviews the measured optimization, 6.3 implements with public TDD, 6.4 measures default successful readiness, and 6.5 owns final regressions/audit/closure. No normal-budget extension, authority weakening, target waiver or deferral. [Authorized scope and resume](evidence/phase-2.md#performance-follow-up-plan-and-handoff), [design](design.md#representative-performance-follow-up--section-6).
 
+- Task 6.1 completed the preserved representative worker graph: diagnostic-only 120-second ceiling returned ready at 72.001 s, with actual worker CPU profiles, complete counts, real tools, actual cleanup and full 404-file preservation. Normal 15-second successful-ready acceptance remains unresolved; 6.2–6.5 own approved optimization and closure. [Worker profile and limitations](evidence/phase-2.md#task-61).
+
+- Task 6.2 optimization/interface proposal is user-approved; implementation has not begun. Tasks 6.3–6.5 own exact-input pure preparation, per-call scene validation preparation and byte-equal terminal-journal validation, then normal-budget representative success and final closure. ICL-1/PIL-62 remains In progress. [Approval and task-boundary handoff](evidence/phase-2.md#task-62-approval-and-mid-phase-handoff).
+
 
 <a id="icl-2"></a>
 

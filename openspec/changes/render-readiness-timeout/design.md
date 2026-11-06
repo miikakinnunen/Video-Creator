@@ -413,3 +413,172 @@ After optimization, rerun the affected/full repository tests and build,
 canonical-tail/preservation and public-surface/configuration audits; update
 operator measurement status and ledger proof before repeating final closure.
 No live final render is part of this acceptance.
+
+<a id="proposed-measured-optimization--task-62-approval-pending"></a>
+
+## Approved measured optimization — task 6.2
+
+**Approved:** the user explicitly approved this proposal on 2026-11-06 with
+“Ok i approve the proposal and create the handoff”. The earlier proposal anchor is retained for existing evidence links; approval
+supersedes its historical pending state. The three-part scope below is approved for task 6.3, not yet implemented.
+
+The task 6.1 [complete worker profile](evidence/phase-2.md#task-61) supports a
+bounded CPU-preparation optimization, not another outer graph consolidation.
+The complete diagnostic request was ready in 72.001 s with two package/member
+and two timeline validation passes. Sampled reference preparation is 27.260 s
+inclusive, scene validation 30.886 s inclusive, context construction 12.196 s
+inclusive, activation recovery 10.912 s inclusive, and GC 7.896 s leaf. Those
+stacks overlap; do not sum them or promise a corresponding latency subtraction.
+Tools settle in ~1.1 s and two member validations total 1.288 s. Source WAV
+registration decoding is another measured cost, intentionally retained unchanged.
+
+### Selected scope and rejected alternatives
+
+Propose only these three related reductions in repeated CPU preparation:
+
+1. **Numeric support and group-binding preparation.**
+   `prepareAcousticReferenceResolver` eagerly computes a full-source binding for
+   every group. Timeline scene validation calls `resolveNumericReferenceAuthority`
+   repeatedly: binding hash, reference comparison and context creation, again
+   for each refined boundary in both coverage and derived-caption verification.
+   Current history replay reuse is local to one `validDocument` call and cannot
+   share this preparation with other consumers. Reuse detached pure preparation
+   within the active render inspection only when its actual complete preparation
+   input is equal, including all source words/order, groups/ranges, phrase proof,
+   approved text, segment/audio/raw identity, duration, optional speech plan,
+   candidate evidence and policy/version. If a resolver closure captures any
+   other field, that field also belongs in the equality tuple. Preserve current
+   original canonical binding bytes and group hashes. Resolve each caller's
+   authority set independently, including historical expression-local checks;
+   never reuse a caller's ready/blocked acceptance as another caller's result.
+   If support-only preparation is extracted, its smaller exact tuple may omit
+   selection fields only when the resolver still receives and validates those
+   fields afresh. Memoize a group's exact hash only against that same detached
+   original evidence and group ID, not the current authority revision alone.
+
+2. **One scene-validation preparation per synchronous caller.**
+   `validateSceneSpeechEdgeEvidence` resolves the same authority three times;
+   `resolveSceneAcousticBoundary` repeats whole-evidence validation for each
+   boundary. `validatePacingCoverage` and `resolvePacingWordTiming` each validate
+   the envelope and then call that boundary resolver in a loop. Extract a deep
+   internal prepared validator so each top-level call computes its binding,
+   fully resolved reference and context crops once, then verifies every boundary
+   against that exact immutable input/boundary/evidence snapshot. Keep existing
+   public function signatures; standalone calls construct their own preparation.
+   A prepared handle is internally constructed, never a caller-supplied
+   `validated: true` or expected-hash bypass. Its methods are bound to captured
+   inputs and evidence; they cannot accept a replacement source under old proof.
+   Recheck envelope shape/hash, full authority equivalence, crop hashes and all
+   per-boundary confidence/quiet-range/order rules. Independent raw timing,
+   persisted correction envelope, timeline coverage and derived-caption callers
+   retain their own acceptance checks; shared pure support is not shared approval.
+
+3. **Byte-equal terminal journal validation in read-only inspection.**
+   The eleven narration journals total **20,449,278 bytes** (the twelfth journal
+   is the separate 14,608-byte timeline transaction). Across this completed
+   graph, activation performs 318 recovery checks and 5,247 file reads. Each
+   recovery parses journals and validates embedded base64 backups/hashes again.
+   Only inside a live read-only render inspection, retain a minimal validation
+   summary for a committed/rolled-back journal after full `validateJournal`.
+   Each recovery still resolves containment, checks locks before/after, lists
+   the directory, freshly reads each journal, and checks staging. Reuse the pure
+   parsing/backup-validation result only after **Buffer byte equality** with a
+   detached retained buffer, under the same project ID, resolved project root,
+   transaction ID and validator policy. Do not retain large parsed backup graphs.
+   Changed bytes or identity must execute full validation. Pending/malformed
+   journals and failures never seed reusable successful validation. Staging or
+   locks still block immediately even when bytes are identical. Activation
+   stamps still freshly hash the complete sorted journal IDs and current bytes
+   between the existing two recovery checks, so completed/rolled-back/new
+   transactions remain visible. Normal recovery/mutation lease paths are unchanged.
+
+No completed readiness cache, service-read suppression, skipped member hashing,
+source/document/WAV reread suppression, journal deletion/compaction, new persisted
+format, longer normal deadline or model/provider/configuration change. Do not
+add audio-hash reuse or broader source reconstruction caching in this task.
+Broader structural optimizations require another measured decision if needed.
+
+### Internal interfaces, lifetime and runtime ownership
+
+Extend the existing internally owned `runReadInspection` scope with a small
+**pure-preparation** store, separate from `shareInspectionRead`'s pass-local
+service-result map. A synchronous helper has the conceptual contract:
+
+```ts
+reuseInspectionPreparation<T>(
+  kind: privateToken,
+  actualInput: detachedExactSnapshot,
+  prepare: () => T,
+): T
+```
+
+The concrete implementation may use specific typed helpers instead of a generic
+export. Keys are service/module-private tokens plus exact actual evidence;
+claimed hashes, revisions, mtime, byte length or object identity alone are never
+sufficient. Canonical strings must use the existing undefined/ordering semantics
+without changing persisted hashes; byte inputs compare as bytes. Snapshot before
+preparing so caller mutation cannot silently change retained proof. Retain at
+most the current entry per semantic source/role (plus that entry's group map),
+replacing changed snapshots rather than accumulating every historical variant.
+Do not return mutable cached collections to callers; retain private/frozen data
+or produce detached results as appropriate. Scope is project-specific, checks
+cancellation and disables/clears reuse on completion, cancellation or failure,
+including inherited async descendants. Independent/nested inspections get
+independent stores. Outside the active scope, preserve ordinary fresh behavior.
+
+`freshInspectionPass` still discards all service-read results. Pure preparation
+may survive to the second pass **only after comparing freshly obtained complete
+actual evidence again**. Both domain passes, full member byte hashing, actual
+source/document rereads, raw/envelope validation and final authority barriers
+remain mandatory. No mutation, enqueue or pre-command call can receive this
+store or use prior preflight proof. Default worker reaches it through the
+existing renderer scope; no new HTTP DTO, worker message, registration, env var,
+budget option, external package or provider is introduced.
+
+The scene prepared validator is conceptually:
+
+```ts
+prepareSceneAcousticValidation(inputs, boundaries, evidence): {
+  validateEvidence(): boolean;
+  resolveBoundary(boundaryIndex, quietRuns): ExistingBoundaryResult;
+}
+```
+
+It owns detached synchronous inputs and existing policy constants, has no I/O
+or startup responsibility, and preserves existing issue codes/results. Avoid
+creating it for data that an existing earlier shape check rejects. Public
+wrappers remain independently validating; only internal already-bound callers
+reuse the handle during that one call. This is an interface sketch, not approval
+to expose a new public bypass or persist prepared authority.
+
+### Acceptance-to-proof map for task 6.3
+
+Use `tests/34_render-readiness-timeout/` for new public-interface tests. Begin
+with a meaningful RED for observed repeated work through renderer preflight,
+timeline readiness/coverage and existing numeric/reference interfaces. Observe
+actual preparation/hash/backup-validation work with deterministic counters;
+wrapping real crypto/filesystem operations is observation, not replacing their
+results. Add a separate coherent RED cycle if a scenario cannot honestly be
+observed by the first cycle. No wall-clock speed assertion in ordinary tests.
+
+| Contract/scenario | Required public proof |
+|---|---|
+| Readiness consumers share one validated inspection; existing numeric/timing protections | Production-adapter preflight retains two complete member/timeline passes and source/document/approval reads, while repeated identical support/group hashing decreases. Next request/independent operation recomputes. |
+| Identical source preparation, independent acceptance | Exact old binding hashes (553 groups, phrase-proof absent/present, escaping/Unicode), expression-specific history rejection, authority/plan/candidate changes under unchanged claimed source identity; raw and persisted envelopes independently reject corruption. |
+| Scene source binding and corroboration | Real coverage and derived-caption consumers prepare once per call across several refined boundaries; shape/evidenceHash/binding/reference/crop/confidence/source-order/quiet-range tampering still blocks with existing results. A standalone resolver remains fresh. |
+| Claimed identity cannot conceal changed bytes | Same-size actual source/document/member/journal edits under unchanged claimed revision/hash, changed optional proof/order or same-object mutation cannot hit retained preparation. |
+| Completed transaction remains visible | Real completed and rolled-back transactions between barriers, new/deleted journal, lock/staging introduced after terminal validation, pending journal and corrupt backup reusing old claims all block or change stamps as before; contained-path/symlink checks remain live. |
+| Read-only and recovery ownership | Worker leaves valid and interrupted project trees unchanged; normal recovery still repairs through its original lease path; successful terminal validation cannot authorize mutation or suppress recovery. |
+| Lifetime/launch safety | Distinct projects, nested/public calls, fresh request, cancellation/late descendants and mutated result isolation; fresh enqueue and immediate pre-command rejection matrix remains green. |
+| Normal-budget representative acceptance | Task 6.4: three fresh successful ready HTTP reads, real tools/default worker, unchanged 15 s/5 s policy, min/median/max versus <10 s, instrumentation comparison, overlap/disconnect/actual cleanup and preservation. |
+
+Current profile supports these cost reductions but does not predict a guaranteed
+sub-ten-second result. If the optimized representative workload still misses,
+leave ICL-1/PIL-62 open and document the remaining measured cost; do not broaden
+reuse or relax authority silently. Task 6.5 still owns affected/full regressions,
+build, canonical-tail/preservation and final public/configuration/closure audit.
+
+ICL-1/PIL-62 remains In progress. ICL-2/PIL-63 (UI) and ICL-3/PIL-64 (default
+cleanup/configuration) remain Closed unless new implementation invalidates their
+subject-specific proof. The user approved this sketch on 2026-11-06 and selected a handoff before
+implementation. No behavior edit or task 6.3 test has begun.

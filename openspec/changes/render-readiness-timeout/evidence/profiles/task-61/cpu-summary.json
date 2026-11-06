@@ -1,0 +1,850 @@
+{
+  "segments": [
+    {
+      "file": "worker-1.cpuprofile",
+      "startTimeUs": 22042598965,
+      "endTimeUs": 22052621348,
+      "durationMs": 10022.383,
+      "samples": 9333,
+      "sha256": "c71dd3852ebd775b258bfe265bb017b1c9ea20f779ed70216d2c2acd74b3ddf6"
+    },
+    {
+      "file": "worker-2.cpuprofile",
+      "startTimeUs": 22052629395,
+      "endTimeUs": 22078877213,
+      "durationMs": 26247.818,
+      "samples": 24511,
+      "sha256": "f1cddb4f2b03a9173092b70ad4005158cd08e3bc9f1fc5e3fe61a507d3698fd7"
+    },
+    {
+      "file": "worker-3.cpuprofile",
+      "startTimeUs": 22078891247,
+      "endTimeUs": 22088877670,
+      "durationMs": 9986.423,
+      "samples": 9223,
+      "sha256": "5f4ef6f1965d256eb616bb40b082bc0d81f0bddb8e91e3fd3088a049129b78b0"
+    },
+    {
+      "file": "worker-4.cpuprofile",
+      "startTimeUs": 22088885380,
+      "endTimeUs": 22114214676,
+      "durationMs": 25329.296,
+      "samples": 23646,
+      "sha256": "d8981ed58315ed3c1a88bcdfbb27c8f29e3b46394ee09e149db912e48b47a4d1"
+    },
+    {
+      "file": "worker-5.cpuprofile",
+      "startTimeUs": 22114229663,
+      "endTimeUs": 22114460615,
+      "durationMs": 230.952,
+      "samples": 188,
+      "sha256": "4d552e24e552a0af234049a6271d8232ee52ac5fd7c2fcc90327e62f28f134dc"
+    }
+  ],
+  "profiledMs": 71816.872,
+  "leaf": [
+    {
+      "function": "update",
+      "url": "node:internal/crypto/hash",
+      "sampledMs": 15852.869
+    },
+    {
+      "function": "update",
+      "url": "",
+      "sampledMs": 15053.878
+    },
+    {
+      "function": "recoverNarrationActivation",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/narration-activation.ts",
+      "sampledMs": 7952.533
+    },
+    {
+      "function": "(garbage collector)",
+      "url": "",
+      "sampledMs": 7896.095
+    },
+    {
+      "function": "canonical",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/visual-materialization/scene-image-authority.ts",
+      "sampledMs": 5607.658
+    },
+    {
+      "function": "write",
+      "url": "node:string_decoder",
+      "sampledMs": 5184.215
+    },
+    {
+      "function": "canonicalIdentity",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/visual-materialization/scene-image-authority.ts",
+      "sampledMs": 2982.845
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/visual-materialization/scene-image-authority.ts",
+      "sampledMs": 810.949
+    },
+    {
+      "function": "tokenize",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/shared/speech-lexical-equivalence.ts",
+      "sampledMs": 696.937
+    },
+    {
+      "function": "lstat",
+      "url": "",
+      "sampledMs": 576.225
+    },
+    {
+      "function": "(idle)",
+      "url": "",
+      "sampledMs": 533.861
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/diagnostics/read-inspection.ts",
+      "sampledMs": 512.662
+    },
+    {
+      "function": "write",
+      "url": "node:buffer",
+      "sampledMs": 459.685
+    },
+    {
+      "function": "read",
+      "url": "",
+      "sampledMs": 352.786
+    },
+    {
+      "function": "postMessage",
+      "url": "",
+      "sampledMs": 317.833
+    },
+    {
+      "function": "base64Write",
+      "url": "",
+      "sampledMs": 303.687
+    },
+    {
+      "function": "structuredClone",
+      "url": "node:internal/worker/js_transferable",
+      "sampledMs": 292.822
+    },
+    {
+      "function": "(program)",
+      "url": "",
+      "sampledMs": 281.693
+    },
+    {
+      "function": "slice",
+      "url": "node:buffer",
+      "sampledMs": 261.863
+    },
+    {
+      "function": "prepareAcousticReferenceResolver",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/numeric-acoustic-references.ts",
+      "sampledMs": 245.633
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/numeric-acoustic-references.ts",
+      "sampledMs": 244.014
+    },
+    {
+      "function": "runInspection.diagnostic",
+      "url": "[worker eval]",
+      "sampledMs": 238.412
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/shared/speech-lexical-equivalence.ts",
+      "sampledMs": 201.863
+    },
+    {
+      "function": "resolve",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/numeric-acoustic-references.ts",
+      "sampledMs": 187.972
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/anchored-caption-correspondence.ts",
+      "sampledMs": 162.103
+    },
+    {
+      "function": "matchAnchoredCaptionCorrespondence",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/anchored-caption-correspondence.ts",
+      "sampledMs": 154.872
+    },
+    {
+      "function": "parseNumericSpeech",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/shared/numeric-speech.ts",
+      "sampledMs": 152.944
+    },
+    {
+      "function": "hashSpeechTiming",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/speech-timing.ts",
+      "sampledMs": 152.35
+    },
+    {
+      "function": "sortJsonValue",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/speech-timing.ts",
+      "sampledMs": 149.022
+    },
+    {
+      "function": "speechLexicalSpans",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/shared/speech-lexical-spans.ts",
+      "sampledMs": 146.331
+    },
+    {
+      "function": "post",
+      "url": "node:inspector",
+      "sampledMs": 142.42
+    },
+    {
+      "function": "realpath",
+      "url": "",
+      "sampledMs": 133.445
+    },
+    {
+      "function": "Hash",
+      "url": "",
+      "sampledMs": 133.102
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/shared/speech-lexical-spans.ts",
+      "sampledMs": 118.467
+    },
+    {
+      "function": "reconcileScriptSpeechTimingV3",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/script-word-reconciliation-v3.ts",
+      "sampledMs": 112.82
+    },
+    {
+      "function": "validateJournal",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/narration-activation.ts",
+      "sampledMs": 112.693
+    },
+    {
+      "function": "progress",
+      "url": "[worker eval]",
+      "sampledMs": 91.329
+    },
+    {
+      "function": "lstat",
+      "url": "node:internal/fs/promises",
+      "sampledMs": 89.268
+    },
+    {
+      "function": "fstat",
+      "url": "",
+      "sampledMs": 81.286
+    },
+    {
+      "function": "matchPacingLexicalUnits",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/shared/speech-lexical-equivalence.ts",
+      "sampledMs": 79.799
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/shared/numeric-speech.ts",
+      "sampledMs": 77.349
+    },
+    {
+      "function": "readFileHandle",
+      "url": "node:internal/fs/promises",
+      "sampledMs": 75.346
+    },
+    {
+      "function": "digest",
+      "url": "",
+      "sampledMs": 73.43
+    },
+    {
+      "function": "close",
+      "url": "",
+      "sampledMs": 72.457
+    },
+    {
+      "function": "numericPiece",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/shared/numeric-speech.ts",
+      "sampledMs": 72.052
+    },
+    {
+      "function": "handleErrorFromBinding",
+      "url": "node:internal/fs/promises",
+      "sampledMs": 69.65
+    },
+    {
+      "function": "RegExp: [\\p{L}\\p{N}]+(?:'[\\p{L}\\p{N}]+)*",
+      "url": "",
+      "sampledMs": 59.382
+    },
+    {
+      "function": "openFileHandle",
+      "url": "",
+      "sampledMs": 54.964
+    },
+    {
+      "function": "_propagate",
+      "url": "node:internal/async_local_storage/async_hooks",
+      "sampledMs": 51.3
+    },
+    {
+      "function": "containedProjectFile",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/filesystem/contained-project-files.ts",
+      "sampledMs": 48.609
+    },
+    {
+      "function": "projectMeasuredNumericText",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/shared/measured-numeric-text.ts",
+      "sampledMs": 47.698
+    },
+    {
+      "function": "loadDocument",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/numeric-speech-service.ts",
+      "sampledMs": 47.406
+    },
+    {
+      "function": "englishAcousticReference",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/acoustic-reference.ts",
+      "sampledMs": 43.816
+    },
+    {
+      "function": "prepareNumericAcousticGroupBinding",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/numeric-acoustic-references.ts",
+      "sampledMs": 43.648
+    },
+    {
+      "function": "join",
+      "url": "node:path",
+      "sampledMs": 43.044
+    },
+    {
+      "function": "prepareTimelineAcousticReferenceInputs",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/timeline-acoustic-reference-groups.ts",
+      "sampledMs": 41.709
+    },
+    {
+      "function": "FastBuffer",
+      "url": "node:internal/buffer",
+      "sampledMs": 39.822
+    },
+    {
+      "function": "pacingCaptionIdentity",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/pacing-successor-publication.ts",
+      "sampledMs": 39.776
+    },
+    {
+      "function": "realpath",
+      "url": "node:internal/fs/promises",
+      "sampledMs": 38.857
+    },
+    {
+      "function": "__name",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/numeric-acoustic-references.ts",
+      "sampledMs": 36.327
+    },
+    {
+      "function": "promiseInitHook",
+      "url": "node:internal/async_hooks",
+      "sampledMs": 36.281
+    },
+    {
+      "function": "resolveAcousticReferenceGroups",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/numeric-acoustic-references.ts",
+      "sampledMs": 36.186
+    },
+    {
+      "function": "hashText",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/schemas/manifest-serialization.ts",
+      "sampledMs": 32.11
+    },
+    {
+      "function": "traceDiagnostic",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/diagnostics/read-inspection.ts",
+      "sampledMs": 31.991
+    },
+    {
+      "function": "readCurrent",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/numeric-speech-runtime.ts",
+      "sampledMs": 30.571
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/render/production-inspection-readers.ts",
+      "sampledMs": 29.902
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/speech-timing.ts",
+      "sampledMs": 28.598
+    },
+    {
+      "function": "RegExp: [\\p{L}\\p{N}][\\p{L}\\p{N}\\p{M}]*(?:['\u2019][\\p{L}\\p{N}][\\p{L}\\p{N}\\p{M}]*)*",
+      "url": "",
+      "sampledMs": 28.034
+    },
+    {
+      "function": "toString",
+      "url": "node:buffer",
+      "sampledMs": 28.018
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/speech-edge-contexts.ts",
+      "sampledMs": 27.616
+    },
+    {
+      "function": "set filename",
+      "url": "",
+      "sampledMs": 26.919
+    },
+    {
+      "function": "read",
+      "url": "node:internal/fs/promises",
+      "sampledMs": 25.928
+    },
+    {
+      "function": "validExistingChoice",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/numeric-speech-service.ts",
+      "sampledMs": 25.784
+    },
+    {
+      "function": "reconcileScriptSpeechTimingV2",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/script-word-reconciliation-v2.ts",
+      "sampledMs": 25.464
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/script-word-reconciliation-v3.ts",
+      "sampledMs": 24.905
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/narration-activation.ts",
+      "sampledMs": 24.82
+    },
+    {
+      "function": "sortJsonValue",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/schemas/manifest-serialization.ts",
+      "sampledMs": 24.787
+    },
+    {
+      "function": "compileSourceTextModule",
+      "url": "node:internal/modules/esm/utils",
+      "sampledMs": 24.725
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/timeline-acoustic-reference-groups.ts",
+      "sampledMs": 24.539
+    },
+    {
+      "function": "Hash",
+      "url": "node:internal/crypto/hash",
+      "sampledMs": 22.646
+    }
+  ],
+  "inclusive": [
+    {
+      "function": "(root)",
+      "url": "",
+      "sampledMs": 71815.112
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/production-timeline-service.ts",
+      "sampledMs": 32127.402
+    },
+    {
+      "function": "validateProductionTimelineCoverage",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/timeline-coverage.ts",
+      "sampledMs": 32125.235
+    },
+    {
+      "function": "validatePacingCoverage",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/pacing-validation.ts",
+      "sampledMs": 31990.289
+    },
+    {
+      "function": "update",
+      "url": "node:internal/crypto/hash",
+      "sampledMs": 30908.881
+    },
+    {
+      "function": "validateSceneSpeechEdgeEvidence",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/scene-acoustic-boundaries.ts",
+      "sampledMs": 30885.863
+    },
+    {
+      "function": "resolveNumericReferenceAuthority",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/numeric-reference-authority.ts",
+      "sampledMs": 29356.54
+    },
+    {
+      "function": "resolveTimelineAcousticReferenceGroups",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/timeline-acoustic-reference-groups.ts",
+      "sampledMs": 28560.176
+    },
+    {
+      "function": "resolveSceneAcousticBoundary",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/scene-acoustic-boundaries.ts",
+      "sampledMs": 28525.132
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/numeric-acoustic-references.ts",
+      "sampledMs": 27626.984
+    },
+    {
+      "function": "prepareAcousticReferenceResolver",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/numeric-acoustic-references.ts",
+      "sampledMs": 27260.016
+    },
+    {
+      "function": "hashText",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/schemas/manifest-serialization.ts",
+      "sampledMs": 26793.364
+    },
+    {
+      "function": "resolveAcousticReferenceGroups",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/numeric-acoustic-references.ts",
+      "sampledMs": 26727.999
+    },
+    {
+      "function": "resolvePacingWordTiming",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/pacing-derived-timing.ts",
+      "sampledMs": 16196.775
+    },
+    {
+      "function": "update",
+      "url": "",
+      "sampledMs": 15053.878
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/pacing-validation.ts",
+      "sampledMs": 14605.051
+    },
+    {
+      "function": "createSpeechEdgeContexts",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/speech-edge-contexts.ts",
+      "sampledMs": 12195.864
+    },
+    {
+      "function": "recoverNarrationActivation",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/narration-activation.ts",
+      "sampledMs": 10912.043
+    },
+    {
+      "function": "sceneSpeechEdgeBindingHash",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/scene-acoustic-boundaries.ts",
+      "sampledMs": 9477.812
+    },
+    {
+      "function": "canonicalIdentity",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/visual-materialization/scene-image-authority.ts",
+      "sampledMs": 9401.452
+    },
+    {
+      "function": "(garbage collector)",
+      "url": "",
+      "sampledMs": 7896.095
+    },
+    {
+      "function": "canonical",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/visual-materialization/scene-image-authority.ts",
+      "sampledMs": 6418.607
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/visual-materialization/scene-image-authority.ts",
+      "sampledMs": 6075.051
+    },
+    {
+      "function": "write",
+      "url": "node:string_decoder",
+      "sampledMs": 5189.622
+    },
+    {
+      "function": "readFileHandle",
+      "url": "node:internal/fs/promises",
+      "sampledMs": 4334.739
+    },
+    {
+      "function": "readProductionSpeechTiming",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/production-speech-timing-service.ts",
+      "sampledMs": 3546.581
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/speech-edge-contexts.ts",
+      "sampledMs": 3517.857
+    },
+    {
+      "function": "reconcileScriptSpeechTimingV4",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/script-word-reconciliation-v4.ts",
+      "sampledMs": 3366.059
+    },
+    {
+      "function": "validateJournal",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/narration-activation.ts",
+      "sampledMs": 2935.932
+    },
+    {
+      "function": "loadDocument",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/numeric-speech-service.ts",
+      "sampledMs": 2785.762
+    },
+    {
+      "function": "validDocument",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/numeric-speech-service.ts",
+      "sampledMs": 2715.821
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/narration-activation.ts",
+      "sampledMs": 2355.508
+    },
+    {
+      "function": "audioIdentities",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/numeric-speech-runtime.ts",
+      "sampledMs": 2227.536
+    },
+    {
+      "function": "resolveReconciledSpeechTiming",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/script-word-reconciliation.ts",
+      "sampledMs": 1810.09
+    },
+    {
+      "function": "reconcileScriptSpeechTiming",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/script-word-reconciliation.ts",
+      "sampledMs": 1701.926
+    },
+    {
+      "function": "reconcileScriptSpeechTimingV3",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/script-word-reconciliation-v3.ts",
+      "sampledMs": 1547.442
+    },
+    {
+      "function": "traceDiagnostic",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/diagnostics/read-inspection.ts",
+      "sampledMs": 1538.139
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/diagnostics/read-inspection.ts",
+      "sampledMs": 1528.28
+    },
+    {
+      "function": "resolve",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/numeric-acoustic-references.ts",
+      "sampledMs": 1421.893
+    },
+    {
+      "function": "prepareTimelineAcousticReferenceInputs",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/timeline-acoustic-reference-groups.ts",
+      "sampledMs": 1395.163
+    },
+    {
+      "function": "narrationActivationStamp",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/narration-activation.ts",
+      "sampledMs": 1322.655
+    },
+    {
+      "function": "readCurrent",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/numeric-speech-runtime.ts",
+      "sampledMs": 1265.769
+    },
+    {
+      "function": "effectiveCaptionSupport",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/effective-caption-support.ts",
+      "sampledMs": 988.512
+    },
+    {
+      "function": "containedProjectFile",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/filesystem/contained-project-files.ts",
+      "sampledMs": 930.755
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/shared/speech-lexical-equivalence.ts",
+      "sampledMs": 891.297
+    },
+    {
+      "function": "tokenize",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/shared/speech-lexical-equivalence.ts",
+      "sampledMs": 852.41
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/render/render-inspection.ts",
+      "sampledMs": 838.602
+    },
+    {
+      "function": "isSceneSpeechEdgeEvidence",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/scene-acoustic-boundaries.ts",
+      "sampledMs": 821.192
+    },
+    {
+      "function": "from",
+      "url": "node:buffer",
+      "sampledMs": 803.962
+    },
+    {
+      "function": "fromString",
+      "url": "node:buffer",
+      "sampledMs": 803.955
+    },
+    {
+      "function": "fromStringFast",
+      "url": "node:buffer",
+      "sampledMs": 798.969
+    },
+    {
+      "function": "createFromString",
+      "url": "node:buffer",
+      "sampledMs": 798.969
+    },
+    {
+      "function": "write",
+      "url": "node:buffer",
+      "sampledMs": 763.372
+    },
+    {
+      "function": "hashNumericProductionAuthority",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/numeric-reference-authority.ts",
+      "sampledMs": 719.849
+    },
+    {
+      "function": "matchPacingLexicalUnits",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/shared/speech-lexical-equivalence.ts",
+      "sampledMs": 702.377
+    },
+    {
+      "function": "lstat",
+      "url": "node:internal/fs/promises",
+      "sampledMs": 698.736
+    },
+    {
+      "function": "reconcileScriptSpeechTimingV2",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/script-word-reconciliation-v2.ts",
+      "sampledMs": 695.539
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/numeric-speech-service.ts",
+      "sampledMs": 679.374
+    },
+    {
+      "function": "",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/render/production-inspection-worker.ts",
+      "sampledMs": 650.257
+    },
+    {
+      "function": "prepareNumericAcousticGroupBinding",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/numeric-acoustic-references.ts",
+      "sampledMs": 595.684
+    },
+    {
+      "function": "lstat",
+      "url": "",
+      "sampledMs": 584.673
+    },
+    {
+      "function": "parseNumericSpeech",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/shared/numeric-speech.ts",
+      "sampledMs": 557.07
+    },
+    {
+      "function": "validatePacingShape",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/pacing-validation.ts",
+      "sampledMs": 534.673
+    },
+    {
+      "function": "(idle)",
+      "url": "",
+      "sampledMs": 533.861
+    },
+    {
+      "function": "end",
+      "url": "node:string_decoder",
+      "sampledMs": 529.407
+    },
+    {
+      "function": "matchAnchoredCaptionCorrespondence",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/anchored-caption-correspondence.ts",
+      "sampledMs": 527.155
+    },
+    {
+      "function": "inspect",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/pacing-successor-publication.ts",
+      "sampledMs": 459.946
+    },
+    {
+      "function": "isNumericReferenceAuthority",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/numeric-reference-authority.ts",
+      "sampledMs": 409.395
+    },
+    {
+      "function": "validateProductionTimeline",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/timeline/timeline-state.ts",
+      "sampledMs": 400.215
+    },
+    {
+      "function": "hashSpeechTiming",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/speech-timing.ts",
+      "sampledMs": 395.791
+    },
+    {
+      "function": "progress",
+      "url": "[worker eval]",
+      "sampledMs": 389.797
+    },
+    {
+      "function": "read",
+      "url": "",
+      "sampledMs": 368.989
+    },
+    {
+      "function": "validExistingChoice",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/narration/numeric-speech-service.ts",
+      "sampledMs": 330.284
+    },
+    {
+      "function": "postMessage",
+      "url": "",
+      "sampledMs": 317.833
+    },
+    {
+      "function": "run",
+      "url": "node:internal/async_local_storage/async_hooks",
+      "sampledMs": 307.801
+    },
+    {
+      "function": "base64Write",
+      "url": "",
+      "sampledMs": 303.687
+    },
+    {
+      "function": "structuredClone",
+      "url": "node:internal/worker/js_transferable",
+      "sampledMs": 293.899
+    },
+    {
+      "function": "speechLexicalSpans",
+      "url": "file:///tmp/readiness-task61-_5dkxbzc/run2/runtime/src/shared/speech-lexical-spans.ts",
+      "sampledMs": 292.832
+    },
+    {
+      "function": "toString",
+      "url": "node:buffer",
+      "sampledMs": 292.033
+    },
+    {
+      "function": "(program)",
+      "url": "",
+      "sampledMs": 281.693
+    }
+  ],
+  "limitations": "V8 sampled time, including waits/GC; inclusive stacks overlap and must not be summed. Profiling/telemetry overhead unquantified. Segment timer delays reflect synchronous worker spans; parent deadline remains independent."
+}
