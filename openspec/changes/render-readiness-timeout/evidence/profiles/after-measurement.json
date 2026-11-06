@@ -1,0 +1,4746 @@
+{
+  "measuredAt": "2026-11-06T18:12:41.125Z",
+  "revision": "bc6c9b5325d07d33a85a3735b3d66a17f0b44f37",
+  "node": "v22.19.0",
+  "platform": "linux",
+  "kernel": "6.6.87.2-microsoft-standard-WSL2",
+  "cpu": "AMD Ryzen 5 7600X 6-Core Processor",
+  "nodeEnv": "test",
+  "workspace": "/tmp/readiness-task51-uw88hk9g/measurement2/workspace",
+  "snapshot": "/tmp/readiness-task51-uw88hk9g/snapshot/story-of-jesus",
+  "policy": {
+    "inspectionBudgetMs": 15000,
+    "discoveryBudgetMs": 5000,
+    "overrides": false
+  },
+  "hyperframes": "0.7.26",
+  "results": [
+    {
+      "label": "baseline",
+      "elapsedMs": 15012.396567,
+      "httpStatus": 200,
+      "value": {
+        "status": "blocked",
+        "requiredAssetIds": [],
+        "subtitleArtifactRefs": [],
+        "blockingIssues": [
+          {
+            "code": "inspection-timeout",
+            "check": "preflight",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.687355,
+            "message": "preflight: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-readiness",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.695355,
+            "message": "package-readiness: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package.inputReader.read",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.697055,
+            "message": "package.inputReader.read: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-inputs.upstreamReader.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.702655,
+            "message": "package-inputs.upstreamReader.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-upstream.timeline.readiness",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.704155,
+            "message": "package-upstream.timeline.readiness: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline.validateCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.705455,
+            "message": "timeline.validateCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline.inputReader.read",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.706455,
+            "message": "timeline.inputReader.read: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline-inputs.speechTiming.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.707455,
+            "message": "timeline-inputs.speechTiming.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline-inputs.captions.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.708455,
+            "message": "timeline-inputs.captions.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline-inputs.numericSpeechReader?.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.711154999999,
+            "message": "timeline-inputs.numericSpeechReader?.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "numeric.validatedRead",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.713955,
+            "message": "numeric.validatedRead: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "speech-timing.readNumericContext",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.714455,
+            "message": "speech-timing.readNumericContext: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "speech-timing.numericSpeechReader?.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.714655,
+            "message": "speech-timing.numericSpeechReader?.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "numeric.source",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.714855,
+            "message": "numeric.source: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "numeric.sourceReader.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.715055,
+            "message": "numeric.sourceReader.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "activation.recoverNarrationActivation",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.715255,
+            "message": "activation.recoverNarrationActivation: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "activation.readFile",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.715355,
+            "message": "activation.readFile: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          }
+        ],
+        "warnings": [],
+        "tools": [
+          {
+            "tool": "disk",
+            "status": "available",
+            "resolvedPath": "/tmp/readiness-task51-uw88hk9g/measurement2/workspace/story-of-jesus",
+            "availableBytes": 971760414720,
+            "requiredBytes": 1073741824,
+            "message": "971760414720 bytes available; 1073741824 bytes required."
+          },
+          {
+            "tool": "ffmpeg",
+            "status": "available",
+            "resolvedPath": "ffmpeg",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffmpeg (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "ffprobe",
+            "status": "available",
+            "resolvedPath": "ffprobe",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffprobe (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "hyperframes",
+            "status": "available",
+            "resolvedPath": "/home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js",
+            "version": "0.7.26",
+            "message": "Resolved /home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js (0.7.26)."
+          },
+          {
+            "tool": "hyperframes-browser",
+            "status": "available",
+            "resolvedPath": "/home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell",
+            "version": "131.0.6778.85",
+            "message": "Resolved /home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell (131.0.6778.85)."
+          }
+        ]
+      },
+      "cpu": {
+        "user": 11582894,
+        "system": 7749717
+      }
+    },
+    {
+      "label": "overlap-contender",
+      "elapsedMs": 1.117402999998376,
+      "httpStatus": 200,
+      "value": {
+        "status": "blocked",
+        "requiredAssetIds": [],
+        "subtitleArtifactRefs": [],
+        "warnings": [],
+        "tools": [],
+        "blockingIssues": [
+          {
+            "code": "inspection-busy",
+            "severity": "blocking",
+            "check": "inspection-admission",
+            "recovery": "retry-readiness-check",
+            "elapsedMs": 250.2493680000007,
+            "budgetMs": 15000,
+            "message": "Render readiness is still checking or cleaning up an earlier inspection. Retry the readiness check; no package mutation is needed."
+          }
+        ]
+      },
+      "cpu": {
+        "user": 5359,
+        "system": 0
+      }
+    },
+    {
+      "label": "overlap-owner",
+      "elapsedMs": 15001.631128999998,
+      "httpStatus": 200,
+      "value": {
+        "status": "blocked",
+        "requiredAssetIds": [],
+        "subtitleArtifactRefs": [],
+        "blockingIssues": [
+          {
+            "code": "inspection-timeout",
+            "check": "preflight",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.447633,
+            "message": "preflight: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-readiness",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.448933,
+            "message": "package-readiness: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package.inputReader.read",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.449132999998,
+            "message": "package.inputReader.read: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-inputs.upstreamReader.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.449233,
+            "message": "package-inputs.upstreamReader.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-upstream.timeline.readiness",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.449333,
+            "message": "package-upstream.timeline.readiness: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline.validateCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.449433000002,
+            "message": "timeline.validateCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline.inputReader.read",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.449532999999,
+            "message": "timeline.inputReader.read: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline-inputs.speechTiming.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.449733000001,
+            "message": "timeline-inputs.speechTiming.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline-inputs.captions.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.449832999999,
+            "message": "timeline-inputs.captions.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline-inputs.numericSpeechReader?.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.449933,
+            "message": "timeline-inputs.numericSpeechReader?.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "numeric.validatedRead",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.450132999998,
+            "message": "numeric.validatedRead: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "speech-timing.readNumericContext",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.450233,
+            "message": "speech-timing.readNumericContext: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "speech-timing.numericSpeechReader?.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.450333,
+            "message": "speech-timing.numericSpeechReader?.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "numeric.source",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.450432999998,
+            "message": "numeric.source: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "numeric.sourceReader.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.450533,
+            "message": "numeric.sourceReader.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "numeric.narrationActivationStamp",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.450733000001,
+            "message": "numeric.narrationActivationStamp: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "activation.recoverNarrationActivation",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.450832999999,
+            "message": "activation.recoverNarrationActivation: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "activation.readFile",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.450933,
+            "message": "activation.readFile: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "activation.exists",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.451033000001,
+            "message": "activation.exists: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "activation.containedProjectFile",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.451233,
+            "message": "activation.containedProjectFile: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          }
+        ],
+        "warnings": [],
+        "tools": [
+          {
+            "tool": "ffmpeg",
+            "status": "available",
+            "resolvedPath": "ffmpeg",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffmpeg (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "disk",
+            "status": "available",
+            "resolvedPath": "/tmp/readiness-task51-uw88hk9g/measurement2/workspace/story-of-jesus",
+            "availableBytes": 971759964160,
+            "requiredBytes": 1073741824,
+            "message": "971759964160 bytes available; 1073741824 bytes required."
+          },
+          {
+            "tool": "ffprobe",
+            "status": "available",
+            "resolvedPath": "ffprobe",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffprobe (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "hyperframes",
+            "status": "available",
+            "resolvedPath": "/home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js",
+            "version": "0.7.26",
+            "message": "Resolved /home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js (0.7.26)."
+          },
+          {
+            "tool": "hyperframes-browser",
+            "status": "available",
+            "resolvedPath": "/home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell",
+            "version": "131.0.6778.85",
+            "message": "Resolved /home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell (131.0.6778.85)."
+          }
+        ]
+      },
+      "cpu": {
+        "user": 11507584,
+        "system": 7712241
+      }
+    },
+    {
+      "label": "disconnect",
+      "elapsedMs": 2000.6685350000043,
+      "abandoned": true,
+      "error": "AbortError",
+      "cpu": {
+        "user": 1506998,
+        "system": 1095413
+      }
+    },
+    {
+      "label": "fresh-after-cleanup",
+      "elapsedMs": 15001.438693000004,
+      "httpStatus": 200,
+      "value": {
+        "status": "blocked",
+        "requiredAssetIds": [],
+        "subtitleArtifactRefs": [],
+        "blockingIssues": [
+          {
+            "code": "inspection-timeout",
+            "check": "preflight",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.242693,
+            "message": "preflight: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-readiness",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.244393,
+            "message": "package-readiness: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package.inputReader.read",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.244592999996,
+            "message": "package.inputReader.read: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-inputs.upstreamReader.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.244792999998,
+            "message": "package-inputs.upstreamReader.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-upstream.timeline.readiness",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.244892999995,
+            "message": "package-upstream.timeline.readiness: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline.validateCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.244993,
+            "message": "timeline.validateCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline.inputReader.read",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.245092999998,
+            "message": "timeline.inputReader.read: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline-inputs.speechTiming.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.245293,
+            "message": "timeline-inputs.speechTiming.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline-inputs.captions.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.245392999997,
+            "message": "timeline-inputs.captions.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline-inputs.numericSpeechReader?.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.245492999995,
+            "message": "timeline-inputs.numericSpeechReader?.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "numeric.validatedRead",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.245593,
+            "message": "numeric.validatedRead: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "speech-timing.readNumericContext",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.245692999997,
+            "message": "speech-timing.readNumericContext: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "speech-timing.numericSpeechReader?.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.245893,
+            "message": "speech-timing.numericSpeechReader?.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "numeric.source",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.245992999997,
+            "message": "numeric.source: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "numeric.sourceReader.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.246092999994,
+            "message": "numeric.sourceReader.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "numeric.narrationActivationStamp",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.246192999999,
+            "message": "numeric.narrationActivationStamp: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "activation.recoverNarrationActivation",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.246292999997,
+            "message": "activation.recoverNarrationActivation: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "activation.readFile",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.246492999999,
+            "message": "activation.readFile: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          }
+        ],
+        "warnings": [],
+        "tools": [
+          {
+            "tool": "ffmpeg",
+            "status": "available",
+            "resolvedPath": "ffmpeg",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffmpeg (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "disk",
+            "status": "available",
+            "resolvedPath": "/tmp/readiness-task51-uw88hk9g/measurement2/workspace/story-of-jesus",
+            "availableBytes": 971758682112,
+            "requiredBytes": 1073741824,
+            "message": "971758682112 bytes available; 1073741824 bytes required."
+          },
+          {
+            "tool": "ffprobe",
+            "status": "available",
+            "resolvedPath": "ffprobe",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffprobe (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "hyperframes",
+            "status": "available",
+            "resolvedPath": "/home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js",
+            "version": "0.7.26",
+            "message": "Resolved /home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js (0.7.26)."
+          },
+          {
+            "tool": "hyperframes-browser",
+            "status": "available",
+            "resolvedPath": "/home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell",
+            "version": "131.0.6778.85",
+            "message": "Resolved /home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell (131.0.6778.85)."
+          }
+        ]
+      },
+      "cpu": {
+        "user": 11450939,
+        "system": 7539438
+      }
+    }
+  ],
+  "health": [
+    {
+      "elapsedMs": 17.665744000000018,
+      "status": 200
+    },
+    {
+      "elapsedMs": 1.4666039999999612,
+      "status": 200
+    },
+    {
+      "elapsedMs": 1.7659049999999752,
+      "status": 200
+    },
+    {
+      "elapsedMs": 1.430702999999994,
+      "status": 200
+    },
+    {
+      "elapsedMs": 1.8741049999998722,
+      "status": 200
+    },
+    {
+      "elapsedMs": 1.225603000000092,
+      "status": 200
+    },
+    {
+      "elapsedMs": 1.4505039999999099,
+      "status": 200
+    },
+    {
+      "elapsedMs": 1.6685040000002118,
+      "status": 200
+    },
+    {
+      "elapsedMs": 1.8001050000002579,
+      "status": 200
+    },
+    {
+      "elapsedMs": 1.2298030000001745,
+      "status": 200
+    },
+    {
+      "elapsedMs": 1.0084019999999327,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8505020000002332,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.84580300000016,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8164020000003802,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.9496030000000246,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8837019999991753,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.9238030000005892,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8639020000000528,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8174019999996744,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.9981989999996586,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.9131990000005317,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8476989999999205,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7930990000004385,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8006989999994403,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7285990000000311,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8650989999996455,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8303990000003978,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.9442989999997735,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.864198999999644,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.9255990000001475,
+      "status": 200
+    },
+    {
+      "elapsedMs": 1.0463999999992666,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7799990000003163,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.838900000000649,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8600990000013553,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8273989999997866,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7697990000015125,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.9766020000006392,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7833019999998214,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.9804019999992306,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7786020000003191,
+      "status": 200
+    },
+    {
+      "elapsedMs": 1.0005030000011175,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8573020000003453,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8557019999989279,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7467020000003686,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8662019999992481,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7651020000012068,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.6742020000001503,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.688600999999835,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7827020000004268,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.9842029999999795,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8107020000006742,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7559959999998682,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.766196000000491,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.686796999998478,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.9661959999993996,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8437960000010207,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7871969999996509,
+      "status": 200
+    },
+    {
+      "elapsedMs": 1.075795000000653,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7334970000010799,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8142970000008063,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.6749970000000758,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7616020000004937,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8568020000002434,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7359020000003511,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.6770010000000184,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7640009999995527,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7872019999995246,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8903019999997923,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7357020000017656,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.75930199999857,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7460019999998622,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.9496029999972961,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.6932020000022021,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7605020000009972,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.6790019999971264,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7708019999990938,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7407020000027842,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.9316020000005665,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7728019999995013,
+      "status": 200
+    },
+    {
+      "elapsedMs": 1.0625030000010156,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7247019999995246,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.801102000001265,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7993019999994431,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7766989999981888,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7353000000002794,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.988999999997759,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7720990000016172,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8120999999991909,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7872999999999593,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7299999999995634,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7626989999989746,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8305000000000291,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.6902000000009139,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8150999999998021,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7976000000016938,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7705000000023574,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7452999999986787,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7187999999987369,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7633000000023458,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7612999999983003,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7153010000001814,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7432019999978365,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.6977020000012999,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8212020000028133,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.880301999997755,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7207020000023476,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7341020000021672,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.6839020000006713,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8019019999992452,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7064019999997981,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7777009999990696,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7844020000011369,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7580020000023069,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7379020000007586,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7624020000002929,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8380980000001728,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8862980000012612,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7781979999999749,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.6958990000021004,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7288980000012089,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.5337990000007267,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7174989999984973,
+      "status": 200
+    },
+    {
+      "elapsedMs": 1.459498000000167,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.9884979999987991,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7015989999999874,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.773998999997275,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7351989999988291,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7169990000002144,
+      "status": 200
+    },
+    {
+      "elapsedMs": 1.4573980000059237,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.831901999998081,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.881201999996847,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7898019999993267,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.6598010000016075,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7316019999998389,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7660020000039367,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.9644020000050659,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.771801000002597,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7112019999985932,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7218020000000251,
+      "status": 200
+    },
+    {
+      "elapsedMs": 1.5230040000024019,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7380019999982323,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8904020000045421,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7083019999990938,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8809019999971497,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7332020000030752,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8647019999989425,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8443019999976968,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8582979999991949,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.9204989999998361,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8967990000019199,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.76999899999646,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7003990000011981,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7789990000019316,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7395990000004531,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7025989999965532,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.9998980000018491,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7736989999975776,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7982989999945858,
+      "status": 200
+    },
+    {
+      "elapsedMs": 1.2496979999996256,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8054990000018734,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.9671019999950659,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8620020000016666,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7748009999995702,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.9678019999992102,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8359019999988959,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7038010000032955,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8114019999993616,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8703020000029937,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7959019999980228,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7340009999970789,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7104019999969751,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.9483019999970566,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.9128029999992577,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.729801999994379,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7723019999975804,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7501010000050883,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8478019999965909,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.6971020000055432,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7305990000022575,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8044989999980316,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7531989999988582,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7029990000010002,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.724698999998509,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7713989999974729,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7663990000000922,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.8393989999967744,
+      "status": 200
+    },
+    {
+      "elapsedMs": 1.0986990000019432,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7365990000034799,
+      "status": 200
+    },
+    {
+      "elapsedMs": 0.7106990000029327,
+      "status": 200
+    }
+  ],
+  "cleanup": {
+    "baseline": {
+      "label": "baseline",
+      "observedAt": 15857.09267,
+      "waitAfterResponseMs": 99.80196099999921,
+      "outstanding": [],
+      "cleanupSpans": 1
+    },
+    "overlap": {
+      "label": "overlap",
+      "observedAt": 30960.609147,
+      "waitAfterResponseMs": 99.96555199999784,
+      "outstanding": [],
+      "cleanupSpans": 2
+    },
+    "disconnect": {
+      "label": "disconnect",
+      "observedAt": 33064.64131,
+      "waitAfterResponseMs": 99.96312899999612,
+      "outstanding": [],
+      "cleanupSpans": 3
+    },
+    "fresh-after-cleanup": {
+      "label": "fresh-after-cleanup",
+      "observedAt": 48170.957693,
+      "waitAfterResponseMs": 101.04228899999725,
+      "outstanding": [],
+      "cleanupSpans": 4
+    },
+    "serverCloseMs": 0.9139989999966929,
+    "serverClosed": true,
+    "listenerClosed": true
+  },
+  "address": "http://127.0.0.1:40093",
+  "maxHealthMs": 17.665744000000018,
+  "records": [
+    {
+      "requestId": "55594a5a-63da-4a28-bd39-32914532a58a",
+      "label": "baseline",
+      "operations": {
+        "inspection-workspace": {
+          "calls": 1,
+          "elapsedMs": 2.3027060000000574,
+          "maxMs": 2.3027060000000574,
+          "rejected": 0
+        },
+        "activation.containedProjectFile": {
+          "calls": 4309,
+          "elapsedMs": 12768.92578300001,
+          "maxMs": 504.8996360000001,
+          "rejected": 0
+        },
+        "activation.exists": {
+          "calls": 2082,
+          "elapsedMs": 6918.453388999995,
+          "maxMs": 505.13613500000065,
+          "rejected": 0
+        },
+        "activation.readdir": {
+          "calls": 218,
+          "elapsedMs": 107.0570480000024,
+          "maxMs": 12.335031999999046,
+          "rejected": 0
+        },
+        "activation.readFile": {
+          "calls": 2368,
+          "elapsedMs": 11908.948912000003,
+          "maxMs": 268.92913099999987,
+          "rejected": 0
+        },
+        "activation.recoverNarrationActivation": {
+          "calls": 143,
+          "elapsedMs": 25556.895888,
+          "maxMs": 700.3882990000002,
+          "rejected": 0
+        },
+        "activation-recovery": {
+          "calls": 1,
+          "elapsedMs": 188.9785730000001,
+          "maxMs": 188.9785730000001,
+          "rejected": 0
+        },
+        "package.persistence.readState": {
+          "calls": 1,
+          "elapsedMs": 6.888918000000103,
+          "maxMs": 6.888918000000103,
+          "rejected": 0
+        },
+        "package.projectLocator.resolve": {
+          "calls": 1,
+          "elapsedMs": 1.0459019999998418,
+          "maxMs": 1.0459019999998418,
+          "rejected": 0
+        },
+        "parent-tool.disk": {
+          "calls": 1,
+          "elapsedMs": 6.124614999999949,
+          "maxMs": 6.124614999999949,
+          "rejected": 0
+        },
+        "disk": {
+          "calls": 1,
+          "elapsedMs": 95.17333799999983,
+          "maxMs": 95.17333799999983,
+          "rejected": 0
+        },
+        "parent-tool.ffmpeg": {
+          "calls": 1,
+          "elapsedMs": 210.432327,
+          "maxMs": 210.432327,
+          "rejected": 0
+        },
+        "parent-tool.ffprobe": {
+          "calls": 1,
+          "elapsedMs": 175.14353800000004,
+          "maxMs": 175.14353800000004,
+          "rejected": 0
+        },
+        "ffmpeg": {
+          "calls": 1,
+          "elapsedMs": 227.84416999999985,
+          "maxMs": 227.84416999999985,
+          "rejected": 0
+        },
+        "ffprobe": {
+          "calls": 1,
+          "elapsedMs": 227.8690700000002,
+          "maxMs": 227.8690700000002,
+          "rejected": 0
+        },
+        "package-upstream.workspace.loadProject": {
+          "calls": 1,
+          "elapsedMs": 5.12701200000015,
+          "maxMs": 5.12701200000015,
+          "rejected": 0
+        },
+        "approval.workspace.loadProject": {
+          "calls": 18,
+          "elapsedMs": 90.20639800000004,
+          "maxMs": 18.273447999999917,
+          "rejected": 0
+        },
+        "approval.readApprovalState": {
+          "calls": 18,
+          "elapsedMs": 49.18918000000076,
+          "maxMs": 8.730523000000176,
+          "rejected": 0
+        },
+        "approval.ensureApprovalWorkspace": {
+          "calls": 18,
+          "elapsedMs": 141.8973769999991,
+          "maxMs": 27.16627100000005,
+          "rejected": 0
+        },
+        "approval.readCurrentApprovalMetadata": {
+          "calls": 18,
+          "elapsedMs": 754.6044610000026,
+          "maxMs": 508.3190290000002,
+          "rejected": 0
+        },
+        "package-upstream.materialization.readState": {
+          "calls": 1,
+          "elapsedMs": 31.829580000000078,
+          "maxMs": 31.829580000000078,
+          "rejected": 0
+        },
+        "parent-tool.hyperframes": {
+          "calls": 1,
+          "elapsedMs": 371.68343000000004,
+          "maxMs": 371.68343000000004,
+          "rejected": 0
+        },
+        "hyperframes": {
+          "calls": 1,
+          "elapsedMs": 372.07563100000016,
+          "maxMs": 372.07563100000016,
+          "rejected": 0
+        },
+        "timeline-inputs.editorial.readCurrent": {
+          "calls": 2,
+          "elapsedMs": 76.8837960000003,
+          "maxMs": 44.618514000000005,
+          "rejected": 0
+        },
+        "timeline-inputs.narration.readCurrent": {
+          "calls": 2,
+          "elapsedMs": 530.1146550000005,
+          "maxMs": 294.895855,
+          "rejected": 0
+        },
+        "package-inputs.memberValidator.validate": {
+          "calls": 1,
+          "elapsedMs": 740.7937869999998,
+          "maxMs": 740.7937869999998,
+          "rejected": 0
+        },
+        "speech-timing.narrationReader.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 3531.618693000001,
+          "maxMs": 941.1155089999997,
+          "rejected": 0
+        },
+        "speech-timing.rawStore.readRaw": {
+          "calls": 4,
+          "elapsedMs": 20.539555000001656,
+          "maxMs": 9.298725000000559,
+          "rejected": 0
+        },
+        "speech-timing.timingStore.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 54.497442000000774,
+          "maxMs": 19.149849999999788,
+          "rejected": 0
+        },
+        "speech-timing.audioHasher.hash": {
+          "calls": 24,
+          "elapsedMs": 185.26068299999906,
+          "maxMs": 38.48720000000003,
+          "rejected": 0
+        },
+        "parent-tool.browser": {
+          "calls": 1,
+          "elapsedMs": 1998.8174279999998,
+          "maxMs": 1998.8174279999998,
+          "rejected": 0
+        },
+        "browser": {
+          "calls": 1,
+          "elapsedMs": 1999.70013,
+          "maxMs": 1999.70013,
+          "rejected": 0
+        },
+        "numeric.sourceReader.readCurrent": {
+          "calls": 9,
+          "elapsedMs": 20325.970608999996,
+          "maxMs": 2667.6574250000003,
+          "rejected": 0
+        },
+        "numeric.source": {
+          "calls": 9,
+          "elapsedMs": 20339.405797000003,
+          "maxMs": 2669.1108250000007,
+          "rejected": 0
+        },
+        "numeric.narrationActivationStamp": {
+          "calls": 9,
+          "elapsedMs": 3971.758286,
+          "maxMs": 774.8715470000006,
+          "rejected": 0
+        },
+        "numeric.readContainedProjectFile": {
+          "calls": 9,
+          "elapsedMs": 329.3524449999986,
+          "maxMs": 258.78833399999894,
+          "rejected": 0
+        },
+        "numeric.loadDocument": {
+          "calls": 9,
+          "elapsedMs": 1850.8380050000023,
+          "maxMs": 505.9299320000009,
+          "rejected": 0
+        },
+        "numeric.validatedRead": {
+          "calls": 3,
+          "elapsedMs": 17387.843929,
+          "maxMs": 6097.371579,
+          "rejected": 0
+        },
+        "timeline-inputs.numericSpeechReader?.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 6254.899008,
+          "maxMs": 6254.899008,
+          "rejected": 0
+        },
+        "speech-timing.numericSpeechReader?.readCurrent": {
+          "calls": 2,
+          "elapsedMs": 12555.662196999998,
+          "maxMs": 6533.991479999999,
+          "rejected": 0
+        },
+        "speech-timing.readNumericContext": {
+          "calls": 2,
+          "elapsedMs": 12556.118797,
+          "maxMs": 6534.10998,
+          "rejected": 0
+        },
+        "timeline-inputs.captions.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 8041.638058,
+          "maxMs": 8041.638058,
+          "rejected": 0
+        },
+        "timeline-inputs.speechTiming.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 8075.788644,
+          "maxMs": 8075.788644,
+          "rejected": 0
+        },
+        "timeline.persistence.read": {
+          "calls": 1,
+          "elapsedMs": 80.05690499999946,
+          "maxMs": 80.05690499999946,
+          "rejected": 0
+        },
+        "timeline.pacingGeneration.verify": {
+          "calls": 1,
+          "elapsedMs": 250.9311400000006,
+          "maxMs": 250.9311400000006,
+          "rejected": 0
+        },
+        "timeline.readPersisted": {
+          "calls": 1,
+          "elapsedMs": 331.16394500000024,
+          "maxMs": 331.16394500000024,
+          "rejected": 0
+        },
+        "preflight": {
+          "calls": 1,
+          "elapsedMs": 15001.423054,
+          "maxMs": 15001.423054,
+          "rejected": 0
+        },
+        "inspection-cleanup": {
+          "calls": 1,
+          "elapsedMs": 23.644195000000764,
+          "maxMs": 23.644195000000764,
+          "rejected": 0
+        }
+      },
+      "startedAt": 753.094269,
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 146,
+        "activation.containedProjectFile": 4309,
+        "activation.exists": 2082,
+        "activation.readdir": 218,
+        "activation.readFile": 2370,
+        "package-readiness": 1,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 1,
+        "package.projectLocator.resolve": 1,
+        "package.inputReader.read": 1,
+        "package-inputs.upstreamReader.readCurrent": 1,
+        "package-inputs.memberValidator.validate": 1,
+        "package-upstream.workspace.loadProject": 1,
+        "package-upstream.timeline.readiness": 1,
+        "package-upstream.materialization.readState": 1,
+        "approval.ensureApprovalWorkspace": 18,
+        "approval.workspace.loadProject": 18,
+        "approval.readApprovalState": 18,
+        "approval.readCurrentApprovalMetadata": 18,
+        "timeline-inputs.editorial.readCurrent": 2,
+        "timeline-inputs.narration.readCurrent": 2,
+        "timeline-inputs.speechTiming.readCurrent": 2,
+        "timeline-inputs.captions.readCurrent": 2,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 2,
+        "speech-timing.narrationReader.readCurrent": 4,
+        "numeric.validatedRead": 6,
+        "numeric.source": 12,
+        "numeric.sourceReader.readCurrent": 12,
+        "speech-timing.rawStore.readRaw": 4,
+        "speech-timing.timingStore.readCurrent": 4,
+        "speech-timing.audioHasher.hash": 24,
+        "speech-timing.readNumericContext": 4,
+        "speech-timing.numericSpeechReader?.readCurrent": 4,
+        "numeric.narrationActivationStamp": 9,
+        "numeric.loadDocument": 9,
+        "numeric.readContainedProjectFile": 9,
+        "timeline.validateCurrent": 1,
+        "timeline.readPersisted": 1,
+        "timeline.persistence.read": 1,
+        "timeline.pacingGeneration.verify": 1,
+        "timeline.inputReader.read": 1,
+        "inspection-cleanup": 1
+      },
+      "outstanding": [],
+      "cancelled": true,
+      "lastEventAt": 15777.972718
+    },
+    {
+      "requestId": "97522be6-6d6a-4b28-8e3f-7166e3a58aa8",
+      "label": "overlap-owner",
+      "operations": {
+        "inspection-workspace": {
+          "calls": 1,
+          "elapsedMs": 1.9400040000000445,
+          "maxMs": 1.9400040000000445,
+          "rejected": 0
+        },
+        "activation.containedProjectFile": {
+          "calls": 4421,
+          "elapsedMs": 10684.539581999965,
+          "maxMs": 77.94119099999807,
+          "rejected": 0
+        },
+        "activation.exists": {
+          "calls": 2134,
+          "elapsedMs": 6367.146296999979,
+          "maxMs": 496.8023949999988,
+          "rejected": 0
+        },
+        "activation.readdir": {
+          "calls": 223,
+          "elapsedMs": 71.2310660000021,
+          "maxMs": 6.7873990000007325,
+          "rejected": 0
+        },
+        "activation.readFile": {
+          "calls": 2432,
+          "elapsedMs": 13485.5712560001,
+          "maxMs": 504.1945489999998,
+          "rejected": 0
+        },
+        "activation.recoverNarrationActivation": {
+          "calls": 146,
+          "elapsedMs": 25079.83792600003,
+          "maxMs": 679.3766690000011,
+          "rejected": 0
+        },
+        "activation-recovery": {
+          "calls": 1,
+          "elapsedMs": 168.93067299999893,
+          "maxMs": 168.93067299999893,
+          "rejected": 0
+        },
+        "package.persistence.readState": {
+          "calls": 1,
+          "elapsedMs": 6.452814000000217,
+          "maxMs": 6.452814000000217,
+          "rejected": 0
+        },
+        "package.projectLocator.resolve": {
+          "calls": 1,
+          "elapsedMs": 0.6623010000002978,
+          "maxMs": 0.6623010000002978,
+          "rejected": 0
+        },
+        "parent-tool.ffmpeg": {
+          "calls": 1,
+          "elapsedMs": 76.03306800000064,
+          "maxMs": 76.03306800000064,
+          "rejected": 0
+        },
+        "ffmpeg": {
+          "calls": 1,
+          "elapsedMs": 79.68547600000056,
+          "maxMs": 79.68547600000056,
+          "rejected": 0
+        },
+        "parent-tool.disk": {
+          "calls": 1,
+          "elapsedMs": 6.970515000000887,
+          "maxMs": 6.970515000000887,
+          "rejected": 0
+        },
+        "disk": {
+          "calls": 1,
+          "elapsedMs": 85.54228899999907,
+          "maxMs": 85.54228899999907,
+          "rejected": 0
+        },
+        "parent-tool.ffprobe": {
+          "calls": 1,
+          "elapsedMs": 66.98464799999965,
+          "maxMs": 66.98464799999965,
+          "rejected": 0
+        },
+        "ffprobe": {
+          "calls": 1,
+          "elapsedMs": 108.03133800000069,
+          "maxMs": 108.03133800000069,
+          "rejected": 0
+        },
+        "package-upstream.workspace.loadProject": {
+          "calls": 1,
+          "elapsedMs": 15.67893499999991,
+          "maxMs": 15.67893499999991,
+          "rejected": 0
+        },
+        "approval.workspace.loadProject": {
+          "calls": 18,
+          "elapsedMs": 90.08736200000203,
+          "maxMs": 17.065137999998115,
+          "rejected": 0
+        },
+        "approval.readApprovalState": {
+          "calls": 18,
+          "elapsedMs": 68.1706170000034,
+          "maxMs": 15.615936999998667,
+          "rejected": 0
+        },
+        "approval.ensureApprovalWorkspace": {
+          "calls": 18,
+          "elapsedMs": 160.55018399999972,
+          "maxMs": 19.751243999999133,
+          "rejected": 0
+        },
+        "approval.readCurrentApprovalMetadata": {
+          "calls": 18,
+          "elapsedMs": 248.72893999999724,
+          "maxMs": 24.470958999998402,
+          "rejected": 0
+        },
+        "package-upstream.materialization.readState": {
+          "calls": 1,
+          "elapsedMs": 42.58159399999931,
+          "maxMs": 42.58159399999931,
+          "rejected": 0
+        },
+        "parent-tool.hyperframes": {
+          "calls": 1,
+          "elapsedMs": 337.1882430000005,
+          "maxMs": 337.1882430000005,
+          "rejected": 0
+        },
+        "hyperframes": {
+          "calls": 1,
+          "elapsedMs": 337.63204399999995,
+          "maxMs": 337.63204399999995,
+          "rejected": 0
+        },
+        "timeline-inputs.editorial.readCurrent": {
+          "calls": 2,
+          "elapsedMs": 66.09327399999893,
+          "maxMs": 34.82597899999746,
+          "rejected": 0
+        },
+        "timeline-inputs.narration.readCurrent": {
+          "calls": 2,
+          "elapsedMs": 501.521676999997,
+          "maxMs": 272.0095139999976,
+          "rejected": 0
+        },
+        "package-inputs.memberValidator.validate": {
+          "calls": 1,
+          "elapsedMs": 577.7489979999991,
+          "maxMs": 577.7489979999991,
+          "rejected": 0
+        },
+        "parent-tool.browser": {
+          "calls": 1,
+          "elapsedMs": 812.3662170000007,
+          "maxMs": 812.3662170000007,
+          "rejected": 0
+        },
+        "browser": {
+          "calls": 1,
+          "elapsedMs": 815.8154239999985,
+          "maxMs": 815.8154239999985,
+          "rejected": 0
+        },
+        "speech-timing.narrationReader.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 3423.2819830000008,
+          "maxMs": 886.0474020000001,
+          "rejected": 0
+        },
+        "speech-timing.rawStore.readRaw": {
+          "calls": 4,
+          "elapsedMs": 23.68725400000403,
+          "maxMs": 10.843525000000227,
+          "rejected": 0
+        },
+        "speech-timing.timingStore.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 38.64078900000095,
+          "maxMs": 14.004031000000396,
+          "rejected": 0
+        },
+        "speech-timing.audioHasher.hash": {
+          "calls": 24,
+          "elapsedMs": 165.97118400000545,
+          "maxMs": 22.456653000001097,
+          "rejected": 0
+        },
+        "numeric.sourceReader.readCurrent": {
+          "calls": 10,
+          "elapsedMs": 22782.802488,
+          "maxMs": 2692.115799000003,
+          "rejected": 0
+        },
+        "numeric.source": {
+          "calls": 10,
+          "elapsedMs": 22796.646205,
+          "maxMs": 2693.506099000002,
+          "rejected": 0
+        },
+        "numeric.narrationActivationStamp": {
+          "calls": 9,
+          "elapsedMs": 3726.9297300000035,
+          "maxMs": 762.9864269999998,
+          "rejected": 0
+        },
+        "numeric.readContainedProjectFile": {
+          "calls": 10,
+          "elapsedMs": 543.5696229999958,
+          "maxMs": 253.2738279999976,
+          "rejected": 0
+        },
+        "numeric.loadDocument": {
+          "calls": 10,
+          "elapsedMs": 2043.743351000001,
+          "maxMs": 500.311439000001,
+          "rejected": 0
+        },
+        "numeric.validatedRead": {
+          "calls": 3,
+          "elapsedMs": 17373.875124,
+          "maxMs": 6082.588365,
+          "rejected": 0
+        },
+        "timeline-inputs.numericSpeechReader?.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 6201.0787839999975,
+          "maxMs": 6201.0787839999975,
+          "rejected": 0
+        },
+        "speech-timing.numericSpeechReader?.readCurrent": {
+          "calls": 2,
+          "elapsedMs": 12535.649469,
+          "maxMs": 6507.039706,
+          "rejected": 0
+        },
+        "speech-timing.readNumericContext": {
+          "calls": 2,
+          "elapsedMs": 12536.144869000003,
+          "maxMs": 6507.1602060000005,
+          "rejected": 0
+        },
+        "timeline-inputs.captions.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 7967.499775999997,
+          "maxMs": 7967.499775999997,
+          "rejected": 0
+        },
+        "timeline-inputs.speechTiming.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 7996.358772000003,
+          "maxMs": 7996.358772000003,
+          "rejected": 0
+        },
+        "timeline.persistence.read": {
+          "calls": 1,
+          "elapsedMs": 78.47618799999691,
+          "maxMs": 78.47618799999691,
+          "rejected": 0
+        },
+        "timeline.pacingGeneration.verify": {
+          "calls": 1,
+          "elapsedMs": 240.7292610000004,
+          "maxMs": 240.7292610000004,
+          "rejected": 0
+        },
+        "timeline.readPersisted": {
+          "calls": 1,
+          "elapsedMs": 319.36984900000243,
+          "maxMs": 319.36984900000243,
+          "rejected": 0
+        },
+        "preflight": {
+          "calls": 1,
+          "elapsedMs": 15000.654932000001,
+          "maxMs": 15000.654932000001,
+          "rejected": 0
+        },
+        "inspection-cleanup": {
+          "calls": 1,
+          "elapsedMs": 16.45537599999807,
+          "maxMs": 16.45537599999807,
+          "rejected": 0
+        }
+      },
+      "startedAt": 15858.236065,
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 149,
+        "activation.containedProjectFile": 4422,
+        "activation.exists": 2135,
+        "activation.readdir": 223,
+        "activation.readFile": 2433,
+        "package-readiness": 1,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 1,
+        "package.projectLocator.resolve": 1,
+        "package.inputReader.read": 1,
+        "package-inputs.upstreamReader.readCurrent": 1,
+        "package-inputs.memberValidator.validate": 1,
+        "package-upstream.workspace.loadProject": 1,
+        "package-upstream.timeline.readiness": 1,
+        "package-upstream.materialization.readState": 1,
+        "approval.ensureApprovalWorkspace": 18,
+        "approval.workspace.loadProject": 18,
+        "approval.readApprovalState": 18,
+        "approval.readCurrentApprovalMetadata": 18,
+        "timeline-inputs.editorial.readCurrent": 2,
+        "timeline-inputs.narration.readCurrent": 2,
+        "timeline-inputs.speechTiming.readCurrent": 2,
+        "timeline-inputs.captions.readCurrent": 2,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 2,
+        "speech-timing.narrationReader.readCurrent": 4,
+        "numeric.validatedRead": 6,
+        "numeric.source": 12,
+        "numeric.sourceReader.readCurrent": 12,
+        "speech-timing.rawStore.readRaw": 4,
+        "speech-timing.timingStore.readCurrent": 4,
+        "speech-timing.audioHasher.hash": 24,
+        "speech-timing.readNumericContext": 4,
+        "speech-timing.numericSpeechReader?.readCurrent": 4,
+        "numeric.narrationActivationStamp": 10,
+        "numeric.loadDocument": 10,
+        "numeric.readContainedProjectFile": 10,
+        "timeline.validateCurrent": 1,
+        "timeline.readPersisted": 1,
+        "timeline.persistence.read": 1,
+        "timeline.pacingGeneration.verify": 1,
+        "timeline.inputReader.read": 1,
+        "inspection-cleanup": 1
+      },
+      "outstanding": [],
+      "cancelled": true,
+      "lastEventAt": 30875.290373
+    },
+    {
+      "requestId": "805c72a8-fdf0-40f8-b38c-de70c442c2e5",
+      "label": "overlap-contender",
+      "operations": {
+        "preflight": {
+          "calls": 1,
+          "elapsedMs": 0.07380100000045786,
+          "maxMs": 0.07380100000045786,
+          "rejected": 0
+        }
+      },
+      "startedAt": 16108.478133,
+      "invocations": {
+        "preflight": 1
+      },
+      "outstanding": [],
+      "cancelled": false,
+      "lastEventAt": 16108.541934
+    },
+    {
+      "requestId": "46a6e10c-8bf1-4d96-b7b2-cb443f840d81",
+      "label": "disconnect",
+      "operations": {
+        "inspection-workspace": {
+          "calls": 1,
+          "elapsedMs": 2.496297000001505,
+          "maxMs": 2.496297000001505,
+          "rejected": 0
+        },
+        "activation.containedProjectFile": {
+          "calls": 689,
+          "elapsedMs": 1487.8529040000067,
+          "maxMs": 22.291568000000552,
+          "rejected": 0
+        },
+        "activation.exists": {
+          "calls": 328,
+          "elapsedMs": 830.3382279999641,
+          "maxMs": 26.525363999997353,
+          "rejected": 0
+        },
+        "activation.readdir": {
+          "calls": 36,
+          "elapsedMs": 10.989585000010266,
+          "maxMs": 1.9526979999973264,
+          "rejected": 0
+        },
+        "activation.readFile": {
+          "calls": 381,
+          "elapsedMs": 1649.812980000057,
+          "maxMs": 26.921362000000954,
+          "rejected": 0
+        },
+        "activation.recoverNarrationActivation": {
+          "calls": 21,
+          "elapsedMs": 3342.4695509999983,
+          "maxMs": 222.03378299999895,
+          "rejected": 0
+        },
+        "activation-recovery": {
+          "calls": 1,
+          "elapsedMs": 150.59937799999898,
+          "maxMs": 150.59937799999898,
+          "rejected": 0
+        },
+        "package.persistence.readState": {
+          "calls": 1,
+          "elapsedMs": 7.608688000000257,
+          "maxMs": 7.608688000000257,
+          "rejected": 0
+        },
+        "package.projectLocator.resolve": {
+          "calls": 1,
+          "elapsedMs": 0.8030990000006568,
+          "maxMs": 0.8030990000006568,
+          "rejected": 0
+        },
+        "parent-tool.ffmpeg": {
+          "calls": 1,
+          "elapsedMs": 70.56789600000047,
+          "maxMs": 70.56789600000047,
+          "rejected": 0
+        },
+        "ffmpeg": {
+          "calls": 1,
+          "elapsedMs": 77.30728600000293,
+          "maxMs": 77.30728600000293,
+          "rejected": 0
+        },
+        "parent-tool.disk": {
+          "calls": 1,
+          "elapsedMs": 7.308488999999099,
+          "maxMs": 7.308488999999099,
+          "rejected": 0
+        },
+        "disk": {
+          "calls": 1,
+          "elapsedMs": 86.23387199999706,
+          "maxMs": 86.23387199999706,
+          "rejected": 0
+        },
+        "parent-tool.ffprobe": {
+          "calls": 1,
+          "elapsedMs": 66.35080200000084,
+          "maxMs": 66.35080200000084,
+          "rejected": 0
+        },
+        "ffprobe": {
+          "calls": 1,
+          "elapsedMs": 109.2276380000003,
+          "maxMs": 109.2276380000003,
+          "rejected": 0
+        },
+        "package-upstream.workspace.loadProject": {
+          "calls": 1,
+          "elapsedMs": 5.3532930000001215,
+          "maxMs": 5.3532930000001215,
+          "rejected": 0
+        },
+        "approval.workspace.loadProject": {
+          "calls": 4,
+          "elapsedMs": 17.75277399999686,
+          "maxMs": 6.559489999999641,
+          "rejected": 0
+        },
+        "approval.readApprovalState": {
+          "calls": 4,
+          "elapsedMs": 14.74627899999905,
+          "maxMs": 5.045093000000634,
+          "rejected": 0
+        },
+        "approval.ensureApprovalWorkspace": {
+          "calls": 4,
+          "elapsedMs": 33.06125199999951,
+          "maxMs": 9.602485999999772,
+          "rejected": 0
+        },
+        "approval.readCurrentApprovalMetadata": {
+          "calls": 4,
+          "elapsedMs": 95.16446299999734,
+          "maxMs": 28.187959999999293,
+          "rejected": 0
+        },
+        "package-upstream.materialization.readState": {
+          "calls": 1,
+          "elapsedMs": 34.161550000000716,
+          "maxMs": 34.161550000000716,
+          "rejected": 0
+        },
+        "parent-tool.hyperframes": {
+          "calls": 1,
+          "elapsedMs": 344.00599599999987,
+          "maxMs": 344.00599599999987,
+          "rejected": 0
+        },
+        "hyperframes": {
+          "calls": 1,
+          "elapsedMs": 349.8885870000013,
+          "maxMs": 349.8885870000013,
+          "rejected": 0
+        },
+        "timeline-inputs.editorial.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 39.75354399999924,
+          "maxMs": 39.75354399999924,
+          "rejected": 0
+        },
+        "timeline-inputs.narration.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 272.27881200000047,
+          "maxMs": 272.27881200000047,
+          "rejected": 0
+        },
+        "parent-tool.browser": {
+          "calls": 1,
+          "elapsedMs": 875.0337380000019,
+          "maxMs": 875.0337380000019,
+          "rejected": 0
+        },
+        "browser": {
+          "calls": 1,
+          "elapsedMs": 879.4891319999988,
+          "maxMs": 879.4891319999988,
+          "rejected": 0
+        },
+        "package-inputs.memberValidator.validate": {
+          "calls": 1,
+          "elapsedMs": 679.7187269999995,
+          "maxMs": 679.7187269999995,
+          "rejected": 0
+        },
+        "speech-timing.narrationReader.readCurrent": {
+          "calls": 2,
+          "elapsedMs": 1791.1210509999983,
+          "maxMs": 899.9524190000011,
+          "rejected": 0
+        },
+        "speech-timing.rawStore.readRaw": {
+          "calls": 2,
+          "elapsedMs": 8.414289000003919,
+          "maxMs": 4.325294000002032,
+          "rejected": 0
+        },
+        "speech-timing.timingStore.readCurrent": {
+          "calls": 2,
+          "elapsedMs": 20.99296999999933,
+          "maxMs": 12.833281999999599,
+          "rejected": 0
+        },
+        "speech-timing.audioHasher.hash": {
+          "calls": 12,
+          "elapsedMs": 79.98059000001012,
+          "maxMs": 14.751780000002327,
+          "rejected": 0
+        },
+        "preflight": {
+          "calls": 1,
+          "elapsedMs": 2001.2381349999996,
+          "maxMs": 2001.2381349999996,
+          "rejected": 0
+        },
+        "inspection-cleanup": {
+          "calls": 1,
+          "elapsedMs": 19.794944000001124,
+          "maxMs": 19.794944000001124,
+          "rejected": 0
+        }
+      },
+      "startedAt": 30962.308444,
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 24,
+        "activation.containedProjectFile": 690,
+        "activation.exists": 329,
+        "activation.readdir": 36,
+        "activation.readFile": 382,
+        "package-readiness": 1,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 1,
+        "package.projectLocator.resolve": 1,
+        "package.inputReader.read": 1,
+        "package-inputs.upstreamReader.readCurrent": 1,
+        "package-inputs.memberValidator.validate": 1,
+        "package-upstream.workspace.loadProject": 1,
+        "package-upstream.timeline.readiness": 1,
+        "package-upstream.materialization.readState": 1,
+        "approval.ensureApprovalWorkspace": 4,
+        "approval.workspace.loadProject": 4,
+        "approval.readApprovalState": 4,
+        "approval.readCurrentApprovalMetadata": 4,
+        "timeline-inputs.editorial.readCurrent": 1,
+        "timeline-inputs.narration.readCurrent": 1,
+        "timeline-inputs.speechTiming.readCurrent": 1,
+        "timeline-inputs.captions.readCurrent": 1,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 1,
+        "speech-timing.narrationReader.readCurrent": 2,
+        "numeric.validatedRead": 1,
+        "numeric.source": 1,
+        "numeric.sourceReader.readCurrent": 1,
+        "speech-timing.rawStore.readRaw": 2,
+        "speech-timing.timingStore.readCurrent": 2,
+        "speech-timing.audioHasher.hash": 12,
+        "speech-timing.readNumericContext": 2,
+        "speech-timing.numericSpeechReader?.readCurrent": 2,
+        "inspection-cleanup": 1
+      },
+      "outstanding": [],
+      "cancelled": true,
+      "lastEventAt": 32983.303223
+    },
+    {
+      "requestId": "4e6c0304-4d3b-4823-abd7-243c8711b64d",
+      "label": "fresh-after-cleanup",
+      "operations": {
+        "inspection-workspace": {
+          "calls": 1,
+          "elapsedMs": 2.345106000000669,
+          "maxMs": 2.345106000000669,
+          "rejected": 0
+        },
+        "activation.containedProjectFile": {
+          "calls": 4464,
+          "elapsedMs": 11714.315442999636,
+          "maxMs": 527.8485639999999,
+          "rejected": 0
+        },
+        "activation.exists": {
+          "calls": 2153,
+          "elapsedMs": 6352.751122000045,
+          "maxMs": 256.7383129999944,
+          "rejected": 0
+        },
+        "activation.readdir": {
+          "calls": 224,
+          "elapsedMs": 80.02902599986555,
+          "maxMs": 12.22802899999806,
+          "rejected": 0
+        },
+        "activation.readFile": {
+          "calls": 2455,
+          "elapsedMs": 12978.104555999955,
+          "maxMs": 495.1117250000025,
+          "rejected": 0
+        },
+        "activation.recoverNarrationActivation": {
+          "calls": 147,
+          "elapsedMs": 25242.058396000015,
+          "maxMs": 672.0738869999986,
+          "rejected": 0
+        },
+        "activation-recovery": {
+          "calls": 1,
+          "elapsedMs": 150.86304599999858,
+          "maxMs": 150.86304599999858,
+          "rejected": 0
+        },
+        "package.persistence.readState": {
+          "calls": 1,
+          "elapsedMs": 8.047317999997176,
+          "maxMs": 8.047317999997176,
+          "rejected": 0
+        },
+        "package.projectLocator.resolve": {
+          "calls": 1,
+          "elapsedMs": 1.0673030000034487,
+          "maxMs": 1.0673030000034487,
+          "rejected": 0
+        },
+        "parent-tool.ffmpeg": {
+          "calls": 1,
+          "elapsedMs": 75.91067399999883,
+          "maxMs": 75.91067399999883,
+          "rejected": 0
+        },
+        "parent-tool.disk": {
+          "calls": 1,
+          "elapsedMs": 7.0335160000031465,
+          "maxMs": 7.0335160000031465,
+          "rejected": 0
+        },
+        "ffmpeg": {
+          "calls": 1,
+          "elapsedMs": 90.13620699999592,
+          "maxMs": 90.13620699999592,
+          "rejected": 0
+        },
+        "disk": {
+          "calls": 1,
+          "elapsedMs": 90.18720700000267,
+          "maxMs": 90.18720700000267,
+          "rejected": 0
+        },
+        "parent-tool.ffprobe": {
+          "calls": 1,
+          "elapsedMs": 71.8217650000006,
+          "maxMs": 71.8217650000006,
+          "rejected": 0
+        },
+        "ffprobe": {
+          "calls": 1,
+          "elapsedMs": 113.94646199999988,
+          "maxMs": 113.94646199999988,
+          "rejected": 0
+        },
+        "package-upstream.workspace.loadProject": {
+          "calls": 1,
+          "elapsedMs": 4.305710000000545,
+          "maxMs": 4.305710000000545,
+          "rejected": 0
+        },
+        "approval.workspace.loadProject": {
+          "calls": 18,
+          "elapsedMs": 44.23856200000591,
+          "maxMs": 5.51361299999553,
+          "rejected": 0
+        },
+        "approval.readApprovalState": {
+          "calls": 18,
+          "elapsedMs": 43.72666300000128,
+          "maxMs": 4.55611100000533,
+          "rejected": 0
+        },
+        "approval.ensureApprovalWorkspace": {
+          "calls": 18,
+          "elapsedMs": 90.30862799998431,
+          "maxMs": 8.874920999995084,
+          "rejected": 0
+        },
+        "approval.readCurrentApprovalMetadata": {
+          "calls": 18,
+          "elapsedMs": 279.7363719999921,
+          "maxMs": 25.114458999996714,
+          "rejected": 0
+        },
+        "package-upstream.materialization.readState": {
+          "calls": 1,
+          "elapsedMs": 28.74316700000054,
+          "maxMs": 28.74316700000054,
+          "rejected": 0
+        },
+        "parent-tool.hyperframes": {
+          "calls": 1,
+          "elapsedMs": 357.49763099999836,
+          "maxMs": 357.49763099999836,
+          "rejected": 0
+        },
+        "hyperframes": {
+          "calls": 1,
+          "elapsedMs": 358.0457319999987,
+          "maxMs": 358.0457319999987,
+          "rejected": 0
+        },
+        "timeline-inputs.editorial.readCurrent": {
+          "calls": 2,
+          "elapsedMs": 66.55595499999617,
+          "maxMs": 35.90398399999685,
+          "rejected": 0
+        },
+        "timeline-inputs.narration.readCurrent": {
+          "calls": 2,
+          "elapsedMs": 494.76675400000386,
+          "maxMs": 255.14439900000434,
+          "rejected": 0
+        },
+        "parent-tool.browser": {
+          "calls": 1,
+          "elapsedMs": 821.3348179999957,
+          "maxMs": 821.3348179999957,
+          "rejected": 0
+        },
+        "browser": {
+          "calls": 1,
+          "elapsedMs": 822.2452209999974,
+          "maxMs": 822.2452209999974,
+          "rejected": 0
+        },
+        "package-inputs.memberValidator.validate": {
+          "calls": 1,
+          "elapsedMs": 650.611026000006,
+          "maxMs": 650.611026000006,
+          "rejected": 0
+        },
+        "speech-timing.narrationReader.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 3424.027153999996,
+          "maxMs": 890.9058969999969,
+          "rejected": 0
+        },
+        "speech-timing.rawStore.readRaw": {
+          "calls": 4,
+          "elapsedMs": 25.320160000002943,
+          "maxMs": 14.03923300000315,
+          "rejected": 0
+        },
+        "speech-timing.timingStore.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 40.31289599999582,
+          "maxMs": 12.419629999996687,
+          "rejected": 0
+        },
+        "speech-timing.audioHasher.hash": {
+          "calls": 24,
+          "elapsedMs": 153.7936680000057,
+          "maxMs": 21.788352999996278,
+          "rejected": 0
+        },
+        "numeric.sourceReader.readCurrent": {
+          "calls": 10,
+          "elapsedMs": 22529.21248699999,
+          "maxMs": 2590.751593999994,
+          "rejected": 0
+        },
+        "numeric.source": {
+          "calls": 10,
+          "elapsedMs": 22543.652282000003,
+          "maxMs": 2592.148693000003,
+          "rejected": 0
+        },
+        "numeric.narrationActivationStamp": {
+          "calls": 9,
+          "elapsedMs": 3725.0060590000066,
+          "maxMs": 785.0210619999998,
+          "rejected": 0
+        },
+        "numeric.readContainedProjectFile": {
+          "calls": 10,
+          "elapsedMs": 584.2742299999954,
+          "maxMs": 260.5913079999955,
+          "rejected": 0
+        },
+        "numeric.loadDocument": {
+          "calls": 10,
+          "elapsedMs": 2082.1811039999957,
+          "maxMs": 500.98044399999344,
+          "rejected": 0
+        },
+        "numeric.validatedRead": {
+          "calls": 3,
+          "elapsedMs": 16994.246263,
+          "maxMs": 5999.180231999999,
+          "rejected": 0
+        },
+        "timeline-inputs.numericSpeechReader?.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 6034.501639000002,
+          "maxMs": 6034.501639000002,
+          "rejected": 0
+        },
+        "speech-timing.numericSpeechReader?.readCurrent": {
+          "calls": 2,
+          "elapsedMs": 12308.901251999996,
+          "maxMs": 6424.408648999997,
+          "rejected": 0
+        },
+        "speech-timing.readNumericContext": {
+          "calls": 2,
+          "elapsedMs": 12309.374752000003,
+          "maxMs": 6424.522349000006,
+          "rejected": 0
+        },
+        "timeline-inputs.captions.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 7348.522429000004,
+          "maxMs": 7348.522429000004,
+          "rejected": 0
+        },
+        "timeline-inputs.speechTiming.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 7872.116421999999,
+          "maxMs": 7872.116421999999,
+          "rejected": 0
+        },
+        "timeline.persistence.read": {
+          "calls": 1,
+          "elapsedMs": 81.38648800000374,
+          "maxMs": 81.38648800000374,
+          "rejected": 0
+        },
+        "timeline.pacingGeneration.verify": {
+          "calls": 1,
+          "elapsedMs": 250.44018000000506,
+          "maxMs": 250.44018000000506,
+          "rejected": 0
+        },
+        "timeline.readPersisted": {
+          "calls": 1,
+          "elapsedMs": 332.00916800000414,
+          "maxMs": 332.00916800000414,
+          "rejected": 0
+        },
+        "preflight": {
+          "calls": 1,
+          "elapsedMs": 15000.439292999996,
+          "maxMs": 15000.439292999996,
+          "rejected": 0
+        },
+        "inspection-cleanup": {
+          "calls": 1,
+          "elapsedMs": 25.82867200000328,
+          "maxMs": 25.82867200000328,
+          "rejected": 0
+        }
+      },
+      "startedAt": 33066.387714,
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 149,
+        "activation.containedProjectFile": 4464,
+        "activation.exists": 2153,
+        "activation.readdir": 224,
+        "activation.readFile": 2458,
+        "package-readiness": 1,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 1,
+        "package.projectLocator.resolve": 1,
+        "package.inputReader.read": 1,
+        "package-inputs.upstreamReader.readCurrent": 1,
+        "package-inputs.memberValidator.validate": 1,
+        "package-upstream.workspace.loadProject": 1,
+        "package-upstream.timeline.readiness": 1,
+        "package-upstream.materialization.readState": 1,
+        "approval.ensureApprovalWorkspace": 18,
+        "approval.workspace.loadProject": 18,
+        "approval.readApprovalState": 18,
+        "approval.readCurrentApprovalMetadata": 18,
+        "timeline-inputs.editorial.readCurrent": 2,
+        "timeline-inputs.narration.readCurrent": 2,
+        "timeline-inputs.speechTiming.readCurrent": 2,
+        "timeline-inputs.captions.readCurrent": 2,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 2,
+        "speech-timing.narrationReader.readCurrent": 4,
+        "numeric.validatedRead": 6,
+        "numeric.source": 12,
+        "numeric.sourceReader.readCurrent": 12,
+        "speech-timing.rawStore.readRaw": 4,
+        "speech-timing.timingStore.readCurrent": 4,
+        "speech-timing.audioHasher.hash": 24,
+        "speech-timing.readNumericContext": 4,
+        "speech-timing.numericSpeechReader?.readCurrent": 4,
+        "numeric.narrationActivationStamp": 10,
+        "numeric.loadDocument": 10,
+        "numeric.readContainedProjectFile": 10,
+        "timeline.validateCurrent": 1,
+        "timeline.readPersisted": 1,
+        "timeline.persistence.read": 1,
+        "timeline.pacingGeneration.verify": 1,
+        "timeline.inputReader.read": 1,
+        "inspection-cleanup": 1
+      },
+      "outstanding": [],
+      "cancelled": true,
+      "lastEventAt": 48092.619279
+    }
+  ],
+  "timeline": [
+    {
+      "at": 753.103769,
+      "requestId": "55594a5a-63da-4a28-bd39-32914532a58a",
+      "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "spanId": 1,
+      "operation": "preflight",
+      "event": "started",
+      "elapsedMs": 0.028500000000008185,
+      "cancelled": false,
+      "invocations": {
+        "preflight": 1
+      },
+      "outstanding": [
+        {
+          "spanId": 1,
+          "operation": "preflight"
+        }
+      ]
+    },
+    {
+      "at": 961.69949,
+      "requestId": "55594a5a-63da-4a28-bd39-32914532a58a",
+      "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "spanId": 2,
+      "operation": "preflight",
+      "event": "started",
+      "elapsedMs": 0.035099999999943066,
+      "cancelled": false,
+      "invocations": {
+        "preflight": 2
+      },
+      "outstanding": [
+        {
+          "spanId": 1,
+          "operation": "preflight"
+        },
+        {
+          "spanId": 2,
+          "operation": "preflight"
+        }
+      ],
+      "parentSpanId": 1
+    },
+    {
+      "at": 15754.333122,
+      "requestId": "55594a5a-63da-4a28-bd39-32914532a58a",
+      "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "spanId": 9337,
+      "parentSpanId": 1,
+      "operation": "inspection-cleanup",
+      "event": "started",
+      "elapsedMs": 0.007100000000718865,
+      "cancelled": true,
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 146,
+        "activation.containedProjectFile": 4309,
+        "activation.exists": 2082,
+        "activation.readdir": 218,
+        "activation.readFile": 2370,
+        "package-readiness": 1,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 1,
+        "package.projectLocator.resolve": 1,
+        "package.inputReader.read": 1,
+        "package-inputs.upstreamReader.readCurrent": 1,
+        "package-inputs.memberValidator.validate": 1,
+        "package-upstream.workspace.loadProject": 1,
+        "package-upstream.timeline.readiness": 1,
+        "package-upstream.materialization.readState": 1,
+        "approval.ensureApprovalWorkspace": 18,
+        "approval.workspace.loadProject": 18,
+        "approval.readApprovalState": 18,
+        "approval.readCurrentApprovalMetadata": 18,
+        "timeline-inputs.editorial.readCurrent": 2,
+        "timeline-inputs.narration.readCurrent": 2,
+        "timeline-inputs.speechTiming.readCurrent": 2,
+        "timeline-inputs.captions.readCurrent": 2,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 2,
+        "speech-timing.narrationReader.readCurrent": 4,
+        "numeric.validatedRead": 6,
+        "numeric.source": 12,
+        "numeric.sourceReader.readCurrent": 12,
+        "speech-timing.rawStore.readRaw": 4,
+        "speech-timing.timingStore.readCurrent": 4,
+        "speech-timing.audioHasher.hash": 24,
+        "speech-timing.readNumericContext": 4,
+        "speech-timing.numericSpeechReader?.readCurrent": 4,
+        "numeric.narrationActivationStamp": 9,
+        "numeric.loadDocument": 9,
+        "numeric.readContainedProjectFile": 9,
+        "timeline.validateCurrent": 1,
+        "timeline.readPersisted": 1,
+        "timeline.persistence.read": 1,
+        "timeline.pacingGeneration.verify": 1,
+        "timeline.inputReader.read": 1,
+        "inspection-cleanup": 1
+      },
+      "outstanding": [
+        {
+          "spanId": 1,
+          "operation": "preflight"
+        },
+        {
+          "spanId": 2,
+          "operation": "preflight"
+        },
+        {
+          "spanId": 132,
+          "operation": "package-readiness"
+        },
+        {
+          "spanId": 272,
+          "operation": "package.inputReader.read"
+        },
+        {
+          "spanId": 273,
+          "operation": "package-inputs.upstreamReader.readCurrent"
+        },
+        {
+          "spanId": 276,
+          "operation": "package-upstream.timeline.readiness"
+        },
+        {
+          "spanId": 5331,
+          "operation": "timeline.validateCurrent"
+        },
+        {
+          "spanId": 5335,
+          "operation": "timeline.inputReader.read"
+        },
+        {
+          "spanId": 5465,
+          "operation": "timeline-inputs.speechTiming.readCurrent"
+        },
+        {
+          "spanId": 5466,
+          "operation": "timeline-inputs.captions.readCurrent"
+        },
+        {
+          "spanId": 5467,
+          "operation": "timeline-inputs.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 5853,
+          "operation": "numeric.validatedRead"
+        },
+        {
+          "spanId": 6287,
+          "operation": "speech-timing.readNumericContext"
+        },
+        {
+          "spanId": 6288,
+          "operation": "speech-timing.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 6295,
+          "operation": "speech-timing.readNumericContext"
+        },
+        {
+          "spanId": 6296,
+          "operation": "speech-timing.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 6675,
+          "operation": "numeric.validatedRead"
+        },
+        {
+          "spanId": 6678,
+          "operation": "numeric.validatedRead"
+        },
+        {
+          "spanId": 7808,
+          "operation": "numeric.source"
+        },
+        {
+          "spanId": 7809,
+          "operation": "numeric.sourceReader.readCurrent"
+        },
+        {
+          "spanId": 8616,
+          "operation": "numeric.source"
+        },
+        {
+          "spanId": 8617,
+          "operation": "numeric.sourceReader.readCurrent"
+        },
+        {
+          "spanId": 8618,
+          "operation": "numeric.source"
+        },
+        {
+          "spanId": 8619,
+          "operation": "numeric.sourceReader.readCurrent"
+        },
+        {
+          "spanId": 9291,
+          "operation": "activation.recoverNarrationActivation"
+        },
+        {
+          "spanId": 9317,
+          "operation": "activation.recoverNarrationActivation"
+        },
+        {
+          "spanId": 9319,
+          "operation": "activation.recoverNarrationActivation"
+        },
+        {
+          "spanId": 9335,
+          "operation": "activation.readFile"
+        },
+        {
+          "spanId": 9336,
+          "operation": "activation.readFile"
+        },
+        {
+          "spanId": 9337,
+          "operation": "inspection-cleanup"
+        }
+      ]
+    },
+    {
+      "at": 15754.460922,
+      "requestId": "55594a5a-63da-4a28-bd39-32914532a58a",
+      "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "spanId": 1,
+      "operation": "preflight",
+      "event": "settled",
+      "outcome": "fulfilled",
+      "elapsedMs": 15001.423054,
+      "cancelled": true,
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 146,
+        "activation.containedProjectFile": 4309,
+        "activation.exists": 2082,
+        "activation.readdir": 218,
+        "activation.readFile": 2370,
+        "package-readiness": 1,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 1,
+        "package.projectLocator.resolve": 1,
+        "package.inputReader.read": 1,
+        "package-inputs.upstreamReader.readCurrent": 1,
+        "package-inputs.memberValidator.validate": 1,
+        "package-upstream.workspace.loadProject": 1,
+        "package-upstream.timeline.readiness": 1,
+        "package-upstream.materialization.readState": 1,
+        "approval.ensureApprovalWorkspace": 18,
+        "approval.workspace.loadProject": 18,
+        "approval.readApprovalState": 18,
+        "approval.readCurrentApprovalMetadata": 18,
+        "timeline-inputs.editorial.readCurrent": 2,
+        "timeline-inputs.narration.readCurrent": 2,
+        "timeline-inputs.speechTiming.readCurrent": 2,
+        "timeline-inputs.captions.readCurrent": 2,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 2,
+        "speech-timing.narrationReader.readCurrent": 4,
+        "numeric.validatedRead": 6,
+        "numeric.source": 12,
+        "numeric.sourceReader.readCurrent": 12,
+        "speech-timing.rawStore.readRaw": 4,
+        "speech-timing.timingStore.readCurrent": 4,
+        "speech-timing.audioHasher.hash": 24,
+        "speech-timing.readNumericContext": 4,
+        "speech-timing.numericSpeechReader?.readCurrent": 4,
+        "numeric.narrationActivationStamp": 9,
+        "numeric.loadDocument": 9,
+        "numeric.readContainedProjectFile": 9,
+        "timeline.validateCurrent": 1,
+        "timeline.readPersisted": 1,
+        "timeline.persistence.read": 1,
+        "timeline.pacingGeneration.verify": 1,
+        "timeline.inputReader.read": 1,
+        "inspection-cleanup": 1
+      },
+      "outstanding": [
+        {
+          "spanId": 2,
+          "operation": "preflight"
+        },
+        {
+          "spanId": 132,
+          "operation": "package-readiness"
+        },
+        {
+          "spanId": 272,
+          "operation": "package.inputReader.read"
+        },
+        {
+          "spanId": 273,
+          "operation": "package-inputs.upstreamReader.readCurrent"
+        },
+        {
+          "spanId": 276,
+          "operation": "package-upstream.timeline.readiness"
+        },
+        {
+          "spanId": 5331,
+          "operation": "timeline.validateCurrent"
+        },
+        {
+          "spanId": 5335,
+          "operation": "timeline.inputReader.read"
+        },
+        {
+          "spanId": 5465,
+          "operation": "timeline-inputs.speechTiming.readCurrent"
+        },
+        {
+          "spanId": 5466,
+          "operation": "timeline-inputs.captions.readCurrent"
+        },
+        {
+          "spanId": 5467,
+          "operation": "timeline-inputs.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 5853,
+          "operation": "numeric.validatedRead"
+        },
+        {
+          "spanId": 6287,
+          "operation": "speech-timing.readNumericContext"
+        },
+        {
+          "spanId": 6288,
+          "operation": "speech-timing.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 6295,
+          "operation": "speech-timing.readNumericContext"
+        },
+        {
+          "spanId": 6296,
+          "operation": "speech-timing.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 6675,
+          "operation": "numeric.validatedRead"
+        },
+        {
+          "spanId": 6678,
+          "operation": "numeric.validatedRead"
+        },
+        {
+          "spanId": 7808,
+          "operation": "numeric.source"
+        },
+        {
+          "spanId": 7809,
+          "operation": "numeric.sourceReader.readCurrent"
+        },
+        {
+          "spanId": 8616,
+          "operation": "numeric.source"
+        },
+        {
+          "spanId": 8617,
+          "operation": "numeric.sourceReader.readCurrent"
+        },
+        {
+          "spanId": 8618,
+          "operation": "numeric.source"
+        },
+        {
+          "spanId": 8619,
+          "operation": "numeric.sourceReader.readCurrent"
+        },
+        {
+          "spanId": 9291,
+          "operation": "activation.recoverNarrationActivation"
+        },
+        {
+          "spanId": 9317,
+          "operation": "activation.recoverNarrationActivation"
+        },
+        {
+          "spanId": 9319,
+          "operation": "activation.recoverNarrationActivation"
+        },
+        {
+          "spanId": 9335,
+          "operation": "activation.readFile"
+        },
+        {
+          "spanId": 9336,
+          "operation": "activation.readFile"
+        },
+        {
+          "spanId": 9337,
+          "operation": "inspection-cleanup"
+        }
+      ]
+    },
+    {
+      "at": 15777.976118,
+      "requestId": "55594a5a-63da-4a28-bd39-32914532a58a",
+      "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "spanId": 9337,
+      "parentSpanId": 1,
+      "operation": "inspection-cleanup",
+      "event": "settled",
+      "outcome": "fulfilled",
+      "elapsedMs": 23.644195000000764,
+      "cancelled": true,
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 146,
+        "activation.containedProjectFile": 4309,
+        "activation.exists": 2082,
+        "activation.readdir": 218,
+        "activation.readFile": 2370,
+        "package-readiness": 1,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 1,
+        "package.projectLocator.resolve": 1,
+        "package.inputReader.read": 1,
+        "package-inputs.upstreamReader.readCurrent": 1,
+        "package-inputs.memberValidator.validate": 1,
+        "package-upstream.workspace.loadProject": 1,
+        "package-upstream.timeline.readiness": 1,
+        "package-upstream.materialization.readState": 1,
+        "approval.ensureApprovalWorkspace": 18,
+        "approval.workspace.loadProject": 18,
+        "approval.readApprovalState": 18,
+        "approval.readCurrentApprovalMetadata": 18,
+        "timeline-inputs.editorial.readCurrent": 2,
+        "timeline-inputs.narration.readCurrent": 2,
+        "timeline-inputs.speechTiming.readCurrent": 2,
+        "timeline-inputs.captions.readCurrent": 2,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 2,
+        "speech-timing.narrationReader.readCurrent": 4,
+        "numeric.validatedRead": 6,
+        "numeric.source": 12,
+        "numeric.sourceReader.readCurrent": 12,
+        "speech-timing.rawStore.readRaw": 4,
+        "speech-timing.timingStore.readCurrent": 4,
+        "speech-timing.audioHasher.hash": 24,
+        "speech-timing.readNumericContext": 4,
+        "speech-timing.numericSpeechReader?.readCurrent": 4,
+        "numeric.narrationActivationStamp": 9,
+        "numeric.loadDocument": 9,
+        "numeric.readContainedProjectFile": 9,
+        "timeline.validateCurrent": 1,
+        "timeline.readPersisted": 1,
+        "timeline.persistence.read": 1,
+        "timeline.pacingGeneration.verify": 1,
+        "timeline.inputReader.read": 1,
+        "inspection-cleanup": 1
+      },
+      "outstanding": []
+    },
+    {
+      "at": 15858.240965,
+      "requestId": "97522be6-6d6a-4b28-8e3f-7166e3a58aa8",
+      "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "spanId": 1,
+      "operation": "preflight",
+      "event": "started",
+      "elapsedMs": 0.003899999999703141,
+      "cancelled": false,
+      "invocations": {
+        "preflight": 1
+      },
+      "outstanding": [
+        {
+          "spanId": 1,
+          "operation": "preflight"
+        }
+      ]
+    },
+    {
+      "at": 16039.433881,
+      "requestId": "97522be6-6d6a-4b28-8e3f-7166e3a58aa8",
+      "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "spanId": 2,
+      "operation": "preflight",
+      "event": "started",
+      "elapsedMs": 0.05040000000008149,
+      "cancelled": false,
+      "invocations": {
+        "preflight": 2
+      },
+      "outstanding": [
+        {
+          "spanId": 1,
+          "operation": "preflight"
+        },
+        {
+          "spanId": 2,
+          "operation": "preflight"
+        }
+      ],
+      "parentSpanId": 1
+    },
+    {
+      "at": 16108.479933,
+      "requestId": "805c72a8-fdf0-40f8-b38c-de70c442c2e5",
+      "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "spanId": 1,
+      "operation": "preflight",
+      "event": "started",
+      "elapsedMs": 0.004700000001321314,
+      "cancelled": false,
+      "invocations": {
+        "preflight": 1
+      },
+      "outstanding": [
+        {
+          "spanId": 1,
+          "operation": "preflight"
+        }
+      ]
+    },
+    {
+      "at": 16108.548934,
+      "requestId": "805c72a8-fdf0-40f8-b38c-de70c442c2e5",
+      "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "spanId": 1,
+      "operation": "preflight",
+      "event": "settled",
+      "outcome": "fulfilled",
+      "elapsedMs": 0.07380100000045786,
+      "cancelled": false,
+      "invocations": {
+        "preflight": 1
+      },
+      "outstanding": []
+    },
+    {
+      "at": 30858.842797,
+      "requestId": "97522be6-6d6a-4b28-8e3f-7166e3a58aa8",
+      "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "spanId": 9577,
+      "parentSpanId": 1,
+      "operation": "inspection-cleanup",
+      "event": "started",
+      "elapsedMs": 0.006600000000617001,
+      "cancelled": true,
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 149,
+        "activation.containedProjectFile": 4422,
+        "activation.exists": 2135,
+        "activation.readdir": 223,
+        "activation.readFile": 2433,
+        "package-readiness": 1,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 1,
+        "package.projectLocator.resolve": 1,
+        "package.inputReader.read": 1,
+        "package-inputs.upstreamReader.readCurrent": 1,
+        "package-inputs.memberValidator.validate": 1,
+        "package-upstream.workspace.loadProject": 1,
+        "package-upstream.timeline.readiness": 1,
+        "package-upstream.materialization.readState": 1,
+        "approval.ensureApprovalWorkspace": 18,
+        "approval.workspace.loadProject": 18,
+        "approval.readApprovalState": 18,
+        "approval.readCurrentApprovalMetadata": 18,
+        "timeline-inputs.editorial.readCurrent": 2,
+        "timeline-inputs.narration.readCurrent": 2,
+        "timeline-inputs.speechTiming.readCurrent": 2,
+        "timeline-inputs.captions.readCurrent": 2,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 2,
+        "speech-timing.narrationReader.readCurrent": 4,
+        "numeric.validatedRead": 6,
+        "numeric.source": 12,
+        "numeric.sourceReader.readCurrent": 12,
+        "speech-timing.rawStore.readRaw": 4,
+        "speech-timing.timingStore.readCurrent": 4,
+        "speech-timing.audioHasher.hash": 24,
+        "speech-timing.readNumericContext": 4,
+        "speech-timing.numericSpeechReader?.readCurrent": 4,
+        "numeric.narrationActivationStamp": 10,
+        "numeric.loadDocument": 10,
+        "numeric.readContainedProjectFile": 10,
+        "timeline.validateCurrent": 1,
+        "timeline.readPersisted": 1,
+        "timeline.persistence.read": 1,
+        "timeline.pacingGeneration.verify": 1,
+        "timeline.inputReader.read": 1,
+        "inspection-cleanup": 1
+      },
+      "outstanding": [
+        {
+          "spanId": 1,
+          "operation": "preflight"
+        },
+        {
+          "spanId": 2,
+          "operation": "preflight"
+        },
+        {
+          "spanId": 132,
+          "operation": "package-readiness"
+        },
+        {
+          "spanId": 272,
+          "operation": "package.inputReader.read"
+        },
+        {
+          "spanId": 273,
+          "operation": "package-inputs.upstreamReader.readCurrent"
+        },
+        {
+          "spanId": 276,
+          "operation": "package-upstream.timeline.readiness"
+        },
+        {
+          "spanId": 5331,
+          "operation": "timeline.validateCurrent"
+        },
+        {
+          "spanId": 5335,
+          "operation": "timeline.inputReader.read"
+        },
+        {
+          "spanId": 5465,
+          "operation": "timeline-inputs.speechTiming.readCurrent"
+        },
+        {
+          "spanId": 5466,
+          "operation": "timeline-inputs.captions.readCurrent"
+        },
+        {
+          "spanId": 5467,
+          "operation": "timeline-inputs.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 5858,
+          "operation": "numeric.validatedRead"
+        },
+        {
+          "spanId": 6285,
+          "operation": "speech-timing.readNumericContext"
+        },
+        {
+          "spanId": 6286,
+          "operation": "speech-timing.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 6287,
+          "operation": "speech-timing.readNumericContext"
+        },
+        {
+          "spanId": 6288,
+          "operation": "speech-timing.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 6672,
+          "operation": "numeric.validatedRead"
+        },
+        {
+          "spanId": 6675,
+          "operation": "numeric.validatedRead"
+        },
+        {
+          "spanId": 8606,
+          "operation": "numeric.source"
+        },
+        {
+          "spanId": 8607,
+          "operation": "numeric.sourceReader.readCurrent"
+        },
+        {
+          "spanId": 8608,
+          "operation": "numeric.source"
+        },
+        {
+          "spanId": 8609,
+          "operation": "numeric.sourceReader.readCurrent"
+        },
+        {
+          "spanId": 9474,
+          "operation": "numeric.narrationActivationStamp"
+        },
+        {
+          "spanId": 9475,
+          "operation": "activation.recoverNarrationActivation"
+        },
+        {
+          "spanId": 9542,
+          "operation": "activation.recoverNarrationActivation"
+        },
+        {
+          "spanId": 9546,
+          "operation": "activation.recoverNarrationActivation"
+        },
+        {
+          "spanId": 9574,
+          "operation": "activation.readFile"
+        },
+        {
+          "spanId": 9575,
+          "operation": "activation.exists"
+        },
+        {
+          "spanId": 9576,
+          "operation": "activation.containedProjectFile"
+        },
+        {
+          "spanId": 9577,
+          "operation": "inspection-cleanup"
+        }
+      ]
+    },
+    {
+      "at": 30858.883597,
+      "requestId": "97522be6-6d6a-4b28-8e3f-7166e3a58aa8",
+      "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "spanId": 1,
+      "operation": "preflight",
+      "event": "settled",
+      "outcome": "fulfilled",
+      "elapsedMs": 15000.654932000001,
+      "cancelled": true,
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 149,
+        "activation.containedProjectFile": 4422,
+        "activation.exists": 2135,
+        "activation.readdir": 223,
+        "activation.readFile": 2433,
+        "package-readiness": 1,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 1,
+        "package.projectLocator.resolve": 1,
+        "package.inputReader.read": 1,
+        "package-inputs.upstreamReader.readCurrent": 1,
+        "package-inputs.memberValidator.validate": 1,
+        "package-upstream.workspace.loadProject": 1,
+        "package-upstream.timeline.readiness": 1,
+        "package-upstream.materialization.readState": 1,
+        "approval.ensureApprovalWorkspace": 18,
+        "approval.workspace.loadProject": 18,
+        "approval.readApprovalState": 18,
+        "approval.readCurrentApprovalMetadata": 18,
+        "timeline-inputs.editorial.readCurrent": 2,
+        "timeline-inputs.narration.readCurrent": 2,
+        "timeline-inputs.speechTiming.readCurrent": 2,
+        "timeline-inputs.captions.readCurrent": 2,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 2,
+        "speech-timing.narrationReader.readCurrent": 4,
+        "numeric.validatedRead": 6,
+        "numeric.source": 12,
+        "numeric.sourceReader.readCurrent": 12,
+        "speech-timing.rawStore.readRaw": 4,
+        "speech-timing.timingStore.readCurrent": 4,
+        "speech-timing.audioHasher.hash": 24,
+        "speech-timing.readNumericContext": 4,
+        "speech-timing.numericSpeechReader?.readCurrent": 4,
+        "numeric.narrationActivationStamp": 10,
+        "numeric.loadDocument": 10,
+        "numeric.readContainedProjectFile": 10,
+        "timeline.validateCurrent": 1,
+        "timeline.readPersisted": 1,
+        "timeline.persistence.read": 1,
+        "timeline.pacingGeneration.verify": 1,
+        "timeline.inputReader.read": 1,
+        "inspection-cleanup": 1
+      },
+      "outstanding": [
+        {
+          "spanId": 2,
+          "operation": "preflight"
+        },
+        {
+          "spanId": 132,
+          "operation": "package-readiness"
+        },
+        {
+          "spanId": 272,
+          "operation": "package.inputReader.read"
+        },
+        {
+          "spanId": 273,
+          "operation": "package-inputs.upstreamReader.readCurrent"
+        },
+        {
+          "spanId": 276,
+          "operation": "package-upstream.timeline.readiness"
+        },
+        {
+          "spanId": 5331,
+          "operation": "timeline.validateCurrent"
+        },
+        {
+          "spanId": 5335,
+          "operation": "timeline.inputReader.read"
+        },
+        {
+          "spanId": 5465,
+          "operation": "timeline-inputs.speechTiming.readCurrent"
+        },
+        {
+          "spanId": 5466,
+          "operation": "timeline-inputs.captions.readCurrent"
+        },
+        {
+          "spanId": 5467,
+          "operation": "timeline-inputs.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 5858,
+          "operation": "numeric.validatedRead"
+        },
+        {
+          "spanId": 6285,
+          "operation": "speech-timing.readNumericContext"
+        },
+        {
+          "spanId": 6286,
+          "operation": "speech-timing.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 6287,
+          "operation": "speech-timing.readNumericContext"
+        },
+        {
+          "spanId": 6288,
+          "operation": "speech-timing.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 6672,
+          "operation": "numeric.validatedRead"
+        },
+        {
+          "spanId": 6675,
+          "operation": "numeric.validatedRead"
+        },
+        {
+          "spanId": 8606,
+          "operation": "numeric.source"
+        },
+        {
+          "spanId": 8607,
+          "operation": "numeric.sourceReader.readCurrent"
+        },
+        {
+          "spanId": 8608,
+          "operation": "numeric.source"
+        },
+        {
+          "spanId": 8609,
+          "operation": "numeric.sourceReader.readCurrent"
+        },
+        {
+          "spanId": 9474,
+          "operation": "numeric.narrationActivationStamp"
+        },
+        {
+          "spanId": 9475,
+          "operation": "activation.recoverNarrationActivation"
+        },
+        {
+          "spanId": 9542,
+          "operation": "activation.recoverNarrationActivation"
+        },
+        {
+          "spanId": 9546,
+          "operation": "activation.recoverNarrationActivation"
+        },
+        {
+          "spanId": 9574,
+          "operation": "activation.readFile"
+        },
+        {
+          "spanId": 9575,
+          "operation": "activation.exists"
+        },
+        {
+          "spanId": 9576,
+          "operation": "activation.containedProjectFile"
+        },
+        {
+          "spanId": 9577,
+          "operation": "inspection-cleanup"
+        }
+      ]
+    },
+    {
+      "at": 30875.292773,
+      "requestId": "97522be6-6d6a-4b28-8e3f-7166e3a58aa8",
+      "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "spanId": 9577,
+      "parentSpanId": 1,
+      "operation": "inspection-cleanup",
+      "event": "settled",
+      "outcome": "fulfilled",
+      "elapsedMs": 16.45537599999807,
+      "cancelled": true,
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 149,
+        "activation.containedProjectFile": 4422,
+        "activation.exists": 2135,
+        "activation.readdir": 223,
+        "activation.readFile": 2433,
+        "package-readiness": 1,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 1,
+        "package.projectLocator.resolve": 1,
+        "package.inputReader.read": 1,
+        "package-inputs.upstreamReader.readCurrent": 1,
+        "package-inputs.memberValidator.validate": 1,
+        "package-upstream.workspace.loadProject": 1,
+        "package-upstream.timeline.readiness": 1,
+        "package-upstream.materialization.readState": 1,
+        "approval.ensureApprovalWorkspace": 18,
+        "approval.workspace.loadProject": 18,
+        "approval.readApprovalState": 18,
+        "approval.readCurrentApprovalMetadata": 18,
+        "timeline-inputs.editorial.readCurrent": 2,
+        "timeline-inputs.narration.readCurrent": 2,
+        "timeline-inputs.speechTiming.readCurrent": 2,
+        "timeline-inputs.captions.readCurrent": 2,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 2,
+        "speech-timing.narrationReader.readCurrent": 4,
+        "numeric.validatedRead": 6,
+        "numeric.source": 12,
+        "numeric.sourceReader.readCurrent": 12,
+        "speech-timing.rawStore.readRaw": 4,
+        "speech-timing.timingStore.readCurrent": 4,
+        "speech-timing.audioHasher.hash": 24,
+        "speech-timing.readNumericContext": 4,
+        "speech-timing.numericSpeechReader?.readCurrent": 4,
+        "numeric.narrationActivationStamp": 10,
+        "numeric.loadDocument": 10,
+        "numeric.readContainedProjectFile": 10,
+        "timeline.validateCurrent": 1,
+        "timeline.readPersisted": 1,
+        "timeline.persistence.read": 1,
+        "timeline.pacingGeneration.verify": 1,
+        "timeline.inputReader.read": 1,
+        "inspection-cleanup": 1
+      },
+      "outstanding": []
+    },
+    {
+      "at": 30962.310144,
+      "requestId": "46a6e10c-8bf1-4d96-b7b2-cb443f840d81",
+      "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "spanId": 1,
+      "operation": "preflight",
+      "event": "started",
+      "elapsedMs": 0.005800000002636807,
+      "cancelled": false,
+      "invocations": {
+        "preflight": 1
+      },
+      "outstanding": [
+        {
+          "spanId": 1,
+          "operation": "preflight"
+        }
+      ]
+    },
+    {
+      "at": 31143.890476,
+      "requestId": "46a6e10c-8bf1-4d96-b7b2-cb443f840d81",
+      "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "spanId": 2,
+      "operation": "preflight",
+      "event": "started",
+      "elapsedMs": 0.03740000000107102,
+      "cancelled": false,
+      "invocations": {
+        "preflight": 2
+      },
+      "outstanding": [
+        {
+          "spanId": 1,
+          "operation": "preflight"
+        },
+        {
+          "spanId": 2,
+          "operation": "preflight"
+        }
+      ],
+      "parentSpanId": 1
+    },
+    {
+      "at": 32963.509979,
+      "requestId": "46a6e10c-8bf1-4d96-b7b2-cb443f840d81",
+      "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "spanId": 1531,
+      "parentSpanId": 1,
+      "operation": "inspection-cleanup",
+      "event": "started",
+      "elapsedMs": 0.00819999999657739,
+      "cancelled": true,
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 24,
+        "activation.containedProjectFile": 690,
+        "activation.exists": 329,
+        "activation.readdir": 36,
+        "activation.readFile": 382,
+        "package-readiness": 1,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 1,
+        "package.projectLocator.resolve": 1,
+        "package.inputReader.read": 1,
+        "package-inputs.upstreamReader.readCurrent": 1,
+        "package-inputs.memberValidator.validate": 1,
+        "package-upstream.workspace.loadProject": 1,
+        "package-upstream.timeline.readiness": 1,
+        "package-upstream.materialization.readState": 1,
+        "approval.ensureApprovalWorkspace": 4,
+        "approval.workspace.loadProject": 4,
+        "approval.readApprovalState": 4,
+        "approval.readCurrentApprovalMetadata": 4,
+        "timeline-inputs.editorial.readCurrent": 1,
+        "timeline-inputs.narration.readCurrent": 1,
+        "timeline-inputs.speechTiming.readCurrent": 1,
+        "timeline-inputs.captions.readCurrent": 1,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 1,
+        "speech-timing.narrationReader.readCurrent": 2,
+        "numeric.validatedRead": 1,
+        "numeric.source": 1,
+        "numeric.sourceReader.readCurrent": 1,
+        "speech-timing.rawStore.readRaw": 2,
+        "speech-timing.timingStore.readCurrent": 2,
+        "speech-timing.audioHasher.hash": 12,
+        "speech-timing.readNumericContext": 2,
+        "speech-timing.numericSpeechReader?.readCurrent": 2,
+        "inspection-cleanup": 1
+      },
+      "outstanding": [
+        {
+          "spanId": 1,
+          "operation": "preflight"
+        },
+        {
+          "spanId": 2,
+          "operation": "preflight"
+        },
+        {
+          "spanId": 132,
+          "operation": "package-readiness"
+        },
+        {
+          "spanId": 272,
+          "operation": "package.inputReader.read"
+        },
+        {
+          "spanId": 273,
+          "operation": "package-inputs.upstreamReader.readCurrent"
+        },
+        {
+          "spanId": 276,
+          "operation": "package-upstream.timeline.readiness"
+        },
+        {
+          "spanId": 411,
+          "operation": "timeline-inputs.speechTiming.readCurrent"
+        },
+        {
+          "spanId": 412,
+          "operation": "timeline-inputs.captions.readCurrent"
+        },
+        {
+          "spanId": 413,
+          "operation": "timeline-inputs.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 814,
+          "operation": "numeric.validatedRead"
+        },
+        {
+          "spanId": 815,
+          "operation": "numeric.source"
+        },
+        {
+          "spanId": 816,
+          "operation": "numeric.sourceReader.readCurrent"
+        },
+        {
+          "spanId": 1231,
+          "operation": "speech-timing.readNumericContext"
+        },
+        {
+          "spanId": 1232,
+          "operation": "speech-timing.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 1233,
+          "operation": "speech-timing.readNumericContext"
+        },
+        {
+          "spanId": 1234,
+          "operation": "speech-timing.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 1421,
+          "operation": "activation.recoverNarrationActivation"
+        },
+        {
+          "spanId": 1463,
+          "operation": "activation.recoverNarrationActivation"
+        },
+        {
+          "spanId": 1468,
+          "operation": "activation.recoverNarrationActivation"
+        },
+        {
+          "spanId": 1527,
+          "operation": "activation.readFile"
+        },
+        {
+          "spanId": 1529,
+          "operation": "activation.exists"
+        },
+        {
+          "spanId": 1530,
+          "operation": "activation.containedProjectFile"
+        },
+        {
+          "spanId": 1531,
+          "operation": "inspection-cleanup"
+        }
+      ]
+    },
+    {
+      "at": 32963.541179,
+      "requestId": "46a6e10c-8bf1-4d96-b7b2-cb443f840d81",
+      "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "spanId": 1,
+      "operation": "preflight",
+      "event": "settled",
+      "outcome": "fulfilled",
+      "elapsedMs": 2001.2381349999996,
+      "cancelled": true,
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 24,
+        "activation.containedProjectFile": 690,
+        "activation.exists": 329,
+        "activation.readdir": 36,
+        "activation.readFile": 382,
+        "package-readiness": 1,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 1,
+        "package.projectLocator.resolve": 1,
+        "package.inputReader.read": 1,
+        "package-inputs.upstreamReader.readCurrent": 1,
+        "package-inputs.memberValidator.validate": 1,
+        "package-upstream.workspace.loadProject": 1,
+        "package-upstream.timeline.readiness": 1,
+        "package-upstream.materialization.readState": 1,
+        "approval.ensureApprovalWorkspace": 4,
+        "approval.workspace.loadProject": 4,
+        "approval.readApprovalState": 4,
+        "approval.readCurrentApprovalMetadata": 4,
+        "timeline-inputs.editorial.readCurrent": 1,
+        "timeline-inputs.narration.readCurrent": 1,
+        "timeline-inputs.speechTiming.readCurrent": 1,
+        "timeline-inputs.captions.readCurrent": 1,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 1,
+        "speech-timing.narrationReader.readCurrent": 2,
+        "numeric.validatedRead": 1,
+        "numeric.source": 1,
+        "numeric.sourceReader.readCurrent": 1,
+        "speech-timing.rawStore.readRaw": 2,
+        "speech-timing.timingStore.readCurrent": 2,
+        "speech-timing.audioHasher.hash": 12,
+        "speech-timing.readNumericContext": 2,
+        "speech-timing.numericSpeechReader?.readCurrent": 2,
+        "inspection-cleanup": 1
+      },
+      "outstanding": [
+        {
+          "spanId": 2,
+          "operation": "preflight"
+        },
+        {
+          "spanId": 132,
+          "operation": "package-readiness"
+        },
+        {
+          "spanId": 272,
+          "operation": "package.inputReader.read"
+        },
+        {
+          "spanId": 273,
+          "operation": "package-inputs.upstreamReader.readCurrent"
+        },
+        {
+          "spanId": 276,
+          "operation": "package-upstream.timeline.readiness"
+        },
+        {
+          "spanId": 411,
+          "operation": "timeline-inputs.speechTiming.readCurrent"
+        },
+        {
+          "spanId": 412,
+          "operation": "timeline-inputs.captions.readCurrent"
+        },
+        {
+          "spanId": 413,
+          "operation": "timeline-inputs.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 814,
+          "operation": "numeric.validatedRead"
+        },
+        {
+          "spanId": 815,
+          "operation": "numeric.source"
+        },
+        {
+          "spanId": 816,
+          "operation": "numeric.sourceReader.readCurrent"
+        },
+        {
+          "spanId": 1231,
+          "operation": "speech-timing.readNumericContext"
+        },
+        {
+          "spanId": 1232,
+          "operation": "speech-timing.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 1233,
+          "operation": "speech-timing.readNumericContext"
+        },
+        {
+          "spanId": 1234,
+          "operation": "speech-timing.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 1421,
+          "operation": "activation.recoverNarrationActivation"
+        },
+        {
+          "spanId": 1463,
+          "operation": "activation.recoverNarrationActivation"
+        },
+        {
+          "spanId": 1468,
+          "operation": "activation.recoverNarrationActivation"
+        },
+        {
+          "spanId": 1527,
+          "operation": "activation.readFile"
+        },
+        {
+          "spanId": 1529,
+          "operation": "activation.exists"
+        },
+        {
+          "spanId": 1530,
+          "operation": "activation.containedProjectFile"
+        },
+        {
+          "spanId": 1531,
+          "operation": "inspection-cleanup"
+        }
+      ]
+    },
+    {
+      "at": 32983.307123,
+      "requestId": "46a6e10c-8bf1-4d96-b7b2-cb443f840d81",
+      "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "spanId": 1531,
+      "parentSpanId": 1,
+      "operation": "inspection-cleanup",
+      "event": "settled",
+      "outcome": "fulfilled",
+      "elapsedMs": 19.794944000001124,
+      "cancelled": true,
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 24,
+        "activation.containedProjectFile": 690,
+        "activation.exists": 329,
+        "activation.readdir": 36,
+        "activation.readFile": 382,
+        "package-readiness": 1,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 1,
+        "package.projectLocator.resolve": 1,
+        "package.inputReader.read": 1,
+        "package-inputs.upstreamReader.readCurrent": 1,
+        "package-inputs.memberValidator.validate": 1,
+        "package-upstream.workspace.loadProject": 1,
+        "package-upstream.timeline.readiness": 1,
+        "package-upstream.materialization.readState": 1,
+        "approval.ensureApprovalWorkspace": 4,
+        "approval.workspace.loadProject": 4,
+        "approval.readApprovalState": 4,
+        "approval.readCurrentApprovalMetadata": 4,
+        "timeline-inputs.editorial.readCurrent": 1,
+        "timeline-inputs.narration.readCurrent": 1,
+        "timeline-inputs.speechTiming.readCurrent": 1,
+        "timeline-inputs.captions.readCurrent": 1,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 1,
+        "speech-timing.narrationReader.readCurrent": 2,
+        "numeric.validatedRead": 1,
+        "numeric.source": 1,
+        "numeric.sourceReader.readCurrent": 1,
+        "speech-timing.rawStore.readRaw": 2,
+        "speech-timing.timingStore.readCurrent": 2,
+        "speech-timing.audioHasher.hash": 12,
+        "speech-timing.readNumericContext": 2,
+        "speech-timing.numericSpeechReader?.readCurrent": 2,
+        "inspection-cleanup": 1
+      },
+      "outstanding": []
+    },
+    {
+      "at": 33066.389614,
+      "requestId": "4e6c0304-4d3b-4823-abd7-243c8711b64d",
+      "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "spanId": 1,
+      "operation": "preflight",
+      "event": "started",
+      "elapsedMs": 0.003299999996670522,
+      "cancelled": false,
+      "invocations": {
+        "preflight": 1
+      },
+      "outstanding": [
+        {
+          "spanId": 1,
+          "operation": "preflight"
+        }
+      ]
+    },
+    {
+      "at": 33252.666641,
+      "requestId": "4e6c0304-4d3b-4823-abd7-243c8711b64d",
+      "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "spanId": 2,
+      "operation": "preflight",
+      "event": "started",
+      "elapsedMs": 0.04110000000218861,
+      "cancelled": false,
+      "invocations": {
+        "preflight": 2
+      },
+      "outstanding": [
+        {
+          "spanId": 1,
+          "operation": "preflight"
+        },
+        {
+          "spanId": 2,
+          "operation": "preflight"
+        }
+      ],
+      "parentSpanId": 1
+    },
+    {
+      "at": 48066.791107,
+      "requestId": "4e6c0304-4d3b-4823-abd7-243c8711b64d",
+      "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "spanId": 9663,
+      "parentSpanId": 1,
+      "operation": "inspection-cleanup",
+      "event": "started",
+      "elapsedMs": 0.005299999997077975,
+      "cancelled": true,
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 149,
+        "activation.containedProjectFile": 4464,
+        "activation.exists": 2153,
+        "activation.readdir": 224,
+        "activation.readFile": 2458,
+        "package-readiness": 1,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 1,
+        "package.projectLocator.resolve": 1,
+        "package.inputReader.read": 1,
+        "package-inputs.upstreamReader.readCurrent": 1,
+        "package-inputs.memberValidator.validate": 1,
+        "package-upstream.workspace.loadProject": 1,
+        "package-upstream.timeline.readiness": 1,
+        "package-upstream.materialization.readState": 1,
+        "approval.ensureApprovalWorkspace": 18,
+        "approval.workspace.loadProject": 18,
+        "approval.readApprovalState": 18,
+        "approval.readCurrentApprovalMetadata": 18,
+        "timeline-inputs.editorial.readCurrent": 2,
+        "timeline-inputs.narration.readCurrent": 2,
+        "timeline-inputs.speechTiming.readCurrent": 2,
+        "timeline-inputs.captions.readCurrent": 2,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 2,
+        "speech-timing.narrationReader.readCurrent": 4,
+        "numeric.validatedRead": 6,
+        "numeric.source": 12,
+        "numeric.sourceReader.readCurrent": 12,
+        "speech-timing.rawStore.readRaw": 4,
+        "speech-timing.timingStore.readCurrent": 4,
+        "speech-timing.audioHasher.hash": 24,
+        "speech-timing.readNumericContext": 4,
+        "speech-timing.numericSpeechReader?.readCurrent": 4,
+        "numeric.narrationActivationStamp": 10,
+        "numeric.loadDocument": 10,
+        "numeric.readContainedProjectFile": 10,
+        "timeline.validateCurrent": 1,
+        "timeline.readPersisted": 1,
+        "timeline.persistence.read": 1,
+        "timeline.pacingGeneration.verify": 1,
+        "timeline.inputReader.read": 1,
+        "inspection-cleanup": 1
+      },
+      "outstanding": [
+        {
+          "spanId": 1,
+          "operation": "preflight"
+        },
+        {
+          "spanId": 2,
+          "operation": "preflight"
+        },
+        {
+          "spanId": 132,
+          "operation": "package-readiness"
+        },
+        {
+          "spanId": 272,
+          "operation": "package.inputReader.read"
+        },
+        {
+          "spanId": 273,
+          "operation": "package-inputs.upstreamReader.readCurrent"
+        },
+        {
+          "spanId": 276,
+          "operation": "package-upstream.timeline.readiness"
+        },
+        {
+          "spanId": 5331,
+          "operation": "timeline.validateCurrent"
+        },
+        {
+          "spanId": 5335,
+          "operation": "timeline.inputReader.read"
+        },
+        {
+          "spanId": 5465,
+          "operation": "timeline-inputs.speechTiming.readCurrent"
+        },
+        {
+          "spanId": 5466,
+          "operation": "timeline-inputs.captions.readCurrent"
+        },
+        {
+          "spanId": 5467,
+          "operation": "timeline-inputs.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 5864,
+          "operation": "numeric.validatedRead"
+        },
+        {
+          "spanId": 6283,
+          "operation": "speech-timing.readNumericContext"
+        },
+        {
+          "spanId": 6284,
+          "operation": "speech-timing.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 6287,
+          "operation": "speech-timing.readNumericContext"
+        },
+        {
+          "spanId": 6288,
+          "operation": "speech-timing.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 6672,
+          "operation": "numeric.validatedRead"
+        },
+        {
+          "spanId": 6675,
+          "operation": "numeric.validatedRead"
+        },
+        {
+          "spanId": 8610,
+          "operation": "numeric.source"
+        },
+        {
+          "spanId": 8611,
+          "operation": "numeric.sourceReader.readCurrent"
+        },
+        {
+          "spanId": 8612,
+          "operation": "numeric.source"
+        },
+        {
+          "spanId": 8613,
+          "operation": "numeric.sourceReader.readCurrent"
+        },
+        {
+          "spanId": 9465,
+          "operation": "numeric.narrationActivationStamp"
+        },
+        {
+          "spanId": 9550,
+          "operation": "activation.recoverNarrationActivation"
+        },
+        {
+          "spanId": 9552,
+          "operation": "activation.recoverNarrationActivation"
+        },
+        {
+          "spanId": 9659,
+          "operation": "activation.readFile"
+        },
+        {
+          "spanId": 9660,
+          "operation": "activation.readFile"
+        },
+        {
+          "spanId": 9661,
+          "operation": "activation.readFile"
+        },
+        {
+          "spanId": 9663,
+          "operation": "inspection-cleanup"
+        }
+      ]
+    },
+    {
+      "at": 48066.825607,
+      "requestId": "4e6c0304-4d3b-4823-abd7-243c8711b64d",
+      "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "spanId": 1,
+      "operation": "preflight",
+      "event": "settled",
+      "outcome": "fulfilled",
+      "elapsedMs": 15000.439292999996,
+      "cancelled": true,
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 149,
+        "activation.containedProjectFile": 4464,
+        "activation.exists": 2153,
+        "activation.readdir": 224,
+        "activation.readFile": 2458,
+        "package-readiness": 1,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 1,
+        "package.projectLocator.resolve": 1,
+        "package.inputReader.read": 1,
+        "package-inputs.upstreamReader.readCurrent": 1,
+        "package-inputs.memberValidator.validate": 1,
+        "package-upstream.workspace.loadProject": 1,
+        "package-upstream.timeline.readiness": 1,
+        "package-upstream.materialization.readState": 1,
+        "approval.ensureApprovalWorkspace": 18,
+        "approval.workspace.loadProject": 18,
+        "approval.readApprovalState": 18,
+        "approval.readCurrentApprovalMetadata": 18,
+        "timeline-inputs.editorial.readCurrent": 2,
+        "timeline-inputs.narration.readCurrent": 2,
+        "timeline-inputs.speechTiming.readCurrent": 2,
+        "timeline-inputs.captions.readCurrent": 2,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 2,
+        "speech-timing.narrationReader.readCurrent": 4,
+        "numeric.validatedRead": 6,
+        "numeric.source": 12,
+        "numeric.sourceReader.readCurrent": 12,
+        "speech-timing.rawStore.readRaw": 4,
+        "speech-timing.timingStore.readCurrent": 4,
+        "speech-timing.audioHasher.hash": 24,
+        "speech-timing.readNumericContext": 4,
+        "speech-timing.numericSpeechReader?.readCurrent": 4,
+        "numeric.narrationActivationStamp": 10,
+        "numeric.loadDocument": 10,
+        "numeric.readContainedProjectFile": 10,
+        "timeline.validateCurrent": 1,
+        "timeline.readPersisted": 1,
+        "timeline.persistence.read": 1,
+        "timeline.pacingGeneration.verify": 1,
+        "timeline.inputReader.read": 1,
+        "inspection-cleanup": 1
+      },
+      "outstanding": [
+        {
+          "spanId": 2,
+          "operation": "preflight"
+        },
+        {
+          "spanId": 132,
+          "operation": "package-readiness"
+        },
+        {
+          "spanId": 272,
+          "operation": "package.inputReader.read"
+        },
+        {
+          "spanId": 273,
+          "operation": "package-inputs.upstreamReader.readCurrent"
+        },
+        {
+          "spanId": 276,
+          "operation": "package-upstream.timeline.readiness"
+        },
+        {
+          "spanId": 5331,
+          "operation": "timeline.validateCurrent"
+        },
+        {
+          "spanId": 5335,
+          "operation": "timeline.inputReader.read"
+        },
+        {
+          "spanId": 5465,
+          "operation": "timeline-inputs.speechTiming.readCurrent"
+        },
+        {
+          "spanId": 5466,
+          "operation": "timeline-inputs.captions.readCurrent"
+        },
+        {
+          "spanId": 5467,
+          "operation": "timeline-inputs.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 5864,
+          "operation": "numeric.validatedRead"
+        },
+        {
+          "spanId": 6283,
+          "operation": "speech-timing.readNumericContext"
+        },
+        {
+          "spanId": 6284,
+          "operation": "speech-timing.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 6287,
+          "operation": "speech-timing.readNumericContext"
+        },
+        {
+          "spanId": 6288,
+          "operation": "speech-timing.numericSpeechReader?.readCurrent"
+        },
+        {
+          "spanId": 6672,
+          "operation": "numeric.validatedRead"
+        },
+        {
+          "spanId": 6675,
+          "operation": "numeric.validatedRead"
+        },
+        {
+          "spanId": 8610,
+          "operation": "numeric.source"
+        },
+        {
+          "spanId": 8611,
+          "operation": "numeric.sourceReader.readCurrent"
+        },
+        {
+          "spanId": 8612,
+          "operation": "numeric.source"
+        },
+        {
+          "spanId": 8613,
+          "operation": "numeric.sourceReader.readCurrent"
+        },
+        {
+          "spanId": 9465,
+          "operation": "numeric.narrationActivationStamp"
+        },
+        {
+          "spanId": 9550,
+          "operation": "activation.recoverNarrationActivation"
+        },
+        {
+          "spanId": 9552,
+          "operation": "activation.recoverNarrationActivation"
+        },
+        {
+          "spanId": 9659,
+          "operation": "activation.readFile"
+        },
+        {
+          "spanId": 9660,
+          "operation": "activation.readFile"
+        },
+        {
+          "spanId": 9661,
+          "operation": "activation.readFile"
+        },
+        {
+          "spanId": 9663,
+          "operation": "inspection-cleanup"
+        }
+      ]
+    },
+    {
+      "at": 48092.623979,
+      "requestId": "4e6c0304-4d3b-4823-abd7-243c8711b64d",
+      "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+      "spanId": 9663,
+      "parentSpanId": 1,
+      "operation": "inspection-cleanup",
+      "event": "settled",
+      "outcome": "fulfilled",
+      "elapsedMs": 25.82867200000328,
+      "cancelled": true,
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 149,
+        "activation.containedProjectFile": 4464,
+        "activation.exists": 2153,
+        "activation.readdir": 224,
+        "activation.readFile": 2458,
+        "package-readiness": 1,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 1,
+        "package.projectLocator.resolve": 1,
+        "package.inputReader.read": 1,
+        "package-inputs.upstreamReader.readCurrent": 1,
+        "package-inputs.memberValidator.validate": 1,
+        "package-upstream.workspace.loadProject": 1,
+        "package-upstream.timeline.readiness": 1,
+        "package-upstream.materialization.readState": 1,
+        "approval.ensureApprovalWorkspace": 18,
+        "approval.workspace.loadProject": 18,
+        "approval.readApprovalState": 18,
+        "approval.readCurrentApprovalMetadata": 18,
+        "timeline-inputs.editorial.readCurrent": 2,
+        "timeline-inputs.narration.readCurrent": 2,
+        "timeline-inputs.speechTiming.readCurrent": 2,
+        "timeline-inputs.captions.readCurrent": 2,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 2,
+        "speech-timing.narrationReader.readCurrent": 4,
+        "numeric.validatedRead": 6,
+        "numeric.source": 12,
+        "numeric.sourceReader.readCurrent": 12,
+        "speech-timing.rawStore.readRaw": 4,
+        "speech-timing.timingStore.readCurrent": 4,
+        "speech-timing.audioHasher.hash": 24,
+        "speech-timing.readNumericContext": 4,
+        "speech-timing.numericSpeechReader?.readCurrent": 4,
+        "numeric.narrationActivationStamp": 10,
+        "numeric.loadDocument": 10,
+        "numeric.readContainedProjectFile": 10,
+        "timeline.validateCurrent": 1,
+        "timeline.readPersisted": 1,
+        "timeline.persistence.read": 1,
+        "timeline.pacingGeneration.verify": 1,
+        "timeline.inputReader.read": 1,
+        "inspection-cleanup": 1
+      },
+      "outstanding": []
+    }
+  ]
+}

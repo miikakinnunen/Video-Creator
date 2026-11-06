@@ -1,5 +1,12 @@
 ## Context
 
+**Current status (2026-11-06):** Sections 1–5 implemented bounded inspection,
+reduced duplicate validation and verified UI/cleanup, but the representative
+approved workload still times out. The original performance goal is unresolved.
+The user authorized keeping the work in this change and updating tasks/design
+and a fresh-session handoff. Section 6 continues the same Phase 2; see
+[representative performance follow-up](#representative-performance-follow-up--section-6).
+
 The [issue](../../../planning/issues/2026-11-03-render-readiness-timeout.md) records successful package import and explicit approval, followed by a preflight request with zero response bytes in 300 seconds. That is caller-visible latency evidence, not proof of deadlock, a tool failure, or a numeric regression. Recheck current persisted identities and the running backend revision before reproducing.
 
 `readPackagePreflight` in `src/render/storyboard-renderer-service.ts` awaits package readiness, approval, execution-input resolution, timeline readiness and five environment checks together. Execution-input resolution checks package readiness again; approval metadata can also require package readiness. Package input validation reads current upstream timeline/materialization/registry and inspects member bytes. The default `runFile` in `src/render/production-render-runtime.ts` has no subprocess timeout. These paths establish repeated work and an unbounded external boundary, not their measured contribution.
@@ -316,3 +323,93 @@ HTTP/client and application-signal fixtures. Production-workflow resource bounds
 and the additive narrow route remain 3.2; broader acceptance/gate remains 3.3–3.4;
 successful-ready workload latency and final setup/preservation remain 5.1–5.4.
 See [executed proof](evidence/phase-1.md#task-31).
+
+## Representative performance follow-up — Section 6
+
+### Observed gap and authorized scope
+
+The current [same-workload measurement](evidence/phase-2.md#task-51) produced
+three ~15-second typed timeouts, not a successful-ready result. Tool/disk checks
+passed, overlap admission and worker/discovery cleanup worked, and the 404-file
+live/snapshot workload remained byte-identical. Package/timeline/numeric/
+activation work was still unfinished. Those truncated counts identify work
+reached, not exclusive remaining cost or a completed graph profile.
+
+The earlier optimization reduced complete controlled package validation from
+four passes to two and timeline validation from five to two; it also prevents
+duplicate concurrent graphs and preserves HTTP responsiveness. These gains
+do not establish that the representative project can finish readiness quickly.
+The clean 3,355-test/build gate verifies implemented contracts, not latency.
+ICL-1/PIL-62 stays In progress; the UI/retry and tool/setup records stay Closed
+unless new changes invalidate their subject-specific proof.
+
+The user approved extending this existing change rather than creating a new
+proposal, with a fresh handoff before execution. This is a plan update, not
+evidence that further optimization has been selected or implemented. The
+original specs and under-ten-second successful-ready target remain unchanged.
+
+### Diagnostic approach — task 6.1
+
+Recheck source revision, preserved identities, full inventory/hash baseline
+and snapshot availability before making a new disposable copy. Retain the live
+project and existing snapshots unchanged. If temporary snapshots disappear,
+recover only from a verified byte-identical source; divergent/missing required
+bytes must be resolved explicitly before claiming the same workload.
+
+Profile the actual read-only worker with worker CPU evidence (not just a V8
+profile of the now-responsive parent), named elapsed spans, work counts and
+actual settlement. For diagnosis only, an isolated harness may use a longer
+**finite and explicitly recorded** ceiling on the disposable copy so the
+remaining graph can finish or yield useful bounded evidence. Inspect nested
+worker/workflow deadlines: changing the parent policy alone must not silently
+leave an inner 15-second cutoff and produce another truncated "full profile".
+The exact harness seam and cleanup ownership must be checked before running it;
+retain the same production validators, both fresh domain passes and real tools.
+No operator env flag, public budget setting or persistent config is introduced.
+
+Normal default inspection remains **15,000 ms** and each tool-discovery command
+at most **5,000 ms**; do not lengthen discovery or render/output policies for
+profiling. A longer diagnostic run must still be cancellable/terminable with
+actual worker/child/read settlement and preservation checks. If the ceiling
+expires or authority is blocked, retain the profile and exact limitation;
+do not label it ready or assume a bottleneck from unfinished spans alone.
+
+### Optimization decision and implementation — tasks 6.2–6.3
+
+Select the smallest cost reduction justified by the new profile, distinguishing
+CPU/hash/serialization work, repeated validation, journal/containment reads,
+I/O and telemetry overhead. Numeric preparation/journal traversal are candidates
+from earlier evidence, not a predetermined fix. Record actual input/policy
+equality, reuse lifetime, preserved barriers, affected public/module seams and
+deterministic work-count/authority proof. Review that concrete interface/design
+checkpoint with the user before behavior changes. A materially different
+architecture must revise this design before implementation.
+
+Preserve actual member bytes/hashes and complete validation, independent
+source/document rereads and actual-content equality, raw/persisted timing
+acceptance, current approval and activation stamps, two fresh domain passes,
+and independent enqueue/immediate pre-command revalidation. No completed-result
+cache, journal deletion/compaction, source/media regeneration, silent recovery
+writes in workers or relaxed authority checks. Public-interface TDD must prove
+both the intended work reduction and tamper/race rejection; ordinary tests
+use deterministic counts rather than wall-clock speed thresholds.
+
+### Successful readiness and final closure — tasks 6.4–6.5
+
+Repeat at least three sequential fresh reads of the same approved representative
+workload through default HTTP, real tools, the production worker and the normal
+15-second budget. Report min/median/max against the under-ten-second target,
+first/warm/cache/storage conditions, validated package/approval identity and
+telemetry overhead (including an uninstrumented comparison). Verify per-request
+freshness and no completed cache. Keep timeout, overlap, disconnect, actual
+cleanup and preservation proof separate. An accessible actual backend may be
+measured read-only with verified running revision; do not start a replacement
+backend on preserved live storage merely to remove the availability limitation.
+
+No successful-ready target miss can be hidden by successful synthetic fixtures,
+shorter workloads, mocked tool availability, longer normal budgets or a passing
+regression suite. Leave the acceptance open when these conditions are unmet.
+After optimization, rerun the affected/full repository tests and build,
+canonical-tail/preservation and public-surface/configuration audits; update
+operator measurement status and ledger proof before repeating final closure.
+No live final render is part of this acceptance.

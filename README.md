@@ -28,6 +28,8 @@ The app handles approvals, narration, rendering and quality review. You invoke a
 
 7. **Import, approve and render.** Return to **Render**, select the matching task, refresh its status and choose **Import render package**. Inspect the previews and warnings, select **Approve current render package**, then **Start render**. The backend renders the approved composition locally; progress and logs appear in the app.
 
+   Import and approval success appear immediately while readiness checks run. If a check fails or is busy, use **Retry readiness check**; this only rereads evidence. Start render stays disabled until current package/approval checks pass. See [readiness budgets and recovery](docs/render-package.md#readiness-checks-and-read-only-retry).
+
 8. **Review and download.** In **Render**, select **Assess technical render** and inspect the findings and representative frames. For failures, use **Prepare correction guidance** or the indicated upstream recovery, then repeat authoring/import/approval/render/assessment as needed. Once checks pass, review and accept the representative-frame baseline, complete the human checklist, address every warning and select **Accept publish candidate**. Open **Review & Publish** to play and download the video and subtitle files.
 
 A successful render is a technical output; acceptance records your decision that it is ready to publish. Uploading to YouTube or another platform happens separately.
@@ -68,6 +70,8 @@ Before producing a video, complete the [narration setup](docs/narration-runtime.
 ```bash
 npm run verify:narration-runtime
 ```
+
+Render inspection has a 15-second budget; each tool-discovery command gets at most five seconds. These limits apply to readiness checks, not video rendering. The investigated approved workload still times out, so successful readiness under ten seconds remains unverified. For first-use tool/storage checks and diagnosis, follow the [render setup and diagnostics guide](docs/render-package.md#readiness-diagnostics).
 
 Create a local `.env` using `.env.example` as a template. Set `VIDEO_CREATOR_WORKSPACE_ROOT` to the folder where you want projects saved. Add `BRAVE_SEARCH_API_KEY` for automatic source search; you can add URLs manually without it.
 

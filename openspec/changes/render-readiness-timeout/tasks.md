@@ -1,19 +1,30 @@
-<!-- PHASE-PLAN sections=5 tasks=23 -->
+<!-- PHASE-PLAN sections=6 tasks=28 -->
 ### Phase Plan
-> Generated at proposal time. Confirm before starting apply.
-> Re-run propose to regenerate if tasks change significantly.
+> Original plan extended with user authorization on 2026-11-06 to address the
+> still-open original performance requirement within this change. Sections 1–5
+> retain their completed task evidence; Section 6 is pending. No new proposal.
 
 Phase 1 — Measured and bounded readiness (Sections 1–3 · heavy · 14 tasks)
   · Section 1: Establish the production bottleneck (4 tasks, medium)
   · Section 2: Implement consistent bounded inspection (6 tasks, heavy)
   · Section 3: Wire typed partial resources and backend verification (4 tasks, medium)
 
-Phase 2 — Visible package outcomes and integrated acceptance (Sections 4–5 · heavy · 9 tasks)
+Phase 2 — Visible package outcomes and integrated acceptance (Sections 4–6 · heavy · 14 tasks)
   · Section 4: Separate mutation success from readiness refresh (5 tasks, heavy)
   · Section 5: Measure and close the default operator workflow (4 tasks, medium)
+  · Section 6: Resolve representative readiness performance (5 tasks, heavy)
+
+Current state: **23/28 tasks complete; Phase 2 9/14**. The Section 5 audit passed
+its task checks but the final acceptance gate did not pass: the representative
+workload still times out. Phase 2 is incomplete; resume at **6.1**, not 5.1 or
+an `all_done` audit. See [current handoff](handoff.md) and
+[follow-up design](design.md#representative-performance-follow-up--section-6).
 
 Boundary reasoning:
 - Phase 1 → Phase 2: Moderate cohesion. The frontend consumes the settled backend outcome/deadline contract; a handoff captures measured bottlenecks, operation ownership and typed failure semantics before cross-module UI state work.
+- Section 6 remains in Phase 2 because its successful-ready proof is required
+  for the original integrated acceptance. A clean suite and completed audit do
+  not constitute Phase 2 completion while ICL-1/PIL-62 remains unresolved.
 
 Why not an even split:
 - Diagnosis, authority reuse, cleanup and backend wiring must be verified together; splitting them would hand off an unsafe or unreachable inspection abstraction. Phase 2's smaller task count still contains substantial UI race and end-to-end acceptance work.
@@ -54,7 +65,15 @@ Integration obligations: [standalone ledger](integration-ledger.md). Source scop
 
 ## 5. Measure and close the default operator workflow
 
-- [ ] 5.1 Repeat read-only preflight measurements on the same captured approved workload and accessible actual project with revision/environment/workload identifiers; report successful-ready latency against the under-ten-second target, 15-second bounded failure, overlapping admission and cleanup separately. A timeout is not ready-performance proof; leave acceptance open if representative successful readiness cannot be demonstrated.
-- [ ] 5.2 Document effective budgets, busy/check-specific failures, read-only retry and diagnostic procedure in README/docs/render-package.md, including existing pinned HyperFrames, Chrome path/managed-browser, FFmpeg/FFprobe and project-storage/disk prerequisites with actionable first-use checks. No new credential/provider/model configuration is introduced.
-- [ ] 5.3 Run affected renderer/package/timeline/numeric/frontend/workflow regressions, the required repository suite and build, and strict OpenSpec/diff checks. Verify current canonical-tail placement coverage and preserved live package/approval/source bytes; record any inaccessible environment or opt-in limitation explicitly.
-- [ ] 5.4 Audit all changed default runtime/route/client/UI surfaces and dependency/configuration obligations, update local/project ledger statuses only from executed subject-specific proof, and write final evidence. Keep successful-ready target misses, missing cleanup proof or unresolved authority/race acceptance open; do not start a live final render as closure evidence.
+- [x] 5.1 Repeat read-only preflight measurements on the same captured approved workload and accessible actual project with revision/environment/workload identifiers; report successful-ready latency against the under-ten-second target, 15-second bounded failure, overlapping admission and cleanup separately. A timeout is not ready-performance proof; leave acceptance open if representative successful readiness cannot be demonstrated.
+- [x] 5.2 Document effective budgets, busy/check-specific failures, read-only retry and diagnostic procedure in README/docs/render-package.md, including existing pinned HyperFrames, Chrome path/managed-browser, FFmpeg/FFprobe and project-storage/disk prerequisites with actionable first-use checks. No new credential/provider/model configuration is introduced.
+- [x] 5.3 Run affected renderer/package/timeline/numeric/frontend/workflow regressions, the required repository suite and build, and strict OpenSpec/diff checks. Verify current canonical-tail placement coverage and preserved live package/approval/source bytes; record any inaccessible environment or opt-in limitation explicitly.
+- [x] 5.4 Audit all changed default runtime/route/client/UI surfaces and dependency/configuration obligations, update local/project ledger statuses only from executed subject-specific proof, and write final evidence. Keep successful-ready target misses, missing cleanup proof or unresolved authority/race acceptance open; do not start a live final render as closure evidence.
+
+## 6. Resolve representative readiness performance
+
+- [ ] 6.1 Verify the preserved workload and create a fresh disposable measurement copy; profile the current read-only worker's actual CPU, nested read/work counts and elapsed costs through a complete readiness attempt where feasible. Use a finite, explicitly reported diagnostic-only longer budget if needed, audit nested deadlines, collect worker rather than parent-only CPU evidence, and terminate/settle on the diagnostic ceiling. Keep normal runtime inspection at 15 seconds and discovery at five seconds. Do not mutate live/snapshot evidence, regenerate content, repeat import/approval or start a render.
+- [ ] 6.2 Use the new profile to select the smallest remaining cost reduction and record its measured basis, exact reuse/equality/policy scope, affected public seams and acceptance-to-proof map in design/evidence. Present the optimization/interface checkpoint and obtain approval before behavior edits; do not assume numeric validation or journal traversal is the remaining cause, introduce a completed-result cache, weaken freshness/byte validation or extend the normal budget.
+- [ ] 6.3 Implement the approved optimization with public-interface RED–GREEN–REFACTOR in tests/34_render-readiness-timeout/, proving the measured work reduction and unchanged authority. Preserve two fresh validation passes, full member hashing, actual source/document equality and rereads, independent raw/envelope checks, transaction/approval barriers, separate enqueue/pre-command validation, cancellation, cleanup and per-project admission. Reopen ICL-2/3 only if changed subject-specific behavior creates a new unmet obligation.
+- [ ] 6.4 Measure at least three sequential fresh successful-ready preflights through default HTTP/runtime/tools on the same representative approved workload under the unchanged 15-second budget; report min/median/max against the under-ten-second target, identities, storage/cache conditions and instrumentation overhead separately from bounded-failure/overlap/disconnect cleanup. Verify no completed cache or approved-byte changes. Measure the existing actual backend only if accessible/revision-identified; report its absence honestly. Timeouts, a smaller fixture, mocked tools or a raised normal budget cannot satisfy successful-ready acceptance; leave target misses open.
+- [ ] 6.5 Run affected renderer/package/timeline/numeric/frontend/workflow regressions, the required full repository suite and npm run build on the final optimization; repeat canonical-tail and live/snapshot preservation checks, strict OpenSpec/diff and whole-change public-surface/dependency/configuration audits. Update measured operator documentation and subject-specific ledger proof; close ICL-1/PIL-62 only from representative ready/authority/cleanup evidence, and repeat the final gate before publishing any implementation-verified notice. No live final render.

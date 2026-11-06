@@ -1,0 +1,2349 @@
+{
+  "command": "npm test -- --maxWorkers=1",
+  "exitCode": 0,
+  "durationSeconds": 772.58,
+  "filesPassed": 427,
+  "filesSkipped": 6,
+  "testsPassed": 3355,
+  "testsSkipped": 8,
+  "groups": {
+    "23_repair-render-package-input-preparation": {
+      "files": 12,
+      "tests": 110,
+      "skipped": 2
+    },
+    "31_reconcile-anchored-caption-spans": {
+      "files": 19,
+      "tests": 172,
+      "skipped": 2
+    },
+    "29_add-natural-scene-pauses": {
+      "files": 26,
+      "tests": 291,
+      "skipped": 0
+    },
+    "27_scene-image-intake": {
+      "files": 32,
+      "tests": 256,
+      "skipped": 2
+    },
+    "22_repair-workflow-progression-and-source-curation": {
+      "files": 10,
+      "tests": 76,
+      "skipped": 0
+    },
+    "32_resolve-numeric-acoustic-references": {
+      "files": 25,
+      "tests": 952,
+      "skipped": 0
+    },
+    "33_narration-timeline-fix-and-loading-performance": {
+      "files": 7,
+      "tests": 35,
+      "skipped": 0
+    },
+    "34_render-readiness-timeout": {
+      "files": 11,
+      "tests": 322,
+      "skipped": 0
+    },
+    "30_improve-caption-boundary-reconciliation": {
+      "files": 9,
+      "tests": 58,
+      "skipped": 0
+    },
+    "16_video-render-package-skill": {
+      "files": 1,
+      "tests": 2,
+      "skipped": 0
+    },
+    "26_align-caption-quality-contracts": {
+      "files": 14,
+      "tests": 82,
+      "skipped": 0
+    },
+    "25_surface-actionable-quality-review": {
+      "files": 12,
+      "tests": 81,
+      "skipped": 0
+    },
+    "09_narration-subtitle-pipeline": {
+      "files": 8,
+      "tests": 19,
+      "skipped": 0
+    },
+    "28_improve-caption-phrase-grouping": {
+      "files": 3,
+      "tests": 14,
+      "skipped": 0
+    },
+    "13_production-narration-timeline": {
+      "files": 27,
+      "tests": 77,
+      "skipped": 0
+    },
+    "19_fix-render-package-handoff-selection": {
+      "files": 8,
+      "tests": 28,
+      "skipped": 0
+    },
+    "18_surface-production-workflow-and-quality": {
+      "files": 33,
+      "tests": 137,
+      "skipped": 1
+    },
+    "15_render-package-handoff-lifecycle": {
+      "files": 22,
+      "tests": 95,
+      "skipped": 0
+    },
+    "20_improve-render-outputs-workflow": {
+      "files": 7,
+      "tests": 67,
+      "skipped": 0
+    },
+    "08_local-frontend-backend-shell": {
+      "files": 3,
+      "tests": 38,
+      "skipped": 0
+    },
+    "07_approval-workflow": {
+      "files": 10,
+      "tests": 36,
+      "skipped": 0
+    },
+    "03_source-discovery-capture": {
+      "files": 17,
+      "tests": 26,
+      "skipped": 0
+    },
+    "17_complete-local-render-runtime": {
+      "files": 17,
+      "tests": 59,
+      "skipped": 1
+    },
+    "06_research-script-storyboard-artifacts": {
+      "files": 10,
+      "tests": 27,
+      "skipped": 0
+    },
+    "12_surface-artifact-review-shell": {
+      "files": 3,
+      "tests": 12,
+      "skipped": 0
+    },
+    "11_fix-source-workflow-local-runtime": {
+      "files": 2,
+      "tests": 14,
+      "skipped": 0
+    },
+    "14_structured-visual-asset-materialization": {
+      "files": 13,
+      "tests": 91,
+      "skipped": 0
+    },
+    "04_asset-rights-registry": {
+      "files": 14,
+      "tests": 22,
+      "skipped": 0
+    },
+    "01_project-workspace-manifest": {
+      "files": 14,
+      "tests": 36,
+      "skipped": 0
+    },
+    "05_agent-skill-handoff": {
+      "files": 14,
+      "tests": 21,
+      "skipped": 0
+    },
+    "02_provider-configuration": {
+      "files": 6,
+      "tests": 17,
+      "skipped": 0
+    },
+    "10_storyboard-renderer-output": {
+      "files": 11,
+      "tests": 35,
+      "skipped": 0
+    },
+    "21_redesign-guided-frontend-workflow": {
+      "files": 9,
+      "tests": 27,
+      "skipped": 0
+    },
+    "24_repair-quality-assessment-tracking": {
+      "files": 4,
+      "tests": 28,
+      "skipped": 0
+    }
+  },
+  "files": [
+    {
+      "path": "tests/23_repair-render-package-input-preparation/render-package-visual-command.test.ts",
+      "tests": 16,
+      "skipped": 0
+    },
+    {
+      "path": "tests/31_reconcile-anchored-caption-spans/span-package.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/pacing-package-inputs.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/23_repair-render-package-input-preparation/production-visual-producer.test.ts",
+      "tests": 12,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/default-image-http.test.ts",
+      "tests": 9,
+      "skipped": 0
+    },
+    {
+      "path": "tests/23_repair-render-package-input-preparation/persisted-package-integration.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/package-image-lifecycle.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/22_repair-workflow-progression-and-source-curation/project-workflow-routes.test.ts",
+      "tests": 9,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/numeric-operations.test.ts",
+      "tests": 7,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/pacing-package-placement.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/22_repair-workflow-progression-and-source-curation/persisted-workflow-integration.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/23_repair-render-package-input-preparation/default-request-runtime.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/image-lifecycle-recovery.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/package-image-authoring.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/package-image-inputs.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/33_narration-timeline-fix-and-loading-performance/original-evidence-runtime.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/31_reconcile-anchored-caption-spans/paced-span-runtime.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/pacing-media.test.ts",
+      "tests": 11,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/reconciliation-runtime.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/pacing-service-runtime.test.ts",
+      "tests": 17,
+      "skipped": 0
+    },
+    {
+      "path": "tests/23_repair-render-package-input-preparation/producer-guidance.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/31_reconcile-anchored-caption-spans/source-runtime.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/numeric-caption-publication.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/34_render-readiness-timeout/inspection-worker.test.ts",
+      "tests": 7,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/image-intent-route.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/acoustic-startup.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/image-full-lifecycle.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/numeric-issue-recovery.test.ts",
+      "tests": 15,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/pacing-startup-route.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/numeric-worker-transport.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/image-browser-client-http.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/coordinated-image-activation.test.ts",
+      "tests": 17,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/image-reapproval-history.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/33_narration-timeline-fix-and-loading-performance/project-discovery.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/30_improve-caption-boundary-reconciliation/refresh-route.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/33_narration-timeline-fix-and-loading-performance/binding-preparation.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/34_render-readiness-timeout/default-inspection-wiring.test.ts",
+      "tests": 11,
+      "skipped": 0
+    },
+    {
+      "path": "tests/22_repair-workflow-progression-and-source-curation/review-flag-routes.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/16_video-render-package-skill/finalize-manifest.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/34_render-readiness-timeout/launch-freshness.test.ts",
+      "tests": 30,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/numeric-choice-persistence.test.ts",
+      "tests": 40,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/pacing-publication.test.ts",
+      "tests": 10,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/numeric-pronunciation-preview.test.ts",
+      "tests": 34,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/narration-activation.test.ts",
+      "tests": 23,
+      "skipped": 0
+    },
+    {
+      "path": "tests/26_align-caption-quality-contracts/caption-allocation-oracle.test.ts",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/image-mutation-routes.test.ts",
+      "tests": 14,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/persisted-image-lifecycle.test.ts",
+      "tests": 8,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/production-intake-repository.test.ts",
+      "tests": 23,
+      "skipped": 0
+    },
+    {
+      "path": "tests/23_repair-render-package-input-preparation/canonical-request.test.ts",
+      "tests": 18,
+      "skipped": 0
+    },
+    {
+      "path": "tests/25_surface-actionable-quality-review/guidance-routes-client.test.ts",
+      "tests": 21,
+      "skipped": 0
+    },
+    {
+      "path": "tests/23_repair-render-package-input-preparation/package-request-creation.test.ts",
+      "tests": 12,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/production-image-runtime.test.ts",
+      "tests": 9,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/narration-preflight.test.ts",
+      "tests": 14,
+      "skipped": 0
+    },
+    {
+      "path": "tests/34_render-readiness-timeout/workflow-readiness.test.ts",
+      "tests": 13,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/image-read-routes.test.ts",
+      "tests": 7,
+      "skipped": 0
+    },
+    {
+      "path": "tests/09_narration-subtitle-pipeline/narration-service-regeneration.test.ts",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/28_improve-caption-phrase-grouping/caption-quality-oracle.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/09_narration-subtitle-pipeline/narration-service-generation.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/26_align-caption-quality-contracts/caption-media-copy-command.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/22_repair-workflow-progression-and-source-curation/source-curation-routes.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/28_improve-caption-phrase-grouping/production-grouping.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/25_surface-actionable-quality-review/correction-guidance.test.ts",
+      "tests": 13,
+      "skipped": 0
+    },
+    {
+      "path": "tests/34_render-readiness-timeout/inspection-authority-characterization.test.ts",
+      "tests": 16,
+      "skipped": 0
+    },
+    {
+      "path": "tests/34_render-readiness-timeout/partial-client-failures.test.ts",
+      "tests": 56,
+      "skipped": 0
+    },
+    {
+      "path": "tests/09_narration-subtitle-pipeline/subtitle-timing-export-readiness.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/26_align-caption-quality-contracts/caption-segment-joins.test.ts",
+      "tests": 14,
+      "skipped": 0
+    },
+    {
+      "path": "tests/23_repair-render-package-input-preparation/preparation-inspection.test.ts",
+      "tests": 19,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/sample-narration-runtime.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/19_fix-render-package-handoff-selection/render-package-handoff-restart.smoke.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/26_align-caption-quality-contracts/caption-publication-integration.test.ts",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/33_narration-timeline-fix-and-loading-performance/prepared-reference.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/pacing-placement-inspector.test.ts",
+      "tests": 32,
+      "skipped": 0
+    },
+    {
+      "path": "tests/25_surface-actionable-quality-review/quality-output-state.test.ts",
+      "tests": 9,
+      "skipped": 0
+    },
+    {
+      "path": "tests/09_narration-subtitle-pipeline/narration-shell-integration.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/26_align-caption-quality-contracts/caption-failure-recovery.test.ts",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/production-workflow-startup.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/09_narration-subtitle-pipeline/narration-command.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/visual-reconciliation.test.ts",
+      "tests": 24,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/production-package-request-builder.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/reference-characterization.test.ts",
+      "tests": 73,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/numeric-correspondence.test.ts",
+      "tests": 117,
+      "skipped": 0
+    },
+    {
+      "path": "tests/23_repair-render-package-input-preparation/preparation-failure-retry.test.ts",
+      "tests": 12,
+      "skipped": 0
+    },
+    {
+      "path": "tests/23_repair-render-package-input-preparation/materialization-preparation.test.ts",
+      "tests": 9,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/acoustic-provider.test.ts",
+      "tests": 16,
+      "skipped": 0
+    },
+    {
+      "path": "tests/15_render-package-handoff-lifecycle/render-package-representative-lifecycle.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/production-workflow-backend-lifecycle.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/20_improve-render-outputs-workflow/output-delivery-routes.test.ts",
+      "tests": 15,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/acoustic-pacing.test.ts",
+      "tests": 29,
+      "skipped": 0
+    },
+    {
+      "path": "tests/08_local-frontend-backend-shell/server.test.ts",
+      "tests": 10,
+      "skipped": 0
+    },
+    {
+      "path": "tests/15_render-package-handoff-lifecycle/render-package-approval-unlock.test.ts",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/34_render-readiness-timeout/discovery-cleanup.test.ts",
+      "tests": 12,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/supplied-image-intent.test.ts",
+      "tests": 10,
+      "skipped": 0
+    },
+    {
+      "path": "tests/20_improve-render-outputs-workflow/quality-review-decision-matrix.test.ts",
+      "tests": 18,
+      "skipped": 0
+    },
+    {
+      "path": "tests/25_surface-actionable-quality-review/frame-comparison.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/07_approval-workflow/approval-artifact-integration.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/render-package-execution.test.ts",
+      "tests": 7,
+      "skipped": 0
+    },
+    {
+      "path": "tests/03_source-discovery-capture/source-capture-issues.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/17_complete-local-render-runtime/backend-render-runtime.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/03_source-discovery-capture/source-recovery-actions.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/narration-runtime-verification.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/26_align-caption-quality-contracts/caption-failure-diagnostics.test.ts",
+      "tests": 6,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/narration-authority-readiness.test.ts",
+      "tests": 8,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/pacing-consumer-clock.test.ts",
+      "tests": 8,
+      "skipped": 0
+    },
+    {
+      "path": "tests/26_align-caption-quality-contracts/caption-allocation.test.ts",
+      "tests": 7,
+      "skipped": 0
+    },
+    {
+      "path": "tests/06_research-script-storyboard-artifacts/artifact-service-edit.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/12_surface-artifact-review-shell/active-artifact-route.test.ts",
+      "tests": 7,
+      "skipped": 0
+    },
+    {
+      "path": "tests/22_repair-workflow-progression-and-source-curation/source-curation.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/acoustic-captions.test.ts",
+      "tests": 8,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/authority-binding.test.ts",
+      "tests": 6,
+      "skipped": 0
+    },
+    {
+      "path": "tests/31_reconcile-anchored-caption-spans/effective-spans.test.ts",
+      "tests": 43,
+      "skipped": 0
+    },
+    {
+      "path": "tests/31_reconcile-anchored-caption-spans/paced-spans.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/07_approval-workflow/approval-service-invalidation.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/17_complete-local-render-runtime/production-render-package-adapters.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/production-workflow-routes.test.ts",
+      "tests": 6,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/quality-review-candidacy.test.ts",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/03_source-discovery-capture/source-entrypoint-integration.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/15_render-package-handoff-lifecycle/render-package-member-validation.test.ts",
+      "tests": 9,
+      "skipped": 0
+    },
+    {
+      "path": "tests/31_reconcile-anchored-caption-spans/acoustic-spans.test.ts",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/numeric-counterpart-recovery.test.ts",
+      "tests": 41,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/numeric-scene-boundaries.test.ts",
+      "tests": 17,
+      "skipped": 0
+    },
+    {
+      "path": "tests/15_render-package-handoff-lifecycle/render-package-persistence.test.ts",
+      "tests": 6,
+      "skipped": 0
+    },
+    {
+      "path": "tests/07_approval-workflow/approval-service-approve.test.ts",
+      "tests": 10,
+      "skipped": 0
+    },
+    {
+      "path": "tests/15_render-package-handoff-lifecycle/render-package-approval-lifecycle.test.ts",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/34_render-readiness-timeout/inspection-deadline.test.ts",
+      "tests": 23,
+      "skipped": 0
+    },
+    {
+      "path": "tests/11_fix-source-workflow-local-runtime/local-startup-source-service.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/14_structured-visual-asset-materialization/visual-media-candidate-intake.test.ts",
+      "tests": 14,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/narration-stage-contract.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/17_complete-local-render-runtime/ffprobe-render-output-inspector.test.ts",
+      "tests": 19,
+      "skipped": 0
+    },
+    {
+      "path": "tests/06_research-script-storyboard-artifacts/artifact-service-import.test.ts",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/15_render-package-handoff-lifecycle/render-package-failure-preservation.test.ts",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/17_complete-local-render-runtime/render-stage-route.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/pacing-plan.test.ts",
+      "tests": 10,
+      "skipped": 0
+    },
+    {
+      "path": "tests/28_improve-caption-phrase-grouping/caption-grouping.test.ts",
+      "tests": 9,
+      "skipped": 0
+    },
+    {
+      "path": "tests/14_structured-visual-asset-materialization/visual-materialization-persistence.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/04_asset-rights-registry/asset-metadata-updates.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/19_fix-render-package-handoff-selection/agent-handoff-task-identity-collision.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/static-image-decoder.test.ts",
+      "tests": 29,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/pacing-captions.test.ts",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/01_project-workspace-manifest/approval-registration.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/04_asset-rights-registry/asset-registration.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/numeric-cache.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/acoustic-process.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/26_align-caption-quality-contracts/production-readability-defaults.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/quality-service-lifecycle.test.ts",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/26_align-caption-quality-contracts/caption-runtime-fixture.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/quality-evidence-repository.test.ts",
+      "tests": 7,
+      "skipped": 0
+    },
+    {
+      "path": "tests/31_reconcile-anchored-caption-spans/span-command.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/14_structured-visual-asset-materialization/asset-registry-legacy-migration.test.ts",
+      "tests": 6,
+      "skipped": 0
+    },
+    {
+      "path": "tests/05_agent-skill-handoff/agent-handoff-output-import.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/07_approval-workflow/approval-service-read.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/17_complete-local-render-runtime/renderer-durable-lifecycle.test.ts",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/30_improve-caption-boundary-reconciliation/refresh-command.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/reference-groups.test.ts",
+      "tests": 120,
+      "skipped": 0
+    },
+    {
+      "path": "tests/31_reconcile-anchored-caption-spans/article-support.test.ts",
+      "tests": 15,
+      "skipped": 0
+    },
+    {
+      "path": "tests/06_research-script-storyboard-artifacts/artifact-integration.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/25_surface-actionable-quality-review/quality-projection.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/split-numeric-measurements.test.ts",
+      "tests": 12,
+      "skipped": 0
+    },
+    {
+      "path": "tests/06_research-script-storyboard-artifacts/artifact-command.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/04_asset-rights-registry/asset-warnings.test.ts",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/image-presentation.test.ts",
+      "tests": 15,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/numeric-parser.test.ts",
+      "tests": 221,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/pacing-lexical-equivalence.test.ts",
+      "tests": 35,
+      "skipped": 0
+    },
+    {
+      "path": "tests/14_structured-visual-asset-materialization/artifact-visual-requirement-service.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/20_improve-render-outputs-workflow/output-delivery-client.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/14_structured-visual-asset-materialization/artifact-visual-requirement-migration.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/12_surface-artifact-review-shell/narration-preview-route.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/03_source-discovery-capture/source-manual-url-intake.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/07_approval-workflow/artifact-approval-metadata-bridge.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/15_render-package-handoff-lifecycle/render-package-command.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/01_project-workspace-manifest/artifact-registration.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/04_asset-rights-registry/asset-command.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/06_research-script-storyboard-artifacts/artifact-service-lookup-readiness.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/05_agent-skill-handoff/agent-handoff-rerun-recovery.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/03_source-discovery-capture/source-readiness.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/31_reconcile-anchored-caption-spans/anchored-correspondence.test.ts",
+      "tests": 29,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/numeric-plan.test.ts",
+      "tests": 75,
+      "skipped": 0
+    },
+    {
+      "path": "tests/17_complete-local-render-runtime/render-attempt-recovery.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/05_agent-skill-handoff/agent-handoff-command.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/14_structured-visual-asset-materialization/sample-project-materialization.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/15_render-package-handoff-lifecycle/render-package-service.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/26_align-caption-quality-contracts/caption-display-allocation.test.ts",
+      "tests": 11,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/pacing-silence.test.ts",
+      "tests": 16,
+      "skipped": 0
+    },
+    {
+      "path": "tests/07_approval-workflow/approval-service-unlock.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/03_source-discovery-capture/source-discovery.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/03_source-discovery-capture/source-retry.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/numeric-readiness.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/15_render-package-handoff-lifecycle/render-package-handoff-import.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/31_reconcile-anchored-caption-spans/portable-regression.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/26_align-caption-quality-contracts/global-caption-quality-clock.test.ts",
+      "tests": 13,
+      "skipped": 0
+    },
+    {
+      "path": "tests/03_source-discovery-capture/source-command.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/01_project-workspace-manifest/stale-stage.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/quality-review-concurrency-restart.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/15_render-package-handoff-lifecycle/render-package-handoff-request.test.ts",
+      "tests": 6,
+      "skipped": 0
+    },
+    {
+      "path": "tests/31_reconcile-anchored-caption-spans/semantic-spans.test.ts",
+      "tests": 10,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/numeric-boundaries.test.ts",
+      "tests": 6,
+      "skipped": 0
+    },
+    {
+      "path": "tests/03_source-discovery-capture/source-readiness-approval.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/30_improve-caption-boundary-reconciliation/versioned-reconciliation.test.ts",
+      "tests": 20,
+      "skipped": 0
+    },
+    {
+      "path": "tests/17_complete-local-render-runtime/production-render-output-promoter.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/04_asset-rights-registry/asset-entrypoint-integration.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/numeric-readings.test.ts",
+      "tests": 86,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/script-word-reconciliation.test.ts",
+      "tests": 13,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/production-media-quality-analyzer.test.ts",
+      "tests": 6,
+      "skipped": 0
+    },
+    {
+      "path": "tests/20_improve-render-outputs-workflow/output-delivery-service.test.ts",
+      "tests": 10,
+      "skipped": 0
+    },
+    {
+      "path": "tests/33_narration-timeline-fix-and-loading-performance/original-evidence-contract.test.ts",
+      "tests": 10,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/image-baseline.test.ts",
+      "tests": 8,
+      "skipped": 0
+    },
+    {
+      "path": "tests/05_agent-skill-handoff/agent-handoff-status-result-reads.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/acoustic-reference.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/03_source-discovery-capture/source-capture-success.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/caption-formatter.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/representative-sample-contract.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/mock-legacy-narration-readiness.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/05_agent-skill-handoff/agent-handoff-request-creation.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/narration-process-protocol.test.ts",
+      "tests": 6,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/quality-baseline-lifecycle.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/34_render-readiness-timeout/inspection-admission.test.ts",
+      "tests": 10,
+      "skipped": 0
+    },
+    {
+      "path": "tests/01_project-workspace-manifest/workspace-command.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/01_project-workspace-manifest/recovery-operations.test.ts",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/33_narration-timeline-fix-and-loading-performance/original-evidence-adapters.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/01_project-workspace-manifest/conflict-detection.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/03_source-discovery-capture/source-collection-persistence.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/19_fix-render-package-handoff-selection/agent-handoff-task-discovery.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/production-representative-frame-analyzer.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/05_agent-skill-handoff/agent-handoff-preservation.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/31_reconcile-anchored-caption-spans/span-runtime-inputs.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/31_reconcile-anchored-caption-spans/versioned-contract.test.ts",
+      "tests": 24,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/pacing-boundaries.test.ts",
+      "tests": 26,
+      "skipped": 0
+    },
+    {
+      "path": "tests/17_complete-local-render-runtime/render-attempt-repository.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/media-inspector.test.ts",
+      "tests": 9,
+      "skipped": 0
+    },
+    {
+      "path": "tests/15_render-package-handoff-lifecycle/render-package-member-fixtures.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/15_render-package-handoff-lifecycle/renderer-package-preflight.test.ts",
+      "tests": 14,
+      "skipped": 0
+    },
+    {
+      "path": "tests/04_asset-rights-registry/asset-registry-persistence.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/31_reconcile-anchored-caption-spans/span-formatting.test.ts",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/34_render-readiness-timeout/inspection-diagnostics.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/01_project-workspace-manifest/project-loading.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/pacing-coverage.test.ts",
+      "tests": 21,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/timeline-persistence.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/quality-input-revalidation.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/31_reconcile-anchored-caption-spans/raw-cache.test.ts",
+      "tests": 10,
+      "skipped": 0
+    },
+    {
+      "path": "tests/31_reconcile-anchored-caption-spans/source-failure-recovery.test.ts",
+      "tests": 9,
+      "skipped": 0
+    },
+    {
+      "path": "tests/01_project-workspace-manifest/manifest-validation.test.ts",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/02_provider-configuration/provider-selection.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/17_complete-local-render-runtime/durable-render-output-discovery.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/integrated-quality-policy-analyzer.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/04_asset-rights-registry/asset-usage.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/acceptance-matrix-contract.test.ts",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/representative-sample-profile.test.ts",
+      "tests": 8,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/pacing-runtime-inputs.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/01_project-workspace-manifest/project-discovery.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/01_project-workspace-manifest/project-creation.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/07_approval-workflow/approval-service-workspace.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/render-execution-launch.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/15_render-package-handoff-lifecycle/renderer-package-start.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/15_render-package-handoff-lifecycle/render-package-handoff-recovery.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/04_asset-rights-registry/asset-registry-preservation.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/30_improve-caption-boundary-reconciliation/bounded-correspondence.test.ts",
+      "tests": 7,
+      "skipped": 0
+    },
+    {
+      "path": "tests/10_storyboard-renderer-output/renderer-output-discovery.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/06_research-script-storyboard-artifacts/artifact-service-foundation.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/05_agent-skill-handoff/agent-handoff-manifest-registration.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/image-client-state.test.ts",
+      "tests": 16,
+      "skipped": 0
+    },
+    {
+      "path": "tests/05_agent-skill-handoff/agent-handoff-test-fixtures.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/package-image-contract.test.ts",
+      "tests": 20,
+      "skipped": 0
+    },
+    {
+      "path": "tests/10_storyboard-renderer-output/renderer-failure-preservation.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/10_storyboard-renderer-output/renderer-preflight.test.ts",
+      "tests": 7,
+      "skipped": 0
+    },
+    {
+      "path": "tests/15_render-package-handoff-lifecycle/render-package-approval-contract.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/pacing-fixtures.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/25_surface-actionable-quality-review/report-presentation.test.ts",
+      "tests": 14,
+      "skipped": 0
+    },
+    {
+      "path": "tests/10_storyboard-renderer-output/renderer-start.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/10_storyboard-renderer-output/renderer-execution.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/17_complete-local-render-runtime/production-render-runtime.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/30_improve-caption-boundary-reconciliation/unsafe-correspondence.test.ts",
+      "tests": 16,
+      "skipped": 0
+    },
+    {
+      "path": "tests/05_agent-skill-handoff/agent-handoff-task-workspace.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/14_structured-visual-asset-materialization/artifact-visual-requirement-schema.test.ts",
+      "tests": 13,
+      "skipped": 0
+    },
+    {
+      "path": "tests/14_structured-visual-asset-materialization/visual-materialization-readiness.test.ts",
+      "tests": 13,
+      "skipped": 0
+    },
+    {
+      "path": "tests/10_storyboard-renderer-output/renderer-command.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/30_improve-caption-boundary-reconciliation/approved-wording.test.ts",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/04_asset-rights-registry/asset-attribution.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/03_source-discovery-capture/source-test-fixtures.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/sample-project-migration.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/11_fix-source-workflow-local-runtime/source-runtime-adapters.test.ts",
+      "tests": 10,
+      "skipped": 0
+    },
+    {
+      "path": "tests/03_source-discovery-capture/source-collection-preservation.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/10_storyboard-renderer-output/renderer-approval-preflight.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/10_storyboard-renderer-output/renderer-timeline-validation.test.ts",
+      "tests": 6,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/storyboard-script-linkage.test.ts",
+      "tests": 9,
+      "skipped": 0
+    },
+    {
+      "path": "tests/14_structured-visual-asset-materialization/visual-materialization-schema.test.ts",
+      "tests": 10,
+      "skipped": 0
+    },
+    {
+      "path": "tests/04_asset-rights-registry/asset-test-fixtures.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/22_repair-workflow-progression-and-source-curation/workflow-projection.test.ts",
+      "tests": 33,
+      "skipped": 0
+    },
+    {
+      "path": "tests/17_complete-local-render-runtime/production-render-tool-adapters.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/15_render-package-handoff-lifecycle/renderer-package-boundary.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/10_storyboard-renderer-output/renderer-output-registration.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/production-provider-startup.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/15_render-package-handoff-lifecycle/render-package-hashing.test.ts",
+      "tests": 6,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/production-speech-timing-service.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/06_research-script-storyboard-artifacts/artifact-public-exports.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/30_improve-caption-boundary-reconciliation/measurement-completeness.test.ts",
+      "tests": 6,
+      "skipped": 0
+    },
+    {
+      "path": "tests/10_storyboard-renderer-output/renderer-public-exports.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/production-workflow-facade.test.ts",
+      "tests": 6,
+      "skipped": 0
+    },
+    {
+      "path": "tests/02_provider-configuration/provider-validation.test.ts",
+      "tests": 6,
+      "skipped": 0
+    },
+    {
+      "path": "tests/14_structured-visual-asset-materialization/renderer-materialization-integration.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/17_complete-local-render-runtime/node-render-execution-adapters.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/14_structured-visual-asset-materialization/visual-materialization-service.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/14_structured-visual-asset-materialization/asset-registry-identity-schema.test.ts",
+      "tests": 7,
+      "skipped": 0
+    },
+    {
+      "path": "tests/17_complete-local-render-runtime/production-render-package-upstream-reader.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/17_complete-local-render-runtime/local-render-runtime-startup.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/09_narration-subtitle-pipeline/narration-public-exports.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/timeline-serialization.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/19_fix-render-package-handoff-selection/production-workflow-handoff-selection.test.ts",
+      "tests": 6,
+      "skipped": 0
+    },
+    {
+      "path": "tests/09_narration-subtitle-pipeline/narration-state-validation.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/06_research-script-storyboard-artifacts/artifact-serialization.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/provider-production-selection.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/03_source-discovery-capture/source-collection-runtime-validation.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/10_storyboard-renderer-output/renderer-service-foundation.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/02_provider-configuration/provider-command.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/05_agent-skill-handoff/agent-handoff-public-exports.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/06_research-script-storyboard-artifacts/artifact-set-validation.test.ts",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/04_asset-rights-registry/asset-registry-runtime-validation.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/01_project-workspace-manifest/manifest-serialization.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/05_agent-skill-handoff/agent-handoff-serialization.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/15_render-package-handoff-lifecycle/render-package-manifest-validation.test.ts",
+      "tests": 8,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/render-package-quality-review.test.ts",
+      "tests": 8,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/sample-production-timeline.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/14_structured-visual-asset-materialization/visual-materialization-command.test.ts",
+      "tests": 9,
+      "skipped": 0
+    },
+    {
+      "path": "tests/31_reconcile-anchored-caption-spans/publication-barrier.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/speech-alignment-adapter.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/production-quality-analyzer-composition.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/timeline-command-integration.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/quality-policy.test.ts",
+      "tests": 17,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/quality-media-output-parsers.test.ts",
+      "tests": 9,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/quality-test-fixtures.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/kokoro-provider-adapter.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/pacing-policy.test.ts",
+      "tests": 12,
+      "skipped": 0
+    },
+    {
+      "path": "tests/07_approval-workflow/approval-command.test.ts",
+      "tests": 9,
+      "skipped": 0
+    },
+    {
+      "path": "tests/15_render-package-handoff-lifecycle/render-package-test-fixtures.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/quality-command.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/01_project-workspace-manifest/temp-workspace-helper.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/20_improve-render-outputs-workflow/workflow-presentation.test.ts",
+      "tests": 15,
+      "skipped": 0
+    },
+    {
+      "path": "tests/25_surface-actionable-quality-review/report-fixtures.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/representative-sample-command.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/02_provider-configuration/runtime-validation.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/candidate-policy.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/21_redesign-guided-frontend-workflow/workflow-presentation.test.ts",
+      "tests": 9,
+      "skipped": 0
+    },
+    {
+      "path": "tests/15_render-package-handoff-lifecycle/render-package-readiness.test.ts",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/structured-caption-quality-analyzer.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/17_complete-local-render-runtime/render-runtime-test-fixtures.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/representative-frame-evidence.test.ts",
+      "tests": 6,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/quality-contracts.test.ts",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/timeline-coverage-validation.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/06_research-script-storyboard-artifacts/artifact-model-foundation.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/render-output-quality-evidence.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/24_repair-quality-assessment-tracking/assessment-client.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/26_align-caption-quality-contracts/caption-failure-stage.test.ts",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/17_complete-local-render-runtime/production-renderer-package-adapters.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/timeline-input-reader.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/asset-traceability-quality-analyzer.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/08_local-frontend-backend-shell/workflow-summaries.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/speech-timing-contract.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/video-render-package-producer-contract.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/timeline-allocation.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/09_narration-subtitle-pipeline/narration-model-foundation.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/02_provider-configuration/provider-exports.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/narration-stage-composition.test.ts",
+      "tests": 7,
+      "skipped": 0
+    },
+    {
+      "path": "tests/15_render-package-handoff-lifecycle/render-package-handoff-contract.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/04_asset-rights-registry/asset-exports.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/07_approval-workflow/approval-model-foundation.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/subtitle-export-bundle.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/narration-v1-migration.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/timeline-contract.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/02_provider-configuration/provider-registry.test.ts",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/24_repair-quality-assessment-tracking/action-ownership.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/03_source-discovery-capture/source-data-contract.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/03_source-discovery-capture/source-exports.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/22_repair-workflow-progression-and-source-curation/review-flag-summary.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/15_render-package-handoff-lifecycle/render-package-public-contract.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/05_agent-skill-handoff/agent-handoff-data-contract.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/21_redesign-guided-frontend-workflow/design-tokens.test.ts",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/05_agent-skill-handoff/agent-handoff-runtime-validation.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/04_asset-rights-registry/asset-data-contract.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/03_source-discovery-capture/source-service-foundation.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/07_approval-workflow/approval-service-foundation.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/19_fix-render-package-handoff-selection/agent-handoff-collision-contract.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/05_agent-skill-handoff/agent-handoff-service-foundation.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/04_asset-rights-registry/asset-service-foundation.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/01_project-workspace-manifest/module-layout.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/01_project-workspace-manifest/project-setup.test.ts",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/representative-sample-real-local.test.ts",
+      "tests": 1,
+      "skipped": 1
+    },
+    {
+      "path": "tests/17_complete-local-render-runtime/real-local-render-smoke.test.ts",
+      "tests": 1,
+      "skipped": 1
+    },
+    {
+      "path": "tests/23_repair-render-package-input-preparation/real-package-creative-smoke.test.ts",
+      "tests": 2,
+      "skipped": 2
+    },
+    {
+      "path": "tests/27_scene-image-intake/image-real-render.test.ts",
+      "tests": 1,
+      "skipped": 1
+    },
+    {
+      "path": "tests/27_scene-image-intake/render-package-execution-browser.test.ts",
+      "tests": 1,
+      "skipped": 1
+    },
+    {
+      "path": "tests/31_reconcile-anchored-caption-spans/span-render.test.ts",
+      "tests": 2,
+      "skipped": 2
+    },
+    {
+      "path": "tests/29_add-natural-scene-pauses/pacing-shell.test.tsx",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/26_align-caption-quality-contracts/caption-failure-shell-integration.test.tsx",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/31_reconcile-anchored-caption-spans/span-operator.test.tsx",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/34_render-readiness-timeout/frontend-package-refresh-characterization.test.tsx",
+      "tests": 140,
+      "skipped": 0
+    },
+    {
+      "path": "tests/30_improve-caption-boundary-reconciliation/refresh-history.test.tsx",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/30_improve-caption-boundary-reconciliation/refresh-operator.test.tsx",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/32_resolve-numeric-acoustic-references/numeric-controls.test.tsx",
+      "tests": 18,
+      "skipped": 0
+    },
+    {
+      "path": "tests/24_repair-quality-assessment-tracking/assessment-tracking.frontend.test.tsx",
+      "tests": 17,
+      "skipped": 0
+    },
+    {
+      "path": "tests/25_surface-actionable-quality-review/correction-panel.frontend.test.tsx",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/08_local-frontend-backend-shell/app-shell.frontend.test.tsx",
+      "tests": 25,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/production-workflow-quality.frontend.test.tsx",
+      "tests": 11,
+      "skipped": 0
+    },
+    {
+      "path": "tests/22_repair-workflow-progression-and-source-curation/workflow-reconciliation.frontend.test.tsx",
+      "tests": 20,
+      "skipped": 0
+    },
+    {
+      "path": "tests/24_repair-quality-assessment-tracking/decision-eligibility.frontend.test.tsx",
+      "tests": 8,
+      "skipped": 0
+    },
+    {
+      "path": "tests/33_narration-timeline-fix-and-loading-performance/discovery-browser.frontend.test.tsx",
+      "tests": 14,
+      "skipped": 0
+    },
+    {
+      "path": "tests/25_surface-actionable-quality-review/output-quality-navigation.frontend.test.tsx",
+      "tests": 6,
+      "skipped": 0
+    },
+    {
+      "path": "tests/19_fix-render-package-handoff-selection/frontend-package-handoff-selector.test.tsx",
+      "tests": 7,
+      "skipped": 0
+    },
+    {
+      "path": "tests/25_surface-actionable-quality-review/assessment-successor.frontend.test.tsx",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/22_repair-workflow-progression-and-source-curation/review-flag.frontend.test.tsx",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/production-workflow-package.frontend.test.tsx",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/12_surface-artifact-review-shell/artifact-review.frontend.test.tsx",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/21_redesign-guided-frontend-workflow/workflow-navigator.test.tsx",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/26_align-caption-quality-contracts/caption-failure-operator.test.tsx",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/25_surface-actionable-quality-review/frame-review.frontend.test.tsx",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/20_improve-render-outputs-workflow/outputs-presentation.frontend.test.tsx",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/image-attachment-ui.test.tsx",
+      "tests": 9,
+      "skipped": 0
+    },
+    {
+      "path": "tests/13_production-narration-timeline/narration-operator-workflow.test.tsx",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/19_fix-render-package-handoff-selection/frontend-package-mutation-recovery.test.tsx",
+      "tests": 3,
+      "skipped": 0
+    },
+    {
+      "path": "tests/18_surface-production-workflow-and-quality/production-workflow-smoke.frontend.test.tsx",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/19_fix-render-package-handoff-selection/frontend-package-selection-navigation.test.tsx",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/25_surface-actionable-quality-review/quality-health.frontend.test.tsx",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/22_repair-workflow-progression-and-source-curation/source-curation.frontend.test.tsx",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/image-reconciliation-ui.test.tsx",
+      "tests": 5,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/image-intent-ui.test.tsx",
+      "tests": 7,
+      "skipped": 0
+    },
+    {
+      "path": "tests/23_repair-render-package-input-preparation/preparation-presentation.frontend.test.tsx",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/20_improve-render-outputs-workflow/workflow-presentation.frontend.test.tsx",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/21_redesign-guided-frontend-workflow/feedback-layering.test.tsx",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/image-render-navigation.test.tsx",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/image-scope-ui.test.tsx",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/27_scene-image-intake/image-workflow-refresh.test.tsx",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/21_redesign-guided-frontend-workflow/project-browser.test.tsx",
+      "tests": 2,
+      "skipped": 0
+    },
+    {
+      "path": "tests/21_redesign-guided-frontend-workflow/presentation-components.test.tsx",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/21_redesign-guided-frontend-workflow/selected-stage-composition.test.tsx",
+      "tests": 1,
+      "skipped": 0
+    },
+    {
+      "path": "tests/21_redesign-guided-frontend-workflow/presentation-accessibility.test.tsx",
+      "tests": 4,
+      "skipped": 0
+    },
+    {
+      "path": "tests/21_redesign-guided-frontend-workflow/workspace-shell.test.tsx",
+      "tests": 2,
+      "skipped": 0
+    }
+  ],
+  "actWarningCount": 9
+}

@@ -435,6 +435,48 @@ The Render tab shows these checks as blocked workflow state rather than a
 missing-renderer HTTP failure. Resolve the reported tool/path/storage issue and
 refresh preflight before starting another attempt.
 
+### First-use checks
+
+From the repository root, check Node >=22 and the installed toolchain before
+opening a project:
+
+```bash
+node --version
+npm ls hyperframes --depth=0
+node node_modules/hyperframes/dist/cli.js --version
+node node_modules/hyperframes/dist/cli.js browser path
+ffmpeg -version
+ffprobe -version
+```
+
+`npm ci` restores the lockfile-pinned HyperFrames installation (currently
+0.7.26). A missing CLI/module or failed version check requires restoring that
+installation. If the managed browser is unavailable, install Chrome/Chromium
+and set the existing `CHROME_PATH` or `CHROME_BIN` to its executable in the
+backend environment, then restart the backend. Run that executable with
+`--version` to confirm it works. A managed-browser discovery timeout is a
+failed check: repair the CLI/browser installation before retrying. FFmpeg and
+FFprobe must both resolve on the backend user's PATH; install the missing
+binary and restart if PATH changed.
+
+Check the actual project mount, not just the repository disk. On Linux:
+
+```bash
+df -h /absolute/path/to/project
+test -r /absolute/path/to/project/project.json
+test -w /absolute/path/to/project
+```
+
+Use the existing project root containing `project.json`; do not create a new
+project to bypass missing storage. A failed access check requires restoring
+the mount and backend-user permissions. Package members and upstream evidence
+must be readable, and project/attempt directories writable for explicit
+mutations and rendering. An `insufficient-disk-space` issue can also mean the
+mount or free-space inspection is inaccessible; inspect its message and
+measured byte counts before freeing space. Readiness inspection does not
+download tools, add credentials or configure a provider/model. No new
+environment setting is needed for its budgets.
+
 Run the optional real-tool smoke after setup:
 
 ```bash
@@ -468,6 +510,110 @@ creative proof. Missing tools fail with the existing actionable setup
 diagnostics; the smoke is skipped unless its test-only environment flag is `1`.
 In restricted execution environments, captured Node output and local browser
 binding may require approved execution outside the sandbox.
+
+## Readiness checks and read-only retry
+
+Successful import or approval acknowledges the saved action immediately for
+the selected task/package. **Checking render readiness** describes a separate
+read. Prior package, approval and preview evidence remains readable with
+freshness labels; saved approval alone cannot enable **Start render**.
+The latest complete ready preflight must match the current package and
+approval, with no active attempt or other recovery blocker.
+
+| Check | Effective default |
+|---|---|
+| Direct/aggregate renderer inspection | 15,000 ms operation budget |
+| Workflow resource reads, including package/readiness refresh | Shared 15,000 ms read budget; unfinished resources fail independently |
+| Each discovery subprocess | At most 5,000 ms, capped by remaining inspection time |
+| Another preflight for the same project | Retryable busy while inspection or cleanup is active |
+
+Budgets come from internal policy constants, not operator env vars. They do
+not shorten HyperFrames render execution or output inspection. Worker startup
+and domain validation count toward inspection time; HTTP overhead can put the
+observed round trip slightly beyond 15 seconds. Deadline/disconnect cancels
+inspection and terminates owned workers/discovery children. Admission stays
+occupied until actual cleanup and uncancellable reads settle, even after the
+response returns. Different projects remain independent. There is no completed
+readiness-result cache; retry validates current evidence again.
+
+| Outcome | Operator action |
+|---|---|
+| `inspection-busy` | Let the earlier check/cleanup finish, then select **Retry readiness check**. Avoid concurrent refreshes. |
+| `inspection-timeout` | Inspect the named unfinished `check`, elapsed/budget metadata and setup checks above; retry after cleanup. Repeated timeouts need diagnosis. |
+| `inspection-check-failed` | Follow the named check's message. Restore its dependency or storage access, then retry. |
+| `inspection-cancelled` | The caller disconnected, navigated away or the runtime shut down. Reopen the intended context and retry when available. |
+| Member/upstream/approval domain issue | Follow the specific restore, successor-package or approval guidance in [Recovery](#recovery). A read-only retry cannot repair stale content. |
+
+**Retry readiness check** performs a read only: it does not repeat import,
+approval, request creation, authoring or render start. It is also available for
+an initial/reopened unavailable check without a saved action. Import can return
+HTTP 200 with a structured invalid/recovery-required result; that is a domain
+failure, not a successful save. Check status and issues rather than HTTP status
+alone. Genuine task/package conflicts retain their recovery guidance.
+
+Attempts, logs and prior outputs remain independently inspectable when
+preflight fails. Do not regenerate an approved package solely because a check
+is pending, busy or timed out. A full dashboard may reconcile separately;
+its completion is not required to display the saved-action acknowledgment.
+
+Successful readiness targets under ten seconds on the investigated workload,
+but that acceptance remains open. The latest byte-identical 404-file captured
+workload returned typed timeouts at about 15 seconds with clean settlement;
+this is bounded-failure evidence, not successful-ready performance proof.
+See [measurement, environment and limitations](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#task-51).
+
+## Readiness diagnostics
+
+1. Record the backend revision, project ID, selected task, package version/hash,
+   approval identity, storage/mount and visible check/code/elapsed/budget fields.
+   Distinguish the running backend's revision from a later source checkout.
+2. Confirm the first-use tool/storage checks above. Use the existing backend;
+   do not start a second backend on preserved live storage for profiling, since
+   ordinary application startup/reads can recover interrupted transactions.
+3. Capture one preflight response without page reload fan-out. For an already
+   running local backend and the actual project ID:
+
+   ```bash
+   curl --max-time 20 --get \
+     'http://127.0.0.1:5174/api/projects/PROJECT-ID/render/preflight'
+   ```
+
+   This GET cannot start rendering. Inspect `status`, `blockingIssues` (including
+   `check`, `elapsedMs`, `budgetMs`, `recovery`) and `tools`. A shorter caller
+   timeout or disconnected browser does not prove server cleanup. Wait for
+   settlement before a controlled retry; busy explicitly reports continued
+   ownership. The shell's narrow package refresh is
+   `GET /api/projects/:projectId/production-workflow/package-readiness?packageTaskId=...`;
+   avoid firing it alongside direct preflight when diagnosing one graph.
+4. For deeper diagnosis, instrument a disposable workspace copy using the
+   existing startup injection, rather than editing project evidence:
+
+   ```ts
+   createLocalShellServerDependencies({
+     workspaceRoot: "/absolute/path/to/disposable/workspace",
+     renderRuntimeOverrides: {
+       inspectionDiagnostics: { onEvent: event => diagnosticSink(event) }
+     }
+   });
+   ```
+
+   The opt-in sink receives request/project IDs, independently validated package
+   identity when available, operation/parent spans, elapsed outcome, invocation
+   counts, cancellation and outstanding operations. It adds no public logging
+   endpoint or env switch. Keep the sink fast; telemetry overhead affects the
+   sample. Do not log source contents or add absolute source paths to public
+   diagnostics. Wait for fulfilled `inspection-cleanup` and empty outstanding
+   work, then close the disposable server and verify preserved bytes. Inclusive
+   concurrent spans cannot be summed as wall time; process CPU includes worker
+   threads, and unfinished counts describe only work reached before cancellation.
+
+The retained [measurement harness](../openspec/changes/render-readiness-timeout/evidence/measure-readiness.mts)
+demonstrates these default runtime/HTTP checks on the captured workload with
+`NODE_ENV=test` set before startup imports. It requires an explicit fresh
+output directory and verified snapshot path; it is not a live-project repair
+command. Keep successful-ready latency, bounded failure, overlap and actual
+cleanup as separate conclusions. Render enqueue and immediate command launch
+always perform fresh authority validation, regardless of an earlier ready read.
 
 ### Interrupted attempts
 

@@ -14,6 +14,15 @@ Source: [render readiness issue](../../../planning/issues/2026-11-03-render-read
 
 ## Capabilities
 
+Implementation status (2026-11-06): the bounded inspection, duplicate-work
+reduction and saved-action/retry UI are implemented, but the investigated
+workload still times out and successful-ready performance remains unresolved.
+The user authorized Section 6 of this same change for worker profiling,
+measured optimization and representative ready verification. See
+[follow-up tasks](tasks.md#6-resolve-representative-readiness-performance) and
+[design](design.md#representative-performance-follow-up--section-6). This
+continues the original requirement; no new capability or separate proposal.
+
 ### New Capabilities
 
 None.
