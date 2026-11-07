@@ -68,6 +68,18 @@ without such authority requires review: **no numeric family currently qualifies
 for automatic historical candidate selection**. A default or highest alignment
 score does not establish the spoken reading.
 
+The panel labels available resolved readings **Optional pronunciation override**;
+there is no need to save an unchanged default. **Action required: pronunciation
+review** highlights an unresolved interpretation, stale decision or current
+expression-specific blocker. General recovery issues remain separate from the
+individual word controls. A resolved synthesis reading does not clear a reported
+recording-specific blocker.
+
+After generating narration, older timing may need a successor that includes the
+current pronunciation authority. This is a **Generate subtitle timing** step,
+rather than a request to confirm every numeric word. The timing operation reuses
+valid cached alignment when available and regenerates alignment where needed.
+
 1. Open the exact expression in Narration and select **Purpose → Confirm existing
    recording**. This requires current registered audio and original measured
    timing/support. If the option or preview is unavailable, restore those source

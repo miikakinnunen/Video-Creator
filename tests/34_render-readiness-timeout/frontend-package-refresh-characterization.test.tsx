@@ -42,7 +42,7 @@ describe.each(actions)("%s acknowledgment and independently owned refresh", acti
       expect(screen.getByText(/Readiness refreshed/i)).toBeTruthy();
       // The pending dashboard does not gate narrow readiness or start full reads.
       expect(fixture.api.readProductionWorkflow).toHaveBeenCalledTimes(1);
-      expect(fixture.api.readRenderStage).toHaveBeenCalledTimes(1);
+      expect(fixture.api.readRenderStage).not.toHaveBeenCalled();
     } else {
       expect(within(screen.getByRole("region", { name: "Saved package action" })).getByText(/Checking render readiness/i)).toBeTruthy();
       fireEvent.click(screen.getByRole("button", { name: action === "import" ? "Import render package" : "Approve current render package" }));
@@ -157,7 +157,7 @@ describe.each(actions)("%s acknowledgment and independently owned refresh", acti
       const value = await read(...args);
       if (mode === "transport") throw new Error("Readiness connection failed. Retry the readiness check.");
       const failure = { ...busyResource, code: mode === "timeout" ? "inspection-timeout" : "inspection-busy",
-        elapsedMs: mode === "timeout" ? 30_000 : 5, message: mode === "timeout" ? "package-inspection timed out. Retry the readiness check." : busyResource.message };
+        elapsedMs: mode === "timeout" ? 60_000 : 5, message: mode === "timeout" ? "package-inspection timed out. Retry the readiness check." : busyResource.message };
       return { ...value, packagePreview: { ...value.packagePreview, ...failure },
         packageReadiness: { ...value.packageReadiness, ...failure }, packageApproval: { ...value.packageApproval, ...failure } };
     });
@@ -177,7 +177,7 @@ describe.each(actions)("%s acknowledgment and independently owned refresh", acti
     expect(screen.getByText("Approval: saved-approval")).toBeTruthy();
     if (mode !== "transport") {
       expect(screen.getByText("Check: package-inspection")).toBeTruthy();
-      expect(screen.getByText("Budget: 30000 ms")).toBeTruthy();
+      expect(screen.getByText("Budget: 60000 ms")).toBeTruthy();
     }
 
     const retryRelease = deferred();
@@ -198,7 +198,7 @@ describe.each(actions)("%s acknowledgment and independently owned refresh", acti
     expect(fixture.api.readProductionPackageReadiness).toHaveBeenCalledTimes(2);
     expect(fixture.api.openProject).toHaveBeenCalledTimes(2);
     expect(fixture.api.readProductionWorkflow).toHaveBeenCalledTimes(1);
-    expect(fixture.api.readRenderStage).toHaveBeenCalledTimes(1);
+    expect(fixture.api.readRenderStage).not.toHaveBeenCalled();
     assertSelectionAndNoDuplicates(fixture, action);
     await act(async () => { retryRelease.resolve(); });
     expect(screen.getByText(/Readiness refreshed/i)).toBeTruthy();
@@ -406,10 +406,10 @@ describe("overlapping generic refresh", () => {
     fireEvent.click(await findProjectResumeButton("Refresh Project"));
     await screen.findByRole("button", { name: "Import render package" });
     const older = deferred();
-    fixture.api.readRenderStage.mockImplementationOnce(async () => {
+    fixture.api.readProductionWorkflow.mockImplementationOnce(async () => {
       await older.promise;
       if (outcome === "failure") throw new Error("Older generic failure");
-      return renderStage(false, true);
+      return { ...workflow(taskId, false, "import", false), render: renderStage(false, true) };
     });
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Refresh Render" })); });
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Import render package" })); });
@@ -624,7 +624,7 @@ describe("read-only readiness recovery without a saved action", () => {
       if (failure === "workflow-timeout") return { ...value, packageReadiness: { ...busyResource, code: "inspection-timeout" } };
       return value;
     });
-    else fixture.api.readRenderStage.mockImplementation(async () => renderStage(true, true));
+    else fixture.api.readProductionWorkflow.mockImplementation(async () => ({ ...workflow(taskId, true, "import", false), render: renderStage(true, true) }));
     const gate = deferred();
     const read = fixture.api.readProductionPackageReadiness.getMockImplementation()!;
     fixture.api.readProductionPackageReadiness.mockImplementationOnce(async (...args) => { await gate.promise; return read(...args); });
@@ -643,7 +643,7 @@ describe("read-only readiness recovery without a saved action", () => {
     expect(startButton().disabled).toBe(false);
     expect(screen.getByRole("region", { name: "Render readiness check" }).textContent).toContain("Readiness refreshed");
     expect(fixture.api.openProject).toHaveBeenCalledTimes(1);
-    expect(fixture.api.readRenderStage).toHaveBeenCalledTimes(1);
+    expect(fixture.api.readRenderStage).not.toHaveBeenCalled();
     expect(fixture.api.readProductionWorkflow).toHaveBeenCalledTimes(1);
     expect(fixture.api.importProductionPackage).not.toHaveBeenCalled();
     expect(fixture.api.approveProductionPackage).not.toHaveBeenCalled();
@@ -674,7 +674,8 @@ function setup(action: Action, boundary: Boundary, busy = false) {
     }),
     readProductionWorkflow: vi.fn(async (_projectId: string, selectedTaskId?: string) => {
       await read("workflow");
-      return workflow(selectedTaskId, mutated, action, mutated && busy && boundary === "workflow");
+      return { ...workflow(selectedTaskId, mutated, action, mutated && busy && boundary === "workflow"),
+        render: renderStage(mutated || action === "import", mutated && busy && boundary === "preflight") };
     }),
     readRenderStage: vi.fn(async () => {
       await read("preflight");
@@ -737,6 +738,7 @@ function workflow(selectedTaskId: string | undefined, mutated: boolean, action: 
   const status = mutated || action === "approve" ? "imported" : "completed";
   return {
     projectId,
+    render: renderStage(mutated || action === "import", false),
     packageRequest: { state: "available", value: { expectedInputs: [], expectedOutputs: [
       { outputId: "manifest", path: "render-package/manifest.json" },
       { outputId: "report", path: "render-package/report.md" }
@@ -765,7 +767,7 @@ function workflow(selectedTaskId: string | undefined, mutated: boolean, action: 
 }
 
 const busyResource = {
-  state: "unavailable", code: "inspection-busy", check: "package-inspection", budgetMs: 30_000,
+  state: "unavailable", code: "inspection-busy", check: "package-inspection", budgetMs: 60_000,
   recovery: "retry-readiness-check",
   message: "package-inspection: an earlier read is still checking or cleaning up. Retry the readiness check; no package mutation is needed."
 };

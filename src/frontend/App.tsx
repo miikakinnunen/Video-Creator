@@ -96,6 +96,7 @@ export function App({
   const currentState = useRef(state);
   currentState.current = state;
   const stageReadSequence = useRef(0);
+  const adoptedPackageTaskRead = useRef<{ projectId: string; stageId: ShellStageId; taskId: string; generation: number } | undefined>(undefined);
   const navigationTarget = useRef<{ projectId: string; stageId: ShellStageId; targetId: string } | undefined>(undefined);
   useEffect(() => {
     const target = navigationTarget.current;
@@ -184,6 +185,13 @@ export function App({
       return;
     }
 
+    const adopted = adoptedPackageTaskRead.current;
+    adoptedPackageTaskRead.current = undefined;
+    // The preceding response already resolved this recommended task. Adopting
+    // that exact selection does not need another project-wide inspection.
+    if (adopted?.projectId === selectedProjectId && adopted.stageId === state.selectedStage
+      && adopted.taskId === selectedPackageTaskId && adopted.generation === stageReadSequence.current) return;
+
     let active = true;
     const readSequence = ++stageReadSequence.current;
     dispatch({ type: "stage-action-start" });
@@ -220,9 +228,11 @@ export function App({
     if (selectedProjectId === undefined || selectedPackageTaskId !== undefined) return;
     const recommendedTaskId = readRecommendedPackageTaskId(state.stageData);
     if (recommendedTaskId === undefined) return;
+    adoptedPackageTaskRead.current = { projectId: selectedProjectId, stageId: state.selectedStage,
+      taskId: recommendedTaskId, generation: stageReadSequence.current };
     dispatch({ type: "select-package-task", projectId: selectedProjectId, taskId: recommendedTaskId });
     writePackageTaskIdToUrl(recommendedTaskId, "replace");
-  }, [selectedPackageTaskId, selectedProjectId, state.stageData]);
+  }, [selectedPackageTaskId, selectedProjectId, state.selectedStage, state.stageData]);
 
   useEffect(() => {
     if (
@@ -1621,7 +1631,7 @@ function NarrationTab({
           <p key={`action-${issue.code}-${issue.message}`}>{issue.message}</p>
         ))}
         <NarrationStageSummary stage={stage} outcome={outcome} blockedAction={blockedAction} />
-        <NumericSpeechPanel key={projectId} apiClient={apiClient} projectId={projectId} disabled={actionDisabled} sourceVersion={stageData} onChanged={onActionComplete} />
+        <NumericSpeechPanel key={projectId} apiClient={apiClient} projectId={projectId} disabled={actionDisabled} sourceVersion={stageData} issues={stage?.issues ?? (preview.status === "blocked" ? preview.issues : [])} onChanged={onActionComplete} />
         <NarrationActions
           disabled={actionDisabled}
           nextAction={stage?.recommendedNextAction}
@@ -1647,7 +1657,7 @@ function NarrationTab({
         <p key={`action-${issue.code}-${issue.message}`}>{issue.message}</p>
       ))}
       <NarrationStageSummary stage={stage} outcome={outcome} blockedAction={blockedAction} />
-      <NumericSpeechPanel key={projectId} apiClient={apiClient} projectId={projectId} disabled={actionDisabled} sourceVersion={stageData} onChanged={onActionComplete} />
+      <NumericSpeechPanel key={projectId} apiClient={apiClient} projectId={projectId} disabled={actionDisabled} sourceVersion={stageData} issues={stage?.issues} onChanged={onActionComplete} />
       <NarrationActions
         disabled={actionDisabled}
         nextAction={stage?.recommendedNextAction}
@@ -3883,20 +3893,9 @@ async function loadStageData(
     return apiClient.readNarrationPreview(projectId);
   }
 
-  if (stageId === "render") {
-    const [renderStage, productionWorkflow] = await Promise.all([
-      apiClient.readRenderStage(projectId),
-      apiClient.readProductionWorkflow(projectId, packageTaskId)
-    ]);
-    return { ...renderStage, productionWorkflow };
-  }
-
-  if (stageId === "outputs") {
-    const [renderStage, productionWorkflow] = await Promise.all([
-      apiClient.readRenderStage(projectId),
-      apiClient.readProductionWorkflow(projectId, packageTaskId)
-    ]);
-    return { ...renderStage, productionWorkflow };
+  if (stageId === "render" || stageId === "outputs") {
+    const { render, ...productionWorkflow } = await apiClient.readProductionWorkflow(projectId, packageTaskId, { includeRender: true });
+    return { ...render, productionWorkflow };
   }
 
   return apiClient.readReadiness(projectId);

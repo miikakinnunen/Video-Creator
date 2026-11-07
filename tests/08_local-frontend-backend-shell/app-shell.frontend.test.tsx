@@ -1,3 +1,4 @@
+import { withWorkflowRenderFixture } from "../34_render-readiness-timeout/fixtures/workflow-client.js";
 import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 /**
  * Frontend workflow smoke tests for the local operator shell.
@@ -13,7 +14,7 @@ import type { ShellApiClient } from "../../src/frontend/api-client.js";
 import { ShellApiError } from "../../src/frontend/api-client.js";
 
 function createApiClient(overrides: Partial<ShellApiClient> = {}): ShellApiClient {
-  return {
+  return withWorkflowRenderFixture({
     async discoverProjects() {
       return asProjectDiscovery({
         projects: [
@@ -186,7 +187,7 @@ function createApiClient(overrides: Partial<ShellApiClient> = {}): ShellApiClien
       throw new Error("chooseRecovery was not expected.");
     },
     ...overrides
-  } as unknown as ShellApiClient;
+  } as unknown as ShellApiClient);
 }
 
 describe("App", () => {
@@ -1325,7 +1326,7 @@ describe("App", () => {
     await waitFor(() => expect(requestRegeneration).toHaveBeenCalledWith("project-1", { stage: "script", requestedBy: "local-operator" }));
   });
 
-  it("loads Render and Outputs stage data from renderer backend routes", async () => {
+  it("loads Render and Outputs stage data from combined workflow resources", async () => {
     const calls: string[] = [];
     render(
       <App

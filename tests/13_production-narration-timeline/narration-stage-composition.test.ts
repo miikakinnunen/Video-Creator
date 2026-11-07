@@ -46,6 +46,21 @@ describe("narration stage composition", () => {
     expect(composeNarrationStage(snapshot).recommendedNextAction).toBe(expected);
   });
 
+  it.each([false, true])("requires fresh narration for a stale script even with current media and timeline=%s", hasTimeline => {
+    const issue = { code: "stale-script-approval", message: "Narration was generated for a different script approval.", segmentIds: ["hook"] };
+    const stage = composeNarrationStage(input({
+      timing: { status: "current", cueCount: 2 },
+      artifacts: artifacts(["speech-timing", "rich-captions", "subtitle-srt", "subtitle-vtt", ...(hasTimeline ? ["production-timeline" as const] : [])]),
+      issues: [issue]
+    }));
+
+    expect(stage.recommendedNextAction).toBe("generate-audio");
+    expect(stage.readiness.status).toBe("blocked");
+    expect(stage.issues).toEqual([issue]);
+    expect(stage.segments[0]?.audioValidity).toBe("verified");
+    expect(stage.timing.status).toBe("current");
+  });
+
   it("summarizes measured duration, invalidations, readiness, and last success", () => {
     const stage = composeNarrationStage(input({
       timing: { status: "stale", quality: "exact", cueCount: 2 },

@@ -8,6 +8,7 @@ import type { ShellApiClient } from "../../src/frontend/api-client.js";
 import type { NumericSpeechReadState, MutateNumericSpeechResult } from "../../src/narration/numeric-speech-service.js";
 import { NUMERIC_SPEECH_POLICY, parseNumericSpeech } from "../../src/shared/numeric-speech.js";
 import { composeNumericSpeechPlan } from "../../src/narration/numeric-speech-plan.js";
+import { composeNarrationStage } from "../../src/narration/narration-stage.js";
 import { createNarrationStateFixture } from "../09_narration-subtitle-pipeline/fixtures/narration-fixtures.js";
 import { findProjectResumeButton, findWorkflowTab } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
 
@@ -56,6 +57,51 @@ async function open(api: ShellApiClient) {
   return view;
 }
 function card(index = 0) { return within(screen.getAllByRole("group", { name: /Pronunciation s/ })[index]); }
+
+it("labels resolved wording as optional and allows timing generation without saving pronunciation", async () => {
+  const read = state("One cat and two boxes.");
+  const stage = composeNarrationStage({ projectId: "project-1",
+    segments: [{ segmentId: "s", audioValidity: "verified", status: "generated", warnings: [] } as any],
+    timing: { status: "missing", cueCount: 0 }, artifacts: [], warnings: [],
+    issues: [{ code: "missing-timing", message: "Generate subtitle timing for current narration." }] });
+  const api = client(read, {
+    readNarrationPreview: vi.fn(async () => ({ status: "ready", segments: stage.segments, warnings: [], stage })) as never,
+    generateSubtitleTiming: vi.fn(async () => ({ status: "blocked", issues: [], stage })) as never
+  });
+  await open(api);
+  expect(card().getByText("Optional pronunciation override")).toBeTruthy();
+  expect(card(1).getByText("Optional pronunciation override")).toBeTruthy();
+  expect(await screen.findByText("Next action: Generate speech timing")).toBeTruthy();
+  const timing = screen.getByRole("button", { name: "Generate subtitle timing" });
+  expect(timing.hasAttribute("disabled")).toBe(false);
+  fireEvent.click(timing);
+  await waitFor(() => expect(api.generateSubtitleTiming).toHaveBeenCalledExactlyOnceWith("project-1"));
+  expect(api.setNumericPronunciation).not.toHaveBeenCalled();
+  expect(api.generateNarration).not.toHaveBeenCalled();
+});
+
+it("marks an unresolved interpretation as required while a resolved word in the same segment stays optional", async () => {
+  await open(client(state("One cat costs $12.50.")));
+  expect(card().getByText("Optional pronunciation override")).toBeTruthy();
+  expect(card(1).getByText("Action required: pronunciation review")).toBeTruthy();
+  expect((card(1).getByRole("button", { name: "Save pronunciation" }) as HTMLButtonElement).disabled).toBe(true);
+});
+
+it("highlights an actual recording blocker for its exact occurrence despite a resolved synthesis plan", async () => {
+  const read = state("One cat and one box.", true);
+  const expression = read.expressions[1].expression;
+  const issue = { code: "numeric-pronunciation-required", message: "Listen to this occurrence in the recording.", segmentId: "s", expressionId: expression.expressionId };
+  const stage = composeNarrationStage({ projectId: "project-1",
+    segments: [{ segmentId: "s", audioValidity: "verified", status: "generated", warnings: [] } as any],
+    timing: { status: "missing", cueCount: 0 }, artifacts: [], warnings: [], issues: [issue] });
+  const api = client(read, { readNarrationPreview: vi.fn(async () => ({ status: "ready", segments: stage.segments, warnings: [], stage })) as never });
+  await open(api);
+  expect(await screen.findByText("Next action: Review numeric speech")).toBeTruthy();
+  expect(card().getByText("Optional pronunciation override")).toBeTruthy();
+  expect(await card(1).findByText("Action required: pronunciation review")).toBeTruthy();
+  expect(card(1).getByText(issue.message)).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Generate subtitle timing" }).hasAttribute("disabled")).toBe(true);
+});
 
 it.each(["blocked", "ready"])("mounts spoken previews beside exact source before synthesis in %s Narration", async status => {
   const read = state(), api = client(read, { readNarrationPreview: vi.fn(async () => ({ status, segments: [], warnings: [], issues: [] })) as never });

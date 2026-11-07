@@ -16,7 +16,7 @@ The system SHALL mark the active production timeline stale when any bound script
 - **THEN** readiness identifies the old pacing policy as stale and explicit generation rebuilds derived media, captions and timeline from unchanged original WAVs and current alignment without invoking TTS or alignment again
 
 #### Scenario: Reviewed decision becomes stale
-- **WHEN** approved wording/storyboard, audio, raw timing/reconciliation, boundary ownership or acoustic policy/model/reference version changes after explicit boundary confirmation
+- **WHEN** approved wording/storyboard, audio, raw timing/reconciliation, boundary ownership or acoustic policy/model/reference version or actual review-document content changes after explicit boundary confirmation
 - **THEN** the decision cannot authorize a cut and normal generation requests fresh verification/review without modifying historical timeline/package bytes
 
 #### Scenario: Revoke a decision
@@ -53,7 +53,7 @@ For the pinned model's 25 ms analysis-window support, an inferred acoustic inter
 - **THEN** cached refined evidence cannot authorize a cut until explicitly regenerated, while existing approved package bytes remain intact
 
 #### Scenario: Refined algorithm replaces an older pacing plan
-- **WHEN** current production uses pacing algorithm 2 and an existing plan uses schema/algorithm 1
+- **WHEN** a contextual/review-aware policy advances beyond current pacing schema/algorithm 3 and an existing plan uses a prior schema/algorithm, including retained versions 1, 2 or 3
 - **THEN** history remains readable and current readiness requests explicit regeneration without automatic mutation
 
 #### Scenario: Interior character uncertainty has sufficient boundary evidence
@@ -84,3 +84,15 @@ For the pinned model's 25 ms analysis-window support, an inferred acoustic inter
 - **WHEN** shared resolution still leaves an unsupported reference or unresolved pronunciation, including an unsupported script
 - **THEN** generation returns typed actual-expression/segment recovery, including pronunciation review where eligible, rather than rejecting literal digits without resolution or dropping speech
 
+
+#### Scenario: Review changes during readiness inspection
+- **WHEN** confirmation, revocation, source changes or changed actual review-document bytes invalidate a reviewed boundary during or after a readiness pass
+- **THEN** direct, combined and narrow inspection consumers revalidate current authority in both fresh passes and final barriers, with independent enqueue/pre-command validation; neither a claimed stored hash nor a completed prior inspection authorizes the changed cut
+
+#### Scenario: Readiness inspection preserves source and review state
+- **WHEN** a render inspection worker reads timeline readiness containing boundary-review authority
+- **THEN** worker-safe adapters validate current saved review/source bindings without running acoustic inference, repairing narration transactions, acquiring a recovery write lease or changing review documents; cancellation/timeout retains admission until actual cleanup
+
+#### Scenario: Current formats remain the implementation baseline
+- **WHEN** contextual or operator-reviewed acceptance is introduced
+- **THEN** version selection starts from current acoustic evidence schema 2/algorithm 3, pacing schema/algorithm 3 and reconciliation schema 3/algorithm 4, preserves original measured groups and shared numeric authority, and does not reinterpret historical evidence as newly accepted contextual or reviewed proof

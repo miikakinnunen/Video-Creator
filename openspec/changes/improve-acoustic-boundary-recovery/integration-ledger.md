@@ -1,6 +1,6 @@
 # Integration Closure Ledger
 > Maintained by apply runs. Project ledger: [active index](../../../planning/integration-ledger.md); [archive](../../../planning/integration-ledger-closed.md).
-> New obligations are Open. Prior session fixes are partial implementation, not closure evidence for this proposal.
+> Acoustic obligations remain Open. Current implemented caption/numeric/readiness and branch UI fixes are baseline inputs; they do not close contextual acceptance or boundary review.
 
 <a id="icl-1"></a>
 #### ICL-1: Acoustic references and contextual cut evidence must share versioned authority
@@ -11,6 +11,7 @@ Source: [design](design.md) and [dependency/configuration audits](planning-audit
 Needed by: `improve-acoustic-boundary-recovery`
 Required closure:
 - Use one model-compatible reference policy for construction/validation/cache identity, preserve caption spelling/native source support, and enable contextual cut acceptance only with evaluated endpoint/PCM/crop/ambiguity safeguards. Owner: Tasks 1.1–3.4 and 6.3.
+- Start from current acoustic schema 2/algorithm 3 and pacing schema/algorithm 3, including the 500 ms outgoing-tail limit; version changed semantics relative to current source, not the October snapshot. Preserve shared numeric plans, original measured groups and existing strict PCM checks.
 Verification:
 - Planned, not executed for this proposal: encoded-reference/evidence/cache tests, native-frame overlap tests and labeled actual-audio safe/unsafe boundary evaluation with durable acceptance table.
 
@@ -23,6 +24,7 @@ Source: [design](design.md) and [dependency/configuration audits](planning-audit
 Needed by: `improve-acoustic-boundary-recovery`
 Required closure:
 - Wire read/confirm/revoke and contained bounded preview through public service/command/default startup/HTTP/client; validate eligible candidates, binding/revision races, history/restart and reviewed-decision freshness before coordinated timeline/media/caption publication. Owner: Tasks 2.1–2.3, 4.1–4.4 and 6.2–6.4.
+- Extend worker-safe read-only timeline/review readers and current actual-document freshness through direct/combined/narrow readiness, two fresh passes/final barriers and independent enqueue/pre-command validation. No acoustic inference, review write, recovery lease or completed authority cache in inspection. Retain 60-second renderer/worker/workflow reads, five-second discovery and cleanup/admission; new explicit preview/model operations own separate process policies. Tasks 4.3/4.4/6.2/6.4.
 Verification:
 - Planned, not executed for this proposal: real-route review/preview tests, containment/stale/revision/fault/restart tests, current/revoked decision timeline and immutable-package integration tests.
 
@@ -35,6 +37,7 @@ Source: [design](design.md) and [dependency/configuration audits](planning-audit
 Needed by: `improve-acoustic-boundary-recovery`
 Required closure:
 - Document and verify pinned Python/ONNX/model/runtime/FFmpeg prerequisites, model cache selection, NARRATION_PYTHON override, native preview and writable review storage; first-use checks distinguish missing/invalid assets and never download implicitly. Owner: Tasks 3.4, 4.1 and 6.1.
+- Keep 60-second read inspections separate from explicit acoustic-generation/preview execution limits; cancellation must settle owned children and admission without silently changing the existing pinned runtime or adding operator configuration.
 Verification:
 - Planned, not executed for this proposal: fresh-cache/missing/invalid/runtime/tool/permission cases plus README and narration-runtime setup verification on a disposable environment.
 
@@ -47,6 +50,7 @@ Source: [design](design.md) and [dependency/configuration audits](planning-audit
 Needed by: `improve-acoustic-boundary-recovery`
 Required closure:
 - Show exact boundary-side diagnostics, contained audio preview and explicit candidate confirmation/revocation in mounted Narration; separate deduplicated caption warnings and guard stale responses, keyboard/narrow presentation and current next-action state. Owner: Tasks 5.1–5.4 and 6.2–6.4.
+- Preserve stale-script generation, `missing-timing` migration recovery and optional versus required pronunciation labels; boundary save acknowledgment must survive delayed/failed refresh while exact project/boundary/source/revision guards prevent obsolete eligibility. Preserve combined single-inspection Render/Outputs and narrow package refresh. Tasks 5.3/5.4/6.2.
 Verification:
 - Planned, not executed for this proposal: typed stage/route/client/mounted frontend and browser cases for review/save/reload/revoke, setup and weak-evidence recovery, distinct word warnings and obsolete action responses.
 
@@ -59,6 +63,7 @@ Source: [caption design](../archive/2026-10-26-improve-caption-boundary-reconcil
 Needed by: `improve-acoustic-boundary-recovery`
 Required closure:
 - Consume the existing versioned effective-word result, support explicit refresh/version compatibility from the caption change and prove corrected script words reach acoustic encoding, review, paced exports and package readiness without edits to the project script. Owner: Tasks 2.1, 3.1, 4.4 and 6.2.
+- Consume current reconciliation schema 3/algorithm 4 and numeric original-support authority, plus worker-scoped read preparation with fresh document/source validation; verify confirmation/revocation invalidates timeline/package/render eligibility without mutating frozen packages or reintroducing repeated validation graphs.
 Verification:
 - Caption prerequisite verified in [caption task 3.4](../archive/2026-10-26-improve-caption-boundary-reconciliation/evidence/phase-1.md#task-34): algorithm-2 effective names reach existing context/expected references with original IDs, unsupported references and unsafe PCM remain blocked; 54 existing acoustic tests pass. This is compatibility evidence only. New review/package/end-to-end acceptance remains unexecuted and Open under tasks 2.1, 3.1, 4.4 and 6.2. PIL-49 now tracks this future consumer obligation separately from PIL-43 current-caption producer closure; no sibling status or task completion changes.
 
@@ -71,6 +76,9 @@ Source: [planning audit](planning-audit.md#baseline-and-existing-work)
 Needed by: `improve-acoustic-boundary-recovery`
 Required closure:
 - Preserve every existing scene-pacing/freshness/publication requirement; explicitly reconcile the canonical blanket weak-character rejection and new contextual/reviewed-evidence contract before archive, without claiming the parent change’s old proof establishes new acceptance. Owner: Tasks 1.2 and 6.4.
+- Reconcile the completed caption/numeric baseline and active implemented readiness deltas, preserving their current formats, 60-second inspection policy and branch recovery fixes. October algorithm-2 examples are historical, not the current version selection.
 Verification:
 - Planned, not executed for this proposal: Synced canonical/delta requirement comparison, exact scenario retention check and strict validation after baseline resolution.
 
+
+Planning refresh: [2026-11-07 dependency/configuration audit](planning-audit.md#refresh-2026-11-07). Required new integration checks above are planned and unexecuted; historical prerequisite proof retains its original scope.

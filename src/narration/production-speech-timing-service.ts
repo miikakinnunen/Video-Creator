@@ -258,8 +258,12 @@ async function readProductionSpeechTiming(dependencies: Parameters<typeof create
       const numericSpeech = numeric.numericSpeech;
       const hasRetrospectiveAuthority = Object.values(numericSpeech?.authorities ?? {}).some(a => a.length)
         || Object.values(numericSpeech?.candidateEvidence ?? {}).some(a => a.length);
-      if (timing && (hasRetrospectiveAuthority || Object.keys(numericSpeech?.audioPlans ?? {}).length > 0) && timing.reconciliation?.schemaVersion !== 3)
-        return { status: "stale", timing, issues: [{ code: "numeric-choice-stale", message: "Numeric pronunciation authority changed. Refresh source captions from current cached alignment; source audio remains unchanged." }] };
+      if (timing && (hasRetrospectiveAuthority || Object.keys(numericSpeech?.audioPlans ?? {}).length > 0) && timing.reconciliation?.schemaVersion !== 3) {
+        // Current pronunciation has already passed validation above. It is the
+        // timing successor that is missing, not a pronunciation confirmation.
+        return { status: "stale", timing, issues: [{ code: "missing-timing",
+          message: "Source speech timing predates current pronunciation authority. Generate subtitle timing for current narration; valid cached alignment will be reused when available." }] };
+      }
       if (latest && matchesNarration(latest, input.projectId, eligible.segments)
         && validateReusableRawSpeechTiming(latest, { currentAudioHashes }).valid) {
         const resolved = reconcileScriptSpeechTiming({ timing: latest, approvedSegments: eligible.segments, numericSpeech });

@@ -2,9 +2,32 @@
 
 Production timeline generation conflates difficult word recognition with unsafe scene cuts and offers generic recovery. The reported case exposed an accented-name encoding failure, a missing optional acoustic model, a model frame overlapping a section join and finally a low interior-character score that blocked pacing despite correctly spelled captions.
 
+## Current baseline — refreshed 2026-11-07
+
+The October 25 motivation remains relevant: the current Schrödinger project
+reaches an `unsafe-scene-boundary` rejection at scene-1 → scene-2, between
+“looks.” and “Schrödinger”, after current timing and subtitle export. The stored
+message combines weak word evidence and crop disagreement; it does not establish
+which check failed or that the source audio needs replacement. Treat this as a
+new diagnostic case to reproduce on a disposable copy, not a calibrated safe cut.
+
+Caption reconciliation, numeric pronunciation/plans, shared acoustic references,
+original measured-evidence adapters and bounded read-only render inspection have
+since been implemented. Current branch fixes also remove duplicate Render/Outputs
+inspection requests, guide stale script narration to generation, classify older
+pronunciation-bound timing as `missing-timing`, and label optional pronunciation
+settings separately from actual expression blockers. These are baseline behavior
+to preserve, not new work or acceptance proof for this acoustic change.
+
+The user approved **60-second renderer/workflow readiness inspections going
+forward** on 2026-11-07. Discovery stays capped at five seconds. This read budget
+does not impose a new deadline on explicit acoustic generation, rendering or
+output inspection. See [updated design](design.md#current-implementation-baseline)
+and [dependency audit](planning-audit.md#refresh-2026-11-07).
+
 ## What Changes
 
-- Keep approved caption text separate from versioned, model-compatible acoustic references and fail precisely on genuinely unsupported input.
+- Extend and verify the existing shared model-reference encoder and source-frame overlap handling; preserve approved captions, current numeric authority and exact unsupported-input recovery.
 - Preserve strict existing PCM verification; add a calibrated contextual verification path for difficult edge words rather than lowering confidence thresholds globally.
 - Provide typed, source-bound boundary diagnostics and an in-app audio-preview/review flow for unresolved candidates. Review cannot authorize cuts through detected speech or bypass media/coverage checks.
 - Persist explicit operator-reviewed evidence separately from automatic evidence, invalidate it on relevant source changes, and activate paced audio/captions/timeline together.

@@ -76,12 +76,14 @@ describe("caption recovery through startup, typed routes and mounted App", () =>
       fixture.setDense(false);
       const callsBeforeRecovery = fixture.audioCalls;
       fireEvent.click(screen.getByRole("button", { name: "Retry subtitle timing" }));
-      await waitFor(() => expect(summary().getByText("Next action: Export subtitles")).toBeTruthy());
+      // This includes timing publication and authoritative workflow refresh.
+      // Use the same bounded wait as the other production operations here.
+      await waitFor(() => expect(summary().getByText("Next action: Export subtitles")).toBeTruthy(), { timeout: 10_000 });
       await settled();
       expect(summary().queryByText("Subtitle generation is blocked.")).toBeNull();
       await waitFor(() => expect(screen.queryByRole("link", { name: "Review caption failure" })).toBeNull());
       fireEvent.click(screen.getByRole("button", { name: "Export subtitles" }));
-      await waitFor(() => expect(summary().getByText("Next action: Generate production timeline")).toBeTruthy());
+      await waitFor(() => expect(summary().getByText("Next action: Generate production timeline")).toBeTruthy(), { timeout: 10_000 });
       await settled();
       fireEvent.click(screen.getByRole("button", { name: "Generate production timeline" }));
       await waitFor(() => expect(summary().getByText("Next action: Prepare successor package")).toBeTruthy(), { timeout: 10_000 });

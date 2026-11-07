@@ -814,6 +814,7 @@ pre {
 
 .vc-numeric-speech, .vc-numeric-expression { min-width: 0; overflow-wrap: anywhere; }
 .vc-numeric-expression { display: grid; gap: .65rem; margin-block: 1rem; }
+.vc-numeric-expression--required { border: 2px solid var(--vc-color-warning); }
 .vc-numeric-expression select, .vc-numeric-expression input:not([type="checkbox"]),
 .vc-numeric-speech article input { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
 .vc-numeric-expression audio { width: 100%; min-width: 0; max-width: 32rem; }

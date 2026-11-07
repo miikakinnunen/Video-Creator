@@ -1,3 +1,4 @@
+import { withWorkflowRenderFixture } from "../34_render-readiness-timeout/fixtures/workflow-client.js";
 // @vitest-environment jsdom
 import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 
@@ -71,7 +72,7 @@ describe("production workflow frontend smoke", () => {
 });
 
 function smokeClient(overrides: Partial<ShellApiClient>): ShellApiClient {
-  return {
+  return withWorkflowRenderFixture({
     async discoverProjects() {
       return asProjectDiscovery({
         projects: [{
@@ -103,7 +104,7 @@ function smokeClient(overrides: Partial<ShellApiClient>): ShellApiClient {
       };
     },
     ...overrides
-  } as unknown as ShellApiClient;
+  } as unknown as ShellApiClient);
 }
 
 function renderStage(status: "rendering" | "succeeded"): ShellRenderStageDataDto {

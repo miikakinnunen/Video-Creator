@@ -164,11 +164,12 @@ export function createLocalShellServer(
       ...(request.query.packageTaskId === undefined ? {} : { packageTaskId: request.query.packageTaskId })
     })); } finally { cancellation.dispose(); }
   });
-  server.get<{ Params: { projectId: string }; Querystring: { packageTaskId?: string } }>("/api/projects/:projectId/production-workflow", async (request, reply) => {
+  server.get<{ Params: { projectId: string }; Querystring: { packageTaskId?: string; includeRender?: string } }>("/api/projects/:projectId/production-workflow", async (request, reply) => {
     const cancellation = requestCancellation(request, reply);
     try { return await runProductionOperation(dependencies, "Production workflow is not configured.", (workflow) => workflow.read?.({
       projectId: request.params.projectId,
       signal: cancellation.signal,
+      ...(request.query.includeRender === "true" ? { includeRender: true } : {}),
       ...(request.query.packageTaskId === undefined ? {} : { packageTaskId: request.query.packageTaskId })
     })); } finally { cancellation.dispose(); }
   });

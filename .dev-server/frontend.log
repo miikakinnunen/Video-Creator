@@ -3,6 +3,21 @@
 > vite --config vite.config.ts
 
 
-  VITE v7.3.6  ready in 110 ms
+  VITE v7.3.6  ready in 422 ms
 
   ➜  Local:   http://127.0.0.1:5173/
+5:26:15 PM [vite] (client) hmr update /numeric-speech-panel.tsx
+5:26:15 PM [vite] (client) hmr update /styles.css
+5:26:15 PM [vite] (client) hmr update /App.tsx
+5:26:15 PM [vite] http proxy error: /api/projects/f93a2f73-d236-464e-ab56-6450b4687a11/narration/numeric-speech
+Error: connect ECONNREFUSED 127.0.0.1:5174
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+5:26:16 PM [vite] http proxy error: /api/projects/discovery
+Error: connect ECONNREFUSED 127.0.0.1:5174
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+5:26:16 PM [vite] http proxy error: /api/projects/f93a2f73-d236-464e-ab56-6450b4687a11/narration/preview
+Error: connect ECONNREFUSED 127.0.0.1:5174
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+5:27:51 PM [vite] (client) hmr update /App.tsx
+5:27:51 PM [vite] (client) hmr update /numeric-speech-panel.tsx
+5:28:45 PM [vite] (client) hmr update /numeric-speech-panel.tsx

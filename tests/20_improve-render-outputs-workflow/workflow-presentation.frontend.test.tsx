@@ -1,3 +1,4 @@
+import { withWorkflowRenderFixture } from "../34_render-readiness-timeout/fixtures/workflow-client.js";
 // @vitest-environment jsdom
 import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 
@@ -66,7 +67,7 @@ function client(renderStageOverrides: Record<string, unknown> = {}): ShellApiCli
     lastValidStage: "render" as const,
     stages: [{ stageId: "render" as const, status: "ready" as const }]
   };
-  return {
+  return withWorkflowRenderFixture({
     discoverProjects: async () => asProjectDiscovery(({ projects: [project], invalidProjects: [] })),
     openProject: async () => ({
       project,
@@ -131,7 +132,7 @@ function client(renderStageOverrides: Record<string, unknown> = {}): ShellApiCli
       frames: { state: "empty", message: "No representative frames." },
       review: { state: "empty", message: "No publish review." }
     })
-  } as unknown as ShellApiClient;
+  } as unknown as ShellApiClient);
 }
 
 function preparedRequest() {

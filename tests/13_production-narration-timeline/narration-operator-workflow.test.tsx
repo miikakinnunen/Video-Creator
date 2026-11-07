@@ -6,6 +6,7 @@ import { findProjectResumeButton, findWorkflowTab } from "../21_redesign-guided-
 import { describe, expect, it, vi } from "vitest";
 
 import { App } from "../../src/frontend/App.js";
+import { composeNarrationStage } from "../../src/narration/narration-stage.js";
 import type { ShellApiClient } from "../../src/frontend/api-client.js";
 import type {
   NarrationRecommendedNextAction,
@@ -15,6 +16,34 @@ import type {
 } from "../../src/shared/index.js";
 
 describe("narration operator workflow", () => {
+  it("enables narration regeneration for a stale script despite existing audio, captions and exports", async () => {
+    let stage = composeNarrationStage({
+      ...createStage("generate-timeline", [
+        { kind: "speech-timing", current: true },
+        { kind: "rich-captions", current: true },
+        { kind: "subtitle-srt", current: true },
+        { kind: "subtitle-vtt", current: true }
+      ]),
+      issues: [{ code: "stale-script-approval", message: "Narration was generated for a different script approval.", segmentIds: ["hook"] }]
+    });
+    const generateNarration = vi.fn(async () => mutation("generate-audio", stage = createStage("generate-timing")));
+    render(<App apiClient={createApiClient({
+      readNarrationPreview: async () => ({ status: "ready", segments: stage.segments, warnings: [], stage }) as never,
+      generateNarration: generateNarration as never
+    })} />);
+
+    await openNarrationTab();
+    expect(await screen.findByText("Next action: Generate narration audio")).toBeTruthy();
+    const generate = screen.getByRole("button", { name: "Generate narration" });
+    expect(generate.hasAttribute("disabled")).toBe(false);
+    expect(screen.getByRole("button", { name: "Generate production timeline" }).hasAttribute("disabled")).toBe(true);
+    expect(generateNarration).not.toHaveBeenCalled();
+
+    fireEvent.click(generate);
+    expect(await screen.findByText("Next action: Generate speech timing")).toBeTruthy();
+    expect(generateNarration).toHaveBeenCalledExactlyOnceWith("project-1");
+  });
+
   it("advances through audio, timing, subtitle export, and timeline generation with visible outcomes", async () => {
     let stage = createStage("generate-audio");
     const generateNarration = vi.fn(async () => mutation("generate-audio", stage = createStage("generate-timing")));

@@ -2,9 +2,43 @@
 
 The existing pipeline already performs strict PCM checks and independent acoustic refinement using the pinned local English ONNX CTC model. The reported blocker passed through four layers: approved “Schrödinger” was unsupported by the ASCII model adapter; its optional model cache was absent; one 25 ms frame crossed a section join by about 13 ms; then whole-word character confidence rejected the scene transition. Corrected caption wording and safe audio cuts are separate contracts.
 
-Session work added `englishAcousticReference`, consistent expected-reference encoding, bounded frame/source intersection and tests, and installed a model in one local cache. These are partial implementation to review, not evidence that this proposal is complete. `add-natural-scene-pauses` was synced to canonical specs and archived on 2026-10-25 at `openspec/changes/archive/2026-10-25-add-natural-scene-pauses/`. Its canonical refined-boundary requirement in `openspec/specs/production-timeline/spec.md` is the baseline. Its blanket rejection of weak edge-word character evidence conflicts with the contextual policy proposed here; this delta explicitly modifies that canonical requirement while preserving PCM, ambiguity, freshness and coordinated activation guarantees.
+Historical October session work added `englishAcousticReference`, consistent expected-reference encoding, bounded frame/source intersection and tests. Those source changes subsequently entered the codebase; the current shared encoder/numeric implementation is the starting point, not an uncommitted patch to recreate. A model installed in one workstation cache still does not establish clean-environment setup or completion of this acoustic proposal. `add-natural-scene-pauses` was synced to canonical specs and archived on 2026-10-25 at `openspec/changes/archive/2026-10-25-add-natural-scene-pauses/`. Its canonical refined-boundary requirement in `openspec/specs/production-timeline/spec.md` is the baseline. Its blanket rejection of weak edge-word character evidence conflicts with the contextual policy proposed here; this delta explicitly modifies that canonical requirement while preserving PCM, ambiguity, freshness and coordinated activation guarantees.
 
 Implemented patch details, reasons and exact verification limits: [2026-10-25 session supplement](../archive/2026-10-25-add-natural-scene-pauses/evidence/session-fixes-2026-10-25.md). This is baseline evidence, not acceptance of this proposal.
+
+<a id="current-implementation-baseline"></a>
+## Current implementation baseline — refreshed 2026-11-07
+
+| Area | Current baseline to preserve |
+|---|---|
+| Source/caption authority | Narration schema 3 and audio-bound numeric speech plans; reconciliation schema 3 / algorithm 4, including original measured support and indivisible replacement groups. Older formats remain history/compatibility inputs. |
+| Acoustic reference/evidence | Shared numeric/English reference resolution, actual original evidence and context hashes; current acoustic envelope schema 2 / algorithm 3, with legacy schema 1 / algorithm 2 readers. Numeric pronunciation does not authorize a cut. |
+| Pacing | Pacing schema/algorithm 3. Current limits in `sceneAcousticLimits` include 500 ms maximum outgoing tail, 100 ms incoming distance, 40 ms crop spread/quiet minimum, 0.5 character and 0.85 mean-word probability. These are the starting limits, not newly calibrated contextual acceptance. |
+| Readiness | `render-readiness-timeout` provides read-only inspection workers, operation-local reuse, two fresh validation passes and final authority barriers, independent enqueue/launch revalidation, cancellation and admission held through actual cleanup. Default renderer/worker/workflow budget is now 60,000 ms; discovery remains at most 5,000 ms and remaining budget. |
+| Current shell | Render/Outputs use `production-workflow?includeRender=true` for one inspection; recommendation adoption avoids a duplicate load. Post-save package readiness remains a separate narrow read with immediate saved-action feedback and guarded dashboard reconciliation. |
+| Narration recovery | Stale script binding recommends audio generation; old timing requiring current numeric authority reports `missing-timing` and recommends timing generation. Parsed/resolved pronunciation settings are optional unless current occurrence-specific issues or stale decisions require action. |
+
+Authoritative source seams: `src/timeline/scene-acoustic-boundaries.ts`,
+`scene-speech-edge-provider.ts`, `original-speech-evidence.ts`,
+`timeline-acoustic-reference-groups.ts`, `scene-pacing-policy.ts`,
+`src/narration/script-word-reconciliation-v4.ts`,
+`production-speech-timing-service.ts`, `src/render/production-inspection-readers.ts`,
+`production-inspection-worker.ts`, `src/diagnostics/read-inspection-operation.ts`,
+and the current shell projection/client. Read the then-current constants before
+apply rather than copying October versions or hardcoding a next version here.
+
+Completed prerequisite changes include `improve-caption-boundary-reconciliation`,
+`reconcile-anchored-caption-spans`, `resolve-numeric-acoustic-references`, and
+`narration-timeline-fix-and-loading-performance`. `render-readiness-timeout` is
+implemented but still active in OpenSpec; consume its current source and explicit
+policy, not an assumption that all its deltas have already been synced to the
+canonical specs. No formal blocked-by link or new implementation dependency is
+introduced. Branch-local UI/recovery changes are identified as such until committed.
+
+The current project rejection remains a measurement input: the generic message
+does not establish whether the incoming name, outgoing word, or crop spread failed.
+Phase 1 still owns exact per-side measurements and labeled safe/unsafe calibration.
+All 22 tasks remain unexecuted for this change.
 
 ## Goals / Non-Goals
 
@@ -38,13 +72,45 @@ Confirm requires an explicit operator listening/review action, note, current exp
 
 ### 4. Versioned automatic and reviewed evidence
 
-Use a tagged decision union for strict/automatic-context/operator-reviewed outcomes. Advance evidence and pacing algorithm versions wherever semantics change; do not reuse algorithm-2 evidence under new policy. Persist reviewer decisions separately at `artifacts/production-timeline/boundary-reviews.json`, with immutable decision history, revision, binding, candidate, note, timestamp and explicit operator provenance. Review bindings include approved script/storyboard identities, audio hashes/native format, raw alignment/reconciliation identities, boundary word ownership and acoustic policy/model/reference versions. Pause/visual-lead-in changes alone can reuse current cut evidence; relevant source changes invalidate it.
+Use a tagged decision union for strict/automatic-context/operator-reviewed outcomes. Advance evidence and pacing algorithm versions wherever semantics change; do not reuse current algorithm-3 or legacy algorithm-2 evidence as if it satisfied changed contextual/review semantics. Persist reviewer decisions separately at `artifacts/production-timeline/boundary-reviews.json`, with immutable decision history, revision, binding, candidate, note, timestamp and explicit operator provenance. Review bindings include approved script/storyboard identities, audio hashes/native format, raw alignment/reconciliation identities, boundary word ownership and acoustic policy/model/reference versions. Pause/visual-lead-in changes alone can reuse current cut evidence; relevant source changes invalidate it.
 
-Use existing project containment, atomic replacement and concurrency conventions. Reject late/conflicting confirmations and interrupted writes without changing active decisions. Version-1/2 history remains readable; old consumers receive explicit regeneration guidance for unsupported new variants. Renderer/package consumers must accept only validated canonical successors; no manual decision travels as a fake high-confidence automatic result. No frozen package mutation is authorized.
+Use existing project containment, atomic replacement and concurrency conventions. Reject late/conflicting confirmations and interrupted writes without changing active decisions. Current schema-3 pacing and schema-2 acoustic evidence, plus legacy version-1/2 history, remain inspectable under their actual contracts; old consumers receive explicit regeneration guidance for unsupported new variants. Renderer/package consumers must accept only validated canonical successors; no manual decision travels as a fake high-confidence automatic result. No frozen package mutation is authorized.
 
 ### 5. One actionable Narration presentation
 
 Persist discriminated blockers for runtime/model setup, unsupported reference, invalid measurements, weak endpoint support, crop disagreement, ambiguous quiet intervals and stale review. Include the actual affected side/word; do not attach every provider error to the first scene by default. Display primary blocking recovery separately from caption-correction listening warnings, deduplicating identical diagnostic identities without merging distinct words/times. Preview/review/save/revoke is reachable from the existing Narration tab, works with keyboard and narrow layouts, and guards obsolete project/action responses. Keep earlier successful exports labeled as historical successes rather than proof that pacing is ready.
+
+### 6. Consume current bounded readiness and recovery contracts
+
+Review confirmation/revocation is an explicit mutation. Readiness only reads and
+validates saved decisions and their actual current source/document bindings; it
+must not run acoustic inference, TTS, alignment, initialization, journal repair or
+review writes. Candidate/evidence production remains with explicit timeline/review
+operations. Extend `createProductionInspectionReaders` and its worker-safe timeline
+reader when introducing review state, rather than importing backend startup or
+provider executors into the inspection worker.
+
+Bind review state into current timeline freshness so direct preflight, combined
+Render/Outputs, narrow package refresh, approval/package consumers and independent
+enqueue/pre-command checks see confirmation, revocation and actual document-byte
+changes. Reuse equivalent pure/read preparation only inside the existing pass;
+fresh passes and launch boundaries must re-read authority. No completed readiness
+cache, cross-request authority, implicit approval or extra UI inspection fan-out.
+
+Retain the user-approved **60,000 ms** read-inspection budget, five-second bounded
+discovery, named timeout/busy/cancelled failures and admission through actual
+worker/read/process cleanup. These are inspection limits, not acoustic inference
+or preview/render execution limits. New explicit operations own bounded preview,
+cancellation and subprocess cleanup under their separately documented policies.
+
+A successful boundary save should be acknowledged for its exact project/boundary,
+source binding and revision before readiness refresh completes. A failed or
+superseded refresh preserves that acknowledgment and inspectable evidence but
+cannot authorize rendering. Guard late preview/save/revoke/read/dashboard results
+against navigation and source changes. Preserve current stale-script and timing
+recovery, optional pronunciation labels, occurrence-specific numeric blockers and
+single-inspection Render/Outputs loading. Boundary review is additional recovery,
+not a replacement pronunciation workflow or a reason to reconfirm resolved words.
 
 ## Risks / Trade-offs
 
@@ -60,4 +126,4 @@ Phase 1 inventories session patches and the synced canonical pacing specs, estab
 
 ## Open Questions
 
-The numeric contextual acceptance policy is deliberately an empirical Phase 1 deliverable: its reviewed table, algorithm version and negative cases must be committed before implementation enables it. This is not permission to invent thresholds during a later integration fix. No new provider, model, credential or port is planned. Comparison of this delta against the synced canonical pacing baseline is owned by Phase 1, without altering the archived change’s execution history.
+The contextual acoustic-boundary acceptance policy is deliberately an empirical Phase 1 deliverable: its reviewed table, algorithm version and negative cases must be committed before implementation enables it. This is not permission to invent thresholds during a later integration fix. No new provider, model, credential or port is planned. Comparison of this delta against the synced canonical pacing baseline is owned by Phase 1, without altering the archived change’s execution history.

@@ -1,22 +1,29 @@
 ## Current timing policy — approved 2026-11-07
 
-The user accepted the completed **15.315-second** diagnostic and explicitly
-instructed: “increase the current 15second timeout limits to 30seconds and
-continue with the tasks”. This supersedes the historical under-ten-second target,
-15-second normal limit and decision pause below. Current renderer/worker and
-workflow inspections use **30,000 ms**; discovery remains **5,000 ms** bounded by
-remaining time. Both full validation passes, all freshness/authority checks,
-cleanup/admission and independent launch validation remain required. No new
-optimization, completed cache or operator configuration is introduced.
-Task 6.4 owns public RED–GREEN timeout proof and three fresh successful default
-HTTP/real-tool reads under the approved policy, with honest min/median/max and
-instrumentation conditions. Task 6.5 owns full regressions/build and final audits.
-Earlier measured/approved policies remain historical evidence, not current limits.
+The user now explicitly requires **60,000 ms renderer/worker/workflow readiness
+inspections going forward**, after a check failed at 30 seconds. This supersedes
+the earlier 15- and 30-second deadlines. Tool discovery remains **5,000 ms**,
+capped by the remaining inspection budget. Both full validation passes, all
+actual-byte/source/document/activation/approval barriers, admission through actual
+cleanup and independent enqueue/command-launch validation remain required.
+No completed-result cache, operator configuration or acoustic-policy change is
+introduced. Inspection limits do not shorten explicit acoustic generation,
+rendering or output inspection.
+
+The accepted 15.315-second diagnostic and six ~14.7–15.3-second representative
+ready reads were measured under the **historical 30-second** policy. They retain
+their original conditions and do not become new 60-second runtime measurements.
+Original tasks 6.4/6.5 and their completion evidence remain unchanged historical
+execution. The current policy follow-up verifies pending-at-30, ready-between-30-
+and-60, timeout-at-60 and unchanged cleanup/authority behavior through public
+contracts; see [60-second policy follow-up](evidence/policy-60s.md).
+All earlier timing discussions/directives in historical follow-up sections below
+are subordinate to this current user decision.
 
 ## Context
 
-**Current status (2026-11-07):** Task 6.4 is complete under the user-approved
-30-second inspection policy. Six representative default HTTP/real-tool reads
+**Original implementation status (2026-11-07):** Task 6.4 completed under the
+then-approved 30-second inspection policy; current inspections use 60 seconds. Six representative default HTTP/real-tool reads
 returned ready (~14.7–15.3 seconds), both full passes and final barriers intact,
 with overlap/disconnect cleanup and unchanged project/source/package/approval
 bytes. Task 6.5 completed final regressions/build, docs and closure audits.
@@ -60,7 +67,7 @@ Alternatives rejected: broad long-lived cache, accepting saved approval as readi
 
 ### 3. Bound readiness and own unfinished work
 
-Initial policy: a 15-second end-to-end preflight deadline, with tool-discovery commands capped at five seconds and never beyond the remaining operation budget. Target successful preflight under ten seconds on the captured investigated workload. Inject policy/clock/process boundaries for deterministic tests; document the effective constants rather than adding a new environment variable. Short timeout policy applies to discovery only, not HyperFrames rendering or output inspection.
+Current policy: a 60-second end-to-end preflight deadline, with tool-discovery commands capped at five seconds and never beyond the remaining operation budget. The earlier 15-/30-second cutoffs and under-ten-second target are historical; the user accepted the measured ~15-second workload. Preserve those observations without claiming a fresh performance measurement. Inject policy/clock/process boundaries for deterministic tests; document the effective constants rather than adding a new environment variable. Short timeout policy applies to discovery only, not HyperFrames rendering or output inspection.
 
 Return typed blocking/unavailable results naming the pending/failed check, timeout/busy category, elapsed/budget metadata and read-only retry or setup remediation. Preserve existing domain blockers and safe partial tool evidence. Never map timeout to ready, missing approval or regenerate-package by default. Unexpected dependency errors also become named failures rather than an unclassified rejected aggregate.
 
@@ -197,10 +204,14 @@ and cannot consume a preflight's validated context.
 
 ### Selected narrow refresh route strategy
 
-The existing full workflow always reads package request preparation, full package
-readiness/approval and quality resources; Render/Outputs currently await that
-aggregate plus render-stage, after `openProject` in mutation refresh. No current
-endpoint supplies the required package evidence with a single readiness graph.
+Historical route-selection rationale: the old full workflow read package request
+preparation, package readiness/approval and quality resources; Render/Outputs
+awaited that aggregate plus render-stage after `openProject` in mutation refresh.
+Current branch loading requests `production-workflow?includeRender=true` once,
+sharing package/render inspection and adopting the resolved recommended task
+without refetch. Package save acknowledgment and readiness still use the narrow
+route below with independent dashboard ownership. At the original selection time, no
+existing endpoint supplied the required package evidence with a single readiness graph.
 The measured graph repetition and this unconditional route graph justify an
 **additive narrow read** rather than making the existing full aggregate mandatory
 for immediate acknowledgment and readiness.

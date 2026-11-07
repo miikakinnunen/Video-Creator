@@ -520,17 +520,25 @@ freshness labels; saved approval alone cannot enable **Start render**.
 The latest complete ready preflight must match the current package and
 approval, with no active attempt or other recovery blocker.
 
+Render and Outputs load package, quality and render resources through one
+`GET /api/projects/:projectId/production-workflow?includeRender=true` request.
+Package readiness and render preflight come from the same inspection. Adopting
+the task recommended by that response updates the selection and URL without
+another inspection; explicit task changes and refreshes still read current
+evidence. Post-import/approval refresh and read-only retry keep using the narrow
+package-readiness endpoint. Approval and render-launch validation are unchanged.
+
 | Check | Effective default |
 |---|---|
-| Direct/aggregate renderer inspection | 30,000 ms operation budget |
-| Workflow resource reads, including package/readiness refresh | Shared 30,000 ms read budget; unfinished resources fail independently |
+| Direct/aggregate renderer inspection | 60,000 ms operation budget |
+| Workflow resource reads, including package/readiness refresh | Shared 60,000 ms read budget; unfinished resources fail independently |
 | Each discovery subprocess | At most 5,000 ms, capped by remaining inspection time |
 | Another preflight for the same project | Retryable busy while inspection or cleanup is active |
 
 Budgets come from internal policy constants, not operator env vars. They do
 not shorten HyperFrames render execution or output inspection. Worker startup
 and domain validation count toward inspection time; HTTP overhead can put the
-observed round trip slightly beyond 30 seconds. Deadline/disconnect cancels
+observed round trip slightly beyond 60 seconds. Deadline/disconnect cancels
 inspection and terminates owned workers/discovery children. Admission stays
 occupied until actual cleanup and uncancellable reads settle, even after the
 response returns. Different projects remain independent. There is no completed
@@ -556,8 +564,15 @@ preflight fails. Do not regenerate an approved package solely because a check
 is pending, busy or timed out. A full dashboard may reconcile separately;
 its completion is not required to display the saved-action acknowledgment.
 
-The operator accepted the measured ~15-second readiness time and approved the
-30-second inspection budget on 2026-11-07. On the same byte-verified **404-file,
+The operator approved **60-second readiness inspections going forward** on
+2026-11-07 after encountering a timeout at 30 seconds. Five-second discovery,
+both full validation passes, cleanup/admission and independent launch validation
+remain unchanged. This is a readiness budget, not an acoustic-generation, render
+or output-inspection execution limit.
+
+Historical measurements below were taken under the earlier **30-second** policy;
+raising the deadline does not constitute a new performance measurement. The
+operator accepted the measured ~15-second readiness time. On the byte-verified **404-file,
 119-member, 18-track** workload, three sequential default-runtime HTTP reads
 returned **ready** in **15.090 / 15.258 / 15.293 seconds** (min/median/max) with
 span diagnostics. Three reads without the optional observer returned ready in
@@ -572,7 +587,7 @@ modes also includes ordering/cache variation; it is not an isolated measurement
 of telemetry cost. The existing actual backend was unavailable, so live mounted
 storage latency and cold-cache performance remain unmeasured. The previous
 under-ten-second target and 15-second cutoff are superseded by the operator's
-accepted timing policy. See [current measurement and limitations](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#task-64-current-policy-runtime-acceptance).
+accepted timing policy. See [historical measurement and limitations](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#task-64-current-policy-runtime-acceptance).
 
 ## Readiness diagnostics
 

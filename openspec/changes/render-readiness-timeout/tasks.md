@@ -14,12 +14,16 @@ Phase 2 — Visible package outcomes and integrated acceptance (Sections 4–6 �
   · Section 5: Measure and close the default operator workflow (4 tasks, medium)
   · Section 6: Resolve representative readiness performance (5 tasks, heavy)
 
-Current state: **28/28 tasks complete; Phase 2 14/14**. The user accepted the
-15.315-second completion diagnostic and approved **30-second renderer/workflow
-inspection limits**, retaining five-second discovery and both full passes.
+Original execution: **28/28 tasks complete; Phase 2 14/14** under the then-approved
+30-second renderer/workflow budget and accepted 15.315-second diagnostic.
+**Current policy is 60 seconds going forward**, preserving five-second discovery
+and both full passes. Completed task text below records historical 15-/30-second
+execution; it does not override the current policy or claim new measurements.
 Tasks **6.4 and 6.5 are complete**; the [final gate](evidence/phase-2.md#task-65-verification-and-subject-specific-closure)
 verifies full suite/build, preservation and closure under the [current policy](design.md#current-timing-policy--approved-2026-11-07).
 Earlier task evidence retains its original policy as historical measurement.
+The [60-second follow-up](evidence/policy-60s.md) records current contract verification;
+task IDs, completion checkboxes and the original phase counts remain unchanged.
 
 Boundary reasoning:
 - Phase 1 → Phase 2: Moderate cohesion. The frontend consumes the settled backend outcome/deadline contract; a handoff captures measured bottlenecks, operation ownership and typed failure semantics before cross-module UI state work.
@@ -73,8 +77,9 @@ Integration obligations: [standalone ledger](integration-ledger.md). Source scop
 
 ## 6. Resolve representative readiness performance
 
-Task 6.3 is verified. The user accepted the completed diagnostic and approved
-30-second inspection limits on 2026-11-07. Task 6.4 now owns the public timeout
+Historical Section 6 execution: Task 6.3 was verified, and the user accepted the
+diagnostic and then approved 30-second limits on 2026-11-07. The later explicit
+60-second directive above supersedes this original execution policy. Task 6.4 now owns the public timeout
 behavior update and representative 30-second-policy acceptance; 6.5 owns final
 verification and closure. Both full passes and five-second discovery stay intact.
 

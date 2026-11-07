@@ -1,3 +1,4 @@
+import { withWorkflowRenderFixture } from "../34_render-readiness-timeout/fixtures/workflow-client.js";
 // @vitest-environment jsdom
 import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 
@@ -446,7 +447,7 @@ async function openRender(): Promise<void> {
 }
 
 function qualityClient(overrides: Partial<ShellApiClient>): ShellApiClient {
-  return {
+  return withWorkflowRenderFixture({
     async discoverProjects() {
       return asProjectDiscovery({
         projects: [{
@@ -489,7 +490,7 @@ function qualityClient(overrides: Partial<ShellApiClient>): ShellApiClient {
       return { status: "unavailable", code: "frame-unavailable", message: "Representative frame bytes are unavailable." };
     },
     ...overrides
-  } as unknown as ShellApiClient;
+  } as unknown as ShellApiClient);
 }
 
 function qualityWorkflow(overrides: Record<string, unknown> = {}) {

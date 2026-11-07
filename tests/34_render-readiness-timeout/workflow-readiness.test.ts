@@ -19,6 +19,47 @@ const turn = () => new Promise<void>(resolve => setImmediate(resolve));
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(yes => { resolve = yes; }); return { promise, resolve }; }
 
 describe("bounded production workflow readiness", () => {
+  it("returns render and package authority from one complete inspection in a full workflow read", async () => {
+    const fixture = createStoryboardRendererDependenciesFixture();
+    const renderer = createStoryboardRendererService(fixture);
+    const inspect = vi.spyOn(renderer, "readPackageInspection");
+    const preflight = vi.spyOn(renderer, "readPreflight");
+    const workflow = createProductionWorkflowService({ renderer });
+    const result = await workflow.read({ projectId, includeRender: true });
+    expect(result.packageReadiness.state).toBe("available");
+    expect(result.render?.preflight).toMatchObject({ state: "available", data: { status: "ready" } });
+    expect(result.render?.attempt.state).toBe("empty");
+    expect(result.render?.outputs.state).toBe("empty");
+    expect(inspect).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ projectId }), { domainOnly: false });
+    expect(preflight).not.toHaveBeenCalled();
+    await workflow.shutdownReads();
+    await renderer.shutdownInspections();
+  });
+  it("preserves render outputs when the combined inspection times out", async () => {
+    const release = deferred<any>();
+    const fixture = createStoryboardRendererDependenciesFixture();
+    const renderer = createStoryboardRendererService({ ...fixture, inspectionPolicy: { budgetMs: 5, now: () => Date.now() },
+      hyperframes: { check: () => release.promise } });
+    const output = { artifactId: "prior", artifactRef: "prior.mp4", renderedAt: "2026-11-04T00:00:00Z", sourceStoryboardVersion: 1,
+      sourceStoryboardHash: "sha256:prior", subtitleArtifactRefs: [] };
+    vi.spyOn(renderer, "discoverOutputs").mockResolvedValue({ status: "available", outputs: [output] });
+    const workflow = createProductionWorkflowService({ renderer, inspectionPolicy: { budgetMs: 100, now: () => Date.now() } });
+    vi.useFakeTimers();
+    try {
+      const pending = workflow.read({ projectId, includeRender: true });
+      await vi.advanceTimersByTimeAsync(5);
+      const result = await pending;
+      expect(result.render?.preflight).toMatchObject({ state: "blocked", data: { blockingIssues: [expect.objectContaining({ code: "inspection-timeout" })] } });
+      expect(result.packageReadiness.state).toBe("unavailable");
+      expect(result.render?.outputs).toMatchObject({ state: "available", data: { outputs: [output] } });
+      expect(result.technicalRender).toMatchObject({ state: "available", value: { outputs: [output] } });
+    } finally {
+      release.resolve(await fixture.hyperframes.check({ projectId }));
+      await vi.advanceTimersByTimeAsync(0);
+      await workflow.shutdownReads();
+      await renderer.shutdownInspections();
+    }
+  });
   it("full workflow inspects domain authority without tool discovery while narrow refresh performs complete preflight", async () => {
     const fixture = createStoryboardRendererDependenciesFixture();
     const checker = (tool: "hyperframes" | "browser" | "ffmpeg" | "ffprobe" | "disk") => ({ check: vi.fn(fixture[tool].check) });
@@ -41,7 +82,7 @@ describe("bounded production workflow readiness", () => {
     });
     vi.useFakeTimers();
     const pending = service.read({ projectId });
-    await vi.advanceTimersByTimeAsync(30_000);
+    await vi.advanceTimersByTimeAsync(60_000);
     const result = await pending;
     wait.resolve({ status: "blocked", issues: [] }); await vi.advanceTimersByTimeAsync(0);
     expect(result.packageRequest).toMatchObject({ state: "unavailable", code: "inspection-timeout" });
@@ -77,7 +118,7 @@ describe("bounded production workflow readiness", () => {
     const service = createProductionWorkflowService({ renderer });
     vi.useFakeTimers();
     const pending = service.readPackageReadiness({ projectId });
-    await vi.advanceTimersByTimeAsync(30_000);
+    await vi.advanceTimersByTimeAsync(60_000);
     const expired = await pending;
     expect(expired.packageReadiness).toMatchObject({ state: "unavailable", code: "inspection-timeout" });
     expect(expired.packageApproval.state).toBe("unavailable");
@@ -124,7 +165,7 @@ describe("bounded production workflow readiness", () => {
       packageRequests: { prepare }, auxiliary });
     vi.useFakeTimers();
     const pending = service.readPackageReadiness({ projectId, packageTaskId: "selected" });
-    await vi.advanceTimersByTimeAsync(30_000);
+    await vi.advanceTimersByTimeAsync(60_000);
     const result = await pending;
     discovery.resolve({ status: "listed", tasks: [], issues: [] }); await vi.advanceTimersByTimeAsync(0);
     expect(result.packageHandoffs).toMatchObject({ state: "unavailable", code: "inspection-timeout" });
@@ -141,7 +182,7 @@ describe("bounded production workflow readiness", () => {
     const service = createProductionWorkflowService({ packages: { readState } });
     vi.useFakeTimers();
     const pending = service.readPackageReadiness({ projectId });
-    await vi.advanceTimersByTimeAsync(30_000);
+    await vi.advanceTimersByTimeAsync(60_000);
     expect((await pending).packagePreview).toMatchObject({ state: "unavailable", code: "inspection-timeout", check: "package-preview" });
     const busy = await service.readPackageReadiness({ projectId });
     expect(busy.packagePreview).toMatchObject({ state: "unavailable", code: "inspection-busy" });
@@ -195,9 +236,13 @@ describe("bounded production workflow readiness", () => {
     expect(data.projectId).toBe(projectId);
     expect(data.render.preflight.state).toBe("blocked");
     expect(fetch.mock.calls[0]).toEqual([`/api/projects/${projectId}/production-workflow/package-readiness?packageTaskId=explicit%2Ftask%20with%20space`, expect.objectContaining({ signal: controller.signal })]);
+    const combined = await client.readProductionWorkflow(projectId, "explicit/task with space", { includeRender: true, signal: controller.signal });
+    expect(combined.render?.preflight.state).toBe("blocked");
+    expect(combined).toHaveProperty("qualityReport");
+    expect(fetch.mock.calls[1]).toEqual([`/api/projects/${projectId}/production-workflow?packageTaskId=explicit%2Ftask%20with%20space&includeRender=true`, expect.objectContaining({ signal: controller.signal })]);
   });
 
-  it("full workflow shares one 30-second budget and retains resources despite stalled request, output and handoff reads", async () => {
+  it("full workflow shares one 60-second budget and retains resources despite stalled request, output and handoff reads", async () => {
     const wait = deferred<any>();
     const readState = vi.fn(async () => ({ status: "missing" as const, projectId, recovery: "regenerate-render-package" as const }));
     const discovery = vi.fn(() => wait.promise);
@@ -206,9 +251,9 @@ describe("bounded production workflow readiness", () => {
     vi.useFakeTimers();
     let value: any;
     const pending = service.read({ projectId }).then(result => { value = result; });
-    await vi.advanceTimersByTimeAsync(15_000);
+    await vi.advanceTimersByTimeAsync(30_000);
     expect(value).toBeUndefined();
-    await vi.advanceTimersByTimeAsync(14_999);
+    await vi.advanceTimersByTimeAsync(29_999);
     expect(value).toBeUndefined();
     await vi.advanceTimersByTimeAsync(1);
     const observed = value;
@@ -216,7 +261,7 @@ describe("bounded production workflow readiness", () => {
     wait.resolve({ status: "blocked", issues: [], outputs: [] });
     await vi.advanceTimersByTimeAsync(0); await pending;
     expect(observed).toMatchObject({ projectId, packagePreview: { state: "empty" },
-      packageHandoffs: { state: "unavailable", code: "inspection-timeout", check: "package-handoffs", budgetMs: 30_000 },
+      packageHandoffs: { state: "unavailable", code: "inspection-timeout", check: "package-handoffs", budgetMs: 60_000 },
       technicalRender: { state: "unavailable", code: "inspection-timeout" },
       packageRequest: { state: "unavailable", code: "inspection-timeout" } });
     expect(readState).toHaveBeenCalledTimes(1);

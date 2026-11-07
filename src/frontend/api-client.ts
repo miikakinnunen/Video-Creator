@@ -204,7 +204,7 @@ export interface ShellApiClient {
   buildOutputCaptionUrl(identity: ShellOutputIdentity & { readonly captionKind: ShellOutputCaptionKind }): string;
   /** Builds an identity-based attachment URL for a discovered artifact. */
   buildOutputDownloadUrl(identity: ShellOutputIdentity & { readonly artifactKind: ShellOutputDownloadKind }): string;
-  readProductionWorkflow(projectId: string, packageTaskId?: string): Promise<ShellProductionWorkflowDto>;
+  readProductionWorkflow(projectId: string, packageTaskId?: string, options?: { readonly includeRender?: boolean; readonly signal?: AbortSignal }): Promise<ShellProductionWorkflowDto>;
   readProductionPackageReadiness(projectId: string, packageTaskId?: string, options?: { readonly signal?: AbortSignal }): Promise<import("../shared/shell-contracts.js").ShellProductionPackageReadinessDto>;
   readProductionCorrectionGuidance(projectId: string, body: ReadCorrectionGuidanceRequestBody, options?: { readonly signal?: AbortSignal }): Promise<ShellCorrectionGuidanceResponseDto>;
   createProductionPackageRequest(projectId: string, body: CreateProductionPackageRequestBody): Promise<ShellCreateProductionPackageRequestResponseDto>;
@@ -386,8 +386,11 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
     buildOutputDownloadUrl: ({ artifactKind, ...identity }) => outputDeliveryUrl(baseUrl, identity, artifactKind, "download"),
     readProductionPackageReadiness: (projectId, packageTaskId, options) => request(fetchImpl, baseUrl,
       `/api/projects/${encodeURIComponent(projectId)}/production-workflow/package-readiness${packageTaskId === undefined ? "" : `?packageTaskId=${encodeURIComponent(packageTaskId)}`}`, { signal: options?.signal }),
-    readProductionWorkflow: (projectId, packageTaskId) => request(fetchImpl, baseUrl,
-      `/api/projects/${encodeURIComponent(projectId)}/production-workflow${packageTaskId === undefined ? "" : `?packageTaskId=${encodeURIComponent(packageTaskId)}`}`),
+    readProductionWorkflow: (projectId, packageTaskId, options) => {
+      const query = [packageTaskId === undefined ? undefined : `packageTaskId=${encodeURIComponent(packageTaskId)}`,
+        options?.includeRender ? "includeRender=true" : undefined].filter(value => value !== undefined).join("&");
+      return request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/production-workflow${query ? `?${query}` : ""}`, { signal: options?.signal });
+    },
     async readProductionCorrectionGuidance(projectId, body, options) {
       if (!isReadCorrectionGuidanceRequestBody(body)) throw new Error("Invalid correction guidance request. Refresh exact quality evidence and select its package task.");
       // Freeze selection before awaiting transport so a caller cannot rebind it.

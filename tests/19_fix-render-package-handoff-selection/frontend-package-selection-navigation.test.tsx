@@ -49,7 +49,7 @@ describe("render-package selection navigation", () => {
 
     const first = render(<App apiClient={apiClient} />);
     fireEvent.click(await findProjectResumeButton("Project One"));
-    await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledWith("project-1", "authored-task"));
+    await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledWith("project-1", "authored-task", { includeRender: true }));
 
     fireEvent.click(screen.getByRole("button", { name: "Refresh Render" }));
     await waitFor(() => expect(readProductionWorkflow.mock.calls.filter((call) => call[1] === "authored-task")).toHaveLength(2));
@@ -70,12 +70,12 @@ describe("render-package selection navigation", () => {
 
     render(<App apiClient={apiClient} />);
     fireEvent.click(await findProjectResumeButton("Project One"));
-    await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledWith("project-1", "project-1-task"));
+    await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledWith("project-1", "project-1-task", { includeRender: true }));
 
     fireEvent.click(screen.getByRole("button", { name: "Projects" }));
     fireEvent.click(await findProjectResumeButton("Project Two"));
 
-    await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledWith("project-2", undefined));
+    await waitFor(() => expect(readProductionWorkflow).toHaveBeenCalledWith("project-2", undefined, { includeRender: true }));
     expect(new URL(window.location.href).searchParams.has("packageTaskId")).toBe(false);
   });
 });

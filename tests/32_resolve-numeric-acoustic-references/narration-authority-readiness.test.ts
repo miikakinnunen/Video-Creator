@@ -8,6 +8,7 @@ import { createNarrationSubtitleService } from "../../src/narration/narration-su
 import { composeNumericSpeechPlan } from "../../src/narration/numeric-speech-plan.js";
 import { parseNumericSpeech, NUMERIC_SPEECH_POLICY } from "../../src/shared/numeric-speech.js";
 import { createProductionSpeechTimingReader } from "../../src/narration/production-speech-timing-service.js";
+import { composeNarrationStage } from "../../src/narration/narration-stage.js";
 import { validateNarrationState } from "../../src/narration/narration-state.js";
 import { createNarrationStateFixture, createNarrationSegmentFixture, createSubtitleCueFixture,
   createSubtitleExportFixture } from "../09_narration-subtitle-pipeline/fixtures/narration-fixtures.js";
@@ -101,7 +102,7 @@ describe("source narration versus retrospective downstream invalidation", () => 
     expect(f.execute).not.toHaveBeenCalled();
   });
 
-  it("stales old source captions after retrospective authority changes without staling source audio or invoking models", async () => {
+  it.each([false, true])("routes old source captions to timing generation with retrospective choices=%s", async hasRetrospectiveChoice => {
     const f = await fixture();
     const segment = f.current.segments[0];
     const timing = { schemaVersion: 1 as const, projectId: f.project.projectId,
@@ -111,13 +112,21 @@ describe("source narration versus retrospective downstream invalidation", () => 
         inputAudioHash: f.speechPlan.inputAudioHash, durationSeconds: .1,
         phrases: [{ phraseId: "p", text: segment.text, startSeconds: 0, endSeconds: .1,
           confidence: 1, provenance: "transcribed" as const }] }] };
-    f.snapshot.authorities = { "script-hook": [{ kind: "existing-audio-choice", revision: 1 }] };
+    if (hasRetrospectiveChoice) f.snapshot.authorities = { "script-hook": [{ kind: "existing-audio-choice", revision: 1 }] };
     const reader = createProductionSpeechTimingReader({ narrationReader: { readCurrent: async () => f.current },
       audioHasher: { hash: async () => f.speechPlan.inputAudioHash }, timingStore: { readCurrent: async () => timing },
       numericSpeechReader: { readCurrent: async () => ({ status: "ready", snapshot: f.snapshot }) } } as any);
     expect(await f.service().readReadiness(f.project)).toMatchObject({ status: "ready" });
-    expect(await reader.readiness(f.project)).toMatchObject({ status: "stale", issues: [expect.objectContaining({
-      code: "numeric-choice-stale", message: expect.stringMatching(/refresh.*cached|cached.*refresh/i) })] });
+    const readiness = await reader.readiness(f.project);
+    expect(readiness).toMatchObject({ status: "stale", issues: [expect.objectContaining({
+      code: "missing-timing", message: expect.stringContaining("Generate subtitle timing") })] });
+    const stage = composeNarrationStage({ projectId: f.project.projectId,
+      segments: [{ segmentId: segment.segmentId, audioValidity: "verified", durationSeconds: .1 } as any],
+      timing: { status: "missing", cueCount: 0 }, artifacts: [], warnings: [], issues: readiness.issues });
+    expect(stage).toMatchObject({ recommendedNextAction: "generate-timing", readiness: { status: "blocked" } });
+    // Regeneration can change WAV bytes, so cached alignment is not always reusable.
+    timing.segments[0].inputAudioHash = "sha256:" + "f".repeat(64);
+    expect(await reader.readiness(f.project)).toMatchObject({ status: "stale", issues: [expect.objectContaining({ code: "missing-timing" })] });
     expect(f.execute).not.toHaveBeenCalled();
   });
 });

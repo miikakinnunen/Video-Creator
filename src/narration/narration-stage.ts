@@ -28,6 +28,7 @@ export function composeNarrationStage(input: ComposeNarrationStageInput): ShellN
   const invalidations = input.artifacts.filter((artifact) => !artifact.current && artifact.invalidatedAt !== undefined);
   const hasProductionAudio =
     input.segments.length > 0 && input.segments.every((segment) => segment.audioValidity === "verified");
+  const hasStaleScript = input.issues.some(issue => issue.code === "stale-script-approval");
   const hasCaptionFailure = input.issues.some((issue) => ["caption-timing-unsatisfied", "caption-correspondence-unresolved", "caption-storage-failed"].includes(issue.code));
   const hasTiming = input.timing.status === "current" && input.timing.cueCount > 0;
   const currentKinds = new Set(input.artifacts.filter((artifact) => artifact.current).map((artifact) => artifact.kind));
@@ -38,7 +39,7 @@ export function composeNarrationStage(input: ComposeNarrationStageInput): ShellN
   const hasNumericFailure = [...input.issues, ...input.pacing?.issues ?? []].some(i => isNumericSpeechIssueCode(i.code));
   const recommendedNextAction = hasNumericFailure
     ? "review-numeric-speech"
-    : !hasProductionAudio
+    : hasStaleScript || !hasProductionAudio
     ? "generate-audio"
     : hasCaptionFailure
       ? "review-caption-failure"
@@ -51,7 +52,7 @@ export function composeNarrationStage(input: ComposeNarrationStageInput): ShellN
           : !hasTimeline
             ? "generate-timeline"
             : input.pacing ? "prepare-package" : "ready-for-render";
-  const readinessStatus = hasNumericFailure || hasCaptionFailure || hasPacingFailure
+  const readinessStatus = hasNumericFailure || hasStaleScript || hasCaptionFailure || hasPacingFailure
     ? "blocked"
     : hasTimeline
       ? input.warnings.length > 0 ? "warning" : "ready"

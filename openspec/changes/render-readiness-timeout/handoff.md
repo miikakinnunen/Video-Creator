@@ -1,3 +1,9 @@
+> **Policy follow-up, 2026-11-07:** readiness now uses the user-approved
+> **60-second** renderer/worker/workflow budget, with five-second discovery and
+> unchanged validation/cleanup/launch safeguards. See the [current policy proof](evidence/policy-60s.md).
+> The original implementation notice and 30-second measurements below remain
+> historical; their full-suite/performance claims are not a new branch-wide gate.
+
 # Implementation verified
 
 **Change:** `render-readiness-timeout` · **schema:** `spec-driven` · **branch:** `render-readiness-timeout`.

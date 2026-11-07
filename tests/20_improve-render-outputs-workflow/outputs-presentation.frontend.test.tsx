@@ -1,3 +1,4 @@
+import { withWorkflowRenderFixture } from "../34_render-readiness-timeout/fixtures/workflow-client.js";
 // @vitest-environment jsdom
 import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
 
@@ -108,7 +109,7 @@ function client(): ShellApiClient {
     lastValidStage: "outputs" as const,
     stages: [{ stageId: "outputs" as const, status: "ready" as const }]
   };
-  return {
+  return withWorkflowRenderFixture({
     discoverProjects: async () => asProjectDiscovery(({ projects: [project], invalidProjects: [] })),
     openProject: async () => ({
       project,
@@ -163,7 +164,7 @@ function client(): ShellApiClient {
     buildOutputMediaUrl: vi.fn((identity) => `/delivery/${identity.attemptId}/video`),
     buildOutputCaptionUrl: vi.fn((identity) => `/delivery/${identity.attemptId}/${identity.captionKind}`),
     buildOutputDownloadUrl: vi.fn((identity) => `/delivery/${identity.attemptId}/download`)
-  } as unknown as ShellApiClient;
+  } as unknown as ShellApiClient);
 }
 
 function output(

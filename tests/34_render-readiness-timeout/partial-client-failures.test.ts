@@ -55,10 +55,10 @@ describe.each(["full", "narrow"] as const)("%s workflow resource admission over 
     expect((await read()).packagePreview).toMatchObject({ state: "unavailable", code: "inspection-busy", check: "package-preview" });
     expect((await read("other-project")).packagePreview.state).toBe("empty");
     expect(readState).toHaveBeenCalledTimes(2);
-    await vi.advanceTimersByTimeAsync(30_000);
+    await vi.advanceTimersByTimeAsync(60_000);
     const expired = await pending;
     expect(expired.packagePreview).toMatchObject({ state: "unavailable", code: "inspection-timeout", check: "package-preview",
-      elapsedMs: 30_000, budgetMs: 30_000, recovery: "retry-readiness-check" });
+      elapsedMs: 60_000, budgetMs: 60_000, recovery: "retry-readiness-check" });
     expect((await read()).packagePreview).toMatchObject({ state: "unavailable", code: "inspection-busy" });
     expect(readState).toHaveBeenCalledTimes(2);
     release.resolve(); await vi.advanceTimersByTimeAsync(0);
@@ -113,7 +113,7 @@ describe.each(["direct", "aggregate", "narrow"] as const)("%s typed readiness fa
       if (mode === "timeout") {
         let completed = false;
         void pending.then(() => { completed = true; });
-        await vi.advanceTimersByTimeAsync(29_999);
+        await vi.advanceTimersByTimeAsync(59_999);
         expect(completed).toBe(false);
         await vi.advanceTimersByTimeAsync(1);
       }

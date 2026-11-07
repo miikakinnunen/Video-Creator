@@ -74,6 +74,8 @@ export interface ProductionPackageHandoffCollection {
 
 export interface ProductionWorkflowReadModel {
   readonly projectId: string;
+  /** Supplied on request, using the same inspection as the package resources. */
+  readonly render?: ShellRenderStageDataDto;
   readonly packageRequest: ProductionPackageRequestResource;
   readonly packageHandoffs: ProductionWorkflowResource<ProductionPackageHandoffCollection>;
   readonly packageHandoff: ProductionWorkflowResource<unknown>;
@@ -99,6 +101,7 @@ export interface ProductionWorkflowReadInput {
   readonly signal?: AbortSignal;
   readonly projectId: string;
   readonly packageTaskId?: string;
+  readonly includeRender?: boolean;
 }
 
 export type CreateProductionPackageRequestInput = Omit<CreateAgentHandoffTaskInput, "request"> & {
@@ -343,7 +346,8 @@ export function createProductionWorkflowService(
     },
     async read(input) {
       const scope = reads.request(input);
-      const common = commonReads(input, scope, true);
+      const common = commonReads(input, scope, !input.includeRender);
+      const renderParts = input.includeRender ? readRenderParts(dependencies.renderer, input, scope) : undefined;
       const technical = scope.read<ProductionWorkflowReadModel["technicalRender"]>("technical-render", () => readTechnicalRender(dependencies.renderer, input.projectId), value => value);
       const request = scope.read<ProductionPackageRequestResource>("package-request", async signal => dependencies.auxiliary
         ? (await dependencies.auxiliary.read({ kind: "package-request", projectId: input.projectId }, signal)).packageRequest!
@@ -357,6 +361,8 @@ export function createProductionWorkflowService(
       const [resources, technicalRender, packageRequest, quality] = await Promise.all([common, technical, request, qualityPromise]);
       const { inspection: _inspection, ...packageResources } = resources;
       return { ...packageResources, packageRequest, technicalRender, qualityReport: quality.report, frames: quality.frames, review: quality.review,
+        ...(renderParts === undefined ? {} : { render: { ...await renderParts,
+          preflight: { state: resources.inspection.preflight.status === "ready" ? "available" as const : "blocked" as const, data: resources.inspection.preflight } } }),
         ...(quality.qualityAssessment === undefined ? {} : { qualityAssessment: quality.qualityAssessment }),
         ...(quality.frameComparison === undefined ? {} : { frameComparison: quality.frameComparison }) };
     },
