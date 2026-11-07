@@ -826,9 +826,9 @@ If classification were wrong, the existing public tool/deadline/admission/
 diagnostic suites and comparison with policy constants would expose a changed
 contract. No new tests or production code were written.
 
-Updated [README](../../../../README.md) with immediate save/checking/read-only
+Updated [README](../../../../../README.md) with immediate save/checking/read-only
 retry guidance, effective budgets and links to detailed setup/diagnostics.
-Updated [render guide](../../../../docs/render-package.md) with:
+Updated [render guide](../../../../../docs/render-package.md) with:
 - First-use Node, lockfile-pinned HyperFrames, managed/configured Chrome,
   FFmpeg/FFprobe and actual project mount/access/free-space checks; existing
   CHROME_PATH/CHROME_BIN and backend PATH/restart guidance. No new env setting,
@@ -2162,7 +2162,7 @@ or task-4.4 implementation was created in this session.
 ## Next-task risks and exact seams
 
 **Observed unfinished behavior:** `RenderTab.canStart` in
-[`App.tsx`](../../../../src/frontend/App.tsx) still accepts old normalized ready status
+[`App.tsx`](../../../../../src/frontend/App.tsx) still accepts old normalized ready status
 plus no active attempt/recovery. It does not yet revoke Start on pending/error or
 compare exact current package/approval/preflight identities. `readRenderStageData`
 also drops raw preflight package evidence in its normalized view.
@@ -2207,10 +2207,10 @@ This is **not** a Phase 2/full-repository/final gate. Retain
   and change specs: [shell](../specs/local-frontend-backend-shell/spec.md),
   [renderer](../specs/storyboard-renderer-output/spec.md),
   [package](../specs/render-package-lifecycle/spec.md).
-- Complete shipped [shell](../../../specs/local-frontend-backend-shell/spec.md),
-  [renderer](../../../specs/storyboard-renderer-output/spec.md),
-  [package](../../../specs/render-package-lifecycle/spec.md) for 4.4; shipped
-  [numeric](../../../specs/numeric-speech-normalization/spec.md) before dependent numeric
+- Complete shipped [shell](../../../../specs/local-frontend-backend-shell/spec.md),
+  [renderer](../../../../specs/storyboard-renderer-output/spec.md),
+  [package](../../../../specs/render-package-lifecycle/spec.md) for 4.4; shipped
+  [numeric](../../../../specs/numeric-speech-normalization/spec.md) before dependent numeric
   or representative-backend work, preserving Phase 1 authority semantics.
 - [Phase 2 interface approval](phase-2.md#approved-scope-and-interfaces),
   [4.2 interfaces/ownership](phase-2.md#task-42),
@@ -2220,16 +2220,16 @@ This is **not** a Phase 2/full-repository/final gate. Retain
   and [approved backend DTO/worker contract](phase-1.md#task-32-interface-checkpoint--approved).
   Reuse their read-only worker, deadline/cleanup and launch invariants below.
   Do not bulk-load superseded handoffs or repeated historical test logs.
-- Current [`use-package-action.ts`](../../../../src/frontend/use-package-action.ts),
-  [`app-state.ts`](../../../../src/frontend/app-state.ts),
-  [`package-evidence-panel.tsx`](../../../../src/frontend/package-evidence-panel.tsx),
-  [`production-workflow-presentation.ts`](../../../../src/frontend/production-workflow-presentation.ts),
+- Current [`use-package-action.ts`](../../../../../src/frontend/use-package-action.ts),
+  [`app-state.ts`](../../../../../src/frontend/app-state.ts),
+  [`package-evidence-panel.tsx`](../../../../../src/frontend/package-evidence-panel.tsx),
+  [`production-workflow-presentation.ts`](../../../../../src/frontend/production-workflow-presentation.ts),
   and App context/generic refresh, RenderTab, package controls and render-data parser.
   Cross-check typed API/DTO and actual render-package/approval shapes as consumed;
-  [new mounted cases](../../../../tests/34_render-readiness-timeout/frontend-package-refresh-characterization.test.tsx)
+  [new mounted cases](../../../../../tests/34_render-readiness-timeout/frontend-package-refresh-characterization.test.tsx)
   plus the focused legacy selection/conflict/reconciliation tests anchor behavior.
-- [Local ledger](../integration-ledger.md); [project index/active](../../../../planning/integration-ledger.md)
-  PIL-62–64; [archive](../../../../planning/integration-ledger-closed.md) PIL-15/17/60/61
+- [Local ledger](../integration-ledger.md); [project index/active](../../../../../planning/integration-ledger.md)
+  PIL-62–64; [archive](../../../../../planning/integration-ledger-closed.md) PIL-15/17/60/61
   only for relied-on historical contracts. Shared schema:
   `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
@@ -2483,10 +2483,10 @@ Before **5.1** and any dependent edits:
   and change capability specs: [shell](../specs/local-frontend-backend-shell/spec.md),
   [renderer](../specs/storyboard-renderer-output/spec.md),
   [package](../specs/render-package-lifecycle/spec.md).
-- Complete shipped [renderer](../../../specs/storyboard-renderer-output/spec.md),
-  [package](../../../specs/render-package-lifecycle/spec.md) and
-  [numeric authority](../../../specs/numeric-speech-normalization/spec.md) for profiling
-  and preserving authority. Read complete [shipped shell](../../../specs/local-frontend-backend-shell/spec.md)
+- Complete shipped [renderer](../../../../specs/storyboard-renderer-output/spec.md),
+  [package](../../../../specs/render-package-lifecycle/spec.md) and
+  [numeric authority](../../../../specs/numeric-speech-normalization/spec.md) for profiling
+  and preserving authority. Read complete [shipped shell](../../../../specs/local-frontend-backend-shell/spec.md)
   before dependent shell/final-surface work.
 - [Baseline identities/preservation](phase-1.md#task-11),
   [executed baseline/limitations](phase-1.md#task-13),
@@ -2501,8 +2501,8 @@ Before **5.1** and any dependent edits:
   [approved worker/DTO policy](phase-1.md#task-32-interface-checkpoint--approved),
   [approved Phase 2 interfaces](phase-2.md#approved-scope-and-interfaces).
   Relevant runtime/worker/diagnostic sources named there before changing them.
-- [Local ledger](../integration-ledger.md), [project index/active](../../../../planning/integration-ledger.md)
-  PIL-62–64; [archive](../../../../planning/integration-ledger-closed.md) historical
+- [Local ledger](../integration-ledger.md), [project index/active](../../../../../planning/integration-ledger.md)
+  PIL-62–64; [archive](../../../../../planning/integration-ledger-closed.md) historical
   PIL-15/17/60/61 only when relied upon. Shared schema:
   `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
@@ -2512,13 +2512,13 @@ Before **5.3–5.4** frontend/public-surface closure:
   [browser harness](task-45-runtime-smoke.mjs) and its
   [durable passing report](task-45-runtime-smoke-report.json).
   Skip superseded failed harness chronology unless diagnosing a related failure.
-- Current [`use-package-action.ts`](../../../../src/frontend/use-package-action.ts),
-  [`app-state.ts`](../../../../src/frontend/app-state.ts),
-  [`App.tsx`](../../../../src/frontend/App.tsx),
-  [`package-evidence-panel.tsx`](../../../../src/frontend/package-evidence-panel.tsx),
-  [`production-workflow-presentation.ts`](../../../../src/frontend/production-workflow-presentation.ts),
-  [`styles.css`](../../../../src/frontend/styles.css), typed client/DTO and the
-  [140-case package suite](../../../../tests/34_render-readiness-timeout/frontend-package-refresh-characterization.test.tsx).
+- Current [`use-package-action.ts`](../../../../../src/frontend/use-package-action.ts),
+  [`app-state.ts`](../../../../../src/frontend/app-state.ts),
+  [`App.tsx`](../../../../../src/frontend/App.tsx),
+  [`package-evidence-panel.tsx`](../../../../../src/frontend/package-evidence-panel.tsx),
+  [`production-workflow-presentation.ts`](../../../../../src/frontend/production-workflow-presentation.ts),
+  [`styles.css`](../../../../../src/frontend/styles.css), typed client/DTO and the
+  [140-case package suite](../../../../../tests/34_render-readiness-timeout/frontend-package-refresh-characterization.test.tsx).
   Exact kind/phase/outcome and read-owner semantics are carried above.
 
 ## Supporting evidence — RED/GREEN and verified claims
@@ -2982,10 +2982,10 @@ start a live render to obtain a better measurement.
   [renderer delta](../specs/storyboard-renderer-output/spec.md),
   [package delta](../specs/render-package-lifecycle/spec.md),
   [shell delta](../specs/local-frontend-backend-shell/spec.md).
-- Complete shipped [renderer](../../../specs/storyboard-renderer-output/spec.md),
-  [package](../../../specs/render-package-lifecycle/spec.md),
-  [numeric](../../../specs/numeric-speech-normalization/spec.md); complete
-  [shell](../../../specs/local-frontend-backend-shell/spec.md) before dependent UI/route work.
+- Complete shipped [renderer](../../../../specs/storyboard-renderer-output/spec.md),
+  [package](../../../../specs/render-package-lifecycle/spec.md),
+  [numeric](../../../../specs/numeric-speech-normalization/spec.md); complete
+  [shell](../../../../specs/local-frontend-backend-shell/spec.md) before dependent UI/route work.
 - [Task 5.1 method/results](../evidence/phase-2.md#task-51),
   [current responses/spans/counts](../evidence/profiles/after-measurement.json),
   [current harness](../evidence/measure-readiness.mts),
@@ -3000,8 +3000,8 @@ start a live render to obtain a better measurement.
   [backend public contracts](../evidence/phase-1.md#phase-1-public-surface-sweep),
   [current whole-change sweep](../evidence/phase-2.md#whole-change-public-surface-sweep).
   Read referenced runtime/worker/operation/diagnostic sources before changing the harness.
-- [Local ledger](../integration-ledger.md), project [active/index](../../../../planning/integration-ledger.md)
-  PIL-62, [archive](../../../../planning/integration-ledger-closed.md) PIL-63/64.
+- [Local ledger](../integration-ledger.md), project [active/index](../../../../../planning/integration-ledger.md)
+  PIL-62, [archive](../../../../../planning/integration-ledger-closed.md) PIL-63/64.
   Schema `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
 ## Integration state and supporting evidence
@@ -3225,11 +3225,11 @@ After implementation, 6.3 uses the approved new RED/work-count/negative matrix;
   the approved task 6.2 section and its full acceptance map.
 - Complete change delta specs: [renderer](../specs/storyboard-renderer-output/spec.md),
   [package](../specs/render-package-lifecycle/spec.md), [shell](../specs/local-frontend-backend-shell/spec.md).
-- Complete shipped specs: [renderer](../../../specs/storyboard-renderer-output/spec.md),
-  [package](../../../specs/render-package-lifecycle/spec.md),
-  [numeric](../../../specs/numeric-speech-normalization/spec.md),
-  [timeline](../../../specs/production-timeline/spec.md); complete
-  [shell](../../../specs/local-frontend-backend-shell/spec.md) before dependent UI/routes.
+- Complete shipped specs: [renderer](../../../../specs/storyboard-renderer-output/spec.md),
+  [package](../../../../specs/render-package-lifecycle/spec.md),
+  [numeric](../../../../specs/numeric-speech-normalization/spec.md),
+  [timeline](../../../../specs/production-timeline/spec.md); complete
+  [shell](../../../../specs/local-frontend-backend-shell/spec.md) before dependent UI/routes.
 - [Task 6.1 proof](phase-2.md#task-61),
   [task 6.2 proposal/source reasoning](phase-2.md#task-62--proposed-approach-awaiting-approval),
   [approval/boundary evidence](phase-2.md#task-62-approval-and-mid-phase-handoff),
@@ -3247,8 +3247,8 @@ After implementation, 6.3 uses the approved new RED/work-count/negative matrix;
   [complete backend public contracts](phase-1.md#phase-1-public-surface-sweep),
   [approved DTO/worker policy](phase-1.md#task-32-interface-checkpoint--approved),
   [current whole-change sweep](phase-2.md#whole-change-public-surface-sweep).
-- [Local ledger](../integration-ledger.md), project [active/index](../../../../planning/integration-ledger.md)
-  PIL-62, relevant [archive](../../../../planning/integration-ledger-closed.md) PIL-63/64.
+- [Local ledger](../integration-ledger.md), project [active/index](../../../../../planning/integration-ledger.md)
+  PIL-62, relevant [archive](../../../../../planning/integration-ledger-closed.md) PIL-63/64.
   Shared schema `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 - For 6.4, [diagnostic harness](profile-worker-readiness.mts),
   [normal-budget harness](measure-readiness.mts),
@@ -3565,11 +3565,11 @@ large CPU profiles for the initial completion measurement:
   [package](../specs/render-package-lifecycle/spec.md), [shell](../specs/local-frontend-backend-shell/spec.md).
   Old 10 s target/15 s normal deadline remain recorded; the current user directive
   authorizes a longer diagnostic, then a user decision, not automatic policy edits.
-- Complete shipped [renderer](../../../specs/storyboard-renderer-output/spec.md),
-  [package](../../../specs/render-package-lifecycle/spec.md),
-  [numeric](../../../specs/numeric-speech-normalization/spec.md) and
-  [timeline](../../../specs/production-timeline/spec.md). Shipped
-  [shell](../../../specs/local-frontend-backend-shell/spec.md) before UI/route edits.
+- Complete shipped [renderer](../../../../specs/storyboard-renderer-output/spec.md),
+  [package](../../../../specs/render-package-lifecycle/spec.md),
+  [numeric](../../../../specs/numeric-speech-normalization/spec.md) and
+  [timeline](../../../../specs/production-timeline/spec.md). Shipped
+  [shell](../../../../specs/local-frontend-backend-shell/spec.md) before UI/route edits.
 - [Task 6.3 proof](../evidence/phase-2.md#task-63),
   [task 6.4 proof](../evidence/phase-2.md#task-64--measurement-attempted-acceptance-failed),
   [user directive/boundary](../evidence/phase-2.md#user-directed-completion-time-handoff),
@@ -3588,8 +3588,8 @@ large CPU profiles for the initial completion measurement:
 - [Complete backend public contracts](../evidence/phase-1.md#phase-1-public-surface-sweep),
   [current whole-change sweep](../evidence/phase-2.md#whole-change-public-surface-sweep),
   [launch proof](../evidence/phase-1.md#task-26).
-- [Local ledger](../integration-ledger.md), project [active/index](../../../../planning/integration-ledger.md)
-  PIL-62 and relevant [archive](../../../../planning/integration-ledger-closed.md)
+- [Local ledger](../integration-ledger.md), project [active/index](../../../../../planning/integration-ledger.md)
+  PIL-62 and relevant [archive](../../../../../planning/integration-ledger-closed.md)
   PIL-63/64. Shared schema `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
 ## Resume verification and remaining owners
@@ -3938,8 +3938,8 @@ source/document/raw/envelope/approval/activation/launch checks remain mandatory.
   before implementation resumes; load its complete capability specs and carried
   contracts when needed. It is historical; its instruction to obtain an unknown
   completion time has been fulfilled by the current diagnostic.
-- [Local ledger](../integration-ledger.md), project [index](../../../../planning/integration-ledger.md)
-  PIL-62 and [archive](../../../../planning/integration-ledger-closed.md) PIL-63/64.
+- [Local ledger](../integration-ledger.md), project [index](../../../../../planning/integration-ledger.md)
+  PIL-62 and [archive](../../../../../planning/integration-ledger-closed.md) PIL-63/64.
 
 ICL-1/PIL-62 **In progress**, pending user timing decision then 6.4 acceptance and
 6.5 final checks. ICL-2/PIL-63 and ICL-3/PIL-64 **Closed**; no new unmet obligation.

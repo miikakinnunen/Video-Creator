@@ -35,7 +35,7 @@ Why not an even split:
 - Diagnosis, authority reuse, cleanup and backend wiring must be verified together; splitting them would hand off an unsafe or unreachable inspection abstraction. Phase 2's smaller task count still contains substantial UI race and end-to-end acceptance work.
 <!-- END-PHASE-PLAN -->
 
-Integration obligations: [standalone ledger](integration-ledger.md). Source scope and constraints: [design](design.md), [issue](../../../planning/issues/2026-11-03-render-readiness-timeout.md).
+Integration obligations: [standalone ledger](integration-ledger.md). Source scope and constraints: [design](design.md), [issue](../../../../planning/issues/2026-11-03-render-readiness-timeout.md).
 
 ## 1. Establish the production bottleneck
 

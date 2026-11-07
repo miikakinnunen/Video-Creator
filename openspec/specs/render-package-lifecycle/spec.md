@@ -88,6 +88,24 @@ The system SHALL derive package readiness from the exact bound storyboard approv
 - **WHEN** file and upstream readiness pass but the package carries unresolved rights or attribution warnings
 - **THEN** readiness remains distinguishable from those non-blocking warnings and the system makes no legal judgment
 
+Equivalent work SHALL be reused only inside one explicit bounded inspection operation from independently validated current evidence. Reuse SHALL preserve actual member-byte verification, current upstream identities, approval version/hash binding, source/document rereads, activation barriers and independent raw/persisted timing checks. An operation context SHALL NOT be accepted from claimed revision/hash alone, retained as a completed cross-request cache, or reused to bypass mutation or launch revalidation.
+
+#### Scenario: Readiness consumers share one validated inspection
+- **WHEN** readiness, approval metadata and approved execution-input consumers in one preflight require equivalent package/upstream/member evidence
+- **THEN** measured redundant work is reused within that operation, all results bind the same validated package identity, and independent public calls still perform current validation
+
+#### Scenario: Package or approval changes during inspection
+- **WHEN** active package, upstream source, approval or activation identity changes between inspection barriers
+- **THEN** the operation rejects mixed or obsolete authority with typed recovery instead of combining a ready package from one version with execution authority from another
+
+#### Scenario: Claimed identity cannot conceal changed bytes
+- **WHEN** actual package-member or source/document bytes change while claimed hash/revision remains unchanged
+- **THEN** current-byte and barrier checks reject the tampered evidence and operation-scoped reuse cannot authorize it
+
+#### Scenario: Existing numeric and timing protections remain enforced
+- **WHEN** preflight reaches numeric authority and timing consumers through production adapters
+- **THEN** it uses the shipped compact validated authority path and preserves independent raw/envelope checks, exact history semantics and completed-transaction detection without introducing a longer-lived numeric cache
+
 ### Requirement: Render-package approval is separate from immutable package content
 The system SHALL expose current package artifact metadata to the approval workflow and SHALL treat approval as current only when it remains bound to the active ready package version and deterministic package hash.
 

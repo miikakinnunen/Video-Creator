@@ -1,6 +1,6 @@
 # Integration Closure Ledger
 
-> Maintained by apply runs. Project ledger: [active index](../../../planning/integration-ledger.md); [closed records](../../../planning/integration-ledger-closed.md). Executed proof is linked per record; remaining acceptance stays explicit.
+> Maintained by apply runs. Project ledger: [active index](../../../../planning/integration-ledger.md); [closed records](../../../../planning/integration-ledger-closed.md). Executed proof is linked per record; remaining acceptance stays explicit.
 
 ## Audit scope
 

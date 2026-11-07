@@ -2,7 +2,7 @@
 
 An imported and explicitly approved render package can leave Start render disabled while preflight returns no response within a five-minute diagnostic deadline. Successful import and approval are also obscured by slow refreshes and obsolete authoring-recovery guidance, encouraging repeated mutations without explaining which readiness check needs attention.
 
-Source: [render readiness issue](../../../planning/issues/2026-11-03-render-readiness-timeout.md). The timeout's root cause was unmeasured at proposal time; the completed profiling and original runtime proof are retained in design/evidence. The archived `narration-timeline-fix-and-loading-performance` change improved numeric reads and discovery but explicitly retained expensive authoritative reads; this change builds on those optimizations.
+Source: [render readiness issue](../../../../planning/issues/2026-11-03-render-readiness-timeout.md). The timeout's root cause was unmeasured at proposal time; the completed profiling and original runtime proof are retained in design/evidence. The archived `narration-timeline-fix-and-loading-performance` change improved numeric reads and discovery but explicitly retained expensive authoritative reads; this change builds on those optimizations.
 
 ## What Changes
 

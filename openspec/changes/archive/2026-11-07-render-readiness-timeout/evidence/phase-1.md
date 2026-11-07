@@ -2393,15 +2393,15 @@ Project `5d7f64e1-bea1-4a01-8c25-4e99a5111e9a`, task `local-shell-70a778d9-0f35-
 - [Tasks](../tasks.md) completely: approved phase plan, next task and remaining scope.
 - [Proposal](../proposal.md), [design](../design.md) completely: goals, invariants and measured implementation selection.
 - Complete change specs: [renderer](../specs/storyboard-renderer-output/spec.md), [package lifecycle](../specs/render-package-lifecycle/spec.md), [shell](../specs/local-frontend-backend-shell/spec.md).
-- Complete shipped [numeric speech](../../../specs/numeric-speech-normalization/spec.md), [package lifecycle](../../../specs/render-package-lifecycle/spec.md), [renderer](../../../specs/storyboard-renderer-output/spec.md): preserve public validation and launch contracts; read complete shipped shell spec before using its full route/UI contracts.
-- [Local ledger](../integration-ledger.md); project [index](../../../../planning/integration-ledger.md), scoped PIL-62–64. Resolve relevant archived numeric evidence through the skill's archive fallback rather than treating stale active paths as missing implementation.
+- Complete shipped [numeric speech](../../../../specs/numeric-speech-normalization/spec.md), [package lifecycle](../../../../specs/render-package-lifecycle/spec.md), [renderer](../../../../specs/storyboard-renderer-output/spec.md): preserve public validation and launch contracts; read complete shipped shell spec before using its full route/UI contracts.
+- [Local ledger](../integration-ledger.md); project [index](../../../../../planning/integration-ledger.md), scoped PIL-62–64. Resolve relevant archived numeric evidence through the skill's archive fallback rather than treating stale active paths as missing implementation.
 
 ## Supporting evidence
 
 - [Approved scope/interfaces](../evidence/phase-1.md#approved-scope-and-interfaces), [identity/preservation baseline](../evidence/phase-1.md#task-11), [diagnostic contracts/tests](../evidence/phase-1.md#task-12).
 - [Measurement methodology, exact command and limitations](../evidence/phase-1.md#task-13), [selection proof](../evidence/phase-1.md#task-14), [handoff verification](../evidence/phase-1.md#section-1-handoff-verification).
 - [Baseline counts/spans](../evidence/profiles/before-baseline.json), [CPU profile](../evidence/profiles/before-baseline.cpuprofile), [CPU leaf summary](../evidence/profiles/before-cpu-summary.json), [overlap](../evidence/profiles/before-overlap.json), [post-measurement preservation](../evidence/profiles/preservation-after-baseline.json).
-- Archived performance [methodology/residual costs](../../archive/2026-11-03-narration-timeline-fix-and-loading-performance/evidence/profiles/README.md), especially Representative application comparison; do not rerun the expensive baseline just to resume.
+- Archived performance [methodology/residual costs](../../2026-11-03-narration-timeline-fix-and-loading-performance/evidence/profiles/README.md), especially Representative application comparison; do not rerun the expensive baseline just to resume.
 
 ## Integration state and unfinished owners
 
@@ -2503,22 +2503,22 @@ Section 1's last verified identity: project `5d7f64e1-bea1-4a01-8c25-4e99a5111e9
 
 - Complete [tasks](../tasks.md), [proposal](../proposal.md), [design](../design.md), including measured selection and task 2.2 authority implementation: approved scope, worker/narrow-route decisions and exact remaining tasks.
 - Complete change specs: [renderer](../specs/storyboard-renderer-output/spec.md), [package lifecycle](../specs/render-package-lifecycle/spec.md), [shell](../specs/local-frontend-backend-shell/spec.md).
-- Complete shipped [numeric speech](../../../specs/numeric-speech-normalization/spec.md), [package lifecycle](../../../specs/render-package-lifecycle/spec.md), [renderer](../../../specs/storyboard-renderer-output/spec.md); complete shipped shell spec before using its route/UI contracts.
+- Complete shipped [numeric speech](../../../../specs/numeric-speech-normalization/spec.md), [package lifecycle](../../../../specs/render-package-lifecycle/spec.md), [renderer](../../../../specs/storyboard-renderer-output/spec.md); complete shipped shell spec before using its route/UI contracts.
 - [Approved interfaces](phase-1.md#approved-scope-and-interfaces), [task 2.2](phase-1.md#task-22) completely: still-binding internal scope/pass/activation ordering, scenario proof, failures and limitations.
 - Read/cross-check `src/diagnostics/read-inspection-operation.ts`, `src/render/storyboard-renderer-service.ts` (inspection and enqueue/worker validation), `src/render-package/render-package-service.ts`, `src/render-package/production-upstream-reader.ts`, `src/render/production-render-runtime.ts`, and `tests/34_render-readiness-timeout/` before modifying worker orchestration. Inspect existing tool adapters/command execution boundaries for 2.3/2.4; do not change their render-execution budgets.
-- [Local ledger](../integration-ledger.md), project [index](../../../../planning/integration-ledger.md) and PIL-62–64. Shared schema `/home/miika/project-skills/.claude/shared/ledger-schema.md`; use archive fallback for stale prior-change paths.
+- [Local ledger](../integration-ledger.md), project [index](../../../../../planning/integration-ledger.md) and PIL-62–64. Shared schema `/home/miika/project-skills/.claude/shared/ledger-schema.md`; use archive fallback for stale prior-change paths.
 
 ## Supporting evidence
 
 - [Baseline identities/preservation](phase-1.md#task-11), [diagnostics](phase-1.md#task-12), [measurement/limitations](phase-1.md#task-13), [selection](phase-1.md#task-14).
 - [Initial reproductions](phase-1.md#task-21), [implementation/RED-GREEN/scenarios](phase-1.md#task-22), [final suite/build](phase-1.md#task-22-final-verification), [fresh handoff proof](phase-1.md#task-22-handoff-verification).
 - [Baseline spans/counts](profiles/before-baseline.json), [CPU leaf summary](profiles/before-cpu-summary.json), [overlap](profiles/before-overlap.json), [post-baseline preservation](profiles/preservation-after-baseline.json). Original CPU profile retained beside those files; do not rerun baseline merely to resume.
-- Archived performance [methodology/residuals](../../archive/2026-11-03-narration-timeline-fix-and-loading-performance/evidence/profiles/README.md), Representative application comparison section; relevant archived numeric race proof resolved in task 2.2.
+- Archived performance [methodology/residuals](../../2026-11-03-narration-timeline-fix-and-loading-performance/evidence/profiles/README.md), Representative application comparison section; relevant archived numeric race proof resolved in task 2.2.
 - [Superseded Section 1 handoff](phase-1.md#superseded-handoff-after-section-1) is historical only; it cannot select the next task.
 
 ## Integration state and exact remaining owners
 
-Project active/index: [planning/integration-ledger.md](../../../../planning/integration-ledger.md); archive: [planning/integration-ledger-closed.md](../../../../planning/integration-ledger-closed.md). **53 Closed / 3 Deferred / 4 In progress / 4 Open**, 64 unique records. Local [ledger](../integration-ledger.md): **1 In progress / 2 Open**. Scoped reciprocal links/statuses match; none closed/deferred this session.
+Project active/index: [planning/integration-ledger.md](../../../../../planning/integration-ledger.md); archive: [planning/integration-ledger-closed.md](../../../../../planning/integration-ledger-closed.md). **53 Closed / 3 Deferred / 4 In progress / 4 Open**, 64 unique records. Local [ledger](../integration-ledger.md): **1 In progress / 2 Open**. Scoped reciprocal links/statuses match; none closed/deferred this session.
 
 - ICL-1 ↔ PIL-62 **In progress**: diagnostics, measurements and task 2.2 authority/reuse boundary verified. Worker/deadline/admission and expanded launch proof: **2.3–2.6**; default routes/client/partial resources/backend gate: **3.1–3.4**; representative successful-ready/preservation/final audit: **5.1/5.3/5.4**.
 - ICL-2 ↔ PIL-63 **Open**: identity-bound mutation acknowledgment, refresh/retry/navigation/default UI acceptance: **4.1–4.5/5.3/5.4**.
@@ -2619,22 +2619,22 @@ Section 1's last verified identity: project `5d7f64e1-bea1-4a01-8c25-4e99a5111e9
 
 - Complete [tasks](../tasks.md), [proposal](../proposal.md), [design](../design.md), including measured selection, authority implementation and approved recovery policy.
 - Complete change specs: [renderer](../specs/storyboard-renderer-output/spec.md), [package lifecycle](../specs/render-package-lifecycle/spec.md), [shell](../specs/local-frontend-backend-shell/spec.md).
-- Complete shipped [renderer](../../../specs/storyboard-renderer-output/spec.md), [package lifecycle](../../../specs/render-package-lifecycle/spec.md), [numeric speech](../../../specs/numeric-speech-normalization/spec.md). Load shipped shell spec before using route/UI contracts.
+- Complete shipped [renderer](../../../../specs/storyboard-renderer-output/spec.md), [package lifecycle](../../../../specs/render-package-lifecycle/spec.md), [numeric speech](../../../../specs/numeric-speech-normalization/spec.md). Load shipped shell spec before using route/UI contracts.
 - [Phase approval](../evidence/phase-1.md#approved-scope-and-interfaces), [worker approval](../evidence/phase-1.md#task-23-interface-approval), complete [task 2.3](../evidence/phase-1.md#task-23) and [task 2.2](../evidence/phase-1.md#task-22): exact ownership/protocol, recovery decision, public proof, authority ordering and limitations.
 - Read/cross-check `src/render/render-inspection.ts`, `node-inspection-executor.ts`, `production-inspection-executor.ts`, `production-inspection-worker.ts`, `production-inspection-readers.ts`, `production-render-runtime.ts`, `production-render-tool-adapters.ts`, `storyboard-renderer-service.ts`; `src/diagnostics/read-inspection*.ts`, `src/narration/narration-activation.ts`, package service/upstream/reference helpers, and all `tests/34_render-readiness-timeout/` before dependent edits.
-- [Local ledger](../integration-ledger.md), [project index](../../../../planning/integration-ledger.md) and PIL-62–64. Shared schema `/home/miika/project-skills/.claude/shared/ledger-schema.md`; apply archive fallback for old change references.
+- [Local ledger](../integration-ledger.md), [project index](../../../../../planning/integration-ledger.md) and PIL-62–64. Shared schema `/home/miika/project-skills/.claude/shared/ledger-schema.md`; apply archive fallback for old change references.
 
 ## Supporting evidence
 
 - [Task 2.3 contracts/scenario map](../evidence/phase-1.md#task-23-delivered-contracts-and-acceptance-map), [recovery correction and public mutation RED](../evidence/phase-1.md#task-23-worker-read-side-recovery-safety-finding), [final regression/build](../evidence/phase-1.md#task-23-final-verification), [handoff check](../evidence/phase-1.md#task-23-handoff-verification).
 - [Task 2.2 authority implementation](../evidence/phase-1.md#task-22), [its final suite/build](../evidence/phase-1.md#task-22-final-verification), [baseline/preservation](../evidence/phase-1.md#task-11), [diagnostics](../evidence/phase-1.md#task-12), [measurements](../evidence/phase-1.md#task-13), [selection](../evidence/phase-1.md#task-14).
 - [Baseline spans](../evidence/profiles/before-baseline.json), [CPU summary](../evidence/profiles/before-cpu-summary.json), [overlap](../evidence/profiles/before-overlap.json), [post-baseline preservation](../evidence/profiles/preservation-after-baseline.json). Do not rerun the expensive baseline merely to resume.
-- [Archived performance methodology](../../archive/2026-11-03-narration-timeline-fix-and-loading-performance/evidence/profiles/README.md).
+- [Archived performance methodology](../../2026-11-03-narration-timeline-fix-and-loading-performance/evidence/profiles/README.md).
 - [Predecessor handoff after task 2.2](../evidence/phase-1.md#superseded-handoff-after-task-22) is historical only; it cannot choose the next task.
 
 ## Integration state
 
-Project [active/index](../../../../planning/integration-ledger.md), [archive](../../../../planning/integration-ledger-closed.md): **53 Closed / 3 Deferred / 5 In progress / 3 Open**, 64 unique IDs. [Local ledger](../integration-ledger.md): **2 In progress / 1 Open**. Scoped reciprocal statuses/links match; none closed/deferred this session.
+Project [active/index](../../../../../planning/integration-ledger.md), [archive](../../../../../planning/integration-ledger-closed.md): **53 Closed / 3 Deferred / 5 In progress / 3 Open**, 64 unique IDs. [Local ledger](../integration-ledger.md): **2 In progress / 1 Open**. Scoped reciprocal statuses/links match; none closed/deferred this session.
 
 - **ICL-1 ↔ PIL-62 In progress:** operation/authority/deadline/worker boundaries verified. Remaining 2.4–2.6, default runtime/routes/client/backend gate 3.1–3.4, measurements/preservation/final audit 5.1/5.3/5.4.
 - **ICL-2 ↔ PIL-63 Open:** mutation/refresh/retry/navigation/default UI 4.1–4.5/5.3/5.4.
@@ -2722,21 +2722,21 @@ Section 1's last verified identity (not a fresh live audit): project `5d7f64e1-b
 
 - Complete [tasks](../tasks.md), [proposal](../proposal.md), [design](../design.md), especially measured reuse/scheduling, strict read-only worker policy, narrow route strategy and admission/launch implementation contracts.
 - Complete change specs: [renderer](../specs/storyboard-renderer-output/spec.md), [package lifecycle](../specs/render-package-lifecycle/spec.md), [shell](../specs/local-frontend-backend-shell/spec.md).
-- Complete shipped [renderer](../../../specs/storyboard-renderer-output/spec.md), [package lifecycle](../../../specs/render-package-lifecycle/spec.md), [numeric speech](../../../specs/numeric-speech-normalization/spec.md), [shell](../../../specs/local-frontend-backend-shell/spec.md) before route/client work.
+- Complete shipped [renderer](../../../../specs/storyboard-renderer-output/spec.md), [package lifecycle](../../../../specs/render-package-lifecycle/spec.md), [numeric speech](../../../../specs/numeric-speech-normalization/spec.md), [shell](../../../../specs/local-frontend-backend-shell/spec.md) before route/client work.
 - [Phase scope/interfaces](../evidence/phase-1.md#approved-scope-and-interfaces), [worker approval](../evidence/phase-1.md#task-23-interface-approval), complete [task 2.3](../evidence/phase-1.md#task-23), [task 2.2](../evidence/phase-1.md#task-22), [task 2.4](../evidence/phase-1.md#task-24), [task 2.5](../evidence/phase-1.md#task-25), [task 2.6](../evidence/phase-1.md#task-26): relied-on contracts, scenario maps and limitations.
 - Read/cross-check repo-root files: `src/render/render-inspection.ts`, `node-inspection-executor.ts`, `production-inspection-executor.ts`, `production-inspection-worker.ts`, `production-inspection-readers.ts`, `production-render-runtime.ts`, `production-render-tool-adapters.ts`, `node-tool-discovery.ts`, `storyboard-renderer-service.ts`, `index.ts`; `src/diagnostics/read-inspection*.ts`, `src/narration/narration-activation.ts`, package service/upstream/reference helpers, all `tests/34_render-readiness-timeout/`. Follow default registration into backend/shared/client before dependent edits.
-- [Local ledger](../integration-ledger.md), [project index](../../../../planning/integration-ledger.md) and relevant PIL-62–64 blocks. Shared schema `/home/miika/project-skills/.claude/shared/ledger-schema.md`; apply archive fallback for old references.
+- [Local ledger](../integration-ledger.md), [project index](../../../../../planning/integration-ledger.md) and relevant PIL-62–64 blocks. Shared schema `/home/miika/project-skills/.claude/shared/ledger-schema.md`; apply archive fallback for old references.
 
 ## Supporting evidence
 
 - [Section 2 handoff verification](../evidence/phase-1.md#section-2-handoff-verification), [section assessment](../evidence/phase-1.md#section-2-continuation-assessment), [discovery](../evidence/phase-1.md#task-24), [admission](../evidence/phase-1.md#task-25), [launch matrix](../evidence/phase-1.md#task-26).
 - [Worker contracts/map](../evidence/phase-1.md#task-23-delivered-contracts-and-acceptance-map), [read-side recovery correction](../evidence/phase-1.md#task-23-worker-read-side-recovery-safety-finding), [historical worker suite/build](../evidence/phase-1.md#task-23-final-verification), [authority proof](../evidence/phase-1.md#task-22).
 - [Baseline/preservation](../evidence/phase-1.md#task-11), [diagnostics](../evidence/phase-1.md#task-12), [measurements](../evidence/phase-1.md#task-13), [selection](../evidence/phase-1.md#task-14), [spans](../evidence/profiles/before-baseline.json), [CPU](../evidence/profiles/before-cpu-summary.json), [overlap](../evidence/profiles/before-overlap.json), [post-baseline preservation](../evidence/profiles/preservation-after-baseline.json). Do not repeat expensive profiling just to resume.
-- [Archived methodology](../../archive/2026-11-03-narration-timeline-fix-and-loading-performance/evidence/profiles/README.md), [superseded task-2.3 checkpoint](../evidence/phase-1.md#superseded-handoff-after-task-23) (historical only).
+- [Archived methodology](../../2026-11-03-narration-timeline-fix-and-loading-performance/evidence/profiles/README.md), [superseded task-2.3 checkpoint](../evidence/phase-1.md#superseded-handoff-after-task-23) (historical only).
 
 ## Integration state
 
-Project [active/index](../../../../planning/integration-ledger.md), [archive](../../../../planning/integration-ledger-closed.md): **53 Closed / 3 Deferred / 5 In progress / 3 Open**, 64 IDs. [Local](../integration-ledger.md): **2 In progress / 1 Open**. Reciprocal statuses/links match; no closure/deferral this session.
+Project [active/index](../../../../../planning/integration-ledger.md), [archive](../../../../../planning/integration-ledger-closed.md): **53 Closed / 3 Deferred / 5 In progress / 3 Open**, 64 IDs. [Local](../integration-ledger.md): **2 In progress / 1 Open**. Reciprocal statuses/links match; no closure/deferral this session.
 
 - **ICL-1 ↔ PIL-62 In progress:** operation authority, bounded worker/read-only policy, discovery/admission and launch boundaries verified. Remaining default runtime/routes/client/lifecycle gate **3.1–3.4**, real ready performance/preservation/final audit **5.1/5.3/5.4**.
 - **ICL-2 ↔ PIL-63 Open:** mutation acknowledgment/refresh/retry/navigation/default UI **4.1–4.5/5.3/5.4**.
@@ -2852,10 +2852,10 @@ new untracked worker/test files. Preserve all of them. No commit this session.
 - Complete [tasks](../tasks.md), [proposal](../proposal.md), [design](../design.md).
 - Complete change specs: [renderer](../specs/storyboard-renderer-output/spec.md),
   [package](../specs/render-package-lifecycle/spec.md), [shell](../specs/local-frontend-backend-shell/spec.md).
-  Complete shipped [renderer](../../../specs/storyboard-renderer-output/spec.md),
-  [package](../../../specs/render-package-lifecycle/spec.md),
-  [numeric](../../../specs/numeric-speech-normalization/spec.md),
-  [shell](../../../specs/local-frontend-backend-shell/spec.md) before dependent work.
+  Complete shipped [renderer](../../../../specs/storyboard-renderer-output/spec.md),
+  [package](../../../../specs/render-package-lifecycle/spec.md),
+  [numeric](../../../../specs/numeric-speech-normalization/spec.md),
+  [shell](../../../../specs/local-frontend-backend-shell/spec.md) before dependent work.
 - [Partial task 3.2, contracts, RED/GREEN, failures and remaining proof](phase-1.md#task-32-partial-implementation-and-requested-handoff),
   [approved 3.2 interface](phase-1.md#task-32-interface-checkpoint--approved),
   [completed 3.1](phase-1.md#task-31),
@@ -2868,8 +2868,8 @@ new untracked worker/test files. Preserve all of them. No commit this session.
   `src/render/{render-inspection,storyboard-renderer-service,production-inspection-worker,production-inspection-readers,node-inspection-executor,production-render-runtime}.ts`;
   backend `start.ts`, `server.ts`, `workflow-projection.ts`; shared contracts;
   frontend `api-client.ts`; all tests 34 and changed route fixtures.
-- [Local ledger](../integration-ledger.md), [project active/index](../../../../planning/integration-ledger.md),
-  [archive](../../../../planning/integration-ledger-closed.md), relevant PIL-62–64.
+- [Local ledger](../integration-ledger.md), [project active/index](../../../../../planning/integration-ledger.md),
+  [archive](../../../../../planning/integration-ledger-closed.md), relevant PIL-62–64.
   Schema: `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
 ## Integration and preservation
@@ -3004,10 +3004,10 @@ No Phase 2 implementation or tests have started.
 - Complete change specs: [shell](../specs/local-frontend-backend-shell/spec.md),
   [renderer](../specs/storyboard-renderer-output/spec.md),
   [package](../specs/render-package-lifecycle/spec.md).
-- Complete shipped [shell](../../../specs/local-frontend-backend-shell/spec.md),
-  [renderer](../../../specs/storyboard-renderer-output/spec.md),
-  [package](../../../specs/render-package-lifecycle/spec.md),
-  [numeric](../../../specs/numeric-speech-normalization/spec.md) before dependent work.
+- Complete shipped [shell](../../../../specs/local-frontend-backend-shell/spec.md),
+  [renderer](../../../../specs/storyboard-renderer-output/spec.md),
+  [package](../../../../specs/render-package-lifecycle/spec.md),
+  [numeric](../../../../specs/numeric-speech-normalization/spec.md) before dependent work.
 - [Public-surface sweep](phase-1.md#phase-1-public-surface-sweep),
   [approved interface](phase-1.md#task-32-interface-checkpoint--approved),
   [strict worker policy](phase-1.md#task-23-worker-read-side-recovery-safety-finding),
@@ -3016,8 +3016,8 @@ No Phase 2 implementation or tests have started.
   `src/shared/shell-contracts.ts`; `src/frontend/api-client.ts`;
   `src/production-workflow/{production-workflow-service,bounded-workflow-reads,node-workflow-resource,production-workflow-read-worker}.ts`;
   `src/render/{storyboard-renderer-service,render-inspection,production-inspection-readers,production-inspection-worker,production-render-runtime}.ts`.
-- [Local ledger](../integration-ledger.md), [project index/active](../../../../planning/integration-ledger.md),
-  relevant PIL-62–64; [archive](../../../../planning/integration-ledger-closed.md)
+- [Local ledger](../integration-ledger.md), [project index/active](../../../../../planning/integration-ledger.md),
+  relevant PIL-62–64; [archive](../../../../../planning/integration-ledger-closed.md)
   PIL-15/17/60/61 for relied-on historical contracts. Schema:
   `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 

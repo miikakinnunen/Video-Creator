@@ -57,6 +57,32 @@ The system SHALL compute render preflight from current render-package validity a
 - **WHEN** FFmpeg, FFprobe, the HyperFrames CLI, HyperFrames browser/Chrome support, or required local disk space is unavailable
 - **THEN** the system reports blocking environment issues with remediation text and does not start rendering
 
+Preflight SHALL settle within a 60-second operation deadline as ready, blocked or typed unavailable/check-failed state. Every timed-out or failed dependency SHALL be identified with a retryable inspection or setup recovery action; unknown or unfinished checks SHALL NOT count as ready. Tool-discovery subprocesses SHALL have a five-second maximum bounded by remaining operation time, with cleanup on timeout or cancellation. These limits SHALL NOT shorten render execution or output-inspection timeouts. Expensive synchronous work SHALL yield or be isolated so deadline handling can execute. Successful preflight on the representative investigated workload SHALL complete within the 60-second budget with both full validation passes and final authority barriers intact. The accepted baseline is 15.315 seconds; evidence SHALL report measured min/median/max and observation conditions rather than enforce the superseded under-ten-second target.
+
+#### Scenario: A dependency never resolves
+- **WHEN** a package, approval, execution-input, timeline, tool or disk check does not finish before the preflight deadline
+- **THEN** preflight returns a typed non-ready result naming unfinished checks and read-only retry/setup guidance within that deadline rather than waiting indefinitely
+
+#### Scenario: Discovery subprocess outlives its budget
+- **WHEN** a tool version or managed-browser discovery process exceeds its allowed time or its inspection is cancelled
+- **THEN** the runtime terminates and reaps the child, reports that tool's unavailable/check-failed state when a response is still deliverable, and never treats the incomplete check as passed
+
+#### Scenario: Concurrent inspection does not multiply expensive work
+- **WHEN** a second preflight for one project arrives while its first operation or cleanup remains active
+- **THEN** the second read returns typed retryable busy/checking state without starting another validation graph, other projects remain independent, and no completed readiness result is cached
+
+#### Scenario: Abandoned inspection cannot publish readiness
+- **WHEN** the client disconnects or the deadline expires before all checks complete
+- **THEN** cancellation propagates where supported, unfinished work remains tracked until settlement/cleanup, late completion cannot publish ready state to that response, and admission prevents another inspection from duplicating outstanding work
+
+#### Scenario: Dependency timing supports diagnosis
+- **WHEN** default-runtime preflight is measured
+- **THEN** diagnostics correlate request/project and known package identity with named dependency durations, outcomes and nested invocation counts without exposing source contents in public responses
+
+#### Scenario: Actual workload demonstrates latency and authority
+- **WHEN** before/after verification runs against the same captured approved package workload and the accessible actual project
+- **THEN** evidence reports successful-ready latency separately from bounded failure, effective deadline, storage/workload conditions and overlapping/disconnected work; a failed check or missed target is not recorded as successful-ready performance proof
+
 ### Requirement: Render attempts execute the frozen approved package
 
 The system SHALL enqueue local rendering from the current approved render package's exact project-local HyperFrames entrypoint and settings, record the package identity durably on the attempt, execute it asynchronously without changing package members, and prevent overlapping active attempts for one project.
@@ -85,6 +111,20 @@ The system SHALL enqueue local rendering from the current approved render packag
 
 - **WHEN** a caller starts a render while the project already has a queued, preparing, rendering, inspecting, or promoting attempt
 - **THEN** the renderer returns the existing active-attempt state and does not launch a second encoder
+
+Preflight reuse SHALL NOT authorize enqueue or command invocation without independent current package/member, upstream and exact approval validation at those existing launch boundaries.
+
+#### Scenario: Ready preflight expires before launch
+- **WHEN** preflight was ready but a member, package version/hash, upstream identity or approval changes before enqueue or command invocation
+- **THEN** fresh launch validation rejects the changed input, starts no command from stale authority and preserves approved historical content and prior outputs
+
+#### Scenario: Former cutoff does not end current inspection
+- **WHEN** an otherwise valid inspection is still checking at 30 seconds and completes at 45 seconds
+- **THEN** it can publish ready after completing both validation passes and final authority barriers before the 60-second deadline
+
+#### Scenario: Current default inspection deadline
+- **WHEN** an inspection dependency remains unfinished at 60 seconds
+- **THEN** direct, worker-backed, aggregate and workflow consumers return named non-ready timeout outcomes with a 60,000 ms budget, preserve independently available resources, and retain admission until actual cleanup
 
 ### Requirement: Local renders use temporary outputs before promotion
 

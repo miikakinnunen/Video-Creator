@@ -587,7 +587,7 @@ modes also includes ordering/cache variation; it is not an isolated measurement
 of telemetry cost. The existing actual backend was unavailable, so live mounted
 storage latency and cold-cache performance remain unmeasured. The previous
 under-ten-second target and 15-second cutoff are superseded by the operator's
-accepted timing policy. See [historical measurement and limitations](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#task-64-current-policy-runtime-acceptance).
+accepted timing policy. See [historical measurement and limitations](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/phase-2.md#task-64-current-policy-runtime-acceptance).
 
 ## Readiness diagnostics
 
@@ -634,7 +634,7 @@ accepted timing policy. See [historical measurement and limitations](../openspec
    concurrent spans cannot be summed as wall time; process CPU includes worker
    threads, and unfinished counts describe only work reached before cancellation.
 
-The retained [measurement harness](../openspec/changes/render-readiness-timeout/evidence/measure-task64-approved-policy.mts)
+The retained [measurement harness](../openspec/changes/archive/2026-11-07-render-readiness-timeout/evidence/measure-task64-approved-policy.mts)
 demonstrates these default runtime/HTTP checks on the captured workload with
 `NODE_ENV=test` set before startup imports. It requires an explicit fresh
 output directory and verified snapshot path; it is not a live-project repair

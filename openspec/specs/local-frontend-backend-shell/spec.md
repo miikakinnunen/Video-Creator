@@ -175,6 +175,16 @@ The system SHALL expose a typed render-stage read model whose preflight, attempt
 - **WHEN** an operator starts a render whose preflight is ready
 - **THEN** the backend returns the durable queued attempt promptly and the frontend refreshes the render-stage model until the attempt reaches a terminal state
 
+The aggregate render-stage read SHALL surface bounded preflight failure or busy state without discarding independently readable attempt/log/output evidence. Production-workflow resources required for package/readiness refresh SHALL also settle or return independently bounded typed failure so they cannot leave the frontend waiting indefinitely behind another aggregate.
+
+#### Scenario: Preflight deadline preserves prior output
+- **WHEN** preflight times out or reports busy while prior output, status and logs remain readable
+- **THEN** the route/client/UI expose those resources with the named retryable readiness failure and keep Start render disabled
+
+#### Scenario: Workflow resource stalls after package success
+- **WHEN** a production-workflow resource required for the post-mutation refresh cannot settle within its documented inspection budget
+- **THEN** it returns typed failure while other settled package/render evidence remains available and the frontend can retry inspection without repeating the mutation
+
 ### Requirement: Source issues are actionable from the UI
 
 The system SHALL show source issue cards with route-backed actions for retry, remove, paste text, record screenshot metadata, and continue-with-warning. The existing screenshot metadata control SHALL explicitly state that it does not upload image bytes or assign final-video scene media.
@@ -516,6 +526,32 @@ The system SHALL guide the operator through discovery and durable selection of e
 - **WHEN** domain preparation, dependency construction, or artifact registration is unavailable or fails
 - **THEN** the default route/client/UI path returns typed preparation diagnostics and preserves independent prior package and task resources
 
+The shell SHALL acknowledge successful import or approval as soon as the authoritative mutation result is received, bound to initiating project/task and known exact package identity, before dependent refresh completes. It SHALL distinguish mutation success, readiness checking, refresh failure and current ready state. Pending or unavailable readiness alone SHALL NOT be presented as failed authoring or require rerun. Genuine structured domain failures, identity conflicts and selected-task recovery SHALL remain visible. Start render SHALL require latest authoritative ready preflight for the displayed package, no active attempt and existing recovery guards; saved approval alone SHALL NOT enable it.
+
+#### Scenario: Successful import precedes delayed refresh
+- **WHEN** selected-task import succeeds but subsequent workflow/readiness reads remain pending
+- **THEN** the UI immediately acknowledges that import succeeded, preserves selected-task and readable package evidence with freshness labels, explains readiness checking and suppresses obsolete rerun guidance caused only by pending data
+
+#### Scenario: Successful approval precedes delayed refresh
+- **WHEN** approval of the displayed exact package succeeds but readiness refresh is delayed
+- **THEN** the UI immediately says approval was saved for that identity, shows readiness checking and leaves Start render disabled until current authoritative preflight succeeds
+
+#### Scenario: Refresh failure offers inspection retry
+- **WHEN** import or approval succeeded and dependent refresh times out, fails or returns unavailable/busy
+- **THEN** the successful mutation acknowledgment remains visible with specific check/recovery guidance and a read-only retry that cannot import, approve, create a task, author a package or start rendering
+
+#### Scenario: Ready retry enables only current package
+- **WHEN** read-only retry returns current ready preflight and matching package/approval identities with no active attempt or blocking recovery
+- **THEN** Start render becomes available without repeating import or approval
+
+#### Scenario: Late refresh cannot change another context
+- **WHEN** project, selected task, displayed package, navigation or request generation changes during mutation acknowledgment, readiness retry or dashboard reconciliation
+- **THEN** obsolete success/failure cannot overwrite the new context, reclaim its tab, enable render from old evidence, or clear newer pending/error state
+
+#### Scenario: HTTP success is not domain success
+- **WHEN** import returns structured invalid or recovery-required state through a successful HTTP response
+- **THEN** the UI retains exact selected-task failure and prior-package evidence without claiming successful import or replacing genuine recovery with readiness checking
+
 ### Requirement: Render-package handoff collection remains partially available
 The local shell SHALL expose render-package handoff discovery and selected-task state as independently readable production-workflow resources so damaged task metadata cannot hide valid tasks or prior package evidence.
 
@@ -785,6 +821,16 @@ The frontend SHALL reconcile the complete dashboard projection after a successfu
 #### Scenario: Refresh does not steal explicit inspection
 - **WHEN** the operator is inspecting a stage other than the current recommended stage and a non-progression refresh completes
 - **THEN** the app preserves the explicitly selected stage while updating its badges and guidance
+
+Successful package mutations SHALL acknowledge their own authoritative result without awaiting full-project dashboard projection. Relevant package/render reads and canonical dashboard reconciliation SHALL have explicit independently owned success, failed and superseded outcomes. Pending, failed or obsolete readiness SHALL revoke stale render eligibility while preserving labeled readable evidence. Dashboard reconciliation SHALL retain canonical projection semantics and navigation ownership.
+
+#### Scenario: Slow dashboard does not hide saved package action
+- **WHEN** a package mutation succeeds and full-project dashboard reconciliation is delayed
+- **THEN** package success and bounded readiness refresh remain visible independently of that dashboard read and a later dashboard response cannot reclaim navigation or replace newer state
+
+#### Scenario: Refresh failure differs from navigation supersession
+- **WHEN** a dependent refresh fails or becomes obsolete after navigation
+- **THEN** current-context failure shows retryable read guidance while superseded work produces no error against another context; neither is misreported as mutation failure
 
 ### Requirement: Blocking artifact review flags are actionable in the shell
 The local shell SHALL expose stage-relevant artifact review flags and SHALL provide an explicit resolution operation that requires operator notes, delegates to the artifact service, and refreshes artifact version, readiness, approval state, and workflow progression.
