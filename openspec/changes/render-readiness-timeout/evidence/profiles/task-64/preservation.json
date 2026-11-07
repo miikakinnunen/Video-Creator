@@ -1,0 +1,28 @@
+{
+  "checkedAt": "2026-11-07T08:34:10.432157+00:00",
+  "expectedFiles": 404,
+  "expectedBytes": 169192064,
+  "roots": {
+    "live": {
+      "root": "/mnt/e/Video_Projects/story-of-jesus",
+      "filesChecked": 404,
+      "changedOrMissing": [],
+      "extra": []
+    },
+    "snapshot": {
+      "root": "/tmp/readiness-task64-4r9y8qj8/snapshot/story-of-jesus",
+      "filesChecked": 404,
+      "changedOrMissing": [],
+      "extra": []
+    },
+    "measured": {
+      "root": "/tmp/readiness-task64-4r9y8qj8/run/workspace/story-of-jesus",
+      "filesChecked": 404,
+      "changedOrMissing": [],
+      "extra": []
+    }
+  },
+  "productionSourceFilesChecked": 224,
+  "productionSourceChangesDuringMeasurement": [],
+  "trackedDiffSha256": "17c4c26e20dd673777a0dee8589c474cae2fdb8d89f491c7c4613287f99f16ce"
+}

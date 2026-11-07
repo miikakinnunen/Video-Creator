@@ -1,0 +1,97 @@
+{
+  "measuredAt": "2026-11-07T09:31:50.450Z",
+  "revision": "0c80bb4b1782e2ddb3feecd95a95749e5685a50a",
+  "trackedDiffSha256": "b55f6e761b39008e48e56af30e5b8c104e79e76c300b3f81a4ec07436682ef70",
+  "policy": {
+    "inspectionBudgetMs": 30000,
+    "discoveryBudgetMs": 5000,
+    "overrides": false
+  },
+  "stats": {
+    "instrumented": {
+      "samplesMs": [
+        15292.717267,
+        15090.097634000002,
+        15257.619373999994
+      ],
+      "minMs": 15090.097634000002,
+      "medianMs": 15257.619373999994,
+      "maxMs": 15292.717267
+    },
+    "uninstrumented": {
+      "samplesMs": [
+        14820.038643000007,
+        14859.369649,
+        14693.368535000001
+      ],
+      "minMs": 14693.368535000001,
+      "medianMs": 14820.038643000007,
+      "maxMs": 14859.369649
+    }
+  },
+  "medianObservedDifferenceMs": 437.5807309999873,
+  "overheadLimitation": "Sequential modes, warm pages/module/tool caches and ordering effects; observed difference is not causal exclusive instrumentation overhead. Required progress tracking exists in both.",
+  "readySamples": 6,
+  "totalReadyResponses": 8,
+  "busyElapsedMs": 1.1255739999978687,
+  "cleanupMs": {
+    "instrumented-1": 18.108555000002525,
+    "instrumented-2": 22.78470699999889,
+    "instrumented-3": 19.542671999995946,
+    "overlap-owner": 18.797660000003816,
+    "disconnect": 14.756886999995913,
+    "fresh-after-disconnect": 20.023778000002494
+  },
+  "before": {
+    "copy": {
+      "root": "/tmp/readiness-30s-20261107-1130/workspace/story-of-jesus",
+      "files": 404,
+      "bytes": 169192064,
+      "changedOrMissing": [],
+      "extra": []
+    },
+    "snapshot": {
+      "root": "/tmp/readiness-task64-4r9y8qj8/snapshot/story-of-jesus",
+      "files": 404,
+      "bytes": 169192064,
+      "changedOrMissing": [],
+      "extra": []
+    },
+    "live": {
+      "root": "/mnt/e/Video_Projects/story-of-jesus",
+      "files": 404,
+      "bytes": 169192064,
+      "changedOrMissing": [],
+      "extra": []
+    }
+  },
+  "after": {
+    "copy": {
+      "root": "/tmp/readiness-30s-20261107-1130/workspace/story-of-jesus",
+      "files": 404,
+      "bytes": 169192064,
+      "changedOrMissing": [],
+      "extra": []
+    },
+    "snapshot": {
+      "root": "/tmp/readiness-task64-4r9y8qj8/snapshot/story-of-jesus",
+      "files": 404,
+      "bytes": 169192064,
+      "changedOrMissing": [],
+      "extra": []
+    },
+    "live": {
+      "root": "/mnt/e/Video_Projects/story-of-jesus",
+      "files": 404,
+      "bytes": 169192064,
+      "changedOrMissing": [],
+      "extra": []
+    }
+  },
+  "harnessSha256": "b0d80fa27e0e01192c1970d33ab3a34c7abbab34544710300a6fc82fa90d1f6f",
+  "measurementSha256": "9fc02bb11892da8894b12450cead5ea6cdd7707e120437702be11985f0cb949a",
+  "sourceFiles": 224,
+  "node": "v22.19.0",
+  "kernel": "6.6.87.2-microsoft-standard-WSL2",
+  "conditions": "New byte-verified warm ext4 copy; first request fresh worker; no CPU profiler. Health probes both modes. No live-9p or cold-cache claim. Existing actual backend port 5174 unavailable/revision unidentified."
+}

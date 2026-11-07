@@ -130,7 +130,7 @@ describe("public preflight admission", () => {
     const first = service.readPreflight({ projectId, signal: controller.signal });
     await entered.promise;
     try {
-      if (reason === "timeout") await vi.advanceTimersByTimeAsync(15_000); else controller.abort();
+      if (reason === "timeout") await vi.advanceTimersByTimeAsync(30_000); else controller.abort();
       const failed = await first;
       expect(failed).toMatchObject({ status: "blocked", blockingIssues: expect.arrayContaining([expect.objectContaining({
         code: reason === "timeout" ? "inspection-timeout" : "inspection-cancelled" })]) });
@@ -203,7 +203,7 @@ describe("public preflight admission", () => {
     const inspectionPolicy = { budgetMs: 0 };
     const service = createStoryboardRendererService({ ...createStoryboardRendererDependenciesFixture(), inspectionPolicy });
     await expect(service.readPreflight({ projectId })).rejects.toThrow("Inspection budget must be a positive finite number");
-    inspectionPolicy.budgetMs = 15_000;
+    inspectionPolicy.budgetMs = 30_000;
     expect(await service.readPreflight({ projectId })).toMatchObject({ status: "ready" });
   });
 });

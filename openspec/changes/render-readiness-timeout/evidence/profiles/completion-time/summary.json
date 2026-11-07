@@ -1,0 +1,106 @@
+{
+  "measuredAt": "2026-11-07T09:17:48.056Z",
+  "revision": "0c80bb4b1782e2ddb3feecd95a95749e5685a50a",
+  "trackedDiffSha256": "17c4c26e20dd673777a0dee8589c474cae2fdb8d89f491c7c4613287f99f16ce",
+  "elapsedMs": 15315.039420000001,
+  "httpStatus": 200,
+  "status": "ready",
+  "package": {
+    "packageId": "story-of-jesus-devotional",
+    "packageVersion": 1,
+    "packageHash": "sha256:2cd4ef8fe4c339645b5d1833d97cb2a999d2da615ea728c5991343b144229816",
+    "approvalId": "local-shell-f5bec915-addf-47b5-86a6-74f3e048fc4f"
+  },
+  "packageReadinessPassMs": [
+    7749.564542,
+    7108.751554999999
+  ],
+  "completedMemberPasses": 2,
+  "completedTimelinePasses": 2,
+  "completedApprovalPasses": 2,
+  "completedExecutionPasses": 2,
+  "finalBarriersMs": 50.63864999999714,
+  "cleanupMs": 24.628927000001568,
+  "policy": {
+    "inspectionBudgetMs": 15000,
+    "discoveryBudgetMs": 5000,
+    "overrides": true,
+    "diagnosticOnly": true,
+    "effectiveInspectionBudgetMs": 120000,
+    "clientObservationBudgetMs": 135000,
+    "cpuSampling": false
+  },
+  "conditions": "One fresh worker/readiness graph on newly copied warm ext4 storage. File hashing/copying warms pages; span diagnostics and health probes enabled; no V8 CPU sampling. Overhead unquantified; no cold-cache, repeated-sample or live-9p latency claim.",
+  "acceptance": "Await user acceptability/timing-policy decision; 6.4 remains pending, 6.5 not started.",
+  "preservation": {
+    "before": {
+      "copy": {
+        "root": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus",
+        "files": 404,
+        "bytes": 169192064,
+        "changedOrMissing": [],
+        "extra": []
+      },
+      "snapshot": {
+        "root": "/tmp/readiness-task64-4r9y8qj8/snapshot/story-of-jesus",
+        "files": 404,
+        "bytes": 169192064,
+        "changedOrMissing": [],
+        "extra": []
+      },
+      "live": {
+        "root": "/mnt/e/Video_Projects/story-of-jesus",
+        "files": 404,
+        "bytes": 169192064,
+        "changedOrMissing": [],
+        "extra": []
+      }
+    },
+    "after": {
+      "copy": {
+        "root": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus",
+        "files": 404,
+        "bytes": 169192064,
+        "changedOrMissing": [],
+        "extra": []
+      },
+      "snapshot": {
+        "root": "/tmp/readiness-task64-4r9y8qj8/snapshot/story-of-jesus",
+        "files": 404,
+        "bytes": 169192064,
+        "changedOrMissing": [],
+        "extra": []
+      },
+      "live": {
+        "root": "/mnt/e/Video_Projects/story-of-jesus",
+        "files": 404,
+        "bytes": 169192064,
+        "changedOrMissing": [],
+        "extra": []
+      }
+    },
+    "sourcesAfter": {
+      "repository": {
+        "files": 224,
+        "matches": true
+      },
+      "diagnostic": {
+        "files": 224,
+        "matches": true
+      }
+    }
+  },
+  "harnessSha256": "ec9f6740545f42ac200ac08d0e57ea1f5835bed5a6e21d934c3a411febef8ebe",
+  "measurementSha256": "2bcbbc3183673116c1f92c1675ec63710c6f15d343d111e71952fe7e37f3bc7e",
+  "baselineSha256": "08f606f8e415b8e80bbc543345e7b0c52f338e20f8b0debfaba1e77c67bcad36",
+  "sourceManifestSha256": "5d17b3a296e08723b23495e2ef889ae458ce2b72960b0d534dacfe2ab155ff71",
+  "node": "v22.19.0",
+  "kernel": "6.6.87.2-microsoft-standard-WSL2",
+  "cpu": "AMD Ryzen 5 7600X 6-Core Processor",
+  "actualBackend": {
+    "port": 5174,
+    "accessible": false,
+    "runningRevision": null,
+    "probe": "curl --max-time 3 -sS http://127.0.0.1:5174/api/health: exit 7, connection refused inside and outside sandbox"
+  }
+}

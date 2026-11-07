@@ -1,0 +1,152 @@
+{
+  "measuredAt": "2026-11-07T08:31:07.273Z",
+  "revision": "0c80bb4b1782e2ddb3feecd95a95749e5685a50a",
+  "trackedDiffSha256": "17c4c26e20dd673777a0dee8589c474cae2fdb8d89f491c7c4613287f99f16ce",
+  "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+  "package": {
+    "packageId": "story-of-jesus-devotional",
+    "packageVersion": 1,
+    "packageHash": "sha256:2cd4ef8fe4c339645b5d1833d97cb2a999d2da615ea728c5991343b144229816",
+    "renderSettings": {
+      "entrypoint": "render-package/index.html",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "durationMs": 320943,
+      "background": "#f6efdf",
+      "audioMixPolicy": "replace"
+    }
+  },
+  "activeApprovals": {
+    "research_brief": {
+      "approvalId": "local-shell-39",
+      "stage": "research_brief",
+      "artifactId": "research-brief",
+      "artifactVersion": 2,
+      "artifactHash": "sha256:d9536a950a40c3e10bbf4bd479cba803d7cc345ba85b7f44c3c8ab59ce12d3dc",
+      "approver": "local-operator",
+      "approvedAt": "2026-10-26T09:44:10.734Z"
+    },
+    "script": {
+      "approvalId": "local-shell-40",
+      "stage": "script",
+      "artifactId": "script",
+      "artifactVersion": 2,
+      "artifactHash": "sha256:95598de00267a2cd49ef286be4fdde2b0aee14c470053ee4d53763ce161b94e6",
+      "approver": "local-operator",
+      "approvedAt": "2026-10-26T09:44:17.241Z"
+    },
+    "storyboard": {
+      "approvalId": "local-shell-41",
+      "stage": "storyboard",
+      "artifactId": "storyboard",
+      "artifactVersion": 2,
+      "artifactHash": "sha256:01c3d4a6baca2cd94eaba86de1f18334cfd8f06a951d700478c98edc01b3826d",
+      "approver": "local-operator",
+      "approvedAt": "2026-10-26T09:44:26.804Z"
+    },
+    "render_package": {
+      "approvalId": "local-shell-f5bec915-addf-47b5-86a6-74f3e048fc4f",
+      "stage": "render_package",
+      "artifactId": "render-package-manifest",
+      "artifactVersion": 1,
+      "artifactHash": "sha256:2cd4ef8fe4c339645b5d1833d97cb2a999d2da615ea728c5991343b144229816",
+      "approver": "local-operator",
+      "approvedAt": "2026-11-03T09:06:50.907Z"
+    }
+  },
+  "members": 119,
+  "audioTracks": 18,
+  "captions": 2,
+  "previews": 38,
+  "numericHistoryEvents": 11,
+  "numericDocumentBytes": 2722860,
+  "normalPolicy": {
+    "inspectionBudgetMs": 15000,
+    "discoveryBudgetMs": 5000,
+    "overrides": false
+  },
+  "successfulReadyResponses": 0,
+  "successfulReadyLatencyMs": null,
+  "instrumentationOverheadMs": null,
+  "overheadLimitation": "Both instrumented and telemetry-disabled attempts timed out at the normal ceiling; successful work duration and instrumentation overhead are censored, not zero.",
+  "sourceManifestSha256": "5d17b3a296e08723b23495e2ef889ae458ce2b72960b0d534dacfe2ab155ff71",
+  "harnessSha256": "8f645b5b31d61d0369682e2932a82d8417c747f31982a39d9b991ba68aa833ed",
+  "actualBackend": {
+    "port": 5174,
+    "accessible": false,
+    "runningRevision": null
+  },
+  "timeoutResponseLatencyMs": {
+    "instrumented": {
+      "samples": [
+        15010.431124,
+        15001.097896000001,
+        15000.873059000005
+      ],
+      "min": 15000.873059000005,
+      "median": 15001.097896000001,
+      "max": 15010.431124
+    },
+    "uninstrumented": {
+      "samples": [
+        15002.487544000003,
+        15001.269885000002,
+        15001.601462000006
+      ],
+      "min": 15001.269885000002,
+      "median": 15001.601462000006,
+      "max": 15002.487544000003
+    }
+  },
+  "journalFiles": [
+    {
+      "path": "artifacts/narration/transactions/0836264a-25d6-49ee-9a46-a054deed9a9c/journal.json",
+      "bytes": 1565095
+    },
+    {
+      "path": "artifacts/narration/transactions/169d4357-e24a-40e3-819a-89d79a32476d/journal.json",
+      "bytes": 2797867
+    },
+    {
+      "path": "artifacts/narration/transactions/38033510-7ceb-42f9-9f42-eb7568df8a56/journal.json",
+      "bytes": 64584
+    },
+    {
+      "path": "artifacts/narration/transactions/4bd27c48-c66e-428a-ad91-8ccc7c768bf3/journal.json",
+      "bytes": 172911
+    },
+    {
+      "path": "artifacts/narration/transactions/62c6c297-df4d-42ab-97f2-c8d4826c03d7/journal.json",
+      "bytes": 2181495
+    },
+    {
+      "path": "artifacts/narration/transactions/8ed8b250-8ade-4043-9eab-66a40ea3136e/journal.json",
+      "bytes": 3414239
+    },
+    {
+      "path": "artifacts/narration/transactions/a8f8e37d-7e93-4b9b-876b-a0626622ca60/journal.json",
+      "bytes": 1485403
+    },
+    {
+      "path": "artifacts/narration/transactions/ca5e372f-58f9-47e6-8f86-93858bc1badc/journal.json",
+      "bytes": 869003
+    },
+    {
+      "path": "artifacts/narration/transactions/d0555d64-2070-416a-98e1-3d76ebe6b406/journal.json",
+      "bytes": 3601503
+    },
+    {
+      "path": "artifacts/narration/transactions/d7c9dd87-7aa3-4981-86ca-46a4c26f8002/journal.json",
+      "bytes": 789311
+    },
+    {
+      "path": "artifacts/narration/transactions/db6ac114-6751-4e76-b267-9056d40e94e3/journal.json",
+      "bytes": 3507867
+    },
+    {
+      "path": "artifacts/production-timeline/transactions/local-shell-cd8ee44f-a99f-4a65-a8d0-5360484cf3cc/journal.json",
+      "bytes": 14608
+    }
+  ]
+}

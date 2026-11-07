@@ -8,7 +8,7 @@ import {
   resolveScenePacingPolicy,
   type ScenePacingPolicy,
 } from "./scene-pacing-policy.js";
-import { isSceneSpeechEdgeEvidence, validateSceneSpeechEdgeEvidence, resolveSceneAcousticBoundary, validateDerivedSpeechOrder } from "./scene-acoustic-boundaries.js";
+import { isSceneSpeechEdgeEvidence, prepareSceneAcousticValidation, validateDerivedSpeechOrder } from "./scene-acoustic-boundaries.js";
 import { matchSceneSpeechBoundaries } from "./scene-speech-boundaries.js";
 import { effectiveCaptionSupport } from "./effective-caption-support.js";
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
@@ -544,7 +544,8 @@ export function validatePacingCoverage(
     cursor += segment.durationSeconds;
   }
   const semantic = plan.schemaVersion >= 2 ? matchSceneSpeechBoundaries(current) : undefined;
-  if (plan.acousticEvidence && (semantic?.status !== "matched" || !validateSceneSpeechEdgeEvidence(plan.acousticEvidence, current, semantic.boundaries)))
+  const acoustic = plan.acousticEvidence && semantic?.status === "matched" ? prepareSceneAcousticValidation(current, semantic.boundaries, plan.acousticEvidence) : undefined;
+  if (plan.acousticEvidence && !acoustic?.validateEvidence())
     fail("acousticEvidence", "Independent acoustic evidence must bind current source media, raw timing, approved wording and ordered scene boundaries.");
   if (plan.schemaVersion >= 2 && !validateDerivedSpeechOrder(current, plan.boundaries))
     fail("boundaries", "Combined derived word timing, scene speech and source insertions must remain positive and ordered.");
@@ -570,9 +571,7 @@ export function validatePacingCoverage(
         fail("boundaries", "Acoustic decisions must retain the uniquely matched current semantic boundary.");
       if (boundary.acousticDecision?.method === "ctc-refined") {
         const decision = boundary.acousticDecision;
-        const result = plan.acousticEvidence && semantic?.status === "matched"
-          ? resolveSceneAcousticBoundary({ inputs: current, boundary, boundaries: semantic.boundaries, evidence: plan.acousticEvidence,
-              quietRuns: [{ start: decision.quietStart, end: decision.quietEnd, incomplete: false }] }) : undefined;
+        const result = expected ? acoustic?.resolveBoundary(index, [{ start: decision.quietStart, end: decision.quietEnd, incomplete: false }]) : undefined;
         if (!result || result.status !== "verified" || decision.evidenceHash !== plan.acousticEvidence?.evidenceHash
           || !close(result.derivedSourceSpeechEndSeconds, boundary.derivedSourceSpeechEndSeconds ?? NaN)
           || !close(result.derivedSourceNextSpeechSeconds, boundary.derivedSourceNextSpeechSeconds ?? NaN)

@@ -35,7 +35,7 @@ describe("bounded public package preflight", () => {
     });
     let settled = false;
     void operation.settled.then(() => { settled = true; });
-    await vi.advanceTimersByTimeAsync(15_000);
+    await vi.advanceTimersByTimeAsync(30_000);
     expect(await operation.result).toMatchObject({ status: "blocked" });
     expect(settled).toBe(false);
     exit();
@@ -53,7 +53,7 @@ describe("bounded public package preflight", () => {
       packageReadinessReader: undefined, disk: { check: never } });
     let result: any;
     void service.readPreflight({ projectId }).then(value => { result = value; });
-    await vi.advanceTimersByTimeAsync(15_000);
+    await vi.advanceTimersByTimeAsync(30_000);
     expect(result).toMatchObject({ status: "blocked", blockingIssues: expect.arrayContaining([
       expect.objectContaining({ code: "inspection-timeout", check: "disk" })
     ]) });
@@ -69,7 +69,7 @@ describe("bounded public package preflight", () => {
       disk: { check: never }
     });
     const pending = service.readPreflight({ projectId });
-    await vi.advanceTimersByTimeAsync(15_000);
+    await vi.advanceTimersByTimeAsync(30_000);
     const result = await pending;
     expect(result.blockingIssues.map(issue => issue.code)).toEqual(expect.arrayContaining([
       "missing-render-package-approval", "ffmpeg-unavailable", "inspection-timeout"
@@ -77,7 +77,7 @@ describe("bounded public package preflight", () => {
     expect(result.tools).toContainEqual(expect.objectContaining({ tool: "ffmpeg", status: "unavailable" }));
   });
 
-  it.each(boundaries)("names unfinished %s at the 15-second deadline", async (check, key, method) => {
+  it.each(boundaries)("names unfinished %s at the 30-second deadline", async (check, key, method) => {
     vi.useFakeTimers();
     const service = createStoryboardRendererService({
       ...createStoryboardRendererDependenciesFixture(),
@@ -86,13 +86,15 @@ describe("bounded public package preflight", () => {
     });
     let result: any;
     void service.readPreflight({ projectId }).then(value => { result = value; });
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(result).toBeUndefined();
     await vi.advanceTimersByTimeAsync(14_999);
     expect(result).toBeUndefined();
     await vi.advanceTimersByTimeAsync(1);
     expect(result?.status).toBe("blocked");
     expect(result?.renderPackage).toBeUndefined();
     expect(result?.blockingIssues).toContainEqual(expect.objectContaining({
-      code: "inspection-timeout", check, recovery: "retry-readiness-check", budgetMs: 15_000, elapsedMs: 15_000
+      code: "inspection-timeout", check, recovery: "retry-readiness-check", budgetMs: 30_000, elapsedMs: 30_000
     }));
   });
 

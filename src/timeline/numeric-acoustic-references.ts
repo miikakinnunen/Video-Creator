@@ -10,6 +10,7 @@ import { englishAcousticReference } from "./acoustic-reference.js";
 import { hashText } from "../schemas/manifest-serialization.js";
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
 import { evaluateNumericCandidateEvidence, type NumericCandidateEvidence } from "./numeric-candidate-policy.js";
+import { reuseInspectionPreparation } from "../diagnostics/read-inspection-operation.js";
 
 export const NUMERIC_REFERENCE_POLICY = "numeric-acoustic-reference-v1" as const;
 export interface AcousticReferenceSourceWord {
@@ -100,13 +101,26 @@ export function prepareNumericAcousticGroupBinding(input: AcousticReferenceInput
     inputAudioHash: input.inputAudioHash, rawTimingHash: input.rawTimingHash, durationSeconds: input.durationSeconds,
     sourceWords: input.sourceWords, groups: input.groups,
     ...(input.measuredPhrases ? { measuredPhrases: input.measuredPhrases } : {}) };
-  const entries = Object.entries(fields).filter(([, value]) => value !== undefined)
-    .sort(([a], [b]) => a.localeCompare(b));
-  const field = ([name, value]: [string, unknown]) => `${JSON.stringify(name)}:${key(value)}`;
-  const prefix = entries.filter(([name]) => name.localeCompare("groupId") < 0).map(field).join(",");
-  const suffix = entries.filter(([name]) => name.localeCompare("groupId") > 0).map(field).join(",");
-  return groupId => hashText(`{${prefix ? prefix + "," : ""}"groupId":${JSON.stringify(groupId)}${suffix ? "," + suffix : ""}}`);
+  return reuseInspectionPreparation(bindingPreparation, input.segmentId, fields, snapshot => {
+    const entries = Object.entries(snapshot).filter(([, value]) => value !== undefined)
+      .sort(([a], [b]) => a.localeCompare(b));
+    const field = ([name, value]: [string, unknown]) => `${JSON.stringify(name)}:${key(value)}`;
+    const prefix = entries.filter(([name]) => name.localeCompare("groupId") < 0).map(field).join(",");
+    const suffix = entries.filter(([name]) => name.localeCompare("groupId") > 0).map(field).join(",");
+    const hashes = new Map<string, string>();
+    const groupIds = new Set(snapshot.groups.map(group => group.groupId));
+    return groupId => {
+      let hash = hashes.get(groupId);
+      if (hash === undefined) {
+        hash = hashText(`{${prefix ? prefix + "," : ""}"groupId":${JSON.stringify(groupId)}${suffix ? "," + suffix : ""}}`);
+        if (groupIds.has(groupId)) hashes.set(groupId, hash);
+      }
+      return hash;
+    };
+  });
 }
+const bindingPreparation = {};
+const referencePreparation = {};
 
 export function resolveAcousticReferenceGroups(input: AcousticReferenceInput): AcousticReferenceResult {
   return prepareAcousticReferenceResolver(input).resolve();
@@ -116,6 +130,18 @@ export function resolveAcousticReferenceGroups(input: AcousticReferenceInput): A
  * validate current sources/documents; every resolve evaluates its own authority
  * set and preserves expression-local diagnostics, including historical choices. */
 export function prepareAcousticReferenceResolver(input: AcousticReferenceInput) {
+  // Selection acceptance belongs to each resolve, including expression-local
+  // historical choices. Only original support and captured plan/candidate input
+  // participate in this preparation; no resolved/blocked result is retained.
+  const { authorities, ...support } = input;
+  const prepared = reuseInspectionPreparation(referencePreparation, input.segmentId, support, prepareReferenceSupport);
+  const initialAuthorities = structuredClone(authorities);
+  return { bindingFor: prepared.bindingFor, resolve(currentAuthorities = initialAuthorities): AcousticReferenceResult {
+    return structuredClone(prepared.resolve(currentAuthorities));
+  } };
+}
+
+function prepareReferenceSupport(input: Omit<AcousticReferenceInput, "authorities">) {
   const rawIds = input.sourceWords.map(w => w.wordId);
   const wordIndex = new Map<string, number>();
   const wordsByPhrase = new Map<string, AcousticReferenceSourceWord[]>();
@@ -155,7 +181,7 @@ export function prepareAcousticReferenceResolver(input: AcousticReferenceInput) 
     const observedText = firstPiece && lastPiece ? projection!.text.slice(firstPiece.start, lastPiece.end) : source.map(w => w.text).join(" ");
     return { indices, source, splitToken, validWords, observedText, bindingHash: groupBinding(group.groupId) };
   });
-  return { bindingFor: groupBinding, resolve(currentAuthorities: readonly NumericAcousticAuthority[] | undefined = input.authorities): AcousticReferenceResult {
+  return { bindingFor: groupBinding, resolve(currentAuthorities: readonly NumericAcousticAuthority[] | undefined): AcousticReferenceResult {
     const issues: NumericReferenceIssue[] = [], groups: AcousticReferenceGroup[] = [];
     const seen = new Set<string>();
     const consumedAuthority = new Set<NumericAcousticAuthority>();

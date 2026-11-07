@@ -69,7 +69,7 @@ local integration closure ledgers to relevant records here.
 | PIL-59 | Closed | Numeric source recovery is reachable in Narration | `resolve-numeric-acoustic-references` | archive |
 | PIL-60 | Closed | Numeric read reuse must preserve exact historical and current authority | `narration-timeline-fix-and-loading-performance` | archive |
 | PIL-61 | Closed | Initial project discovery must reach browser without workflow projection | `narration-timeline-fix-and-loading-performance` | archive |
-| PIL-62 | In progress | Bounded render readiness must preserve current package authority | `render-readiness-timeout` | active |
+| PIL-62 | Closed | Bounded render readiness must preserve current package authority | `render-readiness-timeout` | archive |
 | PIL-63 | Closed | Saved package actions must reach explicit readiness outcomes in the shell | `render-readiness-timeout` | archive |
 | PIL-64 | Closed | Render inspection deadlines and local tools need actionable setup and cleanup | `render-readiness-timeout` | archive |
 
@@ -276,20 +276,4 @@ PIL-61 is Closed; [current closure and proof](integration-ledger-closed.md#pil-6
 
 <a id="pil-62"></a>
 
-## PIL-62: Bounded render readiness must preserve current package authority
-
-Status: In progress
-Introduced by: `render-readiness-timeout` proposal integration audit
-Needed by: `render-readiness-timeout`
-Change record: [ICL-1](../openspec/changes/render-readiness-timeout/integration-ledger.md#icl-1)
-Required closure:
-- Wire operation-scoped validated inspection through default package/approval/renderer adapters, preflight and partial render/workflow routes; retain current bytes, upstream/document/activation barriers and independent launch revalidation.
-- Prove named deadline failures, per-project admission and cleanup without duplicate work or a completed cache; measure representative successful-ready latency separately from bounded failure. Sections 1–5 provide implemented authority/bounded-failure/UI evidence; tasks 6.1–6.5 own the remaining measured optimization, representative successful-ready proof and renewed final gate.
-Verification:
-- Phase 1 backend integration is verified: default read-only worker/runtime, direct/aggregate/narrow HTTP/client paths, independent workflow resources, deadline/admission through actual cleanup, and fresh enqueue/pre-command guards. Final gate passes 3,215 tests (eight opt-in skipped) and build. [Phase gate and subject-specific scenario map](../openspec/changes/render-readiness-timeout/evidence/phase-1.md#phase-gate).
-- Authority and performance scope: actual bytes/source/document/approval/activation barriers remain; controlled complete member validation is two passes instead of four duplicate graphs. Original copied workload took ~185 s, overlap ~365 s; representative successful-ready latency remains unproven. [Authority](../openspec/changes/render-readiness-timeout/evidence/phase-1.md#task-22), [launch](../openspec/changes/render-readiness-timeout/evidence/phase-1.md#task-26), [measurements](../openspec/changes/render-readiness-timeout/evidence/phase-1.md#task-13).
-- Task 5.1 measured the byte-identical 404-file captured workload on current default runtime: three admitted reads timed out at ~15 s, one overlap returned busy in 1.12 ms without a graph, disconnect/worker/tool cleanup settled, and all live/snapshot/measured bytes stayed unchanged. Actual backend remains unreachable. Successful-ready under ten seconds is still unproven; bounded failure does not close that acceptance. [Current measurement and limitations](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#task-51).
-- Task 5.3 verifies current authority/launch/timeline/numeric/renderer regressions in the clean 3,355-test repository run plus build, all 32 canonical-tail cases, and byte-identical 404-file live/snapshot/measured preservation. [Current regression and preservation proof](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#task-53).
-- PIL-62 remains In progress: representative successful readiness is unproven. User-authorized Section 6 of render-readiness-timeout owns closure: 6.1 worker profiling, 6.2 measured approach approval, 6.3 public TDD optimization, 6.4 default-budget representative successful-ready measurements, 6.5 final regressions/audit. Normal budgets and authority remain unchanged. [Authorized plan/handoff](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#performance-follow-up-plan-and-handoff).
-- Task 6.1 completed the preserved representative worker graph: diagnostic-only 120-second ceiling returned ready at 72.001 s, with actual worker CPU profiles, complete counts, real tools, actual cleanup and full 404-file preservation. Normal 15-second successful-ready acceptance remains unresolved; 6.2–6.5 own approved optimization and closure. [Worker profile and limitations](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#task-61).
-- Task 6.2 optimization/interface proposal is user-approved; implementation has not begun. Tasks 6.3–6.5 own exact-input pure preparation, per-call scene validation preparation and byte-equal terminal-journal validation, then normal-budget representative success and final closure. ICL-1/PIL-62 remains In progress. [Approval and task-boundary handoff](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#task-62-approval-and-mid-phase-handoff).
+PIL-62 is Closed; its full current record and proof are in the [project archive](integration-ledger-closed.md#pil-62).

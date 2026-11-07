@@ -522,15 +522,15 @@ approval, with no active attempt or other recovery blocker.
 
 | Check | Effective default |
 |---|---|
-| Direct/aggregate renderer inspection | 15,000 ms operation budget |
-| Workflow resource reads, including package/readiness refresh | Shared 15,000 ms read budget; unfinished resources fail independently |
+| Direct/aggregate renderer inspection | 30,000 ms operation budget |
+| Workflow resource reads, including package/readiness refresh | Shared 30,000 ms read budget; unfinished resources fail independently |
 | Each discovery subprocess | At most 5,000 ms, capped by remaining inspection time |
 | Another preflight for the same project | Retryable busy while inspection or cleanup is active |
 
 Budgets come from internal policy constants, not operator env vars. They do
 not shorten HyperFrames render execution or output inspection. Worker startup
 and domain validation count toward inspection time; HTTP overhead can put the
-observed round trip slightly beyond 15 seconds. Deadline/disconnect cancels
+observed round trip slightly beyond 30 seconds. Deadline/disconnect cancels
 inspection and terminates owned workers/discovery children. Admission stays
 occupied until actual cleanup and uncancellable reads settle, even after the
 response returns. Different projects remain independent. There is no completed
@@ -556,11 +556,23 @@ preflight fails. Do not regenerate an approved package solely because a check
 is pending, busy or timed out. A full dashboard may reconcile separately;
 its completion is not required to display the saved-action acknowledgment.
 
-Successful readiness targets under ten seconds on the investigated workload,
-but that acceptance remains open. The latest byte-identical 404-file captured
-workload returned typed timeouts at about 15 seconds with clean settlement;
-this is bounded-failure evidence, not successful-ready performance proof.
-See [measurement, environment and limitations](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#task-51).
+The operator accepted the measured ~15-second readiness time and approved the
+30-second inspection budget on 2026-11-07. On the same byte-verified **404-file,
+119-member, 18-track** workload, three sequential default-runtime HTTP reads
+returned **ready** in **15.090 / 15.258 / 15.293 seconds** (min/median/max) with
+span diagnostics. Three reads without the optional observer returned ready in
+**14.693 / 14.820 / 14.859 seconds**. Every observed read completed both full
+validation passes and final authority barriers; project/package/approval bytes
+remained unchanged. Overlap returned busy without a second graph, and
+abandoned-request cleanup settled before fresh retry.
+
+These measurements use a newly copied **warm ext4** workspace on WSL2 with real
+pinned tools and no CPU sampling. The ~0.438-second median difference between
+modes also includes ordering/cache variation; it is not an isolated measurement
+of telemetry cost. The existing actual backend was unavailable, so live mounted
+storage latency and cold-cache performance remain unmeasured. The previous
+under-ten-second target and 15-second cutoff are superseded by the operator's
+accepted timing policy. See [current measurement and limitations](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#task-64-current-policy-runtime-acceptance).
 
 ## Readiness diagnostics
 
@@ -574,7 +586,7 @@ See [measurement, environment and limitations](../openspec/changes/render-readin
    running local backend and the actual project ID:
 
    ```bash
-   curl --max-time 20 --get \
+   curl --max-time 40 --get \
      'http://127.0.0.1:5174/api/projects/PROJECT-ID/render/preflight'
    ```
 
@@ -607,7 +619,7 @@ See [measurement, environment and limitations](../openspec/changes/render-readin
    concurrent spans cannot be summed as wall time; process CPU includes worker
    threads, and unfinished counts describe only work reached before cancellation.
 
-The retained [measurement harness](../openspec/changes/render-readiness-timeout/evidence/measure-readiness.mts)
+The retained [measurement harness](../openspec/changes/render-readiness-timeout/evidence/measure-task64-approved-policy.mts)
 demonstrates these default runtime/HTTP checks on the captured workload with
 `NODE_ENV=test` set before startup imports. It requires an explicit fresh
 output directory and verified snapshot path; it is not a live-project repair

@@ -1,0 +1,2151 @@
+{
+  "measuredAt": "2026-11-07T09:17:48.056Z",
+  "revision": "0c80bb4b1782e2ddb3feecd95a95749e5685a50a",
+  "trackedDiffSha256": "17c4c26e20dd673777a0dee8589c474cae2fdb8d89f491c7c4613287f99f16ce",
+  "node": "v22.19.0",
+  "platform": "linux",
+  "kernel": "6.6.87.2-microsoft-standard-WSL2",
+  "cpu": "AMD Ryzen 5 7600X 6-Core Processor",
+  "snapshot": "/tmp/readiness-task64-4r9y8qj8/snapshot/story-of-jesus",
+  "projectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus",
+  "policy": {
+    "inspectionBudgetMs": 15000,
+    "discoveryBudgetMs": 5000,
+    "overrides": true,
+    "diagnosticOnly": true,
+    "effectiveInspectionBudgetMs": 120000,
+    "clientObservationBudgetMs": 135000,
+    "cpuSampling": false
+  },
+  "hyperframes": "0.7.26",
+  "before": {
+    "copy": {
+      "root": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus",
+      "files": 404,
+      "bytes": 169192064,
+      "changedOrMissing": [],
+      "extra": []
+    },
+    "snapshot": {
+      "root": "/tmp/readiness-task64-4r9y8qj8/snapshot/story-of-jesus",
+      "files": 404,
+      "bytes": 169192064,
+      "changedOrMissing": [],
+      "extra": []
+    },
+    "live": {
+      "root": "/mnt/e/Video_Projects/story-of-jesus",
+      "files": 404,
+      "bytes": 169192064,
+      "changedOrMissing": [],
+      "extra": []
+    }
+  },
+  "sourceManifest": {
+    "src/agent-handoff/agent-handoff-artifact.ts": "57985cac0fe924345b853abe899c5354e62dd9471521286ab075575e7ab1f3e3",
+    "src/agent-handoff/agent-skill-handoff-service.ts": "27461d6929a36f4fddbb877762e0e7b5db3b6093b9357283ea7a19ced2a57fe8",
+    "src/agent-handoff/index.ts": "41830dd9eb7b7c044b2e0c316b325d49d15c921459f4dcc29f5a04eaf28ca9f0",
+    "src/approvals/approval-workflow-service.ts": "555cb7d166bf14336ac16846d749377ef5bddd61743043c9ebfcbe20a3aaa19c",
+    "src/approvals/index.ts": "abff90ce1dd5f2ad402f1c8bd5d7af8c48501a28a79f660dea2b84266e2fc24b",
+    "src/artifacts/artifact-set.ts": "5528ff74282c2e3af400b7e0bd72d39793081cbe9bea5270a061abb1881d7f06",
+    "src/artifacts/index.ts": "e573a71c10a580da7e4f8f661cc7fe000d54741ab12d50ebe40924e5e347dbe0",
+    "src/artifacts/research-script-storyboard-artifact-service.ts": "1d5f6b0d199f75ab39649079f6f3974ca903819696367a0dc81ff38485629488",
+    "src/assets/asset-registry.ts": "251f8623e5447a72e9e5208327e5eb1d7aa4523da46184e3ce4f0dfe1dd7bb81",
+    "src/assets/asset-rights-registry-service.ts": "c16cf565be4359ccf743ec05cd6ae185dc65a04b9466b07d59fab658c2864495",
+    "src/assets/index.ts": "e4bd025d3eebba78eb43f14dae62d2b8e6ffbd17ad346707a6cf83192bf53cb5",
+    "src/backend/index.ts": "02e7960113e5463c1faaf7ef8126882e53e9b0fc6fcccf2ffac66d4efe822288",
+    "src/backend/numeric-speech-routes.ts": "4d51662f7c2ac0f76ecfaca2ba9df976a17c9b7d191fc28405dba36acdd42b86",
+    "src/backend/output-delivery-service.ts": "8646467e8b34b5770fed9faee598bdbdbf7b4fe59e57fb176e130a058e9051b3",
+    "src/backend/scene-image-routes.ts": "3fc1b766368b27931536f7ad2530f3770c1f12f2a75e1e58ab5598d133360cea",
+    "src/backend/server.ts": "a676175bcba16435ca7426153052b8cbbcb4113b4d88e4f80bfef29635209e8f",
+    "src/backend/start.ts": "62dd6ca3a4ed940cd62c1b965ef4f565cf65b28a3e48b26471ac11f54d4060be",
+    "src/backend/workflow-projection.ts": "622c15b7cc33ab4069c144dd948127a089cb1c76dd0024f5d519a3e1c535e920",
+    "src/backend/workflow-summaries.ts": "e7ad838d71844c8d556e2eb9d5307c21593f77c9e6262998bdc8d1338a0db8ba",
+    "src/diagnostics/read-inspection-operation.ts": "94aa13ac0f4cd620601a758b75b805238942147ac13ee6e124e154c9ef07dd00",
+    "src/diagnostics/read-inspection.ts": "a9ff479a4509730ac82525f97db49804ab52899a03eee6be220796986d8491b5",
+    "src/entrypoint/agent-handoff-command.ts": "3d341408373a68d33a3e4a49f6b001b756c7fc1fd4b309ce05ce4a4142e09404",
+    "src/entrypoint/approval-command.ts": "56c8a4bb1d4f3064cbdd7e9194aba3c07027c7f90e0a14906952d2888d98f7ca",
+    "src/entrypoint/artifact-command.ts": "409ba055166add48bbd6c789672b35e15a2ca887136495680b563068e320b1f2",
+    "src/entrypoint/asset-command.ts": "9399f7ab7cb43fb48a5a1ad352832bd85738eddf60193ec3e475bbfd620480f1",
+    "src/entrypoint/narration-command.ts": "f1d7046bbe334416b5f98a08e75ec36fedcc86f8e3332b89dbc41473c5bb32ca",
+    "src/entrypoint/numeric-speech-command.ts": "bb3707090d92dbef800b0e8ab4b986789846fc079290a4f488b041ff4be68f46",
+    "src/entrypoint/provider-command.ts": "ec0bb1a1ba1ba6959bf100dcbae70f377d8154567a2d452ab59bc14e872acc6b",
+    "src/entrypoint/quality-command.ts": "fc02e765e7dc91eaa1e93381c42b615620c591a2309140fa85f9d5505367cff8",
+    "src/entrypoint/render-command.ts": "fd79ce2ea441a584055d6cdaa4f75f4274a4102c2e902d38f22ec58c8a1c5e22",
+    "src/entrypoint/render-package-command.ts": "7838770bc15a629c4da0b2007a233351689d7f7a4aafcee59a441bbd3d2e77ba",
+    "src/entrypoint/render-package-visual-command.ts": "923bc18e014fb44aaef62c87f363095c9fb7668999e1c4149bb3a423c2988bae",
+    "src/entrypoint/representative-sample-command.ts": "db1f8e992726a1ab6e8be2992db66a80d656a184ece6aad9f79fa5c362e93777",
+    "src/entrypoint/source-command.ts": "8550b422d56002c35971267706d2ec98f0a5a15cdcb06e17f0d64e298db5c02e",
+    "src/entrypoint/timeline-command.ts": "ed6ea9e6b73537e9de61f2faa3fbb9a868300e86b1dce2f4a15aa9998a5dae53",
+    "src/entrypoint/visual-materialization-command.ts": "f84b82dbe29ef38cddfa968187e9af5f7b5d9d4da5269c413612a01283060645",
+    "src/entrypoint/workspace-command.ts": "b38baaca49b985252666ce8a71e3c1cf2bdff51cee88352311437dbd673f871e",
+    "src/filesystem/contained-project-files.ts": "e14b01661fdd6562a153f3abffc6a70f7e15b7ee27e27e7727f198345241393f",
+    "src/filesystem/pcm-wave.ts": "6de651b2bc4b74efd2d3798d49e0e26d28a7d6b0369bca13c292c404906a8e70",
+    "src/filesystem/project-document-write.ts": "9949e188379af223fd0d19d41179cfb1c235dbf8c3e0f4d52f768a28ed1ee3be",
+    "src/filesystem/workspace-files.ts": "57e93c882f7fdeedd145bb22f47c0298f33dddfaed56a31e8cb71a3a8b620f74",
+    "src/frontend/App.tsx": "dd4575a90cb33f45caba49d3449de06f03af0279ed3160cd7785f35acf20e9c7",
+    "src/frontend/api-client.ts": "4478c29df9de7d635e0ec3241c691e1af2bfcb65c39ee38375c0a5d52014ebd2",
+    "src/frontend/app-state.ts": "a565ef8ce1c308ecd3fe59c332266a4549e2d50b864421374e4e07d4535db8b9",
+    "src/frontend/assessment-tracker.ts": "f8daab57f59186e6440a532db7bc534aa6b489b78d15352b8efe486e7e85df40",
+    "src/frontend/index.html": "ead97f0007dd7b323750b5fd47b2713a99381f24e2fed0a2bd88d678c2b34b13",
+    "src/frontend/index.ts": "38137b0a7c41e56f2dbd0aa6b04640e2d105df06ec2c936f141342331fd9adf3",
+    "src/frontend/main.tsx": "277274616e13191c39c5c814fe491559d6bd5f3421e599d4099ed7f784f8ad5b",
+    "src/frontend/numeric-speech-panel.tsx": "876b5d45bb79191a6b58802fb53577ab482af29dfb3cb38d16af27c6dbb813fc",
+    "src/frontend/package-evidence-panel.tsx": "78c15b4964b8f901d28c86ed91e100423d1aa8eb4217a0ec819e3c03e03f22c1",
+    "src/frontend/presentation-components.tsx": "b949f4e752e9e2511d3244ad57a26a8ca3b1ea0b08308ce0eb8398a432f8d8fe",
+    "src/frontend/production-workflow-presentation.ts": "2b3f78d28bf357f87e074ce1be15549e0a532e2365e32629ee15b9b0dd30697c",
+    "src/frontend/quality-report-panel.tsx": "ecdf24114a1e918cb3bdcfbd3ea42b6862e8123eef1394e131211a904cb835cf",
+    "src/frontend/scene-image-intent-panel.tsx": "5ef429225a7e2f70bc9909971c178b1acb7e6084519ef9f40ebfa4c5d28a01e3",
+    "src/frontend/scene-image-media-panel.tsx": "f72899da4caf0c034642a37fadac705dedff45630a22bab6946adcd05f7f1f86",
+    "src/frontend/scene-image-reconciliation-panel.tsx": "7d41d0c5024d5869d00b4d84a380f48d7b3088c64f8fd9b20590d1d004cdb0d4",
+    "src/frontend/scene-image-state.ts": "0062298109395829d922ef7c00d6e6ea6a8dbf928eae95bcffaaef0176f2d043",
+    "src/frontend/styles.css": "ca2d567c0ec5538caa81a62d02430cdc78fe309be7d41746f5a7eae5de02b676",
+    "src/frontend/use-package-action.ts": "1dcfb0bd7d2429d9215f80784935ff781201a45e2a41e39d3afe17cac4fb3d23",
+    "src/frontend/workflow-presentation.ts": "c16a9e47d9f897adbaa875ce6cfedcde93ac5eb3d4585e2d0e648cdb01b5a77b",
+    "src/index.ts": "1e47f6c00f3ac41c278c97a7811d111690e059bfcd50499695ec2d48abf86020",
+    "src/narration/anchored-caption-correspondence.ts": "2c3bb3f0f1f89915d0699655ca923e1ac099b5597baab15fb4a035b0753550eb",
+    "src/narration/caption-formatter.ts": "b941dc652461415ffddbdc9937260d830a46ffab9538b89016a3c45bf8480a0a",
+    "src/narration/caption-policy.ts": "2159de554b0a8c0c441b29dedc5684d2d2cdd6e213e4c74cd38d2c41e2cf590e",
+    "src/narration/index.ts": "6fce5e15c4ec1e116b90b375105f4448220e2c24966ad763d4c08ea1fda4f231",
+    "src/narration/kokoro-tts-provider.ts": "3a656f729042c76255cce1e716bd2fb2f751bf4bbf48fc8cbc190152ebf6e17f",
+    "src/narration/media-inspector.ts": "76323a95f7afd5ed642725e978fd1166b414e1dbbed4905311fcd00ef477c545",
+    "src/narration/mock-tts-provider.ts": "02b55e0be79a2de3f4749466bc8a82fda70cc47f178e24a1922df626c686bafb",
+    "src/narration/narration-activation.ts": "9c270125ae67ca1bc11e2e377a58cbca6414564b7b1d744113f94d06adedfe58",
+    "src/narration/narration-process.ts": "5cb57f5a3172370da7902a1bba628eb1bf3a8bf4996cda3a8dc871fa82164a17",
+    "src/narration/narration-stage.ts": "32fa63767f2b98c3847e37328a7df6d130b6da645a2e07e4d1addd272010fd9a",
+    "src/narration/narration-state.ts": "32a8719c0d3901bd1226c507c72df687a5e1fe092bd30a038d5e0ec12917e10d",
+    "src/narration/narration-subtitle-service.ts": "edcba4cce7fdc80fef16f23f30af19b9a45dfb8af344dc03887c8be7167dcb05",
+    "src/narration/numeric-pronunciation-preview.ts": "9f76ed7082459427879e40c4b1e36cb43e2f4884485f97b2c5b0a1e5726d697f",
+    "src/narration/numeric-speech-current.ts": "96f6ceb41eeb1c28ef5c4b78a23cc1ced08aacce1b80231b67cadb8f9bfbe726",
+    "src/narration/numeric-speech-plan.ts": "9c59cd1400f49cfaa4aa3c59332f7082de532ea43863fbc6f565bf7911aa7302",
+    "src/narration/numeric-speech-runtime.ts": "abd704487a38e54b30a38d8e22cc03409b5976e23adb7e8e8683f181e6cf0255",
+    "src/narration/numeric-speech-service.ts": "f56892c12e8bd8c07503ea1393298cdc7646fb95c79cc5ce08e27b5b0041bc88",
+    "src/narration/production-provider-factory.ts": "73dd18c7fb0666acf5c9b8a6853b8ad4d7165b2d9c75c79304a6bb6953517160",
+    "src/narration/production-speech-timing-service.ts": "c57d4c67ebb38610b091ea264672688a3ee6887e727dadf192376df227958cf5",
+    "src/narration/script-word-reconciliation-v1.ts": "abebc458706c1c0585c7384c4c2765e67bf4d68dee53492a98973b761fcdf937",
+    "src/narration/script-word-reconciliation-v2.ts": "4dcac6f50f94d0355f8428502f846f6f7dad680e07f02f45e5c5d376e7783df0",
+    "src/narration/script-word-reconciliation-v3.ts": "e9e960ff896d0c1fad20201b8c07d94002a405dc89d738c29349e7bd468f1847",
+    "src/narration/script-word-reconciliation-v4.ts": "3fd9ad6f472faff437b53f8f6a8c57955ebc181a37c6909e8df17d8e4ef8f328",
+    "src/narration/script-word-reconciliation.ts": "457dd96e0a1712cf836321014227f60f32cbb3d5a69a258257a08098d68d9eed",
+    "src/narration/source-caption-publication.ts": "d9849a39c8818bda6695cfbfb5b6dbdf01e87f3261230a35cf3b802eda5e5ad5",
+    "src/narration/speech-alignment-adapter.ts": "f23b3b401872597a81b80ca1ae41e4e564f1e0238a29659b7923736053cdb37b",
+    "src/narration/speech-timing.ts": "6ed3473afaaf67a95768fbc428ff8f2713e1e74da71c1534c19b4ced5ad834fb",
+    "src/narration/subtitle-export-bundle.ts": "8958025d8f33fe8edfce5e53c14a0f9e391f950eca1394f271c6869b8d5f1078",
+    "src/narration/subtitle-export.ts": "49490abb9c755066b691b0bfc39ec0ec5f285717fd03f8893bbea5b29f9dec80",
+    "src/production-workflow/bounded-workflow-reads.ts": "a60ca6144bd37606b535cd4184952468ce431a9e5ee5ab223a9bc8662511ddef",
+    "src/production-workflow/correction-guidance.ts": "e787662959af56a255128273f239e6eeb83c2d97b6a5037496db20ca001f4c85",
+    "src/production-workflow/node-workflow-resource.ts": "51f73665d3a85fc12a3ecc41d6c039489048c2e0bb974b124272b76cd1668c76",
+    "src/production-workflow/production-package-preparation-inspector.ts": "8c7d34df27bca2982952fa52e9a5e80bbb4653b38192df39bafbd97cea8f0cea",
+    "src/production-workflow/production-package-request-builder.ts": "5225f87fc80985e5d3cd2767bbec880bc67b0eee0c6cf6bfcf1bde1558420d57",
+    "src/production-workflow/production-workflow-read-worker.ts": "11f49a7e9448650dd49492824d7723eb58be4c5e152a30d0f28fe146761fd364",
+    "src/production-workflow/production-workflow-service.ts": "799c4137ce8eee7d34d7e63b36e61f23c8d2018003f5f7cd6e6e3f609675d95f",
+    "src/production-workflow/quality-output-presentation.ts": "f79d61f8d38e9c6fa9df24159b88fe8f6cfb6ab31dfa6f7eb5f0fe5d54c47e00",
+    "src/production-workflow/quality-report-presentation.ts": "32f85d721e27d2b880b7575ac679e9737861521e19316d2f74af99b169d4979e",
+    "src/production-workflow/render-package-visual-authorization.ts": "319e39016c62e2e3dcb66fca4cdb47ae02830943296958f71740052297b631e5",
+    "src/production-workflow/render-package-visual-producer.ts": "4632ef96810aa597c22b0cf6e4fb16cf8b72707c7d625eec4d961dac0ee5e122",
+    "src/production-workflow/representative-sample-identity.ts": "bd066031cfdc0e24b9dd768120142bf2517fba595149e6d15f863387dd41b383",
+    "src/production-workflow/representative-sample-profile.ts": "446eaa6f16da21223b0434f4a41eae43be38d55cf7a10ec4b1d929d2411573c3",
+    "src/providers/provider-configuration-service.ts": "812e06b4569dfb265835cd68487e92493a302919ccfc13b3aeaf23cf2507e974",
+    "src/providers/provider-registry.ts": "9b488eea136f575db2c5a13429b45db8d0233386b3675679a97b10ac9b82fa18",
+    "src/providers/runtime-validation.ts": "a79d1c0f5c56c7eca1b48267507b0ebd03f27fb92f766bcdde6b4ceb5c6ba74e",
+    "src/quality/asset-traceability-quality-analyzer.ts": "744c00922e446e6f2448afbcf7740e96c007ee33520c6059ade404f53aa89623",
+    "src/quality/index.ts": "322988a628c4355507a98c338c54fdf184e34f5f7881acf72e2b41b7a2ca28d1",
+    "src/quality/media-output-parsers.ts": "e3ba4b2ac8f775ea91024f0df057b77c402c676c0e97c3ee597e11baf6d96917",
+    "src/quality/policy-evaluating-quality-analyzer.ts": "93f2de3ed8ffb4dd63fdb7007913be6f750b9f96514b018acc642ab326efb9b3",
+    "src/quality/policy.ts": "f2683d718ba539e8a57c786a099f294a5cee82e154c1196d3d0a35e325ce7b5f",
+    "src/quality/production-media-quality-analyzer.ts": "875f7005ccb4cdab8c985d994c18da300332d06a74946da42d4b9b1a3a63e823",
+    "src/quality/production-quality-analyzer.ts": "d52e0522d7a594615c10d8a6158e4b04904181b92fea53fc5321807adfebe33a",
+    "src/quality/production-quality-runtime.ts": "2b51248fbc08f856df6e4e42b194f71a46dad25ed7a23f47e5fb9593b3afcdfb",
+    "src/quality/production-representative-frame-analyzer.ts": "288194d349bf1be1709c60f97c15556fb5a71522099926aa1c6b5c4f4c1cadfd",
+    "src/quality/project-local-quality-evidence-repository.ts": "d080a77e62a45e4f22baa32b4aa1db590c0b4310fe76adf36cd8fed8f92af367",
+    "src/quality/publish-candidate-quality-service.ts": "18ff868802517f53993c3e4353c456d0521a0b662d1dc7dd86f78ed755c21aba",
+    "src/quality/representative-frame-evidence.ts": "38decb6d42ea5ca0d71e91f85157576ce57f8c846e7a6d915ec219f997bb4616",
+    "src/quality/revalidating-quality-evidence-repository.ts": "336759b8e3fea219130667e97aed9f66260f6b07d9cf8a5ed6e1da01d1a51d14",
+    "src/quality/structured-caption-quality-analyzer.ts": "359b64d8dcbd48cf6990c9a4b65533f0ce5a22ddb54f642c3d40dc58319d8ddd",
+    "src/render/durable-render-output-discovery.ts": "401fcfb84af1f70c3386be3cd4c2446018cb6de629d87c06de37038cf9efcb15",
+    "src/render/ffprobe-render-output-inspector.ts": "b175ca9b5eaa1af1497c1fde6a132127dde3da8a1a8166646a8e12826ad40f01",
+    "src/render/index.ts": "3db9eb769f3fee71ba809cb1b6163d9fe7a15d24de44f276b544a8d950227f50",
+    "src/render/node-inspection-executor.ts": "ae4ba0248f5f6d143d84e220390519e3c073462eb775b18b40b65301eb0b3287",
+    "src/render/node-render-execution-adapters.ts": "b7a50a6228743a1724651bce1e1f37c176c8d7fe4e972ce8f5aa133b3dfdb418",
+    "src/render/node-tool-discovery.ts": "1464971ce56e1335cfc260dc8f18069b334a91547f58756224b35dbaefe95459",
+    "src/render/production-inspection-executor.ts": "02e8806b25a79001c7a8b954394009dd908d5cf33ee242ede54f5043a3c2ed3c",
+    "src/render/production-inspection-readers.ts": "678a24203791c3bb8fb0dc27e3b5ed77b414a74f20b5c4ef612a6f46192da360",
+    "src/render/production-inspection-worker.ts": "5e81227f53388263930bec02126b191e4f9de3036d30b40ac1f3a75ee9c45c9f",
+    "src/render/production-render-output-promoter.ts": "0a9f78dd024db5bb0be93175c5bfff9f52e3c085642e022c81df455c39e23dbc",
+    "src/render/production-render-runtime.ts": "0a910a534907a310b55050e3e034736aa12601a45afc670b21d8eb80768e2003",
+    "src/render/production-render-tool-adapters.ts": "44d62c40b5d6a0f002327135f9eaf9888048f8f8eb988cb6781aee17ff586ae7",
+    "src/render/production-renderer-package-adapters.ts": "9e25b8097d6de043de5ea9c60a51c47c1486b4b3dcac8604e2209215e5afbfad",
+    "src/render/project-local-render-attempt-repository.ts": "6ed4c0f85a1ed92dc56120bbbb346adcb9ae54ff8fd79256d44f99f970b287b1",
+    "src/render/render-attempt-repository.ts": "5b97755d6124f9839d3a9ad3b0639ed58201118dc501dad174791b5d0f63163e",
+    "src/render/render-inspection.ts": "d48770cab851e97a431f1c31000e4dda04ae476fcf8c1d6140ef10ec0613a68a",
+    "src/render/render-package-execution-preparer.ts": "9d65a3b0b0cf7374ba09e4fa126ba7347fa7b928a3e2b59429040e35eb82df7a",
+    "src/render/storyboard-renderer-service.ts": "c0d0a8a4df378ceaa2e1b7a492637a1bb618d4255ef1f6f2bd8c65e64fe991c5",
+    "src/render-package/index.ts": "41e07e725a89380159654dba9c2c5922f659d4aed4e97a51844b5ade3bab9ce2",
+    "src/render-package/node-file-inspector.ts": "ca19a00a996db61cd6d6d955e7c40665ccf44168ed12bc3ce3ff44780dfb5553",
+    "src/render-package/pacing-package-inputs.ts": "a3661f0cbfac7b449c41495dc4434784a8f5941e0ada3bca30c1601492d3e576",
+    "src/render-package/pacing-package-placement.ts": "b6f7865c9ec2689fb7f6a2a0cff5be0199c18775dfbea3102b0a39106125746b",
+    "src/render-package/production-reference-inspector.ts": "6c965087d54ae1d99ed99fdf1c2ee2e4a1f6d724af52292d64dc7f63db62bfd0",
+    "src/render-package/production-render-package-adapters.ts": "681c2cf93a7e64a54ef45526dbff49084220d315e6c91bf0a2c7cdda3bb616db",
+    "src/render-package/production-upstream-reader.ts": "0c6a703366203c749bd2f8e5a77886fd2abe87c5579671299092fe1c750e8ad3",
+    "src/render-package/render-package-hashing.ts": "c7b0c6c10e7ed38a982e994c69371d8d9f720636bd34a9a91eb9d13e7f16a3a9",
+    "src/render-package/render-package-input-reader.ts": "5485b5b9f817793fad7525ea2651b430253f55a86ea087e535992781a3aec6ef",
+    "src/render-package/render-package-manifest.ts": "5a46fddfaebb4d4c59a62ab8d750c01806c3ed218c33f3beed9c8609a3853cb7",
+    "src/render-package/render-package-members.ts": "2b2cdd44056112a0342de9564d1228b8fadcb69ad60d3b545d32ca705b4cf56b",
+    "src/render-package/render-package-persistence.ts": "9936f08ce2f5678c89be48a61fef5466eb8e0a0cd62dde73c857970ca9c4c378",
+    "src/render-package/render-package-readiness.ts": "ae77e55e44b4ae856135f9eeb1ad4bb15984ceff696faf7a3a4b53c661ddf38b",
+    "src/render-package/render-package-service.ts": "6b8bbf826bf14107df3478add1ec1a02778dc515dd45495ff1bbb5e99d80e524",
+    "src/render-package/scene-image-uses.ts": "55313d2daa29e82181a210165689815f91e22815986e723825e04a269a63ee6a",
+    "src/schemas/manifest-serialization.ts": "2efb2e0003a139c0578011bd2bafc6d7f9ce6c9d0921c3746e0ecb34f7e954da",
+    "src/schemas/manifest.ts": "99d161eefa9feab65318c1be328fd92f504808939fe84f2e56132d63d8ca688f",
+    "src/shared/caption-readability.ts": "ac5eea7afe7aab40f80bc80ad6d0e4669830b1bc098624b34aa742ff2ea4cc09",
+    "src/shared/correction-guidance-contracts.ts": "a29a2a21fbea699a86e56aa59323a47814b06f246346160c7807613cb37ba20e",
+    "src/shared/index.ts": "ababa518cb943cda2203cf023b061dba4d428df2d8cf1671bf154bed37ef1a08",
+    "src/shared/measured-numeric-text.ts": "94956b285caacf932f4a5935326283c3700cacbb9830125bb9fe867029381cfb",
+    "src/shared/numeric-speech-contracts.ts": "459fd548fea103b59419dccc3c0d90a38eb9987eb417084f5d018794aa03be86",
+    "src/shared/numeric-speech-issues.ts": "b6e5db5a0cbd099fbe0b0b3f983a67b0b661db731cd754c2e227f16fe2108a82",
+    "src/shared/numeric-speech.ts": "0b455eb12cc460f6ea2f9093a5b67abd73de3e7c635e17f97ddf2a0cb772af79",
+    "src/shared/scene-image-contracts.ts": "ab701e61e6a7c14eace2e5a131fc4cfb3bdff66e25e7299cc4e508ae4a1deb52",
+    "src/shared/shell-contracts.ts": "da7345e69a0b50deb643b1b18d70d4b2523a88183b8ab9f58d8715e75dae5dfc",
+    "src/shared/speech-lexical-equivalence.ts": "4ef002d6cedbd412142bd54f7c11574fd8a54b383ac8545d2948ce94762936fa",
+    "src/shared/speech-lexical-spans.ts": "83ee74802dd15566ffc2fb140c7a6a93238324c26fd715489d4ed9267e97edc4",
+    "src/sources/index.ts": "0bd6c890a415e9903d17fb99f895f434aee81d4a46dafaeb9a7ed9cb7b1c56d1",
+    "src/sources/runtime-adapters.ts": "e4af03070c1dda690918934172c81d274e19b8299f57032937b850780e0871bd",
+    "src/sources/source-collection.ts": "84e188b271b13d13ec18b9cc3d97f532319aa74c5b2a7655ade5111b2b5d227d",
+    "src/sources/source-discovery-capture-service.ts": "7e9e98017381c73784b06861838d6ce9fae1eac3e09eb294369741e1115519a5",
+    "src/timeline/acoustic-reference.ts": "0618d2e99c2d3b6ffa43cf6758555e20e8f16f5b51f7570df1e4cb7fefcbe72b",
+    "src/timeline/effective-caption-support.ts": "fa53c15ae34e9bf382355aef2b8ee061358278bf32cb4d1315d8071a4a3017b3",
+    "src/timeline/index.ts": "883156789d9d5623c2d0bb8fc4891e41c8402abae0d741ddf493fed5e759d883",
+    "src/timeline/numeric-acoustic-references.ts": "bc137384bead5eed5d721e88b068b284002ea9c0c3fcb945888d48d71ecf1da8",
+    "src/timeline/numeric-candidate-policy.ts": "bf7d27a9d26285a24716075deae52ccd6f5980cd30e79f827edc8bb7897667e4",
+    "src/timeline/numeric-reference-authority.ts": "aa57bf5b3d8b1d9dd56a0b4c790e64814f7cbf080c7833a45f7ca66d48bc773c",
+    "src/timeline/original-speech-evidence.ts": "e41056478cb8bf6a31c538676456cc4662cfbbb470aad28b1f12d62415e2f204",
+    "src/timeline/paced-effective-captions.ts": "b46b611c913bce1d02a92c8095108eaafb8c9e758004684c3aadc22f1587cc6c",
+    "src/timeline/paced-timeline-generation.ts": "cf3e88d358e7d0fc2ee78c5c1c4f146282423a06f2df47b02478f5e0e97a7b50",
+    "src/timeline/paced-unit-timing.ts": "39cd7e4af407460d06532bf194d62fb151cf772f88688dbc814cfe0e13e7934b",
+    "src/timeline/pacing-artifacts.ts": "5a2eebc57d707af0508a02641065902785f7a52c2f4817dd6e1263704fa7e6a8",
+    "src/timeline/pacing-blockers.ts": "3a04e246c5cdf1bcdb59c729fc4b2c7f19da33685a212752d1d26abd0d0bf4db",
+    "src/timeline/pacing-captions.ts": "870411c9cbc9da6395d7ba56c4c14656e7aefa2868caf4b1c4dfa822053cb82f",
+    "src/timeline/pacing-derived-timing.ts": "73073a4e6ab0a8ecb78d35304159a5a8fbae73841e243bfa71f4b495654a1b4a",
+    "src/timeline/pacing-lexical-equivalence.ts": "bb6526cd66a9e736609511869c8ae12da5854027ca4b1761152506033705b4ab",
+    "src/timeline/pacing-media-adapter.ts": "b42c53d15c40b26a5420b5e95d6b697cb1d9ef10436b2c6f4cecb7ee45c23cb1",
+    "src/timeline/pacing-successor-publication.ts": "f32b755224285ca5cbe3bf51866b8d1af2443da127c794f835c91441c265db28",
+    "src/timeline/pacing-validation.ts": "dde5166d22af88b14713dffeaa0a83781454eeac508a9887806c5ebe7a7404e3",
+    "src/timeline/production-timeline-runtime.ts": "32dd8b7403a046a05b944546325bad25cbe69ed10bc2a79eeb57e10999d2697c",
+    "src/timeline/production-timeline-service.ts": "dc63f502b682a60fa89217ded52586cd60b07c3053ebc711ff3608bdb071ca2e",
+    "src/timeline/scene-acoustic-boundaries.ts": "8076c8a392960453509fe69b710ab77d31c76797bb9ef13ccb95ddbe7e7c2a58",
+    "src/timeline/scene-pacing-plan.ts": "927be22150cfb735256eb83f77b735e6e82b38d192273e6f5d312c86cabc4430",
+    "src/timeline/scene-pacing-planner.ts": "aa5571b7f458feed420ce216d886b4e2a231dca5869476950c9fb256fa258ba5",
+    "src/timeline/scene-pacing-policy.ts": "8966c279cb82ce3dad0359b32d05c77fedf96f2959e0764a01ac5f3c3581c197",
+    "src/timeline/scene-silence-planner.ts": "fb91c3c4ec29acee77612a1f072323c334701f1f698c528dbeb118c808cb8948",
+    "src/timeline/scene-speech-boundaries.ts": "03c97015c14a1d0518f1bbd1624befc7486fa4f6f479e2b1de844b4507db5f8a",
+    "src/timeline/scene-speech-edge-provider.ts": "1c55b3f528c661ec59f11f3a48ce9862e2d63e916f0e6491610185f47f1028ae",
+    "src/timeline/speech-edge-contexts.ts": "edd88ec820a5aeb5fedd25ce7eac204dc57d4547341dba0b992081022b04c297",
+    "src/timeline/timeline-acoustic-reference-groups.ts": "1b911ba050fe200dcdde5dbdbb596e3c0ccb4dd24bcd10c09a29aff2ae5e7f41",
+    "src/timeline/timeline-allocation.ts": "7634979110ad0114fdd73ddbfbf7ed808c7867c737a72b621edff8b30a1b33d3",
+    "src/timeline/timeline-coverage.ts": "7e6b8d2536031c8974527214cbc0cf9d166ea36330b52afdbc8284e324f008c5",
+    "src/timeline/timeline-input-reader.ts": "bd7b7ef6da634f0bf7269b8950ca5c71b36aead7c0524844ecd144eca374b913",
+    "src/timeline/timeline-persistence.ts": "1b0d35fe012130e865a07f4afd483edd5c4695f24931d27c3ac274c64ff86f26",
+    "src/timeline/timeline-state.ts": "7b19e8a416e005870d651ff343b275a79bb83c3bf243262dfe4e9d3576ea489a",
+    "src/visual-materialization/coordinated-visual-intake-activation.ts": "b8f59d2f854a0779b5140157212c5c856d58bd5e7a0a064bb906a12ad63ef02c",
+    "src/visual-materialization/image-fulfillment-policy.ts": "e6037969730e568d6eed9d7f1862277de0381896fe38612eb5c68b6393362d53",
+    "src/visual-materialization/index.ts": "0fd3ae0a3b6ca34dcf91d225c1facdbe946a080b922907491ead73c4799ce415",
+    "src/visual-materialization/materialization-input-reader.ts": "c3e62e2ce6e5858710ba8b720ea3ee2e752a12f76f21e4e5f0a8e75bb3d86f22",
+    "src/visual-materialization/materialization-persistence.ts": "7b584ca95f9d2f73d77ec060c48cf2addc025d443fe778b179846c1fd8f88fe1",
+    "src/visual-materialization/materialization-readiness.ts": "08c1eee4ab8d5b8f18b43325736eeec25b7ed73723bd8b484fd97650a6b3a020",
+    "src/visual-materialization/media-candidate-store.ts": "08670a1e71749d1fb650f414beeef2b5531491c6e64c2608ab225e252c9db8e8",
+    "src/visual-materialization/production-scene-images.ts": "542d2f3d7016905ee5660ec43969ff9a99d2799e24032756d033c7574eb203ee",
+    "src/visual-materialization/production-visual-intake-repository.ts": "bb31490702ee7fe49f35235a06ddc6b079e175658a050ea6c0635aec82df3580",
+    "src/visual-materialization/production-visual-runtime.ts": "9a5db2f3957c7e35ad2763af88f69404a0e66e42ea9e6a77c851182209fbb1d4",
+    "src/visual-materialization/project-visual-mutation-coordinator.ts": "5cb0c72fbb54cbccd49667aa4795b1af368f88ec79d180f069c00f1334c14170",
+    "src/visual-materialization/registered-scene-image-reader.ts": "446ff8660912e2f0a93fa57d6f8fd03066edbe491e324bed8a8febc42bb2241b",
+    "src/visual-materialization/scene-image-authority.ts": "1913c476eda5fa3374f4ad9a8889c9475f8de516aa912dc11ea4ab4cf370f8cc",
+    "src/visual-materialization/static-scene-image-decoder.ts": "e564ba3deb576975a74cab2731362e098c3d3841638d87dfbad3e135113f5209",
+    "src/visual-materialization/visual-materialization-service.ts": "df42871c879e76446fb4ebac65d28eea27a46b6ad3fc6133679025f1219e82dd",
+    "src/visual-materialization/visual-materialization.ts": "930e0162efc42571bbaa6c9512a70f3132d53008d5b9069d2efc3706ad089b63",
+    "src/visual-materialization/visual-media-candidate-intake-service.ts": "9f326bae71b1d6a9243166f8449e81a1ec0cb71b36eb8eed44ae3414f7de0384",
+    "src/visual-materialization/visual-reconciliation-service.ts": "fee480f1fb3e77bba71eb7ebee792f527a14e077afb665aaecd00a2d1041a817",
+    "src/workspace/project-loader.ts": "bd472c5b465f0bf092ab568774d41023c823e8fae3c38c640f7620e5486d156e",
+    "src/workspace/workspace-service.ts": "3419f4076dce658cb9a660a5f223f70f6deea4b42f66d5a0e7a2b76c080762a9"
+  },
+  "sourcePatches": [
+    {
+      "path": "src/render/render-inspection.ts",
+      "originalSha256": "d48770cab851e97a431f1c31000e4dda04ae476fcf8c1d6140ef10ec0613a68a",
+      "diagnosticSha256": "76913aa9a12a42c625b4b1b75a661de649ce429665e557d8a607cc6dc1dc8bc0",
+      "purpose": "120s parent and inner worker deadline; all other source bytes match"
+    }
+  ],
+  "runtimeRoot": "/tmp/readiness-completion-20261107-1120/runtime",
+  "results": [
+    {
+      "label": "completion-diagnostic",
+      "elapsedMs": 15315.039420000001,
+      "httpStatus": 200,
+      "value": {
+        "status": "ready",
+        "timeline": {
+          "artifactRef": "artifacts/production-timeline/active.json",
+          "version": 1,
+          "hash": "sha256:5065fccb624316ba483087ae48bc108c0b70aa6ecd4d892432c9b1adf4f55e8c",
+          "sceneCount": 13,
+          "scriptSectionCount": 6,
+          "narrationSegmentCount": 6,
+          "audioArtifactCount": 6,
+          "captionCueCount": 99,
+          "spokenDurationSeconds": 311.97866666666664,
+          "nonSpeechDurationSeconds": 8.964541666666667,
+          "durationSeconds": 320.94320833333336,
+          "toleranceSeconds": 0.001,
+          "requiredAssetIds": []
+        },
+        "renderPackage": {
+          "projectId": "5d7f64e1-bea1-4a01-8c25-4e99a5111e9a",
+          "packageId": "story-of-jesus-devotional",
+          "packageVersion": 1,
+          "packageHash": "sha256:2cd4ef8fe4c339645b5d1833d97cb2a999d2da615ea728c5991343b144229816",
+          "packageRoot": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package",
+          "entrypoint": "index.html",
+          "renderSettings": {
+            "entrypoint": "render-package/index.html",
+            "width": 1920,
+            "height": 1080,
+            "fps": 30,
+            "durationMs": 320943,
+            "background": "#f6efdf",
+            "audioMixPolicy": "replace"
+          },
+          "members": [
+            {
+              "path": "render-package/attribution.md",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/attribution.md",
+              "byteSize": 1123,
+              "contentHash": "sha256:ba90524ac7f61b6c37eca3c965a9121283680bfd9e353b09d96916964b57a7ca"
+            },
+            {
+              "path": "render-package/audio/04592b901090fa63748e5460b3308f53bb0f9e6870c3bcab38caad557807ae58.wav",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/audio/04592b901090fa63748e5460b3308f53bb0f9e6870c3bcab38caad557807ae58.wav",
+              "byteSize": 1285058,
+              "contentHash": "sha256:04592b901090fa63748e5460b3308f53bb0f9e6870c3bcab38caad557807ae58"
+            },
+            {
+              "path": "render-package/audio/18735ce453015839d19dade4b5118df54ef83200b97c74f066394e9a6ae40d6e.wav",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/audio/18735ce453015839d19dade4b5118df54ef83200b97c74f066394e9a6ae40d6e.wav",
+              "byteSize": 956968,
+              "contentHash": "sha256:18735ce453015839d19dade4b5118df54ef83200b97c74f066394e9a6ae40d6e"
+            },
+            {
+              "path": "render-package/audio/2597c7c493d164e6787c4cae86cd304e4137c6207533ff26b803ca060d672da9.wav",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/audio/2597c7c493d164e6787c4cae86cd304e4137c6207533ff26b803ca060d672da9.wav",
+              "byteSize": 1217780,
+              "contentHash": "sha256:2597c7c493d164e6787c4cae86cd304e4137c6207533ff26b803ca060d672da9"
+            },
+            {
+              "path": "render-package/audio/2b46527279407e33244145ada83d85e22435a43e2e9c07c707c4943929116003.wav",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/audio/2b46527279407e33244145ada83d85e22435a43e2e9c07c707c4943929116003.wav",
+              "byteSize": 1071624,
+              "contentHash": "sha256:2b46527279407e33244145ada83d85e22435a43e2e9c07c707c4943929116003"
+            },
+            {
+              "path": "render-package/audio/3d26f9391d55db7d400f81897c460c4826741999032a8b647379c62b8b2f6664.wav",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/audio/3d26f9391d55db7d400f81897c460c4826741999032a8b647379c62b8b2f6664.wav",
+              "byteSize": 560,
+              "contentHash": "sha256:3d26f9391d55db7d400f81897c460c4826741999032a8b647379c62b8b2f6664"
+            },
+            {
+              "path": "render-package/audio/3e4e8dbad37ad7619a2713fa68b3be438d53cd83e5f2fa1c264a41e17ae84f2e.wav",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/audio/3e4e8dbad37ad7619a2713fa68b3be438d53cd83e5f2fa1c264a41e17ae84f2e.wav",
+              "byteSize": 1185286,
+              "contentHash": "sha256:3e4e8dbad37ad7619a2713fa68b3be438d53cd83e5f2fa1c264a41e17ae84f2e"
+            },
+            {
+              "path": "render-package/audio/4043b9f4bb3cae93857ded8303186ba0be095ea72198bd11e56eb94b996ce20b.wav",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/audio/4043b9f4bb3cae93857ded8303186ba0be095ea72198bd11e56eb94b996ce20b.wav",
+              "byteSize": 1190956,
+              "contentHash": "sha256:4043b9f4bb3cae93857ded8303186ba0be095ea72198bd11e56eb94b996ce20b"
+            },
+            {
+              "path": "render-package/audio/4d23256e29a3274cb20a6b89338fba587c095a3d9d2afe4dfdac59955f30179d.wav",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/audio/4d23256e29a3274cb20a6b89338fba587c095a3d9d2afe4dfdac59955f30179d.wav",
+              "byteSize": 1134776,
+              "contentHash": "sha256:4d23256e29a3274cb20a6b89338fba587c095a3d9d2afe4dfdac59955f30179d"
+            },
+            {
+              "path": "render-package/audio/7b77b6c33f93b94c2deec499ea0c8e29b276b3b596751343a89a9434da27c9e0.wav",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/audio/7b77b6c33f93b94c2deec499ea0c8e29b276b3b596751343a89a9434da27c9e0.wav",
+              "byteSize": 1217628,
+              "contentHash": "sha256:7b77b6c33f93b94c2deec499ea0c8e29b276b3b596751343a89a9434da27c9e0"
+            },
+            {
+              "path": "render-package/audio/85f29fe6ca1d920ce14bb45e516976cf2a3864fd2681e1920e8b0e0ad9abcc82.wav",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/audio/85f29fe6ca1d920ce14bb45e516976cf2a3864fd2681e1920e8b0e0ad9abcc82.wav",
+              "byteSize": 1111642,
+              "contentHash": "sha256:85f29fe6ca1d920ce14bb45e516976cf2a3864fd2681e1920e8b0e0ad9abcc82"
+            },
+            {
+              "path": "render-package/audio/8dacd98cb5887c8f0cc8719b0b8d3edc277e21ea468e5d0403e17ec3be012859.wav",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/audio/8dacd98cb5887c8f0cc8719b0b8d3edc277e21ea468e5d0403e17ec3be012859.wav",
+              "byteSize": 1137930,
+              "contentHash": "sha256:8dacd98cb5887c8f0cc8719b0b8d3edc277e21ea468e5d0403e17ec3be012859"
+            },
+            {
+              "path": "render-package/audio/91102643cddd3c3867aadaf499068ff0c6f75e51abcd14ddbdd6dab8748c4c01.wav",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/audio/91102643cddd3c3867aadaf499068ff0c6f75e51abcd14ddbdd6dab8748c4c01.wav",
+              "byteSize": 1150742,
+              "contentHash": "sha256:91102643cddd3c3867aadaf499068ff0c6f75e51abcd14ddbdd6dab8748c4c01"
+            },
+            {
+              "path": "render-package/audio/9584181d56bdf326634f6a083008d32588f9350d6d0ec1223a3c3983856384bf.wav",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/audio/9584181d56bdf326634f6a083008d32588f9350d6d0ec1223a3c3983856384bf.wav",
+              "byteSize": 868,
+              "contentHash": "sha256:9584181d56bdf326634f6a083008d32588f9350d6d0ec1223a3c3983856384bf"
+            },
+            {
+              "path": "render-package/audio/a37849afc1f08e7ebd089bfe929992d646ab20e8e29fe37a95c6f18512a4105d.wav",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/audio/a37849afc1f08e7ebd089bfe929992d646ab20e8e29fe37a95c6f18512a4105d.wav",
+              "byteSize": 1073314,
+              "contentHash": "sha256:a37849afc1f08e7ebd089bfe929992d646ab20e8e29fe37a95c6f18512a4105d"
+            },
+            {
+              "path": "render-package/audio/b1df4f0947aa8e33dbbcc5395c064889ff0457239f5b09a319461c31d22b748b.wav",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/audio/b1df4f0947aa8e33dbbcc5395c064889ff0457239f5b09a319461c31d22b748b.wav",
+              "byteSize": 662,
+              "contentHash": "sha256:b1df4f0947aa8e33dbbcc5395c064889ff0457239f5b09a319461c31d22b748b"
+            },
+            {
+              "path": "render-package/audio/ba345f2bbba8dfefdeaa336e5c6d24f14c7986b07624d9260a4daf37d255f311.wav",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/audio/ba345f2bbba8dfefdeaa336e5c6d24f14c7986b07624d9260a4daf37d255f311.wav",
+              "byteSize": 846,
+              "contentHash": "sha256:ba345f2bbba8dfefdeaa336e5c6d24f14c7986b07624d9260a4daf37d255f311"
+            },
+            {
+              "path": "render-package/audio/c220be29f3ca951d053aaa8f7c42db02e2edde77ad925e831d0eb4d38163164e.wav",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/audio/c220be29f3ca951d053aaa8f7c42db02e2edde77ad925e831d0eb4d38163164e.wav",
+              "byteSize": 1068,
+              "contentHash": "sha256:c220be29f3ca951d053aaa8f7c42db02e2edde77ad925e831d0eb4d38163164e"
+            },
+            {
+              "path": "render-package/audio/f4c209bf2cdcb9d3f009ca722194fb849da2dc6a40cbba4f906ea25739df53ab.wav",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/audio/f4c209bf2cdcb9d3f009ca722194fb849da2dc6a40cbba4f906ea25739df53ab.wav",
+              "byteSize": 1238060,
+              "contentHash": "sha256:f4c209bf2cdcb9d3f009ca722194fb849da2dc6a40cbba4f906ea25739df53ab"
+            },
+            {
+              "path": "render-package/captions/subtitles.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/captions/subtitles.json",
+              "byteSize": 2107349,
+              "contentHash": "sha256:8a7267a4fa440122058b698290683d031eb19bc93f0b41eac48a5129df7de53a"
+            },
+            {
+              "path": "render-package/captions/subtitles.srt",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/captions/subtitles.srt",
+              "byteSize": 8728,
+              "contentHash": "sha256:fc0514d214c334fa03803754cc143a562bb38a4c47d1b1a9b52389bb1247fe67"
+            },
+            {
+              "path": "render-package/captions/subtitles.vtt",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/captions/subtitles.vtt",
+              "byteSize": 9725,
+              "contentHash": "sha256:a1d3c7cce25d6c7e41c1249c2d9bdbe518ee71519bd3cfd2f9a0123e08673bb2"
+            },
+            {
+              "path": "render-package/evidence/asset-registry.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/asset-registry.json",
+              "byteSize": 182,
+              "contentHash": "sha256:8b8e006452606112d6f44f6329b02ff57a3f37043b27b0724a13ae7bfed3688c"
+            },
+            {
+              "path": "render-package/evidence/beat-map.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/beat-map.json",
+              "byteSize": 46188,
+              "contentHash": "sha256:af3b1995a6cf663f18890356a92afd1c4c7da5c814b6b78d6574a2f98f586945"
+            },
+            {
+              "path": "render-package/evidence/font-license.txt",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/font-license.txt",
+              "byteSize": 3859,
+              "contentHash": "sha256:63d3ba759d12804c5b31a9d5940d855c1820d1f5999e6b0872eb1c7ff045fbc9"
+            },
+            {
+              "path": "render-package/evidence/inspect.log",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/inspect.log",
+              "byteSize": 780,
+              "contentHash": "sha256:561c675d3ff2492267be1e71e6f0edce7bd04cea8e025d7b8499819d3092a2eb"
+            },
+            {
+              "path": "render-package/evidence/keyframes.log",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/keyframes.log",
+              "byteSize": 442,
+              "contentHash": "sha256:f660e0c35590217891b8fcd3e05f540f0d74b403336887a26122a0994177444d"
+            },
+            {
+              "path": "render-package/evidence/lint.log",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/lint.log",
+              "byteSize": 1379,
+              "contentHash": "sha256:23e0c4dbe9381eb96c3f575a708d02f8fe47632631356cd3984ed36ae056f57e"
+            },
+            {
+              "path": "render-package/evidence/narration-state.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/narration-state.json",
+              "byteSize": 42510,
+              "contentHash": "sha256:9dc5cf2764f6f5fc0c218af5e7cef371ee7b14786859f2b3775824038b75da00"
+            },
+            {
+              "path": "render-package/evidence/pacing-placement.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/pacing-placement.json",
+              "byteSize": 88,
+              "contentHash": "sha256:8b4b1610b3965713e624e0552d3998087eef40bafd177cd2e0a40f797e9dfd5d"
+            },
+            {
+              "path": "render-package/evidence/production-timeline.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/production-timeline.json",
+              "byteSize": 1662163,
+              "contentHash": "sha256:f7f69ad704226030e9eea0e32805cbdb4f697b763a6ae40419da0ae474629a2f"
+            },
+            {
+              "path": "render-package/evidence/scene-1-declaration.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/scene-1-declaration.json",
+              "byteSize": 855,
+              "contentHash": "sha256:32b55f7aa967f45fb6acc4b06fe95ccf94027ef56eac343ddb81c7877caca93b"
+            },
+            {
+              "path": "render-package/evidence/scene-10-declaration.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/scene-10-declaration.json",
+              "byteSize": 886,
+              "contentHash": "sha256:40dc470f63b0aa4c9ab9405ce977bf16f7b0bbf25456d5714121c9c5fdd14dd9"
+            },
+            {
+              "path": "render-package/evidence/scene-11-declaration.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/scene-11-declaration.json",
+              "byteSize": 880,
+              "contentHash": "sha256:e5bd8b998ec0f66c43a4aa71afe0fe869454698ee3984c2f5ab147be0a75b41c"
+            },
+            {
+              "path": "render-package/evidence/scene-12-declaration.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/scene-12-declaration.json",
+              "byteSize": 916,
+              "contentHash": "sha256:a3757cc5698f57526269dfc61b7462befb5766c2a27028910d3e7f95a1edafd3"
+            },
+            {
+              "path": "render-package/evidence/scene-13-declaration.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/scene-13-declaration.json",
+              "byteSize": 897,
+              "contentHash": "sha256:d5e44f03251a1c5ea3ecbaf5ba332d65ef813a7ed2643398abc8df99d2c24673"
+            },
+            {
+              "path": "render-package/evidence/scene-2-declaration.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/scene-2-declaration.json",
+              "byteSize": 911,
+              "contentHash": "sha256:83a57e9cdb191b94b8cb997936eb2a416bd223cc7143a114c32cb8d5f9110fa0"
+            },
+            {
+              "path": "render-package/evidence/scene-3-declaration.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/scene-3-declaration.json",
+              "byteSize": 822,
+              "contentHash": "sha256:28ea9c40e8d111caad74c2e41fc4d26914434b2b0afdadf8da2408f3a591b3ae"
+            },
+            {
+              "path": "render-package/evidence/scene-4-declaration.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/scene-4-declaration.json",
+              "byteSize": 846,
+              "contentHash": "sha256:e3d32fe3b38f5d3de208b69b54accd0cc5da89e4ac67af12a6df224a7ba2dcfa"
+            },
+            {
+              "path": "render-package/evidence/scene-5-declaration.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/scene-5-declaration.json",
+              "byteSize": 898,
+              "contentHash": "sha256:38baf45885960d85ae77242333fe087253e8edf2ccf3088a5cbda3a37ec3af19"
+            },
+            {
+              "path": "render-package/evidence/scene-6-declaration.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/scene-6-declaration.json",
+              "byteSize": 845,
+              "contentHash": "sha256:3088b573bdab9cbea98f6b49901d3279cc034ce473216d8d54d7acff07645f7e"
+            },
+            {
+              "path": "render-package/evidence/scene-7-declaration.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/scene-7-declaration.json",
+              "byteSize": 862,
+              "contentHash": "sha256:e6a5c7a61699b0fcfa16b650e40553d77fd175180c853da5901405f47ead67c5"
+            },
+            {
+              "path": "render-package/evidence/scene-8-declaration.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/scene-8-declaration.json",
+              "byteSize": 853,
+              "contentHash": "sha256:519274bdc64da2dbef55ce8ee3a438d114b29e827659caa062fe81c88662c65b"
+            },
+            {
+              "path": "render-package/evidence/scene-9-declaration.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/scene-9-declaration.json",
+              "byteSize": 894,
+              "contentHash": "sha256:c5d9ae560658bd476f8346685a12ec171097eebdec954fe11d80760136960b5b"
+            },
+            {
+              "path": "render-package/evidence/snapshot.log",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/snapshot.log",
+              "byteSize": 1650,
+              "contentHash": "sha256:9996e2b978c558afa6fbc1d9517ebef85ccd007097235760abad80dc742df4b7"
+            },
+            {
+              "path": "render-package/evidence/storyboard.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/storyboard.json",
+              "byteSize": 66488,
+              "contentHash": "sha256:c7323b5077b4ddf3b8d9246e531cb091472bd915f954b7f0d70493ffdcccb1bf"
+            },
+            {
+              "path": "render-package/evidence/upstream-identities.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/upstream-identities.json",
+              "byteSize": 1233,
+              "contentHash": "sha256:b5e26c428a86e9687579d0295e9c42017bb9b9e3cc3e2387ad40e0a918a5cb7b"
+            },
+            {
+              "path": "render-package/evidence/validate.log",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/validate.log",
+              "byteSize": 232902,
+              "contentHash": "sha256:525396547de61e17c99a4c88d66583e4002d4fe4a7816b331a0e81e411d2161a"
+            },
+            {
+              "path": "render-package/evidence/validation-commands.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/validation-commands.json",
+              "byteSize": 2050,
+              "contentHash": "sha256:603a80762377ff1cb0f92e7c439ceeb164cf50899735fb9e1f284bbeb577d785"
+            },
+            {
+              "path": "render-package/evidence/visual-materialization.json",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/evidence/visual-materialization.json",
+              "byteSize": 21260,
+              "contentHash": "sha256:d4d557e44e43c134a5861db42d9f678782b711cf54389f43a6c14c0e1cad4555"
+            },
+            {
+              "path": "render-package/fonts/sans.ttf",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/fonts/sans.ttf",
+              "byteSize": 757076,
+              "contentHash": "sha256:690243adfefe0ce154b547db6205794bd30ac4277275179517a90994f4980648"
+            },
+            {
+              "path": "render-package/fonts/serif.ttf",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/fonts/serif.ttf",
+              "byteSize": 380132,
+              "contentHash": "sha256:3731a19f2b50d86d81dd1a1effcd81492ed1fa44f6ea904792dd98fdae9b3dfe"
+            },
+            {
+              "path": "render-package/graphics/scene-1-phase-1.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-1-phase-1.svg",
+              "byteSize": 1972,
+              "contentHash": "sha256:a0b49a0fe7ee6abbcee45fe9f7c8444c9e2a068d71c1b5936d2b8ec694c40220"
+            },
+            {
+              "path": "render-package/graphics/scene-10-phase-1.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-10-phase-1.svg",
+              "byteSize": 837,
+              "contentHash": "sha256:d3dba5601d2ac48f0f17b4403062ba1e3b6e509e173de4af7086969ce7cf3e07"
+            },
+            {
+              "path": "render-package/graphics/scene-10-phase-2.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-10-phase-2.svg",
+              "byteSize": 1235,
+              "contentHash": "sha256:7d9da9926c1d520c9e2f26b4aae26ef4897782bf1c8e48e972bf02d618f1f56b"
+            },
+            {
+              "path": "render-package/graphics/scene-10-phase-3.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-10-phase-3.svg",
+              "byteSize": 900,
+              "contentHash": "sha256:a4d7c435227ec9b335b3799653683e0c8e647bff5fe8fd72646a62b3977a03e0"
+            },
+            {
+              "path": "render-package/graphics/scene-11-phase-1.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-11-phase-1.svg",
+              "byteSize": 1879,
+              "contentHash": "sha256:6d5e409071f68f2db802f82e2cc0a5f66e820c544436c886be9e0673067d03ac"
+            },
+            {
+              "path": "render-package/graphics/scene-11-phase-2.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-11-phase-2.svg",
+              "byteSize": 1317,
+              "contentHash": "sha256:8dde6d6afdeb09b2d4721f7fb590c32ff363c8904ef8fedb4454239c78d2361c"
+            },
+            {
+              "path": "render-package/graphics/scene-12-phase-1.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-12-phase-1.svg",
+              "byteSize": 3632,
+              "contentHash": "sha256:4b0f9aad8f2c8203f35ff619be2c4fd8741bb46419ff4f84d5c9515a7dd03edd"
+            },
+            {
+              "path": "render-package/graphics/scene-12-phase-2.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-12-phase-2.svg",
+              "byteSize": 585,
+              "contentHash": "sha256:68c5e194498698cd313cc0c6935aeb9b07ac4e8f53b609b4af76bc14d14d43e7"
+            },
+            {
+              "path": "render-package/graphics/scene-13-phase-1.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-13-phase-1.svg",
+              "byteSize": 1389,
+              "contentHash": "sha256:415898d355fefb253d0af525c31f97e1eacda742b36b7e041f7d2689a219f4ef"
+            },
+            {
+              "path": "render-package/graphics/scene-13-phase-2.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-13-phase-2.svg",
+              "byteSize": 533,
+              "contentHash": "sha256:888b117a5b4be8854d9fca489b0ff48b1922383c443077471ab65ff0279807fc"
+            },
+            {
+              "path": "render-package/graphics/scene-2-phase-1.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-2-phase-1.svg",
+              "byteSize": 1256,
+              "contentHash": "sha256:619e13cdf6a9d2ac2b718b0305cb89c29b476f3829ab9111896b21b1806b76cd"
+            },
+            {
+              "path": "render-package/graphics/scene-2-phase-2.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-2-phase-2.svg",
+              "byteSize": 3660,
+              "contentHash": "sha256:f7440979db61bae658417131585bd1b02b054594ab8f2d94d12a9a40f01372e0"
+            },
+            {
+              "path": "render-package/graphics/scene-3-phase-1.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-3-phase-1.svg",
+              "byteSize": 1497,
+              "contentHash": "sha256:cffb7de890383610f697dd3337c4a847a6b945429cce7647c545d7a5c88cd5f5"
+            },
+            {
+              "path": "render-package/graphics/scene-4-phase-1.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-4-phase-1.svg",
+              "byteSize": 1164,
+              "contentHash": "sha256:08ec12155a6d5796f15795f36671a93bee7e07c50753dac7730e051d1086a502"
+            },
+            {
+              "path": "render-package/graphics/scene-4-phase-2.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-4-phase-2.svg",
+              "byteSize": 669,
+              "contentHash": "sha256:d6cb5f0406681b52617985bf6f52717771631812375d11322d2b61b1b14cf5f9"
+            },
+            {
+              "path": "render-package/graphics/scene-5-phase-1.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-5-phase-1.svg",
+              "byteSize": 3672,
+              "contentHash": "sha256:55c637f51dfe45087c9df141c81f76050d4958acedeab71cbe99ba9014e9cd4e"
+            },
+            {
+              "path": "render-package/graphics/scene-5-phase-2.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-5-phase-2.svg",
+              "byteSize": 5643,
+              "contentHash": "sha256:eed3cbf811f10714264a8beabf5a8c8d6b1df62436d77f17e82d9d1b4faa3981"
+            },
+            {
+              "path": "render-package/graphics/scene-6-phase-1.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-6-phase-1.svg",
+              "byteSize": 2324,
+              "contentHash": "sha256:8cdd3e77bbced38e23871d41b7ab971d5de1df3f3236e722dfc99735259e0a7e"
+            },
+            {
+              "path": "render-package/graphics/scene-6-phase-2.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-6-phase-2.svg",
+              "byteSize": 1450,
+              "contentHash": "sha256:82bc65c1a5db763d1aa49c09699798e4bd541c9bd445df1248b5473f8a7f6c3b"
+            },
+            {
+              "path": "render-package/graphics/scene-7-phase-1.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-7-phase-1.svg",
+              "byteSize": 625,
+              "contentHash": "sha256:d945d58d3f853db86f41d5634f8a4d3dddccc38b835aa282f599a776f91b855e"
+            },
+            {
+              "path": "render-package/graphics/scene-7-phase-2.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-7-phase-2.svg",
+              "byteSize": 1377,
+              "contentHash": "sha256:ef49c738f506ef4880fa8cc6a21d4d358656c09e594107190bc975d8112cdec6"
+            },
+            {
+              "path": "render-package/graphics/scene-8-phase-1.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-8-phase-1.svg",
+              "byteSize": 427,
+              "contentHash": "sha256:7148b95e82845f16a330bc76ca28f2c62d0ef77b037066d2d09518c4d27aca1f"
+            },
+            {
+              "path": "render-package/graphics/scene-8-phase-2.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-8-phase-2.svg",
+              "byteSize": 472,
+              "contentHash": "sha256:286df50cbc28c5874195faa2a906f9a5a859e63ce96a70f206f26e88d4fdf2bd"
+            },
+            {
+              "path": "render-package/graphics/scene-8-phase-3.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-8-phase-3.svg",
+              "byteSize": 954,
+              "contentHash": "sha256:1223b6390edd6f9c68dba0ff2bad84c1e083077b86fe0dec95988aacdd29f853"
+            },
+            {
+              "path": "render-package/graphics/scene-9-phase-1.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-9-phase-1.svg",
+              "byteSize": 637,
+              "contentHash": "sha256:ecd46af260aee54044be023f9018ccce4f2304b3f1ad1edc239ee6673ba20b50"
+            },
+            {
+              "path": "render-package/graphics/scene-9-phase-2.svg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/graphics/scene-9-phase-2.svg",
+              "byteSize": 509,
+              "contentHash": "sha256:dfbe5d5d42f13b3f6196f8f28e6fdd02fb141b8ca135720b7e39deb0c854e208"
+            },
+            {
+              "path": "render-package/gsap.min.js",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/gsap.min.js",
+              "byteSize": 72779,
+              "contentHash": "sha256:c174bfce53a729418d57a8ad8625e7247c793a22fef8e2851e3cfa3de9cd8280"
+            },
+            {
+              "path": "render-package/index.html",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/index.html",
+              "byteSize": 80381,
+              "contentHash": "sha256:53c860036f64e6901604daa92b7592fa02d81a34010fbde6ef270c692279e6b7"
+            },
+            {
+              "path": "render-package/previews/contact-sheet-1.jpg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/contact-sheet-1.jpg",
+              "byteSize": 206197,
+              "contentHash": "sha256:564ba872841dfbe57979e289b62b1687e34f07307d72511a4b6ae24cd23da416"
+            },
+            {
+              "path": "render-package/previews/contact-sheet-2.jpg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/contact-sheet-2.jpg",
+              "byteSize": 206939,
+              "contentHash": "sha256:1ef34ca422614f76ac21f3664dbc674efcdc52b07e37481cb3684539e41fdc26"
+            },
+            {
+              "path": "render-package/previews/contact-sheet-3.jpg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/contact-sheet-3.jpg",
+              "byteSize": 206196,
+              "contentHash": "sha256:fe8b87f0e115d26af6ad240175d7de7166fd3cf40cc3dff004f8d4658de3604d"
+            },
+            {
+              "path": "render-package/previews/contact-sheet-4.jpg",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/contact-sheet-4.jpg",
+              "byteSize": 144552,
+              "contentHash": "sha256:243e206dd657623e60f8f1fe4d0b635f1c79c4acb0750773f4b13345a8d1c9ca"
+            },
+            {
+              "path": "render-package/previews/frame-00-at-0.0s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-00-at-0.0s.png",
+              "byteSize": 455493,
+              "contentHash": "sha256:796af98588c6a66de3cfbbc700bc7e36fff4c383d363b95bd141703aefd3b168"
+            },
+            {
+              "path": "render-package/previews/frame-01-at-0.8s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-01-at-0.8s.png",
+              "byteSize": 461438,
+              "contentHash": "sha256:f65254b08ed80ca14a029c424c96eb3e3220a95f5589b971802c56fa6679aec8"
+            },
+            {
+              "path": "render-package/previews/frame-02-at-1.8s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-02-at-1.8s.png",
+              "byteSize": 462872,
+              "contentHash": "sha256:6055570d947d6a63b61b78b0a594850b0d2e0d2ab5295c010f15225d21e6cc76"
+            },
+            {
+              "path": "render-package/previews/frame-03-at-2.8s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-03-at-2.8s.png",
+              "byteSize": 475706,
+              "contentHash": "sha256:9c16065f58aaa1c62358e052707c9ec37285cd1357be310e976e91f3947eee91"
+            },
+            {
+              "path": "render-package/previews/frame-04-at-3.8s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-04-at-3.8s.png",
+              "byteSize": 476652,
+              "contentHash": "sha256:0fc7df6c6f5841dec92c22edd44a6233e944e92bab449d31eee8bd5ec7baef8c"
+            },
+            {
+              "path": "render-package/previews/frame-05-at-10.3s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-05-at-10.3s.png",
+              "byteSize": 482074,
+              "contentHash": "sha256:fd919f2d12aac69f5bb51b0894c21fd174779d6184a6223ca88da07ebd0ad82d"
+            },
+            {
+              "path": "render-package/previews/frame-06-at-26.7s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-06-at-26.7s.png",
+              "byteSize": 503114,
+              "contentHash": "sha256:5fab425d18ababcaa50da6c5aada0b297934fb94eb23ba81408599e937c5756d"
+            },
+            {
+              "path": "render-package/previews/frame-07-at-39.0s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-07-at-39.0s.png",
+              "byteSize": 517126,
+              "contentHash": "sha256:ef66ca4c24016f7a964fd65c15931e9629a3a23f56895afa36d9240fbf228a48"
+            },
+            {
+              "path": "render-package/previews/frame-08-at-57.3s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-08-at-57.3s.png",
+              "byteSize": 465125,
+              "contentHash": "sha256:4143e4654bb438a3a15b51259f1b403386238d304af617d9a77aa7447dd601a7"
+            },
+            {
+              "path": "render-package/previews/frame-09-at-76.0s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-09-at-76.0s.png",
+              "byteSize": 484156,
+              "contentHash": "sha256:a0de1e0bd9ef3c895e5f2d879dbbc0543bbaa83b9929a093aa56d6d092591608"
+            },
+            {
+              "path": "render-package/previews/frame-10-at-88.9s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-10-at-88.9s.png",
+              "byteSize": 464654,
+              "contentHash": "sha256:cf6c6aad74f492440c6dc88cd8c5117040ff2b9606b6e210c85e6cf547129dcf"
+            },
+            {
+              "path": "render-package/previews/frame-11-at-101.1s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-11-at-101.1s.png",
+              "byteSize": 450688,
+              "contentHash": "sha256:49dab76a412c9be8470c326b3b5e1ca2c408aab9b31baa72f1b96324a975880c"
+            },
+            {
+              "path": "render-package/previews/frame-12-at-112.6s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-12-at-112.6s.png",
+              "byteSize": 461091,
+              "contentHash": "sha256:1c35c3813dc8449ed3b0a84ce644b992930152a3ae6a0f998fb09b5ce544127e"
+            },
+            {
+              "path": "render-package/previews/frame-13-at-124.3s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-13-at-124.3s.png",
+              "byteSize": 494902,
+              "contentHash": "sha256:09520a923f7d0c1b8cff3b9cea82b05603ea2dd1312c44b0ffd9d5a6f4738232"
+            },
+            {
+              "path": "render-package/previews/frame-14-at-136.2s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-14-at-136.2s.png",
+              "byteSize": 498338,
+              "contentHash": "sha256:a1c58edbd72917178daae143baad35a214278bbc858852ce8e80990b5f2b5a9c"
+            },
+            {
+              "path": "render-package/previews/frame-15-at-147.8s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-15-at-147.8s.png",
+              "byteSize": 475880,
+              "contentHash": "sha256:1bed52ad3566225c467db34d64630f55d49ca5b755b42a155e06d80bad611145"
+            },
+            {
+              "path": "render-package/previews/frame-16-at-159.3s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-16-at-159.3s.png",
+              "byteSize": 460263,
+              "contentHash": "sha256:8e60f0f5166aee6de115d72253a4c995999e68b7cbc856ddb4dc1cff49da417e"
+            },
+            {
+              "path": "render-package/previews/frame-17-at-169.5s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-17-at-169.5s.png",
+              "byteSize": 458455,
+              "contentHash": "sha256:533385369d5fe812f62e1054b221a804c4503fb747a6fee8c454f680574ef662"
+            },
+            {
+              "path": "render-package/previews/frame-18-at-178.7s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-18-at-178.7s.png",
+              "byteSize": 452391,
+              "contentHash": "sha256:9b8ff28d3c901540f31f3323b1ff653948db32b33028cd900c10c2cd9b4e7319"
+            },
+            {
+              "path": "render-package/previews/frame-19-at-187.8s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-19-at-187.8s.png",
+              "byteSize": 463440,
+              "contentHash": "sha256:723195f1d20af89019430335d81de2e1d2875e72aa84d0e4e9d0ca7abe0d382c"
+            },
+            {
+              "path": "render-package/previews/frame-20-at-198.7s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-20-at-198.7s.png",
+              "byteSize": 492186,
+              "contentHash": "sha256:236b6aad22e0272f690b0f3eb4603da7cbcdf00f073a78641f7c162cd9ce9769"
+            },
+            {
+              "path": "render-package/previews/frame-21-at-211.5s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-21-at-211.5s.png",
+              "byteSize": 488719,
+              "contentHash": "sha256:cf962ff4cdb6d4b6661a2579fe62eff566e52a754f4ffd858d8ba34d2dceba38"
+            },
+            {
+              "path": "render-package/previews/frame-22-at-222.0s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-22-at-222.0s.png",
+              "byteSize": 466678,
+              "contentHash": "sha256:7cd035b25cebba4754691da2b9a4f8a417895b9cf965e5191868e92b8f513677"
+            },
+            {
+              "path": "render-package/previews/frame-23-at-230.3s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-23-at-230.3s.png",
+              "byteSize": 460530,
+              "contentHash": "sha256:8620ce4fe02a9afcc2446c88b7125f97936cc4fc7c56d49001e43bfd44425a9f"
+            },
+            {
+              "path": "render-package/previews/frame-24-at-238.6s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-24-at-238.6s.png",
+              "byteSize": 485873,
+              "contentHash": "sha256:b16ee8a72aacfea9cdafb49248413efc54554017ded5f7048bcaa60aeb218abc"
+            },
+            {
+              "path": "render-package/previews/frame-25-at-249.1s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-25-at-249.1s.png",
+              "byteSize": 504273,
+              "contentHash": "sha256:ae5401bf068a600016d9162e3fc9d5626aa962c670a2f68f16e8081bcda57118"
+            },
+            {
+              "path": "render-package/previews/frame-26-at-262.0s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-26-at-262.0s.png",
+              "byteSize": 483477,
+              "contentHash": "sha256:0f08bc2a506976bc37bd509598555411742375677ede526ec585cf457b4983ef"
+            },
+            {
+              "path": "render-package/previews/frame-27-at-275.0s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-27-at-275.0s.png",
+              "byteSize": 509066,
+              "contentHash": "sha256:89eff62767b8310a481e3af567a16f5e4e7c5c958899e7bf244b3db775755b62"
+            },
+            {
+              "path": "render-package/previews/frame-28-at-288.2s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-28-at-288.2s.png",
+              "byteSize": 471922,
+              "contentHash": "sha256:bb63d7e9d3cc89350e4a9c0f0fa94331f97fa4acea104609fc68d8a2f4c5dc8b"
+            },
+            {
+              "path": "render-package/previews/frame-29-at-301.3s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-29-at-301.3s.png",
+              "byteSize": 468560,
+              "contentHash": "sha256:cef4d3abd88903582101a4d8089c1fda2987e870e4d0208472a51f4c0bd1701b"
+            },
+            {
+              "path": "render-package/previews/frame-30-at-314.4s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-30-at-314.4s.png",
+              "byteSize": 478946,
+              "contentHash": "sha256:3ee695e367536a7646804072298f8369fbe81c45c5cca0510a184c926776615e"
+            },
+            {
+              "path": "render-package/previews/frame-31-at-319.9s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-31-at-319.9s.png",
+              "byteSize": 473257,
+              "contentHash": "sha256:af21fdc3c31c64f03fc4f6f3614dbecc5d7cac4a3359a15c763d3fe544dc2eb6"
+            },
+            {
+              "path": "render-package/previews/frame-32-at-320.9s.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/frame-32-at-320.9s.png",
+              "byteSize": 481867,
+              "contentHash": "sha256:aecb793047c941606132bbf30457876f47ec564789c5f7439efcc370ce24b4ab"
+            },
+            {
+              "path": "render-package/previews/opening-motion.png",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/previews/opening-motion.png",
+              "byteSize": 543963,
+              "contentHash": "sha256:bd062a9070670c4c8b34a4883b260c5c9ad25dea4187d5fc7d486ef5988fc6e5"
+            },
+            {
+              "path": "render-package/report.md",
+              "resolvedProjectPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus/render-package/report.md",
+              "byteSize": 10378,
+              "contentHash": "sha256:6625c3f5cb5a1b7ce6e74144893d6d90ff6930b5b56b78e141d1e32381a8d43f"
+            }
+          ],
+          "timelineIdentity": {
+            "artifactId": "production-timeline",
+            "artifactVersion": 1,
+            "artifactHash": "sha256:5065fccb624316ba483087ae48bc108c0b70aa6ecd4d892432c9b1adf4f55e8c",
+            "durationMs": 320943
+          },
+          "storyboardIdentity": {
+            "artifactId": "storyboard",
+            "artifactVersion": 2,
+            "artifactHash": "sha256:01c3d4a6baca2cd94eaba86de1f18334cfd8f06a951d700478c98edc01b3826d",
+            "approvalId": "local-shell-41",
+            "approvedAt": "2026-10-26T09:44:26.804Z"
+          },
+          "approvalId": "local-shell-f5bec915-addf-47b5-86a6-74f3e048fc4f",
+          "previews": [
+            {
+              "previewId": "frame-00",
+              "path": "render-package/previews/frame-00-at-0.0s.png",
+              "kind": "snapshot",
+              "timelineMs": 0
+            },
+            {
+              "previewId": "frame-01",
+              "path": "render-package/previews/frame-01-at-0.8s.png",
+              "kind": "snapshot",
+              "timelineMs": 800
+            },
+            {
+              "previewId": "frame-02",
+              "path": "render-package/previews/frame-02-at-1.8s.png",
+              "kind": "snapshot",
+              "timelineMs": 1800
+            },
+            {
+              "previewId": "frame-03",
+              "path": "render-package/previews/frame-03-at-2.8s.png",
+              "kind": "snapshot",
+              "timelineMs": 2800
+            },
+            {
+              "previewId": "frame-04",
+              "path": "render-package/previews/frame-04-at-3.8s.png",
+              "kind": "snapshot",
+              "timelineMs": 3800
+            },
+            {
+              "previewId": "frame-05",
+              "path": "render-package/previews/frame-05-at-10.3s.png",
+              "kind": "snapshot",
+              "timelineMs": 10253
+            },
+            {
+              "previewId": "frame-06",
+              "path": "render-package/previews/frame-06-at-26.7s.png",
+              "kind": "snapshot",
+              "timelineMs": 26667
+            },
+            {
+              "previewId": "frame-07",
+              "path": "render-package/previews/frame-07-at-39.0s.png",
+              "kind": "snapshot",
+              "timelineMs": 38990
+            },
+            {
+              "previewId": "frame-08",
+              "path": "render-package/previews/frame-08-at-57.3s.png",
+              "kind": "snapshot",
+              "timelineMs": 57329
+            },
+            {
+              "previewId": "frame-09",
+              "path": "render-package/previews/frame-09-at-76.0s.png",
+              "kind": "snapshot",
+              "timelineMs": 75963
+            },
+            {
+              "previewId": "frame-10",
+              "path": "render-package/previews/frame-10-at-88.9s.png",
+              "kind": "snapshot",
+              "timelineMs": 88877
+            },
+            {
+              "previewId": "frame-11",
+              "path": "render-package/previews/frame-11-at-101.1s.png",
+              "kind": "snapshot",
+              "timelineMs": 101079
+            },
+            {
+              "previewId": "frame-12",
+              "path": "render-package/previews/frame-12-at-112.6s.png",
+              "kind": "snapshot",
+              "timelineMs": 112568
+            },
+            {
+              "previewId": "frame-13",
+              "path": "render-package/previews/frame-13-at-124.3s.png",
+              "kind": "snapshot",
+              "timelineMs": 124270
+            },
+            {
+              "previewId": "frame-14",
+              "path": "render-package/previews/frame-14-at-136.2s.png",
+              "kind": "snapshot",
+              "timelineMs": 136184
+            },
+            {
+              "previewId": "frame-15",
+              "path": "render-package/previews/frame-15-at-147.8s.png",
+              "kind": "snapshot",
+              "timelineMs": 147850
+            },
+            {
+              "previewId": "frame-16",
+              "path": "render-package/previews/frame-16-at-159.3s.png",
+              "kind": "snapshot",
+              "timelineMs": 159268
+            },
+            {
+              "previewId": "frame-17",
+              "path": "render-package/previews/frame-17-at-169.5s.png",
+              "kind": "snapshot",
+              "timelineMs": 169540
+            },
+            {
+              "previewId": "frame-18",
+              "path": "render-package/previews/frame-18-at-178.7s.png",
+              "kind": "snapshot",
+              "timelineMs": 178669
+            },
+            {
+              "previewId": "frame-19",
+              "path": "render-package/previews/frame-19-at-187.8s.png",
+              "kind": "snapshot",
+              "timelineMs": 187797
+            },
+            {
+              "previewId": "frame-20",
+              "path": "render-package/previews/frame-20-at-198.7s.png",
+              "kind": "snapshot",
+              "timelineMs": 198732
+            },
+            {
+              "previewId": "frame-21",
+              "path": "render-package/previews/frame-21-at-211.5s.png",
+              "kind": "snapshot",
+              "timelineMs": 211473
+            },
+            {
+              "previewId": "frame-22",
+              "path": "render-package/previews/frame-22-at-222.0s.png",
+              "kind": "snapshot",
+              "timelineMs": 221987
+            },
+            {
+              "previewId": "frame-23",
+              "path": "render-package/previews/frame-23-at-230.3s.png",
+              "kind": "snapshot",
+              "timelineMs": 230273
+            },
+            {
+              "previewId": "frame-24",
+              "path": "render-package/previews/frame-24-at-238.6s.png",
+              "kind": "snapshot",
+              "timelineMs": 238558
+            },
+            {
+              "previewId": "frame-25",
+              "path": "render-package/previews/frame-25-at-249.1s.png",
+              "kind": "snapshot",
+              "timelineMs": 249140
+            },
+            {
+              "previewId": "frame-26",
+              "path": "render-package/previews/frame-26-at-262.0s.png",
+              "kind": "snapshot",
+              "timelineMs": 262019
+            },
+            {
+              "previewId": "frame-27",
+              "path": "render-package/previews/frame-27-at-275.0s.png",
+              "kind": "snapshot",
+              "timelineMs": 275038
+            },
+            {
+              "previewId": "frame-28",
+              "path": "render-package/previews/frame-28-at-288.2s.png",
+              "kind": "snapshot",
+              "timelineMs": 288199
+            },
+            {
+              "previewId": "frame-29",
+              "path": "render-package/previews/frame-29-at-301.3s.png",
+              "kind": "snapshot",
+              "timelineMs": 301321
+            },
+            {
+              "previewId": "frame-30",
+              "path": "render-package/previews/frame-30-at-314.4s.png",
+              "kind": "snapshot",
+              "timelineMs": 314402
+            },
+            {
+              "previewId": "frame-31",
+              "path": "render-package/previews/frame-31-at-319.9s.png",
+              "kind": "snapshot",
+              "timelineMs": 319943
+            },
+            {
+              "previewId": "frame-32",
+              "path": "render-package/previews/frame-32-at-320.9s.png",
+              "kind": "snapshot",
+              "timelineMs": 320943
+            },
+            {
+              "previewId": "contact-sheet-1",
+              "path": "render-package/previews/contact-sheet-1.jpg",
+              "kind": "contact-sheet"
+            },
+            {
+              "previewId": "contact-sheet-2",
+              "path": "render-package/previews/contact-sheet-2.jpg",
+              "kind": "contact-sheet"
+            },
+            {
+              "previewId": "contact-sheet-3",
+              "path": "render-package/previews/contact-sheet-3.jpg",
+              "kind": "contact-sheet"
+            },
+            {
+              "previewId": "contact-sheet-4",
+              "path": "render-package/previews/contact-sheet-4.jpg",
+              "kind": "contact-sheet"
+            },
+            {
+              "previewId": "opening-motion",
+              "path": "render-package/previews/opening-motion.png",
+              "kind": "snapshot"
+            }
+          ],
+          "packageWarnings": [
+            {
+              "code": "dense-canonical-tracks",
+              "severity": "info",
+              "message": "HyperFrames lint reports dense tracks (13 scenes, 99 captions); the single entrypoint retains explicit canonical scheduling and passes layout inspection."
+            },
+            {
+              "code": "devotional-source-limitations",
+              "severity": "warning",
+              "message": "Approved Christian devotional framing retained. Historical sourcing and differences among Gospel accounts remain the limitations recorded in the approved research brief; symbolic illustrations do not assert a precise chronology."
+            },
+            {
+              "code": "keyframe-enumeration-limit",
+              "severity": "info",
+              "message": "CLI keyframes shot succeeded but its enumeration omitted the loop-built timeline. Focused snapshots at 0, 0.8, 1.8, 2.8 and 3.8 seconds prove sequential symbol reveals; the full timeline snapshots prove scene phases."
+            }
+          ]
+        },
+        "requiredAssetIds": [],
+        "subtitleArtifactRefs": [
+          "render-package/captions/subtitles.srt",
+          "render-package/captions/subtitles.vtt"
+        ],
+        "blockingIssues": [],
+        "warnings": [
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "HyperFrames lint reports dense tracks (13 scenes, 99 captions); the single entrypoint retains explicit canonical scheduling and passes layout inspection."
+          },
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "Approved Christian devotional framing retained. Historical sourcing and differences among Gospel accounts remain the limitations recorded in the approved research brief; symbolic illustrations do not assert a precise chronology."
+          },
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "CLI keyframes shot succeeded but its enumeration omitted the loop-built timeline. Focused snapshots at 0, 0.8, 1.8, 2.8 and 3.8 seconds prove sequential symbol reveals; the full timeline snapshots prove scene phases."
+          }
+        ],
+        "tools": [
+          {
+            "tool": "hyperframes",
+            "status": "available",
+            "resolvedPath": "/home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js",
+            "version": "0.7.26",
+            "message": "Resolved /home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js (0.7.26)."
+          },
+          {
+            "tool": "hyperframes-browser",
+            "status": "available",
+            "resolvedPath": "/home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell",
+            "version": "131.0.6778.85",
+            "message": "Resolved /home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell (131.0.6778.85)."
+          },
+          {
+            "tool": "ffmpeg",
+            "status": "available",
+            "resolvedPath": "ffmpeg",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffmpeg (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "ffprobe",
+            "status": "available",
+            "resolvedPath": "ffprobe",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffprobe (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "disk",
+            "status": "available",
+            "resolvedPath": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus",
+            "availableBytes": 971719774208,
+            "requiredBytes": 1073741824,
+            "message": "971719774208 bytes available; 1073741824 bytes required."
+          }
+        ]
+      },
+      "parentCpu": {
+        "user": 20395106,
+        "system": 4293752
+      }
+    }
+  ],
+  "cleanup": {
+    "completion-diagnostic": {
+      "waitAfterResponseMs": 75.56627500000104,
+      "outstanding": [],
+      "cleanupSpans": [
+        {
+          "calls": 1,
+          "elapsedMs": 24.628927000001568,
+          "maxMs": 24.628927000001568,
+          "rejected": 0
+        }
+      ]
+    }
+  },
+  "sessions": [
+    {
+      "instrumented": true,
+      "health": [
+        {
+          "status": 200,
+          "elapsedMs": 16.8819510000003
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.7376039999999193
+        },
+        {
+          "status": 200,
+          "elapsedMs": 2.170405000000301
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.6722039999999652
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.5690039999999499
+        },
+        {
+          "status": 200,
+          "elapsedMs": 2.1714050000000498
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.9929049999991548
+        },
+        {
+          "status": 200,
+          "elapsedMs": 2.196305000000393
+        },
+        {
+          "status": 200,
+          "elapsedMs": 2.565505999999914
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.4495040000001609
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0328019999997196
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2745029999996405
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.5743030000003273
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9670020000003205
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.060102999999799
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.36050300000079
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1062030000002778
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9467020000001867
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0444959999995262
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2042949999995471
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.857097000000067
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.3859949999987293
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.17469600000004
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2356949999993958
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1237959999998566
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1013960000000225
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.4192949999996927
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9745970000003581
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1295960000006744
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8288969999994151
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8787970000012137
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1423959999992803
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9967959999994491
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1350020000008954
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8637020000005577
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8578020000004472
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0690030000005208
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8582019999994372
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.5441030000001774
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9218019999989338
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8860019999992801
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2689030000001367
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8650019999986398
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.556803999999829
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8816019999994751
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8866020000004937
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1705029999993712
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0389020000002347
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9051029999991442
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2879029999985505
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7762970000003406
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8618970000006811
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0554959999990388
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9477969999989
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0404970000017784
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9136969999999565
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.821897000001627
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9722970000002533
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7656979999992473
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8551979999974719
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8672970000006899
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.177096999999776
+        }
+      ],
+      "address": "http://127.0.0.1:34897",
+      "serverCloseMs": 0.8834969999988971,
+      "serverClosed": true,
+      "listenerClosed": true,
+      "maxHealthMs": 16.8819510000003
+    }
+  ],
+  "actualBackend": {
+    "port": 5174,
+    "accessible": false,
+    "runningRevision": null,
+    "probe": "curl --max-time 3 -sS http://127.0.0.1:5174/api/health: exit 7, connection refused inside and outside sandbox"
+  },
+  "after": {
+    "copy": {
+      "root": "/tmp/readiness-completion-20261107-1120/workspace/story-of-jesus",
+      "files": 404,
+      "bytes": 169192064,
+      "changedOrMissing": [],
+      "extra": []
+    },
+    "snapshot": {
+      "root": "/tmp/readiness-task64-4r9y8qj8/snapshot/story-of-jesus",
+      "files": 404,
+      "bytes": 169192064,
+      "changedOrMissing": [],
+      "extra": []
+    },
+    "live": {
+      "root": "/mnt/e/Video_Projects/story-of-jesus",
+      "files": 404,
+      "bytes": 169192064,
+      "changedOrMissing": [],
+      "extra": []
+    }
+  },
+  "sourcesAfter": {
+    "repository": {
+      "files": 224,
+      "matches": true
+    },
+    "diagnostic": {
+      "files": 224,
+      "matches": true
+    }
+  },
+  "records": [
+    {
+      "requestId": "4693eee9-3b3d-44dd-a418-d38ca124b0d2",
+      "label": "completion-diagnostic",
+      "operations": {
+        "inspection-workspace": {
+          "calls": 1,
+          "elapsedMs": 2.032405000000381,
+          "maxMs": 2.032405000000381,
+          "rejected": 0
+        },
+        "activation.containedProjectFile": {
+          "calls": 9540,
+          "elapsedMs": 10581.291720999912,
+          "maxMs": 224.8001630000008,
+          "rejected": 0
+        },
+        "activation.exists": {
+          "calls": 4611,
+          "elapsedMs": 5007.57283400001,
+          "maxMs": 176.76462100000026,
+          "rejected": 0
+        },
+        "activation.readdir": {
+          "calls": 477,
+          "elapsedMs": 93.46145600000636,
+          "maxMs": 3.808009000000311,
+          "rejected": 0
+        },
+        "activation.readFile": {
+          "calls": 5247,
+          "elapsedMs": 9403.305911000012,
+          "maxMs": 88.41890200000125,
+          "rejected": 0
+        },
+        "activation.recoverNarrationActivation": {
+          "calls": 318,
+          "elapsedMs": 16108.984680000014,
+          "maxMs": 253.61951000000045,
+          "rejected": 0
+        },
+        "activation-recovery": {
+          "calls": 1,
+          "elapsedMs": 179.09070500000007,
+          "maxMs": 179.09070500000007,
+          "rejected": 0
+        },
+        "package.persistence.readState": {
+          "calls": 2,
+          "elapsedMs": 8.53391899999906,
+          "maxMs": 6.611014999999952,
+          "rejected": 0
+        },
+        "package.projectLocator.resolve": {
+          "calls": 2,
+          "elapsedMs": 1.58140400000093,
+          "maxMs": 1.1882030000001578,
+          "rejected": 0
+        },
+        "parent-tool.disk": {
+          "calls": 1,
+          "elapsedMs": 10.318123999999898,
+          "maxMs": 10.318123999999898,
+          "rejected": 0
+        },
+        "disk": {
+          "calls": 1,
+          "elapsedMs": 105.78563899999972,
+          "maxMs": 105.78563899999972,
+          "rejected": 0
+        },
+        "package-upstream.workspace.loadProject": {
+          "calls": 2,
+          "elapsedMs": 7.881317000001218,
+          "maxMs": 4.045409000000291,
+          "rejected": 0
+        },
+        "approval.workspace.loadProject": {
+          "calls": 42,
+          "elapsedMs": 127.26737599999979,
+          "maxMs": 29.38306599999987,
+          "rejected": 0
+        },
+        "approval.readApprovalState": {
+          "calls": 42,
+          "elapsedMs": 89.91813900000489,
+          "maxMs": 7.388617999999042,
+          "rejected": 0
+        },
+        "approval.ensureApprovalWorkspace": {
+          "calls": 42,
+          "elapsedMs": 222.7757230000052,
+          "maxMs": 32.84107499999982,
+          "rejected": 0
+        },
+        "parent-tool.ffprobe": {
+          "calls": 1,
+          "elapsedMs": 162.312367,
+          "maxMs": 162.312367,
+          "rejected": 0
+        },
+        "ffprobe": {
+          "calls": 1,
+          "elapsedMs": 212.50048100000004,
+          "maxMs": 212.50048100000004,
+          "rejected": 0
+        },
+        "parent-tool.ffmpeg": {
+          "calls": 1,
+          "elapsedMs": 200.60845400000017,
+          "maxMs": 200.60845400000017,
+          "rejected": 0
+        },
+        "approval.readCurrentApprovalMetadata": {
+          "calls": 42,
+          "elapsedMs": 564.7419430000109,
+          "maxMs": 191.25571900000068,
+          "rejected": 0
+        },
+        "package-upstream.materialization.readState": {
+          "calls": 2,
+          "elapsedMs": 61.86283900000126,
+          "maxMs": 46.845706000000064,
+          "rejected": 0
+        },
+        "ffmpeg": {
+          "calls": 1,
+          "elapsedMs": 216.19868899999983,
+          "maxMs": 216.19868899999983,
+          "rejected": 0
+        },
+        "timeline-inputs.editorial.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 97.62892800000145,
+          "maxMs": 34.37617799999998,
+          "rejected": 0
+        },
+        "parent-tool.hyperframes": {
+          "calls": 1,
+          "elapsedMs": 392.7367900000004,
+          "maxMs": 392.7367900000004,
+          "rejected": 0
+        },
+        "hyperframes": {
+          "calls": 1,
+          "elapsedMs": 393.26979100000017,
+          "maxMs": 393.26979100000017,
+          "rejected": 0
+        },
+        "timeline-inputs.narration.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 411.5834280000008,
+          "maxMs": 139.29001900000003,
+          "rejected": 0
+        },
+        "package-inputs.memberValidator.validate": {
+          "calls": 2,
+          "elapsedMs": 513.0647470000004,
+          "maxMs": 280.4500399999997,
+          "rejected": 0
+        },
+        "speech-timing.narrationReader.readCurrent": {
+          "calls": 8,
+          "elapsedMs": 1998.707398,
+          "maxMs": 298.94519200000013,
+          "rejected": 0
+        },
+        "speech-timing.rawStore.readRaw": {
+          "calls": 8,
+          "elapsedMs": 25.47103600000264,
+          "maxMs": 7.321716000000379,
+          "rejected": 0
+        },
+        "speech-timing.timingStore.readCurrent": {
+          "calls": 8,
+          "elapsedMs": 57.28185800000119,
+          "maxMs": 8.967322000000422,
+          "rejected": 0
+        },
+        "speech-timing.audioHasher.hash": {
+          "calls": 48,
+          "elapsedMs": 258.12231500000416,
+          "maxMs": 21.94175200000018,
+          "rejected": 0
+        },
+        "parent-tool.browser": {
+          "calls": 1,
+          "elapsedMs": 1075.9545850000004,
+          "maxMs": 1075.9545850000004,
+          "rejected": 0
+        },
+        "browser": {
+          "calls": 1,
+          "elapsedMs": 1077.3084880000001,
+          "maxMs": 1077.3084880000001,
+          "rejected": 0
+        },
+        "numeric.sourceReader.readCurrent": {
+          "calls": 24,
+          "elapsedMs": 22354.045420000002,
+          "maxMs": 1272.1032129999999,
+          "rejected": 0
+        },
+        "numeric.source": {
+          "calls": 24,
+          "elapsedMs": 22390.245109999996,
+          "maxMs": 1273.4890169999999,
+          "rejected": 0
+        },
+        "numeric.narrationActivationStamp": {
+          "calls": 24,
+          "elapsedMs": 3652.178071999999,
+          "maxMs": 292.8599319999994,
+          "rejected": 0
+        },
+        "numeric.readContainedProjectFile": {
+          "calls": 24,
+          "elapsedMs": 277.2770639999999,
+          "maxMs": 112.15306999999939,
+          "rejected": 0
+        },
+        "numeric.loadDocument": {
+          "calls": 24,
+          "elapsedMs": 1565.299891999999,
+          "maxMs": 299.73461900000075,
+          "rejected": 0
+        },
+        "numeric.validatedRead": {
+          "calls": 12,
+          "elapsedMs": 27679.673749,
+          "maxMs": 2746.5561439999997,
+          "rejected": 0
+        },
+        "timeline-inputs.numericSpeechReader?.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 9321.293743000002,
+          "maxMs": 2664.5314670000002,
+          "rejected": 0
+        },
+        "speech-timing.numericSpeechReader?.readCurrent": {
+          "calls": 8,
+          "elapsedMs": 19864.811276,
+          "maxMs": 2854.398198,
+          "rejected": 0
+        },
+        "speech-timing.readNumericContext": {
+          "calls": 8,
+          "elapsedMs": 19866.205375999998,
+          "maxMs": 2854.517699,
+          "rejected": 0
+        },
+        "timeline-inputs.captions.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 12006.843609,
+          "maxMs": 3181.777254,
+          "rejected": 0
+        },
+        "timeline-inputs.speechTiming.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 12062.089392,
+          "maxMs": 3364.6388190000002,
+          "rejected": 0
+        },
+        "timeline.persistence.read": {
+          "calls": 2,
+          "elapsedMs": 152.46487700000034,
+          "maxMs": 80.55600500000037,
+          "rejected": 0
+        },
+        "timeline.pacingGeneration.verify": {
+          "calls": 2,
+          "elapsedMs": 510.4967580000002,
+          "maxMs": 259.13941800000066,
+          "rejected": 0
+        },
+        "timeline.readPersisted": {
+          "calls": 2,
+          "elapsedMs": 663.3571359999987,
+          "maxMs": 332.14424599999984,
+          "rejected": 0
+        },
+        "timeline.inputReader.read": {
+          "calls": 2,
+          "elapsedMs": 6095.235274999999,
+          "maxMs": 3052.8903469999987,
+          "rejected": 0
+        },
+        "timeline.validateCurrent": {
+          "calls": 2,
+          "elapsedMs": 7973.783507000001,
+          "maxMs": 3999.130037,
+          "rejected": 0
+        },
+        "package-upstream.timeline.readiness": {
+          "calls": 2,
+          "elapsedMs": 14620.320616999998,
+          "maxMs": 7544.023679999999,
+          "rejected": 0
+        },
+        "package-upstream.readPacingPackageInputs": {
+          "calls": 2,
+          "elapsedMs": 35.504086999999345,
+          "maxMs": 17.994439000000057,
+          "rejected": 0
+        },
+        "package-inputs.upstreamReader.readCurrent": {
+          "calls": 2,
+          "elapsedMs": 14657.244804999998,
+          "maxMs": 7563.00412,
+          "rejected": 0
+        },
+        "package-inputs.pacingInspector.inspect": {
+          "calls": 2,
+          "elapsedMs": 29.487003999996887,
+          "maxMs": 17.780338999999003,
+          "rejected": 0
+        },
+        "package.inputReader.read": {
+          "calls": 2,
+          "elapsedMs": 14687.22521,
+          "maxMs": 7581.082160000001,
+          "rejected": 0
+        },
+        "package-readiness": {
+          "calls": 2,
+          "elapsedMs": 14858.316096999999,
+          "maxMs": 7749.564542,
+          "rejected": 0
+        },
+        "timeline": {
+          "calls": 2,
+          "elapsedMs": 0.3439010000001872,
+          "maxMs": 0.17399999999906868,
+          "rejected": 0
+        },
+        "package.checkReadiness": {
+          "calls": 6,
+          "elapsedMs": 0.3170010000030743,
+          "maxMs": 0.12840000000142027,
+          "rejected": 0
+        },
+        "approval.renderPackageMetadataReader.readApprovalMetadata": {
+          "calls": 4,
+          "elapsedMs": 0.3264999999973952,
+          "maxMs": 0.13099999999940337,
+          "rejected": 0
+        },
+        "package-approval": {
+          "calls": 2,
+          "elapsedMs": 3.1680980000001,
+          "maxMs": 1.6064949999999953,
+          "rejected": 0
+        },
+        "package.approvalReader.readCurrent": {
+          "calls": 2,
+          "elapsedMs": 2.6035999999967316,
+          "maxMs": 1.4379030000000057,
+          "rejected": 0
+        },
+        "execution-input": {
+          "calls": 2,
+          "elapsedMs": 4.114599000004091,
+          "maxMs": 2.1819050000012794,
+          "rejected": 0
+        },
+        "activation-barriers": {
+          "calls": 1,
+          "elapsedMs": 50.63864999999714,
+          "maxMs": 50.63864999999714,
+          "rejected": 0
+        },
+        "preflight": {
+          "calls": 2,
+          "elapsedMs": 30401.755705,
+          "maxMs": 15304.209951,
+          "rejected": 0
+        },
+        "inspection-cleanup": {
+          "calls": 1,
+          "elapsedMs": 24.628927000001568,
+          "maxMs": 24.628927000001568,
+          "rejected": 0
+        }
+      },
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 318,
+        "activation.containedProjectFile": 9540,
+        "activation.exists": 4611,
+        "activation.readdir": 477,
+        "activation.readFile": 5247,
+        "package-readiness": 2,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 2,
+        "package.projectLocator.resolve": 2,
+        "package.inputReader.read": 2,
+        "package-inputs.upstreamReader.readCurrent": 2,
+        "package-inputs.memberValidator.validate": 2,
+        "package-upstream.workspace.loadProject": 2,
+        "package-upstream.timeline.readiness": 2,
+        "package-upstream.materialization.readState": 2,
+        "approval.ensureApprovalWorkspace": 42,
+        "approval.workspace.loadProject": 42,
+        "approval.readApprovalState": 42,
+        "approval.readCurrentApprovalMetadata": 42,
+        "timeline-inputs.editorial.readCurrent": 4,
+        "timeline-inputs.narration.readCurrent": 4,
+        "timeline-inputs.speechTiming.readCurrent": 4,
+        "timeline-inputs.captions.readCurrent": 4,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 4,
+        "speech-timing.narrationReader.readCurrent": 8,
+        "numeric.validatedRead": 12,
+        "numeric.source": 24,
+        "numeric.sourceReader.readCurrent": 24,
+        "speech-timing.rawStore.readRaw": 8,
+        "speech-timing.timingStore.readCurrent": 8,
+        "speech-timing.audioHasher.hash": 48,
+        "speech-timing.readNumericContext": 8,
+        "speech-timing.numericSpeechReader?.readCurrent": 8,
+        "numeric.narrationActivationStamp": 24,
+        "numeric.loadDocument": 24,
+        "numeric.readContainedProjectFile": 24,
+        "timeline.validateCurrent": 2,
+        "timeline.readPersisted": 2,
+        "timeline.persistence.read": 2,
+        "timeline.pacingGeneration.verify": 2,
+        "timeline.inputReader.read": 2,
+        "package-upstream.readPacingPackageInputs": 2,
+        "package-inputs.pacingInspector.inspect": 2,
+        "package-approval": 2,
+        "execution-input": 2,
+        "timeline": 2,
+        "package.checkReadiness": 6,
+        "package.approvalReader.readCurrent": 2,
+        "approval.renderPackageMetadataReader.readApprovalMetadata": 4,
+        "activation-barriers": 1,
+        "inspection-cleanup": 1
+      },
+      "outstanding": [],
+      "cancelled": false,
+      "completedSpans": [
+        {
+          "operation": "package-readiness",
+          "elapsedMs": 7749.564542,
+          "outcome": "fulfilled"
+        },
+        {
+          "operation": "package-readiness",
+          "elapsedMs": 7108.751554999999,
+          "outcome": "fulfilled"
+        },
+        {
+          "operation": "activation-barriers",
+          "elapsedMs": 50.63864999999714,
+          "outcome": "fulfilled"
+        },
+        {
+          "operation": "inspection-cleanup",
+          "elapsedMs": 24.628927000001568,
+          "outcome": "fulfilled"
+        }
+      ],
+      "packageIdentity": {
+        "packageId": "story-of-jesus-devotional",
+        "packageVersion": 1,
+        "packageHash": "sha256:2cd4ef8fe4c339645b5d1833d97cb2a999d2da615ea728c5991343b144229816"
+      }
+    }
+  ]
+}

@@ -110,7 +110,7 @@ describe("default bounded inspection wiring", () => {
     const busy = await client.readRenderStage(projectId);
     expect(busy.preflight).toMatchObject({ state: "blocked", data: { blockingIssues: [expect.objectContaining({ code: "inspection-busy" })] } });
     expect(busy.outputs).toEqual({ state: "available", data: { status: "available", outputs: [output] } });
-    await vi.advanceTimersByTimeAsync(14_999);
+    await vi.advanceTimersByTimeAsync(29_999);
     let finished = false; void pending.then(() => { finished = true; });
     await vi.advanceTimersByTimeAsync(0); expect(finished).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
@@ -118,7 +118,7 @@ describe("default bounded inspection wiring", () => {
     expect(events.filter(event => event.operation === "preflight" && event.event === "settled" && event.parentSpanId === undefined)
       .map(event => event.cancelled)).toContain(true);
     expect(response.preflight).toMatchObject({ state: "blocked", data: { blockingIssues: expect.arrayContaining([
-      expect.objectContaining({ code: "inspection-timeout", check: "disk", budgetMs: 15_000, elapsedMs: 15_000, recovery: "retry-readiness-check" })
+      expect.objectContaining({ code: "inspection-timeout", check: "disk", budgetMs: 30_000, elapsedMs: 30_000, recovery: "retry-readiness-check" })
     ]) } });
     expect(response.attempt.state).toBe("empty");
     expect(response.logs.state).toBe("available");

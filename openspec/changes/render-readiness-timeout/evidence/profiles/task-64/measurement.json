@@ -1,0 +1,5899 @@
+{
+  "measuredAt": "2026-11-07T08:31:07.273Z",
+  "revision": "0c80bb4b1782e2ddb3feecd95a95749e5685a50a",
+  "trackedDiffSha256": "17c4c26e20dd673777a0dee8589c474cae2fdb8d89f491c7c4613287f99f16ce",
+  "node": "v22.19.0",
+  "platform": "linux",
+  "kernel": "6.6.87.2-microsoft-standard-WSL2",
+  "cpu": "AMD Ryzen 5 7600X 6-Core Processor",
+  "snapshot": "/tmp/readiness-task64-4r9y8qj8/snapshot/story-of-jesus",
+  "projectPath": "/tmp/readiness-task64-4r9y8qj8/run/workspace/story-of-jesus",
+  "policy": {
+    "inspectionBudgetMs": 15000,
+    "discoveryBudgetMs": 5000,
+    "overrides": false
+  },
+  "hyperframes": "0.7.26",
+  "before": {
+    "root": "/tmp/readiness-task64-4r9y8qj8/run/workspace/story-of-jesus",
+    "files": 404,
+    "bytes": 169192064,
+    "changedOrMissing": [],
+    "extra": []
+  },
+  "results": [
+    {
+      "label": "instrumented-1",
+      "elapsedMs": 15010.431124,
+      "httpStatus": 200,
+      "value": {
+        "status": "blocked",
+        "requiredAssetIds": [],
+        "subtitleArtifactRefs": [],
+        "blockingIssues": [
+          {
+            "code": "inspection-timeout",
+            "check": "preflight",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.436357999999,
+            "message": "preflight: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-readiness",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.445258,
+            "message": "package-readiness: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package.inputReader.read",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.447458,
+            "message": "package.inputReader.read: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-inputs.upstreamReader.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.455258,
+            "message": "package-inputs.upstreamReader.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-upstream.timeline.readiness",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.456957999999,
+            "message": "package-upstream.timeline.readiness: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline.validateCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.458458,
+            "message": "timeline.validateCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          }
+        ],
+        "warnings": [
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "HyperFrames lint reports dense tracks (13 scenes, 99 captions); the single entrypoint retains explicit canonical scheduling and passes layout inspection."
+          },
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "Approved Christian devotional framing retained. Historical sourcing and differences among Gospel accounts remain the limitations recorded in the approved research brief; symbolic illustrations do not assert a precise chronology."
+          },
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "CLI keyframes shot succeeded but its enumeration omitted the loop-built timeline. Focused snapshots at 0, 0.8, 1.8, 2.8 and 3.8 seconds prove sequential symbol reveals; the full timeline snapshots prove scene phases."
+          }
+        ],
+        "tools": [
+          {
+            "tool": "ffmpeg",
+            "status": "available",
+            "resolvedPath": "ffmpeg",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffmpeg (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "disk",
+            "status": "available",
+            "resolvedPath": "/tmp/readiness-task64-4r9y8qj8/run/workspace/story-of-jesus",
+            "availableBytes": 971902369792,
+            "requiredBytes": 1073741824,
+            "message": "971902369792 bytes available; 1073741824 bytes required."
+          },
+          {
+            "tool": "ffprobe",
+            "status": "available",
+            "resolvedPath": "ffprobe",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffprobe (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "hyperframes",
+            "status": "available",
+            "resolvedPath": "/home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js",
+            "version": "0.7.26",
+            "message": "Resolved /home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js (0.7.26)."
+          },
+          {
+            "tool": "hyperframes-browser",
+            "status": "available",
+            "resolvedPath": "/home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell",
+            "version": "131.0.6778.85",
+            "message": "Resolved /home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell (131.0.6778.85)."
+          }
+        ]
+      },
+      "parentCpu": {
+        "user": 19727481,
+        "system": 4667145
+      }
+    },
+    {
+      "label": "instrumented-2",
+      "elapsedMs": 15001.097896000001,
+      "httpStatus": 200,
+      "value": {
+        "status": "blocked",
+        "requiredAssetIds": [],
+        "subtitleArtifactRefs": [],
+        "blockingIssues": [
+          {
+            "code": "inspection-timeout",
+            "check": "preflight",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.763591,
+            "message": "preflight: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-readiness",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.766891000001,
+            "message": "package-readiness: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package.inputReader.read",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.768290999998,
+            "message": "package.inputReader.read: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-inputs.upstreamReader.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.771991,
+            "message": "package-inputs.upstreamReader.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-upstream.timeline.readiness",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.776291,
+            "message": "package-upstream.timeline.readiness: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline.validateCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.776790999998,
+            "message": "timeline.validateCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline.inputReader.read",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.776991,
+            "message": "timeline.inputReader.read: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline-inputs.speechTiming.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.777191,
+            "message": "timeline-inputs.speechTiming.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline-inputs.captions.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.777291,
+            "message": "timeline-inputs.captions.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "speech-timing.readNumericContext",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.777490999999,
+            "message": "speech-timing.readNumericContext: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "speech-timing.numericSpeechReader?.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.777691000001,
+            "message": "speech-timing.numericSpeechReader?.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "numeric.validatedRead",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.777891,
+            "message": "numeric.validatedRead: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "numeric.narrationActivationStamp",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.777991,
+            "message": "numeric.narrationActivationStamp: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "activation.recoverNarrationActivation",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.778191,
+            "message": "activation.recoverNarrationActivation: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "activation.readFile",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.778391000002,
+            "message": "activation.readFile: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "activation.containedProjectFile",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.778491,
+            "message": "activation.containedProjectFile: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          }
+        ],
+        "warnings": [
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "HyperFrames lint reports dense tracks (13 scenes, 99 captions); the single entrypoint retains explicit canonical scheduling and passes layout inspection."
+          },
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "Approved Christian devotional framing retained. Historical sourcing and differences among Gospel accounts remain the limitations recorded in the approved research brief; symbolic illustrations do not assert a precise chronology."
+          },
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "CLI keyframes shot succeeded but its enumeration omitted the loop-built timeline. Focused snapshots at 0, 0.8, 1.8, 2.8 and 3.8 seconds prove sequential symbol reveals; the full timeline snapshots prove scene phases."
+          }
+        ],
+        "tools": [
+          {
+            "tool": "ffmpeg",
+            "status": "available",
+            "resolvedPath": "ffmpeg",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffmpeg (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "disk",
+            "status": "available",
+            "resolvedPath": "/tmp/readiness-task64-4r9y8qj8/run/workspace/story-of-jesus",
+            "availableBytes": 971902320640,
+            "requiredBytes": 1073741824,
+            "message": "971902320640 bytes available; 1073741824 bytes required."
+          },
+          {
+            "tool": "ffprobe",
+            "status": "available",
+            "resolvedPath": "ffprobe",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffprobe (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "hyperframes",
+            "status": "available",
+            "resolvedPath": "/home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js",
+            "version": "0.7.26",
+            "message": "Resolved /home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js (0.7.26)."
+          },
+          {
+            "tool": "hyperframes-browser",
+            "status": "available",
+            "resolvedPath": "/home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell",
+            "version": "131.0.6778.85",
+            "message": "Resolved /home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell (131.0.6778.85)."
+          }
+        ]
+      },
+      "parentCpu": {
+        "user": 20262138,
+        "system": 4118193
+      }
+    },
+    {
+      "label": "instrumented-3",
+      "elapsedMs": 15000.873059000005,
+      "httpStatus": 200,
+      "value": {
+        "status": "blocked",
+        "requiredAssetIds": [],
+        "subtitleArtifactRefs": [],
+        "blockingIssues": [
+          {
+            "code": "inspection-timeout",
+            "check": "preflight",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.726787000003,
+            "message": "preflight: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-readiness",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.728486999997,
+            "message": "package-readiness: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package.inputReader.read",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.728686999999,
+            "message": "package.inputReader.read: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-inputs.upstreamReader.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.728887000001,
+            "message": "package-inputs.upstreamReader.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-upstream.timeline.readiness",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.728986999999,
+            "message": "package-upstream.timeline.readiness: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline.validateCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.729087000003,
+            "message": "timeline.validateCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline.inputReader.read",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.729286999998,
+            "message": "timeline.inputReader.read: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          }
+        ],
+        "warnings": [
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "HyperFrames lint reports dense tracks (13 scenes, 99 captions); the single entrypoint retains explicit canonical scheduling and passes layout inspection."
+          },
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "Approved Christian devotional framing retained. Historical sourcing and differences among Gospel accounts remain the limitations recorded in the approved research brief; symbolic illustrations do not assert a precise chronology."
+          },
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "CLI keyframes shot succeeded but its enumeration omitted the loop-built timeline. Focused snapshots at 0, 0.8, 1.8, 2.8 and 3.8 seconds prove sequential symbol reveals; the full timeline snapshots prove scene phases."
+          }
+        ],
+        "tools": [
+          {
+            "tool": "ffmpeg",
+            "status": "available",
+            "resolvedPath": "ffmpeg",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffmpeg (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "disk",
+            "status": "available",
+            "resolvedPath": "/tmp/readiness-task64-4r9y8qj8/run/workspace/story-of-jesus",
+            "availableBytes": 971902287872,
+            "requiredBytes": 1073741824,
+            "message": "971902287872 bytes available; 1073741824 bytes required."
+          },
+          {
+            "tool": "ffprobe",
+            "status": "available",
+            "resolvedPath": "ffprobe",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffprobe (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "hyperframes",
+            "status": "available",
+            "resolvedPath": "/home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js",
+            "version": "0.7.26",
+            "message": "Resolved /home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js (0.7.26)."
+          },
+          {
+            "tool": "hyperframes-browser",
+            "status": "available",
+            "resolvedPath": "/home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell",
+            "version": "131.0.6778.85",
+            "message": "Resolved /home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell (131.0.6778.85)."
+          }
+        ]
+      },
+      "parentCpu": {
+        "user": 19814783,
+        "system": 4291638
+      }
+    },
+    {
+      "label": "overlap-contender",
+      "elapsedMs": 1.5402319999993779,
+      "httpStatus": 200,
+      "value": {
+        "status": "blocked",
+        "requiredAssetIds": [],
+        "subtitleArtifactRefs": [],
+        "warnings": [],
+        "tools": [],
+        "blockingIssues": [
+          {
+            "code": "inspection-busy",
+            "severity": "blocking",
+            "check": "inspection-admission",
+            "recovery": "retry-readiness-check",
+            "elapsedMs": 249.66855000000214,
+            "budgetMs": 15000,
+            "message": "Render readiness is still checking or cleaning up an earlier inspection. Retry the readiness check; no package mutation is needed."
+          }
+        ]
+      },
+      "parentCpu": {
+        "user": 2572,
+        "system": 585
+      }
+    },
+    {
+      "label": "overlap-owner",
+      "elapsedMs": 15002.287233000003,
+      "httpStatus": 200,
+      "value": {
+        "status": "blocked",
+        "requiredAssetIds": [],
+        "subtitleArtifactRefs": [],
+        "blockingIssues": [
+          {
+            "code": "inspection-timeout",
+            "check": "preflight",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.972275,
+            "message": "preflight: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-readiness",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.973975,
+            "message": "package-readiness: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package.inputReader.read",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.974275,
+            "message": "package.inputReader.read: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-inputs.upstreamReader.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.974475000003,
+            "message": "package-inputs.upstreamReader.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-upstream.timeline.readiness",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.974675000005,
+            "message": "package-upstream.timeline.readiness: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline.validateCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.974775000002,
+            "message": "timeline.validateCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          }
+        ],
+        "warnings": [
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "HyperFrames lint reports dense tracks (13 scenes, 99 captions); the single entrypoint retains explicit canonical scheduling and passes layout inspection."
+          },
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "Approved Christian devotional framing retained. Historical sourcing and differences among Gospel accounts remain the limitations recorded in the approved research brief; symbolic illustrations do not assert a precise chronology."
+          },
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "CLI keyframes shot succeeded but its enumeration omitted the loop-built timeline. Focused snapshots at 0, 0.8, 1.8, 2.8 and 3.8 seconds prove sequential symbol reveals; the full timeline snapshots prove scene phases."
+          }
+        ],
+        "tools": [
+          {
+            "tool": "ffmpeg",
+            "status": "available",
+            "resolvedPath": "ffmpeg",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffmpeg (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "disk",
+            "status": "available",
+            "resolvedPath": "/tmp/readiness-task64-4r9y8qj8/run/workspace/story-of-jesus",
+            "availableBytes": 971902234624,
+            "requiredBytes": 1073741824,
+            "message": "971902234624 bytes available; 1073741824 bytes required."
+          },
+          {
+            "tool": "ffprobe",
+            "status": "available",
+            "resolvedPath": "ffprobe",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffprobe (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "hyperframes",
+            "status": "available",
+            "resolvedPath": "/home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js",
+            "version": "0.7.26",
+            "message": "Resolved /home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js (0.7.26)."
+          },
+          {
+            "tool": "hyperframes-browser",
+            "status": "available",
+            "resolvedPath": "/home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell",
+            "version": "131.0.6778.85",
+            "message": "Resolved /home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell (131.0.6778.85)."
+          }
+        ]
+      },
+      "parentCpu": {
+        "user": 19671443,
+        "system": 4373937
+      }
+    },
+    {
+      "label": "disconnect",
+      "elapsedMs": 2002.5160130000004,
+      "abandoned": true,
+      "requestedAbandonMs": 2000,
+      "error": "AbortError",
+      "parentCpu": {
+        "user": 2492166,
+        "system": 780810
+      }
+    },
+    {
+      "label": "fresh-after-disconnect",
+      "elapsedMs": 15001.601092000004,
+      "httpStatus": 200,
+      "value": {
+        "status": "blocked",
+        "requiredAssetIds": [],
+        "subtitleArtifactRefs": [],
+        "blockingIssues": [
+          {
+            "code": "inspection-timeout",
+            "check": "preflight",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.392093000002,
+            "message": "preflight: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-readiness",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.393693000005,
+            "message": "package-readiness: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package.inputReader.read",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.393993000005,
+            "message": "package.inputReader.read: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-inputs.upstreamReader.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.394092999995,
+            "message": "package-inputs.upstreamReader.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-upstream.timeline.readiness",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.394293000005,
+            "message": "package-upstream.timeline.readiness: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline.validateCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.394493,
+            "message": "timeline.validateCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          }
+        ],
+        "warnings": [
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "HyperFrames lint reports dense tracks (13 scenes, 99 captions); the single entrypoint retains explicit canonical scheduling and passes layout inspection."
+          },
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "Approved Christian devotional framing retained. Historical sourcing and differences among Gospel accounts remain the limitations recorded in the approved research brief; symbolic illustrations do not assert a precise chronology."
+          },
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "CLI keyframes shot succeeded but its enumeration omitted the loop-built timeline. Focused snapshots at 0, 0.8, 1.8, 2.8 and 3.8 seconds prove sequential symbol reveals; the full timeline snapshots prove scene phases."
+          }
+        ],
+        "tools": [
+          {
+            "tool": "ffmpeg",
+            "status": "available",
+            "resolvedPath": "ffmpeg",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffmpeg (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "disk",
+            "status": "available",
+            "resolvedPath": "/tmp/readiness-task64-4r9y8qj8/run/workspace/story-of-jesus",
+            "availableBytes": 971902185472,
+            "requiredBytes": 1073741824,
+            "message": "971902185472 bytes available; 1073741824 bytes required."
+          },
+          {
+            "tool": "ffprobe",
+            "status": "available",
+            "resolvedPath": "ffprobe",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffprobe (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "hyperframes",
+            "status": "available",
+            "resolvedPath": "/home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js",
+            "version": "0.7.26",
+            "message": "Resolved /home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js (0.7.26)."
+          },
+          {
+            "tool": "hyperframes-browser",
+            "status": "available",
+            "resolvedPath": "/home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell",
+            "version": "131.0.6778.85",
+            "message": "Resolved /home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell (131.0.6778.85)."
+          }
+        ]
+      },
+      "parentCpu": {
+        "user": 19706923,
+        "system": 3999204
+      }
+    },
+    {
+      "label": "uninstrumented-1",
+      "elapsedMs": 15002.487544000003,
+      "httpStatus": 200,
+      "value": {
+        "status": "blocked",
+        "requiredAssetIds": [],
+        "subtitleArtifactRefs": [],
+        "blockingIssues": [
+          {
+            "code": "inspection-timeout",
+            "check": "preflight",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.305283000009,
+            "message": "preflight: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-readiness",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.306983000002,
+            "message": "package-readiness: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package.inputReader.read",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.307182999997,
+            "message": "package.inputReader.read: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-inputs.upstreamReader.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.307482999997,
+            "message": "package-inputs.upstreamReader.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-upstream.timeline.readiness",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.307683000006,
+            "message": "package-upstream.timeline.readiness: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline.validateCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.307782999997,
+            "message": "timeline.validateCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          }
+        ],
+        "warnings": [
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "HyperFrames lint reports dense tracks (13 scenes, 99 captions); the single entrypoint retains explicit canonical scheduling and passes layout inspection."
+          },
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "Approved Christian devotional framing retained. Historical sourcing and differences among Gospel accounts remain the limitations recorded in the approved research brief; symbolic illustrations do not assert a precise chronology."
+          },
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "CLI keyframes shot succeeded but its enumeration omitted the loop-built timeline. Focused snapshots at 0, 0.8, 1.8, 2.8 and 3.8 seconds prove sequential symbol reveals; the full timeline snapshots prove scene phases."
+          }
+        ],
+        "tools": [
+          {
+            "tool": "ffmpeg",
+            "status": "available",
+            "resolvedPath": "ffmpeg",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffmpeg (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "disk",
+            "status": "available",
+            "resolvedPath": "/tmp/readiness-task64-4r9y8qj8/run/workspace/story-of-jesus",
+            "availableBytes": 971902148608,
+            "requiredBytes": 1073741824,
+            "message": "971902148608 bytes available; 1073741824 bytes required."
+          },
+          {
+            "tool": "ffprobe",
+            "status": "available",
+            "resolvedPath": "ffprobe",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffprobe (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "hyperframes",
+            "status": "available",
+            "resolvedPath": "/home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js",
+            "version": "0.7.26",
+            "message": "Resolved /home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js (0.7.26)."
+          },
+          {
+            "tool": "hyperframes-browser",
+            "status": "available",
+            "resolvedPath": "/home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell",
+            "version": "131.0.6778.85",
+            "message": "Resolved /home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell (131.0.6778.85)."
+          }
+        ]
+      },
+      "parentCpu": {
+        "user": 18772285,
+        "system": 4273986
+      }
+    },
+    {
+      "label": "uninstrumented-2",
+      "elapsedMs": 15001.269885000002,
+      "httpStatus": 200,
+      "value": {
+        "status": "blocked",
+        "requiredAssetIds": [],
+        "subtitleArtifactRefs": [],
+        "blockingIssues": [
+          {
+            "code": "inspection-timeout",
+            "check": "preflight",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.748424000005,
+            "message": "preflight: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-readiness",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.750224000003,
+            "message": "package-readiness: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package.inputReader.read",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.750423999998,
+            "message": "package.inputReader.read: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-inputs.upstreamReader.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.750624000008,
+            "message": "package-inputs.upstreamReader.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-upstream.timeline.readiness",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.750824000002,
+            "message": "package-upstream.timeline.readiness: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline.validateCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 14999.751124000002,
+            "message": "timeline.validateCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          }
+        ],
+        "warnings": [
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "HyperFrames lint reports dense tracks (13 scenes, 99 captions); the single entrypoint retains explicit canonical scheduling and passes layout inspection."
+          },
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "Approved Christian devotional framing retained. Historical sourcing and differences among Gospel accounts remain the limitations recorded in the approved research brief; symbolic illustrations do not assert a precise chronology."
+          },
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "CLI keyframes shot succeeded but its enumeration omitted the loop-built timeline. Focused snapshots at 0, 0.8, 1.8, 2.8 and 3.8 seconds prove sequential symbol reveals; the full timeline snapshots prove scene phases."
+          }
+        ],
+        "tools": [
+          {
+            "tool": "ffmpeg",
+            "status": "available",
+            "resolvedPath": "ffmpeg",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffmpeg (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "disk",
+            "status": "available",
+            "resolvedPath": "/tmp/readiness-task64-4r9y8qj8/run/workspace/story-of-jesus",
+            "availableBytes": 971902132224,
+            "requiredBytes": 1073741824,
+            "message": "971902132224 bytes available; 1073741824 bytes required."
+          },
+          {
+            "tool": "ffprobe",
+            "status": "available",
+            "resolvedPath": "ffprobe",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffprobe (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "hyperframes",
+            "status": "available",
+            "resolvedPath": "/home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js",
+            "version": "0.7.26",
+            "message": "Resolved /home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js (0.7.26)."
+          },
+          {
+            "tool": "hyperframes-browser",
+            "status": "available",
+            "resolvedPath": "/home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell",
+            "version": "131.0.6778.85",
+            "message": "Resolved /home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell (131.0.6778.85)."
+          }
+        ]
+      },
+      "parentCpu": {
+        "user": 18557819,
+        "system": 4247739
+      }
+    },
+    {
+      "label": "uninstrumented-3",
+      "elapsedMs": 15001.601462000006,
+      "httpStatus": 200,
+      "value": {
+        "status": "blocked",
+        "requiredAssetIds": [],
+        "subtitleArtifactRefs": [],
+        "blockingIssues": [
+          {
+            "code": "inspection-timeout",
+            "check": "preflight",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.197198000009,
+            "message": "preflight: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-readiness",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.198398000008,
+            "message": "package-readiness: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package.inputReader.read",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.198598000003,
+            "message": "package.inputReader.read: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-inputs.upstreamReader.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.198797999998,
+            "message": "package-inputs.upstreamReader.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "package-upstream.timeline.readiness",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.198898000002,
+            "message": "package-upstream.timeline.readiness: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline.validateCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.198998000007,
+            "message": "timeline.validateCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline.inputReader.read",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.199097999997,
+            "message": "timeline.inputReader.read: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline-inputs.speechTiming.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.199298000007,
+            "message": "timeline-inputs.speechTiming.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline-inputs.captions.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.199397999997,
+            "message": "timeline-inputs.captions.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "timeline-inputs.numericSpeechReader?.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.199498000002,
+            "message": "timeline-inputs.numericSpeechReader?.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "numeric.validatedRead",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.199598000007,
+            "message": "numeric.validatedRead: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "speech-timing.readNumericContext",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.199697999997,
+            "message": "speech-timing.readNumericContext: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "speech-timing.numericSpeechReader?.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.199798000001,
+            "message": "speech-timing.numericSpeechReader?.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "numeric.source",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.199898000006,
+            "message": "numeric.source: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "numeric.sourceReader.readCurrent",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.200098000001,
+            "message": "numeric.sourceReader.readCurrent: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "activation.recoverNarrationActivation",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.200198000006,
+            "message": "activation.recoverNarrationActivation: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "activation.readFile",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.200297999996,
+            "message": "activation.readFile: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "activation.exists",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.200398,
+            "message": "activation.exists: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          },
+          {
+            "code": "inspection-timeout",
+            "check": "activation.containedProjectFile",
+            "severity": "blocking",
+            "recovery": "retry-readiness-check",
+            "budgetMs": 15000,
+            "elapsedMs": 15000.200498000006,
+            "message": "activation.containedProjectFile: inspection deadline exceeded. Retry the readiness check; no package mutation is needed."
+          }
+        ],
+        "warnings": [
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "HyperFrames lint reports dense tracks (13 scenes, 99 captions); the single entrypoint retains explicit canonical scheduling and passes layout inspection."
+          },
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "Approved Christian devotional framing retained. Historical sourcing and differences among Gospel accounts remain the limitations recorded in the approved research brief; symbolic illustrations do not assert a precise chronology."
+          },
+          {
+            "code": "rights-warning",
+            "severity": "warning",
+            "message": "CLI keyframes shot succeeded but its enumeration omitted the loop-built timeline. Focused snapshots at 0, 0.8, 1.8, 2.8 and 3.8 seconds prove sequential symbol reveals; the full timeline snapshots prove scene phases."
+          }
+        ],
+        "tools": [
+          {
+            "tool": "ffmpeg",
+            "status": "available",
+            "resolvedPath": "ffmpeg",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffmpeg (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "disk",
+            "status": "available",
+            "resolvedPath": "/tmp/readiness-task64-4r9y8qj8/run/workspace/story-of-jesus",
+            "availableBytes": 971910012928,
+            "requiredBytes": 1073741824,
+            "message": "971910012928 bytes available; 1073741824 bytes required."
+          },
+          {
+            "tool": "ffprobe",
+            "status": "available",
+            "resolvedPath": "ffprobe",
+            "version": "4.4.2-0ubuntu0.22.04.1",
+            "message": "Resolved ffprobe (4.4.2-0ubuntu0.22.04.1)."
+          },
+          {
+            "tool": "hyperframes",
+            "status": "available",
+            "resolvedPath": "/home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js",
+            "version": "0.7.26",
+            "message": "Resolved /home/miika/GitHub/video_creator/node_modules/hyperframes/dist/cli.js (0.7.26)."
+          },
+          {
+            "tool": "hyperframes-browser",
+            "status": "available",
+            "resolvedPath": "/home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell",
+            "version": "131.0.6778.85",
+            "message": "Resolved /home/miika/.cache/hyperframes/chrome/chrome-headless-shell/linux-131.0.6778.85/chrome-headless-shell-linux64/chrome-headless-shell (131.0.6778.85)."
+          }
+        ]
+      },
+      "parentCpu": {
+        "user": 18679374,
+        "system": 4356700
+      }
+    }
+  ],
+  "cleanup": {
+    "instrumented-1": {
+      "waitAfterResponseMs": 75.05923899999834,
+      "outstanding": [],
+      "cleanupSpans": [
+        {
+          "calls": 1,
+          "elapsedMs": 20.112519000000248,
+          "maxMs": 20.112519000000248,
+          "rejected": 0
+        }
+      ]
+    },
+    "instrumented-2": {
+      "waitAfterResponseMs": 75.2194899999995,
+      "outstanding": [],
+      "cleanupSpans": [
+        {
+          "calls": 1,
+          "elapsedMs": 19.19029600000067,
+          "maxMs": 19.19029600000067,
+          "rejected": 0
+        }
+      ]
+    },
+    "instrumented-3": {
+      "waitAfterResponseMs": 74.51922100000229,
+      "outstanding": [],
+      "cleanupSpans": [
+        {
+          "calls": 1,
+          "elapsedMs": 20.513507999996364,
+          "maxMs": 20.513507999996364,
+          "rejected": 0
+        }
+      ]
+    },
+    "overlap": {
+      "waitAfterResponseMs": 75.53706700000475,
+      "outstanding": [],
+      "cleanupSpans": [
+        {
+          "calls": 1,
+          "elapsedMs": 26.265093000001798,
+          "maxMs": 26.265093000001798,
+          "rejected": 0
+        }
+      ]
+    },
+    "disconnect": {
+      "waitAfterResponseMs": 75.66580199999589,
+      "outstanding": [],
+      "cleanupSpans": [
+        {
+          "calls": 1,
+          "elapsedMs": 14.969017000003078,
+          "maxMs": 14.969017000003078,
+          "rejected": 0
+        }
+      ]
+    },
+    "fresh-after-disconnect": {
+      "waitAfterResponseMs": 74.82997199999227,
+      "outstanding": [],
+      "cleanupSpans": [
+        {
+          "calls": 1,
+          "elapsedMs": 18.437847000008333,
+          "maxMs": 18.437847000008333,
+          "rejected": 0
+        }
+      ]
+    }
+  },
+  "sessions": [
+    {
+      "instrumented": true,
+      "health": [
+        {
+          "status": 200,
+          "elapsedMs": 16.009828999999968
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.4904399999998077
+        },
+        {
+          "status": 200,
+          "elapsedMs": 3.361090000000104
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.7282470000000103
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.8449510000000373
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.6612460000001192
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.4271399999997811
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.891653000000133
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.8956560000001446
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.3123689999997623
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0102759999999762
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.137173999999959
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8867800000002717
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9860770000004777
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.18897300000026
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0771770000001197
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8720809999995254
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9099800000003597
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9770790000002307
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0233790000002045
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7663839999995616
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2084749999994528
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9246800000000803
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0133789999999863
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8869819999999891
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9747250000000349
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.7047440000005736
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9647259999992457
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0041259999998147
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8855230000008305
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8744229999992967
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.904725000000326
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0170280000002094
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9571260000011534
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8626230000008945
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0757300000004761
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.3315370000000257
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2110329999995884
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.910425000000032
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.3608390000008512
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9232670000001235
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9145680000001448
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1190600000009
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.201258000000962
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9042690000005678
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8640700000014476
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9371670000000449
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0467649999991409
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8341720000007626
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7874730000003183
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2905570000002626
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9477679999999964
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8286719999996421
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.866771000000881
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8615719999997964
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.310831999999209
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8610209999988001
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.280931999999666
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9077240000005986
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8621220000004541
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8030199999993783
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9234240000005229
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9929260000026261
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7757210000017949
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2178319999984524
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7949210000006133
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.149731999998039
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9543259999991278
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0408290000013949
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.5591429999985849
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7609220000013011
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9739280000030703
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.4218480000017735
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9594649999999092
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.179056999997556
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8642690000015136
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9512660000000324
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.3759509999981674
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8697700000011537
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9708659999996598
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8920689999977185
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0641629999990982
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9201690000008966
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8395720000007714
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.104962000001251
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8146720000004279
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8725219999978435
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8763209999997343
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.970923999997467
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8860220000024128
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.048026000000391
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9615240000021004
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7649190000011004
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8297209999982442
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9439239999992424
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8101209999986168
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1223290000016277
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.801621000002342
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9139250000007451
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8433220000006258
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7664199999999255
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.4689390000021376
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.033928000000742
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2179329999999027
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9002920000020822
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2475889999986975
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.981792000002315
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7680940000027476
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9677929999998014
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9213930000005348
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8435939999981201
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7736949999998615
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0222929999981716
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8104950000015378
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.128593000001274
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.3830920000000333
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0760940000000119
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8434950000009849
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1253939999987779
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8993960000007064
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8859949999969103
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7839960000019346
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1238950000006298
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.858195999997406
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2719319999996515
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0553270000018529
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9696259999982431
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8876240000026883
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0303270000003977
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1762309999976424
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2936350000018138
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0476290000005974
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9849270000049728
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0133280000009108
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7078199999959907
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8878239999976358
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9770319999952335
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8117439999987255
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8273430000044755
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7429489999994985
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.415802999996231
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.926235999999335
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2714130000022124
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9158380000008037
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9742330000008224
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8813399999999092
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7321509999965201
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8182179999930668
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1847269999998389
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8205180000004475
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8658199999990757
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8588200000012876
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7493170000016107
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9583219999985886
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8107190000009723
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9905240000007325
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9032210000004852
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9592229999980191
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7990189999982249
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9728240000040387
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1022269999957643
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7581189999982598
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9465240000063204
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7946199999933015
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9574240000001737
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8391210000045248
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8075209999951767
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9186229999977513
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7622689999989234
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9266619999980321
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9517609999966226
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.935763000001316
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9050629999983357
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9882609999986016
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9189639999967767
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2001529999979539
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.084857000001648
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.742670999999973
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0539590000043972
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.849566999997478
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8524669999969774
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8026170000011916
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8506180000040331
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.105623999996169
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0296219999945606
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9011200000022654
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9818220000015572
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7314160000023548
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8032180000009248
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.80091800000082
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.3598320000019157
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9811229999977513
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8132189999960246
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9572219999972731
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1595279999964987
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9275219999981346
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9474220000047353
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8726210000022547
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0172249999959604
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7953200000047218
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7940769999986514
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.3372610000005807
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7162790000002133
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.214364999999816
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9042740000004414
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8759749999953783
+        },
+        {
+          "status": 200,
+          "elapsedMs": 2.627125999999407
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8123770000020158
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1733670000030543
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.893275000002177
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.169767999999749
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8427769999980228
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8597759999975096
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8626769999973476
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.5919339999963995
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.028522000000521
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8390179999987595
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8605190000016592
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0150219999995898
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7343170000021928
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.4379319999934523
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1487250000063796
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.3862309999967692
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8281189999979688
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2677280000061728
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.870520000004035
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8924209999968298
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9914229999994859
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7774179999978514
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9385220000040135
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2739310000033583
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9527230000021518
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9807719999953406
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0036719999989145
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8453759999974864
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8704759999964153
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8378759999977774
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8387770000044839
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9057749999992666
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9882740000030026
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8467769999988377
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7534799999993993
+        },
+        {
+          "status": 200,
+          "elapsedMs": 2.1043449999997392
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9332749999957741
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9334759999983362
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9927739999984624
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0166219999955501
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8351180000026943
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7709159999940312
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7677160000021104
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.3498289999988629
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0492229999945266
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0344220000042696
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0306219999984023
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0219230000002426
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.867619000004197
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7762170000059996
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1575259999954142
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.170127000004868
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7962189999961993
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8414189999894006
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8063190000102622
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9510220000083791
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7802579999988666
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.06924299999082
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8892519999935757
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8557540000037989
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7504599999956554
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9720479999959935
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7948579999938374
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.807557000007364
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2473339999996824
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9404510000022128
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8620550000050571
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7475140000024112
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.823114999991958
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7934150000073714
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8141150000010384
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7625140000018291
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7558140000037383
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.4619279999897117
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2587249999924097
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.750713999994332
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9752189999999246
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.6940130000002682
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8234169999923324
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0798219999996945
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0848230000119656
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9821200000005774
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8264170000038575
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8863179999898421
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1277240000054007
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9986209999915445
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8577190000069095
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8667189999978291
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7619879999983823
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1335819999949308
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9230859999952372
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2156820000091102
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.801288000002387
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9055869999865536
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9628869999869494
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8292890000011539
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.5465779999940423
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8532879999984289
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.061984999993001
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9524870000022929
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7192910000012489
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8095880000037141
+        }
+      ],
+      "address": "http://127.0.0.1:44459",
+      "serverCloseMs": 0.9775870000012219,
+      "serverClosed": true,
+      "listenerClosed": true,
+      "maxHealthMs": 16.009828999999968
+    },
+    {
+      "instrumented": false,
+      "health": [
+        {
+          "status": 200,
+          "elapsedMs": 2.1789710000011837
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7326900000043679
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9274880000011763
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7645149999880232
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7192139999970095
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8211169999995036
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9180180000112159
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0134199999884004
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8960189999925205
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9540189999970607
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0669219999981578
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.147222999992664
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0241209999949206
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7717160000029253
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8266180000064196
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7887170000030892
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9681210000126157
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9895209999958752
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0912690000113798
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9317729999893345
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8964739999937592
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9614730000030249
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7562789999938104
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7486789999966277
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7849790000036592
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.819578000009642
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8016780000034487
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0828699999983655
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8554770000046119
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7578800000046613
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8036779999965802
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8663769999984652
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8509160000103293
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.803314999997383
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8117150000034599
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8265160000009928
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7986160000000382
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.3112249999976484
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8150160000077449
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8449170000094455
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.134621999997762
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7803160000039497
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.899918000010075
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8196159999934025
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1709240000054706
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8558179999963613
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9129189999948721
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8442169999907492
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8583179999986896
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2446259999996983
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7047800000000279
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7087800000008428
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8015779999986989
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0326720000011846
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8513769999990473
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7886779999971623
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0334719999955269
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8443780000088736
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7384799999999814
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7890790000092238
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0260730000009062
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8277779999916675
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0061740000091959
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7980790000001434
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0785190000024159
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7501139999949373
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7839149999927031
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.72251399999368
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8363160000008065
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7145129999989877
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9053169999970123
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8414160000102129
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7712150000006659
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8419159999903059
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9147179999999935
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8454170000040904
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8346170000004349
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7285149999952409
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7127150000014808
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8690179999975953
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8233170000021346
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8332179999997607
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8313780000025872
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7218810000049416
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0370729999995092
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7695799999928568
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7977790000004461
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9879740000033053
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7999790000030771
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7137820000061765
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7627809999976307
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8482780000049388
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7480809999979101
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0486739999905694
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8453790000057779
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8116799999988871
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0172180000081426
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.043418000001111
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8028140000096755
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8541150000091875
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7259129999874858
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7306140000000596
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8139150000060908
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7786139999952866
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7640149999933783
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8945169999933569
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8217149999982212
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2087230000033742
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0224190000008093
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9742189999960829
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8465169999981299
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9559189999999944
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8555170000036014
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8299170000100276
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1338699999905657
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.803979000003892
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8630780000094092
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0301739999995334
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.94057600000815
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9015769999969052
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.079872999995132
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0952720000059344
+        },
+        {
+          "status": 200,
+          "elapsedMs": 3.1242220000131056
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9155769999924814
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7103819999902043
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7874810000066645
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9155769999924814
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.874878999995417
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9213160000072094
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.212721000003512
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0000169999984792
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.086418999999296
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8864160000084667
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0971189999982016
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9449170000007143
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7630130000034114
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.830614999998943
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7357130000018515
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7691140000097221
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1682209999999031
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.159920999998576
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9776179999898886
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0037180000072112
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8631170000007842
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9471190000040224
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7988150000019232
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.115671999999904
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.801579999999376
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.3738660000090022
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0954729999939445
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9533760000049369
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0813730000081705
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1778709999925923
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9614770000043791
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.393167000001995
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0311759999895003
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.053475000007893
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.2015720000053989
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.784882000007201
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.791081999996095
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8301140000112355
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9937159999972209
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9048149999871384
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9505159999971511
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9571159999904921
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9468159999960335
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9079159999964759
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8109150000091176
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9250170000013895
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7772140000015497
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7419130000052974
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.0698189999966417
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1965219999983674
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8882160000066506
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.843615999998292
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8792170000087935
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.8398159999924246
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9027159999968717
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.9217759999883128
+        },
+        {
+          "status": 200,
+          "elapsedMs": 0.7330810000130441
+        },
+        {
+          "status": 200,
+          "elapsedMs": 1.1627690000022994
+        }
+      ],
+      "address": "http://127.0.0.1:40295",
+      "serverCloseMs": 0.4363889999949606,
+      "serverClosed": true,
+      "listenerClosed": true,
+      "maxHealthMs": 3.1242220000131056
+    }
+  ],
+  "actualBackend": {
+    "port": 5174,
+    "accessible": false,
+    "runningRevision": null
+  },
+  "after": {
+    "root": "/tmp/readiness-task64-4r9y8qj8/run/workspace/story-of-jesus",
+    "files": 404,
+    "bytes": 169192064,
+    "changedOrMissing": [],
+    "extra": []
+  },
+  "records": [
+    {
+      "requestId": "d785c1ae-f5dc-4c57-ba9c-5b0a0e67cf19",
+      "label": "instrumented-1",
+      "operations": {
+        "inspection-workspace": {
+          "calls": 1,
+          "elapsedMs": 2.4934670000000096,
+          "maxMs": 2.4934670000000096,
+          "rejected": 0
+        },
+        "activation.containedProjectFile": {
+          "calls": 9480,
+          "elapsedMs": 10029.88414700014,
+          "maxMs": 156.4581760000001,
+          "rejected": 0
+        },
+        "activation.exists": {
+          "calls": 4582,
+          "elapsedMs": 5335.542001000053,
+          "maxMs": 188.84413099999983,
+          "rejected": 0
+        },
+        "activation.readdir": {
+          "calls": 474,
+          "elapsedMs": 94.2357529999963,
+          "maxMs": 2.3260520000003453,
+          "rejected": 0
+        },
+        "activation.readFile": {
+          "calls": 5214,
+          "elapsedMs": 9527.430616999982,
+          "maxMs": 205.94022899999982,
+          "rejected": 0
+        },
+        "activation.recoverNarrationActivation": {
+          "calls": 316,
+          "elapsedMs": 16406.488015999992,
+          "maxMs": 280.8301409999999,
+          "rejected": 0
+        },
+        "activation-recovery": {
+          "calls": 1,
+          "elapsedMs": 198.34701300000006,
+          "maxMs": 198.34701300000006,
+          "rejected": 0
+        },
+        "package.persistence.readState": {
+          "calls": 2,
+          "elapsedMs": 10.79579000000058,
+          "maxMs": 8.807636000000002,
+          "rejected": 0
+        },
+        "package.projectLocator.resolve": {
+          "calls": 2,
+          "elapsedMs": 1.3615369999988616,
+          "maxMs": 0.9503260000001319,
+          "rejected": 0
+        },
+        "parent-tool.ffmpeg": {
+          "calls": 1,
+          "elapsedMs": 84.61116599999991,
+          "maxMs": 84.61116599999991,
+          "rejected": 0
+        },
+        "ffmpeg": {
+          "calls": 1,
+          "elapsedMs": 90.04671299999995,
+          "maxMs": 90.04671299999995,
+          "rejected": 0
+        },
+        "parent-tool.disk": {
+          "calls": 1,
+          "elapsedMs": 12.21192700000006,
+          "maxMs": 12.21192700000006,
+          "rejected": 0
+        },
+        "disk": {
+          "calls": 1,
+          "elapsedMs": 96.92829699999993,
+          "maxMs": 96.92829699999993,
+          "rejected": 0
+        },
+        "parent-tool.ffprobe": {
+          "calls": 1,
+          "elapsedMs": 74.65550000000007,
+          "maxMs": 74.65550000000007,
+          "rejected": 0
+        },
+        "ffprobe": {
+          "calls": 1,
+          "elapsedMs": 128.92545299999983,
+          "maxMs": 128.92545299999983,
+          "rejected": 0
+        },
+        "package-upstream.workspace.loadProject": {
+          "calls": 2,
+          "elapsedMs": 6.274673000000121,
+          "maxMs": 4.3799209999999675,
+          "rejected": 0
+        },
+        "approval.workspace.loadProject": {
+          "calls": 40,
+          "elapsedMs": 109.35264400000187,
+          "maxMs": 6.540677999999389,
+          "rejected": 0
+        },
+        "approval.readApprovalState": {
+          "calls": 40,
+          "elapsedMs": 96.39425399999891,
+          "maxMs": 6.601265999999669,
+          "rejected": 0
+        },
+        "approval.ensureApprovalWorkspace": {
+          "calls": 40,
+          "elapsedMs": 211.48079499999653,
+          "maxMs": 11.733283999999912,
+          "rejected": 0
+        },
+        "approval.readCurrentApprovalMetadata": {
+          "calls": 40,
+          "elapsedMs": 577.1620449999948,
+          "maxMs": 187.91762000000017,
+          "rejected": 0
+        },
+        "package-upstream.materialization.readState": {
+          "calls": 2,
+          "elapsedMs": 42.16655799999944,
+          "maxMs": 28.183677999999873,
+          "rejected": 0
+        },
+        "timeline-inputs.editorial.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 93.64466799999968,
+          "maxMs": 31.932982000000038,
+          "rejected": 0
+        },
+        "parent-tool.hyperframes": {
+          "calls": 1,
+          "elapsedMs": 387.17136800000003,
+          "maxMs": 387.17136800000003,
+          "rejected": 0
+        },
+        "hyperframes": {
+          "calls": 1,
+          "elapsedMs": 387.96099000000004,
+          "maxMs": 387.96099000000004,
+          "rejected": 0
+        },
+        "timeline-inputs.narration.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 411.33023400000206,
+          "maxMs": 141.4207060000001,
+          "rejected": 0
+        },
+        "package-inputs.memberValidator.validate": {
+          "calls": 2,
+          "elapsedMs": 532.066678000001,
+          "maxMs": 296.338984,
+          "rejected": 0
+        },
+        "speech-timing.narrationReader.readCurrent": {
+          "calls": 8,
+          "elapsedMs": 2030.2451889999986,
+          "maxMs": 307.1963840000001,
+          "rejected": 0
+        },
+        "speech-timing.rawStore.readRaw": {
+          "calls": 8,
+          "elapsedMs": 38.45768899999848,
+          "maxMs": 6.770484000000579,
+          "rejected": 0
+        },
+        "speech-timing.timingStore.readCurrent": {
+          "calls": 8,
+          "elapsedMs": 81.8695089999992,
+          "maxMs": 11.673823000000084,
+          "rejected": 0
+        },
+        "speech-timing.audioHasher.hash": {
+          "calls": 48,
+          "elapsedMs": 244.79029699999774,
+          "maxMs": 15.266083000000435,
+          "rejected": 0
+        },
+        "parent-tool.browser": {
+          "calls": 1,
+          "elapsedMs": 1051.339911,
+          "maxMs": 1051.339911,
+          "rejected": 0
+        },
+        "browser": {
+          "calls": 1,
+          "elapsedMs": 1055.7126309999999,
+          "maxMs": 1055.7126309999999,
+          "rejected": 0
+        },
+        "numeric.sourceReader.readCurrent": {
+          "calls": 24,
+          "elapsedMs": 22563.319869,
+          "maxMs": 1239.3047770000003,
+          "rejected": 0
+        },
+        "numeric.source": {
+          "calls": 24,
+          "elapsedMs": 22598.355645000003,
+          "maxMs": 1240.5600480000003,
+          "rejected": 0
+        },
+        "numeric.narrationActivationStamp": {
+          "calls": 24,
+          "elapsedMs": 3534.951027000003,
+          "maxMs": 273.0461720000003,
+          "rejected": 0
+        },
+        "numeric.readContainedProjectFile": {
+          "calls": 24,
+          "elapsedMs": 281.32010400000854,
+          "maxMs": 110.0831720000001,
+          "rejected": 0
+        },
+        "numeric.loadDocument": {
+          "calls": 24,
+          "elapsedMs": 1602.6474379999995,
+          "maxMs": 283.303132,
+          "rejected": 0
+        },
+        "numeric.validatedRead": {
+          "calls": 12,
+          "elapsedMs": 27806.961783999996,
+          "maxMs": 2687.7055310000005,
+          "rejected": 0
+        },
+        "timeline-inputs.numericSpeechReader?.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 9295.692821999999,
+          "maxMs": 2521.394288,
+          "rejected": 0
+        },
+        "speech-timing.numericSpeechReader?.readCurrent": {
+          "calls": 8,
+          "elapsedMs": 20064.595368000002,
+          "maxMs": 2794.19504,
+          "rejected": 0
+        },
+        "speech-timing.readNumericContext": {
+          "calls": 8,
+          "elapsedMs": 20066.034471,
+          "maxMs": 2794.317739,
+          "rejected": 0
+        },
+        "timeline-inputs.captions.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 12271.271353999999,
+          "maxMs": 3324.0522960000003,
+          "rejected": 0
+        },
+        "timeline-inputs.speechTiming.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 12170.074454,
+          "maxMs": 3347.6627970000004,
+          "rejected": 0
+        },
+        "timeline.persistence.read": {
+          "calls": 2,
+          "elapsedMs": 158.74537599999985,
+          "maxMs": 83.27929200000017,
+          "rejected": 0
+        },
+        "timeline.pacingGeneration.verify": {
+          "calls": 2,
+          "elapsedMs": 512.0517960000006,
+          "maxMs": 257.3748250000008,
+          "rejected": 0
+        },
+        "timeline.readPersisted": {
+          "calls": 2,
+          "elapsedMs": 671.1281629999994,
+          "maxMs": 338.1397589999997,
+          "rejected": 0
+        },
+        "timeline.inputReader.read": {
+          "calls": 2,
+          "elapsedMs": 6114.387023999999,
+          "maxMs": 3077.386314999999,
+          "rejected": 0
+        },
+        "timeline.validateCurrent": {
+          "calls": 1,
+          "elapsedMs": 4043.207259999999,
+          "maxMs": 4043.207259999999,
+          "rejected": 0
+        },
+        "package-upstream.timeline.readiness": {
+          "calls": 1,
+          "elapsedMs": 7548.751507999999,
+          "maxMs": 7548.751507999999,
+          "rejected": 0
+        },
+        "package-upstream.readPacingPackageInputs": {
+          "calls": 1,
+          "elapsedMs": 17.566076999999495,
+          "maxMs": 17.566076999999495,
+          "rejected": 0
+        },
+        "package-inputs.upstreamReader.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 7567.312712,
+          "maxMs": 7567.312712,
+          "rejected": 0
+        },
+        "package-inputs.pacingInspector.inspect": {
+          "calls": 1,
+          "elapsedMs": 20.542357000000266,
+          "maxMs": 20.542357000000266,
+          "rejected": 0
+        },
+        "package.inputReader.read": {
+          "calls": 1,
+          "elapsedMs": 7588.180677999999,
+          "maxMs": 7588.180677999999,
+          "rejected": 0
+        },
+        "package-readiness": {
+          "calls": 1,
+          "elapsedMs": 7772.0261310000005,
+          "maxMs": 7772.0261310000005,
+          "rejected": 0
+        },
+        "timeline": {
+          "calls": 1,
+          "elapsedMs": 0.21880599999894912,
+          "maxMs": 0.21880599999894912,
+          "rejected": 0
+        },
+        "package.checkReadiness": {
+          "calls": 3,
+          "elapsedMs": 0.1809049999992567,
+          "maxMs": 0.13240399999995134,
+          "rejected": 0
+        },
+        "approval.renderPackageMetadataReader.readApprovalMetadata": {
+          "calls": 2,
+          "elapsedMs": 0.17640499999833992,
+          "maxMs": 0.13270399999964866,
+          "rejected": 0
+        },
+        "package-approval": {
+          "calls": 1,
+          "elapsedMs": 3.905005999999048,
+          "maxMs": 3.905005999999048,
+          "rejected": 0
+        },
+        "package.approvalReader.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 3.6351989999984653,
+          "maxMs": 3.6351989999984653,
+          "rejected": 0
+        },
+        "execution-input": {
+          "calls": 1,
+          "elapsedMs": 4.576725000000806,
+          "maxMs": 4.576725000000806,
+          "rejected": 0
+        },
+        "preflight": {
+          "calls": 1,
+          "elapsedMs": 15001.140675999999,
+          "maxMs": 15001.140675999999,
+          "rejected": 0
+        },
+        "inspection-cleanup": {
+          "calls": 1,
+          "elapsedMs": 20.112519000000248,
+          "maxMs": 20.112519000000248,
+          "rejected": 0
+        }
+      },
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 316,
+        "activation.containedProjectFile": 9480,
+        "activation.exists": 4582,
+        "activation.readdir": 474,
+        "activation.readFile": 5214,
+        "package-readiness": 2,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 2,
+        "package.projectLocator.resolve": 2,
+        "package.inputReader.read": 2,
+        "package-inputs.upstreamReader.readCurrent": 2,
+        "package-inputs.memberValidator.validate": 2,
+        "package-upstream.workspace.loadProject": 2,
+        "package-upstream.timeline.readiness": 2,
+        "package-upstream.materialization.readState": 2,
+        "approval.ensureApprovalWorkspace": 40,
+        "approval.workspace.loadProject": 40,
+        "approval.readApprovalState": 40,
+        "approval.readCurrentApprovalMetadata": 40,
+        "timeline-inputs.editorial.readCurrent": 4,
+        "timeline-inputs.narration.readCurrent": 4,
+        "timeline-inputs.speechTiming.readCurrent": 4,
+        "timeline-inputs.captions.readCurrent": 4,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 4,
+        "speech-timing.narrationReader.readCurrent": 8,
+        "numeric.validatedRead": 12,
+        "numeric.source": 24,
+        "numeric.sourceReader.readCurrent": 24,
+        "speech-timing.rawStore.readRaw": 8,
+        "speech-timing.timingStore.readCurrent": 8,
+        "speech-timing.audioHasher.hash": 48,
+        "speech-timing.readNumericContext": 8,
+        "speech-timing.numericSpeechReader?.readCurrent": 8,
+        "numeric.narrationActivationStamp": 24,
+        "numeric.loadDocument": 24,
+        "numeric.readContainedProjectFile": 24,
+        "timeline.validateCurrent": 2,
+        "timeline.readPersisted": 2,
+        "timeline.persistence.read": 2,
+        "timeline.pacingGeneration.verify": 2,
+        "timeline.inputReader.read": 2,
+        "package-upstream.readPacingPackageInputs": 1,
+        "package-inputs.pacingInspector.inspect": 1,
+        "package-approval": 1,
+        "execution-input": 1,
+        "timeline": 1,
+        "package.checkReadiness": 3,
+        "package.approvalReader.readCurrent": 1,
+        "approval.renderPackageMetadataReader.readApprovalMetadata": 2,
+        "inspection-cleanup": 1
+      },
+      "outstanding": [],
+      "cancelled": true,
+      "packageIdentity": {
+        "packageId": "story-of-jesus-devotional",
+        "packageVersion": 1,
+        "packageHash": "sha256:2cd4ef8fe4c339645b5d1833d97cb2a999d2da615ea728c5991343b144229816"
+      }
+    },
+    {
+      "requestId": "c6a0528d-38cc-46b8-bcd5-455490a54be7",
+      "label": "instrumented-2",
+      "operations": {
+        "inspection-workspace": {
+          "calls": 1,
+          "elapsedMs": 1.9391500000001543,
+          "maxMs": 1.9391500000001543,
+          "rejected": 0
+        },
+        "activation.containedProjectFile": {
+          "calls": 9349,
+          "elapsedMs": 10389.54021199993,
+          "maxMs": 199.04164500000115,
+          "rejected": 0
+        },
+        "activation.exists": {
+          "calls": 4522,
+          "elapsedMs": 5394.927418000065,
+          "maxMs": 199.2642510000005,
+          "rejected": 0
+        },
+        "activation.readdir": {
+          "calls": 468,
+          "elapsedMs": 96.26291400000264,
+          "maxMs": 2.8964770000020508,
+          "rejected": 0
+        },
+        "activation.readFile": {
+          "calls": 5137,
+          "elapsedMs": 10945.336959000155,
+          "maxMs": 241.1108690000001,
+          "rejected": 0
+        },
+        "activation.recoverNarrationActivation": {
+          "calls": 311,
+          "elapsedMs": 17130.455488000003,
+          "maxMs": 265.17416599999706,
+          "rejected": 0
+        },
+        "activation-recovery": {
+          "calls": 1,
+          "elapsedMs": 146.05317399999876,
+          "maxMs": 146.05317399999876,
+          "rejected": 0
+        },
+        "package.persistence.readState": {
+          "calls": 2,
+          "elapsedMs": 9.93635599999834,
+          "maxMs": 8.069407999999385,
+          "rejected": 0
+        },
+        "package.projectLocator.resolve": {
+          "calls": 2,
+          "elapsedMs": 1.2100309999987076,
+          "maxMs": 0.8183209999988321,
+          "rejected": 0
+        },
+        "parent-tool.ffmpeg": {
+          "calls": 1,
+          "elapsedMs": 80.49557999999888,
+          "maxMs": 80.49557999999888,
+          "rejected": 0
+        },
+        "parent-tool.disk": {
+          "calls": 1,
+          "elapsedMs": 8.496018999998341,
+          "maxMs": 8.496018999998341,
+          "rejected": 0
+        },
+        "ffmpeg": {
+          "calls": 1,
+          "elapsedMs": 98.97195699999793,
+          "maxMs": 98.97195699999793,
+          "rejected": 0
+        },
+        "disk": {
+          "calls": 1,
+          "elapsedMs": 99.02395900000192,
+          "maxMs": 99.02395900000192,
+          "rejected": 0
+        },
+        "parent-tool.ffprobe": {
+          "calls": 1,
+          "elapsedMs": 71.26494100000127,
+          "maxMs": 71.26494100000127,
+          "rejected": 0
+        },
+        "ffprobe": {
+          "calls": 1,
+          "elapsedMs": 117.46933500000159,
+          "maxMs": 117.46933500000159,
+          "rejected": 0
+        },
+        "package-upstream.workspace.loadProject": {
+          "calls": 2,
+          "elapsedMs": 9.660652999999002,
+          "maxMs": 5.270239999998012,
+          "rejected": 0
+        },
+        "approval.workspace.loadProject": {
+          "calls": 39,
+          "elapsedMs": 109.79008899998735,
+          "maxMs": 7.601901999998518,
+          "rejected": 0
+        },
+        "approval.readApprovalState": {
+          "calls": 39,
+          "elapsedMs": 87.21585299999788,
+          "maxMs": 9.173344000002544,
+          "rejected": 0
+        },
+        "approval.ensureApprovalWorkspace": {
+          "calls": 39,
+          "elapsedMs": 202.61727299999984,
+          "maxMs": 14.884595999999874,
+          "rejected": 0
+        },
+        "approval.readCurrentApprovalMetadata": {
+          "calls": 39,
+          "elapsedMs": 541.7250869999989,
+          "maxMs": 192.88158100000146,
+          "rejected": 0
+        },
+        "package-upstream.materialization.readState": {
+          "calls": 2,
+          "elapsedMs": 48.22826999999961,
+          "maxMs": 30.717717999999877,
+          "rejected": 0
+        },
+        "timeline-inputs.editorial.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 103.38642300000356,
+          "maxMs": 36.82648100000006,
+          "rejected": 0
+        },
+        "parent-tool.hyperframes": {
+          "calls": 1,
+          "elapsedMs": 383.9862030000004,
+          "maxMs": 383.9862030000004,
+          "rejected": 0
+        },
+        "hyperframes": {
+          "calls": 1,
+          "elapsedMs": 385.94195599999875,
+          "maxMs": 385.94195599999875,
+          "rejected": 0
+        },
+        "timeline-inputs.narration.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 421.2226389999996,
+          "maxMs": 138.07077500000014,
+          "rejected": 0
+        },
+        "package-inputs.memberValidator.validate": {
+          "calls": 2,
+          "elapsedMs": 544.5518039999988,
+          "maxMs": 296.32908899999893,
+          "rejected": 0
+        },
+        "speech-timing.narrationReader.readCurrent": {
+          "calls": 8,
+          "elapsedMs": 2044.1820769999977,
+          "maxMs": 292.52058699999907,
+          "rejected": 0
+        },
+        "speech-timing.rawStore.readRaw": {
+          "calls": 8,
+          "elapsedMs": 29.05370199999743,
+          "maxMs": 8.048918000000413,
+          "rejected": 0
+        },
+        "speech-timing.timingStore.readCurrent": {
+          "calls": 8,
+          "elapsedMs": 57.95283200000631,
+          "maxMs": 10.106460999999399,
+          "rejected": 0
+        },
+        "speech-timing.audioHasher.hash": {
+          "calls": 48,
+          "elapsedMs": 252.3824950000053,
+          "maxMs": 19.900846999997157,
+          "rejected": 0
+        },
+        "parent-tool.browser": {
+          "calls": 1,
+          "elapsedMs": 897.5930770000014,
+          "maxMs": 897.5930770000014,
+          "rejected": 0
+        },
+        "browser": {
+          "calls": 1,
+          "elapsedMs": 898.619504000002,
+          "maxMs": 898.619504000002,
+          "rejected": 0
+        },
+        "numeric.sourceReader.readCurrent": {
+          "calls": 24,
+          "elapsedMs": 23516.707098,
+          "maxMs": 1285.7436039999993,
+          "rejected": 0
+        },
+        "numeric.source": {
+          "calls": 24,
+          "elapsedMs": 23555.703319000007,
+          "maxMs": 1287.2993470000001,
+          "rejected": 0
+        },
+        "numeric.narrationActivationStamp": {
+          "calls": 22,
+          "elapsedMs": 3978.3682079999962,
+          "maxMs": 322.8068800000001,
+          "rejected": 0
+        },
+        "numeric.readContainedProjectFile": {
+          "calls": 24,
+          "elapsedMs": 91.65073299999494,
+          "maxMs": 14.823996999999508,
+          "rejected": 0
+        },
+        "numeric.loadDocument": {
+          "calls": 24,
+          "elapsedMs": 1501.5947889999916,
+          "maxMs": 296.55332599999747,
+          "rejected": 0
+        },
+        "numeric.validatedRead": {
+          "calls": 10,
+          "elapsedMs": 24326.565531999993,
+          "maxMs": 2774.9578770000007,
+          "rejected": 0
+        },
+        "timeline-inputs.numericSpeechReader?.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 9913.810393999996,
+          "maxMs": 2700.5347790000014,
+          "rejected": 0
+        },
+        "speech-timing.numericSpeechReader?.readCurrent": {
+          "calls": 6,
+          "elapsedMs": 15798.930541000002,
+          "maxMs": 2896.652094000001,
+          "rejected": 0
+        },
+        "speech-timing.readNumericContext": {
+          "calls": 6,
+          "elapsedMs": 15801.414026999999,
+          "maxMs": 2896.7601920000016,
+          "rejected": 0
+        },
+        "timeline-inputs.captions.readCurrent": {
+          "calls": 3,
+          "elapsedMs": 9289.532771999995,
+          "maxMs": 3421.542086999998,
+          "rejected": 0
+        },
+        "timeline-inputs.speechTiming.readCurrent": {
+          "calls": 3,
+          "elapsedMs": 9735.307965,
+          "maxMs": 3447.4863790000018,
+          "rejected": 0
+        },
+        "timeline.persistence.read": {
+          "calls": 2,
+          "elapsedMs": 175.78968800000075,
+          "maxMs": 92.0237930000003,
+          "rejected": 0
+        },
+        "timeline.pacingGeneration.verify": {
+          "calls": 2,
+          "elapsedMs": 562.7389610000027,
+          "maxMs": 287.9267710000022,
+          "rejected": 0
+        },
+        "timeline.readPersisted": {
+          "calls": 2,
+          "elapsedMs": 738.9104400000033,
+          "maxMs": 371.9137580000024,
+          "rejected": 0
+        },
+        "timeline.inputReader.read": {
+          "calls": 1,
+          "elapsedMs": 3282.4839950000023,
+          "maxMs": 3282.4839950000023,
+          "rejected": 0
+        },
+        "timeline.validateCurrent": {
+          "calls": 1,
+          "elapsedMs": 4343.01512,
+          "maxMs": 4343.01512,
+          "rejected": 0
+        },
+        "package-upstream.timeline.readiness": {
+          "calls": 1,
+          "elapsedMs": 7952.239682000003,
+          "maxMs": 7952.239682000003,
+          "rejected": 0
+        },
+        "package-upstream.readPacingPackageInputs": {
+          "calls": 1,
+          "elapsedMs": 18.510364000001573,
+          "maxMs": 18.510364000001573,
+          "rejected": 0
+        },
+        "package-inputs.upstreamReader.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 7971.6404699999985,
+          "maxMs": 7971.6404699999985,
+          "rejected": 0
+        },
+        "package-inputs.pacingInspector.inspect": {
+          "calls": 1,
+          "elapsedMs": 17.981651000001875,
+          "maxMs": 17.981651000001875,
+          "rejected": 0
+        },
+        "package.inputReader.read": {
+          "calls": 1,
+          "elapsedMs": 7989.918629000003,
+          "maxMs": 7989.918629000003,
+          "rejected": 0
+        },
+        "package-readiness": {
+          "calls": 1,
+          "elapsedMs": 8150.909394999999,
+          "maxMs": 8150.909394999999,
+          "rejected": 0
+        },
+        "timeline": {
+          "calls": 1,
+          "elapsedMs": 0.26580699999976787,
+          "maxMs": 0.26580699999976787,
+          "rejected": 0
+        },
+        "package.checkReadiness": {
+          "calls": 3,
+          "elapsedMs": 0.19140600000537233,
+          "maxMs": 0.13490400000227964,
+          "rejected": 0
+        },
+        "approval.renderPackageMetadataReader.readApprovalMetadata": {
+          "calls": 2,
+          "elapsedMs": 0.18970400000034715,
+          "maxMs": 0.13000299999839626,
+          "rejected": 0
+        },
+        "package-approval": {
+          "calls": 1,
+          "elapsedMs": 1.739743999998609,
+          "maxMs": 1.739743999998609,
+          "rejected": 0
+        },
+        "package.approvalReader.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 1.4553369999994175,
+          "maxMs": 1.4553369999994175,
+          "rejected": 0
+        },
+        "execution-input": {
+          "calls": 1,
+          "elapsedMs": 2.2938580000009097,
+          "maxMs": 2.2938580000009097,
+          "rejected": 0
+        },
+        "preflight": {
+          "calls": 1,
+          "elapsedMs": 14999.968391,
+          "maxMs": 14999.968391,
+          "rejected": 0
+        },
+        "inspection-cleanup": {
+          "calls": 1,
+          "elapsedMs": 19.19029600000067,
+          "maxMs": 19.19029600000067,
+          "rejected": 0
+        }
+      },
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 312,
+        "activation.containedProjectFile": 9350,
+        "activation.exists": 4522,
+        "activation.readdir": 468,
+        "activation.readFile": 5139,
+        "package-readiness": 2,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 2,
+        "package.projectLocator.resolve": 2,
+        "package.inputReader.read": 2,
+        "package-inputs.upstreamReader.readCurrent": 2,
+        "package-inputs.memberValidator.validate": 2,
+        "package-upstream.workspace.loadProject": 2,
+        "package-upstream.timeline.readiness": 2,
+        "package-upstream.materialization.readState": 2,
+        "approval.ensureApprovalWorkspace": 39,
+        "approval.workspace.loadProject": 39,
+        "approval.readApprovalState": 39,
+        "approval.readCurrentApprovalMetadata": 39,
+        "timeline-inputs.editorial.readCurrent": 4,
+        "timeline-inputs.narration.readCurrent": 4,
+        "timeline-inputs.speechTiming.readCurrent": 4,
+        "timeline-inputs.captions.readCurrent": 4,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 4,
+        "speech-timing.narrationReader.readCurrent": 8,
+        "numeric.validatedRead": 12,
+        "numeric.source": 24,
+        "numeric.sourceReader.readCurrent": 24,
+        "speech-timing.rawStore.readRaw": 8,
+        "speech-timing.timingStore.readCurrent": 8,
+        "speech-timing.audioHasher.hash": 48,
+        "speech-timing.readNumericContext": 8,
+        "speech-timing.numericSpeechReader?.readCurrent": 8,
+        "numeric.narrationActivationStamp": 24,
+        "numeric.loadDocument": 24,
+        "numeric.readContainedProjectFile": 24,
+        "timeline.validateCurrent": 2,
+        "timeline.readPersisted": 2,
+        "timeline.persistence.read": 2,
+        "timeline.pacingGeneration.verify": 2,
+        "timeline.inputReader.read": 2,
+        "package-upstream.readPacingPackageInputs": 1,
+        "package-inputs.pacingInspector.inspect": 1,
+        "package-approval": 1,
+        "execution-input": 1,
+        "timeline": 1,
+        "package.checkReadiness": 3,
+        "package.approvalReader.readCurrent": 1,
+        "approval.renderPackageMetadataReader.readApprovalMetadata": 2,
+        "inspection-cleanup": 1
+      },
+      "outstanding": [],
+      "cancelled": true,
+      "packageIdentity": {
+        "packageId": "story-of-jesus-devotional",
+        "packageVersion": 1,
+        "packageHash": "sha256:2cd4ef8fe4c339645b5d1833d97cb2a999d2da615ea728c5991343b144229816"
+      }
+    },
+    {
+      "requestId": "ebce7537-076a-4633-8262-c96e8cc57402",
+      "label": "instrumented-3",
+      "operations": {
+        "inspection-workspace": {
+          "calls": 1,
+          "elapsedMs": 1.8749900000002526,
+          "maxMs": 1.8749900000002526,
+          "rejected": 0
+        },
+        "activation.containedProjectFile": {
+          "calls": 9453,
+          "elapsedMs": 9830.010933000543,
+          "maxMs": 239.02973800000473,
+          "rejected": 0
+        },
+        "activation.exists": {
+          "calls": 4568,
+          "elapsedMs": 5257.671386999846,
+          "maxMs": 227.94575700000132,
+          "rejected": 0
+        },
+        "activation.readdir": {
+          "calls": 473,
+          "elapsedMs": 99.21518000001015,
+          "maxMs": 2.5298670000011043,
+          "rejected": 0
+        },
+        "activation.readFile": {
+          "calls": 5200,
+          "elapsedMs": 9923.32602200018,
+          "maxMs": 198.5862799999959,
+          "rejected": 0
+        },
+        "activation.recoverNarrationActivation": {
+          "calls": 315,
+          "elapsedMs": 16240.996463000047,
+          "maxMs": 275.677377,
+          "rejected": 0
+        },
+        "activation-recovery": {
+          "calls": 1,
+          "elapsedMs": 137.92214800000147,
+          "maxMs": 137.92214800000147,
+          "rejected": 0
+        },
+        "package.persistence.readState": {
+          "calls": 2,
+          "elapsedMs": 13.051894000003813,
+          "maxMs": 10.807340999999724,
+          "rejected": 0
+        },
+        "package.projectLocator.resolve": {
+          "calls": 2,
+          "elapsedMs": 1.6813059999949473,
+          "maxMs": 1.17289399999936,
+          "rejected": 0
+        },
+        "parent-tool.ffmpeg": {
+          "calls": 1,
+          "elapsedMs": 88.1159370000023,
+          "maxMs": 88.1159370000023,
+          "rejected": 0
+        },
+        "parent-tool.disk": {
+          "calls": 1,
+          "elapsedMs": 11.273745999998937,
+          "maxMs": 11.273745999998937,
+          "rejected": 0
+        },
+        "ffmpeg": {
+          "calls": 1,
+          "elapsedMs": 108.75553500000024,
+          "maxMs": 108.75553500000024,
+          "rejected": 0
+        },
+        "disk": {
+          "calls": 1,
+          "elapsedMs": 108.81213500000013,
+          "maxMs": 108.81213500000013,
+          "rejected": 0
+        },
+        "parent-tool.ffprobe": {
+          "calls": 1,
+          "elapsedMs": 78.41461300000083,
+          "maxMs": 78.41461300000083,
+          "rejected": 0
+        },
+        "ffprobe": {
+          "calls": 1,
+          "elapsedMs": 126.68145100000038,
+          "maxMs": 126.68145100000038,
+          "rejected": 0
+        },
+        "package-upstream.workspace.loadProject": {
+          "calls": 2,
+          "elapsedMs": 7.529920000000857,
+          "maxMs": 5.5829739999971935,
+          "rejected": 0
+        },
+        "approval.workspace.loadProject": {
+          "calls": 40,
+          "elapsedMs": 265.116735000036,
+          "maxMs": 166.95554999999877,
+          "rejected": 0
+        },
+        "approval.readApprovalState": {
+          "calls": 40,
+          "elapsedMs": 89.03536700001132,
+          "maxMs": 6.116856000000553,
+          "rejected": 0
+        },
+        "approval.ensureApprovalWorkspace": {
+          "calls": 40,
+          "elapsedMs": 359.4169399999955,
+          "maxMs": 167.79151799999818,
+          "rejected": 0
+        },
+        "approval.readCurrentApprovalMetadata": {
+          "calls": 40,
+          "elapsedMs": 541.8072089999987,
+          "maxMs": 180.89358699999866,
+          "rejected": 0
+        },
+        "package-upstream.materialization.readState": {
+          "calls": 2,
+          "elapsedMs": 45.14551599999686,
+          "maxMs": 30.111157999999705,
+          "rejected": 0
+        },
+        "timeline-inputs.editorial.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 91.85032700000374,
+          "maxMs": 30.974153999999544,
+          "rejected": 0
+        },
+        "parent-tool.hyperframes": {
+          "calls": 1,
+          "elapsedMs": 386.3287280000004,
+          "maxMs": 386.3287280000004,
+          "rejected": 0
+        },
+        "hyperframes": {
+          "calls": 1,
+          "elapsedMs": 387.13322400000106,
+          "maxMs": 387.13322400000106,
+          "rejected": 0
+        },
+        "timeline-inputs.narration.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 401.4931669999896,
+          "maxMs": 126.30860600000233,
+          "rejected": 0
+        },
+        "package-inputs.memberValidator.validate": {
+          "calls": 2,
+          "elapsedMs": 530.6987349999945,
+          "maxMs": 298.7773199999974,
+          "rejected": 0
+        },
+        "speech-timing.narrationReader.readCurrent": {
+          "calls": 8,
+          "elapsedMs": 2033.248699000007,
+          "maxMs": 304.6603670000004,
+          "rejected": 0
+        },
+        "speech-timing.rawStore.readRaw": {
+          "calls": 8,
+          "elapsedMs": 28.665929000006145,
+          "maxMs": 7.318773999999394,
+          "rejected": 0
+        },
+        "speech-timing.timingStore.readCurrent": {
+          "calls": 8,
+          "elapsedMs": 73.30996400001095,
+          "maxMs": 11.384871000002022,
+          "rejected": 0
+        },
+        "speech-timing.audioHasher.hash": {
+          "calls": 48,
+          "elapsedMs": 278.5402709999762,
+          "maxMs": 19.19471799999883,
+          "rejected": 0
+        },
+        "parent-tool.browser": {
+          "calls": 1,
+          "elapsedMs": 907.8503200000014,
+          "maxMs": 907.8503200000014,
+          "rejected": 0
+        },
+        "browser": {
+          "calls": 1,
+          "elapsedMs": 908.3121269999974,
+          "maxMs": 908.3121269999974,
+          "rejected": 0
+        },
+        "numeric.sourceReader.readCurrent": {
+          "calls": 24,
+          "elapsedMs": 23096.665289999986,
+          "maxMs": 1434.491925000002,
+          "rejected": 0
+        },
+        "numeric.source": {
+          "calls": 24,
+          "elapsedMs": 23135.608715999988,
+          "maxMs": 1437.1154959999985,
+          "rejected": 0
+        },
+        "numeric.narrationActivationStamp": {
+          "calls": 24,
+          "elapsedMs": 3715.371417999995,
+          "maxMs": 308.3435690000042,
+          "rejected": 0
+        },
+        "numeric.readContainedProjectFile": {
+          "calls": 24,
+          "elapsedMs": 439.4273460000113,
+          "maxMs": 127.65123799999856,
+          "rejected": 0
+        },
+        "numeric.loadDocument": {
+          "calls": 24,
+          "elapsedMs": 1871.660857999981,
+          "maxMs": 354.2385809999978,
+          "rejected": 0
+        },
+        "numeric.validatedRead": {
+          "calls": 12,
+          "elapsedMs": 28797.721220000003,
+          "maxMs": 3031.624012,
+          "rejected": 0
+        },
+        "timeline-inputs.numericSpeechReader?.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 9748.447565000002,
+          "maxMs": 2953.3509790000026,
+          "rejected": 0
+        },
+        "speech-timing.numericSpeechReader?.readCurrent": {
+          "calls": 8,
+          "elapsedMs": 20694.182964,
+          "maxMs": 3210.465269999997,
+          "rejected": 0
+        },
+        "speech-timing.readNumericContext": {
+          "calls": 8,
+          "elapsedMs": 20695.806445999995,
+          "maxMs": 3210.8107679999994,
+          "rejected": 0
+        },
+        "timeline-inputs.captions.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 12444.86594000001,
+          "maxMs": 3741.889546999999,
+          "rejected": 0
+        },
+        "timeline-inputs.speechTiming.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 12715.456591999995,
+          "maxMs": 3771.879178999996,
+          "rejected": 0
+        },
+        "timeline.persistence.read": {
+          "calls": 2,
+          "elapsedMs": 159.0312580000027,
+          "maxMs": 84.09541600000375,
+          "rejected": 0
+        },
+        "timeline.pacingGeneration.verify": {
+          "calls": 2,
+          "elapsedMs": 501.89496900000086,
+          "maxMs": 257.1710119999989,
+          "rejected": 0
+        },
+        "timeline.readPersisted": {
+          "calls": 2,
+          "elapsedMs": 661.422007000001,
+          "maxMs": 341.50791200000094,
+          "rejected": 0
+        },
+        "timeline.inputReader.read": {
+          "calls": 1,
+          "elapsedMs": 3127.812944000005,
+          "maxMs": 3127.812944000005,
+          "rejected": 0
+        },
+        "timeline.validateCurrent": {
+          "calls": 1,
+          "elapsedMs": 4082.5303669999994,
+          "maxMs": 4082.5303669999994,
+          "rejected": 0
+        },
+        "package-upstream.timeline.readiness": {
+          "calls": 1,
+          "elapsedMs": 8014.077792,
+          "maxMs": 8014.077792,
+          "rejected": 0
+        },
+        "package-upstream.readPacingPackageInputs": {
+          "calls": 1,
+          "elapsedMs": 16.459591999999247,
+          "maxMs": 16.459591999999247,
+          "rejected": 0
+        },
+        "package-inputs.upstreamReader.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 8031.8909840000015,
+          "maxMs": 8031.8909840000015,
+          "rejected": 0
+        },
+        "package-inputs.pacingInspector.inspect": {
+          "calls": 1,
+          "elapsedMs": 20.0696769999995,
+          "maxMs": 20.0696769999995,
+          "rejected": 0
+        },
+        "package.inputReader.read": {
+          "calls": 1,
+          "elapsedMs": 8052.362865999996,
+          "maxMs": 8052.362865999996,
+          "rejected": 0
+        },
+        "package-readiness": {
+          "calls": 1,
+          "elapsedMs": 8223.293711999999,
+          "maxMs": 8223.293711999999,
+          "rejected": 0
+        },
+        "timeline": {
+          "calls": 1,
+          "elapsedMs": 0.210704999997688,
+          "maxMs": 0.210704999997688,
+          "rejected": 0
+        },
+        "package.checkReadiness": {
+          "calls": 3,
+          "elapsedMs": 0.1738039999981993,
+          "maxMs": 0.12670300000172574,
+          "rejected": 0
+        },
+        "approval.renderPackageMetadataReader.readApprovalMetadata": {
+          "calls": 2,
+          "elapsedMs": 0.18330499999865424,
+          "maxMs": 0.12330300000030547,
+          "rejected": 0
+        },
+        "package-approval": {
+          "calls": 1,
+          "elapsedMs": 1.767041999999492,
+          "maxMs": 1.767041999999492,
+          "rejected": 0
+        },
+        "package.approvalReader.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 1.5420369999992545,
+          "maxMs": 1.5420369999992545,
+          "rejected": 0
+        },
+        "execution-input": {
+          "calls": 1,
+          "elapsedMs": 2.354355999996187,
+          "maxMs": 2.354355999996187,
+          "rejected": 0
+        },
+        "preflight": {
+          "calls": 1,
+          "elapsedMs": 14999.919380999996,
+          "maxMs": 14999.919380999996,
+          "rejected": 0
+        },
+        "inspection-cleanup": {
+          "calls": 1,
+          "elapsedMs": 20.513507999996364,
+          "maxMs": 20.513507999996364,
+          "rejected": 0
+        }
+      },
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 315,
+        "activation.containedProjectFile": 9453,
+        "activation.exists": 4568,
+        "activation.readdir": 473,
+        "activation.readFile": 5200,
+        "package-readiness": 2,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 2,
+        "package.projectLocator.resolve": 2,
+        "package.inputReader.read": 2,
+        "package-inputs.upstreamReader.readCurrent": 2,
+        "package-inputs.memberValidator.validate": 2,
+        "package-upstream.workspace.loadProject": 2,
+        "package-upstream.timeline.readiness": 2,
+        "package-upstream.materialization.readState": 2,
+        "approval.ensureApprovalWorkspace": 40,
+        "approval.workspace.loadProject": 40,
+        "approval.readApprovalState": 40,
+        "approval.readCurrentApprovalMetadata": 40,
+        "timeline-inputs.editorial.readCurrent": 4,
+        "timeline-inputs.narration.readCurrent": 4,
+        "timeline-inputs.speechTiming.readCurrent": 4,
+        "timeline-inputs.captions.readCurrent": 4,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 4,
+        "speech-timing.narrationReader.readCurrent": 8,
+        "numeric.validatedRead": 12,
+        "numeric.source": 24,
+        "numeric.sourceReader.readCurrent": 24,
+        "speech-timing.rawStore.readRaw": 8,
+        "speech-timing.timingStore.readCurrent": 8,
+        "speech-timing.audioHasher.hash": 48,
+        "speech-timing.readNumericContext": 8,
+        "speech-timing.numericSpeechReader?.readCurrent": 8,
+        "numeric.narrationActivationStamp": 24,
+        "numeric.loadDocument": 24,
+        "numeric.readContainedProjectFile": 24,
+        "timeline.validateCurrent": 2,
+        "timeline.readPersisted": 2,
+        "timeline.persistence.read": 2,
+        "timeline.pacingGeneration.verify": 2,
+        "timeline.inputReader.read": 2,
+        "package-upstream.readPacingPackageInputs": 1,
+        "package-inputs.pacingInspector.inspect": 1,
+        "package-approval": 1,
+        "execution-input": 1,
+        "timeline": 1,
+        "package.checkReadiness": 3,
+        "package.approvalReader.readCurrent": 1,
+        "approval.renderPackageMetadataReader.readApprovalMetadata": 2,
+        "inspection-cleanup": 1
+      },
+      "outstanding": [],
+      "cancelled": true,
+      "packageIdentity": {
+        "packageId": "story-of-jesus-devotional",
+        "packageVersion": 1,
+        "packageHash": "sha256:2cd4ef8fe4c339645b5d1833d97cb2a999d2da615ea728c5991343b144229816"
+      }
+    },
+    {
+      "requestId": "0b72b1ad-c919-4389-b21f-0c65c9d5ecd8",
+      "label": "overlap-owner",
+      "operations": {
+        "inspection-workspace": {
+          "calls": 1,
+          "elapsedMs": 3.3040689999979804,
+          "maxMs": 3.3040689999979804,
+          "rejected": 0
+        },
+        "activation.containedProjectFile": {
+          "calls": 9480,
+          "elapsedMs": 10282.779824000441,
+          "maxMs": 207.27212200000213,
+          "rejected": 0
+        },
+        "activation.exists": {
+          "calls": 4582,
+          "elapsedMs": 5441.680086999928,
+          "maxMs": 207.4852269999974,
+          "rejected": 0
+        },
+        "activation.readdir": {
+          "calls": 474,
+          "elapsedMs": 100.27454200002103,
+          "maxMs": 2.0589430000036373,
+          "rejected": 0
+        },
+        "activation.readFile": {
+          "calls": 5214,
+          "elapsedMs": 10405.127485999925,
+          "maxMs": 159.26801200000045,
+          "rejected": 0
+        },
+        "activation.recoverNarrationActivation": {
+          "calls": 316,
+          "elapsedMs": 16790.863346000086,
+          "maxMs": 257.0381720000005,
+          "rejected": 0
+        },
+        "activation-recovery": {
+          "calls": 1,
+          "elapsedMs": 148.384226999995,
+          "maxMs": 148.384226999995,
+          "rejected": 0
+        },
+        "package.persistence.readState": {
+          "calls": 2,
+          "elapsedMs": 11.563046999996004,
+          "maxMs": 9.453504999997676,
+          "rejected": 0
+        },
+        "package.projectLocator.resolve": {
+          "calls": 2,
+          "elapsedMs": 1.4450050000014016,
+          "maxMs": 0.9071189999958733,
+          "rejected": 0
+        },
+        "parent-tool.ffmpeg": {
+          "calls": 1,
+          "elapsedMs": 81.67997000000469,
+          "maxMs": 81.67997000000469,
+          "rejected": 0
+        },
+        "ffmpeg": {
+          "calls": 1,
+          "elapsedMs": 92.61180800000147,
+          "maxMs": 92.61180800000147,
+          "rejected": 0
+        },
+        "parent-tool.disk": {
+          "calls": 1,
+          "elapsedMs": 9.577807999994548,
+          "maxMs": 9.577807999994548,
+          "rejected": 0
+        },
+        "disk": {
+          "calls": 1,
+          "elapsedMs": 107.57933200000116,
+          "maxMs": 107.57933200000116,
+          "rejected": 0
+        },
+        "parent-tool.ffprobe": {
+          "calls": 1,
+          "elapsedMs": 74.40611299999728,
+          "maxMs": 74.40611299999728,
+          "rejected": 0
+        },
+        "ffprobe": {
+          "calls": 1,
+          "elapsedMs": 120.56201300000248,
+          "maxMs": 120.56201300000248,
+          "rejected": 0
+        },
+        "package-upstream.workspace.loadProject": {
+          "calls": 2,
+          "elapsedMs": 6.607034000000567,
+          "maxMs": 4.413995000002615,
+          "rejected": 0
+        },
+        "approval.workspace.loadProject": {
+          "calls": 40,
+          "elapsedMs": 113.11589499999536,
+          "maxMs": 9.689210000004095,
+          "rejected": 0
+        },
+        "approval.readApprovalState": {
+          "calls": 40,
+          "elapsedMs": 84.64963500002341,
+          "maxMs": 4.9460069999986445,
+          "rejected": 0
+        },
+        "approval.ensureApprovalWorkspace": {
+          "calls": 40,
+          "elapsedMs": 203.3263630000074,
+          "maxMs": 11.040239000001748,
+          "rejected": 0
+        },
+        "approval.readCurrentApprovalMetadata": {
+          "calls": 40,
+          "elapsedMs": 353.60437299999467,
+          "maxMs": 17.8268870000029,
+          "rejected": 0
+        },
+        "package-upstream.materialization.readState": {
+          "calls": 2,
+          "elapsedMs": 44.79843100000289,
+          "maxMs": 27.747200999998313,
+          "rejected": 0
+        },
+        "timeline-inputs.editorial.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 88.62790799999493,
+          "maxMs": 29.787345999997342,
+          "rejected": 0
+        },
+        "parent-tool.hyperframes": {
+          "calls": 1,
+          "elapsedMs": 382.6806940000024,
+          "maxMs": 382.6806940000024,
+          "rejected": 0
+        },
+        "hyperframes": {
+          "calls": 1,
+          "elapsedMs": 383.8652199999997,
+          "maxMs": 383.8652199999997,
+          "rejected": 0
+        },
+        "timeline-inputs.narration.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 392.29280299998936,
+          "maxMs": 121.78463999999803,
+          "rejected": 0
+        },
+        "package-inputs.memberValidator.validate": {
+          "calls": 2,
+          "elapsedMs": 525.7111359999981,
+          "maxMs": 291.8302249999979,
+          "rejected": 0
+        },
+        "speech-timing.narrationReader.readCurrent": {
+          "calls": 8,
+          "elapsedMs": 2064.8944279999923,
+          "maxMs": 276.7151969999977,
+          "rejected": 0
+        },
+        "speech-timing.rawStore.readRaw": {
+          "calls": 8,
+          "elapsedMs": 31.972522999996727,
+          "maxMs": 5.996029000001727,
+          "rejected": 0
+        },
+        "speech-timing.timingStore.readCurrent": {
+          "calls": 8,
+          "elapsedMs": 70.68600199999491,
+          "maxMs": 10.699931999995897,
+          "rejected": 0
+        },
+        "speech-timing.audioHasher.hash": {
+          "calls": 48,
+          "elapsedMs": 253.64505099998496,
+          "maxMs": 16.327299000004132,
+          "rejected": 0
+        },
+        "parent-tool.browser": {
+          "calls": 1,
+          "elapsedMs": 877.9238280000063,
+          "maxMs": 877.9238280000063,
+          "rejected": 0
+        },
+        "browser": {
+          "calls": 1,
+          "elapsedMs": 878.416538999998,
+          "maxMs": 878.416538999998,
+          "rejected": 0
+        },
+        "numeric.sourceReader.readCurrent": {
+          "calls": 24,
+          "elapsedMs": 22895.34535899999,
+          "maxMs": 1222.1418429999976,
+          "rejected": 0
+        },
+        "numeric.source": {
+          "calls": 24,
+          "elapsedMs": 22934.694212000017,
+          "maxMs": 1223.5353740000064,
+          "rejected": 0
+        },
+        "numeric.narrationActivationStamp": {
+          "calls": 24,
+          "elapsedMs": 4062.761529999967,
+          "maxMs": 275.37093900000036,
+          "rejected": 0
+        },
+        "numeric.readContainedProjectFile": {
+          "calls": 24,
+          "elapsedMs": 86.15680000001157,
+          "maxMs": 15.177371000005223,
+          "rejected": 0
+        },
+        "numeric.loadDocument": {
+          "calls": 24,
+          "elapsedMs": 1403.766348999976,
+          "maxMs": 285.5507870000001,
+          "rejected": 0
+        },
+        "numeric.validatedRead": {
+          "calls": 12,
+          "elapsedMs": 28467.60005999999,
+          "maxMs": 2695.991175999996,
+          "rejected": 0
+        },
+        "timeline-inputs.numericSpeechReader?.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 9700.525175000002,
+          "maxMs": 2601.1168219999963,
+          "rejected": 0
+        },
+        "speech-timing.numericSpeechReader?.readCurrent": {
+          "calls": 8,
+          "elapsedMs": 20307.39250300001,
+          "maxMs": 2797.0132840000006,
+          "rejected": 0
+        },
+        "speech-timing.readNumericContext": {
+          "calls": 8,
+          "elapsedMs": 20308.78291,
+          "maxMs": 2797.143788000001,
+          "rejected": 0
+        },
+        "timeline-inputs.captions.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 12080.353244000005,
+          "maxMs": 3108.7399119999973,
+          "rejected": 0
+        },
+        "timeline-inputs.speechTiming.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 12309.709770000001,
+          "maxMs": 3299.782549000003,
+          "rejected": 0
+        },
+        "timeline.persistence.read": {
+          "calls": 2,
+          "elapsedMs": 167.0627419999946,
+          "maxMs": 88.23169499999494,
+          "rejected": 0
+        },
+        "timeline.pacingGeneration.verify": {
+          "calls": 2,
+          "elapsedMs": 545.8954800000065,
+          "maxMs": 279.5803500000038,
+          "rejected": 0
+        },
+        "timeline.readPersisted": {
+          "calls": 2,
+          "elapsedMs": 713.3421290000115,
+          "maxMs": 358.57839900000545,
+          "rejected": 0
+        },
+        "timeline.inputReader.read": {
+          "calls": 2,
+          "elapsedMs": 6339.415626000002,
+          "maxMs": 3196.723567000001,
+          "rejected": 0
+        },
+        "timeline.validateCurrent": {
+          "calls": 1,
+          "elapsedMs": 4116.654042000002,
+          "maxMs": 4116.654042000002,
+          "rejected": 0
+        },
+        "package-upstream.timeline.readiness": {
+          "calls": 1,
+          "elapsedMs": 7582.976002000003,
+          "maxMs": 7582.976002000003,
+          "rejected": 0
+        },
+        "package-upstream.readPacingPackageInputs": {
+          "calls": 1,
+          "elapsedMs": 17.64251399999921,
+          "maxMs": 17.64251399999921,
+          "rejected": 0
+        },
+        "package-inputs.upstreamReader.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 7601.6645260000005,
+          "maxMs": 7601.6645260000005,
+          "rejected": 0
+        },
+        "package-inputs.pacingInspector.inspect": {
+          "calls": 1,
+          "elapsedMs": 23.410055000000284,
+          "maxMs": 23.410055000000284,
+          "rejected": 0
+        },
+        "package.inputReader.read": {
+          "calls": 1,
+          "elapsedMs": 7625.449877999999,
+          "maxMs": 7625.449877999999,
+          "rejected": 0
+        },
+        "package-readiness": {
+          "calls": 1,
+          "elapsedMs": 7791.394568000003,
+          "maxMs": 7791.394568000003,
+          "rejected": 0
+        },
+        "timeline": {
+          "calls": 1,
+          "elapsedMs": 0.21999399999913294,
+          "maxMs": 0.21999399999913294,
+          "rejected": 0
+        },
+        "package.checkReadiness": {
+          "calls": 3,
+          "elapsedMs": 0.23679399999673478,
+          "maxMs": 0.13379700000223238,
+          "rejected": 0
+        },
+        "approval.renderPackageMetadataReader.readApprovalMetadata": {
+          "calls": 2,
+          "elapsedMs": 0.34269000000495,
+          "maxMs": 0.2276930000007269,
+          "rejected": 0
+        },
+        "package-approval": {
+          "calls": 1,
+          "elapsedMs": 4.1722850000005565,
+          "maxMs": 4.1722850000005565,
+          "rejected": 0
+        },
+        "package.approvalReader.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 4.099286999997275,
+          "maxMs": 4.099286999997275,
+          "rejected": 0
+        },
+        "execution-input": {
+          "calls": 1,
+          "elapsedMs": 5.139758000004804,
+          "maxMs": 5.139758000004804,
+          "rejected": 0
+        },
+        "preflight": {
+          "calls": 1,
+          "elapsedMs": 15001.200768000002,
+          "maxMs": 15001.200768000002,
+          "rejected": 0
+        },
+        "inspection-cleanup": {
+          "calls": 1,
+          "elapsedMs": 26.265093000001798,
+          "maxMs": 26.265093000001798,
+          "rejected": 0
+        }
+      },
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 316,
+        "activation.containedProjectFile": 9480,
+        "activation.exists": 4582,
+        "activation.readdir": 474,
+        "activation.readFile": 5214,
+        "package-readiness": 2,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 2,
+        "package.projectLocator.resolve": 2,
+        "package.inputReader.read": 2,
+        "package-inputs.upstreamReader.readCurrent": 2,
+        "package-inputs.memberValidator.validate": 2,
+        "package-upstream.workspace.loadProject": 2,
+        "package-upstream.timeline.readiness": 2,
+        "package-upstream.materialization.readState": 2,
+        "approval.ensureApprovalWorkspace": 40,
+        "approval.workspace.loadProject": 40,
+        "approval.readApprovalState": 40,
+        "approval.readCurrentApprovalMetadata": 40,
+        "timeline-inputs.editorial.readCurrent": 4,
+        "timeline-inputs.narration.readCurrent": 4,
+        "timeline-inputs.speechTiming.readCurrent": 4,
+        "timeline-inputs.captions.readCurrent": 4,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 4,
+        "speech-timing.narrationReader.readCurrent": 8,
+        "numeric.validatedRead": 12,
+        "numeric.source": 24,
+        "numeric.sourceReader.readCurrent": 24,
+        "speech-timing.rawStore.readRaw": 8,
+        "speech-timing.timingStore.readCurrent": 8,
+        "speech-timing.audioHasher.hash": 48,
+        "speech-timing.readNumericContext": 8,
+        "speech-timing.numericSpeechReader?.readCurrent": 8,
+        "numeric.narrationActivationStamp": 24,
+        "numeric.loadDocument": 24,
+        "numeric.readContainedProjectFile": 24,
+        "timeline.validateCurrent": 2,
+        "timeline.readPersisted": 2,
+        "timeline.persistence.read": 2,
+        "timeline.pacingGeneration.verify": 2,
+        "timeline.inputReader.read": 2,
+        "package-upstream.readPacingPackageInputs": 1,
+        "package-inputs.pacingInspector.inspect": 1,
+        "package-approval": 1,
+        "execution-input": 1,
+        "timeline": 1,
+        "package.checkReadiness": 3,
+        "package.approvalReader.readCurrent": 1,
+        "approval.renderPackageMetadataReader.readApprovalMetadata": 2,
+        "inspection-cleanup": 1
+      },
+      "outstanding": [],
+      "cancelled": true,
+      "packageIdentity": {
+        "packageId": "story-of-jesus-devotional",
+        "packageVersion": 1,
+        "packageHash": "sha256:2cd4ef8fe4c339645b5d1833d97cb2a999d2da615ea728c5991343b144229816"
+      }
+    },
+    {
+      "requestId": "88b3a7d7-3c53-4f63-877f-5534a64bbbc7",
+      "label": "overlap-contender",
+      "operations": {
+        "preflight": {
+          "calls": 1,
+          "elapsedMs": 0.08620199999859324,
+          "maxMs": 0.08620199999859324,
+          "rejected": 0
+        }
+      },
+      "invocations": {
+        "preflight": 1
+      },
+      "outstanding": [],
+      "cancelled": false
+    },
+    {
+      "requestId": "a5d4735c-b183-48e2-ab0a-96432276cc39",
+      "label": "disconnect",
+      "operations": {
+        "inspection-workspace": {
+          "calls": 1,
+          "elapsedMs": 2.3095380000013392,
+          "maxMs": 2.3095380000013392,
+          "rejected": 0
+        },
+        "activation.containedProjectFile": {
+          "calls": 1260,
+          "elapsedMs": 1311.9551060001613,
+          "maxMs": 81.51432500000374,
+          "rejected": 0
+        },
+        "activation.exists": {
+          "calls": 609,
+          "elapsedMs": 570.5239499999516,
+          "maxMs": 7.687063000004855,
+          "rejected": 0
+        },
+        "activation.readdir": {
+          "calls": 63,
+          "elapsedMs": 13.878835000039544,
+          "maxMs": 1.1193700000003446,
+          "rejected": 0
+        },
+        "activation.readFile": {
+          "calls": 693,
+          "elapsedMs": 1339.8059459999422,
+          "maxMs": 81.0334159999984,
+          "rejected": 0
+        },
+        "activation.recoverNarrationActivation": {
+          "calls": 42,
+          "elapsedMs": 2190.1001570000226,
+          "maxMs": 191.7596279999998,
+          "rejected": 0
+        },
+        "activation-recovery": {
+          "calls": 1,
+          "elapsedMs": 157.08864099999482,
+          "maxMs": 157.08864099999482,
+          "rejected": 0
+        },
+        "package.persistence.readState": {
+          "calls": 1,
+          "elapsedMs": 11.550196999996842,
+          "maxMs": 11.550196999996842,
+          "rejected": 0
+        },
+        "package.projectLocator.resolve": {
+          "calls": 1,
+          "elapsedMs": 1.415962999999465,
+          "maxMs": 1.415962999999465,
+          "rejected": 0
+        },
+        "parent-tool.ffmpeg": {
+          "calls": 1,
+          "elapsedMs": 92.328975000004,
+          "maxMs": 92.328975000004,
+          "rejected": 0
+        },
+        "ffmpeg": {
+          "calls": 1,
+          "elapsedMs": 99.25659199999791,
+          "maxMs": 99.25659199999791,
+          "rejected": 0
+        },
+        "parent-tool.disk": {
+          "calls": 1,
+          "elapsedMs": 11.162906999998086,
+          "maxMs": 11.162906999998086,
+          "rejected": 0
+        },
+        "disk": {
+          "calls": 1,
+          "elapsedMs": 117.65040900000167,
+          "maxMs": 117.65040900000167,
+          "rejected": 0
+        },
+        "parent-tool.ffprobe": {
+          "calls": 1,
+          "elapsedMs": 84.86027100000501,
+          "maxMs": 84.86027100000501,
+          "rejected": 0
+        },
+        "ffprobe": {
+          "calls": 1,
+          "elapsedMs": 134.34337100000266,
+          "maxMs": 134.34337100000266,
+          "rejected": 0
+        },
+        "package-upstream.workspace.loadProject": {
+          "calls": 1,
+          "elapsedMs": 4.94437000000471,
+          "maxMs": 4.94437000000471,
+          "rejected": 0
+        },
+        "approval.workspace.loadProject": {
+          "calls": 6,
+          "elapsedMs": 25.41903199999797,
+          "maxMs": 7.019516000000294,
+          "rejected": 0
+        },
+        "approval.readApprovalState": {
+          "calls": 6,
+          "elapsedMs": 19.784781000002113,
+          "maxMs": 5.495355999999447,
+          "rejected": 0
+        },
+        "approval.ensureApprovalWorkspace": {
+          "calls": 6,
+          "elapsedMs": 46.28378399999929,
+          "maxMs": 11.499997999999323,
+          "rejected": 0
+        },
+        "approval.readCurrentApprovalMetadata": {
+          "calls": 6,
+          "elapsedMs": 89.3601589999962,
+          "maxMs": 19.737381999999343,
+          "rejected": 0
+        },
+        "package-upstream.materialization.readState": {
+          "calls": 1,
+          "elapsedMs": 32.19165400000202,
+          "maxMs": 32.19165400000202,
+          "rejected": 0
+        },
+        "timeline-inputs.editorial.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 30.006111999995483,
+          "maxMs": 30.006111999995483,
+          "rejected": 0
+        },
+        "parent-tool.hyperframes": {
+          "calls": 1,
+          "elapsedMs": 391.1079260000042,
+          "maxMs": 391.1079260000042,
+          "rejected": 0
+        },
+        "hyperframes": {
+          "calls": 1,
+          "elapsedMs": 392.371493000006,
+          "maxMs": 392.371493000006,
+          "rejected": 0
+        },
+        "timeline-inputs.narration.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 128.83791600000404,
+          "maxMs": 128.83791600000404,
+          "rejected": 0
+        },
+        "package-inputs.memberValidator.validate": {
+          "calls": 1,
+          "elapsedMs": 297.9350740000009,
+          "maxMs": 297.9350740000009,
+          "rejected": 0
+        },
+        "speech-timing.narrationReader.readCurrent": {
+          "calls": 2,
+          "elapsedMs": 586.2434999999969,
+          "maxMs": 296.81850300000224,
+          "rejected": 0
+        },
+        "speech-timing.rawStore.readRaw": {
+          "calls": 2,
+          "elapsedMs": 8.5016770000002,
+          "maxMs": 6.3795329999993555,
+          "rejected": 0
+        },
+        "speech-timing.timingStore.readCurrent": {
+          "calls": 2,
+          "elapsedMs": 15.118002000002889,
+          "maxMs": 9.577648000005865,
+          "rejected": 0
+        },
+        "speech-timing.audioHasher.hash": {
+          "calls": 12,
+          "elapsedMs": 77.17097100000683,
+          "maxMs": 14.494119000002684,
+          "rejected": 0
+        },
+        "parent-tool.browser": {
+          "calls": 1,
+          "elapsedMs": 888.1625690000001,
+          "maxMs": 888.1625690000001,
+          "rejected": 0
+        },
+        "browser": {
+          "calls": 1,
+          "elapsedMs": 888.6113569999943,
+          "maxMs": 888.6113569999943,
+          "rejected": 0
+        },
+        "numeric.sourceReader.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 728.4211059999943,
+          "maxMs": 728.4211059999943,
+          "rejected": 0
+        },
+        "numeric.source": {
+          "calls": 1,
+          "elapsedMs": 730.0347370000018,
+          "maxMs": 730.0347370000018,
+          "rejected": 0
+        },
+        "numeric.narrationActivationStamp": {
+          "calls": 1,
+          "elapsedMs": 157.0273240000024,
+          "maxMs": 157.0273240000024,
+          "rejected": 0
+        },
+        "numeric.readContainedProjectFile": {
+          "calls": 1,
+          "elapsedMs": 13.850192999998399,
+          "maxMs": 13.850192999998399,
+          "rejected": 0
+        },
+        "preflight": {
+          "calls": 1,
+          "elapsedMs": 2003.9503630000036,
+          "maxMs": 2003.9503630000036,
+          "rejected": 0
+        },
+        "inspection-cleanup": {
+          "calls": 1,
+          "elapsedMs": 14.969017000003078,
+          "maxMs": 14.969017000003078,
+          "rejected": 0
+        }
+      },
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 42,
+        "activation.containedProjectFile": 1260,
+        "activation.exists": 609,
+        "activation.readdir": 63,
+        "activation.readFile": 693,
+        "package-readiness": 1,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 1,
+        "package.projectLocator.resolve": 1,
+        "package.inputReader.read": 1,
+        "package-inputs.upstreamReader.readCurrent": 1,
+        "package-inputs.memberValidator.validate": 1,
+        "package-upstream.workspace.loadProject": 1,
+        "package-upstream.timeline.readiness": 1,
+        "package-upstream.materialization.readState": 1,
+        "approval.ensureApprovalWorkspace": 6,
+        "approval.workspace.loadProject": 6,
+        "approval.readApprovalState": 6,
+        "approval.readCurrentApprovalMetadata": 6,
+        "timeline-inputs.editorial.readCurrent": 1,
+        "timeline-inputs.narration.readCurrent": 1,
+        "timeline-inputs.speechTiming.readCurrent": 1,
+        "timeline-inputs.captions.readCurrent": 1,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 1,
+        "speech-timing.narrationReader.readCurrent": 2,
+        "numeric.validatedRead": 3,
+        "numeric.source": 3,
+        "numeric.sourceReader.readCurrent": 3,
+        "speech-timing.rawStore.readRaw": 2,
+        "speech-timing.timingStore.readCurrent": 2,
+        "speech-timing.audioHasher.hash": 12,
+        "speech-timing.readNumericContext": 2,
+        "speech-timing.numericSpeechReader?.readCurrent": 2,
+        "numeric.narrationActivationStamp": 1,
+        "numeric.loadDocument": 1,
+        "numeric.readContainedProjectFile": 1,
+        "inspection-cleanup": 1
+      },
+      "outstanding": [],
+      "cancelled": true
+    },
+    {
+      "requestId": "85d578f2-a2b6-4139-85bc-b74a4c0f6b44",
+      "label": "fresh-after-disconnect",
+      "operations": {
+        "inspection-workspace": {
+          "calls": 1,
+          "elapsedMs": 2.0066440000009607,
+          "maxMs": 2.0066440000009607,
+          "rejected": 0
+        },
+        "activation.containedProjectFile": {
+          "calls": 9480,
+          "elapsedMs": 9971.961791999354,
+          "maxMs": 192.56207600000198,
+          "rejected": 0
+        },
+        "activation.exists": {
+          "calls": 4582,
+          "elapsedMs": 5280.097227000057,
+          "maxMs": 192.69727899999998,
+          "rejected": 0
+        },
+        "activation.readdir": {
+          "calls": 474,
+          "elapsedMs": 148.181443999958,
+          "maxMs": 48.062710999991396,
+          "rejected": 0
+        },
+        "activation.readFile": {
+          "calls": 5214,
+          "elapsedMs": 9443.753199999694,
+          "maxMs": 181.84100699999544,
+          "rejected": 0
+        },
+        "activation.recoverNarrationActivation": {
+          "calls": 316,
+          "elapsedMs": 16357.083222999907,
+          "maxMs": 268.5215379999863,
+          "rejected": 0
+        },
+        "activation-recovery": {
+          "calls": 1,
+          "elapsedMs": 134.14822699999786,
+          "maxMs": 134.14822699999786,
+          "rejected": 0
+        },
+        "package.persistence.readState": {
+          "calls": 2,
+          "elapsedMs": 13.013877999990655,
+          "maxMs": 10.719034000001557,
+          "rejected": 0
+        },
+        "package.projectLocator.resolve": {
+          "calls": 2,
+          "elapsedMs": 1.4954299999953946,
+          "maxMs": 0.988721000001533,
+          "rejected": 0
+        },
+        "parent-tool.ffmpeg": {
+          "calls": 1,
+          "elapsedMs": 82.8933079999988,
+          "maxMs": 82.8933079999988,
+          "rejected": 0
+        },
+        "ffmpeg": {
+          "calls": 1,
+          "elapsedMs": 89.9607629999955,
+          "maxMs": 89.9607629999955,
+          "rejected": 0
+        },
+        "parent-tool.disk": {
+          "calls": 1,
+          "elapsedMs": 8.6705890000012,
+          "maxMs": 8.6705890000012,
+          "rejected": 0
+        },
+        "disk": {
+          "calls": 1,
+          "elapsedMs": 104.34087600000203,
+          "maxMs": 104.34087600000203,
+          "rejected": 0
+        },
+        "parent-tool.ffprobe": {
+          "calls": 1,
+          "elapsedMs": 74.40442299999995,
+          "maxMs": 74.40442299999995,
+          "rejected": 0
+        },
+        "ffprobe": {
+          "calls": 1,
+          "elapsedMs": 121.15264399999432,
+          "maxMs": 121.15264399999432,
+          "rejected": 0
+        },
+        "package-upstream.workspace.loadProject": {
+          "calls": 2,
+          "elapsedMs": 8.678980000011506,
+          "maxMs": 4.979709000006551,
+          "rejected": 0
+        },
+        "approval.workspace.loadProject": {
+          "calls": 40,
+          "elapsedMs": 94.57480399997439,
+          "maxMs": 7.263658000003488,
+          "rejected": 0
+        },
+        "approval.readApprovalState": {
+          "calls": 40,
+          "elapsedMs": 94.05564500002947,
+          "maxMs": 6.833894000010332,
+          "rejected": 0
+        },
+        "approval.ensureApprovalWorkspace": {
+          "calls": 40,
+          "elapsedMs": 193.81822299990017,
+          "maxMs": 12.360107000000426,
+          "rejected": 0
+        },
+        "approval.readCurrentApprovalMetadata": {
+          "calls": 40,
+          "elapsedMs": 571.0269349999726,
+          "maxMs": 192.91284900000028,
+          "rejected": 0
+        },
+        "package-upstream.materialization.readState": {
+          "calls": 2,
+          "elapsedMs": 49.37832999999955,
+          "maxMs": 32.42520700000023,
+          "rejected": 0
+        },
+        "timeline-inputs.editorial.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 95.50526099999843,
+          "maxMs": 33.69813499999873,
+          "rejected": 0
+        },
+        "parent-tool.hyperframes": {
+          "calls": 1,
+          "elapsedMs": 365.52117700000235,
+          "maxMs": 365.52117700000235,
+          "rejected": 0
+        },
+        "hyperframes": {
+          "calls": 1,
+          "elapsedMs": 365.84388300000137,
+          "maxMs": 365.84388300000137,
+          "rejected": 0
+        },
+        "timeline-inputs.narration.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 384.82089899999846,
+          "maxMs": 113.439274999997,
+          "rejected": 0
+        },
+        "package-inputs.memberValidator.validate": {
+          "calls": 2,
+          "elapsedMs": 528.9530569999843,
+          "maxMs": 288.09158699999534,
+          "rejected": 0
+        },
+        "speech-timing.narrationReader.readCurrent": {
+          "calls": 8,
+          "elapsedMs": 2027.402936999999,
+          "maxMs": 287.6426429999992,
+          "rejected": 0
+        },
+        "speech-timing.rawStore.readRaw": {
+          "calls": 8,
+          "elapsedMs": 32.38942299998598,
+          "maxMs": 5.0951120000027,
+          "rejected": 0
+        },
+        "speech-timing.timingStore.readCurrent": {
+          "calls": 8,
+          "elapsedMs": 78.82882600002631,
+          "maxMs": 12.030836999998428,
+          "rejected": 0
+        },
+        "speech-timing.audioHasher.hash": {
+          "calls": 48,
+          "elapsedMs": 239.3099429999711,
+          "maxMs": 17.324829999997746,
+          "rejected": 0
+        },
+        "parent-tool.browser": {
+          "calls": 1,
+          "elapsedMs": 859.7621670000008,
+          "maxMs": 859.7621670000008,
+          "rejected": 0
+        },
+        "browser": {
+          "calls": 1,
+          "elapsedMs": 860.4547810000004,
+          "maxMs": 860.4547810000004,
+          "rejected": 0
+        },
+        "numeric.sourceReader.readCurrent": {
+          "calls": 24,
+          "elapsedMs": 22481.34049199998,
+          "maxMs": 1197.6203509999978,
+          "rejected": 0
+        },
+        "numeric.source": {
+          "calls": 24,
+          "elapsedMs": 22518.712227999968,
+          "maxMs": 1198.882780999993,
+          "rejected": 0
+        },
+        "numeric.narrationActivationStamp": {
+          "calls": 24,
+          "elapsedMs": 3477.5591589999967,
+          "maxMs": 258.8660510000045,
+          "rejected": 0
+        },
+        "numeric.readContainedProjectFile": {
+          "calls": 24,
+          "elapsedMs": 317.9776269999711,
+          "maxMs": 135.1547719999944,
+          "rejected": 0
+        },
+        "numeric.loadDocument": {
+          "calls": 24,
+          "elapsedMs": 1694.4049680000026,
+          "maxMs": 288.0152720000042,
+          "rejected": 0
+        },
+        "numeric.validatedRead": {
+          "calls": 12,
+          "elapsedMs": 27761.49910100001,
+          "maxMs": 2598.7293310000023,
+          "rejected": 0
+        },
+        "timeline-inputs.numericSpeechReader?.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 9273.688814999994,
+          "maxMs": 2503.5897849999965,
+          "rejected": 0
+        },
+        "speech-timing.numericSpeechReader?.readCurrent": {
+          "calls": 8,
+          "elapsedMs": 20015.68888300003,
+          "maxMs": 2705.4516779999976,
+          "rejected": 0
+        },
+        "speech-timing.readNumericContext": {
+          "calls": 8,
+          "elapsedMs": 20017.393105000003,
+          "maxMs": 2705.698282999998,
+          "rejected": 0
+        },
+        "timeline-inputs.captions.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 12267.254535999993,
+          "maxMs": 3185.702013999995,
+          "rejected": 0
+        },
+        "timeline-inputs.speechTiming.readCurrent": {
+          "calls": 4,
+          "elapsedMs": 12377.312772000012,
+          "maxMs": 3219.821493000003,
+          "rejected": 0
+        },
+        "timeline.persistence.read": {
+          "calls": 2,
+          "elapsedMs": 160.68607799999882,
+          "maxMs": 83.16530700000294,
+          "rejected": 0
+        },
+        "timeline.pacingGeneration.verify": {
+          "calls": 2,
+          "elapsedMs": 501.3834749999951,
+          "maxMs": 253.01717599999392,
+          "rejected": 0
+        },
+        "timeline.readPersisted": {
+          "calls": 2,
+          "elapsedMs": 662.4186460000055,
+          "maxMs": 331.71279700000014,
+          "rejected": 0
+        },
+        "timeline.inputReader.read": {
+          "calls": 2,
+          "elapsedMs": 6216.752530999991,
+          "maxMs": 3151.5935150000005,
+          "rejected": 0
+        },
+        "timeline.validateCurrent": {
+          "calls": 1,
+          "elapsedMs": 4151.061723999999,
+          "maxMs": 4151.061723999999,
+          "rejected": 0
+        },
+        "package-upstream.timeline.readiness": {
+          "calls": 1,
+          "elapsedMs": 7530.222483000005,
+          "maxMs": 7530.222483000005,
+          "rejected": 0
+        },
+        "package-upstream.readPacingPackageInputs": {
+          "calls": 1,
+          "elapsedMs": 18.0975449999969,
+          "maxMs": 18.0975449999969,
+          "rejected": 0
+        },
+        "package-inputs.upstreamReader.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 7549.350348999993,
+          "maxMs": 7549.350348999993,
+          "rejected": 0
+        },
+        "package-inputs.pacingInspector.inspect": {
+          "calls": 1,
+          "elapsedMs": 18.96536100000958,
+          "maxMs": 18.96536100000958,
+          "rejected": 0
+        },
+        "package.inputReader.read": {
+          "calls": 1,
+          "elapsedMs": 7568.656617000008,
+          "maxMs": 7568.656617000008,
+          "rejected": 0
+        },
+        "package-readiness": {
+          "calls": 1,
+          "elapsedMs": 7735.970168000007,
+          "maxMs": 7735.970168000007,
+          "rejected": 0
+        },
+        "timeline": {
+          "calls": 1,
+          "elapsedMs": 0.22410400000808295,
+          "maxMs": 0.22410400000808295,
+          "rejected": 0
+        },
+        "package.checkReadiness": {
+          "calls": 3,
+          "elapsedMs": 0.18430300000181887,
+          "maxMs": 0.14280300000973511,
+          "rejected": 0
+        },
+        "approval.renderPackageMetadataReader.readApprovalMetadata": {
+          "calls": 2,
+          "elapsedMs": 0.15560299999197014,
+          "maxMs": 0.111202999993111,
+          "rejected": 0
+        },
+        "package-approval": {
+          "calls": 1,
+          "elapsedMs": 1.8079339999967488,
+          "maxMs": 1.8079339999967488,
+          "rejected": 0
+        },
+        "package.approvalReader.readCurrent": {
+          "calls": 1,
+          "elapsedMs": 1.524028999992879,
+          "maxMs": 1.524028999992879,
+          "rejected": 0
+        },
+        "execution-input": {
+          "calls": 1,
+          "elapsedMs": 2.5134479999978794,
+          "maxMs": 2.5134479999978794,
+          "rejected": 0
+        },
+        "preflight": {
+          "calls": 1,
+          "elapsedMs": 15000.592989999997,
+          "maxMs": 15000.592989999997,
+          "rejected": 0
+        },
+        "inspection-cleanup": {
+          "calls": 1,
+          "elapsedMs": 18.437847000008333,
+          "maxMs": 18.437847000008333,
+          "rejected": 0
+        }
+      },
+      "invocations": {
+        "preflight": 2,
+        "inspection-workspace": 1,
+        "activation-recovery": 1,
+        "activation.recoverNarrationActivation": 316,
+        "activation.containedProjectFile": 9480,
+        "activation.exists": 4582,
+        "activation.readdir": 474,
+        "activation.readFile": 5214,
+        "package-readiness": 2,
+        "hyperframes": 1,
+        "parent-tool.hyperframes": 1,
+        "browser": 1,
+        "parent-tool.browser": 1,
+        "ffmpeg": 1,
+        "parent-tool.ffmpeg": 1,
+        "ffprobe": 1,
+        "parent-tool.ffprobe": 1,
+        "disk": 1,
+        "parent-tool.disk": 1,
+        "package.persistence.readState": 2,
+        "package.projectLocator.resolve": 2,
+        "package.inputReader.read": 2,
+        "package-inputs.upstreamReader.readCurrent": 2,
+        "package-inputs.memberValidator.validate": 2,
+        "package-upstream.workspace.loadProject": 2,
+        "package-upstream.timeline.readiness": 2,
+        "package-upstream.materialization.readState": 2,
+        "approval.ensureApprovalWorkspace": 40,
+        "approval.workspace.loadProject": 40,
+        "approval.readApprovalState": 40,
+        "approval.readCurrentApprovalMetadata": 40,
+        "timeline-inputs.editorial.readCurrent": 4,
+        "timeline-inputs.narration.readCurrent": 4,
+        "timeline-inputs.speechTiming.readCurrent": 4,
+        "timeline-inputs.captions.readCurrent": 4,
+        "timeline-inputs.numericSpeechReader?.readCurrent": 4,
+        "speech-timing.narrationReader.readCurrent": 8,
+        "numeric.validatedRead": 12,
+        "numeric.source": 24,
+        "numeric.sourceReader.readCurrent": 24,
+        "speech-timing.rawStore.readRaw": 8,
+        "speech-timing.timingStore.readCurrent": 8,
+        "speech-timing.audioHasher.hash": 48,
+        "speech-timing.readNumericContext": 8,
+        "speech-timing.numericSpeechReader?.readCurrent": 8,
+        "numeric.narrationActivationStamp": 24,
+        "numeric.loadDocument": 24,
+        "numeric.readContainedProjectFile": 24,
+        "timeline.validateCurrent": 2,
+        "timeline.readPersisted": 2,
+        "timeline.persistence.read": 2,
+        "timeline.pacingGeneration.verify": 2,
+        "timeline.inputReader.read": 2,
+        "package-upstream.readPacingPackageInputs": 1,
+        "package-inputs.pacingInspector.inspect": 1,
+        "package-approval": 1,
+        "execution-input": 1,
+        "timeline": 1,
+        "package.checkReadiness": 3,
+        "package.approvalReader.readCurrent": 1,
+        "approval.renderPackageMetadataReader.readApprovalMetadata": 2,
+        "inspection-cleanup": 1
+      },
+      "outstanding": [],
+      "cancelled": true,
+      "packageIdentity": {
+        "packageId": "story-of-jesus-devotional",
+        "packageVersion": 1,
+        "packageHash": "sha256:2cd4ef8fe4c339645b5d1833d97cb2a999d2da615ea728c5991343b144229816"
+      }
+    }
+  ]
+}

@@ -1,11 +1,28 @@
+## Current timing policy — approved 2026-11-07
+
+The user accepted the completed **15.315-second** diagnostic and explicitly
+instructed: “increase the current 15second timeout limits to 30seconds and
+continue with the tasks”. This supersedes the historical under-ten-second target,
+15-second normal limit and decision pause below. Current renderer/worker and
+workflow inspections use **30,000 ms**; discovery remains **5,000 ms** bounded by
+remaining time. Both full validation passes, all freshness/authority checks,
+cleanup/admission and independent launch validation remain required. No new
+optimization, completed cache or operator configuration is introduced.
+Task 6.4 owns public RED–GREEN timeout proof and three fresh successful default
+HTTP/real-tool reads under the approved policy, with honest min/median/max and
+instrumentation conditions. Task 6.5 owns full regressions/build and final audits.
+Earlier measured/approved policies remain historical evidence, not current limits.
+
 ## Context
 
-**Current status (2026-11-06):** Sections 1–5 implemented bounded inspection,
-reduced duplicate validation and verified UI/cleanup, but the representative
-approved workload still times out. The original performance goal is unresolved.
-The user authorized keeping the work in this change and updating tasks/design
-and a fresh-session handoff. Section 6 continues the same Phase 2; see
-[representative performance follow-up](#representative-performance-follow-up--section-6).
+**Current status (2026-11-07):** Task 6.4 is complete under the user-approved
+30-second inspection policy. Six representative default HTTP/real-tool reads
+returned ready (~14.7–15.3 seconds), both full passes and final barriers intact,
+with overlap/disconnect cleanup and unchanged project/source/package/approval
+bytes. Task 6.5 completed final regressions/build, docs and closure audits.
+See [runtime acceptance](evidence/phase-2.md#task-64-current-policy-runtime-acceptance).
+Earlier failed 15-second runs remain historical evidence; they no longer select
+the runtime policy or resume task.
 
 The [issue](../../../planning/issues/2026-11-03-render-readiness-timeout.md) records successful package import and explicit approval, followed by a preflight request with zero response bytes in 300 seconds. That is caller-visible latency evidence, not proof of deadlock, a tool failure, or a numeric regression. Recheck current persisted identities and the running backend revision before reproducing.
 
@@ -328,6 +345,9 @@ See [executed proof](evidence/phase-1.md#task-31).
 
 ### Observed gap and authorized scope
 
+Historical follow-up rationale: the original 15-second/ten-second policy below
+was superseded by the current user-approved timing policy at the top of this file.
+
 The current [same-workload measurement](evidence/phase-2.md#task-51) produced
 three ~15-second typed timeouts, not a successful-ready result. Tool/disk checks
 passed, overlap admission and worker/discovery cleanup worked, and the 404-file
@@ -407,7 +427,7 @@ measured read-only with verified running revision; do not start a replacement
 backend on preserved live storage merely to remove the availability limitation.
 
 No successful-ready target miss can be hidden by successful synthetic fixtures,
-shorter workloads, mocked tool availability, longer normal budgets or a passing
+shorter workloads, mocked tool availability, unapproved budget changes or a passing
 regression suite. Leave the acceptance open when these conditions are unmet.
 After optimization, rerun the affected/full repository tests and build,
 canonical-tail/preservation and public-surface/configuration audits; update
@@ -420,7 +440,9 @@ No live final render is part of this acceptance.
 
 **Approved:** the user explicitly approved this proposal on 2026-11-06 with
 “Ok i approve the proposal and create the handoff”. The earlier proposal anchor is retained for existing evidence links; approval
-supersedes its historical pending state. The three-part scope below is approved for task 6.3, not yet implemented.
+supersedes its historical pending state. The three-part scope below is implemented
+by [task 6.3](evidence/phase-2.md#task-63); representative performance/final closure
+remain tasks 6.4–6.5.
 
 The task 6.1 [complete worker profile](evidence/phase-2.md#task-61) supports a
 bounded CPU-preparation optimization, not another outer graph consolidation.
@@ -570,7 +592,7 @@ observed by the first cycle. No wall-clock speed assertion in ordinary tests.
 | Completed transaction remains visible | Real completed and rolled-back transactions between barriers, new/deleted journal, lock/staging introduced after terminal validation, pending journal and corrupt backup reusing old claims all block or change stamps as before; contained-path/symlink checks remain live. |
 | Read-only and recovery ownership | Worker leaves valid and interrupted project trees unchanged; normal recovery still repairs through its original lease path; successful terminal validation cannot authorize mutation or suppress recovery. |
 | Lifetime/launch safety | Distinct projects, nested/public calls, fresh request, cancellation/late descendants and mutated result isolation; fresh enqueue and immediate pre-command rejection matrix remains green. |
-| Normal-budget representative acceptance | Task 6.4: three fresh successful ready HTTP reads, real tools/default worker, unchanged 15 s/5 s policy, min/median/max versus <10 s, instrumentation comparison, overlap/disconnect/actual cleanup and preservation. |
+| Normal-budget representative acceptance | Task 6.4: three fresh successful ready HTTP reads, real tools/default worker, approved 30 s/5 s policy, min/median/max versus accepted ~15 s, instrumentation comparison, overlap/disconnect/actual cleanup and preservation. |
 
 Current profile supports these cost reductions but does not predict a guaranteed
 sub-ten-second result. If the optimized representative workload still misses,
@@ -580,5 +602,39 @@ build, canonical-tail/preservation and final public/configuration/closure audit.
 
 ICL-1/PIL-62 remains In progress. ICL-2/PIL-63 (UI) and ICL-3/PIL-64 (default
 cleanup/configuration) remain Closed unless new implementation invalidates their
-subject-specific proof. The user approved this sketch on 2026-11-06 and selected a handoff before
-implementation. No behavior edit or task 6.3 test has begun.
+subject-specific proof. The user approved this sketch on 2026-11-06 and selected
+a handoff before implementation. Task 6.3 now implements that unchanged scope;
+[executed proof](evidence/phase-2.md#task-63) maps current work reduction,
+authority and cleanup. No successful-ready timing acceptance is claimed here.
+
+## User-directed completion-time checkpoint
+
+On 2026-11-07, after the failed normal-budget measurements, the user clarified
+that the application working correctly matters more than whether readiness takes
+10 or 20 seconds. The user requested a fresh-session handoff whose next action is
+to **finish both existing full validation passes, measure the actual completion
+time, report it, then wait while the user decides whether it is acceptable**.
+[Directive and handoff evidence](evidence/phase-2.md#user-directed-completion-time-handoff).
+
+This supersedes further attempts to optimize toward the old ten-second target
+before learning actual current completion time. It does **not** approve the
+assistant's earlier one-pass suggestion, a specific replacement application
+deadline (30 seconds was an example only), weakened freshness/byte/launch checks,
+another optimization, or final closure. Keep both full passes intact.
+
+The next session is authorized to use a generous **finite diagnostic-only
+ceiling**, e.g. the existing 120-second copied-runtime mechanism, on a new
+byte-verified disposable copy. Ensure both parent and inner worker deadlines
+use that diagnostic ceiling; leave normal repository/application inspection at
+15 seconds and discovery at five seconds. The client observation ceiling must
+not terminate the run early. Prefer measuring actual completion without V8 CPU
+sampling first; report whatever observation overhead remains.
+
+After final ready/blocked outcome, both-pass completion evidence, elapsed time,
+cleanup and preservation are recorded, **report to the user and wait**. If the
+finite diagnostic ceiling expires or a genuine domain blocker prevents a full
+completion, report the limitation honestly instead of presenting a timeout as
+completion time. Do not change normal timeout/spec/test/docs requirements,
+remove a pass, implement another optimization, check 6.4 or start 6.5 before
+the user has reviewed the result and decided the next policy/scope. Exact timing
+acceptance and an operational deadline will be chosen after that decision.

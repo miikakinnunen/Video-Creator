@@ -1,4 +1,5 @@
 import { traceInspection } from "../diagnostics/read-inspection.js";
+import { reuseInspectionPreparation } from "../diagnostics/read-inspection-operation.js";
 /** Owns narration's filesystem lease, write-ahead publication and conservative
  * restart recovery. Providers write only into owned staging; domain services
  * supply source rechecks and publication. Divergent newer documents are retained. */
@@ -14,6 +15,7 @@ export const narrationTransactionsPath = "artifacts/narration/transactions";
 const lockName = ".narration-mutation.lock";
 const leases = new AsyncLocalStorage<{ root: string; active: boolean }>();
 const inspectionOnly = new AsyncLocalStorage<boolean>();
+const terminalJournalPreparation = {};
 
 /** A terminable inspector must never acquire a publication/recovery write lease. */
 export function inspectNarrationWithoutRecovery<T>(read: () => Promise<T>): Promise<T> {
@@ -72,9 +74,18 @@ export async function recoverNarrationActivation(input: { projectPath: string; p
     if (await traceInspection("activation.exists", async () => exists(directory))) for (const id of await traceInspection("activation.readdir", async () => readdir(directory))) {
       if (!/^[a-f0-9-]{36}$/.test(id)) throw new Error("Invalid narration transaction identity.");
       const path = await traceInspection("activation.containedProjectFile", async () => containedProjectFile(input.projectPath, `${narrationTransactionsPath}/${id}/journal.json`));
-      const journal: Journal = JSON.parse(await traceInspection("activation.readFile", async () => readFile(path, "utf8")));
-      validateJournal(journal, id, input.projectId);
-      if (journal.status === "pending" || await traceInspection("activation.exists", async () => exists(await traceInspection("activation.containedProjectFile", async () => containedProjectFile(input.projectPath, `${narrationTransactionsPath}/${id}/staging`))))) needsRecovery = true;
+      const bytes = await traceInspection("activation.readFile", async () => readFile(path));
+      const validate = (current: Buffer) => {
+        const journal: Journal = JSON.parse(current.toString("utf8"));
+        validateJournal(journal, id, input.projectId);
+        return journal.status; // never retain the large parsed backup graph
+      };
+      // Fresh containment, listing, bytes, locks and staging remain mandatory.
+      // Reuse only parsing/backup validation, inside both live read-only scopes.
+      const status = inspectionOnly.getStore()
+        ? reuseInspectionPreparation(terminalJournalPreparation, JSON.stringify([input.projectId, resolve(input.projectPath), id, 1]), bytes, validate, status => status !== "pending")
+        : validate(bytes);
+      if (status === "pending" || await traceInspection("activation.exists", async () => exists(await traceInspection("activation.containedProjectFile", async () => containedProjectFile(input.projectPath, `${narrationTransactionsPath}/${id}/staging`))))) needsRecovery = true;
     }
     if (await traceInspection("activation.exists", async () => exists(lock))) return blocked("Narration mutation lock is busy. Wait for activation to finish, then refresh.");
     if (!needsRecovery) return;

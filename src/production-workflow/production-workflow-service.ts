@@ -1,5 +1,5 @@
 import { createBoundedWorkflowReads, type WorkflowReadFailure } from "./bounded-workflow-reads.js";
-import type { RenderInspectionPolicy, RenderPackageInspectionResult } from "../render/render-inspection.js";
+import { renderInspectionBudgetMs, type RenderInspectionPolicy, type RenderPackageInspectionResult } from "../render/render-inspection.js";
 import type { ShellRenderStageDataDto, ShellRenderStageResourceDto } from "../shared/shell-contracts.js";
 /**
  * Production workflow orchestration.
@@ -325,7 +325,7 @@ export function createProductionWorkflowService(
     const [packageHandoffs, packageHandoff, packagePreview, packageReadiness, packageApproval, inspection] = await Promise.all([
       collection, handoff, preview, readiness, approval,
       inspectionPromise ?? scope.read<RenderPackageInspectionResult>("preflight", async signal => ({ preflight: dependencies.renderer?.readPreflight
-        ? await dependencies.renderer.readPreflight({ projectId: input.projectId, signal }) : inspectionFailure({ state: "unavailable", code: "inspection-check-failed", check: "preflight", elapsedMs: 0, budgetMs: 15_000, recovery: "retry-readiness-check", message: "Restore the default renderer and retry readiness." }).preflight }), inspectionFailure)
+        ? await dependencies.renderer.readPreflight({ projectId: input.projectId, signal }) : inspectionFailure({ state: "unavailable", code: "inspection-check-failed", check: "preflight", elapsedMs: 0, budgetMs: renderInspectionBudgetMs, recovery: "retry-readiness-check", message: "Restore the default renderer and retry readiness." }).preflight }), inspectionFailure)
     ]);
     return { projectId: input.projectId, packageHandoffs, packageHandoff, packagePreview, packageReadiness, packageApproval, inspection };
   }

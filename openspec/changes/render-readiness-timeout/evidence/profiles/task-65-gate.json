@@ -1,0 +1,61 @@
+{
+  "suite": {
+    "command": "npm test -- --maxWorkers=1",
+    "exitCode": 0,
+    "passedFiles": 431,
+    "skippedFiles": 6,
+    "passedTests": 3392,
+    "skippedTests": 8,
+    "durationSeconds": 816.18,
+    "logSha256": "971ed8f7852cd0e2e5c41ff0fa8139e2b35922c2e8338c6e69e7348c6970193d"
+  },
+  "build": {
+    "command": "npm run build",
+    "effectiveCommand": "tsc --noEmit",
+    "exitCode": 0
+  },
+  "affectedWithinFullSuite": {
+    "10_storyboard-renderer-output": {
+      "passingFiles": 11,
+      "passingTests": 35
+    },
+    "13_production-narration-timeline": {
+      "passingFiles": 27,
+      "passingTests": 77
+    },
+    "15_render-package-handoff-lifecycle": {
+      "passingFiles": 22,
+      "passingTests": 95
+    },
+    "17_complete-local-render-runtime": {
+      "passingFiles": 16,
+      "passingTests": 58
+    },
+    "29_add-natural-scene-pauses": {
+      "passingFiles": 26,
+      "passingTests": 291
+    },
+    "30_improve-caption-boundary-reconciliation": {
+      "passingFiles": 9,
+      "passingTests": 58
+    },
+    "31_reconcile-anchored-caption-spans": {
+      "passingFiles": 18,
+      "passingTests": 170
+    },
+    "32_resolve-numeric-acoustic-references": {
+      "passingFiles": 25,
+      "passingTests": 952
+    },
+    "33_narration-timeline-fix-and-loading-performance": {
+      "passingFiles": 7,
+      "passingTests": 35
+    },
+    "34_render-readiness-timeout": {
+      "passingFiles": 15,
+      "passingTests": 359
+    }
+  },
+  "preservation": "task-65-preservation.json",
+  "surfaceAudit": "task-65-surface-audit.json"
+}

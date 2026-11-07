@@ -6,7 +6,7 @@ import type { ProductionTimelineCurrentInputs } from "./timeline-input-reader.js
 import type { ScenePacingPlan, PacingWordTiming } from "./scene-pacing-plan.js";
 import { validatePacingShape } from "./pacing-validation.js";
 import { matchSceneSpeechBoundaries } from "./scene-speech-boundaries.js";
-import { resolveSceneAcousticBoundary, validateSceneSpeechEdgeEvidence, validateDerivedSpeechOrder } from "./scene-acoustic-boundaries.js";
+import { prepareSceneAcousticValidation, validateDerivedSpeechOrder } from "./scene-acoustic-boundaries.js";
 import { hashNumericProductionAuthority } from "./numeric-reference-authority.js";
 
 export type DerivedPacingWordTiming = Omit<PacingWordTiming, "productionStartSeconds" | "productionEndSeconds">;
@@ -29,14 +29,14 @@ export function resolvePacingWordTiming(inputs: ProductionTimelineCurrentInputs,
   if (semantic.status !== "matched" || semantic.boundaries.length !== plan.boundaries.length
     || !semantic.boundaries.every((b, i) => Object.entries(b).every(([k, v]) => (plan.boundaries[i] as unknown as Record<string, unknown>)[k] === v))
     || !validateDerivedSpeechOrder(inputs, plan.boundaries)) return fail("Derived boundary words have unsafe or stale semantic timing.");
-  if (plan.acousticEvidence && !validateSceneSpeechEdgeEvidence(plan.acousticEvidence, inputs, semantic.boundaries))
+  const acoustic = plan.acousticEvidence ? prepareSceneAcousticValidation(inputs, semantic.boundaries, plan.acousticEvidence) : undefined;
+  if (acoustic && !acoustic.validateEvidence())
     return fail("Independent acoustic evidence no longer binds current source recognition.");
   const changes = new Map<string, { start?: number; end?: number; evidenceHash: string }>();
-  for (const b of plan.boundaries) {
+  for (const [index, b] of plan.boundaries.entries()) {
     if (b.acousticDecision?.method !== "ctc-refined") continue;
     if (!plan.acousticEvidence) return fail("Independent source-bound evidence is missing.", b.outgoingSceneId, b.outgoingSegmentId);
-    const verified = resolveSceneAcousticBoundary({ inputs, boundary: b, boundaries: semantic.boundaries, evidence: plan.acousticEvidence,
-      quietRuns: [{ start: b.acousticDecision.quietStart, end: b.acousticDecision.quietEnd, incomplete: false }] });
+    const verified = acoustic!.resolveBoundary(index, [{ start: b.acousticDecision.quietStart, end: b.acousticDecision.quietEnd, incomplete: false }]);
     if (verified.status !== "verified" || b.acousticDecision.evidenceHash !== plan.acousticEvidence.evidenceHash
       || verified.derivedSourceSpeechEndSeconds !== b.derivedSourceSpeechEndSeconds
       || verified.derivedSourceNextSpeechSeconds !== b.derivedSourceNextSpeechSeconds

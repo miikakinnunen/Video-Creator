@@ -8,7 +8,7 @@ import type { ProductionTimelineCurrentInputs } from "./timeline-input-reader.js
 import type { SceneSpeechBoundary } from "./scene-speech-boundaries.js";
 import type { ProductionTimelineIssue } from "./index.js";
 import type { PacingBoundaryDecision } from "./scene-pacing-plan.js";
-import { createSpeechEdgeContexts } from "./speech-edge-contexts.js";
+import { createSpeechEdgeContexts, prepareSpeechEdgeContexts } from "./speech-edge-contexts.js";
 import { resolveTimelineAcousticReferenceGroups } from "./timeline-acoustic-reference-groups.js";
 import { resolveNumericReferenceAuthority, isNumericReferenceAuthority, type NumericReferenceAuthority } from "./numeric-reference-authority.js";
 
@@ -96,9 +96,12 @@ export type AcousticBoundaryDecision = RefinedBoundaryEvidence | { readonly meth
 /** Includes full semantic/timing/media identities and limits, excluding output
  * captions and pause/visual scheduling. Reuse never depends on a ready flag. */
 export function sceneSpeechEdgeBindingHash(inputs: ProductionTimelineCurrentInputs, boundaries: readonly SceneSpeechBoundary[]): string {
+  return bindingHash(inputs, boundaries, resolveNumericReferenceAuthority(inputs));
+}
+function bindingHash(inputs: ProductionTimelineCurrentInputs, boundaries: readonly SceneSpeechBoundary[], referenceAuthority: ReturnType<typeof resolveNumericReferenceAuthority>) {
   return hashText(canonicalIdentity({ algorithmVersion: 3, model: sceneSpeechEdgeModel, runtime: sceneSpeechEdgeRuntime,
     limits: sceneAcousticLimits, editorial: inputs.editorial, narration: inputs.narration,
-    speechTiming: inputs.speechTiming, boundaries, referenceAuthority: resolveNumericReferenceAuthority(inputs) }));
+    speechTiming: inputs.speechTiming, boundaries, referenceAuthority }));
 }
 export function hashSceneSpeechEdgeEvidence(value: SceneSpeechEdgeEvidenceBase): string {
   return hashText(canonicalIdentity(value));
@@ -136,10 +139,33 @@ export function sceneSpeechEdgeReference(inputs: ProductionTimelineCurrentInputs
 }
 
 export function validateSceneSpeechEdgeEvidence(value: unknown, inputs: ProductionTimelineCurrentInputs, boundaries: readonly SceneSpeechBoundary[]): value is SceneSpeechEdgeEvidence {
-  if (!isSceneSpeechEdgeEvidence(value) || value.bindingHash !== sceneSpeechEdgeBindingHash(inputs, boundaries)
-    || value.boundaries.length !== boundaries.length) return false;
-  const reference = resolveNumericReferenceAuthority(inputs);
-  if (reference.status !== "resolved") return false;
+  return prepareSceneAcousticValidation(inputs, boundaries, value).validateEvidence();
+}
+
+/** Internal per-call validator. Every method binds the same detached source,
+ * boundaries and envelope; no replacement inputs or trusted-validation flag can
+ * be supplied. Public standalone calls always construct independent acceptance. */
+export function prepareSceneAcousticValidation(source: ProductionTimelineCurrentInputs, sourceBoundaries: readonly SceneSpeechBoundary[], value: unknown) {
+  // Reject bad portable shapes before copying/preparing large source graphs.
+  const portable = isSceneSpeechEdgeEvidence(value);
+  const inputs = portable ? structuredClone(source) : source;
+  const boundaries = portable ? structuredClone(sourceBoundaries) : sourceBoundaries;
+  const evidence = portable ? structuredClone(value) : undefined;
+  const valid = evidence !== undefined && validateBoundEvidence(evidence, inputs, boundaries);
+  return { validateEvidence: () => valid, resolveBoundary(index: number, quietRuns: readonly NativeQuietRun[]) {
+    const boundary = boundaries[index];
+    if (!boundary) throw new RangeError("Unknown scene boundary index.");
+    return resolveBoundBoundary({ inputs, boundary, boundaries, evidence, quietRuns }, valid);
+  } };
+}
+
+function validateBoundEvidence(value: SceneSpeechEdgeEvidence, inputs: ProductionTimelineCurrentInputs, boundaries: readonly SceneSpeechBoundary[]): boolean {
+  if (value.boundaries.length !== boundaries.length) return false;
+  let prepared: ReturnType<typeof prepareSpeechEdgeContexts>;
+  let contexts: ReturnType<typeof createSpeechEdgeContexts>;
+  try { prepared = prepareSpeechEdgeContexts(inputs); contexts = prepared.createContexts(boundaries); } catch { return false; }
+  const reference = prepared.reference;
+  if (value.bindingHash !== bindingHash(inputs, boundaries, reference)) return false;
   // Every endpoint uses the same fully validated source authority. Resolving the
   // whole source again per endpoint repeats group hashing across every crop.
   const referenceFor = (segmentId: string, wordId: string) => reference.authority.groups
@@ -148,8 +174,6 @@ export function validateSceneSpeechEdgeEvidence(value: unknown, inputs: Producti
     if (canonicalIdentity(value.referenceAuthority) !== canonicalIdentity(reference.authority)) return false;
   } else if (Object.values(inputs.numericSpeechAuthorities ?? {}).some(a => a.length)
     || Object.values(inputs.numericSpeechCandidateEvidence ?? {}).some(a => a.length)) return false;
-  let contexts: ReturnType<typeof createSpeechEdgeContexts>;
-  try { contexts = createSpeechEdgeContexts(inputs, boundaries); } catch { return false; }
   return value.boundaries.every((row, i) => {
     const b = boundaries[i];
     if (row.outgoingSceneId !== b.outgoingSceneId || row.incomingSceneId !== b.incomingSceneId || !b.outgoingWordId || !b.incomingWordId) return false;
@@ -206,16 +230,26 @@ export function resolveSceneAcousticBoundary(input: {
   readonly boundaries: readonly SceneSpeechBoundary[];
   readonly evidence: SceneSpeechEdgeEvidence;
   readonly quietRuns: readonly NativeQuietRun[];
-}):
+}): AcousticBoundaryResult {
+  // A standalone boundary may be a richer pacing decision. Bind only its
+  // semantic boundary from the supplied source list, then select that index.
+  const index = input.boundaries.findIndex(b => Object.entries(b).every(([k, v]) => (input.boundary as unknown as Record<string, unknown>)[k] === v));
+  const prepared = prepareSceneAcousticValidation(input.inputs, input.boundaries, input.evidence);
+  if (index >= 0) return prepared.resolveBoundary(index, input.quietRuns);
+  return resolveBoundBoundary(input, false);
+}
+type AcousticBoundaryResult =
   | { readonly status: "verified"; readonly derivedSourceSpeechEndSeconds: number; readonly derivedSourceNextSpeechSeconds: number;
       readonly insertion: NativeQuietPoint; readonly sampleRate: number; readonly channels: number; readonly decision: RefinedBoundaryEvidence }
-  | { readonly status: "blocked"; readonly issues: readonly ProductionTimelineIssue[] } {
+  | { readonly status: "blocked"; readonly issues: readonly ProductionTimelineIssue[] };
+
+function resolveBoundBoundary(input: Omit<Parameters<typeof resolveSceneAcousticBoundary>[0], "evidence"> & { evidence?: SceneSpeechEdgeEvidence }, valid: boolean): AcousticBoundaryResult {
   const { inputs, boundary: b, evidence } = input;
   const fail = (message: string) => ({ status: "blocked" as const, issues: [{ code: "unsafe-scene-boundary" as const,
     sceneId: b.outgoingSceneId, segmentId: b.outgoingSegmentId,
     scriptSectionId: inputs.narration.segments.find(s => s.segmentId === b.outgoingSegmentId)?.scriptSectionId,
     message: `${message} Review source speech/scene alignment and regenerate verified acoustic evidence.` }] });
-  if (!validateSceneSpeechEdgeEvidence(evidence, inputs, input.boundaries)) return fail("Independent acoustic evidence is missing, malformed or stale.");
+  if (!valid || !evidence) return fail("Independent acoustic evidence is missing, malformed or stale.");
   const row = evidence.boundaries.find(r => r.outgoingSceneId === b.outgoingSceneId && r.incomingSceneId === b.incomingSceneId)!;
   const offsets = new Map<string, number>();
   let duration = 0;

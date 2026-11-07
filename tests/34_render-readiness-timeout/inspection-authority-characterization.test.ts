@@ -24,6 +24,9 @@ import { createProductionWorkflowService } from "../../src/production-workflow/p
 import { createLocalShellServerDependencies } from "../../src/backend/start.js";
 import { createLocalShellServer } from "../../src/backend/server.js";
 import { createShellApiClient } from "../../src/frontend/api-client.js";
+import { resolveAcousticReferenceGroups } from "../../src/timeline/numeric-acoustic-references.js";
+import { observeHashes, referenceInput } from "./fixtures/preparation.js";
+import { vi } from "vitest";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -31,7 +34,7 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
-async function fixture(productionAdapters = false) {
+async function fixture(productionAdapters = false, inspectTimeline = () => {}) {
   const project = await createTempRenderPackageProject();
   try {
     const input = { projectId: project.projectId };
@@ -49,6 +52,7 @@ async function fixture(productionAdapters = false) {
     let timelineReads = 0;
     const timelineBoundary = { readiness: async () => {
       timelineReads++;
+      inspectTimeline();
       const current = { ...timeline, inputs: { ...timeline.inputs,
         storyboardApproval: { ...manifest.upstream.storyboardApproval, stage: "storyboard" as const },
         narration: { ...timeline.inputs.narration, artifactRef: "artifacts/narration/active.json" },
@@ -150,6 +154,24 @@ async function fixture(productionAdapters = false) {
 }
 
 describe("operation-scoped inspection authority", () => {
+  it("production adapters keep two fresh timeline/member passes while identical numeric group preparation is shared", async () => {
+    const source = referenceInput();
+    const f = await fixture(true, () => expect(resolveAcousticReferenceGroups(structuredClone(source)).status).toBe("resolved"));
+    const hashes = observeHashes();
+    try {
+      f.releaseDisk.resolve();
+      const before = f.timelineReads();
+      expect((await f.renderer.readPreflight(f.input)).status).toBe("ready");
+      expect(f.timelineReads() - before).toBe(2);
+      expect(f.events.filter(e => e.event === "started" && e.operation === "package-inputs.memberValidator.validate")).toHaveLength(2);
+      expect(hashes.bindings()).toBe(source.groups.length);
+      expect((await f.renderer.readPreflight(f.input)).status).toBe("ready");
+      expect(f.timelineReads() - before).toBe(4);
+      expect(hashes.bindings()).toBe(source.groups.length * 2);
+      await f.service.checkReadiness(f.input);
+      expect(hashes.bindings()).toBe(source.groups.length * 3);
+    } finally { vi.restoreAllMocks(); f.releaseDisk.resolve(); await f.shutdown(); await f.project.cleanup(); }
+  });
   it.each(["during inspection", "after ready response"] as const)("narrow HTTP/client rejects changed actual bytes %s and rechecks restored content", async when => {
     const f = await fixture();
     const workflow = createProductionWorkflowService({ renderer: f.renderer, packages: f.service });

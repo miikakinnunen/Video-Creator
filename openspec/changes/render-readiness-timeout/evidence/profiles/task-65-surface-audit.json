@@ -1,0 +1,378 @@
+{
+  "baseline": "01ba5399aee7c3cf8a4ec0cf86ed3ca6ab6fe1c9",
+  "revision": "0c80bb4b1782e2ddb3feecd95a95749e5685a50a",
+  "changedSourceFiles": [
+    {
+      "path": "src/approvals/approval-workflow-service.ts",
+      "sha256": "555cb7d166bf14336ac16846d749377ef5bddd61743043c9ebfcbe20a3aaa19c"
+    },
+    {
+      "path": "src/backend/server.ts",
+      "sha256": "a676175bcba16435ca7426153052b8cbbcb4113b4d88e4f80bfef29635209e8f"
+    },
+    {
+      "path": "src/backend/start.ts",
+      "sha256": "62dd6ca3a4ed940cd62c1b965ef4f565cf65b28a3e48b26471ac11f54d4060be"
+    },
+    {
+      "path": "src/backend/workflow-projection.ts",
+      "sha256": "622c15b7cc33ab4069c144dd948127a089cb1c76dd0024f5d519a3e1c535e920"
+    },
+    {
+      "path": "src/diagnostics/read-inspection-operation.ts",
+      "sha256": "94aa13ac0f4cd620601a758b75b805238942147ac13ee6e124e154c9ef07dd00"
+    },
+    {
+      "path": "src/diagnostics/read-inspection.ts",
+      "sha256": "a9ff479a4509730ac82525f97db49804ab52899a03eee6be220796986d8491b5"
+    },
+    {
+      "path": "src/frontend/App.tsx",
+      "sha256": "dd4575a90cb33f45caba49d3449de06f03af0279ed3160cd7785f35acf20e9c7"
+    },
+    {
+      "path": "src/frontend/api-client.ts",
+      "sha256": "4478c29df9de7d635e0ec3241c691e1af2bfcb65c39ee38375c0a5d52014ebd2"
+    },
+    {
+      "path": "src/frontend/app-state.ts",
+      "sha256": "a565ef8ce1c308ecd3fe59c332266a4549e2d50b864421374e4e07d4535db8b9"
+    },
+    {
+      "path": "src/frontend/package-evidence-panel.tsx",
+      "sha256": "78c15b4964b8f901d28c86ed91e100423d1aa8eb4217a0ec819e3c03e03f22c1"
+    },
+    {
+      "path": "src/frontend/production-workflow-presentation.ts",
+      "sha256": "2b3f78d28bf357f87e074ce1be15549e0a532e2365e32629ee15b9b0dd30697c"
+    },
+    {
+      "path": "src/frontend/styles.css",
+      "sha256": "ca2d567c0ec5538caa81a62d02430cdc78fe309be7d41746f5a7eae5de02b676"
+    },
+    {
+      "path": "src/frontend/use-package-action.ts",
+      "sha256": "1dcfb0bd7d2429d9215f80784935ff781201a45e2a41e39d3afe17cac4fb3d23"
+    },
+    {
+      "path": "src/narration/narration-activation.ts",
+      "sha256": "9c270125ae67ca1bc11e2e377a58cbca6414564b7b1d744113f94d06adedfe58"
+    },
+    {
+      "path": "src/narration/numeric-speech-service.ts",
+      "sha256": "f56892c12e8bd8c07503ea1393298cdc7646fb95c79cc5ce08e27b5b0041bc88"
+    },
+    {
+      "path": "src/narration/production-speech-timing-service.ts",
+      "sha256": "c57d4c67ebb38610b091ea264672688a3ee6887e727dadf192376df227958cf5"
+    },
+    {
+      "path": "src/production-workflow/bounded-workflow-reads.ts",
+      "sha256": "a60ca6144bd37606b535cd4184952468ce431a9e5ee5ab223a9bc8662511ddef"
+    },
+    {
+      "path": "src/production-workflow/node-workflow-resource.ts",
+      "sha256": "51f73665d3a85fc12a3ecc41d6c039489048c2e0bb974b124272b76cd1668c76"
+    },
+    {
+      "path": "src/production-workflow/production-workflow-read-worker.ts",
+      "sha256": "11f49a7e9448650dd49492824d7723eb58be4c5e152a30d0f28fe146761fd364"
+    },
+    {
+      "path": "src/production-workflow/production-workflow-service.ts",
+      "sha256": "254994cfb0f9617c1c5cea60ecc0cef121a4686d6853b5e98e9f0919646c9297"
+    },
+    {
+      "path": "src/render-package/production-reference-inspector.ts",
+      "sha256": "6c965087d54ae1d99ed99fdf1c2ee2e4a1f6d724af52292d64dc7f63db62bfd0"
+    },
+    {
+      "path": "src/render-package/production-upstream-reader.ts",
+      "sha256": "0c6a703366203c749bd2f8e5a77886fd2abe87c5579671299092fe1c750e8ad3"
+    },
+    {
+      "path": "src/render-package/render-package-input-reader.ts",
+      "sha256": "5485b5b9f817793fad7525ea2651b430253f55a86ea087e535992781a3aec6ef"
+    },
+    {
+      "path": "src/render-package/render-package-service.ts",
+      "sha256": "6b8bbf826bf14107df3478add1ec1a02778dc515dd45495ff1bbb5e99d80e524"
+    },
+    {
+      "path": "src/render/index.ts",
+      "sha256": "3db9eb769f3fee71ba809cb1b6163d9fe7a15d24de44f276b544a8d950227f50"
+    },
+    {
+      "path": "src/render/node-inspection-executor.ts",
+      "sha256": "ae4ba0248f5f6d143d84e220390519e3c073462eb775b18b40b65301eb0b3287"
+    },
+    {
+      "path": "src/render/node-tool-discovery.ts",
+      "sha256": "1464971ce56e1335cfc260dc8f18069b334a91547f58756224b35dbaefe95459"
+    },
+    {
+      "path": "src/render/production-inspection-executor.ts",
+      "sha256": "02e8806b25a79001c7a8b954394009dd908d5cf33ee242ede54f5043a3c2ed3c"
+    },
+    {
+      "path": "src/render/production-inspection-readers.ts",
+      "sha256": "678a24203791c3bb8fb0dc27e3b5ed77b414a74f20b5c4ef612a6f46192da360"
+    },
+    {
+      "path": "src/render/production-inspection-worker.ts",
+      "sha256": "5e81227f53388263930bec02126b191e4f9de3036d30b40ac1f3a75ee9c45c9f"
+    },
+    {
+      "path": "src/render/production-render-runtime.ts",
+      "sha256": "0a910a534907a310b55050e3e034736aa12601a45afc670b21d8eb80768e2003"
+    },
+    {
+      "path": "src/render/production-render-tool-adapters.ts",
+      "sha256": "44d62c40b5d6a0f002327135f9eaf9888048f8f8eb988cb6781aee17ff586ae7"
+    },
+    {
+      "path": "src/render/render-inspection.ts",
+      "sha256": "7fb5bf70ca6233b7c7440c7b3ea7cafa0c1bf70558066448c06acae6714bd9fe"
+    },
+    {
+      "path": "src/render/storyboard-renderer-service.ts",
+      "sha256": "c0d0a8a4df378ceaa2e1b7a492637a1bb618d4255ef1f6f2bd8c65e64fe991c5"
+    },
+    {
+      "path": "src/shared/shell-contracts.ts",
+      "sha256": "da7345e69a0b50deb643b1b18d70d4b2523a88183b8ab9f58d8715e75dae5dfc"
+    },
+    {
+      "path": "src/timeline/numeric-acoustic-references.ts",
+      "sha256": "bc137384bead5eed5d721e88b068b284002ea9c0c3fcb945888d48d71ecf1da8"
+    },
+    {
+      "path": "src/timeline/pacing-derived-timing.ts",
+      "sha256": "73073a4e6ab0a8ecb78d35304159a5a8fbae73841e243bfa71f4b495654a1b4a"
+    },
+    {
+      "path": "src/timeline/pacing-validation.ts",
+      "sha256": "dde5166d22af88b14713dffeaa0a83781454eeac508a9887806c5ebe7a7404e3"
+    },
+    {
+      "path": "src/timeline/production-timeline-service.ts",
+      "sha256": "dc63f502b682a60fa89217ded52586cd60b07c3053ebc711ff3608bdb071ca2e"
+    },
+    {
+      "path": "src/timeline/scene-acoustic-boundaries.ts",
+      "sha256": "8076c8a392960453509fe69b710ab77d31c76797bb9ef13ccb95ddbe7e7c2a58"
+    },
+    {
+      "path": "src/timeline/speech-edge-contexts.ts",
+      "sha256": "edd88ec820a5aeb5fedd25ce7eac204dc57d4547341dba0b992081022b04c297"
+    },
+    {
+      "path": "src/timeline/timeline-input-reader.ts",
+      "sha256": "bd7b7ef6da634f0bf7269b8950ca5c71b36aead7c0524844ecd144eca374b913"
+    }
+  ],
+  "literalSets": {
+    "renderIssueCodes": [
+      "inspection-timeout",
+      "inspection-check-failed",
+      "inspection-cancelled",
+      "inspection-busy",
+      "malformed-storyboard",
+      "missing-timing",
+      "overlapping-timing",
+      "missing-production-timeline",
+      "stale-production-timeline",
+      "malformed-production-timeline",
+      "missing-visual-materialization",
+      "stale-visual-materialization",
+      "invalid-visual-materialization",
+      "unsupported-visual",
+      "missing-media-reference",
+      "missing-storyboard-approval",
+      "stale-storyboard-approval",
+      "invalid-storyboard-approval",
+      "superseded-storyboard-approval",
+      "missing-render-package",
+      "stale-render-package",
+      "invalid-render-package",
+      "missing-render-package-member",
+      "changed-render-package-member",
+      "unsafe-render-package-member",
+      "stale-render-package-upstream",
+      "missing-render-package-approval",
+      "stale-render-package-approval",
+      "invalidated-render-package-approval",
+      "superseded-render-package-approval",
+      "missing-asset",
+      "invalid-asset-reference",
+      "rights-warning",
+      "missing-narration",
+      "missing-subtitle",
+      "tool-unavailable",
+      "browser-unavailable",
+      "ffmpeg-unavailable",
+      "ffprobe-unavailable",
+      "insufficient-disk-space",
+      "composition-failed",
+      "hyperframes-render-failed",
+      "output-integrity-failed",
+      "corrupt-render-attempt",
+      "render-attempt-interrupted"
+    ],
+    "renderAttemptStatuses": [
+      "none",
+      "queued",
+      "preparing",
+      "rendering",
+      "inspecting",
+      "promoting",
+      "succeeded",
+      "failed",
+      "cancelled",
+      "blocked"
+    ],
+    "renderActiveAttemptStatuses": [
+      "queued",
+      "preparing",
+      "rendering",
+      "inspecting",
+      "promoting"
+    ],
+    "renderIssueSeverities": [
+      "blocking",
+      "warning"
+    ],
+    "renderToolAvailabilityStatuses": [
+      "available",
+      "unavailable",
+      "unknown"
+    ],
+    "inspectionTools": [
+      "hyperframes",
+      "browser",
+      "ffmpeg",
+      "ffprobe",
+      "disk"
+    ],
+    "ShellAppAction.type": [
+      "load-projects-start",
+      "load-projects-success",
+      "route-error",
+      "load-projects-error",
+      "create-project-error",
+      "create-project-complete",
+      "project-create-summary",
+      "workflow-refresh-start",
+      "package-readiness-start",
+      "package-readiness-result",
+      "package-dashboard-result",
+      "create-project-start",
+      "open-project-start",
+      "open-project-error",
+      "open-project-success",
+      "project-created",
+      "return-to-browser",
+      "select-package-task",
+      "set-package-mutation-feedback",
+      "select-stage",
+      "set-recovery",
+      "stage-action-start",
+      "workflow-refresh-success",
+      "stage-load-success",
+      "stage-action-complete"
+    ],
+    "PackageActionState.kind": [
+      "import",
+      "approve",
+      "inspect"
+    ],
+    "PackageActionState.phase": [
+      "mutating",
+      "checking",
+      "refreshed",
+      "refresh-failed"
+    ],
+    "PackageRefreshOutcome.status": [
+      "success",
+      "failed",
+      "superseded"
+    ],
+    "PackageMutationOutcome.status": [
+      "saved",
+      "domain-failed",
+      "superseded"
+    ],
+    "PackageEvidenceFreshness": [
+      "current",
+      "checking",
+      "unavailable",
+      "prior"
+    ],
+    "PackageLifecyclePresentationInput.readinessInspection": [
+      "checking",
+      "unavailable"
+    ],
+    "WorkflowReadFailure.code": [
+      "inspection-timeout",
+      "inspection-busy",
+      "inspection-cancelled",
+      "inspection-check-failed"
+    ],
+    "ShellRenderSubreadUnavailableCode": [
+      "renderer-unavailable",
+      "render-subread-failed",
+      "inspection-timeout",
+      "inspection-busy",
+      "inspection-cancelled",
+      "inspection-check-failed"
+    ],
+    "WorkflowResource.state": [
+      "available",
+      "blocked",
+      "empty",
+      "unavailable"
+    ],
+    "ToolDiscoveryFailure.reason": [
+      "timeout",
+      "cancelled"
+    ],
+    "Diagnostic.event": [
+      "started",
+      "settled"
+    ],
+    "Diagnostic.outcome": [
+      "fulfilled",
+      "rejected"
+    ],
+    "WorkflowAuxiliaryInput.kind": [
+      "package-request",
+      "quality"
+    ],
+    "InspectionWorker.message": [
+      "progress",
+      "partial",
+      "diagnostic",
+      "tool",
+      "result",
+      "failure",
+      "tool-result",
+      "tool-failure"
+    ]
+  },
+  "literalSourceHashCrossChecks": [
+    "src/render/index.ts",
+    "src/shared/shell-contracts.ts",
+    "src/frontend/App.tsx",
+    "src/frontend/api-client.ts",
+    "src/frontend/app-state.ts",
+    "src/frontend/use-package-action.ts",
+    "src/frontend/package-evidence-panel.tsx",
+    "src/frontend/production-workflow-presentation.ts",
+    "src/diagnostics/read-inspection.ts"
+  ],
+  "policy": {
+    "inspectionBudgetMs": 30000,
+    "discoveryBudgetMs": 5000
+  },
+  "scope": "Whole change including task 6.3 preparation exports and task 6.4 approved deadline; startup/routes/adapters/client/UI re-read, no new external/persisted/HTTP schema."
+}

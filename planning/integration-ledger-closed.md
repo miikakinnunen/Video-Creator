@@ -1055,9 +1055,12 @@ Verification:
 - Saved-action acknowledgment, retained evidence/read-only retry, current matching Start and project/task/package/navigation/read ownership are verified through mounted controls and final frontend regression: 45 files / 375 tests plus build. [Saved action](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#task-42), [evidence/retry](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#task-43), [authority/races](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#task-44), [current runtime/scenario proof](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#task-45--verified-acceptance).
 - Task 4.5 proves default startup/worker, real HTTP/typed client/canonical projection, Vite and Chromium reachability: 11 browser checks, HTTP-success domain failure, import/approval checking→failure→cleanup→read-only retry→ready, matching flat approval, initial/reopened retry without fabricated save, prior-output metadata, exact task/tab selection and 390px wrapping. Browser has one valid/one intentionally invalid import, one approval, no duplicate mutation or render start; cleanup completed. [Durable runtime report](../openspec/changes/render-readiness-timeout/evidence/task-45-runtime-smoke-report.json). Tool/speech boundaries are deterministic; no representative performance or encoder proof is claimed.
 - Task 5.3 verifies all 140 mounted package-refresh cases and wider frontend/workflow regressions in the clean 3,355-test repository run, plus build and live/snapshot preservation. [Current regression proof](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#task-53).
-- Task 5.4 closes default startup/HTTP/client/browser reachability, exact identity/read ownership, read-only retry, no duplicate mutation/render, current regressions/build and final configuration/preservation checklist. No remaining runtime obligation in this record; representative ready latency remains separately In progress under PIL-62. [Closure checklist](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#subject-specific-closure-checklist).
+- Task 5.4 closes default startup/HTTP/client/browser reachability, exact identity/read ownership, read-only retry, no duplicate mutation/render, current regressions/build and final configuration/preservation checklist. No remaining runtime obligation in this record; representative ready latency was separately In progress at that gate and is now closed under PIL-62. [Closure checklist](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#subject-specific-closure-checklist).
+
+- Task 6.5 reconfirms this subject-specific closure with the final 3,392-test/build gate, current default lifecycle/UI/configuration proof and preservation. [Current checklist](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#task-65-verification-and-subject-specific-closure).
 
 <a id="pil-64"></a>
+
 
 ## PIL-64: Render inspection deadlines and local tools need actionable setup and cleanup
 
@@ -1073,3 +1076,22 @@ Verification:
 - Task 5.2 documents effective 15-second inspection/five-second discovery limits, cleanup/busy/check-specific recovery, read-only retry, safe diagnostics and first-use pinned HyperFrames/Chrome/FFmpeg/FFprobe/storage setup in README and docs/render-package.md. Existing public tool/deadline/discovery/admission/diagnostic checks pass: 5 files / 53 tests (outside sandbox for child-output capture). [Documentation and subject-specific verification](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#task-52).
 - Task 5.3 verifies current real-child discovery cleanup, default worker/startup/deadline/admission and graceful tool/disk failures in the clean repository suite plus build, retaining eight opt-in render/creative skips. [Current regression and limitations](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#task-53).
 - Task 5.4 closes the checklist with current default worker/parent-discovery kill/reap/settlement, actionable tool/disk failures, documented first-use/budget/retry/diagnostics and copied-workload actual cleanup. Linux proof retained; no new credential/provider/model/port/env setting or download. [Closure checklist](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#subject-specific-closure-checklist). Historical configuration proof: [Configuration/public-surface resweep](../openspec/changes/render-readiness-timeout/evidence/phase-1.md#phase-1-public-surface-sweep).
+
+- Task 6.5 reconfirms this subject-specific closure with the final 3,392-test/build gate, current default lifecycle/UI/configuration proof and preservation. [Current checklist](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#task-65-verification-and-subject-specific-closure).
+
+<a id="pil-62"></a>
+
+
+## PIL-62: Bounded render readiness must preserve current package authority
+
+Status: Closed
+Introduced by: `render-readiness-timeout` proposal integration audit
+Needed by: `render-readiness-timeout`
+Change record: [ICL-1](../openspec/changes/render-readiness-timeout/integration-ledger.md#icl-1)
+Required closure:
+- Wire default bounded package/approval/renderer inspections and partial render/workflow routes while retaining actual current bytes, upstream/document/activation/approval barriers and independent launch validation.
+- Prove named failures, per-project admission through actual cleanup and no completed-result cache; verify representative successful readiness under the user-approved 30-second inspection/five-second discovery policy, separately from UI and setup behavior.
+Verification:
+- Six fresh representative default HTTP/real-tool reads are ready with both passes/final barriers; medians 15.258 s with observer and 14.820 s without. Exact package/approval, overlap exclusion, disconnect/fresh retry/actual cleanup and full preservation pass. The user accepted ~15 s and explicitly approved 30 s inspections. [Current subject-specific runtime proof](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#task-64-current-policy-runtime-acceptance).
+- Final gate: 431 files / 3,392 tests pass, eight opt-in skipped; `npm run build` passes. All 30 launch-freshness/32 canonical-placement cases, current byte/timing/numeric races, default startup/route/client/UI/configuration and cleanup checks pass. All 404 live/snapshot/copy files and 224 production sources match runtime proof. Whole-change surface/dependency/configuration audit and six-item checklist pass. [Executed final closure](../openspec/changes/render-readiness-timeout/evidence/phase-2.md#task-65-verification-and-subject-specific-closure).
+- Original baseline, failed 15-second measurements and preparation optimization retain historical evidence in the linked [local record](../openspec/changes/render-readiness-timeout/integration-ledger.md#icl-1); no earlier timeout is represented as ready performance. Actual live-backend latency remains unavailable as permitted by task acceptance.
