@@ -79,3 +79,7 @@ No new provider, model, credential, environment variable, port or feature flag i
 introduced. Existing pinned assets/runtime, containment and writable review storage
 still require the planned first-use/permission/cancellation tests. No task is
 checked or integration record closed by this planning refresh.
+
+## Apply baseline reconciliation — 2026-11-08
+
+The readiness change is now archived at `../archive/2026-11-07-render-readiness-timeout/`, rather than active as stated in the historical planning refresh. Its current canonical specs and `evidence/policy-60s.md` agree with the 60,000 ms source budget. See [task 1.2 comparison](evidence/baseline-comparison.md); prior execution history is unchanged.

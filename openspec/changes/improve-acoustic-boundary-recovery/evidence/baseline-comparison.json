@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "status": "compatible-with-explicit-policy-change",
+  "changesSynced": false,
+  "capabilities": [
+    {
+      "capability": "production-timeline",
+      "canonicalSha256": "b528256f3314810251ef4f5497c9542d0ef28efdfc0496a43f5ea9833c6efc8f",
+      "deltaSha256": "eacefef1d0fdc72170ae7e0ed66aa167c4390e328ed7d79967120ec42f5f3d62",
+      "canonicalRequirements": 12,
+      "modifiedRequirements": [
+        "Timeline freshness follows every bound input",
+        "Refined scene boundaries require independent bound acoustic evidence"
+      ],
+      "unchangedRequirements": 10,
+      "retainedScenarioNames": 11,
+      "addedScenarioNames": 9
+    },
+    {
+      "capability": "local-frontend-backend-shell",
+      "canonicalSha256": "a766c4653f7ef10ff88f2c4b2883f561228b89a615b98fc56dea211b75b8addf",
+      "deltaSha256": "0adaba4b8c8c8b006ab12f12b5cf96447575ddeb90eaa55f8233d302015e08ca",
+      "canonicalRequirements": 42,
+      "modifiedRequirements": [
+        "Narration stage exposes one current workflow read model",
+        "Acoustic refinement uses the existing production recovery workflow"
+      ],
+      "unchangedRequirements": 40,
+      "retainedScenarioNames": 7,
+      "addedScenarioNames": 12
+    }
+  ],
+  "limits": {
+    "readinessMs": 60000,
+    "discoveryMaximumMs": 5000
+  },
+  "limitations": [
+    "Scenario-name retention and simulated unchanged requirement blocks are structural proof; semantic comparison is recorded separately.",
+    "This audit neither enables contextual acceptance nor proves runtime review reachability."
+  ]
+}

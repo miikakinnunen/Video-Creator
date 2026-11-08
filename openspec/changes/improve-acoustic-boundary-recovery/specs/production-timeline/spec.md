@@ -65,7 +65,7 @@ For the pinned model's 25 ms analysis-window support, an inferred acoustic inter
 - **THEN** generation returns the distinct setup or unsupported-reference reason with exact affected identities, performs no automatic download and activates no successor
 
 #### Scenario: Supported accented reference retains caption spelling
-- **WHEN** approved text contains a supported accented Latin name such as “Schrödinger”
+- **WHEN** approved text contains a supported accented Latin name such as “Schrödinger”, including its canonically equivalent decomposed spelling
 - **THEN** request construction and evidence validation use the same versioned model-compatible reference, while captions and approved text retain their spelling and all word IDs remain bound
 
 #### Scenario: Native model frame straddles a section join

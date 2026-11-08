@@ -30,9 +30,9 @@ apply rather than copying October versions or hardcoding a next version here.
 Completed prerequisite changes include `improve-caption-boundary-reconciliation`,
 `reconcile-anchored-caption-spans`, `resolve-numeric-acoustic-references`, and
 `narration-timeline-fix-and-loading-performance`. `render-readiness-timeout` is
-implemented but still active in OpenSpec; consume its current source and explicit
-policy, not an assumption that all its deltas have already been synced to the
-canonical specs. No formal blocked-by link or new implementation dependency is
+now archived at `openspec/changes/archive/2026-11-07-render-readiness-timeout/`;
+its canonical specs, current source and `evidence/policy-60s.md` establish the
+60-second policy. The earlier active-change description was stale at apply startup. No formal blocked-by link or new implementation dependency is
 introduced. Branch-local UI/recovery changes are identified as such until committed.
 
 The current project rejection remains a measurement input: the generic message
@@ -127,3 +127,35 @@ Phase 1 inventories session patches and the synced canonical pacing specs, estab
 ## Open Questions
 
 The contextual acoustic-boundary acceptance policy is deliberately an empirical Phase 1 deliverable: its reviewed table, algorithm version and negative cases must be committed before implementation enables it. This is not permission to invent thresholds during a later integration fix. No new provider, model, credential or port is planned. Comparison of this delta against the synced canonical pacing baseline is owned by Phase 1, without altering the archived change’s execution history.
+
+## Phase 1 evaluation decision — 2026-11-08
+
+Task 1.3 records [contextual-boundary-v1](evidence/contextual-policy.md) and its
+[machine-readable policy](evidence/contextual-policy.json). Eight actual-audio
+cases / sixteen pinned-worker crop measurements establish positive sample
+retention and adversarial quiet/semantic negatives, but do not qualify any new
+automatic contextual family. Existing strict paths and numeric limits remain
+unchanged. The new contextual path must preserve typed unresolved/review-only
+handling unless a later versioned, independently labeled policy qualifies a
+family. Endpoint/anchor/original-support contracts and eligible operator review
+remain in scope; this outcome does not authorize automatic acceptance from a
+first/last character score or quiet duration alone. See the evaluation's explicit
+corpus/listening limitations rather than treating this as broad safety proof.
+
+## Phase 1 recovery contracts — 2026-11-08
+
+Tasks 2.1–2.3 select staged acoustic evidence schema 3 / algorithm 4, pacing
+schema 4 / algorithm 4 and review document schema 1. Existing active writers
+remain acoustic 2/3 and pacing 3/3 until Phase 2 supplies version-aware readers,
+provider output and coordinated successors. Reconciliation stays at its actual
+supported version (current 3/4); the model, encoder and ten detector limits are
+unchanged and explicitly bound. No contextual automatic family is enabled.
+
+[Recovery contracts](evidence/recovery-contracts.md) define exact fields,
+compatibility, read/confirm/revoke/audio DTOs, command/HTTP/client and injectable
+service/storage seams, server eligibility/revalidation, immutable history and
+actual-byte freshness. [Public contract audit](evidence/phase-1-public-contract-audit.md)
+records complete discriminants and future wiring owners. Portable public
+validators check compatibility/history only; Section 4 must independently prove
+current source bytes, native PCM and eligible cut safety before consuming review.
+This uses the approved Phase 1 approach and preserves the evaluated fallback.

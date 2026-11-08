@@ -1,11 +1,11 @@
 # Integration Closure Ledger
 > Maintained by apply runs. Project ledger: [active index](../../../planning/integration-ledger.md); [archive](../../../planning/integration-ledger-closed.md).
-> Acoustic obligations remain Open. Current implemented caption/numeric/readiness and branch UI fixes are baseline inputs; they do not close contextual acceptance or boundary review.
+> Acoustic obligations remain unresolved. Current implemented caption/numeric/readiness and branch UI fixes are baseline inputs; they do not close contextual acceptance or boundary review.
 
 <a id="icl-1"></a>
 #### ICL-1: Acoustic references and contextual cut evidence must share versioned authority
 
-Status: Open
+Status: In progress
 Project row: PIL-45
 Source: [design](design.md) and [dependency/configuration audits](planning-audit.md)
 Needed by: `improve-acoustic-boundary-recovery`
@@ -13,12 +13,15 @@ Required closure:
 - Use one model-compatible reference policy for construction/validation/cache identity, preserve caption spelling/native source support, and enable contextual cut acceptance only with evaluated endpoint/PCM/crop/ambiguity safeguards. Owner: Tasks 1.1–3.4 and 6.3.
 - Start from current acoustic schema 2/algorithm 3 and pacing schema/algorithm 3, including the 500 ms outgoing-tail limit; version changed semantics relative to current source, not the October snapshot. Preserve shared numeric plans, original measured groups and existing strict PCM checks.
 Verification:
+- Portable current evidence/history compatibility and stale/unsupported/revoked rejection pass public RED→GREEN; source/PCM eligibility and real storage/readiness remain tasks 3–4/6. [Task 2.3 proof](evidence/phase-1.md#task-23).
+- Staged evidence/pacing/source/diagnostic declarations type-check; runtime acceptance and wiring remain later owners. [Task 2.1 contract proof](evidence/phase-1.md#task-21).
 - Planned, not executed for this proposal: encoded-reference/evidence/cache tests, native-frame overlap tests and labeled actual-audio safe/unsafe boundary evaluation with durable acceptance table.
+- Phase 1 evaluation executed: portable encoding/native-join/interior-confidence characterization and eight actual-audio cases establish the baseline and a review-only contextual policy with no newly qualified automatic family. No runtime acceptance/closure is claimed; tasks 2–4 and 6 retain their owners. [Policy and proof](evidence/phase-1.md#task-13).
 
 <a id="icl-2"></a>
 #### ICL-2: Boundary review must be reachable and source-bound across service storage and consumers
 
-Status: Open
+Status: In progress
 Project row: PIL-46
 Source: [design](design.md) and [dependency/configuration audits](planning-audit.md)
 Needed by: `improve-acoustic-boundary-recovery`
@@ -26,6 +29,8 @@ Required closure:
 - Wire read/confirm/revoke and contained bounded preview through public service/command/default startup/HTTP/client; validate eligible candidates, binding/revision races, history/restart and reviewed-decision freshness before coordinated timeline/media/caption publication. Owner: Tasks 2.1–2.3, 4.1–4.4 and 6.2–6.4.
 - Extend worker-safe read-only timeline/review readers and current actual-document freshness through direct/combined/narrow readiness, two fresh passes/final barriers and independent enqueue/pre-command validation. No acoustic inference, review write, recovery lease or completed authority cache in inspection. Retain 60-second renderer/worker/workflow reads, five-second discovery and cleanup/admission; new explicit preview/model operations own separate process policies. Tasks 4.3/4.4/6.2/6.4.
 Verification:
+- Portable current evidence/history compatibility and stale/unsupported/revoked rejection pass public RED→GREEN; source/PCM eligibility and real storage/readiness remain tasks 3–4/6. [Task 2.3 proof](evidence/phase-1.md#task-23).
+- Shared review/preview service, command, HTTP/client declarations type-check; runtime registration/storage/currentness remain tasks 4.1–4.4/6. [Contract proof](evidence/phase-1.md#task-22).
 - Planned, not executed for this proposal: real-route review/preview tests, containment/stale/revision/fault/restart tests, current/revoked decision timeline and immutable-package integration tests.
 
 <a id="icl-3"></a>
@@ -44,7 +49,7 @@ Verification:
 <a id="icl-4"></a>
 #### ICL-4: Narration UI must expose actionable boundary review without duplicate warning noise
 
-Status: Open
+Status: In progress
 Project row: PIL-48
 Source: [design](design.md) and [dependency/configuration audits](planning-audit.md)
 Needed by: `improve-acoustic-boundary-recovery`
@@ -57,7 +62,7 @@ Verification:
 <a id="icl-5"></a>
 #### ICL-5: Consume corrected effective words without inventing acoustic authority
 
-Status: Open
+Status: In progress
 Project row: PIL-49
 Source: [caption design](../archive/2026-10-26-improve-caption-boundary-reconciliation/design.md) and [planning audit](planning-audit.md#dependency-surface-audit)
 Needed by: `improve-acoustic-boundary-recovery`
@@ -65,6 +70,8 @@ Required closure:
 - Consume the existing versioned effective-word result, support explicit refresh/version compatibility from the caption change and prove corrected script words reach acoustic encoding, review, paced exports and package readiness without edits to the project script. Owner: Tasks 2.1, 3.1, 4.4 and 6.2.
 - Consume current reconciliation schema 3/algorithm 4 and numeric original-support authority, plus worker-scoped read preparation with fresh document/source validation; verify confirmation/revocation invalidates timeline/package/render eligibility without mutating frozen packages or reintroducing repeated validation graphs.
 Verification:
+- Portable current evidence/history compatibility and stale/unsupported/revoked rejection pass public RED→GREEN; source/PCM eligibility and real storage/readiness remain tasks 3–4/6. [Task 2.3 proof](evidence/phase-1.md#task-23).
+- Staged evidence/pacing/source/diagnostic declarations type-check; runtime acceptance and wiring remain later owners. [Task 2.1 contract proof](evidence/phase-1.md#task-21).
 - Caption prerequisite verified in [caption task 3.4](../archive/2026-10-26-improve-caption-boundary-reconciliation/evidence/phase-1.md#task-34): algorithm-2 effective names reach existing context/expected references with original IDs, unsupported references and unsafe PCM remain blocked; 54 existing acoustic tests pass. This is compatibility evidence only. New review/package/end-to-end acceptance remains unexecuted and Open under tasks 2.1, 3.1, 4.4 and 6.2. PIL-49 now tracks this future consumer obligation separately from PIL-43 current-caption producer closure; no sibling status or task completion changes.
 
 <a id="icl-6"></a>
@@ -78,7 +85,9 @@ Required closure:
 - Preserve every existing scene-pacing/freshness/publication requirement; explicitly reconcile the canonical blanket weak-character rejection and new contextual/reviewed-evidence contract before archive, without claiming the parent change’s old proof establishes new acceptance. Owner: Tasks 1.2 and 6.4.
 - Reconcile the completed caption/numeric baseline and active implemented readiness deltas, preserving their current formats, 60-second inspection policy and branch recovery fixes. October algorithm-2 examples are historical, not the current version selection.
 Verification:
-- Planned, not executed for this proposal: Synced canonical/delta requirement comparison, exact scenario retention check and strict validation after baseline resolution.
+- Task 1.2 comparison executed: all 18 existing scenario names retained across the four modified requirements; strict OpenSpec validation passes. Actual implementation/delta-merge resweep remains task 6.4, so this record stays Open. [Proof](evidence/phase-1.md#task-12).
 
 
 Planning refresh: [2026-11-07 dependency/configuration audit](planning-audit.md#refresh-2026-11-07). Required new integration checks above are planned and unexecuted; historical prerequisite proof retains its original scope.
+
+Apply startup reconciliation (2026-11-08): ICL-1/4/5 match project In progress statuses; no contextual/review runtime closure is claimed. See [startup audit and task 1.1](evidence/phase-1.md#startup-integration-audit).

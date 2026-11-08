@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "policyId": "contextual-boundary-v1",
+  "status": "evaluated-review-only",
+  "qualifiedAutomaticFamilies": [],
+  "strictPaths": ["aligned-quiet", "ctc-refined-with-existing-complete-word-confidence"],
+  "reference": {
+    "encoderPolicy": "english-acoustic-nfkd-v1",
+    "normalization": ["NFKD", "remove-combining-marks", "uppercase"],
+    "numericAuthority": "existing-validated-complete-original-groups-and-audio-bound-plans-or-choices",
+    "alternativePronunciationCandidates": [],
+    "unsupportedLexicalMaterial": "block-with-exact-source-identity"
+  },
+  "retainedLimits": {
+    "maximumAbsoluteAmplitude": 0.001,
+    "minimumQuietSeconds": 0.04,
+    "minimumWordMeanProbability": 0.85,
+    "minimumCharacterProbability": 0.5,
+    "maximumCropEdgeSpreadSeconds": 0.04,
+    "maximumRawEndpointDisplacementSeconds": 0.75,
+    "maximumOutgoingTailSeconds": 0.5,
+    "maximumIncomingEdgeDistanceSeconds": 0.1,
+    "modelFrameToleranceSeconds": 0.025,
+    "insertionOwnershipGuardSeconds": 0.025
+  },
+  "nativeIntersectionToleranceSeconds": 0.0000001,
+  "cropPaddingSeconds": [0.1, 0.18],
+  "families": [
+    { "id": "accented-latin-interior-uncertainty", "automatic": false, "reason": "Encoding characterized, but no independently labeled actual accented-name endpoints in the portable corpus." },
+    { "id": "nonaccented-interior-uncertainty", "automatic": false, "reason": "Supplied-score regressions isolate the rejection; actual worker output does not prove independently timed flanking anchors or character support." },
+    { "id": "one-model-window-native-join", "automatic": false, "reason": "Existing bounded intersection is retained; frame intersection alone never qualifies a contextual cut." },
+    { "id": "quiet-or-high-edge-score-only", "automatic": false, "reason": "Quiet speech interiors and continuous sentence interiors invalidate this acceptance rule." }
+  ],
+  "review": {
+    "eligibility": "all-current-source-native-ownership-order-coverage-displacement-and-independent-speech-guards-must-pass",
+    "mayResolve": ["lexical-uncertainty"],
+    "mustReject": ["detected-speech", "weak-endpoint-support", "crop-disagreement", "ambiguous-candidates", "missing-runtime", "unsupported-reference", "stale-source-or-policy", "invalid-or-empty-native-support"],
+    "currentRuntimeStatus": "not-implemented-owned-by-tasks-4.1-through-4.4"
+  },
+  "enablementRequires": [
+    "A versioned replacement policy with independently labeled actual positive and negative endpoint audio for each proposed family.",
+    "Evidence of reliable timed flanking anchors, independent crop agreement, unique guarded native silence, bounded movement and no truncated speech.",
+    "Public-interface RED/GREEN acceptance and adversarial negatives before the family changes production outcomes."
+  ]
+}
