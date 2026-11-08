@@ -35,6 +35,11 @@ export interface SceneSpeechEdgeWord {
   /** Approximate independent-model support in original segment-local seconds. */
   readonly startSeconds: number;
   readonly endSeconds: number;
+  /** Additive audit fields from the current worker, in segment-local seconds.
+   * Historical envelopes may omit both; readers never infer missing originals.
+   * startSeconds/endSeconds remain aliases of intersectedSupport. */
+  readonly originalSupport?: { readonly startSeconds: number; readonly endSeconds: number };
+  readonly intersectedSupport?: { readonly startSeconds: number; readonly endSeconds: number };
   readonly characterProbabilities: readonly number[];
 }
 export interface SceneSpeechEdgeCrop {
@@ -109,6 +114,8 @@ export function hashSceneSpeechEdgeEvidence(value: SceneSpeechEdgeEvidenceBase):
 const record = (v: unknown): v is Record<string, any> => typeof v === "object" && v !== null && !Array.isArray(v);
 const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const text = (v: unknown): v is string => typeof v === "string" && v.length > 0;
+const supportInterval = (v: unknown): v is { startSeconds: number; endSeconds: number } => record(v)
+  && finite(v.startSeconds) && finite(v.endSeconds) && v.endSeconds > v.startSeconds;
 
 /** Strict portable envelope validation also protects history/cache readers. */
 export function isSceneSpeechEdgeEvidence(value: unknown): value is SceneSpeechEdgeEvidence {
@@ -120,6 +127,9 @@ export function isSceneSpeechEdgeEvidence(value: unknown): value is SceneSpeechE
   const word = (v: unknown) => record(v) && text(v.wordId) && text(v.referenceText)
     && /^[A-Z]+(?:[' ][A-Z]+)*$/.test(v.referenceText)
     && finite(v.startSeconds) && v.startSeconds >= 0 && finite(v.endSeconds) && v.endSeconds > v.startSeconds
+    && (v.originalSupport === undefined && v.intersectedSupport === undefined
+      || supportInterval(v.originalSupport) && supportInterval(v.intersectedSupport)
+        && v.startSeconds === v.intersectedSupport.startSeconds && v.endSeconds === v.intersectedSupport.endSeconds)
     && Array.isArray(v.characterProbabilities)
     && v.characterProbabilities.length === v.referenceText.replaceAll(" ", "").length
     && v.characterProbabilities.every((p: unknown) => finite(p) && p >= 0 && p <= 1);
@@ -174,6 +184,15 @@ function validateBoundEvidence(value: SceneSpeechEdgeEvidence, inputs: Productio
     if (canonicalIdentity(value.referenceAuthority) !== canonicalIdentity(reference.authority)) return false;
   } else if (Object.values(inputs.numericSpeechAuthorities ?? {}).some(a => a.length)
     || Object.values(inputs.numericSpeechCandidateEvidence ?? {}).some(a => a.length)) return false;
+  const sourceSupport = (word: SceneSpeechEdgeWord, duration: number) => {
+    if (word.endSeconds > duration) return false;
+    const original = word.originalSupport;
+    if (!original) return true; // Historical support stays under its original contract.
+    const tolerance = sceneAcousticLimits.modelFrameToleranceSeconds + 1e-7;
+    return original.startSeconds >= -tolerance && original.endSeconds <= duration + tolerance
+      && word.startSeconds === Math.max(0, original.startSeconds)
+      && word.endSeconds === Math.min(duration, original.endSeconds);
+  };
   return value.boundaries.every((row, i) => {
     const b = boundaries[i];
     if (row.outgoingSceneId !== b.outgoingSceneId || row.incomingSceneId !== b.incomingSceneId || !b.outgoingWordId || !b.incomingWordId) return false;
@@ -183,7 +202,7 @@ function validateBoundEvidence(value: SceneSpeechEdgeEvidence, inputs: Productio
       && c.outgoing.wordId === b.outgoingWordId && c.incoming.wordId === b.incomingWordId
       && c.outgoing.referenceText === referenceFor(b.outgoingSegmentId, b.outgoingWordId!)
       && c.incoming.referenceText === referenceFor(b.incomingSegmentId, b.incomingWordId!)
-      && c.outgoing.endSeconds <= outgoing.durationSeconds && c.incoming.endSeconds <= incoming.durationSeconds);
+      && sourceSupport(c.outgoing, outgoing.durationSeconds) && sourceSupport(c.incoming, incoming.durationSeconds));
   });
 }
 

@@ -170,12 +170,14 @@ def verify(payload):
                 characters = [path[i] for i in range(a, b) if transcript[i] != '|']
                 start = crop['sourceStartSeconds'] - sources[segment_id]['offsetSeconds']
                 source = sources[segment_id]
+                original_start = start + characters[0]['start'] * .02
+                original_end = start + (characters[-1]['end'] - 1) * .02 + .025
                 word_start, word_end = bound_source_interval(
-                    start + characters[0]['start'] * .02,
-                    start + (characters[-1]['end'] - 1) * .02 + .025,
-                    source['frameCount'] / source['sampleRate'])
+                    original_start, original_end, source['frameCount'] / source['sampleRate'])
                 return dict(wordId=word_id, referenceText=group['referenceText'],
                     startSeconds=word_start, endSeconds=word_end,
+                    originalSupport=dict(startSeconds=original_start, endSeconds=original_end),
+                    intersectedSupport=dict(startSeconds=word_start, endSeconds=word_end),
                     characterProbabilities=[p['probability'] for p in characters])
             crops.append(dict(paddingSeconds=crop['paddingSeconds'], outgoing=edge('outgoing'), incoming=edge('incoming')))
         boundaries.append(dict(outgoingSceneId=context['outgoingSceneId'], incomingSceneId=context['incomingSceneId'], crops=crops))

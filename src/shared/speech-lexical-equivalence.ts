@@ -3,9 +3,13 @@
  * source text, persistence or fuzzy recognition correction is owned here.
  */
 import { NUMERIC_SPEECH_POLICY, parseNumericSpeech, resolveNumericSpeechCounterpart, type NumericMeaning } from "./numeric-speech.js";
+import { speechLexicalSpans } from "./speech-lexical-spans.js";
 const lexicalPattern = /[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu;
-export const pacingLexicalTokens = (text: string): string[] => tokenize(text).map(t => t.text);
-function tokenize(text: string) {
+/** Current-policy indices follow original spans, including attached combining
+ * marks. Omitted policy retains frozen historical tokenization for replay. */
+export const pacingLexicalTokens = (text: string, numericPolicy?: typeof NUMERIC_SPEECH_POLICY): string[] => tokenize(text, numericPolicy).map(t => t.text);
+function tokenize(text: string, numericPolicy?: typeof NUMERIC_SPEECH_POLICY) {
+  if (numericPolicy) return speechLexicalSpans(text).map(t => ({ text: t.text, numericAllowed: true }));
   const normalized = text.normalize("NFKC").toLowerCase().replaceAll("’", "'");
   return [...normalized.matchAll(lexicalPattern)].map(match => {
     const before = normalized.slice(0, match.index);
@@ -132,8 +136,8 @@ function meaningKey(meaning: NumericMeaning): string {
 function matchCurrentNumericUnits(input: {
   approvedText: string; measuredTexts: readonly string[]; protectedEdges: ReadonlySet<number>;
 }): PacingLexicalCorrespondence {
-  const approved = tokenize(input.approvedText);
-  const observed = input.measuredTexts.flatMap((text, unit) => tokenize(text).map(t => ({ ...t, unit })));
+  const approved = tokenize(input.approvedText, NUMERIC_SPEECH_POLICY);
+  const observed = input.measuredTexts.flatMap((text, unit) => tokenize(text, NUMERIC_SPEECH_POLICY).map(t => ({ ...t, unit })));
   const left = parseNumericSpeech(input.approvedText, { policy: NUMERIC_SPEECH_POLICY, sourceId: "approved" }).expressions;
   const right = parseNumericSpeech(input.measuredTexts.join(" "), { policy: NUMERIC_SPEECH_POLICY, sourceId: "measured" }).expressions;
   const groups: Group[] = [];

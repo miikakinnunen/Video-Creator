@@ -44,8 +44,8 @@ Integration obligations and audits: [integration ledger](integration-ledger.md) 
 
 ## 3. Automatic verification and source safety
 
-- [ ] 3.1 Implement one shared versioned model-reference encoder for request/expected-reference/cache validation, preserving approved captions and measured identities; report unsupported tokens/segments without dropping or guessing lexical units.
-- [ ] 3.2 Implement audited native-source intersection only within one 25 ms model window, preserving original/adjusted support and rejecting larger, empty or nonfinite ranges; keep raw recognition/audio immutable.
+- [x] 3.1 Implement one shared versioned model-reference encoder for request/expected-reference/cache validation, preserving approved captions and measured identities; report unsupported tokens/segments without dropping or guessing lexical units. Include the user-approved current-reconciliation combining-mark token/index correction and matching scene consumer while preserving historical replay.
+- [x] 3.2 Implement audited native-source intersection only within one 25 ms model window, preserving original/adjusted support and rejecting larger, empty or nonfinite ranges; keep raw recognition/audio immutable.
 - [ ] 3.3 Implement the evaluated bounded contextual path with existing strict PCM path, quiet/speech guards, crop agreement, endpoint movement/order limits and exact affected-side diagnostics; preserve blocked outcomes for genuinely unsafe/ambiguous evidence.
 - [ ] 3.4 Verify the pinned real worker plus model/runtime/FFmpeg identity checks, cache invalidation/reuse and legacy behavior across restart; no download, TTS or Whisper fallback inside timeline generation.
 

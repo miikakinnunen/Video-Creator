@@ -15,6 +15,12 @@ import { isSpeechNumericToken, pacingLexicalTokens } from "../shared/speech-lexi
 
 export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, options: { readonly bundleMissingArticles?: boolean; readonly numericPolicy?: typeof NUMERIC_SPEECH_POLICY; readonly numericInterpretations?: Readonly<Record<string, readonly NumericInterpretation[]>> } = {}): ReconcileScriptSpeechTimingResult {
   const { timing, approvedSegments } = input, { reconciliation: _old, ...raw } = timing;
+  const lexicalTokens = (text: string) => pacingLexicalTokens(text, options.numericPolicy);
+  const firstSpelling = (text: string) => {
+    if (!options.numericPolicy) return text.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/u)?.[0];
+    const span = speechLexicalSpans(text)[0];
+    return span && text.slice(span.start, span.end);
+  };
   const blocked = (segmentId: string | undefined, message: string, conflict?: CaptionCorrespondenceConflict): ReconcileScriptSpeechTimingResult => ({ status: "blocked",
     issues: [{ segmentId, ...(conflict ? { conflict } : {}), message: `${message} Review original evidence; refresh source captions from current alignment or regenerate unsafe alignment; listen to the affected narration section.` }] });
   const validatedRaw = validateReusableRawSpeechTiming(raw);
@@ -34,7 +40,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
     const tokens = options.numericPolicy ? speechLexicalSpans(approved.text).map(t => ({ 0: approved.text.slice(t.start, t.end), index: t.start }))
       : [...approved.text.matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)];
     const observed = segment.phrases.flatMap(phrase => (phrase.words ?? []).flatMap(word =>
-      pacingLexicalTokens(word.text).map(text => ({ text, word, phrase }))));
+      lexicalTokens(word.text).map(text => ({ text, word, phrase }))));
     let match = matchAnchoredCaptionCorrespondence({ approvedText: approved.text, segment, bundleMissingArticles: options.bundleMissingArticles, numericPolicy: options.numericPolicy, numericInterpretations: options.numericInterpretations?.[segment.segmentId] });
     const legacySegment = legacy.status === "resolved" ? legacy.segments.find(s => s.segmentId === segment.segmentId) : undefined;
     const legacyCorrections = legacy.status === "resolved" ? legacy.timing.reconciliation?.corrections.filter(c => c.segmentId === segment.segmentId) ?? [] : [];
@@ -66,7 +72,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
     const bundledSymbols = new Map<string, typeof match.groups[number]>();
     let observedPosition = 0;
     for (const phrase of segment.phrases) for (const word of phrase.words ?? []) {
-      const count = pacingLexicalTokens(word.text).length;
+      const count = lexicalTokens(word.text).length;
       if (count) { observedPosition += count; continue; }
       const bundle = numericBundles.find(e => e.pieces.some(p => p.wordId === word.wordId));
       const owner = bundle && match.groups.find(g => g.kind !== "replacement"
@@ -144,7 +150,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
         })();
         // Existing isolated substitutions retain their individual measured-word
         // representation. Bundles/omissions/removals have explicit span proof.
-        if (group.approvedEnd - group.approvedStart === 1 && source.length === 1 && pacingLexicalTokens(words[0].text).length === 1) {
+        if (group.approvedEnd - group.approvedStart === 1 && source.length === 1 && lexicalTokens(words[0].text).length === 1) {
           const existing = legacyCorrections.find(c => c.wordId === words[0].wordId);
           corrections.push(existing ?? { segmentId: segment.segmentId, phraseId: source[0].phrase.phraseId, wordId: words[0].wordId,
             observedText: words[0].text, approvedText, startSeconds, endSeconds, basis: position,
@@ -158,9 +164,9 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
           if (approvedText) units.push({ ...common, kind: "replacement-span", spanId });
         }
       } else {
-        const numeric = source.some(o => isSpeechNumericToken(o.text)) || pacingLexicalTokens(approvedText).some(isSpeechNumericToken);
+        const numeric = source.some(o => isSpeechNumericToken(o.text)) || lexicalTokens(approvedText).some(isSpeechNumericToken);
         if (!(options.numericPolicy && numeric && group.kind === "reviewed-equivalence") && words.length === 1 && source.length > 1 && legacy.status === "blocked"
-          && pacingLexicalTokens(words[0].text).join(" ") !== pacingLexicalTokens(approvedText).join(" "))
+          && lexicalTokens(words[0].text).join(" ") !== lexicalTokens(approvedText).join(" "))
           return blocked(segment.segmentId, `A spelling replacement requires individual measured words: observed “${words[0].text}”, approved “${approvedText}”.`);
         const reviewedBundle = group.kind === "reviewed-equivalence" && (numeric || source.length !== group.approvedEnd - group.approvedStart);
         const legacyWord = words.length === 1 ? legacySegment?.phrases.flatMap(p => p.words ?? []).find(w => w.wordId === words[0].wordId) : undefined;
@@ -168,7 +174,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
         const existing = legacyCorrections.find(c => words.length === 1 && c.wordId === words[0].wordId);
         if (existing) corrections.push(existing);
         else if (words.length === 1 && source.length === 1 && group.approvedEnd - group.approvedStart === 1 && !numeric
-          && words[0].text.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/u)?.[0] !== tokens[group.approvedStart][0]) {
+          && firstSpelling(words[0].text) !== tokens[group.approvedStart][0]) {
           corrections.push({ segmentId: segment.segmentId, phraseId: source[0].phrase.phraseId, wordId: words[0].wordId,
             observedText: words[0].text, approvedText: text, startSeconds, endSeconds, approvedTokenIndex: group.approvedStart,
             basis: group.kind === "reviewed-equivalence" ? "reviewed-spelling" : "exact-spelling", contextWordIds: [] });

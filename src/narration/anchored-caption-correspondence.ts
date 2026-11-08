@@ -32,11 +32,12 @@ export function matchAnchoredCaptionCorrespondence(input: {
   readonly numericInterpretations?: readonly NumericInterpretation[];
 }): AnchoredCorrespondenceResult {
   const { approvedText, segment } = input;
+  const lexicalTokens = (text: string) => pacingLexicalTokens(text, input.numericPolicy);
   const approvedMatches = input.numericPolicy ? speechLexicalSpans(approvedText).map(t => ({ 0: approvedText.slice(t.start, t.end), index: t.start }))
     : [...approvedText.matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)];
-  const approved = approvedMatches.map(m => pacingLexicalTokens(m[0])[0]);
+  const approved = approvedMatches.map(m => lexicalTokens(m[0])[0]);
   const observed = segment.phrases.flatMap(phrase => (phrase.words ?? []).flatMap(word =>
-    pacingLexicalTokens(word.text).map(text => ({ text, word, phrase }))));
+    lexicalTokens(word.text).map(text => ({ text, word, phrase }))));
   const fail = (a: number, b: number, reason: string): AnchoredCorrespondenceResult =>
     ({ status: "blocked", approvedIndex: a, observedIndex: b, reason });
   if (segment.phrases.some(p => !p.words?.length)) return fail(0, 0, "Individual original word measurements are required.");
@@ -84,7 +85,7 @@ export function matchAnchoredCaptionCorrespondence(input: {
     if (/[.!?]/u.test(approvedText.slice(t.index! + t[0].length, approvedMatches[i + 1]?.index ?? approvedText.length))
       && !leftNumeric.some(e => e.tokenRange.start < i + 1 && e.tokenRange.end > i + 1)) edges.add(i + 1);
   });
-  const originalWords = segment.phrases.flatMap(p => p.words!).filter(word => pacingLexicalTokens(word.text).length > 0);
+  const originalWords = segment.phrases.flatMap(p => p.words!).filter(word => lexicalTokens(word.text).length > 0);
   const reviewed = matchPacingLexicalUnits({ approvedText, measuredTexts: originalWords.map(w => w.text), protectedEdges: edges, numericPolicy: input.numericPolicy });
   if (reviewed.status === "matched" && !input.numericInterpretations?.length && !projection?.joinedPhraseIds.length) {
     const groups: AnchoredCorrespondenceGroup[] = [];
@@ -93,7 +94,7 @@ export function matchAnchoredCaptionCorrespondence(input: {
       const mapping = reviewed.units[i];
       let end = i + 1;
       while (end < originalWords.length && reviewed.units[end].from === mapping.from && reviewed.units[end].to === mapping.to) end++;
-      const count = originalWords.slice(i, end).reduce((sum, w) => sum + pacingLexicalTokens(w.text).length, 0);
+      const count = originalWords.slice(i, end).reduce((sum, w) => sum + lexicalTokens(w.text).length, 0);
       if (count === mapping.to - mapping.from && !leftNumeric.some(e => e.tokenRange.start < mapping.to && e.tokenRange.end > mapping.from)) {
         for (let offset = 0; offset < count; offset++) groups.push({ approvedStart: mapping.from + offset, approvedEnd: mapping.from + offset + 1,
           observedStart: observedStart + offset, observedEnd: observedStart + offset + 1,
@@ -159,7 +160,7 @@ export function matchAnchoredCaptionCorrespondence(input: {
       && next?.kind === "original" && next.approvedStart === g.approvedEnd
       && next.observedStart === g.observedStart && !edges.has(g.approvedEnd)
       && next.approvedEnd === next.approvedStart + 1 && next.observedEnd === next.observedStart + 1
-      && following && pacingLexicalTokens(following.word.text).length === 1 && !isProtected(following.text)
+      && following && lexicalTokens(following.word.text).length === 1 && !isProtected(following.text)
       && (gapStart === following.word.startSeconds || g.observedStart === 0 && following.word.startSeconds === 0)) {
       g = { ...g, approvedEnd: next.approvedEnd, observedEnd: next.observedEnd };
       groups.splice(i, 2, g);
@@ -204,7 +205,7 @@ export function matchAnchoredCaptionCorrespondence(input: {
         if (!h || h.kind !== "original" || h.approvedStart < sentenceStart || h.approvedEnd > sentenceEnd) break;
         const original = observed[h.observedStart];
         // A lexical piece of a bundled measured word is not an independent anchor.
-        if (pacingLexicalTokens(original.word.text).length !== 1) {
+        if (lexicalTokens(original.word.text).length !== 1) {
           if (!articleBundled) break;
           continue;
         }

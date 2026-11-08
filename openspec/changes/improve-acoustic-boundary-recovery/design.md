@@ -62,6 +62,27 @@ Phase 1 must calibrate and document a concrete deterministic acceptance policy u
 
 Alternatives: lower the current .5 per-character/.85 word-mean thresholds globally, move project scenes around names, or treat caption correction as acoustic evidence. Rejected because none establishes a safe endpoint generally.
 
+### Task 3.1 approved lexical consistency correction — 2026-11-08
+
+The user explicitly included the newly reproduced current-reconciliation
+combining-mark defect in task 3.1. Model reference encoding must retain a marked
+lexical unit until NFKD/mark removal; `q\u0301ara` must encode as `QARA`, not
+`Q ARA`. Current reconciliation schema 3/algorithm 4 matching, original spelling,
+group indices and its scene-boundary consumer must consistently use the existing
+original-span tokenizer. Acoustic folding does not authorize additional semantic
+word equivalents or change raw measurements/caption spelling.
+
+Gate current lexical behavior on the existing explicit numeric policy/current
+reconciliation identity. Omitted-policy historical reconciliation and scene
+matching keep their frozen tokenization and output bytes. This repairs the
+documented Unicode policy rather than introducing a new reconciliation schema,
+model, encoder policy or cut-acceptance family. Full reference/group/context
+hashes change when corrected output differs; persisted current reconciliation
+and acoustic evidence must pass independent recomputation or request explicit
+regeneration, never be rewritten or silently upgraded on read. Historical invalid
+original ranges remain invalid; the correction does not repair historical artifacts.
+Executed proof and scope history: [task 3.1](evidence/phase-2.md#task-31-completion).
+
 ### 3. Typed review operations with explicit authority
 
 Extend the existing timeline service and scriptable boundary with `readBoundaryReview`, `confirmBoundaryReview` and `revokeBoundaryReview`. Expose GET/POST/DELETE `/api/projects/:projectId/narration/boundaries/:boundaryId/review` and a bounded GET `/api/projects/:projectId/narration/boundaries/:boundaryId/audio` preview. Define additive shared DTOs, exports, startup DI and client methods; do not leave a UI-only or test-only service.

@@ -6,6 +6,7 @@ import { matchPacingLexicalUnits, pacingLexicalTokens as tokens } from "./pacing
 import { effectiveCaptionSupport } from "./effective-caption-support.js";
 import { projectMeasuredNumericText, parseMeasuredNumericText } from "../shared/measured-numeric-text.js";
 import { NUMERIC_SPEECH_POLICY, parseNumericSpeech } from "../shared/numeric-speech.js";
+import { speechLexicalSpans } from "../shared/speech-lexical-spans.js";
 
 export type SceneSpeechBoundary = Pick<PacingBoundaryDecision,
   "outgoingSceneId" | "incomingSceneId" | "outgoingSegmentId" | "incomingSegmentId" |
@@ -59,9 +60,10 @@ function numericSymbolSupport(inputs: ProductionTimelineCurrentInputs, segmentId
 /** Approved punctuation is authoritative after exact lexical matching. A
  * sentence endpoint needs terminal punctuation followed by space/end, so a
  * decimal point inside a number cannot become a speech boundary. */
-function thoughtEnds(text: string): ReadonlySet<number> {
+function thoughtEnds(text: string, numericPolicy?: typeof NUMERIC_SPEECH_POLICY): ReadonlySet<number> {
   const normalized = text.normalize("NFKC").toLowerCase().replaceAll("’", "'");
-  const words = [...normalized.matchAll(/[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu)];
+  const words = numericPolicy ? speechLexicalSpans(normalized).map(t => ({ 0: normalized.slice(t.start, t.end), index: t.start }))
+    : [...normalized.matchAll(/[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu)];
   return new Set(words.flatMap((word, index) => {
     const end = word.index! + word[0].length;
     const tail = normalized.slice(end, words[index + 1]?.index ?? normalized.length);
@@ -81,6 +83,11 @@ function thoughtEnds(text: string): ReadonlySet<number> {
  * must leave an approved lexical anchor in each adjacent scene and honor links.
  */
 export function matchSceneSpeechBoundaries(inputs: ProductionTimelineCurrentInputs): MatchSceneSpeechBoundariesResult {
+  // Effective token ranges use the producer's recorded policy; historical
+  // reconciliation keeps its original counts instead of being reinterpreted.
+  const proof = inputs.speechTiming.reconciliation;
+  const numericPolicy = proof?.schemaVersion === 3 && proof.algorithmVersion === 4 ? NUMERIC_SPEECH_POLICY : undefined;
+  const lexicalTokens = (text: string) => tokens(text, numericPolicy);
   const scenes = [...inputs.editorial.storyboardScenes].sort((a, b) => a.order - b.order);
   const first = scenes[0];
   const fail = (message: string, scene = first, segment = inputs.narration.segments[0]): MatchSceneSpeechBoundariesResult => ({ status: "blocked", issues: [{
@@ -88,11 +95,11 @@ export function matchSceneSpeechBoundaries(inputs: ProductionTimelineCurrentInpu
     segmentId: segment?.segmentId, message: `${message} Review approved storyboard narration/section links or regenerate source alignment.`
   }] });
   if (!first || new Set(scenes.map(s => s.sceneId)).size !== scenes.length || new Set(scenes.map(s => s.order)).size !== scenes.length) return fail("Unique ordered scenes are required.");
-  if (scenes.some(s => !Number.isFinite(s.endSeconds - s.startSeconds) || s.endSeconds <= s.startSeconds || !tokens(s.narration).length)) return fail("Each scene needs narration and a positive editorial weight.");
-  const completions = thoughtEnds(inputs.editorial.scriptSections.map(s => s.text).join(" "));
+  if (scenes.some(s => !Number.isFinite(s.endSeconds - s.startSeconds) || s.endSeconds <= s.startSeconds || !lexicalTokens(s.narration).length)) return fail("Each scene needs narration and a positive editorial weight.");
+  const completions = thoughtEnds(inputs.editorial.scriptSections.map(s => s.text).join(" "), numericPolicy);
   const ends: number[] = [];
   let count = 0;
-  for (const scene of scenes) { count += tokens(scene.narration).length; ends.push(count); }
+  for (const scene of scenes) { count += lexicalTokens(scene.narration).length; ends.push(count); }
   const units: Unit[] = [];
   const stream: string[] = [];
   let offset = 0;
@@ -102,7 +109,7 @@ export function matchSceneSpeechBoundaries(inputs: ProductionTimelineCurrentInpu
     segmentIds.add(segment.segmentId);
     const section = inputs.editorial.scriptSections.filter(s => s.kind === segment.scriptSectionId);
     const timing = inputs.speechTiming.segments.filter(s => s.segmentId === segment.segmentId);
-    if (section.length !== 1 || !same(tokens(section[0].text), tokens(segment.text)) || timing.length !== 1
+    if (section.length !== 1 || !same(lexicalTokens(section[0].text), lexicalTokens(segment.text)) || timing.length !== 1
       || timing[0].inputAudioHash !== segment.inputAudioHash || !timing[0].phrases?.length
       || !Number.isFinite(segment.durationSeconds) || segment.durationSeconds <= 0
       || Math.abs(timing[0].durationSeconds - segment.durationSeconds) > 1e-7) return fail("Missing, conflicting or stale source alignment.", first, segment);
@@ -124,12 +131,12 @@ export function matchSceneSpeechBoundaries(inputs: ProductionTimelineCurrentInpu
       const aligned = phrase.words?.length ? phrase.words : [phrase];
       const numericProof = inputs.speechTiming.reconciliation?.schemaVersion === 3 && inputs.speechTiming.reconciliation.algorithmVersion === 4;
       const measuredText = numericProof ? projectMeasuredNumericText([phrase]).text : phrase.words?.map(w => w.text).join(" ") ?? phrase.text;
-      if (phrase.words?.length && !same(tokens(phrase.text), tokens(measuredText))) return fail("Phrase/word text conflicts.", first, segment);
+      if (phrase.words?.length && !same(lexicalTokens(phrase.text), lexicalTokens(measuredText))) return fail("Phrase/word text conflicts.", first, segment);
       for (const unit of aligned) {
         const wordId = "wordId" in unit ? unit.wordId : undefined;
         if (wordId !== undefined && (!wordId || ids.has(`w:${wordId}`))) return fail("Duplicate word identity.", first, segment);
         if (wordId !== undefined) ids.add(`w:${wordId}`);
-        const lexical = tokens(unit.text);
+        const lexical = lexicalTokens(unit.text);
         if (unit.provenance === "estimated" || (!lexical.length && !(wordId && numericSymbols.has(wordId))) || !Number.isFinite(unit.startSeconds) || !Number.isFinite(unit.endSeconds)
           || unit.startSeconds < 0 || unit.startSeconds < wordEnd - 1e-7 || unit.endSeconds <= unit.startSeconds || unit.endSeconds > segment.durationSeconds + 1e-7) return fail("Ambiguous or missing word timing.", first, segment);
         const from = segmentTokens.length;
@@ -152,7 +159,7 @@ export function matchSceneSpeechBoundaries(inputs: ProductionTimelineCurrentInpu
       let covered = 0;
       for (const unit of selected.units) {
         const range = unit.approvedRange;
-        if (range.tokenStart !== covered || range.tokenEnd < covered || range.tokenEnd > tokens(segment.text).length)
+        if (range.tokenStart !== covered || range.tokenEnd < covered || range.tokenEnd > lexicalTokens(segment.text).length)
           return fail("Effective caption ranges do not cover the approved section.", first, segment);
         covered = range.tokenEnd;
         // These are original support IDs, never replacement-word IDs. The
@@ -165,8 +172,8 @@ export function matchSceneSpeechBoundaries(inputs: ProductionTimelineCurrentInpu
           from: approvedOffset + range.tokenStart, to: approvedOffset + range.tokenEnd,
           complete: completions.has(approvedOffset + range.tokenEnd) });
       }
-      if (covered !== tokens(segment.text).length) return fail("Effective caption coverage is incomplete.", first, segment);
-      stream.push(...tokens(segment.text));
+      if (covered !== lexicalTokens(segment.text).length) return fail("Effective caption coverage is incomplete.", first, segment);
+      stream.push(...lexicalTokens(segment.text));
       offset += segment.durationSeconds;
       continue;
     }
@@ -176,17 +183,17 @@ export function matchSceneSpeechBoundaries(inputs: ProductionTimelineCurrentInpu
       const at = correspondence.approvedIndex;
       const unit = segmentUnits[correspondence.observedUnit];
       const scene = scenes[ends.findIndex(end => end > approvedOffset + at)] ?? first;
-      return fail(`Alignment text differs: approved "${tokens(segment.text).slice(at, at + 4).join(" ")}", observed "${measuredTexts.slice(correspondence.observedUnit, correspondence.observedUnit + 4).join(" ")}" at ${unit?.wordId ?? unit?.phraseId ?? "end of alignment"} (${unit?.start ?? segment.durationSeconds}s). Review the measured word before correcting source alignment.`, scene, segment);
+      return fail(`Alignment text differs: approved "${lexicalTokens(segment.text).slice(at, at + 4).join(" ")}", observed "${measuredTexts.slice(correspondence.observedUnit, correspondence.observedUnit + 4).join(" ")}" at ${unit?.wordId ?? unit?.phraseId ?? "end of alignment"} (${unit?.start ?? segment.durationSeconds}s). Review the measured word before correcting source alignment.`, scene, segment);
     }
     for (const [i, mapped] of correspondence.units.entries()) {
       units.push({ ...segmentUnits[i], from: approvedOffset + mapped.from, to: approvedOffset + mapped.to,
         complete: mapped.endsGroup && completions.has(approvedOffset + mapped.to) });
     }
-    stream.push(...tokens(segment.text));
+    stream.push(...lexicalTokens(segment.text));
     offset += segment.durationSeconds;
   }
-  if (!same(stream, tokens(inputs.editorial.scriptSections.map(s => s.text).join(" ")))
-    || !same(stream, tokens(scenes.map(s => s.narration).join(" ")))) return fail("Scene, script and alignment lexical coverage disagree.");
+  if (!same(stream, lexicalTokens(inputs.editorial.scriptSections.map(s => s.text).join(" ")))
+    || !same(stream, lexicalTokens(scenes.map(s => s.narration).join(" ")))) return fail("Scene, script and alignment lexical coverage disagree.");
   // Validate original semantic assignment before considering displacement.
   for (const [i, scene] of scenes.entries()) {
     if (units.some(u => u.to > (ends[i - 1] ?? 0) && u.from < ends[i] && !scene.scriptSectionIds.includes(u.section as typeof scene.scriptSectionIds[number]))) return fail("Scene narration conflicts with section linkage.", scene);

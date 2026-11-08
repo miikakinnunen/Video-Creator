@@ -6,7 +6,7 @@ import { NUMERIC_SPEECH_POLICY, parseNumericSpeech, resolveNumericSpeechCounterp
 import { pacingLexicalTokens } from "../shared/speech-lexical-equivalence.js";
 import { speechLexicalSpans } from "../shared/speech-lexical-spans.js";
 import { projectMeasuredNumericText } from "../shared/measured-numeric-text.js";
-import { englishAcousticReference } from "./acoustic-reference.js";
+import { englishAcousticLexicalReference } from "./acoustic-reference.js";
 import { hashText } from "../schemas/manifest-serialization.js";
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
 import { evaluateNumericCandidateEvidence, type NumericCandidateEvidence } from "./numeric-candidate-policy.js";
@@ -277,7 +277,7 @@ function prepareReferenceSupport(input: Omit<AcousticReferenceInput, "authoritie
         }
         const counterparts = [expression, rawExpression].filter((e): e is NumericExpression & { status: "parsed" } => !!e && e.status === "parsed" && spoken(e));
         const readings = [...counterparts.map(e => e.text), ...authorities.map(a => a.spokenText)];
-        const normalized = readings.map(r => englishAcousticReference(pacingLexicalTokens(r).join(" ")));
+        const normalized = readings.map(englishAcousticLexicalReference);
         if (new Set(normalized).size > 1) { issue("numeric-semantic-conflict", "Current spoken authorities disagree; pronunciation cannot override established speech.", original); continue; }
         const reading = readings[0];
         if (!reading) { issue("numeric-pronunciation-required", "Listen and select a compatible reading; historical defaults and unevaluated candidate scores are not speech evidence."
@@ -289,7 +289,7 @@ function prepareReferenceSupport(input: Omit<AcousticReferenceInput, "authoritie
         selections.unshift({ expressionId: original.expressionId, spokenText: reading,
           provenance: authorities.some(a => a.kind === "existing-audio-choice") ? "existing-audio-choice" : authorities.length ? "speech-plan" : "counterpart", authorities });
       }
-      const referenceText = englishAcousticReference(pacingLexicalTokens(selectedText).join(" "));
+      const referenceText = englishAcousticLexicalReference(selectedText);
       if (!/^[A-Z]+(?:[' ][A-Z]+)*$/.test(referenceText)) {
         if (!issues.some(i => i.groupId === group.groupId)) issue("numeric-expression-unsupported", "Acoustic model requires supported English lexical material; speech cannot be stripped.");
         continue;
