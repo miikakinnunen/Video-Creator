@@ -1,15 +1,15 @@
-<!-- PHASE-PLAN sections=6 tasks=22 -->
+<!-- PHASE-PLAN sections=6 tasks=25 -->
 ### Phase Plan
 > Generated at proposal time. Confirm before starting apply.
-> Baseline refreshed 2026-11-07; the same 6 sections / 22 tasks and 3 phases remain appropriate. No implementation checkbox is changed.
+> Revised with user approval 2026-11-08: retain all eleven completed tasks; update remaining Sections 4–6 for automatic verification → eligible human listening review → unchanged-audio omitted-pause fallback. Add pending 4.0 (contract revision) and 4.5 (fallback), giving six sections / 25 tasks / three phases. See [approved recovery revision](recovery-policy-revision.md).
 
 Phase 1 — Evaluate and define the evidence contract (Sections 1–2 · heavy · 6 tasks)
   · Section 1: Baseline and acoustic policy evaluation (3 tasks, heavy)
   · Section 2: Evidence and recovery contracts (3 tasks, medium)
 
-Phase 2 — Automatic verification and review runtime (Sections 3–4 · heavy · 8 tasks)
-  · Section 3: Automatic verification and source safety (4 tasks, heavy)
-  · Section 4: Review persistence and runtime reachability (4 tasks, heavy)
+Phase 2 — Automatic verification and review runtime (Sections 3–4 · heavy · 11 tasks)
+  · Section 3: Automatic verification, source safety and feasibility checkpoint (5 tasks, heavy)
+  · Section 4: Review, fallback and runtime reachability (6 tasks, heavy)
 
 Phase 3 — Operator recovery and production proof (Sections 5–6 · heavy · 8 tasks)
   · Section 5: Narration review and diagnostic presentation (4 tasks, heavy)
@@ -20,7 +20,7 @@ Boundary reasoning:
 - Phase 2 → Phase 3: Moderate cohesion; complete public runtime operations supply the stable boundary for mounted UI recovery, accessibility and actual production proof.
 
 Why not an even split:
-- Policy evaluation has fewer tasks but greater decision weight; 6/8/8 keeps each distinct evidence, runtime and operator-validation family together.
+- Policy evaluation has fewer tasks but greater decision weight; the revised 6/11/8 allocation keeps the added feasibility decision ahead of review runtime investment.
 <!-- END-PHASE-PLAN -->
 
 Current baseline: shared caption/numeric contracts and bounded read-only readiness
@@ -29,6 +29,13 @@ Readiness is **60 seconds**, discovery at most **5 seconds**; these are not
 acoustic-generation execution limits. See [current design baseline](design.md#current-implementation-baseline).
 
 Integration obligations and audits: [integration ledger](integration-ledger.md) · [planning audit](planning-audit.md).
+
+**Next work: 4.0**, the pending revised-contract task. The user has explicitly
+chosen the [revised recovery approach](recovery-policy-revision.md) after the
+[inconclusive feasibility report](evidence/feasibility-report.md). The earlier
+report-based disposition gate is satisfied for this planning revision; runtime
+implementation and proof remain pending. Completed 3.1–3.5 keep their exact task
+text, checkboxes and historical evidence. No automatic acceptance family is enabled.
 
 ## 1. Baseline and acoustic policy evaluation
 
@@ -46,26 +53,30 @@ Integration obligations and audits: [integration ledger](integration-ledger.md) 
 
 - [x] 3.1 Implement one shared versioned model-reference encoder for request/expected-reference/cache validation, preserving approved captions and measured identities; report unsupported tokens/segments without dropping or guessing lexical units. Include the user-approved current-reconciliation combining-mark token/index correction and matching scene consumer while preserving historical replay.
 - [x] 3.2 Implement audited native-source intersection only within one 25 ms model window, preserving original/adjusted support and rejecting larger, empty or nonfinite ranges; keep raw recognition/audio immutable.
-- [ ] 3.3 Implement the evaluated bounded contextual path with existing strict PCM path, quiet/speech guards, crop agreement, endpoint movement/order limits and exact affected-side diagnostics; preserve blocked outcomes for genuinely unsafe/ambiguous evidence.
-- [ ] 3.4 Verify the pinned real worker plus model/runtime/FFmpeg identity checks, cache invalidation/reuse and legacy behavior across restart; no download, TTS or Whisper fallback inside timeline generation.
+- [x] 3.3 Implement the evaluated bounded contextual path with existing strict PCM path, quiet/speech guards, crop agreement, endpoint movement/order limits and exact affected-side diagnostics; preserve blocked outcomes for genuinely unsafe/ambiguous evidence.
+- [x] 3.4 Verify the pinned real worker plus model/runtime/FFmpeg identity checks, cache invalidation/reuse and legacy behavior across restart; no download, TTS or Whisper fallback inside timeline generation.
+- [x] 3.5 Run the bounded exploratory feasibility investigation in `feasibility-plan.md` before Section 4: confirm availability and provenance of the original scene-1 → scene-2 “looks.” → “Schrödinger” audio/timing, reproduce its current rejection on disposable copies, and assess whether one safe difficult-case cut can satisfy the existing independent endpoint/anchor, crop, native PCM, ownership, displacement/order and exact sample-preservation requirements. Record actual measurements, listening/label provenance, controls, missing proof and a demonstrated/not-demonstrated/inconclusive result in `evidence/feasibility-report.md`. Stop for the user's proceed/revise/narrow decision; do not enable an automatic family, weaken safety, substitute an easier sample or begin 4.1 from task completion alone.
 
-## 4. Review persistence and runtime reachability
+## 4. Review, fallback and runtime reachability
 
-- [ ] 4.1 Implement server-bound bounded PCM preview and eligible candidate reads across one/two-source joins, containment/hash/range limits and stale-binding rejection without arbitrary file access.
-- [ ] 4.2 Implement explicit confirmation/revocation and versioned decision history with expected source/revision guards, atomic writes, failure/concurrency/restart recovery and no unchecked force-cut path.
-- [ ] 4.3 Wire service factory/default startup/public exports/typed commands/Fastify contracts/client plus the worker-safe timeline/review reader for review operations and preview; verify all through real runtime boundaries with controlled media.
-- [ ] 4.4 Consume current reviewed decisions in explicit generation and read-only readiness, including operation-local reuse, two fresh passes/final barriers, actual review-document reads and independent enqueue/launch validation; keep inference/repair/writes out of inspection workers and retain 60-second reads/five-second discovery with cleanup/admission; invalidate on relevant source/policy changes, preserve pause-only evidence reuse and coordinated audio/caption/timeline activation plus immutable frozen packages.
+- [ ] 4.0 Revise the staged evidence/review/pacing contracts, version-aware readers and policy identities under `recovery-policy-revision.md`: separate automatic/model proof from explicit operator judgment, add source-bound omitted-pause outcomes with no cut authority, distinguish recoverable pause failures from hard prerequisites, and update public contract/legacy tests before new writers. Preserve completed encoder/measurement/strict-path behavior and the historical v1 policy/evidence.
+- [ ] 4.1 Implement server-bound bounded original and proposed-pause PCM previews and eligible candidate reads across one/two-source joins. Permit model lexical uncertainty or absent qualified endpoint/anchor proof to reach listening review under the revised policy when native numeric/ownership/order guards pass; retain model uncertainty honestly, reject positive speech/crop/ambiguity/source failures, enforce containment/hash/range/resource limits and stale bindings without arbitrary file access.
+- [ ] 4.2 Implement explicit listening confirmation/revocation and versioned decision history with expected source/revision guards, exact original/proposed preview and candidate identity, actor/note, atomic writes and failure/concurrency/restart recovery. Operator judgment replaces only the declared missing model speech-edge proof; no fabricated confidence, arbitrary force-cut or bypass of native/source/ownership/coverage guards. Saving activates no successor.
+- [ ] 4.3 Wire service factory/default startup/public exports/typed commands/Fastify contracts/client plus worker-safe timeline/review readers for revised review operations/previews and per-boundary outcomes; verify real runtime boundaries with controlled media. Skip/decline requires no new cut-approval endpoint: generation without a current confirmation can use only the explicit omitted-pause policy.
+- [ ] 4.4 Consume current reviewed decisions in explicit generation and read-only readiness, including operation-local reuse, two fresh passes/final barriers, actual review-document reads and independent enqueue/launch validation. Preserve 60-second reads/five-second discovery, cleanup/admission and no inference/repair/writes in inspection. Reject stale/revoked reviewed plans pending explicit regeneration; preserve pause-only reuse, coordinated successors and immutable frozen packages; prepare the source-bound outcome contract for 4.5.
+
+- [ ] 4.5 Implement per-boundary automatic-first resolution followed by a current eligible reviewed decision, otherwise unchanged-audio pause omission for recoverable boundary uncertainty/no safe candidate/unconfirmed review. Add zero silence only at that boundary, preserve all original samples and existing gaps, derive ordered visual-only switches without a fictitious quiet insertion or silence lead-in, and record bound reason/target/actual outcome. Verify mixed outcomes, all-omitted and no-candidate cases through planner/materializer/current validation/readiness; invalid media, source authority, semantics/order/coverage, setup or storage must still block.
 
 ## 5. Narration review and diagnostic presentation
 
-- [ ] 5.1 Add mounted transition review with short audio preview, source time ruler/waveform, observed/effective words, eligible candidates, explicit listening confirmation/note and distinct draft/saved/revoked states.
-- [ ] 5.2 Separate blocking recovery from caption listening warnings and deduplicate identical diagnostics without hiding distinct word/time entries; keep earlier export success distinct from current blocked pacing and show exact affected boundary/side.
-- [ ] 5.3 Acknowledge exact saved boundary/revision independently of readiness refresh; guard stale project/action/source responses, unavailable refresh and confirmation revision races without duplicate inspections; verify keyboard/narrow layout, playback/candidate controls, cancellation, setup failure and reload/revoke behavior through frontend/browser tests.
-- [ ] 5.4 Preserve stale-script → audio, old numeric-bound timing → timing-generation recovery and optional versus required pronunciation labels; retain combined Render/Outputs single-inspection loading. Update normal workflow guidance so reviewable failures reach the review controls, unsupported references reach content guidance, setup failures reach reproducible setup and only current generation success advances to package preparation.
+- [ ] 5.1 Add mounted optional transition review with short original and proposed-pause playback, source time ruler/waveform, observed/effective words, server-eligible candidates, explicit listening confirmation of the marked insertion point and note, plus distinct draft/saved/revoked states. Explain that human judgment replaces missing model proof, not verified automatic certainty; offer continue without this added pause, with no mandatory review loop.
+- [ ] 5.2 Separate hard blockers, optional review opportunities, omitted-pause notices and nonblocking caption listening warnings; deduplicate only identical diagnostic identities. Show exact boundary/side, requested/default one-second total silence versus verified added/natural silence, and the omission reason; never label the diagnostic 489 ms quiet run a verified safe cut or an achieved one-second target. Retain historical export success separately.
+- [ ] 5.3 Acknowledge exact saved boundary/revision independently of readiness refresh; guard stale project/action/source/preview responses, unavailable refresh and confirmation revision races without duplicate inspections. Test keyboard/narrow layout, original/proposed playback, candidate controls, cancel/skip/decline/confirm/reload/revoke, setup failure, optional later improvement of an omitted pause and explicit regeneration; no stale approval or UI draft may authorize a cut.
+- [ ] 5.4 Preserve stale-script → audio, old numeric-bound timing → timing-generation recovery, optional versus required pronunciation labels and combined Render/Outputs single-inspection loading. Guide hard failures to their existing repair actions; offer optional review for eligible model uncertainty and finish generation with clearly reported omissions when review is absent/declined or no eligible point exists. Advance to package preparation only after a coherent current successor, including valid omitted-pause outcomes, is verified.
 
 ## 6. End-to-end verification and integration closure
 
-- [ ] 6.1 Document explicit pinned model/Python/ONNX/FFmpeg setup and first-use diagnostics in README/narration-runtime docs; verify fresh-cache/missing/invalid/offline cases and preview/review storage permissions without implicit downloads.
-- [ ] 6.2 Prove caption correction → source export → automatic or operator-reviewed boundary → paced media/JSON/SRT/VTT/timeline → package readiness across restart, including legacy and current schema-3/algorithm-4 reconciliation, changed-source/review-document invalidation through direct/combined/narrow worker inspection and independent launch checks, while preserving exact saved-action ownership; no operator project edits required.
-- [ ] 6.3 Run labeled actual-audio positive/negative acceptance, inspect/listen to generated cuts, verify no lost/reordered source samples or false automatic success, run focused/full required tests/build/OpenSpec/browser checks and preserve durable evidence and limitations.
-- [ ] 6.4 Complete dependency/configuration/reachability/freshness audit, verify the delta merge preserves the synced canonical baseline, and close change/project obligations only against concrete executed evidence for every affected runtime/public surface.
+- [ ] 6.1 Document automatic-first recovery, explicit listening responsibility, skipped/declined/revoked review behavior, one-second total-silence target and unchanged-audio omission fallback. Document pinned model/Python/ONNX/FFmpeg setup and first-use diagnostics; verify fresh-cache/missing/invalid/offline and preview/review storage permissions. Missing runtime, invalid source/current timing or corrupt authority remains actionable hard failure, never silently converted into pause omission or implicit downloads.
+- [ ] 6.2 Prove corrected captions → source export → automatic, explicitly operator-reviewed or source-bound omitted-pause outcome → coherent audio/JSON/SRT/VTT/timeline → package readiness and actual render across restart. Include mixed outcomes in one video, legacy/current 3/4 reconciliation, direct/combined/narrow worker inspection, source/review-document invalidation and independent launch checks; revoked/stale approvals require explicit regeneration and may then omit the pause honestly. Preserve saved-action ownership and operator inputs.
+- [ ] 6.3 Run labeled actual-audio positive/negative acceptance including the original looks. → Schrödinger transition when its hash-bound inputs remain available; test eligible review without invented endpoint/anchor fields and explicit confirm versus skip/no-candidate omission, plus speech-interior/crop/ownership/hard-error negatives. Inspect/listen to original/proposed/produced audio with recorded provenance, prove exact sample retention and honest outcomes, render a disposable mixed-outcome video, run focused/full required tests/build/OpenSpec/browser checks and preserve limitations. Missing human listening blocks claims of reviewed listening acceptance, not the independently proven unchanged-audio fallback.
+- [ ] 6.4 Complete dependency/configuration/reachability/freshness audit and canonical delta-merge audit for automatic, operator-reviewed and omitted-pause outcomes. Verify all current package/render consumers accept valid outcomes, hard blockers remain blockers, omitted pauses never impersonate verified silence/approval, historical policy/evidence stays unchanged and no runtime path is falsely closed. Close change/project obligations only against concrete executed evidence.

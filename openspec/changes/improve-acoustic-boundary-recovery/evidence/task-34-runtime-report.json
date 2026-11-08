@@ -1,0 +1,404 @@
+{
+  "schemaVersion": 1,
+  "status": "PASS",
+  "modes": {
+    "cold": {
+      "mode": "cold",
+      "workerCalls": 1,
+      "operations": [
+        "verify-scene-edges"
+      ],
+      "processOutcomes": [
+        {
+          "status": "exited",
+          "exitCode": 0,
+          "data": {
+            "status": "verified",
+            "boundaries": [
+              {
+                "outgoingSceneId": "scene-1",
+                "incomingSceneId": "scene-2",
+                "crops": [
+                  {
+                    "paddingSeconds": 0.1,
+                    "outgoing": {
+                      "wordId": "word-script-competing-interpretations-2-8",
+                      "referenceText": "OBJECTS",
+                      "startSeconds": 5.34,
+                      "endSeconds": 5.825000000000001,
+                      "originalSupport": {
+                        "startSeconds": 5.34,
+                        "endSeconds": 5.825000000000001
+                      },
+                      "intersectedSupport": {
+                        "startSeconds": 5.34,
+                        "endSeconds": 5.825000000000001
+                      },
+                      "characterProbabilities": [
+                        0.9999878406524658,
+                        0.9999577403068542,
+                        0.9999135732650757,
+                        0.9999735951423645,
+                        0.999886691570282,
+                        0.9987764358520508,
+                        0.9982647895812988
+                      ]
+                    },
+                    "incoming": {
+                      "wordId": "word-script-competing-interpretations-3-1",
+                      "referenceText": "THAT",
+                      "startSeconds": 6.42,
+                      "endSeconds": 6.565,
+                      "originalSupport": {
+                        "startSeconds": 6.42,
+                        "endSeconds": 6.565
+                      },
+                      "intersectedSupport": {
+                        "startSeconds": 6.42,
+                        "endSeconds": 6.565
+                      },
+                      "characterProbabilities": [
+                        0.9999294877052307,
+                        0.9999386072158813,
+                        0.9996235370635986,
+                        0.9967691898345947
+                      ]
+                    }
+                  },
+                  {
+                    "paddingSeconds": 0.18,
+                    "outgoing": {
+                      "wordId": "word-script-competing-interpretations-2-8",
+                      "referenceText": "OBJECTS",
+                      "startSeconds": 5.34,
+                      "endSeconds": 5.825,
+                      "originalSupport": {
+                        "startSeconds": 5.34,
+                        "endSeconds": 5.825
+                      },
+                      "intersectedSupport": {
+                        "startSeconds": 5.34,
+                        "endSeconds": 5.825
+                      },
+                      "characterProbabilities": [
+                        0.9999875426292419,
+                        0.9999608993530273,
+                        0.9999179244041443,
+                        0.9999729990959167,
+                        0.9998925924301147,
+                        0.8157424926757812,
+                        0.9991338849067688
+                      ]
+                    },
+                    "incoming": {
+                      "wordId": "word-script-competing-interpretations-3-1",
+                      "referenceText": "THAT",
+                      "startSeconds": 6.42,
+                      "endSeconds": 6.565,
+                      "originalSupport": {
+                        "startSeconds": 6.42,
+                        "endSeconds": 6.565
+                      },
+                      "intersectedSupport": {
+                        "startSeconds": 6.42,
+                        "endSeconds": 6.565
+                      },
+                      "characterProbabilities": [
+                        0.9999591112136841,
+                        0.9999627470970154,
+                        0.999704122543335,
+                        0.9985427260398865
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "runtime": {
+              "python": "3.12.13",
+              "numpy": "2.2.6",
+              "onnxruntime": "1.27.0"
+            }
+          }
+        }
+      ],
+      "status": "PASS",
+      "evidenceHash": "sha256:846236aaaa6af90a0562c3bbda68b4e524fbf452dce9e3ba057504ef8c6423de",
+      "runtime": {
+        "python": "3.12.13",
+        "numpy": "2.2.6",
+        "onnxruntime": "1.27.0"
+      },
+      "modelHashes": {
+        "model_quantized.onnx": "sha256:86b7d6b8603fd4dec80d92edae4bc71ebab57ef4dd671883ffe20c13eb95444c",
+        "vocab.json": "sha256:f7a204596a4f25139bf3e0e3f6d5d205f16cd58fb6aa29e29bb70240a60401e4",
+        "config.json": "sha256:8ac7a635ac47c45a30fb8145f463f4f40db2706c544e385c54dd98e831b422ff",
+        "preprocessor_config.json": "sha256:2c594304e9d9832162bedd5345051df29e8daf458a845cbed58c6ede23ceeae3"
+      },
+      "ffmpeg": {
+        "ffmpeg": {
+          "path": "/usr/bin/ffmpeg",
+          "hash": "sha256:36d94a605d612e4090d1b8aec889d0c0801c6eafb1593c90f5c0dfd2e2966a45",
+          "version": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers"
+        },
+        "ffprobe": {
+          "path": "/usr/bin/ffprobe",
+          "hash": "sha256:d4f3ef9c12be756793cad83dd2004d89f49c1c4094053bfbbe7e28925c8fa4fd",
+          "version": "ffprobe version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2007-2021 the FFmpeg developers"
+        }
+      },
+      "sourceUnchanged": true,
+      "temporaryStorageClean": true
+    },
+    "restart": {
+      "mode": "restart",
+      "workerCalls": 0,
+      "operations": [],
+      "processOutcomes": [],
+      "status": "PASS",
+      "reusedHash": "sha256:846236aaaa6af90a0562c3bbda68b4e524fbf452dce9e3ba057504ef8c6423de",
+      "invalidations": [
+        {
+          "kind": "source",
+          "result": {
+            "status": "blocked",
+            "issues": [
+              {
+                "code": "pacing-tool-unavailable",
+                "message": "Pinned acoustic model is unavailable. Run uv sync --project runtime/narration, then uv run --project runtime/narration python scripts/setup_acoustic_alignment.py. For a custom modelDirectory, pass --model-directory with that same directory. Retry Generate timeline.",
+                "sceneId": "scene-1",
+                "segmentId": "script-context",
+                "scriptSectionId": "context"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "reference",
+          "result": {
+            "status": "blocked",
+            "issues": [
+              {
+                "code": "pacing-tool-unavailable",
+                "message": "Pinned acoustic model is unavailable. Run uv sync --project runtime/narration, then uv run --project runtime/narration python scripts/setup_acoustic_alignment.py. For a custom modelDirectory, pass --model-directory with that same directory. Retry Generate timeline.",
+                "sceneId": "scene-1",
+                "segmentId": "script-context",
+                "scriptSectionId": "context"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "runtime",
+          "result": {
+            "status": "blocked",
+            "issues": [
+              {
+                "code": "pacing-tool-unavailable",
+                "message": "Pinned acoustic model is unavailable. Run uv sync --project runtime/narration, then uv run --project runtime/narration python scripts/setup_acoustic_alignment.py. For a custom modelDirectory, pass --model-directory with that same directory. Retry Generate timeline.",
+                "sceneId": "scene-1",
+                "segmentId": "script-context",
+                "scriptSectionId": "context"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "model",
+          "result": {
+            "status": "blocked",
+            "issues": [
+              {
+                "code": "pacing-tool-unavailable",
+                "message": "Pinned acoustic model is unavailable. Run uv sync --project runtime/narration, then uv run --project runtime/narration python scripts/setup_acoustic_alignment.py. For a custom modelDirectory, pass --model-directory with that same directory. Retry Generate timeline.",
+                "sceneId": "scene-1",
+                "segmentId": "script-context",
+                "scriptSectionId": "context"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "context",
+          "result": {
+            "status": "blocked",
+            "issues": [
+              {
+                "code": "pacing-tool-unavailable",
+                "message": "Pinned acoustic model is unavailable. Run uv sync --project runtime/narration, then uv run --project runtime/narration python scripts/setup_acoustic_alignment.py. For a custom modelDirectory, pass --model-directory with that same directory. Retry Generate timeline.",
+                "sceneId": "scene-1",
+                "segmentId": "script-context",
+                "scriptSectionId": "context"
+              }
+            ]
+          }
+        }
+      ],
+      "sourceUnchanged": true,
+      "temporaryStorageClean": true
+    },
+    "failures": {
+      "mode": "failures",
+      "workerCalls": 2,
+      "operations": [
+        "verify-scene-edges",
+        "verify-scene-edges"
+      ],
+      "processOutcomes": [
+        {
+          "status": "exited",
+          "exitCode": 0,
+          "data": {
+            "status": "failed",
+            "issueCode": "model-unavailable"
+          }
+        },
+        {
+          "status": "exited",
+          "exitCode": 0,
+          "data": {
+            "status": "failed",
+            "issueCode": "model-unavailable"
+          }
+        }
+      ],
+      "status": "PASS",
+      "reusedHash": "sha256:846236aaaa6af90a0562c3bbda68b4e524fbf452dce9e3ba057504ef8c6423de",
+      "failures": [
+        {
+          "label": "missing-model",
+          "result": {
+            "status": "blocked",
+            "issues": [
+              {
+                "code": "pacing-tool-unavailable",
+                "message": "Pinned acoustic model is unavailable. Run uv sync --project runtime/narration, then uv run --project runtime/narration python scripts/setup_acoustic_alignment.py. For a custom modelDirectory, pass --model-directory with that same directory. Retry Generate timeline.",
+                "sceneId": "scene-1",
+                "segmentId": "script-context",
+                "scriptSectionId": "context"
+              }
+            ]
+          }
+        },
+        {
+          "label": "invalid-model",
+          "result": {
+            "status": "blocked",
+            "issues": [
+              {
+                "code": "pacing-tool-unavailable",
+                "message": "Pinned acoustic model identity is invalid. Run uv sync --project runtime/narration, then uv run --project runtime/narration python scripts/setup_acoustic_alignment.py. For a custom modelDirectory, pass --model-directory with that same directory. Retry Generate timeline.",
+                "sceneId": "scene-1",
+                "segmentId": "script-context",
+                "scriptSectionId": "context"
+              }
+            ]
+          }
+        },
+        {
+          "label": "runtime-manifest-drift",
+          "result": {
+            "status": "blocked",
+            "issues": [
+              {
+                "code": "pacing-tool-unavailable",
+                "message": "Independent acoustic model could not verify these contexts. Run uv sync --project runtime/narration, then uv run --project runtime/narration python scripts/setup_acoustic_alignment.py. For a custom modelDirectory, pass --model-directory with that same directory. Retry Generate timeline.",
+                "sceneId": "scene-1",
+                "segmentId": "script-context",
+                "scriptSectionId": "context"
+              }
+            ]
+          }
+        },
+        {
+          "label": "missing-ffmpeg",
+          "result": {
+            "status": "blocked",
+            "issues": [
+              {
+                "code": "pacing-tool-unavailable",
+                "message": "Independent acoustic model could not verify these contexts. Run uv sync --project runtime/narration, then uv run --project runtime/narration python scripts/setup_acoustic_alignment.py. For a custom modelDirectory, pass --model-directory with that same directory. Retry Generate timeline.",
+                "sceneId": "scene-1",
+                "segmentId": "script-context",
+                "scriptSectionId": "context"
+              }
+            ]
+          }
+        }
+      ],
+      "sourceUnchanged": true,
+      "temporaryStorageClean": true
+    },
+    "legacy-save": {
+      "mode": "legacy-save",
+      "workerCalls": 0,
+      "operations": [],
+      "processOutcomes": [],
+      "status": "PASS",
+      "reusedHash": "sha256:846236aaaa6af90a0562c3bbda68b4e524fbf452dce9e3ba057504ef8c6423de",
+      "legacy": {
+        "path": "/home/miika/GitHub/video_creator/openspec/changes/archive/2026-10-25-add-natural-scene-pauses/evidence/double-slit/acoustic-runtime-current/timeline-1.json",
+        "hash": "sha256:b306d9b5256abd04730deee21e185a74e5025266b8d9a8fa86a1a93ee2ea35c5",
+        "timelineSchema": 1,
+        "pacingSchema": 2,
+        "evidenceSchema": 1,
+        "evidenceAlgorithm": 2,
+        "readable": true,
+        "unchanged": true,
+        "obsoleteCurrentAuthority": {
+          "status": "blocked",
+          "issues": [
+            {
+              "code": "pacing-tool-unavailable",
+              "message": "Pinned acoustic model is unavailable. Run uv sync --project runtime/narration, then uv run --project runtime/narration python scripts/setup_acoustic_alignment.py. For a custom modelDirectory, pass --model-directory with that same directory. Retry Generate timeline.",
+              "sceneId": "scene-1",
+              "segmentId": "script-context",
+              "scriptSectionId": "context"
+            }
+          ]
+        }
+      },
+      "sourceUnchanged": true,
+      "temporaryStorageClean": true
+    },
+    "legacy-read": {
+      "mode": "legacy-read",
+      "workerCalls": 0,
+      "operations": [],
+      "processOutcomes": [],
+      "status": "PASS",
+      "reusedHash": "sha256:846236aaaa6af90a0562c3bbda68b4e524fbf452dce9e3ba057504ef8c6423de",
+      "legacy": {
+        "path": "/home/miika/GitHub/video_creator/openspec/changes/archive/2026-10-25-add-natural-scene-pauses/evidence/double-slit/acoustic-runtime-current/timeline-1.json",
+        "hash": "sha256:b306d9b5256abd04730deee21e185a74e5025266b8d9a8fa86a1a93ee2ea35c5",
+        "timelineSchema": 1,
+        "pacingSchema": 2,
+        "evidenceSchema": 1,
+        "evidenceAlgorithm": 2,
+        "readable": true,
+        "unchanged": true,
+        "obsoleteCurrentAuthority": {
+          "status": "blocked",
+          "issues": [
+            {
+              "code": "pacing-tool-unavailable",
+              "message": "Pinned acoustic model is unavailable. Run uv sync --project runtime/narration, then uv run --project runtime/narration python scripts/setup_acoustic_alignment.py. For a custom modelDirectory, pass --model-directory with that same directory. Retry Generate timeline.",
+              "sceneId": "scene-1",
+              "segmentId": "script-context",
+              "scriptSectionId": "context"
+            }
+          ]
+        }
+      },
+      "sourceUnchanged": true,
+      "temporaryStorageClean": true
+    }
+  },
+  "limitations": [
+    "Real installed assets prove this environment, not clean-machine setup.",
+    "FFmpeg/FFprobe identities are observed; the current contract does not enforce one binary hash/version.",
+    "Runtime-manifest drift uses a byte-identical worker copy with a deliberately incompatible disposable manifest.",
+    "Legacy schema-1/algorithm-2 history remains readable under its own contract; current cut authority still requires current source/policy.",
+    "No newly qualified contextual family, operator eligibility or listening acceptance is established."
+  ]
+}

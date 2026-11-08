@@ -103,11 +103,8 @@ export function inspectBoundaryEvidenceContract(value: unknown, currentBinding: 
   // The evaluated policy qualifies zero contextual families. Adding a family
   // name or a high word mean cannot change that policy decision.
   if (method === "automatic-contextual") return fail("unqualified-contextual-family");
-  if (!(method === "aligned-quiet" && value.crops.length === 0) && (value.crops.length !== 2
-    || !value.crops.every((c: unknown, i: number) => record(c) && c.paddingSeconds === [.1, .18][i] && hash(c.contextHash)
-      && word(c.outgoing, currentBinding) && word(c.incoming, currentBinding)
-      && same(c.outgoing.owner, currentBinding.outgoing) && same(c.incoming.owner, currentBinding.incoming)
-      && Array.isArray(c.anchors) && c.anchors.every((a: unknown) => word(a, currentBinding))))) return fail("invalid-evidence");
+  if (!(method === "aligned-quiet" && value.crops.length === 0)
+    && inspectBoundaryObservationContract(value.crops, currentBinding).status !== "compatible") return fail("invalid-evidence");
   if (method === "operator-reviewed") {
     if (!review || !hash(review.documentBytesHash) || inspectBoundaryReviewDocument(review.document, currentBinding.projectId).status !== "compatible"
       || value.decision.reviewDocumentHash !== review.documentBytesHash || value.decision.reviewRevision !== review.document.revision) return fail("stale-review");
@@ -116,6 +113,17 @@ export function inspectBoundaryEvidenceContract(value: unknown, currentBinding: 
       || !same(latest.candidate, value.decision.candidate)) return fail("stale-review");
   }
   return compatible();
+}
+
+/** Portable observation validation before a decision exists. It requires audited
+ * support and never fabricates missing historical/model endpoint measurements. */
+export function inspectBoundaryObservationContract(crops: unknown, currentBinding: BoundarySourceBinding): BoundaryContractInspection {
+  if (!sourceBinding(currentBinding)) return fail("stale-binding");
+  return Array.isArray(crops) && crops.length === 2
+    && crops.every((c: unknown, i: number) => record(c) && c.paddingSeconds === [.1, .18][i] && hash(c.contextHash)
+      && word(c.outgoing, currentBinding) && word(c.incoming, currentBinding)
+      && same(c.outgoing.owner, currentBinding.outgoing) && same(c.incoming.owner, currentBinding.incoming)
+      && Array.isArray(c.anchors) && c.anchors.every((a: unknown) => word(a, currentBinding))) ? compatible() : fail("invalid-evidence");
 }
 
 /** Validates history as recorded, including stale confirmations. Current-source

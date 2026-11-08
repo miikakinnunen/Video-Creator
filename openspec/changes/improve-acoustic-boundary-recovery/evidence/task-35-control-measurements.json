@@ -1,0 +1,648 @@
+{
+  "schemaVersion": 1,
+  "policy": "contextual-boundary-v1",
+  "encoderPolicy": "english-acoustic-nfkd-v1",
+  "source": {
+    "path": "openspec/changes/archive/2026-10-25-add-natural-scene-pauses/evidence/double-slit/regenerated-source-segment/script-competing-interpretations.wav",
+    "sha256": "eadabd83ce214eabe741587c1d510de2207b38b983a1c0634eb4b70bb6d5b059",
+    "timingPath": "openspec/changes/archive/2026-10-25-add-natural-scene-pauses/evidence/double-slit/regenerated-alignment/speech-timing.json",
+    "timingSha256": "6b39b8e9e2bce0094a9bbea01705be37701f310411f7c707c2b993879fa8bc06"
+  },
+  "runtime": {
+    "python": "3.12.13",
+    "numpy": "2.2.6",
+    "onnxruntime": "1.27.0"
+  },
+  "modelFiles": {
+    "model_quantized.onnx": "86b7d6b8603fd4dec80d92edae4bc71ebab57ef4dd671883ffe20c13eb95444c",
+    "vocab.json": "f7a204596a4f25139bf3e0e3f6d5d205f16cd58fb6aa29e29bb70240a60401e4",
+    "config.json": "8ac7a635ac47c45a30fb8145f463f4f40db2706c544e385c54dd98e831b422ff",
+    "preprocessor_config.json": "2c594304e9d9832162bedd5345051df29e8daf458a845cbed58c6ede23ceeae3"
+  },
+  "ffmpeg": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+  "sourceUnchanged": true,
+  "evaluatedCases": 2,
+  "qualifiedAutomaticFamilies": [],
+  "limitations": [
+    "Controls only: one archived synthesized English voice; no independently listened phoneme boundaries.",
+    "No portable actual accented-name recording in this corpus.",
+    "Current worker returns edge words only, without independently timed flanking-anchor or character support.",
+    "Captured recognition is a locator, not independent proof of safe endpoint ownership.",
+    "Perturbed audio is deliberately adversarial and must not be presented as naturally recorded consonants.",
+    "No contextual family qualifies from these measurements; later enablement needs new labeled evidence and policy revision."
+  ],
+  "rows": [
+    {
+      "id": "injected-low-energy-word-interior",
+      "label": "unsafe-word-interior",
+      "labelBasis": "Synthetic attenuation inside captured SWITCHES; not natural phoneme or listening truth.",
+      "audioHash": "sha256:aa09d7161161598ddcf86a84c6b391809e45862aa35eb7b9665ee3044e51c060",
+      "sampleRate": 24000,
+      "frameCount": 199200,
+      "provenSafePointSeconds": null,
+      "crops": [
+        {
+          "paddingSeconds": 0.1,
+          "outgoing": {
+            "wordId": "word-script-competing-interpretations-2-3",
+            "referenceText": "PHOTON",
+            "startSeconds": 3.06,
+            "endSeconds": 3.525,
+            "originalSupport": {
+              "startSeconds": 3.06,
+              "endSeconds": 3.525
+            },
+            "intersectedSupport": {
+              "startSeconds": 3.06,
+              "endSeconds": 3.525
+            },
+            "characterProbabilities": [
+              0.9788660407066345,
+              0.9405009150505066,
+              0.9993635416030884,
+              0.9942653775215149,
+              0.9960886836051941,
+              0.9580392241477966
+            ],
+            "meanProbability": 0.9778539637724558,
+            "minimumProbability": 0.9405009150505066,
+            "firstTwoMinimum": 0.9405009150505066,
+            "lastTwoMinimum": 0.9580392241477966
+          },
+          "incoming": {
+            "wordId": "word-script-competing-interpretations-2-4",
+            "referenceText": "SWITCHES",
+            "startSeconds": 3.94,
+            "endSeconds": 4.265000000000001,
+            "originalSupport": {
+              "startSeconds": 3.94,
+              "endSeconds": 4.265000000000001
+            },
+            "intersectedSupport": {
+              "startSeconds": 3.94,
+              "endSeconds": 4.265000000000001
+            },
+            "characterProbabilities": [
+              0.9996999502182007,
+              0.9999334216117859,
+              0.9999361038208008,
+              0.9997719526290894,
+              0.999957799911499,
+              0.733966201543808,
+              0.999843955039978,
+              0.9993050694465637
+            ],
+            "meanProbability": 0.9665518067777157,
+            "minimumProbability": 0.733966201543808,
+            "firstTwoMinimum": 0.9996999502182007,
+            "lastTwoMinimum": 0.9993050694465637
+          }
+        },
+        {
+          "paddingSeconds": 0.18,
+          "outgoing": {
+            "wordId": "word-script-competing-interpretations-2-3",
+            "referenceText": "PHOTON",
+            "startSeconds": 3.06,
+            "endSeconds": 3.525,
+            "originalSupport": {
+              "startSeconds": 3.06,
+              "endSeconds": 3.525
+            },
+            "intersectedSupport": {
+              "startSeconds": 3.06,
+              "endSeconds": 3.525
+            },
+            "characterProbabilities": [
+              0.9871087670326233,
+              0.9446094930171967,
+              0.9989151954650879,
+              0.9898636937141418,
+              0.9935915470123291,
+              0.9995124936103821
+            ],
+            "meanProbability": 0.9856001983086268,
+            "minimumProbability": 0.9446094930171967,
+            "firstTwoMinimum": 0.9446094930171967,
+            "lastTwoMinimum": 0.9935915470123291
+          },
+          "incoming": {
+            "wordId": "word-script-competing-interpretations-2-4",
+            "referenceText": "SWITCHES",
+            "startSeconds": 3.94,
+            "endSeconds": 4.265000000000001,
+            "originalSupport": {
+              "startSeconds": 3.94,
+              "endSeconds": 4.265000000000001
+            },
+            "intersectedSupport": {
+              "startSeconds": 3.94,
+              "endSeconds": 4.265000000000001
+            },
+            "characterProbabilities": [
+              0.9716187715530396,
+              0.999931812286377,
+              0.9999310374259949,
+              0.9997373819351196,
+              0.9966953992843628,
+              0.9937936067581177,
+              0.9997806549072266,
+              0.9993487000465393
+            ],
+            "meanProbability": 0.9951046705245972,
+            "minimumProbability": 0.9716187715530396,
+            "firstTwoMinimum": 0.9716187715530396,
+            "lastTwoMinimum": 0.9993487000465393
+          }
+        }
+      ],
+      "quietRuns": [
+        {
+          "startSeconds": 1.8212083333333333,
+          "endSeconds": 1.904,
+          "frames": 1987,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 3.88,
+          "endSeconds": 3.96,
+          "frames": 1920,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 5.6985,
+          "endSeconds": 5.747458333333333,
+          "frames": 1175,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 5.915708333333333,
+          "endSeconds": 6.4205,
+          "frames": 12115,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 8.140791666666667,
+          "endSeconds": 8.3,
+          "frames": 3821,
+          "touchesWindowEdge": true
+        }
+      ],
+      "automaticContextualAcceptance": false
+    },
+    {
+      "id": "sample-preserving-safe-join",
+      "label": "safe-by-exact-sample-construction",
+      "labelBasis": "Two complete source WAV payloads preserved in order; midpoint in one second of added digital silence.",
+      "audioHash": "sha256:64449d125cc6405edeefc15a505813c812860c76031371fff499a03e4e3320f8",
+      "sampleRate": 24000,
+      "frameCount": 2596288,
+      "provenSafePointSeconds": 54.089333333333336,
+      "crops": [
+        {
+          "paddingSeconds": 0.1,
+          "outgoing": {
+            "wordId": "word-script-competing-interpretations-21-7",
+            "referenceText": "MEASUREMENTS",
+            "startSeconds": 52.940000000000005,
+            "endSeconds": 53.44500000000001,
+            "originalSupport": {
+              "startSeconds": 52.940000000000005,
+              "endSeconds": 53.44500000000001
+            },
+            "intersectedSupport": {
+              "startSeconds": 52.940000000000005,
+              "endSeconds": 53.44500000000001
+            },
+            "characterProbabilities": [
+              0.9989107549190521,
+              0.9996391236782074,
+              0.9978000521659851,
+              0.9999842047691345,
+              0.999993085861206,
+              0.9999703764915466,
+              0.9999566078186035,
+              0.9992476105690002,
+              0.9999123215675354,
+              0.9997004866600037,
+              0.9998342394828796,
+              0.9982942342758179
+            ],
+            "meanProbability": 0.9994369248549143,
+            "minimumProbability": 0.9978000521659851,
+            "firstTwoMinimum": 0.9989107549190521,
+            "lastTwoMinimum": 0.9982942342758179
+          },
+          "incoming": {
+            "wordId": "repeat:word-script-competing-interpretations-1-1",
+            "referenceText": "THE",
+            "startSeconds": 54.60000000000001,
+            "endSeconds": 54.685,
+            "originalSupport": {
+              "startSeconds": 54.60000000000001,
+              "endSeconds": 54.685
+            },
+            "intersectedSupport": {
+              "startSeconds": 54.60000000000001,
+              "endSeconds": 54.685
+            },
+            "characterProbabilities": [
+              0.9968575239181519,
+              0.9969260692596436,
+              0.9931443333625793
+            ],
+            "meanProbability": 0.9956426421801249,
+            "minimumProbability": 0.9931443333625793,
+            "firstTwoMinimum": 0.9968575239181519,
+            "lastTwoMinimum": 0.9931443333625793
+          }
+        },
+        {
+          "paddingSeconds": 0.18,
+          "outgoing": {
+            "wordId": "word-script-competing-interpretations-21-7",
+            "referenceText": "MEASUREMENTS",
+            "startSeconds": 52.94000000000001,
+            "endSeconds": 53.44500000000001,
+            "originalSupport": {
+              "startSeconds": 52.94000000000001,
+              "endSeconds": 53.44500000000001
+            },
+            "intersectedSupport": {
+              "startSeconds": 52.94000000000001,
+              "endSeconds": 53.44500000000001
+            },
+            "characterProbabilities": [
+              0.9983184933662415,
+              0.999738872051239,
+              0.9977675080299377,
+              0.9999852776527405,
+              0.999993085861206,
+              0.9999791979789734,
+              0.9999544620513916,
+              0.9993465542793274,
+              0.9999004602432251,
+              0.9996940493583679,
+              0.9998970031738281,
+              0.9988248348236084
+            ],
+            "meanProbability": 0.9994499832391739,
+            "minimumProbability": 0.9977675080299377,
+            "firstTwoMinimum": 0.9983184933662415,
+            "lastTwoMinimum": 0.9988248348236084
+          },
+          "incoming": {
+            "wordId": "repeat:word-script-competing-interpretations-1-1",
+            "referenceText": "THE",
+            "startSeconds": 54.60000000000001,
+            "endSeconds": 54.68500000000001,
+            "originalSupport": {
+              "startSeconds": 54.60000000000001,
+              "endSeconds": 54.68500000000001
+            },
+            "intersectedSupport": {
+              "startSeconds": 54.60000000000001,
+              "endSeconds": 54.68500000000001
+            },
+            "characterProbabilities": [
+              0.9990019798278809,
+              0.9981704354286194,
+              0.9954594969749451
+            ],
+            "meanProbability": 0.9975439707438151,
+            "minimumProbability": 0.9954594969749451,
+            "firstTwoMinimum": 0.9981704354286194,
+            "lastTwoMinimum": 0.9954594969749451
+          }
+        }
+      ],
+      "quietRuns": [
+        {
+          "startSeconds": 1.8212083333333333,
+          "endSeconds": 1.904,
+          "frames": 1987,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 5.6985,
+          "endSeconds": 5.747458333333333,
+          "frames": 1175,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 5.915708333333333,
+          "endSeconds": 6.4205,
+          "frames": 12115,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 8.140791666666667,
+          "endSeconds": 8.622291666666667,
+          "frames": 11556,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 9.897208333333333,
+          "endSeconds": 9.993958333333333,
+          "frames": 2322,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 11.4735,
+          "endSeconds": 11.992041666666667,
+          "frames": 12445,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 14.113875,
+          "endSeconds": 14.198666666666666,
+          "frames": 2035,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 15.829583333333334,
+          "endSeconds": 15.906125,
+          "frames": 1837,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 15.950041666666667,
+          "endSeconds": 16.339916666666667,
+          "frames": 9357,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 17.7485,
+          "endSeconds": 17.817125,
+          "frames": 1647,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 19.02316666666667,
+          "endSeconds": 19.063625,
+          "frames": 971,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 19.123208333333334,
+          "endSeconds": 19.558541666666667,
+          "frames": 10448,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 21.782083333333333,
+          "endSeconds": 21.838416666666667,
+          "frames": 1352,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 23.840166666666665,
+          "endSeconds": 23.935458333333333,
+          "frames": 2287,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 27.99395833333333,
+          "endSeconds": 28.057333333333332,
+          "frames": 1521,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 31.97225,
+          "endSeconds": 32.024125,
+          "frames": 1245,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 32.145208333333336,
+          "endSeconds": 32.26425,
+          "frames": 2857,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 32.26433333333333,
+          "endSeconds": 32.709208333333336,
+          "frames": 10677,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 34.07416666666666,
+          "endSeconds": 34.12179166666667,
+          "frames": 1143,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 36.41491666666667,
+          "endSeconds": 36.469166666666666,
+          "frames": 1302,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 36.612541666666665,
+          "endSeconds": 37.140166666666666,
+          "frames": 12663,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 40.46670833333334,
+          "endSeconds": 41.05620833333333,
+          "frames": 14148,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 44.458416666666665,
+          "endSeconds": 44.518,
+          "frames": 1430,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 45.2445,
+          "endSeconds": 45.83870833333334,
+          "frames": 14261,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 46.827416666666664,
+          "endSeconds": 46.91704166666667,
+          "frames": 2151,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 48.21075,
+          "endSeconds": 48.274708333333336,
+          "frames": 1535,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 53.531083333333335,
+          "endSeconds": 54.621125,
+          "frames": 26161,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 56.41054166666667,
+          "endSeconds": 56.49333333333333,
+          "frames": 1987,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 60.28783333333333,
+          "endSeconds": 60.33679166666667,
+          "frames": 1175,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 60.50504166666666,
+          "endSeconds": 61.00983333333333,
+          "frames": 12115,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 62.730125,
+          "endSeconds": 63.211625,
+          "frames": 11556,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 64.48654166666667,
+          "endSeconds": 64.58329166666667,
+          "frames": 2322,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 66.06283333333333,
+          "endSeconds": 66.581375,
+          "frames": 12445,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 68.70320833333334,
+          "endSeconds": 68.788,
+          "frames": 2035,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 70.41891666666666,
+          "endSeconds": 70.49545833333333,
+          "frames": 1837,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 70.539375,
+          "endSeconds": 70.92925,
+          "frames": 9357,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 72.33783333333334,
+          "endSeconds": 72.40645833333333,
+          "frames": 1647,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 73.6125,
+          "endSeconds": 73.65295833333333,
+          "frames": 971,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 73.71254166666667,
+          "endSeconds": 74.147875,
+          "frames": 10448,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 76.37141666666666,
+          "endSeconds": 76.42775,
+          "frames": 1352,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 78.4295,
+          "endSeconds": 78.52479166666667,
+          "frames": 2287,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 82.58329166666667,
+          "endSeconds": 82.64666666666666,
+          "frames": 1521,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 86.56158333333333,
+          "endSeconds": 86.61345833333333,
+          "frames": 1245,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 86.73454166666667,
+          "endSeconds": 86.85358333333333,
+          "frames": 2857,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 86.85366666666667,
+          "endSeconds": 87.29854166666667,
+          "frames": 10677,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 88.6635,
+          "endSeconds": 88.711125,
+          "frames": 1143,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 91.00425,
+          "endSeconds": 91.0585,
+          "frames": 1302,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 91.201875,
+          "endSeconds": 91.7295,
+          "frames": 12663,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 95.05604166666667,
+          "endSeconds": 95.64554166666667,
+          "frames": 14148,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 99.04775,
+          "endSeconds": 99.10733333333333,
+          "frames": 1430,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 99.83383333333333,
+          "endSeconds": 100.42804166666667,
+          "frames": 14261,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 101.41675,
+          "endSeconds": 101.506375,
+          "frames": 2151,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 102.80008333333333,
+          "endSeconds": 102.86404166666667,
+          "frames": 1535,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 108.12041666666667,
+          "endSeconds": 108.17866666666667,
+          "frames": 1398,
+          "touchesWindowEdge": true
+        }
+      ],
+      "automaticContextualAcceptance": false
+    }
+  ]
+}

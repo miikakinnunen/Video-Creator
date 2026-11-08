@@ -8,6 +8,8 @@ import type { ProductionTimelineCurrentInputs } from "./timeline-input-reader.js
 import type { SceneSpeechBoundary } from "./scene-speech-boundaries.js";
 import type { ProductionTimelineIssue } from "./index.js";
 import type { PacingBoundaryDecision } from "./scene-pacing-plan.js";
+import { assessBoundaryCropSupport, boundaryDiagnostic } from "./boundary-acoustic-policy.js";
+import type { BoundaryDiagnostic, BoundarySide, BoundaryWordOwner } from "../shared/acoustic-boundary-contracts.js";
 import { createSpeechEdgeContexts, prepareSpeechEdgeContexts } from "./speech-edge-contexts.js";
 import { resolveTimelineAcousticReferenceGroups } from "./timeline-acoustic-reference-groups.js";
 import { resolveNumericReferenceAuthority, isNumericReferenceAuthority, type NumericReferenceAuthority } from "./numeric-reference-authority.js";
@@ -278,11 +280,26 @@ function resolveBoundBoundary(input: Omit<Parameters<typeof resolveSceneAcoustic
   const outgoingEdges = row.crops.map(c => outOffset + c.outgoing.endSeconds);
   const incomingEdges = row.crops.map(c => inOffset + c.incoming.startSeconds);
   const limits = sceneAcousticLimits;
-  if (row.crops.some(c => [c.outgoing, c.incoming].some(w => w.characterProbabilities.some(p => p < limits.minimumCharacterProbability)
-    || w.characterProbabilities.reduce((a, v) => a + v, 0) / w.characterProbabilities.length < limits.minimumWordMeanProbability))
-    || Math.max(...outgoingEdges) - Math.min(...outgoingEdges) > limits.maximumCropEdgeSpreadSeconds + 1e-7
-    || Math.max(...incomingEdges) - Math.min(...incomingEdges) > limits.maximumCropEdgeSpreadSeconds + 1e-7)
-    return fail("Independent word evidence is weak or its context crops disagree.");
+  const owner = (side: BoundarySide): BoundaryWordOwner => {
+    const segmentId = side === "outgoing" ? b.outgoingSegmentId : b.incomingSegmentId;
+    const wordId = side === "outgoing" ? b.outgoingWordId! : b.incomingWordId!;
+    const segment = inputs.narration.segments.find(s => s.segmentId === segmentId)!;
+    const group = evidence.schemaVersion === 2 ? evidence.referenceAuthority.groups.find(g => g.segmentId === segmentId && g.sourceWordIds.includes(wordId)) : undefined;
+    const phrases = inputs.speechTiming.originalEvidence?.segments.find(s => s.segmentId === segmentId)?.phrases
+      ?? inputs.speechTiming.segments.find(s => s.segmentId === segmentId)!.phrases!;
+    const words = phrases.flatMap(p => p.words ?? []);
+    const wordIds = group?.sourceWordIds ?? [wordId];
+    return { side, segmentId, sceneId: side === "outgoing" ? b.outgoingSceneId : b.incomingSceneId,
+      scriptSectionId: segment.scriptSectionId, phraseId: side === "outgoing" ? b.outgoingPhraseId : b.incomingPhraseId,
+      wordIds, observedText: wordIds.map(id => words.find(w => w.wordId === id)!.text).join(" "),
+      effectiveText: group ? segment.text.slice(group.approvedRange.start, group.approvedRange.end) : words.find(w => w.wordId === wordId)!.text };
+  };
+  const diagnostics = assessBoundaryCropSupport({ bindingHash: evidence.bindingHash,
+    owners: { outgoing: owner("outgoing"), incoming: owner("incoming") }, crops: row.crops });
+  const blocked = (diagnostics: readonly BoundaryDiagnostic[]): AcousticBoundaryResult => ({ status: "blocked", issues: diagnostics.map(d => ({ code: "unsafe-scene-boundary",
+    sceneId: d.affected[0].sceneId, segmentId: d.affected[0].segmentId, scriptSectionId: d.affected[0].scriptSectionId,
+    message: `${d.message} ${d.remediation}`, boundaryDiagnostic: d })) });
+  if (diagnostics.length) return blocked(diagnostics);
   const outWord = inputs.speechTiming.segments.find(s => s.segmentId === b.outgoingSegmentId)?.phrases?.flatMap(p => p.words ?? []).find(w => w.wordId === b.outgoingWordId)!;
   const inWord = inputs.speechTiming.segments.find(s => s.segmentId === b.incomingSegmentId)?.phrases?.flatMap(p => p.words ?? []).find(w => w.wordId === b.incomingWordId)!;
   const time = (point: NativeQuietPoint) => {
@@ -291,18 +308,38 @@ function resolveBoundBoundary(input: Omit<Parameters<typeof resolveSceneAcoustic
       ? offsets.get(point.segmentId)! + point.frame / s.sampleRate : NaN;
   };
   const candidates: { a: number; z: number; run: NativeQuietRun; insertion: NativeQuietPoint; sampleRate: number; channels: number }[] = [];
+  const rejected: BoundaryDiagnostic[] = [];
+  const reject = (code: BoundaryDiagnostic["code"], sides: readonly BoundarySide[], message: string, run?: NativeQuietRun) => {
+    const range = run && run.start.segmentId === run.end.segmentId && run.end.frame > run.start.frame
+      ? { segmentId: run.start.segmentId, startFrame: run.start.frame, endFrame: run.end.frame } : undefined;
+    rejected.push(boundaryDiagnostic({ bindingHash: evidence.bindingHash, code, affected: sides.map(owner),
+      ...(range ? { sourceRange: range } : {}), message,
+      remediation: "Inspect the affected native source interval and regenerate independently verified evidence. Listening confirmation cannot bypass speech, ownership, ambiguity or movement limits." }));
+  };
   for (const run of input.quietRuns) {
     const a = time(run.start), z = time(run.end);
     const outEnd = a - outOffset, inStart = z - inOffset;
     if (run.incomplete || !Number.isFinite(a + z) || z - a < limits.minimumQuietSeconds - 1e-7
-      || run.start.segmentId !== b.outgoingSegmentId || run.end.segmentId !== b.incomingSegmentId
-      || outEnd <= outWord.startSeconds || inStart >= inWord.endSeconds
-      || Math.max(Math.abs(outEnd - b.sourceSpeechEndSeconds), Math.abs(inStart - b.sourceNextSpeechSeconds)) > limits.maximumRawEndpointDisplacementSeconds + 1e-7
-      || row.crops.some((_c, i) => a < outgoingEdges[i] - 1e-7 || a - outgoingEdges[i] > limits.maximumOutgoingTailSeconds + 1e-7
-        || z - incomingEdges[i] < -limits.maximumIncomingEdgeDistanceSeconds - 1e-7 || z - incomingEdges[i] > limits.modelFrameToleranceSeconds + 1e-7)) continue;
+      || run.start.segmentId !== b.outgoingSegmentId || run.end.segmentId !== b.incomingSegmentId) {
+      // Subminimum noise fragments are not candidates. Do not allocate a
+      // source/word diagnostic for each fragment in a sample-scale noise train.
+      continue;
+    }
+    const speechSides: BoundarySide[] = [];
+    if (outEnd <= outWord.startSeconds || outgoingEdges.some(edge => a < edge - 1e-7)) speechSides.push("outgoing");
+    if (inStart >= inWord.endSeconds || incomingEdges.some(edge => z - edge > limits.modelFrameToleranceSeconds + 1e-7)) speechSides.push("incoming");
+    if (speechSides.length) { reject("detected-speech", speechSides, "The proposed quiet interval conflicts with independently aligned speech support.", run); continue; }
+    const moved: BoundarySide[] = [];
+    if (Math.abs(outEnd - b.sourceSpeechEndSeconds) > limits.maximumRawEndpointDisplacementSeconds + 1e-7) moved.push("outgoing");
+    if (Math.abs(inStart - b.sourceNextSpeechSeconds) > limits.maximumRawEndpointDisplacementSeconds + 1e-7) moved.push("incoming");
+    if (moved.length) { reject("excessive-displacement", moved, "Derived endpoints would exceed the 750 ms movement limit.", run); continue; }
+    const unowned: BoundarySide[] = [];
+    if (outgoingEdges.some(edge => a - edge > limits.maximumOutgoingTailSeconds + 1e-7)) unowned.push("outgoing");
+    if (incomingEdges.some(edge => z - edge < -limits.maximumIncomingEdgeDistanceSeconds - 1e-7)) unowned.push("incoming");
+    if (unowned.length) { reject("invalid-ownership", unowned, "The quiet interval exceeds the outgoing tail or incoming distance limit.", run); continue; }
     const low = Math.max(a + .02, ...outgoingEdges.map(t => t + limits.insertionOwnershipGuardSeconds));
     const high = Math.min(z - .02, ...incomingEdges.map(t => t - limits.insertionOwnershipGuardSeconds));
-    if (low > high + 1e-7) continue;
+    if (low > high + 1e-7) { reject("detected-speech", ["outgoing", "incoming"], "No insertion satisfies the independent 25 ms speech guards.", run); continue; }
     const midpoint = (low + high) / 2;
     const segment = inputs.narration.segments.find(s => midpoint >= offsets.get(s.segmentId)! - 1e-7
       && midpoint <= offsets.get(s.segmentId)! + s.durationSeconds + 1e-7)!;
@@ -310,10 +347,15 @@ function resolveBoundBoundary(input: Omit<Parameters<typeof resolveSceneAcoustic
     const offset = offsets.get(segment.segmentId)!;
     const first = Math.max(0, Math.ceil((low - offset) * rate - 1e-7));
     const last = Math.min(Math.round(segment.durationSeconds * rate), Math.floor((high - offset) * rate + 1e-7));
-    if (first > last) continue;
+    if (first > last) { reject("invalid-ownership", ["outgoing", "incoming"], "No native insertion frame satisfies the complete quiet guards.", run); continue; }
     candidates.push({ a, z, run, insertion: { segmentId: segment.segmentId, frame: Math.floor((first + last) / 2) }, sampleRate: rate, channels: segment.channels! });
   }
-  if (candidates.length !== 1) return fail(candidates.length ? "Multiple native quiet intervals remain plausible." : "No complete native quiet interval satisfies independent ownership, guards and displacement.");
+  if (candidates.length !== 1) {
+    if (candidates.length) { rejected.length = 0; reject("ambiguous-quiet-intervals", ["outgoing", "incoming"], "Multiple native quiet intervals remain plausible."); }
+    else if (!rejected.length) reject(input.quietRuns.length ? "invalid-ownership" : "detected-speech", ["outgoing", "incoming"],
+      "No complete owned native quiet interval meets the minimum duration in the bounded source window.");
+    return blocked([...new Map(rejected.map(d => [d.diagnosticId, d])).values()]);
+  }
   const c = candidates[0];
   return { status: "verified", derivedSourceSpeechEndSeconds: c.a - outOffset, derivedSourceNextSpeechSeconds: c.z - inOffset,
     insertion: c.insertion, sampleRate: c.sampleRate, channels: c.channels,

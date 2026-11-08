@@ -30,9 +30,35 @@ and [dependency audit](planning-audit.md#refresh-2026-11-07).
 - Extend and verify the existing shared model-reference encoder and source-frame overlap handling; preserve approved captions, current numeric authority and exact unsupported-input recovery.
 - Preserve strict existing PCM verification; add a calibrated contextual verification path for difficult edge words rather than lowering confidence thresholds globally.
 - Provide typed, source-bound boundary diagnostics and an in-app audio-preview/review flow for unresolved candidates. Review cannot authorize cuts through detected speech or bypass media/coverage checks.
+- Allow explicit human listening of original/proposed audio to replace missing model endpoint/anchor proof for otherwise eligible native quiet candidates, retaining hard native/source guards.
+- Preserve continuous original audio and report omitted pauses when insertion cannot be established or optional review is skipped/declined; valid omitted outcomes can reach package/render readiness. Hard prerequisite failures remain blockers.
 - Persist explicit operator-reviewed evidence separately from automatic evidence, invalidate it on relevant source changes, and activate paced audio/captions/timeline together.
 - Distinguish missing runtime setup, unsupported references, uncertain boundary evidence and non-blocking caption warnings; display each diagnostic once in the Narration workflow.
 - Incorporate and verify the session's accent-normalization and bounded frame-overlap fixes. Document reproducible optional-model setup rather than relying on one installed workstation cache.
+
+## Approved feasibility checkpoint — 2026-11-08
+
+Completed tasks 3.1–3.4 verify encoding, auditable support, conservative rejection,
+diagnostics and the real worker/cache path. They do not establish that the original
+difficult transition can be recovered. The current evaluation qualifies zero new
+automatic families, and the worker does not yet supply the independent timed
+endpoint/flanking-anchor proof required for uncertain-word review eligibility.
+
+The user approved task **3.5**, which recovered the actual original source/current
+bindings and reproduced incoming lexical/endpoint rejection with agreeing crops.
+The [report](evidence/feasibility-report.md) is **inconclusive** about safe insertion:
+one measured 489 ms quiet run passes model-relative numeric guards, but the old
+review contract's independent endpoint/anchor and listening proof is absent.
+
+The user has now explicitly chosen to **revise the remaining sections** under the
+[approved recovery policy](recovery-policy-revision.md): solve/verify automatically
+first; permit explicit human judgment for eligible uncertain points; otherwise finish
+with unchanged audio and an omitted-pause notice when underlying production inputs
+and scene mapping remain valid. No automatic family is qualified by this decision,
+no source/setup/ownership/coverage error can be swallowed, and no runtime capability
+is delivered by the planning revision. All eleven completed tasks retain their proof.
+Next pending task **4.0** updates staged contracts/readers, followed by revised review
+runtime and new **4.5** omission support. Six sections / 25 tasks / phases 6–11–8.
 
 ## Capabilities
 

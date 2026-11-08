@@ -10,9 +10,13 @@ Project row: PIL-45
 Source: [design](design.md) and [dependency/configuration audits](planning-audit.md)
 Needed by: `improve-acoustic-boundary-recovery`
 Required closure:
-- Use one model-compatible reference policy for construction/validation/cache identity, preserve caption spelling/native source support, and enable contextual cut acceptance only with evaluated endpoint/PCM/crop/ambiguity safeguards. Owner: Tasks 1.1–3.4 and 6.3.
+- User disposition after task 3.5 is **revise**, approved 2026-11-08. Original automatic recovery remains unproven; retain its conservative proof. Tasks **4.0–4.5/6.3** must deliver automatic-first verification, distinct eligible human speech-edge judgment for missing model proof, and unchanged-audio omitted-pause completion with hard guards and actual-audio negatives. No automatic family is enabled. [Current recovery policy](recovery-policy-revision.md).
+- Use one model-compatible reference policy for construction/validation/cache identity, preserve caption spelling/native source support, and enable contextual cut acceptance only with evaluated endpoint/PCM/crop/ambiguity safeguards. Owner: Tasks 1.1–3.5 and 6.3.
 - Start from current acoustic schema 2/algorithm 3 and pacing schema/algorithm 3, including the 500 ms outgoing-tail limit; version changed semantics relative to current source, not the October snapshot. Preserve shared numeric plans, original measured groups and existing strict PCM checks.
 Verification:
+- Task 3.5: Original scene-1 → scene-2 inputs/current ownership recovered; one real worker/two crops and actual native-run public replay reproduce incoming lexical/missing-endpoint rejection. Numeric quiet guards alone do not establish recovery; outcome **inconclusive**, labels/qualified endpoint-anchor proof missing. [Feasibility report](evidence/feasibility-report.md); [executed task proof](evidence/phase-2.md#task-35-completion).
+- Task 3.4 verifies the real pinned TS provider/Python/ONNX/FFmpeg path, audited supports, independently restarted current cache reuse/drift rejection and unchanged readable legacy history. Zero new contextual families qualify; reviewed runtime and actual cuts/listening remain 4.1–4.4/6.3. [Task 3.4 proof](evidence/phase-2.md#task-34-completion).
+- Task 3.3 consumes the fail-closed contextual policy, mandatory staged observations and current strict/native guards with exact side/cause diagnostics; 1,348 focused tests and build pass. No new automatic family or review eligibility is granted. Current source/PCM candidate adapters and reviewed publication remain 4.1–4.4; actual pinned-worker/listening proof remains 3.4/6.3. [Task 3.3 proof](evidence/phase-2.md#task-33-completion).
 - Task 3.2 worker original/intersected support and source-bound audit validation pass public RED→GREEN: 148 focused TypeScript and 10 Python tests plus build. Historical unaudited evidence retains its contract; staged mandatory observations/new acceptance consumers and real-model proof remain 3.3/3.4/6.3. [Native support proof](evidence/phase-2.md#task-32-completion).
 - Task 3.1 shared complete-unit encoder and current marked-word producer/scene/cache consumers pass public RED→GREEN, 297 focused tests, 3,467 full-suite tests and TypeScript build; historical output bytes remain unchanged. Actual model/native-support/cut proof remains 3.2–3.4/6.3. [Task proof](evidence/phase-2.md#task-31-completion).
 - Portable current evidence/history compatibility and stale/unsupported/revoked rejection pass public RED→GREEN; source/PCM eligibility and real storage/readiness remain tasks 3–4/6. [Task 2.3 proof](evidence/phase-1.md#task-23).
@@ -28,9 +32,11 @@ Project row: PIL-46
 Source: [design](design.md) and [dependency/configuration audits](planning-audit.md)
 Needed by: `improve-acoustic-boundary-recovery`
 Required closure:
+- The report-based user disposition gate is satisfied by the approved recovery revision; runtime capability remains incomplete. Tasks **4.0–4.5/6.2–6.4** own revised version-aware contracts, original/proposed previews, explicit listening/revocation/CAS authority, default public wiring, reviewed generation and typed no-pause fallback through worker-safe readiness/package/render validation. Hard prerequisite failures cannot become omissions. [Current recovery policy](recovery-policy-revision.md).
 - Wire read/confirm/revoke and contained bounded preview through public service/command/default startup/HTTP/client; validate eligible candidates, binding/revision races, history/restart and reviewed-decision freshness before coordinated timeline/media/caption publication. Owner: Tasks 2.1–2.3, 4.1–4.4 and 6.2–6.4.
 - Extend worker-safe read-only timeline/review readers and current actual-document freshness through direct/combined/narrow readiness, two fresh passes/final barriers and independent enqueue/pre-command validation. No acoustic inference, review write, recovery lease or completed authority cache in inspection. Retain 60-second renderer/worker/workflow reads, five-second discovery and cleanup/admission; new explicit preview/model operations own separate process policies. Tasks 4.3/4.4/6.2/6.4.
 Verification:
+- Historical task 3.5 checkpoint: investigation completed with an **inconclusive** report and a pending disposition at that time; the approved recovery revision above now owns that decision. Preview/persistence/UI alone did not supply missing model proof. [Feasibility report](evidence/feasibility-report.md); [executed task proof](evidence/phase-2.md#task-35-completion).
 - Portable current evidence/history compatibility and stale/unsupported/revoked rejection pass public RED→GREEN; source/PCM eligibility and real storage/readiness remain tasks 3–4/6. [Task 2.3 proof](evidence/phase-1.md#task-23).
 - Shared review/preview service, command, HTTP/client declarations type-check; runtime registration/storage/currentness remain tasks 4.1–4.4/6. [Contract proof](evidence/phase-1.md#task-22).
 - Planned, not executed for this proposal: real-route review/preview tests, containment/stale/revision/fault/restart tests, current/revoked decision timeline and immutable-package integration tests.
@@ -46,6 +52,7 @@ Required closure:
 - Document and verify pinned Python/ONNX/model/runtime/FFmpeg prerequisites, model cache selection, NARRATION_PYTHON override, native preview and writable review storage; first-use checks distinguish missing/invalid assets and never download implicitly. Owner: Tasks 3.4, 4.1 and 6.1.
 - Keep 60-second read inspections separate from explicit acoustic-generation/preview execution limits; cancellation must settle owned children and admission without silently changing the existing pinned runtime or adding operator configuration.
 Verification:
+- Task 3.4 records all four model hashes, actual pinned Python/NumPy/ONNX and detected FFmpeg/FFprobe identities; controlled absent/corrupt model, runtime-manifest drift and missing FFmpeg block with cleanup. Installed-environment proof only; fresh/offline/permission/preview setup and documentation remain 4.1/6.1. [Task 3.4 proof](evidence/phase-2.md#task-34-completion).
 - Planned, not executed for this proposal: fresh-cache/missing/invalid/runtime/tool/permission cases plus README and narration-runtime setup verification on a disposable environment.
 
 <a id="icl-4"></a>
@@ -56,9 +63,11 @@ Project row: PIL-48
 Source: [design](design.md) and [dependency/configuration audits](planning-audit.md)
 Needed by: `improve-acoustic-boundary-recovery`
 Required closure:
+- Tasks **5.1–5.4/6.2–6.4** must present automatic success, optional eligible original/proposed listening confirmation, continue-without-added-pause and truthful omission notices independently of hard blockers; exact saved identity, navigation/accessibility and current successor/package guidance remain required. [Current recovery policy](recovery-policy-revision.md).
 - Show exact boundary-side diagnostics, contained audio preview and explicit candidate confirmation/revocation in mounted Narration; separate deduplicated caption warnings and guard stale responses, keyboard/narrow presentation and current next-action state. Owner: Tasks 5.1–5.4 and 6.2–6.4.
 - Preserve stale-script generation, `missing-timing` migration recovery and optional versus required pronunciation labels; boundary save acknowledgment must survive delayed/failed refresh while exact project/boundary/source/revision guards prevent obsolete eligibility. Preserve combined single-inspection Render/Outputs and narrow package refresh. Tasks 5.3/5.4/6.2.
 Verification:
+- Task 3.3 supplies distinct source-bound lexical/endpoint/crop/native-cut diagnostics with exact affected owners and bounded noise handling. Mounted presentation, deduplication and review controls remain 5.1–5.4; this is diagnostic producer proof only. [Task 3.3 proof](evidence/phase-2.md#task-33-completion).
 - Planned, not executed for this proposal: typed stage/route/client/mounted frontend and browser cases for review/save/reload/revoke, setup and weak-evidence recovery, distinct word warnings and obsolete action responses.
 
 <a id="icl-5"></a>
@@ -69,9 +78,11 @@ Project row: PIL-49
 Source: [caption design](../archive/2026-10-26-improve-caption-boundary-reconciliation/design.md) and [planning audit](planning-audit.md#dependency-surface-audit)
 Needed by: `improve-acoustic-boundary-recovery`
 Required closure:
+- Tasks **4.0/4.4/4.5/6.2** must carry unchanged original/corrected/numeric identities into automatic, human-reviewed and omitted-pause media/caption/timeline/package successors. Review is distinct human authority; omitted outcomes invent neither speech endpoints nor safe silence. Actual source/review-document currentness and exact sample preservation remain mandatory. [Current recovery policy](recovery-policy-revision.md).
 - Consume the existing versioned effective-word result, support explicit refresh/version compatibility from the caption change and prove corrected script words reach acoustic encoding, review, paced exports and package readiness without edits to the project script. Owner: Tasks 2.1, 3.1, 4.4 and 6.2.
 - Consume current reconciliation schema 3/algorithm 4 and numeric original-support authority, plus worker-scoped read preparation with fresh document/source validation; verify confirmation/revocation invalidates timeline/package/render eligibility without mutating frozen packages or reintroducing repeated validation graphs.
 Verification:
+- Task 3.3 public original-evidence/reconciliation/resolver proof preserves original observed spelling separately from corrected effective boundary wording and retains original group IDs. Reviewed/paced/package consumers and end-to-end proof remain 4.4/6.2. [Task 3.3 proof](evidence/phase-2.md#task-33-completion).
 - Task 3.1 resolves the approved current-reconciliation marked-word TypeError and encoder split with unchanged raw/support/caption spelling and historical replay bytes. Current producer→scene→request/expected/cache and stale-authority rejection pass; new reviewed/paced/package consumers remain 4.4/6.2. [Executed proof](evidence/phase-2.md#task-31-completion).
 - Portable current evidence/history compatibility and stale/unsupported/revoked rejection pass public RED→GREEN; source/PCM eligibility and real storage/readiness remain tasks 3–4/6. [Task 2.3 proof](evidence/phase-1.md#task-23).
 - Staged evidence/pacing/source/diagnostic declarations type-check; runtime acceptance and wiring remain later owners. [Task 2.1 contract proof](evidence/phase-1.md#task-21).
@@ -85,6 +96,7 @@ Project row: none
 Source: [planning audit](planning-audit.md#baseline-and-existing-work)
 Needed by: `improve-acoustic-boundary-recovery`
 Required closure:
+- Task **6.4** must reconcile newly modified total-silence, visual timing and coverage requirements: omitted pauses are deliberate source-bound exceptions, not implicit weakening or fictitious quiet evidence. Current comparison: [recovery policy](recovery-policy-revision.md).
 - Preserve every existing scene-pacing/freshness/publication requirement; explicitly reconcile the canonical blanket weak-character rejection and new contextual/reviewed-evidence contract before archive, without claiming the parent change’s old proof establishes new acceptance. Owner: Tasks 1.2 and 6.4.
 - Reconcile the completed caption/numeric baseline and active implemented readiness deltas, preserving their current formats, 60-second inspection policy and branch recovery fixes. October algorithm-2 examples are historical, not the current version selection.
 Verification:

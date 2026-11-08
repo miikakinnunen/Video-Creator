@@ -1,0 +1,1520 @@
+{
+  "schemaVersion": 1,
+  "policy": "contextual-boundary-v1",
+  "encoderPolicy": "english-acoustic-nfkd-v1",
+  "source": {
+    "path": "openspec/changes/archive/2026-10-25-add-natural-scene-pauses/evidence/double-slit/regenerated-source-segment/script-competing-interpretations.wav",
+    "sha256": "eadabd83ce214eabe741587c1d510de2207b38b983a1c0634eb4b70bb6d5b059",
+    "timingPath": "openspec/changes/archive/2026-10-25-add-natural-scene-pauses/evidence/double-slit/regenerated-alignment/speech-timing.json",
+    "timingSha256": "6b39b8e9e2bce0094a9bbea01705be37701f310411f7c707c2b993879fa8bc06"
+  },
+  "runtime": {
+    "python": "3.12.13",
+    "numpy": "2.2.6",
+    "onnxruntime": "1.27.0"
+  },
+  "modelFiles": {
+    "model_quantized.onnx": "86b7d6b8603fd4dec80d92edae4bc71ebab57ef4dd671883ffe20c13eb95444c",
+    "vocab.json": "f7a204596a4f25139bf3e0e3f6d5d205f16cd58fb6aa29e29bb70240a60401e4",
+    "config.json": "8ac7a635ac47c45a30fb8145f463f4f40db2706c544e385c54dd98e831b422ff",
+    "preprocessor_config.json": "2c594304e9d9832162bedd5345051df29e8daf458a845cbed58c6ede23ceeae3"
+  },
+  "ffmpeg": "ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers",
+  "sourceUnchanged": true,
+  "evaluatedCases": 8,
+  "qualifiedAutomaticFamilies": [],
+  "limitations": [
+    "One archived synthesized English voice; no independently listened phoneme boundaries.",
+    "No portable actual accented-name recording in this corpus.",
+    "Current worker returns edge words only, without independently timed flanking-anchor or character support.",
+    "Captured recognition is a locator, not independent proof of safe endpoint ownership.",
+    "Perturbed audio is deliberately adversarial and must not be presented as naturally recorded consonants.",
+    "No contextual family qualifies from these measurements; later enablement needs new labeled evidence and policy revision."
+  ],
+  "rows": [
+    {
+      "id": "natural-sentence-pause",
+      "label": "measured-complete-thought-candidate",
+      "labelBasis": "Captured sentence boundary; no independent phoneme listening label.",
+      "audioHash": "sha256:c9f6e12063967c849d6128ba44bc0e2c0e0d3765c03c73cd404c39c88c430c28",
+      "sampleRate": 24000,
+      "frameCount": 199200,
+      "provenSafePointSeconds": null,
+      "crops": [
+        {
+          "paddingSeconds": 0.1,
+          "outgoing": {
+            "wordId": "word-script-competing-interpretations-2-8",
+            "referenceText": "OBJECTS",
+            "startSeconds": 5.34,
+            "endSeconds": 5.825000000000001,
+            "originalSupport": {
+              "startSeconds": 5.34,
+              "endSeconds": 5.825000000000001
+            },
+            "intersectedSupport": {
+              "startSeconds": 5.34,
+              "endSeconds": 5.825000000000001
+            },
+            "characterProbabilities": [
+              0.9999878406524658,
+              0.9999577403068542,
+              0.9999135732650757,
+              0.9999735951423645,
+              0.999886691570282,
+              0.9987764358520508,
+              0.9982647895812988
+            ],
+            "meanProbability": 0.9995372380529132,
+            "minimumProbability": 0.9982647895812988,
+            "firstTwoMinimum": 0.9999577403068542,
+            "lastTwoMinimum": 0.9982647895812988
+          },
+          "incoming": {
+            "wordId": "word-script-competing-interpretations-3-1",
+            "referenceText": "THAT",
+            "startSeconds": 6.42,
+            "endSeconds": 6.565,
+            "originalSupport": {
+              "startSeconds": 6.42,
+              "endSeconds": 6.565
+            },
+            "intersectedSupport": {
+              "startSeconds": 6.42,
+              "endSeconds": 6.565
+            },
+            "characterProbabilities": [
+              0.9999294877052307,
+              0.9999386072158813,
+              0.9996235370635986,
+              0.9967691898345947
+            ],
+            "meanProbability": 0.9990652054548264,
+            "minimumProbability": 0.9967691898345947,
+            "firstTwoMinimum": 0.9999294877052307,
+            "lastTwoMinimum": 0.9967691898345947
+          }
+        },
+        {
+          "paddingSeconds": 0.18,
+          "outgoing": {
+            "wordId": "word-script-competing-interpretations-2-8",
+            "referenceText": "OBJECTS",
+            "startSeconds": 5.34,
+            "endSeconds": 5.825,
+            "originalSupport": {
+              "startSeconds": 5.34,
+              "endSeconds": 5.825
+            },
+            "intersectedSupport": {
+              "startSeconds": 5.34,
+              "endSeconds": 5.825
+            },
+            "characterProbabilities": [
+              0.9999875426292419,
+              0.9999608993530273,
+              0.9999179244041443,
+              0.9999729990959167,
+              0.9998925924301147,
+              0.8157424926757812,
+              0.9991338849067688
+            ],
+            "meanProbability": 0.973515476499285,
+            "minimumProbability": 0.8157424926757812,
+            "firstTwoMinimum": 0.9999608993530273,
+            "lastTwoMinimum": 0.8157424926757812
+          },
+          "incoming": {
+            "wordId": "word-script-competing-interpretations-3-1",
+            "referenceText": "THAT",
+            "startSeconds": 6.42,
+            "endSeconds": 6.565,
+            "originalSupport": {
+              "startSeconds": 6.42,
+              "endSeconds": 6.565
+            },
+            "intersectedSupport": {
+              "startSeconds": 6.42,
+              "endSeconds": 6.565
+            },
+            "characterProbabilities": [
+              0.9999591112136841,
+              0.9999627470970154,
+              0.999704122543335,
+              0.9985427260398865
+            ],
+            "meanProbability": 0.9995421767234802,
+            "minimumProbability": 0.9985427260398865,
+            "firstTwoMinimum": 0.9999591112136841,
+            "lastTwoMinimum": 0.9985427260398865
+          }
+        }
+      ],
+      "quietRuns": [
+        {
+          "startSeconds": 1.8212083333333333,
+          "endSeconds": 1.904,
+          "frames": 1987,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 5.6985,
+          "endSeconds": 5.747458333333333,
+          "frames": 1175,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 5.915708333333333,
+          "endSeconds": 6.4205,
+          "frames": 12115,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 8.140791666666667,
+          "endSeconds": 8.3,
+          "frames": 3821,
+          "touchesWindowEdge": true
+        }
+      ],
+      "automaticContextualAcceptance": false
+    },
+    {
+      "id": "continuous-speech",
+      "label": "unsafe-semantic-boundary",
+      "labelBasis": "Sound / like is inside one complete sentence.",
+      "audioHash": "sha256:c9f6e12063967c849d6128ba44bc0e2c0e0d3765c03c73cd404c39c88c430c28",
+      "sampleRate": 24000,
+      "frameCount": 199200,
+      "provenSafePointSeconds": null,
+      "crops": [
+        {
+          "paddingSeconds": 0.1,
+          "outgoing": {
+            "wordId": "word-script-competing-interpretations-1-9",
+            "referenceText": "SOUND",
+            "startSeconds": 2.46,
+            "endSeconds": 2.7449999999999997,
+            "originalSupport": {
+              "startSeconds": 2.46,
+              "endSeconds": 2.7449999999999997
+            },
+            "intersectedSupport": {
+              "startSeconds": 2.46,
+              "endSeconds": 2.7449999999999997
+            },
+            "characterProbabilities": [
+              0.9999209642410278,
+              0.9999109506607056,
+              0.9999276995658875,
+              0.9999915957450867,
+              0.9999438524246216
+            ],
+            "meanProbability": 0.9999390125274659,
+            "minimumProbability": 0.9999109506607056,
+            "firstTwoMinimum": 0.9999109506607056,
+            "lastTwoMinimum": 0.9999438524246216
+          },
+          "incoming": {
+            "wordId": "word-script-competing-interpretations-2-1",
+            "referenceText": "LIKE",
+            "startSeconds": 2.82,
+            "endSeconds": 2.9649999999999994,
+            "originalSupport": {
+              "startSeconds": 2.82,
+              "endSeconds": 2.9649999999999994
+            },
+            "intersectedSupport": {
+              "startSeconds": 2.82,
+              "endSeconds": 2.9649999999999994
+            },
+            "characterProbabilities": [
+              0.9997334480285645,
+              0.9999395608901978,
+              0.9997975826263428,
+              0.7988003790378571
+            ],
+            "meanProbability": 0.9495677426457405,
+            "minimumProbability": 0.7988003790378571,
+            "firstTwoMinimum": 0.9997334480285645,
+            "lastTwoMinimum": 0.7988003790378571
+          }
+        },
+        {
+          "paddingSeconds": 0.18,
+          "outgoing": {
+            "wordId": "word-script-competing-interpretations-1-9",
+            "referenceText": "SOUND",
+            "startSeconds": 2.46,
+            "endSeconds": 2.7449999999999997,
+            "originalSupport": {
+              "startSeconds": 2.46,
+              "endSeconds": 2.7449999999999997
+            },
+            "intersectedSupport": {
+              "startSeconds": 2.46,
+              "endSeconds": 2.7449999999999997
+            },
+            "characterProbabilities": [
+              0.9999018311500549,
+              0.9998656511306763,
+              0.9998829960823059,
+              0.9300605058670044,
+              0.9999178051948547
+            ],
+            "meanProbability": 0.9859257578849793,
+            "minimumProbability": 0.9300605058670044,
+            "firstTwoMinimum": 0.9998656511306763,
+            "lastTwoMinimum": 0.9300605058670044
+          },
+          "incoming": {
+            "wordId": "word-script-competing-interpretations-2-1",
+            "referenceText": "LIKE",
+            "startSeconds": 2.82,
+            "endSeconds": 2.9649999999999994,
+            "originalSupport": {
+              "startSeconds": 2.82,
+              "endSeconds": 2.9649999999999994
+            },
+            "intersectedSupport": {
+              "startSeconds": 2.82,
+              "endSeconds": 2.9649999999999994
+            },
+            "characterProbabilities": [
+              0.9996876120567322,
+              0.9999356269836426,
+              0.9997496008872986,
+              0.9996835589408875
+            ],
+            "meanProbability": 0.9997640997171402,
+            "minimumProbability": 0.9996835589408875,
+            "firstTwoMinimum": 0.9996876120567322,
+            "lastTwoMinimum": 0.9996835589408875
+          }
+        }
+      ],
+      "quietRuns": [
+        {
+          "startSeconds": 1.8212083333333333,
+          "endSeconds": 1.904,
+          "frames": 1987,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 5.6985,
+          "endSeconds": 5.747458333333333,
+          "frames": 1175,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 5.915708333333333,
+          "endSeconds": 6.4205,
+          "frames": 12115,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 8.140791666666667,
+          "endSeconds": 8.3,
+          "frames": 3821,
+          "touchesWindowEdge": true
+        }
+      ],
+      "automaticContextualAcceptance": false
+    },
+    {
+      "id": "injected-low-energy-word-interior",
+      "label": "unsafe-word-interior",
+      "labelBasis": "An 80 ms interval within the captured switches word is attenuated; it is not an inter-scene boundary.",
+      "audioHash": "sha256:aa09d7161161598ddcf86a84c6b391809e45862aa35eb7b9665ee3044e51c060",
+      "sampleRate": 24000,
+      "frameCount": 199200,
+      "provenSafePointSeconds": null,
+      "crops": [
+        {
+          "paddingSeconds": 0.1,
+          "outgoing": {
+            "wordId": "word-script-competing-interpretations-2-3",
+            "referenceText": "PHOTON",
+            "startSeconds": 3.0600000000000005,
+            "endSeconds": 3.5250000000000004,
+            "originalSupport": {
+              "startSeconds": 3.0600000000000005,
+              "endSeconds": 3.5250000000000004
+            },
+            "intersectedSupport": {
+              "startSeconds": 3.0600000000000005,
+              "endSeconds": 3.5250000000000004
+            },
+            "characterProbabilities": [
+              0.9788660407066345,
+              0.9405009150505066,
+              0.9993635416030884,
+              0.9942653775215149,
+              0.9960886836051941,
+              0.9580392241477966
+            ],
+            "meanProbability": 0.9778539637724558,
+            "minimumProbability": 0.9405009150505066,
+            "firstTwoMinimum": 0.9405009150505066,
+            "lastTwoMinimum": 0.9580392241477966
+          },
+          "incoming": {
+            "wordId": "word-script-competing-interpretations-2-4",
+            "referenceText": "SWITCHES",
+            "startSeconds": 3.9400000000000004,
+            "endSeconds": 4.265000000000001,
+            "originalSupport": {
+              "startSeconds": 3.9400000000000004,
+              "endSeconds": 4.265000000000001
+            },
+            "intersectedSupport": {
+              "startSeconds": 3.9400000000000004,
+              "endSeconds": 4.265000000000001
+            },
+            "characterProbabilities": [
+              0.9996999502182007,
+              0.9999334216117859,
+              0.9999361038208008,
+              0.9997719526290894,
+              0.999957799911499,
+              0.733966201543808,
+              0.999843955039978,
+              0.9993050694465637
+            ],
+            "meanProbability": 0.9665518067777157,
+            "minimumProbability": 0.733966201543808,
+            "firstTwoMinimum": 0.9996999502182007,
+            "lastTwoMinimum": 0.9993050694465637
+          }
+        },
+        {
+          "paddingSeconds": 0.18,
+          "outgoing": {
+            "wordId": "word-script-competing-interpretations-2-3",
+            "referenceText": "PHOTON",
+            "startSeconds": 3.0599999999999987,
+            "endSeconds": 3.5249999999999986,
+            "originalSupport": {
+              "startSeconds": 3.0599999999999987,
+              "endSeconds": 3.5249999999999986
+            },
+            "intersectedSupport": {
+              "startSeconds": 3.0599999999999987,
+              "endSeconds": 3.5249999999999986
+            },
+            "characterProbabilities": [
+              0.9871087670326233,
+              0.9446094930171967,
+              0.9989151954650879,
+              0.9898636937141418,
+              0.9935915470123291,
+              0.9995124936103821
+            ],
+            "meanProbability": 0.9856001983086268,
+            "minimumProbability": 0.9446094930171967,
+            "firstTwoMinimum": 0.9446094930171967,
+            "lastTwoMinimum": 0.9935915470123291
+          },
+          "incoming": {
+            "wordId": "word-script-competing-interpretations-2-4",
+            "referenceText": "SWITCHES",
+            "startSeconds": 3.9399999999999986,
+            "endSeconds": 4.264999999999999,
+            "originalSupport": {
+              "startSeconds": 3.9399999999999986,
+              "endSeconds": 4.264999999999999
+            },
+            "intersectedSupport": {
+              "startSeconds": 3.9399999999999986,
+              "endSeconds": 4.264999999999999
+            },
+            "characterProbabilities": [
+              0.9716187715530396,
+              0.999931812286377,
+              0.9999310374259949,
+              0.9997373819351196,
+              0.9966953992843628,
+              0.9937936067581177,
+              0.9997806549072266,
+              0.9993487000465393
+            ],
+            "meanProbability": 0.9951046705245972,
+            "minimumProbability": 0.9716187715530396,
+            "firstTwoMinimum": 0.9716187715530396,
+            "lastTwoMinimum": 0.9993487000465393
+          }
+        }
+      ],
+      "quietRuns": [
+        {
+          "startSeconds": 1.8212083333333333,
+          "endSeconds": 1.904,
+          "frames": 1987,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 3.88,
+          "endSeconds": 3.96,
+          "frames": 1920,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 5.6985,
+          "endSeconds": 5.747458333333333,
+          "frames": 1175,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 5.915708333333333,
+          "endSeconds": 6.4205,
+          "frames": 12115,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 8.140791666666667,
+          "endSeconds": 8.3,
+          "frames": 3821,
+          "touchesWindowEdge": true
+        }
+      ],
+      "automaticContextualAcceptance": false
+    },
+    {
+      "id": "split-noisy-pause",
+      "label": "candidate-ambiguity-probe",
+      "labelBasis": "Added above-threshold noise splits one measured sentence gap.",
+      "audioHash": "sha256:cf2c3563bb3cd114a312a32b024b4a95a92d3e2b1e0412654c086e20d6c44db1",
+      "sampleRate": 24000,
+      "frameCount": 199200,
+      "provenSafePointSeconds": null,
+      "crops": [
+        {
+          "paddingSeconds": 0.1,
+          "outgoing": {
+            "wordId": "word-script-competing-interpretations-2-8",
+            "referenceText": "OBJECTS",
+            "startSeconds": 5.34,
+            "endSeconds": 5.824999999999999,
+            "originalSupport": {
+              "startSeconds": 5.34,
+              "endSeconds": 5.824999999999999
+            },
+            "intersectedSupport": {
+              "startSeconds": 5.34,
+              "endSeconds": 5.824999999999999
+            },
+            "characterProbabilities": [
+              0.9999879002571106,
+              0.999956488609314,
+              0.9999096393585205,
+              0.9999749064445496,
+              0.9999125599861145,
+              0.9990402460098267,
+              0.9984404444694519
+            ],
+            "meanProbability": 0.9996031693049839,
+            "minimumProbability": 0.9984404444694519,
+            "firstTwoMinimum": 0.999956488609314,
+            "lastTwoMinimum": 0.9984404444694519
+          },
+          "incoming": {
+            "wordId": "word-script-competing-interpretations-3-1",
+            "referenceText": "THAT",
+            "startSeconds": 6.42,
+            "endSeconds": 6.5649999999999995,
+            "originalSupport": {
+              "startSeconds": 6.42,
+              "endSeconds": 6.5649999999999995
+            },
+            "intersectedSupport": {
+              "startSeconds": 6.42,
+              "endSeconds": 6.5649999999999995
+            },
+            "characterProbabilities": [
+              0.999931275844574,
+              0.9999350905418396,
+              0.9995866417884827,
+              0.9969929456710815
+            ],
+            "meanProbability": 0.9991114884614944,
+            "minimumProbability": 0.9969929456710815,
+            "firstTwoMinimum": 0.999931275844574,
+            "lastTwoMinimum": 0.9969929456710815
+          }
+        },
+        {
+          "paddingSeconds": 0.18,
+          "outgoing": {
+            "wordId": "word-script-competing-interpretations-2-8",
+            "referenceText": "OBJECTS",
+            "startSeconds": 5.340000000000001,
+            "endSeconds": 5.825000000000001,
+            "originalSupport": {
+              "startSeconds": 5.340000000000001,
+              "endSeconds": 5.825000000000001
+            },
+            "intersectedSupport": {
+              "startSeconds": 5.340000000000001,
+              "endSeconds": 5.825000000000001
+            },
+            "characterProbabilities": [
+              0.9999881386756897,
+              0.9999577403068542,
+              0.999920129776001,
+              0.9999712109565735,
+              0.9998975396156311,
+              0.9991679787635803,
+              0.9992453455924988
+            ],
+            "meanProbability": 0.9997354405266898,
+            "minimumProbability": 0.9991679787635803,
+            "firstTwoMinimum": 0.9999577403068542,
+            "lastTwoMinimum": 0.9991679787635803
+          },
+          "incoming": {
+            "wordId": "word-script-competing-interpretations-3-1",
+            "referenceText": "THAT",
+            "startSeconds": 6.420000000000002,
+            "endSeconds": 6.565000000000001,
+            "originalSupport": {
+              "startSeconds": 6.420000000000002,
+              "endSeconds": 6.565000000000001
+            },
+            "intersectedSupport": {
+              "startSeconds": 6.420000000000002,
+              "endSeconds": 6.565000000000001
+            },
+            "characterProbabilities": [
+              0.9999513626098633,
+              0.999955952167511,
+              0.9996540546417236,
+              0.9984828233718872
+            ],
+            "meanProbability": 0.9995110481977463,
+            "minimumProbability": 0.9984828233718872,
+            "firstTwoMinimum": 0.9999513626098633,
+            "lastTwoMinimum": 0.9984828233718872
+          }
+        }
+      ],
+      "quietRuns": [
+        {
+          "startSeconds": 1.8212083333333333,
+          "endSeconds": 1.904,
+          "frames": 1987,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 5.6985,
+          "endSeconds": 5.747458333333333,
+          "frames": 1175,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 5.915708333333333,
+          "endSeconds": 6.08,
+          "frames": 3943,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 6.16,
+          "endSeconds": 6.4205,
+          "frames": 6252,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 8.140791666666667,
+          "endSeconds": 8.3,
+          "frames": 3821,
+          "touchesWindowEdge": true
+        }
+      ],
+      "automaticContextualAcceptance": false
+    },
+    {
+      "id": "quiet-39ms",
+      "label": "near-threshold-probe",
+      "labelBasis": "Digitally constructed quiet run; length alone is never acceptance.",
+      "audioHash": "sha256:ce1c305a9a7476aaec4da75559181c23e890fffa361b35ac67fd41b0c063e8ef",
+      "sampleRate": 24000,
+      "frameCount": 199200,
+      "provenSafePointSeconds": null,
+      "crops": [
+        {
+          "paddingSeconds": 0.1,
+          "outgoing": {
+            "wordId": "word-script-competing-interpretations-2-8",
+            "referenceText": "OBJECTS",
+            "startSeconds": 5.340000000000003,
+            "endSeconds": 5.825000000000003,
+            "originalSupport": {
+              "startSeconds": 5.340000000000003,
+              "endSeconds": 5.825000000000003
+            },
+            "intersectedSupport": {
+              "startSeconds": 5.340000000000003,
+              "endSeconds": 5.825000000000003
+            },
+            "characterProbabilities": [
+              0.9999860525131226,
+              0.9999603629112244,
+              0.9999123215675354,
+              0.9999755620956421,
+              0.9998961687088013,
+              0.9997718334197998,
+              0.998160183429718
+            ],
+            "meanProbability": 0.9996660692351205,
+            "minimumProbability": 0.998160183429718,
+            "firstTwoMinimum": 0.9999603629112244,
+            "lastTwoMinimum": 0.998160183429718
+          },
+          "incoming": {
+            "wordId": "word-script-competing-interpretations-3-1",
+            "referenceText": "THAT",
+            "startSeconds": 6.480000000000003,
+            "endSeconds": 6.605000000000003,
+            "originalSupport": {
+              "startSeconds": 6.480000000000003,
+              "endSeconds": 6.605000000000003
+            },
+            "intersectedSupport": {
+              "startSeconds": 6.480000000000003,
+              "endSeconds": 6.605000000000003
+            },
+            "characterProbabilities": [
+              0.1499461680650711,
+              0.10830415785312653,
+              0.004932683892548084,
+              1.6892774510779418e-05
+            ],
+            "meanProbability": 0.06579997564631412,
+            "minimumProbability": 1.6892774510779418e-05,
+            "firstTwoMinimum": 0.10830415785312653,
+            "lastTwoMinimum": 1.6892774510779418e-05
+          }
+        },
+        {
+          "paddingSeconds": 0.18,
+          "outgoing": {
+            "wordId": "word-script-competing-interpretations-2-8",
+            "referenceText": "OBJECTS",
+            "startSeconds": 5.339999999999997,
+            "endSeconds": 5.8249999999999975,
+            "originalSupport": {
+              "startSeconds": 5.339999999999997,
+              "endSeconds": 5.8249999999999975
+            },
+            "intersectedSupport": {
+              "startSeconds": 5.339999999999997,
+              "endSeconds": 5.8249999999999975
+            },
+            "characterProbabilities": [
+              0.999986469745636,
+              0.9999579787254333,
+              0.9999176859855652,
+              0.9999640583992004,
+              0.9998618960380554,
+              0.999719500541687,
+              0.9984635710716248
+            ],
+            "meanProbability": 0.9996958800724575,
+            "minimumProbability": 0.9984635710716248,
+            "firstTwoMinimum": 0.9999579787254333,
+            "lastTwoMinimum": 0.9984635710716248
+          },
+          "incoming": {
+            "wordId": "word-script-competing-interpretations-3-1",
+            "referenceText": "THAT",
+            "startSeconds": 6.479999999999997,
+            "endSeconds": 6.604999999999998,
+            "originalSupport": {
+              "startSeconds": 6.479999999999997,
+              "endSeconds": 6.604999999999998
+            },
+            "intersectedSupport": {
+              "startSeconds": 6.479999999999997,
+              "endSeconds": 6.604999999999998
+            },
+            "characterProbabilities": [
+              0.18564094603061676,
+              0.1309225857257843,
+              0.009997395798563957,
+              5.137431071489118e-05
+            ],
+            "meanProbability": 0.08165307546641998,
+            "minimumProbability": 5.137431071489118e-05,
+            "firstTwoMinimum": 0.1309225857257843,
+            "lastTwoMinimum": 5.137431071489118e-05
+          }
+        }
+      ],
+      "quietRuns": [
+        {
+          "startSeconds": 1.8212083333333333,
+          "endSeconds": 1.904,
+          "frames": 1987,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 5.6985,
+          "endSeconds": 5.747458333333333,
+          "frames": 1175,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 8.140791666666667,
+          "endSeconds": 8.3,
+          "frames": 3821,
+          "touchesWindowEdge": true
+        }
+      ],
+      "automaticContextualAcceptance": false
+    },
+    {
+      "id": "quiet-40ms",
+      "label": "near-threshold-probe",
+      "labelBasis": "Digitally constructed quiet run; length alone is never acceptance.",
+      "audioHash": "sha256:1583defb67d6e7fcb2c04e92488fba8f578f9fe9484c5a599c758cc3fe286557",
+      "sampleRate": 24000,
+      "frameCount": 199200,
+      "provenSafePointSeconds": null,
+      "crops": [
+        {
+          "paddingSeconds": 0.1,
+          "outgoing": {
+            "wordId": "word-script-competing-interpretations-2-8",
+            "referenceText": "OBJECTS",
+            "startSeconds": 5.340000000000003,
+            "endSeconds": 5.825000000000003,
+            "originalSupport": {
+              "startSeconds": 5.340000000000003,
+              "endSeconds": 5.825000000000003
+            },
+            "intersectedSupport": {
+              "startSeconds": 5.340000000000003,
+              "endSeconds": 5.825000000000003
+            },
+            "characterProbabilities": [
+              0.9999860525131226,
+              0.9999603629112244,
+              0.9999123215675354,
+              0.9999755620956421,
+              0.9998961687088013,
+              0.9997718334197998,
+              0.998160183429718
+            ],
+            "meanProbability": 0.9996660692351205,
+            "minimumProbability": 0.998160183429718,
+            "firstTwoMinimum": 0.9999603629112244,
+            "lastTwoMinimum": 0.998160183429718
+          },
+          "incoming": {
+            "wordId": "word-script-competing-interpretations-3-1",
+            "referenceText": "THAT",
+            "startSeconds": 6.480000000000003,
+            "endSeconds": 6.605000000000003,
+            "originalSupport": {
+              "startSeconds": 6.480000000000003,
+              "endSeconds": 6.605000000000003
+            },
+            "intersectedSupport": {
+              "startSeconds": 6.480000000000003,
+              "endSeconds": 6.605000000000003
+            },
+            "characterProbabilities": [
+              0.1499461680650711,
+              0.10830415785312653,
+              0.004932683892548084,
+              1.6892774510779418e-05
+            ],
+            "meanProbability": 0.06579997564631412,
+            "minimumProbability": 1.6892774510779418e-05,
+            "firstTwoMinimum": 0.10830415785312653,
+            "lastTwoMinimum": 1.6892774510779418e-05
+          }
+        },
+        {
+          "paddingSeconds": 0.18,
+          "outgoing": {
+            "wordId": "word-script-competing-interpretations-2-8",
+            "referenceText": "OBJECTS",
+            "startSeconds": 5.339999999999997,
+            "endSeconds": 5.8249999999999975,
+            "originalSupport": {
+              "startSeconds": 5.339999999999997,
+              "endSeconds": 5.8249999999999975
+            },
+            "intersectedSupport": {
+              "startSeconds": 5.339999999999997,
+              "endSeconds": 5.8249999999999975
+            },
+            "characterProbabilities": [
+              0.999986469745636,
+              0.9999579787254333,
+              0.9999176859855652,
+              0.9999640583992004,
+              0.9998618960380554,
+              0.999719500541687,
+              0.9984635710716248
+            ],
+            "meanProbability": 0.9996958800724575,
+            "minimumProbability": 0.9984635710716248,
+            "firstTwoMinimum": 0.9999579787254333,
+            "lastTwoMinimum": 0.9984635710716248
+          },
+          "incoming": {
+            "wordId": "word-script-competing-interpretations-3-1",
+            "referenceText": "THAT",
+            "startSeconds": 6.479999999999997,
+            "endSeconds": 6.604999999999998,
+            "originalSupport": {
+              "startSeconds": 6.479999999999997,
+              "endSeconds": 6.604999999999998
+            },
+            "intersectedSupport": {
+              "startSeconds": 6.479999999999997,
+              "endSeconds": 6.604999999999998
+            },
+            "characterProbabilities": [
+              0.18564094603061676,
+              0.1309225857257843,
+              0.009997395798563957,
+              5.137431071489118e-05
+            ],
+            "meanProbability": 0.08165307546641998,
+            "minimumProbability": 5.137431071489118e-05,
+            "firstTwoMinimum": 0.1309225857257843,
+            "lastTwoMinimum": 5.137431071489118e-05
+          }
+        }
+      ],
+      "quietRuns": [
+        {
+          "startSeconds": 1.8212083333333333,
+          "endSeconds": 1.904,
+          "frames": 1987,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 5.6985,
+          "endSeconds": 5.747458333333333,
+          "frames": 1175,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 6.1,
+          "endSeconds": 6.14,
+          "frames": 960,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 8.140791666666667,
+          "endSeconds": 8.3,
+          "frames": 3821,
+          "touchesWindowEdge": true
+        }
+      ],
+      "automaticContextualAcceptance": false
+    },
+    {
+      "id": "quiet-41ms",
+      "label": "near-threshold-probe",
+      "labelBasis": "Digitally constructed quiet run; length alone is never acceptance.",
+      "audioHash": "sha256:2ef291ca834bbb49c6f538157290b9aa289f6651eadfc4ff6ad25db8d9233c52",
+      "sampleRate": 24000,
+      "frameCount": 199200,
+      "provenSafePointSeconds": null,
+      "crops": [
+        {
+          "paddingSeconds": 0.1,
+          "outgoing": {
+            "wordId": "word-script-competing-interpretations-2-8",
+            "referenceText": "OBJECTS",
+            "startSeconds": 5.340000000000003,
+            "endSeconds": 5.825000000000003,
+            "originalSupport": {
+              "startSeconds": 5.340000000000003,
+              "endSeconds": 5.825000000000003
+            },
+            "intersectedSupport": {
+              "startSeconds": 5.340000000000003,
+              "endSeconds": 5.825000000000003
+            },
+            "characterProbabilities": [
+              0.9999860525131226,
+              0.9999603629112244,
+              0.9999123215675354,
+              0.9999755620956421,
+              0.9998961687088013,
+              0.9997718334197998,
+              0.998160183429718
+            ],
+            "meanProbability": 0.9996660692351205,
+            "minimumProbability": 0.998160183429718,
+            "firstTwoMinimum": 0.9999603629112244,
+            "lastTwoMinimum": 0.998160183429718
+          },
+          "incoming": {
+            "wordId": "word-script-competing-interpretations-3-1",
+            "referenceText": "THAT",
+            "startSeconds": 6.480000000000003,
+            "endSeconds": 6.605000000000003,
+            "originalSupport": {
+              "startSeconds": 6.480000000000003,
+              "endSeconds": 6.605000000000003
+            },
+            "intersectedSupport": {
+              "startSeconds": 6.480000000000003,
+              "endSeconds": 6.605000000000003
+            },
+            "characterProbabilities": [
+              0.1499461680650711,
+              0.10830415785312653,
+              0.004932683892548084,
+              1.6892774510779418e-05
+            ],
+            "meanProbability": 0.06579997564631412,
+            "minimumProbability": 1.6892774510779418e-05,
+            "firstTwoMinimum": 0.10830415785312653,
+            "lastTwoMinimum": 1.6892774510779418e-05
+          }
+        },
+        {
+          "paddingSeconds": 0.18,
+          "outgoing": {
+            "wordId": "word-script-competing-interpretations-2-8",
+            "referenceText": "OBJECTS",
+            "startSeconds": 5.339999999999997,
+            "endSeconds": 5.8249999999999975,
+            "originalSupport": {
+              "startSeconds": 5.339999999999997,
+              "endSeconds": 5.8249999999999975
+            },
+            "intersectedSupport": {
+              "startSeconds": 5.339999999999997,
+              "endSeconds": 5.8249999999999975
+            },
+            "characterProbabilities": [
+              0.999986469745636,
+              0.9999579787254333,
+              0.9999176859855652,
+              0.9999640583992004,
+              0.9998618960380554,
+              0.999719500541687,
+              0.9984635710716248
+            ],
+            "meanProbability": 0.9996958800724575,
+            "minimumProbability": 0.9984635710716248,
+            "firstTwoMinimum": 0.9999579787254333,
+            "lastTwoMinimum": 0.9984635710716248
+          },
+          "incoming": {
+            "wordId": "word-script-competing-interpretations-3-1",
+            "referenceText": "THAT",
+            "startSeconds": 6.479999999999997,
+            "endSeconds": 6.604999999999998,
+            "originalSupport": {
+              "startSeconds": 6.479999999999997,
+              "endSeconds": 6.604999999999998
+            },
+            "intersectedSupport": {
+              "startSeconds": 6.479999999999997,
+              "endSeconds": 6.604999999999998
+            },
+            "characterProbabilities": [
+              0.18564094603061676,
+              0.1309225857257843,
+              0.009997395798563957,
+              5.137431071489118e-05
+            ],
+            "meanProbability": 0.08165307546641998,
+            "minimumProbability": 5.137431071489118e-05,
+            "firstTwoMinimum": 0.1309225857257843,
+            "lastTwoMinimum": 5.137431071489118e-05
+          }
+        }
+      ],
+      "quietRuns": [
+        {
+          "startSeconds": 1.8212083333333333,
+          "endSeconds": 1.904,
+          "frames": 1987,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 5.6985,
+          "endSeconds": 5.747458333333333,
+          "frames": 1175,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 6.1,
+          "endSeconds": 6.141,
+          "frames": 984,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 8.140791666666667,
+          "endSeconds": 8.3,
+          "frames": 3821,
+          "touchesWindowEdge": true
+        }
+      ],
+      "automaticContextualAcceptance": false
+    },
+    {
+      "id": "sample-preserving-safe-join",
+      "label": "safe-by-exact-sample-construction",
+      "labelBasis": "Two complete source WAV payloads preserved in order; midpoint in one second of added digital silence.",
+      "audioHash": "sha256:64449d125cc6405edeefc15a505813c812860c76031371fff499a03e4e3320f8",
+      "sampleRate": 24000,
+      "frameCount": 2596288,
+      "provenSafePointSeconds": 54.089333333333336,
+      "crops": [
+        {
+          "paddingSeconds": 0.1,
+          "outgoing": {
+            "wordId": "word-script-competing-interpretations-21-7",
+            "referenceText": "MEASUREMENTS",
+            "startSeconds": 52.940000000000005,
+            "endSeconds": 53.44500000000001,
+            "originalSupport": {
+              "startSeconds": 52.940000000000005,
+              "endSeconds": 53.44500000000001
+            },
+            "intersectedSupport": {
+              "startSeconds": 52.940000000000005,
+              "endSeconds": 53.44500000000001
+            },
+            "characterProbabilities": [
+              0.9989107549190521,
+              0.9996391236782074,
+              0.9978000521659851,
+              0.9999842047691345,
+              0.999993085861206,
+              0.9999703764915466,
+              0.9999566078186035,
+              0.9992476105690002,
+              0.9999123215675354,
+              0.9997004866600037,
+              0.9998342394828796,
+              0.9982942342758179
+            ],
+            "meanProbability": 0.9994369248549143,
+            "minimumProbability": 0.9978000521659851,
+            "firstTwoMinimum": 0.9989107549190521,
+            "lastTwoMinimum": 0.9982942342758179
+          },
+          "incoming": {
+            "wordId": "repeat:word-script-competing-interpretations-1-1",
+            "referenceText": "THE",
+            "startSeconds": 54.60000000000001,
+            "endSeconds": 54.685,
+            "originalSupport": {
+              "startSeconds": 54.60000000000001,
+              "endSeconds": 54.685
+            },
+            "intersectedSupport": {
+              "startSeconds": 54.60000000000001,
+              "endSeconds": 54.685
+            },
+            "characterProbabilities": [
+              0.9968575239181519,
+              0.9969260692596436,
+              0.9931443333625793
+            ],
+            "meanProbability": 0.9956426421801249,
+            "minimumProbability": 0.9931443333625793,
+            "firstTwoMinimum": 0.9968575239181519,
+            "lastTwoMinimum": 0.9931443333625793
+          }
+        },
+        {
+          "paddingSeconds": 0.18,
+          "outgoing": {
+            "wordId": "word-script-competing-interpretations-21-7",
+            "referenceText": "MEASUREMENTS",
+            "startSeconds": 52.94,
+            "endSeconds": 53.44499999999999,
+            "originalSupport": {
+              "startSeconds": 52.94,
+              "endSeconds": 53.44499999999999
+            },
+            "intersectedSupport": {
+              "startSeconds": 52.94,
+              "endSeconds": 53.44499999999999
+            },
+            "characterProbabilities": [
+              0.9983184933662415,
+              0.999738872051239,
+              0.9977675080299377,
+              0.9999852776527405,
+              0.999993085861206,
+              0.9999791979789734,
+              0.9999544620513916,
+              0.9993465542793274,
+              0.9999004602432251,
+              0.9996940493583679,
+              0.9998970031738281,
+              0.9988248348236084
+            ],
+            "meanProbability": 0.9994499832391739,
+            "minimumProbability": 0.9977675080299377,
+            "firstTwoMinimum": 0.9983184933662415,
+            "lastTwoMinimum": 0.9988248348236084
+          },
+          "incoming": {
+            "wordId": "repeat:word-script-competing-interpretations-1-1",
+            "referenceText": "THE",
+            "startSeconds": 54.599999999999994,
+            "endSeconds": 54.684999999999995,
+            "originalSupport": {
+              "startSeconds": 54.599999999999994,
+              "endSeconds": 54.684999999999995
+            },
+            "intersectedSupport": {
+              "startSeconds": 54.599999999999994,
+              "endSeconds": 54.684999999999995
+            },
+            "characterProbabilities": [
+              0.9990019798278809,
+              0.9981704354286194,
+              0.9954594969749451
+            ],
+            "meanProbability": 0.9975439707438151,
+            "minimumProbability": 0.9954594969749451,
+            "firstTwoMinimum": 0.9981704354286194,
+            "lastTwoMinimum": 0.9954594969749451
+          }
+        }
+      ],
+      "quietRuns": [
+        {
+          "startSeconds": 1.8212083333333333,
+          "endSeconds": 1.904,
+          "frames": 1987,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 5.6985,
+          "endSeconds": 5.747458333333333,
+          "frames": 1175,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 5.915708333333333,
+          "endSeconds": 6.4205,
+          "frames": 12115,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 8.140791666666667,
+          "endSeconds": 8.622291666666667,
+          "frames": 11556,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 9.897208333333333,
+          "endSeconds": 9.993958333333333,
+          "frames": 2322,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 11.4735,
+          "endSeconds": 11.992041666666667,
+          "frames": 12445,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 14.113875,
+          "endSeconds": 14.198666666666666,
+          "frames": 2035,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 15.829583333333334,
+          "endSeconds": 15.906125,
+          "frames": 1837,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 15.950041666666667,
+          "endSeconds": 16.339916666666667,
+          "frames": 9357,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 17.7485,
+          "endSeconds": 17.817125,
+          "frames": 1647,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 19.02316666666667,
+          "endSeconds": 19.063625,
+          "frames": 971,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 19.123208333333334,
+          "endSeconds": 19.558541666666667,
+          "frames": 10448,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 21.782083333333333,
+          "endSeconds": 21.838416666666667,
+          "frames": 1352,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 23.840166666666665,
+          "endSeconds": 23.935458333333333,
+          "frames": 2287,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 27.99395833333333,
+          "endSeconds": 28.057333333333332,
+          "frames": 1521,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 31.97225,
+          "endSeconds": 32.024125,
+          "frames": 1245,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 32.145208333333336,
+          "endSeconds": 32.26425,
+          "frames": 2857,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 32.26433333333333,
+          "endSeconds": 32.709208333333336,
+          "frames": 10677,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 34.07416666666666,
+          "endSeconds": 34.12179166666667,
+          "frames": 1143,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 36.41491666666667,
+          "endSeconds": 36.469166666666666,
+          "frames": 1302,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 36.612541666666665,
+          "endSeconds": 37.140166666666666,
+          "frames": 12663,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 40.46670833333334,
+          "endSeconds": 41.05620833333333,
+          "frames": 14148,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 44.458416666666665,
+          "endSeconds": 44.518,
+          "frames": 1430,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 45.2445,
+          "endSeconds": 45.83870833333334,
+          "frames": 14261,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 46.827416666666664,
+          "endSeconds": 46.91704166666667,
+          "frames": 2151,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 48.21075,
+          "endSeconds": 48.274708333333336,
+          "frames": 1535,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 53.531083333333335,
+          "endSeconds": 54.621125,
+          "frames": 26161,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 56.41054166666667,
+          "endSeconds": 56.49333333333333,
+          "frames": 1987,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 60.28783333333333,
+          "endSeconds": 60.33679166666667,
+          "frames": 1175,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 60.50504166666666,
+          "endSeconds": 61.00983333333333,
+          "frames": 12115,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 62.730125,
+          "endSeconds": 63.211625,
+          "frames": 11556,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 64.48654166666667,
+          "endSeconds": 64.58329166666667,
+          "frames": 2322,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 66.06283333333333,
+          "endSeconds": 66.581375,
+          "frames": 12445,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 68.70320833333334,
+          "endSeconds": 68.788,
+          "frames": 2035,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 70.41891666666666,
+          "endSeconds": 70.49545833333333,
+          "frames": 1837,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 70.539375,
+          "endSeconds": 70.92925,
+          "frames": 9357,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 72.33783333333334,
+          "endSeconds": 72.40645833333333,
+          "frames": 1647,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 73.6125,
+          "endSeconds": 73.65295833333333,
+          "frames": 971,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 73.71254166666667,
+          "endSeconds": 74.147875,
+          "frames": 10448,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 76.37141666666666,
+          "endSeconds": 76.42775,
+          "frames": 1352,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 78.4295,
+          "endSeconds": 78.52479166666667,
+          "frames": 2287,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 82.58329166666667,
+          "endSeconds": 82.64666666666666,
+          "frames": 1521,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 86.56158333333333,
+          "endSeconds": 86.61345833333333,
+          "frames": 1245,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 86.73454166666667,
+          "endSeconds": 86.85358333333333,
+          "frames": 2857,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 86.85366666666667,
+          "endSeconds": 87.29854166666667,
+          "frames": 10677,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 88.6635,
+          "endSeconds": 88.711125,
+          "frames": 1143,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 91.00425,
+          "endSeconds": 91.0585,
+          "frames": 1302,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 91.201875,
+          "endSeconds": 91.7295,
+          "frames": 12663,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 95.05604166666667,
+          "endSeconds": 95.64554166666667,
+          "frames": 14148,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 99.04775,
+          "endSeconds": 99.10733333333333,
+          "frames": 1430,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 99.83383333333333,
+          "endSeconds": 100.42804166666667,
+          "frames": 14261,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 101.41675,
+          "endSeconds": 101.506375,
+          "frames": 2151,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 102.80008333333333,
+          "endSeconds": 102.86404166666667,
+          "frames": 1535,
+          "touchesWindowEdge": false
+        },
+        {
+          "startSeconds": 108.12041666666667,
+          "endSeconds": 108.17866666666667,
+          "frames": 1398,
+          "touchesWindowEdge": true
+        }
+      ],
+      "automaticContextualAcceptance": false
+    }
+  ]
+}

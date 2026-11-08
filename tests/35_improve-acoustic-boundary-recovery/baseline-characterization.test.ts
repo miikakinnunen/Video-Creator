@@ -5,7 +5,8 @@ import { matchSceneSpeechBoundaries } from "../../src/timeline/scene-speech-boun
 import { sceneSpeechEdgeReference } from "../../src/timeline/scene-acoustic-boundaries.js";
 import { createAcousticPacingFixture } from "../29_add-natural-scene-pauses/fixtures/acoustic-pacing-fixture.js";
 
-// These characterize algorithm 3, including its rejection. They do not qualify
+// These characterize algorithm 3, including its rejection (task 3.3 supplies
+// exact side diagnostics). They do not qualify
 // synthetic markers or supplied model scores as evidence of safe actual speech.
 describe("portable acoustic recovery baseline", () => {
   it.each(["Schrödinger", "Schro\u0308dinger"])("retains approved %s and measured identities across reference construction", name => {
@@ -51,8 +52,10 @@ describe("portable acoustic recovery baseline", () => {
       }
     });
     const result = await planScenePacing(weak);
-    expect(result).toMatchObject({ status: "blocked", issues: [{ code: "unsafe-scene-boundary",
-      sceneId: "scene-3", segmentId: "script-context", message: expect.stringContaining("weak or its context crops disagree") }] });
+    expect(result).toMatchObject({ status: "blocked", issues: expect.arrayContaining([expect.objectContaining({ code: "unsafe-scene-boundary",
+      sceneId: side === "outgoing" ? "scene-3" : "scene-4", segmentId: "script-context",
+      boundaryDiagnostic: expect.objectContaining({ code: "lexical-uncertainty", affected: [expect.objectContaining({ side })] }),
+    })]) });
     expect(weak.inputs).toEqual(before);
     expect(weak.samples).toEqual(control.samples);
   });

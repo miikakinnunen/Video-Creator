@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Narration stage exposes one current workflow read model
-The system SHALL expose and render one narration-stage read model containing segment audio validity, measured duration, timing quality and cue count, active exports, invalidations, warnings, readiness, last successful action, effective scene pacing policy and its current/stale/blocked state, and a machine-readable recommended next action, and typed boundary-review candidates and decisions when pacing requires review. Blocking failures and non-blocking caption-correction warnings SHALL have distinct presentation; identical diagnostic identities SHALL appear once without hiding distinct words or timestamps. Existing stale-script narration regeneration, timing-generation recovery and optional versus required numeric pronunciation presentation SHALL remain available; boundary review SHALL NOT replace those recovery actions or require confirmation of resolved words.
+The system SHALL expose and render one narration-stage read model containing segment audio validity, measured duration, timing quality and cue count, active exports, invalidations, warnings, readiness, last successful action, effective scene pacing policy and its current/stale/blocked state, and a machine-readable recommended next action, and typed optional boundary-review candidates/decisions and source-bound omitted-pause warnings. Current coherent omitted-pause successors SHALL remain eligible for package/render progression; the stage SHALL distinguish optional pacing improvement from hard prerequisites. Blocking failures and non-blocking caption-correction warnings SHALL have distinct presentation; identical diagnostic identities SHALL appear once without hiding distinct words or timestamps. Existing stale-script narration regeneration, timing-generation recovery and optional versus required numeric pronunciation presentation SHALL remain available; boundary review SHALL NOT replace those recovery actions or require confirmation of resolved words.
 
 #### Scenario: Read current narration workflow
 - **WHEN** the Narration/Subtitles tab loads or refreshes after an action
@@ -58,7 +58,7 @@ and SHALL NOT silently fall back to unverified cuts or source regeneration. The 
 
 #### Scenario: Reach a reviewable transition
 - **WHEN** a current automatic attempt cannot establish boundary support but yields a reviewable eligible candidate
-- **THEN** the Narration tab offers the short bounded audio preview, observed/approved words and native candidate interval, and an explicit listening confirmation with a note rather than only an unchanged retry
+- **THEN** the Narration tab offers the short bounded audio preview, observed/approved words and native candidate interval, original and proposed-pause playback, an explicit confirmation of the marked point with a note, and continue-without-added-pause; missing model endpoint/anchor proof alone SHALL NOT make the listening control unreachable when retained guards pass
 
 #### Scenario: Preview access is contained
 - **WHEN** a caller requests audio review for an unknown boundary, arbitrary path/range or obsolete binding
@@ -66,7 +66,7 @@ and SHALL NOT silently fall back to unverified cuts or source regeneration. The 
 
 #### Scenario: Confirm and reload reviewed evidence
 - **WHEN** the operator explicitly confirms a current eligible candidate and later reloads the project
-- **THEN** the decision retains operator provenance and exact source binding, remains available to explicit timeline generation and is not presented as automatic acoustic certainty
+- **THEN** the decision retains explicit human speech-edge judgment, policy, exact source/preview binding and revision, remains available to explicit timeline generation and is not presented as automatic acoustic certainty
 
 #### Scenario: Late confirmation or revocation
 - **WHEN** sources change during confirmation, the caller submits an old revision, or an earlier project request completes after navigation
@@ -88,3 +88,20 @@ and SHALL NOT silently fall back to unverified cuts or source regeneration. The 
 #### Scenario: Preserve one inspection per render refresh
 - **WHEN** the operator opens or refreshes Render/Outputs after boundary review
 - **THEN** combined workflow/render resources use one inspection, recommendation adoption does not refetch it, and package post-save refresh retains its narrow read and independently owned dashboard reconciliation
+
+
+#### Scenario: Finish without mandatory boundary review
+- **WHEN** generation cannot establish a safe added pause and no current listening confirmation exists, but all omission prerequisites pass
+- **THEN** the normal route/command/UI can report a successful coherent successor with exact omitted boundaries/reasons and package preparation as next action; listening remains optional, and previous hard-error recovery remains available
+
+#### Scenario: Original and proposed audio inform confirmation
+- **WHEN** an eligible uncertain boundary is opened for review
+- **THEN** the operator can hear original and proposed-pause playback for the marked server-selected point, see model uncertainty and the requested versus added silence, explicitly confirm with a note or skip/decline without granting cut authority
+
+#### Scenario: Missing runtime is not an omitted-pause success
+- **WHEN** required pinned runtime, valid source/current timing, storage or semantic ownership is unavailable
+- **THEN** existing actionable setup/source recovery remains blocking and the stage cannot claim the video is ready merely because pause omission exists
+
+#### Scenario: Optional review can improve a generated video
+- **WHEN** a current successor contains an omitted pause and the operator later confirms an eligible proposed point
+- **THEN** the UI acknowledges the exact saved review, requests explicit regeneration and a current successor package as appropriate, and preserves the old output/package bytes without enabling rendering from save success alone

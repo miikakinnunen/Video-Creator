@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { inspectBoundaryEvidenceContract, inspectBoundaryReviewDocument } from "../../src/timeline/boundary-contract-validation.js";
+import { assessAuditedBoundaryCrops } from "../../src/timeline/boundary-acoustic-policy.js";
 import type { AcousticBoundaryEvidenceV3, BoundarySourceBinding, AuditedAcousticWord } from "../../src/shared/acoustic-boundary-contracts.js";
 import type { BoundaryReviewDocument, BoundaryReviewEvent } from "../../src/shared/boundary-review-contracts.js";
 import { sceneAcousticLimits, sceneSpeechEdgeModel, sceneSpeechEdgeRuntime } from "../../src/timeline/scene-acoustic-boundaries.js";
@@ -54,6 +55,50 @@ function reviewed(f: ReturnType<typeof fixture>): AcousticBoundaryEvidenceV3 {
   return resealEvidence({ ...f.evidence, decision: { ...f.evidence.decision, method: "operator-reviewed", decisionId: f.event.decisionId,
     reviewRevision: 1, reviewDocumentHash: f.currentReview.documentBytesHash } });
 }
+describe("audited contextual observation policy, before native cut authorization", () => {
+  const observationFixture = () => {
+    const f = fixture();
+    const { bindingHash: _, ...base } = f.binding;
+    const owners = ["outgoing", "incoming"].map((side, i) => ({ ...base[side as "outgoing" | "incoming"],
+      wordIds: base.referenceAuthority.groups[i].sourceWordIds, phraseId: base.referenceAuthority.groups[i].sourcePhraseIds[0] }));
+    const next = { ...base, outgoing: owners[0], incoming: owners[1] };
+    f.binding = { ...next, bindingHash: hash(next) };
+    for (const c of f.evidence.crops) for (const [i, side] of (["outgoing", "incoming"] as const).entries()) {
+      const referenceText = base.referenceAuthority.groups[i].referenceText;
+      Object.assign(c[side], { owner: f.binding[side], referenceText, characterProbabilities: Array(referenceText.replaceAll(" ", "").length).fill(.99) });
+    }
+    return f;
+  };
+  const assess = (f: ReturnType<typeof fixture>, crops: unknown = f.evidence.crops) => assessAuditedBoundaryCrops({
+    binding: f.binding, crops, expectedContextHashes: f.evidence.crops.map(c => c.contextHash) as [string, string],
+  });
+  it("allows complete audited strict support to proceed to independent native cut checks", () => {
+    const f = observationFixture(), before = structuredClone(f);
+    expect(assess(f)).toMatchObject({ status: "strict-support", crops: f.evidence.crops });
+    expect(f).toEqual(before);
+  });
+  it.each(["outgoing", "incoming"] as const)("never upgrades uncertain %s scores or endpoint-shaped claims into automatic or review eligibility", side => {
+    const f = observationFixture();
+    for (const c of f.evidence.crops) {
+      (c[side].characterProbabilities as number[])[2] = .1;
+      (c[side] as any).endpointSupport = { onset: c[side].intersectedSupport, tail: c[side].intersectedSupport,
+        onsetProbability: .99, tailProbability: .99 };
+    }
+    expect(assess(f)).toMatchObject({ status: "blocked", diagnostics: expect.arrayContaining([
+      expect.objectContaining({ code: "lexical-uncertainty", affected: [expect.objectContaining({ side })] }),
+      expect.objectContaining({ code: "weak-endpoint-support", affected: [expect.objectContaining({ side })] }),
+    ]) });
+  });
+  it.each(["missing-original", "invented-intersection", "missing-crop", "stale-context", "wrong-reference"])("blocks %s before scores can corroborate a cut", kind => {
+    const f = observationFixture(), crops: any = structuredClone(f.evidence.crops);
+    if (kind === "missing-original") delete crops[0].incoming.originalSupport;
+    if (kind === "invented-intersection") crops[0].incoming.intersectedSupport.startSeconds += .01;
+    if (kind === "missing-crop") crops.pop();
+    if (kind === "stale-context") crops[1].contextHash = hash("stale");
+    if (kind === "wrong-reference") { crops[1].incoming.referenceText = "OTHER"; }
+    expect(assess(f, crops)).toMatchObject({ status: "blocked", diagnostics: [expect.objectContaining({ code: "invalid-measurements" })] });
+  });
+});
 describe("portable boundary evidence compatibility (not PCM authorization)", () => {
   it("round trips strict evidence and leaves source/observations immutable", () => {
     const f = fixture(), before = structuredClone(f);

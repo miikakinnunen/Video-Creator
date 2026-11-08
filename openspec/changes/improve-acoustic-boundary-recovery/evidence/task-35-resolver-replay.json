@@ -1,0 +1,89 @@
+{
+  "result": {
+    "status": "blocked",
+    "issues": [
+      {
+        "code": "unsafe-scene-boundary",
+        "sceneId": "scene-2",
+        "segmentId": "script-hook",
+        "scriptSectionId": "hook",
+        "message": "Independent incoming word evidence is weak for “Schrödinger”. Inspect the measured source passage. The current contextual policy qualifies no new automatic family; lexical confidence alone cannot authorize a cut.",
+        "boundaryDiagnostic": {
+          "code": "lexical-uncertainty",
+          "affected": [
+            {
+              "side": "incoming",
+              "segmentId": "script-hook",
+              "sceneId": "scene-2",
+              "scriptSectionId": "hook",
+              "phraseId": "phrase-script-hook-6",
+              "wordIds": [
+                "word-script-hook-6-1"
+              ],
+              "observedText": "Schrodinger",
+              "effectiveText": "Schrödinger"
+            }
+          ],
+          "message": "Independent incoming word evidence is weak for “Schrödinger”.",
+          "remediation": "Inspect the measured source passage. The current contextual policy qualifies no new automatic family; lexical confidence alone cannot authorize a cut.",
+          "diagnosticId": "sha256:0108c56cec91b9700836e576d99e63a65320345a8aa19f70a2aac3eaa4e319af"
+        }
+      },
+      {
+        "code": "unsafe-scene-boundary",
+        "sceneId": "scene-2",
+        "segmentId": "script-hook",
+        "scriptSectionId": "hook",
+        "message": "Qualified independent timed endpoint and flanking-anchor proof is unavailable for the uncertain incoming word. Retain the blocked boundary until independently qualified endpoint evidence is available. First/last character scores, a word mean or listening alone cannot replace this proof.",
+        "boundaryDiagnostic": {
+          "code": "weak-endpoint-support",
+          "affected": [
+            {
+              "side": "incoming",
+              "segmentId": "script-hook",
+              "sceneId": "scene-2",
+              "scriptSectionId": "hook",
+              "phraseId": "phrase-script-hook-6",
+              "wordIds": [
+                "word-script-hook-6-1"
+              ],
+              "observedText": "Schrodinger",
+              "effectiveText": "Schrödinger"
+            }
+          ],
+          "message": "Qualified independent timed endpoint and flanking-anchor proof is unavailable for the uncertain incoming word.",
+          "remediation": "Retain the blocked boundary until independently qualified endpoint evidence is available. First/last character scores, a word mean or listening alone cannot replace this proof.",
+          "diagnosticId": "sha256:d91ce42ec95eccf2c8075270cba1d0cfe9fffe1a982e893f28120c42be576b72"
+        }
+      }
+    ]
+  },
+  "conditionalDerivedOrder": true,
+  "quietRuns": [
+    {
+      "start": {
+        "segmentId": "script-hook",
+        "frame": 406293
+      },
+      "end": {
+        "segmentId": "script-hook",
+        "frame": 407879
+      },
+      "incomplete": false
+    },
+    {
+      "start": {
+        "segmentId": "script-hook",
+        "frame": 412120
+      },
+      "end": {
+        "segmentId": "script-hook",
+        "frame": 423863
+      },
+      "incomplete": false
+    }
+  ],
+  "scoreEdits": false,
+  "workerCalls": 0,
+  "limitation": "Order and native numeric checks are conditional diagnostics, not eligible review or cut authority."
+}

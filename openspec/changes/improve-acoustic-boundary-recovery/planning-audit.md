@@ -83,3 +83,24 @@ checked or integration record closed by this planning refresh.
 ## Apply baseline reconciliation — 2026-11-08
 
 The readiness change is now archived at `../archive/2026-11-07-render-readiness-timeout/`, rather than active as stated in the historical planning refresh. Its current canonical specs and `evidence/policy-60s.md` agree with the 60,000 ms source budget. See [task 1.2 comparison](evidence/baseline-comparison.md); prior execution history is unchanged.
+
+
+## Approved recovery revision — 2026-11-08
+
+The user selected [the revised recovery sequence](recovery-policy-revision.md)
+after task 3.5: automatic first, explicit human listening for eligible uncertain
+points, otherwise source-valid unchanged-audio omitted pauses. New pending 4.0
+owns contract/version/reader revisions; 4.5 owns omission/visual timing/current
+validation. Sections 5–6 explicitly cover optional review and actual mixed-outcome
+video production. All eleven completed task texts/check states are preserved.
+
+No new provider/model/credential/env/port dependency or declared blocked-by change.
+Model/setup/source/current timing/reference/ownership/order/coverage/storage failures
+retain actionable hard blocking behavior; omission is allowlisted for pause-specific
+failure only. Existing 60-second read-only/five-second discovery, actual authority
+checks and independent launch validation remain. ICL-1/2/4/5 and PIL-45/46/48/49
+carry the revised runtime scope without closure; ICL-3/PIL-47 retains setup owners;
+ICL-6 owns explicit canonical merge of total-silence, visibility and coverage changes.
+Historical Phase 1 policy/contracts/evidence remain unchanged; a new policy identity
+and versioned readers precede new writers. Planning approval is not listening,
+automatic acceptance or production proof.

@@ -1,0 +1,1023 @@
+{
+  "schemaVersion": 1,
+  "outcome": "inconclusive",
+  "sourceManifest": {
+    "sourceRoot": "/mnt/e/Video_Projects/schr-dinger-s-cat-explained",
+    "files": [
+      {
+        "path": "project.json",
+        "sha256": "sha256:c55bea7ec3ec79afbd93893a9fac9def3e8400e9b7ba5624a9e8d9bb98465349",
+        "bytes": 8642
+      },
+      {
+        "path": "artifacts/narration/active.json",
+        "sha256": "sha256:2020b8a5047a2e33d2310d20dd2e957d3e9689d9b96173555d7149db24b33263",
+        "bytes": 79900
+      },
+      {
+        "path": "artifacts/narration/caption-publication.json",
+        "sha256": "sha256:525cb79c69f0fbe3f94d5f7d628cad6e509c30fe56bb661d2b8ad73985227b76",
+        "bytes": 256
+      },
+      {
+        "path": "artifacts/narration/speech-alignment-raw.json",
+        "sha256": "sha256:f222d6fde5e1ee671315ad8d7acd3114584e0f213d512aeb59eb33593db2c8bc",
+        "bytes": 288132
+      },
+      {
+        "path": "artifacts/narration/speech-caption-failure.json",
+        "sha256": "sha256:38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed",
+        "bytes": 5
+      },
+      {
+        "path": "artifacts/narration/speech-timing.json",
+        "sha256": "sha256:66d0242dbdd2ee99bab22276a51f0602a1261a2844f22ae9eb61c0350d964b75",
+        "bytes": 1478625
+      },
+      {
+        "path": "artifacts/narration/subtitles.json",
+        "sha256": "sha256:c92536cf0eddc2b9459a82cb115275a412474203deb9bfbfb9d438a3c4e52673",
+        "bytes": 1317052
+      },
+      {
+        "path": "artifacts/narration/subtitles.srt",
+        "sha256": "sha256:f5d9f05a9d79c282cfe76b2e2f1f844c8c8d3b0246459e9867665885dc3bcfa5",
+        "bytes": 9169
+      },
+      {
+        "path": "artifacts/narration/subtitles.vtt",
+        "sha256": "sha256:a253127d2bc10d15e4af711f2ae7fa1f4c594c105d8c3e550122b8c91b84abe9",
+        "bytes": 11782
+      },
+      {
+        "path": "artifacts/narration/audio/script-competing-interpretations.5b34064da56ca7ccfab24be661921b1eb883e11148a17da9f343e65b4182fd1d.wav",
+        "sha256": "sha256:5b34064da56ca7ccfab24be661921b1eb883e11148a17da9f343e65b4182fd1d",
+        "bytes": 2188332
+      },
+      {
+        "path": "artifacts/narration/audio/script-competing-interpretations.wav",
+        "sha256": "sha256:5b34064da56ca7ccfab24be661921b1eb883e11148a17da9f343e65b4182fd1d",
+        "bytes": 2188332
+      },
+      {
+        "path": "artifacts/narration/audio/script-context.e5bcdb226b47c5bc5a3deae3ba8f268b4c84c031d14c20392c7797e1d896de81.wav",
+        "sha256": "sha256:e5bcdb226b47c5bc5a3deae3ba8f268b4c84c031d14c20392c7797e1d896de81",
+        "bytes": 2659372
+      },
+      {
+        "path": "artifacts/narration/audio/script-context.wav",
+        "sha256": "sha256:e5bcdb226b47c5bc5a3deae3ba8f268b4c84c031d14c20392c7797e1d896de81",
+        "bytes": 2659372
+      },
+      {
+        "path": "artifacts/narration/audio/script-grounded-conclusion.cd0fe30230a0827c121e104ec8c2a34863b3c1df04ab54c98b0ba5521c59eecd.wav",
+        "sha256": "sha256:cd0fe30230a0827c121e104ec8c2a34863b3c1df04ab54c98b0ba5521c59eecd",
+        "bytes": 2016300
+      },
+      {
+        "path": "artifacts/narration/audio/script-grounded-conclusion.wav",
+        "sha256": "sha256:cd0fe30230a0827c121e104ec8c2a34863b3c1df04ab54c98b0ba5521c59eecd",
+        "bytes": 2016300
+      },
+      {
+        "path": "artifacts/narration/audio/script-hook.6031fb6d5058cdfbc17151a34bc93c982dbeab7a818c4c4c17d55db1a5ec39fc.wav",
+        "sha256": "sha256:6031fb6d5058cdfbc17151a34bc93c982dbeab7a818c4c4c17d55db1a5ec39fc",
+        "bytes": 1763372
+      },
+      {
+        "path": "artifacts/narration/audio/script-hook.wav",
+        "sha256": "sha256:6031fb6d5058cdfbc17151a34bc93c982dbeab7a818c4c4c17d55db1a5ec39fc",
+        "bytes": 1763372
+      },
+      {
+        "path": "artifacts/narration/audio/script-timeline.263b454edba390444e74fc30178a9ffcb81d9e97b34ae06a7dcb55e062ab9c30.wav",
+        "sha256": "sha256:263b454edba390444e74fc30178a9ffcb81d9e97b34ae06a7dcb55e062ab9c30",
+        "bytes": 2762796
+      },
+      {
+        "path": "artifacts/narration/audio/script-timeline.wav",
+        "sha256": "sha256:c01331341e5f15f63ff6d9d6774e87fc7554087dc97c4955bab55583fdf844fd",
+        "bytes": 2768940
+      },
+      {
+        "path": "artifacts/narration/audio/script-why-it-matters.94dff0e5c2ea5702fa0457e730902908a44931d5d351843537fd3095d42cb7c1.wav",
+        "sha256": "sha256:94dff0e5c2ea5702fa0457e730902908a44931d5d351843537fd3095d42cb7c1",
+        "bytes": 4096044
+      },
+      {
+        "path": "artifacts/narration/audio/script-why-it-matters.wav",
+        "sha256": "sha256:94dff0e5c2ea5702fa0457e730902908a44931d5d351843537fd3095d42cb7c1",
+        "bytes": 4096044
+      },
+      {
+        "path": "artifacts/narration/timing-history/b121506bfec989bfc5cbb8cc88750e717ed3794210ae27e11218cc9630e9aa63.json",
+        "sha256": "sha256:b121506bfec989bfc5cbb8cc88750e717ed3794210ae27e11218cc9630e9aa63",
+        "bytes": 290440
+      },
+      {
+        "path": "artifacts/narration/timing-history/d6aee374f1fcf94a9ff8cd19b8727a5bb7cc0497c5042209bdf22cb40babea47.json",
+        "sha256": "sha256:d6aee374f1fcf94a9ff8cd19b8727a5bb7cc0497c5042209bdf22cb40babea47",
+        "bytes": 288537
+      },
+      {
+        "path": "artifacts/narration/timing-history/f544767999f66129cd7cb23691299b30e7061a3afb7aeac4478a3e796e715f1a.json",
+        "sha256": "sha256:f544767999f66129cd7cb23691299b30e7061a3afb7aeac4478a3e796e715f1a",
+        "bytes": 873391
+      },
+      {
+        "path": "artifacts/narration/transactions/28465d9f-d510-4f28-8556-b1beaff33893/journal.json",
+        "sha256": "sha256:08df1673f2b2fa064b7267f6dfcea5b14f41af690c5a60d1aa2a9b287b225937",
+        "bytes": 79119
+      },
+      {
+        "path": "artifacts/narration/versions/v4/active.json",
+        "sha256": "sha256:d7ca747d64b6ad7f523f98e9ef40df6a7a35c715600cd0b8ea99549ffa966a0c",
+        "bytes": 40963
+      },
+      {
+        "path": "artifacts/narration/versions/v4/subtitles.json",
+        "sha256": "sha256:4601215fa7226bdb0f6bb64a62de9847b10a64a07db43ca01d14a3c7ef89161a",
+        "bytes": 48493
+      },
+      {
+        "path": "artifacts/narration/versions/v4/subtitles.srt",
+        "sha256": "sha256:447540a13e34fd76ad9ce913cda70567bd2183b95d02075019c191a2115756f1",
+        "bytes": 9109
+      },
+      {
+        "path": "artifacts/narration/versions/v4/subtitles.vtt",
+        "sha256": "sha256:bd6db180897a123697ef007e321c77e3542a12f32950364d35401cb7284acb49",
+        "bytes": 11706
+      },
+      {
+        "path": "artifacts/narration/versions/v7/active.json",
+        "sha256": "sha256:a244a8d5423004c8aa94ebbcd705790b8ab96ddb34452aeb0b32ae4bd4c79183",
+        "bytes": 47638
+      },
+      {
+        "path": "artifacts/narration/versions/v7/subtitles.json",
+        "sha256": "sha256:de6cc6f4110b7002e739ce67aef4b7a057661a033d64075ba064f2bc0a669c00",
+        "bytes": 712678
+      },
+      {
+        "path": "artifacts/narration/versions/v7/subtitles.srt",
+        "sha256": "sha256:3b2d6f729c6e1cee0807d376b95b7966fcc511cb3755e9235af071ffb1677b70",
+        "bytes": 9153
+      },
+      {
+        "path": "artifacts/narration/versions/v7/subtitles.vtt",
+        "sha256": "sha256:767f6d01d0cb73135c66091762c17cf78721abe217d688136250bc0bb1a04653",
+        "bytes": 11766
+      },
+      {
+        "path": "artifacts/narration/versions/v8/active.json",
+        "sha256": "sha256:d3674e56741a0e85ca023e1ab08fb77e2b0f207c21f6c71a0d2b3f78dbae4779",
+        "bytes": 45405
+      },
+      {
+        "path": "artifacts/narration/versions/v9/active.json",
+        "sha256": "sha256:7c4afd72e837d4c322d7748c9c7474eb9702b9fdc7014e523e2143e9a7871f9f",
+        "bytes": 79180
+      },
+      {
+        "path": "artifacts/production-timeline/pacing-blocker.json",
+        "sha256": "sha256:02eebe64ab9e68200327707a3c2d5148c13593ea19651ebbf7f5fee24393bda4",
+        "bytes": 1612295
+      },
+      {
+        "path": "artifacts/research-script-storyboard/active.json",
+        "sha256": "sha256:c6d9e1875d78cc845d51dc8f60595a927838f662ff11cf8370f05de648c982f9",
+        "bytes": 86831
+      },
+      {
+        "path": "artifacts/research-script-storyboard/generated-artifact-set.before-collapse-revision-20261025T141043Z.json",
+        "sha256": "sha256:d5c43b701dea2cb71e45db030869bb843489b52759d07a4dfb9b49d73789dffa",
+        "bytes": 81397
+      },
+      {
+        "path": "artifacts/research-script-storyboard/generated-artifact-set.json",
+        "sha256": "sha256:8c9e0834c37619f4a14f1fe74eb0967482515d573bd0c481cf01fa545077e220",
+        "bytes": 85722
+      },
+      {
+        "path": "artifacts/research-script-storyboard/versions/v1.json",
+        "sha256": "sha256:9c49c5b0c6e3658678c8159904a35895ce9edf167ec92d8c0040a33bea289d65",
+        "bytes": 86440
+      },
+      {
+        "path": "artifacts/research-script-storyboard/versions/v2.json",
+        "sha256": "sha256:c6d9e1875d78cc845d51dc8f60595a927838f662ff11cf8370f05de648c982f9",
+        "bytes": 86831
+      },
+      {
+        "path": "sources/source-list.json",
+        "sha256": "sha256:e447af31af286e912dae3f872f028f80eee87f78c6b42c39b551de42c319fc33",
+        "bytes": 32333
+      },
+      {
+        "path": "sources/content/local-shell-33.md",
+        "sha256": "sha256:044142cad4a895b2dccd969fd1283344d57e05226ef3f53eb979b98a1b58e2f0",
+        "bytes": 42294
+      },
+      {
+        "path": "sources/content/local-shell-34.md",
+        "sha256": "sha256:9400a0ca7f8464a9accd73109344ddd5ad1fb0aef90b2ec7d0f2b4e47f279e6a",
+        "bytes": 7872
+      },
+      {
+        "path": "sources/content/local-shell-35.md",
+        "sha256": "sha256:7ebab85ab80dbf2a5a2f6d650b48e584d135d5c5c4f4fca1fae0c4d1f4cee45c",
+        "bytes": 12150
+      },
+      {
+        "path": "sources/content/local-shell-37.md",
+        "sha256": "sha256:7e59533c10c4c3692fc8acff406f7a4d70ca64679ae6390fc3928684619d61ee",
+        "bytes": 6098
+      },
+      {
+        "path": "sources/content/local-shell-39.md",
+        "sha256": "sha256:ab22e3a9c66e34c48a97a02f9e80531b32ef19780db0e10d00fb16f85045289c",
+        "bytes": 2757
+      },
+      {
+        "path": "sources/content/local-shell-40.md",
+        "sha256": "sha256:ec4de0a7c1022dffa321a2e35724e27e92537478ed2486e42d4393630dcd6fc0",
+        "bytes": 21239
+      },
+      {
+        "path": "sources/content/local-shell-41.md",
+        "sha256": "sha256:9442b13a0e2f25507277245d6219535fea4e0ecd3dafc74e12483c9eb40f022a",
+        "bytes": 18023
+      },
+      {
+        "path": "sources/content/local-shell-42.md",
+        "sha256": "sha256:86d659e574e9e516af025187e062191807cb937f0ff7ad51521551c9203a3bd3",
+        "bytes": 7111
+      },
+      {
+        "path": "sources/content/local-shell-43.md",
+        "sha256": "sha256:a3ccc7275d1465fc17cb6e04c7f8b11b8290e21d02183d213b54995e857cbba8",
+        "bytes": 4218
+      },
+      {
+        "path": "sources/content/local-shell-44.md",
+        "sha256": "sha256:e6d414d70651d8d8e2e62e32a0e7127a31d4640b004dcd6a5ee0009c43ab67a0",
+        "bytes": 5904
+      },
+      {
+        "path": "sources/content/local-shell-46.md",
+        "sha256": "sha256:fb8ad4354135620e45672d04f41f1975de4702e5aafd9782582b4ff49bb47d0f",
+        "bytes": 99
+      },
+      {
+        "path": "sources/content/local-shell-47.md",
+        "sha256": "sha256:982531c5ba5fdaab00640065fe85d6f1141249b6bb59df9b61df8dc8f0cb1f5b",
+        "bytes": 8823
+      },
+      {
+        "path": "sources/content/local-shell-48.md",
+        "sha256": "sha256:942df3d667c0f1d0629777cf7d0ee942e3d061a7e89b2e8064690782101e116a",
+        "bytes": 11434
+      },
+      {
+        "path": "sources/content/local-shell-50.md",
+        "sha256": "sha256:6a3da907b20ebbabfa6b14c3e5989eae3877c7fd9c1fbcf4515f61b939ecab9d",
+        "bytes": 278
+      },
+      {
+        "path": "sources/content/local-shell-51.md",
+        "sha256": "sha256:5ff27d7c5e63d82bc310e1e6125fd8a19bffe20bd36dd45105585750209a6176",
+        "bytes": 6083
+      },
+      {
+        "path": "sources/content/local-shell-52.md",
+        "sha256": "sha256:3e38c861e9d46087009003e51578cb4c865cdb21703c3659ff562eaa4a7f6b3b",
+        "bytes": 13644
+      },
+      {
+        "path": "sources/metadata/local-shell-33.json",
+        "sha256": "sha256:efd4c3bb6d829a416cd96fd96ee6ba1ada478cd9e179b0ec2d231d32612b58af",
+        "bytes": 398
+      },
+      {
+        "path": "sources/metadata/local-shell-34.json",
+        "sha256": "sha256:ae892a09dd1f5d6b133ef9880d4f43ea34419f5081132c1d21d6270be09b4301",
+        "bytes": 415
+      },
+      {
+        "path": "sources/metadata/local-shell-35.json",
+        "sha256": "sha256:042a8b566a2b5ba7d8e5379975b1720758142ab777bd5aab5cf83078db0242cb",
+        "bytes": 458
+      },
+      {
+        "path": "sources/metadata/local-shell-37.json",
+        "sha256": "sha256:c3eb631a8df49bab0e5e98a2e2ba77bb63507d2ac64cf558383c98cf501cf265",
+        "bytes": 478
+      },
+      {
+        "path": "sources/metadata/local-shell-39.json",
+        "sha256": "sha256:98f1f51b895e1dd5d9dd76b5a63a7ea27a5c95d46d033e2196f14713c7308574",
+        "bytes": 422
+      },
+      {
+        "path": "sources/metadata/local-shell-40.json",
+        "sha256": "sha256:3e43f01636638006194c01b689869299386f58dda39b051c7cfb31657aad3207",
+        "bytes": 489
+      },
+      {
+        "path": "sources/metadata/local-shell-41.json",
+        "sha256": "sha256:cd74726c1dd72d7e68e0e65c87062a2b6e9bb3c8c2e8cb3d211dad21dd2046b6",
+        "bytes": 501
+      },
+      {
+        "path": "sources/metadata/local-shell-42.json",
+        "sha256": "sha256:bd539e12e4e684dedea289902265c42557734205fa3e23415d6e6eadae753c4e",
+        "bytes": 448
+      },
+      {
+        "path": "sources/metadata/local-shell-43.json",
+        "sha256": "sha256:fb8a5f06182405bc0636c65cab0445a78d3c913948bfa7c4cc5aada95d52f0aa",
+        "bytes": 390
+      },
+      {
+        "path": "sources/metadata/local-shell-44.json",
+        "sha256": "sha256:1826bbc222bfd2da1a5de1fa2b78ce4eb17d570849e7c19e57312b14f5831df4",
+        "bytes": 468
+      },
+      {
+        "path": "sources/metadata/local-shell-46.json",
+        "sha256": "sha256:cf95a18f870852cdc39b9f63a0c25812ebf3ecc9e7da64cf46597c2cb3c36ff0",
+        "bytes": 578
+      },
+      {
+        "path": "sources/metadata/local-shell-47.json",
+        "sha256": "sha256:964d67854485bbf03e73dc47b89229a7c780928cec5294d64bac48da15900bcc",
+        "bytes": 445
+      },
+      {
+        "path": "sources/metadata/local-shell-48.json",
+        "sha256": "sha256:23dae00feb442457faa490b66313706216e40839a80f00b057dfd8223071d23c",
+        "bytes": 379
+      },
+      {
+        "path": "sources/metadata/local-shell-50.json",
+        "sha256": "sha256:4174475a473ca5c2714df79da354121c544aa9f2a4dd43cd75f859ea4f0b706e",
+        "bytes": 406
+      },
+      {
+        "path": "sources/metadata/local-shell-51.json",
+        "sha256": "sha256:78e39494470745f344d68104f47fa23fa81a1f4da6c7831184cedccf68897589",
+        "bytes": 369
+      },
+      {
+        "path": "sources/metadata/local-shell-52.json",
+        "sha256": "sha256:1e618e7471233162f6b6a637cafd19813bafe84572782e83e66c858dd3e94f2e",
+        "bytes": 432
+      },
+      {
+        "path": "approvals/approval-workflow/state.json",
+        "sha256": "sha256:73e530f2fdbe5c1f144fdc44527c730b70b2754f418405277ff236065a6f6b74",
+        "bytes": 2840
+      }
+    ]
+  },
+  "inputReadStatus": "ready",
+  "approvedIdentities": {
+    "scriptApproval": {
+      "stage": "script",
+      "artifactId": "script",
+      "artifactVersion": 2,
+      "artifactHash": "sha256:c4ef438d8e4b02d254e3e0577b7af84694215be4ba1d2f0b875929d26f4fc63c",
+      "approvalId": "local-shell-9",
+      "approvedAt": "2026-10-27T13:59:13.777Z"
+    },
+    "storyboardApproval": {
+      "stage": "storyboard",
+      "artifactId": "storyboard",
+      "artifactVersion": 2,
+      "artifactHash": "sha256:216d42852f1a7521e6a3983fc910ebdde34c2666c611e44c52b1269569dcba63",
+      "approvalId": "local-shell-11",
+      "approvedAt": "2026-10-27T13:59:19.067Z"
+    }
+  },
+  "boundary": {
+    "outgoingSceneId": "scene-1",
+    "incomingSceneId": "scene-2",
+    "outgoingSegmentId": "script-hook",
+    "incomingSegmentId": "script-hook",
+    "outgoingPhraseId": "phrase-script-hook-5",
+    "incomingPhraseId": "phrase-script-hook-6",
+    "outgoingWordId": "word-script-hook-5-12",
+    "incomingWordId": "word-script-hook-6-1",
+    "sourceSpeechEndSeconds": 17.24,
+    "sourceNextSpeechSeconds": 17.82
+  },
+  "source": {
+    "segmentId": "script-hook",
+    "scriptSectionId": "hook",
+    "text": "A cat sits inside a sealed box. A radioactive event could trigger a mechanism that kills it. Before you open the lid, is the cat alive, dead, or somehow both? We will explain the puzzle using a collapse-based account: physical measurement settles the outcome inside the box, before a person ever looks. Schr\u00f6dinger invented this story to expose a problem, rather than announce the discovery of a remarkable animal. No real cat experiment was needed for his argument. The strange setup turns an abstract question about quantum mechanics into something concrete: a detector, a mechanism, and a cat whose fate depends on them.",
+    "audioArtifactRef": "artifacts/narration/audio/script-hook.6031fb6d5058cdfbc17151a34bc93c982dbeab7a818c4c4c17d55db1a5ec39fc.wav",
+    "inputAudioHash": "sha256:6031fb6d5058cdfbc17151a34bc93c982dbeab7a818c4c4c17d55db1a5ec39fc",
+    "speechPlan": {
+      "inputAudioHash": "sha256:6031fb6d5058cdfbc17151a34bc93c982dbeab7a818c4c4c17d55db1a5ec39fc",
+      "plan": {
+        "displayText": "A cat sits inside a sealed box. A radioactive event could trigger a mechanism that kills it. Before you open the lid, is the cat alive, dead, or somehow both? We will explain the puzzle using a collapse-based account: physical measurement settles the outcome inside the box, before a person ever looks. Schr\u00f6dinger invented this story to expose a problem, rather than announce the discovery of a remarkable animal. No real cat experiment was needed for his argument. The strange setup turns an abstract question about quantum mechanics into something concrete: a detector, a mechanism, and a cat whose fate depends on them.",
+        "displayTextHash": "sha256:71b5415ad98cd18184fcfb32c02f0e17309ef56c7bdd33118029bc25bf122ef8",
+        "documentRevision": 0,
+        "planHash": "sha256:b6bd5e1b49c0791b0e9f2e494d2bec42d37ed186cf7cd871b47692bf00366b90",
+        "policy": "english-numeric-speech-v1",
+        "schemaVersion": 1,
+        "scriptApproval": {
+          "approvalId": "local-shell-9",
+          "approvedAt": "2026-10-27T13:59:13.777Z",
+          "artifactHash": "sha256:c4ef438d8e4b02d254e3e0577b7af84694215be4ba1d2f0b875929d26f4fc63c",
+          "artifactId": "script",
+          "artifactVersion": 2,
+          "stage": "script"
+        },
+        "segmentId": "script-hook",
+        "sourceMap": [],
+        "spokenText": "A cat sits inside a sealed box. A radioactive event could trigger a mechanism that kills it. Before you open the lid, is the cat alive, dead, or somehow both? We will explain the puzzle using a collapse-based account: physical measurement settles the outcome inside the box, before a person ever looks. Schr\u00f6dinger invented this story to expose a problem, rather than announce the discovery of a remarkable animal. No real cat experiment was needed for his argument. The strange setup turns an abstract question about quantum mechanics into something concrete: a detector, a mechanism, and a cat whose fate depends on them.",
+        "spokenTextHash": "sha256:71b5415ad98cd18184fcfb32c02f0e17309ef56c7bdd33118029bc25bf122ef8"
+      },
+      "providerMetadata": {
+        "id": "kokoro-local",
+        "model": "kokoro-v1.0.int8",
+        "schemaVersion": 1,
+        "speed": 1,
+        "version": "0.5.0",
+        "voice": "af_heart"
+      },
+      "providerRequestText": "A cat sits inside a sealed box. A radioactive event could trigger a mechanism that kills it. Before you open the lid, is the cat alive, dead, or somehow both? We will explain the puzzle using a collapse-based account: physical measurement settles the outcome inside the box, before a person ever looks. Schr\u00f6dinger invented this story to expose a problem, rather than announce the discovery of a remarkable animal. No real cat experiment was needed for his argument. The strange setup turns an abstract question about quantum mechanics into something concrete: a detector, a mechanism, and a cat whose fate depends on them.",
+      "schemaVersion": 1
+    },
+    "durationSeconds": 36.736,
+    "sampleRate": 24000,
+    "channels": 1,
+    "frameCount": 881664,
+    "actualFileHash": "sha256:6031fb6d5058cdfbc17151a34bc93c982dbeab7a818c4c4c17d55db1a5ec39fc"
+  },
+  "rawTimingHash": "sha256:2f43bc80ea6bff2d3aed7ba4e65b36d8bee853d117d9d61d704f4072c82082bd",
+  "reconciliation": {
+    "schemaVersion": 3,
+    "algorithmVersion": 4
+  },
+  "sourceInputSnapshotHash": "sha256:ca20ca3c46da00697c39fa5b93af5635b5a56c7b0a01e670e1891f1ae4fa5268",
+  "acousticBindingHash": "sha256:392005d9cc22491ac68059fd4ba66522104145405f644d0ac2e40188da0191ab",
+  "evidenceHash": "sha256:27c773ab77acca28d24ca3b49f863d00952f2ab4f51c9874ebb2fbe2eeb72fa9",
+  "model": {
+    "modelId": "Xenova/wav2vec2-large-xlsr-53-english",
+    "revision": "1069a135be5e7a72b173421acc29111b0763adf8",
+    "modelSha256": "86b7d6b8603fd4dec80d92edae4bc71ebab57ef4dd671883ffe20c13eb95444c",
+    "vocabSha256": "f7a204596a4f25139bf3e0e3f6d5d205f16cd58fb6aa29e29bb70240a60401e4",
+    "configSha256": "8ac7a635ac47c45a30fb8145f463f4f40db2706c544e385c54dd98e831b422ff",
+    "preprocessorSha256": "2c594304e9d9832162bedd5345051df29e8daf458a845cbed58c6ede23ceeae3"
+  },
+  "runtime": {
+    "python": "3.12.13",
+    "numpy": "2.2.6",
+    "onnxruntime": "1.27.0"
+  },
+  "contexts": [
+    {
+      "outgoingSceneId": "scene-1",
+      "incomingSceneId": "scene-2",
+      "outgoingWordId": "word-script-hook-5-12",
+      "incomingWordId": "word-script-hook-6-1",
+      "outgoingSegmentId": "script-hook",
+      "incomingSegmentId": "script-hook",
+      "crops": [
+        {
+          "paddingSeconds": 0.1,
+          "sourceStartSeconds": 15.9,
+          "ranges": [
+            {
+              "segmentId": "script-hook",
+              "sampleRate": 24000,
+              "channels": 1,
+              "startFrame": 381600,
+              "endFrame": 464640
+            }
+          ],
+          "groups": [
+            {
+              "referenceText": "A",
+              "wordIds": [
+                "word-script-hook-5-9"
+              ],
+              "segmentId": "script-hook"
+            },
+            {
+              "referenceText": "PERSON",
+              "wordIds": [
+                "word-script-hook-5-10"
+              ],
+              "segmentId": "script-hook"
+            },
+            {
+              "referenceText": "EVER",
+              "wordIds": [
+                "word-script-hook-5-11"
+              ],
+              "segmentId": "script-hook"
+            },
+            {
+              "referenceText": "LOOKS",
+              "wordIds": [
+                "word-script-hook-5-12"
+              ],
+              "segmentId": "script-hook"
+            },
+            {
+              "referenceText": "SCHRODINGER",
+              "wordIds": [
+                "word-script-hook-6-1"
+              ],
+              "segmentId": "script-hook"
+            },
+            {
+              "referenceText": "INVENTED",
+              "wordIds": [
+                "word-script-hook-6-2"
+              ],
+              "segmentId": "script-hook"
+            },
+            {
+              "referenceText": "THIS",
+              "wordIds": [
+                "word-script-hook-6-3"
+              ],
+              "segmentId": "script-hook"
+            },
+            {
+              "referenceText": "STORY",
+              "wordIds": [
+                "word-script-hook-6-4"
+              ],
+              "segmentId": "script-hook"
+            }
+          ],
+          "contextHash": "sha256:074d631e247307557adce2bbbbc672dab9dd7b2351530ec76cb07a83fd00804f"
+        },
+        {
+          "paddingSeconds": 0.18,
+          "sourceStartSeconds": 15.82,
+          "ranges": [
+            {
+              "segmentId": "script-hook",
+              "sampleRate": 24000,
+              "channels": 1,
+              "startFrame": 379680,
+              "endFrame": 466560
+            }
+          ],
+          "groups": [
+            {
+              "referenceText": "A",
+              "wordIds": [
+                "word-script-hook-5-9"
+              ],
+              "segmentId": "script-hook"
+            },
+            {
+              "referenceText": "PERSON",
+              "wordIds": [
+                "word-script-hook-5-10"
+              ],
+              "segmentId": "script-hook"
+            },
+            {
+              "referenceText": "EVER",
+              "wordIds": [
+                "word-script-hook-5-11"
+              ],
+              "segmentId": "script-hook"
+            },
+            {
+              "referenceText": "LOOKS",
+              "wordIds": [
+                "word-script-hook-5-12"
+              ],
+              "segmentId": "script-hook"
+            },
+            {
+              "referenceText": "SCHRODINGER",
+              "wordIds": [
+                "word-script-hook-6-1"
+              ],
+              "segmentId": "script-hook"
+            },
+            {
+              "referenceText": "INVENTED",
+              "wordIds": [
+                "word-script-hook-6-2"
+              ],
+              "segmentId": "script-hook"
+            },
+            {
+              "referenceText": "THIS",
+              "wordIds": [
+                "word-script-hook-6-3"
+              ],
+              "segmentId": "script-hook"
+            },
+            {
+              "referenceText": "STORY",
+              "wordIds": [
+                "word-script-hook-6-4"
+              ],
+              "segmentId": "script-hook"
+            }
+          ],
+          "contextHash": "sha256:46c3b83f9b009e36c33e70ebada8a5f2009f6975cca831a2c3961b72329507f1"
+        }
+      ]
+    }
+  ],
+  "crops": [
+    {
+      "paddingSeconds": 0.1,
+      "outgoing": {
+        "wordId": "word-script-hook-5-12",
+        "referenceText": "LOOKS",
+        "startSeconds": 16.76,
+        "endSeconds": 17.064999999999998,
+        "originalSupport": {
+          "startSeconds": 16.76,
+          "endSeconds": 17.064999999999998
+        },
+        "intersectedSupport": {
+          "startSeconds": 16.76,
+          "endSeconds": 17.064999999999998
+        },
+        "characterProbabilities": [
+          0.9999886155128479,
+          0.9997334480285645,
+          0.9997782111167908,
+          0.9994584918022156,
+          0.9997106194496155
+        ],
+        "minimumProbability": 0.9994584918022156,
+        "meanProbability": 0.9997338771820068
+      },
+      "incoming": {
+        "wordId": "word-script-hook-6-1",
+        "referenceText": "SCHRODINGER",
+        "startSeconds": 17.68,
+        "endSeconds": 18.185,
+        "originalSupport": {
+          "startSeconds": 17.68,
+          "endSeconds": 18.185
+        },
+        "intersectedSupport": {
+          "startSeconds": 17.68,
+          "endSeconds": 18.185
+        },
+        "characterProbabilities": [
+          0.9451416730880737,
+          0.7589036822319031,
+          0.9126805067062378,
+          0.2941647171974182,
+          0.10775966197252274,
+          0.6220578551292419,
+          0.9963838458061218,
+          0.9856047034263611,
+          0.998996376991272,
+          0.9995988011360168,
+          0.9996713995933533
+        ],
+        "minimumProbability": 0.10775966197252274,
+        "meanProbability": 0.7837239293889566
+      },
+      "contextHash": "sha256:074d631e247307557adce2bbbbc672dab9dd7b2351530ec76cb07a83fd00804f"
+    },
+    {
+      "paddingSeconds": 0.18,
+      "outgoing": {
+        "wordId": "word-script-hook-5-12",
+        "referenceText": "LOOKS",
+        "startSeconds": 16.76,
+        "endSeconds": 17.064999999999998,
+        "originalSupport": {
+          "startSeconds": 16.76,
+          "endSeconds": 17.064999999999998
+        },
+        "intersectedSupport": {
+          "startSeconds": 16.76,
+          "endSeconds": 17.064999999999998
+        },
+        "characterProbabilities": [
+          0.9999851584434509,
+          0.9997131824493408,
+          0.9996904134750366,
+          0.9992305040359497,
+          0.9992921352386475
+        ],
+        "minimumProbability": 0.9992305040359497,
+        "meanProbability": 0.9995822787284852
+      },
+      "incoming": {
+        "wordId": "word-script-hook-6-1",
+        "referenceText": "SCHRODINGER",
+        "startSeconds": 17.68,
+        "endSeconds": 18.185,
+        "originalSupport": {
+          "startSeconds": 17.68,
+          "endSeconds": 18.185
+        },
+        "intersectedSupport": {
+          "startSeconds": 17.68,
+          "endSeconds": 18.185
+        },
+        "characterProbabilities": [
+          0.8587678372859955,
+          0.7784696817398071,
+          0.8925868272781372,
+          0.26436832547187805,
+          0.10512708127498627,
+          0.5266121625900269,
+          0.9962572455406189,
+          0.9826213121414185,
+          0.9988861083984375,
+          0.999534010887146,
+          0.9996544718742371
+        ],
+        "minimumProbability": 0.10512708127498627,
+        "meanProbability": 0.763898642225699
+      },
+      "contextHash": "sha256:46c3b83f9b009e36c33e70ebada8a5f2009f6975cca831a2c3961b72329507f1"
+    }
+  ],
+  "workerCalls": 1,
+  "publicResolver": {
+    "status": "blocked",
+    "issues": [
+      {
+        "code": "unsafe-scene-boundary",
+        "sceneId": "scene-2",
+        "segmentId": "script-hook",
+        "scriptSectionId": "hook",
+        "message": "Independent incoming word evidence is weak for \u201cSchr\u00f6dinger\u201d. Inspect the measured source passage. The current contextual policy qualifies no new automatic family; lexical confidence alone cannot authorize a cut.",
+        "boundaryDiagnostic": {
+          "code": "lexical-uncertainty",
+          "affected": [
+            {
+              "side": "incoming",
+              "segmentId": "script-hook",
+              "sceneId": "scene-2",
+              "scriptSectionId": "hook",
+              "phraseId": "phrase-script-hook-6",
+              "wordIds": [
+                "word-script-hook-6-1"
+              ],
+              "observedText": "Schrodinger",
+              "effectiveText": "Schr\u00f6dinger"
+            }
+          ],
+          "message": "Independent incoming word evidence is weak for \u201cSchr\u00f6dinger\u201d.",
+          "remediation": "Inspect the measured source passage. The current contextual policy qualifies no new automatic family; lexical confidence alone cannot authorize a cut.",
+          "diagnosticId": "sha256:0108c56cec91b9700836e576d99e63a65320345a8aa19f70a2aac3eaa4e319af"
+        }
+      },
+      {
+        "code": "unsafe-scene-boundary",
+        "sceneId": "scene-2",
+        "segmentId": "script-hook",
+        "scriptSectionId": "hook",
+        "message": "Qualified independent timed endpoint and flanking-anchor proof is unavailable for the uncertain incoming word. Retain the blocked boundary until independently qualified endpoint evidence is available. First/last character scores, a word mean or listening alone cannot replace this proof.",
+        "boundaryDiagnostic": {
+          "code": "weak-endpoint-support",
+          "affected": [
+            {
+              "side": "incoming",
+              "segmentId": "script-hook",
+              "sceneId": "scene-2",
+              "scriptSectionId": "hook",
+              "phraseId": "phrase-script-hook-6",
+              "wordIds": [
+                "word-script-hook-6-1"
+              ],
+              "observedText": "Schrodinger",
+              "effectiveText": "Schr\u00f6dinger"
+            }
+          ],
+          "message": "Qualified independent timed endpoint and flanking-anchor proof is unavailable for the uncertain incoming word.",
+          "remediation": "Retain the blocked boundary until independently qualified endpoint evidence is available. First/last character scores, a word mean or listening alone cannot replace this proof.",
+          "diagnosticId": "sha256:d91ce42ec95eccf2c8075270cba1d0cfe9fffe1a982e893f28120c42be576b72"
+        }
+      }
+    ]
+  },
+  "strictNominalGuardedGap": {
+    "startSeconds": 17.25,
+    "endSeconds": 17.81,
+    "maximumAbsoluteAmplitude": 0.290008544921875,
+    "aboveThresholdSamples": 3404
+  },
+  "conditionalQuietRuns": [
+    {
+      "startFrame": 406293,
+      "endFrame": 407879,
+      "startSeconds": 16.928875,
+      "endSeconds": 16.994958333333333,
+      "incomplete": false,
+      "checks": {
+        "completeRun": true,
+        "minimumQuiet": true,
+        "outsideModelOutgoing": false,
+        "withinIncomingModelWindow": true,
+        "boundedDisplacement": false,
+        "outgoingTail": true,
+        "incomingDistance": false,
+        "insertionGuardWindow": false
+      },
+      "allNumericModelGuardsPass": false,
+      "diagnosticOnlyInsertionFrame": null,
+      "qualifiedEndpointAndAnchorProof": false,
+      "eligibleCandidate": false
+    },
+    {
+      "startFrame": 412120,
+      "endFrame": 423863,
+      "startSeconds": 17.171666666666667,
+      "endSeconds": 17.660958333333333,
+      "incomplete": false,
+      "checks": {
+        "completeRun": true,
+        "minimumQuiet": true,
+        "outsideModelOutgoing": true,
+        "withinIncomingModelWindow": true,
+        "boundedDisplacement": true,
+        "outgoingTail": true,
+        "incomingDistance": true,
+        "insertionGuardWindow": true
+      },
+      "allNumericModelGuardsPass": true,
+      "diagnosticOnlyInsertionFrame": 417991,
+      "qualifiedEndpointAndAnchorProof": false,
+      "eligibleCandidate": false
+    }
+  ],
+  "excerpt": {
+    "path": "task-35-original-transition.wav",
+    "sourceStartFrame": 379680,
+    "sourceEndFrame": 466560,
+    "sourceStartSeconds": 15.82,
+    "sourceEndSeconds": 19.44,
+    "pcmHash": "sha256:8b55deada4d492b6b26bb90dc1ab0f419c836fb012ad48797189c88be29b5a98",
+    "fileHash": "sha256:464a9c34246b90c029f7032786f4bccf4b47d4b467dd36f343ceb679f161ffa9",
+    "exactNativeSamples": true,
+    "listeningStatus": "not listened or labeled by an operator in this investigation"
+  },
+  "sourceAndCopyUnchanged": true,
+  "frozenFiles": 75,
+  "workerCleanup": [],
+  "demonstration": "not constructed: independent endpoint/anchor proof and listening labels unavailable",
+  "qualifiedAutomaticFamilies": [],
+  "scenes": [
+    {
+      "endSeconds": 23,
+      "narration": "A cat sits inside a sealed box. A radioactive event could trigger a mechanism that kills it. Before you open the lid, is the cat alive, dead, or somehow both? We will explain the puzzle using a collapse-based account: physical measurement settles the outcome inside the box, before a person ever looks.",
+      "notes": "Original schematic graphic to be created later; no asset fulfillment or rights clearance implied. Narration is verbatim from the linked script section.",
+      "onScreenText": "A collapse-based explanation",
+      "order": 1,
+      "sceneId": "scene-1",
+      "scriptSectionIds": [
+        "hook"
+      ],
+      "sourceRefs": [
+        {
+          "evidenceRef": "sources/content/local-shell-40.md",
+          "excerpt": "Paraphrased evidence: A tiny radioactive sample, counter, relay, hammer and poison link an atomic event to a cat.",
+          "sourceId": "local-shell-40"
+        },
+        {
+          "evidenceRef": "sources/content/local-shell-34.md",
+          "excerpt": "Paraphrased evidence: The setup lists the radioactive substance, Geiger counter, relay, hammer and poison flask.",
+          "sourceId": "local-shell-34"
+        },
+        {
+          "evidenceRef": "sources/content/local-shell-37.md",
+          "excerpt": "Paraphrased evidence: The detector interaction collapses the decay alternatives to one state before a human checks the result.",
+          "sourceId": "local-shell-37"
+        },
+        {
+          "evidenceRef": "sources/content/local-shell-34.md",
+          "excerpt": "Paraphrased evidence: Air, heat and light act as environmental measurements, effectively opening the box before a person looks.",
+          "sourceId": "local-shell-34"
+        },
+        {
+          "evidenceRef": "sources/content/local-shell-37.md",
+          "excerpt": "Paraphrased evidence: The detector interaction yields a definite state before the observer looks.",
+          "sourceId": "local-shell-37"
+        },
+        {
+          "evidenceRef": "sources/content/local-shell-40.md",
+          "excerpt": "Paraphrased evidence: The essay discusses differing interpretations of measurement, including no-collapse many-worlds.",
+          "sourceId": "local-shell-40"
+        }
+      ],
+      "startSeconds": 0,
+      "visualDescription": "Introduce the original box illustration, then a detector icon inside it. Keep a readable label identifying the adopted collapse account.",
+      "visualRequirement": {
+        "brief": "Introduce the original box illustration, then a detector icon inside it. Keep a readable label identifying the adopted collapse account. Create original local schematic artwork; no existing source artwork is cleared.",
+        "kind": "generated-graphic",
+        "requirementId": "visual-scene-1",
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-40.md",
+            "excerpt": "Paraphrased evidence: A tiny radioactive sample, counter, relay, hammer and poison link an atomic event to a cat.",
+            "sourceId": "local-shell-40"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-34.md",
+            "excerpt": "Paraphrased evidence: The setup lists the radioactive substance, Geiger counter, relay, hammer and poison flask.",
+            "sourceId": "local-shell-34"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-37.md",
+            "excerpt": "Paraphrased evidence: The detector interaction collapses the decay alternatives to one state before a human checks the result.",
+            "sourceId": "local-shell-37"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-34.md",
+            "excerpt": "Paraphrased evidence: Air, heat and light act as environmental measurements, effectively opening the box before a person looks.",
+            "sourceId": "local-shell-34"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-37.md",
+            "excerpt": "Paraphrased evidence: The detector interaction yields a definite state before the observer looks.",
+            "sourceId": "local-shell-37"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-40.md",
+            "excerpt": "Paraphrased evidence: The essay discusses differing interpretations of measurement, including no-collapse many-worlds.",
+            "sourceId": "local-shell-40"
+          }
+        ]
+      }
+    },
+    {
+      "endSeconds": 46,
+      "narration": "Schr\u00f6dinger invented this story to expose a problem, rather than announce the discovery of a remarkable animal. No real cat experiment was needed for his argument. The strange setup turns an abstract question about quantum mechanics into something concrete: a detector, a mechanism, and a cat whose fate depends on them.",
+      "notes": "Original schematic graphic to be created later; no asset fulfillment or rights clearance implied. Narration is verbatim from the linked script section.",
+      "onScreenText": "A thought experiment \u00b7 1935",
+      "order": 2,
+      "sceneId": "scene-2",
+      "scriptSectionIds": [
+        "hook"
+      ],
+      "sourceRefs": [
+        {
+          "evidenceRef": "sources/content/local-shell-40.md",
+          "excerpt": "Paraphrased evidence: The 1935 review used the imagined cat to challenge a literal reading of the quantum description.",
+          "sourceId": "local-shell-40"
+        },
+        {
+          "evidenceRef": "sources/content/local-shell-39.md",
+          "excerpt": "Paraphrased evidence: The imagined cat highlights difficulties interpreting quantum theory.",
+          "sourceId": "local-shell-39"
+        },
+        {
+          "evidenceRef": "sources/content/local-shell-37.md",
+          "excerpt": "Paraphrased evidence: The imagined cat was not a real experiment and proves no experimental result.",
+          "sourceId": "local-shell-37"
+        },
+        {
+          "evidenceRef": "sources/content/local-shell-40.md",
+          "excerpt": "Paraphrased evidence: The story probes how quantum descriptions and ordinary outcomes fit together.",
+          "sourceId": "local-shell-40"
+        }
+      ],
+      "startSeconds": 23,
+      "visualDescription": "Pull back to a diagram labelled thought experiment. Arrange three abstract icons beneath the box: atomic event, apparatus, outcome.",
+      "visualRequirement": {
+        "brief": "Pull back to a diagram labelled thought experiment. Arrange three abstract icons beneath the box: atomic event, apparatus, outcome. Create original local vector-style artwork, labels and diagrams; do not copy source illustrations.",
+        "kind": "generated-graphic",
+        "requirementId": "visual-scene-2",
+        "sourceRefs": [
+          {
+            "evidenceRef": "sources/content/local-shell-40.md",
+            "excerpt": "Paraphrased evidence: The 1935 review used the imagined cat to challenge a literal reading of the quantum description.",
+            "sourceId": "local-shell-40"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-39.md",
+            "excerpt": "Paraphrased evidence: The imagined cat highlights difficulties interpreting quantum theory.",
+            "sourceId": "local-shell-39"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-37.md",
+            "excerpt": "Paraphrased evidence: The imagined cat was not a real experiment and proves no experimental result.",
+            "sourceId": "local-shell-37"
+          },
+          {
+            "evidenceRef": "sources/content/local-shell-40.md",
+            "excerpt": "Paraphrased evidence: The story probes how quantum descriptions and ordinary outcomes fit together.",
+            "sourceId": "local-shell-40"
+          }
+        ]
+      }
+    }
+  ]
+}

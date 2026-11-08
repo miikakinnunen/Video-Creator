@@ -122,7 +122,7 @@ describe("independently corroborated native scene cuts through the public planne
     const result = await planScenePacing(f);
     expect(result.status).toBe("blocked");
     if (result.status !== "blocked") throw new Error("unsafe success");
-    expect(result.issues[0]).toMatchObject({ code: "unsafe-scene-boundary", sceneId: "scene-3", segmentId: "script-context" });
+    expect(result.issues[0]).toMatchObject({ code: "unsafe-scene-boundary", sceneId: kind === "unstable" ? "scene-4" : "scene-3", segmentId: "script-context" });
   });
 
   it("keeps a quiet phoneme inside recognized speech out of the insertion candidates", async () => {

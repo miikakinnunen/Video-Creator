@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { resolveAcousticReferenceGroups, type AcousticReferenceInput } from "../../src/timeline/numeric-acoustic-references.js";
 import { createSpeechEdgeContexts } from "../../src/timeline/speech-edge-contexts.js";
 import { sceneSpeechEdgeReference, sceneSpeechEdgeBindingHash, hashSceneSpeechEdgeEvidence,
-  sceneSpeechEdgeModel, sceneSpeechEdgeRuntime, validateSceneSpeechEdgeEvidence } from "../../src/timeline/scene-acoustic-boundaries.js";
+  sceneSpeechEdgeModel, sceneSpeechEdgeRuntime, validateSceneSpeechEdgeEvidence, resolveSceneAcousticBoundary } from "../../src/timeline/scene-acoustic-boundaries.js";
+import { prepareOriginalSpeechEvidence } from "../../src/timeline/original-speech-evidence.js";
 import { createSceneSpeechEdgeProvider } from "../../src/timeline/scene-speech-edge-provider.js";
 import { spanTimelineFixture } from "../31_reconcile-anchored-caption-spans/span-timeline-fixtures.js";
 import { matchSceneSpeechBoundaries } from "../../src/timeline/scene-speech-boundaries.js";
@@ -20,6 +21,34 @@ function source(text: string): AcousticReferenceInput {
 }
 
 describe("complete model reference encoding", () => {
+  it("reports original observed spelling separately from corrected effective boundary wording", () => {
+    const f = spanTimelineFixture("We carefully watched exactly Schrödinger.", "We carefully watched exactly Schrodinger.");
+    const original = prepareOriginalSpeechEvidence({ projectId: f.raw.projectId, timing: f.resolved.timing,
+      segments: f.inputs.narration.segments.map(s => ({ segmentId: s.segmentId, text: s.text,
+        inputAudioHash: s.inputAudioHash, durationSeconds: s.durationSeconds })) });
+    if (original.status !== "ready") throw new Error(original.message);
+    const inputs = { ...f.inputs, speechTiming: { ...f.inputs.speechTiming, originalEvidence: original.evidence,
+      segments: f.resolved.segments } };
+    const matched = matchSceneSpeechBoundaries(inputs);
+    if (matched.status !== "matched") throw new Error(JSON.stringify(matched));
+    const contexts = createSpeechEdgeContexts(inputs, matched.boundaries);
+    const word = (segmentId: string, wordId: string, weak: boolean) => {
+      const g = contexts[0].referenceAuthority.groups.find(g => g.segmentId === segmentId && g.sourceWordIds.includes(wordId))!;
+      const probabilities = Array(g.referenceText.replaceAll(" ", "").length).fill(.99);
+      if (weak) probabilities[3] = .1;
+      return { wordId, referenceText: g.referenceText, startSeconds: g.startSeconds, endSeconds: g.endSeconds, characterProbabilities: probabilities };
+    };
+    const base = { schemaVersion: 2 as const, algorithmVersion: 3 as const, bindingHash: sceneSpeechEdgeBindingHash(inputs, matched.boundaries),
+      referenceAuthority: contexts[0].referenceAuthority, model: sceneSpeechEdgeModel, runtime: sceneSpeechEdgeRuntime,
+      boundaries: matched.boundaries.map((b, i) => ({ outgoingSceneId: b.outgoingSceneId, incomingSceneId: b.incomingSceneId,
+        crops: contexts[i].crops.map(c => ({ paddingSeconds: c.paddingSeconds, contextHash: c.contextHash,
+          outgoing: word(b.outgoingSegmentId, b.outgoingWordId!, true), incoming: word(b.incomingSegmentId, b.incomingWordId!, false) })) })) };
+    expect(resolveSceneAcousticBoundary({ inputs, boundaries: matched.boundaries, boundary: matched.boundaries[0], quietRuns: [],
+      evidence: { ...base, evidenceHash: hashSceneSpeechEdgeEvidence(base) } })).toMatchObject({ status: "blocked",
+      issues: expect.arrayContaining([expect.objectContaining({ boundaryDiagnostic: expect.objectContaining({
+        affected: [expect.objectContaining({ observedText: "Schrodinger.", effectiveText: "Schrödinger." })],
+      }) })]) });
+  });
   it("keeps current marked words indivisible without changing historical correspondence", () => {
     const input = { approvedText: "q\u0301ara twelve", measuredTexts: ["q\u0301ara", "12"], protectedEdges: new Set<number>() };
     expect(matchPacingLexicalUnits({ ...input, numericPolicy: "english-numeric-speech-v1" })).toEqual({ status: "matched",
