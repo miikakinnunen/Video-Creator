@@ -67,7 +67,6 @@ import { createProductionQualityRuntime } from "../quality/production-quality-ru
 import { createProductionWorkflowService, type ProductionWorkflowService } from "../production-workflow/production-workflow-service.js";
 import { createProductionPackagePreparationInspector } from "../production-workflow/production-package-preparation-inspector.js";
 import { createProductionPackageRequestBuilder } from "../production-workflow/production-package-request-builder.js";
-import { createProductionTimelineService } from "../timeline/production-timeline-service.js";
 import { defaultScenePacingPolicy, type ScenePacingPolicy } from "../timeline/scene-pacing-policy.js";
 import { defaultSceneSpeechEdgeModelDirectory, type SceneSpeechEdgeProcessOptions } from "../timeline/scene-speech-edge-provider.js";
 import { createProductionTimelineRuntime } from "../timeline/production-timeline-runtime.js";
@@ -417,7 +416,7 @@ export function createLocalShellServerDependencies(
       language: "en"
     }
   });
-  let timeline: ReturnType<typeof createProductionTimelineService> | undefined;
+  let timeline: ReturnType<typeof createProductionTimelineRuntime> | undefined;
   const narration = createNarrationSubtitleService({
     createId,
     now,
@@ -551,6 +550,7 @@ export function createLocalShellServerDependencies(
     numericSpeech,
     sceneImages: visualRuntime.sceneImages,
     timeline,
+    boundaryReviews: timeline,
     ...(handoffs === undefined ? {} : { handoffs }),
     ...(renderPackages === undefined ? {} : { renderPackages }),
     ...(renderer === undefined ? {} : { renderer }),

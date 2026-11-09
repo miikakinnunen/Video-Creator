@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import * as api from "../../src/index.js";
 import { createLocalShellServer } from "../../src/backend/server.js";
 import { createLocalShellServerDependencies } from "../../src/backend/start.js";
@@ -8,6 +8,13 @@ import { createShellApiClient } from "../../src/frontend/api-client.js";
 import { createNativeReviewFixture } from "./fixtures/native-review-fixture.js";
 import { createBoundaryReviewService } from "../../src/timeline/boundary-review-service.js";
 import { createBoundaryReviewStorage } from "../../src/timeline/boundary-review-storage.js";
+import { pacingShellFixture } from "../29_add-natural-scene-pauses/fixtures/pacing-shell-fixture.js";
+import { boundaryReviewId } from "../../src/timeline/boundary-preview-reader.js";
+import { createProductionInspectionReaders } from "../../src/render/production-inspection-readers.js";
+import { createProductionRenderToolAdapters } from "../../src/render/production-render-tool-adapters.js";
+import { boundaryReviewDocumentPath } from "../../src/shared/boundary-review-contracts.js";
+import { hashText } from "../../src/schemas/manifest-serialization.js";
+import { canonicalIdentity } from "../../src/visual-materialization/scene-image-authority.js";
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
@@ -34,6 +41,75 @@ async function fixture(configured = true) {
 }
 
 describe("public boundary review operations", () => {
+  it("rejects malformed or caller-owned coordinates through the registered route family", async () => {
+    const f = await fixture();
+    for (const request of [
+      { method: "GET" as const, url: `${f.route}/review?path=secret.wav` },
+      { method: "GET" as const, url: `${f.route}/audio?previewId=unknown&expectedBindingHash=unknown&start=0` },
+      { method: "POST" as const, url: `${f.route}/review`, payload: { force: true } },
+      { method: "DELETE" as const, url: `${f.route}/review`, payload: { path: "secret.wav" } },
+      { method: "POST" as const, url: `${f.route}/review`, payload: "{", headers: { "content-type": "application/json" } },
+    ]) {
+      const response = await f.server.inject(request);
+      expect(response.statusCode).toBe(400);
+      expect(response.json()).toMatchObject({ status: "blocked", reason: "invalid-request" });
+    }
+    expect((await f.server.inject("/api/projects/unknown/narration/boundaries/unknown/review")).statusCode).toBe(404);
+    const state = await f.service.readBoundaryReview({ projectId: "p", boundaryId: f.boundaryId });
+    if (state.status !== "ready") throw new Error("Expected current native review");
+    const response = await f.server.inject({ method: "POST", url: `${f.route}/review`, payload: {
+      expectedBindingHash: `sha256:${"0".repeat(64)}`, expectedRevision: 0, candidateId: state.candidates[0].candidateId,
+      previewPairId: state.previews[0].previewPairId, listeningConfirmed: true, actor: "operator", note: "Stale-source request." } });
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toMatchObject({ status: "blocked", reason: "conflict" });
+    expect(await f.service.readBoundaryReview({ projectId: "p", boundaryId: f.boundaryId })).toMatchObject({ revision: 0, history: [] });
+  });
+  it("constructs independent saved-review inspection readers without calling tools or speech providers", async () => {
+    const f = await pacingShellFixture(); cleanups.push(f.cleanup);
+    const unexpected = async (): Promise<never> => { throw new Error("Saved-review reads must not invoke tools"); };
+    const readers = createProductionInspectionReaders({ workspaceRoot: f.root, speechEdgeOptions: { executable: "/missing/python", modelDirectory: "/missing/model" } },
+      createProductionRenderToolAdapters({ repositoryRoot: process.cwd(), resolveProjectPath: unexpected, browserCandidates: () => [],
+        pathExists: unexpected, run: unexpected, availableDiskBytes: unexpected, minimumDiskBytes: 0 }));
+    expect(readers).toHaveProperty("boundaryReviewDocuments");
+    const reader = readers.boundaryReviewDocuments;
+    expect(Object.keys(reader)).toEqual(["read"]);
+    expect(await reader.read(f.projectId)).toEqual({ status: "read", document: undefined, documentBytesHash: undefined });
+    const project = await f.dependencies.workspace.loadProject({ projectId: f.projectId });
+    if (project.status !== "loaded") throw new Error("Expected disposable project");
+    const path = join(project.snapshot.projectPath, boundaryReviewDocumentPath);
+    const base = { schemaVersion: 2, projectId: f.projectId, revision: 0, history: [] };
+    const document = { ...base, hash: hashText(canonicalIdentity(base)) };
+    await mkdir(dirname(path), { recursive: true }); await writeFile(path, JSON.stringify(document));
+    const first = await reader.read(f.projectId);
+    await writeFile(path, JSON.stringify(document) + "\n");
+    const last = await reader.read(f.projectId);
+    expect(last).toMatchObject({ status: "read", document });
+    if (first.status !== "read" || last.status !== "read") throw new Error("Expected current saved authority");
+    expect(first.documentBytesHash).not.toBe(last.documentBytesHash);
+    expect([f.audioCalls, f.alignmentCalls]).toEqual([0, 0]);
+  });
+  it("reaches default source and pinned-provider setup checks across restart without generating speech", async () => {
+    const f = await pacingShellFixture({ speechEdgeModelDirectory: "/nonexistent/acoustic-review-model" });
+    cleanups.push(f.cleanup);
+    const boundaryId = boundaryReviewId({ outgoingSceneId: "scene-1", incomingSceneId: "scene-2" });
+    // No injected review service: the production startup owns every review seam.
+    const server = createLocalShellServer(f.dependencies);
+    cleanups.push(() => server.close());
+    expect((await server.inject("/api/projects/unknown/narration/boundaries/unknown/review")).statusCode).toBe(404);
+    await f.client.generateNarration(f.projectId);
+    await f.client.generateSubtitleTiming(f.projectId);
+    await f.client.exportSubtitles(f.projectId);
+    const before = [f.audioCalls, f.alignmentCalls];
+    for (let pass = 0; pass < 2; pass++) {
+      if (pass) await f.restart();
+      await expect(f.client.readBoundaryReview(f.projectId, boundaryId)).rejects.toMatchObject({ statusCode: 503,
+        payload: { status: "blocked", reason: "unavailable", issues: [expect.objectContaining({ code: "runtime-unavailable", message: expect.stringContaining("Pinned acoustic model is unavailable") })] } });
+      await expect(f.client.readBoundaryReview(f.projectId, "unknown")).rejects.toMatchObject({ statusCode: 404, payload: { status: "blocked", reason: "not-found" } });
+    }
+    expect([f.audioCalls, f.alignmentCalls]).toEqual(before);
+    expect(await api.runBoundaryReviewCommand({ command: "read", service: f.dependencies.timeline,
+      projectId: f.projectId, boundaryId })).toMatchObject({ ok: false, data: { status: "blocked", reason: "unavailable" } });
+  }, 30_000);
   it("registers the typed route family with actionable unavailable recovery", async () => {
     const f = await fixture(false);
     const response = await f.server.inject(`${f.route}/review`);

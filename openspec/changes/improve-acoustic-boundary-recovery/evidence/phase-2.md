@@ -1,5 +1,428 @@
 # Phase 2 evidence
 
+## Task 4.3 completion
+
+2026-11-09: **4.3 completed at runtime-capability level**, under the carried
+Phase 2 interface/persistence/recovery approvals, explicit continue-wiring and
+investigate/fix decisions, and the approved aggregate test allowance below.
+Progress after ledger and checkbox updates: **15/25 overall / Phase 2 9/11**.
+No batching/delegation or 4.4/4.5 implementation. Stop for the carried
+continue-or-mid-phase-handoff task checkpoint before beginning 4.4.
+
+### Acceptance and executed proof
+
+- **Normal startup / command / HTTP / client reachability:** the real default
+  timeline now exposes all four review operations and default backend injects it
+  as `boundaryReviews`. Public RED and initial transport/default/worker cases are
+  in [the subsection proof](#task-43-default-service-and-saved-reader-subsection--2026-11-09).
+  The default lifecycle probe below verifies both native previews, exact simulated
+  confirmation, restart/read, revocation and unchanged narration through actual
+  default graph, service/storage, socket routes and typed client. Only external
+  acoustic output is controlled. The separate real pinned-model smoke verifies
+  normal Python/ONNX/runtime/source reachability and honest zero-candidate diagnostics.
+- **Bounded source and request authority:** the current source reader validates
+  actual registrations, source hashes and final barriers before/after upstream
+  preparation. The existing 10 source / 9 streaming / 36 preview / 39 history
+  cases plus expanded route cases cover limits, cancellation, source/revision/
+  preview races, read-only legacy/corrupt storage, rollback and exact native bytes.
+  Registered routes reject malformed JSON/unknown coordinates at 400, unknown
+  ownership at 404, stale source at 409, and typed unavailable/setup at 503;
+  domain/eligible-empty states retain the shared 200 contract. Rejected transport
+  writes preserve history revision zero. Existing command tests dispatch the same
+  service and protect unsupported/missing-service outcomes.
+- **Real route cancellation / cleanup:** the strengthened default lifecycle
+  probe aborts a real socket while the external executor is suspended, verifies
+  cancellation forwarding/settlement, empty owned temporary root and unchanged
+  review bytes. Existing real process tests retain cancellation/output ceilings.
+- **Worker-safe saved authority:** independent `createBoundaryReviewReader`
+  construction is exposed by `createProductionInspectionReaders` as
+  `boundaryReviewDocuments`, with only `read`. Tests independently reread changed
+  actual document bytes despite unchanged embedded identity, handle V1/V2/missing/
+  corrupt authority and cancellation, and invoke no external tools, inference,
+  initialization, recovery or mutation method. This supplies the reader seam;
+  actual reviewed-plan/currentness consumers, fresh two-pass/final barriers and
+  independent launch consumption remain **4.4**, with omission/mixed native plan
+  consumers **4.5**. Portable V5 extension validation remains weaker than full
+  native/media/caption/visual currentness. No reader construction grants cut authority.
+- **Compatibility:** fresh unrestricted full regression exits **0**:
+  `npm test -- --maxWorkers=2` → **444 files passed / 6 skipped; 3,685 tests passed /
+  8 skipped**, **780.90 seconds**. The persisted workflow passes at **32,360 ms**
+  with all sequential endpoint/restart assertions intact; the caption test's
+  actual-response synchronization is included. The original failing full-suite
+  result remains historical evidence, not the current gate. Existing opt-in
+  skipped tests retain their configured triggers; no additional skip was introduced.
+- **Build:** `npm run build` → exit 0, TypeScript noEmit on current production
+  source/test surfaces. OpenSpec strict validation and whitespace checks pass;
+  final state reconciliation is recorded below after the checkbox update.
+
+Public source surfaces: `production-timeline-runtime.ts`, backend `start.ts`,
+root `index.ts`, `production-inspection-readers.ts`, new
+`boundary-review-reader.ts`, and the existing storage factory's extracted shared
+read path. Existing service/preview/source/route/client/command DTOs and policy
+versions are retained. The two successful manual probes are durable change-local
+scripts; the actual model run and controlled-process lifecycle are distinct proofs.
+
+No new external dependency/model/provider/configuration/credential/port setting;
+missing pinned model setup remains actionable. ICL-2/PIL-46 gains executed default
+runtime/worker-reader/transport/current-source proof and clean compatibility;
+**4.4–4.5 / 6.2–6.4** still own reviewed/omitted production consumers and final
+acceptance. ICL-3/PIL-47 gains default setup/cancellation/cleanup proof; **6.1**
+still owns discoverable fresh/offline/permissions documentation and acceptance.
+All statuses stay unchanged: project **64 IDs / 56 Closed / 3 Deferred /
+5 In progress**, local **5 In progress / 1 Open**. No runtime path is declared
+closed from a synthetic listening fixture, no new automatic family qualifies,
+and actual human listening/difficult-case/render proof remains **6.3**.
+
+Final task-state reconciliation: `openspec status --change
+improve-acoustic-boundary-recovery --json` and `openspec instructions apply
+--change improve-acoustic-boundary-recovery --json` agree on **15 complete /
+10 remaining / 25 total**, next pending **4.4**. Task 4.3 is checked only after
+this executed proof and both local/project ledger updates; task 4.4 remains
+unchecked. `openspec validate improve-acoustic-boundary-recovery --strict` and
+`git diff --check` exit 0. Independent count/reciprocal-link audit reproduces
+the unchanged ledger counts above and all five PIL/ICL links/statuses.
+Both owned manual-probe servers/workspaces are cleaned, all verification processes
+have settled, and no test-only profiling instrumentation or runtime artifacts
+remain in the repository. The current handoff's task state is updated; a new
+mid-phase handoff is written only if selected at the required checkpoint.
+
+## Task 4.3 approved aggregate test budget — 2026-11-09
+
+After the timeout explanation, the user explicitly authorized a test budget of
+several minutes: **“you can increase the timeout to whatever for all care, it can
+be several minutes even, more crucial information is that if it even passes, then
+we can figure out if the timing for it needs optimization or not”**. This supersedes
+the earlier pending 20 → 30 second decision and the carried prohibition for this
+aggregate regression test. Functional completion is checked first; performance
+optimization is a subsequent evidence-based decision.
+
+Changed only the persisted-workflow test's aggregate allowance from **20,000 to
+180,000 ms**. All public endpoint assertions, sequential independent inspections,
+restart checks, source/media behavior and cleanup remain unchanged. Production
+inspection stays **60,000 ms**, discovery stays at most **5,000 ms**, and acoustic
+execution policies are unchanged. No assertion, product deadline or admission
+guard is relaxed. This is a mechanical verification-harness adjustment inside
+unfinished 4.3, not new runtime behavior or a task-completion claim. The existing
+public workflow assertions remain the proof; no new RED test is appropriate for
+an explicitly approved aggregate test allowance.
+
+Executed with the required unrestricted process/socket access:
+
+`./node_modules/.bin/vitest run tests/22_repair-workflow-progression-and-source-curation/persisted-workflow-integration.test.ts tests/30_improve-caption-boundary-reconciliation/refresh-operator.test.tsx --maxWorkers=2`
+→ exit 0, **2 files / 2 tests passed**, 32.15 s. The complete persisted workflow
+passes in **29,941 ms**, including timing/export/timeline and final restart
+assertions; the caption workflow passes in **6,781 ms**. This establishes actual
+functional completion without a 30-second near-threshold allowance. It does not
+claim that 29.94 seconds is an acceptable product performance target.
+
+`npm run build` → exit 0, TypeScript noEmit.
+Supplemental logs: `/tmp/acoustic-approved-budget-check.log`,
+`/tmp/acoustic-approved-budget-build.log`.
+
+Because shared default runtime/storage construction changed and the original
+full regression was unresolved, `npm test -- --maxWorkers=2` was started with the
+required unrestricted process/socket access. Its final result will be recorded
+here; no clean full gate or task completion is inferred while it runs.
+Supplemental log: `/tmp/acoustic-approved-budget-full-suite.log`.
+
+Additional executed default-lifecycle proof, exit 0:
+
+`NODE_ENV=test node --import tsx openspec/changes/improve-acoustic-boundary-recovery/evidence/task-43-default-review-lifecycle.mts`
+
+The probe constructs a **second actual default dependency graph** over a
+disposable persisted project after real domain narration/timing/export operations.
+It injects only the existing external acoustic process executor; pinned model
+file identities, source readers, native guards, preview/service/storage, default
+registration, real loopback HTTP and typed client are production implementations.
+The controlled observations are explicitly synthetic, retain weak incoming lexical
+scores and supply no fabricated endpoint/anchor fields. The retained native
+guards independently derive one candidate from the fixture's complete quiet run.
+
+Executed original/proposed playback → simulated confirmation revision **1** →
+new default graph/server restart → saved decision read at revision **1** →
+revocation revision **2**. The actor/note identify an automated transport fixture;
+this is not human listening, actual speech-edge acceptance, difficult-case
+recovery or a reviewed production successor. Narration bytes and synthesis/
+alignment call counts remain unchanged. The read/confirm/revoke history and
+native positive transport path are now exercised through default construction,
+not just the earlier injected-service route fixture.
+
+The strengthened probe suspends the next external executor, aborts the actual
+client socket, observes the forwarded server cancellation and executor settlement,
+then verifies the owned worker temporary root is empty and saved review bytes
+are unchanged. Final output: **passed / 13 executor calls / both previews /
+saved after restart / revoked revision 2 / socketCancellationSettled=true /
+workerTemporaryRootEmpty=true**. Fixture workspace and server are closed/removed
+in `finally`. No operator project, model asset, frozen package or product source
+was changed. Supplemental output: `/tmp/acoustic-default-review-lifecycle.log`.
+
+## Task 4.3 default service and saved-reader subsection — 2026-11-09
+
+The user answered **“Continue wiring (Recommended)”** at the resume-investigation
+checkpoint. This authorizes this 4.3 subsection under the existing contracts;
+continue task/subsection checkpoints. Classification: **behavior**, completion
+target **runtime capability**, still **unchecked / 14 of 25 / Phase 2 8 of 11**.
+No batching or delegation. Task 4.4 owns actual reviewed successor/readiness
+consumption and 4.5 owns omitted/mixed outcomes; neither was begun.
+
+### Public RED and current implementation
+
+Default source/provider family:
+`./node_modules/.bin/vitest run tests/35_improve-acoustic-boundary-recovery/boundary-review-runtime.test.ts --maxWorkers=2`
+first failed **1 / 4** tests: unknown-project default review expected 404, received
+503 because default startup omitted the service. After implementation the new
+scenario reached the actual pinned-model missing-directory diagnostic; the test
+initially expected a returned result instead of the client's established
+`ShellApiError` for HTTP 503. Correcting that assertion preserved product behavior
+and retained exact status/payload checking. Subsequent **4 tests passed**.
+
+Independent saved-reader family:
+`./node_modules/.bin/vitest run tests/35_improve-acoustic-boundary-recovery/boundary-review-reader.test.ts --maxWorkers=2`
+failed **2 / 2** behavioral assertions against inert factory scaffolding:
+missing authority returned unavailable instead of a read-only missing snapshot;
+cancelled reads returned unavailable instead of cancelled. Implemented by extracting
+the existing validated bounded read path out of the mutation-storage constructor,
+retaining old load/CAS semantics and adding per-chunk cancellation. Reader/history
+verification then passed **41 tests across 2 files**, including all 39 existing
+confirmation/concurrency/journal/rollback/permissions cases.
+
+Worker graph family: the runtime test command failed **1 / 5**, specifically
+missing `boundaryReviewDocuments` on `createProductionInspectionReaders`. Adding
+the independent reader passed the combined focused suite: **14 files / 283 tests**
+in 15.17 seconds, exit 0. The subsequently strengthened worker scenario also
+checks changed actual document bytes against unchanged embedded document identity;
+its final result belongs in the subsection verification below.
+
+Current public seams:
+
+- `createProductionTimelineRuntime` now returns
+  `ReviewAwareProductionTimelineService`: the four explicit review operations
+  compose the current registered/bounded source reader, real native preview,
+  existing per-project pinned provider/options/cache, atomic storage and clock/ID
+  injection. Provider construction/verification remains lazy per explicit request;
+  no completed cross-request source/review authority cache is added. Ordinary
+  generation/readiness behavior is unchanged and does not consume reviewed cuts yet.
+- `createLocalShellServerDependencies` supplies `boundaryReviews: timeline`.
+  The typed command can use that same default timeline service without a separate
+  review-service injection. Existing routes/client remain unchanged.
+- `createBoundaryReviewReader({ resolveProject }).read(projectId, signal?)` reads
+  missing or literal V1/V2 saved authority with actual bytes hash, containment,
+  bounded regular-file access, immutable history validation, activation/project
+  barriers and cancellation. It cannot prepare acoustic candidates, initialize or
+  repair storage, acquire a mutation lease or append. Storage shares the extracted
+  raw snapshot function inside its already-owned transaction; existing exports
+  and 4 MiB limits remain compatible. The raw helper is direct-import/internal
+  cooperation, not a root package export.
+- `createProductionInspectionReaders` returns `boundaryReviewDocuments` with only
+  `read`. This is worker graph construction, **not yet** injection into native
+  pacing/currentness consumers or independent launch validation (4.4).
+- Root exports include saved-reader and current-source factories/types.
+
+### Actual default loopback and pinned-model smoke
+
+Executed, exit 0:
+
+```text
+NODE_ENV=test node --import tsx openspec/changes/improve-acoustic-boundary-recovery/evidence/task-43-default-review-smoke.mts
+```
+
+The probe uses a disposable `/tmp/caption-mounted-shell-*` workspace with real
+editorial approvals, registrations, timing/reconciliation and exports from the
+default domain graph; only external synthesis/alignment are deterministic fixtures.
+It binds a loopback ephemeral port and reaches the actual installed pinned
+acoustic provider/Python worker through the default review HTTP path, then the
+typed client over the real socket. Both return **200 / ready / revision 0**,
+**0 eligible candidates**. Diagnostics: lexical-uncertainty, crop-disagreement,
+lexical-uncertainty, weak-endpoint-support. Python **3.12.13**, NumPy **2.2.6**,
+ONNX Runtime **1.27.0**, model revision
+`1069a135be5e7a72b173421acc29111b0763adf8`; provider validates the existing four
+pinned model file hashes. No additional synthesis/alignment invocation occurred.
+This is real default/provider/native/transport reachability on synthetic PCM,
+not an accepted cut, human listening, difficult-case recovery or production output.
+
+The first probe invocation omitted `NODE_ENV=test`, so importing the repository's
+existing startup module attempted the default 5174 socket and hit sandbox EPERM.
+Corrected the invocation to suppress that unrelated import-time server and retried
+with the required socket/process escalation. The owned ephemeral server and fixture
+are closed/removed in `finally`; no operator project, frozen package, source/model
+asset or repository startup PID/log was changed. The script is durable; supplemental
+output is `/tmp/acoustic-default-review-smoke.log`.
+
+### Subsection verification and remaining ownership
+
+Initial focused command:
+`./node_modules/.bin/vitest run tests/35_improve-acoustic-boundary-recovery tests/29_add-natural-scene-pauses/pacing-runtime-inputs.test.ts --maxWorkers=2`
+→ **14 files / 283 tests passed**, exit 0. `npm run build` passed after initial
+wiring. Expanded affected regression/final build results will be recorded here
+once settled; no full compatibility gate is claimed from these focused checks.
+
+Latest focused verification on the retained source and corrected caption test:
+
+`./node_modules/.bin/vitest run tests/35_improve-acoustic-boundary-recovery tests/30_improve-caption-boundary-reconciliation/refresh-operator.test.tsx --maxWorkers=2`
+→ exit 0, **14 files / 284 tests**, 17.92 seconds. Includes the strengthened
+worker actual-byte freshness scenario and registered malformed JSON/unknown
+coordinate/400/404/stale-binding-409 rejection family, retaining unchanged revision
+zero after rejected saves. `npm run build` passes on the final source/test surface.
+Logs: `/tmp/acoustic-wiring-final-focused.log`, `/tmp/acoustic-wiring-final-build.log`.
+
+`npm run build` subsequently passed on the strengthened worker-read scenario.
+The expanded affected run is **not clean**. Command:
+
+`./node_modules/.bin/vitest run tests/35_improve-acoustic-boundary-recovery tests/29_add-natural-scene-pauses tests/32_resolve-numeric-acoustic-references tests/34_render-readiness-timeout tests/22_repair-workflow-progression-and-source-curation/persisted-workflow-integration.test.ts tests/30_improve-caption-boundary-reconciliation/refresh-operator.test.tsx --maxWorkers=2`
+
+At the first observed failure checkpoint, three cases in
+`tests/29_add-natural-scene-pauses/pacing-package-inputs.test.ts` and the case in
+`pacing-package-placement.test.ts` fail with **Unexpected end of JSON input**.
+Cause is not established; do not label this an invocation/sandbox failure or
+unrelated flake without evidence. No assertion/timeout was changed or failing
+case rerun. The suite is allowed to settle to retain its complete results and
+cleanup. Supplemental output: `/tmp/acoustic-wiring-regression.log`.
+
+Per the carried instruction for new unexpected issues, paused further edits and
+asked whether to investigate/fix the failures or write a mid-phase handoff after
+checks settle. The user chose **Investigate and fix (Recommended)**. Final affected
+result: exit 1, **73 files passed / 8 failed; 1,879 tests passed / 14 failed**,
+218.68 seconds. This is a failed sandbox run, not a clean compatibility gate.
+
+Unrestricted isolation command:
+
+`./node_modules/.bin/vitest run tests/29_add-natural-scene-pauses/pacing-package-inputs.test.ts tests/29_add-natural-scene-pauses/pacing-package-placement.test.ts tests/29_add-natural-scene-pauses/acoustic-process.test.ts tests/32_resolve-numeric-acoustic-references/numeric-operations.test.ts tests/34_render-readiness-timeout/default-inspection-wiring.test.ts tests/34_render-readiness-timeout/discovery-cleanup.test.ts tests/22_repair-workflow-progression-and-source-curation/persisted-workflow-integration.test.ts tests/30_improve-caption-boundary-reconciliation/refresh-operator.test.tsx --maxWorkers=2`
+
+→ exit 1, **6 files passed / 2 failed; 36 tests passed / 2 failed**, 97.22 s.
+All twelve package/process/socket failures from the sandbox run pass with the
+required process/socket access, without source/test changes. Their original
+failures were: four empty producer-stdout JSON parsing failures at
+`tests/23_repair-render-package-input-preparation/helpers/persisted-package.ts:16`,
+five loopback/startup EPERM failures, two tool-discovery output/timeout assertions,
+and one oversized acoustic stdout/stderr transport timeout. This establishes the
+execution-context correction for those checks, not a product fix or a waiver of
+the larger affected/full suite. The original persisted-workflow timeout and
+caption next-action failure remain reproduced without sandbox restrictions.
+
+Temporary public-client instrumentation (subsequently removed) isolated the
+persisted test's aggregate work: **40** open/resume/readiness/list reads before
+timing generation, generally **350–450 ms each**, with narration completing at
+**19,552 ms** and the existing test expiring at **20,004 ms** before timing/export/
+timeline/final restart checks. These were unchanged real domain inspections, not
+calls into the new explicit review operations. Concurrent independent checkpoint
+reads were attempted without changing assertions or time limit, but correctly
+encountered the current `inspection-busy` admission guard. That attempted test
+change was reverted byte-for-byte; all four endpoint reads remain sequential.
+No production inspection/admission semantics were changed or weakened.
+
+Caption diagnostic instrumentation (also removed) captured the unchanged
+`generate-timing` stage at the DOM query's **1,005 ms** default deadline, with
+only completed HTTP requests visible in the fixture's request log. That log does
+not prove a missing request: requests are appended only after response completion.
+An initial wait for an enabled button did not solve the failure and was removed.
+The retained correction wraps the real client call, awaits/asserts its actual
+successful timing response within the existing **20-second** test budget, then
+retains the exact UI next-action assertion and all no-speech-model/cache assertions.
+`./node_modules/.bin/vitest run tests/30_improve-caption-boundary-reconciliation/refresh-operator.test.tsx --maxWorkers=2`
+passes **1 test**, exit 0, 7.62 seconds (test 5.94 s). No product/UI behavior or
+DOM-query timeout changed. This addresses test synchronization with actual
+six-segment generation, not a claim that the old request log proved an ignored click.
+
+The remaining persisted-workflow budget decision was presented concretely:
+approve a **test-only 20 → 30 seconds** allowance preserving all sequential
+assertions and production 60-second inspection limits, retain 20 seconds and
+pursue a separate runtime optimization, or choose handoff. Approval is required
+because the carried handoff explicitly forbids raising the timeout just to pass.
+Until that decision, its test limit and source are unchanged. Supplemental logs:
+`/tmp/acoustic-wiring-failures-unrestricted.log`, `/tmp/acoustic-persisted-profile.log`,
+`/tmp/acoustic-refresh-profile.log`, `/tmp/acoustic-regression-harness-green.log`
+(failed/reverted concurrency attempt), `/tmp/acoustic-caption-synchronized.log`.
+No completed task or compatibility gate is claimed.
+
+No policy/version, model/provider, credential, env var, binary, port setting or
+inspection deadline is introduced. Existing explicit acoustic setup and writable
+project storage remain ICL-3/PIL-47 with documentation/fresh-environment owner 6.1.
+ICL-2/PIL-46 gains real default/provider reachability and worker saved-reader
+construction; currentness/successor consumers stay 4.4–4.5. Comprehensive remaining
+4.3 transport-negative/cancellation/default mutation proof and full compatibility
+remain pending before its checkbox can be checked. Native operator listening and
+actual mixed rendered successor acceptance remain Sections 5–6. All integration
+statuses/counts remain unchanged; no Closed/Deferred transition.
+
+## Task 4.3 resume regression investigation — 2026-11-09
+
+Resumed the incomplete Phase 2 handoff on matching branch at commit `702d637`
+(`Task 4.3 halfway done`), initially clean worktree. The predecessor's statement
+that implementation was uncommitted describes its original session; that code is
+now committed. No implementation was lost or rewritten. Overall **14/25**, Phase 2
+**8/11**, next task **4.3**, still unchecked. Reuse the recorded Phase 2 interface,
+recovery-policy and persistence approvals. Preserve the task/subsection checkpoint
+and unexpected-issue pause instructions.
+
+This subsection is **verification**, within behavior task 4.3's intended
+**runtime capability**. No new behavior or test was added: rerun the existing
+public regression scenarios before changing source. Skipped-RED risk: if source
+compatibility is broken, the existing persisted default HTTP workflow and mounted
+caption-refresh assertions fail; the focused suite additionally observes native
+source, preview, storage and transport behavior. These are narrower checks than
+the required full regression and cannot replace it.
+
+Executed on unchanged implementation:
+
+```text
+./node_modules/.bin/vitest run tests/35_improve-acoustic-boundary-recovery tests/29_add-natural-scene-pauses/pacing-runtime-inputs.test.ts --maxWorkers=2
+PASS, exit 0: 13 files / 279 tests, 5.47 seconds.
+
+./node_modules/.bin/vitest run tests/22_repair-workflow-progression-and-source-curation/persisted-workflow-integration.test.ts tests/30_improve-caption-boundary-reconciliation/refresh-operator.test.tsx --maxWorkers=2
+PASS, exit 0: 2 files / 2 tests, 18.65 seconds.
+Persisted workflow: 17,324 ms under the unchanged 20,000 ms test limit.
+Mounted caption refresh: 4,391 ms, including the Export-subtitles assertion.
+
+npm run build
+PASS, exit 0: TypeScript noEmit.
+
+openspec validate improve-acoustic-boundary-recovery --strict
+PASS, exit 0.
+
+git diff --check
+PASS, exit 0.
+```
+
+The two recorded full-suite failures **did not reproduce in isolation**. Neither
+is established as a known flake, unrelated failure or fixed regression. The
+persisted scenario repeatedly projects readiness across full dependency-graph
+restarts; its aggregate elapsed time is close to its explicit limit. The UI test
+awaits `Next action: Export subtitles` with Testing Library's default async wait;
+an isolated pass establishes the expected current action but does not establish
+the failing full-run action or its cause. No timeout/wait was raised, no assertion
+was weakened, and no product correction was made. The historical supplemental log
+`/tmp/acoustic-43-source-full-suite.log` is absent in this session; its durable
+failure messages/counts remain in the original evidence and handoff. Without the
+raw DOM/timing from that run, no finer failure-state claim is supported. A clean
+full regression remains required before compatibility closure.
+
+Code cross-check confirms `createLocalShellServerDependencies` still does not
+provide `boundaryReviews`, the timeline runtime still returns the old service,
+and inspection construction has no independent saved-review authority reader.
+Existing optional transport registration, injected command and root service
+exports exist; `createBoundaryReviewSourceReader` is still direct-import only.
+No default/model/worker reachability or 4.4/4.5 consumption is claimed.
+
+Startup ledger audit uses `/home/miika/project-skills/.claude/shared/ledger-schema.md`:
+project `planning/integration-ledger.md`, archive
+`planning/integration-ledger-closed.md`, local `integration-ledger.md`.
+Index **64 IDs / 56 Closed / 3 Deferred / 5 In progress / 0 Open**;
+local **5 In progress / 1 Open**. All five reciprocal PIL-45–49 links and
+statuses agree. No formal blocked-by change or new configuration dependency.
+ICL-2/PIL-46 gains this limited regression evidence, stays **In progress**:
+4.3 owns real default/worker wiring and compatibility, 4.4–4.5 own consumers,
+6.2–6.4 own final acceptance. No other ledger transition.
+
+At this convenient subsection, asked the carried continue-wiring versus
+mid-phase-handoff question before beginning default/worker implementation. The
+user then chose **continue wiring**, recorded in the next subsection above.
+The existing handoff remains the incomplete-task resume source; this investigation
+does not publish a completed task/phase or authorize a later task. Build decision
+remains `npm run build`. Supplemental current logs:
+`/tmp/acoustic-resume-focused.log`, `/tmp/acoustic-resume-regressions.log`,
+`/tmp/acoustic-resume-build.log`. Only current evidence/handoff/ledger summaries
+changed; task checkboxes, source and tests are unchanged.
+
 ## Task 4.2 persistence checkpoint pending
 
 Historical pause: the user subsequently approved the persistence approach. See
@@ -2878,3 +3301,338 @@ Resume with the current handoff's Required context and focused cross-checks,
 then address the recorded failures and finish **4.3** under existing approvals.
 Retain the user's unexpected-issue and subsection/task continue-or-handoff rules.
 Do not proceed to 4.4 from partial transport/source success.
+
+
+## Handoff after task 4.3
+
+2026-11-09: at the required task checkpoint, the user asked about 4.4's size,
+then explicitly selected **“create the handoff notes in that case”**. This is a
+user-selected **task-boundary mid-phase handoff**, not a section/phase completion.
+Task 4.3 is complete; 4.4 and 4.5 remain unstarted; Phase 3 remains later scope.
+Progress **15/25 overall / Phase 2 9/11**, next **4.4**. No implementation or new
+classification/tests for 4.4 were started.
+
+Boundary assessment: the session loaded and changed source/storage/default/runtime
+and worker-reader contracts, diagnosed regression execution/synchronization/test
+budget issues, and completed public runtime proof. Task 4.4's generation,
+readiness/currentness and independent launch seams are substantial. Decisions,
+limits, actual source symbols, exact commands, evidence and remaining owners are
+durable; fresh resumption has lower risk than extending the implementation now.
+No context-meter percentage is inferred. Suggested 4.4 checkpoints are navigation
+only, not an approved batch or newly invented interface contract.
+
+Handoff-focused verification, exact command:
+`./node_modules/.bin/vitest run tests/35_improve-acoustic-boundary-recovery tests/29_add-natural-scene-pauses/pacing-runtime-inputs.test.ts tests/30_improve-caption-boundary-reconciliation/refresh-operator.test.tsx --maxWorkers=2`
+→ exit 0, **15 files / 285 tests**, 18.98 seconds. Supplemental log:
+`/tmp/acoustic-task43-handoff-focused.log`; commands/counts here are durable.
+Production source and runtime behavior are unchanged after the completed-task
+full suite/build and this focused check. The handoff changes only execution state
+and documentation, with strict OpenSpec/whitespace/link/ledger checks recorded
+when the replacement is installed. Build decision remains **`npm run build`**
+with provenance at [Phase 1 approval](phase-1.md#approved-scope-and-interfaces).
+No additional full suite or build is needed solely for Markdown replacement.
+
+Current closure state: project index **64 IDs / 56 Closed / 3 Deferred /
+5 In progress / 0 Open**; change-local **5 In progress / 1 Open**. PIL-45–49
+reciprocal links/statuses match. Readiness/generation/launch obligations remain
+owned by 4.4; omission/mixed native outcomes 4.5; UI/setup/end-to-end/canonical
+closure Sections 5–6. No Closed/Deferred transition. Existing test budget approval
+is carried: aggregate persisted workflow **180,000 ms**, production inspection
+**60,000 ms**, discovery at most **5,000 ms**. Do not reintroduce the superseded
+20-second restriction. Original human-listening/difficult-case safety remains
+unproven; simulated confirmation is transport proof only.
+
+The previous current handoff is preserved in full below, with relative links
+rebased from the change root to this evidence directory and its markers labelled
+historical. Reversing those two mechanical transformations reproduces the exact
+original text; its SHA-256 is recorded with the snapshot. The current handoff is
+prepared as a sibling, validated, then atomically replaces `handoff.md`.
+
+
+Handoff reconciliation passes: **79** Markdown file/anchor references across the
+new handoff, compact tasks and archived predecessor resolve. Task counts are
+15 checked / 10 pending; the five project/local links and In progress statuses
+match. Named runtime exports, default `boundaryReviews: timeline`, independent
+`boundaryReviewDocuments`, single MID-PHASE marker and `npm run build` continuity
+match code/artifacts. The predecessor archive was verified before replacing the
+current file. `openspec validate improve-acoustic-boundary-recovery --strict` and
+`git diff --check` pass on the installed handoff. No implementation, task status
+or ledger status changed during this documentation-only handoff operation.
+
+
+## Superseded handoff before task 4.4 — 2026-11-09
+
+Historical Phase 2 incomplete-task/issue handoff and accumulated task-state updates.
+Original boundary: task 4.3 completed, awaiting the continue-or-handoff choice.
+Superseded by the user-selected handoff after 4.3; never select this for resume.
+Original UTF-8 SHA-256: `820c6c8e2804b90e8e04a44b5a38a19baf0f289f1c3fc2ebeaeff157406684e6`.
+
+<!-- HISTORICAL-MID-PHASE-HANDOFF:2 -->
+# Phase 2 issue/task handoff — INCOMPLETE
+
+**Current checkpoint — task 4.3 complete, 2026-11-09:** The user approved
+continuing wiring, investigating failures and a several-minute aggregate test
+budget. Default review construction, real original/proposed preview → simulated
+confirm → restart → revoke lifecycle, socket cancellation/cleanup, independent
+worker saved-document readers and public rejection guards are verified. The
+persisted workflow passes in **29.94 seconds** alone and **32.36 seconds** in the
+full suite under its approved **180-second test allowance**. Full regression exits
+0: **444 files passed / 6 skipped; 3,685 tests passed / 8 skipped**. Build passes.
+See [task 4.3 completion](../evidence/phase-2.md#task-43-completion) and
+[approved budget / live default probes](../evidence/phase-2.md#task-43-approved-aggregate-test-budget--2026-11-09).
+
+**Pending user checkpoint:** Continue to **4.4**, or write a refreshed mid-phase
+handoff and stop. Do not begin 4.4 before that choice. This file's remaining
+partial-4.3 investigation/inventory is retained historical context; its old missing
+startup/reader-construction and uninvestigated-failure statements are superseded
+by the current completion proof. Actual reviewed-generation/currentness/launch
+consumption remains 4.4, omitted/mixed production outcomes remain 4.5. Human
+listening/difficult-case/render acceptance remains 6.3. No new automatic family
+or production successor is authorized by the simulated confirmation probe.
+This is a task-state update to the existing incomplete-phase handoff, not a
+completed-phase handoff or whole-change verification notice.
+
+**Resume investigation, 2026-11-09:** The new apply invocation reran 279 focused
+tests and both recorded failures on unchanged implementation; all pass in
+isolation. Full-run causes and full compatibility remain unresolved. The prior
+raw `/tmp` log is absent; durable failure messages below remain authoritative.
+No timeout, assertion or product behavior changed. Current source matches the
+remaining default/worker wiring described below at that checkpoint. The user
+answered its convenient-subsection question **continue wiring**. See the
+[current investigation](../evidence/phase-2.md#task-43-resume-regression-investigation--2026-11-09).
+The earlier handoff's user choice and uninvestigated status below describe its
+original boundary, not an instruction to discard these new executed checks.
+
+**Change/schema/branch:** improve-acoustic-boundary-recovery / spec-driven / improve-acoustic-boundary-recovery
+**User choice:** On 2026-11-09, after reporting 11% remaining usage, the user explicitly requested **“write the handoff”**. Stop without investigating the two full-suite failures or continuing 4.3 wiring in this session.
+**Progress:** **15/25 overall · Phase 2 9/11**; phase allocation 6/11/8.
+**Scope:** Phase 2 Sections 3–4. Section 3 is complete. Section 4: **4.0–4.3 complete**, 4.4–4.5 unstarted. Phase 3 Sections 5–6 remains later work. This is an incomplete-task/issue handoff, not a completed-section/phase handoff or a clean regression gate.
+**Last completed task:** 4.3 — default review/runtime/transport reachability and worker saved-reader construction, with clean full compatibility.
+**Next task:** **4.4**, only after the required task checkpoint. Consume current saved reviews in generation/read-only readiness, two fresh passes/final barriers and independent launch checks; do not repeat completed 4.3 wiring.
+**Test directory:** `tests/35_improve-acoustic-boundary-recovery/`.
+**Build check:** `npm run build`, carried unchanged from [approved selection](../evidence/phase-1.md#approved-scope-and-interfaces).
+**Boundary assessment:** This session accumulated approved persistence, shared source-read safety, transport and unresolved full-suite evidence. Remaining default/worker seams and regression diagnosis are substantial. Exact contracts, partial code, commands, failures and owners are durable; a fresh session can resume without reconstructing tacit decisions. The 11% figure is the user's reported usage allowance, not a context-meter estimate.
+
+## Authorization and pause rules
+
+Reuse the [Phase 2 interface approval](../evidence/phase-2.md#approved-scope-and-interfaces),
+[approved recovery policy](../recovery-policy-revision.md) and the **approved**
+[persistence transaction plan](../evidence/boundary-review-persistence-plan.md).
+The user explicitly approved the project-scoped `withMutation` callback and exact
+review-path addition to narration's existing journal allowlist after the recovery
+cycle was explained. This decision is settled; do not reopen it unnecessarily.
+The user also approved fixing the uncovered bounded/registered source-reader issue.
+
+The user requires a **continue-or-mid-phase-handoff checkpoint after each completed
+task**, and for current 4.3 asked to pause again at convenient subsections. On any
+**new unexpected issue**, ask whether to continue tackling it or write a handoff;
+the user controls usage. No batching/delegation was approved. This request chooses
+a handoff instead of further investigation now; it does not cancel the change.
+A future apply invocation resumes the unfinished 4.3 under these carried approvals.
+Stop at the Phase 2 gate after 4.5; do not start Phase 3 in the same run.
+
+## Current verification and unresolved failures
+
+Handoff-focused verification (2026-11-09):
+
+- `./node_modules/.bin/vitest run tests/35_improve-acoustic-boundary-recovery tests/29_add-natural-scene-pauses/pacing-runtime-inputs.test.ts --maxWorkers=2`
+  → **13 files / 279 tests passed**. Rerun before editing on resume.
+- `npm run build` → passed, TypeScript noEmit.
+- `openspec validate improve-acoustic-boundary-recovery --strict` and `git diff --check`
+  → passed; task/ledger/link reconciliation also checked.
+
+**Full regression is NOT clean.** `npm test -- --maxWorkers=2` settled nonzero:
+**441 files passed / 2 failed / 6 skipped; 3,678 tests passed / 2 failed / 8 skipped**,
+747.95 seconds. Both failures remain uninvestigated:
+
+1. `tests/22_repair-workflow-progression-and-source-curation/persisted-workflow-integration.test.ts:49`:
+   “curates discovered sources and progresses persisted editorial and narration
+   state across dependency-graph restarts” → **Test timed out in 20000ms**.
+2. `tests/30_improve-caption-boundary-reconciliation/refresh-operator.test.tsx:26`:
+   “offers explicit refresh with cache recovery and succeeds without invoking
+   speech models” → **Unable to find text `Next action: Export subtitles`**.
+
+Do not describe either as an unrelated failure/known flake or raise a timeout to
+make the suite pass. No individual rerun, product correction or root-cause finding
+has been performed. First isolate these with the smallest relevant commands and
+current unchanged source; check actual action/readiness state for the UI failure.
+The full run used the recorded unrestricted process/socket fixture requirement.
+Task 4.2's earlier 60-file / 1,503-test affected regression passed before 4.3's
+source extraction; that result does not supersede this later failing full run.
+
+Exact evidence: [4.2](../evidence/phase-2.md#task-42-completion),
+[partial transport](../evidence/phase-2.md#task-43-source-adapter-checkpoint),
+[source subsection](../evidence/phase-2.md#task-43-bounded-source-adapter-subsection),
+[full result](../evidence/phase-2.md#full-suite-final-result-at-usage-checkpoint), and
+[handoff audit](../evidence/phase-2.md#handoff-during-task-43).
+Supplemental full output: `/tmp/acoustic-43-source-full-suite.log`; durable failure
+messages/counts above remain usable without that log. The full process has settled;
+no full-suite process is intentionally left running.
+
+## Implemented boundaries and partial 4.3 surfaces
+
+- `src/timeline/boundary-review-service.ts`: `createBoundaryReviewService` provides
+  read/confirm/revoke/audio over injected native preview, storage, clock and ID
+  dependencies. Confirm revalidates exact full current binding/candidate/judgment/
+  crops/original-proposed pair at publication/final commit. Revoke targets the
+  latest unretracted confirmation and permits withdrawing a stale decision against
+  the new current source binding. Save acknowledges exact identity and requests
+  explicit timeline generation; it activates no successor/readiness.
+- `src/timeline/boundary-review-storage.ts` and service contract: actual-byte read/CAS,
+  `withMutation(projectId, operation)` and one reserved append per scope use existing
+  `activateNarration` lease/recovery/journal. Read-only reads never initialize/recover.
+  Existing V1 history is readable but read-only; current appends require V2.
+  Malformed/unsupported authority is not overwritten. History bound is 4 MiB.
+  Narration's exact allowlist now includes only the new review document
+  `artifacts/production-timeline/boundary-reviews.json`; no journal-schema change.
+- `src/backend/boundary-review-routes.ts` / `server.ts`: exact GET/POST/DELETE review
+  and GET audio routes, field filtering, typed statuses and request cancellation.
+  Server has optional **`boundaryReviews`** dependency. WAV metadata uses
+  **`x-boundary-preview`**, exposed by CORS; bytes use no-store/nosniff.
+- `src/entrypoint/boundary-review-command.ts`: exported `runBoundaryReviewCommand`
+  dispatches the shared service contract; it still requires injected `service`.
+  `src/frontend/api-client.ts` implements all four operations through
+  `ShellApiClient extends BoundaryReviewClient`, with encoded IDs and audio
+  project/boundary/preview/binding metadata checks. Root/shared exports are added.
+  The three public transport tests use actual service/native PCM/storage behind
+  controlled source/model boundaries, **not real default startup**.
+- `src/timeline/boundary-review-source-reader.ts`: direct-import
+  `createBoundaryReviewSourceReader({workspace, inputReader})`. It checks actual
+  audio registration type/stage/path/hash before upstream preparation, then current
+  input identity, independently reread WAV hashes, manifest/narration bytes and
+  activation barriers. Runs under read-only narration and a scoped read policy.
+  It is **not yet constructed by default startup** or exported from root index.
+- `src/filesystem/source-audio-read.ts`: scoped bounded, cancellable streaming native
+  and historical UTF-8 registration identity reads; no full-WAV allocation/cache.
+  Source changes/unsafe paths reject; nested policies cannot relax outer limits.
+  Existing source-hash call sites in timeline inputs/original proof, default timing,
+  numeric runtime and inspection timing now use it. PCM helpers inherit scoped
+  cancellation/ceilings; input composition settles sibling reads before failure.
+  Ordinary source size policy and exact hash identities are retained. These shared
+  changes are the reason the full regression was run; its failures remain open.
+
+The source tests use actual production input composition with controlled persisted
+upstream-domain fixtures and real disposable WAV/filesystem reads. They do not
+prove default service construction or a model-backed operator acceptance case.
+The implementation through partial 4.3 is now committed at `702d637`;
+the resume investigation began with a clean worktree. Preserve that implementation.
+No operator project,
+original source recording/raw timing, frozen package or v1 policy was edited.
+
+## Remaining 4.3 work and next seams
+
+1. Investigate the two full-suite failures before claiming compatibility.
+2. Construct the actual current source adapter plus **existing pinned per-project
+   acoustic provider**, preview, storage and review service through the timeline
+   runtime/default startup. **`createLocalShellServerDependencies` currently does
+   not provide `boundaryReviews`; `createProductionTimelineRuntime` still returns
+   only the old timeline service.** A default HTTP review request currently gets
+   typed unavailable. Do not mistake test injection for completed wiring.
+3. Add independently worker-safe **saved review-document/authority readers** and
+   required per-boundary reader plumbing. `createProductionInspectionReaders` has
+   only the shared hash-helper change so far. Do not inject `readBoundaryReview`
+   into readiness: that explicit-operation service prepares acoustic candidates.
+   The storage module currently combines read and mutation construction; keep real
+   inspection reads free of inference, recovery/write leases and initialization.
+4. Finish public exports and service/command/default HTTP/client/runtime cases:
+   unavailable/setup, bad JSON/unknown fields, 400/404/409/503/domain distinctions,
+   source/revision races, preview response identity, cancellation/cleanup, restart
+   and real loopback/native controlled-media evidence. Existing 4.3 runtime test
+   file has only three tests; do not infer complete negative coverage from it.
+5. Only after full 4.3 proof/ledger updates, check 4.3 and ask its task checkpoint.
+   **4.4** owns actual reviewed generation/readiness consumption, fresh two-pass/
+   final barriers and independent launch validation. **4.5** owns omission/mixed
+   outcomes. Do not enable those prematurely or invent a decline approval endpoint.
+
+## Still-binding evidence, native and production contracts
+
+Staged decision evidence **4/5**, pacing **5/5**, review **2**, policy
+`boundary-recovery-v2`; active worker measurements remain **2/3**, reconciliation
+**3/4**, active pacing writers **3/3**. Literal legacy types/readers remain intact.
+**Confirm uses `previewPairId`; audio uses `previewId`.** V2 decisions bind explicit
+human judgment, exact original/proposed pair and retained model uncertainty; no
+fabricated scores/endpoints/anchors. New automatic contextual qualification remains
+empty. Existing strict automatic verification remains first. Human listening may
+replace only declared missing model judgment while retained native guards pass.
+Otherwise the separately source-valid omission policy still needs 4.5 implementation.
+
+Retain strict full-gap PCM, automatic .5/.85 scores, 100/180 ms crops, .001 all-channel
+amplitude, 40 ms quiet/crop limits, 750 ms movement, 500 ms outgoing tail, 100 ms
+incoming distance, 25 ms model/source/ownership guards and 1e-7 tolerance. Native
+quiet wholly in one source retains the other original endpoint; rejected speech
+interiors retain exact owner/range diagnostics. Original recognition/audio is immutable.
+Preview limits: 12 s original / 30 s proposed / 4 MiB response / 256 MiB source /
+4,096 RIFF chunks / 128 quiet runs, PCM16 mono/stereo 8–96 kHz, equal native format
+across joins. No resampling/downmix/truncation. Provider process deadline remains
+180,000 ms by default, with cancellation and cleanup; no implicit download/TTS/Whisper.
+
+Inspection remains **60,000 ms**, discovery at most **5,000 ms/remaining budget**,
+no inference/repair/writes, admission through actual cleanup, two fresh passes/final
+barriers and independent enqueue/launch checks. No completed cross-request authority
+cache. Retain combined one-inspection Render/Outputs, narrow package refresh, exact
+saved-action ownership, stale-script → narration and old numeric timing → timing
+recovery, optional pronunciation labels and immutable frozen packages.
+
+Portable V5 outcome/pacing inspection remains an **extension** check, not proof of
+full native/media/caption/visual coverage. Omission carries zero inserted frames,
+original source-bound endpoints/reason and no cut/quiet/review authority. Actual
+production consumption is still 4.4–4.5. Original looks. → Schrödinger acceptance
+remains **inconclusive**; the 489 ms run is diagnostic, no actual human listening
+or difficult-case safe insertion was proved here. Actual listening/render proof is 6.3.
+
+## Required context
+
+- Complete [tasks](../tasks.md), [proposal](../proposal.md), [design](../design.md),
+  [approved recovery revision](../recovery-policy-revision.md), both complete deltas
+  [timeline](../specs/production-timeline/spec.md) / [shell](../specs/local-frontend-backend-shell/spec.md),
+  and complete canonical [timeline](../../../specs/production-timeline/spec.md) /
+  [shell](../../../specs/local-frontend-backend-shell/spec.md) capabilities.
+- Complete [Recovery-V2 contracts](../evidence/recovery-contracts-v2.md),
+  [native preview contract](../evidence/boundary-preview-contract.md), and
+  [approved persistence contract](../evidence/boundary-review-persistence-plan.md).
+  Historical [recovery contracts](../evidence/recovery-contracts.md), especially
+  History/storage authority and Portable validation, plus
+  [Phase 1 public audit](../evidence/phase-1-public-contract-audit.md), interpreted
+  through the approved supersessions; never restore the old human-listening ban.
+- All source surfaces named above; existing `production-timeline-runtime.ts`,
+  `scene-speech-edge-provider.ts`, `production-inspection-readers.ts`,
+  `boundary-contract-validation.ts`, `boundary-acoustic-policy.ts`,
+  `scene-acoustic-boundaries.ts`, semantic/native planners and `pacing-validation.ts`.
+  Existing activation/contained-document conventions remain required.
+- Task 4.2 completion, 4.3 transport/source subsection and failure proof linked above.
+  Tests: all `tests/35_improve-acoustic-boundary-recovery/` TypeScript files;
+  the two failing test files and their actual default/frontend fixtures.
+- Original [v1 policy](../evidence/contextual-policy.md), [policy data](../evidence/contextual-policy.json),
+  [feasibility report](../evidence/feasibility-report.md),
+  [primary measurements](../evidence/task-35-primary-measurements.json); preserve provenance/limits.
+- [Change ledger](../integration-ledger.md), [project active index](../../../../planning/integration-ledger.md),
+  relevant PIL-45–49, and archive via index at `planning/integration-ledger-closed.md`.
+  Shared schema `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
+
+## Integration state and remaining owners
+
+Project active/archive `planning/integration-ledger.md` /
+`planning/integration-ledger-closed.md`: **64 IDs / 56 Closed / 3 Deferred /
+5 In progress / 0 Open**. Local: **5 In progress / 1 Open**. Five reciprocal links/
+statuses match; no status transition or new formal blocking change/external setup.
+
+- ICL-1/PIL-45 In progress: versioned/native review boundary proof; default/current
+  consumers 4.3–4.5 and original/listening acceptance 6.3.
+- ICL-2/PIL-46 In progress: atomic history and partial transport/source proof;
+  full regression failures and real default/worker reachability 4.3, current
+  successors/readiness 4.4–4.5 and final 6.2–6.4.
+- ICL-3/PIL-47 In progress: bounded native/storage/source resource proof; real
+  default provider integration 4.3 and fresh/offline/permissions/setup documentation 6.1.
+- ICL-4/PIL-48 In progress: optional review/omission UI, saved ownership and
+  preserved recovery 5.1–5.4/6.2–6.4.
+- ICL-5/PIL-49 In progress: original/corrected/numeric source boundary identity;
+  actual reviewed/omitted successor/package consumers 4.4–4.5/6.2.
+- ICL-6 Open: actual canonical merge, target exception and visual/sample coverage 6.4.
+- Unrelated Deferred PIL-6/36/37 keep their named handoff/video/screenshot triggers;
+  not consumed or changed. No runtime path is falsely closed.
+
+**Resume:** Clear context, then `$openspec-apply-change improve-acoustic-boundary-recovery`.
+Cross-check this incomplete-task handoff/code/evidence/ledgers, rerun focused checks,
+and resume **4.3**, starting with the recorded regression failures. A fully verified
+implementation, phase gate or clean full regression has not been achieved.
+<!-- END-HISTORICAL-MID-PHASE-HANDOFF:2 -->

@@ -1,4 +1,5 @@
 import { readSourceAudioIdentity } from "../filesystem/source-audio-read.js";
+import { createBoundaryReviewReader } from "../timeline/boundary-review-reader.js";
 /** Provider-free read graph: same current-authority validators, no initialization. */
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -83,5 +84,6 @@ export function createProductionInspectionReaders(configuration: ProductionInspe
     environment: configuration.environment, minimumDiskBytes: configuration.minimumRenderDiskBytes,
     overrides: { toolAdapters: tools } });
   packages = runtime.packages;
-  return { workspace, artifacts, approvals, timeline, visual, runtime, now, dependencies: runtime.renderer.dependencies };
+  const boundaryReviewDocuments = createBoundaryReviewReader({ resolveProject: locate });
+  return { workspace, artifacts, approvals, timeline, boundaryReviewDocuments, visual, runtime, now, dependencies: runtime.renderer.dependencies };
 }

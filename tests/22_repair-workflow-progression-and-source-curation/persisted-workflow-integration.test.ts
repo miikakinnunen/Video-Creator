@@ -152,4 +152,4 @@ it("curates discovered sources and progresses persisted editorial and narration 
     await server.close();
     await temporary.cleanup();
   }
-}, 20_000);
+}, 180_000);

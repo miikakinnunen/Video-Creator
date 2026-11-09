@@ -1,4 +1,9 @@
 import { readSourceAudioIdentity } from "../filesystem/source-audio-read.js";
+import { createBoundaryReviewSourceReader } from "./boundary-review-source-reader.js";
+import { createBoundaryPreviewReader } from "./boundary-preview-reader.js";
+import { createBoundaryReviewStorage } from "./boundary-review-storage.js";
+import { createBoundaryReviewService } from "./boundary-review-service.js";
+import type { ReviewAwareProductionTimelineService } from "./boundary-review-service-contract.js";
 import { isNumericSpeechIssueCode, numericSpeechRecovery } from "../shared/numeric-speech-issues.js";
 import { narrationActivationStamp } from "../narration/narration-activation.js";
 import { createPacedTimelineGeneration } from "./paced-timeline-generation.js";
@@ -14,7 +19,6 @@ import {
   defaultScenePacingPolicy,
   resolveScenePacingPolicy,
 } from "./scene-pacing-policy.js";
-import type { ProductionTimelineService } from "./production-timeline-service.js";
 import type { ScenePacingPolicy } from "./scene-pacing-policy.js";
 import { createPacingMediaAdapter, type PacingMediaAdapterOptions } from "./pacing-media-adapter.js";
 /** Shared production timeline construction, usable without narration generators or a server. */
@@ -109,6 +113,27 @@ export function createProductionTimelineRuntime(
       },
     },
   });
+  const createSpeechEdgeProvider = ({ projectPath, projectId }: { projectPath: string; projectId: string }) => createSceneSpeechEdgeProvider({
+    ...dependencies.speechEdgeOptions, projectPath,
+    readCachedEvidence: async () => {
+      const cached = await timelinePersistence.read({ projectId });
+      return cached.status === "current" || cached.status === "stale" ? cached.timeline.pacing?.acousticEvidence : undefined;
+    },
+  });
+  const sourceReader = createBoundaryReviewSourceReader({ workspace, inputReader: timelineInputReader });
+  const reviewStorage = createBoundaryReviewStorage({ resolveProject: locateProject });
+  // Construction has no I/O or inference. Each explicit operation gets its own
+  // project-bound executor; inspection calls only the ordinary timeline reads.
+  const reviewsFor = (projectId: string) => createBoundaryReviewService({
+    now, createId, storage: reviewStorage,
+    previewReader: createBoundaryPreviewReader({ ...sourceReader, policy: dependencies.pacingPolicy,
+      speechEdgeProvider: { async verify(request) {
+        const projectPath = await locateProject(projectId);
+        if (!projectPath) return { status: "blocked", issues: [{ code: "pacing-media-invalid", message: "Current review project was not found. Reload the project before review." }] };
+        return createSpeechEdgeProvider({ projectPath, projectId }).verify(request);
+      } },
+    }),
+  });
   const pacingGeneration = createPacedTimelineGeneration({
     inputReader: timelineInputReader,
     locateProject,
@@ -116,13 +141,7 @@ export function createProductionTimelineRuntime(
     policy: dependencies.pacingPolicy,
     publication: createPacingSuccessorPublication({ workspace, now, createId }),
     mediaOptions: dependencies.pacingMediaOptions,
-    createSpeechEdgeProvider: ({ projectPath, projectId }) => createSceneSpeechEdgeProvider({
-      ...dependencies.speechEdgeOptions, projectPath,
-      readCachedEvidence: async () => {
-        const cached = await timelinePersistence.read({ projectId });
-        return cached.status === "current" || cached.status === "stale" ? cached.timeline.pacing?.acousticEvidence : undefined;
-      },
-    }),
+    createSpeechEdgeProvider,
   });
   const timeline = createProductionTimelineService({
     pacingPolicy: dependencies.pacingPolicy,
@@ -138,8 +157,12 @@ export function createProductionTimelineRuntime(
     message:
       "Pacing recovery state could not be read or saved. Restore writable project storage and valid pacing-blocker.json, then regenerate the timeline.",
   };
-  const runtime: ProductionTimelineService = {
+  const runtime: ReviewAwareProductionTimelineService = {
     ...timeline,
+    readBoundaryReview: input => reviewsFor(input?.projectId).readBoundaryReview(input),
+    confirmBoundaryReview: input => reviewsFor(input?.projectId).confirmBoundaryReview(input),
+    revokeBoundaryReview: input => reviewsFor(input?.projectId).revokeBoundaryReview(input),
+    readBoundaryAudio: input => reviewsFor(input?.projectId).readBoundaryAudio(input),
     async generate(input) {
       const policy = resolveScenePacingPolicy({
         ...dependencies.pacingPolicy,
