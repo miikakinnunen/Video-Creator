@@ -1,4 +1,5 @@
 import type { SetNumericPronunciationRequestBody, RevokeNumericPronunciationRequestBody, ReadNumericSpeechResult, MutateNumericSpeechResult, ReadNumericPronunciationPreviewResult } from "../shared/numeric-speech-contracts.js";
+import type { BoundaryReviewClient, ReadBoundaryAudioResult } from "../shared/boundary-review-contracts.js";
 /**
  * Typed API client for the local React operator shell.
  * This module owns browser-to-backend route calls and JSON body construction,
@@ -105,7 +106,7 @@ export type ShellOutputCaptionKind = "captions-vtt" | "captions-srt";
 export type ShellOutputDownloadKind = "video" | ShellOutputCaptionKind;
 
 /** Public client contract consumed by the React app and frontend smoke tests. */
-export interface ShellApiClient {
+export interface ShellApiClient extends BoundaryReviewClient {
   /** Lists manifest metadata without domain workflow projection. */
   discoverProjects(): Promise<ShellProjectDiscoveryDto>;
   readNumericSpeech(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ReadNumericSpeechResult>;
@@ -336,6 +337,25 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/approvals`, { method: "POST", body }),
     requestRegeneration: (projectId, body) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/regenerate`, { method: "POST", body }),
+    readBoundaryReview: (projectId, boundaryId, options) => request(fetchImpl, baseUrl, boundaryRoute(projectId, boundaryId, "review"), { signal: options?.signal }),
+    confirmBoundaryReview: (projectId, boundaryId, body, options) => request(fetchImpl, baseUrl, boundaryRoute(projectId, boundaryId, "review"), { method: "POST", body, signal: options?.signal }),
+    revokeBoundaryReview: (projectId, boundaryId, body, options) => request(fetchImpl, baseUrl, boundaryRoute(projectId, boundaryId, "review"), { method: "DELETE", body, signal: options?.signal }),
+    readBoundaryAudio: async (projectId, boundaryId, query, options) => {
+      const route = `${boundaryRoute(projectId, boundaryId, "audio")}?${new URLSearchParams(query)}`;
+      const response = await fetchImpl(`${baseUrl}${route}`, { signal: options?.signal });
+      if (!response.ok || !response.headers.get("content-type")?.startsWith("audio/wav")) {
+        const payload = await response.json();
+        if (!response.ok) throw new ShellApiError(route, response.status, payload);
+        return payload as ReadBoundaryAudioResult;
+      }
+      const metadata = JSON.parse(response.headers.get("x-boundary-preview") ?? "null");
+      if (!metadata || metadata.status !== "preview" || metadata.projectId !== projectId || metadata.boundaryId !== boundaryId
+        || metadata.preview?.previewId !== query.previewId || metadata.preview?.bindingHash !== query.expectedBindingHash)
+        throw new Error("Boundary preview identity changed; reload current audio before listening.");
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      options?.signal?.throwIfAborted();
+      return { ...metadata, bytes };
+    },
     readNumericSpeech: (projectId, options) => request(fetchImpl, baseUrl, numericRoute(projectId), { signal: options?.signal }),
     setNumericPronunciation: (projectId, body, options) => request(fetchImpl, baseUrl, numericRoute(projectId), { method: "POST", body, signal: options?.signal }),
     revokeNumericPronunciation: (projectId, body, options) => request(fetchImpl, baseUrl, numericRoute(projectId), { method: "DELETE", body, signal: options?.signal }),
@@ -456,3 +476,7 @@ function imageRoute(projectId: string): string { return `/api/projects/${encodeU
 function invalidImageResponse(): Error { return new Error("Invalid scene image response. Refresh and review current scene assignments before retrying."); }
 
 function numericRoute(projectId: string) { return `/api/projects/${encodeURIComponent(projectId)}/narration/numeric-speech`; }
+
+function boundaryRoute(projectId: string, boundaryId: string, kind: "review" | "audio") {
+  return `/api/projects/${encodeURIComponent(projectId)}/narration/boundaries/${encodeURIComponent(boundaryId)}/${kind}`;
+}

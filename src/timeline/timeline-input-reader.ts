@@ -117,13 +117,21 @@ export function createProductionTimelineInputReader(
 ): ProductionTimelineInputReader {
   return {
     async read(input) {
-      const [editorial, narration, speechTiming, captions, numeric] = await Promise.all([
+      // A failed branch must not return while sibling source/media readers still
+      // own files. Preserve parallel preparation, then surface the first error.
+      const settled = await Promise.allSettled([
         traceInspection("timeline-inputs.editorial.readCurrent", async () => dependencies.editorial.readCurrent(input)),
         traceInspection("timeline-inputs.narration.readCurrent", async () => dependencies.narration.readCurrent(input)),
         traceInspection("timeline-inputs.speechTiming.readCurrent", async () => dependencies.speechTiming.readCurrent(input)),
         traceInspection("timeline-inputs.captions.readCurrent", async () => dependencies.captions.readCurrent(input)),
         traceInspection("timeline-inputs.numericSpeechReader?.readCurrent", async () => dependencies.numericSpeechReader?.readCurrent(input))
       ]);
+      for (const result of settled) if (result.status === "rejected") throw result.reason;
+      const [editorial, narration, speechTiming, captions, numeric] = settled.map(result => (result as PromiseFulfilledResult<unknown>).value) as [
+        ProductionTimelineUpstreamReadResult<ProductionTimelineEditorialInput>, ProductionTimelineUpstreamReadResult<ProductionTimelineNarrationInput>,
+        ProductionTimelineUpstreamReadResult<ProductionTimelineSpeechTimingInput>, ProductionTimelineUpstreamReadResult<ProductionTimelineCaptionsInput>,
+        Awaited<ReturnType<NumericSpeechCurrentReader["readCurrent"]>> | undefined
+      ];
       const results = [editorial, narration, speechTiming, captions] as const;
       const issues = results.flatMap((result) => (result.status === "blocked" ? result.issues : []));
       if (numeric?.status === "blocked") issues.push(...numeric.issues.map(i => ({ ...i,

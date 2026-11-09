@@ -39,6 +39,7 @@ const blocked = (message: string): Blocked => ({ status: "blocked", issues: [{ c
 const owns = (root: string) => leases.getStore()?.active === true && leases.getStore()?.root === resolve(root);
 const allowedPath = (path: string) => path === "project.json" || path === "artifacts/narration/active.json"
   || path === "artifacts/narration/numeric-speech.json"
+  || path === "artifacts/production-timeline/boundary-reviews.json"
   || /^artifacts\/narration\/audio\/[a-zA-Z0-9_.-]+\.(wav|json)$/.test(path)
   || /^artifacts\/narration\/versions\/v[1-9][0-9]*\/active\.json$/.test(path);
 

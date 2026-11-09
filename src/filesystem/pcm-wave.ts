@@ -3,10 +3,13 @@
  * this module never opens paths, converts samples, registers or writes media. */
 import { createHash } from "node:crypto";
 import type { FileHandle } from "node:fs/promises";
+import { sourceAudioReadPolicy } from "./source-audio-read.js";
 
 export class PcmWaveError extends Error {}
 const invalid = (message: string): never => { throw new PcmWaveError(message); };
 export async function hashPcmFile(file: FileHandle, signal?: AbortSignal, maximumBytes = Infinity): Promise<string> {
+  signal ??= sourceAudioReadPolicy()?.signal;
+  maximumBytes = Math.min(maximumBytes, sourceAudioReadPolicy()?.maximumBytes ?? Infinity);
   signal?.throwIfAborted();
   const hash = createHash("sha256");
   const buffer = Buffer.alloc(65536);
@@ -22,6 +25,7 @@ export async function hashPcmFile(file: FileHandle, signal?: AbortSignal, maximu
   return `sha256:${hash.digest("hex")}`;
 }
 export async function readPcmBytes(file: FileHandle, length: number, position: number, signal?: AbortSignal) {
+  signal ??= sourceAudioReadPolicy()?.signal;
   const bytes = Buffer.alloc(length);
   let cursor = 0;
   while (cursor < length) {
@@ -45,6 +49,7 @@ export interface PcmWave {
   readonly frames: number;
 }
 export async function inspectPcmWave(file: FileHandle, signal?: AbortSignal, maximumChunks = Infinity): Promise<PcmWave> {
+  signal ??= sourceAudioReadPolicy()?.signal;
   const size = (await file.stat()).size;
   const header = await readPcmBytes(file, 12, 0);
   if (

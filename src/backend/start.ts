@@ -1,3 +1,4 @@
+import { readSourceAudioIdentity } from "../filesystem/source-audio-read.js";
 import { createProductionWorkflowAuxiliary } from "../production-workflow/node-workflow-resource.js";
 import { createNumericSpeechRuntime } from "../narration/numeric-speech-runtime.js";
 /**
@@ -397,7 +398,7 @@ export function createLocalShellServerDependencies(
       async hash(input) {
         const projectPath = await locateProject(input.projectId);
         if (projectPath === undefined) throw new Error("Narration project was not found.");
-        return hashBuffer(await readFile(resolve(projectPath, input.audioArtifactRef)));
+        return (await readSourceAudioIdentity(projectPath, input.audioArtifactRef)).inputAudioHash;
       }
     },
     audioResolver: {

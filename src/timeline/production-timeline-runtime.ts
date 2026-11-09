@@ -1,5 +1,5 @@
+import { readSourceAudioIdentity } from "../filesystem/source-audio-read.js";
 import { isNumericSpeechIssueCode, numericSpeechRecovery } from "../shared/numeric-speech-issues.js";
-import { containedProjectFile } from "../filesystem/contained-project-files.js";
 import { narrationActivationStamp } from "../narration/narration-activation.js";
 import { createPacedTimelineGeneration } from "./paced-timeline-generation.js";
 import { createSceneSpeechEdgeProvider, type SceneSpeechEdgeProcessOptions } from "./scene-speech-edge-provider.js";
@@ -279,13 +279,8 @@ export function createProductionTimelineRuntimeInputReader(
               "non-renderable-audio",
               "Every narration segment must have verified audio.",
             );
-          const audioBytes = await containedProjectFile(
-            projectPath,
-            segment.media.artifactRef,
-          )
-            .then((path) => readFile(path))
-            .catch(() => undefined);
-          if (audioBytes === undefined)
+          const audioIdentity = await readSourceAudioIdentity(projectPath, segment.media.artifactRef).catch(() => undefined);
+          if (audioIdentity === undefined)
             return timelineBlocked(
               "pacing-media-invalid",
               "Original source WAV is missing, unreadable or outside the project. Restore verified source media, then regenerate the timeline.",
@@ -294,7 +289,7 @@ export function createProductionTimelineRuntimeInputReader(
           const rate = segment.media.sampleRate;
           if (Math.abs(Math.round(durationSeconds * rate) / rate - durationSeconds) > 1e-7) {
             const exact = await createPacingMediaAdapter({ projectPath }).inspectSource({ segmentId: segment.segmentId, audioArtifactRef: segment.media.artifactRef,
-              inputAudioHash: hashBuffer(audioBytes), sampleRate: rate, channels: segment.media.channels, durationSeconds });
+              inputAudioHash: audioIdentity.inputAudioHash, sampleRate: rate, channels: segment.media.channels, durationSeconds });
             if (exact.status === "blocked") return exact;
             durationSeconds = exact.durationSeconds;
           }
@@ -303,7 +298,7 @@ export function createProductionTimelineRuntimeInputReader(
             scriptSectionId: segment.sourceKind as ScriptSectionKind,
             text: segment.text,
             audioArtifactRef: segment.media.artifactRef,
-            inputAudioHash: hashBuffer(audioBytes),
+            inputAudioHash: audioIdentity.inputAudioHash,
             ...(segment.speechPlan ? { speechPlan: segment.speechPlan } : {}),
             durationSeconds,
             sampleRate: segment.media.sampleRate,
@@ -371,7 +366,7 @@ export function createProductionTimelineRuntimeInputReader(
           segments: await Promise.all(state.state.segments.map(async segment => ({ segmentId: segment.segmentId, text: segment.text,
             durationSeconds: segment.media?.durationSeconds ?? segment.durationSeconds ?? 0,
             inputAudioHash: segment.media?.kind === "verified-audio" && projectPath
-              ? hashBuffer(await readFile(await containedProjectFile(projectPath, segment.media.artifactRef))) : "" }))) });
+              ? (await readSourceAudioIdentity(projectPath, segment.media.artifactRef)).inputAudioHash : "" }))) });
         if (originals.status !== "ready") return timelineBlocked("stale-speech-timing", originals.message);
         return {
           status: "current" as const,

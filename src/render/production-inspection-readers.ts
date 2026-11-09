@@ -1,7 +1,8 @@
+import { readSourceAudioIdentity } from "../filesystem/source-audio-read.js";
 /** Provider-free read graph: same current-authority validators, no initialization. */
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { createWorkspaceService } from "../workspace/workspace-service.js";
 import { createEditorialArtifactReader } from "../artifacts/research-script-storyboard-artifact-service.js";
 import { createApprovalWorkflowReader } from "../approvals/approval-workflow-service.js";
@@ -60,7 +61,7 @@ export function createProductionInspectionReaders(configuration: ProductionInspe
     audioHasher: { async hash(input) {
       const root = await locate(input.projectId);
       if (!root) throw new Error("Narration project was not found");
-      return `sha256:${createHash("sha256").update(await readFile(resolve(root, input.audioArtifactRef))).digest("hex")}`;
+      return (await readSourceAudioIdentity(root, input.audioArtifactRef)).inputAudioHash;
     } },
     timingStore: { readCurrent: input => readJson(input.projectId, narrationSpeechTimingPath) as Promise<SpeechTimingFile | undefined> },
     rawStore: {

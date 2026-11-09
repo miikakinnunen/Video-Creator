@@ -7,10 +7,17 @@ import type { sceneAcousticLimits, sceneSpeechEdgeModel, sceneSpeechEdgeRuntime 
 
 /** Staged versions. Existing schema-2/algorithm-3 readers and writers stay active
  * until Phase 2 supplies version-aware validation and coordinated publication. */
-export const acousticBoundaryVersions = Object.freeze({
+export const legacyAcousticBoundaryVersions = Object.freeze({
   evidenceSchema: 3, evidenceAlgorithm: 4, pacingSchema: 4, pacingAlgorithm: 4,
   reviewSchema: 1, referencePolicy: "english-acoustic-nfkd-v1",
   acceptancePolicy: "contextual-boundary-v1",
+} as const);
+/** Reader-first recovery revision. Worker measurements remain schema 2 / algorithm
+ * 3; these are decision/publication versions, never replacement measurements. */
+export const acousticBoundaryVersions = Object.freeze({
+  evidenceSchema: 4, evidenceAlgorithm: 5, pacingSchema: 5, pacingAlgorithm: 5,
+  reviewSchema: 2, referencePolicy: "english-acoustic-nfkd-v1",
+  acceptancePolicy: "boundary-recovery-v2",
 } as const);
 
 export type BoundarySide = "outgoing" | "incoming";
@@ -54,8 +61,8 @@ export interface AuditedAcousticCrop {
   readonly contextHash: string;
   readonly outgoing: AuditedAcousticWord;
   readonly incoming: AuditedAcousticWord;
-  /** Complete independently timed flanking groups; absence cannot be upgraded
-   * to a contextual/eligible-review proof by a score-only reader. */
+  /** Complete independently timed flanking groups. Absence remains visible:
+   * only distinct explicit human judgment can supply the missing edge proof. */
   readonly anchors: readonly AuditedAcousticWord[];
 }
 export interface BoundarySourceBinding {
@@ -87,9 +94,54 @@ export interface BoundarySourceBinding {
   /** Full detector/score/displacement limits are bound, not only a policy name. */
   readonly limits: typeof sceneAcousticLimits;
   readonly referencePolicy: typeof acousticBoundaryVersions.referencePolicy;
-  readonly acceptancePolicy: typeof acousticBoundaryVersions.acceptancePolicy;
+  readonly acceptancePolicy: typeof legacyAcousticBoundaryVersions.acceptancePolicy;
   readonly evidenceAlgorithm: 4;
 }
+
+/** New authority must bind the revised policy; old bindings stay literal. */
+export interface BoundarySourceBindingV2 extends Omit<BoundarySourceBinding, "acceptancePolicy" | "evidenceAlgorithm"> {
+  readonly acceptancePolicy: typeof acousticBoundaryVersions.acceptancePolicy;
+  readonly evidenceAlgorithm: 5;
+}
+export type SupportedBoundarySourceBinding = BoundarySourceBinding | BoundarySourceBindingV2;
+
+/** Explicit human responsibility, separate from model observations. These missing
+ * proofs may be supplied by listening; positive contradictions remain ineligible. */
+export interface BoundaryListeningJudgment {
+  readonly speechEdgeAuthority: "operator-listening";
+  readonly modelUncertainty: readonly ("lexical-confidence" | "model-endpoints" | "model-anchors")[];
+}
+export type BoundaryCutDecisionV2 = Exclude<BoundaryCutDecision, { method: "operator-reviewed" }>
+  | (Extract<BoundaryCutDecision, { method: "operator-reviewed" }> & {
+    readonly previewPairId: string;
+    readonly judgment: BoundaryListeningJudgment;
+  });
+export interface AcousticBoundaryEvidenceV4 extends Omit<AcousticBoundaryEvidenceV3, "schemaVersion" | "algorithmVersion" | "binding" | "decision"> {
+  readonly schemaVersion: 4;
+  readonly algorithmVersion: 5;
+  readonly binding: BoundarySourceBindingV2;
+  readonly decision: BoundaryCutDecisionV2;
+}
+
+export const boundaryPauseOmissionReasons = ["lexical-uncertainty", "weak-endpoint-support", "crop-disagreement",
+  "detected-speech", "ambiguous-quiet-intervals", "excessive-displacement", "no-quiet-interval",
+  "review-unconfirmed", "review-declined"] as const;
+export type BoundaryPauseOmissionReason = typeof boundaryPauseOmissionReasons[number];
+interface BoundaryOutcomeBase {
+  readonly boundaryId: string;
+  readonly binding: BoundarySourceBindingV2;
+  readonly targetSilenceSeconds: number;
+  /** Native frames in the insertion source format. Omission inserts exactly zero. */
+  readonly insertedFrames: number;
+}
+/** Omission is original-clock mapping, not acoustic evidence or a safe cut. No
+ * candidate, derived speech edge, verified quiet duration or review authority. */
+export type BoundaryRecoveryOutcome =
+  | (BoundaryOutcomeBase & { readonly outcome: "automatic" | "operator-reviewed";
+    readonly evidence: AcousticBoundaryEvidenceV4; readonly existingSilenceSeconds: number })
+  | (BoundaryOutcomeBase & { readonly outcome: "pause-omitted"; readonly insertedFrames: 0;
+    readonly reason: BoundaryPauseOmissionReason;
+    readonly original: { readonly outgoingEndSeconds: number; readonly incomingStartSeconds: number } });
 
 export type BoundaryDiagnosticCode =
   | "runtime-unavailable" | "unsupported-reference" | "invalid-measurements"

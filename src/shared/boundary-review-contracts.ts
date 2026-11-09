@@ -1,6 +1,6 @@
 /** Shared service/command/HTTP/client shapes. All IDs/ranges in responses are
  * server-derived; requests cannot supply file paths, cut points or force flags. */
-import type { BoundaryDiagnostic, BoundaryQuietCandidate, BoundarySourceBinding, NativeBoundaryRange } from "./acoustic-boundary-contracts.js";
+import type { BoundaryDiagnostic, BoundaryQuietCandidate, BoundarySourceBinding, BoundarySourceBindingV2, BoundaryListeningJudgment, NativeBoundaryRange } from "./acoustic-boundary-contracts.js";
 
 export const boundaryReviewDocumentPath = "artifacts/production-timeline/boundary-reviews.json";
 interface ReviewEventBase {
@@ -16,20 +16,36 @@ interface ReviewEventBase {
   readonly previousHash: string;
   readonly hash: string;
 }
-export type BoundaryReviewEvent =
+export type BoundaryReviewEventV1 =
   | (ReviewEventBase & { readonly action: "confirm"; readonly provenance: "operator-listening";
       readonly binding: BoundarySourceBinding; readonly candidate: BoundaryQuietCandidate;
       readonly listeningConfirmed: true; readonly previewId: string; readonly note: string })
   | (ReviewEventBase & { readonly action: "revoke"; readonly targetDecisionId: string; readonly reason: string });
-export interface BoundaryReviewDocument {
+export interface BoundaryReviewDocumentV1 {
   readonly schemaVersion: 1;
   readonly projectId: string;
   readonly revision: number;
-  readonly history: readonly BoundaryReviewEvent[];
+  readonly history: readonly BoundaryReviewEventV1[];
   /** Integrity hash of the parsed envelope without hash. Current readiness also
    * hashes actual document bytes independently at each fresh authority barrier. */
   readonly hash: string;
 }
+/** V1 remains inspectable as history. V2 confirms both exact renderings and
+ * records human speech-edge authority without synthesizing model observations. */
+export type BoundaryReviewEventV2 =
+  | (Omit<ReviewEventBase, "schemaVersion"> & { readonly schemaVersion: 2; readonly action: "confirm";
+    readonly provenance: "operator-listening"; readonly listeningConfirmed: true;
+    readonly binding: BoundarySourceBindingV2; readonly candidate: BoundaryQuietCandidate;
+    readonly previews: BoundaryPreviewPair; readonly judgment: BoundaryListeningJudgment; readonly note: string })
+  | (Omit<ReviewEventBase, "schemaVersion"> & { readonly schemaVersion: 2; readonly action: "revoke";
+    readonly targetDecisionId: string; readonly reason: string });
+export interface BoundaryReviewDocumentV2 extends Omit<BoundaryReviewDocumentV1, "schemaVersion" | "history"> {
+  readonly schemaVersion: 2;
+  readonly history: readonly BoundaryReviewEventV2[];
+}
+export type BoundaryReviewEvent = BoundaryReviewEventV1 | BoundaryReviewEventV2;
+export type BoundaryReviewDocument = BoundaryReviewDocumentV1 | BoundaryReviewDocumentV2;
+
 export interface BoundaryReviewTarget {
   readonly projectId: string;
   readonly boundaryId: string;
@@ -39,12 +55,17 @@ export interface ConfirmBoundaryReviewInput extends BoundaryReviewTarget {
   readonly expectedBindingHash: string;
   readonly expectedRevision: number;
   readonly candidateId: string;
-  readonly previewId: string;
+  readonly previewPairId: string;
   readonly listeningConfirmed: true;
   readonly note: string;
   readonly actor: string;
   readonly signal?: AbortSignal;
 }
+/** Frozen single-preview request declaration from the prior staged protocol. It
+ * is not accepted by new mutations; persisted review-1 history stays literal. */
+export type ConfirmBoundaryReviewInputV1 = Omit<ConfirmBoundaryReviewInput, "previewPairId"> & {
+  readonly previewId: string;
+};
 export interface RevokeBoundaryReviewInput extends BoundaryReviewTarget {
   /** Current source binding, even when withdrawing a historical stale decision. */
   readonly expectedBindingHash: string;
@@ -67,13 +88,25 @@ export interface BoundaryPreviewDescriptor {
   readonly ranges: readonly NativeBoundaryRange[];
   readonly durationSeconds: number;
 }
+/** The pair binds the same one/two-source excerpt and candidate. Proposed
+ * playback is advisory: save activates neither media nor timeline. */
+export interface BoundaryPreviewPair {
+  readonly previewPairId: string;
+  readonly bindingHash: string;
+  readonly candidateId: string;
+  readonly original: BoundaryPreviewDescriptor & { readonly kind: "original" };
+  readonly proposed: BoundaryPreviewDescriptor & { readonly kind: "proposed-pause";
+    readonly insertion: BoundaryQuietCandidate["insertion"];
+    readonly insertedFrames: number; readonly targetSilenceSeconds: number };
+}
+export type BoundaryPlaybackDescriptor = BoundaryPreviewPair["original"] | BoundaryPreviewPair["proposed"];
 export interface BoundaryReviewState extends BoundaryReviewTarget {
   readonly status: "ready";
   readonly revision: number;
-  readonly binding: BoundarySourceBinding;
+  readonly binding: BoundarySourceBindingV2;
   readonly candidates: readonly BoundaryQuietCandidate[];
   readonly diagnostics: readonly BoundaryDiagnostic[];
-  readonly preview?: BoundaryPreviewDescriptor;
+  readonly previews: readonly BoundaryPreviewPair[];
   readonly decisions: readonly { readonly decision: BoundaryReviewEvent;
     readonly state: "saved" | "stale" | "revoked" }[];
   readonly history: readonly BoundaryReviewEvent[];
@@ -90,12 +123,12 @@ export type MutateBoundaryReviewResult = BoundaryReviewBlocked | (BoundaryReview
   readonly status: "saved" | "revoked";
   readonly bindingHash: string;
   readonly revision: number;
-  readonly decision: BoundaryReviewEvent;
+  readonly decision: BoundaryReviewEventV2;
   readonly nextAction: "generate-timeline";
 });
 export type ReadBoundaryAudioResult = BoundaryReviewBlocked | (BoundaryReviewTarget & {
   readonly status: "preview";
-  readonly preview: BoundaryPreviewDescriptor;
+  readonly preview: BoundaryPlaybackDescriptor;
   readonly mimeType: "audio/wav";
   readonly bytes: Uint8Array;
 });

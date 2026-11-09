@@ -1289,3 +1289,13 @@ export type { NumericPronunciationPreviewInput, ReadNumericPronunciationPreviewR
 export { createNumericSpeechRuntime } from "./narration/numeric-speech-runtime.js";
 export { runNumericSpeechCommand } from "./entrypoint/numeric-speech-command.js";
 export type { NumericSpeechCommandInput } from "./entrypoint/numeric-speech-command.js";
+export * from "./shared/boundary-review-contracts.js";
+export * from "./shared/acoustic-boundary-contracts.js";
+export { createBoundaryReviewService } from "./timeline/boundary-review-service.js";
+export { createBoundaryReviewStorage, boundaryReviewStorageLimits } from "./timeline/boundary-review-storage.js";
+export type { BoundaryReviewStorageDependencies } from "./timeline/boundary-review-storage.js";
+export type { BoundaryReviewStorage, BoundaryReviewServiceDependencies, ReviewAwareProductionTimelineService } from "./timeline/boundary-review-service-contract.js";
+export { createBoundaryPreviewReader, boundaryReviewId, boundaryPreviewLimits } from "./timeline/boundary-preview-reader.js";
+export type { BoundaryPreviewReader, BoundaryPreviewReaderDependencies, BoundaryPreviewSource, BoundaryCandidateState } from "./timeline/boundary-preview-reader.js";
+export { runBoundaryReviewCommand } from "./entrypoint/boundary-review-command.js";
+export type { BoundaryReviewCommandInput, BoundaryReviewCommandResult } from "./entrypoint/boundary-review-command-contract.js";

@@ -1,14 +1,10 @@
+import { readSourceAudioIdentity, withSourceAudioReadPolicy } from "../filesystem/source-audio-read.js";
 /** Reads approved display and original measured support independently of caption,
  * numeric-choice and timeline readiness, so unresolved audio remains reviewable. */
 import type { WorkspaceService } from "../workspace/workspace-service.js";
 import type { ResearchScriptStoryboardArtifactService } from "../artifacts/research-script-storyboard-artifact-service.js";
 import type { ApprovalWorkflowService } from "../approvals/approval-workflow-service.js";
-import { containedProjectFile, readContainedProjectFile } from "../filesystem/contained-project-files.js";
-import { constants } from "node:fs";
-import { createHash } from "node:crypto";
-import { StringDecoder } from "node:string_decoder";
-import { open } from "node:fs/promises";
-import { hashPcmFile } from "../filesystem/pcm-wave.js";
+import { readContainedProjectFile } from "../filesystem/contained-project-files.js";
 import { readCommittedNarrationDocument, narrationActivationStamp } from "./narration-activation.js";
 import { validateNarrationState } from "./narration-state.js";
 import { validateReusableRawSpeechTiming } from "./speech-timing.js";
@@ -21,25 +17,8 @@ import { prepareOriginalSpeechEvidence } from "../timeline/original-speech-evide
 import { createNumericSpeechService, numericSpeechDocumentPath, type NumericSpeechSource, type NumericSpeechSourceReader } from "./numeric-speech-service.js";
 import { createNumericPronunciationPreviewAdapter, numericPronunciationPreviewLimits, type NumericPreviewRegisteredAudioReader } from "./numeric-pronunciation-preview.js";
 async function audioIdentities(projectPath: string, artifactRef: string, signal?: AbortSignal) {
-  const file = await open(await containedProjectFile(projectPath, artifactRef), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-  try {
-    if (!(await file.stat()).isFile()) throw new Error("Original WAV must be a regular file.");
-    const inputAudioHash = await hashPcmFile(file, signal, numericPronunciationPreviewLimits.maximumSourceBytes);
-    // Existing workspace registrations hash UTF-8-decoded contents, including
-    // binary media. Preserve that recorded contract separately from WAV identity.
-    const hash = createHash("sha256"), decoder = new StringDecoder("utf8"), chunk = Buffer.alloc(65536);
-    let position = 0;
-    for (;;) {
-      signal?.throwIfAborted();
-      const { bytesRead } = await file.read(chunk, 0, chunk.length, position);
-      if (!bytesRead) break;
-      position += bytesRead;
-      if (position > numericPronunciationPreviewLimits.maximumSourceBytes) throw new Error("Source WAV exceeds its byte limit.");
-      hash.update(decoder.write(chunk.subarray(0, bytesRead)));
-    }
-    hash.update(decoder.end());
-    return { inputAudioHash, registrationHash: `sha256:${hash.digest("hex")}` };
-  } finally { await file.close(); }
+  const read = () => readSourceAudioIdentity(projectPath, artifactRef, numericPronunciationPreviewLimits.maximumSourceBytes);
+  return signal ? withSourceAudioReadPolicy({ maximumBytes: numericPronunciationPreviewLimits.maximumSourceBytes, signal }, read) : read();
 }
 
 export function createNumericSpeechRuntime(dependencies: {
