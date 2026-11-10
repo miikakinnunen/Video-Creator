@@ -16,7 +16,7 @@ import { validateNarrationState } from "../narration/narration-state.js";
 import { narrationSpeechTimingPath } from "../narration/narration-subtitle-service.js";
 import type { SpeechTimingFile } from "../narration/index.js";
 import { createProductionTimelineRuntime } from "../timeline/production-timeline-runtime.js";
-import { defaultScenePacingPolicy } from "../timeline/scene-pacing-policy.js";
+import { productionScenePacingPolicy } from "../timeline/scene-pacing-policy.js";
 import { createProductionVisualRuntime } from "../visual-materialization/production-visual-runtime.js";
 import { inspectRenderPackageReferences } from "../render-package/production-reference-inspector.js";
 import type { RenderPackageService } from "../render-package/index.js";
@@ -70,8 +70,9 @@ export function createProductionInspectionReaders(configuration: ProductionInspe
       readFailure: input => readJson(input.projectId, "artifacts/narration/speech-caption-failure.json")
     }
   });
-  const timeline = createProductionTimelineRuntime({ workspace, artifacts, approvals, productionTiming, numericSpeechReader: numericSpeech,
-    now, createId: randomUUID, pacingPolicy: { ...(configuration.pacingPolicy ?? defaultScenePacingPolicy), algorithmVersion: 2 },
+  const boundaryReviewDocuments = createBoundaryReviewReader({ resolveProject: locate });
+  const timeline = createProductionTimelineRuntime({ workspace, artifacts, approvals, productionTiming, numericSpeechReader: numericSpeech, boundaryReviewDocuments,
+    now, createId: randomUUID, pacingPolicy: productionScenePacingPolicy(configuration.pacingPolicy),
     speechEdgeOptions: configuration.speechEdgeOptions });
   const visual = createProductionVisualRuntime({ workspace, artifacts, approvals, now, createId: randomUUID,
     projectLocator: { async resolve(input) {
@@ -84,6 +85,5 @@ export function createProductionInspectionReaders(configuration: ProductionInspe
     environment: configuration.environment, minimumDiskBytes: configuration.minimumRenderDiskBytes,
     overrides: { toolAdapters: tools } });
   packages = runtime.packages;
-  const boundaryReviewDocuments = createBoundaryReviewReader({ resolveProject: locate });
   return { workspace, artifacts, approvals, timeline, boundaryReviewDocuments, visual, runtime, now, dependencies: runtime.renderer.dependencies };
 }

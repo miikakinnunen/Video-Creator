@@ -1,0 +1,923 @@
+diff --git a/src/render/production-inspection-readers.ts b/src/render/production-inspection-readers.ts
+index edf52b4..88049d0 100644
+--- a/src/render/production-inspection-readers.ts
++++ b/src/render/production-inspection-readers.ts
+@@ -70,7 +70,8 @@ export function createProductionInspectionReaders(configuration: ProductionInspe
+       readFailure: input => readJson(input.projectId, "artifacts/narration/speech-caption-failure.json")
+     }
+   });
+-  const timeline = createProductionTimelineRuntime({ workspace, artifacts, approvals, productionTiming, numericSpeechReader: numericSpeech,
++  const boundaryReviewDocuments = createBoundaryReviewReader({ resolveProject: locate });
++  const timeline = createProductionTimelineRuntime({ workspace, artifacts, approvals, productionTiming, numericSpeechReader: numericSpeech, boundaryReviewDocuments,
+     now, createId: randomUUID, pacingPolicy: { ...(configuration.pacingPolicy ?? defaultScenePacingPolicy), algorithmVersion: 2 },
+     speechEdgeOptions: configuration.speechEdgeOptions });
+   const visual = createProductionVisualRuntime({ workspace, artifacts, approvals, now, createId: randomUUID,
+@@ -84,6 +85,5 @@ export function createProductionInspectionReaders(configuration: ProductionInspe
+     environment: configuration.environment, minimumDiskBytes: configuration.minimumRenderDiskBytes,
+     overrides: { toolAdapters: tools } });
+   packages = runtime.packages;
+-  const boundaryReviewDocuments = createBoundaryReviewReader({ resolveProject: locate });
+   return { workspace, artifacts, approvals, timeline, boundaryReviewDocuments, visual, runtime, now, dependencies: runtime.renderer.dependencies };
+ }
+diff --git a/src/timeline/boundary-preview-reader.ts b/src/timeline/boundary-preview-reader.ts
+index c509161..0a54058 100644
+--- a/src/timeline/boundary-preview-reader.ts
++++ b/src/timeline/boundary-preview-reader.ts
+@@ -69,6 +69,47 @@ function fail(code: BoundaryDiagnostic["code"], message: string, reason?: Bounda
+ }
+ type NativeFile = { segmentId: string; file: FileHandle; path: string; wave: PcmWave; hash: string; stamp: readonly number[] };
+ 
++/** Pure source identity preparation shared by explicit writers and read-only
++ * validators. Actual media/registration reads remain the caller's obligation. */
++export function prepareBoundarySourceBinding(projectId: string, inputs: ProductionTimelineCurrentInputs, b: SceneSpeechBoundary) {
++  const reference = resolveNumericReferenceAuthority(inputs);
++  if (reference.status !== "resolved") fail("unsupported-reference", reference.issues.map(i => i.message).join(" "));
++  const proof = inputs.speechTiming.reconciliation, original = inputs.speechTiming.originalEvidence;
++  if (!proof || !original || proof.rawTimingHash !== original.rawTimingHash)
++    fail("invalid-measurements", "Current original raw timing and reconciliation are required.");
++  const first = inputs.narration.segments.findIndex(s => s.segmentId === b.outgoingSegmentId);
++  const last = inputs.narration.segments.findIndex(s => s.segmentId === b.incomingSegmentId);
++  if (first < 0 || last < first || last - first > 1) fail("invalid-source-coverage", "Boundary requires adjacent original sources.");
++  const selected = inputs.narration.segments.slice(first, last + 1);
++  const owners = (["outgoing", "incoming"] as const).map(side => {
++        const segmentId = side === "outgoing" ? b.outgoingSegmentId : b.incomingSegmentId;
++        const wordId = side === "outgoing" ? b.outgoingWordId : b.incomingWordId;
++        const groups = reference.authority.groups.filter(g => g.segmentId === segmentId && g.sourceWordIds.includes(wordId!));
++        const g = groups[0], segment = selected.find(s => s.segmentId === segmentId)!;
++        const raw = original.segments.find(s => s.segmentId === segmentId);
++        if (groups.length !== 1 || !g || !raw || raw.inputAudioHash !== segment.inputAudioHash || !g.sourceWordIds.length
++          || Math.abs((side === "outgoing" ? g.endSeconds : g.startSeconds) - (side === "outgoing" ? b.sourceSpeechEndSeconds : b.sourceNextSpeechSeconds)) > 1e-7)
++          fail("invalid-ownership", "Boundary must own the complete current original lexical group.");
++        const words = raw.phrases.flatMap(p => p.words ?? []);
++        const owned = g.sourceWordIds.map(id => words.find(w => w.wordId === id));
++        if (owned.some(w => !w)) fail("invalid-ownership", "Original boundary word support is missing.");
++        const owner: BoundaryWordOwner = { side, segmentId, sceneId: side === "outgoing" ? b.outgoingSceneId : b.incomingSceneId,
++          scriptSectionId: segment.scriptSectionId, phraseId: side === "outgoing" ? b.outgoingPhraseId : b.incomingPhraseId,
++          wordIds: g.sourceWordIds, observedText: owned.map(w => w!.text).join(" "),
++          effectiveText: segment.text.slice(g.approvedRange.start, g.approvedRange.end) };
++        return { owner, group: g };
++      });
++      const base = { projectId, boundaryId: boundaryReviewId(b), scriptApprovalHash: digest(inputs.editorial.scriptApproval),
++        storyboardApprovalHash: digest(inputs.editorial.storyboardApproval), narrationHash: digest(inputs.narration), speechTimingHash: digest(inputs.speechTiming),
++        sources: selected.map(f => ({ segmentId: f.segmentId, audioHash: f.inputAudioHash, sampleRate: f.sampleRate!, channels: f.channels!,
++          frameCount: Math.round(f.durationSeconds * f.sampleRate!), rawTimingHash: original.rawTimingHash,
++          reconciliation: { schemaVersion: proof.schemaVersion, algorithmVersion: proof.algorithmVersion, hash: digest(proof) } })),
++        outgoing: owners[0].owner, incoming: owners[1].owner, referenceAuthority: reference.authority,
++        model: sceneSpeechEdgeModel, runtime: sceneSpeechEdgeRuntime, limits: sceneAcousticLimits,
++        referencePolicy: "english-acoustic-nfkd-v1" as const, acceptancePolicy: "boundary-recovery-v2" as const, evidenceAlgorithm: 5 as const };
++  return { binding: { ...base, bindingHash: digest(base) }, owners };
++}
++
+ export function createBoundaryPreviewReader(dependencies: BoundaryPreviewReaderDependencies): BoundaryPreviewReader {
+   const execute = async (input: ReadBoundaryReviewInput | ReadBoundaryAudioInput, audio: boolean): Promise<
+     BoundaryCandidateState | BoundaryReviewBlocked | ReadBoundaryAudioResult> => {
+@@ -124,33 +165,8 @@ export function createBoundaryPreviewReader(dependencies: BoundaryPreviewReaderD
+       }
+       if (files.some(f => f.wave.sampleRate !== files[0].wave.sampleRate || f.wave.channels !== files[0].wave.channels))
+         fail("preview-unavailable", "Two-source preview requires the same native rate/channels; conversion is not permitted.", "unavailable");
+-      const owners = (["outgoing", "incoming"] as const).map(side => {
+-        const segmentId = side === "outgoing" ? b.outgoingSegmentId : b.incomingSegmentId;
+-        const wordId = side === "outgoing" ? b.outgoingWordId : b.incomingWordId;
+-        const groups = reference.authority.groups.filter(g => g.segmentId === segmentId && g.sourceWordIds.includes(wordId!));
+-        const g = groups[0], segment = selected.find(s => s.segmentId === segmentId)!;
+-        const raw = original.segments.find(s => s.segmentId === segmentId);
+-        if (groups.length !== 1 || !g || !raw || raw.inputAudioHash !== segment.inputAudioHash || !g.sourceWordIds.length
+-          || Math.abs((side === "outgoing" ? g.endSeconds : g.startSeconds) - (side === "outgoing" ? b.sourceSpeechEndSeconds : b.sourceNextSpeechSeconds)) > 1e-7)
+-          fail("invalid-ownership", "Boundary must own the complete current original lexical group.");
+-        const words = raw.phrases.flatMap(p => p.words ?? []);
+-        const owned = g.sourceWordIds.map(id => words.find(w => w.wordId === id));
+-        if (owned.some(w => !w)) fail("invalid-ownership", "Original boundary word support is missing.");
+-        const owner: BoundaryWordOwner = { side, segmentId, sceneId: side === "outgoing" ? b.outgoingSceneId : b.incomingSceneId,
+-          scriptSectionId: segment.scriptSectionId, phraseId: side === "outgoing" ? b.outgoingPhraseId : b.incomingPhraseId,
+-          wordIds: g.sourceWordIds, observedText: owned.map(w => w!.text).join(" "),
+-          effectiveText: segment.text.slice(g.approvedRange.start, g.approvedRange.end) };
+-        return { owner, group: g };
+-      });
+-      const base = { projectId: source.projectId, boundaryId: input.boundaryId, scriptApprovalHash: digest(inputs.editorial.scriptApproval),
+-        storyboardApprovalHash: digest(inputs.editorial.storyboardApproval), narrationHash: digest(inputs.narration), speechTimingHash: digest(inputs.speechTiming),
+-        sources: files.map(f => ({ segmentId: f.segmentId, audioHash: f.hash, sampleRate: f.wave.sampleRate, channels: f.wave.channels,
+-          frameCount: f.wave.frames, rawTimingHash: original.rawTimingHash,
+-          reconciliation: { schemaVersion: proof.schemaVersion, algorithmVersion: proof.algorithmVersion, hash: digest(proof) } })),
+-        outgoing: owners[0].owner, incoming: owners[1].owner, referenceAuthority: reference.authority,
+-        model: sceneSpeechEdgeModel, runtime: sceneSpeechEdgeRuntime, limits: sceneAcousticLimits,
+-        referencePolicy: "english-acoustic-nfkd-v1" as const, acceptancePolicy: "boundary-recovery-v2" as const, evidenceAlgorithm: 5 as const };
+-      binding = { ...base, bindingHash: digest(base) };
++      const { owners, binding: currentBinding } = prepareBoundarySourceBinding(source.projectId, inputs, b);
++      binding = currentBinding;
+       if (audio && (input as ReadBoundaryAudioInput).expectedBindingHash !== binding.bindingHash)
+         fail("stale-review", "Source binding changed. Request current previews before listening.", "conflict");
+       const policy = resolveScenePacingPolicy(dependencies.policy);
+diff --git a/src/timeline/paced-timeline-generation.ts b/src/timeline/paced-timeline-generation.ts
+index a01bdd9..f307a4d 100644
+--- a/src/timeline/paced-timeline-generation.ts
++++ b/src/timeline/paced-timeline-generation.ts
+@@ -16,6 +16,12 @@ import {
+ import { resolveScenePacingPolicy } from "./scene-pacing-policy.js";
+ import type { ScenePacingPolicy } from "./scene-pacing-policy.js";
+ import type { SceneSpeechEdgeProvider } from "./scene-acoustic-boundaries.js";
++import type { BoundaryReviewReader } from "./boundary-review-reader.js";
++import { createBoundaryPreviewReader } from "./boundary-preview-reader.js";
++import type { BoundaryPreviewReaderDependencies } from "./boundary-preview-reader.js";
++import { verifyRecoveryPacingPlan } from "./recovery-pacing-reader.js";
++import { currentInspection } from "../render/render-inspection.js";
++import { shareInspectionRead, retainInspectionBarrier } from "../diagnostics/read-inspection-operation.js";
+ import type {
+   ProductionTimelineInputReader,
+   ProductionTimelineProjectInput,
+@@ -40,6 +46,8 @@ export interface PacedTimelineGeneration {
+   ): Promise<readonly ProductionTimelineIssue[]>;
+ }
+ export interface PacedTimelineGenerationDependencies {
++  readonly boundaryReviewDocuments?: BoundaryReviewReader;
++  readonly boundarySources?: Pick<BoundaryPreviewReaderDependencies, "readCurrent">;
+   readonly inputReader: ProductionTimelineInputReader;
+   readonly locateProject: (projectId: string) => Promise<string | undefined>;
+   readonly publication: PacingSuccessorPublication;
+@@ -51,8 +59,11 @@ export interface PacedTimelineGenerationDependencies {
+ export function createPacedTimelineGeneration(
+   dependencies: PacedTimelineGenerationDependencies,
+ ): PacedTimelineGeneration {
++  const readKey = {}, barrierKey = {};
++  const reviewIssue = (message: string) => [{ code: "pacing-regeneration-required" as const, field: "pacing.reviewAuthority", message }];
++  const readReviews = (projectId: string, signal?: AbortSignal) => dependencies.boundaryReviewDocuments!.read(projectId, signal);
+   return {
+-    async verify(input) {
++    async verify(input) { return shareInspectionRead(input.projectId, readKey, async () => {
+       const projectPath = await dependencies.locateProject(input.projectId);
+       if (!projectPath)
+         return [
+@@ -66,6 +77,22 @@ export function createPacedTimelineGeneration(
+         ...input,
+         projectPath,
+       });
++      if (inspected.status === "ready" && inspected.timeline.pacing?.schemaVersion === 5) {
++        if (!dependencies.boundaryReviewDocuments || !dependencies.boundarySources) return reviewIssue("Current review/source readers are unavailable. Restore production startup before rendering.");
++        const signal = currentInspection()?.signal;
++        const snapshot = await readReviews(input.projectId, signal);
++        if (snapshot.status !== "read") return reviewIssue(snapshot.issues.map(i => i.message).join(" "));
++        const source = await dependencies.boundarySources.readCurrent({ ...input, signal });
++        if (source.status !== "ready") return reviewIssue(source.issues.map(i => i.message).join(" "));
++        const issues = await verifyRecoveryPacingPlan({ source: source.source, plan: inspected.timeline.pacing, review: snapshot, signal });
++        if (issues.length) return issues;
++        const recheck = async () => {
++          const latest = await readReviews(input.projectId, signal);
++          return latest.status === "read" && latest.documentBytesHash === snapshot.documentBytesHash;
++        };
++        if (!await recheck()) return reviewIssue("Actual saved review bytes changed during currentness validation. Explicitly regenerate the timeline.");
++        await retainInspectionBarrier(input.projectId, barrierKey, async () => recheck);
++      }
+       return inspected.status === "ready"
+         ? []
+         : inspected.status === "blocked"
+@@ -77,7 +104,7 @@ export function createPacedTimelineGeneration(
+                   "Generate a complete paced timeline before production.",
+               },
+             ];
+-    },
++    }); },
+     async generate(input) {
+       const cancelled = () => ({ status: "blocked" as const, issues: [{ code: "pacing-tool-unavailable" as const,
+         message: "Timeline generation was cancelled. Retry Generate timeline when ready." }] });
+@@ -107,12 +134,21 @@ export function createPacedTimelineGeneration(
+         projectPath,
+         ...dependencies.mediaOptions,
+       });
++      const review = dependencies.boundaryReviewDocuments ? await readReviews(input.projectId, input.signal) : undefined;
++      if (review?.status === "blocked") return { status: "blocked", issues: reviewIssue(review.issues.map(i => i.message).join(" ")) };
++      const provider = dependencies.createSpeechEdgeProvider?.({ projectPath, projectId: input.projectId });
++      const candidateReader = dependencies.boundarySources && provider ? createBoundaryPreviewReader({
++        ...dependencies.boundarySources, speechEdgeProvider: provider, policy: effective.policy,
++      }) : undefined;
+       const planned = await planScenePacing({
+         inputs: current.value,
+         pcmReader: media,
+         policy: effective.policy,
+         nonSpeech: input.nonSpeech,
+-        speechEdgeProvider: dependencies.createSpeechEdgeProvider?.({ projectPath, projectId: input.projectId }),
++        speechEdgeProvider: provider,
++        ...(review?.status === "read" && candidateReader ? { recovery: { projectId: input.projectId, review,
++          readBoundaryCandidates: (boundaryId: string) => candidateReader.readBoundaryCandidates({ boundaryId,
++            projectId: input.projectId, signal: input.signal }) } } : {}),
+         signal: input.signal,
+       });
+       if (planned.status === "blocked") return planned;
+@@ -251,11 +287,15 @@ export function createPacedTimelineGeneration(
+         updatedAt: timestamp,
+       };
+       const validation = validateProductionTimelineCoverage(timeline, source, {
+-        pacingPolicy: effective.policy,
++        pacingPolicy: plan.schemaVersion === 5 ? { ...effective.policy, algorithmVersion: 5 } : effective.policy,
+       });
+       if (!validation.valid)
+         return { status: "blocked", issues: validation.issues };
+       if (input.signal?.aborted) return cancelled();
++      if (plan.schemaVersion === 5) {
++        const issues = await verifyRecoveryPacingPlan({ source: { projectId: input.projectId, projectPath, inputs: source }, plan, review: review!, signal: input.signal });
++        if (issues.length) return { status: "blocked", issues };
++      }
+       const result = await dependencies.publication.publish({
+         projectId: input.projectId,
+         projectPath,
+@@ -263,10 +303,12 @@ export function createPacedTimelineGeneration(
+         exports: formatted.exports,
+         verifyCurrent: async () => {
+           const latest = await dependencies.inputReader.read(input);
++          const currentReview = review && await readReviews(input.projectId, input.signal);
+           return (
+             !input.signal?.aborted &&
+             latest.status === "ready" &&
+             canonicalIdentity(latest.value) === canonicalIdentity(source)
++            && (!review || currentReview?.status === "read" && currentReview.documentBytesHash === review.documentBytesHash)
+           );
+         },
+       });
+diff --git a/src/timeline/pacing-derived-timing.ts b/src/timeline/pacing-derived-timing.ts
+index 1398ef1..40ee851 100644
+--- a/src/timeline/pacing-derived-timing.ts
++++ b/src/timeline/pacing-derived-timing.ts
+@@ -8,12 +8,36 @@ import { validatePacingShape } from "./pacing-validation.js";
+ import { matchSceneSpeechBoundaries } from "./scene-speech-boundaries.js";
+ import { prepareSceneAcousticValidation, validateDerivedSpeechOrder } from "./scene-acoustic-boundaries.js";
+ import { hashNumericProductionAuthority } from "./numeric-reference-authority.js";
++import { recoveryClockPlan, validateRecoveryShape, validateRecoverySources } from "./recovery-pacing.js";
+ 
+ export type DerivedPacingWordTiming = Omit<PacingWordTiming, "productionStartSeconds" | "productionEndSeconds">;
+ export function resolvePacingWordTiming(inputs: ProductionTimelineCurrentInputs, plan: ScenePacingPlan):
+   | { readonly status: "resolved"; readonly words: ReadonlyMap<string, DerivedPacingWordTiming> }
+   | { readonly status: "blocked"; readonly issues: readonly ProductionTimelineIssue[] } {
+   const words = new Map<string, DerivedPacingWordTiming>();
++  if (plan.schemaVersion === 5) {
++    const issues = [...validateRecoveryShape(plan), ...validateRecoverySources(plan, inputs)];
++    const view = recoveryClockPlan(plan);
++    if (issues.length || !validateDerivedSpeechOrder(inputs, view.boundaries)) return { status: "blocked", issues: issues.length ? issues : [
++      { code: "pacing-caption-formatting-failed", message: "Reviewed boundary endpoints conflict with original word order." }] };
++    const changes = new Map<string, { start?: number; end?: number; evidenceHash: string }>();
++    for (const row of plan.boundaries) {
++      const recovery = row.recovery;
++      if (recovery.outcome === "pause-omitted") continue;
++      if (recovery.evidence.decision.method === "aligned-quiet") continue;
++      const candidate = recovery.evidence.decision.candidate, evidenceHash = recovery.evidence.evidenceHash;
++      const outgoing = `${row.outgoingSegmentId}\0${row.outgoingWordId}`, incoming = `${row.incomingSegmentId}\0${row.incomingWordId}`;
++      changes.set(outgoing, { ...changes.get(outgoing), end: candidate.outgoingEndSeconds, evidenceHash });
++      changes.set(incoming, { ...changes.get(incoming), start: candidate.incomingStartSeconds, evidenceHash });
++    }
++    for (const segment of inputs.speechTiming.segments) for (const phrase of segment.phrases ?? []) for (const word of phrase.words ?? []) {
++      const key = `${segment.segmentId}\0${word.wordId}`, change = changes.get(key);
++      words.set(key, { wordId: word.wordId, phraseId: phrase.phraseId, originalStartSeconds: word.startSeconds, originalEndSeconds: word.endSeconds,
++        derivedStartSeconds: change?.start ?? word.startSeconds, derivedEndSeconds: change?.end ?? word.endSeconds,
++        ...(change ? { evidenceHash: change.evidenceHash } : {}) });
++    }
++    return { status: "resolved", words };
++  }
+   if (plan.schemaVersion === 1) return { status: "resolved", words };
+   const fail = (message: string, sceneId = plan.boundaries[0]?.outgoingSceneId, segmentId = plan.boundaries[0]?.outgoingSegmentId) => ({
+     status: "blocked" as const, issues: [{ code: "pacing-caption-formatting-failed" as const, sceneId, segmentId,
+diff --git a/src/timeline/pacing-validation.ts b/src/timeline/pacing-validation.ts
+index dfbdfce..003bca9 100644
+--- a/src/timeline/pacing-validation.ts
++++ b/src/timeline/pacing-validation.ts
+@@ -15,6 +15,9 @@ import { canonicalIdentity } from "../visual-materialization/scene-image-authori
+ import { resolvePacingWordTiming } from "./pacing-derived-timing.js";
+ import { mapEffectiveUnitTiming } from "./paced-unit-timing.js";
+ import { hashNumericProductionAuthority } from "./numeric-reference-authority.js";
++import { recoveryClockPlan, validateRecoveryShape, validateRecoverySources } from "./recovery-pacing.js";
++import { hashText } from "../schemas/manifest-serialization.js";
++const importPolicyHash = (algorithm: number, pause: number, lead: number) => hashText(JSON.stringify([algorithm, pause, lead]));
+ 
+ type RecordValue = Record<string, unknown>;
+ const record = (value: unknown): value is RecordValue =>
+@@ -42,6 +45,15 @@ export function validatePacingShape(
+     fail("");
+     return issues;
+   }
++  if (value.schemaVersion === 5) {
++    const recoveryIssues = validateRecoveryShape(value);
++    if (recoveryIssues.length) return recoveryIssues;
++    const view = recoveryClockPlan(value as unknown as import("./review-aware-pacing-contract.js").ReviewAwareScenePacingPlan);
++    // Common range/caption/visibility shape, without manufacturing acoustic proof.
++    return validatePacingShape({ ...view, schemaVersion: 1, policy: { ...view.policy, algorithmVersion: 1 },
++      policyHash: importPolicyHash(1, view.policy.scenePauseSeconds, view.policy.sceneVisualLeadInSeconds),
++      boundaries: view.boundaries.map(({ derivedSourceSpeechEndSeconds: _end, derivedSourceNextSpeechSeconds: _start, ...b }) => b) });
++  }
+   if (value.schemaVersion !== 1 && value.schemaVersion !== 2 && value.schemaVersion !== 3) fail("schemaVersion");
+   if (
+     !record(value.policy) ||
+@@ -224,8 +236,8 @@ export function validatePacingCoverage(
+       field: `pacing.${field}`,
+       message,
+     });
+-  const plan = timeline.pacing;
+-  if (plan === undefined) {
++  const originalPlan = timeline.pacing;
++  if (originalPlan === undefined) {
+     if (selectedPolicy !== undefined)
+       issues.push({
+         code: "pacing-regeneration-required",
+@@ -235,10 +247,13 @@ export function validatePacingCoverage(
+       });
+     return issues;
+   }
++  const recoveryPlan = originalPlan.schemaVersion === 5 ? originalPlan : undefined;
++  if (recoveryPlan) issues.push(...validateRecoverySources(recoveryPlan, current));
++  const plan = recoveryPlan ? recoveryClockPlan(recoveryPlan) : originalPlan as import("./scene-pacing-plan.js").LegacyScenePacingPlan;
+   if (selectedPolicy !== undefined) {
+     const resolved = resolveScenePacingPolicy(selectedPolicy, selectedPolicy.algorithmVersion);
+     if (resolved.status === "blocked") issues.push(...resolved.issues);
+-    else if (resolved.hash !== plan.policyHash)
++    else if (resolved.hash !== originalPlan.policyHash)
+       issues.push({
+         code: "stale-pacing-policy",
+         field: "pacing.policyHash",
+@@ -565,7 +580,7 @@ export function validatePacingCoverage(
+       : NaN;
+   };
+   plan.boundaries.forEach((boundary, index) => {
+-    if (plan.schemaVersion >= 2) {
++    if (plan.schemaVersion >= 2 && !recoveryPlan) {
+       const expected = semantic?.status === "matched" ? semantic.boundaries[index] : undefined;
+       if (!expected || !Object.entries(expected).every(([k, v]) => (boundary as unknown as RecordValue)[k] === v))
+         fail("boundaries", "Acoustic decisions must retain the uniquely matched current semantic boundary.");
+@@ -704,7 +719,7 @@ export function validatePacingCoverage(
+     const allUnits = effectiveSegments.flatMap(s => s.units.map(u => `${s.segmentId}\0${u.unitId}`));
+     const mappedUnits = plan.captionMappings.flatMap(c => (c.unitIds ?? []).map(id => `${c.segmentId}\0${id}`));
+     if (canonicalIdentity(allUnits) !== canonicalIdentity(mappedUnits)) fail("captionMappings", "Mapped captions must retain every effective unit once in source order.");
+-    const derived = resolvePacingWordTiming(current, plan);
++    const derived = resolvePacingWordTiming(current, originalPlan);
+     if (derived.status !== "resolved") fail("captionMappings", "Mapped unit timing lacks verified source endpoints.");
+     else for (const cue of plan.captionMappings) {
+       const sourceUnits = effectiveSegments.find(s => s.segmentId === cue.segmentId)?.units ?? [];
+diff --git a/src/timeline/production-timeline-runtime.ts b/src/timeline/production-timeline-runtime.ts
+index 9088de1..cb46b06 100644
+--- a/src/timeline/production-timeline-runtime.ts
++++ b/src/timeline/production-timeline-runtime.ts
+@@ -2,6 +2,7 @@ import { readSourceAudioIdentity } from "../filesystem/source-audio-read.js";
+ import { createBoundaryReviewSourceReader } from "./boundary-review-source-reader.js";
+ import { createBoundaryPreviewReader } from "./boundary-preview-reader.js";
+ import { createBoundaryReviewStorage } from "./boundary-review-storage.js";
++import { createBoundaryReviewReader, type BoundaryReviewReader } from "./boundary-review-reader.js";
+ import { createBoundaryReviewService } from "./boundary-review-service.js";
+ import type { ReviewAwareProductionTimelineService } from "./boundary-review-service-contract.js";
+ import { isNumericSpeechIssueCode, numericSpeechRecovery } from "../shared/numeric-speech-issues.js";
+@@ -51,6 +52,7 @@ import { createProductionTimelineService } from "./production-timeline-service.j
+ import type { ProductionTimelineIssueCode } from "./index.js";
+ 
+ export interface ProductionTimelineRuntimeDependencies {
++  readonly boundaryReviewDocuments?: BoundaryReviewReader;
+   readonly numericSpeechReader?: import("../narration/numeric-speech-current.js").NumericSpeechCurrentReader;
+   readonly pacingPolicy?: ScenePacingPolicy;
+   readonly pacingMediaOptions?: Omit<PacingMediaAdapterOptions, "projectPath">;
+@@ -122,6 +124,7 @@ export function createProductionTimelineRuntime(
+   });
+   const sourceReader = createBoundaryReviewSourceReader({ workspace, inputReader: timelineInputReader });
+   const reviewStorage = createBoundaryReviewStorage({ resolveProject: locateProject });
++  const boundaryReviewDocuments = provided.boundaryReviewDocuments ?? createBoundaryReviewReader({ resolveProject: locateProject });
+   // Construction has no I/O or inference. Each explicit operation gets its own
+   // project-bound executor; inspection calls only the ordinary timeline reads.
+   const reviewsFor = (projectId: string) => createBoundaryReviewService({
+@@ -135,6 +138,7 @@ export function createProductionTimelineRuntime(
+     }),
+   });
+   const pacingGeneration = createPacedTimelineGeneration({
++    boundaryReviewDocuments, boundarySources: sourceReader,
+     inputReader: timelineInputReader,
+     locateProject,
+     now,
+@@ -144,7 +148,7 @@ export function createProductionTimelineRuntime(
+     createSpeechEdgeProvider,
+   });
+   const timeline = createProductionTimelineService({
+-    pacingPolicy: dependencies.pacingPolicy,
++    pacingPolicy: { ...dependencies.pacingPolicy, algorithmVersion: 5 },
+     pacingGeneration,
+     now,
+     precision: 3,
+diff --git a/src/timeline/review-aware-pacing-contract.ts b/src/timeline/review-aware-pacing-contract.ts
+index bf1f77b..3e7d93d 100644
+--- a/src/timeline/review-aware-pacing-contract.ts
++++ b/src/timeline/review-aware-pacing-contract.ts
+@@ -1,7 +1,7 @@
+ /** Historical schema-4 and revised schema-5 publication contracts. Runtime
+  * generation and activation remain later owners; active writers are unchanged. */
+ import type { AcousticBoundaryEvidenceV3, BoundaryCutDecision, BoundaryRecoveryOutcome } from "../shared/acoustic-boundary-contracts.js";
+-import type { PacingBoundaryDecision, ScenePacingPlan } from "./scene-pacing-plan.js";
++import type { PacingBoundaryDecision, LegacyScenePacingPlan as ScenePacingPlan } from "./scene-pacing-plan.js";
+ 
+ export interface ReviewAwareScenePacingPlanV4 extends Omit<ScenePacingPlan,
+   "schemaVersion" | "policy" | "numericAuthorityHash" | "acousticEvidence" | "boundaries"> {
+@@ -32,5 +32,6 @@ export interface ReviewAwareScenePacingPlan extends Omit<ReviewAwareScenePacingP
+   readonly schemaVersion: 5;
+   readonly policy: Omit<ScenePacingPlan["policy"], "algorithmVersion"> & { readonly algorithmVersion: 5 };
+   readonly acceptancePolicy: "boundary-recovery-v2";
++  readonly acousticEvidence?: never;
+   readonly boundaries: readonly RecoveryPacingBoundary[];
+ }
+diff --git a/src/timeline/scene-pacing-plan.ts b/src/timeline/scene-pacing-plan.ts
+index ee316a5..0f080d1 100644
+--- a/src/timeline/scene-pacing-plan.ts
++++ b/src/timeline/scene-pacing-plan.ts
+@@ -126,7 +126,7 @@ export type PacingEditorialInterval = ProductionTimelineNonSpeechInput & {
+   readonly endSeconds: number;
+ };
+ 
+-export interface ScenePacingPlan {
++export interface LegacyScenePacingPlan {
+   readonly schemaVersion: 1 | 2 | typeof scenePacingPlanSchemaVersion;
+   /** Required on schema 3. Current numeric policy/plan/choice/original ownership
+    * identity, independent of pause settings and frozen package snapshots. */
+@@ -145,3 +145,5 @@ export interface ScenePacingPlan {
+   readonly productionCaptions?: ProductionTimelineCaptionIdentity;
+   readonly captionMappings: readonly PacingCaptionMapping[];
+ }
++
++export type ScenePacingPlan = LegacyScenePacingPlan | import("./review-aware-pacing-contract.js").ReviewAwareScenePacingPlan;
+diff --git a/src/timeline/scene-pacing-planner.ts b/src/timeline/scene-pacing-planner.ts
+index 3ce6645..87e3d46 100644
+--- a/src/timeline/scene-pacing-planner.ts
++++ b/src/timeline/scene-pacing-planner.ts
+@@ -5,6 +5,9 @@ import {
+ } from "./scene-silence-planner.js";
+ import type { ProductionTimelineIssue } from "./index.js";
+ import { hashNumericProductionAuthority } from "./numeric-reference-authority.js";
++import { hashScenePacingPolicy } from "./scene-pacing-policy.js";
++import { automaticRecovery } from "./recovery-pacing.js";
++import type { LegacyScenePacingPlan } from "./scene-pacing-plan.js";
+ import type {
+   ScenePacingPlan,
+   PacingSourceRange,
+@@ -57,6 +60,10 @@ export function mapPacingSourceTime(
+  * non-speech time is the only duration added. Empty derived media/caption fields are
+  * deliberately not a ready successor; tasks 3.1–3.4 own those bytes and activation.
+  */
++export function planScenePacing(input: PlanSceneSilenceInput & { readonly recovery: import("./recovery-pacing.js").RecoveryPacingContext }): Promise<PlanScenePacingResult>;
++export function planScenePacing(input: PlanSceneSilenceInput & { readonly recovery?: undefined }): Promise<
++  Exclude<PlanScenePacingResult, { status: "planned" }> | { status: "planned"; plan: LegacyScenePacingPlan; totalDurationSeconds: number }>;
++export function planScenePacing(input: PlanSceneSilenceInput): Promise<PlanScenePacingResult>;
+ export async function planScenePacing(
+   input: PlanSceneSilenceInput,
+ ): Promise<PlanScenePacingResult> {
+@@ -177,8 +184,8 @@ export async function planScenePacing(
+     ),
+   );
+   const source = input.inputs;
+-  const draft: ScenePacingPlan = {
+-    schemaVersion: verified.policy.algorithmVersion,
++  const draft: LegacyScenePacingPlan = {
++    schemaVersion: verified.policy.algorithmVersion as 1 | 2 | 3,
+     ...(verified.policy.algorithmVersion === 3 ? { numericAuthorityHash: hashNumericProductionAuthority(source) } : {}),
+     ...(verified.acousticEvidence ? { acousticEvidence: verified.acousticEvidence } : {}),
+     policy: verified.policy,
+@@ -234,6 +241,23 @@ export async function planScenePacing(
+     startSeconds: index === 0 ? 0 : boundaries[index - 1].visualSwitchSeconds,
+     endSeconds: boundaries[index]?.visualSwitchSeconds ?? cursor,
+   }));
++  if (input.recovery) {
++    const recoveryBoundaries = boundaries.map((b, index) => {
++      const { acousticDecision: _decision, quietEvidence: _quiet, existingSilenceSeconds: _natural,
++        derivedSourceSpeechEndSeconds: _end, derivedSourceNextSpeechSeconds: _start, ...clock } = b;
++      const recovery = verified.boundaries[index].recovery ?? automaticRecovery(input, verified.boundaries[index], verified.acousticEvidence);
++      if (recovery.outcome === "pause-omitted") throw new Error("Omission planning is not enabled until task 4.5.");
++      return { ...clock, recovery };
++    });
++    const { acousticEvidence: _measurements, ...base } = draft;
++    const policy = { ...verified.policy, algorithmVersion: 5 as const };
++    const consumesReview = recoveryBoundaries.some(b => b.recovery.outcome === "operator-reviewed");
++    return { status: "planned", totalDurationSeconds: cursor, plan: { ...base, schemaVersion: 5, acceptancePolicy: "boundary-recovery-v2",
++      policy, policyHash: hashScenePacingPolicy(policy), numericAuthorityHash: hashNumericProductionAuthority(source),
++      boundaries: recoveryBoundaries, sceneVisibility,
++      ...(consumesReview ? { reviewAuthority: { revision: input.recovery.review.document!.revision,
++        documentBytesHash: input.recovery.review.documentBytesHash! } } : {}) } };
++  }
+   return {
+     status: "planned",
+     plan: { ...draft, boundaries, sceneVisibility },
+diff --git a/src/timeline/scene-pacing-policy.ts b/src/timeline/scene-pacing-policy.ts
+index b220fd7..7b80b7f 100644
+--- a/src/timeline/scene-pacing-policy.ts
++++ b/src/timeline/scene-pacing-policy.ts
+@@ -3,7 +3,7 @@ import { hashText } from "../schemas/manifest-serialization.js";
+ import type { ProductionTimelineIssue } from "./index.js";
+ 
+ export interface ScenePacingPolicy {
+-  readonly algorithmVersion: 1 | 2 | 3;
++  readonly algorithmVersion: 1 | 2 | 3 | 5;
+   /** Target total usable silence, including natural source silence, in seconds. */
+   readonly scenePauseSeconds: number;
+   /** Requested incoming visual lead-in; planning caps it at half the actual gap. */
+@@ -20,7 +20,7 @@ export type ResolveScenePacingPolicyResult =
+   | { readonly status: "blocked"; readonly issues: readonly ProductionTimelineIssue[] };
+ 
+ /** Validates effective values before any production side effects. Overrides do not mutate defaults. */
+-export function resolveScenePacingPolicy(override: ScenePacingPolicyOverride = {}, algorithmVersion: 1 | 2 | 3 = defaultScenePacingPolicy.algorithmVersion): ResolveScenePacingPolicyResult {
++export function resolveScenePacingPolicy(override: ScenePacingPolicyOverride = {}, algorithmVersion: 1 | 2 | 3 | 5 = defaultScenePacingPolicy.algorithmVersion): ResolveScenePacingPolicyResult {
+   const policy = { ...defaultScenePacingPolicy, ...override, algorithmVersion };
+   const issues: ProductionTimelineIssue[] = [];
+   if (typeof policy.scenePauseSeconds !== "number" || !Number.isFinite(policy.scenePauseSeconds) || policy.scenePauseSeconds <= 0) {
+@@ -35,6 +35,6 @@ export function resolveScenePacingPolicy(override: ScenePacingPolicyOverride = {
+   };
+ }
+ 
+-export function hashScenePacingPolicy(policy: ScenePacingPolicy): string {
++export function hashScenePacingPolicy(policy: Omit<ScenePacingPolicy, "algorithmVersion"> & { readonly algorithmVersion: number }): string {
+   return hashText(JSON.stringify([policy.algorithmVersion, policy.scenePauseSeconds, policy.sceneVisualLeadInSeconds]));
+ }
+diff --git a/src/timeline/scene-silence-planner.ts b/src/timeline/scene-silence-planner.ts
+index 2214111..ce7042b 100644
+--- a/src/timeline/scene-silence-planner.ts
++++ b/src/timeline/scene-silence-planner.ts
+@@ -3,6 +3,7 @@ import type { ProductionTimelineNonSpeechInput } from "./timeline-allocation.js"
+ import type { ProductionTimelineCurrentInputs } from "./timeline-input-reader.js";
+ import type { ProductionTimelineIssue } from "./index.js";
+ import type { PacingBoundaryDecision } from "./scene-pacing-plan.js";
++import { resolveReviewedSilence } from "./recovery-pacing.js";
+ import {
+   matchSceneSpeechBoundaries,
+   type SceneSpeechBoundary,
+@@ -36,6 +37,7 @@ export interface PacingPcmReader {
+   >;
+ }
+ export interface PlanSceneSilenceInput {
++  readonly recovery?: import("./recovery-pacing.js").RecoveryPacingContext;
+   readonly inputs: ProductionTimelineCurrentInputs;
+   readonly pcmReader: PacingPcmReader;
+   readonly nonSpeech?: readonly ProductionTimelineNonSpeechInput[];
+@@ -45,6 +47,7 @@ export interface PlanSceneSilenceInput {
+   readonly signal?: AbortSignal;
+ }
+ export interface VerifiedSceneSilence extends SceneSpeechBoundary {
++  readonly recovery?: import("../shared/acoustic-boundary-contracts.js").BoundaryRecoveryOutcome;
+   readonly derivedSourceSpeechEndSeconds?: number;
+   readonly derivedSourceNextSpeechSeconds?: number;
+   readonly acousticDecision?: PacingBoundaryDecision["acousticDecision"];
+@@ -77,7 +80,7 @@ const minimumQuietSeconds = 0.02;
+ const wordGuardSeconds = 0.01;
+ const maximumReadFrames = 4096;
+ 
+-async function planAlignedSceneSilence(
++export async function planAlignedSceneSilence(
+   input: PlanSceneSilenceInput,
+   onlyBoundary?: SceneSpeechBoundary,
+ ): Promise<PlanSceneSilenceResult> {
+@@ -308,7 +311,13 @@ export async function planSceneSilence(input: PlanSceneSilenceInput): Promise<Pl
+     if (inspected.status === "blocked") return fail(boundary, inspected.message);
+     const refined = resolveSceneAcousticBoundary({ inputs: input.inputs, boundary, boundaries: matched.boundaries,
+       evidence: response.evidence, quietRuns: inspected.runs });
+-    if (refined.status === "blocked") return refined;
++    if (refined.status === "blocked") {
++      if (!input.recovery) return refined;
++      const reviewed = await resolveReviewedSilence(input, boundary);
++      if (reviewed.status === "blocked") return reviewed;
++      boundaries.push(reviewed.boundary);
++      continue;
++    }
+     const offsets = new Map<string, number>();
+     let cursor = 0;
+     for (const s of segments) { offsets.set(s.segmentId, cursor); cursor += s.durationSeconds; }
+@@ -328,7 +337,7 @@ export async function planSceneSilence(input: PlanSceneSilenceInput): Promise<Pl
+ }
+ 
+ /** Stream native frames in bounded buffers; a truncated quiet run is not an edge. */
+-async function inspectBoundaryQuiet(input: PlanSceneSilenceInput, b: SceneSpeechBoundary): Promise<
++export async function inspectBoundaryQuiet(input: PlanSceneSilenceInput, b: SceneSpeechBoundary): Promise<
+   | { readonly status: "inspected"; readonly runs: readonly NativeQuietRun[] }
+   | { readonly status: "blocked"; readonly message: string }
+ > {
+diff --git a/tests/29_add-natural-scene-pauses/fixtures/paced-timeline.ts b/tests/29_add-natural-scene-pauses/fixtures/paced-timeline.ts
+index 2a88307..3c33825 100644
+--- a/tests/29_add-natural-scene-pauses/fixtures/paced-timeline.ts
++++ b/tests/29_add-natural-scene-pauses/fixtures/paced-timeline.ts
+@@ -1,5 +1,5 @@
+ import { resolveScenePacingPolicy, type ProductionTimelineFile } from "../../../src/index.js";
+-import type { ScenePacingPlan } from "../../../src/timeline/scene-pacing-plan.js";
++import type { LegacyScenePacingPlan as ScenePacingPlan } from "../../../src/timeline/scene-pacing-plan.js";
+ import { createProductionTimelineFixture } from "../../13_production-narration-timeline/fixtures/timeline-fixtures.js";
+ import { createPacingFixture } from "./pacing-fixtures.js";
+ 
+@@ -40,7 +40,7 @@ export function createPacedTimelineFixture() {
+   };
+   const spokenBase = { kind: "spoken" as const, scriptSectionId: "context" as const, segmentId: source.segmentId,
+     audioArtifactRef: source.audioArtifactRef, inputAudioHash: source.inputAudioHash };
+-  const timeline: ProductionTimelineFile = { ...base, inputs: { ...sourceInputs, captions: productionCaptions }, pacing,
++  const timeline: ProductionTimelineFile & { pacing: ScenePacingPlan } = { ...base, inputs: { ...sourceInputs, captions: productionCaptions }, pacing,
+     spans: [
+       { ...spokenBase, spanId: "spoken-1", sceneId: "scene-3", startSeconds: 0, endSeconds: 2.31, cueIds: ["paced-cue-1"] },
+       { kind: "pause", spanId: "silence-1", reason: "scene pacing", startSeconds: 2.31, endSeconds: 2.69, afterSceneId: "scene-3", beforeSceneId: "scene-4" },
+diff --git a/src/timeline/recovery-pacing-reader.ts b/src/timeline/recovery-pacing-reader.ts
+new file mode 100644
+index 0000000..df49786
+--- /dev/null
++++ b/src/timeline/recovery-pacing-reader.ts
+@@ -0,0 +1,68 @@
++/** Read-only native and saved-authority validation. Recorded crops are replayed
++ * through current eligibility guards; no model, recovery lease or write exists. */
++import { createBoundaryPreviewReader } from "./boundary-preview-reader.js";
++import type { BoundaryPreviewSource } from "./boundary-preview-reader.js";
++import type { BoundaryReviewDocument } from "../shared/boundary-review-contracts.js";
++import type { ReviewAwareScenePacingPlan } from "./review-aware-pacing-contract.js";
++import { createPacingMediaAdapter } from "./pacing-media-adapter.js";
++import { planAlignedSceneSilence, inspectBoundaryQuiet } from "./scene-silence-planner.js";
++import { matchSceneSpeechBoundaries } from "./scene-speech-boundaries.js";
++import { inspectRecoveryPacingExtension } from "./boundary-contract-validation.js";
++import { prepareBoundarySourceBinding } from "./boundary-preview-reader.js";
++import { replayBoundaryMeasurements, validateRecoverySources, recoveryBoundaryClock } from "./recovery-pacing.js";
++import { resolveSceneAcousticBoundary, validateDerivedSpeechOrder } from "./scene-acoustic-boundaries.js";
++import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
++import type { ProductionTimelineIssue } from "./index.js";
++
++export async function verifyRecoveryPacingPlan(input: { readonly source: BoundaryPreviewSource;
++  readonly plan: ReviewAwareScenePacingPlan;
++  readonly review: { readonly document?: BoundaryReviewDocument; readonly documentBytesHash?: string };
++  readonly signal?: AbortSignal }): Promise<readonly ProductionTimelineIssue[]> {
++  const fail = (message: string): readonly ProductionTimelineIssue[] => [{ code: "pacing-regeneration-required", field: "pacing.recovery",
++    message: `${message} Explicitly regenerate the production timeline; saved or historical packages remain unchanged.` }];
++  try {
++    input.signal?.throwIfAborted();
++    const { source, plan, review } = input;
++    const sourceIssues = validateRecoverySources(plan, source.inputs);
++    if (sourceIssues.length) return sourceIssues;
++    const semantic = matchSceneSpeechBoundaries(source.inputs);
++    if (semantic.status !== "matched") return semantic.issues;
++    const bindings = semantic.boundaries.map(b => prepareBoundarySourceBinding(source.projectId, source.inputs, b).binding);
++    const authority = review.document && review.documentBytesHash ? { document: review.document, documentBytesHash: review.documentBytesHash } : undefined;
++    if (inspectRecoveryPacingExtension(plan, bindings, authority).status !== "compatible") return fail("Current review bytes/revision or boundary outcomes changed.");
++    const media = createPacingMediaAdapter({ projectPath: source.projectPath });
++    for (const [index, row] of plan.boundaries.entries()) {
++      input.signal?.throwIfAborted();
++      const b = semantic.boundaries[index], recovery = row.recovery;
++      if (recovery.outcome === "pause-omitted") return fail("Omitted-pause runtime consumption is not enabled yet.");
++      const evidence = recovery.evidence, candidate = evidence.decision.candidate;
++      const request = { inputs: source.inputs, pcmReader: media, policy: plan.policy, nonSpeech: plan.editorialIntervals, signal: input.signal };
++      const expected = recoveryBoundaryClock(row);
++      if (evidence.decision.method === "aligned-quiet") {
++        const aligned = await planAlignedSceneSilence(request, b);
++        if (aligned.status !== "planned" || aligned.boundaries[0].quietEvidence.segmentId !== candidate.insertion.segmentId
++          || aligned.boundaries[0].quietEvidence.insertionFrame !== candidate.insertion.frame
++          || Math.abs(aligned.boundaries[0].existingSilenceSeconds - recovery.existingSilenceSeconds) > 1e-7
++          || aligned.boundaries[0].insertedFrameCount !== recovery.insertedFrames) return fail("Strict native gap proof no longer matches the plan.");
++      } else if (evidence.decision.method === "operator-reviewed") {
++        const reader = createBoundaryPreviewReader({ policy: plan.policy,
++          readCurrent: async () => ({ status: "ready", source }),
++          speechEdgeProvider: { verify: async () => ({ status: "verified", evidence: replayBoundaryMeasurements(source.inputs, b, evidence.crops) }) } });
++        const current = await reader.readBoundaryCandidates({ projectId: source.projectId, boundaryId: recovery.boundaryId, signal: input.signal });
++        if (current.status !== "ready" || canonicalIdentity(current.candidates[0]) !== canonicalIdentity(candidate)
++          || canonicalIdentity(current.judgment) !== canonicalIdentity(evidence.decision.judgment)) return fail("Recorded reviewed cut no longer passes native/crop/ownership guards.");
++      } else if (evidence.decision.method === "ctc-refined") {
++        const quiet = await inspectBoundaryQuiet(request, b);
++        if (quiet.status !== "inspected") return fail(quiet.message);
++        const verified = resolveSceneAcousticBoundary({ inputs: source.inputs, boundary: b, boundaries: [b],
++          evidence: replayBoundaryMeasurements(source.inputs, b, evidence.crops), quietRuns: quiet.runs });
++        if (verified.status !== "verified" || verified.insertion.segmentId !== candidate.insertion.segmentId
++          || verified.insertion.frame !== candidate.insertion.frame || verified.derivedSourceSpeechEndSeconds !== expected.derivedSourceSpeechEndSeconds
++          || verified.derivedSourceNextSpeechSeconds !== expected.derivedSourceNextSpeechSeconds) return fail("Automatic refined cut no longer has independent native ownership proof.");
++      } else return fail("No contextual automatic family is qualified.");
++    }
++    if (!validateDerivedSpeechOrder(source.inputs, plan.boundaries.map(recoveryBoundaryClock))) return fail("Combined recovery endpoints conflict with original word order.");
++    input.signal?.throwIfAborted();
++    return [];
++  } catch { return fail(input.signal?.aborted ? "Recovery inspection was cancelled." : "Recovery authority or source media could not be validated."); }
++}
+diff --git a/src/timeline/recovery-pacing.ts b/src/timeline/recovery-pacing.ts
+new file mode 100644
+index 0000000..589abe5
+--- /dev/null
++++ b/src/timeline/recovery-pacing.ts
+@@ -0,0 +1,181 @@
++/** Source-bound recovery planning. Saved authority and explicit candidate
++ * preparation are injected; no storage, model construction or implicit review. */
++import type { BoundaryCandidateState } from "./boundary-preview-reader.js";
++import { boundaryReviewId, prepareBoundarySourceBinding } from "./boundary-preview-reader.js";
++import type { BoundaryReviewBlocked, BoundaryReviewDocument } from "../shared/boundary-review-contracts.js";
++import type { AcousticBoundaryEvidenceV4, AuditedAcousticCrop, BoundaryRecoveryOutcome, BoundaryQuietCandidate } from "../shared/acoustic-boundary-contracts.js";
++import type { PlanSceneSilenceInput, VerifiedSceneSilence } from "./scene-silence-planner.js";
++import type { SceneSpeechBoundary } from "./scene-speech-boundaries.js";
++import type { SceneSpeechEdgeEvidence } from "./scene-acoustic-boundaries.js";
++import type { LegacyScenePacingPlan, PacingBoundaryDecision } from "./scene-pacing-plan.js";
++import type { RecoveryPacingBoundary, ReviewAwareScenePacingPlan } from "./review-aware-pacing-contract.js";
++import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
++import { hashText } from "../schemas/manifest-serialization.js";
++import { inspectBoundaryEvidenceContract } from "./boundary-contract-validation.js";
++import { inspectBoundaryOutcomeContract } from "./boundary-contract-validation.js";
++import { hashNumericProductionAuthority } from "./numeric-reference-authority.js";
++import { matchSceneSpeechBoundaries } from "./scene-speech-boundaries.js";
++import { hashSceneSpeechEdgeEvidence, sceneSpeechEdgeBindingHash, sceneSpeechEdgeModel, sceneSpeechEdgeRuntime, validateSceneSpeechEdgeEvidence } from "./scene-acoustic-boundaries.js";
++import type { ProductionTimelineCurrentInputs } from "./timeline-input-reader.js";
++import type { ProductionTimelineIssue } from "./index.js";
++
++export interface RecoveryPacingContext {
++  readonly projectId: string;
++  readonly review: { readonly document?: BoundaryReviewDocument; readonly documentBytesHash?: string };
++  readonly readBoundaryCandidates: (boundaryId: string) => Promise<BoundaryCandidateState | BoundaryReviewBlocked>;
++}
++const digest = (v: unknown) => hashText(canonicalIdentity(v));
++const same = (a: unknown, b: unknown) => canonicalIdentity(a) === canonicalIdentity(b);
++export const recoveryBlocked = (message: string) => ({ status: "blocked" as const,
++  issues: [{ code: "unsafe-scene-boundary" as const, message: `${message} Reload review and explicitly regenerate the timeline from current sources.` }] });
++
++export async function resolveReviewedSilence(input: PlanSceneSilenceInput, boundary: SceneSpeechBoundary): Promise<
++  { status: "reviewed"; boundary: VerifiedSceneSilence } | ReturnType<typeof recoveryBlocked>> {
++  const context = input.recovery!;
++  const state = await context.readBoundaryCandidates(boundaryReviewId(boundary));
++  if (state.status !== "ready") return recoveryBlocked(state.issues.map(i => i.message).join(" "));
++  const { document, documentBytesHash } = context.review;
++  const event = document?.history.filter(e => e.boundaryId === state.binding.boundaryId).at(-1);
++  const candidate = state.candidates[0];
++  if (document?.schemaVersion !== 2 || !documentBytesHash || event?.action !== "confirm" || event.schemaVersion !== 2
++    || event.bindingHash !== state.binding.bindingHash || !candidate || !same(event.candidate, candidate)
++    || !same(event.judgment, state.judgment)) return recoveryBlocked("No current eligible saved listening confirmation authorizes this boundary.");
++  // Pause-only tuning changes the proposed playback, not the saved source/cut
++  // judgment. Preserve the original confirmed pair identity as provenance.
++  const base = { schemaVersion: 4 as const, algorithmVersion: 5 as const, binding: state.binding, crops: state.crops,
++    decision: { method: "operator-reviewed" as const, candidate, decisionId: event.decisionId,
++      reviewRevision: document.revision, reviewDocumentHash: documentBytesHash,
++      previewPairId: event.previews.previewPairId, judgment: event.judgment } };
++  const evidence: AcousticBoundaryEvidenceV4 = { ...base, evidenceHash: digest(base) };
++  if (inspectBoundaryEvidenceContract(evidence, state.binding, { document, documentBytesHash }).status !== "compatible")
++    return recoveryBlocked("Saved listening authority no longer matches current candidate evidence.");
++  const segment = input.inputs.narration.segments.find(s => s.segmentId === candidate.insertion.segmentId)!;
++  const rate = segment.sampleRate!, channels = segment.channels!;
++  const offsets = new Map<string, number>(); let cursor = 0;
++  for (const s of input.inputs.narration.segments) { offsets.set(s.segmentId, cursor); cursor += s.durationSeconds; }
++  const natural = offsets.get(boundary.incomingSegmentId)! + candidate.incomingStartSeconds
++    - offsets.get(boundary.outgoingSegmentId)! - candidate.outgoingEndSeconds;
++  const editorial = (input.nonSpeech ?? []).filter(s => s.afterSceneId === boundary.outgoingSceneId).reduce((n, s) => n + s.durationSeconds, 0);
++  const target = input.policy?.scenePauseSeconds ?? 1;
++  const insertedFrames = Math.max(0, Math.ceil((target - natural - editorial) * rate - 1e-7));
++  const recovery: BoundaryRecoveryOutcome = { outcome: "operator-reviewed", boundaryId: state.binding.boundaryId,
++    binding: state.binding, targetSilenceSeconds: target, insertedFrames, existingSilenceSeconds: natural, evidence };
++  return { status: "reviewed", boundary: { ...boundary,
++    derivedSourceSpeechEndSeconds: candidate.outgoingEndSeconds, derivedSourceNextSpeechSeconds: candidate.incomingStartSeconds,
++    existingSilenceSeconds: natural, insertedFrameCount: insertedFrames, sampleRate: rate, channels, recovery,
++    quietEvidence: { maximumAbsoluteAmplitude: .001, minimumQuietFrames: Math.ceil(.04 * rate), wordGuardFrames: Math.ceil(.025 * rate),
++      segmentId: candidate.insertion.segmentId, insertionFrame: candidate.insertion.frame } } };
++}
++
++/** Wrap an already independently verified automatic cut. No score is promoted
++ * and strict full-gap proof needs no model observations. */
++export function automaticRecovery(input: PlanSceneSilenceInput, boundary: VerifiedSceneSilence, measurements?: SceneSpeechEdgeEvidence): BoundaryRecoveryOutcome {
++  const binding = prepareBoundarySourceBinding(input.recovery!.projectId, input.inputs, boundary).binding;
++  const native = input.inputs.narration.segments;
++  const out = native.findIndex(s => s.segmentId === boundary.outgoingSegmentId), incoming = native.findIndex(s => s.segmentId === boundary.incomingSegmentId);
++  const end = boundary.derivedSourceSpeechEndSeconds ?? boundary.sourceSpeechEndSeconds;
++  const start = boundary.derivedSourceNextSpeechSeconds ?? boundary.sourceNextSpeechSeconds;
++  const quietRanges = native.slice(out, incoming + 1).flatMap((s, index) => {
++    const startFrame = index === 0 ? Math.round(end * s.sampleRate!) : 0;
++    const endFrame = s.segmentId === boundary.incomingSegmentId ? Math.round(start * s.sampleRate!) : Math.round(s.durationSeconds * s.sampleRate!);
++    return endFrame > startFrame ? [{ segmentId: s.segmentId, startFrame, endFrame }] : [];
++  });
++  const crops: AuditedAcousticCrop[] = boundary.acousticDecision?.method === "ctc-refined" ? measurements!.boundaries
++    .find(b => b.outgoingSceneId === boundary.outgoingSceneId && b.incomingSceneId === boundary.incomingSceneId)!.crops.map(c => ({
++      paddingSeconds: c.paddingSeconds as .1 | .18, contextHash: c.contextHash, anchors: [],
++      outgoing: { owner: binding.outgoing, referenceText: c.outgoing.referenceText, originalSupport: c.outgoing.originalSupport!,
++        intersectedSupport: c.outgoing.intersectedSupport!, characterProbabilities: c.outgoing.characterProbabilities },
++      incoming: { owner: binding.incoming, referenceText: c.incoming.referenceText, originalSupport: c.incoming.originalSupport!,
++        intersectedSupport: c.incoming.intersectedSupport!, characterProbabilities: c.incoming.characterProbabilities } })) : [];
++  const candidateBase = { bindingHash: binding.bindingHash, quietRanges,
++    insertion: { segmentId: boundary.quietEvidence.segmentId, frame: boundary.quietEvidence.insertionFrame },
++    outgoingEndSeconds: end, incomingStartSeconds: start, evidenceHash: digest({ binding, crops, quietRanges }) };
++  const candidate: BoundaryQuietCandidate = { ...candidateBase, candidateId: digest(candidateBase) };
++  const evidenceBase = { schemaVersion: 4 as const, algorithmVersion: 5 as const, binding, crops,
++    decision: { method: boundary.acousticDecision?.method ?? "aligned-quiet", candidate } };
++  return { outcome: "automatic", boundaryId: binding.boundaryId, binding, targetSilenceSeconds: input.policy?.scenePauseSeconds ?? 1,
++    insertedFrames: boundary.insertedFrameCount, existingSilenceSeconds: boundary.existingSilenceSeconds,
++    evidence: { ...evidenceBase, evidenceHash: digest(evidenceBase) } };
++}
++
++/** Internal common-clock view, never persisted or presented as acoustic proof. */
++export function recoveryBoundaryClock(row: RecoveryPacingBoundary): PacingBoundaryDecision {
++  const { recovery, ...clock } = row;
++  if (recovery.outcome === "pause-omitted") throw new Error("Omission clock consumption is not enabled until task 4.5.");
++  const candidate = recovery.evidence.decision.candidate;
++  const rate = recovery.binding.sources.find(s => s.segmentId === candidate.insertion.segmentId)!.sampleRate;
++  const refined = recovery.evidence.decision.method !== "aligned-quiet";
++  return { ...clock, existingSilenceSeconds: recovery.existingSilenceSeconds,
++    ...(refined ? { derivedSourceSpeechEndSeconds: candidate.outgoingEndSeconds,
++      derivedSourceNextSpeechSeconds: candidate.incomingStartSeconds } : {}),
++    quietEvidence: { maximumAbsoluteAmplitude: .001, minimumQuietFrames: Math.ceil((refined ? .04 : .02) * rate),
++      wordGuardFrames: Math.ceil((refined ? .025 : .01) * rate), segmentId: candidate.insertion.segmentId, insertionFrame: candidate.insertion.frame } };
++}
++
++export function recoveryClockPlan(plan: ReviewAwareScenePacingPlan): LegacyScenePacingPlan {
++  return { ...plan, schemaVersion: 3, policy: { ...plan.policy, algorithmVersion: 3 }, boundaries: plan.boundaries.map(recoveryBoundaryClock) };
++}
++
++/** Replay recorded model observations, without inference or invented scores.
++ * Current context/reference validation must still accept this envelope. */
++export function replayBoundaryMeasurements(inputs: ProductionTimelineCurrentInputs, b: SceneSpeechBoundary, crops: readonly AuditedAcousticCrop[]): SceneSpeechEdgeEvidence {
++  const word = (crop: AuditedAcousticCrop, side: "outgoing" | "incoming") => ({
++    wordId: (side === "outgoing" ? b.outgoingWordId : b.incomingWordId)!, referenceText: crop[side].referenceText,
++    ...crop[side].intersectedSupport, originalSupport: crop[side].originalSupport,
++    intersectedSupport: crop[side].intersectedSupport, characterProbabilities: crop[side].characterProbabilities });
++  const base = { schemaVersion: 2 as const, algorithmVersion: 3 as const, model: sceneSpeechEdgeModel, runtime: sceneSpeechEdgeRuntime,
++    referenceAuthority: prepareBoundarySourceBinding("unused", inputs, b).binding.referenceAuthority,
++    bindingHash: sceneSpeechEdgeBindingHash(inputs, [b]), boundaries: [{ outgoingSceneId: b.outgoingSceneId,
++      incomingSceneId: b.incomingSceneId, crops: crops.map(c => ({ paddingSeconds: c.paddingSeconds, contextHash: c.contextHash,
++        outgoing: word(c, "outgoing"), incoming: word(c, "incoming") })) }] };
++  return { ...base, evidenceHash: hashSceneSpeechEdgeEvidence(base) };
++}
++
++const invalidRecovery = (message: string): readonly ProductionTimelineIssue[] => [{ code: "invalid-pacing-plan", field: "pacing.recovery", message }];
++export function validateRecoveryShape(value: unknown): readonly ProductionTimelineIssue[] {
++  try {
++    const plan = value as ReviewAwareScenePacingPlan;
++    if (plan.schemaVersion !== 5 || plan.policy.algorithmVersion !== 5 || plan.acceptancePolicy !== "boundary-recovery-v2"
++      || plan.policyHash !== hashText(JSON.stringify([5, plan.policy.scenePauseSeconds, plan.policy.sceneVisualLeadInSeconds]))
++      || !/^sha256:[a-f0-9]{64}$/.test(plan.numericAuthorityHash) || plan.acousticEvidence !== undefined
++      || !Array.isArray(plan.boundaries)) return invalidRecovery("Malformed recovery policy or source authority.");
++    for (const row of plan.boundaries) {
++      // Omitted boundaries are a separate runtime capability owned by task 4.5.
++      if (row.recovery.outcome === "pause-omitted") return invalidRecovery("Omitted-pause runtime consumption is not enabled yet.");
++      const editorial = (plan.editorialIntervals ?? []).filter(s => s.afterSceneId === row.outgoingSceneId).reduce((n, s) => n + s.durationSeconds, 0);
++      const result = inspectBoundaryOutcomeContract(row.recovery, row.recovery.binding, undefined, { editorialSilenceSeconds: editorial });
++      // Shape validation cannot read current saved authority. The runtime's
++      // independent saved-document reader owns that mandatory freshness check.
++      if (result.status !== "compatible" && result.code !== "stale-review") return invalidRecovery("Malformed boundary recovery evidence.");
++      const allowed = ["outgoingSceneId", "incomingSceneId", "outgoingSegmentId", "incomingSegmentId", "outgoingPhraseId", "incomingPhraseId",
++        "outgoingWordId", "incomingWordId", "sourceSpeechEndSeconds", "sourceNextSpeechSeconds", "productionSpeechEndSeconds",
++        "productionNextSpeechSeconds", "visualSwitchSeconds", "insertedSilenceId", "recovery"];
++      if (Object.keys(row).some(k => !allowed.includes(k))) return invalidRecovery("Recovery boundary contains undeclared cut authority.");
++    }
++    return [];
++  } catch { return invalidRecovery("Malformed recovery metadata; explicitly regenerate the timeline."); }
++}
++
++/** Pure source/semantic checks only. Native PCM and saved document currentness
++ * are additional mandatory obligations of the runtime reader. */
++export function validateRecoverySources(plan: ReviewAwareScenePacingPlan, inputs: ProductionTimelineCurrentInputs): readonly ProductionTimelineIssue[] {
++  try {
++    if (plan.numericAuthorityHash !== hashNumericProductionAuthority(inputs)) return invalidRecovery("Numeric source authority changed.");
++    const semantic = matchSceneSpeechBoundaries(inputs);
++    if (semantic.status !== "matched" || semantic.boundaries.length !== plan.boundaries.length) return invalidRecovery("Current scene ownership changed.");
++    for (const [i, row] of plan.boundaries.entries()) {
++      const b = semantic.boundaries[i], recovery = row.recovery;
++      const binding = prepareBoundarySourceBinding(recovery.binding.projectId, inputs, b).binding;
++      if (!same(binding, recovery.binding) || !Object.entries(b).every(([k, v]) => (row as unknown as Record<string, unknown>)[k] === v))
++        return invalidRecovery("Current original source binding or semantic boundary changed.");
++      if (recovery.outcome === "pause-omitted") return invalidRecovery("Omitted-pause runtime consumption is not enabled yet.");
++      const evidence = recovery.evidence, candidate = evidence.decision.candidate;
++      if (evidence.decision.method === "aligned-quiet") {
++        if (candidate.outgoingEndSeconds !== b.sourceSpeechEndSeconds || candidate.incomingStartSeconds !== b.sourceNextSpeechSeconds)
++          return invalidRecovery("Strict proof cannot move original speech endpoints.");
++      } else if (!validateSceneSpeechEdgeEvidence(replayBoundaryMeasurements(inputs, b, evidence.crops), inputs, [b]))
++        return invalidRecovery("Recorded crops do not match current source references and contexts.");
++    }
++    return [];
++  } catch { return invalidRecovery("Current recovery source proof is invalid; explicitly regenerate."); }
++}
+diff --git a/tests/35_improve-acoustic-boundary-recovery/reviewed-pacing.test.ts b/tests/35_improve-acoustic-boundary-recovery/reviewed-pacing.test.ts
+new file mode 100644
+index 0000000..6dd931f
+--- /dev/null
++++ b/tests/35_improve-acoustic-boundary-recovery/reviewed-pacing.test.ts
+@@ -0,0 +1,53 @@
++import { afterEach, describe, expect, it } from "vitest";
++import { readFile, rm, writeFile } from "node:fs/promises";
++import { join } from "node:path";
++import { createNativeReviewFixture } from "./fixtures/native-review-fixture.js";
++import { createBoundaryReviewService } from "../../src/timeline/boundary-review-service.js";
++import { createBoundaryReviewStorage } from "../../src/timeline/boundary-review-storage.js";
++import { planScenePacing } from "../../src/timeline/scene-pacing-planner.js";
++import { createPacingMediaAdapter } from "../../src/timeline/pacing-media-adapter.js";
++import { formatPacedCaptions } from "../../src/timeline/pacing-captions.js";
++
++const roots: string[] = [];
++afterEach(async () => { for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true }); });
++
++async function fixture(two: boolean) {
++  const f = await createNativeReviewFixture(two); roots.push(f.root);
++  await writeFile(join(f.root, "project.json"), JSON.stringify({ projectId: "p" }));
++  const storage = createBoundaryReviewStorage({ resolveProject: async () => f.root });
++  const service = createBoundaryReviewService({ previewReader: f.reader, storage,
++    now: () => "2026-11-10T10:00:00.000Z", createId: () => "review-1" });
++  const current = await service.readBoundaryReview({ projectId: "p", boundaryId: f.boundaryId });
++  if (current.status !== "ready") throw new Error(JSON.stringify(current));
++  const saved = await service.confirmBoundaryReview({ projectId: "p", boundaryId: f.boundaryId,
++    expectedBindingHash: current.binding.bindingHash, expectedRevision: current.revision,
++    candidateId: current.candidates[0].candidateId, previewPairId: current.previews[0].previewPairId,
++    listeningConfirmed: true, actor: "test operator", note: "Simulated listening for deterministic runtime proof." });
++  expect(saved.status).toBe("saved");
++  return { ...f, storage, service, current };
++}
++
++describe("explicit reviewed pacing", () => {
++  it.each([false, true])("consumes current saved listening authority without fabricating model confidence; join=%s", async two => {
++    const f = await fixture(two);
++    const source = await Promise.all(f.source.inputs.narration.segments.map(s => readFile(join(f.root, s.audioArtifactRef))));
++    const snapshot = await f.storage.read("p");
++    if (snapshot.status !== "read") throw new Error("Expected saved review");
++    const media = createPacingMediaAdapter({ projectPath: f.root });
++    const result = await planScenePacing({ inputs: f.source.inputs, pcmReader: media, speechEdgeProvider: f.provider,
++      recovery: { projectId: "p", review: snapshot,
++        readBoundaryCandidates: (boundaryId: string) => f.reader.readBoundaryCandidates({ projectId: "p", boundaryId }) } } as any);
++    expect(result.status).toBe("planned");
++    if (result.status !== "planned") throw new Error(JSON.stringify(result));
++    expect(result.plan).toMatchObject({ schemaVersion: 5, acceptancePolicy: "boundary-recovery-v2",
++      reviewAuthority: { revision: 1, documentBytesHash: snapshot.documentBytesHash },
++      boundaries: [{ recovery: { outcome: "operator-reviewed", evidence: { schemaVersion: 4,
++        decision: { method: "operator-reviewed", judgment: { speechEdgeAuthority: "operator-listening" } } } } }] });
++    expect(result.plan).not.toHaveProperty("acousticEvidence");
++    const formatted = formatPacedCaptions({ inputs: f.source.inputs, plan: result.plan });
++    expect(formatted.status).toBe("formatted");
++    const produced = await media.materialize({ plan: result.plan });
++    expect(produced.status).toBe("materialized");
++    expect(await Promise.all(f.source.inputs.narration.segments.map(s => readFile(join(f.root, s.audioArtifactRef))))).toEqual(source);
++  });
++});

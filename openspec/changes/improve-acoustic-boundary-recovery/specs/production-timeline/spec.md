@@ -105,6 +105,10 @@ For the pinned model's 25 ms analysis-window support, an inferred acoustic inter
 - **WHEN** contextual or operator-reviewed acceptance is introduced
 - **THEN** version selection starts from current acoustic evidence schema 2/algorithm 3, pacing schema/algorithm 3 and reconciliation schema 3/algorithm 4, preserves original measured groups and shared numeric authority, and does not reinterpret historical evidence as newly accepted contextual or reviewed proof
 
+#### Scenario: New production requires timing provenance
+- **WHEN** explicit generation receives older timing without the supported reconciliation and original timing provenance required by the new production binding
+- **THEN** it returns actionable guidance to refresh captions from existing valid alignment, export subtitles and regenerate the timeline without publishing a successor, inventing provenance or adding a backward-compatibility binding variant
+
 
 #### Scenario: Missing model endpoint proof can reach explicit listening review
 - **WHEN** the original difficult transition has agreeing valid model crops, a unique native quiet run and all retained numeric/source/ownership guards but lacks qualified model endpoint/anchor observations

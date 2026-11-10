@@ -2,8 +2,12 @@ import { readSourceAudioIdentity } from "../filesystem/source-audio-read.js";
 import { createBoundaryReviewSourceReader } from "./boundary-review-source-reader.js";
 import { createBoundaryPreviewReader } from "./boundary-preview-reader.js";
 import { createBoundaryReviewStorage } from "./boundary-review-storage.js";
+import { createBoundaryReviewReader, type BoundaryReviewReader } from "./boundary-review-reader.js";
 import { createBoundaryReviewService } from "./boundary-review-service.js";
 import type { ReviewAwareProductionTimelineService } from "./boundary-review-service-contract.js";
+import { prepareBoundarySourceBinding } from "./boundary-preview-reader.js";
+import { replayBoundaryMeasurements } from "./recovery-pacing.js";
+import { withReadPreparation } from "../diagnostics/read-inspection-operation.js";
 import { isNumericSpeechIssueCode, numericSpeechRecovery } from "../shared/numeric-speech-issues.js";
 import { narrationActivationStamp } from "../narration/narration-activation.js";
 import { createPacedTimelineGeneration } from "./paced-timeline-generation.js";
@@ -18,6 +22,7 @@ import {
 import {
   defaultScenePacingPolicy,
   resolveScenePacingPolicy,
+  productionScenePacingPolicy,
 } from "./scene-pacing-policy.js";
 import type { ScenePacingPolicy } from "./scene-pacing-policy.js";
 import { createPacingMediaAdapter, type PacingMediaAdapterOptions } from "./pacing-media-adapter.js";
@@ -51,6 +56,7 @@ import { createProductionTimelineService } from "./production-timeline-service.j
 import type { ProductionTimelineIssueCode } from "./index.js";
 
 export interface ProductionTimelineRuntimeDependencies {
+  readonly boundaryReviewDocuments?: BoundaryReviewReader;
   readonly numericSpeechReader?: import("../narration/numeric-speech-current.js").NumericSpeechCurrentReader;
   readonly pacingPolicy?: ScenePacingPolicy;
   readonly pacingMediaOptions?: Omit<PacingMediaAdapterOptions, "projectPath">;
@@ -74,7 +80,7 @@ export function createProductionTimelineRuntime(
 ) {
   const dependencies = {
     ...provided,
-    pacingPolicy: { ...(provided.pacingPolicy ?? defaultScenePacingPolicy), algorithmVersion: 3 as const },
+    pacingPolicy: productionScenePacingPolicy(provided.pacingPolicy),
   };
   const { workspace, now, createId } = dependencies;
   const locateProject = async (projectId: string) => {
@@ -113,15 +119,24 @@ export function createProductionTimelineRuntime(
       },
     },
   });
-  const createSpeechEdgeProvider = ({ projectPath, projectId }: { projectPath: string; projectId: string }) => createSceneSpeechEdgeProvider({
+  const createSpeechEdgeProvider = ({ projectPath, projectId }: { projectPath: string; projectId: string }) => ({ verify: (request: Parameters<import("./scene-acoustic-boundaries.js").SceneSpeechEdgeProvider["verify"]>[0]) => createSceneSpeechEdgeProvider({
     ...dependencies.speechEdgeOptions, projectPath,
     readCachedEvidence: async () => {
       const cached = await timelinePersistence.read({ projectId });
-      return cached.status === "current" || cached.status === "stale" ? cached.timeline.pacing?.acousticEvidence : undefined;
+      if (cached.status !== "current" && cached.status !== "stale") return undefined;
+      const plan = cached.timeline.pacing;
+      if (plan?.schemaVersion !== 5) return plan?.acousticEvidence;
+      if (request.boundaries.length !== 1) return undefined;
+      const boundary = request.boundaries[0], saved = plan.boundaries.find(b => b.outgoingSceneId === boundary.outgoingSceneId && b.incomingSceneId === boundary.incomingSceneId)?.recovery;
+      if (!saved || saved.outcome === "pause-omitted" || !saved.evidence.crops.length
+        || canonicalIdentity(saved.binding) !== canonicalIdentity(prepareBoundarySourceBinding(projectId, request.inputs, boundary).binding)) return undefined;
+      return replayBoundaryMeasurements(request.inputs, boundary, saved.evidence.crops);
     },
-  });
+  }).verify(request) });
   const sourceReader = createBoundaryReviewSourceReader({ workspace, inputReader: timelineInputReader });
+  const productionSourceReader = createBoundaryReviewSourceReader({ workspace, inputReader: timelineInputReader, maximumSourceBytes: Number.MAX_SAFE_INTEGER });
   const reviewStorage = createBoundaryReviewStorage({ resolveProject: locateProject });
+  const boundaryReviewDocuments = provided.boundaryReviewDocuments ?? createBoundaryReviewReader({ resolveProject: locateProject });
   // Construction has no I/O or inference. Each explicit operation gets its own
   // project-bound executor; inspection calls only the ordinary timeline reads.
   const reviewsFor = (projectId: string) => createBoundaryReviewService({
@@ -135,6 +150,7 @@ export function createProductionTimelineRuntime(
     }),
   });
   const pacingGeneration = createPacedTimelineGeneration({
+    boundaryReviewDocuments, boundarySources: productionSourceReader,
     inputReader: timelineInputReader,
     locateProject,
     now,
@@ -144,7 +160,7 @@ export function createProductionTimelineRuntime(
     createSpeechEdgeProvider,
   });
   const timeline = createProductionTimelineService({
-    pacingPolicy: dependencies.pacingPolicy,
+    pacingPolicy: { ...dependencies.pacingPolicy, algorithmVersion: 5 },
     pacingGeneration,
     now,
     precision: 3,
@@ -163,11 +179,11 @@ export function createProductionTimelineRuntime(
     confirmBoundaryReview: input => reviewsFor(input?.projectId).confirmBoundaryReview(input),
     revokeBoundaryReview: input => reviewsFor(input?.projectId).revokeBoundaryReview(input),
     readBoundaryAudio: input => reviewsFor(input?.projectId).readBoundaryAudio(input),
-    async generate(input) {
+    async generate(input) { return withReadPreparation(async () => {
       const policy = resolveScenePacingPolicy({
         ...dependencies.pacingPolicy,
         ...input.pacingPolicyOverride,
-      });
+      }, dependencies.pacingPolicy.algorithmVersion);
       if (policy.status === "blocked") return policy;
       const source = await timelineInputReader.read(input);
       const result = await timeline.generate(input);
@@ -204,9 +220,9 @@ export function createProductionTimelineRuntime(
         return { status: "blocked", issues: [storageIssue] };
       }
       return result;
-    },
-    async readiness(input) {
-      const policy = resolveScenePacingPolicy(dependencies.pacingPolicy);
+    }); },
+    async readiness(input) { return withReadPreparation(async () => {
+      const policy = resolveScenePacingPolicy(dependencies.pacingPolicy, dependencies.pacingPolicy.algorithmVersion);
       if (policy.status === "blocked")
         return { status: "blocked", issues: policy.issues };
       const source = await timelineInputReader.read(input);
@@ -224,7 +240,7 @@ export function createProductionTimelineRuntime(
         }
       }
       return timeline.readiness(input);
-    },
+    }); },
   };
   return runtime;
 }

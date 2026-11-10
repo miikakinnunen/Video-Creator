@@ -126,7 +126,7 @@ export type PacingEditorialInterval = ProductionTimelineNonSpeechInput & {
   readonly endSeconds: number;
 };
 
-export interface ScenePacingPlan {
+export interface LegacyScenePacingPlan {
   readonly schemaVersion: 1 | 2 | typeof scenePacingPlanSchemaVersion;
   /** Required on schema 3. Current numeric policy/plan/choice/original ownership
    * identity, independent of pause settings and frozen package snapshots. */
@@ -145,3 +145,5 @@ export interface ScenePacingPlan {
   readonly productionCaptions?: ProductionTimelineCaptionIdentity;
   readonly captionMappings: readonly PacingCaptionMapping[];
 }
+
+export type ScenePacingPlan = LegacyScenePacingPlan | import("./review-aware-pacing-contract.js").ReviewAwareScenePacingPlan;

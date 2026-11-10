@@ -67,7 +67,7 @@ import { createProductionQualityRuntime } from "../quality/production-quality-ru
 import { createProductionWorkflowService, type ProductionWorkflowService } from "../production-workflow/production-workflow-service.js";
 import { createProductionPackagePreparationInspector } from "../production-workflow/production-package-preparation-inspector.js";
 import { createProductionPackageRequestBuilder } from "../production-workflow/production-package-request-builder.js";
-import { defaultScenePacingPolicy, type ScenePacingPolicy } from "../timeline/scene-pacing-policy.js";
+import { productionScenePacingPolicy, type ScenePacingPolicy } from "../timeline/scene-pacing-policy.js";
 import { defaultSceneSpeechEdgeModelDirectory, type SceneSpeechEdgeProcessOptions } from "../timeline/scene-speech-edge-provider.js";
 import { createProductionTimelineRuntime } from "../timeline/production-timeline-runtime.js";
 import { createLocalShellServer } from "./server.js";
@@ -130,7 +130,7 @@ export function createLocalShellServerDependencies(
   const createId = options.createId ?? (() => `local-shell-${randomUUID()}`);
   const now = options.now ?? (() => new Date().toISOString());
   const environment = options.environment ?? process.env;
-  const effectivePacingPolicy = { ...(options.pacingPolicy ?? defaultScenePacingPolicy), algorithmVersion: 2 as const };
+  const effectivePacingPolicy = productionScenePacingPolicy(options.pacingPolicy);
   const fetch = options.fetch ?? globalThis.fetch.bind(globalThis);
   // Registrations retain producer stage IDs. Domain freshness reads and the shell
   // projection own progression; no parallel workspace downstream graph is required.

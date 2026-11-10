@@ -1,5 +1,5 @@
 import { resolveScenePacingPolicy, type ProductionTimelineFile } from "../../../src/index.js";
-import type { ScenePacingPlan } from "../../../src/timeline/scene-pacing-plan.js";
+import type { LegacyScenePacingPlan as ScenePacingPlan } from "../../../src/timeline/scene-pacing-plan.js";
 import { createProductionTimelineFixture } from "../../13_production-narration-timeline/fixtures/timeline-fixtures.js";
 import { createPacingFixture } from "./pacing-fixtures.js";
 
@@ -40,7 +40,7 @@ export function createPacedTimelineFixture() {
   };
   const spokenBase = { kind: "spoken" as const, scriptSectionId: "context" as const, segmentId: source.segmentId,
     audioArtifactRef: source.audioArtifactRef, inputAudioHash: source.inputAudioHash };
-  const timeline: ProductionTimelineFile = { ...base, inputs: { ...sourceInputs, captions: productionCaptions }, pacing,
+  const timeline: ProductionTimelineFile & { pacing: ScenePacingPlan } = { ...base, inputs: { ...sourceInputs, captions: productionCaptions }, pacing,
     spans: [
       { ...spokenBase, spanId: "spoken-1", sceneId: "scene-3", startSeconds: 0, endSeconds: 2.31, cueIds: ["paced-cue-1"] },
       { kind: "pause", spanId: "silence-1", reason: "scene pacing", startSeconds: 2.31, endSeconds: 2.69, afterSceneId: "scene-3", beforeSceneId: "scene-4" },

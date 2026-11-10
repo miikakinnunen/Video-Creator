@@ -18,6 +18,16 @@ interface Pass {
   readonly reads: Map<object, Promise<unknown>>;
 }
 const scope = new AsyncLocalStorage<Pass>();
+const pureScope = new AsyncLocalStorage<Pick<Inspection, "active" | "preparations">>();
+
+/** Ordinary domain operations may share detached pure preparation without
+ * creating an authority/read cache or an inspection barrier scope. */
+export async function withReadPreparation<T>(read: () => Promise<T>): Promise<T> {
+  if (scope.getStore()?.inspection.active || pureScope.getStore()?.active) return read();
+  const preparation = { active: true, preparations: new Map() };
+  try { return await pureScope.run(preparation, read); }
+  finally { preparation.active = false; preparation.preparations.clear(); }
+}
 
 /** Always constructs independent authority, including for nested public preflights. */
 export async function runReadInspection<T>(projectId: string, read: () => Promise<T>): Promise<T> {
@@ -36,7 +46,7 @@ export async function runReadInspection<T>(projectId: string, read: () => Promis
  * and late descendants cannot borrow another operation's preparation. */
 export function reuseInspectionPreparation<I, T>(key: object, role: string, input: I, prepare: (snapshot: I) => T, retain: (value: T) => boolean = () => true): T {
   inspectionCheckpoint();
-  const inspection = scope.getStore()?.inspection;
+  const inspection = scope.getStore()?.inspection ?? pureScope.getStore();
   const detach = (): I => (Buffer.isBuffer(input) ? Buffer.from(input) : structuredClone(input)) as I;
   if (!inspection?.active) return prepare(detach());
   let entries = inspection.preparations.get(key);

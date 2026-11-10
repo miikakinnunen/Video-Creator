@@ -87,7 +87,13 @@ function candidate(v: unknown, binding: SupportedBoundarySourceBinding): boolean
   const out = binding.sources.find(s => s.segmentId === sourceIds[0])!, incoming = binding.sources.find(s => s.segmentId === sourceIds[1])!;
   if (v.outgoingEndSeconds > out.frameCount / out.sampleRate || v.incomingStartSeconds > incoming.frameCount / incoming.sampleRate
     || sourceIds[0] === sourceIds[1] && v.incomingStartSeconds <= v.outgoingEndSeconds) return false;
-  return v.quietRanges.some((r: any) => r.segmentId === v.insertion.segmentId && v.insertion.frame >= r.startFrame && v.insertion.frame < r.endFrame);
+  if (v.quietRanges.some((r: any) => r.segmentId === v.insertion.segmentId && v.insertion.frame >= r.startFrame && v.insertion.frame < r.endFrame)) return true;
+  // The strict midpoint's file-edge tie belongs to the outgoing source. It is
+  // the same between-sample point as frame zero of the next quiet source, not
+  // an out-of-range sample or permission to insert after the final recording.
+  return v.quietRanges.length === 2 && v.insertion.segmentId === out.segmentId
+    && v.insertion.frame === out.frameCount && v.quietRanges[0].endFrame === out.frameCount
+    && v.quietRanges[1].segmentId === incoming.segmentId && v.quietRanges[1].startFrame === 0;
 }
 
 const keys = (v: Record<string, any>, allowed: readonly string[]) => Object.keys(v).every(k => allowed.includes(k));
@@ -141,7 +147,9 @@ export function boundaryFailureDisposition(code: string): "pause-recoverable" | 
 /** Reads one revised outcome only. It does not certify native safety, original
  * semantic endpoints, sample coverage or package/readiness reachability. */
 export function inspectBoundaryOutcomeContract(value: unknown, currentBinding: SupportedBoundarySourceBinding,
-  review?: { readonly document: BoundaryReviewDocument; readonly documentBytesHash: string }): BoundaryContractInspection {
+  review?: { readonly document: BoundaryReviewDocument; readonly documentBytesHash: string },
+  accounting: { readonly editorialSilenceSeconds: number } = { editorialSilenceSeconds: 0 }): BoundaryContractInspection {
+  if (!finite(accounting.editorialSilenceSeconds) || accounting.editorialSilenceSeconds < 0) return fail("invalid-evidence");
   if (!record(value) || !sourceBinding(currentBinding) || currentBinding.evidenceAlgorithm !== 5
     || !same(value.binding, currentBinding)) return fail("stale-binding");
   if (value.boundaryId !== currentBinding.boundaryId || !finite(value.targetSilenceSeconds)
@@ -165,7 +173,7 @@ export function inspectBoundaryOutcomeContract(value: unknown, currentBinding: S
   const evidence = inspectBoundaryEvidenceContract(value.evidence, currentBinding, review);
   if (evidence.status !== "compatible") return evidence;
   const rate = currentBinding.sources.find(s => s.segmentId === value.evidence.decision.candidate.insertion.segmentId)!.sampleRate;
-  return value.existingSilenceSeconds + value.insertedFrames / rate + 1e-7 >= value.targetSilenceSeconds
+  return value.existingSilenceSeconds + accounting.editorialSilenceSeconds + value.insertedFrames / rate + 1e-7 >= value.targetSilenceSeconds
     ? compatible() : fail("invalid-evidence");
 }
 
@@ -184,13 +192,32 @@ export function inspectRecoveryPacingExtension(value: unknown, currentBindings: 
     || value.boundaries.length !== currentBindings.length) return fail("invalid-evidence");
   const ids = new Set<string>();
   const insertions = new Map<string, number>();
+  const editorial = value.editorialIntervals ?? [];
+  if (!Array.isArray(editorial)) return fail("invalid-evidence");
+  const intervalIds = new Set<string>();
+  for (const interval of editorial) {
+    if (!record(interval) || !text(interval.spanId) || intervalIds.has(interval.spanId) || !text(interval.afterRangeId)
+      || !(interval.kind === "pause" && text(interval.reason) || interval.kind === "transition" && text(interval.transitionId))
+      || !finite(interval.durationSeconds) || interval.durationSeconds <= 0
+      || !finite(interval.startSeconds) || interval.startSeconds < 0 || !finite(interval.endSeconds)
+      || Math.abs(interval.endSeconds - interval.startSeconds - interval.durationSeconds) > 1e-7
+      || interval.afterSceneId !== undefined && !text(interval.afterSceneId)) return fail("invalid-evidence");
+    intervalIds.add(interval.spanId);
+  }
   let consumesReview = false;
   for (const [i, row] of value.boundaries.entries()) {
     if (!record(row) || !record(row.recovery)) return fail("invalid-evidence");
     const recovery = row.recovery, binding = currentBindings[i];
     if (ids.has(recovery.boundaryId)) return fail("invalid-evidence");
     ids.add(recovery.boundaryId);
-    const inspected = inspectBoundaryOutcomeContract(recovery, binding, review);
+    const boundaryIntervals = editorial.filter(interval => interval.afterSceneId === binding.outgoing.sceneId);
+    if (boundaryIntervals.some(interval => interval.startSeconds < row.productionSpeechEndSeconds - 1e-7
+      || interval.endSeconds > row.productionNextSpeechSeconds + 1e-7)
+      || [...boundaryIntervals].sort((a, b) => a.startSeconds - b.startSeconds)
+        .some((interval, index, ordered) => index > 0 && interval.startSeconds < ordered[index - 1].endSeconds - 1e-7)) return fail("invalid-evidence");
+    const inspected = inspectBoundaryOutcomeContract(recovery, binding, review, {
+      editorialSilenceSeconds: boundaryIntervals.reduce((sum, interval) => sum + interval.durationSeconds, 0),
+    });
     if (inspected.status !== "compatible") return inspected;
     if (recovery.targetSilenceSeconds !== policy.scenePauseSeconds
       || row.outgoingSceneId !== binding.outgoing.sceneId || row.incomingSceneId !== binding.incoming.sceneId

@@ -50,25 +50,42 @@ export interface ProductionTimelineService {
 
 /** Creates timeline orchestration over injected current-input and persistence boundaries. */
 export function createProductionTimelineService(dependencies: ProductionTimelineServiceDependencies): ProductionTimelineService {
-  const readPersisted = async (input: ProductionTimelineProjectInput): Promise<ReadPersistedProductionTimelineResult> => {
+  const readAndVerify = async (input: ProductionTimelineProjectInput) => {
     const persisted = await traceInspection("timeline.persistence.read", async () => dependencies.persistence.read(input));
+    if ((persisted.status === "current" || persisted.status === "stale") && persisted.timeline.pacing?.schemaVersion === 5 && !dependencies.pacingGeneration)
+      return { persisted, issues: [{ code: "pacing-regeneration-required" as const, message: "Recovery pacing requires the current production runtime's native and saved-review readers. Restore production startup before checking readiness." }] };
     if ((persisted.status === "current" || persisted.status === "stale") && persisted.timeline.pacing && dependencies.pacingGeneration) {
       const issues = await traceInspection("timeline.pacingGeneration.verify", async () => dependencies.pacingGeneration!.verify(input));
-      if (issues.length) return { status: "invalid", issues };
+      return { persisted, issues };
     }
-    return persisted;
+    return { persisted, issues: [] };
+  };
+  const readPersisted = async (input: ProductionTimelineProjectInput): Promise<ReadPersistedProductionTimelineResult> => {
+    const result = await readAndVerify(input);
+    return result.issues.length ? { status: "invalid", issues: result.issues } : result.persisted;
   };
   const validateCurrent = async (input: ProductionTimelineProjectInput): Promise<{
     readonly persisted: ReadPersistedProductionTimelineResult;
     readonly validation: ProductionTimelineValidationResult;
   }> => {
-    const persisted = await traceInspection("timeline.readPersisted", async () => readPersisted(input));
+    // Read current inputs before native verification so changed source timing
+    // remains stale authority, rather than being relabelled corrupt output.
+    const persisted = await traceInspection("timeline.persistence.read", async () => dependencies.persistence.read(input));
     if (persisted.status === "missing") {
       return { persisted, validation: { valid: false, issues: [{ code: "missing-timeline", message: "Production timeline has not been generated." }] } };
     }
     if (persisted.status === "invalid") return { persisted, validation: { valid: false, issues: persisted.issues } };
     const current = await traceInspection("timeline.inputReader.read", async () => dependencies.inputReader.read(input));
     if (current.status === "blocked") return { persisted, validation: { valid: false, issues: current.issues } };
+    if (persisted.timeline.pacing) {
+      const issues = dependencies.pacingGeneration ? await dependencies.pacingGeneration.verify(input)
+        : persisted.timeline.pacing.schemaVersion === 5 ? [{ code: "pacing-regeneration-required" as const,
+          message: "Current native and saved-review readers are required for recovery pacing readiness." }] : [];
+      if (issues.length) return {
+        persisted: issues.every(i => i.code === "pacing-regeneration-required" || i.code === "invalid-pacing-plan") ? persisted : { status: "invalid", issues },
+        validation: { valid: false, issues },
+      };
+    }
     return { persisted, validation: validateProductionTimelineCoverage(persisted.timeline, current.value, { pacingPolicy: dependencies.pacingPolicy }) };
   };
 

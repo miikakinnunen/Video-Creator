@@ -17,6 +17,9 @@ class SourceFailure extends Error {
   constructor(readonly reason: BoundaryReviewBlocked["reason"], readonly code: BoundaryDiagnostic["code"], message: string) { super(message); }
 }
 export interface BoundaryReviewSourceReaderDependencies {
+  /** Internal production reads retain ordinary streaming size policy; preview
+   * construction keeps its stricter ceiling by default. Never request-owned. */
+  readonly maximumSourceBytes?: number;
   readonly workspace: Pick<WorkspaceService, "loadProject">;
   /** The existing production input adapter. Its downstream audio reads use the
    * same scoped streaming helper, including original/numeric/timing hashes. */
@@ -25,7 +28,7 @@ export interface BoundaryReviewSourceReaderDependencies {
 export function createBoundaryReviewSourceReader(dependencies: BoundaryReviewSourceReaderDependencies): Pick<BoundaryPreviewReaderDependencies, "readCurrent"> {
   return { readCurrent: input => inspectNarrationWithoutRecovery(async () => {
     try {
-      return await withSourceAudioReadPolicy({ maximumBytes: boundaryPreviewLimits.maximumSourceBytes, signal: input.signal }, async () => {
+      return await withSourceAudioReadPolicy({ maximumBytes: dependencies.maximumSourceBytes ?? boundaryPreviewLimits.maximumSourceBytes, signal: input.signal }, async () => {
         const loaded = await dependencies.workspace.loadProject(input);
         if (loaded.status !== "loaded") throw new SourceFailure("not-found", "invalid-ownership", "Current project was not found.");
         const { projectPath, manifest } = loaded.snapshot;

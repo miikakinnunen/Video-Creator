@@ -1,7 +1,7 @@
 /** Historical schema-4 and revised schema-5 publication contracts. Runtime
  * generation and activation remain later owners; active writers are unchanged. */
 import type { AcousticBoundaryEvidenceV3, BoundaryCutDecision, BoundaryRecoveryOutcome } from "../shared/acoustic-boundary-contracts.js";
-import type { PacingBoundaryDecision, ScenePacingPlan } from "./scene-pacing-plan.js";
+import type { PacingBoundaryDecision, LegacyScenePacingPlan as ScenePacingPlan } from "./scene-pacing-plan.js";
 
 export interface ReviewAwareScenePacingPlanV4 extends Omit<ScenePacingPlan,
   "schemaVersion" | "policy" | "numericAuthorityHash" | "acousticEvidence" | "boundaries"> {
@@ -32,5 +32,6 @@ export interface ReviewAwareScenePacingPlan extends Omit<ReviewAwareScenePacingP
   readonly schemaVersion: 5;
   readonly policy: Omit<ScenePacingPlan["policy"], "algorithmVersion"> & { readonly algorithmVersion: 5 };
   readonly acceptancePolicy: "boundary-recovery-v2";
+  readonly acousticEvidence?: never;
   readonly boundaries: readonly RecoveryPacingBoundary[];
 }

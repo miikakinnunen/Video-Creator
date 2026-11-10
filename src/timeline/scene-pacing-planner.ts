@@ -5,6 +5,10 @@ import {
 } from "./scene-silence-planner.js";
 import type { ProductionTimelineIssue } from "./index.js";
 import { hashNumericProductionAuthority } from "./numeric-reference-authority.js";
+import { hashScenePacingPolicy } from "./scene-pacing-policy.js";
+import { automaticRecovery } from "./recovery-pacing.js";
+import { resolveNumericReferenceAuthority } from "./numeric-reference-authority.js";
+import type { LegacyScenePacingPlan } from "./scene-pacing-plan.js";
 import type {
   ScenePacingPlan,
   PacingSourceRange,
@@ -57,6 +61,10 @@ export function mapPacingSourceTime(
  * non-speech time is the only duration added. Empty derived media/caption fields are
  * deliberately not a ready successor; tasks 3.1–3.4 own those bytes and activation.
  */
+export function planScenePacing(input: PlanSceneSilenceInput & { readonly recovery: import("./recovery-pacing.js").RecoveryPacingContext }): Promise<PlanScenePacingResult>;
+export function planScenePacing(input: PlanSceneSilenceInput & { readonly recovery?: undefined }): Promise<
+  Exclude<PlanScenePacingResult, { status: "planned" }> | { status: "planned"; plan: LegacyScenePacingPlan; totalDurationSeconds: number }>;
+export function planScenePacing(input: PlanSceneSilenceInput): Promise<PlanScenePacingResult>;
 export async function planScenePacing(
   input: PlanSceneSilenceInput,
 ): Promise<PlanScenePacingResult> {
@@ -97,6 +105,13 @@ export async function planScenePacing(
         ],
       };
     ids.add(span.spanId);
+  }
+  if (input.recovery) {
+    if (!input.inputs.speechTiming.reconciliation || !input.inputs.speechTiming.originalEvidence)
+      return { status: "blocked", issues: [{ code: "stale-speech-timing", field: "speechTiming.reconciliation",
+        message: "Refresh captions from existing alignment, export subtitles and explicitly regenerate current production timing." }] };
+    const reference = resolveNumericReferenceAuthority(input.inputs);
+    if (reference.status !== "resolved") return { status: "blocked", issues: reference.issues };
   }
   const verified = await planSceneSilence(input);
   if (verified.status === "blocked") return verified;
@@ -177,8 +192,8 @@ export async function planScenePacing(
     ),
   );
   const source = input.inputs;
-  const draft: ScenePacingPlan = {
-    schemaVersion: verified.policy.algorithmVersion,
+  const draft: LegacyScenePacingPlan = {
+    schemaVersion: verified.policy.algorithmVersion as 1 | 2 | 3,
     ...(verified.policy.algorithmVersion === 3 ? { numericAuthorityHash: hashNumericProductionAuthority(source) } : {}),
     ...(verified.acousticEvidence ? { acousticEvidence: verified.acousticEvidence } : {}),
     policy: verified.policy,
@@ -234,6 +249,23 @@ export async function planScenePacing(
     startSeconds: index === 0 ? 0 : boundaries[index - 1].visualSwitchSeconds,
     endSeconds: boundaries[index]?.visualSwitchSeconds ?? cursor,
   }));
+  if (input.recovery) {
+    const recoveryBoundaries = boundaries.map((b, index) => {
+      const { acousticDecision: _decision, quietEvidence: _quiet, existingSilenceSeconds: _natural,
+        derivedSourceSpeechEndSeconds: _end, derivedSourceNextSpeechSeconds: _start, ...clock } = b;
+      const recovery = verified.boundaries[index].recovery ?? automaticRecovery(input, verified.boundaries[index], verified.acousticEvidence);
+      if (recovery.outcome === "pause-omitted") throw new Error("Omission planning is not enabled until task 4.5.");
+      return { ...clock, recovery };
+    });
+    const { acousticEvidence: _measurements, ...base } = draft;
+    const policy = { ...verified.policy, algorithmVersion: 5 as const };
+    const consumesReview = recoveryBoundaries.some(b => b.recovery.outcome === "operator-reviewed");
+    return { status: "planned", totalDurationSeconds: cursor, plan: { ...base, schemaVersion: 5, acceptancePolicy: "boundary-recovery-v2",
+      policy, policyHash: hashScenePacingPolicy(policy), numericAuthorityHash: hashNumericProductionAuthority(source),
+      boundaries: recoveryBoundaries, sceneVisibility,
+      ...(consumesReview ? { reviewAuthority: { revision: input.recovery.review.document!.revision,
+        documentBytesHash: input.recovery.review.documentBytesHash! } } : {}) } };
+  }
   return {
     status: "planned",
     plan: { ...draft, boundaries, sceneVisibility },

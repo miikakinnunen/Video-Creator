@@ -22,6 +22,8 @@ import type { AuditedAcousticCrop, BoundaryDiagnostic, BoundaryListeningJudgment
 import type { BoundaryPreviewPair, BoundaryReviewBlocked, ReadBoundaryAudioInput, ReadBoundaryAudioResult, ReadBoundaryReviewInput } from "../shared/boundary-review-contracts.js";
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
 import { hashText } from "../schemas/manifest-serialization.js";
+import { reuseInspectionPreparation } from "../diagnostics/read-inspection-operation.js";
+const bindingPreparationKey = {};
 
 export interface BoundaryPreviewSource {
   readonly projectId: string;
@@ -68,6 +70,50 @@ function fail(code: BoundaryDiagnostic["code"], message: string, reason?: Bounda
   throw new ReviewFailure(code, message, reason);
 }
 type NativeFile = { segmentId: string; file: FileHandle; path: string; wave: PcmWave; hash: string; stamp: readonly number[] };
+
+/** Pure source identity preparation shared by explicit writers and read-only
+ * validators. Actual media/registration reads remain the caller's obligation. */
+export function prepareBoundarySourceBinding(projectId: string, inputs: ProductionTimelineCurrentInputs, b: SceneSpeechBoundary) {
+  const reference = reuseInspectionPreparation(bindingPreparationKey, "reference", inputs, snapshot => resolveNumericReferenceAuthority(snapshot));
+  if (reference.status !== "resolved") fail("unsupported-reference", reference.issues.map(i => i.message).join(" "));
+  const proof = inputs.speechTiming.reconciliation, original = inputs.speechTiming.originalEvidence;
+  if (!proof || !original || proof.rawTimingHash !== original.rawTimingHash)
+    fail("invalid-measurements", "Current original raw timing and reconciliation are required.");
+  const first = inputs.narration.segments.findIndex(s => s.segmentId === b.outgoingSegmentId);
+  const last = inputs.narration.segments.findIndex(s => s.segmentId === b.incomingSegmentId);
+  if (first < 0 || last < first || last - first > 1) fail("invalid-source-coverage", "Boundary requires adjacent original sources.");
+  const selected = inputs.narration.segments.slice(first, last + 1);
+  const owners = (["outgoing", "incoming"] as const).map(side => {
+        const segmentId = side === "outgoing" ? b.outgoingSegmentId : b.incomingSegmentId;
+        const wordId = side === "outgoing" ? b.outgoingWordId : b.incomingWordId;
+        const groups = reference.authority.groups.filter(g => g.segmentId === segmentId && g.sourceWordIds.includes(wordId!));
+        const g = groups[0], segment = selected.find(s => s.segmentId === segmentId)!;
+        const raw = original.segments.find(s => s.segmentId === segmentId);
+        if (groups.length !== 1 || !g || !raw || raw.inputAudioHash !== segment.inputAudioHash || !g.sourceWordIds.length
+          || Math.abs((side === "outgoing" ? g.endSeconds : g.startSeconds) - (side === "outgoing" ? b.sourceSpeechEndSeconds : b.sourceNextSpeechSeconds)) > 1e-7)
+          fail("invalid-ownership", "Boundary must own the complete current original lexical group.");
+        const words = raw.phrases.flatMap(p => p.words ?? []);
+        const owned = g.sourceWordIds.map(id => words.find(w => w.wordId === id));
+        if (owned.some(w => !w)) fail("invalid-ownership", "Original boundary word support is missing.");
+        const owner: BoundaryWordOwner = { side, segmentId, sceneId: side === "outgoing" ? b.outgoingSceneId : b.incomingSceneId,
+          scriptSectionId: segment.scriptSectionId, phraseId: side === "outgoing" ? b.outgoingPhraseId : b.incomingPhraseId,
+          wordIds: g.sourceWordIds, observedText: owned.map(w => w!.text).join(" "),
+          effectiveText: segment.text.slice(g.approvedRange.start, g.approvedRange.end) };
+        return { owner, group: g };
+      });
+      const common = reuseInspectionPreparation(bindingPreparationKey, "common", inputs, snapshot => ({
+        scriptApprovalHash: digest(snapshot.editorial.scriptApproval), storyboardApprovalHash: digest(snapshot.editorial.storyboardApproval),
+        narrationHash: digest(snapshot.narration), speechTimingHash: digest(snapshot.speechTiming), reconciliationHash: digest(snapshot.speechTiming.reconciliation) }));
+      const base = { projectId, boundaryId: boundaryReviewId(b), scriptApprovalHash: common.scriptApprovalHash,
+        storyboardApprovalHash: common.storyboardApprovalHash, narrationHash: common.narrationHash, speechTimingHash: common.speechTimingHash,
+        sources: selected.map(f => ({ segmentId: f.segmentId, audioHash: f.inputAudioHash, sampleRate: f.sampleRate!, channels: f.channels!,
+          frameCount: Math.round(f.durationSeconds * f.sampleRate!), rawTimingHash: original.rawTimingHash,
+          reconciliation: { schemaVersion: proof.schemaVersion, algorithmVersion: proof.algorithmVersion, hash: common.reconciliationHash } })),
+        outgoing: owners[0].owner, incoming: owners[1].owner, referenceAuthority: reference.authority,
+        model: sceneSpeechEdgeModel, runtime: sceneSpeechEdgeRuntime, limits: sceneAcousticLimits,
+        referencePolicy: "english-acoustic-nfkd-v1" as const, acceptancePolicy: "boundary-recovery-v2" as const, evidenceAlgorithm: 5 as const };
+  return structuredClone({ binding: { ...base, bindingHash: digest(base) }, owners });
+}
 
 export function createBoundaryPreviewReader(dependencies: BoundaryPreviewReaderDependencies): BoundaryPreviewReader {
   const execute = async (input: ReadBoundaryReviewInput | ReadBoundaryAudioInput, audio: boolean): Promise<
@@ -124,33 +170,8 @@ export function createBoundaryPreviewReader(dependencies: BoundaryPreviewReaderD
       }
       if (files.some(f => f.wave.sampleRate !== files[0].wave.sampleRate || f.wave.channels !== files[0].wave.channels))
         fail("preview-unavailable", "Two-source preview requires the same native rate/channels; conversion is not permitted.", "unavailable");
-      const owners = (["outgoing", "incoming"] as const).map(side => {
-        const segmentId = side === "outgoing" ? b.outgoingSegmentId : b.incomingSegmentId;
-        const wordId = side === "outgoing" ? b.outgoingWordId : b.incomingWordId;
-        const groups = reference.authority.groups.filter(g => g.segmentId === segmentId && g.sourceWordIds.includes(wordId!));
-        const g = groups[0], segment = selected.find(s => s.segmentId === segmentId)!;
-        const raw = original.segments.find(s => s.segmentId === segmentId);
-        if (groups.length !== 1 || !g || !raw || raw.inputAudioHash !== segment.inputAudioHash || !g.sourceWordIds.length
-          || Math.abs((side === "outgoing" ? g.endSeconds : g.startSeconds) - (side === "outgoing" ? b.sourceSpeechEndSeconds : b.sourceNextSpeechSeconds)) > 1e-7)
-          fail("invalid-ownership", "Boundary must own the complete current original lexical group.");
-        const words = raw.phrases.flatMap(p => p.words ?? []);
-        const owned = g.sourceWordIds.map(id => words.find(w => w.wordId === id));
-        if (owned.some(w => !w)) fail("invalid-ownership", "Original boundary word support is missing.");
-        const owner: BoundaryWordOwner = { side, segmentId, sceneId: side === "outgoing" ? b.outgoingSceneId : b.incomingSceneId,
-          scriptSectionId: segment.scriptSectionId, phraseId: side === "outgoing" ? b.outgoingPhraseId : b.incomingPhraseId,
-          wordIds: g.sourceWordIds, observedText: owned.map(w => w!.text).join(" "),
-          effectiveText: segment.text.slice(g.approvedRange.start, g.approvedRange.end) };
-        return { owner, group: g };
-      });
-      const base = { projectId: source.projectId, boundaryId: input.boundaryId, scriptApprovalHash: digest(inputs.editorial.scriptApproval),
-        storyboardApprovalHash: digest(inputs.editorial.storyboardApproval), narrationHash: digest(inputs.narration), speechTimingHash: digest(inputs.speechTiming),
-        sources: files.map(f => ({ segmentId: f.segmentId, audioHash: f.hash, sampleRate: f.wave.sampleRate, channels: f.wave.channels,
-          frameCount: f.wave.frames, rawTimingHash: original.rawTimingHash,
-          reconciliation: { schemaVersion: proof.schemaVersion, algorithmVersion: proof.algorithmVersion, hash: digest(proof) } })),
-        outgoing: owners[0].owner, incoming: owners[1].owner, referenceAuthority: reference.authority,
-        model: sceneSpeechEdgeModel, runtime: sceneSpeechEdgeRuntime, limits: sceneAcousticLimits,
-        referencePolicy: "english-acoustic-nfkd-v1" as const, acceptancePolicy: "boundary-recovery-v2" as const, evidenceAlgorithm: 5 as const };
-      binding = { ...base, bindingHash: digest(base) };
+      const { owners, binding: currentBinding } = prepareBoundarySourceBinding(source.projectId, inputs, b);
+      binding = currentBinding;
       if (audio && (input as ReadBoundaryAudioInput).expectedBindingHash !== binding.bindingHash)
         fail("stale-review", "Source binding changed. Request current previews before listening.", "conflict");
       const policy = resolveScenePacingPolicy(dependencies.policy);

@@ -233,10 +233,10 @@ export { validateProductionTimelineCoverage } from "./timeline/timeline-coverage
 export type { ValidateProductionTimelineCoverageOptions } from "./timeline/timeline-coverage.js";
 export { createProductionTimelineService } from "./timeline/production-timeline-service.js";
 export { createProductionTimelineRuntime, createProductionTimelineRuntimeInputReader } from "./timeline/production-timeline-runtime.js";
-export { defaultScenePacingPolicy, resolveScenePacingPolicy } from "./timeline/scene-pacing-policy.js";
+export { defaultScenePacingPolicy, productionScenePacingPolicy, resolveScenePacingPolicy } from "./timeline/scene-pacing-policy.js";
 export type { ScenePacingPolicy, ScenePacingPolicyOverride, ResolveScenePacingPolicyResult } from "./timeline/scene-pacing-policy.js";
 export { scenePacingPlanSchemaVersion } from "./timeline/scene-pacing-plan.js";
-export type { ScenePacingPlan, PacingEditorialInterval, PacingSourceRange, PacingInsertedSilence, PacingBoundaryDecision, PacingSceneVisibility, PacingCaptionMapping, PacingWordTiming, PacingUnitTiming } from "./timeline/scene-pacing-plan.js";
+export type { ScenePacingPlan, LegacyScenePacingPlan, PacingEditorialInterval, PacingSourceRange, PacingInsertedSilence, PacingBoundaryDecision, PacingSceneVisibility, PacingCaptionMapping, PacingWordTiming, PacingUnitTiming } from "./timeline/scene-pacing-plan.js";
 export type { ProductionTimelineRuntimeDependencies } from "./timeline/production-timeline-runtime.js";
 export type {
   GenerateProductionTimelineInput,

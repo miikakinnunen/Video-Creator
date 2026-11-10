@@ -8,6 +8,8 @@ import { createPacedTimelineFixture } from "./fixtures/paced-timeline.js";
 // Third argument is the planned public policy-aware validation contract.
 const validate = validateProductionTimelineCoverage as (timeline: ProductionTimelineFile, inputs: ProductionTimelineCurrentInputs, options?: { pacingPolicy?: ScenePacingPolicy }) => ProductionTimelineValidationResult;
 
+type LegacyTimeline = ProductionTimelineFile & { pacing: import("../../src/timeline/scene-pacing-plan.js").LegacyScenePacingPlan };
+
 type Mutable<T> = T extends string | number | boolean ? T : { -readonly [K in keyof T]: Mutable<T[K]> };
 
 describe("canonical paced clock validation", () => {
@@ -17,22 +19,22 @@ describe("canonical paced clock validation", () => {
   });
 
   it.each([
-    ["duplicated source samples", (t: Mutable<ProductionTimelineFile>) => { t.pacing!.sourceRanges[1] = { ...t.pacing!.sourceRanges[1], sourceStartFrame: 2309 }; }],
-    ["missing source samples", (t: Mutable<ProductionTimelineFile>) => { t.pacing!.sourceRanges[1] = { ...t.pacing!.sourceRanges[1], sourceStartFrame: 2311 }; }],
-    ["wrong source hash", (t: Mutable<ProductionTimelineFile>) => { t.pacing!.sourceRanges[0] = { ...t.pacing!.sourceRanges[0], sourceAudioHash: "changed" }; }],
-    ["false silence count", (t: Mutable<ProductionTimelineFile>) => { t.pacing!.insertedSilences[0] = { ...t.pacing!.insertedSilences[0], frameCount: 1000 }; }],
-    ["visual gap", (t: Mutable<ProductionTimelineFile>) => { t.pacing!.sceneVisibility[1] = { ...t.pacing!.sceneVisibility[1], startSeconds: 2.7 }; }],
-    ["wrong switch", (t: Mutable<ProductionTimelineFile>) => { t.pacing!.boundaries[0] = { ...t.pacing!.boundaries[0], visualSwitchSeconds: 2.5 }; }],
-    ["invented boundary phrase", (t: Mutable<ProductionTimelineFile>) => { t.pacing!.boundaries[0].outgoingPhraseId = "unknown"; }],
-    ["insertion inside speech", (t: Mutable<ProductionTimelineFile>) => { t.pacing!.boundaries[0].quietEvidence.insertionFrame = 0; }],
-    ["word with unrelated phrase provenance", (t: Mutable<ProductionTimelineFile>) => { t.pacing!.captionMappings[0].sourcePhraseIds = ["phrase-2"]; }],
-    ["lost aligned word", (t: Mutable<ProductionTimelineFile>) => { t.pacing!.captionMappings[0] = { ...t.pacing!.captionMappings[0], sourceWordIds: [] }; }],
-    ["caption across switch", (t: Mutable<ProductionTimelineFile>) => { t.pacing!.captionMappings[0] = { ...t.pacing!.captionMappings[0], endSeconds: 2.8 }; }],
-    ["mismatched production export", (t: Mutable<ProductionTimelineFile>) => { t.inputs.captions = { ...t.inputs.captions, cueSetHash: "wrong" }; }]
+    ["duplicated source samples", (t: Mutable<LegacyTimeline>) => { t.pacing!.sourceRanges[1] = { ...t.pacing!.sourceRanges[1], sourceStartFrame: 2309 }; }],
+    ["missing source samples", (t: Mutable<LegacyTimeline>) => { t.pacing!.sourceRanges[1] = { ...t.pacing!.sourceRanges[1], sourceStartFrame: 2311 }; }],
+    ["wrong source hash", (t: Mutable<LegacyTimeline>) => { t.pacing!.sourceRanges[0] = { ...t.pacing!.sourceRanges[0], sourceAudioHash: "changed" }; }],
+    ["false silence count", (t: Mutable<LegacyTimeline>) => { t.pacing!.insertedSilences[0] = { ...t.pacing!.insertedSilences[0], frameCount: 1000 }; }],
+    ["visual gap", (t: Mutable<LegacyTimeline>) => { t.pacing!.sceneVisibility[1] = { ...t.pacing!.sceneVisibility[1], startSeconds: 2.7 }; }],
+    ["wrong switch", (t: Mutable<LegacyTimeline>) => { t.pacing!.boundaries[0] = { ...t.pacing!.boundaries[0], visualSwitchSeconds: 2.5 }; }],
+    ["invented boundary phrase", (t: Mutable<LegacyTimeline>) => { t.pacing!.boundaries[0].outgoingPhraseId = "unknown"; }],
+    ["insertion inside speech", (t: Mutable<LegacyTimeline>) => { t.pacing!.boundaries[0].quietEvidence.insertionFrame = 0; }],
+    ["word with unrelated phrase provenance", (t: Mutable<LegacyTimeline>) => { t.pacing!.captionMappings[0].sourcePhraseIds = ["phrase-2"]; }],
+    ["lost aligned word", (t: Mutable<LegacyTimeline>) => { t.pacing!.captionMappings[0] = { ...t.pacing!.captionMappings[0], sourceWordIds: [] }; }],
+    ["caption across switch", (t: Mutable<LegacyTimeline>) => { t.pacing!.captionMappings[0] = { ...t.pacing!.captionMappings[0], endSeconds: 2.8 }; }],
+    ["mismatched production export", (t: Mutable<LegacyTimeline>) => { t.inputs.captions = { ...t.inputs.captions, cueSetHash: "wrong" }; }]
   ] as const)("rejects %s", (_name, mutate) => {
     const { timeline, inputs, policy } = createPacedTimelineFixture();
     expect(validate(timeline, inputs, { pacingPolicy: policy }).valid).toBe(true);
-    mutate(timeline as Mutable<ProductionTimelineFile>);
+    mutate(timeline as Mutable<LegacyTimeline>);
     expect(validate(timeline, inputs, { pacingPolicy: policy }).valid).toBe(false);
   });
 
@@ -60,7 +62,7 @@ describe("canonical paced clock validation", () => {
   it("accepts two section sources inside one scene without a section pause", () => {
     const fixture = createPacedTimelineFixture();
     const inputs = structuredClone(fixture.inputs) as Mutable<ProductionTimelineCurrentInputs>;
-    const timeline = structuredClone(fixture.timeline) as Mutable<ProductionTimelineFile>;
+    const timeline = structuredClone(fixture.timeline) as Mutable<LegacyTimeline>;
     inputs.editorial.scriptSections = [
       { kind: "hook", text: fixture.phrases[0].text, claimIds: [] },
       { kind: "context", text: fixture.phrases[1].text, claimIds: [] }
@@ -106,7 +108,7 @@ describe("canonical paced clock validation", () => {
     const phraseOnlyInputs = { ...inputs, speechTiming: { ...inputs.speechTiming, segments: inputs.speechTiming.segments.map((segment) => ({
       ...segment, phrases: segment.phrases!.map(({ words: _words, ...phrase }) => phrase)
     })) } };
-    const candidate = structuredClone(timeline) as Mutable<ProductionTimelineFile>;
+    const candidate = structuredClone(timeline) as Mutable<LegacyTimeline>;
     candidate.pacing!.captionMappings.forEach((cue) => { cue.sourceWordIds = []; });
     candidate.pacing!.boundaries.forEach((boundary) => { delete boundary.outgoingWordId; delete boundary.incomingWordId; });
     expect(validate(candidate, phraseOnlyInputs, { pacingPolicy: policy }).valid).toBe(true);

@@ -3,7 +3,7 @@ import { hashText } from "../schemas/manifest-serialization.js";
 import type { ProductionTimelineIssue } from "./index.js";
 
 export interface ScenePacingPolicy {
-  readonly algorithmVersion: 1 | 2 | 3;
+  readonly algorithmVersion: 1 | 2 | 3 | 5;
   /** Target total usable silence, including natural source silence, in seconds. */
   readonly scenePauseSeconds: number;
   /** Requested incoming visual lead-in; planning caps it at half the actual gap. */
@@ -14,13 +14,19 @@ export const defaultScenePacingPolicy: Readonly<ScenePacingPolicy> = Object.free
   algorithmVersion: 3, scenePauseSeconds: 1, sceneVisualLeadInSeconds: 0.4
 });
 
+/** Current production publication uses recovery-v2. Legacy pure planners retain
+ * their literal version-3 default until called with recovery dependencies. */
+export function productionScenePacingPolicy(policy: ScenePacingPolicy = defaultScenePacingPolicy): ScenePacingPolicy {
+  return { ...policy, algorithmVersion: 5 };
+}
+
 export type ScenePacingPolicyOverride = Partial<Pick<ScenePacingPolicy, "scenePauseSeconds" | "sceneVisualLeadInSeconds">>;
 export type ResolveScenePacingPolicyResult =
   | { readonly status: "resolved"; readonly policy: ScenePacingPolicy; readonly hash: string }
   | { readonly status: "blocked"; readonly issues: readonly ProductionTimelineIssue[] };
 
 /** Validates effective values before any production side effects. Overrides do not mutate defaults. */
-export function resolveScenePacingPolicy(override: ScenePacingPolicyOverride = {}, algorithmVersion: 1 | 2 | 3 = defaultScenePacingPolicy.algorithmVersion): ResolveScenePacingPolicyResult {
+export function resolveScenePacingPolicy(override: ScenePacingPolicyOverride = {}, algorithmVersion: 1 | 2 | 3 | 5 = defaultScenePacingPolicy.algorithmVersion): ResolveScenePacingPolicyResult {
   const policy = { ...defaultScenePacingPolicy, ...override, algorithmVersion };
   const issues: ProductionTimelineIssue[] = [];
   if (typeof policy.scenePauseSeconds !== "number" || !Number.isFinite(policy.scenePauseSeconds) || policy.scenePauseSeconds <= 0) {
@@ -35,6 +41,6 @@ export function resolveScenePacingPolicy(override: ScenePacingPolicyOverride = {
   };
 }
 
-export function hashScenePacingPolicy(policy: ScenePacingPolicy): string {
+export function hashScenePacingPolicy(policy: Omit<ScenePacingPolicy, "algorithmVersion"> & { readonly algorithmVersion: number }): string {
   return hashText(JSON.stringify([policy.algorithmVersion, policy.scenePauseSeconds, policy.sceneVisualLeadInSeconds]));
 }

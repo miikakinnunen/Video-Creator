@@ -19,7 +19,8 @@ async function open() {
   fireEvent.click(
     await findProjectResumeButton("Caption service verification"),
   );
-  fireEvent.click(await findWorkflowTab("Narration & Subtitles"));
+  // Reopening a produced project awaits authoritative native/source validation.
+  fireEvent.click(await screen.findByRole("tab", { name: /^\d+ Narration & Subtitles / }, { timeout: 5000 }));
   await screen.findByRole("region", { name: "Narration workflow status" });
   await waitFor(() =>
     expect(
@@ -27,7 +28,7 @@ async function open() {
         .getByRole("button", { name: "Refresh readiness" })
         .hasAttribute("disabled"),
     ).toBe(false),
-  );
+    { timeout: 5000 });
 }
 const summary = () =>
   within(screen.getByRole("region", { name: "Narration workflow status" }));
@@ -104,7 +105,7 @@ describe("paced narration workflow through startup, typed client and mounted UI"
       fireEvent.click(
         await screen.findByRole("button", {
           name: "Prepare successor package",
-        }),
+        }, { timeout: 5000 }),
       );
       await waitFor(() =>
         expect(

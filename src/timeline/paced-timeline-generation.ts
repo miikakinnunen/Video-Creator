@@ -16,6 +16,12 @@ import {
 import { resolveScenePacingPolicy } from "./scene-pacing-policy.js";
 import type { ScenePacingPolicy } from "./scene-pacing-policy.js";
 import type { SceneSpeechEdgeProvider } from "./scene-acoustic-boundaries.js";
+import type { BoundaryReviewReader } from "./boundary-review-reader.js";
+import { createBoundaryPreviewReader } from "./boundary-preview-reader.js";
+import type { BoundaryPreviewReaderDependencies } from "./boundary-preview-reader.js";
+import { verifyRecoveryPacingPlan } from "./recovery-pacing-reader.js";
+import { currentInspection } from "../render/render-inspection.js";
+import { shareInspectionRead, retainInspectionBarrier } from "../diagnostics/read-inspection-operation.js";
 import type {
   ProductionTimelineInputReader,
   ProductionTimelineProjectInput,
@@ -40,6 +46,8 @@ export interface PacedTimelineGeneration {
   ): Promise<readonly ProductionTimelineIssue[]>;
 }
 export interface PacedTimelineGenerationDependencies {
+  readonly boundaryReviewDocuments?: BoundaryReviewReader;
+  readonly boundarySources?: Pick<BoundaryPreviewReaderDependencies, "readCurrent">;
   readonly inputReader: ProductionTimelineInputReader;
   readonly locateProject: (projectId: string) => Promise<string | undefined>;
   readonly publication: PacingSuccessorPublication;
@@ -51,8 +59,11 @@ export interface PacedTimelineGenerationDependencies {
 export function createPacedTimelineGeneration(
   dependencies: PacedTimelineGenerationDependencies,
 ): PacedTimelineGeneration {
+  const readKey = {}, barrierKey = {};
+  const reviewIssue = (message: string) => [{ code: "pacing-regeneration-required" as const, field: "pacing.reviewAuthority", message }];
+  const readReviews = (projectId: string, signal?: AbortSignal) => dependencies.boundaryReviewDocuments!.read(projectId, signal);
   return {
-    async verify(input) {
+    async verify(input) { return shareInspectionRead(input.projectId, readKey, async () => {
       const projectPath = await dependencies.locateProject(input.projectId);
       if (!projectPath)
         return [
@@ -66,6 +77,24 @@ export function createPacedTimelineGeneration(
         ...input,
         projectPath,
       });
+      if (inspected.status === "ready" && inspected.timeline.pacing?.schemaVersion === 5) {
+        if (!dependencies.boundaryReviewDocuments || !dependencies.boundarySources) return reviewIssue("Current review/source readers are unavailable. Restore production startup before rendering.");
+        const signal = currentInspection()?.signal;
+        const snapshot = await readReviews(input.projectId, signal);
+        if (snapshot.status !== "read") return reviewIssue(snapshot.issues.map(i => i.message).join(" "));
+        const source = await dependencies.boundarySources.readCurrent({ ...input, signal });
+        if (source.status !== "ready") return reviewIssue(source.issues.map(i => i.message).join(" "));
+        const issues = await verifyRecoveryPacingPlan({ source: source.source, plan: inspected.timeline.pacing, review: snapshot, signal });
+        if (issues.length) return issues;
+        const recheck = async () => {
+          const latest = await readReviews(input.projectId, signal);
+          const currentSource = await dependencies.boundarySources!.readCurrent({ ...input, signal });
+          return latest.status === "read" && latest.documentBytesHash === snapshot.documentBytesHash
+            && currentSource.status === "ready" && canonicalIdentity(currentSource.source) === canonicalIdentity(source.source);
+        };
+        if (!await recheck()) return reviewIssue("Actual saved review bytes changed during currentness validation. Explicitly regenerate the timeline.");
+        await retainInspectionBarrier(input.projectId, barrierKey, async () => recheck);
+      }
       return inspected.status === "ready"
         ? []
         : inspected.status === "blocked"
@@ -77,7 +106,7 @@ export function createPacedTimelineGeneration(
                   "Generate a complete paced timeline before production.",
               },
             ];
-    },
+    }); },
     async generate(input) {
       const cancelled = () => ({ status: "blocked" as const, issues: [{ code: "pacing-tool-unavailable" as const,
         message: "Timeline generation was cancelled. Retry Generate timeline when ready." }] });
@@ -85,7 +114,7 @@ export function createPacedTimelineGeneration(
       const effective = resolveScenePacingPolicy({
         ...dependencies.policy,
         ...input.pacingPolicyOverride,
-      });
+      }, dependencies.policy.algorithmVersion);
       if (effective.status === "blocked") return effective;
       const projectPath = await dependencies.locateProject(input.projectId);
       if (!projectPath)
@@ -103,16 +132,40 @@ export function createPacedTimelineGeneration(
       if (recovered.status === "blocked") return recovered;
       const current = await dependencies.inputReader.read(input);
       if (current.status === "blocked") return current;
+      if (dependencies.boundaryReviewDocuments && (!current.value.speechTiming.reconciliation || !current.value.speechTiming.originalEvidence))
+        return { status: "blocked", issues: [{ code: "stale-speech-timing", field: "speechTiming.reconciliation",
+          message: "Current timing provenance is required. Refresh captions from existing alignment, export subtitles, then generate the production timeline. Valid cached alignment needs no new narration or speech recognition." }] };
       const media = createPacingMediaAdapter({
         projectPath,
         ...dependencies.mediaOptions,
       });
+      const review = dependencies.boundaryReviewDocuments ? await readReviews(input.projectId, input.signal) : undefined;
+      if (review?.status === "blocked") return { status: "blocked", issues: reviewIssue(review.issues.map(i => i.message).join(" ")) };
+      const executor = dependencies.createSpeechEdgeProvider?.({ projectPath, projectId: input.projectId });
+      // Detached measurement reuse belongs to this one explicit generation.
+      // Commit guards still reread source and saved review authority afresh.
+      const observations = new Map<string, Promise<Awaited<ReturnType<SceneSpeechEdgeProvider["verify"]>>>>();
+      const provider: SceneSpeechEdgeProvider | undefined = executor && { async verify(request) {
+        request.signal?.throwIfAborted();
+        const key = canonicalIdentity({ inputs: request.inputs, boundaries: request.boundaries, bindingHash: request.bindingHash });
+        let pending = observations.get(key);
+        if (!pending) { pending = executor.verify(request); observations.set(key, pending); }
+        const result = await pending;
+        request.signal?.throwIfAborted();
+        return structuredClone(result);
+      } };
+      const candidateReader = dependencies.boundarySources && provider ? createBoundaryPreviewReader({
+        ...dependencies.boundarySources, speechEdgeProvider: provider, policy: effective.policy,
+      }) : undefined;
       const planned = await planScenePacing({
         inputs: current.value,
         pcmReader: media,
         policy: effective.policy,
         nonSpeech: input.nonSpeech,
-        speechEdgeProvider: dependencies.createSpeechEdgeProvider?.({ projectPath, projectId: input.projectId }),
+        speechEdgeProvider: provider,
+        ...(review?.status === "read" && candidateReader ? { recovery: { projectId: input.projectId, review,
+          readBoundaryCandidates: (boundaryId: string) => candidateReader.readBoundaryCandidates({ boundaryId,
+            projectId: input.projectId, signal: input.signal }) } } : {}),
         signal: input.signal,
       });
       if (planned.status === "blocked") return planned;
@@ -251,11 +304,15 @@ export function createPacedTimelineGeneration(
         updatedAt: timestamp,
       };
       const validation = validateProductionTimelineCoverage(timeline, source, {
-        pacingPolicy: effective.policy,
+        pacingPolicy: plan.schemaVersion === 5 ? { ...effective.policy, algorithmVersion: 5 } : effective.policy,
       });
       if (!validation.valid)
         return { status: "blocked", issues: validation.issues };
       if (input.signal?.aborted) return cancelled();
+      if (plan.schemaVersion === 5) {
+        const issues = await verifyRecoveryPacingPlan({ source: { projectId: input.projectId, projectPath, inputs: source }, plan, review: review!, signal: input.signal });
+        if (issues.length) return { status: "blocked", issues };
+      }
       const result = await dependencies.publication.publish({
         projectId: input.projectId,
         projectPath,
@@ -263,10 +320,15 @@ export function createPacedTimelineGeneration(
         exports: formatted.exports,
         verifyCurrent: async () => {
           const latest = await dependencies.inputReader.read(input);
+          const currentReview = review && await readReviews(input.projectId, input.signal);
+          const currentSource = dependencies.boundarySources && await dependencies.boundarySources.readCurrent({ projectId: input.projectId, signal: input.signal });
           return (
             !input.signal?.aborted &&
             latest.status === "ready" &&
             canonicalIdentity(latest.value) === canonicalIdentity(source)
+            && (!review || currentReview?.status === "read" && currentReview.documentBytesHash === review.documentBytesHash)
+            && (!dependencies.boundarySources || currentSource?.status === "ready"
+              && currentSource.source.projectPath === projectPath && canonicalIdentity(currentSource.source.inputs) === canonicalIdentity(source))
           );
         },
       });

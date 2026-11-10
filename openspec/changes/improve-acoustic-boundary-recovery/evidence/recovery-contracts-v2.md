@@ -2,6 +2,12 @@
 
 ## Authority and versions
 
+Approved 2026-11-10: new production generation requires current supported
+reconciliation/original timing provenance. Absence is actionable explicit cached
+caption refresh, export and timeline regeneration, not another binding variant.
+Historical input/read formats stay literal; reads never upgrade them. See the
+[decision](task-44-strict-compatibility-plan.md#approved-decision--2026-11-10).
+
 Task 4.0 implements the [approved revision](../recovery-policy-revision.md),
 not a new automatic qualification or delivered review runtime. Decision evidence
 is **4/5**, pacing **5/5**, review history **2**, acceptance policy
@@ -77,6 +83,14 @@ targetSilenceSeconds and actual insertedFrames:
 - automatic/operator-reviewed: V4 evidence and verified existingSilenceSeconds;
   method/label must agree, review must be current when consumed, and actual total
   silence must reach the target within the retained numeric tolerance.
+- Explicit editorial intervals continue to count toward the target. The outcome
+  reader accepts finite nonnegative editorial accounting context, default zero;
+  the plan reader derives it from preserved, identified intervals for that
+  boundary. Natural silence and policy frames retain their original meanings.
+  Full runtime validation independently verifies interval placement at the
+  evidenced split, duration, unique coverage and no double counting. This is the
+  [approved task-4.4 clarification](task-44-editorial-accounting-plan.md), without
+  a persisted field or version change.
 - pause-omitted: insertedFrames=0, typed reason, and `original` outgoingEndSeconds /
   incomingStartSeconds. No candidate, insertion, evidence, quiet/verified-silence,
   invented derived speech edge, target-achieved assertion or review authority.

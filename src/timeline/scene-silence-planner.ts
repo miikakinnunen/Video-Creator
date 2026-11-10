@@ -3,6 +3,7 @@ import type { ProductionTimelineNonSpeechInput } from "./timeline-allocation.js"
 import type { ProductionTimelineCurrentInputs } from "./timeline-input-reader.js";
 import type { ProductionTimelineIssue } from "./index.js";
 import type { PacingBoundaryDecision } from "./scene-pacing-plan.js";
+import { automaticRecovery, resolveReviewedSilence } from "./recovery-pacing.js";
 import {
   matchSceneSpeechBoundaries,
   type SceneSpeechBoundary,
@@ -36,6 +37,7 @@ export interface PacingPcmReader {
   >;
 }
 export interface PlanSceneSilenceInput {
+  readonly recovery?: import("./recovery-pacing.js").RecoveryPacingContext;
   readonly inputs: ProductionTimelineCurrentInputs;
   readonly pcmReader: PacingPcmReader;
   readonly nonSpeech?: readonly ProductionTimelineNonSpeechInput[];
@@ -45,6 +47,7 @@ export interface PlanSceneSilenceInput {
   readonly signal?: AbortSignal;
 }
 export interface VerifiedSceneSilence extends SceneSpeechBoundary {
+  readonly recovery?: import("../shared/acoustic-boundary-contracts.js").BoundaryRecoveryOutcome;
   readonly derivedSourceSpeechEndSeconds?: number;
   readonly derivedSourceNextSpeechSeconds?: number;
   readonly acousticDecision?: PacingBoundaryDecision["acousticDecision"];
@@ -77,7 +80,7 @@ const minimumQuietSeconds = 0.02;
 const wordGuardSeconds = 0.01;
 const maximumReadFrames = 4096;
 
-async function planAlignedSceneSilence(
+export async function planAlignedSceneSilence(
   input: PlanSceneSilenceInput,
   onlyBoundary?: SceneSpeechBoundary,
 ): Promise<PlanSceneSilenceResult> {
@@ -191,6 +194,7 @@ async function planAlignedSceneSilence(
           ? Math.ceil(boundary.sourceNextSpeechSeconds * rate - 1e-7)
           : Math.round(segment.durationSeconds * rate);
       for (let frame = start; frame < end; frame += maximumReadFrames) {
+        input.signal?.throwIfAborted();
         const endFrame = Math.min(frame + maximumReadFrames, end);
         let read: Awaited<ReturnType<PacingPcmReader["readFrames"]>>;
         try {
@@ -290,13 +294,15 @@ export async function planSceneSilence(input: PlanSceneSilenceInput): Promise<Pl
     scriptSectionId: segments.find(s => s.segmentId === boundary.outgoingSegmentId)?.scriptSectionId,
     message: `${message} Review verified source audio and independent acoustic alignment before regenerating the timeline.`,
   }] });
-  let response: Awaited<ReturnType<SceneSpeechEdgeProvider["verify"]>>;
-  try { response = await input.speechEdgeProvider.verify({ inputs: input.inputs, boundaries: matched.boundaries,
-    bindingHash: sceneSpeechEdgeBindingHash(input.inputs, matched.boundaries), signal: input.signal }); }
-  catch { return fail(matched.boundaries[0], "Independent acoustic verification failed."); }
-  if (response.status === "blocked") return response;
-  if (resolved.policy.algorithmVersion === 3 && response.evidence.schemaVersion !== 2)
-    return fail(matched.boundaries[0], "Current pacing requires numeric-bound acoustic evidence; explicitly regenerate legacy evidence.");
+  let response: Awaited<ReturnType<SceneSpeechEdgeProvider["verify"]>> | undefined;
+  if (!input.recovery) {
+    try { response = await input.speechEdgeProvider.verify({ inputs: input.inputs, boundaries: matched.boundaries,
+      bindingHash: sceneSpeechEdgeBindingHash(input.inputs, matched.boundaries), signal: input.signal }); }
+    catch { return fail(matched.boundaries[0], "Independent acoustic verification failed."); }
+    if (response.status === "blocked") return response;
+    if (resolved.policy.algorithmVersion === 3 && response.evidence.schemaVersion !== 2)
+      return fail(matched.boundaries[0], "Current pacing requires numeric-bound acoustic evidence; explicitly regenerate legacy evidence.");
+  }
   const boundaries: VerifiedSceneSilence[] = [];
   for (const boundary of matched.boundaries) {
     const aligned = await planAlignedSceneSilence(input, boundary);
@@ -304,31 +310,48 @@ export async function planSceneSilence(input: PlanSceneSilenceInput): Promise<Pl
       boundaries.push({ ...aligned.boundaries[0], acousticDecision: { method: "aligned-quiet" } });
       continue;
     }
+    const evidenceBoundaries = input.recovery ? [boundary] : matched.boundaries;
+    let measured = response;
+    if (!measured) {
+      try { measured = await input.speechEdgeProvider.verify({ inputs: input.inputs, boundaries: evidenceBoundaries,
+        bindingHash: sceneSpeechEdgeBindingHash(input.inputs, evidenceBoundaries), signal: input.signal }); }
+      catch { return fail(boundary, "Independent acoustic verification failed."); }
+    }
+    if (measured.status === "blocked") return measured;
+    if (input.recovery && measured.evidence.schemaVersion !== 2) return fail(boundary, "Current recovery requires numeric-bound acoustic observations.");
     const inspected = await inspectBoundaryQuiet(input, boundary);
     if (inspected.status === "blocked") return fail(boundary, inspected.message);
-    const refined = resolveSceneAcousticBoundary({ inputs: input.inputs, boundary, boundaries: matched.boundaries,
-      evidence: response.evidence, quietRuns: inspected.runs });
-    if (refined.status === "blocked") return refined;
+    const refined = resolveSceneAcousticBoundary({ inputs: input.inputs, boundary, boundaries: evidenceBoundaries,
+      evidence: measured.evidence, quietRuns: inspected.runs });
+    if (refined.status === "blocked") {
+      if (!input.recovery) return refined;
+      const reviewed = await resolveReviewedSilence(input, boundary);
+      if (reviewed.status === "blocked") return { ...reviewed, issues: reviewed.issues.map(issue => ({ ...issue,
+        boundaryDiagnostic: issue.boundaryDiagnostic ?? refined.issues[0]?.boundaryDiagnostic })) };
+      boundaries.push(reviewed.boundary);
+      continue;
+    }
     const offsets = new Map<string, number>();
     let cursor = 0;
     for (const s of segments) { offsets.set(s.segmentId, cursor); cursor += s.durationSeconds; }
     const gap = offsets.get(boundary.incomingSegmentId)! + refined.derivedSourceNextSpeechSeconds
       - offsets.get(boundary.outgoingSegmentId)! - refined.derivedSourceSpeechEndSeconds;
     const editorial = (input.nonSpeech ?? []).filter(s => s.afterSceneId === boundary.outgoingSceneId).reduce((n, s) => n + s.durationSeconds, 0);
-    boundaries.push({ ...boundary, derivedSourceSpeechEndSeconds: refined.derivedSourceSpeechEndSeconds,
+    const verified: VerifiedSceneSilence = { ...boundary, derivedSourceSpeechEndSeconds: refined.derivedSourceSpeechEndSeconds,
       derivedSourceNextSpeechSeconds: refined.derivedSourceNextSpeechSeconds, acousticDecision: refined.decision,
       existingSilenceSeconds: gap, insertedFrameCount: Math.max(0, Math.ceil((resolved.policy.scenePauseSeconds - gap - editorial) * refined.sampleRate - 1e-7)),
       sampleRate: refined.sampleRate, channels: refined.channels,
       quietEvidence: { maximumAbsoluteAmplitude, minimumQuietFrames: Math.ceil(.02 * refined.sampleRate),
         wordGuardFrames: Math.ceil(wordGuardSeconds * refined.sampleRate), segmentId: refined.insertion.segmentId,
-        insertionFrame: refined.insertion.frame } });
+        insertionFrame: refined.insertion.frame } };
+    boundaries.push(input.recovery ? { ...verified, recovery: automaticRecovery(input, verified, measured.evidence) } : verified);
   }
   if (!validateDerivedSpeechOrder(input.inputs, boundaries)) return fail(matched.boundaries[0], "Combined refinements reverse word timing or reuse a source gap.");
-  return { status: "planned", policy: resolved.policy, policyHash: hashScenePacingPolicy(resolved.policy), boundaries, acousticEvidence: response.evidence };
+  return { status: "planned", policy: resolved.policy, policyHash: hashScenePacingPolicy(resolved.policy), boundaries, ...(response?.status === "verified" ? { acousticEvidence: response.evidence } : {}) };
 }
 
 /** Stream native frames in bounded buffers; a truncated quiet run is not an edge. */
-async function inspectBoundaryQuiet(input: PlanSceneSilenceInput, b: SceneSpeechBoundary): Promise<
+export async function inspectBoundaryQuiet(input: PlanSceneSilenceInput, b: SceneSpeechBoundary): Promise<
   | { readonly status: "inspected"; readonly runs: readonly NativeQuietRun[] }
   | { readonly status: "blocked"; readonly message: string }
 > {
@@ -349,6 +372,7 @@ async function inspectBoundaryQuiet(input: PlanSceneSilenceInput, b: SceneSpeech
       const start = i === first ? Math.max(0, Math.floor(Math.max(outWord.startSeconds, b.sourceSpeechEndSeconds - .75) * rate)) : 0;
       const end = i === last ? Math.min(Math.round(s.durationSeconds * rate), Math.ceil(Math.min(inWord.endSeconds, b.sourceNextSpeechSeconds + .75) * rate)) : Math.round(s.durationSeconds * rate);
       for (let frame = start; frame < end; frame += maximumReadFrames) {
+        input.signal?.throwIfAborted();
         const endFrame = Math.min(frame + maximumReadFrames, end);
         const read = await input.pcmReader.readFrames({ segmentId: s.segmentId, audioArtifactRef: s.audioArtifactRef,
           inputAudioHash: s.inputAudioHash, sampleRate: rate, channels, startFrame: frame, endFrame });

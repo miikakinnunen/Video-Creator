@@ -15,6 +15,9 @@ import { canonicalIdentity } from "../visual-materialization/scene-image-authori
 import { resolvePacingWordTiming } from "./pacing-derived-timing.js";
 import { mapEffectiveUnitTiming } from "./paced-unit-timing.js";
 import { hashNumericProductionAuthority } from "./numeric-reference-authority.js";
+import { recoveryClockPlan, validateRecoveryShape, validateRecoverySources } from "./recovery-pacing.js";
+import { hashText } from "../schemas/manifest-serialization.js";
+const importPolicyHash = (algorithm: number, pause: number, lead: number) => hashText(JSON.stringify([algorithm, pause, lead]));
 
 type RecordValue = Record<string, unknown>;
 const record = (value: unknown): value is RecordValue =>
@@ -41,6 +44,15 @@ export function validatePacingShape(
   if (!record(value)) {
     fail("");
     return issues;
+  }
+  if (value.schemaVersion === 5) {
+    const recoveryIssues = validateRecoveryShape(value);
+    if (recoveryIssues.length) return recoveryIssues;
+    const view = recoveryClockPlan(value as unknown as import("./review-aware-pacing-contract.js").ReviewAwareScenePacingPlan);
+    // Common range/caption/visibility shape, without manufacturing acoustic proof.
+    return validatePacingShape({ ...view, schemaVersion: 1, policy: { ...view.policy, algorithmVersion: 1 },
+      policyHash: importPolicyHash(1, view.policy.scenePauseSeconds, view.policy.sceneVisualLeadInSeconds),
+      boundaries: view.boundaries.map(({ derivedSourceSpeechEndSeconds: _end, derivedSourceNextSpeechSeconds: _start, ...b }) => b) });
   }
   if (value.schemaVersion !== 1 && value.schemaVersion !== 2 && value.schemaVersion !== 3) fail("schemaVersion");
   if (
@@ -224,8 +236,8 @@ export function validatePacingCoverage(
       field: `pacing.${field}`,
       message,
     });
-  const plan = timeline.pacing;
-  if (plan === undefined) {
+  const originalPlan = timeline.pacing;
+  if (originalPlan === undefined) {
     if (selectedPolicy !== undefined)
       issues.push({
         code: "pacing-regeneration-required",
@@ -235,10 +247,13 @@ export function validatePacingCoverage(
       });
     return issues;
   }
+  const recoveryPlan = originalPlan.schemaVersion === 5 ? originalPlan : undefined;
+  if (recoveryPlan) issues.push(...validateRecoverySources(recoveryPlan, current));
+  const plan = recoveryPlan ? recoveryClockPlan(recoveryPlan) : originalPlan as import("./scene-pacing-plan.js").LegacyScenePacingPlan;
   if (selectedPolicy !== undefined) {
     const resolved = resolveScenePacingPolicy(selectedPolicy, selectedPolicy.algorithmVersion);
     if (resolved.status === "blocked") issues.push(...resolved.issues);
-    else if (resolved.hash !== plan.policyHash)
+    else if (resolved.hash !== originalPlan.policyHash)
       issues.push({
         code: "stale-pacing-policy",
         field: "pacing.policyHash",
@@ -565,7 +580,7 @@ export function validatePacingCoverage(
       : NaN;
   };
   plan.boundaries.forEach((boundary, index) => {
-    if (plan.schemaVersion >= 2) {
+    if (plan.schemaVersion >= 2 && !recoveryPlan) {
       const expected = semantic?.status === "matched" ? semantic.boundaries[index] : undefined;
       if (!expected || !Object.entries(expected).every(([k, v]) => (boundary as unknown as RecordValue)[k] === v))
         fail("boundaries", "Acoustic decisions must retain the uniquely matched current semantic boundary.");
@@ -704,7 +719,7 @@ export function validatePacingCoverage(
     const allUnits = effectiveSegments.flatMap(s => s.units.map(u => `${s.segmentId}\0${u.unitId}`));
     const mappedUnits = plan.captionMappings.flatMap(c => (c.unitIds ?? []).map(id => `${c.segmentId}\0${id}`));
     if (canonicalIdentity(allUnits) !== canonicalIdentity(mappedUnits)) fail("captionMappings", "Mapped captions must retain every effective unit once in source order.");
-    const derived = resolvePacingWordTiming(current, plan);
+    const derived = resolvePacingWordTiming(current, originalPlan);
     if (derived.status !== "resolved") fail("captionMappings", "Mapped unit timing lacks verified source endpoints.");
     else for (const cue of plan.captionMappings) {
       const sourceUnits = effectiveSegments.find(s => s.segmentId === cue.segmentId)?.units ?? [];

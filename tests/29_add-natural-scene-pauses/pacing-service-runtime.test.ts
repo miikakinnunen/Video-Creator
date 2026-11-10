@@ -24,13 +24,14 @@ import type { ProductionTimelineRuntimeDependencies } from "../../src/timeline/p
 import type { SpeechTimingFile } from "../../src/narration/index.js";
 import { createProductionTimelineRuntimeInputReader } from "../../src/timeline/production-timeline-runtime.js";
 import { createAcousticPacingFixture } from "./fixtures/acoustic-pacing-fixture.js";
+import { reconcileScriptSpeechTiming } from "../../src/narration/script-word-reconciliation.js";
 const roots: string[] = [];
 afterEach(async () => {
   await Promise.all(
     roots.splice(0).map((p) => rm(p, { recursive: true, force: true })),
   );
 });
-async function setup(gapSeconds = 0.62, nativeQuiet?: readonly [number, number]) {
+async function setup(gapSeconds = 0.62, nativeQuiet?: readonly [number, number], legacyTiming = false) {
   const root = await mkdtemp(join(tmpdir(), "paced-runtime-"));
   roots.push(root);
   const now = () => "2026-10-22T19:00:00.000Z";
@@ -120,7 +121,7 @@ async function setup(gapSeconds = 0.62, nativeQuiet?: readonly [number, number])
   await save("artifacts/narration/subtitles.srt", "source srt");
   await save("artifacts/narration/subtitles.vtt", "source vtt");
   let calls = 0;
-  const timing: SpeechTimingFile = {
+  const rawTiming: SpeechTimingFile = {
     schemaVersion: 1,
     projectId: project.projectId,
     createdAt: now(),
@@ -141,6 +142,12 @@ async function setup(gapSeconds = 0.62, nativeQuiet?: readonly [number, number])
       },
     ],
   };
+  const reconciled = reconcileScriptSpeechTiming({ timing: rawTiming, approvedSegments: [{ segmentId: segment.segmentId, text: segment.text }] });
+  if (reconciled.status !== "resolved") throw new Error(JSON.stringify(reconciled));
+  const timing = legacyTiming ? rawTiming : reconciled.timing;
+  if (!legacyTiming) await save("artifacts/narration/subtitles.json", JSON.stringify({ ...rich, reconciliation: timing.reconciliation }));
+  await workspace.registerArtifact({ projectId: project.projectId, artifactId: `narration-audio-${segment.segmentId}`,
+    stageId: "narration_subtitles", path: segment.audioArtifactRef, type: "narration-audio" });
   const productionTiming = createProductionSpeechTimingService({
     now,
     narrationReader: {
@@ -214,6 +221,15 @@ async function setup(gapSeconds = 0.62, nativeQuiet?: readonly [number, number])
   };
 }
 describe("paced timeline production service runtime", () => {
+  it("requires explicit cached caption refresh when older timing lacks reconciliation provenance", async () => {
+    const f = await setup(.62, undefined, true);
+    const before = await readFile(join(f.project.projectPath, f.statePath));
+    const result = await f.runtime().generate({ projectId: f.project.projectId, nonSpeech: [] });
+    expect(result).toMatchObject({ status: "blocked", issues: [expect.objectContaining({ code: "stale-speech-timing",
+      field: "speechTiming.reconciliation", message: expect.stringContaining("Refresh captions from existing alignment") })] });
+    expect(await readFile(join(f.project.projectPath, f.statePath))).toEqual(before);
+    expect(f.calls()).toBe(0);
+  });
   it("does not publish a successor for an already cancelled generation", async () => {
     const f = await setup();
     const controller = new AbortController(); controller.abort();
@@ -468,7 +484,7 @@ describe("paced timeline production service runtime", () => {
     });
     expect(result).toMatchObject({
       status: "generated",
-      timeline: { pacing: { policy: defaultScenePacingPolicy } },
+      timeline: { pacing: { policy: { ...defaultScenePacingPolicy, algorithmVersion: 5 } } },
     });
     expect(
       await runtime.generate({
@@ -598,7 +614,7 @@ describe("paced timeline production service runtime", () => {
         }),
       );
       await f.save(f.statePath, JSON.stringify({ ...f.state, segments }));
-      const timing = {
+      const sourceTiming = {
         ...f.timing,
         segments: await Promise.all(
           segments.map(async (segment, i) => ({
@@ -643,6 +659,13 @@ describe("paced timeline production service runtime", () => {
         text: f.f.phrases[i].text,
         claimIds: [],
       }));
+      const reconciled = reconcileScriptSpeechTiming({ timing: { ...sourceTiming, reconciliation: undefined }, approvedSegments: segments });
+      if (reconciled.status !== "resolved") throw new Error(JSON.stringify(reconciled));
+      const timing = reconciled.timing;
+      const captionsPath = "artifacts/narration/subtitles.json";
+      await f.save(captionsPath, JSON.stringify({ ...JSON.parse(await readFile(join(f.project.projectPath, captionsPath), "utf8")), reconciliation: timing.reconciliation }));
+      for (const segment of segments) await f.dependencies.workspace.registerArtifact({ projectId: f.project.projectId,
+        artifactId: `narration-audio-${segment.segmentId}`, stageId: "narration_subtitles", path: segment.audioArtifactRef!, type: "narration-audio" });
       const scenes = f.f.inputs.editorial.storyboardScenes.map((scene, i) => ({
         ...scene,
         scriptSectionIds: [kinds[i]],
@@ -670,11 +693,12 @@ describe("paced timeline production service runtime", () => {
           }),
         } as unknown as ProductionTimelineRuntimeDependencies["artifacts"],
         productionTiming: {
-          readiness: async () => ({ status: "ready", timing, issues: [] }),
+          readiness: async () => ({ status: "ready", timing, effectiveSegments: reconciled.segments,
+            effectiveCaptionSegments: reconciled.effectiveSegments, issues: [] }),
         },
       });
       const result = await runtime.generate({ ...f.project, nonSpeech: [] });
-      expect(result.status).toBe("generated");
+      expect(result.status, JSON.stringify(result)).toBe("generated");
       if (result.status !== "generated")
         throw new Error(JSON.stringify(result));
       expect(result.timeline.coverage.totalDurationSeconds).toBeCloseTo(

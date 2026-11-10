@@ -113,6 +113,14 @@ Persist discriminated blockers for runtime/model setup, unsupported reference, i
 
 ### 6. Consume current bounded readiness and recovery contracts
 
+Approved 2026-11-10: new schema-5 production generation requires validated
+supported reconciliation and original timing provenance. Older timing without
+that metadata receives explicit refresh-captions-from-existing-alignment, export
+and regenerate guidance; do not add an absent-reconciliation binding variant.
+Normal current timing generation creates this metadata. Historical readers remain
+literal and inspection performs no migration or regeneration. See the
+[current-timing decision](evidence/task-44-strict-compatibility-plan.md#approved-decision--2026-11-10).
+
 Review confirmation/revocation is an explicit mutation. Readiness only reads and
 validates saved decisions and their actual current source/document bindings; it
 must not run acoustic inference, TTS, alignment, initialization, journal repair or
@@ -144,6 +152,14 @@ single-inspection Render/Outputs loading. Boundary review is additional recovery
 not a replacement pronunciation workflow or a reason to reconfirm resolved words.
 
 ### 7. Finish valid videos when an added pause remains unresolved
+
+Preserve explicit editorial intervals when accounting for verified/reviewed total
+silence: natural usable silence plus preserved editorial duration plus only the
+remaining policy top-up. The staged outcome reader receives independently
+validated editorial accounting context; the plan reader derives it from its
+identified boundary intervals. This does not inflate natural silence or policy
+frame counts. Full source/clock validation still proves interval placement and
+coverage. See the [approved accounting clarification](evidence/task-44-editorial-accounting-plan.md).
 
 Use [the approved three-step recovery sequence](recovery-policy-revision.md#recovery-sequence).
 Keep the 1-second total-silence target for verified/reviewed insertion. Omitted
