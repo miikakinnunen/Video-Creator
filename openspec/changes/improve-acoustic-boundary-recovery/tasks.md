@@ -30,23 +30,10 @@ acoustic-generation execution limits. See [current design baseline](design.md#cu
 
 Integration obligations and audits: [integration ledger](integration-ledger.md) · [planning audit](planning-audit.md).
 
-**User-selected mid-phase handoff: resume 4.4 in a fresh session.**
-The user requested handoff notes after the completed-4.3 task checkpoint;
-4.4–4.5 remain unstarted. See [handoff audit](evidence/phase-2.md#handoff-after-task-43).
-Task 4.3 is complete: actual default review service/command/HTTP/client lifecycle,
-current-source and worker saved-document readers, cancellation/cleanup and full
-compatibility are verified. See [4.3 completion](evidence/phase-2.md#task-43-completion)
-and the [current handoff](handoff.md). With the user-approved 180-second aggregate
-test budget, the complete persisted workflow passes in 29.94 seconds alone and
-32.36 seconds in the full run. Full regression: **3,685 passed / 8 existing skips**;
-build passes. Tasks 4.0–4.2 delivered revised staged contracts/readers, the bound
-native candidate/preview adapter and injectable atomic confirmation/revocation storage.
-See [task 4.2 proof](evidence/phase-2.md#task-42-completion),
-[preview contract](evidence/boundary-preview-contract.md) and
-[recovery contract inventory](evidence/recovery-contracts-v2.md).
-The approved recovery policy remains binding. Progress: **15/25**, Phase 2 **9/11**.
-Reviewed generation/readiness consumption and omitted/mixed production outcomes
-remain 4.4–4.5; no later task was started.
+Progress: **16/25**, Phase 2 **10/11**. See the [current handoff](handoff.md),
+[reviewed runtime proof](evidence/phase-2.md#task-44-completion) and
+[approved recovery policy](recovery-policy-revision.md). Task 4.5 owns
+omitted-pause runtime outcomes.
 
 ## 1. Baseline and acoustic policy evaluation
 
@@ -74,10 +61,7 @@ remain 4.4–4.5; no later task was started.
 - [x] 4.1 Implement server-bound bounded original and proposed-pause PCM previews and eligible candidate reads across one/two-source joins. Permit model lexical uncertainty or absent qualified endpoint/anchor proof to reach listening review under the revised policy when native numeric/ownership/order guards pass; retain model uncertainty honestly, reject positive speech/crop/ambiguity/source failures, enforce containment/hash/range/resource limits and stale bindings without arbitrary file access.
 - [x] 4.2 Implement explicit listening confirmation/revocation and versioned decision history with expected source/revision guards, exact original/proposed preview and candidate identity, actor/note, atomic writes and failure/concurrency/restart recovery. Operator judgment replaces only the declared missing model speech-edge proof; no fabricated confidence, arbitrary force-cut or bypass of native/source/ownership/coverage guards. Saving activates no successor.
 - [x] 4.3 Wire service factory/default startup/public exports/typed commands/Fastify contracts/client plus worker-safe timeline/review readers for revised review operations/previews and per-boundary outcomes; verify real runtime boundaries with controlled media. Skip/decline requires no new cut-approval endpoint: generation without a current confirmation can use only the explicit omitted-pause policy.
-- [ ] 4.4 Consume current reviewed decisions in explicit generation and read-only readiness, including operation-local reuse, two fresh passes/final barriers, actual review-document reads and independent enqueue/launch validation. Preserve 60-second reads/five-second discovery, cleanup/admission and no inference/repair/writes in inspection. Reject stale/revoked reviewed plans pending explicit regeneration; preserve pause-only reuse, coordinated successors and immutable frozen packages; prepare the source-bound outcome contract for 4.5.
-
-  Editorial accounting fix approved and verified. Approved continuation: [require current timing; no absent-reconciliation binding variant](evidence/task-44-strict-compatibility-plan.md#approved-decision--2026-11-10). Earlier pause is historical; new generation must expose explicit caption-refresh recovery for missing provenance.
-  Current task remains incomplete; see the [usage handoff](handoff.md) and [latest focused proof and unresolved work](evidence/phase-2.md#task-44-usage-handoff--2026-11-10) before resuming.
+- [x] 4.4 Consume current reviewed decisions in explicit generation and read-only readiness, including operation-local reuse, two fresh passes/final barriers, actual review-document reads and independent enqueue/launch validation. Preserve 60-second reads/five-second discovery, cleanup/admission and no inference/repair/writes in inspection. Reject stale/revoked reviewed plans pending explicit regeneration; preserve pause-only reuse, coordinated successors and immutable frozen packages; prepare the source-bound outcome contract for 4.5.
 
 - [ ] 4.5 Implement per-boundary automatic-first resolution followed by a current eligible reviewed decision, otherwise unchanged-audio pause omission for recoverable boundary uncertainty/no safe candidate/unconfirmed review. Add zero silence only at that boundary, preserve all original samples and existing gaps, derive ordered visual-only switches without a fictitious quiet insertion or silence lead-in, and record bound reason/target/actual outcome. Verify mixed outcomes, all-omitted and no-candidate cases through planner/materializer/current validation/readiness; invalid media, source authority, semantics/order/coverage, setup or storage must still block.
 

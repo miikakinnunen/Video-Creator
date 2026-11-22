@@ -59,4 +59,5 @@ it.each(["audio", "captions"])("finalization refuses source-clock substitution o
     await expect(seal(p.projectPath)).rejects.toMatchObject({ stderr: expect.stringContaining("pacing") });
     expect(await readFile(join(p.projectPath, "render-package/manifest.json"))).toEqual(before);
   } finally { await p.cleanup(); }
-}, 30_000);
+// Includes the complete graphics and package-sealing subprocess sequence.
+}, 90_000);

@@ -159,6 +159,12 @@ export function createProductionTimelineRuntime(
     mediaOptions: dependencies.pacingMediaOptions,
     createSpeechEdgeProvider,
   });
+  const storageIssue = {
+    code: "pacing-storage-failed" as const,
+    message:
+      "Pacing recovery state could not be read or saved. Restore writable project storage and valid pacing-blocker.json, then regenerate the timeline.",
+  };
+  const runtimePolicy = resolveScenePacingPolicy(dependencies.pacingPolicy, dependencies.pacingPolicy.algorithmVersion);
   const timeline = createProductionTimelineService({
     pacingPolicy: { ...dependencies.pacingPolicy, algorithmVersion: 5 },
     pacingGeneration,
@@ -167,12 +173,17 @@ export function createProductionTimelineRuntime(
     toleranceSeconds: 0.01,
     inputReader: timelineInputReader,
     persistence: timelinePersistence,
+    async readPacingBlockers(input, current) {
+      if (runtimePolicy.status === "blocked") return runtimePolicy.issues;
+      const projectPath = await locateProject(input.projectId);
+      if (!projectPath) return [];
+      try {
+        return await readPacingBlocker(projectPath, current, runtimePolicy.hash);
+      } catch {
+        return [storageIssue];
+      }
+    },
   });
-  const storageIssue = {
-    code: "pacing-storage-failed" as const,
-    message:
-      "Pacing recovery state could not be read or saved. Restore writable project storage and valid pacing-blocker.json, then regenerate the timeline.",
-  };
   const runtime: ReviewAwareProductionTimelineService = {
     ...timeline,
     readBoundaryReview: input => reviewsFor(input?.projectId).readBoundaryReview(input),
@@ -221,26 +232,10 @@ export function createProductionTimelineRuntime(
       }
       return result;
     }); },
-    async readiness(input) { return withReadPreparation(async () => {
-      const policy = resolveScenePacingPolicy(dependencies.pacingPolicy, dependencies.pacingPolicy.algorithmVersion);
-      if (policy.status === "blocked")
-        return { status: "blocked", issues: policy.issues };
-      const source = await timelineInputReader.read(input);
-      const projectPath = await locateProject(input.projectId);
-      if (source.status === "ready" && projectPath) {
-        try {
-          const issues = await readPacingBlocker(
-            projectPath,
-            source.value,
-            policy.hash,
-          );
-          if (issues.length) return { status: "blocked", issues };
-        } catch {
-          return { status: "blocked", issues: [storageIssue] };
-        }
-      }
-      return timeline.readiness(input);
-    }); },
+    async readiness(input) {
+      if (runtimePolicy.status === "blocked") return { status: "blocked", issues: runtimePolicy.issues };
+      return withReadPreparation(() => timeline.readiness(input));
+    },
   };
   return runtime;
 }

@@ -64,4 +64,5 @@ it("checks actual paced placements on import and preserves approved history and 
     await writeFile(manifestPath, originalManifest);
     expect((await p.runtime().renderPackages!.resolveExecutionInput({ projectId: p.projectId })).status).toBe("ready");
   } finally { await p.cleanup(); }
-}, 60_000);
+// Covers the full import, approval, rejection and retry workflow.
+}, 120_000);

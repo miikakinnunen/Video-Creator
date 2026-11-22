@@ -8,7 +8,7 @@ import type { PacedTimelineGeneration } from "./paced-timeline-generation.js";
 import { allocateProductionTimelineSpans, type ProductionTimelineNonSpeechInput } from "./timeline-allocation.js";
 import { validateProductionTimelineCoverage } from "./timeline-coverage.js";
 import type { ScenePacingPolicyOverride, ScenePacingPolicy } from "./scene-pacing-policy.js";
-import type { ProductionTimelineInputReader, ProductionTimelineProjectInput } from "./timeline-input-reader.js";
+import type { ProductionTimelineCurrentInputs, ProductionTimelineInputReader, ProductionTimelineProjectInput } from "./timeline-input-reader.js";
 import type { ProductionTimelinePersistence, ReadPersistedProductionTimelineResult } from "./timeline-persistence.js";
 import {
   productionTimelineActivePath,
@@ -23,6 +23,8 @@ export interface ProductionTimelineServiceDependencies {
   readonly pacingGeneration?: PacedTimelineGeneration;
   /** Selected by the production runtime; absent only on legacy injected-service consumers. */
   readonly pacingPolicy?: ScenePacingPolicy;
+  /** Reads durable blockers against the same current inputs used for readiness. */
+  readonly readPacingBlockers?: (input: ProductionTimelineProjectInput, current: ProductionTimelineCurrentInputs) => Promise<readonly ProductionTimelineIssue[]>;
   readonly now: () => string;
   readonly precision: number;
   readonly toleranceSeconds: number;
@@ -50,6 +52,7 @@ export interface ProductionTimelineService {
 
 /** Creates timeline orchestration over injected current-input and persistence boundaries. */
 export function createProductionTimelineService(dependencies: ProductionTimelineServiceDependencies): ProductionTimelineService {
+  const readCurrent = (input: ProductionTimelineProjectInput) => traceInspection("timeline.inputReader.read", () => dependencies.inputReader.read(input));
   const readAndVerify = async (input: ProductionTimelineProjectInput) => {
     const persisted = await traceInspection("timeline.persistence.read", async () => dependencies.persistence.read(input));
     if ((persisted.status === "current" || persisted.status === "stale") && persisted.timeline.pacing?.schemaVersion === 5 && !dependencies.pacingGeneration)
@@ -64,7 +67,7 @@ export function createProductionTimelineService(dependencies: ProductionTimeline
     const result = await readAndVerify(input);
     return result.issues.length ? { status: "invalid", issues: result.issues } : result.persisted;
   };
-  const validateCurrent = async (input: ProductionTimelineProjectInput): Promise<{
+  const validateCurrent = async (input: ProductionTimelineProjectInput, currentInputs?: Awaited<ReturnType<typeof readCurrent>>): Promise<{
     readonly persisted: ReadPersistedProductionTimelineResult;
     readonly validation: ProductionTimelineValidationResult;
   }> => {
@@ -75,10 +78,10 @@ export function createProductionTimelineService(dependencies: ProductionTimeline
       return { persisted, validation: { valid: false, issues: [{ code: "missing-timeline", message: "Production timeline has not been generated." }] } };
     }
     if (persisted.status === "invalid") return { persisted, validation: { valid: false, issues: persisted.issues } };
-    const current = await traceInspection("timeline.inputReader.read", async () => dependencies.inputReader.read(input));
+    const current = currentInputs ?? await readCurrent(input);
     if (current.status === "blocked") return { persisted, validation: { valid: false, issues: current.issues } };
     if (persisted.timeline.pacing) {
-      const issues = dependencies.pacingGeneration ? await dependencies.pacingGeneration.verify(input)
+      const issues = dependencies.pacingGeneration ? await traceInspection("timeline.pacingGeneration.verify", () => dependencies.pacingGeneration!.verify(input, current.value))
         : persisted.timeline.pacing.schemaVersion === 5 ? [{ code: "pacing-regeneration-required" as const,
           message: "Current native and saved-review readers are required for recovery pacing readiness." }] : [];
       if (issues.length) return {
@@ -142,7 +145,12 @@ export function createProductionTimelineService(dependencies: ProductionTimeline
     },
 
     async readiness(input) {
-      const { persisted, validation } = await traceInspection("timeline.validateCurrent", async () => validateCurrent(input));
+      const current = dependencies.readPacingBlockers && await readCurrent(input);
+      if (current?.status === "ready" && dependencies.readPacingBlockers) {
+        const issues = await dependencies.readPacingBlockers(input, current.value);
+        if (issues.length) return { status: "blocked", issues };
+      }
+      const { persisted, validation } = await traceInspection("timeline.validateCurrent", () => validateCurrent(input, current));
       if (persisted.status === "missing" || persisted.status === "invalid") return { status: "blocked", issues: validation.issues };
       if (persisted.status === "stale") {
         const staleIssue: ProductionTimelineIssue = {

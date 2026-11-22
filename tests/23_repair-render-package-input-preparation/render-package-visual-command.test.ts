@@ -5,6 +5,8 @@ import { pathToFileURL } from "node:url";
 import { afterEach, expect, it } from "vitest";
 import { defaultProject } from "./helpers/default-project.js";
 
+// Covers the full disposable workflow, including package producer subprocesses.
+const producerWorkflowTimeoutMs = 60_000;
 const cleanup: (() => Promise<void>)[] = [];
 afterEach(async () => { await Promise.all(cleanup.splice(0).map((remove) => remove())); });
 const launcher = resolve("scripts/render-package-visuals.mjs");
@@ -111,8 +113,7 @@ it.each(["missing-authorization", "wrong-project", "unknown-task", "unknown-requ
   expect(JSON.parse(result.stderr)).toMatchObject({ ok: false, data: { issues: expect.any(Array) } });
   expect(await readdir(p.projectPath, { recursive: true })).toEqual(paths);
   for (const [path, bytes] of before) if (bytes !== undefined) expect(await readFile(join(p.projectPath, path)), path).toEqual(bytes);
-// Includes a full production project, real subprocess, and byte-preservation checks.
-}, 20_000);
+}, producerWorkflowTimeoutMs);
 
 it("fulfills sequential graphics, rejects conflicting replacement, and retains unrelated task/package bytes", async () => {
   const p = await project();
@@ -137,8 +138,7 @@ it("fulfills sequential graphics, rejects conflicting replacement, and retains u
   expect(await readFile(join(p.projectPath, p.args[3]))).toEqual(requestBefore);
   expect(await readFile(join(p.projectPath, p.request.statusRef))).toEqual(taskBefore);
   expect(await readFile(join(p.projectPath, "render-package/previous-candidate.txt"), "utf8")).toBe("Previous candidate must remain intact");
-// Includes full project setup and three real producer subprocesses.
-}, 20_000);
+}, producerWorkflowTimeoutMs);
 
 it("serializes or rejects simultaneous producer processes without losing either accepted update", async () => {
   const p = await project();

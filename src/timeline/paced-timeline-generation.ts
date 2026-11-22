@@ -17,12 +17,14 @@ import { resolveScenePacingPolicy } from "./scene-pacing-policy.js";
 import type { ScenePacingPolicy } from "./scene-pacing-policy.js";
 import type { SceneSpeechEdgeProvider } from "./scene-acoustic-boundaries.js";
 import type { BoundaryReviewReader } from "./boundary-review-reader.js";
+import type { BoundaryReviewBlocked } from "../shared/boundary-review-contracts.js";
 import { createBoundaryPreviewReader } from "./boundary-preview-reader.js";
 import type { BoundaryPreviewReaderDependencies } from "./boundary-preview-reader.js";
 import { verifyRecoveryPacingPlan } from "./recovery-pacing-reader.js";
 import { currentInspection } from "../render/render-inspection.js";
 import { shareInspectionRead, retainInspectionBarrier } from "../diagnostics/read-inspection-operation.js";
 import type {
+  ProductionTimelineCurrentInputs,
   ProductionTimelineInputReader,
   ProductionTimelineProjectInput,
 } from "./timeline-input-reader.js";
@@ -43,6 +45,7 @@ export interface PacedTimelineGeneration {
   ): Promise<GenerateProductionTimelineResult>;
   verify(
     input: ProductionTimelineProjectInput,
+    currentInputs?: ProductionTimelineCurrentInputs,
   ): Promise<readonly ProductionTimelineIssue[]>;
 }
 export interface PacedTimelineGenerationDependencies {
@@ -61,9 +64,15 @@ export function createPacedTimelineGeneration(
 ): PacedTimelineGeneration {
   const readKey = {}, barrierKey = {};
   const reviewIssue = (message: string) => [{ code: "pacing-regeneration-required" as const, field: "pacing.reviewAuthority", message }];
+  const reviewReadIssues = (failure: BoundaryReviewBlocked): ProductionTimelineIssue[] => {
+    const code = failure.reason === "conflict" ? "pacing-regeneration-required"
+      : failure.reason === "cancelled" ? "pacing-tool-unavailable" : "pacing-storage-failed";
+    return failure.issues.map(diagnostic => ({ code, field: "pacing.reviewAuthority",
+      message: `${diagnostic.message} ${diagnostic.remediation}`, boundaryDiagnostic: diagnostic }));
+  };
   const readReviews = (projectId: string, signal?: AbortSignal) => dependencies.boundaryReviewDocuments!.read(projectId, signal);
   return {
-    async verify(input) { return shareInspectionRead(input.projectId, readKey, async () => {
+    async verify(input, currentInputs) { return shareInspectionRead(input.projectId, readKey, async () => {
       const projectPath = await dependencies.locateProject(input.projectId);
       if (!projectPath)
         return [
@@ -81,16 +90,20 @@ export function createPacedTimelineGeneration(
         if (!dependencies.boundaryReviewDocuments || !dependencies.boundarySources) return reviewIssue("Current review/source readers are unavailable. Restore production startup before rendering.");
         const signal = currentInspection()?.signal;
         const snapshot = await readReviews(input.projectId, signal);
-        if (snapshot.status !== "read") return reviewIssue(snapshot.issues.map(i => i.message).join(" "));
-        const source = await dependencies.boundarySources.readCurrent({ ...input, signal });
-        if (source.status !== "ready") return reviewIssue(source.issues.map(i => i.message).join(" "));
-        const issues = await verifyRecoveryPacingPlan({ source: source.source, plan: inspected.timeline.pacing, review: snapshot, signal });
+        if (snapshot.status !== "read") return reviewReadIssues(snapshot);
+        // Currentness callers have already validated the source inputs in this
+        // pass. The independent registered-source read after native validation
+        // remains mandatory, including when this initial snapshot is reused.
+        const initial = currentInputs === undefined ? await dependencies.boundarySources.readCurrent({ ...input, signal })
+          : { status: "ready" as const, source: { projectId: input.projectId, projectPath, inputs: currentInputs } };
+        if (initial.status !== "ready") return reviewIssue(initial.issues.map(i => i.message).join(" "));
+        const issues = await verifyRecoveryPacingPlan({ source: initial.source, plan: inspected.timeline.pacing, review: snapshot, signal });
         if (issues.length) return issues;
         const recheck = async () => {
           const latest = await readReviews(input.projectId, signal);
           const currentSource = await dependencies.boundarySources!.readCurrent({ ...input, signal });
           return latest.status === "read" && latest.documentBytesHash === snapshot.documentBytesHash
-            && currentSource.status === "ready" && canonicalIdentity(currentSource.source) === canonicalIdentity(source.source);
+            && currentSource.status === "ready" && canonicalIdentity(currentSource.source) === canonicalIdentity(initial.source);
         };
         if (!await recheck()) return reviewIssue("Actual saved review bytes changed during currentness validation. Explicitly regenerate the timeline.");
         await retainInspectionBarrier(input.projectId, barrierKey, async () => recheck);
@@ -140,7 +153,7 @@ export function createPacedTimelineGeneration(
         ...dependencies.mediaOptions,
       });
       const review = dependencies.boundaryReviewDocuments ? await readReviews(input.projectId, input.signal) : undefined;
-      if (review?.status === "blocked") return { status: "blocked", issues: reviewIssue(review.issues.map(i => i.message).join(" ")) };
+      if (review?.status === "blocked") return { status: "blocked", issues: reviewReadIssues(review) };
       const executor = dependencies.createSpeechEdgeProvider?.({ projectPath, projectId: input.projectId });
       // Detached measurement reuse belongs to this one explicit generation.
       // Commit guards still reread source and saved review authority afresh.
@@ -319,17 +332,17 @@ export function createPacedTimelineGeneration(
         timeline,
         exports: formatted.exports,
         verifyCurrent: async () => {
-          const latest = await dependencies.inputReader.read(input);
           const currentReview = review && await readReviews(input.projectId, input.signal);
-          const currentSource = dependencies.boundarySources && await dependencies.boundarySources.readCurrent({ projectId: input.projectId, signal: input.signal });
-          return (
-            !input.signal?.aborted &&
-            latest.status === "ready" &&
-            canonicalIdentity(latest.value) === canonicalIdentity(source)
-            && (!review || currentReview?.status === "read" && currentReview.documentBytesHash === review.documentBytesHash)
-            && (!dependencies.boundarySources || currentSource?.status === "ready"
-              && currentSource.source.projectPath === projectPath && canonicalIdentity(currentSource.source.inputs) === canonicalIdentity(source))
-          );
+          if (input.signal?.aborted || review && (currentReview?.status !== "read" || currentReview.documentBytesHash !== review.documentBytesHash)) return false;
+          if (dependencies.boundarySources) {
+            // This adapter includes a full current-input read plus native
+            // registration checks. Repeating the inner read adds no authority.
+            const latest = await dependencies.boundarySources.readCurrent({ projectId: input.projectId, signal: input.signal });
+            return !input.signal?.aborted && latest.status === "ready" && latest.source.projectPath === projectPath
+              && canonicalIdentity(latest.source.inputs) === canonicalIdentity(source);
+          }
+          const latest = await dependencies.inputReader.read(input);
+          return !input.signal?.aborted && latest.status === "ready" && canonicalIdentity(latest.value) === canonicalIdentity(source);
         },
       });
       return result.status === "published"
