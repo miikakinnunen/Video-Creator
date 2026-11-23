@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import * as api from "../../src/index.js";
 import { createLocalShellServer } from "../../src/backend/server.js";
@@ -15,6 +15,7 @@ import { createProductionRenderToolAdapters } from "../../src/render/production-
 import { boundaryReviewDocumentPath } from "../../src/shared/boundary-review-contracts.js";
 import { hashText } from "../../src/schemas/manifest-serialization.js";
 import { canonicalIdentity } from "../../src/visual-materialization/scene-image-authority.js";
+import { narrationSpeechTimingPath } from "../../src/narration/narration-subtitle-service.js";
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
@@ -41,6 +42,42 @@ async function fixture(configured = true) {
 }
 
 describe("public boundary review operations", () => {
+  it("routes persisted old numeric timing through cache-safe subtitle generation after restart", async () => {
+    const f = await pacingShellFixture({ numeric: true });
+    cleanups.push(f.cleanup);
+    await f.client.generateNarration(f.projectId);
+    await f.client.generateSubtitleTiming(f.projectId);
+    await f.client.exportSubtitles(f.projectId);
+    const loaded = await f.dependencies.workspace.loadProject({ projectId: f.projectId });
+    if (loaded.status !== "loaded") throw new Error("Expected the disposable project");
+    const { projectPath } = loaded.snapshot;
+    const path = join(projectPath, narrationSpeechTimingPath);
+    const rawPath = join(projectPath, "artifacts/narration/speech-alignment-raw.json");
+    expect(JSON.parse(await readFile(path, "utf8")).reconciliation).toMatchObject({ schemaVersion: 3 });
+    const raw = await readFile(rawPath);
+    await writeFile(path, raw);
+    await f.restart();
+    const before = [f.audioCalls, f.alignmentCalls];
+    const preview = await f.client.readNarrationPreview(f.projectId);
+    expect(preview.stage).toMatchObject({ recommendedNextAction: "generate-timing", timing: { status: "stale" },
+      issues: expect.arrayContaining([expect.objectContaining({ code: "missing-timing", alignmentRecovery: "reuse-current" })]),
+      readiness: { status: "stale", subtitleExportRefs: [] } });
+    expect(preview.stage?.artifacts.find(artifact => artifact.kind === "subtitle-srt")?.current).toBe(false);
+    const obsolete = JSON.parse(raw.toString("utf8"));
+    obsolete.segments[0].inputAudioHash = `sha256:${"0".repeat(64)}`;
+    await writeFile(rawPath, JSON.stringify(obsolete));
+    const blocked = await f.client.readNarrationPreview(f.projectId);
+    expect(blocked.stage?.issues.some(issue => issue.alignmentRecovery === "reuse-current")).toBe(false);
+    await expect(f.client.generateSubtitleTiming(f.projectId, { alignmentMode: "reuse-current" })).rejects.toMatchObject({ statusCode: 409 });
+    expect(await readFile(path)).toEqual(raw);
+    await writeFile(rawPath, raw);
+    expect(await f.client.generateSubtitleTiming(f.projectId, { alignmentMode: "reuse-current" })).toMatchObject({
+      status: "succeeded", stage: { recommendedNextAction: "export-subtitles", timing: { status: "current" } } });
+    expect(JSON.parse(await readFile(path, "utf8")).reconciliation).toMatchObject({ schemaVersion: 3 });
+    expect(await readFile(rawPath)).toEqual(raw);
+    expect([f.audioCalls, f.alignmentCalls]).toEqual(before);
+  }, 30_000);
+
   it("rejects malformed or caller-owned coordinates through the registered route family", async () => {
     const f = await fixture();
     for (const request of [

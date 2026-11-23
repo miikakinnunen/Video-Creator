@@ -5,6 +5,7 @@ import type { ProductionTimelineIssue } from "./index.js";
 import type { PacingBoundaryDecision } from "./scene-pacing-plan.js";
 import { automaticRecovery, omittedRecovery, resolveReviewedSilence } from "./recovery-pacing.js";
 import { boundaryFailureDisposition } from "./boundary-contract-validation.js";
+import { boundaryReviewId } from "./boundary-preview-reader.js";
 import {
   matchSceneSpeechBoundaries,
   type SceneSpeechBoundary,
@@ -18,6 +19,11 @@ import {
 import { resolveSceneAcousticBoundary, sceneSpeechEdgeBindingHash, validateDerivedSpeechOrder,
   type SceneSpeechEdgeEvidence, type SceneSpeechEdgeProvider, type NativeQuietRun, type NativeQuietPoint,
 } from "./scene-acoustic-boundaries.js";
+
+function describeBoundary(boundary: SceneSpeechBoundary) {
+  return { boundaryId: boundaryReviewId(boundary),
+    boundarySceneIds: [boundary.outgoingSceneId, boundary.incomingSceneId] as const };
+}
 
 /** Reader must bind the requested original hash/format and return interleaved,
  * full-scale-normalized PCM; no resampling, trimming or channel downmixing.
@@ -107,9 +113,9 @@ export async function planAlignedSceneSilence(
     issues: [
       {
         code: input.recovery && invalidMedia ? "pacing-media-invalid" : "unsafe-scene-boundary",
-        sceneId:
-          boundary?.outgoingSceneId ??
-          input.inputs.editorial.storyboardScenes[0]?.sceneId,
+        ...(boundary && describeBoundary(boundary)),
+        sceneId: boundary?.outgoingSceneId ?? input.inputs.editorial.storyboardScenes
+          .find(scene => scene.scriptSectionIds.includes(segment?.scriptSectionId))?.sceneId,
         scriptSectionId: segment?.scriptSectionId,
         segmentId: segment?.segmentId,
         message: `${message} Review source audio/storyboard or regenerate verified source alignment before pacing.`,
@@ -302,19 +308,19 @@ export async function planSceneSilence(input: PlanSceneSilenceInput): Promise<Pl
     || Math.abs(Math.round(s.durationSeconds * s.sampleRate) / s.sampleRate - s.durationSeconds) > 1e-7)) return strict;
   const resolved = resolveScenePacingPolicy(input.policy);
   if (resolved.status === "blocked") return resolved;
-  const fail = (boundary: SceneSpeechBoundary, message: string): PlanSceneSilenceResult => ({ status: "blocked", issues: [{
-    code: "unsafe-scene-boundary", sceneId: boundary.outgoingSceneId, segmentId: boundary.outgoingSegmentId,
-    scriptSectionId: segments.find(s => s.segmentId === boundary.outgoingSegmentId)?.scriptSectionId,
+  const fail = (message: string, boundary?: SceneSpeechBoundary): PlanSceneSilenceResult => ({ status: "blocked", issues: [{
+    code: "unsafe-scene-boundary", ...(boundary && { ...describeBoundary(boundary), sceneId: boundary.outgoingSceneId,
+      segmentId: boundary.outgoingSegmentId, scriptSectionId: segments.find(s => s.segmentId === boundary.outgoingSegmentId)?.scriptSectionId }),
     message: `${message} Review verified source audio and independent acoustic alignment before regenerating the timeline.`,
   }] });
   let response: Awaited<ReturnType<SceneSpeechEdgeProvider["verify"]>> | undefined;
   if (!input.recovery) {
     try { response = await input.speechEdgeProvider.verify({ inputs: input.inputs, boundaries: matched.boundaries,
       bindingHash: sceneSpeechEdgeBindingHash(input.inputs, matched.boundaries), signal: input.signal }); }
-    catch { return fail(matched.boundaries[0], "Independent acoustic verification failed."); }
+    catch { return fail("Independent acoustic verification failed."); }
     if (response.status === "blocked") return response;
     if (resolved.policy.algorithmVersion === 3 && response.evidence.schemaVersion !== 2)
-      return fail(matched.boundaries[0], "Current pacing requires numeric-bound acoustic evidence; explicitly regenerate legacy evidence.");
+      return fail("Current pacing requires numeric-bound acoustic evidence; explicitly regenerate legacy evidence.");
   }
   const boundaries: (VerifiedSceneSilence | OmittedSceneSilence)[] = [];
   for (const boundary of matched.boundaries) {
@@ -329,19 +335,21 @@ export async function planSceneSilence(input: PlanSceneSilenceInput): Promise<Pl
     if (!measured) {
       try { measured = await input.speechEdgeProvider.verify({ inputs: input.inputs, boundaries: evidenceBoundaries,
         bindingHash: sceneSpeechEdgeBindingHash(input.inputs, evidenceBoundaries), signal: input.signal }); }
-      catch { return fail(boundary, "Independent acoustic verification failed."); }
+      catch { return fail("Independent acoustic verification failed.", boundary); }
     }
-    if (measured.status === "blocked") return measured;
-    if (input.recovery && measured.evidence.schemaVersion !== 2) return fail(boundary, "Current recovery requires numeric-bound acoustic observations.");
+    if (measured.status === "blocked") return { ...measured, issues: measured.issues.map(issue => ({ ...issue, ...describeBoundary(boundary) })) };
+    if (input.recovery && measured.evidence.schemaVersion !== 2) return fail("Current recovery requires numeric-bound acoustic observations.", boundary);
     const inspected = await inspectBoundaryQuiet(input, boundary);
-    if (inspected.status === "blocked") return fail(boundary, inspected.message);
+    if (inspected.status === "blocked") return fail(inspected.message, boundary);
     const refined = resolveSceneAcousticBoundary({ inputs: input.inputs, boundary, boundaries: evidenceBoundaries,
       evidence: measured.evidence, quietRuns: inspected.runs });
     if (refined.status === "blocked") {
+      const boundaryContext = describeBoundary(boundary);
       if (!input.recovery || !refined.issues.length || refined.issues.some(issue =>
-        !issue.boundaryDiagnostic || boundaryFailureDisposition(issue.boundaryDiagnostic.code) === "hard-prerequisite")) return refined;
+        !issue.boundaryDiagnostic || boundaryFailureDisposition(issue.boundaryDiagnostic.code) === "hard-prerequisite"))
+        return { ...refined, issues: refined.issues.map(issue => ({ ...issue, ...boundaryContext })) };
       const reviewed = await resolveReviewedSilence(input, boundary);
-      if (reviewed.status === "blocked") return { ...reviewed, issues: reviewed.issues.map(issue => ({ ...issue,
+      if (reviewed.status === "blocked") return { ...reviewed, issues: reviewed.issues.map(issue => ({ ...issue, ...boundaryContext,
         boundaryDiagnostic: issue.boundaryDiagnostic ?? refined.issues[0]?.boundaryDiagnostic })) };
       if (reviewed.status === "reviewed") {
         boundaries.push(reviewed.boundary);
@@ -349,7 +357,7 @@ export async function planSceneSilence(input: PlanSceneSilenceInput): Promise<Pl
       }
       const intervals = input.nonSpeech?.filter(span => span.afterSceneId === boundary.outgoingSceneId) ?? [];
       if (intervals.length) return { status: "blocked", issues: intervals.map(span => ({
-        code: "invalid-span-order", spanId: span.spanId, sceneId: boundary.outgoingSceneId,
+        code: "invalid-span-order", ...boundaryContext, spanId: span.spanId, sceneId: boundary.outgoingSceneId,
         segmentId: boundary.outgoingSegmentId, boundaryDiagnostic: refined.issues[0].boundaryDiagnostic,
         message: `Editorial interval ${span.spanId} needs a verified insertion between ${boundary.outgoingSceneId} and ${boundary.incomingSceneId}. Remove or move the interval, or confirm an eligible listening preview, then regenerate the timeline.`,
       })) };
@@ -371,7 +379,7 @@ export async function planSceneSilence(input: PlanSceneSilenceInput): Promise<Pl
         insertionFrame: refined.insertion.frame } };
     boundaries.push(input.recovery ? { ...verified, recovery: automaticRecovery(input, verified, measured.evidence) } : verified);
   }
-  if (!validateDerivedSpeechOrder(input.inputs, boundaries)) return fail(matched.boundaries[0], "Combined refinements reverse word timing or reuse a source gap.");
+  if (!validateDerivedSpeechOrder(input.inputs, boundaries)) return fail("Combined refinements reverse word timing or reuse a source gap.");
   return { status: "planned", policy: resolved.policy, policyHash: hashScenePacingPolicy(resolved.policy), boundaries, ...(response?.status === "verified" ? { acousticEvidence: response.evidence } : {}) };
 }
 

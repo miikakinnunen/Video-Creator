@@ -5,6 +5,7 @@
  * files, validate persisted artifacts, or call domain services directly.
  */
 import type { NumericSpeechIssueDetails } from "./numeric-speech-issues.js";
+import type { BoundaryDiagnostic, BoundaryPauseOmissionReason, BoundaryWordOwner } from "./acoustic-boundary-contracts.js";
 import type { AgentHandoffTaskStatusValue } from "../agent-handoff/index.js";
 import type { CreateAgentHandoffTaskInput } from "../agent-handoff/agent-skill-handoff-service.js";
 import type { ApprovalReadStatus, ApprovalStage, UnlockTarget } from "../approvals/index.js";
@@ -479,6 +480,11 @@ export interface ShellPlaceholderDto {
 
 /** Narration/subtitle issue DTO safe for backend, frontend, and CLI display. */
 export interface ShellNarrationIssueDto extends NumericSpeechIssueDetails {
+  /** The timing reader verified the cache for this migration. The action revalidates it on use. */
+  readonly alignmentRecovery?: "reuse-current";
+  readonly boundaryId?: string;
+  readonly boundarySceneIds?: readonly [outgoing: string, incoming: string];
+  readonly boundaryDiagnostic?: BoundaryDiagnostic;
   readonly conflict?: CaptionCorrespondenceConflict;
   readonly replacementSpanId?: string;
   readonly sourceStartSeconds?: number;
@@ -495,6 +501,7 @@ export interface ShellNarrationIssueDto extends NumericSpeechIssueDetails {
   readonly scriptSectionId?: string;
   /** Cue-level failure; optional seconds describe its candidate window or final serialized interval. */
   readonly cueId?: string;
+  readonly spanId?: string;
   readonly measuredDurationSeconds?: number;
   readonly requiredDurationSeconds?: number;
   readonly remediation?: string;
@@ -560,12 +567,28 @@ export interface ShellNarrationLastSuccessDto {
   readonly measuredDurationSeconds?: number;
 }
 
+/** Source-bound transition reference for the explicit listening review operation. */
+export interface ShellBoundaryReviewTransition {
+  readonly boundaryId: string;
+  readonly bindingHash: string;
+  readonly outgoing: BoundaryWordOwner;
+  readonly incoming: BoundaryWordOwner;
+}
+
+/** Current production pacing measurements for display. Omission carries no verified natural silence. */
+export type ShellNarrationBoundaryOutcome = ShellBoundaryReviewTransition & { readonly targetSilenceSeconds: number } & (
+  | { readonly outcome: "pause-omitted"; readonly reason: BoundaryPauseOmissionReason; readonly addedSilenceSeconds: 0 }
+  | { readonly outcome: "automatic" | "operator-reviewed"; readonly naturalSilenceSeconds: number; readonly addedSilenceSeconds: number });
+
 /** Complete current narration workflow state returned after reads and mutations. */
 export interface ShellNarrationStageDto {
   readonly pacing?: {
     readonly policy: import("../timeline/scene-pacing-policy.js").ScenePacingPolicy;
     readonly status: "missing" | "current" | "stale" | "blocked";
     readonly issues: readonly ShellNarrationIssueDto[];
+    /** Open explicitly to verify current candidates and read listening history. */
+    readonly reviewTransitions?: readonly ShellBoundaryReviewTransition[];
+    readonly boundaryOutcomes?: readonly ShellNarrationBoundaryOutcome[];
   };
   readonly projectId: string;
   readonly segments: readonly ShellNarrationSegmentPreviewDto[];
@@ -581,6 +604,8 @@ export interface ShellNarrationStageDto {
   readonly warnings: readonly ShellNarrationWarningDto[];
   readonly readiness: ShellNarrationReadinessDto;
   readonly lastSuccess?: ShellNarrationLastSuccessDto;
+  /** Recorded source subtitle export, independent of current pacing and package readiness. */
+  readonly lastExportedAt?: string;
   readonly recommendedNextAction: NarrationRecommendedNextAction;
 }
 

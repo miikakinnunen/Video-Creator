@@ -428,10 +428,27 @@ async function readStage(
   const exports = state?.exports ?? [];
   const mapped = timelineReadiness?.status === "ready" ? timelineReadiness.timeline?.pacing?.productionCaptions : undefined;
   const pacingIssues = dependencies.pacingPolicy ? timelineReadiness?.issues ?? [] : [];
+  const plan = timelineReadiness?.timeline?.pacing;
+  const boundaryOutcomes = plan?.schemaVersion === 5 ? plan.boundaries.map(({ recovery }) => {
+    const { bindingHash, outgoing, incoming } = recovery.binding;
+    const base = { boundaryId: recovery.boundaryId, bindingHash, outgoing, incoming, targetSilenceSeconds: recovery.targetSilenceSeconds };
+    if (recovery.outcome === "pause-omitted") {
+      return { ...base, outcome: recovery.outcome, reason: recovery.reason, addedSilenceSeconds: 0 as const };
+    }
+    const insertionSegmentId = recovery.evidence.decision.candidate.insertion.segmentId;
+    const source = recovery.binding.sources.find(({ segmentId }) => segmentId === insertionSegmentId)!;
+    return { ...base, outcome: recovery.outcome, naturalSilenceSeconds: recovery.existingSilenceSeconds,
+      addedSilenceSeconds: recovery.insertedFrames / source.sampleRate };
+  }) : [];
+  const reviewTransitions = boundaryOutcomes.flatMap(({ boundaryId, bindingHash, outgoing, incoming, ...outcome }) =>
+    outcome.outcome === "operator-reviewed" || (outcome.outcome === "pause-omitted" && outcome.reason === "review-unconfirmed")
+      ? [{ boundaryId, bindingHash, outgoing, incoming }] : []);
   const pacing = dependencies.pacingPolicy ? {
     policy: dependencies.pacingPolicy,
     status: timelineReadiness?.status === "ready" ? "current" as const : timelineReadiness?.status === "stale" ? "stale" as const : pacingIssues.some(i => i.code !== "missing-timeline") ? "blocked" as const : "missing" as const,
-    issues: pacingIssues
+    issues: pacingIssues,
+    ...(reviewTransitions.length > 0 ? { reviewTransitions } : {}),
+    ...(timelineReadiness?.status === "ready" && boundaryOutcomes.length > 0 ? { boundaryOutcomes } : {})
   } : undefined;
   const artifacts = [
     { kind: "speech-timing" as const, current: (state?.cues.length ?? 0) > 0 },
@@ -447,6 +464,7 @@ async function readStage(
     segments,
     timing: { status: (state?.cues.length ?? 0) > 0 ? "current" : "missing", cueCount: state?.cues.length ?? 0 },
     artifacts,
+    lastExportedAt: exports.map(({ generatedAt }) => generatedAt).sort().at(-1),
     issues: [...readiness.issues, ...pacingIssues],
     ...(pacing ? { pacing } : {}),
     warnings: readiness.warnings

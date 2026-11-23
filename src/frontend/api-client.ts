@@ -172,7 +172,7 @@ export interface ShellApiClient extends BoundaryReviewClient {
   /** Requests regeneration for a reviewable stage. */
   requestRegeneration(projectId: string, body: RequestRegenerationBody): Promise<ShellActionResponse>;
   /** Reads route-backed narration segment preview rows. */
-  readNarrationPreview(projectId: string): Promise<ShellNarrationPreviewDto>;
+  readNarrationPreview(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ShellNarrationPreviewDto>;
   /** Generates narration for every approved script segment. */
   generateNarration(projectId: string): Promise<ShellGenerateNarrationResponseDto>;
   /** Regenerates one approved script segment. */
@@ -374,8 +374,8 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
       options?.signal?.throwIfAborted();
       return { ...metadata, bytes };
     },
-    readNarrationPreview: (projectId) =>
-      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/preview`),
+    readNarrationPreview: (projectId, options) =>
+      request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/preview`, { signal: options?.signal }),
     generateNarration: (projectId) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/generate`, { method: "POST" }),
     regenerateNarrationSegment: (projectId, segmentId) =>

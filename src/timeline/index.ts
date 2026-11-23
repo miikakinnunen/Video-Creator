@@ -199,6 +199,8 @@ export interface ProductionTimelineFile {
 
 /** Structured timeline validation, readiness, or recovery issue. */
 export interface ProductionTimelineIssue extends NumericSpeechIssueDetails {
+  readonly boundaryId?: string;
+  readonly boundarySceneIds?: readonly [outgoing: string, incoming: string];
   /** Exact acoustic cause and native ownership; diagnostic data grants no cut authority. */
   readonly boundaryDiagnostic?: import("../shared/acoustic-boundary-contracts.js").BoundaryDiagnostic;
   readonly code: ProductionTimelineIssueCode;

@@ -21,55 +21,66 @@ export interface ComposeNarrationStageInput {
   readonly warnings: readonly ShellNarrationWarningDto[];
   readonly pacing?: ShellNarrationStageDto["pacing"];
   readonly lastSuccess?: ShellNarrationLastSuccessDto;
+  readonly lastExportedAt?: string;
 }
 
 /** Derives one mutually consistent narration-stage view without side effects. */
 export function composeNarrationStage(input: ComposeNarrationStageInput): ShellNarrationStageDto {
-  const invalidations = input.artifacts.filter((artifact) => !artifact.current && artifact.invalidatedAt !== undefined);
+  const sourceIssues = [...input.issues, ...(input.pacing?.issues ?? [])];
+  const hasIssue = (...codes: string[]) => sourceIssues.some(issue => codes.includes(issue.code));
   const hasProductionAudio =
-    input.segments.length > 0 && input.segments.every((segment) => segment.audioValidity === "verified");
-  const hasStaleScript = input.issues.some(issue => issue.code === "stale-script-approval");
-  const hasCaptionFailure = input.issues.some((issue) => ["caption-timing-unsatisfied", "caption-correspondence-unresolved", "caption-storage-failed"].includes(issue.code));
-  const hasTiming = input.timing.status === "current" && input.timing.cueCount > 0;
-  const currentKinds = new Set(input.artifacts.filter((artifact) => artifact.current).map((artifact) => artifact.kind));
+    input.segments.length > 0 && input.segments.every(segment => segment.audioValidity === "verified")
+    && !hasIssue("missing-audio", "missing-narration", "non-renderable-audio");
+  const needsScriptRecovery = hasIssue("stale-script-approval", "missing-script-approval", "invalid-script-approval", "superseded-script-approval");
+  const hasCaptionFailure = hasIssue("caption-timing-unsatisfied", "caption-correspondence-unresolved", "caption-storage-failed");
+  const needsCurrentTiming = hasIssue("missing-timing", "missing-speech-timing", "stale-speech-timing");
+  const timing = needsCurrentTiming && input.timing.status === "current"
+    ? { ...input.timing, status: input.timing.cueCount > 0 ? "stale" as const : "missing" as const }
+    : input.timing;
+  const artifacts = input.artifacts.map(artifact => {
+    const unavailableTimeline = artifact.kind === "production-timeline" && input.pacing !== undefined && input.pacing.status !== "current";
+    return artifact.current && (needsCurrentTiming || unavailableTimeline) ? { ...artifact, current: false } : artifact;
+  });
+  const invalidations = artifacts.filter(artifact => !artifact.current && artifact.invalidatedAt !== undefined);
+  const hasTiming = timing.status === "current" && timing.cueCount > 0;
+  const currentKinds = new Set(artifacts.filter(artifact => artifact.current).map(artifact => artifact.kind));
   const hasExports = currentKinds.has("rich-captions") && currentKinds.has("subtitle-srt") && currentKinds.has("subtitle-vtt");
   const hasTimeline = currentKinds.has("production-timeline");
-  const hasPacingFailure = input.pacing?.status === "blocked" && input.pacing.issues.some(issue =>
-    ["unsafe-scene-boundary", "pacing-caption-formatting-failed", "pacing-tool-unavailable", "pacing-media-invalid", "pacing-storage-failed"].includes(issue.code));
-  const hasNumericFailure = [...input.issues, ...input.pacing?.issues ?? []].some(i => isNumericSpeechIssueCode(i.code));
-  const recommendedNextAction = hasNumericFailure
-    ? "review-numeric-speech"
-    : hasStaleScript || !hasProductionAudio
-    ? "generate-audio"
-    : hasCaptionFailure
-      ? "review-caption-failure"
-      : !hasTiming
-        ? "generate-timing"
-        : !hasExports
-          ? "export-subtitles"
-          : hasPacingFailure
-            ? "review-pacing-failure"
-          : !hasTimeline
-            ? "generate-timeline"
-            : input.pacing ? "prepare-package" : "ready-for-render";
-  const readinessStatus = hasNumericFailure || hasStaleScript || hasCaptionFailure || hasPacingFailure
-    ? "blocked"
-    : hasTimeline
-      ? input.warnings.length > 0 ? "warning" : "ready"
-      : input.pacing?.status === "stale" || input.timing.status === "stale" || invalidations.length > 0
-        ? "stale"
-        : "blocked";
+  const hasNumericFailure = sourceIssues.some(issue => isNumericSpeechIssueCode(issue.code));
+  let recommendedNextAction: ShellNarrationStageDto["recommendedNextAction"];
+  if (needsScriptRecovery) recommendedNextAction = "generate-audio";
+  else if (hasNumericFailure) recommendedNextAction = "review-numeric-speech";
+  else if (!hasProductionAudio) recommendedNextAction = "generate-audio";
+  else if (hasCaptionFailure) recommendedNextAction = "review-caption-failure";
+  else if (!hasTiming) recommendedNextAction = "generate-timing";
+  else if (!hasExports) recommendedNextAction = "export-subtitles";
+  else if (input.pacing?.status === "blocked") recommendedNextAction = "review-pacing-failure";
+  else if (!hasTimeline) recommendedNextAction = "generate-timeline";
+  else recommendedNextAction = input.pacing ? "prepare-package" : "ready-for-render";
+
+  const stageReady = recommendedNextAction === "prepare-package" || recommendedNextAction === "ready-for-render";
+  const hardBlocker = needsScriptRecovery || !hasProductionAudio || hasNumericFailure || hasCaptionFailure || recommendedNextAction === "review-pacing-failure";
+  const stale = input.pacing?.status === "stale" || timing.status === "stale" || invalidations.length > 0;
+  const readinessStatus = stageReady ? (input.warnings.length > 0 ? "warning" : "ready") : (!hardBlocker && stale ? "stale" : "blocked");
+  const reviewAvailable = stageReady || recommendedNextAction === "generate-timeline";
+  const pacing = input.pacing && {
+    policy: input.pacing.policy,
+    status: input.pacing.status,
+    issues: input.pacing.issues,
+    ...(reviewAvailable && input.pacing.reviewTransitions ? { reviewTransitions: input.pacing.reviewTransitions } : {}),
+    ...(stageReady && input.pacing.boundaryOutcomes ? { boundaryOutcomes: input.pacing.boundaryOutcomes } : {})
+  };
 
   return {
     projectId: input.projectId,
-    ...(input.pacing ? { pacing: input.pacing } : {}),
+    ...(pacing ? { pacing } : {}),
     segments: input.segments,
     totalMeasuredDurationSeconds: input.segments.reduce(
       (total, segment) => total + (segment.audioValidity === "verified" ? segment.durationSeconds ?? 0 : 0),
       0
     ),
-    timing: input.timing,
-    artifacts: input.artifacts,
+    timing,
+    artifacts,
     invalidations,
     issues: input.issues,
     warnings: input.warnings,
@@ -80,13 +91,14 @@ export function composeNarrationStage(input: ComposeNarrationStageInput): ShellN
       audioArtifactRefs: input.segments.flatMap((segment) =>
         segment.audioValidity === "verified" && segment.audioArtifactRef !== undefined ? [segment.audioArtifactRef] : []
       ),
-      subtitleExportRefs: input.artifacts.flatMap((artifact) =>
+      subtitleExportRefs: artifacts.flatMap((artifact) =>
         artifact.current && (artifact.kind === "subtitle-srt" || artifact.kind === "subtitle-vtt") && artifact.artifactRef !== undefined
           ? [artifact.artifactRef]
           : []
       )
     },
     ...(input.lastSuccess === undefined ? {} : { lastSuccess: input.lastSuccess }),
+    ...(input.lastExportedAt === undefined ? {} : { lastExportedAt: input.lastExportedAt }),
     recommendedNextAction
   };
 }

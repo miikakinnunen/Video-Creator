@@ -430,6 +430,7 @@ export interface NarrationWarning {
 export interface NarrationValidationIssue extends NumericSpeechIssueDetails {
   /** Machine-readable issue category for caller branching and recovery. */
   readonly code: NarrationValidationIssueCode;
+  readonly alignmentRecovery?: "reuse-current";
   /** Dot-delimited field path affected by malformed persisted state, when applicable. */
   readonly field?: string;
   /** Script segment affected by the issue, when applicable. */

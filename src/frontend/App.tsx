@@ -9,6 +9,7 @@ import type { ReactElement } from "react";
 
 import { QualityReportPanel } from "./quality-report-panel.js";
 import { NumericSpeechPanel } from "./numeric-speech-panel.js";
+import { BoundaryReviewTransition, type SavedBoundaryReview } from "./boundary-review-panel.js";
 import { representativeSampleProjectId } from "../production-workflow/representative-sample-identity.js";
 import { initialShellAppState, shellAppReducer } from "./app-state.js";
 import type { ShellPackageMutationFeedback } from "./app-state.js";
@@ -47,6 +48,8 @@ import {
   placeholderStageIds,
   shellStageIds,
   type ShellNarrationReadinessDto,
+  type ShellNarrationBoundaryOutcome,
+  type ShellBoundaryReviewTransition,
   type ShellNarrationIssueDto,
   type ShellNarrationWarningDto,
   type ShellNarrationActionOutcomeDto,
@@ -707,7 +710,7 @@ function StageContent(props: StageContentProps): ReactElement {
   }
 
   if (props.stageId === "narration_subtitles") {
-    return guidedStageContent(props, <NarrationTab {...props} />);
+    return <NarrationTab key={props.projectId} {...props} />;
   }
 
   if (props.stageId === "render") {
@@ -756,9 +759,19 @@ function stagePrimaryAction(props: StageContentProps): ReactElement | undefined 
     return <a className="vc-primary-action" href="#artifact-import-json">Import artifacts</a>;
   }
   if (props.stageId === "narration_subtitles") {
-    const action = readNarrationPreview(props.stageData).stage?.recommendedNextAction;
-    if (action === "prepare-package") return <button type="button" className="vc-primary-action" onClick={() => props.onNavigate("render")}>Prepare successor package</button>;
+    const stage = readNarrationPreview(props.stageData).stage;
+    const action = stage?.recommendedNextAction;
+    if (action === "prepare-package") return props.readinessReadPending ? undefined
+      : <button type="button" className="vc-primary-action" onClick={() => props.onNavigate("render")}>Prepare successor package</button>;
+    if (action === "generate-audio" && stage?.issues.some(issue =>
+      ["missing-script-approval", "invalid-script-approval", "superseded-script-approval"].includes(issue.code))) {
+      return <button type="button" className="vc-primary-action" onClick={() => props.onNavigate("script")}>Review Script approval</button>;
+    }
+    if (action === "review-pacing-failure" && stage?.pacing?.issues.some(issue => issue.code === "missing-storyboard-approval" || issue.code === "stale-storyboard-approval")) {
+      return <button type="button" className="vc-primary-action" onClick={() => props.onNavigate("storyboard")}>Review Storyboard approval</button>;
+    }
     const target = action === "review-caption-failure" ? "caption-failure-review"
+      : action === "review-numeric-speech" ? "numeric-pronunciation"
       : action === "generate-timing" ? "generate-subtitle-timing"
       : action === "export-subtitles" ? "export-subtitles"
         : (action === "generate-timeline" || action === "review-pacing-failure") ? "generate-production-timeline"
@@ -1597,89 +1610,116 @@ function isValidationIssueView(value: unknown): value is ValidationIssueView {
   return isRecord(value) && typeof value.code === "string" && typeof value.message === "string";
 }
 
-function NarrationTab({
-  apiClient,
-  projectId,
-  stageData,
-  actionDisabled,
-  onActionStart,
-  onActionComplete,
-  onActionError,
-  onRecovery
-}: StageContentProps): ReactElement {
+interface NarrationReviewFeedback {
+  readonly result: SavedBoundaryReview;
+  readonly transition: ShellBoundaryReviewTransition;
+  readonly refresh: "checking" | "checked" | "unavailable";
+  readonly regenerated?: boolean;
+}
+
+function NarrationTab(props: StageContentProps): ReactElement {
+  const { apiClient, projectId, stageData, actionDisabled, onActionStart, onActionComplete, onActionError, onRecovery } = props;
   const preview = readNarrationPreview(stageData);
   const [readiness, setReadiness] = useState<ShellNarrationReadinessDto | undefined>();
-  const [actionIssues, setActionIssues] = useState<readonly ValidationIssueView[]>([]);
+  const [actionIssues, setActionIssues] = useState<readonly ShellNarrationIssueDto[]>([]);
   const [stage, setStage] = useState<ShellNarrationStageDto | undefined>(preview.stage);
   const [outcome, setOutcome] = useState<ShellNarrationActionOutcomeDto | undefined>();
   const [blockedAction, setBlockedAction] = useState<string | undefined>();
+  const [reviewFeedback, setReviewFeedback] = useState<NarrationReviewFeedback>();
+  const [inspectedConfirmation, setInspectedConfirmation] = useState<ShellBoundaryReviewTransition>();
+  const reviewRefresh = useRef<AbortController | undefined>(undefined);
+  const acknowledgedReviewRevision = useRef(0);
+  const latestStageData = useRef(stageData);
+  latestStageData.current = stageData;
   const actionSequence = useRef(0);
-  useEffect(() => () => { actionSequence.current++; }, [projectId]);
-  const visibleActionIssues = actionIssues.filter(issue => !stage?.issues.some(current => current.code === issue.code && current.message === issue.message));
+  useEffect(() => () => { actionSequence.current++; reviewRefresh.current?.abort(); }, [projectId, apiClient]);
+  const segments = preview.status === "ready" ? preview.segments : [];
+  const issues = uniqueNarrationDiagnostics([
+    ...actionIssues, ...(stage?.issues ?? []), ...(stage?.pacing?.issues ?? []),
+    ...(preview.status === "blocked" ? preview.issues : []),
+    ...segments.flatMap(segment => segment.issues ?? []), ...(readiness?.issues ?? [])
+  ]);
+  const warnings = uniqueNarrationDiagnostics([
+    ...(stage?.warnings ?? []), ...(preview.status === "ready" ? preview.warnings : []),
+    ...segments.flatMap(segment => segment.warnings), ...(readiness?.warnings ?? [])
+  ]);
+  const transitionReviews = stage?.projectId === projectId ? stage.pacing?.reviewTransitions : undefined;
+  const feedbackBinding = stage?.pacing?.boundaryOutcomes?.find(row => row.boundaryId === reviewFeedback?.result.boundaryId)?.bindingHash
+    ?? transitionReviews?.find(row => row.boundaryId === reviewFeedback?.result.boundaryId)?.bindingHash;
+  const reviewSourceChanged = reviewFeedback !== undefined && feedbackBinding !== undefined && feedbackBinding !== reviewFeedback.result.bindingHash;
+  const savedOmission = inspectedConfirmation !== undefined && stage?.pacing?.boundaryOutcomes?.some(row =>
+    row.outcome === "pause-omitted" && row.boundaryId === inspectedConfirmation.boundaryId && row.bindingHash === inspectedConfirmation.bindingHash);
+  const reviewNeedsGeneration = savedOmission || (reviewFeedback !== undefined && !reviewSourceChanged && !reviewFeedback.regenerated);
+  const checkingReview = reviewFeedback?.refresh === "checking" && !reviewSourceChanged;
+  const nextAction = reviewNeedsGeneration && stage?.recommendedNextAction === "prepare-package" ? "generate-timeline" : stage?.recommendedNextAction;
+  const reuseTiming = nextAction === "generate-timing" && stage?.issues.some(issue =>
+    issue.code === "missing-timing" && issue.alignmentRecovery === "reuse-current");
 
   useEffect(() => {
     setStage(preview.stage);
   }, [stageData]);
 
-  if (preview.status === "blocked") {
-    return (
-      <section aria-label="Narration preview">
-        {preview.issues.map((issue) => (
-          <p key={`${issue.code}-${issue.message}`}>{issue.message}</p>
-        ))}
-        {visibleActionIssues.map((issue) => (
-          <p key={`action-${issue.code}-${issue.message}`}>{issue.message}</p>
-        ))}
-        <NarrationStageSummary stage={stage} outcome={outcome} blockedAction={blockedAction} />
-        <NumericSpeechPanel key={projectId} apiClient={apiClient} projectId={projectId} disabled={actionDisabled} sourceVersion={stageData} issues={stage?.issues ?? (preview.status === "blocked" ? preview.issues : [])} onChanged={onActionComplete} />
-        <NarrationActions
-          disabled={actionDisabled}
-          nextAction={stage?.recommendedNextAction}
-          hasProductionAudio={stage !== undefined && stage.segments.length > 0 && stage.segments.every((segment) => segment.audioValidity === "verified")}
-          onGenerate={() => void runNarrationAction(() => apiClient.generateNarration(projectId))}
-          onTiming={() => void runNarrationAction(() => apiClient.generateSubtitleTiming(projectId))}
-          onCaptionRefresh={() => void runNarrationAction(() => apiClient.generateSubtitleTiming(projectId, { alignmentMode: "reuse-current" }), "Caption refresh")}
-          onExport={() => void runNarrationAction(() => apiClient.exportSubtitles(projectId))}
-          onTimeline={() => void runNarrationAction(() => apiClient.generateProductionTimeline(projectId))}
-          onReadiness={() => void refreshReadiness()}
-        />
-        <NarrationReadiness readiness={readiness} />
-      </section>
-    );
-  }
-
-  return (
+  return guidedStageContent({
+    ...props,
+    stageData: stage ? { status: "ready", segments: stage.segments, warnings: stage.warnings, stage } : stageData,
+    actionDisabled: actionDisabled || reviewNeedsGeneration
+  }, (
     <section aria-label="Narration preview">
-      {preview.warnings.filter(w => !stage?.warnings.some(current => current.code === w.code && current.message === w.message)).map((warning) => (
-        <p key={`${warning.code}-${warning.segmentId ?? ""}-${warning.message}`}>{warning.message}</p>
-      ))}
-      {visibleActionIssues.map((issue) => (
-        <p key={`action-${issue.code}-${issue.message}`}>{issue.message}</p>
-      ))}
-      <NarrationStageSummary stage={stage} outcome={outcome} blockedAction={blockedAction} />
-      <NumericSpeechPanel key={projectId} apiClient={apiClient} projectId={projectId} disabled={actionDisabled} sourceVersion={stageData} issues={stage?.issues} onChanged={onActionComplete} />
+      <NarrationStageSummary stage={stage} outcome={outcome} blockedAction={blockedAction} issues={issues} warnings={warnings} nextAction={nextAction} />
+      {savedOmission && !reviewFeedback && <p>Generate the production timeline to apply the saved listening confirmation.</p>}
+      {reviewFeedback && <section aria-label="Boundary review result" className="vc-boundary-review__panel">
+        <p role="status">Review {reviewFeedback.result.status} for {reviewFeedback.transition.outgoing.sceneId} → {reviewFeedback.transition.incoming.sceneId} (revision {reviewFeedback.result.revision}).</p>
+        {reviewSourceChanged ? <p>Narration source changed. This review belongs to the earlier source.</p> : reviewNeedsGeneration && <>
+          <p>Generate the production timeline to apply this change.</p>
+          {checkingReview && <p role="status">Checking current timeline readiness…</p>}
+          {reviewFeedback.refresh === "unavailable" && <>
+            <p role="alert">Current timeline readiness could not be checked.</p>
+            <button type="button" disabled={actionDisabled} onClick={() => void refreshReviewReadiness(reviewFeedback)}>Retry Narration readiness</button>
+          </>}
+        </>}
+        <details>
+          <summary>Saved review identity</summary>
+          <p>Project {reviewFeedback.result.projectId}, boundary {reviewFeedback.result.boundaryId}, decision {reviewFeedback.result.decision.decisionId}.</p>
+          <p>Source binding {reviewFeedback.result.bindingHash}</p>
+          {reviewFeedback.result.decision.action === "confirm" ? <>
+            <p>Candidate {reviewFeedback.result.decision.candidate.candidateId}, preview pair {reviewFeedback.result.decision.previews.previewPairId}.</p>
+            <p>{reviewFeedback.result.decision.note}</p>
+          </> : <p>{reviewFeedback.result.decision.reason}</p>}
+        </details>
+      </section>}
+      {transitionReviews?.length ? (
+        <section aria-label="Optional transition review">
+          <h2>Optional transition review</h2>
+          {transitionReviews.map(transition => (
+            <BoundaryReviewTransition key={`${projectId}:${transition.boundaryId}:${transition.bindingHash}`} apiClient={apiClient}
+              projectId={projectId} transition={transition} disabled={actionDisabled}
+              minimumRevision={reviewFeedback?.result.revision ?? 0} onRead={observeReview} onSaved={acknowledgeReview} />
+          ))}
+        </section>
+      ) : null}
+      <NumericSpeechPanel key={projectId} apiClient={apiClient} projectId={projectId} disabled={actionDisabled}
+        sourceVersion={stageData} issues={stage?.issues ?? (preview.status === "blocked" ? preview.issues : undefined)}
+        onChanged={onActionComplete} />
       <NarrationActions
-        disabled={actionDisabled}
-        nextAction={stage?.recommendedNextAction}
+        disabled={actionDisabled || checkingReview}
+        nextAction={nextAction}
         hasProductionAudio={stage !== undefined && stage.segments.length > 0 && stage.segments.every((segment) => segment.audioValidity === "verified")}
         onGenerate={() => void runNarrationAction(() => apiClient.generateNarration(projectId))}
-        onTiming={() => void runNarrationAction(() => apiClient.generateSubtitleTiming(projectId))}
+        onTiming={() => void runNarrationAction(() => reuseTiming
+          ? apiClient.generateSubtitleTiming(projectId, { alignmentMode: "reuse-current" })
+          : apiClient.generateSubtitleTiming(projectId))}
         onCaptionRefresh={() => void runNarrationAction(() => apiClient.generateSubtitleTiming(projectId, { alignmentMode: "reuse-current" }), "Caption refresh")}
         onExport={() => void runNarrationAction(() => apiClient.exportSubtitles(projectId))}
-        onTimeline={() => void runNarrationAction(() => apiClient.generateProductionTimeline(projectId))}
+        onTimeline={() => void runNarrationAction(() => apiClient.generateProductionTimeline(projectId), "Production timeline generation")}
         onReadiness={() => void refreshReadiness()}
       />
-      {preview.segments.map((segment) => (
+      {segments.map((segment) => (
         <article key={segment.segmentId} aria-label={`${segment.segmentId} narration`}>
           <h2>{segment.segmentId}</h2>
           <p>{segment.textPreview}</p>
           <p>{segment.status}</p>
           {segment.providerId === undefined ? null : <p>{segment.providerId}</p>}
           {segment.durationSeconds === undefined ? null : <p>Measured duration: {segment.durationSeconds} seconds</p>}
-          {segment.issues?.map((issue) => <p key={`${segment.segmentId}-${issue.code}`}>{issue.message}</p>)}
-          {segment.warnings.filter(w => !stage?.warnings.some(current => current.code === w.code && current.message === w.message)).map((warning) => (
-            <p key={`${segment.segmentId}-${warning.code}-${warning.message}`}>{warning.message}</p>
-          ))}
           <button
             type="button"
             disabled={actionDisabled}
@@ -1691,20 +1731,67 @@ function NarrationTab({
       ))}
       <NarrationReadiness readiness={readiness} />
     </section>
-  );
+  ));
+
+  function observeReview(transition: ShellBoundaryReviewTransition, hasCurrentConfirmation: boolean): void {
+    setInspectedConfirmation(previous => hasCurrentConfirmation ? transition : previous?.boundaryId === transition.boundaryId ? undefined : previous);
+  }
+
+  function acknowledgeReview(result: SavedBoundaryReview, transition: ShellBoundaryReviewTransition): void {
+    if (result.revision <= acknowledgedReviewRevision.current) return;
+    acknowledgedReviewRevision.current = result.revision;
+    if (result.status === "revoked") observeReview(transition, false);
+    const feedback = { result, transition, refresh: "checking" as const };
+    setReviewFeedback(feedback);
+    reviewRefresh.current?.abort();
+    reviewRefresh.current = undefined;
+    void refreshReviewReadiness(feedback);
+  }
+
+  async function refreshReviewReadiness(feedback: NarrationReviewFeedback): Promise<void> {
+    if (reviewRefresh.current) return;
+    const controller = new AbortController();
+    reviewRefresh.current = controller;
+    const upstream = latestStageData.current;
+    const action = actionSequence.current;
+    function updateRefresh(refresh: NarrationReviewFeedback["refresh"]): void {
+      setReviewFeedback(previous => previous?.result === feedback.result ? { ...previous, refresh } : previous);
+    }
+    updateRefresh("checking");
+    try {
+      const refreshed = readNarrationPreview(await apiClient.readNarrationPreview(projectId, { signal: controller.signal })).stage;
+      if (controller.signal.aborted) return;
+      if (latestStageData.current !== upstream || actionSequence.current !== action || refreshed?.projectId !== projectId) {
+        updateRefresh("unavailable");
+        return;
+      }
+      setStage(refreshed);
+      updateRefresh("checked");
+    } catch {
+      if (!controller.signal.aborted) updateRefresh("unavailable");
+    } finally {
+      if (reviewRefresh.current === controller) reviewRefresh.current = undefined;
+    }
+  }
 
   async function runNarrationAction(action: () => Promise<unknown>, failureLabel?: string): Promise<void> {
     const sequence = ++actionSequence.current;
     onActionStart();
     try {
       setActionIssues([]);
+      setReadiness(undefined);
       setBlockedAction(undefined);
       const result = await action();
       if (sequence !== actionSequence.current) return;
-      if (isNarrationMutationResponse(result)) {
+      if (isNarrationMutationResponse(result) && result.stage.projectId === projectId) {
         setStage(result.stage);
         if (result.status === "succeeded") {
           setOutcome(result.outcome);
+          if (result.outcome.action === "generate-timeline" && result.stage.pacing?.status === "current"
+            && result.stage.artifacts.some(artifact => artifact.kind === "production-timeline" && artifact.current)) {
+            setReviewFeedback(previous => previous && previous.result === reviewFeedback?.result ? { ...previous, regenerated: true } : previous);
+            setInspectedConfirmation(previous => previous === inspectedConfirmation ? undefined : previous);
+          }
         } else {
           setActionIssues(result.issues);
           setBlockedAction(failureLabel);
@@ -1715,7 +1802,7 @@ function NarrationTab({
       if (sequence !== actionSequence.current) return;
       setBlockedAction(failureLabel);
       const payload = error instanceof ShellApiError ? error.payload : error;
-      if (isNarrationMutationResponse(payload) && payload.status === "blocked") {
+      if (isNarrationMutationResponse(payload) && payload.status === "blocked" && payload.stage.projectId === projectId) {
         setStage(payload.stage);
       }
       const issues = readNarrationIssuesFromError(error);
@@ -1780,26 +1867,34 @@ function NarrationActions({ disabled, nextAction, hasProductionAudio, onGenerate
 function NarrationStageSummary({
   stage,
   outcome,
-  blockedAction
+  blockedAction,
+  issues,
+  warnings,
+  nextAction
 }: {
   readonly stage?: ShellNarrationStageDto;
   readonly outcome?: ShellNarrationActionOutcomeDto;
   readonly blockedAction?: string;
+  readonly issues: readonly ShellNarrationIssueDto[];
+  readonly warnings: readonly ShellNarrationWarningDto[];
+  readonly nextAction?: ShellNarrationStageDto["recommendedNextAction"];
 }): ReactElement | null {
-  if (stage === undefined) return null;
+  const captionBlocked = issues.some((issue) => ["caption-timing-unsatisfied", "caption-correspondence-unresolved", "caption-storage-failed"].includes(issue.code));
+  const diagnostics = <NarrationDiagnostics issues={issues} warnings={warnings} captionBlocked={captionBlocked} />;
+  if (stage === undefined) return diagnostics;
   const success = outcome ?? (stage.lastSuccess === undefined
     ? undefined
     : { ...stage.lastSuccess, status: "succeeded" as const, changedSegmentIds: [], invalidated: stage.invalidations });
   const invalidations = outcome?.invalidated ?? stage.invalidations;
-  const captionBlocked = stage.issues.some((issue) => ["caption-timing-unsatisfied", "caption-correspondence-unresolved", "caption-storage-failed"].includes(issue.code));
-  const recoveryBlocked = captionBlocked || stage.recommendedNextAction === "review-pacing-failure" || blockedAction !== undefined;
+  const pacingBlocked = stage.recommendedNextAction === "review-pacing-failure" || issues.some(issue => issue.boundaryDiagnostic !== undefined);
+  const recoveryBlocked = captionBlocked || pacingBlocked || blockedAction !== undefined;
   const successSegmentId = outcome?.changedSegmentIds[0] ?? stage.lastSuccess?.segmentId;
   return (
     <section aria-label="Narration workflow status" id={stage.recommendedNextAction === "review-caption-failure" ? "caption-failure-review" : undefined}>
-      <p>Next action: {formatNarrationNextAction(stage.recommendedNextAction)}</p>
+      <p>Next action: {formatNarrationNextAction(nextAction ?? stage.recommendedNextAction)}</p>
       {blockedAction === undefined ? null : <p>{blockedAction} is blocked.</p>}
       {stage.pacing ? <p>Scene pause: {stage.pacing.policy.scenePauseSeconds} seconds; visual lead-in: {stage.pacing.policy.sceneVisualLeadInSeconds} seconds.</p> : null}
-      {stage.recommendedNextAction === "prepare-package" ? <p>Prepare and approve a successor package in the Render tab, then render it.</p> : null}
+      {nextAction === "prepare-package" ? <p>Prepare and approve a successor package in the Render tab, then render it.</p> : null}
       {stage.recommendedNextAction === "review-pacing-failure" ? <p>Scene pacing is blocked.</p> : null}
       {captionBlocked ? <>
         <p>Subtitle generation is blocked.</p>
@@ -1808,6 +1903,8 @@ function NarrationStageSummary({
       {success === undefined ? null : recoveryBlocked
         ? <p>Earlier successful action: {formatNarrationAction(success.action)}{successSegmentId === undefined ? "" : ` (${successSegmentId})`} at {success.completedAt}.</p>
         : <p>{formatNarrationAction(success.action)} succeeded at {success.completedAt}.</p>}
+      {stage.lastExportedAt && success?.action !== "export-subtitles"
+        ? <p>Earlier successful action: Export subtitles at {stage.lastExportedAt}.</p> : null}
       {stage.segments.some((segment) => segment.audioValidity === "legacy")
         ? <p>Legacy narration is non-renderable; regenerate production audio.</p>
         : null}
@@ -1816,12 +1913,92 @@ function NarrationStageSummary({
           {formatNarrationArtifactKind(artifact.kind)} invalidated{artifact.reason === undefined ? "." : `: ${artifact.reason}`}
         </p>
       ))}
-      {stage.issues.map((issue) => <NarrationIssueDetails key={`${issue.code}-${issue.cueId ?? issue.segmentId ?? ""}-${issue.message}`} issue={issue} />)}
-      {stage.warnings.map((warning) => warning.replacement === undefined
-        ? <p key={`${warning.code}-${warning.segmentId ?? ""}-${warning.message}`}>{warning.message}</p>
-        : <NarrationReplacementDetails key={`${warning.code}-${warning.segmentId}-${warning.message}`} warning={warning} historical={captionBlocked} />)}
+      {diagnostics}
+      <NarrationBoundaryOutcomes outcomes={stage.pacing?.boundaryOutcomes ?? []} />
     </section>
   );
+}
+
+function narrationDiagnosticKey(value: ShellNarrationIssueDto | ShellNarrationWarningDto): string {
+  if ("boundaryDiagnostic" in value && value.boundaryDiagnostic !== undefined) {
+    return JSON.stringify([value.boundaryDiagnostic.diagnosticId, value.code, value.spanId]);
+  }
+  // The same wire diagnostic can arrive from independent reads with fields in a different order.
+  return JSON.stringify(value, (_key, field: unknown) => isRecord(field) && !Array.isArray(field)
+    ? Object.fromEntries(Object.entries(field).sort(([a], [b]) => a.localeCompare(b))) : field);
+}
+
+function uniqueNarrationDiagnostics<T extends ShellNarrationIssueDto | ShellNarrationWarningDto>(values: readonly T[]): T[] {
+  const seen = new Set<string>();
+  return values.filter(value => {
+    const key = narrationDiagnosticKey(value);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function NarrationDiagnostics({ issues, warnings, captionBlocked }: {
+  readonly issues: readonly ShellNarrationIssueDto[];
+  readonly warnings: readonly ShellNarrationWarningDto[];
+  readonly captionBlocked: boolean;
+}): ReactElement {
+  const captionWarnings = warnings.filter(warning => warning.replacement !== undefined);
+  return <>
+    {issues.length > 0 && <section aria-label="Narration blockers">
+      <h2>Narration blockers</h2>
+      {issues.map(issue => <NarrationIssueDetails key={narrationDiagnosticKey(issue)} issue={issue} />)}
+    </section>}
+    {captionWarnings.length > 0 && <section aria-label="Caption listening warnings">
+      <h2>Caption listening warnings</h2>
+      {captionWarnings.map(warning => (
+        <NarrationReplacementDetails key={narrationDiagnosticKey(warning)} warning={warning} historical={captionBlocked} />
+      ))}
+    </section>}
+    {warnings.filter(warning => warning.replacement === undefined).map(warning => (
+      <p key={narrationDiagnosticKey(warning)}>{warning.message}</p>
+    ))}
+  </>;
+}
+
+const pauseOmissionMessages: Record<Extract<ShellNarrationBoundaryOutcome, { outcome: "pause-omitted" }>["reason"], string> = {
+  "lexical-uncertainty": "The model could not verify the boundary words.",
+  "weak-endpoint-support": "The model could not verify the speech edges.",
+  "crop-disagreement": "The measured speech edges disagreed across source excerpts.",
+  "detected-speech": "The proposed quiet interval contained speech.",
+  "ambiguous-quiet-intervals": "Several quiet intervals remained ambiguous.",
+  "excessive-displacement": "The candidate moved a speech edge beyond the allowed limit.",
+  "no-quiet-interval": "No eligible quiet interval was found.",
+  "review-unconfirmed": "An eligible listening review is unconfirmed.",
+  "review-declined": "Listening review was declined."
+};
+
+function NarrationBoundaryOutcomes({ outcomes }: { readonly outcomes: readonly ShellNarrationBoundaryOutcome[] }): ReactElement {
+  const omitted = outcomes.filter(row => row.outcome === "pause-omitted");
+  const verified = outcomes.filter(row => row.outcome !== "pause-omitted");
+  const seconds = (value: number) => `${Number(value.toFixed(6))} ${value === 1 ? "second" : "seconds"}`;
+  const transition = (row: ShellNarrationBoundaryOutcome) => `Transition from ${row.outgoing.sceneId} to ${row.incoming.sceneId}`;
+  return <>
+    {omitted.length > 0 && <section aria-label="Omitted scene pauses">
+      <h2>Omitted scene pauses</h2>
+      {omitted.map(row => <article key={row.boundaryId}>
+        <h3>{transition(row)}</h3>
+        <p>{pauseOmissionMessages[row.reason]}</p>
+        <p>Requested total silence: {seconds(row.targetSilenceSeconds)}.</p>
+        <p>Added silence: {seconds(row.addedSilenceSeconds)}. Original audio preserved.</p>
+      </article>)}
+    </section>}
+    {verified.length > 0 && <section aria-label="Verified scene pauses">
+      <h2>Verified scene pauses</h2>
+      {verified.map(row => <article key={row.boundaryId}>
+        <h3>{transition(row)}</h3>
+        <p>{row.outcome === "automatic" ? "Automatically verified" : "Confirmed by operator listening"}</p>
+        <p>Requested total silence: {seconds(row.targetSilenceSeconds)}.</p>
+        <p>Verified natural silence: {seconds(row.naturalSilenceSeconds)}.</p>
+        <p>Added silence: {seconds(row.addedSilenceSeconds)}.</p>
+      </article>)}
+    </section>}
+  </>;
 }
 
 /** Source support describes a whole correction; it does not measure its internal words. */
@@ -1841,9 +2018,19 @@ function NarrationReplacementDetails({ warning, historical }: { readonly warning
 
 /** Keeps optional candidate measurements distinct from source audio duration. */
 function NarrationIssueDetails({ issue }: { readonly issue: ShellNarrationIssueDto }): ReactElement {
+  const diagnostic = issue.boundaryDiagnostic;
+  const range = diagnostic?.sourceRange;
   return (
     <div>
       <p>{issue.message}</p>
+      {issue.boundarySceneIds ? <p>Transition from {issue.boundarySceneIds[0]} to {issue.boundarySceneIds[1]}</p>
+        : issue.boundaryId ? <p>Boundary: {issue.boundaryId}</p> : null}
+      {diagnostic?.affected.map(owner => <p key={owner.side}>
+        {owner.side === "outgoing" ? "Outgoing" : "Incoming"} word in {owner.sceneId}, segment {owner.segmentId}: “{owner.effectiveText}”
+      </p>)}
+      {range && <p>Diagnostic source range in {range.segmentId}, frames {range.startFrame}–{range.endFrame} (end excluded).</p>}
+      {diagnostic && !issue.message.includes(diagnostic.remediation) && diagnostic.remediation !== issue.remediation
+        ? <p>{diagnostic.remediation}</p> : null}
       {issue.sceneId === undefined ? null : <p>Scene: {issue.sceneId}</p>}
       {issue.segmentId === undefined ? null : <p>Segment: {issue.segmentId}</p>}
       {issue.segmentIds === undefined ? null : <p>Segments: {issue.segmentIds.join(", ")}</p>}
@@ -1911,12 +2098,6 @@ function NarrationReadiness({ readiness }: NarrationReadinessProps): ReactElemen
   return (
     <section aria-label="Burned-in subtitle readiness">
       <p>{readiness.status}</p>
-      {readiness.issues.map((issue) => (
-        <p key={`${issue.code}-${issue.message}`}>{issue.message}</p>
-      ))}
-      {readiness.warnings.map((warning) => (
-        <p key={`${warning.code}-${warning.segmentId ?? ""}-${warning.message}`}>{warning.message}</p>
-      ))}
     </section>
   );
 }
@@ -1925,12 +2106,12 @@ type NarrationPreviewView =
   | {
       readonly status: "ready";
       readonly segments: readonly ShellNarrationSegmentPreviewDto[];
-      readonly warnings: readonly ValidationIssueView[];
+      readonly warnings: readonly ShellNarrationWarningDto[];
       readonly stage?: ShellNarrationStageDto;
     }
   | {
       readonly status: "blocked";
-      readonly issues: readonly ValidationIssueView[];
+      readonly issues: readonly ShellNarrationIssueDto[];
       readonly stage?: ShellNarrationStageDto;
     };
 
@@ -3717,7 +3898,7 @@ function formatMetadataValue(value: string): string {
     .join(" ");
 }
 
-function readNarrationIssuesFromError(error: unknown): readonly ValidationIssueView[] {
+function readNarrationIssuesFromError(error: unknown): readonly ShellNarrationIssueDto[] {
   const payload = error instanceof ShellApiError ? error.payload : error;
   if (!isRecord(payload) || payload.status !== "blocked" || !Array.isArray(payload.issues)) {
     return [];

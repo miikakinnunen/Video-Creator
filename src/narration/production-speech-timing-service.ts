@@ -84,6 +84,7 @@ export interface ProductionSpeechTimingIssue extends NumericSpeechIssueDetails {
   readonly segmentId?: string;
   /** Safe caller-facing explanation. */
   readonly message: string;
+  readonly alignmentRecovery?: "reuse-current";
   readonly conflict?: CaptionCorrespondenceConflict;
 }
 
@@ -261,8 +262,14 @@ async function readProductionSpeechTiming(dependencies: Parameters<typeof create
       if (timing && (hasRetrospectiveAuthority || Object.keys(numericSpeech?.audioPlans ?? {}).length > 0) && timing.reconciliation?.schemaVersion !== 3) {
         // Current pronunciation has already passed validation above. It is the
         // timing successor that is missing, not a pronunciation confirmation.
+        const cached = latest ?? timing;
+        const canReuse = matchesNarration(cached, input.projectId, eligible.segments)
+          && validateReusableRawSpeechTiming(cached, { currentAudioHashes }).valid;
         return { status: "stale", timing, issues: [{ code: "missing-timing",
-          message: "Source speech timing predates current pronunciation authority. Generate subtitle timing for current narration; valid cached alignment will be reused when available." }] };
+          message: canReuse
+            ? "Source speech timing predates current pronunciation authority. Generate subtitle timing from the current cached alignment."
+            : "Source speech timing predates current pronunciation authority. Generate subtitle timing for current narration.",
+          ...(canReuse ? { alignmentRecovery: "reuse-current" as const } : {}) }] };
       }
       if (latest && matchesNarration(latest, input.projectId, eligible.segments)
         && validateReusableRawSpeechTiming(latest, { currentAudioHashes }).valid) {

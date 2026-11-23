@@ -30,8 +30,8 @@ acoustic-generation execution limits. See [current design baseline](design.md#cu
 
 Integration obligations and audits: [integration ledger](integration-ledger.md) · [planning audit](planning-audit.md).
 
-Progress: **17/25**, Phase 2 complete at **11/11**. See the [passing Phase 2 gate](evidence/phase-2.md#phase-2-gate),
-[handoff](handoff.md) and [omitted-pause runtime proof](evidence/phase-2.md#task-45-runtime-verification).
+Progress: **21/25**, Phase 3 **4/8**. See the [passing Phase 2 gate](evidence/phase-2.md#phase-2-gate),
+[handoff](handoff.md) and [Section 5 verification](evidence/phase-3.md#task-54).
 
 ## 1. Baseline and acoustic policy evaluation
 
@@ -65,10 +65,10 @@ Progress: **17/25**, Phase 2 complete at **11/11**. See the [passing Phase 2 gat
 
 ## 5. Narration review and diagnostic presentation
 
-- [ ] 5.1 Add mounted optional transition review with short original and proposed-pause playback, source time ruler/waveform, observed/effective words, server-eligible candidates, explicit listening confirmation of the marked insertion point and note, plus distinct draft/saved/revoked states. Explain that human judgment replaces missing model proof, not verified automatic certainty; offer continue without this added pause, with no mandatory review loop.
-- [ ] 5.2 Separate hard blockers, optional review opportunities, omitted-pause notices and nonblocking caption listening warnings; deduplicate only identical diagnostic identities. Show exact boundary/side, requested/default one-second total silence versus verified added/natural silence, and the omission reason; never label the diagnostic 489 ms quiet run a verified safe cut or an achieved one-second target. Retain historical export success separately.
-- [ ] 5.3 Acknowledge exact saved boundary/revision independently of readiness refresh; guard stale project/action/source/preview responses, unavailable refresh and confirmation revision races without duplicate inspections. Test keyboard/narrow layout, original/proposed playback, candidate controls, cancel/skip/decline/confirm/reload/revoke, setup failure, optional later improvement of an omitted pause and explicit regeneration; no stale approval or UI draft may authorize a cut.
-- [ ] 5.4 Preserve stale-script → audio, old numeric-bound timing → timing-generation recovery, optional versus required pronunciation labels and combined Render/Outputs single-inspection loading. Guide hard failures to their existing repair actions; offer optional review for eligible model uncertainty and finish generation with clearly reported omissions when review is absent/declined or no eligible point exists. Advance to package preparation only after a coherent current successor, including valid omitted-pause outcomes, is verified.
+- [x] 5.1 Add mounted optional transition review with short original and proposed-pause playback, source time ruler/waveform, observed/effective words, server-eligible candidates, explicit listening confirmation of the marked insertion point and note, plus distinct draft/saved/revoked states. Explain that human judgment replaces missing model proof, not verified automatic certainty; offer continue without this added pause, with no mandatory review loop.
+- [x] 5.2 Separate hard blockers, optional review opportunities, omitted-pause notices and nonblocking caption listening warnings; deduplicate only identical diagnostic identities. Show exact boundary/side, requested/default one-second total silence versus verified added/natural silence, and the omission reason; never label the diagnostic 489 ms quiet run a verified safe cut or an achieved one-second target. Retain historical export success separately.
+- [x] 5.3 Acknowledge exact saved boundary/revision independently of readiness refresh; guard stale project/action/source/preview responses, unavailable refresh and confirmation revision races without duplicate inspections. Test keyboard/narrow layout, original/proposed playback, candidate controls, cancel/skip/decline/confirm/reload/revoke, setup failure, optional later improvement of an omitted pause and explicit regeneration; no stale approval or UI draft may authorize a cut.
+- [x] 5.4 Preserve stale-script → audio, old numeric-bound timing → timing-generation recovery, optional versus required pronunciation labels and combined Render/Outputs single-inspection loading. Guide hard failures to their existing repair actions; offer optional review for eligible model uncertainty and finish generation with clearly reported omissions when review is absent/declined or no eligible point exists. Advance to package preparation only after a coherent current successor, including valid omitted-pause outcomes, is verified.
 
 ## 6. End-to-end verification and integration closure
 

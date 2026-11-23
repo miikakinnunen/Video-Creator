@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { planScenePacing } from "../../src/index.js";
+import { boundaryReviewId } from "../../src/timeline/boundary-preview-reader.js";
 import { createAcousticPacingFixture } from "../29_add-natural-scene-pauses/fixtures/acoustic-pacing-fixture.js";
 
 describe("bounded acoustic recovery diagnostics through pacing", () => {
@@ -11,6 +12,8 @@ describe("bounded acoustic recovery diagnostics through pacing", () => {
     const result = await planScenePacing(f);
     expect(result).toMatchObject({ status: "blocked", issues: expect.arrayContaining([
       { code: "unsafe-scene-boundary", sceneId: side === "outgoing" ? "scene-3" : "scene-4",
+        boundaryId: boundaryReviewId({ outgoingSceneId: "scene-3", incomingSceneId: "scene-4" }),
+        boundarySceneIds: ["scene-3", "scene-4"],
         segmentId: "script-context", message: expect.any(String),
         scriptSectionId: "context", boundaryDiagnostic: expect.objectContaining({
           code: "lexical-uncertainty", affected: [expect.objectContaining({ side,
