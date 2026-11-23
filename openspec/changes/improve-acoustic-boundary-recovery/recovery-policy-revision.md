@@ -98,6 +98,14 @@ cut; it is not a synthetic approval. No separate persistent decline endpoint is
 required. Revocation is a real durable mutation and changes authority. Never
 silently publish a reviewed result from a UI draft or failed save.
 
+An explicit editorial pause or transition anchored to an unresolved scene
+boundary still needs a verified or currently reviewed placement. If none is
+available, block generation with the interval and boundary IDs and retain the
+prior active timeline. The caller can remove or re-anchor the interval, or
+confirm an eligible preview before regenerating. An ordinary requested policy
+pause can be omitted when no explicit interval is anchored there. Explicit
+trailing intervals retain their existing placement rules.
+
 ## Versioned outcomes, visual timing and production consumers
 
 Task **4.0** must revise staged declarations/readers/tests before new writers:

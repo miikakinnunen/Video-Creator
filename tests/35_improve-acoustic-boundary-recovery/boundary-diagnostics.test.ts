@@ -75,7 +75,7 @@ describe("bounded acoustic recovery diagnostics through pacing", () => {
     for (let i = 0; i < f.samples.length; i++) f.samples[i] = i % 2 ? 0 : .2;
     const result = await planScenePacing(f);
     expect(result).toMatchObject({ status: "blocked", issues: [expect.objectContaining({
-      boundaryDiagnostic: expect.objectContaining({ code: "invalid-ownership" }),
+      boundaryDiagnostic: expect.objectContaining({ code: "no-quiet-interval" }),
     })] });
   });
 });

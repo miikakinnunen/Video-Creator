@@ -211,7 +211,7 @@ function validateBoundEvidence(value: SceneSpeechEdgeEvidence, inputs: Productio
 /** Check the combined view, because two locally safe decisions can otherwise
  * reverse a shared edge word or reuse the same source gap. */
 export function validateDerivedSpeechOrder(inputs: ProductionTimelineCurrentInputs, boundaries: readonly (SceneSpeechBoundary &
-  Pick<PacingBoundaryDecision, "derivedSourceSpeechEndSeconds" | "derivedSourceNextSpeechSeconds" | "quietEvidence">)[]): boolean {
+  Partial<Pick<PacingBoundaryDecision, "derivedSourceSpeechEndSeconds" | "derivedSourceNextSpeechSeconds" | "quietEvidence">>)[]): boolean {
   const changes = new Map<string, { start?: number; end?: number }>();
   const offsets = new Map<string, number>();
   let cursor = 0;
@@ -220,10 +220,15 @@ export function validateDerivedSpeechOrder(inputs: ProductionTimelineCurrentInpu
   for (const b of boundaries) {
     const out = offsets.get(b.outgoingSegmentId)! + (b.derivedSourceSpeechEndSeconds ?? b.sourceSpeechEndSeconds);
     const incoming = offsets.get(b.incomingSegmentId)! + (b.derivedSourceNextSpeechSeconds ?? b.sourceNextSpeechSeconds);
-    const source = inputs.narration.segments.find(s => s.segmentId === b.quietEvidence.segmentId);
-    const insertion = source?.sampleRate ? offsets.get(source.segmentId)! + b.quietEvidence.insertionFrame / source.sampleRate : NaN;
-    if (!(out > previousSpeech && incoming > out && insertion > previousInsertion)) return false;
-    previousSpeech = incoming; previousInsertion = insertion;
+    if (!(out > previousSpeech && (b.quietEvidence ? incoming > out : incoming >= out))) return false;
+    previousSpeech = incoming;
+    if (b.quietEvidence) {
+      const { segmentId, insertionFrame } = b.quietEvidence;
+      const source = inputs.narration.segments.find(s => s.segmentId === segmentId);
+      const insertion = source?.sampleRate ? offsets.get(source.segmentId)! + insertionFrame / source.sampleRate : NaN;
+      if (!(insertion > previousInsertion)) return false;
+      previousInsertion = insertion;
+    }
     if (b.derivedSourceSpeechEndSeconds !== undefined) {
       const key = `${b.outgoingSegmentId}\0${b.outgoingWordId}`;
       changes.set(key, { ...changes.get(key), end: b.derivedSourceSpeechEndSeconds });
@@ -352,7 +357,7 @@ function resolveBoundBoundary(input: Omit<Parameters<typeof resolveSceneAcoustic
   }
   if (candidates.length !== 1) {
     if (candidates.length) { rejected.length = 0; reject("ambiguous-quiet-intervals", ["outgoing", "incoming"], "Multiple native quiet intervals remain plausible."); }
-    else if (!rejected.length) reject(input.quietRuns.length ? "invalid-ownership" : "detected-speech", ["outgoing", "incoming"],
+    else if (!rejected.length) reject("no-quiet-interval", ["outgoing", "incoming"],
       "No complete owned native quiet interval meets the minimum duration in the bounded source window.");
     return blocked([...new Map(rejected.map(d => [d.diagnosticId, d])).values()]);
   }

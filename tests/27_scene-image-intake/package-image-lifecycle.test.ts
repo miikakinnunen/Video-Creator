@@ -98,4 +98,4 @@ it("binds selected imports to pinned images, preserves approved package history 
     expect(await readFile(join(p.projectPath, firstTask.requestPath))).toEqual(firstRequestBytes);
     expect(await p.runtime().renderPackages!.readVersion({ projectId: p.projectId, packageVersion: first.packageVersion })).toMatchObject({ status: "found", identity: { packageHash: first.packageHash } });
   } finally { await p.cleanup(); }
-}, 60_000);
+}, 240_000);

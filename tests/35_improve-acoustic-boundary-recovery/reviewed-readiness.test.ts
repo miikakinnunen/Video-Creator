@@ -10,24 +10,27 @@ import { createProductionTimelineService } from "../../src/timeline/production-t
 import { freshInspectionPass, runReadInspection, verifyInspectionBarriers, withReadPreparation } from "../../src/diagnostics/read-inspection-operation.js";
 import { boundaryReviewDocumentPath } from "../../src/shared/boundary-review-contracts.js";
 import type { ProductionTimelineFile } from "../../src/timeline/index.js";
+import { validateProductionTimelineCoverage } from "../../src/timeline/timeline-coverage.js";
 
 const roots: string[] = [];
 afterEach(async () => { for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true }); });
 
-async function fixture() {
-  const f = await createNativeReviewFixture(); roots.push(f.root);
+async function fixture({ two = false, hasQuiet = true, confirm = true } = {}) {
+  const f = await createNativeReviewFixture(two, 1, .62, hasQuiet); roots.push(f.root);
   await writeFile(join(f.root, "project.json"), JSON.stringify({ projectId: "p" }));
   const storage = createBoundaryReviewStorage({ resolveProject: async () => f.root });
   const documentReader = createBoundaryReviewReader({ resolveProject: async () => f.root });
   let id = 0;
   const review = createBoundaryReviewService({ previewReader: f.reader, storage,
     now: () => "2026-11-10T12:00:00.000Z", createId: () => `decision-${++id}` });
-  const current = await review.readBoundaryReview({ projectId: "p", boundaryId: f.boundaryId });
-  if (current.status !== "ready") throw new Error(JSON.stringify(current));
-  expect((await review.confirmBoundaryReview({ projectId: "p", boundaryId: f.boundaryId,
-    expectedBindingHash: current.binding.bindingHash, expectedRevision: 0, candidateId: current.candidates[0].candidateId,
-    previewPairId: current.previews[0].previewPairId, listeningConfirmed: true, actor: "test operator",
-    note: "Simulated confirmation for currentness proof, no human listening claim." })).status).toBe("saved");
+  if (confirm) {
+    const current = await review.readBoundaryReview({ projectId: "p", boundaryId: f.boundaryId });
+    if (current.status !== "ready") throw new Error(JSON.stringify(current));
+    expect((await review.confirmBoundaryReview({ projectId: "p", boundaryId: f.boundaryId,
+      expectedBindingHash: current.binding.bindingHash, expectedRevision: 0, candidateId: current.candidates[0].candidateId,
+      previewPairId: current.previews[0].previewPairId, listeningConfirmed: true, actor: "test operator",
+      note: "Simulated confirmation for currentness proof, no human listening claim." })).status).toBe("saved");
+  }
   let timeline: ProductionTimelineFile | undefined, reads = 0, registeredReads = 0, inputReads = 0;
   const policy = { algorithmVersion: 5 as const, scenePauseSeconds: 1, sceneVisualLeadInSeconds: .4 };
   const inputReader = { read: async () => {
@@ -51,7 +54,8 @@ async function fixture() {
       inspect: async () => timeline ? { status: "ready", timeline, cues: [] } : { status: "missing" },
     },
   });
-  expect((await withReadPreparation(() => generation.generate({ projectId: "p", nonSpeech: [] }))).status).toBe("generated");
+  const result = await withReadPreparation(() => generation.generate({ projectId: "p", nonSpeech: [] }));
+  expect(result.status, JSON.stringify(result.status === "blocked" ? result.issues : [])).toBe("generated");
   const service = createProductionTimelineService({ inputReader, pacingGeneration: generation, pacingPolicy: policy,
     readPacingBlockers: async () => [],
     now: () => "2026-11-10T12:00:00.000Z", precision: 3, toleranceSeconds: .001,
@@ -64,6 +68,73 @@ async function fixture() {
 }
 
 describe("current saved review authority inside readiness", () => {
+  it("blocks an explicit editorial interval at an unresolved boundary and can regenerate without it", async () => {
+    const f = await fixture();
+    const previous = f.timeline();
+    const boundary = previous.pacing!.boundaries[0];
+    const current = await f.review.readBoundaryReview({ projectId: "p", boundaryId: f.boundaryId });
+    const snapshot = await f.storage.read("p");
+    if (current.status !== "ready" || snapshot.status !== "read") throw new Error("Expected current review");
+    expect((await f.review.revokeBoundaryReview({ projectId: "p", boundaryId: f.boundaryId,
+      expectedBindingHash: current.binding.bindingHash, expectedRevision: current.revision,
+      decisionId: snapshot.document!.history[0].decisionId, actor: "test operator", reason: "Withdraw simulated confirmation." })).status).toBe("revoked");
+
+    const result = await f.service.generate({ projectId: "p", nonSpeech: [{
+      kind: "pause", spanId: "requested-pause", afterSceneId: boundary.outgoingSceneId, durationSeconds: .5, reason: "Editorial beat",
+    }] });
+    expect(result).toMatchObject({ status: "blocked", issues: [expect.objectContaining({
+      code: "invalid-span-order", spanId: "requested-pause", sceneId: boundary.outgoingSceneId,
+      message: expect.stringContaining("Remove or move"),
+    })] });
+    expect(f.timeline()).toBe(previous);
+
+    const regenerated = await f.service.generate({ projectId: "p", nonSpeech: [] });
+    expect(regenerated.status, JSON.stringify(regenerated.status === "blocked" ? regenerated.issues : [])).toBe("generated");
+    expect(f.timeline().pacing).toMatchObject({ insertedSilences: [], boundaries: [{ recovery: {
+      outcome: "pause-omitted", insertedFrames: 0, reason: "review-unconfirmed",
+    } }] });
+    expect((await f.service.readiness({ projectId: "p" })).status).toBe("ready");
+  });
+
+  it.each([false, true])("preserves every native sample with no eligible cut; two sources=%s", async two => {
+    const f = await fixture({ two, hasQuiet: false, confirm: false });
+    const timeline = f.timeline(), plan = timeline.pacing;
+    if (plan?.schemaVersion !== 5) throw new Error("Expected current pacing");
+    const [boundary] = plan.boundaries;
+    expect(boundary.recovery).toMatchObject({ outcome: "pause-omitted", reason: "no-quiet-interval", targetSilenceSeconds: 1, insertedFrames: 0 });
+    expect(boundary).not.toHaveProperty("insertedSilenceId");
+    expect(boundary.visualSwitchSeconds).toBeCloseTo((boundary.productionSpeechEndSeconds + boundary.productionNextSpeechSeconds) / 2, 10);
+    expect(plan.insertedSilences).toEqual([]);
+    expect(plan.sourceRanges).toHaveLength(two ? 2 : 1);
+    expect(plan.captionMappings.map(cue => cue.sceneId)).toEqual(expect.arrayContaining([boundary.outgoingSceneId, boundary.incomingSceneId]));
+    const pcm = await Promise.all(plan.sourceRanges.map(async range => (await readFile(join(f.root, range.derivedMedia!.artifactRef))).subarray(44)));
+    expect(Buffer.concat(pcm)).toEqual(f.pcm);
+    const calls = vi.mocked(f.provider.verify).mock.calls.length;
+    expect((await f.service.readiness({ projectId: "p" })).status).toBe("ready");
+    expect(vi.mocked(f.provider.verify).mock.calls.length).toBe(calls);
+
+    const forged = structuredClone(timeline);
+    Object.assign(forged.pacing!.boundaries[0], { insertedSilenceId: "forged-insertion" });
+    expect(validateProductionTimelineCoverage(forged, f.source.inputs).valid).toBe(false);
+    const path = join(f.root, plan.sourceRanges[0].sourceAudioArtifactRef);
+    await writeFile(path, Buffer.from("invalid source"));
+    expect((await f.service.readiness({ projectId: "p" })).status).not.toBe("ready");
+    expect((await f.service.generate({ projectId: "p", nonSpeech: [] })).status).toBe("blocked");
+    expect(f.timeline()).toBe(timeline);
+  });
+
+  it("preserves the previous timeline when acoustic setup is unavailable", async () => {
+    const f = await fixture({ confirm: false });
+    const previous = f.timeline();
+    vi.mocked(f.provider.verify).mockResolvedValueOnce({ status: "blocked", issues: [{
+      code: "pacing-tool-unavailable", message: "Restore the pinned acoustic runtime.",
+    }] });
+    expect(await f.service.generate({ projectId: "p", nonSpeech: [] })).toMatchObject({ status: "blocked", issues: [
+      { code: "pacing-tool-unavailable", message: "Restore the pinned acoustic runtime." },
+    ] });
+    expect(f.timeline()).toBe(previous);
+  });
+
   it("shares reads only within a pass, rereads across fresh passes/barriers and the next operation, without inference or writes", async () => {
     const f = await fixture(), calls = vi.mocked(f.provider.verify).mock.calls.length;
     const bytes = await readFile(f.documentPath), audio = await readFile(join(f.root, f.source.inputs.narration.segments[0].audioArtifactRef));

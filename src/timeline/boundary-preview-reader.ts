@@ -289,7 +289,7 @@ export function createBoundaryPreviewReader(dependencies: BoundaryPreviewReaderD
       }
       if (candidates.length !== 1) {
         if (candidates.length > 1) diagnostics.push(issue("ambiguous-quiet-intervals", "Multiple complete owned intervals remain plausible; no candidate is offered."));
-        else if (!runs.length) diagnostics.push(issue("detected-speech", "No complete untruncated native quiet interval is available."));
+        else if (!runs.length) diagnostics.push(issue("no-quiet-interval", "No complete untruncated native quiet interval is available."));
         candidates.length = 0;
       }
       const rendered = new Map<string, Buffer>();

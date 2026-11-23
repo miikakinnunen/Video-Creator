@@ -232,7 +232,7 @@ export function inspectRecoveryPacingExtension(value: unknown, currentBindings: 
       "outgoingPhraseId", "incomingPhraseId", "outgoingWordId", "incomingWordId", "sourceSpeechEndSeconds",
       "sourceNextSpeechSeconds", "productionSpeechEndSeconds", "productionNextSpeechSeconds", "visualSwitchSeconds", "recovery"];
     if (recovery.outcome === "pause-omitted") {
-      if (!keys(row, allowed) || row.sourceSpeechEndSeconds !== recovery.original.outgoingEndSeconds
+      if (boundaryIntervals.length || !keys(row, allowed) || row.sourceSpeechEndSeconds !== recovery.original.outgoingEndSeconds
         || row.sourceNextSpeechSeconds !== recovery.original.incomingStartSeconds
         || Math.abs(row.visualSwitchSeconds - (row.productionSpeechEndSeconds + row.productionNextSpeechSeconds) / 2) > 1e-7)
         return fail("invalid-evidence");

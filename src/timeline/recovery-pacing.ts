@@ -3,7 +3,7 @@
 import type { BoundaryCandidateState } from "./boundary-preview-reader.js";
 import { boundaryReviewId, prepareBoundarySourceBinding } from "./boundary-preview-reader.js";
 import type { BoundaryReviewBlocked, BoundaryReviewDocument } from "../shared/boundary-review-contracts.js";
-import type { AcousticBoundaryEvidenceV4, AuditedAcousticCrop, BoundaryRecoveryOutcome, BoundaryQuietCandidate } from "../shared/acoustic-boundary-contracts.js";
+import type { AcousticBoundaryEvidenceV4, AuditedAcousticCrop, BoundaryPauseOmissionReason, BoundaryRecoveryOutcome, BoundaryQuietCandidate } from "../shared/acoustic-boundary-contracts.js";
 import type { PlanSceneSilenceInput, VerifiedSceneSilence } from "./scene-silence-planner.js";
 import type { SceneSpeechBoundary } from "./scene-speech-boundaries.js";
 import type { SceneSpeechEdgeEvidence } from "./scene-acoustic-boundaries.js";
@@ -11,7 +11,7 @@ import type { LegacyScenePacingPlan, PacingBoundaryDecision } from "./scene-paci
 import type { RecoveryPacingBoundary, ReviewAwareScenePacingPlan } from "./review-aware-pacing-contract.js";
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
 import { hashText } from "../schemas/manifest-serialization.js";
-import { inspectBoundaryEvidenceContract } from "./boundary-contract-validation.js";
+import { boundaryFailureDisposition, inspectBoundaryEvidenceContract } from "./boundary-contract-validation.js";
 import { inspectBoundaryOutcomeContract } from "./boundary-contract-validation.js";
 import { hashNumericProductionAuthority } from "./numeric-reference-authority.js";
 import { matchSceneSpeechBoundaries } from "./scene-speech-boundaries.js";
@@ -32,7 +32,8 @@ export const recoveryBlocked = (message: string) => ({ status: "blocked" as cons
   issues: [{ code: "unsafe-scene-boundary" as const, message: `${message} Reload review and explicitly regenerate the timeline from current sources.` }] });
 
 export async function resolveReviewedSilence(input: PlanSceneSilenceInput, boundary: SceneSpeechBoundary): Promise<
-  { status: "reviewed"; boundary: VerifiedSceneSilence } | { status: "blocked"; issues: readonly ProductionTimelineIssue[] }> {
+  { status: "reviewed"; boundary: VerifiedSceneSilence } | { status: "unresolved"; reason: BoundaryPauseOmissionReason }
+  | { status: "blocked"; issues: readonly ProductionTimelineIssue[] }> {
   const context = input.recovery!;
   const fail = (message: string) => ({ status: "blocked" as const, issues: [{ code: "unsafe-scene-boundary" as const,
     sceneId: boundary.outgoingSceneId, segmentId: boundary.outgoingSegmentId,
@@ -46,9 +47,20 @@ export async function resolveReviewedSilence(input: PlanSceneSilenceInput, bound
   const { document, documentBytesHash } = context.review;
   const event = document?.history.filter(e => e.boundaryId === state.binding.boundaryId).at(-1);
   const candidate = state.candidates[0];
+  if (!same(state.binding, prepareBoundarySourceBinding(context.projectId, input.inputs, boundary).binding))
+    return fail("Candidate source binding changed during generation.");
+  if (!candidate) {
+    const hard = state.diagnostics.find(d => boundaryFailureDisposition(d.code) === "hard-prerequisite");
+    if (hard) return { status: "blocked", issues: [{ code: "unsafe-scene-boundary", message: `${hard.message} ${hard.remediation}`,
+      sceneId: boundary.outgoingSceneId, segmentId: boundary.outgoingSegmentId, boundaryDiagnostic: hard }] };
+    const reasons = state.diagnostics.map(d => d.code);
+    const reason = (["ambiguous-quiet-intervals", "crop-disagreement", "detected-speech", "excessive-displacement", "no-quiet-interval"] as const)
+      .find(code => reasons.includes(code));
+    return { status: "unresolved", reason: reason ?? "no-quiet-interval" };
+  }
   if (document?.schemaVersion !== 2 || !documentBytesHash || event?.action !== "confirm" || event.schemaVersion !== 2
-    || event.bindingHash !== state.binding.bindingHash || !candidate || !same(event.candidate, candidate)
-    || !same(event.judgment, state.judgment)) return fail("No current eligible saved listening confirmation authorizes this boundary.");
+    || event.bindingHash !== state.binding.bindingHash || !same(event.candidate, candidate)
+    || !same(event.judgment, state.judgment)) return { status: "unresolved", reason: "review-unconfirmed" };
   // Pause-only tuning changes the proposed playback, not the saved source/cut
   // judgment. Preserve the original confirmed pair identity as provenance.
   const base = { schemaVersion: 4 as const, algorithmVersion: 5 as const, binding: state.binding, crops: state.crops,
@@ -78,7 +90,15 @@ export async function resolveReviewedSilence(input: PlanSceneSilenceInput, bound
 
 /** Wrap an already independently verified automatic cut. No score is promoted
  * and strict full-gap proof needs no model observations. */
-export function automaticRecovery(input: PlanSceneSilenceInput, boundary: VerifiedSceneSilence, measurements?: SceneSpeechEdgeEvidence): BoundaryRecoveryOutcome {
+type OmittedRecovery = Extract<BoundaryRecoveryOutcome, { outcome: "pause-omitted" }>;
+export function omittedRecovery(input: PlanSceneSilenceInput, boundary: SceneSpeechBoundary, reason: BoundaryPauseOmissionReason): OmittedRecovery {
+  const { binding } = prepareBoundarySourceBinding(input.recovery!.projectId, input.inputs, boundary);
+  return { outcome: "pause-omitted", boundaryId: binding.boundaryId, binding, insertedFrames: 0, reason,
+    targetSilenceSeconds: input.policy?.scenePauseSeconds ?? 1,
+    original: { outgoingEndSeconds: boundary.sourceSpeechEndSeconds, incomingStartSeconds: boundary.sourceNextSpeechSeconds } };
+}
+
+export function automaticRecovery(input: PlanSceneSilenceInput, boundary: VerifiedSceneSilence, measurements?: SceneSpeechEdgeEvidence): Exclude<BoundaryRecoveryOutcome, OmittedRecovery> {
   const binding = prepareBoundarySourceBinding(input.recovery!.projectId, input.inputs, boundary).binding;
   const native = input.inputs.narration.segments;
   const out = native.findIndex(s => s.segmentId === boundary.outgoingSegmentId), incoming = native.findIndex(s => s.segmentId === boundary.incomingSegmentId);
@@ -108,9 +128,11 @@ export function automaticRecovery(input: PlanSceneSilenceInput, boundary: Verifi
 }
 
 /** Internal common-clock view, never persisted or presented as acoustic proof. */
-export function recoveryBoundaryClock(row: RecoveryPacingBoundary): PacingBoundaryDecision {
+export type RecoveryClockBoundary = Omit<PacingBoundaryDecision, "quietEvidence" | "existingSilenceSeconds">
+  & Partial<Pick<PacingBoundaryDecision, "quietEvidence" | "existingSilenceSeconds">>;
+export function recoveryBoundaryClock(row: RecoveryPacingBoundary): RecoveryClockBoundary {
   const { recovery, ...clock } = row;
-  if (recovery.outcome === "pause-omitted") throw new Error("Omission clock consumption is not enabled until task 4.5.");
+  if (recovery.outcome === "pause-omitted") return clock;
   const candidate = recovery.evidence.decision.candidate;
   const rate = recovery.binding.sources.find(s => s.segmentId === candidate.insertion.segmentId)!.sampleRate;
   const refined = recovery.evidence.decision.method !== "aligned-quiet";
@@ -121,7 +143,7 @@ export function recoveryBoundaryClock(row: RecoveryPacingBoundary): PacingBounda
       wordGuardFrames: Math.ceil((refined ? .025 : .01) * rate), segmentId: candidate.insertion.segmentId, insertionFrame: candidate.insertion.frame } };
 }
 
-export function recoveryClockPlan(plan: ReviewAwareScenePacingPlan): LegacyScenePacingPlan {
+export function recoveryClockPlan(plan: ReviewAwareScenePacingPlan): Omit<LegacyScenePacingPlan, "boundaries"> & { readonly boundaries: readonly RecoveryClockBoundary[] } {
   return { ...plan, schemaVersion: 3, policy: { ...plan.policy, algorithmVersion: 3 }, boundaries: plan.boundaries.map(recoveryBoundaryClock) };
 }
 
@@ -152,8 +174,6 @@ function validateRecoveryShapeSnapshot(value: unknown): readonly ProductionTimel
       || !/^sha256:[a-f0-9]{64}$/.test(plan.numericAuthorityHash) || plan.acousticEvidence !== undefined
       || !Array.isArray(plan.boundaries)) return invalidRecovery("Malformed recovery policy or source authority.");
     for (const row of plan.boundaries) {
-      // Omitted boundaries are a separate runtime capability owned by task 4.5.
-      if (row.recovery.outcome === "pause-omitted") return invalidRecovery("Omitted-pause runtime consumption is not enabled yet.");
       const editorial = (plan.editorialIntervals ?? []).filter(s => s.afterSceneId === row.outgoingSceneId).reduce((n, s) => n + s.durationSeconds, 0);
       const result = inspectBoundaryOutcomeContract(row.recovery, row.recovery.binding, undefined, { editorialSilenceSeconds: editorial });
       // Shape validation cannot read current saved authority. The runtime's
@@ -163,6 +183,12 @@ function validateRecoveryShapeSnapshot(value: unknown): readonly ProductionTimel
         "outgoingWordId", "incomingWordId", "sourceSpeechEndSeconds", "sourceNextSpeechSeconds", "productionSpeechEndSeconds",
         "productionNextSpeechSeconds", "visualSwitchSeconds", "insertedSilenceId", "recovery"];
       if (Object.keys(row).some(k => !allowed.includes(k))) return invalidRecovery("Recovery boundary contains undeclared cut authority.");
+      if (row.recovery.targetSilenceSeconds !== plan.policy.scenePauseSeconds) return invalidRecovery("Boundary target differs from the pacing policy.");
+      if (row.recovery.outcome === "pause-omitted" && ("insertedSilenceId" in row || editorial !== 0
+        || row.sourceSpeechEndSeconds !== row.recovery.original.outgoingEndSeconds
+        || row.sourceNextSpeechSeconds !== row.recovery.original.incomingStartSeconds
+        || Math.abs(row.visualSwitchSeconds - (row.productionSpeechEndSeconds + row.productionNextSpeechSeconds) / 2) > 1e-7))
+        return invalidRecovery("Omitted boundary contains a cut or differs from the original clock.");
     }
     return [];
   } catch { return invalidRecovery("Malformed recovery metadata; explicitly regenerate the timeline."); }
@@ -183,7 +209,7 @@ function validateRecoverySourceSnapshot(plan: ReviewAwareScenePacingPlan, inputs
       const binding = prepareBoundarySourceBinding(recovery.binding.projectId, inputs, b).binding;
       if (!same(binding, recovery.binding) || !Object.entries(b).every(([k, v]) => (row as unknown as Record<string, unknown>)[k] === v))
         return invalidRecovery("Current original source binding or semantic boundary changed.");
-      if (recovery.outcome === "pause-omitted") return invalidRecovery("Omitted-pause runtime consumption is not enabled yet.");
+      if (recovery.outcome === "pause-omitted") continue;
       const evidence = recovery.evidence, candidate = evidence.decision.candidate;
       if (evidence.decision.method === "aligned-quiet") {
         if (candidate.outgoingEndSeconds !== b.sourceSpeechEndSeconds || candidate.incomingStartSeconds !== b.sourceNextSpeechSeconds)

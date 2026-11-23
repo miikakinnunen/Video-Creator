@@ -1,5 +1,240 @@
 # Phase 2 evidence
 
+## Task 4.5 editorial interval decision pending
+
+Resumed on `improve-acoustic-boundary-recovery-2` with explicit branch approval.
+Task 4.5 is behavior work with a runtime-capability target. At this investigation
+it was pending at 16/25 overall and 10/11 in Phase 2. The existing review,
+contract and runtime baseline passed the handoff check:
+
+`./node_modules/.bin/vitest run tests/35_improve-acoustic-boundary-recovery/reviewed-readiness.test.ts tests/35_improve-acoustic-boundary-recovery/recovery-v2-contract.test.ts tests/29_add-natural-scene-pauses/pacing-service-runtime.test.ts --maxWorkers=2`
+→ exit 0, 3 files and 102 tests passed before implementation.
+
+The [approved recovery policy](../recovery-policy-revision.md#versioned-outcomes-visual-timing-and-production-consumers)
+requires continuous original playback and a visual-only switch for an omitted
+pause. The [approved accounting decision](task-44-editorial-accounting-plan.md)
+preserves explicitly requested editorial intervals at verified or reviewed
+splits. The public typed `generate` command in `src/entrypoint/timeline-command.ts`
+accepts `nonSpeech` with scene anchors. `scene-pacing-planner.ts` places these
+intervals at the same native cut used by the pause policy, and
+`pacing-validation.ts` independently requires that evidenced placement. The
+Narration HTTP generation route supplies an empty `nonSpeech` list.
+
+The missing contract is what generation should do when an explicit editorial
+pause or transition is anchored to a boundary whose insertion point cannot be
+verified or confirmed. Keeping it in place needs cut authority. Dropping or
+moving it changes the explicit request. Neither action is authorized by the
+current omission contract.
+
+**Approved policy:** the user replied “ok add the rule”. When a named boundary has an explicit editorial
+interval and no safe insertion, return an actionable placement blocker identifying
+the interval and boundary, and preserve the prior active successor. Allow the
+caller to remove or re-anchor the interval explicitly, or obtain eligible
+listening confirmation when available. Ordinary omission continues for otherwise
+valid boundaries without an explicit interval. Existing trailing placement still
+applies when the caller explicitly requests trailing editorial time. The change
+spec and recovery policy now record the approved behavior.
+
+ICL-2/PIL-46 own runtime behavior, and ICL-6 owns canonical compatibility.
+The shared ledger schema is
+`/home/miika/project-skills/.claude/shared/ledger-schema.md`. The project index
+has 56 Closed, 3 Deferred and 5 In progress. The change ledger has 5 In progress
+and 1 Open. No declared blocking change or new configuration was identified.
+
+## Task 4.5 runtime verification
+
+Behavior, runtime capability. Current source-valid boundaries try automatic
+verification, then current listening authority. An eligible unsaved/revoked
+review or a bounded native window without an eligible point can produce an
+omission. Invalid native/source/semantic authority, corrupt review storage,
+invalid setup and resource/cancellation failures still block. An explicit
+editorial interval at an omitted boundary returns `invalid-span-order` with
+the span and both scene IDs. This is a request error, so it neither replaces
+the active timeline nor writes a durable pacing blocker against that timeline.
+
+- Public RED ran `./node_modules/.bin/vitest run tests/35_improve-acoustic-boundary-recovery/reviewed-readiness.test.ts -t 'blocks an explicit' --maxWorkers=2`.
+  One test failed at the expected placement issue: the service returned a
+  generic saved-review failure without `spanId` or recovery for the interval.
+  The next run isolated scene/section coverage, which had required a separate
+  audio span for each scene. The validated caption map now proves both scene
+  links when one unchanged PCM range crosses a visual-only switch.
+- `reviewed-readiness.test.ts` verifies failed explicit placement preserves the
+  prior successor, successful regeneration after removal, all-omitted one- and
+  two-source playback with exact native samples, original midpoint visibility,
+  captions for both scenes, forged insertion rejection, stale source bytes,
+  unavailable runtime and corrupt review storage. Existing reviewed source and
+  saved-document invalidation/read-only cases remain in the same suite. All
+  eight tests passed in 7.41 seconds during the unrestricted phase run. The
+  existing `pacing-service-runtime.test.ts` also passed all 18 cases.
+- `NODE_ENV=test node --import tsx openspec/changes/improve-acoustic-boundary-recovery/evidence/task-45-omitted-runtime-smoke.mts`
+  exited 0 with local process/socket access. Default production startup produced
+  one omission and ten automatic boundaries, with two controlled acoustic
+  executions across both generation requests and zero during reads. The
+  explicit placement blocker preserved the active timeline byte-for-byte.
+  Every materialized original-source sample matched, and package import,
+  approval and independent worker readiness succeeded after restart for a
+  package with 16 frozen members. The two earlier invocations exposed a probe
+  wiring error and a durable placement blocker. The probe uses the assembled
+  timeline service, and the placement failure now uses the request-error path.
+- `npm run build`, `openspec validate improve-acoustic-boundary-recovery --strict`
+  and `git diff --check` exited 0. Actual difficult-case listening/render and mounted presentation remain
+  Sections 5 and 6. No new external/configuration requirement or automatic
+  cut family. Original and materialized media, timing and review authority
+  continue through existing registered-source, publication and worker checks.
+
+## Phase 2 public surface and integration audit
+
+- Current backend and worker both call `productionScenePacingPolicy` and build the
+  same registered-source, timeline and saved-document readers. The worker's
+  permitted use is read-only. Explicit generation controls model execution,
+  materialization and activation. The package producer reads the same timeline
+  runtime, and enqueue and pre-command validation retain independent freshness
+  checks. The existing renderer/worker/workflow inspection budget is 60,000 ms
+  and discovery is at most 5,000 ms. [Startup](../../../../src/backend/start.ts).
+  [Inspection readers](../../../../src/render/production-inspection-readers.ts).
+  [Package producer](../../../../src/entrypoint/render-package-visual-command.ts).
+- Public generation uses pacing schema/algorithm **5/5**, acceptance policy
+  `boundary-recovery-v2`, cut evidence **4/5**, worker measurements **2/3**, and
+  current reconciliation **3/4** with original measured support. The legacy
+  policies, evidence and portable history retain their literal versions.
+  Outcome values are `automatic`, `operator-reviewed`, `pause-omitted`. Cut
+  methods are `aligned-quiet`, `ctc-refined`, `automatic-contextual`,
+  `operator-reviewed`. `automatic-contextual` remains unqualified. Omission
+  reasons are `lexical-uncertainty`, `weak-endpoint-support`, `crop-disagreement`,
+  `detected-speech`, `ambiguous-quiet-intervals`, `excessive-displacement`,
+  `no-quiet-interval`, `review-unconfirmed`, `review-declined`. The diagnostic
+  values are `runtime-unavailable`, `unsupported-reference`,
+  `invalid-measurements`, `lexical-uncertainty`, `weak-endpoint-support`,
+  `crop-disagreement`, `detected-speech`, `no-quiet-interval`,
+  `ambiguous-quiet-intervals`, `invalid-ownership`, `excessive-displacement`,
+  `invalid-source-coverage`, `stale-review`, `unsupported-evidence`,
+  `storage-failed`, and `preview-unavailable`. Diagnostic owners use `outgoing`
+  and `incoming`. Portable inspections distinguish `compatible` and `regeneration-required`
+  with `unsupported-evidence`, `stale-binding`, `invalid-evidence`,
+  `unqualified-contextual-family` or `stale-review`.
+  [Acoustic contract](../../../../src/shared/acoustic-boundary-contracts.ts).
+  [Portable validator](../../../../src/timeline/boundary-contract-validation.ts).
+- Saved review history uses schema **2**, with `confirm` and `revoke` actions
+  and decision projections `saved`, `stale`, `revoked`. Review result statuses
+  are `ready`, `blocked`, `saved`, `revoked`, `preview`. Blocked reasons are
+  `invalid-request`, `not-found`, `conflict`, `unavailable`, `domain`,
+  `cancelled`. Playback kinds are `original` and `proposed-pause`. Confirmation
+  requires `previewPairId`, current binding/revision, `candidateId`, listening
+  acknowledgment, actor and note. Audio accepts `previewId` and
+  `expectedBindingHash` for a server-owned excerpt. Saved mutations acknowledge
+  the exact identity and return `nextAction: "generate-timeline"`. There is no
+  decline mutation. History path is
+  `artifacts/production-timeline/boundary-reviews.json`. Routes are GET/POST/DELETE
+  `/api/projects/:projectId/narration/boundaries/:boundaryId/review` and GET
+  `/api/projects/:projectId/narration/boundaries/:boundaryId/audio`. The scriptable
+  command discriminants are `read`, `confirm`, `revoke`, `preview`.
+  [Shared review contract](../../../../src/shared/boundary-review-contracts.ts).
+  [Route registration](../../../../src/backend/boundary-review-routes.ts).
+  [Command contract](../../../../src/entrypoint/boundary-review-command-contract.ts).
+  [Client](../../../../src/frontend/api-client.ts).
+- Consumers use `pacing.boundaries[].recovery` for exact typed authority and
+  warning identity. Omission keeps `original`, policy target and zero
+  `insertedFrames`, without a cut, a quiet duration or an inserted silence ID.
+  Use `sceneVisibility` for the visual clock and `captionMappings` for scene
+  ownership even when one audio range spans several scenes. Use source ranges
+  for audio coverage. Count natural, approved editorial and policy top-up
+  independently for verified/reviewed outcomes. Failed placement of a specific
+  editorial interval is `invalid-span-order` with the exact `spanId`; it must
+  remain a request error. Both clarifications are in the approved policy and the
+  editorial accounting decision. No further Phase 2 design divergence identified.
+  [Pacing contract](../../../../src/timeline/review-aware-pacing-contract.ts).
+  [Timeline validation](../../../../src/timeline/timeline-coverage.ts).
+- No declared `blocked-by` dependency or newly required setting, credential,
+  provider, executable, port or migration. The phase consumes current caption
+  and numeric raw/approved support, pinned Python/ONNX model configuration and
+  FFmpeg/FFprobe, independent authority reads and bounded project storage.
+  Controlled missing runtime/invalid media/corrupt storage fail closed through
+  explicit generation, and task 3.4 verified the installed worker and tools.
+  ICL-3/PIL-47 retains fresh/offline/permissions and operator setup proof in 6.1.
+  Phase 3 owns mounted review/diagnostics (5.1–5.4, ICL-4/PIL-48), actual source
+  and render acceptance (6.2–6.3, ICL-1/2/5 and PIL-45/46/49), and canonical
+  closure (6.4, ICL-6). Reviewed saves are durable authority only and activate
+  no timeline. No project or change records qualify for closure at this phase.
+  [Dependency and configuration audit](../planning-audit.md).
+
+## Phase 2 gate investigation
+
+`npm test -- --maxWorkers=2` with local subprocess/socket access completed in
+970.17 seconds, exit 1: 442 files passed, 5 failed, 6 skipped; 3,703 tests passed,
+6 failed, 8 skipped. All task 4.5 runtime and portable coverage tests passed.
+The gate failures were three aggregate package timeouts (40 s in
+`persisted-package-integration.test.ts`, 60 s in `package-image-lifecycle.test.ts`,
+40 s in `package-image-inputs.test.ts`), one Narration tab wait in
+`refresh-history.test.tsx`, and two mounted `pacing-shell.test.tsx` assertions
+(initial workflow status region and expected scene-specific diagnostic).
+Raw supplementary log: `/tmp/video-creator-task45-full.log`.
+
+The five failing files were rerun with
+`npm test -- tests/23_repair-render-package-input-preparation/persisted-package-integration.test.ts tests/27_scene-image-intake/package-image-lifecycle.test.ts tests/27_scene-image-intake/package-image-inputs.test.ts tests/29_add-natural-scene-pauses/pacing-shell.test.tsx tests/30_improve-caption-boundary-reconciliation/refresh-history.test.tsx --maxWorkers=1`
+in 200.18 seconds. The shared-image package inputs and caption refresh history
+cases passed. Both aggregate package timeouts and both mounted pacing shell
+failures recurred. All runs used local subprocess/socket access.
+
+An unchanged `git archive 43416cb` in a disposable workspace, linked to the
+same local dependencies and pinned Python environment, ran
+`npm test -- tests/23_repair-render-package-input-preparation/persisted-package-integration.test.ts tests/27_scene-image-intake/package-image-lifecycle.test.ts tests/29_add-natural-scene-pauses/pacing-shell.test.tsx --maxWorkers=1`.
+Exit 1 in 155.45 seconds, 2 tests passed and 3 failed. Both aggregate package
+timeouts and the first mounted test's Narration status-panel wait reproduced
+on the unchanged commit. The second mounted test passed on the old behavior.
+
+The old second mounted test expected the first uncertain pause to be a hard
+blocker. The updated fixture now explicitly makes the pinned model unavailable
+at that first boundary, retaining the scene-specific hard-blocker/restart/retry
+and corrected-alignment assertions. `npm test -- tests/29_add-natural-scene-pauses/pacing-shell.test.tsx -t 'retains scene-specific failure' --maxWorkers=1`
+exited 0, one test passed and one was outside the selector, 17.49 seconds.
+No runtime behavior or timeout was changed for the three reproduced baseline
+failures. Phase 2 owns re-establishing a green whole-suite gate before Phase 3.
+
+### Targeted rerun with longer test limits
+
+The user authorized more generous test limits to distinguish timeout failures
+from logic failures. The three selected cases now have 240-second overall
+limits. The mounted Narration case also allows 30 seconds for asynchronous
+readiness and navigation assertions. Application deadlines and existing test
+assertions stayed the same.
+
+`npm test -- tests/23_repair-render-package-input-preparation/persisted-package-integration.test.ts tests/27_scene-image-intake/package-image-lifecycle.test.ts tests/29_add-natural-scene-pauses/pacing-shell.test.tsx -t 'records every authorized graphic|binds selected imports to pinned images|shows effective policy and mapped production exports' --maxWorkers=1`
+with local subprocess/socket access exited 0 in 147.79 seconds. All three
+selected cases passed, and two other cases were outside the selector.
+Package import after restart took 58.24 seconds, image package lifecycle
+took 62.35 seconds, and the mounted Narration workflow took 21.68 seconds.
+Each exceeded its old overall time budget. The full regression suite has
+yet to run with these test limits.
+
+### Caption refresh history follow-up
+
+The operator's full-suite rerun reported one remaining failure in
+`refresh-history.test.tsx`, waiting for the mounted Narration workflow status
+panel. The case had previously passed in the serial rerun. The test now uses
+30-second asynchronous UI waits and a 240-second overall budget, retaining its
+success/history, failed refresh, exact warning, and restart assertions.
+
+`npm test -- tests/30_improve-caption-boundary-reconciliation/refresh-history.test.tsx tests/30_improve-caption-boundary-reconciliation/refresh-operator.test.tsx tests/29_add-natural-scene-pauses/pacing-shell.test.tsx --maxWorkers=2`
+exited 0, 3 files and 4 tests passed in 41.24 seconds. The history case took
+21.54 seconds. Build and `git diff --check` passed. Application behavior and
+deadlines were unchanged. A full-suite rerun with the new history-test waits
+remains pending.
+
+## Phase 2 gate
+
+- The user confirmed that their manual full-suite rerun passed with the updated
+  wait limits, following the shared command `npm test -- --maxWorkers=2`.
+  Exact pass/skip counts were not supplied. This supersedes the earlier
+  failing full suite and interim targeted reruns as the regression gate result.
+- `npm run build`, `openspec validate improve-acoustic-boundary-recovery --strict`
+  and `git diff --check` exited 0. All 11 Phase 2 tasks are checked, leaving
+  eight tasks for Phase 3.
+- The [public surface and integration audit](#phase-2-public-surface-and-integration-audit)
+  still applies. The timeout follow-ups changed test waits only. The project
+  index and reciprocal PIL-45–49 links were rechecked. Project counts are
+  56 Closed, 3 Deferred and 5 In progress. Local counts are 5 In progress and
+  1 Open. Sections 5 and 6 retain their existing obligations and owners.
+
 ## Task 4.4 completion
 
 Behavior, verified at runtime capability level. New production generation
@@ -4297,4 +4532,49 @@ and statuses agree. No status transition or new dependency/configuration.
 - ICL-6 Open: canonical compatibility/delta audit 6.4. Unrelated Deferred PIL-6/36/37 retain their existing triggers and are not consumed.
 
 **Resume:** Fresh context → `$openspec-apply-change improve-acoustic-boundary-recovery` on the current `-2` branch. Read this handoff, cross-check the required context/proofs, rerun focused checks, then finish **4.4** under the settled decisions.
+<!-- END-HISTORICAL-MID-PHASE-HANDOFF:2 -->
+
+## Superseded Phase 2 regression checkpoint
+
+Historical checkpoint before the passing full-suite rerun.
+
+<!-- HISTORICAL-MID-PHASE-HANDOFF:2 -->
+# Phase 2 checkpoint with the regression gate open
+
+The user approved the explicit editorial placement rule and longer test budgets. Task 4.5 passed its runtime checks, and all three reproduced baseline failures passed their [targeted rerun](../evidence/phase-2.md#targeted-rerun-with-longer-test-limits). Phase 2 still needs a whole-suite run with the revised limits.
+
+- **Change/schema/branch** improve-acoustic-boundary-recovery / spec-driven / improve-acoustic-boundary-recovery-2
+- **Scope and progress** Phase 2, Sections 3–4, **11/11 tasks**. Overall **17/25**.
+- **Last completed task** 4.5, unchanged-audio pause omission and approved explicit editorial interval placement. [Runtime proof](../evidence/phase-2.md#task-45-runtime-verification).
+- **Next step** Rerun the [Phase 2 regression gate](../evidence/phase-2.md#phase-2-gate-investigation) with the revised test limits. Phase 3 follows the completed Phase 2 gate in a separate run.
+- **Test directory** `tests/35_improve-acoustic-boundary-recovery/`
+- **Build check** `npm run build`, carried from the [approved selection](../evidence/phase-1.md#approved-scope-and-interfaces).
+
+## Verified boundary
+
+- [Task 4.4 completion](../evidence/phase-2.md#task-44-completion) maps the public behavior to its RED, focused and runtime evidence. Full regression `npm test -- --maxWorkers=2` with local subprocess/socket access exited 0 with **3,705 passed and 8 existing skips**. Build and strict OpenSpec validation passed.
+- Focused resumption check: `./node_modules/.bin/vitest run tests/35_improve-acoustic-boundary-recovery/reviewed-readiness.test.ts tests/35_improve-acoustic-boundary-recovery/recovery-v2-contract.test.ts tests/29_add-natural-scene-pauses/pacing-service-runtime.test.ts --maxWorkers=2`. The current three files passed in the full run, 106 tests total. The default mixed omission probe passed through package import/approval and worker readiness after restart, with exact samples retained and byte-identical active timeline after an explicit placement failure. The full suite had six failures before targeted investigation and correction. Strict OpenSpec validation and build pass.
+- [Default runtime probe](../evidence/task-44-reviewed-runtime-smoke.mts) verified one reviewed and ten automatic boundaries, pause tuning with six model-double calls total, two publication rollbacks, approved package/worker readiness, independent blocking at enqueue and pre-command, zero render commands and 17 immutable frozen members. Listening and render tools were controlled. Actual listening/render proof remains 6.2–6.3.
+- Aggregate producer/package fixture budgets are user-approved and independent of the 60-second inspection and five-second discovery budgets. Use normal escalation for real local socket/subprocess fixtures and run the runtime probe separately from the full suite. [Execution evidence](../evidence/phase-2.md#task-44-resume-verification--2026-11-22).
+
+## Carried decisions and public seams
+
+- Phase 2 uses its [approved interfaces](../evidence/phase-2.md#approved-scope-and-interfaces), [recovery revision](../recovery-policy-revision.md) and [persistence approval](../evidence/boundary-review-persistence-plan.md). No batching or delegation. Maintain the user's continuation checkpoint after every task.
+- Runtime pacing is **5/5** via `productionScenePacingPolicy`, decision evidence **4/5**, review history **2**, policy `boundary-recovery-v2`, worker measurements **2/3**, and current reconciliation **3/4** with literal supported history. Legacy pure planners remain 3/3 by default. Current timing is required with explicit cached-caption refresh, export and timeline regeneration guidance. [Approved timing decision](../evidence/task-44-strict-compatibility-plan.md#approved-decision--2026-11-10).
+- Verified/reviewed total silence counts natural silence, verified editorial intervals and only the policy shortfall. Persisted fields retain their literal meanings. [Accounting decision](../evidence/task-44-editorial-accounting-plan.md).
+- `recovery-pacing.ts`, `recovery-pacing-reader.ts`, `scene-silence-planner.ts`, `scene-pacing-planner.ts` and `review-aware-pacing-contract.ts` own automatic-first, current reviewed outcomes, independent native replay and source-bound omission. An omitted row carries original endpoints, zero inserted frames and a typed reason. An explicit interval without a safe placement returns `invalid-span-order` with the exact `spanId` and both boundary scene IDs and preserves existing readiness. [Public surface audit](../evidence/phase-2.md#phase-2-public-surface-and-integration-audit).
+- `paced-timeline-generation.ts` and the backend/worker runtime graphs validate actual saved review bytes and sources, retain two fresh passes/final authority barriers and independently gate enqueue/launch. They share detached preparation and same-pass work only. No inference or recovery writes occur during inspection. Saving a review alone activates no successor.
+- Human listening can replace only missing speech-edge model proof for already eligible cuts. `previewPairId` authorizes confirmation and `previewId` selects audio. Retain all strict/PCM/crop/ownership/sample limits in the original and revised policy. The original “looks.” → “Schrödinger” feasibility result and 489 ms run remain inconclusive. [Feasibility evidence](../evidence/feasibility-report.md).
+
+## Required context and supporting evidence
+
+- Complete [tasks](../tasks.md), [proposal](../proposal.md), [design](../design.md), [approved recovery revision](../recovery-policy-revision.md), both complete change specs [timeline](../specs/production-timeline/spec.md) and [shell](../specs/local-frontend-backend-shell/spec.md), and canonical [timeline](../../../specs/production-timeline/spec.md) and [shell](../../../specs/local-frontend-backend-shell/spec.md).
+- Complete [V2 contracts](../evidence/recovery-contracts-v2.md), [preview contract](../evidence/boundary-preview-contract.md), [persistence plan](../evidence/boundary-review-persistence-plan.md), historical [contracts](../evidence/recovery-contracts.md) sections History and storage authority and Portable validation boundary, and the [public contract audit](../evidence/phase-1-public-contract-audit.md), interpreted through the approved V2/current-timing decisions.
+- [4.4 completion](../evidence/phase-2.md#task-44-completion), [4.3 runtime](../evidence/phase-2.md#task-43-completion) and [4.2 storage](../evidence/phase-2.md#task-42-completion). For real-audio claims also read the [original policy](../evidence/contextual-policy.md), [policy data](../evidence/contextual-policy.json), [feasibility report](../evidence/feasibility-report.md) and [original measures](../evidence/task-35-primary-measurements.json).
+
+## Integration state
+
+[Project index](../../../../planning/integration-ledger.md) and [archive](../../../../planning/integration-ledger-closed.md) have 64 IDs, 56 Closed, 3 Deferred and 5 In progress. The [local ledger](../integration-ledger.md) has 5 In progress and 1 Open. PIL-45–49 links and statuses agree. ICL-1/2/5 retain Section 6 acceptance. ICL-3 owns 6.1 setup, ICL-4 owns 5.1–5.4 mounted UI, and ICL-6 owns 6.4 canonical audit. No declared blocking change or new configuration.
+
+**Resume:** `$openspec-apply-change improve-acoustic-boundary-recovery` on the approved `-2` branch.
 <!-- END-HISTORICAL-MID-PHASE-HANDOFF:2 -->

@@ -59,7 +59,7 @@ export function validateProductionTimelineCoverage(
   });
 
   const spoken = timeline.spans.filter((span): span is ProductionTimelineSpokenSpan => span.kind === "spoken");
-  validateSceneSectionCoverage(spoken, current, issues, timeline.pacing !== undefined);
+  validateSceneSectionCoverage(spoken, current, issues, timeline.pacing);
   validateAudioCoverage(spoken, current, tolerance, issues);
   if (!timeline.pacing) validateCaptionCoverage(spoken, current, issues);
   validateTimingAudioBindings(current, issues);
@@ -90,7 +90,7 @@ function validateSceneSectionCoverage(
   spans: readonly ProductionTimelineSpokenSpan[],
   current: ProductionTimelineCurrentInputs,
   issues: ProductionTimelineIssue[],
-  sourceRangesMaySplit = false
+  pacing?: ProductionTimelineFile["pacing"]
 ): void {
   const spokenSections = new Set(current.editorial.scriptSections.filter((section) => section.text.trim().length > 0).map((section) => section.kind));
   const expectedPairs = current.editorial.storyboardScenes.flatMap((scene) =>
@@ -101,14 +101,26 @@ function validateSceneSectionCoverage(
     const key = `${span.sceneId}\u0000${span.scriptSectionId}`;
     actualCounts.set(key, (actualCounts.get(key) ?? 0) + 1);
   }
+  // With a visual-only switch, one native range can carry speech for multiple
+  // scenes. The independently validated caption map identifies that speech.
+  if (pacing?.schemaVersion === 5 && pacing.boundaries.some(b => b.recovery.outcome === "pause-omitted")) {
+    const omissions = pacing.boundaries.filter(b => b.recovery.outcome === "pause-omitted");
+    for (const cue of pacing.captionMappings) {
+      const span = spans.find(s => s.segmentId === cue.segmentId && s.cueIds.includes(cue.cueId)
+        && s.startSeconds <= cue.startSeconds + 1e-7 && s.endSeconds >= cue.endSeconds - 1e-7);
+      if (!span || !omissions.some(b => b.visualSwitchSeconds > span.startSeconds && b.visualSwitchSeconds < span.endSeconds)) continue;
+      const key = `${cue.sceneId}\u0000${span.scriptSectionId}`;
+      actualCounts.set(key, (actualCounts.get(key) ?? 0) + 1);
+    }
+  }
   for (const pair of expectedPairs) {
     const [sceneId, scriptSectionId] = pair.split("\u0000");
-    if (sourceRangesMaySplit ? (actualCounts.get(pair) ?? 0) >= 1 : actualCounts.get(pair) === 1) continue;
+    if (pacing ? (actualCounts.get(pair) ?? 0) >= 1 : actualCounts.get(pair) === 1) continue;
     issues.push({
       code: "incomplete-scene-coverage",
       sceneId,
       scriptSectionId: scriptSectionId as ProductionTimelineSpokenSpan["scriptSectionId"],
-      message: sourceRangesMaySplit ? "each linked scene/script-section pair must retain source coverage" : "each linked scene/script-section pair must have exactly one spoken span"
+      message: pacing ? "each linked scene/script-section pair must retain source coverage" : "each linked scene/script-section pair must have exactly one spoken span"
     });
   }
   for (const sectionId of spokenSections) {

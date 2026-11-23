@@ -167,6 +167,10 @@ target was achieved or a measured quiet region was verified as safe insertion.
 - **WHEN** the detector measures about 489 ms of quiet but insertion safety remains uncertain
 - **THEN** the region remains diagnostic and unchanged unless explicitly confirmed under eligible review; generation cannot claim that adding less than the missing 511 ms makes the point safe
 
+#### Scenario: Explicit editorial interval needs a verified insertion
+- **WHEN** an explicitly requested editorial pause or transition is anchored to a scene boundary with no verified or currently reviewed insertion point
+- **THEN** generation preserves the previous active successor and reports the interval and boundary, with recovery to remove or re-anchor the interval or confirm an eligible preview before regenerating
+
 
 ### Requirement: Scene visibility changes during boundary silence
 The system SHALL, for boundaries with verified automatic or operator-reviewed usable silence,

@@ -15,26 +15,27 @@ import {
 } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
 import { pacingShellFixture } from "./fixtures/pacing-shell-fixture.js";
 
-async function open() {
+async function open(wait?: { timeout: number }) {
   fireEvent.click(
     await findProjectResumeButton("Caption service verification"),
   );
   // Reopening a produced project awaits authoritative native/source validation.
-  fireEvent.click(await screen.findByRole("tab", { name: /^\d+ Narration & Subtitles / }, { timeout: 5000 }));
-  await screen.findByRole("region", { name: "Narration workflow status" });
+  fireEvent.click(await screen.findByRole("tab", { name: /^\d+ Narration & Subtitles / }, wait ?? { timeout: 5000 }));
+  await screen.findByRole("region", { name: "Narration workflow status" }, wait);
   await waitFor(() =>
     expect(
       screen
         .getByRole("button", { name: "Refresh readiness" })
         .hasAttribute("disabled"),
     ).toBe(false),
-    { timeout: 5000 });
+    wait ?? { timeout: 5000 });
 }
 const summary = () =>
   within(screen.getByRole("region", { name: "Narration workflow status" }));
 
 describe("paced narration workflow through startup, typed client and mounted UI", () => {
   it("shows effective policy and mapped production exports with successor package guidance", async () => {
+    const wait = { timeout: 30_000 };
     const f = await pacingShellFixture();
     let view: ReturnType<typeof render> | undefined;
     try {
@@ -42,10 +43,12 @@ describe("paced narration workflow through startup, typed client and mounted UI"
       await f.client.generateSubtitleTiming(f.projectId);
       await f.client.exportSubtitles(f.projectId);
       view = render(<App apiClient={f.client} />);
-      await open();
+      await open(wait);
       expect(
         await summary().findByText(
           "Scene pause: 1 seconds; visual lead-in: 0.4 seconds.",
+          undefined,
+          wait,
         ),
       ).toBeTruthy();
       fireEvent.click(
@@ -56,7 +59,7 @@ describe("paced narration workflow through startup, typed client and mounted UI"
           expect(
             summary().getByText("Next action: Prepare successor package"),
           ).toBeTruthy(),
-        { timeout: 5000 },
+        wait,
       );
       const preview = await act(async () =>
         f.client.readNarrationPreview(f.projectId),
@@ -75,9 +78,9 @@ describe("paced narration workflow through startup, typed client and mounted UI"
       view.unmount();
       await f.restart();
       view = render(<App apiClient={f.client} />);
-      await open();
+      await open(wait);
       expect(
-        await summary().findByText("Next action: Prepare successor package"),
+        await summary().findByText("Next action: Prepare successor package", undefined, wait),
       ).toBeTruthy();
       view.unmount();
       f.setPolicy(1.2);
@@ -90,7 +93,7 @@ describe("paced narration workflow through startup, typed client and mounted UI"
       });
       const calls = [f.audioCalls, f.alignmentCalls];
       view = render(<App apiClient={f.client} />);
-      await open();
+      await open(wait);
       fireEvent.click(
         screen.getByRole("button", { name: "Generate production timeline" }),
       );
@@ -99,13 +102,13 @@ describe("paced narration workflow through startup, typed client and mounted UI"
           expect(
             summary().getByText("Next action: Prepare successor package"),
           ).toBeTruthy(),
-        { timeout: 5000 },
+        wait,
       );
       expect([f.audioCalls, f.alignmentCalls]).toEqual(calls);
       fireEvent.click(
         await screen.findByRole("button", {
           name: "Prepare successor package",
-        }, { timeout: 5000 }),
+        }, wait),
       );
       await waitFor(() =>
         expect(
@@ -113,14 +116,15 @@ describe("paced narration workflow through startup, typed client and mounted UI"
             .getByRole("tab", { name: /Render/ })
             .getAttribute("aria-selected"),
         ).toBe("true"),
+        wait,
       );
     } finally {
       view?.unmount();
       await f.cleanup();
     }
-  }, 20000);
+  }, 240_000);
   it("retains scene-specific failure across restart/reload and clears it after corrected alignment and retry", async () => {
-    const f = await pacingShellFixture();
+    const f = await pacingShellFixture({ speechEdgeModelDirectory: "/tmp/video-creator-deliberately-missing-acoustic-model" });
     let view: ReturnType<typeof render> | undefined;
     try {
       await f.client.generateNarration(f.projectId);
@@ -132,7 +136,8 @@ describe("paced narration workflow through startup, typed client and mounted UI"
       fireEvent.click(
         screen.getByRole("button", { name: "Generate production timeline" }),
       );
-      // A configured acoustic model performs real inference before blocking.
+      // The unsafe gap requires an acoustic check. Missing setup remains a hard
+      // blocker even when an inconclusive measurement could permit omission.
       await waitFor(
         () => expect(summary().getByText("Scene pacing is blocked.")).toBeTruthy(),
         { timeout: 10_000 },

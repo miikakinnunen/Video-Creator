@@ -30,10 +30,8 @@ acoustic-generation execution limits. See [current design baseline](design.md#cu
 
 Integration obligations and audits: [integration ledger](integration-ledger.md) · [planning audit](planning-audit.md).
 
-Progress: **16/25**, Phase 2 **10/11**. See the [current handoff](handoff.md),
-[reviewed runtime proof](evidence/phase-2.md#task-44-completion) and
-[approved recovery policy](recovery-policy-revision.md). Task 4.5 owns
-omitted-pause runtime outcomes.
+Progress: **17/25**, Phase 2 complete at **11/11**. See the [passing Phase 2 gate](evidence/phase-2.md#phase-2-gate),
+[handoff](handoff.md) and [omitted-pause runtime proof](evidence/phase-2.md#task-45-runtime-verification).
 
 ## 1. Baseline and acoustic policy evaluation
 
@@ -63,7 +61,7 @@ omitted-pause runtime outcomes.
 - [x] 4.3 Wire service factory/default startup/public exports/typed commands/Fastify contracts/client plus worker-safe timeline/review readers for revised review operations/previews and per-boundary outcomes; verify real runtime boundaries with controlled media. Skip/decline requires no new cut-approval endpoint: generation without a current confirmation can use only the explicit omitted-pause policy.
 - [x] 4.4 Consume current reviewed decisions in explicit generation and read-only readiness, including operation-local reuse, two fresh passes/final barriers, actual review-document reads and independent enqueue/launch validation. Preserve 60-second reads/five-second discovery, cleanup/admission and no inference/repair/writes in inspection. Reject stale/revoked reviewed plans pending explicit regeneration; preserve pause-only reuse, coordinated successors and immutable frozen packages; prepare the source-bound outcome contract for 4.5.
 
-- [ ] 4.5 Implement per-boundary automatic-first resolution followed by a current eligible reviewed decision, otherwise unchanged-audio pause omission for recoverable boundary uncertainty/no safe candidate/unconfirmed review. Add zero silence only at that boundary, preserve all original samples and existing gaps, derive ordered visual-only switches without a fictitious quiet insertion or silence lead-in, and record bound reason/target/actual outcome. Verify mixed outcomes, all-omitted and no-candidate cases through planner/materializer/current validation/readiness; invalid media, source authority, semantics/order/coverage, setup or storage must still block.
+- [x] 4.5 Implement per-boundary automatic-first resolution followed by a current eligible reviewed decision, otherwise unchanged-audio pause omission for recoverable boundary uncertainty/no safe candidate/unconfirmed review. Add zero silence only at that boundary, preserve all original samples and existing gaps, derive ordered visual-only switches without a fictitious quiet insertion or silence lead-in, and record bound reason/target/actual outcome. Verify mixed outcomes, all-omitted and no-candidate cases through planner/materializer/current validation/readiness; invalid media, source authority, semantics/order/coverage, setup or storage must still block.
 
 ## 5. Narration review and diagnostic presentation
 

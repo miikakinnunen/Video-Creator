@@ -146,7 +146,7 @@ export type BoundaryRecoveryOutcome =
 export type BoundaryDiagnosticCode =
   | "runtime-unavailable" | "unsupported-reference" | "invalid-measurements"
   | "lexical-uncertainty" | "weak-endpoint-support" | "crop-disagreement"
-  | "detected-speech" | "ambiguous-quiet-intervals" | "invalid-ownership"
+  | "detected-speech" | "no-quiet-interval" | "ambiguous-quiet-intervals" | "invalid-ownership"
   | "excessive-displacement" | "invalid-source-coverage" | "stale-review"
   | "unsupported-evidence" | "storage-failed" | "preview-unavailable";
 export interface BoundaryDiagnostic {

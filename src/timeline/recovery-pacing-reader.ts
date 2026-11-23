@@ -37,10 +37,20 @@ async function verifyNativeRecovery(input: RecoveryPacingReadInput): Promise<rea
     const authority = review.document && review.documentBytesHash ? { document: review.document, documentBytesHash: review.documentBytesHash } : undefined;
     if (inspectRecoveryPacingExtension(plan, bindings, authority).status !== "compatible") return fail("Current review bytes/revision or boundary outcomes changed.");
     const media = createPacingMediaAdapter({ projectPath: source.projectPath });
+    const inspectedOmittedSources = new Set<string>();
     for (const [index, row] of plan.boundaries.entries()) {
       input.signal?.throwIfAborted();
       const b = semantic.boundaries[index], recovery = row.recovery;
-      if (recovery.outcome === "pause-omitted") return fail("Omitted-pause runtime consumption is not enabled yet.");
+      if (recovery.outcome === "pause-omitted") {
+        for (const bindingSource of recovery.binding.sources) {
+          if (inspectedOmittedSources.has(bindingSource.segmentId)) continue;
+          const segment = source.inputs.narration.segments.find(s => s.segmentId === bindingSource.segmentId)!;
+          const inspected = await media.inspectSource({ ...segment, sampleRate: bindingSource.sampleRate, channels: bindingSource.channels });
+          if (inspected.status === "blocked") return inspected.issues;
+          inspectedOmittedSources.add(bindingSource.segmentId);
+        }
+        continue;
+      }
       const evidence = recovery.evidence, candidate = evidence.decision.candidate;
       const request = { inputs: source.inputs, pcmReader: media, policy: plan.policy, nonSpeech: plan.editorialIntervals, signal: input.signal };
       const expected = recoveryBoundaryClock(row);

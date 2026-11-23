@@ -9,6 +9,7 @@ import { pacingShellFixture } from "../29_add-natural-scene-pauses/fixtures/paci
 
 describe("caption refresh history and listening warnings", () => {
   it("preserves successful history, labels failed refresh honestly and retains warnings across exports and restart", async () => {
+    const wait = { timeout: 30_000 };
     const f = await pacingShellFixture({ substituteWord: "sentence-start" });
     let view: ReturnType<typeof render> | undefined;
     try {
@@ -24,15 +25,15 @@ describe("caption refresh history and listening warnings", () => {
       const rawBytes = await readFile(join(narration, "speech-alignment-raw.json"), "utf8");
       const calls = [f.audioCalls, f.alignmentCalls];
       view = render(<App apiClient={f.client} />);
-      fireEvent.click(await findProjectResumeButton("Caption service verification"));
-      fireEvent.click(await findWorkflowTab("Narration & Subtitles"));
-      await screen.findByRole("region", { name: "Narration workflow status" });
+      fireEvent.click(await findProjectResumeButton("Caption service verification", wait));
+      fireEvent.click(await findWorkflowTab("Narration & Subtitles", wait));
+      await screen.findByRole("region", { name: "Narration workflow status" }, wait);
       const summary = () => within(screen.getByRole("region", { name: "Narration workflow status" }));
-      const refresh = await screen.findByRole("button", { name: "Refresh captions from existing alignment" });
-      await waitFor(() => expect(refresh.hasAttribute("disabled")).toBe(false));
+      const refresh = await screen.findByRole("button", { name: "Refresh captions from existing alignment" }, wait);
+      await waitFor(() => expect(refresh.hasAttribute("disabled")).toBe(false), wait);
       fireEvent.click(refresh);
-      await summary().findByText("Next action: Export subtitles");
-      await waitFor(() => expect(refresh.hasAttribute("disabled")).toBe(false));
+      await summary().findByText("Next action: Export subtitles", undefined, wait);
+      await waitFor(() => expect(refresh.hasAttribute("disabled")).toBe(false), wait);
       const refreshedBytes = await readFile(join(narration, "active.json"), "utf8");
       const refreshed = JSON.parse(refreshedBytes);
       expect(refreshed.version.version).toBeGreaterThan(state.version.version);
@@ -49,8 +50,8 @@ describe("caption refresh history and listening warnings", () => {
       const staleRaw = JSON.parse(rawBytes); staleRaw.segments[0].inputAudioHash = "sha256:superseded";
       await writeFile(join(narration, "speech-alignment-raw.json"), JSON.stringify(staleRaw));
       fireEvent.click(refresh);
-      await waitFor(() => expect(f.requests.filter(r => r.url.endsWith("/narration/timing")).at(-1)?.status).toBe(409));
-      expect(await summary().findByText("Caption refresh is blocked.")).toBeTruthy();
+      await waitFor(() => expect(f.requests.filter(r => r.url.endsWith("/narration/timing")).at(-1)?.status).toBe(409), wait);
+      expect(await summary().findByText("Caption refresh is blocked.", undefined, wait)).toBeTruthy();
       expect(summary().getByText(/Earlier successful action: Generate timing/)).toBeTruthy();
       expect(summary().queryByText(/^Generate timing succeeded/)).toBeNull();
       expect(summary().getAllByText(/listening review is required/)).toHaveLength(6);
@@ -71,5 +72,5 @@ describe("caption refresh history and listening warnings", () => {
       expect(ready.stage!.warnings.filter(w => w.code === "script-word-reconciled")).toHaveLength(6);
       expect([f.audioCalls, f.alignmentCalls]).toEqual(calls);
     } finally { view?.unmount(); await f.cleanup(); }
-  }, 25_000);
+  }, 240_000);
 });

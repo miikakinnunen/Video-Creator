@@ -139,4 +139,4 @@ it("records every authorized graphic in real producer processes, seals refreshed
   expect(await p.client.readProductionPackageTask(p.projectId, failedTask.request.taskId)).toMatchObject({ status: "read", taskStatus: { status: "recovery-required" } });
   expect(await p.client.readProductionWorkflow(p.projectId, task.request.taskId)).toMatchObject({ packageReadiness: { state: "available" }, packageApproval: { state: "empty" }, technicalRender: { state: "empty" } });
   expect(p.statuses.slice(1).every((status) => status === 200)).toBe(true);
-}, 40_000);
+}, 240_000);

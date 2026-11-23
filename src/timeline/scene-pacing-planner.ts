@@ -2,6 +2,7 @@
 import {
   planSceneSilence,
   type PlanSceneSilenceInput,
+  type VerifiedSceneSilence,
 } from "./scene-silence-planner.js";
 import type { ProductionTimelineIssue } from "./index.js";
 import { hashNumericProductionAuthority } from "./numeric-reference-authority.js";
@@ -9,6 +10,7 @@ import { hashScenePacingPolicy } from "./scene-pacing-policy.js";
 import { automaticRecovery } from "./recovery-pacing.js";
 import { resolveNumericReferenceAuthority } from "./numeric-reference-authority.js";
 import type { LegacyScenePacingPlan } from "./scene-pacing-plan.js";
+import type { RecoveryPacingBoundary } from "./review-aware-pacing-contract.js";
 import type {
   ScenePacingPlan,
   PacingSourceRange,
@@ -137,8 +139,7 @@ export async function planScenePacing(
     const channels = segment.channels!;
     const endFrame = Math.round(segment.durationSeconds * sampleRate);
     const splits = verified.boundaries
-      .map((b, index) => ({ ...b, index }))
-      .filter((b) => b.quietEvidence.segmentId === segment.segmentId);
+      .flatMap((boundary, index) => boundary.quietEvidence && boundary.quietEvidence.segmentId === segment.segmentId ? [{ boundary, index }] : []);
     let sourceStartFrame = 0;
     const append = (sourceEndFrame: number) => {
       if (sourceEndFrame === sourceStartFrame) return;
@@ -158,13 +159,13 @@ export async function planScenePacing(
       });
       sourceStartFrame = sourceEndFrame;
     };
-    for (const split of splits) {
+    for (const { boundary: split, index } of splits) {
       append(split.quietEvidence.insertionFrame);
       appendEditorial(
         editorial.filter((s) => s.afterSceneId === split.outgoingSceneId),
       );
       if (split.insertedFrameCount > 0) {
-        const silenceId = `scene-silence-${split.index + 1}`;
+        const silenceId = `scene-silence-${index + 1}`;
         const startSeconds = cursor;
         cursor += split.insertedFrameCount / sampleRate;
         insertedSilences.push({
@@ -176,7 +177,7 @@ export async function planScenePacing(
           startSeconds,
           endSeconds: cursor,
         });
-        silenceByBoundary.set(split.index, silenceId);
+        silenceByBoundary.set(index, silenceId);
       }
     }
     append(endFrame);
@@ -212,13 +213,7 @@ export async function planScenePacing(
     sceneVisibility: [],
     captionMappings: [],
   };
-  const boundaries = verified.boundaries.map((boundary, index) => {
-    const {
-      insertedFrameCount: _frames,
-      sampleRate: _rate,
-      channels: _channels,
-      ...decision
-    } = boundary;
+  const clocks = verified.boundaries.map((boundary) => {
     const productionSpeechEndSeconds = mapPacingSourceTime(draft, {
       segmentId: boundary.outgoingSegmentId,
       sourceSeconds: boundary.derivedSourceSpeechEndSeconds ?? boundary.sourceSpeechEndSeconds,
@@ -230,15 +225,12 @@ export async function planScenePacing(
       edge: "start",
     })!;
     const gap = productionNextSpeechSeconds - productionSpeechEndSeconds;
-    const insertedSilenceId = silenceByBoundary.get(index);
     return {
-      ...decision,
-      ...(insertedSilenceId ? { insertedSilenceId } : {}),
       productionSpeechEndSeconds,
       productionNextSpeechSeconds,
-      visualSwitchSeconds:
-        productionNextSpeechSeconds -
-        Math.min(verified.policy.sceneVisualLeadInSeconds, gap / 2),
+      visualSwitchSeconds: boundary.quietEvidence
+        ? productionNextSpeechSeconds - Math.min(verified.policy.sceneVisualLeadInSeconds, gap / 2)
+        : (productionSpeechEndSeconds + productionNextSpeechSeconds) / 2,
     };
   });
   const scenes = [...source.editorial.storyboardScenes].sort(
@@ -246,16 +238,20 @@ export async function planScenePacing(
   );
   const sceneVisibility = scenes.map((scene, index) => ({
     sceneId: scene.sceneId,
-    startSeconds: index === 0 ? 0 : boundaries[index - 1].visualSwitchSeconds,
-    endSeconds: boundaries[index]?.visualSwitchSeconds ?? cursor,
+    startSeconds: index === 0 ? 0 : clocks[index - 1].visualSwitchSeconds,
+    endSeconds: clocks[index]?.visualSwitchSeconds ?? cursor,
   }));
+  if (sceneVisibility.some(scene => !(scene.endSeconds > scene.startSeconds)))
+    return { status: "blocked", issues: [{ code: "invalid-span-order", message: "Mapped scene visibility must remain positive and ordered." }] };
   if (input.recovery) {
-    const recoveryBoundaries = boundaries.map((b, index) => {
-      const { acousticDecision: _decision, quietEvidence: _quiet, existingSilenceSeconds: _natural,
-        derivedSourceSpeechEndSeconds: _end, derivedSourceNextSpeechSeconds: _start, ...clock } = b;
-      const recovery = verified.boundaries[index].recovery ?? automaticRecovery(input, verified.boundaries[index], verified.acousticEvidence);
-      if (recovery.outcome === "pause-omitted") throw new Error("Omission planning is not enabled until task 4.5.");
-      return { ...clock, recovery };
+    const recoveryBoundaries = verified.boundaries.map((boundary, index): RecoveryPacingBoundary => {
+      if (!boundary.quietEvidence) return { ...boundary, ...clocks[index] };
+      const { insertedFrameCount: _frames, sampleRate: _rate, channels: _channels, recovery,
+        acousticDecision: _decision, quietEvidence: _quiet, existingSilenceSeconds: _natural,
+        derivedSourceSpeechEndSeconds: _end, derivedSourceNextSpeechSeconds: _start, ...semantic } = boundary;
+      const insertedSilenceId = silenceByBoundary.get(index);
+      return { ...semantic, ...clocks[index], ...(insertedSilenceId ? { insertedSilenceId } : {}),
+        recovery: recovery ?? automaticRecovery(input, boundary, verified.acousticEvidence) };
     });
     const { acousticEvidence: _measurements, ...base } = draft;
     const policy = { ...verified.policy, algorithmVersion: 5 as const };
@@ -266,6 +262,11 @@ export async function planScenePacing(
       ...(consumesReview ? { reviewAuthority: { revision: input.recovery.review.document!.revision,
         documentBytesHash: input.recovery.review.documentBytesHash! } } : {}) } };
   }
+  const boundaries = (verified.boundaries as readonly VerifiedSceneSilence[]).map((boundary, index) => {
+    const { insertedFrameCount: _frames, sampleRate: _rate, channels: _channels, ...decision } = boundary;
+    const insertedSilenceId = silenceByBoundary.get(index);
+    return { ...decision, ...clocks[index], ...(insertedSilenceId ? { insertedSilenceId } : {}) };
+  });
   return {
     status: "planned",
     plan: { ...draft, boundaries, sceneVisibility },
