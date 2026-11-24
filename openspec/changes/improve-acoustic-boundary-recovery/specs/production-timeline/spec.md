@@ -26,7 +26,11 @@ The system SHALL mark the active production timeline stale when any bound script
 
 ### Requirement: Refined scene boundaries require independent bound acoustic evidence
 The system SHALL retain strict full-gap PCM verification and independently bound
-acoustic refinement as the first attempts. Automatic contextual acceptance SHALL
+acoustic refinement as the first attempts. For conflicting or touching measured
+ranges, automatic refinement SHALL require one native quiet interval corroborated
+by independently aligned boundary words and within the applicable movement and
+ownership limits. Any derived speech endpoints and native insertion evidence SHALL
+be recorded separately from the original measured support. Automatic contextual acceptance SHALL
 require a separately qualified calibrated policy; no new automatic family is
 qualified by the current evaluation. Explicit operator review SHALL be a distinct
 source-bound evidence family in which listening to the original and proposed pause

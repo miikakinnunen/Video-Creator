@@ -1,11 +1,11 @@
 # Integration Closure Ledger
 > Maintained by apply runs. Project ledger: [active index](../../../planning/integration-ledger.md); [archive](../../../planning/integration-ledger-closed.md).
-> Acoustic obligations remain unresolved. Current implemented caption/numeric/readiness and branch UI fixes are baseline inputs; they do not close contextual acceptance or boundary review.
+> All six change obligations were verified in the final integration audit. Current caption/numeric/readiness baseline proof and this change’s runtime verification remain individually traceable.
 
 <a id="icl-1"></a>
 #### ICL-1: Acoustic references and contextual cut evidence must share versioned authority
 
-Status: In progress
+Status: Closed
 Project row: PIL-45
 Source: [design](design.md) and [dependency/configuration audits](planning-audit.md)
 Needed by: `improve-acoustic-boundary-recovery`
@@ -14,6 +14,11 @@ Required closure:
 - Use one model-compatible reference policy for construction/validation/cache identity, preserve caption spelling/native source support, and enable contextual cut acceptance only with evaluated endpoint/PCM/crop/ambiguity safeguards. Owner: Tasks 1.1–3.5 and 6.3.
 - Start from current acoustic schema 2/algorithm 3 and pacing schema/algorithm 3, including the 500 ms outgoing-tail limit; version changed semantics relative to current source, not the October snapshot. Preserve shared numeric plans, original measured groups and existing strict PCM checks.
 Verification:
+- The final audit verifies shared reference identity, independent native guards, pinned measurement, exact reviewed playback and zero-frame omission on the bound original source. Automatic contextual qualification remains empty. [Task 6.4 audit](evidence/final-audit.md#ledger-dispositions).
+
+Historical verification before Task 6.4:
+- Task 6.3 proves the original transition is review-eligible with missing model proof and independently generates a source-bound zero-frame omission with exact PCM retention. The operator heard both words intact in the proposed preview. The confirmed successor was ready with exact preview/production PCM equality. The full-suite rerun and post-suite build passed. Final closure remains with 6.4. [Actual-audio evidence](evidence/phase-3.md#task-63).
+- Task 6.2 verifies all three outcomes in one real rendered package with exact native sample retention and controlled acoustic observations. Actual speech and listening acceptance remain 6.3. [Task 6.2 proof](evidence/phase-3.md#task-62).
 - Task 4.5 verifies absence of native quiet or current confirmation can preserve unchanged playback, while invalid media, setup and authority still block. Actual listening and real-audio negative acceptance remain 6.3. [Omission proof](evidence/phase-2.md#task-45-runtime-verification).
 - Task 4.4 verifies current saved review consumption with independent native and source validation, including pause-only retuning. Actual listening acceptance remains 6.3. [Executed proof](evidence/phase-2.md#task-44-completion).
 - Task 4.1 verifies eligible native review candidates with honest missing model proof and retained crop/speech/numeric/order guards; automatic qualification is unchanged and actual listening acceptance remains 6.3. [Executed proof](evidence/phase-2.md#task-41-completion).
@@ -31,15 +36,20 @@ Verification:
 <a id="icl-2"></a>
 #### ICL-2: Boundary review must be reachable and source-bound across service storage and consumers
 
-Status: In progress
+Status: Closed
 Project row: PIL-46
 Source: [design](design.md) and [dependency/configuration audits](planning-audit.md)
 Needed by: `improve-acoustic-boundary-recovery`
 Required closure:
-- The report-based user disposition gate is satisfied by the approved recovery revision; runtime capability remains incomplete. Tasks **4.0–4.5/6.2–6.4** own revised version-aware contracts, original/proposed previews, explicit listening/revocation/CAS authority, default public wiring, reviewed generation and typed no-pause fallback through worker-safe readiness/package/render validation. Hard prerequisite failures cannot become omissions. [Current recovery policy](recovery-policy-revision.md).
+- The approved recovery revision supplies the disposition and the executed runtime proof confirms reachability. Tasks **4.0–4.5/6.2–6.4** own revised version-aware contracts, original/proposed previews, explicit listening/revocation/CAS authority, default public wiring, reviewed generation and typed no-pause fallback through worker-safe readiness/package/render validation. Hard prerequisite failures cannot become omissions. [Current recovery policy](recovery-policy-revision.md).
 - Wire read/confirm/revoke and contained bounded preview through public service/command/default startup/HTTP/client; validate eligible candidates, binding/revision races, history/restart and reviewed-decision freshness before coordinated timeline/media/caption publication. Owner: Tasks 2.1–2.3, 4.1–4.4 and 6.2–6.4.
 - Extend worker-safe read-only timeline/review readers and current actual-document freshness through direct/combined/narrow readiness, two fresh passes/final barriers and independent enqueue/pre-command validation. No acoustic inference, review write, recovery lease or completed authority cache in inspection. Retain 60-second renderer/worker/workflow reads, five-second discovery and cleanup/admission; new explicit preview/model operations own separate process policies. Tasks 4.3/4.4/6.2/6.4.
 Verification:
+- The final audit verifies bounded default review routes and commands, actual-byte save/revoke and launch barriers, coordinated publication, mixed package/render and immutable old packages. [Task 6.4 audit](evidence/final-audit.md#ledger-dispositions).
+
+Historical verification before Task 6.4:
+- Task 6.3 verifies real pinned-provider previews and omission readiness with the original source, plus repeated mixed render on controlled inputs. The authorized review saved and survived restart, then explicit generation applied the exact decision with sample retention. Final closure remains pending. [Actual-audio evidence](evidence/phase-3.md#task-63).
+- Task 6.2 verifies mixed-outcome package and render, source/review invalidation, independent enqueue and launch, and explicit omitted-pause regeneration after revocation. Actual listening and final integration audit remain 6.3–6.4. [Task 6.2 proof](evidence/phase-3.md#task-62).
 - Task 4.5 verifies a mixed automatic/omitted successor through default startup, byte-identical active state after failed explicit placement, package approval and independent worker readiness after restart. Actual end-to-end acceptance remains 6.2–6.4. [Omission runtime proof](evidence/phase-2.md#task-45-runtime-verification).
 - Task 4.4 verifies reviewed package import/approval, fresh worker readiness, independent enqueue and launch gates, and rollback after review or source changes during publication. Full regression and build passed. [Executed proof](evidence/phase-2.md#task-44-completion).
 - Task 4.3 is complete at runtime-capability level: actual default service/command/HTTP/client preview-confirm-restart-revoke, socket cancellation/cleanup, independent worker saved-document reader, source/transport guards and full compatibility pass. Full suite: 3,685 passed / 8 existing skips; build passes. Current reviewed generation/freshness/launch and omission consumers remain 4.4–4.5, final acceptance 6.2–6.4; status stays In progress. [Executed completion proof](evidence/phase-2.md#task-43-completion).
@@ -57,7 +67,7 @@ Verification:
 <a id="icl-3"></a>
 #### ICL-3: Acoustic runtime and preview dependencies need reproducible setup and actionable failures
 
-Status: In progress
+Status: Closed
 Project row: PIL-47
 Source: [design](design.md) and [dependency/configuration audits](planning-audit.md)
 Needed by: `improve-acoustic-boundary-recovery`
@@ -65,18 +75,12 @@ Required closure:
 - Document and verify pinned Python/ONNX/model/runtime/FFmpeg prerequisites, model cache selection, NARRATION_PYTHON override, native preview and writable review storage; first-use checks distinguish missing/invalid assets and never download implicitly. Owner: Tasks 3.4, 4.1 and 6.1.
 - Keep 60-second read inspections separate from explicit acoustic-generation/preview execution limits; cancellation must settle owned children and admission without silently changing the existing pinned runtime or adding operator configuration.
 Verification:
-- Task 4.3 verifies default pinned-provider setup failure, installed-model reachability, real socket cancellation/executor settlement and empty owned temporary storage, with no new configuration. Fresh/offline/permissions/setup documentation and acceptance remain 6.1; status stays In progress. [Executed proof](evidence/phase-2.md#task-43-completion).
-- Task 4.3 source-adapter subsection verifies streaming source bounds/cancellation before upstream preparation, inherited PCM cancellation and rejection of invalid/currently changed registrations. Ordinary size policy and hash identities remain compatible; default wiring remains 4.3 and operator setup/documentation remains 6.1. [Subsection proof](evidence/phase-2.md#task-43-bounded-source-adapter-subsection).
-- Task 4.3 found the existing runtime input reader loads original audio before preview byte/cancellation guards and does not itself cross-check audio registrations. This historical finding led to the user-approved bounded source subsection above; actual default wiring remains a 4.3 prerequisite. [Checkpoint](evidence/phase-2.md#task-43-source-adapter-checkpoint).
-- Task 4.2 verifies bounded contained history reads, real storage-permission failures, cancellation and explicit recovery without read-side initialization/repair. Default runtime remains 4.3; fresh/offline/setup and review-storage documentation remain 6.1. [Executed proof](evidence/phase-2.md#task-42-completion).
-- Task 4.1 native resource/format/setup failures and cancellation/handle cleanup pass on disposable media. Fresh/offline/operator setup and actual default provider wiring remain 6.1/4.3; no runtime setup closure. [Executed proof](evidence/phase-2.md#task-41-completion).
-- Task 3.4 records all four model hashes, actual pinned Python/NumPy/ONNX and detected FFmpeg/FFprobe identities; controlled absent/corrupt model, runtime-manifest drift and missing FFmpeg block with cleanup. Installed-environment proof only; fresh/offline/permission/preview setup and documentation remain 4.1/6.1. [Task 3.4 proof](evidence/phase-2.md#task-34-completion).
-- Planned, not executed for this proposal: fresh-cache/missing/invalid/runtime/tool/permission cases plus README and narration-runtime setup verification on a disposable environment.
+- Task 6.1 verified fresh-cache and offline setup, real pinned inference/cache reuse, missing and invalid dependencies, and preview/review permission failures with guidance and preserved history. [Executed setup proof](evidence/phase-3.md#task-61). The registered runtime cancellation and cleanup proof remains in [Task 4.3](evidence/phase-2.md#task-43-completion), and the installed runtime and identity checks in [Task 3.4](evidence/phase-2.md#task-34-completion).
 
 <a id="icl-4"></a>
 #### ICL-4: Narration UI must expose actionable boundary review without duplicate warning noise
 
-Status: In progress
+Status: Closed
 Project row: PIL-48
 Source: [design](design.md) and [dependency/configuration audits](planning-audit.md)
 Needed by: `improve-acoustic-boundary-recovery`
@@ -85,6 +89,11 @@ Required closure:
 - Show exact boundary-side diagnostics, contained audio preview and explicit candidate confirmation/revocation in mounted Narration; separate deduplicated caption warnings and guard stale responses, keyboard/narrow presentation and current next-action state. Owner: Tasks 5.1–5.4 and 6.2–6.4.
 - Preserve stale-script generation, `missing-timing` migration recovery and optional versus required pronunciation labels; boundary save acknowledgment must survive delayed/failed refresh while exact project/boundary/source/revision guards prevent obsolete eligibility. Preserve combined single-inspection Render/Outputs and narrow package refresh. Tasks 5.3/5.4/6.2.
 Verification:
+- The final audit verifies mounted optional review, exact saved revision, truthful silence and omission guidance, keyboard/narrow access and current successor/package progression. [Task 6.4 audit](evidence/final-audit.md#ledger-dispositions).
+
+Historical verification before Task 6.4:
+- Task 6.3 passes the narrow Chrome workflow after waiting for the reopened review response. The operator found the original-audio candidate acceptable by listening. The authorized save and explicit regeneration passed through the default runtime. [Verification](evidence/phase-3.md#task-63).
+- Task 6.2 verifies positive direct, combined and narrow preflight after restart, with review/source blockers and frozen package preservation. Listening and final integration acceptance remain 6.3–6.4. [Task 6.2 proof](evidence/phase-3.md#task-62).
 - Task 5.4 verifies original prerequisite recovery, validated cached timing migration, single combined Render/Outputs inspection, and package guidance from a verified omitted-pause successor. Chrome and the default restart/package smoke pass. Production acceptance remains 6.2–6.4. [Task proof](evidence/phase-3.md#task-54).
 - Task 5.3 verifies exact saved revision feedback, narrow read-only retry, stale project/source/preview and revision guards, and keyboard playback/reload/explicit improvement of an omission through the real narrow Chrome workflow. Existing recovery actions, combined inspections and production acceptance remain 5.4 and 6.2–6.4. [Task proof](evidence/phase-3.md#task-53).
 - Task 5.2 verifies distinct blocked, optional, omitted and caption-warning presentation, source-bound target/actual reporting, diagnostic identity deduplication and export history in mounted Narration and default startup after restart. Refresh ownership, browser accessibility and production acceptance remain with 5.3–5.4 and 6.2–6.4. [Task proof](evidence/phase-3.md#task-52).
@@ -95,7 +104,7 @@ Verification:
 <a id="icl-5"></a>
 #### ICL-5: Consume corrected effective words without inventing acoustic authority
 
-Status: In progress
+Status: Closed
 Project row: PIL-49
 Source: [caption design](../archive/2026-10-26-improve-caption-boundary-reconciliation/design.md) and [planning audit](planning-audit.md#dependency-surface-audit)
 Needed by: `improve-acoustic-boundary-recovery`
@@ -104,6 +113,7 @@ Required closure:
 - Consume the existing versioned effective-word result, support explicit refresh/version compatibility from the caption change and prove corrected script words reach acoustic encoding, review, paced exports and package readiness without edits to the project script. Owner: Tasks 2.1, 3.1, 4.4 and 6.2.
 - Consume current reconciliation schema 3/algorithm 4 and numeric original-support authority, plus worker-scoped read preparation with fresh document/source validation; verify confirmation/revocation invalidates timeline/package/render eligibility without mutating frozen packages or reintroducing repeated validation graphs.
 Verification:
+- Task 6.2 verifies legacy replay and cached current reconciliation, corrected JSON/SRT/VTT exports, exact PCM retention, all three outcomes in an actual mixed render and stale authority at independent launch. Production caption-consumer closure is verified. [Task 6.2 proof](evidence/phase-3.md#task-62).
 - Tasks 4.4 and 4.5 verify current reviewed and omitted successors, including original endpoints, mapped captions and frozen-package validation on controlled media. Actual corrected-caption render remains 6.2. [Reviewed proof](evidence/phase-2.md#task-44-completion). [Omission proof](evidence/phase-2.md#task-45-runtime-verification).
 - Task 4.1 independently resolves complete original/numeric groups from injected current production inputs and binds native source/raw/reconciliation identities. [Executed proof](evidence/phase-2.md#task-41-completion).
 - Task 4.0 carries unchanged source/numeric/reconciliation identities into V2 binding and all three portable outcome contracts; real current successor/package consumers remain 4.4/4.5/6.2. [Executed proof](evidence/phase-2.md#task-40-completion).
@@ -116,7 +126,7 @@ Verification:
 <a id="icl-6"></a>
 #### ICL-6: Resolve refined-boundary overlap with the synced canonical specification
 
-Status: Open
+Status: Closed
 Project row: none
 Source: [planning audit](planning-audit.md#baseline-and-existing-work)
 Needed by: `improve-acoustic-boundary-recovery`
@@ -125,10 +135,13 @@ Required closure:
 - Preserve every existing scene-pacing/freshness/publication requirement; explicitly reconcile the canonical blanket weak-character rejection and new contextual/reviewed-evidence contract before archive, without claiming the parent change’s old proof establishes new acceptance. Owner: Tasks 1.2 and 6.4.
 - Reconcile the completed caption/numeric baseline and active implemented readiness deltas, preserving their current formats, 60-second inspection policy and branch recovery fixes. October algorithm-2 examples are historical, not the current version selection.
 Verification:
+- The disposable OpenSpec merge retains original scenario titles and unaffected requirement text, reconciles shell and render-package consumers with validated recovery outcomes and passes strict validation for all 15 merged specs. [Task 6.4 audit](evidence/final-audit.md#ledger-dispositions).
+
+Historical verification before Task 6.4:
 - Task 4.5 adds the approved explicit editorial placement scenario and keeps visual-only omission distinct from a safe cut. Task 6.4 owns the full canonical delta resweep. [Decision and proof](evidence/phase-2.md#task-45-editorial-interval-decision-pending).
 - Task 1.2 comparison executed: all 18 existing scenario names retained across the four modified requirements; strict OpenSpec validation passes. Actual implementation/delta-merge resweep remains task 6.4, so this record stays Open. [Proof](evidence/phase-1.md#task-12).
 
 
-Planning refresh: [2026-11-07 dependency/configuration audit](planning-audit.md#refresh-2026-11-07). Required new integration checks above are planned and unexecuted; historical prerequisite proof retains its original scope.
+Planning refresh: [2026-11-07 dependency/configuration audit](planning-audit.md#refresh-2026-11-07). Historical prerequisite proof retains its original scope.
 
 Apply startup reconciliation (2026-11-08): ICL-1/4/5 match project In progress statuses; no contextual/review runtime closure is claimed. See [startup audit and task 1.1](evidence/phase-1.md#startup-integration-audit).

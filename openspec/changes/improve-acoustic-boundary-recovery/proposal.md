@@ -70,6 +70,7 @@ None. Recovery extends existing timeline and shell capabilities.
 
 - `production-timeline`: acoustic evidence, contextual boundary verification, explicit source-bound review and freshness.
 - `local-frontend-backend-shell`: reachable boundary review, safe audio preview, actionable diagnostics and warning presentation.
+- `render-package-lifecycle`: carry the validated current pacing clock for automatic, operator-reviewed and omitted-pause outcomes through the existing manifest and frozen placements.
 
 ## Impact
 

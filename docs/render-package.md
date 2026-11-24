@@ -55,8 +55,9 @@ render/assessment gate. See
 ## Paced narration packages
 
 Generate the paced production timeline before preparing the authoring request.
-The producer receives schema-2 pacing, explicit native source ranges with derived
-WAV chunks, mapped captions and independent scene visibility. Freeze and schedule
+The producer receives current pacing outcomes, explicit native source ranges with
+derived WAV chunks, mapped captions and independent scene visibility. A current
+timeline can contain an omitted scene pause with zero added silence. Freeze and schedule
 each canonical chunk at its `productionStartSeconds` for its complete duration;
 retain gaps for inserted silence. Use `sceneVisibility` for visual boundaries and
 `captionMappings`/mapped exports for captions. Original section WAVs remain

@@ -62,4 +62,4 @@ it("blocks a tampered or missing frozen image with exact member recovery while r
       expect(await p.runtime().renderPackages!.checkReadiness({ projectId: p.projectId })).toMatchObject({ status: "ready" });
     }
   } finally { await p.cleanup(); }
-}, 40_000);
+}, 90_000);

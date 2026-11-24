@@ -63,10 +63,9 @@ and this document's path.
 ### Independent acoustic scene edges
 
 Timeline generation verifies silence in the original PCM before inserting a scene
-pause. A fully quiet aligned gap needs no additional model. Conflicting or
-touching word ranges require the pinned independent acoustic model; uncertain
-speech ownership remains blocked rather than choosing an arbitrary quiet patch.
-Install its CPU-only assets explicitly from the repository root:
+pause. A fully quiet aligned gap can be verified directly. Conflicting or
+touching word ranges can require the pinned independent acoustic model. Install
+its CPU-only assets explicitly from the repository root.
 
 ```bash
 uv sync --project runtime/narration
@@ -80,6 +79,13 @@ reuses an already verified installation. The default directory is
 `${XDG_CACHE_HOME:-$HOME/.cache}/video-creator/narration/acoustic-edges/wav2vec2-large-xlsr-53-english-1069a135`.
 For an offline installation, pass `--source-directory /path/to/downloaded-files`;
 the four filenames and hashes are in `runtime/narration/runtime-manifest.json`.
+Once the pinned Python environment is installed, use its interpreter directly
+to install from local files without running uv provisioning.
+
+```bash
+runtime/narration/.venv/bin/python -B scripts/setup_acoustic_alignment.py --source-directory /path/to/downloaded-files
+```
+
 An explicit `--model-directory` must match the embedding caller's typed
 `speechEdgeOptions.modelDirectory`; ordinary startup uses the default cache.
 
@@ -88,8 +94,12 @@ ONNX Runtime 1.27.0 environment, plus FFmpeg on `PATH`. Existing
 `NARRATION_PYTHON` and `XDG_CACHE_HOME` settings retain their meanings. There is
 no new credential, GPU, service, environment variable or settings screen.
 `npm run verify:narration-runtime` verifies the source narration baseline;
-Generate timeline separately validates the optional acoustic model/runtime on
-first use. Reads and generation never download acoustic assets automatically.
+**Generate production timeline** and opening a boundary review validate the
+acoustic model and runtime when they need fresh measurements. Run
+`ffmpeg -version` and `ffprobe -version` in the backend's environment. Check
+that `NARRATION_PYTHON`, if set, points to the pinned interpreter and that the
+backend sees the same `XDG_CACHE_HOME` as the setup command. The application
+never downloads acoustic assets automatically.
 
 ## Recovery
 
@@ -331,6 +341,35 @@ their selected policy, so an override under a different default is intentionally
 stale there. Select the same shared production policy before package authoring.
 No project files need manual timing edits.
 
+### Reviewing or omitting a scene pause
+
+1. Run **Generate production timeline**. Each transition tries automatic
+   verification first. If the model leaves speech-edge uncertainty and the
+   boundary has an eligible point, Narration offers optional review. A current
+   saved confirmation can supply the missing speech-edge judgment during
+   generation.
+2. To review, choose the server-provided point and listen to both the original
+   clip and the proposed pause. Check that the marked point leaves both spoken
+   passages intact. Save a listening confirmation and a note only if you can
+   make that judgment. The timeline records operator judgment and the model's
+   uncertainty. Run **Generate production timeline** explicitly to apply it.
+3. Close the review or choose **Continue without this added pause** to proceed
+   without saving a confirmation. When neither automatic verification nor a
+   current eligible confirmation supplies a cut, recoverable uncertainty or an
+   empty candidate list can produce a **pause omitted** outcome. Generation adds
+   zero silence at that boundary, retains every source sample and existing gap,
+   and maps an ordered visual switch without a silence lead-in. Narration shows
+   the reason and the requested total, one second by default. A current timeline
+   can advance to package preparation with omitted pauses.
+4. To withdraw a saved choice, use **Revoke listening confirmation** and record
+   the reason. A stale or revoked confirmation invalidates any current timeline
+   that used it. Explicitly regenerate before preparing a successor package.
+   The boundary can now be verified automatically or proceed with an omission.
+
+Model setup, unreadable or changed source audio, stale timing, invalid scene or
+word ownership, and corrupt review authority still stop generation. Restore
+the named prerequisite before retrying.
+
 ### Source and production clocks
 
 Original WAVs, raw recognition and source caption exports remain on the source
@@ -340,8 +379,9 @@ maps captions and scene visibility onto the resulting production clock.
 Every source sample is retained once and in order. Source duration alone is
 therefore shorter than production duration when silence was inserted.
 
-Schema-2 pacing retains original measured word ranges and separately verified
-derived edge endpoints. Source-clock displacement is validated independently of
+Current schema-5 pacing retains original measured word ranges and records
+automatic, operator-reviewed and omitted-pause outcomes. Source-clock
+displacement is validated independently of
 the existing caption display slack; it does not relax 20 cps or other caption
 publication limits. Active production JSON/SRT/VTT share one mapped global clock.
 Outgoing captions clear by the visual switch; incoming captions wait for their
@@ -365,10 +405,27 @@ across reload. Correct the named prerequisite, then retry Generate timeline:
 | `invalid-pacing-policy` | Set a finite positive pause and finite nonnegative visual lead-in; restart. |
 | `pacing-tool-unavailable` | Install FFprobe/FFmpeg; run `uv sync --project runtime/narration` and the acoustic setup helper when named. Restore the configured Python/worker/model paths; runtime performs no download or unverified fallback. |
 | `pacing-media-invalid` | Restore readable, current native source WAVs with their verified hashes/formats; regenerate affected source audio/timing only if those inputs actually changed. |
-| `unsafe-scene-boundary` | Review the named storyboard narration, raw alignment and acoustic evidence; fix ambiguous/missing correspondence through normal approved upstream operations. An unchanged retry may reproduce the blocker. |
+| `unsafe-scene-boundary` | Review the named storyboard narration, raw alignment and acoustic evidence. Fix ambiguous or missing ownership through the approved upstream workflow. Eligible uncertainty appears as optional listening review or a recorded omission. |
 | `pacing-caption-formatting-failed` | Review the named cue/scene and publication constraint; preserve word timing and readability limits. |
 | `pacing-storage-failed` | Restore readable/writable project and temporary storage, permissions and free space. Preserve versioned media/history and transaction journals for recovery. |
 | `pacing-publication-failed` | Let the current generation owner finish; retry after restoring registration/storage access. Recovery rechecks upstream identities and will not overwrite newer state. |
+
+For the local boundary review routes, `runtime-unavailable` identifies a setup
+failure. A missing model reports that the pinned model is unavailable. A
+checksum mismatch reports an invalid model identity. Preserve or move a damaged
+cache before reinstalling. A worker failure also warrants checking the selected
+Python, its pinned packages, and FFmpeg. Use the direct interpreter checks in
+[first-use diagnostics](#numeric-speech-first-use-checks) on an offline machine.
+
+Native WAV previews need readable, current registered PCM16 WAVs inside the
+project. The server assembles bounded clips in memory. For `preview-unavailable`,
+verify source access, format and the current binding, then reopen the review.
+For `storage-failed`, restore the backend user's read, create, write and rename
+access to `artifacts/production-timeline/` and `artifacts/narration/transactions/`.
+Ensure the project and system temporary directories have free space and usable
+permissions. Preserve `artifacts/production-timeline/boundary-reviews.json` and
+the transaction journals. Restore compatible intact authority if the history is corrupt,
+and reload the revision before explicitly retrying a save or revocation.
 
 Interrupted publication journals live under
 `artifacts/production-timeline/transactions/`. Generation invokes recovery;

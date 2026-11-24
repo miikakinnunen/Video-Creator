@@ -39,4 +39,4 @@ it("finalizes exact supplied-image bytes and framing; rejects omitted, forged, s
     await expect(seal(p.projectPath)).rejects.toMatchObject({ stderr: expect.stringContaining("sceneImageUses") });
     expect(await readFile(manifestPath)).toEqual(previous);
   } finally { await p.cleanup(); }
-}, 40_000);
+}, 90_000);

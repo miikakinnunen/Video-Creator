@@ -194,8 +194,9 @@ source mappings. Plan composition itself does not invoke models or grant cuts.
 `matchPacingLexicalUnits` uses these semantics with explicit `numericPolicy`;
 its omitted-policy branch and reconciliation algorithms 1–3 retain recorded
 legacy semantics. Explicit current numeric caption refresh produces reconciliation
-schema 3/algorithm 4. Current acoustic evidence is schema 2/algorithm 3 and pacing
-is schema/algorithm 3. These authority versions do not rewrite raw measurements.
+schema 3/algorithm 4. Independent worker measurements use schema 2/algorithm 3.
+Current cut evidence uses schema 4/algorithm 5 and pacing uses schema/algorithm
+5. These authority versions preserve the original raw measurements.
 
 `resolveAcousticReferenceGroups` and timeline consumers share complete reference
 groups for model requests and expected-evidence lookup. They retain recognition-

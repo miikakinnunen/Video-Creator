@@ -71,6 +71,8 @@ Before producing a video, complete the [narration setup](docs/narration-runtime.
 npm run verify:narration-runtime
 ```
 
+Scene transitions that need independent speech-edge measurements use a separate [pinned acoustic model and first-use checks](docs/narration-runtime.md#independent-acoustic-scene-edges). In Narration, an eligible uncertain transition offers [optional listening review](docs/narration-runtime.md#reviewing-or-omitting-a-scene-pause). When current source and timing are valid, an unresolved pause can be omitted while keeping the original audio and moving on to package preparation.
+
 Render and workflow inspection have a 60-second budget; each tool-discovery command gets at most five seconds. These limits apply to readiness checks, not video rendering. The preserved representative workload completes readiness in about 15 seconds on a warm local copy, retaining both full validation passes. For first-use tool/storage checks and diagnosis, follow the [render setup and diagnostics guide](docs/render-package.md#readiness-diagnostics).
 
 Create a local `.env` using `.env.example` as a template. Set `VIDEO_CREATOR_WORKSPACE_ROOT` to the folder where you want projects saved. Add `BRAVE_SEARCH_API_KEY` for automatic source search; you can add URLs manually without it.

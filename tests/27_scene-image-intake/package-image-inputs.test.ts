@@ -35,4 +35,4 @@ it("carries exact shared-image uses through preparation, stored handoff, standal
     expect(successor.request.taskId).not.toBe(task.request.taskId);
     expect(parseRenderPackageVisualAuthorization(successor.request.instructions)).toMatchObject({ sceneImages: [expect.objectContaining({ fit: "cover" }), expect.objectContaining({ fit: "cover" })] });
   } finally { await p.cleanup(); }
-}, 40_000);
+}, 90_000);

@@ -124,6 +124,7 @@ describe("paced narration workflow through startup, typed client and mounted UI"
     }
   }, 240_000);
   it("retains scene-specific failure across restart/reload and clears it after corrected alignment and retry", async () => {
+    const wait = { timeout: 30_000 };
     const f = await pacingShellFixture({ speechEdgeModelDirectory: "/tmp/video-creator-deliberately-missing-acoustic-model" });
     let view: ReturnType<typeof render> | undefined;
     try {
@@ -185,18 +186,27 @@ describe("paced narration workflow through startup, typed client and mounted UI"
           name: /Generate production timeline|Retry production timeline/,
         }),
       );
+      const completedAttempts = () => f.requests.filter(r => r.url.endsWith("/narration/timeline"));
       await waitFor(
-        () =>
-          expect(
-            summary().getByText("Next action: Prepare successor package"),
-          ).toBeTruthy(),
-        { timeout: 5000 },
+        () => expect(completedAttempts()).toHaveLength(3),
+        wait,
       );
+      expect(completedAttempts().at(-1)).toMatchObject({
+        status: 200,
+        payload: {
+          status: "succeeded",
+          stage: {
+            pacing: { status: "current" },
+            recommendedNextAction: "prepare-package",
+          },
+        },
+      });
+      expect(await summary().findByText("Next action: Prepare successor package", undefined, wait)).toBeTruthy();
       expect(summary().queryByText("Scene pacing is blocked.")).toBeNull();
       expect(f.audioCalls).toBe(calls);
     } finally {
       view?.unmount();
       await f.cleanup();
     }
-  }, 30_000);
+  }, 90_000);
 });

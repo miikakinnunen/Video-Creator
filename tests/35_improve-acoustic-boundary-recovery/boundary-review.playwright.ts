@@ -49,7 +49,11 @@ test("reviews an omitted pause by keyboard and regenerates explicitly at narrow 
     await expect(trigger).toBeFocused();
     expect(requests.filter(row => row.method === "POST" && row.path.endsWith("/review"))).toHaveLength(0);
 
+    const reopenedReview = page.waitForResponse(response =>
+      response.request().method() === "GET" && new URL(response.url()).pathname.endsWith("/review") &&
+      response.ok(), { timeout: 30_000 });
     await press(trigger);
+    await reopenedReview;
     const save = panel.getByRole("button", { name: "Save listening confirmation" });
     await expect(save).toBeDisabled();
     for (const label of ["original", "proposed pause"]) {

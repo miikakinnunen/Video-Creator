@@ -10,7 +10,7 @@ import { createShellApiClient } from "../../../src/frontend/api-client.js";
 import { createArtifactSetFixture } from "../../06_research-script-storyboard-artifacts/fixtures/artifact-fixtures.js";
 
 /** Production startup, routes and persistence; only external search/audio/alignment are injected. */
-export async function pacingShellFixture(config: { substituteWord?: boolean | "sentence-start"; roundedDuration?: boolean; speechEdgeModelDirectory?: string; numeric?: boolean; numericAtEnd?: boolean; reviewableBoundary?: boolean; generatedGraphics?: boolean } = {}) {
+export async function pacingShellFixture(config: { substituteWord?: boolean | "sentence-start"; roundedDuration?: boolean; speechEdgeModelDirectory?: string; numeric?: boolean; numericAtEnd?: boolean; reviewableBoundary?: boolean; reviewableSegmentIds?: readonly string[]; generatedGraphics?: boolean } = {}) {
   const { createLocalShellServerDependencies } =
     await import("../../../src/backend/start.js");
   const root = await mkdtemp(join(tmpdir(), "caption-mounted-shell-"));
@@ -60,7 +60,7 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
             audio.write("data", 36);
             audio.writeUInt32LE(audio.length - 44, 40);
             fixture.pcm.copy(audio, 44 + 7440 * 2);
-            if (config.reviewableBoundary && input.segmentId === "script-hook") {
+            if ((config.reviewableBoundary && input.segmentId === "script-hook") || config.reviewableSegmentIds?.includes(input.segmentId)) {
               for (let frame = Math.round(2.31 * 24000); frame < Math.round(2.93 * 24000); frame++)
                 audio.writeInt16LE(frame >= Math.round(2.41 * 24000) && frame < Math.round(2.91 * 24000) ? 0 : 7000, 44 + frame * 2);
             }
