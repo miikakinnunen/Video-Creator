@@ -15,7 +15,7 @@ export interface AssessmentTrackingOptions {
   readonly maxIntervalMs: number;
 }
 export const defaultAssessmentTrackingOptions: AssessmentTrackingOptions = {
-  executionBudgetMs: 120_000, publicationBudgetMs: 30_000, initialIntervalMs: 500, maxIntervalMs: 2_000
+  executionBudgetMs: 240_000, publicationBudgetMs: 90_000, initialIntervalMs: 500, maxIntervalMs: 2_000
 };
 
 /** Read-only resumption starts a fresh observation budget and retains the last genuine job status. */

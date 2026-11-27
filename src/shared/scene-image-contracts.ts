@@ -49,7 +49,7 @@ export type AttachSceneImageMetadata = Omit<ResolveSceneImageCandidateInput, "pr
 export type ChangeSceneImagePresentationBody = Pick<AttachSceneImageMetadata, "sceneId" | "requirementId" | "expected" | "presentation">;
 export type ReconcileSceneImagesBody = Omit<ReconcileVisualAssignmentsInput, "projectId">;
 
-export function isSceneImageIntentEditBody(value: unknown): value is Extract<import("./shell-contracts.js").EditArtifactRequestBody, { expectedVersion: unknown }> {
+export function isSceneImageIntentEditBody(value: unknown): value is Extract<import("./shell-contracts.js").EditArtifactRequestBody, { kind: "storyboard_scene_visual_requirement" }> {
   return object(value) && keys(value, ["stageId", "path", "kind", "value", "expectedVersion"]) && value.stageId === "storyboard" &&
     value.kind === "storyboard_scene_visual_requirement" && text(value.path) && object(value.value) &&
     keys(value.value, ["kind", "requirementId", "brief"]) && value.value.kind === "supplied-image" && text(value.value.requirementId) &&

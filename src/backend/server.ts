@@ -19,6 +19,7 @@ import {
 } from "./workflow-summaries.js";
 import { projectShellWorkflow } from "./workflow-projection.js";
 import type { ArtifactReadinessResult } from "../artifacts/index.js";
+import { editableFieldKinds, scriptSectionKinds } from "../artifacts/index.js";
 import type { ProductionWorkflowResource } from "../production-workflow/production-workflow-service.js";
 import type { AgentSkillHandoffService } from "../agent-handoff/agent-skill-handoff-service.js";
 import type { ApprovalWorkflowService } from "../approvals/approval-workflow-service.js";
@@ -520,13 +521,37 @@ export function createLocalShellServer(
         return result;
       }
 
+      if (request.body?.kind === "linked_scene_narration") {
+        const { stageId, path, expectedVersion, value } = request.body;
+        if (stageId !== "storyboard" || typeof path !== "string" || !path ||
+            !Number.isInteger(expectedVersion?.version) || expectedVersion.version < 1 ||
+            typeof expectedVersion.hash !== "string" || !/^sha256:[a-f0-9]{64}$/.test(expectedVersion.hash) ||
+            typeof value?.narration !== "string" || !Array.isArray(value.sections) || !value.sections.length ||
+            !value.sections.every((section) => section && scriptSectionKinds.includes(section.kind) && typeof section.text === "string")) {
+          return reply.code(400).send({ status: "invalid", issues: [{ code: "malformed-field", message: "Supply the scene narration, linked script sections, and current bundle identity." }] });
+        }
+        const result = await dependencies.artifacts.editArtifact({
+          projectId: request.params.projectId, expectedVersion,
+          edit: { field: "linked_scene_narration", artifactKind: "storyboard", path, value }
+        });
+        if (result.status === "invalid") return reply.code(result.issues.some(issue => issue.code === "artifact-edit-conflict") ? 409 : 400).send(result);
+        return result;
+      }
+
+      const body = request.body;
+      if (!body || !reviewableArtifactStageIds.includes(body.stageId) || !editableFieldKinds.includes(body.kind) ||
+          typeof body.path !== "string" || typeof body.value !== "string" ||
+          body.kind === "storyboard_scene_script_sections" || body.kind === "storyboard_scene_visual_requirement") {
+        return reply.code(400).send({ status: "invalid", issues: [{ code: "malformed-field", message: "Supply a valid inline edit field and replacement text." }] });
+      }
       return dependencies.artifacts.editArtifact({
         projectId: request.params.projectId,
         edit: {
-          kind: request.body.kind,
-          path: request.body.path,
-          value: request.body.value
-        } as never
+          field: body.kind,
+          artifactKind: body.stageId,
+          path: body.path,
+          value: body.value
+        }
       });
     }
   );

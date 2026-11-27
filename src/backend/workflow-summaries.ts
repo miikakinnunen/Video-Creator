@@ -136,7 +136,17 @@ export function createShellArtifactReviewSummaries(
                   path: `${scene.sceneId}.${field}`,
                   kind: "storyboard_scene_field" as const,
                   value,
-                  label: `Scene ${scene.order} ${formatArtifactFieldLabel(field)}`
+                  label: `Scene ${scene.order} ${formatArtifactFieldLabel(field)}`,
+                  ...(field === "narration" && artifactSet.version !== undefined ? {
+                    linkedNarration: {
+                      sceneId: scene.sceneId,
+                      expectedVersion: { version: artifactSet.version.version, hash: artifactSet.version.hash },
+                      sections: scene.scriptSectionIds.flatMap((kind) => {
+                        const section = artifactSet.script.sections.find((candidate) => candidate.kind === kind);
+                        return section === undefined ? [] : [{ kind, text: section.text }];
+                      })
+                    }
+                  } : {})
                 }
               ];
         })

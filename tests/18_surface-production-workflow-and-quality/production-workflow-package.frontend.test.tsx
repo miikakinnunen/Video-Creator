@@ -126,7 +126,7 @@ describe("production workflow frontend package controls", () => {
     expect(await screen.findByText("Run codex with the video-render-package skill for package-task-1.")).toBeTruthy();
   });
 
-  it("imports or reruns the exact task and preserves preview, warnings, attribution, and approval identity", async () => {
+  it("imports or reruns the exact task and lets the operator approve the ready successor", async () => {
     const importProductionPackage = vi.fn(async () => ({ status: "imported" }));
     const generateProductionPackageRerun = vi.fn(async () => ({
       status: "generated",
@@ -162,6 +162,14 @@ describe("production workflow frontend package controls", () => {
             identity: { projectId, packageId: "package-poe", packageVersion: 3, packageHash: "package-hash-3" },
             warnings: [{ code: "rights-review-required", message: "Confirm frozen-media rights before publication." }]
           }
+        },
+        packageApproval: {
+          state: "blocked",
+          issues: [{ code: "stale", message: "Review and approve the current render package before starting a render." }],
+          value: {
+            status: "stale",
+            approval: { artifactVersion: 2, artifactHash: "package-hash-2" }
+          }
         }
       })),
       importProductionPackage,
@@ -186,7 +194,10 @@ describe("production workflow frontend package controls", () => {
     fireEvent.click(screen.getByRole("button", { name: "Get external authoring instructions" }));
     await waitFor(() => expect(generateProductionPackageRerun).toHaveBeenCalledWith(projectId, "package-task-2"));
 
-    fireEvent.click(screen.getByRole("button", { name: "Approve current render package" }));
+    const approve = screen.getByRole<HTMLButtonElement>("button", { name: "Approve current render package" });
+    await waitFor(() => expect(approve.disabled).toBe(false));
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Start render" }).disabled).toBe(true);
+    fireEvent.click(approve);
     await waitFor(() => expect(approveProductionPackage).toHaveBeenCalledWith(projectId, {
       packageVersion: 3,
       packageHash: "package-hash-3",

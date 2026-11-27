@@ -83,7 +83,7 @@ export interface ImportArtifactSetFromHandoffInput extends ArtifactProjectInput 
 export interface EditArtifactInput extends ArtifactProjectInput {
   /** Supported inline edit operation to apply to the active artifact set. */
   readonly edit: ArtifactEditOperation;
-  /** Loaded bundle identity; required for supplied-image intent and rechecked before persistence. */
+  /** Loaded bundle identity required for linked narration and supplied-image edits. */
   readonly expectedVersion?: Pick<ArtifactSetVersion, "version" | "hash">;
 }
 
@@ -529,6 +529,27 @@ async function importArtifactSet(
     };
   }
 
+  const publication = (pendingPublications.get(workspace.projectPath) ?? Promise.resolve())
+    .then(() => publishArtifactSet(dependencies, workspace, input, sourceState, expectedVersion));
+  const settled = publication.then(() => {}, () => {});
+  pendingPublications.set(workspace.projectPath, settled);
+  try {
+    return await publication;
+  } finally {
+    if (pendingPublications.get(workspace.projectPath) === settled) pendingPublications.delete(workspace.projectPath);
+  }
+}
+
+// Serialize the final identity check and version write after dependency reads finish.
+const pendingPublications = new Map<string, Promise<void>>();
+
+async function publishArtifactSet(
+  dependencies: ResearchScriptStoryboardArtifactDependencies,
+  workspace: ArtifactWorkspace,
+  input: ImportArtifactSetInput,
+  sourceState: Extract<ReadArtifactSourceCollectionResult, { status: "read" }>,
+  expectedVersion: Pick<ArtifactSetVersion, "version" | "hash"> | undefined
+): Promise<ImportArtifactSetResult> {
   const previousValidVersion = (await readActiveVersion(workspace)) ?? readActiveVersionFromCandidate(input.artifactSet);
   const previousActiveArtifactSet = await readActiveArtifactSetForApprovalChanges(workspace);
   if (expectedVersion !== undefined && !matchesExpectedVersion(previousActiveArtifactSet, expectedVersion)) {
@@ -549,9 +570,13 @@ async function importArtifactSet(
 
   const timestamp = dependencies.now();
   const versionNumber = (previousValidVersion?.version ?? 0) + 1;
+  const sourceBoundArtifactSet = {
+    ...validation.artifactSet,
+    ...(sourceState.sourceCollectionHash === undefined ? {} : { sourceCollectionHash: sourceState.sourceCollectionHash })
+  };
   const version: ArtifactSetVersion = {
     version: versionNumber,
-    hash: hashArtifactSet(validation.artifactSet),
+    hash: hashArtifactSet(sourceBoundArtifactSet),
     createdAt: timestamp,
     updatedAt: timestamp,
     artifactRef: artifactActivePath,
@@ -565,10 +590,9 @@ async function importArtifactSet(
     version
   ];
   const activeArtifactSet: ResearchScriptStoryboardArtifactSet = {
-    ...validation.artifactSet,
+    ...sourceBoundArtifactSet,
     version,
     versionHistory,
-    ...(sourceState.sourceCollectionHash === undefined ? {} : { sourceCollectionHash: sourceState.sourceCollectionHash }),
     updatedAt: timestamp
   };
 
@@ -710,7 +734,7 @@ async function editArtifact(
   }
 
   const imageEdit = input.edit.field === "storyboard_scene_visual_requirement" && input.edit.value.kind === "supplied-image";
-  if ((imageEdit && input.expectedVersion === undefined) ||
+  if (((imageEdit || input.edit.field === "linked_scene_narration") && input.expectedVersion === undefined) ||
       (input.expectedVersion !== undefined && !matchesExpectedVersion(loaded.artifactSet, input.expectedVersion))) {
     return artifactEditConflict();
   }
@@ -740,7 +764,7 @@ async function editArtifact(
   const imported = await importArtifactSet(dependencies, {
     projectId: input.projectId,
     artifactSet: editResult.artifactSet
-  }, input.expectedVersion);
+  }, input.expectedVersion ?? loaded.artifactSet.version);
   if (imported.status === "imported") {
     return {
       status: "edited",
@@ -753,11 +777,15 @@ async function editArtifact(
 }
 
 function matchesExpectedVersion(artifactSet: ResearchScriptStoryboardArtifactSet | undefined, expected: Pick<ArtifactSetVersion, "version" | "hash">): boolean {
-  return artifactSet?.version?.version === expected.version && artifactSet.version.hash === expected.hash && hashArtifactSet(artifactSet) === expected.hash;
+  if (artifactSet?.version?.version !== expected.version || artifactSet.version.hash !== expected.hash) return false;
+  if (hashArtifactSet(artifactSet) === expected.hash) return true;
+  // Earlier imports calculated the version hash before adding the approved source binding.
+  const { sourceCollectionHash, ...unbound } = artifactSet;
+  return sourceCollectionHash !== undefined && hashArtifactSet(unbound) === expected.hash;
 }
 
 function artifactEditConflict(): Extract<EditArtifactResult, { status: "invalid" }> {
-  return { status: "invalid", issues: [{ code: "artifact-edit-conflict", field: "expectedVersion", message: "Artifact identity is missing or changed since this edit was loaded. Refresh the storyboard and review the edit again; current content and approvals were preserved." }] };
+  return { status: "invalid", issues: [{ code: "artifact-edit-conflict", field: "expectedVersion", message: "The bundle changed since this edit was loaded. Refresh the storyboard and review the edit again." }] };
 }
 
 async function lookupClaimSources(
@@ -964,6 +992,19 @@ function applyArtifactEdit(
       return unsupported();
     }
     (scene as Record<typeof sceneField, string>)[sceneField] = edit.value;
+  } else if (edit.field === "linked_scene_narration") {
+    const scene = next.storyboard.scenes.find((candidate) => candidate.sceneId === edit.path);
+    const { narration, sections } = edit.value;
+    if (scene === undefined || sections.length !== scene.scriptSectionIds.length ||
+        sections.some((section, index) => section.kind !== scene.scriptSectionIds[index])) {
+      return unsupported();
+    }
+    for (const replacement of sections) {
+      const section = next.script.sections.find((candidate) => candidate.kind === replacement.kind);
+      if (section === undefined) return unsupported();
+      (section as { text: string }).text = replacement.text;
+    }
+    (scene as { narration: string }).narration = narration;
   } else if (edit.field === "storyboard_scene_script_sections") {
     const scene = next.storyboard.scenes.find((candidate) => candidate.sceneId === edit.path);
     if (scene === undefined) return unsupported();

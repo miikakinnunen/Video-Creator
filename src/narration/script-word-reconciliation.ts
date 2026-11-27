@@ -30,21 +30,25 @@ const blocked = (segmentId: string | undefined, detail: string): ReconcileScript
 
 /** Explicit generation uses current policy; persisted reads dispatch frozen policies. */
 export function reconcileScriptSpeechTiming(input: ScriptSpeechTimingInput): ReconcileScriptSpeechTimingResult {
-  return input.numericSpeech ? reconcileScriptSpeechTimingV4(input) : reconcileScriptSpeechTimingV3(input);
+  return input.numericSpeech ? reconcileScriptSpeechTimingV4(input, true)
+    : reconcileScriptSpeechTimingV3(input, { bundleMeasuredSubstitutions: true });
 }
 
 /** Validates persisted provenance against raw timing/current approved text before applying it. */
 export function resolveReconciledSpeechTiming(input: ScriptSpeechTimingInput): ReconcileScriptSpeechTimingResult {
   const envelope = input.timing.reconciliation;
   if (envelope?.schemaVersion === 3 && envelope.algorithmVersion === 4) {
-    const result = reconcileScriptSpeechTimingV4(input);
+    const result = reconcileScriptSpeechTimingV4(input, envelope.policy?.bundledSubstitutionSupport === "whole-measured-word-v1");
     if (result.status === "blocked") return result;
     return hashSpeechTiming(input.timing) === hashSpeechTiming(result.timing) ? result
       : { status: "blocked", issues: [{ code: "numeric-choice-stale", message: "Missing, stale or invalid numeric reconciliation authority.",
           remediation: numericSpeechRecovery("numeric-choice-stale") }] };
   }
   if (envelope?.schemaVersion === 2 && envelope.algorithmVersion === 3) {
-    const result = reconcileScriptSpeechTimingV3(input, { bundleMissingArticles: envelope.policy?.missingArticleSupport === "following-measured-word-v1" });
+    const result = reconcileScriptSpeechTimingV3(input, {
+      bundleMissingArticles: envelope.policy?.missingArticleSupport === "following-measured-word-v1",
+      bundleMeasuredSubstitutions: envelope.policy?.bundledSubstitutionSupport === "whole-measured-word-v1"
+    });
     if (result.status === "blocked") return result;
     return hashSpeechTiming(input.timing) === hashSpeechTiming(result.timing) ? result
       : blocked(undefined, "Missing, stale or invalid anchored-span reconciliation provenance.");

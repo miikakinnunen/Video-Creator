@@ -51,6 +51,17 @@ const activeArtifactReviewState = {
           kind: "storyboard_scene_field",
           value: "On-screen claim",
           label: "Scene 7 On Screen Text"
+        },
+        {
+          path: "scene-7.narration",
+          kind: "storyboard_scene_field",
+          value: "The dragon is bound for a thousand years.",
+          label: "Scene 7 Narration",
+          linkedNarration: {
+            sceneId: "scene-7",
+            expectedVersion: { version: 4, hash: "bundle-hash-4" },
+            sections: [{ kind: "grounded_conclusion", text: "The dragon is bound for a thousand years.\n\nThen he is released." }]
+          }
         }
       ],
       validationIssues: []
@@ -61,6 +72,26 @@ const activeArtifactReviewState = {
 } as const;
 
 describe("active artifact review tabs", () => {
+  it("previews and saves the linked script text from a storyboard narration edit", async () => {
+    const editArtifact = vi.fn(async () => ({ status: "edited" }));
+    render(<App apiClient={createApiClient({ editArtifact })} />);
+    fireEvent.click(await findProjectResumeButton("Project One"));
+    fireEvent.click(await findWorkflowTab("Storyboard"));
+
+    const narration = "The dragon is bound for one thousand years.";
+    fireEvent.change(await screen.findByLabelText("Scene 7 Narration"), { target: { value: narration } });
+    const preview = screen.getByRole("group", { name: "Linked script preview" });
+    expect(preview.querySelector("textarea")?.value).toBe(narration + "\n\nThen he is released.");
+    fireEvent.click(screen.getByRole("button", { name: "Save narration and script" }));
+    await waitFor(() => expect(editArtifact).toHaveBeenCalledWith("project-1", {
+      stageId: "storyboard",
+      kind: "linked_scene_narration",
+      path: "scene-7",
+      expectedVersion: { version: 4, hash: "bundle-hash-4" },
+      value: { narration, sections: [{ kind: "grounded_conclusion", text: narration + "\n\nThen he is released." }] }
+    }));
+  });
+
   it("shows imported content on every review tab and submits backend-supplied edit coordinates", async () => {
     const editArtifact = vi.fn(async () => ({ status: "edited" }));
     render(<App apiClient={createApiClient({ editArtifact })} />);

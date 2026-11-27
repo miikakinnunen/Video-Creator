@@ -3,8 +3,12 @@
  * These tests assert supported edit outcomes and persistence effects without
  * depending on private path mutation helpers.
  */
+import { writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { createApprovalWorkflowService } from "../../src/approvals/approval-workflow-service.js";
+import { hashArtifactSet, serializeArtifactSet } from "../../src/artifacts/artifact-set.js";
 import { createResearchScriptStoryboardArtifactService } from "../../src/artifacts/research-script-storyboard-artifact-service.js";
 import type {
   ArtifactHandoffResultReader,
@@ -17,6 +21,97 @@ import { createTempWorkspace } from "../01_project-workspace-manifest/helpers/te
 import { createArtifactSetFixture, createReviewFlagFixture } from "./fixtures/artifact-fixtures.js";
 
 describe("research script storyboard artifact edits", () => {
+  it("saves scene narration and its shared script section as one version", async () => {
+    const workspace = await createTempWorkspace();
+    try {
+      const workspaceService = createWorkspaceService({
+        workspaceRoot: workspace.rootPath,
+        idGenerator: () => "project-linked-narration",
+        now: () => "2026-06-30T11:45:00.000Z"
+      });
+      const project = await workspaceService.createProject({ source: { kind: "topic", value: "Linked narration" } });
+      const service = createResearchScriptStoryboardArtifactService(createDependencies({ workspace: workspaceService }));
+      const fixture = createArtifactSetFixture({ projectId: project.projectId, version: undefined, versionHistory: [], sourceCollectionHash: undefined });
+      const opening = "The dragon is bound for a thousand years.";
+      const following = "Then he is released.";
+      const hook = fixture.script.sections.find((section) => section.kind === "hook")!;
+      const baseScene = fixture.storyboard.scenes[0];
+      const imported = await service.importArtifactSet({
+        projectId: project.projectId,
+        artifactSet: {
+          ...fixture,
+          script: {
+            ...fixture.script,
+            sections: fixture.script.sections.map((section) => section === hook ? { ...section, text: opening + "\n\n" + following } : section)
+          },
+          storyboard: {
+            ...fixture.storyboard,
+            scenes: [
+              { ...baseScene, startSeconds: 0, endSeconds: 10, scriptSectionIds: ["hook"], narration: opening },
+              { ...baseScene, sceneId: "scene-2", order: 2, startSeconds: 10, endSeconds: 20, scriptSectionIds: ["hook"],
+                narration: following, visualRequirement: { ...baseScene.visualRequirement, requirementId: "visual-scene-2" } },
+              { ...baseScene, sceneId: "scene-3", order: 3, startSeconds: 20, endSeconds: 40, scriptSectionIds: baseScene.scriptSectionIds.slice(1),
+                narration: baseScene.narration.slice(hook.text.length).trim(),
+                visualRequirement: { ...baseScene.visualRequirement, requirementId: "visual-scene-3" } }
+            ]
+          }
+        }
+      });
+      if (imported.status !== "imported") throw new Error(JSON.stringify(imported));
+      expect(imported.artifactSet.version?.hash).toBe(hashArtifactSet(imported.artifactSet));
+      const loaded = await workspaceService.loadProject({ projectId: project.projectId });
+      if (loaded.status !== "loaded" || imported.artifactSet.version === undefined) throw new Error("expected versioned project");
+      const { sourceCollectionHash, ...unbound } = imported.artifactSet;
+      const legacyVersion = { ...imported.artifactSet.version, hash: hashArtifactSet(unbound) };
+      await writeFile(join(loaded.snapshot.projectPath, legacyVersion.artifactRef),
+        serializeArtifactSet({ ...imported.artifactSet, version: legacyVersion, versionHistory: [legacyVersion] }));
+      const approvals = createApprovalWorkflowService({
+        workspace: workspaceService,
+        now: () => "2026-06-30T11:45:00.000Z",
+        createId: (() => { let id = 0; return () => `approval-${++id}`; })(),
+        artifactMetadataReader: service,
+        artifactReadinessReader: service
+      });
+      const reviewStages = ["research_brief", "script", "storyboard"] as const;
+      for (const stage of reviewStages) {
+        const metadata = await service.readApprovalMetadata({ projectId: project.projectId, stage });
+        if (metadata.status !== "available") throw new Error("expected approval metadata");
+        expect(await approvals.approve({
+          projectId: project.projectId, ...metadata.metadata, approver: "operator"
+        })).toMatchObject({ status: "approved" });
+        expect(await approvals.readApproval({ projectId: project.projectId, stage })).toMatchObject({ status: "current" });
+      }
+      const narration = opening.replace("a thousand", "one thousand");
+      const edit = {
+        projectId: project.projectId,
+        expectedVersion: legacyVersion,
+        edit: {
+          field: "linked_scene_narration",
+          artifactKind: "storyboard",
+          path: baseScene.sceneId,
+          value: { narration, sections: [{ kind: "hook", text: narration + "\n\n" + following }] }
+        }
+      } as const;
+      const results = await Promise.all([service.editArtifact(edit), service.editArtifact(edit)]);
+      const edited = results.find((result) => result.status === "edited");
+      if (edited === undefined) throw new Error(JSON.stringify(results));
+      expect(edited.artifactSet.version?.version).toBe(2);
+      expect(edited.artifactSet.script.sections[0].text).toBe(narration + "\n\n" + following);
+      expect(edited.artifactSet.storyboard.scenes.map((scene) => scene.narration).slice(0, 2)).toEqual([narration, following]);
+      expect(edited.approvalChanges.map((change) => change.stage)).toEqual(["script", "storyboard"]);
+      for (const stage of reviewStages) {
+        expect(await approvals.readApproval({ projectId: project.projectId, stage })).toMatchObject({ status: "stale" });
+      }
+      expect(results).toContainEqual(expect.objectContaining({
+        status: "invalid", issues: [expect.objectContaining({ code: "artifact-edit-conflict" })]
+      }));
+      expect(await service.loadActiveArtifactSet({ projectId: project.projectId }))
+        .toMatchObject({ status: "loaded", artifactSet: { version: edited.artifactSet.version } });
+    } finally {
+      await workspace.cleanup();
+    }
+  });
+
   it("persists structured storyboard script-section linkage edits as a new version", async () => {
     const workspace = await createTempWorkspace();
     try {

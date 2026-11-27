@@ -11,7 +11,7 @@ The existing pipeline already performs strict PCM checks and independent acousti
 
 Historical October session work added `englishAcousticReference`, consistent expected-reference encoding, bounded frame/source intersection and tests. Those source changes subsequently entered the codebase; the current shared encoder/numeric implementation is the starting point, not an uncommitted patch to recreate. A model installed in one workstation cache still does not establish clean-environment setup or completion of this acoustic proposal. `add-natural-scene-pauses` was synced to canonical specs and archived on 2026-10-25 at `openspec/changes/archive/2026-10-25-add-natural-scene-pauses/`. Its canonical refined-boundary requirement in `openspec/specs/production-timeline/spec.md` is the baseline. Its blanket rejection of weak edge-word character evidence conflicts with the contextual policy proposed here; this delta explicitly modifies that canonical requirement while preserving PCM, ambiguity, freshness and coordinated activation guarantees.
 
-Implemented patch details, reasons and exact verification limits: [2026-10-25 session supplement](../archive/2026-10-25-add-natural-scene-pauses/evidence/session-fixes-2026-10-25.md). This is baseline evidence, not acceptance of this proposal.
+Implemented patch details, reasons and exact verification limits: [2026-10-25 session supplement](../2026-10-25-add-natural-scene-pauses/evidence/session-fixes-2026-10-25.md). This is baseline evidence, not acceptance of this proposal.
 
 <a id="current-implementation-baseline"></a>
 ## Current implementation baseline — refreshed 2026-11-07

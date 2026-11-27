@@ -449,21 +449,21 @@ Phase 1 handoff. Complete content preserved, with relative links rebased.
 **Last completed task:** 1.3 — evaluated and froze contextual acceptance policy, limits, reference version and counterexamples.
 **Next task:** 2.1 — define versioned evidence/diagnostic contracts from current acoustic schema 2/algorithm 3, pacing schema/algorithm 3 and reconciliation schema 3/algorithm 4.
 **Test directory:** `tests/35_improve-acoustic-boundary-recovery/`.
-**Build check:** `npm run build`; selected in the approved interface checkpoint, passed in task 1.3. [Approval](../evidence/phase-1.md#approved-scope-and-interfaces), [executed check](../evidence/phase-1.md#task-13).
+**Build check:** `npm run build`; selected in the approved interface checkpoint, passed in task 1.3. [Approval](phase-1.md#approved-scope-and-interfaces), [executed check](phase-1.md#task-13).
 
 ## Focused verification
 
 - `./node_modules/.bin/vitest run tests/35_improve-acoustic-boundary-recovery/baseline-characterization.test.ts tests/29_add-natural-scene-pauses/acoustic-reference.test.ts tests/29_add-natural-scene-pauses/acoustic-pacing.test.ts --maxWorkers=2` → 3 files / 37 tests pass at handoff.
 - `runtime/narration/.venv/bin/python -B -m unittest discover -s tests/35_improve-acoustic-boundary-recovery -p test_source_join_baseline.py` → 3 tests pass at handoff; no model inference.
 - `openspec validate improve-acoustic-boundary-recovery --strict` and `git diff --check` → pass at handoff.
-- Actual-model command and 8-case / 16-crop result are retained in [task 1.3 evidence](../evidence/phase-1.md#task-13); not rerun for a documentation-only handoff.
+- Actual-model command and 8-case / 16-crop result are retained in [task 1.3 evidence](phase-1.md#task-13); not rerun for a documentation-only handoff.
 
 ## RED/GREEN evidence since previous handoff
 
 All three completed tasks are exploratory/design, not runtime behavior changes.
 No artificial behavior RED was created. Characterizations preserve existing
-rejection rather than asserting contextual acceptance. See [task 1.1](../evidence/phase-1.md#task-11),
-[task 1.2](../evidence/phase-1.md#task-12), [task 1.3](../evidence/phase-1.md#task-13)
+rejection rather than asserting contextual acceptance. See [task 1.1](phase-1.md#task-11),
+[task 1.2](phase-1.md#task-12), [task 1.3](phase-1.md#task-13)
 for classification, skipped-RED risk, acceptance-to-proof maps and exact commands.
 Behavior-bearing validators or runtime changes in Section 2 still require their
 own public-interface RED; a contract label cannot hide new validation behavior.
@@ -515,20 +515,20 @@ own public-interface RED; a contract label cannot hide new validation behavior.
   complete problem, invariants, approved seams and evaluated fallback.
 - Complete [timeline delta](../specs/production-timeline/spec.md) and
   [shell delta](../specs/local-frontend-backend-shell/spec.md): all relevant scenarios.
-- Complete canonical [timeline capability](../../../specs/production-timeline/spec.md)
-  and [shell capability](../../../specs/local-frontend-backend-shell/spec.md): retain
+- Complete canonical [timeline capability](../../../../specs/production-timeline/spec.md)
+  and [shell capability](../../../../specs/local-frontend-backend-shell/spec.md): retain
   shipped numeric/caption/pacing/readiness behavior when defining new contracts.
-- [Policy rationale/table](../evidence/contextual-policy.md),
-  [policy data](../evidence/contextual-policy.json), and
-  [audio report](../evidence/audio-evaluation.json): frozen limits/qualification and
+- [Policy rationale/table](contextual-policy.md),
+  [policy data](contextual-policy.json), and
+  [audio report](audio-evaluation.json): frozen limits/qualification and
   exact measurement/label limitations; read before authoring acceptance contracts.
-- [Baseline inventory](../evidence/baseline-inventory.md) and
-  [canonical comparison](../evidence/baseline-comparison.md): current source seams,
+- [Baseline inventory](baseline-inventory.md) and
+  [canonical comparison](baseline-comparison.md): current source seams,
   immutable-support/version constraints and the precise weak-character delta.
-- [Current change ledger](../integration-ledger.md), [project active index](../../../../planning/integration-ledger.md)
+- [Current change ledger](../integration-ledger.md), [project active index](../../../../../planning/integration-ledger.md)
   and relevant PIL-45–49 records: exact remaining ownership. Resolve archived
   prerequisite records only as required by the shared-schema protocol.
-- [Approved approach](../evidence/phase-1.md#approved-scope-and-interfaces): reuse
+- [Approved approach](phase-1.md#approved-scope-and-interfaces): reuse
   this Phase 1 approval unless a material interface choice changes.
 - Cross-check actual source before defining contracts: `src/timeline/scene-acoustic-boundaries.ts`,
   `scene-speech-edge-provider.ts`, `speech-edge-contexts.ts`, `scene-pacing-plan.ts`,
@@ -539,16 +539,16 @@ own public-interface RED; a contract label cannot hide new validation behavior.
 
 ## Supporting evidence
 
-- [Startup ledger reconciliation](../evidence/phase-1.md#startup-integration-audit):
+- [Startup ledger reconciliation](phase-1.md#startup-integration-audit):
   index-derived counts, ownership, reciprocal links and no formal blocked-by metadata.
-- [Task 1.1](../evidence/phase-1.md#task-11): accented references, 13 ms/window negatives,
+- [Task 1.1](phase-1.md#task-11): accented references, 13 ms/window negatives,
   weak interior outgoing/incoming public planner controls, unchanged inputs.
-- [Task 1.2](../evidence/phase-1.md#task-12) and
-  [comparison hashes/results](../evidence/baseline-comparison.json): 54 canonical
+- [Task 1.2](phase-1.md#task-12) and
+  [comparison hashes/results](baseline-comparison.json): 54 canonical
   requirements, four modified, all 18 prior scenario names retained, 21 added.
-- [Task 1.3](../evidence/phase-1.md#task-13): actual pinned identities/crops, exact source
+- [Task 1.3](phase-1.md#task-13): actual pinned identities/crops, exact source
   preservation, empty automatic-family qualification, policy/source limit check and build.
-- [Handoff verification](../evidence/phase-1.md#section-1-handoff-verification): user
+- [Handoff verification](phase-1.md#section-1-handoff-verification): user
   choice, focused rerun, build continuity, links and incomplete-phase status.
 
 ## Integration ledger state
@@ -668,7 +668,7 @@ Focused checks for resumption:
 ## Required context
 
 - [Tasks/phase plan](../tasks.md), [proposal](../proposal.md), complete [design](../design.md).
-- Complete [timeline delta](../specs/production-timeline/spec.md), [shell delta](../specs/local-frontend-backend-shell/spec.md), canonical [timeline](../../../specs/production-timeline/spec.md) and [shell](../../../specs/local-frontend-backend-shell/spec.md) capabilities.
+- Complete [timeline delta](../specs/production-timeline/spec.md), [shell delta](../specs/local-frontend-backend-shell/spec.md), canonical [timeline](../../../../specs/production-timeline/spec.md) and [shell](../../../../specs/local-frontend-backend-shell/spec.md) capabilities.
 - Complete [recovery contracts](recovery-contracts.md) and [public contract audit](phase-1-public-contract-audit.md): all fields, full unions, literal values, constraints and owners.
 - Actual staged surfaces: `src/shared/acoustic-boundary-contracts.ts`,
   `src/shared/boundary-review-contracts.ts`, `src/timeline/review-aware-pacing-contract.ts`,
@@ -677,7 +677,7 @@ Focused checks for resumption:
   `src/timeline/boundary-contract-validation.ts`. Cross-check before consuming.
 - [Frozen policy/table](contextual-policy.md), [policy data](contextual-policy.json), [actual-audio report](audio-evaluation.json): empty qualification and exact empirical limitations.
 - [Inventory](baseline-inventory.md), [canonical comparison](baseline-comparison.md): current encoder/provider/worker/pacing/readiness/source ownership.
-- [Change ledger](../integration-ledger.md), [project active index](../../../../planning/integration-ledger.md), relevant PIL-45–49; shared schema via apply skill.
+- [Change ledger](../integration-ledger.md), [project active index](../../../../../planning/integration-ledger.md), relevant PIL-45–49; shared schema via apply skill.
 
 ## Supporting evidence
 

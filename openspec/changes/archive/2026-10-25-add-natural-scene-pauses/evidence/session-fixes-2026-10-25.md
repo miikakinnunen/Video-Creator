@@ -100,7 +100,7 @@ Supplementary raw logs were captured under `/tmp/video-creator-session-final-gat
 ## Remaining work and ownership
 
 - [improve-caption-boundary-reconciliation](../../improve-caption-boundary-reconciliation/proposal.md) owns general one-sided sentence-edge context, reduced reliance on explicit names, version-aware reconciliation and explicit cached-refresh reachability. Its tasks remain unchecked. The existing generic two-before/two-after requirement is still in effect outside reviewed equivalences.
-- [improve-acoustic-boundary-recovery](../../improve-acoustic-boundary-recovery/proposal.md) owns model-reference/evidence versioning, calibrated boundary support, explicit operator review and actionable deduplicated recovery. Its tasks remain unchecked. In particular, the actual project’s low-confidence “Schrödinger” boundary still blocks timeline generation.
+- [improve-acoustic-boundary-recovery](../../2026-11-27-improve-acoustic-boundary-recovery/proposal.md) owns model-reference/evidence versioning, calibrated boundary support, explicit operator review and actionable deduplicated recovery. Its tasks remain unchecked. In particular, the actual project’s low-confidence “Schrödinger” boundary still blocks timeline generation.
 - The two image-intent browser failures remain an unresolved verification finding. They are not proof that uploading an already-approved scene image is broken, and no new fix or owner was fabricated as part of documenting this session.
 
 Neither the session patches nor the timeout edits implement the proposed general sentence-edge rule, lower acoustic confidence thresholds, add a manual cut-review workflow or establish a new fully passing OpenSpec final gate.

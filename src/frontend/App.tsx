@@ -20,6 +20,7 @@ import { ShellApiError } from "./api-client.js";
 import type { ShellApiClient } from "./api-client.js";
 import { loadStoryboardImageResources } from "./scene-image-state.js";
 import { SceneImageIntentPanel } from "./scene-image-intent-panel.js";
+import { LinkedNarrationEditor } from "./linked-narration-editor.js";
 import { isSceneVisualStateResponse } from "../shared/scene-image-contracts.js";
 import {
   ActionableFeedback,
@@ -92,8 +93,8 @@ export function App({
   apiClient,
   renderPollIntervalMs = 1_000,
   assessmentPollIntervalMs = 500,
-  assessmentExecutionBudgetMs = 120_000,
-  assessmentPublicationBudgetMs = 30_000
+  assessmentExecutionBudgetMs = defaultAssessmentTrackingOptions.executionBudgetMs,
+  assessmentPublicationBudgetMs = defaultAssessmentTrackingOptions.publicationBudgetMs
 }: AppProps): ReactElement {
   const [state, dispatch] = useReducer(shellAppReducer, initialShellAppState);
   const currentState = useRef(state);
@@ -1258,7 +1259,12 @@ function ArtifactTab({
           )}
         </section>
       ))}
+      {stageId === "script" ? <p>Edit spoken wording in Storyboard to save the script and scene narration together.</p> : null}
       {artifact.editableFields.map((field) => {
+        if (field.linkedNarration !== undefined) {
+          return <LinkedNarrationEditor key={JSON.stringify([projectId, field.path, field.value, field.linkedNarration.sections])}
+            field={field} link={field.linkedNarration} disabled={actionDisabled} onSave={(body) => void saveArtifactEdit(body)} />;
+        }
         const currentValue = fieldValues[field.path] ?? field.value;
         return (
           <div key={field.path}>
@@ -1316,12 +1322,23 @@ function ArtifactTab({
   }
 
   async function runFieldSave(field: EditableFieldView, value: string): Promise<void> {
+    await saveArtifactEdit({ stageId, path: field.path, kind: field.kind, value });
+  }
+
+  async function saveArtifactEdit(body: Parameters<ShellApiClient["editArtifact"]>[1]): Promise<void> {
     onActionStart();
     try {
-      await apiClient.editArtifact(projectId, { stageId, path: field.path, kind: field.kind, value });
+      const result = await apiClient.editArtifact(projectId, body);
+      if (isRecord(result) && (result.status === "invalid" || result.status === "not-found" ||
+          result.status === "dependency-missing" || result.status === "dependency-failed")) {
+        onActionError(readValidationIssues(result)[0]?.message ?? "The edit could not be saved. Refresh the artifact and try again.");
+        return;
+      }
       await onActionComplete();
     } catch (error) {
-      handleStageActionError(error, onActionError, onRecovery);
+      const issue = error instanceof ShellApiError ? readValidationIssues(error.payload)[0] : undefined;
+      if (issue) onActionError(issue.message);
+      else handleStageActionError(error, onActionError, onRecovery);
     }
   }
 
@@ -1474,12 +1491,7 @@ interface ArtifactSummaryView {
   readonly validationIssues: readonly ValidationIssueView[];
 }
 
-interface EditableFieldView {
-  readonly path: string;
-  readonly kind: ShellEditableFieldDto["kind"];
-  readonly value: string;
-  readonly label: string;
-}
+type EditableFieldView = ShellEditableFieldDto;
 
 interface ValidationIssueView {
   readonly segmentId?: string;
@@ -1543,8 +1555,16 @@ function isEditableFieldView(value: unknown): value is EditableFieldView {
     typeof value.path === "string" &&
     typeof value.kind === "string" &&
     typeof value.value === "string" &&
-    typeof value.label === "string"
+    typeof value.label === "string" &&
+    (value.linkedNarration === undefined || isLinkedNarrationView(value.linkedNarration))
   );
+}
+
+function isLinkedNarrationView(value: unknown): value is NonNullable<ShellEditableFieldDto["linkedNarration"]> {
+  return isRecord(value) && typeof value.sceneId === "string" && isRecord(value.expectedVersion) &&
+    typeof value.expectedVersion.version === "number" && typeof value.expectedVersion.hash === "string" &&
+    Array.isArray(value.sections) && value.sections.length > 0 &&
+    value.sections.every((section) => isRecord(section) && typeof section.kind === "string" && typeof section.text === "string");
 }
 
 function readValidationIssues(value: unknown): readonly ValidationIssueView[] {
@@ -2761,8 +2781,11 @@ function productionResourceMessages(workflow: ShellProductionWorkflowDto, checki
 }
 
 function packageDomainIssues(workflow: ShellProductionWorkflowDto): readonly ValidationIssueView[] {
-  const issues = [workflow.packageHandoff, workflow.packagePreview, workflow.packageReadiness, workflow.packageApproval]
+  const issues = [workflow.packageHandoff, workflow.packagePreview, workflow.packageReadiness]
     .flatMap(resource => resource.state === "blocked" ? resource.issues : []);
+  if (workflow.packageApproval.state === "blocked") {
+    issues.push(...workflow.packageApproval.issues.filter(issue => issue.code !== "stale"));
+  }
   const readiness = workflow.packageReadiness;
   if (readiness.state === "available" && readiness.value.status !== "ready") issues.push(...readiness.value.issues);
   return issues.filter(isValidationIssueView).filter(issue => !issue.code.startsWith("inspection-"));
@@ -2925,6 +2948,10 @@ function ProductionQualityWorkflow({
   const assessmentIssues = assessmentUi.identity === qualityIdentity ? assessmentUi.issues : observation?.issues ?? [];
   const historicalEvidence = assessmentPending || (observation !== undefined && observation.phase !== "applied");
   const resumable = observation !== undefined && !["applied", "terminal"].includes(observation.phase);
+  const assessmentStatus = observation === undefined ? "Quality assessment queued"
+    : observation.phase === "publication" ? "Quality assessment succeeded — awaiting report publication"
+    : resumable && !assessmentPending ? "Quality assessment status needs a refresh"
+    : `Quality assessment ${observation.status}`;
   const resumeLatest = useRef<(() => Promise<void>) | undefined>(undefined);
   resumeLatest.current = resumable ? () => observeAssessment(observation) : undefined;
   useEffect(() => {
@@ -3041,9 +3068,7 @@ function ProductionQualityWorkflow({
       <h2 id="quality-review" tabIndex={-1}>Quality and publish review</h2>
       <p>{historicalEvidence && report !== undefined ? "Prior evidence — " : ""}{classificationLabel}</p>
       {qualityResourceMessages(workflow).map((message) => <p key={message}>{message}</p>)}
-      {assessmentPending || observation !== undefined ? <p role="status">{observation === undefined ? "Quality assessment queued"
-        : observation.phase === "publication" ? "Quality assessment succeeded — awaiting report publication"
-        : `Quality assessment ${observation.status}`}</p> : null}
+      {assessmentPending || observation !== undefined ? <p role="status">{assessmentStatus}</p> : null}
       {assessmentIssues.map((issue) => <p key={`${issue.code}-${issue.message}`}>{issue.message}</p>)}
       {observation?.diagnostic === undefined ? null : (
         <InspectorRegion summary="Assessment read diagnostics"><pre>{observation.diagnostic}</pre></InspectorRegion>

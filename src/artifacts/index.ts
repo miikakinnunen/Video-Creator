@@ -480,7 +480,16 @@ export interface StoryboardVisualRequirementEditOperation {
 export type ArtifactEditOperation =
   | TextArtifactEditOperation
   | StoryboardScriptSectionEditOperation
-  | StoryboardVisualRequirementEditOperation;
+  | StoryboardVisualRequirementEditOperation
+  | {
+      readonly field: "linked_scene_narration";
+      readonly artifactKind: "storyboard";
+      readonly path: string;
+      readonly value: {
+        readonly narration: string;
+        readonly sections: readonly Pick<ScriptSection, "kind" | "text">[];
+      };
+    };
 
 /** Successful validation result for a complete artifact set. */
 export interface ArtifactSetValidationSuccess {

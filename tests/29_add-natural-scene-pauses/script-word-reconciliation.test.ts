@@ -121,12 +121,15 @@ describe("script-word reconciliation public contract", () => {
     expect(result.status).toBe("blocked");
   });
 
-  it("rejects phrase-only, bundled and overlapping measurements", () => {
-    for (const kind of ["phrase-only", "bundled", "overlap", "duplicate"]) {
+  it("rejects phrase-only, three-word bundled, overlapping and duplicate measurements", () => {
+    for (const kind of ["phrase-only", "three-word bundle", "overlap", "duplicate"]) {
       const timing = structuredClone(fixture());
       const phrase = timing.segments[0].phrases[0] as any;
       if (kind === "phrase-only") delete phrase.words;
-      if (kind === "bundled") { phrase.words[3].text += " the"; phrase.words.splice(4, 1); }
+      if (kind === "three-word bundle") {
+        phrase.words[3] = { ...phrase.words[3], text: "with the experiment", endSeconds: phrase.words[5].endSeconds };
+        phrase.words.splice(4, 2);
+      }
       if (kind === "duplicate") phrase.words[4].wordId = phrase.words[3].wordId;
       if (kind === "overlap") phrase.words[3].startSeconds = .1;
       expect(reconcileScriptSpeechTiming({ timing, approvedSegments: scripts() }).status).toBe("blocked");

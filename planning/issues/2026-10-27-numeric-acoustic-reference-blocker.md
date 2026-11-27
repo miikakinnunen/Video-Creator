@@ -109,7 +109,7 @@ Ownership and implementation boundaries:
   Its tasks 2.1 and 3.1 already cover reference-policy identity and one shared
   model-reference encoder for request/expected-reference/cache validation.
 - [Project obligation](../integration-ledger.md#pil-45-acoustic-references-and-contextual-cut-evidence-must-share-versioned-authority).
-- [Sibling tasks](../../openspec/changes/improve-acoustic-boundary-recovery/tasks.md).
+- [Sibling tasks](../../openspec/changes/archive/2026-11-27-improve-acoustic-boundary-recovery/tasks.md).
 - This handoff does not approve or implement that sibling change. If performed as
   a standalone repair, establish its OpenSpec scope/ownership explicitly rather
   than reopening the completed caption change silently.

@@ -19,7 +19,7 @@ The existing handoff templates explicitly preserve the build command but lack a 
 - Shared skill entry: `/home/miika/.codex/skills/openspec-apply-change/SKILL.md`.
 - At the time of writing this resolves to `/home/miika/project-skills/.claude/skills/openspec-apply-change/SKILL.md`. Verify the current canonical location before editing.
 - Relevant skill references: `references/section-handoff.md`, `references/phase-handoff.md`, `references/session-orientation.md`, `references/execution-safety.md`, and `references/state-and-evidence.md`.
-- Project context: `openspec/changes/improve-acoustic-boundary-recovery/handoff.md` and its linked Phase 2 evidence. These are historical evidence for this proposal, not authority to resume the change.
+- Project context: `openspec/changes/archive/2026-11-27-improve-acoustic-boundary-recovery/handoff.md` and its linked Phase 2 evidence. These are historical evidence for this proposal, not authority to resume the change.
 - Find the repository's existing testing guidance and applicable `AGENTS.md` instructions before choosing where permanent project requirements belong.
 
 ## Proposed changes

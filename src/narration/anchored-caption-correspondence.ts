@@ -18,7 +18,7 @@ export interface AnchoredCorrespondenceGroup {
   readonly afterAnchors: readonly CaptionSpanAnchor[];
 }
 export type AnchoredCorrespondenceResult =
-  | { readonly status: "matched"; readonly groups: readonly AnchoredCorrespondenceGroup[] }
+  | { readonly status: "matched"; readonly groups: readonly AnchoredCorrespondenceGroup[]; readonly usedBundledSubstitution?: true }
   | { readonly status: "blocked"; readonly approvedIndex: number; readonly observedIndex: number; readonly reason: string;
       readonly approvedEnd?: number; readonly observedEnd?: number; readonly beforeAnchors?: readonly CaptionSpanAnchor[]; readonly afterAnchors?: readonly CaptionSpanAnchor[] };
 
@@ -28,6 +28,7 @@ export function matchAnchoredCaptionCorrespondence(input: {
   readonly segment: SpeechTimingSegment;
   /** False only when validating an absent-marker historical policy. */
   readonly bundleMissingArticles?: boolean;
+  readonly bundleMeasuredSubstitutions?: boolean;
   readonly numericPolicy?: typeof NUMERIC_SPEECH_POLICY;
   readonly numericInterpretations?: readonly NumericInterpretation[];
 }): AnchoredCorrespondenceResult {
@@ -145,6 +146,7 @@ export function matchAnchoredCaptionCorrespondence(input: {
   }
   const isProtected = (text: string) => isSpeechNumericToken(text) || ["no", "not", "never", "without", "cannot", "neither", "nor"].includes(text) || text.endsWith("n't");
   const rawTokens = observed.map(o => o.text);
+  let usedBundledSubstitution = false;
   for (let i = 0; i < groups.length; i++) {
     let g = groups[i];
     if (g.kind !== "replacement") continue;
@@ -166,6 +168,29 @@ export function matchAnchoredCaptionCorrespondence(input: {
       groups.splice(i, 2, g);
       articleBundled = true;
     }
+    const measured = observed[g.observedStart]?.word;
+    let substitutionBundled = false;
+    if (input.bundleMeasuredSubstitutions && g.approvedEnd === g.approvedStart + 1
+      && g.observedEnd === g.observedStart + 1 && measured
+      && /^\p{L}+(?:['’]\p{L}+)?\s+\p{L}+(?:['’]\p{L}+)?[.!?,;:]?$/u.test(measured.text.trim())
+      && lexicalTokens(measured.text).length === 2) {
+      // Include the exact lexical match from the same measurement. Neither
+      // piece has an independent endpoint or can anchor this replacement.
+      const neighborIndex = [i - 1, i + 1].find(index => {
+        const neighbor = groups[index];
+        return neighbor?.kind === "original" && neighbor.approvedEnd === neighbor.approvedStart + 1
+          && neighbor.observedEnd === neighbor.observedStart + 1
+          && observed[neighbor.observedStart].word === measured;
+      });
+      if (neighborIndex !== undefined) {
+        i = Math.min(i, neighborIndex);
+        const first = groups[i], last = groups[i + 1];
+        g = { ...g, approvedStart: first.approvedStart, approvedEnd: last.approvedEnd,
+          observedStart: first.observedStart, observedEnd: last.observedEnd };
+        groups.splice(i, 2, g);
+        substitutionBundled = true;
+      }
+    }
     const { approvedStart: x, approvedEnd: y, observedStart: u, observedEnd: v } = g;
     const context = (direction: number) => {
       const anchors: CaptionSpanAnchor[] = [];
@@ -182,14 +207,16 @@ export function matchAnchoredCaptionCorrespondence(input: {
     const expected = approved.slice(x, y), actual = rawTokens.slice(u, v);
     // Preserve the existing reviewed equivalence policy without extending its
     // lexical families. Full text supplies currency/decimal context.
-    const reviewed = expected.length && actual.length ? matchPacingLexicalUnits({
+    const reviewed = !substitutionBundled && expected.length && actual.length ? matchPacingLexicalUnits({
       approvedText: approvedText.slice(x ? approvedMatches[x - 1].index! + approvedMatches[x - 1][0].length : 0,
         approvedMatches[y]?.index ?? approvedText.length).trim(),
       measuredTexts: observed.slice(u, v).map(o => o.word.text), protectedEdges: new Set(), numericPolicy: input.numericPolicy,
     }) : undefined;
     if (reviewed?.status === "matched") { groups[i] = { ...g, kind: "reviewed-equivalence" }; continue; }
     if (expected.length > 4 || actual.length > 4) return reject("Original conflict exceeds the four-token bound.");
-    if ([...expected, ...actual].some(isProtected)) return reject("Original conflict changes protected numeric or negation meaning.");
+    if ([...expected, ...actual].some(isProtected) || (substitutionBundled &&
+      (leftAt.slice(x, y).some(Boolean) || rightAt.slice(u, v).some(Boolean))))
+      return reject("Original conflict changes protected numeric or negation meaning.");
     if ([...edges].some(edge => edge > x && edge < y)) return reject("Conflict crosses an approved sentence boundary.");
     const start = observed[u]?.word.startSeconds ?? observed[u - 1]?.word.endSeconds;
     const end = v > u ? observed[v - 1]?.word.endSeconds : observed[u]?.word.startSeconds;
@@ -243,8 +270,10 @@ export function matchAnchoredCaptionCorrespondence(input: {
         return reject("Sentence-edge conflict lacks a uniquely matched original measured sentence envelope.");
     }
     groups[i] = { ...g, beforeAnchors: selected.filter(h => h.approvedTokenIndex < x), afterAnchors: selected.filter(h => h.approvedTokenIndex >= y) };
+    if (substitutionBundled) usedBundledSubstitution = true;
   }
   return ambiguous ? { status: "blocked", approvedIndex: ambiguous.a, observedIndex: ambiguous.b,
     reason: "Ambiguous complete original monotonic correspondence.", beforeAnchors: pairs.slice(-8).map(p => ({ wordId: observed[p.b].word.wordId,
-      phraseId: observed[p.b].phrase.phraseId, approvedTokenIndex: p.a, observedTokenIndex: p.b })), afterAnchors: [] } : { status: "matched", groups };
+      phraseId: observed[p.b].phrase.phraseId, approvedTokenIndex: p.a, observedTokenIndex: p.b })), afterAnchors: [] }
+    : { status: "matched", groups, ...(usedBundledSubstitution ? { usedBundledSubstitution: true } : {}) };
 }

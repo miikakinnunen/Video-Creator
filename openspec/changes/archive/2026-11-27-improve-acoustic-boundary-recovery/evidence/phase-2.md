@@ -90,9 +90,9 @@ the active timeline nor writes a durable pacing blocker against that timeline.
   materialization and activation. The package producer reads the same timeline
   runtime, and enqueue and pre-command validation retain independent freshness
   checks. The existing renderer/worker/workflow inspection budget is 60,000 ms
-  and discovery is at most 5,000 ms. [Startup](../../../../src/backend/start.ts).
-  [Inspection readers](../../../../src/render/production-inspection-readers.ts).
-  [Package producer](../../../../src/entrypoint/render-package-visual-command.ts).
+  and discovery is at most 5,000 ms. [Startup](../../../../../src/backend/start.ts).
+  [Inspection readers](../../../../../src/render/production-inspection-readers.ts).
+  [Package producer](../../../../../src/entrypoint/render-package-visual-command.ts).
 - Public generation uses pacing schema/algorithm **5/5**, acceptance policy
   `boundary-recovery-v2`, cut evidence **4/5**, worker measurements **2/3**, and
   current reconciliation **3/4** with original measured support. The legacy
@@ -112,8 +112,8 @@ the active timeline nor writes a durable pacing blocker against that timeline.
   and `incoming`. Portable inspections distinguish `compatible` and `regeneration-required`
   with `unsupported-evidence`, `stale-binding`, `invalid-evidence`,
   `unqualified-contextual-family` or `stale-review`.
-  [Acoustic contract](../../../../src/shared/acoustic-boundary-contracts.ts).
-  [Portable validator](../../../../src/timeline/boundary-contract-validation.ts).
+  [Acoustic contract](../../../../../src/shared/acoustic-boundary-contracts.ts).
+  [Portable validator](../../../../../src/timeline/boundary-contract-validation.ts).
 - Saved review history uses schema **2**, with `confirm` and `revoke` actions
   and decision projections `saved`, `stale`, `revoked`. Review result statuses
   are `ready`, `blocked`, `saved`, `revoked`, `preview`. Blocked reasons are
@@ -128,10 +128,10 @@ the active timeline nor writes a durable pacing blocker against that timeline.
   `/api/projects/:projectId/narration/boundaries/:boundaryId/review` and GET
   `/api/projects/:projectId/narration/boundaries/:boundaryId/audio`. The scriptable
   command discriminants are `read`, `confirm`, `revoke`, `preview`.
-  [Shared review contract](../../../../src/shared/boundary-review-contracts.ts).
-  [Route registration](../../../../src/backend/boundary-review-routes.ts).
-  [Command contract](../../../../src/entrypoint/boundary-review-command-contract.ts).
-  [Client](../../../../src/frontend/api-client.ts).
+  [Shared review contract](../../../../../src/shared/boundary-review-contracts.ts).
+  [Route registration](../../../../../src/backend/boundary-review-routes.ts).
+  [Command contract](../../../../../src/entrypoint/boundary-review-command-contract.ts).
+  [Client](../../../../../src/frontend/api-client.ts).
 - Consumers use `pacing.boundaries[].recovery` for exact typed authority and
   warning identity. Omission keeps `original`, policy target and zero
   `insertedFrames`, without a cut, a quiet duration or an inserted silence ID.
@@ -142,8 +142,8 @@ the active timeline nor writes a durable pacing blocker against that timeline.
   editorial interval is `invalid-span-order` with the exact `spanId`; it must
   remain a request error. Both clarifications are in the approved policy and the
   editorial accounting decision. No further Phase 2 design divergence identified.
-  [Pacing contract](../../../../src/timeline/review-aware-pacing-contract.ts).
-  [Timeline validation](../../../../src/timeline/timeline-coverage.ts).
+  [Pacing contract](../../../../../src/timeline/review-aware-pacing-contract.ts).
+  [Timeline validation](../../../../../src/timeline/timeline-coverage.ts).
 - No declared `blocked-by` dependency or newly required setting, credential,
   provider, executable, port or migration. The phase consumes current caption
   and numeric raw/approved support, pinned Python/ONNX model configuration and
@@ -1738,7 +1738,7 @@ Historical task-boundary handoff, superseded by the user-selected Section 3 hand
 
 **Change/schema/branch:** improve-acoustic-boundary-recovery / spec-driven / improve-acoustic-boundary-recovery
 **Trigger:** User explicitly requested “create the handoff” before the larger task 3.3; this extends handoff checkpoints to completed tasks for this session.
-**Boundary assessment:** Loaded two behavior cycles and cross-module compatibility; next task requires substantial safety/diagnostic work; code, decisions and proof are durable. No usage percentage was available or invented. [Assessment](../evidence/phase-2.md#task-32-handoff-boundary).
+**Boundary assessment:** Loaded two behavior cycles and cross-module compatibility; next task requires substantial safety/diagnostic work; code, decisions and proof are durable. No usage percentage was available or invented. [Assessment](phase-2.md#task-32-handoff-boundary).
 **Progress:** 8/22 overall · Phase 2: 2/8.
 **Phase scope:** Sections 3–4, approved; same-phase interfaces remain approved unless materially changed.
 **Completed section:** None in Phase 2. Section 3 tasks 3.1–3.2 complete; 3.3–3.4 pending. Section 4 wholly pending.
@@ -1746,7 +1746,7 @@ Historical task-boundary handoff, superseded by the user-selected Section 3 hand
 **Last completed task:** 3.2 — audited native-source intersection.
 **Next task:** 3.3 — evaluated bounded contextual path, strict PCM/refinement safeguards and exact affected-side diagnostics. Unstarted.
 **Test directory:** `tests/35_improve-acoustic-boundary-recovery/`.
-**Build check:** `npm run build`, carried unchanged from [approved selection](../evidence/phase-1.md#approved-scope-and-interfaces); passes for final source/tests in task 3.2.
+**Build check:** `npm run build`, carried unchanged from [approved selection](phase-1.md#approved-scope-and-interfaces); passes for final source/tests in task 3.2.
 
 ## Focused verification for resumption
 
@@ -1838,21 +1838,21 @@ at the actual Phase 2 gate; do not run them merely to rewrite this handoff.
 ## Required context
 
 - [Tasks and phase plan](../tasks.md), [proposal](../proposal.md), complete [design](../design.md).
-- Complete [timeline delta](../specs/production-timeline/spec.md), [shell delta](../specs/local-frontend-backend-shell/spec.md), canonical [timeline](../../../specs/production-timeline/spec.md) and [shell](../../../specs/local-frontend-backend-shell/spec.md) capabilities.
-- Complete [recovery contracts](../evidence/recovery-contracts.md) and [Phase 1 public contract audit](../evidence/phase-1-public-contract-audit.md): exact binding, observation, discriminant, transport, eligibility, storage and future-owner rules; the 3.2 additive bridge above updates current worker emission only.
+- Complete [timeline delta](../specs/production-timeline/spec.md), [shell delta](../specs/local-frontend-backend-shell/spec.md), canonical [timeline](../../../../specs/production-timeline/spec.md) and [shell](../../../../specs/local-frontend-backend-shell/spec.md) capabilities.
+- Complete [recovery contracts](recovery-contracts.md) and [Phase 1 public contract audit](phase-1-public-contract-audit.md): exact binding, observation, discriminant, transport, eligibility, storage and future-owner rules; the 3.2 additive bridge above updates current worker emission only.
 - Actual staged contracts: `src/shared/acoustic-boundary-contracts.ts`, `src/shared/boundary-review-contracts.ts`, `src/timeline/review-aware-pacing-contract.ts`, `src/timeline/boundary-review-service-contract.ts`, `src/entrypoint/boundary-review-command-contract.ts`, `src/timeline/boundary-contract-validation.ts`. Cross-check before consumption.
-- [Frozen contextual policy/table](../evidence/contextual-policy.md), [policy data](../evidence/contextual-policy.json), [audio-report limitations/measurements](../evidence/audio-evaluation.json): no qualified automatic family, no independent listened endpoint labels.
-- [Inventory](../evidence/baseline-inventory.md), [canonical comparison](../evidence/baseline-comparison.md): current numeric/original-support/readiness ownership; worker audit delta is recorded above.
-- [Phase 2 approval](../evidence/phase-2.md#approved-scope-and-interfaces), [task 3.1](../evidence/phase-2.md#task-31-completion), [task 3.2](../evidence/phase-2.md#task-32-completion): approved scope extension, source changes, proof and limitations.
-- [Change ledger](../integration-ledger.md), [project active index](../../../../planning/integration-ledger.md), relevant PIL-45–49. Shared schema: `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
+- [Frozen contextual policy/table](contextual-policy.md), [policy data](contextual-policy.json), [audio-report limitations/measurements](audio-evaluation.json): no qualified automatic family, no independent listened endpoint labels.
+- [Inventory](baseline-inventory.md), [canonical comparison](baseline-comparison.md): current numeric/original-support/readiness ownership; worker audit delta is recorded above.
+- [Phase 2 approval](phase-2.md#approved-scope-and-interfaces), [task 3.1](phase-2.md#task-31-completion), [task 3.2](phase-2.md#task-32-completion): approved scope extension, source changes, proof and limitations.
+- [Change ledger](../integration-ledger.md), [project active index](../../../../../planning/integration-ledger.md), relevant PIL-45–49. Shared schema: `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
 ## Supporting evidence
 
-- [Handoff boundary/state audit](../evidence/phase-2.md#task-32-handoff-boundary).
-- [3.1 public RED, approval and regression map](../evidence/phase-2.md#task-31-completion); earlier pause is historical and resolved by “include it”.
-- [3.2 worker/TypeScript RED–GREEN and exact focused commands](../evidence/phase-2.md#task-32-completion), including sandbox failure and passing unrestricted correction.
-- [Phase 1 policy evaluation](../evidence/phase-1.md#task-13), [contract validation](../evidence/phase-1.md#task-23), [detector-limit correction](../evidence/phase-1.md#task-23-detector-limit-audit-correction).
-- [Preserved predecessor](../evidence/phase-1.md#superseded-phase-1-handoff-at-task-32-boundary) is historical completed-Phase-1 evidence, not another resume point.
+- [Handoff boundary/state audit](phase-2.md#task-32-handoff-boundary).
+- [3.1 public RED, approval and regression map](phase-2.md#task-31-completion); earlier pause is historical and resolved by “include it”.
+- [3.2 worker/TypeScript RED–GREEN and exact focused commands](phase-2.md#task-32-completion), including sandbox failure and passing unrestricted correction.
+- [Phase 1 policy evaluation](phase-1.md#task-13), [contract validation](phase-1.md#task-23), [detector-limit correction](phase-1.md#task-23-detector-limit-audit-correction).
+- [Preserved predecessor](phase-1.md#superseded-phase-1-handoff-at-task-32-boundary) is historical completed-Phase-1 evidence, not another resume point.
 
 ## Integration ledger state and unresolved owners
 
@@ -1936,7 +1936,7 @@ Historical handoff after tasks 3.1–3.4, superseded by the user-approved additi
 
 **Change/schema/branch:** improve-acoustic-boundary-recovery / spec-driven / improve-acoustic-boundary-recovery
 **Trigger:** Section 3 completed; recommended fresh-session handoff; user said “create the handoff”.
-**Boundary assessment:** This session loaded planning/contracts, task-3.3 policy/diagnostic/native-guard behavior and task-3.4 real-worker/cache/legacy investigation. Section 4 has four substantial preview/persistence/runtime/security tasks. Decisions and executed proof are durable; fresh orientation has lower risk than carrying the current load. No context percentage is available or invented. [Detailed assessment](../evidence/phase-2.md#section-3-continuation-assessment).
+**Boundary assessment:** This session loaded planning/contracts, task-3.3 policy/diagnostic/native-guard behavior and task-3.4 real-worker/cache/legacy investigation. Section 4 has four substantial preview/persistence/runtime/security tasks. Decisions and executed proof are durable; fresh orientation has lower risk than carrying the current load. No context percentage is available or invented. [Detailed assessment](phase-2.md#section-3-continuation-assessment).
 **Progress:** 10/22 overall · Phase 2: 4/8.
 **Phase scope:** Sections 3–4, already approved. Reuse unchanged Phase 2 interfaces on a verified resume; no bounded batch or agent delegation approved.
 **Completed section:** 3 — Automatic verification and source safety (3.1–3.4).
@@ -1944,7 +1944,7 @@ Historical handoff after tasks 3.1–3.4, superseded by the user-approved additi
 **Last completed task:** 3.4 — pinned real worker/model/runtime/FFmpeg, cache and legacy verification.
 **Next task:** 4.1 — server-bound bounded PCM preview and eligible candidate reads across one/two-source joins, containment/hash/range limits and stale binding rejection. Unstarted.
 **Test directory:** `tests/35_improve-acoustic-boundary-recovery/`.
-**Build check:** `npm run build`, unchanged from [approved selection](../evidence/phase-1.md#approved-scope-and-interfaces); final source/tests pass in [task 3.3](../evidence/phase-2.md#task-33-completion). Task 3.4 and this handoff change evidence/documentation only.
+**Build check:** `npm run build`, unchanged from [approved selection](phase-1.md#approved-scope-and-interfaces); final source/tests pass in [task 3.3](phase-2.md#task-33-completion). Task 3.4 and this handoff change evidence/documentation only.
 
 ## Focused verification for resumption
 
@@ -2062,20 +2062,20 @@ after Section 4.
 ## Required context
 
 - [Tasks/phase plan](../tasks.md), [proposal](../proposal.md), complete [design](../design.md).
-- Complete [timeline delta](../specs/production-timeline/spec.md), [shell delta](../specs/local-frontend-backend-shell/spec.md), canonical [timeline](../../../specs/production-timeline/spec.md) and [shell](../../../specs/local-frontend-backend-shell/spec.md).
-- Complete [recovery contracts](../evidence/recovery-contracts.md) and [public contract audit](../evidence/phase-1-public-contract-audit.md): exact binding/observations/discriminants, transport, eligibility, storage and future ownership.
+- Complete [timeline delta](../specs/production-timeline/spec.md), [shell delta](../specs/local-frontend-backend-shell/spec.md), canonical [timeline](../../../../specs/production-timeline/spec.md) and [shell](../../../../specs/local-frontend-backend-shell/spec.md).
+- Complete [recovery contracts](recovery-contracts.md) and [public contract audit](phase-1-public-contract-audit.md): exact binding/observations/discriminants, transport, eligibility, storage and future ownership.
 - Staged source contracts: `src/shared/acoustic-boundary-contracts.ts`, `src/shared/boundary-review-contracts.ts`, `src/timeline/review-aware-pacing-contract.ts`, `src/timeline/boundary-review-service-contract.ts`, `src/entrypoint/boundary-review-command-contract.ts`, `src/timeline/boundary-contract-validation.ts`; cross-check before consumption.
-- [Frozen policy](../evidence/contextual-policy.md), [policy data](../evidence/contextual-policy.json), [original evaluation limitations](../evidence/audio-evaluation.json) and [current real worker/audio report](../evidence/task-34-audio-evaluation.json). No new independently listened endpoint labels.
-- [Baseline inventory](../evidence/baseline-inventory.md), [canonical comparison](../evidence/baseline-comparison.md), [Phase 2 approval](../evidence/phase-2.md#approved-scope-and-interfaces), [task 3.3](../evidence/phase-2.md#task-33-completion), [task 3.4](../evidence/phase-2.md#task-34-completion); use the live policy/diagnostic source files named above.
-- [Local ledger](../integration-ledger.md), [project active index](../../../../planning/integration-ledger.md), relevant PIL-45–49; archive `planning/integration-ledger-closed.md` via the index. Shared schema: `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
+- [Frozen policy](contextual-policy.md), [policy data](contextual-policy.json), [original evaluation limitations](audio-evaluation.json) and [current real worker/audio report](task-34-audio-evaluation.json). No new independently listened endpoint labels.
+- [Baseline inventory](baseline-inventory.md), [canonical comparison](baseline-comparison.md), [Phase 2 approval](phase-2.md#approved-scope-and-interfaces), [task 3.3](phase-2.md#task-33-completion), [task 3.4](phase-2.md#task-34-completion); use the live policy/diagnostic source files named above.
+- [Local ledger](../integration-ledger.md), [project active index](../../../../../planning/integration-ledger.md), relevant PIL-45–49; archive `planning/integration-ledger-closed.md` via the index. Shared schema: `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
 ## Supporting evidence
 
-- [Section 3 boundary verification/state](../evidence/phase-2.md#section-3-handoff-boundary) and [assessment](../evidence/phase-2.md#section-3-continuation-assessment).
-- [3.3 RED/GREEN/scenario/build proof](../evidence/phase-2.md#task-33-completion), including final 1,348-test regression and original/effective diagnostic correction.
-- [3.4 exact commands/scenarios/limitations](../evidence/phase-2.md#task-34-completion), [durable runtime report](../evidence/task-34-runtime-report.json), [reproducible driver](../evidence/task-34-runtime-probe.mts). Its disposable project was removed after reports were frozen; raw `/tmp` outputs are not required proof.
-- [3.1 approved Unicode producer/consumer proof](../evidence/phase-2.md#task-31-completion), [3.2 native-support proof](../evidence/phase-2.md#task-32-completion), [Phase 1 policy](../evidence/phase-1.md#task-13), [portable contract proof](../evidence/phase-1.md#task-23), [limit audit correction](../evidence/phase-1.md#task-23-detector-limit-audit-correction).
-- [Preserved prior task-3.2 handoff](../evidence/phase-2.md#task-32-handoff-history) is historical, not another active resume point.
+- [Section 3 boundary verification/state](phase-2.md#section-3-handoff-boundary) and [assessment](phase-2.md#section-3-continuation-assessment).
+- [3.3 RED/GREEN/scenario/build proof](phase-2.md#task-33-completion), including final 1,348-test regression and original/effective diagnostic correction.
+- [3.4 exact commands/scenarios/limitations](phase-2.md#task-34-completion), [durable runtime report](task-34-runtime-report.json), [reproducible driver](task-34-runtime-probe.mts). Its disposable project was removed after reports were frozen; raw `/tmp` outputs are not required proof.
+- [3.1 approved Unicode producer/consumer proof](phase-2.md#task-31-completion), [3.2 native-support proof](phase-2.md#task-32-completion), [Phase 1 policy](phase-1.md#task-13), [portable contract proof](phase-1.md#task-23), [limit audit correction](phase-1.md#task-23-detector-limit-audit-correction).
+- [Preserved prior task-3.2 handoff](phase-2.md#task-32-handoff-history) is historical, not another active resume point.
 
 ## Integration ledger state and unresolved owners
 
@@ -2260,7 +2260,7 @@ Historical predecessor, preserved before task-3.5 decision-pause update. Origina
 
 **Change/schema/branch:** improve-acoustic-boundary-recovery / spec-driven / improve-acoustic-boundary-recovery
 **Trigger:** User approved a bounded feasibility investigation before Section 4 (“ok do that”). This updates the previous handoff; the investigation is unexecuted.
-**Boundary assessment:** Completed conservative verification and real-worker/cache proof do not establish recovery of the original difficult case. The user approved checking feasibility before further review runtime investment. Source availability and independent endpoint/anchor proof remain unconfirmed. [Planning decision](../evidence/phase-2.md#approved-feasibility-checkpoint-plan-update).
+**Boundary assessment:** Completed conservative verification and real-worker/cache proof do not establish recovery of the original difficult case. The user approved checking feasibility before further review runtime investment. Source availability and independent endpoint/anchor proof remain unconfirmed. [Planning decision](phase-2.md#approved-feasibility-checkpoint-plan-update).
 **Progress:** 10/23 overall · Phase 2: 4/9.
 **Phase scope:** Sections 3–4; revised nine-task Phase 2 approved by the user. Existing implementation interfaces remain approved when unchanged. Task 3.5 grants no new acceptance/evidence contract, batching or delegation.
 **Completed scope:** Original Section 3 tasks 3.1–3.4 remain complete; expanded Section 3 has task 3.5 pending.
@@ -2268,7 +2268,7 @@ Historical predecessor, preserved before task-3.5 decision-pause update. Origina
 **Last completed task:** 3.4 — pinned real worker/model/runtime/FFmpeg, cache and legacy verification.
 **Next task:** 3.5 — bounded exploratory feasibility investigation of the original “looks.” → “Schrödinger” transition. Read the complete plan before doing any investigation. Unstarted.
 **Test directory:** `tests/35_improve-acoustic-boundary-recovery/`.
-**Build check:** `npm run build`, unchanged from [approved selection](../evidence/phase-1.md#approved-scope-and-interfaces); final source/tests pass in [task 3.3](../evidence/phase-2.md#task-33-completion). Task 3.4 and this handoff change evidence/documentation only.
+**Build check:** `npm run build`, unchanged from [approved selection](phase-1.md#approved-scope-and-interfaces); final source/tests pass in [task 3.3](phase-2.md#task-33-completion). Task 3.4 and this handoff change evidence/documentation only.
 
 ## Feasibility gate before Section 4
 
@@ -2408,22 +2408,22 @@ after Section 4.
 ## Required context
 
 - [Tasks/phase plan](../tasks.md), [proposal](../proposal.md), complete [design](../design.md), complete [feasibility plan](../feasibility-plan.md). The user-approved next scope is exploratory task 3.5; Section 4 requires a later report/disposition.
-- Complete [timeline delta](../specs/production-timeline/spec.md), [shell delta](../specs/local-frontend-backend-shell/spec.md), canonical [timeline](../../../specs/production-timeline/spec.md) and [shell](../../../specs/local-frontend-backend-shell/spec.md).
-- Complete [recovery contracts](../evidence/recovery-contracts.md) and [public contract audit](../evidence/phase-1-public-contract-audit.md): exact binding/observations/discriminants, transport, eligibility, storage and future ownership.
+- Complete [timeline delta](../specs/production-timeline/spec.md), [shell delta](../specs/local-frontend-backend-shell/spec.md), canonical [timeline](../../../../specs/production-timeline/spec.md) and [shell](../../../../specs/local-frontend-backend-shell/spec.md).
+- Complete [recovery contracts](recovery-contracts.md) and [public contract audit](phase-1-public-contract-audit.md): exact binding/observations/discriminants, transport, eligibility, storage and future ownership.
 - Staged source contracts: `src/shared/acoustic-boundary-contracts.ts`, `src/shared/boundary-review-contracts.ts`, `src/timeline/review-aware-pacing-contract.ts`, `src/timeline/boundary-review-service-contract.ts`, `src/entrypoint/boundary-review-command-contract.ts`, `src/timeline/boundary-contract-validation.ts`; cross-check before consumption.
-- [Frozen policy](../evidence/contextual-policy.md), [policy data](../evidence/contextual-policy.json), [original evaluation limitations](../evidence/audio-evaluation.json) and [current real worker/audio report](../evidence/task-34-audio-evaluation.json). No new independently listened endpoint labels.
-- [Baseline inventory](../evidence/baseline-inventory.md), [canonical comparison](../evidence/baseline-comparison.md), [Phase 2 approval](../evidence/phase-2.md#approved-scope-and-interfaces), [task 3.3](../evidence/phase-2.md#task-33-completion), [task 3.4](../evidence/phase-2.md#task-34-completion); use the live policy/diagnostic source files named above.
-- [Local ledger](../integration-ledger.md), [project active index](../../../../planning/integration-ledger.md), relevant PIL-45–49; archive `planning/integration-ledger-closed.md` via the index. Shared schema: `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
+- [Frozen policy](contextual-policy.md), [policy data](contextual-policy.json), [original evaluation limitations](audio-evaluation.json) and [current real worker/audio report](task-34-audio-evaluation.json). No new independently listened endpoint labels.
+- [Baseline inventory](baseline-inventory.md), [canonical comparison](baseline-comparison.md), [Phase 2 approval](phase-2.md#approved-scope-and-interfaces), [task 3.3](phase-2.md#task-33-completion), [task 3.4](phase-2.md#task-34-completion); use the live policy/diagnostic source files named above.
+- [Local ledger](../integration-ledger.md), [project active index](../../../../../planning/integration-ledger.md), relevant PIL-45–49; archive `planning/integration-ledger-closed.md` via the index. Shared schema: `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
 ## Supporting evidence
 
-- [Approved feasibility plan revision](../evidence/phase-2.md#approved-feasibility-checkpoint-plan-update) and [preserved prior Section 3 handoff](../evidence/phase-2.md#section-3-pre-feasibility-handoff). Prior 10/22 / 4/8 counts are historical; current counts are 10/23 / 4/9.
+- [Approved feasibility plan revision](phase-2.md#approved-feasibility-checkpoint-plan-update) and [preserved prior Section 3 handoff](phase-2.md#section-3-pre-feasibility-handoff). Prior 10/22 / 4/8 counts are historical; current counts are 10/23 / 4/9.
 
-- [Section 3 boundary verification/state](../evidence/phase-2.md#section-3-handoff-boundary) and [assessment](../evidence/phase-2.md#section-3-continuation-assessment).
-- [3.3 RED/GREEN/scenario/build proof](../evidence/phase-2.md#task-33-completion), including final 1,348-test regression and original/effective diagnostic correction.
-- [3.4 exact commands/scenarios/limitations](../evidence/phase-2.md#task-34-completion), [durable runtime report](../evidence/task-34-runtime-report.json), [reproducible driver](../evidence/task-34-runtime-probe.mts). Its disposable project was removed after reports were frozen; raw `/tmp` outputs are not required proof.
-- [3.1 approved Unicode producer/consumer proof](../evidence/phase-2.md#task-31-completion), [3.2 native-support proof](../evidence/phase-2.md#task-32-completion), [Phase 1 policy](../evidence/phase-1.md#task-13), [portable contract proof](../evidence/phase-1.md#task-23), [limit audit correction](../evidence/phase-1.md#task-23-detector-limit-audit-correction).
-- [Preserved prior task-3.2 handoff](../evidence/phase-2.md#task-32-handoff-history) is historical, not another active resume point.
+- [Section 3 boundary verification/state](phase-2.md#section-3-handoff-boundary) and [assessment](phase-2.md#section-3-continuation-assessment).
+- [3.3 RED/GREEN/scenario/build proof](phase-2.md#task-33-completion), including final 1,348-test regression and original/effective diagnostic correction.
+- [3.4 exact commands/scenarios/limitations](phase-2.md#task-34-completion), [durable runtime report](task-34-runtime-report.json), [reproducible driver](task-34-runtime-probe.mts). Its disposable project was removed after reports were frozen; raw `/tmp` outputs are not required proof.
+- [3.1 approved Unicode producer/consumer proof](phase-2.md#task-31-completion), [3.2 native-support proof](phase-2.md#task-32-completion), [Phase 1 policy](phase-1.md#task-13), [portable contract proof](phase-1.md#task-23), [limit audit correction](phase-1.md#task-23-detector-limit-audit-correction).
+- [Preserved prior task-3.2 handoff](phase-2.md#task-32-handoff-history) is historical, not another active resume point.
 
 ## Integration ledger state and unresolved owners
 
@@ -2541,22 +2541,22 @@ for this evidence directory. Its pending-disposition statements are historical.
 
 **Change/schema/branch:** improve-acoustic-boundary-recovery / spec-driven / improve-acoustic-boundary-recovery
 **Trigger:** User approved a bounded feasibility investigation before Section 4 (“ok do that”). This updates the previous handoff; the investigation is now complete with an inconclusive result; user disposition is pending.
-**Boundary assessment:** Completed conservative verification and real-worker/cache proof do not establish recovery of the original difficult case. The user approved checking feasibility before further review runtime investment. Source availability is verified; required independent endpoint/anchor proof and listening labels remain missing. [Planning decision](../evidence/phase-2.md#approved-feasibility-checkpoint-plan-update).
+**Boundary assessment:** Completed conservative verification and real-worker/cache proof do not establish recovery of the original difficult case. The user approved checking feasibility before further review runtime investment. Source availability is verified; required independent endpoint/anchor proof and listening labels remain missing. [Planning decision](phase-2.md#approved-feasibility-checkpoint-plan-update).
 **Progress:** 11/23 overall · Phase 2: 5/9.
 **Phase scope:** Sections 3–4; revised nine-task Phase 2 approved by the user. Existing implementation interfaces remain approved when unchanged. Task 3.5 grants no new acceptance/evidence contract, batching or delegation.
 **Completed scope:** Section 3 tasks 3.1–3.5 complete; investigation completion does not deliver recovery or open Section 4.
 **Next section:** Section 4 remains gated on an explicit report-based user disposition and missing-evidence resolution.
-**Last completed task:** 3.5 — original-case feasibility investigation; [report](../evidence/feasibility-report.md), outcome **inconclusive**.
+**Last completed task:** 3.5 — original-case feasibility investigation; [report](feasibility-report.md), outcome **inconclusive**.
 **Next task:** User decision first: revise evidence approach, obtain identified missing labels/proof, or narrow scope. Do not begin 4.1 from another apply invocation alone.
 **Test directory:** `tests/35_improve-acoustic-boundary-recovery/`.
-**Build check:** `npm run build`, unchanged from [approved selection](../evidence/phase-1.md#approved-scope-and-interfaces); final source/tests pass in [task 3.3](../evidence/phase-2.md#task-33-completion). Task 3.4 and this handoff change evidence/documentation only.
+**Build check:** `npm run build`, unchanged from [approved selection](phase-1.md#approved-scope-and-interfaces); final source/tests pass in [task 3.3](phase-2.md#task-33-completion). Task 3.4 and this handoff change evidence/documentation only.
 
 ## Feasibility gate before Section 4
 
-Task 3.5 is complete: read the complete [report](../evidence/feasibility-report.md),
-[measurements](../evidence/task-35-primary-measurements.json),
-[public replay](../evidence/task-35-resolver-replay.json) and
-[task proof](../evidence/phase-2.md#task-35-completion).
+Task 3.5 is complete: read the complete [report](feasibility-report.md),
+[measurements](task-35-primary-measurements.json),
+[public replay](task-35-resolver-replay.json) and
+[task proof](phase-2.md#task-35-completion).
 Original inputs/current approvals/reconciliation were recovered; current incoming
 lexical and missing-endpoint rejection reproduced with one real worker/two crops.
 Crops agree. One 489 ms native quiet run passes conditional numeric/model guards;
@@ -2689,24 +2689,24 @@ after Section 4.
 ## Required context
 
 - [Tasks/phase plan](../tasks.md), [proposal](../proposal.md), complete [design](../design.md), complete [feasibility plan](../feasibility-plan.md). Task 3.5 is complete; the report and explicit user disposition govern any next work.
-- Complete [timeline delta](../specs/production-timeline/spec.md), [shell delta](../specs/local-frontend-backend-shell/spec.md), canonical [timeline](../../../specs/production-timeline/spec.md) and [shell](../../../specs/local-frontend-backend-shell/spec.md).
-- Complete [recovery contracts](../evidence/recovery-contracts.md) and [public contract audit](../evidence/phase-1-public-contract-audit.md): exact binding/observations/discriminants, transport, eligibility, storage and future ownership.
+- Complete [timeline delta](../specs/production-timeline/spec.md), [shell delta](../specs/local-frontend-backend-shell/spec.md), canonical [timeline](../../../../specs/production-timeline/spec.md) and [shell](../../../../specs/local-frontend-backend-shell/spec.md).
+- Complete [recovery contracts](recovery-contracts.md) and [public contract audit](phase-1-public-contract-audit.md): exact binding/observations/discriminants, transport, eligibility, storage and future ownership.
 - Staged source contracts: `src/shared/acoustic-boundary-contracts.ts`, `src/shared/boundary-review-contracts.ts`, `src/timeline/review-aware-pacing-contract.ts`, `src/timeline/boundary-review-service-contract.ts`, `src/entrypoint/boundary-review-command-contract.ts`, `src/timeline/boundary-contract-validation.ts`; cross-check before consumption.
-- [Frozen policy](../evidence/contextual-policy.md), [policy data](../evidence/contextual-policy.json), [original evaluation limitations](../evidence/audio-evaluation.json) and [current real worker/audio report](../evidence/task-34-audio-evaluation.json). No new independently listened endpoint labels.
-- [Baseline inventory](../evidence/baseline-inventory.md), [canonical comparison](../evidence/baseline-comparison.md), [Phase 2 approval](../evidence/phase-2.md#approved-scope-and-interfaces), [task 3.3](../evidence/phase-2.md#task-33-completion), [task 3.4](../evidence/phase-2.md#task-34-completion); use the live policy/diagnostic source files named above.
-- [Local ledger](../integration-ledger.md), [project active index](../../../../planning/integration-ledger.md), relevant PIL-45–49; archive `planning/integration-ledger-closed.md` via the index. Shared schema: `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
+- [Frozen policy](contextual-policy.md), [policy data](contextual-policy.json), [original evaluation limitations](audio-evaluation.json) and [current real worker/audio report](task-34-audio-evaluation.json). No new independently listened endpoint labels.
+- [Baseline inventory](baseline-inventory.md), [canonical comparison](baseline-comparison.md), [Phase 2 approval](phase-2.md#approved-scope-and-interfaces), [task 3.3](phase-2.md#task-33-completion), [task 3.4](phase-2.md#task-34-completion); use the live policy/diagnostic source files named above.
+- [Local ledger](../integration-ledger.md), [project active index](../../../../../planning/integration-ledger.md), relevant PIL-45–49; archive `planning/integration-ledger-closed.md` via the index. Shared schema: `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
 ## Supporting evidence
 
-- [Task 3.5 proof](../evidence/phase-2.md#task-35-completion), [complete feasibility report](../evidence/feasibility-report.md) and [historical predecessor](../evidence/phase-2.md#superseded-unexecuted-feasibility-checkpoint-handoff). Current counts are 11/23 overall / 5/9 Phase 2.
+- [Task 3.5 proof](phase-2.md#task-35-completion), [complete feasibility report](feasibility-report.md) and [historical predecessor](phase-2.md#superseded-unexecuted-feasibility-checkpoint-handoff). Current counts are 11/23 overall / 5/9 Phase 2.
 
-- [Approved feasibility plan revision](../evidence/phase-2.md#approved-feasibility-checkpoint-plan-update) and [preserved prior Section 3 handoff](../evidence/phase-2.md#section-3-pre-feasibility-handoff). Prior 10/22 / 4/8 and 10/23 / 4/9 counts are historical; current counts are 11/23 / 5/9.
+- [Approved feasibility plan revision](phase-2.md#approved-feasibility-checkpoint-plan-update) and [preserved prior Section 3 handoff](phase-2.md#section-3-pre-feasibility-handoff). Prior 10/22 / 4/8 and 10/23 / 4/9 counts are historical; current counts are 11/23 / 5/9.
 
-- [Section 3 boundary verification/state](../evidence/phase-2.md#section-3-handoff-boundary) and [assessment](../evidence/phase-2.md#section-3-continuation-assessment).
-- [3.3 RED/GREEN/scenario/build proof](../evidence/phase-2.md#task-33-completion), including final 1,348-test regression and original/effective diagnostic correction.
-- [3.4 exact commands/scenarios/limitations](../evidence/phase-2.md#task-34-completion), [durable runtime report](../evidence/task-34-runtime-report.json), [reproducible driver](../evidence/task-34-runtime-probe.mts). Its disposable project was removed after reports were frozen; raw `/tmp` outputs are not required proof.
-- [3.1 approved Unicode producer/consumer proof](../evidence/phase-2.md#task-31-completion), [3.2 native-support proof](../evidence/phase-2.md#task-32-completion), [Phase 1 policy](../evidence/phase-1.md#task-13), [portable contract proof](../evidence/phase-1.md#task-23), [limit audit correction](../evidence/phase-1.md#task-23-detector-limit-audit-correction).
-- [Preserved prior task-3.2 handoff](../evidence/phase-2.md#task-32-handoff-history) is historical, not another active resume point.
+- [Section 3 boundary verification/state](phase-2.md#section-3-handoff-boundary) and [assessment](phase-2.md#section-3-continuation-assessment).
+- [3.3 RED/GREEN/scenario/build proof](phase-2.md#task-33-completion), including final 1,348-test regression and original/effective diagnostic correction.
+- [3.4 exact commands/scenarios/limitations](phase-2.md#task-34-completion), [durable runtime report](task-34-runtime-report.json), [reproducible driver](task-34-runtime-probe.mts). Its disposable project was removed after reports were frozen; raw `/tmp` outputs are not required proof.
+- [3.1 approved Unicode producer/consumer proof](phase-2.md#task-31-completion), [3.2 native-support proof](phase-2.md#task-32-completion), [Phase 1 policy](phase-1.md#task-13), [portable contract proof](phase-1.md#task-23), [limit audit correction](phase-1.md#task-23-detector-limit-audit-correction).
+- [Preserved prior task-3.2 handoff](phase-2.md#task-32-handoff-history) is historical, not another active resume point.
 
 ## Integration ledger state and unresolved owners
 
@@ -3225,8 +3225,8 @@ implementation under the apply resume protocol.
   [approved recovery revision](../recovery-policy-revision.md), both complete capability
   deltas: [timeline](../specs/production-timeline/spec.md) and
   [shell](../specs/local-frontend-backend-shell/spec.md); complete canonical
-  [timeline](../../../specs/production-timeline/spec.md) and
-  [shell](../../../specs/local-frontend-backend-shell/spec.md).
+  [timeline](../../../../specs/production-timeline/spec.md) and
+  [shell](../../../../specs/local-frontend-backend-shell/spec.md).
 - Historical [recovery contracts](recovery-contracts.md) and
   [public contract audit](phase-1-public-contract-audit.md), interpreted
   through the new policy's explicit supersessions; the exact old invariants and
@@ -3242,7 +3242,7 @@ implementation under the apply resume protocol.
   [feasibility report](feasibility-report.md) and
   [primary measurements](task-35-primary-measurements.json): retain honest
   limitations, automatic qualification and original case/provenance.
-- [Local ledger](../integration-ledger.md), [project active index](../../../../planning/integration-ledger.md),
+- [Local ledger](../integration-ledger.md), [project active index](../../../../../planning/integration-ledger.md),
   PIL-45–49; archive via index at `planning/integration-ledger-closed.md`.
   Shared schema `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
@@ -3704,12 +3704,12 @@ SHA-256: `0259eef3b1fc5fad189084c764e91660cbacc300a088a75a3d24e508aa9b5857`.
 **Last completed task:** 4.1 — source-bound native review candidates and original/proposed PCM preview adapter.
 **Next task:** 4.2 — explicit listening confirmation/revocation, actual-document revision/CAS authority, atomic versioned history, failures/concurrency/restart recovery. Saving activates no successor.
 **Test directory:** `tests/35_improve-acoustic-boundary-recovery/`.
-**Build check:** `npm run build`, unchanged from [approved selection](../evidence/phase-1.md#approved-scope-and-interfaces); passed after the latest broad regression.
+**Build check:** `npm run build`, unchanged from [approved selection](phase-1.md#approved-scope-and-interfaces); passed after the latest broad regression.
 **Boundary assessment:** This session loaded policy/version compatibility, native candidate/preview and ledger reasoning. Persistence introduces substantial commit/race/restart verification. Completed behavior, exact public contracts and remaining owners are durable, so a fresh-session handoff is recoverable with little tacit context loss. The user chose that boundary; no context percentage is assumed.
 
 ## Carried authorization and policy
 
-Reuse the [Phase 2 interface approval](../evidence/phase-2.md#approved-scope-and-interfaces)
+Reuse the [Phase 2 interface approval](phase-2.md#approved-scope-and-interfaces)
 and [approved recovery revision](../recovery-policy-revision.md). The earlier task-3.5
 pending-disposition gate was explicitly satisfied by the user's revise decision;
 do not reopen it or require model endpoint/anchor measurements before implementing
@@ -3729,36 +3729,36 @@ start Phase 3 in the same apply run.
 
 ## Completed boundary work and changed public surfaces
 
-- [Acoustic contracts](../../../../src/shared/acoustic-boundary-contracts.ts): staged
+- [Acoustic contracts](../../../../../src/shared/acoustic-boundary-contracts.ts): staged
   `acousticBoundaryVersions` is decision 4/5, pacing 5/5, review 2,
   `boundary-recovery-v2`. `legacyAcousticBoundaryVersions`, old V3 evidence/V1
   binding/cut types retain literal prior semantics. Worker measurements remain
   2/3; current reconciliation remains 3/4; active pacing writers remain 3/3.
-- [Review contracts](../../../../src/shared/boundary-review-contracts.ts): V1/V2
+- [Review contracts](../../../../../src/shared/boundary-review-contracts.ts): V1/V2
   history readers; V2 confirms bind full candidate, judgment and exact original/
   proposed pair. Confirm uses **previewPairId**, audio fetch uses **previewId**.
   Requests carry expected binding/revision, actor/note and explicit listening.
   No client paths/ranges/frames/force fields. Save/revoke results acknowledge
   exact identity and request explicit timeline generation, never readiness.
-- [Portable readers](../../../../src/timeline/boundary-contract-validation.ts):
+- [Portable readers](../../../../../src/timeline/boundary-contract-validation.ts):
   version-aware observation/evidence/history, `inspectBoundaryOutcomeContract`,
   `inspectRecoveryPacingExtension`, and explicit `boundaryFailureDisposition`.
   Compatibility is not independent source/native eligibility, publication or
   render authority. The pacing reader validates the recovery **extension**;
   full source-range/media/caption/visual coverage remains 4.4–4.5.
-- [Pacing declarations](../../../../src/timeline/review-aware-pacing-contract.ts):
+- [Pacing declarations](../../../../../src/timeline/review-aware-pacing-contract.ts):
   retain `ReviewAwareScenePacingPlanV4`; new V5 boundaries nest `recovery` outcomes.
   Omission has zero inserted frames, bound reason/original endpoints and no cut,
   quiet, derived-edge or review authority. Review bytes/revision occur only when
   actual reviewed evidence is consumed.
-- [Preview adapter](../../../../src/timeline/boundary-preview-reader.ts):
+- [Preview adapter](../../../../../src/timeline/boundary-preview-reader.ts):
   `createBoundaryPreviewReader`, `boundaryReviewId`, `boundaryPreviewLimits`,
   source/dependency/result types; methods `readBoundaryCandidates` and
   `readBoundaryAudio`. Inject a genuinely current **read-only** production source
   reader and existing pinned acoustic provider. This is direct-import boundary
   implementation, not startup/service/command/HTTP/client registration.
-- [Service/storage declarations](../../../../src/timeline/boundary-review-service-contract.ts)
-  and [typed command declarations](../../../../src/entrypoint/boundary-review-command-contract.ts)
+- [Service/storage declarations](../../../../../src/timeline/boundary-review-service-contract.ts)
+  and [typed command declarations](../../../../../src/entrypoint/boundary-review-command-contract.ts)
   remain the future wiring contract; they are not completed dispatch/storage.
 
 Complete fields/discriminants, binding/hash/preview geometry, legacy policy and
@@ -3851,14 +3851,14 @@ source audio, raw timing, frozen package or original v1 evaluation was edited.
 - Complete [tasks](../tasks.md), [proposal](../proposal.md), [design](../design.md),
   [approved recovery revision](../recovery-policy-revision.md), both complete deltas:
   [timeline](../specs/production-timeline/spec.md), [shell](../specs/local-frontend-backend-shell/spec.md),
-  and complete canonical [timeline](../../../specs/production-timeline/spec.md) /
-  [shell](../../../specs/local-frontend-backend-shell/spec.md) capabilities.
-- Complete [Recovery-V2 contracts](../evidence/recovery-contracts-v2.md) and
-  [native preview contract](../evidence/boundary-preview-contract.md): current shared
+  and complete canonical [timeline](../../../../specs/production-timeline/spec.md) /
+  [shell](../../../../specs/local-frontend-backend-shell/spec.md) capabilities.
+- Complete [Recovery-V2 contracts](recovery-contracts-v2.md) and
+  [native preview contract](boundary-preview-contract.md): current shared
   fields, historical/current authority, guards, resource and ownership boundaries.
-- Historical [recovery contracts](../evidence/recovery-contracts.md), especially
+- Historical [recovery contracts](recovery-contracts.md), especially
   History and storage authority / Portable validation boundary, and
-  [Phase 1 public audit](../evidence/phase-1-public-contract-audit.md), interpreted
+  [Phase 1 public audit](phase-1-public-contract-audit.md), interpreted
   through the approved supersessions; retain original hash-chain/CAS/transport
   invariants without reinstating the old missing-model-proof listening ban.
 - Source surfaces linked above, plus current `boundary-acoustic-policy.ts`,
@@ -3871,27 +3871,27 @@ source audio, raw timing, frozen package or original v1 evaluation was edited.
   `src/filesystem/contained-project-files.ts`, `src/filesystem/project-document-write.ts`.
   Read those as implementation context before storage changes; no speculative
   storage integration is claimed by this handoff.
-- Original [v1 policy](../evidence/contextual-policy.md), [policy data](../evidence/contextual-policy.json),
-  [feasibility report](../evidence/feasibility-report.md) and
-  [primary measurements](../evidence/task-35-primary-measurements.json): preserve
+- Original [v1 policy](contextual-policy.md), [policy data](contextual-policy.json),
+  [feasibility report](feasibility-report.md) and
+  [primary measurements](task-35-primary-measurements.json): preserve
   qualification, original-case provenance and listening limitations.
-- [Change ledger](../integration-ledger.md), [project active index](../../../../planning/integration-ledger.md)
+- [Change ledger](../integration-ledger.md), [project active index](../../../../../planning/integration-ledger.md)
   and relevant PIL-45–49; archive via index at `planning/integration-ledger-closed.md`.
   Shared schema `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
 ## Supporting evidence
 
-- [Task 4.0](../evidence/phase-2.md#task-40-completion): public RED, version-aware human/
+- [Task 4.0](phase-2.md#task-40-completion): public RED, version-aware human/
   omitted authority, literal legacy readers and 1,428-test regression/build.
-- [Task 4.1](../evidence/phase-2.md#task-41-completion): native candidate/preview RED–GREEN,
+- [Task 4.1](phase-2.md#task-41-completion): native candidate/preview RED–GREEN,
   source/sample/cancellation/read-only/resource proof, limitations and latest broad build.
-- [Task-boundary assessment and handoff audit](../evidence/phase-2.md#handoff-after-task-41):
+- [Task-boundary assessment and handoff audit](phase-2.md#handoff-after-task-41):
   current user choice, focused verification, counts, links and remaining owners.
-- [Approved Phase 2 interfaces](../evidence/phase-2.md#approved-scope-and-interfaces),
-  [approved policy revision](../evidence/phase-2.md#approved-human-review-and-omitted-pause-plan-revision),
-  [task 3.5](../evidence/phase-2.md#task-35-completion) and
-  [task 3.4](../evidence/phase-2.md#task-34-completion) for retained installed-runtime/source limits.
-- [Current structural comparison](../evidence/recovery-policy-comparison.json) and
+- [Approved Phase 2 interfaces](phase-2.md#approved-scope-and-interfaces),
+  [approved policy revision](phase-2.md#approved-human-review-and-omitted-pause-plan-revision),
+  [task 3.5](phase-2.md#task-35-completion) and
+  [task 3.4](phase-2.md#task-34-completion) for retained installed-runtime/source limits.
+- [Current structural comparison](recovery-policy-comparison.json) and
   [planning audit](../planning-audit.md#approved-recovery-revision--2026-11-08).
 
 ## Integration state and remaining owners
@@ -4058,8 +4058,8 @@ worker saved-document readers and public rejection guards are verified. The
 persisted workflow passes in **29.94 seconds** alone and **32.36 seconds** in the
 full suite under its approved **180-second test allowance**. Full regression exits
 0: **444 files passed / 6 skipped; 3,685 tests passed / 8 skipped**. Build passes.
-See [task 4.3 completion](../evidence/phase-2.md#task-43-completion) and
-[approved budget / live default probes](../evidence/phase-2.md#task-43-approved-aggregate-test-budget--2026-11-09).
+See [task 4.3 completion](phase-2.md#task-43-completion) and
+[approved budget / live default probes](phase-2.md#task-43-approved-aggregate-test-budget--2026-11-09).
 
 **Pending user checkpoint:** Continue to **4.4**, or write a refreshed mid-phase
 handoff and stop. Do not begin 4.4 before that choice. This file's remaining
@@ -4079,7 +4079,7 @@ raw `/tmp` log is absent; durable failure messages below remain authoritative.
 No timeout, assertion or product behavior changed. Current source matches the
 remaining default/worker wiring described below at that checkpoint. The user
 answered its convenient-subsection question **continue wiring**. See the
-[current investigation](../evidence/phase-2.md#task-43-resume-regression-investigation--2026-11-09).
+[current investigation](phase-2.md#task-43-resume-regression-investigation--2026-11-09).
 The earlier handoff's user choice and uninvestigated status below describe its
 original boundary, not an instruction to discard these new executed checks.
 
@@ -4090,14 +4090,14 @@ original boundary, not an instruction to discard these new executed checks.
 **Last completed task:** 4.3 — default review/runtime/transport reachability and worker saved-reader construction, with clean full compatibility.
 **Next task:** **4.4**, only after the required task checkpoint. Consume current saved reviews in generation/read-only readiness, two fresh passes/final barriers and independent launch checks; do not repeat completed 4.3 wiring.
 **Test directory:** `tests/35_improve-acoustic-boundary-recovery/`.
-**Build check:** `npm run build`, carried unchanged from [approved selection](../evidence/phase-1.md#approved-scope-and-interfaces).
+**Build check:** `npm run build`, carried unchanged from [approved selection](phase-1.md#approved-scope-and-interfaces).
 **Boundary assessment:** This session accumulated approved persistence, shared source-read safety, transport and unresolved full-suite evidence. Remaining default/worker seams and regression diagnosis are substantial. Exact contracts, partial code, commands, failures and owners are durable; a fresh session can resume without reconstructing tacit decisions. The 11% figure is the user's reported usage allowance, not a context-meter estimate.
 
 ## Authorization and pause rules
 
-Reuse the [Phase 2 interface approval](../evidence/phase-2.md#approved-scope-and-interfaces),
+Reuse the [Phase 2 interface approval](phase-2.md#approved-scope-and-interfaces),
 [approved recovery policy](../recovery-policy-revision.md) and the **approved**
-[persistence transaction plan](../evidence/boundary-review-persistence-plan.md).
+[persistence transaction plan](boundary-review-persistence-plan.md).
 The user explicitly approved the project-scoped `withMutation` callback and exact
 review-path addition to narration's existing journal allowlist after the recovery
 cycle was explained. This decision is settled; do not reopen it unnecessarily.
@@ -4140,11 +4140,11 @@ The full run used the recorded unrestricted process/socket fixture requirement.
 Task 4.2's earlier 60-file / 1,503-test affected regression passed before 4.3's
 source extraction; that result does not supersede this later failing full run.
 
-Exact evidence: [4.2](../evidence/phase-2.md#task-42-completion),
-[partial transport](../evidence/phase-2.md#task-43-source-adapter-checkpoint),
-[source subsection](../evidence/phase-2.md#task-43-bounded-source-adapter-subsection),
-[full result](../evidence/phase-2.md#full-suite-final-result-at-usage-checkpoint), and
-[handoff audit](../evidence/phase-2.md#handoff-during-task-43).
+Exact evidence: [4.2](phase-2.md#task-42-completion),
+[partial transport](phase-2.md#task-43-source-adapter-checkpoint),
+[source subsection](phase-2.md#task-43-bounded-source-adapter-subsection),
+[full result](phase-2.md#full-suite-final-result-at-usage-checkpoint), and
+[handoff audit](phase-2.md#handoff-during-task-43).
 Supplemental full output: `/tmp/acoustic-43-source-full-suite.log`; durable failure
 messages/counts above remain usable without that log. The full process has settled;
 no full-suite process is intentionally left running.
@@ -4265,14 +4265,14 @@ or difficult-case safe insertion was proved here. Actual listening/render proof 
 - Complete [tasks](../tasks.md), [proposal](../proposal.md), [design](../design.md),
   [approved recovery revision](../recovery-policy-revision.md), both complete deltas
   [timeline](../specs/production-timeline/spec.md) / [shell](../specs/local-frontend-backend-shell/spec.md),
-  and complete canonical [timeline](../../../specs/production-timeline/spec.md) /
-  [shell](../../../specs/local-frontend-backend-shell/spec.md) capabilities.
-- Complete [Recovery-V2 contracts](../evidence/recovery-contracts-v2.md),
-  [native preview contract](../evidence/boundary-preview-contract.md), and
-  [approved persistence contract](../evidence/boundary-review-persistence-plan.md).
-  Historical [recovery contracts](../evidence/recovery-contracts.md), especially
+  and complete canonical [timeline](../../../../specs/production-timeline/spec.md) /
+  [shell](../../../../specs/local-frontend-backend-shell/spec.md) capabilities.
+- Complete [Recovery-V2 contracts](recovery-contracts-v2.md),
+  [native preview contract](boundary-preview-contract.md), and
+  [approved persistence contract](boundary-review-persistence-plan.md).
+  Historical [recovery contracts](recovery-contracts.md), especially
   History/storage authority and Portable validation, plus
-  [Phase 1 public audit](../evidence/phase-1-public-contract-audit.md), interpreted
+  [Phase 1 public audit](phase-1-public-contract-audit.md), interpreted
   through the approved supersessions; never restore the old human-listening ban.
 - All source surfaces named above; existing `production-timeline-runtime.ts`,
   `scene-speech-edge-provider.ts`, `production-inspection-readers.ts`,
@@ -4282,10 +4282,10 @@ or difficult-case safe insertion was proved here. Actual listening/render proof 
 - Task 4.2 completion, 4.3 transport/source subsection and failure proof linked above.
   Tests: all `tests/35_improve-acoustic-boundary-recovery/` TypeScript files;
   the two failing test files and their actual default/frontend fixtures.
-- Original [v1 policy](../evidence/contextual-policy.md), [policy data](../evidence/contextual-policy.json),
-  [feasibility report](../evidence/feasibility-report.md),
-  [primary measurements](../evidence/task-35-primary-measurements.json); preserve provenance/limits.
-- [Change ledger](../integration-ledger.md), [project active index](../../../../planning/integration-ledger.md),
+- Original [v1 policy](contextual-policy.md), [policy data](contextual-policy.json),
+  [feasibility report](feasibility-report.md),
+  [primary measurements](task-35-primary-measurements.json); preserve provenance/limits.
+- [Change ledger](../integration-ledger.md), [project active index](../../../../../planning/integration-ledger.md),
   relevant PIL-45–49, and archive via index at `planning/integration-ledger-closed.md`.
   Shared schema `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 
@@ -4337,28 +4337,28 @@ original UTF-8 bytes: `707ff8690dba5a7b66d41d00041a8a40df38f61d91d545ac1c096e1a2
 **Last completed task:** 4.3 — default review service/command/HTTP/client lifecycle, current-source and worker saved-document readers, cancellation/cleanup and full compatibility.
 **Next task:** **4.4** — consume saved reviews in explicit generation/read-only readiness, actual-document freshness, fresh two-pass/final barriers and independent enqueue/launch validation. Prepare the source-bound outcome seam for 4.5.
 **Test directory:** `tests/35_improve-acoustic-boundary-recovery/`.
-**Build check:** `npm run build`, retained from [approved build selection](../evidence/phase-1.md#approved-scope-and-interfaces); current passing result is in [4.3 completion](../evidence/phase-2.md#task-43-completion).
+**Build check:** `npm run build`, retained from [approved build selection](phase-1.md#approved-scope-and-interfaces); current passing result is in [4.3 completion](phase-2.md#task-43-completion).
 **Boundary assessment:** The session completed substantial source/storage/default runtime wiring and regression diagnosis. 4.4 adds safety-critical generation/readiness consumers across multiple seams, with 4.5 omission and later mounted UI still separate. A fresh session can recover the settled contracts, source changes, commands and owners from the links below. No platform context-percentage claim is made.
 **Worktree:** Base commit `702d637`. Current 4.3 source/test/evidence changes, new reader and manual probes are **uncommitted**, including untracked files. Preserve them. No operator project, source recording/raw timing, frozen package or original v1 policy was edited.
 
 ## Authorization and continuation rules
 
-- Reuse [Phase 2 interface approval](../evidence/phase-2.md#approved-scope-and-interfaces), the [approved recovery revision](../recovery-policy-revision.md) and [approved persistence plan](../evidence/boundary-review-persistence-plan.md). The project-scoped `withMutation` callback and exact review-document journal allowlist addition are settled approvals.
+- Reuse [Phase 2 interface approval](phase-2.md#approved-scope-and-interfaces), the [approved recovery revision](../recovery-policy-revision.md) and [approved persistence plan](boundary-review-persistence-plan.md). The project-scoped `withMutation` callback and exact review-document journal allowlist addition are settled approvals.
 - The user requires a **continue-or-mid-phase-handoff checkpoint after every completed task**. For 4.3 they also requested convenient-subsection checkpoints. On any **new unexpected issue**, ask whether to continue tackling it or write a handoff; the user controls usage. No batching or delegation was approved.
-- The user explicitly approved a several-minute aggregate test allowance, prioritizing whether the workflow passes before performance optimization. The persisted-workflow test now has **180,000 ms**, with every sequential assertion retained. Do not reopen the earlier 20 → 30 second permission question. This test allowance does not change production deadlines. [Approval and measurements](../evidence/phase-2.md#task-43-approved-aggregate-test-budget--2026-11-09).
+- The user explicitly approved a several-minute aggregate test allowance, prioritizing whether the workflow passes before performance optimization. The persisted-workflow test now has **180,000 ms**, with every sequential assertion retained. Do not reopen the earlier 20 → 30 second permission question. This test allowance does not change production deadlines. [Approval and measurements](phase-2.md#task-43-approved-aggregate-test-budget--2026-11-09).
 - A future apply invocation resumes 4.4 under these carried approvals after cross-checking and focused verification. Do not reimplement 4.3. Pause for a materially changed/uncovered contract; routine implementation follows the approved interfaces.
 - Stop at the Phase 2 gate after 4.5; do not start Phase 3 in that run.
 
 ## Verified current state
 
-Detailed commands, public RED and scenario mapping live once in [4.3 completion](../evidence/phase-2.md#task-43-completion) and its linked subsection/probes.
+Detailed commands, public RED and scenario mapping live once in [4.3 completion](phase-2.md#task-43-completion) and its linked subsection/probes.
 
 - `npm test -- --maxWorkers=2` → exit 0, **444 files passed / 6 skipped; 3,685 tests passed / 8 skipped**, 780.90 seconds. Existing opt-in skips were unchanged. Full-suite process/socket fixtures require unrestricted execution under the current sandbox; request normal escalation rather than weakening tests.
 - `npm run build` → exit 0, TypeScript noEmit.
 - Handoff-focused command, rerun before editing on resume:
   `./node_modules/.bin/vitest run tests/35_improve-acoustic-boundary-recovery tests/29_add-natural-scene-pauses/pacing-runtime-inputs.test.ts tests/30_improve-caption-boundary-reconciliation/refresh-operator.test.tsx --maxWorkers=2`
   → exit 0, **15 files / 285 tests**, 18.98 seconds.
-- `openspec validate improve-acoustic-boundary-recovery --strict` and `git diff --check` pass; task/ledger/link reconciliation is recorded in [this handoff audit](../evidence/phase-2.md#handoff-after-task-43).
+- `openspec validate improve-acoustic-boundary-recovery --strict` and `git diff --check` pass; task/ledger/link reconciliation is recorded in [this handoff audit](phase-2.md#handoff-after-task-43).
 
 The original two full-suite failures are resolved, not current blockers. The persisted workflow completes in **29.94 s alone / 32.36 s in the full suite** under its approved three-minute allowance. The caption test now awaits/asserts the actual timing response before checking its unchanged next-action text, within the original test limit. All temporary profiling and the failed concurrent-read experiment were removed; serial inspection admission remains intact. Historical sandbox JSON/stdout/socket failures cleared under the required process/socket access. Do not restart those investigations without new failing evidence.
 
@@ -4395,20 +4395,20 @@ The scope comparison discussed with the user was **comparable to, potentially so
 
 ## Required context
 
-- Complete [tasks](../tasks.md), [proposal](../proposal.md), [design](../design.md), [approved recovery revision](../recovery-policy-revision.md), both complete change specs [timeline](../specs/production-timeline/spec.md) / [shell](../specs/local-frontend-backend-shell/spec.md), and complete canonical [timeline](../../../specs/production-timeline/spec.md) / [shell](../../../specs/local-frontend-backend-shell/spec.md). These define 4.4 scope and the deliberate review/omission exceptions.
-- Complete [Recovery-V2 contracts](../evidence/recovery-contracts-v2.md), [native preview contract](../evidence/boundary-preview-contract.md), [approved persistence plan](../evidence/boundary-review-persistence-plan.md), plus historical [recovery contracts](../evidence/recovery-contracts.md) sections **History and storage authority** / **Portable validation boundary** and [Phase 1 public audit](../evidence/phase-1-public-contract-audit.md), interpreted through approved V2 supersessions. Do not restore the old human-listening ban.
+- Complete [tasks](../tasks.md), [proposal](../proposal.md), [design](../design.md), [approved recovery revision](../recovery-policy-revision.md), both complete change specs [timeline](../specs/production-timeline/spec.md) / [shell](../specs/local-frontend-backend-shell/spec.md), and complete canonical [timeline](../../../../specs/production-timeline/spec.md) / [shell](../../../../specs/local-frontend-backend-shell/spec.md). These define 4.4 scope and the deliberate review/omission exceptions.
+- Complete [Recovery-V2 contracts](recovery-contracts-v2.md), [native preview contract](boundary-preview-contract.md), [approved persistence plan](boundary-review-persistence-plan.md), plus historical [recovery contracts](recovery-contracts.md) sections **History and storage authority** / **Portable validation boundary** and [Phase 1 public audit](phase-1-public-contract-audit.md), interpreted through approved V2 supersessions. Do not restore the old human-listening ban.
 - Public source/readiness/generation surfaces named above and all current `tests/35_improve-acoustic-boundary-recovery/` TypeScript files, especially `boundary-review-reader.test.ts`, `boundary-review-runtime.test.ts`, `boundary-review-source.test.ts`, `boundary-review.test.ts` and `recovery-v2-contract.test.ts`.
-- [Change ledger](../integration-ledger.md), [project index](../../../../planning/integration-ledger.md), relevant PIL-45–49; archive only as the index requires at [project archive](../../../../planning/integration-ledger-closed.md). Shared schema: `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
-- For any actual-audio claim, read original [v1 policy](../evidence/contextual-policy.md), [policy data](../evidence/contextual-policy.json), [feasibility report](../evidence/feasibility-report.md) and [primary measurements](../evidence/task-35-primary-measurements.json); preserve their provenance and limits.
+- [Change ledger](../integration-ledger.md), [project index](../../../../../planning/integration-ledger.md), relevant PIL-45–49; archive only as the index requires at [project archive](../../../../../planning/integration-ledger-closed.md). Shared schema: `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
+- For any actual-audio claim, read original [v1 policy](contextual-policy.md), [policy data](contextual-policy.json), [feasibility report](feasibility-report.md) and [primary measurements](task-35-primary-measurements.json); preserve their provenance and limits.
 
 ## Supporting evidence
 
-- [4.3 completion and scenario map](../evidence/phase-2.md#task-43-completion): runtime boundaries, full regression/build, remaining owners and task/ledger reconciliation.
-- [4.3 approved test budget and default probes](../evidence/phase-2.md#task-43-approved-aggregate-test-budget--2026-11-09): explicit allowance approval, elapsed measurements, real pinned-model versus controlled lifecycle distinction and cleanup.
-- [4.3 source/service/reader implementation and regression diagnosis](../evidence/phase-2.md#task-43-default-service-and-saved-reader-subsection--2026-11-09), [bounded source subsection](../evidence/phase-2.md#task-43-bounded-source-adapter-subsection): public RED, exact source and transport contracts, resolved failure history.
-- [4.2 completion](../evidence/phase-2.md#task-42-completion): atomic history/CAS/recovery semantics relied on by 4.4.
-- Durable runnable probes: [real pinned-model/default read](../evidence/task-43-default-review-smoke.mts), [default lifecycle and socket cancellation](../evidence/task-43-default-review-lifecycle.mts). They require existing pinned assets; use `NODE_ENV=test` to suppress the startup module's import-time default server. Full exact commands/results are in the proof sections, not dependent on `/tmp` logs.
-- [Handoff audit and user choice](../evidence/phase-2.md#handoff-after-task-43); the predecessor is preserved as [historical handoff](../evidence/phase-2.md#superseded-handoff-before-task-44--2026-11-09). Do not load the predecessor as resume authority.
+- [4.3 completion and scenario map](phase-2.md#task-43-completion): runtime boundaries, full regression/build, remaining owners and task/ledger reconciliation.
+- [4.3 approved test budget and default probes](phase-2.md#task-43-approved-aggregate-test-budget--2026-11-09): explicit allowance approval, elapsed measurements, real pinned-model versus controlled lifecycle distinction and cleanup.
+- [4.3 source/service/reader implementation and regression diagnosis](phase-2.md#task-43-default-service-and-saved-reader-subsection--2026-11-09), [bounded source subsection](phase-2.md#task-43-bounded-source-adapter-subsection): public RED, exact source and transport contracts, resolved failure history.
+- [4.2 completion](phase-2.md#task-42-completion): atomic history/CAS/recovery semantics relied on by 4.4.
+- Durable runnable probes: [real pinned-model/default read](task-43-default-review-smoke.mts), [default lifecycle and socket cancellation](task-43-default-review-lifecycle.mts). They require existing pinned assets; use `NODE_ENV=test` to suppress the startup module's import-time default server. Full exact commands/results are in the proof sections, not dependent on `/tmp` logs.
+- [Handoff audit and user choice](phase-2.md#handoff-after-task-43); the predecessor is preserved as [historical handoff](phase-2.md#superseded-handoff-before-task-44--2026-11-09). Do not load the predecessor as resume authority.
 
 ## Integration state and remaining owners
 
@@ -4503,10 +4503,10 @@ reapplied over current working edits**.
 
 ## Required context and supporting evidence
 
-- Complete [tasks](../tasks.md), [proposal](../proposal.md), [design](../design.md), [approved recovery revision](../recovery-policy-revision.md), both complete change specs [timeline](../specs/production-timeline/spec.md) / [shell](../specs/local-frontend-backend-shell/spec.md), and canonical [timeline](../../../specs/production-timeline/spec.md) / [shell](../../../specs/local-frontend-backend-shell/spec.md).
+- Complete [tasks](../tasks.md), [proposal](../proposal.md), [design](../design.md), [approved recovery revision](../recovery-policy-revision.md), both complete change specs [timeline](../specs/production-timeline/spec.md) / [shell](../specs/local-frontend-backend-shell/spec.md), and canonical [timeline](../../../../specs/production-timeline/spec.md) / [shell](../../../../specs/local-frontend-backend-shell/spec.md).
 - Complete [V2 contracts](recovery-contracts-v2.md), [preview contract](boundary-preview-contract.md), [persistence plan](boundary-review-persistence-plan.md), historical [contracts](recovery-contracts.md) sections History and storage authority / Portable validation boundary, and [public contract audit](phase-1-public-contract-audit.md), interpreted through approved V2/current-timing decisions.
 - [Latest proof/failures/audit](phase-2.md#task-44-usage-handoff--2026-11-10), [continuation and public RED](phase-2.md#task-44-current-timing-continuation--2026-11-10), [4.3 completion](phase-2.md#task-43-completion), [4.2 storage proof](phase-2.md#task-42-completion), and the new source/test/probe files listed above. Do not bulk-load superseded handoffs.
-- [Change ledger](../integration-ledger.md), [project index](../../../../planning/integration-ledger.md), relevant PIL-45–49; archive only if the index requires [closed records](../../../../planning/integration-ledger-closed.md). Shared schema `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
+- [Change ledger](../integration-ledger.md), [project index](../../../../../planning/integration-ledger.md), relevant PIL-45–49; archive only if the index requires [closed records](../../../../../planning/integration-ledger-closed.md). Shared schema `/home/miika/project-skills/.claude/shared/ledger-schema.md`.
 - For any real-audio claim, read the original [policy](contextual-policy.md), [policy data](contextual-policy.json), [feasibility report](feasibility-report.md) and [measurements](task-35-primary-measurements.json). The original looks. → Schrödinger result remains inconclusive; the 489 ms run remains diagnostic.
 
 ## Still-binding safety and integration state
@@ -4541,40 +4541,40 @@ Historical checkpoint before the passing full-suite rerun.
 <!-- HISTORICAL-MID-PHASE-HANDOFF:2 -->
 # Phase 2 checkpoint with the regression gate open
 
-The user approved the explicit editorial placement rule and longer test budgets. Task 4.5 passed its runtime checks, and all three reproduced baseline failures passed their [targeted rerun](../evidence/phase-2.md#targeted-rerun-with-longer-test-limits). Phase 2 still needs a whole-suite run with the revised limits.
+The user approved the explicit editorial placement rule and longer test budgets. Task 4.5 passed its runtime checks, and all three reproduced baseline failures passed their [targeted rerun](phase-2.md#targeted-rerun-with-longer-test-limits). Phase 2 still needs a whole-suite run with the revised limits.
 
 - **Change/schema/branch** improve-acoustic-boundary-recovery / spec-driven / improve-acoustic-boundary-recovery-2
 - **Scope and progress** Phase 2, Sections 3–4, **11/11 tasks**. Overall **17/25**.
-- **Last completed task** 4.5, unchanged-audio pause omission and approved explicit editorial interval placement. [Runtime proof](../evidence/phase-2.md#task-45-runtime-verification).
-- **Next step** Rerun the [Phase 2 regression gate](../evidence/phase-2.md#phase-2-gate-investigation) with the revised test limits. Phase 3 follows the completed Phase 2 gate in a separate run.
+- **Last completed task** 4.5, unchanged-audio pause omission and approved explicit editorial interval placement. [Runtime proof](phase-2.md#task-45-runtime-verification).
+- **Next step** Rerun the [Phase 2 regression gate](phase-2.md#phase-2-gate-investigation) with the revised test limits. Phase 3 follows the completed Phase 2 gate in a separate run.
 - **Test directory** `tests/35_improve-acoustic-boundary-recovery/`
-- **Build check** `npm run build`, carried from the [approved selection](../evidence/phase-1.md#approved-scope-and-interfaces).
+- **Build check** `npm run build`, carried from the [approved selection](phase-1.md#approved-scope-and-interfaces).
 
 ## Verified boundary
 
-- [Task 4.4 completion](../evidence/phase-2.md#task-44-completion) maps the public behavior to its RED, focused and runtime evidence. Full regression `npm test -- --maxWorkers=2` with local subprocess/socket access exited 0 with **3,705 passed and 8 existing skips**. Build and strict OpenSpec validation passed.
+- [Task 4.4 completion](phase-2.md#task-44-completion) maps the public behavior to its RED, focused and runtime evidence. Full regression `npm test -- --maxWorkers=2` with local subprocess/socket access exited 0 with **3,705 passed and 8 existing skips**. Build and strict OpenSpec validation passed.
 - Focused resumption check: `./node_modules/.bin/vitest run tests/35_improve-acoustic-boundary-recovery/reviewed-readiness.test.ts tests/35_improve-acoustic-boundary-recovery/recovery-v2-contract.test.ts tests/29_add-natural-scene-pauses/pacing-service-runtime.test.ts --maxWorkers=2`. The current three files passed in the full run, 106 tests total. The default mixed omission probe passed through package import/approval and worker readiness after restart, with exact samples retained and byte-identical active timeline after an explicit placement failure. The full suite had six failures before targeted investigation and correction. Strict OpenSpec validation and build pass.
-- [Default runtime probe](../evidence/task-44-reviewed-runtime-smoke.mts) verified one reviewed and ten automatic boundaries, pause tuning with six model-double calls total, two publication rollbacks, approved package/worker readiness, independent blocking at enqueue and pre-command, zero render commands and 17 immutable frozen members. Listening and render tools were controlled. Actual listening/render proof remains 6.2–6.3.
-- Aggregate producer/package fixture budgets are user-approved and independent of the 60-second inspection and five-second discovery budgets. Use normal escalation for real local socket/subprocess fixtures and run the runtime probe separately from the full suite. [Execution evidence](../evidence/phase-2.md#task-44-resume-verification--2026-11-22).
+- [Default runtime probe](task-44-reviewed-runtime-smoke.mts) verified one reviewed and ten automatic boundaries, pause tuning with six model-double calls total, two publication rollbacks, approved package/worker readiness, independent blocking at enqueue and pre-command, zero render commands and 17 immutable frozen members. Listening and render tools were controlled. Actual listening/render proof remains 6.2–6.3.
+- Aggregate producer/package fixture budgets are user-approved and independent of the 60-second inspection and five-second discovery budgets. Use normal escalation for real local socket/subprocess fixtures and run the runtime probe separately from the full suite. [Execution evidence](phase-2.md#task-44-resume-verification--2026-11-22).
 
 ## Carried decisions and public seams
 
-- Phase 2 uses its [approved interfaces](../evidence/phase-2.md#approved-scope-and-interfaces), [recovery revision](../recovery-policy-revision.md) and [persistence approval](../evidence/boundary-review-persistence-plan.md). No batching or delegation. Maintain the user's continuation checkpoint after every task.
-- Runtime pacing is **5/5** via `productionScenePacingPolicy`, decision evidence **4/5**, review history **2**, policy `boundary-recovery-v2`, worker measurements **2/3**, and current reconciliation **3/4** with literal supported history. Legacy pure planners remain 3/3 by default. Current timing is required with explicit cached-caption refresh, export and timeline regeneration guidance. [Approved timing decision](../evidence/task-44-strict-compatibility-plan.md#approved-decision--2026-11-10).
-- Verified/reviewed total silence counts natural silence, verified editorial intervals and only the policy shortfall. Persisted fields retain their literal meanings. [Accounting decision](../evidence/task-44-editorial-accounting-plan.md).
-- `recovery-pacing.ts`, `recovery-pacing-reader.ts`, `scene-silence-planner.ts`, `scene-pacing-planner.ts` and `review-aware-pacing-contract.ts` own automatic-first, current reviewed outcomes, independent native replay and source-bound omission. An omitted row carries original endpoints, zero inserted frames and a typed reason. An explicit interval without a safe placement returns `invalid-span-order` with the exact `spanId` and both boundary scene IDs and preserves existing readiness. [Public surface audit](../evidence/phase-2.md#phase-2-public-surface-and-integration-audit).
+- Phase 2 uses its [approved interfaces](phase-2.md#approved-scope-and-interfaces), [recovery revision](../recovery-policy-revision.md) and [persistence approval](boundary-review-persistence-plan.md). No batching or delegation. Maintain the user's continuation checkpoint after every task.
+- Runtime pacing is **5/5** via `productionScenePacingPolicy`, decision evidence **4/5**, review history **2**, policy `boundary-recovery-v2`, worker measurements **2/3**, and current reconciliation **3/4** with literal supported history. Legacy pure planners remain 3/3 by default. Current timing is required with explicit cached-caption refresh, export and timeline regeneration guidance. [Approved timing decision](task-44-strict-compatibility-plan.md#approved-decision--2026-11-10).
+- Verified/reviewed total silence counts natural silence, verified editorial intervals and only the policy shortfall. Persisted fields retain their literal meanings. [Accounting decision](task-44-editorial-accounting-plan.md).
+- `recovery-pacing.ts`, `recovery-pacing-reader.ts`, `scene-silence-planner.ts`, `scene-pacing-planner.ts` and `review-aware-pacing-contract.ts` own automatic-first, current reviewed outcomes, independent native replay and source-bound omission. An omitted row carries original endpoints, zero inserted frames and a typed reason. An explicit interval without a safe placement returns `invalid-span-order` with the exact `spanId` and both boundary scene IDs and preserves existing readiness. [Public surface audit](phase-2.md#phase-2-public-surface-and-integration-audit).
 - `paced-timeline-generation.ts` and the backend/worker runtime graphs validate actual saved review bytes and sources, retain two fresh passes/final authority barriers and independently gate enqueue/launch. They share detached preparation and same-pass work only. No inference or recovery writes occur during inspection. Saving a review alone activates no successor.
-- Human listening can replace only missing speech-edge model proof for already eligible cuts. `previewPairId` authorizes confirmation and `previewId` selects audio. Retain all strict/PCM/crop/ownership/sample limits in the original and revised policy. The original “looks.” → “Schrödinger” feasibility result and 489 ms run remain inconclusive. [Feasibility evidence](../evidence/feasibility-report.md).
+- Human listening can replace only missing speech-edge model proof for already eligible cuts. `previewPairId` authorizes confirmation and `previewId` selects audio. Retain all strict/PCM/crop/ownership/sample limits in the original and revised policy. The original “looks.” → “Schrödinger” feasibility result and 489 ms run remain inconclusive. [Feasibility evidence](feasibility-report.md).
 
 ## Required context and supporting evidence
 
-- Complete [tasks](../tasks.md), [proposal](../proposal.md), [design](../design.md), [approved recovery revision](../recovery-policy-revision.md), both complete change specs [timeline](../specs/production-timeline/spec.md) and [shell](../specs/local-frontend-backend-shell/spec.md), and canonical [timeline](../../../specs/production-timeline/spec.md) and [shell](../../../specs/local-frontend-backend-shell/spec.md).
-- Complete [V2 contracts](../evidence/recovery-contracts-v2.md), [preview contract](../evidence/boundary-preview-contract.md), [persistence plan](../evidence/boundary-review-persistence-plan.md), historical [contracts](../evidence/recovery-contracts.md) sections History and storage authority and Portable validation boundary, and the [public contract audit](../evidence/phase-1-public-contract-audit.md), interpreted through the approved V2/current-timing decisions.
-- [4.4 completion](../evidence/phase-2.md#task-44-completion), [4.3 runtime](../evidence/phase-2.md#task-43-completion) and [4.2 storage](../evidence/phase-2.md#task-42-completion). For real-audio claims also read the [original policy](../evidence/contextual-policy.md), [policy data](../evidence/contextual-policy.json), [feasibility report](../evidence/feasibility-report.md) and [original measures](../evidence/task-35-primary-measurements.json).
+- Complete [tasks](../tasks.md), [proposal](../proposal.md), [design](../design.md), [approved recovery revision](../recovery-policy-revision.md), both complete change specs [timeline](../specs/production-timeline/spec.md) and [shell](../specs/local-frontend-backend-shell/spec.md), and canonical [timeline](../../../../specs/production-timeline/spec.md) and [shell](../../../../specs/local-frontend-backend-shell/spec.md).
+- Complete [V2 contracts](recovery-contracts-v2.md), [preview contract](boundary-preview-contract.md), [persistence plan](boundary-review-persistence-plan.md), historical [contracts](recovery-contracts.md) sections History and storage authority and Portable validation boundary, and the [public contract audit](phase-1-public-contract-audit.md), interpreted through the approved V2/current-timing decisions.
+- [4.4 completion](phase-2.md#task-44-completion), [4.3 runtime](phase-2.md#task-43-completion) and [4.2 storage](phase-2.md#task-42-completion). For real-audio claims also read the [original policy](contextual-policy.md), [policy data](contextual-policy.json), [feasibility report](feasibility-report.md) and [original measures](task-35-primary-measurements.json).
 
 ## Integration state
 
-[Project index](../../../../planning/integration-ledger.md) and [archive](../../../../planning/integration-ledger-closed.md) have 64 IDs, 56 Closed, 3 Deferred and 5 In progress. The [local ledger](../integration-ledger.md) has 5 In progress and 1 Open. PIL-45–49 links and statuses agree. ICL-1/2/5 retain Section 6 acceptance. ICL-3 owns 6.1 setup, ICL-4 owns 5.1–5.4 mounted UI, and ICL-6 owns 6.4 canonical audit. No declared blocking change or new configuration.
+[Project index](../../../../../planning/integration-ledger.md) and [archive](../../../../../planning/integration-ledger-closed.md) have 64 IDs, 56 Closed, 3 Deferred and 5 In progress. The [local ledger](../integration-ledger.md) has 5 In progress and 1 Open. PIL-45–49 links and statuses agree. ICL-1/2/5 retain Section 6 acceptance. ICL-3 owns 6.1 setup, ICL-4 owns 5.1–5.4 mounted UI, and ICL-6 owns 6.4 canonical audit. No declared blocking change or new configuration.
 
 **Resume:** `$openspec-apply-change improve-acoustic-boundary-recovery` on the approved `-2` branch.
 <!-- END-HISTORICAL-MID-PHASE-HANDOFF:2 -->
@@ -4606,7 +4606,7 @@ Historical Phase 2 completion handoff after task 4.5. The user-selected Phase 3 
 
 ## Required context and supporting evidence
 
-- Complete [tasks](../tasks.md), [proposal](../proposal.md), [design](../design.md), [approved recovery revision](../recovery-policy-revision.md), both complete change specs [timeline](../specs/production-timeline/spec.md) and [shell](../specs/local-frontend-backend-shell/spec.md), and canonical [timeline](../../../specs/production-timeline/spec.md) and [shell](../../../specs/local-frontend-backend-shell/spec.md).
+- Complete [tasks](../tasks.md), [proposal](../proposal.md), [design](../design.md), [approved recovery revision](../recovery-policy-revision.md), both complete change specs [timeline](../specs/production-timeline/spec.md) and [shell](../specs/local-frontend-backend-shell/spec.md), and canonical [timeline](../../../../specs/production-timeline/spec.md) and [shell](../../../../specs/local-frontend-backend-shell/spec.md).
 - Complete [Phase 2 public-surface audit](phase-2.md#phase-2-public-surface-and-integration-audit), [V2 contracts](recovery-contracts-v2.md), [preview contract](boundary-preview-contract.md), [persistence plan](boundary-review-persistence-plan.md), and historical [contracts](recovery-contracts.md) sections History and storage authority and Portable validation boundary, interpreted through current approved V2 and timing decisions.
 - [4.5 runtime](phase-2.md#task-45-runtime-verification), [4.4 reviewed currentness](phase-2.md#task-44-completion), [4.3 public runtime and independent reader](phase-2.md#task-43-completion) and [4.2 storage](phase-2.md#task-42-completion). For actual-audio claims read the [original policy](contextual-policy.md), [policy data](contextual-policy.json), [feasibility report](feasibility-report.md) and [measures](task-35-primary-measurements.json).
 
@@ -4616,7 +4616,7 @@ Historical Phase 2 completion handoff after task 4.5. The user-selected Phase 3 
 
 ## Integration state
 
-[Project index](../../../../planning/integration-ledger.md) and [archive](../../../../planning/integration-ledger-closed.md) have 64 IDs, 56 Closed, 3 Deferred and 5 In progress. The [local ledger](../integration-ledger.md) has 5 In progress and 1 Open. PIL-45–49 links and statuses agree. ICL-3/PIL-47 owns 6.1 setup. ICL-4/PIL-48 owns 5.1–5.4 mounted review. ICL-1/2/5 and PIL-45/46/49 retain 6.2–6.4 acceptance, and ICL-6 owns 6.4 canonical closure. Neither the controlled mixed omission smoke nor the previously simulated saved review constitute actual listening or render evidence. The project deferrals concern unrelated handoff/screenshot/video scope. No declared blocking change or new configuration. Reuse the user's checkpoint after each completed task.
+[Project index](../../../../../planning/integration-ledger.md) and [archive](../../../../../planning/integration-ledger-closed.md) have 64 IDs, 56 Closed, 3 Deferred and 5 In progress. The [local ledger](../integration-ledger.md) has 5 In progress and 1 Open. PIL-45–49 links and statuses agree. ICL-3/PIL-47 owns 6.1 setup. ICL-4/PIL-48 owns 5.1–5.4 mounted review. ICL-1/2/5 and PIL-45/46/49 retain 6.2–6.4 acceptance, and ICL-6 owns 6.4 canonical closure. Neither the controlled mixed omission smoke nor the previously simulated saved review constitute actual listening or render evidence. The project deferrals concern unrelated handoff/screenshot/video scope. No declared blocking change or new configuration. Reuse the user's checkpoint after each completed task.
 
 **Resume:** Clear context, then run `$openspec-apply-change improve-acoustic-boundary-recovery` on the approved `-2` branch.
 <!-- END-HISTORICAL-PHASE-HANDOFF:2 -->

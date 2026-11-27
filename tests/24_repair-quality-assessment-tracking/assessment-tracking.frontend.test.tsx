@@ -15,7 +15,7 @@ async function mount(options: { budget?: number; publicationBudget?: number; rea
   const start = vi.fn(async () => ({ status: "started", assessment: assessment(options.startStatus ?? "queued").value }));
   const workflowRead = vi.fn(async () => published ? workflowWithReport("tracked") : options.prior ? workflowWithReport("prior") : qualityWorkflow());
   const client = qualityClient({ readProductionWorkflow: workflowRead, readProductionAssessment: read, startProductionAssessment: start });
-  const view = render(<App apiClient={client} assessmentExecutionBudgetMs={options.budget ?? 120_000} assessmentPublicationBudgetMs={options.publicationBudget ?? 30_000} />);
+  const view = render(<App apiClient={client} assessmentExecutionBudgetMs={options.budget} assessmentPublicationBudgetMs={options.publicationBudget ?? 30_000} />);
   await openRender();
   await screen.findByRole("button", { name: "Assess technical render" });
   vi.useFakeTimers();
@@ -25,11 +25,11 @@ async function mount(options: { budget?: number; publicationBudget?: number; rea
 }
 
 describe("exact assessment observation through Render", () => {
-  it("tracks running execution for 30 seconds and automatically applies only its report", async () => {
+  it("tracks a slow assessment past two minutes and automatically applies only its report", async () => {
     let status = "queued";
     const read = vi.fn(async () => assessment(status));
     const view = await mount({ read, prior: true });
-    await tick(5_000); status = "running"; await tick(25_000);
+    await tick(15_000); status = "running"; await tick(128_000);
     expect(screen.getByText("Quality assessment running")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Assess technical render" }).hasAttribute("disabled")).toBe(true);
     expect(screen.getByRole("heading", { name: "Prior quality report" })).toBeTruthy();
@@ -43,6 +43,8 @@ describe("exact assessment observation through Render", () => {
   it("exhausts execution honestly, releases loading, and resumes without another start", async () => {
     const view = await mount({ budget: 3_000, prior: true });
     await tick(3_000);
+    expect(screen.getByText("Quality assessment status needs a refresh")).toBeTruthy();
+    expect(screen.queryByText("Quality assessment running")).toBeNull();
     expect(screen.getByText(/tracking paused.*running/i)).toBeTruthy();
     expect(screen.queryByText(/succeeded, but/)).toBeNull();
     expect(screen.queryByText("Loading Render")).toBeNull();

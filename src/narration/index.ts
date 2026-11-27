@@ -225,6 +225,8 @@ export interface CaptionCorrespondenceConflict {
 export interface AnchoredCaptionSpanPolicy {
   /** Absent in historical v3 proofs: keep their original strict gap policy. */
   readonly missingArticleSupport?: "following-measured-word-v1";
+  /** Records a substitution supported by a whole two-word measurement. */
+  readonly bundledSubstitutionSupport?: "whole-measured-word-v1";
   readonly maxConflictTokens: 4;
   readonly maxSupportSeconds: 3;
   readonly minimumOriginalAnchors: 4;

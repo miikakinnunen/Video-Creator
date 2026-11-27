@@ -13,7 +13,12 @@ import { hashSpeechTiming, validateReusableRawSpeechTiming } from "./speech-timi
 import { hashText } from "../schemas/manifest-serialization.js";
 import { isSpeechNumericToken, pacingLexicalTokens } from "../shared/speech-lexical-equivalence.js";
 
-export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, options: { readonly bundleMissingArticles?: boolean; readonly numericPolicy?: typeof NUMERIC_SPEECH_POLICY; readonly numericInterpretations?: Readonly<Record<string, readonly NumericInterpretation[]>> } = {}): ReconcileScriptSpeechTimingResult {
+export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, options: {
+  readonly bundleMissingArticles?: boolean;
+  readonly bundleMeasuredSubstitutions?: boolean;
+  readonly numericPolicy?: typeof NUMERIC_SPEECH_POLICY;
+  readonly numericInterpretations?: Readonly<Record<string, readonly NumericInterpretation[]>>;
+} = {}): ReconcileScriptSpeechTimingResult {
   const { timing, approvedSegments } = input, { reconciliation: _old, ...raw } = timing;
   const lexicalTokens = (text: string) => pacingLexicalTokens(text, options.numericPolicy);
   const firstSpelling = (text: string) => {
@@ -29,6 +34,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
     || new Set(raw.segments.map(s => s.segmentId)).size !== raw.segments.length || raw.segments.length !== approvedSegments.length)
     return blocked(undefined, "Script and measured section coverage differ.");
   const replacements: AnchoredCaptionReplacement[] = [], corrections: SpeechTimingCorrection[] = [], effectiveSegments: EffectiveCaptionSegment[] = [];
+  let usedBundledSubstitution = false;
   // Retain the existing individually measured spelling and reviewed expression
   // family. Its frozen validator proves original anchors before any corrected
   // text is used here solely to recover that already-validated mapping.
@@ -41,7 +47,11 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
       : [...approved.text.matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)];
     const observed = segment.phrases.flatMap(phrase => (phrase.words ?? []).flatMap(word =>
       lexicalTokens(word.text).map(text => ({ text, word, phrase }))));
-    let match = matchAnchoredCaptionCorrespondence({ approvedText: approved.text, segment, bundleMissingArticles: options.bundleMissingArticles, numericPolicy: options.numericPolicy, numericInterpretations: options.numericInterpretations?.[segment.segmentId] });
+    let match = matchAnchoredCaptionCorrespondence({
+      approvedText: approved.text, segment, bundleMissingArticles: options.bundleMissingArticles,
+      bundleMeasuredSubstitutions: options.bundleMeasuredSubstitutions,
+      numericPolicy: options.numericPolicy, numericInterpretations: options.numericInterpretations?.[segment.segmentId]
+    });
     const legacySegment = legacy.status === "resolved" ? legacy.segments.find(s => s.segmentId === segment.segmentId) : undefined;
     const legacyCorrections = legacy.status === "resolved" ? legacy.timing.reconciliation?.corrections.filter(c => c.segmentId === segment.segmentId) ?? [] : [];
     if (match.status === "blocked" && legacySegment && legacyCorrections.every(c => c.endSeconds - c.startSeconds <= 3))
@@ -62,6 +72,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
           : Number.isFinite(gapStart) && Number.isFinite(gapEnd) ? { startSeconds: gapStart, endSeconds: gapEnd } : {}) };
       return blocked(segment.segmentId, `${match.reason} Original ${original?.phrase.phraseId ?? "missing phrase"}/${original?.word.wordId ?? "anchor gap"} at ${conflict.startSeconds ?? "unknown"}-${conflict.endSeconds ?? "unknown"}s: observed “${conflict.observedText}”, approved[${match.approvedIndex}] “${conflict.approvedText}”.`, conflict);
     }
+    if (match.usedBundledSubstitution) usedBundledSubstitution = true;
     // Nonlexical measured words supply display text and timing, never anchors.
     // Locate them only in the exact approved gap between correspondence groups.
     const symbols: { word: SpeechTimingWord; phraseId: string; approvedRange: ApprovedCaptionRange }[] = [];
@@ -191,7 +202,11 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
   }
   const reconciliation: AnchoredSpeechTimingReconciliation = { schemaVersion: 2, algorithmVersion: 3,
     rawTimingHash: hashSpeechTiming(raw), approvedTextHash: hashText(JSON.stringify(approvedSegments.map(s => ({ segmentId: s.segmentId, text: s.text })))),
-    policy: { ...(options.bundleMissingArticles === false ? {} : { missingArticleSupport: "following-measured-word-v1" as const }), maxConflictTokens: 4, maxSupportSeconds: 3, minimumOriginalAnchors: 4, anchorWindowTokens: 8 }, corrections, replacements, effectiveSegments };
+    policy: {
+      ...(options.bundleMissingArticles === false ? {} : { missingArticleSupport: "following-measured-word-v1" }),
+      ...(usedBundledSubstitution ? { bundledSubstitutionSupport: "whole-measured-word-v1" } : {}),
+      maxConflictTokens: 4, maxSupportSeconds: 3, minimumOriginalAnchors: 4, anchorWindowTokens: 8
+    }, corrections, replacements, effectiveSegments };
   const segments = raw.segments.map(segment => ({ ...segment, phrases: segment.phrases.map(phrase => {
     const changed = corrections.filter(c => c.segmentId === segment.segmentId && c.phraseId === phrase.phraseId);
     if (!changed.length) return phrase;

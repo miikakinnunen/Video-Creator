@@ -1,5 +1,5 @@
 # Integration Closure Ledger
-> Maintained by apply runs. Project ledger: [active index](../../../planning/integration-ledger.md); [archive](../../../planning/integration-ledger-closed.md).
+> Maintained by apply runs. Project ledger: [active index](../../../../planning/integration-ledger.md); [archive](../../../../planning/integration-ledger-closed.md).
 > All six change obligations were verified in the final integration audit. Current caption/numeric/readiness baseline proof and this change’s runtime verification remain individually traceable.
 
 <a id="icl-1"></a>
@@ -106,7 +106,7 @@ Historical verification before Task 6.4:
 
 Status: Closed
 Project row: PIL-49
-Source: [caption design](../archive/2026-10-26-improve-caption-boundary-reconciliation/design.md) and [planning audit](planning-audit.md#dependency-surface-audit)
+Source: [caption design](../2026-10-26-improve-caption-boundary-reconciliation/design.md) and [planning audit](planning-audit.md#dependency-surface-audit)
 Needed by: `improve-acoustic-boundary-recovery`
 Required closure:
 - Tasks **4.0/4.4/4.5/6.2** must carry unchanged original/corrected/numeric identities into automatic, human-reviewed and omitted-pause media/caption/timeline/package successors. Review is distinct human authority; omitted outcomes invent neither speech endpoints nor safe silence. Actual source/review-document currentness and exact sample preservation remain mandatory. [Current recovery policy](recovery-policy-revision.md).
@@ -121,7 +121,7 @@ Verification:
 - Task 3.1 resolves the approved current-reconciliation marked-word TypeError and encoder split with unchanged raw/support/caption spelling and historical replay bytes. Current producer→scene→request/expected/cache and stale-authority rejection pass; new reviewed/paced/package consumers remain 4.4/6.2. [Executed proof](evidence/phase-2.md#task-31-completion).
 - Portable current evidence/history compatibility and stale/unsupported/revoked rejection pass public RED→GREEN; source/PCM eligibility and real storage/readiness remain tasks 3–4/6. [Task 2.3 proof](evidence/phase-1.md#task-23).
 - Staged evidence/pacing/source/diagnostic declarations type-check; runtime acceptance and wiring remain later owners. [Task 2.1 contract proof](evidence/phase-1.md#task-21).
-- Caption prerequisite verified in [caption task 3.4](../archive/2026-10-26-improve-caption-boundary-reconciliation/evidence/phase-1.md#task-34): algorithm-2 effective names reach existing context/expected references with original IDs, unsupported references and unsafe PCM remain blocked; 54 existing acoustic tests pass. This is compatibility evidence only. New review/package/end-to-end acceptance remains unexecuted and Open under tasks 2.1, 3.1, 4.4 and 6.2. PIL-49 now tracks this future consumer obligation separately from PIL-43 current-caption producer closure; no sibling status or task completion changes.
+- Caption prerequisite verified in [caption task 3.4](../2026-10-26-improve-caption-boundary-reconciliation/evidence/phase-1.md#task-34): algorithm-2 effective names reach existing context/expected references with original IDs, unsupported references and unsafe PCM remain blocked; 54 existing acoustic tests pass. This is compatibility evidence only. New review/package/end-to-end acceptance remains unexecuted and Open under tasks 2.1, 3.1, 4.4 and 6.2. PIL-49 now tracks this future consumer obligation separately from PIL-43 current-caption producer closure; no sibling status or task completion changes.
 
 <a id="icl-6"></a>
 #### ICL-6: Resolve refined-boundary overlap with the synced canonical specification

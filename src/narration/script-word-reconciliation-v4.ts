@@ -7,7 +7,7 @@ import type { ScriptSpeechTimingInput, ReconcileScriptSpeechTimingResult } from 
 import { reconcileScriptSpeechTimingV3 } from "./script-word-reconciliation-v3.js";
 import { resolveNumericReferenceAuthority } from "../timeline/numeric-reference-authority.js";
 
-export function reconcileScriptSpeechTimingV4(input: ScriptSpeechTimingInput): ReconcileScriptSpeechTimingResult {
+export function reconcileScriptSpeechTimingV4(input: ScriptSpeechTimingInput, bundleMeasuredSubstitutions = false): ReconcileScriptSpeechTimingResult {
   const numericInterpretations = Object.fromEntries(input.approvedSegments.map(segment => {
     const expressions = parseNumericSpeech(segment.text, { policy: NUMERIC_SPEECH_POLICY, sourceId: segment.segmentId }).expressions;
     return [segment.segmentId, expressions.flatMap(expression => {
@@ -16,7 +16,7 @@ export function reconcileScriptSpeechTimingV4(input: ScriptSpeechTimingInput): R
       return interpretation ? [{ ...interpretation, range: expression.range }] : [];
     })];
   }));
-  const result = reconcileScriptSpeechTimingV3(input, { numericPolicy: NUMERIC_SPEECH_POLICY, numericInterpretations });
+  const result = reconcileScriptSpeechTimingV3(input, { numericPolicy: NUMERIC_SPEECH_POLICY, numericInterpretations, bundleMeasuredSubstitutions });
   if (result.status === "blocked") return { ...result, issues: result.issues.map(issue => {
     const source = input.approvedSegments.find(s => s.segmentId === issue.segmentId);
     const conflict = issue.conflict;

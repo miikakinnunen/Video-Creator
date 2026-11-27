@@ -9,7 +9,7 @@ import type { BoundaryDiagnostic, BoundaryPauseOmissionReason, BoundaryWordOwner
 import type { AgentHandoffTaskStatusValue } from "../agent-handoff/index.js";
 import type { CreateAgentHandoffTaskInput } from "../agent-handoff/agent-skill-handoff-service.js";
 import type { ApprovalReadStatus, ApprovalStage, UnlockTarget } from "../approvals/index.js";
-import type { ArtifactKind, ArtifactReadinessStatus, EditableFieldKind, ReviewFlag, SuppliedImageVisualRequirement } from "../artifacts/index.js";
+import type { ArtifactKind, ArtifactReadinessStatus, EditableFieldKind, ReviewFlag, ScriptSection, SuppliedImageVisualRequirement } from "../artifacts/index.js";
 import type { ApprovalStatus, AssetIntendedUsage, AssetType, RightsStatus } from "../assets/index.js";
 import type {
   CaptionCorrespondenceConflict,
@@ -414,6 +414,11 @@ export interface ShellEditableFieldDto {
   readonly value: string;
   /** Human-facing label for the editor. */
   readonly label: string;
+  readonly linkedNarration?: {
+    readonly sceneId: string;
+    readonly expectedVersion: LinkedNarrationEditRequestBody["expectedVersion"];
+    readonly sections: readonly Pick<ScriptSection, "kind" | "text">[];
+  };
 }
 
 /** Approval summary used by review and regeneration controls. */
@@ -986,7 +991,18 @@ export type EditArtifactRequestBody = {
   readonly value: SuppliedImageVisualRequirement;
   /** Exact loaded bundle identity, distinct from stage-specific approval hashes. */
   readonly expectedVersion: { readonly version: number; readonly hash: string };
-};
+} | LinkedNarrationEditRequestBody;
+
+export interface LinkedNarrationEditRequestBody {
+  readonly stageId: "storyboard";
+  readonly kind: "linked_scene_narration";
+  readonly path: string;
+  readonly expectedVersion: { readonly version: number; readonly hash: string };
+  readonly value: {
+    readonly narration: string;
+    readonly sections: readonly Pick<ScriptSection, "kind" | "text">[];
+  };
+}
 
 /** Request body for editing a review note attached to a stage. */
 export interface EditStageNoteRequestBody {

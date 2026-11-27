@@ -283,6 +283,7 @@ function packageApprovalResource(result: Awaited<ReturnType<ApprovalWorkflowServ
   if (result.status === "current") return available(result.approval);
   if (result.status === "missing" || result.status === "not-found") return empty("The current render package is not approved.");
   if (result.status === "dependency-missing") return unavailable("Package approval is not configured.");
+  if (result.status === "stale") return blocked([{ code: "stale", message: "Review and approve the current render package before starting a render." }], result);
   return blocked(issuesFrom(result), result);
 }
 
@@ -590,10 +591,7 @@ async function readPackageApproval(
   if (approvals?.readApproval === undefined) return unavailable("Package approval is not configured.");
   return safely("Package approval", async () => {
     const result = await approvals.readApproval!({ projectId, stage: "render_package" });
-    if (result.status === "current") return available(result.approval);
-    if (result.status === "missing" || result.status === "not-found") return empty("The current render package is not approved.");
-    if (result.status === "dependency-missing") return unavailable("Package approval is not configured.");
-    return blocked(issuesFrom(result), result);
+    return packageApprovalResource(result);
   });
 }
 
