@@ -2,7 +2,12 @@ node_modules/
 coverage/
 dist/
 .env
+.env.*
+!.env.example
+.aws/credentials
 .venv/
 runtime/narration/.venv/
 __pycache__/
 *.pyc
+/.dev-server/
+/.playwright-mcp/

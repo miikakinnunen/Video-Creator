@@ -1,8 +1,0 @@
-
-> video-creator@0.1.0 dev:frontend
-> vite --config vite.config.ts
-
-
-  VITE v7.3.6  ready in 83 ms
-
-  ➜  Local:   http://127.0.0.1:5173/

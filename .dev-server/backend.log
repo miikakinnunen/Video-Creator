@@ -1,4 +1,0 @@
-
-> video-creator@0.1.0 dev:backend
-> tsx watch src/backend/start.ts
-
