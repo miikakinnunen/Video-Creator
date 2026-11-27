@@ -54,7 +54,7 @@ Treat the November 1 issue file as historical motivation for that change, not pr
 
 ## Issue 1: Approved package render preflight does not return within five minutes
 
-Status: Unsolved
+Status: Solved
 
 Description:
 After successful import and saved approval, the user reported that Start render remained disabled. A direct read-only request to the backend render preflight endpoint received no response bytes within a five-minute client deadline. We did not identify which dependency was responsible. This confirms an excessive delay from the caller's perspective, not a proven deadlock, a particular missing tool, or a frontend transport bug.
@@ -96,7 +96,7 @@ Acceptance:
 
 ## Issue 2: Import and approval success are obscured by slow refresh and stale recovery guidance
 
-Status: Unsolved
+Status: Solved
 
 Description:
 The user saw recovery/rerun guidance after import had succeeded, and then perceived approval as doing nothing while Start render stayed grey. Code inspection shows that package mutation completion is followed by a heavyweight refresh chain, while the local operation label is cleared before that refresh finishes. The exact browser request sequence and displayed state were not captured with a browser trace; reproduce that interaction with delayed responses before finalizing a UI fix.
