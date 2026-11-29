@@ -73,7 +73,7 @@ export function DiscoveryProjectCard({ title, updatedAt, pending, error, onOpen 
   readonly title: string; readonly updatedAt: string; readonly pending: boolean;
   readonly error?: string; readonly onOpen: () => void;
 }): ReactElement {
-  return <article className="vc-project-card" aria-label={title}>
+  return <article className="vc-project-card vc-project-card--discovery" aria-label={title}>
     <div className="vc-project-card__identity"><h3>{title}</h3></div>
     <p>Workflow status pending</p>
     <time dateTime={updatedAt}>{formatActivityTime(updatedAt)}</time>
@@ -352,16 +352,18 @@ export function SelectedStageComposition({
   return (
     <section className="vc-selected-stage" aria-labelledby={headingId}>
       <header className="vc-selected-stage__header">
-        <p className="vc-selected-stage__eyebrow">Step {step.number}</p>
         <div className="vc-selected-stage__title">
-          <h2 id={headingId}>{step.number} {step.label}</h2>
+          <h2 id={headingId}><span>{step.number}</span> {step.label}</h2>
           <StatusBadge status={guidance.status} />
         </div>
         <p>{purpose}</p>
       </header>
 
-      <section className="vc-selected-stage__guidance" aria-label="Recommended next action">
-        <p>{guidance.summary}</p>
+      <section className="vc-selected-stage__guidance" aria-labelledby={`${headingId}-guidance`}>
+        <div>
+          <h3 id={`${headingId}-guidance`}>Recommended next action</h3>
+          <p>{guidance.summary}</p>
+        </div>
         {primaryAction === undefined ? null : <div className="vc-selected-stage__primary-action">{primaryAction}</div>}
       </section>
 
@@ -384,6 +386,7 @@ export function SelectedStageComposition({
 }
 
 export interface WorkspaceShellProps {
+  readonly header?: ReactNode;
   readonly navigation: ReactNode;
   readonly content: ReactNode;
   readonly health: ReactNode;
@@ -395,6 +398,7 @@ export interface WorkspaceShellProps {
 }
 
 export function WorkspaceShell({
+  header,
   navigation,
   content,
   health,
@@ -406,6 +410,7 @@ export function WorkspaceShell({
 }: WorkspaceShellProps): ReactElement {
   return (
     <div className="vc-workspace-shell">
+      {header === undefined ? null : <header className="vc-workspace-shell__header">{header}</header>}
       <nav className="vc-workspace-shell__workflow" aria-label={navigationLabel}>{navigation}</nav>
       <main className="vc-workspace-shell__stage" aria-label={contentLabel}>{content}</main>
       <aside className="vc-workspace-shell__health" aria-label={healthLabel}>{health}</aside>

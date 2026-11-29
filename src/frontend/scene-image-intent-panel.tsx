@@ -39,10 +39,11 @@ export function SceneImageIntentPanel({ apiClient, projectId, stageData, disable
   if (resource === undefined) return null;
   if (visuals === undefined) {
     return <section className="vc-scene-image-intent" aria-label="Scene image intent"><h3>Scene images</h3>
-      <p>{typeof resource.message === "string" ? resource.message : "Scene images are unavailable. Refresh Storyboard to retry; editorial evidence remains available."}</p></section>;
+      <p className="vc-scene-image-intent__body">{typeof resource.message === "string" ? resource.message : "Scene images are unavailable. Refresh Storyboard to retry; editorial evidence remains available."}</p></section>;
   }
   const scene = visuals.scenes.find(item => item.sceneId === selected) ?? visuals.scenes[0];
-  if (!scene) return <section className="vc-scene-image-intent" aria-label="Scene image intent"><h3>Scene images</h3><p>Review the Storyboard to establish scene visual intent.</p></section>;
+  if (!scene) return <section className="vc-scene-image-intent" aria-label="Scene image intent"><h3>Scene images</h3>
+    <p className="vc-scene-image-intent__body">Review the Storyboard to establish scene visual intent.</p></section>;
   const currentScene = scene;
   const expected = bundleIdentity(data.artifactSetVersion);
   const blocked = disabled || saving || mediaBusy || reviewBusy || !incoming;
@@ -51,42 +52,44 @@ export function SceneImageIntentPanel({ apiClient, projectId, stageData, disable
 
   return <section id={`scene-image-${scene.sceneId}`} tabIndex={-1} className="vc-scene-image-intent" aria-label="Scene image intent">
     <h3>Scene images</h3>
-    <p>These images are final-video visuals. Source evidence is managed separately on Sources.</p>
-    {!incoming ? <p role="alert">{typeof resource.message === "string" ? resource.message : "Image state unavailable. Refresh before continuing."} Previous saved evidence is retained.</p> : null}
-    <label>Scene for image intent<select value={scene.sceneId} onChange={event => {
-      sequence.current++; setSelected(event.currentTarget.value); setDraft(undefined); setSaving(false);
-      setMessage(saving ? "The previous scene save may still complete. Refresh before editing that scene again." : undefined);
-    }}>{visuals.scenes.map(item => <option key={item.sceneId} value={item.sceneId}>{item.sceneId}</option>)}</select></label>
-    <p><strong>Visual intent:</strong> {scene.kind.replaceAll("-", " ")}</p>
-    <p>{scene.brief}</p>
-    {visuals.issues.map(issue => <p key={`${issue.code}-${issue.message}`}>{issue.message} {issue.recovery}</p>)}
-    {scene.issues.filter(issue => !visuals.issues.some(global => global.code === issue.code && global.message === issue.message)).map(issue => <p key={`${issue.code}-${issue.message}`}>{issue.message} {issue.recovery}</p>)}
-    {message === undefined ? null : <p role="status">{message}</p>}
-    {draft === undefined ? <button type="button" disabled={blocked || expected === undefined} onClick={() => {
-      if (expected) { setDraft({ brief: scene.brief, expected }); setMessage(undefined); }
-    }}>{scene.kind === "supplied-image" ? "Edit image brief" : "Change visual to image"}</button> : <div className="vc-scene-image-intent__draft">
-      <h4>Review image intent before saving</h4>
-      <label>Image brief<textarea value={draft.brief} disabled={blocked} onChange={event => setDraft({ ...draft, brief: event.currentTarget.value, reviewedBrief: undefined })} /></label>
-      <p>Saving advances the shared artifact version. Existing Research Brief and Script approvals become stale even when their content is unchanged. The complete Storyboard must be reviewed and approved again.</p>
-      <p>Scene identity, script linkage and timing stay the same. No image is attached by this save. Cancel before saving leaves the current intent unchanged.</p>
-      {draft.reviewedBrief === undefined ? null : <p><strong>Reviewed image brief:</strong> {draft.reviewedBrief}</p>}
-      <div className="vc-scene-image-intent__actions">
-        <button type="button" disabled={blocked || draft.brief.trim().length === 0} onClick={() => setDraft({ ...draft, reviewedBrief: draft.brief.trim() })}>Review image intent</button>
-        <button type="button" className="vc-scene-image-intent__save" disabled={blocked || draft.reviewedBrief === undefined || draft.brief.trim() !== draft.reviewedBrief} onClick={() => void saveIntent()}>Save image intent</button>
-        <button type="button" disabled={saving} onClick={() => setDraft(undefined)}>Cancel</button>
-      </div>
-    </div>}
-    {expected === undefined ? <p>Refresh Storyboard to load its current bundle identity before editing image intent.</p> : null}
-    {requiresApproval ? <div>
-      <p>Review Research Brief, Script, and the complete Storyboard, then explicitly approve their current versions. Opening review does not approve them.</p>
-      <div className="vc-scene-image-intent__actions">{(["research_brief", "script", "storyboard"] as const).map((stage, index) => <button type="button" key={stage} onClick={() => onNavigate(stage)}>Review {(["Research Brief", "Script", "Storyboard"] as const)[index]}</button>)}</div>
-    </div> : null}
-    <SceneImageReconciliationPanel key={projectId} apiClient={apiClient} projectId={projectId} visuals={visuals}
-      disabled={disabled || saving || mediaBusy || draft !== undefined || !incoming} onRefresh={onRefresh} onBusyChange={setReviewBusy} />
-    {scene.kind !== "supplied-image" ? <p>Save image intent and complete editorial review before choosing an image for this scene.</p> : null}
-    <SceneImageMediaPanel key={`${projectId}/${scene.sceneId}`} apiClient={apiClient} projectId={projectId} scene={scene} visuals={visuals}
-      disabled={disabled || saving || reviewBusy || draft !== undefined || !incoming} onRefresh={onRefresh} onBusyChange={setMediaBusy} />
-    <p>Visual changes can stale narration, timing and existing package requests. Preserve prior outputs; review current readiness, then create a fresh request → external authoring → import → review and approval → render. This action does not launch authoring.</p>
+    <div className="vc-scene-image-intent__body">
+      <p>These images are final-video visuals. Source evidence is managed separately on Sources.</p>
+      {!incoming ? <p role="alert">{typeof resource.message === "string" ? resource.message : "Image state unavailable. Refresh before continuing."} Previous saved evidence is retained.</p> : null}
+      <label>Scene for image intent<select value={scene.sceneId} onChange={event => {
+        sequence.current++; setSelected(event.currentTarget.value); setDraft(undefined); setSaving(false);
+        setMessage(saving ? "The previous scene save may still complete. Refresh before editing that scene again." : undefined);
+      }}>{visuals.scenes.map(item => <option key={item.sceneId} value={item.sceneId}>{item.sceneId}</option>)}</select></label>
+      <p><strong>Visual intent:</strong> {scene.kind.replaceAll("-", " ")}</p>
+      <p>{scene.brief}</p>
+      {visuals.issues.map(issue => <p key={`${issue.code}-${issue.message}`}>{issue.message} {issue.recovery}</p>)}
+      {scene.issues.filter(issue => !visuals.issues.some(global => global.code === issue.code && global.message === issue.message)).map(issue => <p key={`${issue.code}-${issue.message}`}>{issue.message} {issue.recovery}</p>)}
+      {message === undefined ? null : <p role="status">{message}</p>}
+      {draft === undefined ? <button type="button" disabled={blocked || expected === undefined} onClick={() => {
+        if (expected) { setDraft({ brief: scene.brief, expected }); setMessage(undefined); }
+      }}>{scene.kind === "supplied-image" ? "Edit image brief" : "Change visual to image"}</button> : <div className="vc-scene-image-intent__draft">
+        <h4>Review image intent before saving</h4>
+        <label>Image brief<textarea value={draft.brief} disabled={blocked} onChange={event => setDraft({ ...draft, brief: event.currentTarget.value, reviewedBrief: undefined })} /></label>
+        <p>Saving advances the shared artifact version. Existing Research Brief and Script approvals become stale even when their content is unchanged. The complete Storyboard must be reviewed and approved again.</p>
+        <p>Scene identity, script linkage and timing stay the same. No image is attached by this save. Cancel before saving leaves the current intent unchanged.</p>
+        {draft.reviewedBrief === undefined ? null : <p><strong>Reviewed image brief:</strong> {draft.reviewedBrief}</p>}
+        <div className="vc-scene-image-intent__actions">
+          <button type="button" disabled={blocked || draft.brief.trim().length === 0} onClick={() => setDraft({ ...draft, reviewedBrief: draft.brief.trim() })}>Review image intent</button>
+          <button type="button" className="vc-scene-image-intent__save" disabled={blocked || draft.reviewedBrief === undefined || draft.brief.trim() !== draft.reviewedBrief} onClick={() => void saveIntent()}>Save image intent</button>
+          <button type="button" disabled={saving} onClick={() => setDraft(undefined)}>Cancel</button>
+        </div>
+      </div>}
+      {expected === undefined ? <p>Refresh Storyboard to load its current bundle identity before editing image intent.</p> : null}
+      {requiresApproval ? <div className="vc-scene-image-intent__approval">
+        <p>Review Research Brief, Script, and the complete Storyboard, then explicitly approve their current versions. Opening review does not approve them.</p>
+        <div className="vc-scene-image-intent__actions">{(["research_brief", "script", "storyboard"] as const).map((stage, index) => <button type="button" key={stage} onClick={() => onNavigate(stage)}>Review {(["Research Brief", "Script", "Storyboard"] as const)[index]}</button>)}</div>
+      </div> : null}
+      <SceneImageReconciliationPanel key={projectId} apiClient={apiClient} projectId={projectId} visuals={visuals}
+        disabled={disabled || saving || mediaBusy || draft !== undefined || !incoming} onRefresh={onRefresh} onBusyChange={setReviewBusy} />
+      {scene.kind !== "supplied-image" ? <p>Save image intent and complete editorial review before choosing an image for this scene.</p> : null}
+      <SceneImageMediaPanel key={`${projectId}/${scene.sceneId}`} apiClient={apiClient} projectId={projectId} scene={scene} visuals={visuals}
+        disabled={disabled || saving || reviewBusy || draft !== undefined || !incoming} onRefresh={onRefresh} onBusyChange={setMediaBusy} />
+    </div>
+    <p className="vc-scene-image-intent__footer">Visual changes can stale narration, timing and existing package requests. Preserve prior outputs; review current readiness, then create a fresh request → external authoring → import → review and approval → render. This action does not launch authoring.</p>
   </section>;
 
   async function saveIntent(): Promise<void> {

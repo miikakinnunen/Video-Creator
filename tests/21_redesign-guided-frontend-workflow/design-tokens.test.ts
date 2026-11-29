@@ -41,15 +41,16 @@ describe("production-studio design tokens", () => {
     expect(requiredTokens.filter((token) => !stylesheet.includes(`${token}:`))).toEqual([]);
   });
 
-  it("retains the accepted palette, typography, spacing, and no-shadow direction", () => {
-    expect(stylesheet).toContain("--vc-color-canvas: #fffbeb;");
-    expect(stylesheet).toContain("--vc-color-surface: #fef3c7;");
-    expect(stylesheet).toContain("--vc-color-navigation: #451a03;");
-    expect(stylesheet).toContain("--vc-color-accent: #3b82f6;");
-    expect(stylesheet).toContain("--vc-font-display: \"Playfair Display\", Georgia, serif;");
+  it("uses the Paper Edit palette, display typography, and elevation", () => {
+    expect(stylesheet).toContain("--vc-color-canvas: #f4f1e9;");
+    expect(stylesheet).toContain("--vc-color-surface: #fffdf7;");
+    expect(stylesheet).toContain("--vc-color-navigation: #efede3;");
+    expect(stylesheet).toContain("--vc-color-accent: #245a38;");
+    expect(stylesheet).toContain("--vc-font-display: \"Baskervville\", \"Iowan Old Style\", Georgia, serif;");
     expect(stylesheet).toContain("--vc-space-section: 4.5rem;");
     expect(stylesheet).toContain("--vc-space-content-narrow: 1.5rem;");
     expect(stylesheet).toContain("--vc-space-content-wide: 2.5rem;");
-    expect(stylesheet).toContain("--vc-elevation-surface: none;");
+    expect(stylesheet).toContain("--vc-elevation-surface: 0 2px 5px #322a1b0d;");
+    expect(stylesheet).toContain("box-shadow: var(--vc-elevation-editor);");
   });
 });

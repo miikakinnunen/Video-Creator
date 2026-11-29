@@ -385,6 +385,12 @@ export function App({
 
     return (
       <WorkspaceShell
+        header={(
+          <>
+            <h1 id="dashboard-heading">{dashboard.project.title}</h1>
+            <p>{dashboard.project.folderName}</p>
+          </>
+        )}
         navigation={(
           <>
             <button type="button" className="vc-workspace-back" onClick={returnToBrowser}>
@@ -413,8 +419,6 @@ export function App({
         )}
         content={(
           <section aria-labelledby="dashboard-heading">
-            <h1 id="dashboard-heading">{dashboard.project.title}</h1>
-            <p>{dashboard.project.folderName}</p>
             {state.recovery === undefined ? null : (
               <RecoveryControls
                 recovery={state.recovery}
@@ -499,11 +503,15 @@ export function App({
   }
 
   return (
-    <main>
+    <main className="vc-project-browser">
       <section aria-labelledby="projects-heading">
-        <h1 id="projects-heading">Projects</h1>
-        {state.openingProjectId === undefined && !creating ? null : <button type="button" onClick={returnToBrowser}>Projects</button>}
-        <button type="button" onClick={() => void refreshProjects()} disabled={loading}>Refresh projects</button>
+        <header className="vc-project-browser__header">
+          <h1 id="projects-heading">Projects</h1>
+          <div className="vc-project-browser__actions">
+            {state.openingProjectId === undefined && !creating ? null : <button type="button" className="vc-secondary-action" onClick={returnToBrowser}>Projects</button>}
+            <button type="button" className="vc-secondary-action" onClick={() => void refreshProjects()} disabled={loading}>Refresh projects</button>
+          </div>
+        </header>
         {loading ? <p role="status">Loading projects</p> : null}
         {browserValidation === undefined ? null : <p role="alert">{browserValidation}</p>}
         {browserValidation !== undefined || state.routeError === undefined ? null : (
@@ -513,7 +521,7 @@ export function App({
             technicalDetail={state.routeError}
           />
         )}
-        <form onSubmit={(event) => void handleCreateProject(event)}>
+        <form className="vc-project-browser__create" onSubmit={(event) => void handleCreateProject(event)}>
           <label htmlFor="project-query">Project topic or recent-news query</label>
           <input
             id="project-query"
@@ -521,7 +529,7 @@ export function App({
             onChange={(event) => setProjectQuery(event.currentTarget.value)}
             disabled={creating}
           />
-          <button type="submit" disabled={creating}>
+          <button type="submit" className="vc-primary-action" disabled={creating}>
             Create project
           </button>
         </form>
@@ -629,8 +637,8 @@ function ProjectHealth({ dashboard, selectedStage }: ProjectHealthProps): ReactE
       <dl>
         <div><dt>Selected stage</dt><dd>{formatStageLabel(selectedStage)}</dd></div>
         <div><dt>Last valid stage</dt><dd>{formatStageLabel(dashboard.project.lastValidStage ?? "sources")}</dd></div>
-        <div><dt>Needs attention</dt><dd>{attentionCount}</dd></div>
-        <div><dt>Stale</dt><dd>{staleCount}</dd></div>
+        <div data-attention={attentionCount > 0}><dt>Needs attention</dt><dd>{attentionCount}</dd></div>
+        <div data-attention={staleCount > 0}><dt>Stale</dt><dd>{staleCount}</dd></div>
       </dl>
       {selectedReadiness === undefined ? null : <p>{selectedReadiness.summary}</p>}
       <ProviderSummary dashboard={dashboard} />
@@ -1178,6 +1186,46 @@ interface ArtifactTabProps extends StageContentProps {
   readonly stageId: ReviewableArtifactStageId;
 }
 
+const storyboardFieldPresentation = new Map<string, StoryboardFieldPresentation>([
+  ["visualDescription", { label: "Visual description", saveLabel: "Save description", supporting: false }],
+  ["narration", { label: "Narration", saveLabel: "Save narration", supporting: false }],
+  ["onScreenText", { label: "On-screen text", saveLabel: "Save on-screen text", supporting: true }],
+  ["notes", { label: "Notes", saveLabel: "Save notes", supporting: true }]
+]);
+
+interface StoryboardFieldPresentation {
+  readonly label: string;
+  readonly saveLabel: string;
+  readonly supporting: boolean;
+}
+
+function groupStoryboardFields(fields: readonly EditableFieldView[]) {
+  const groups = new Map<string, {
+    title?: string;
+    entries: { field: EditableFieldView; presentation?: StoryboardFieldPresentation }[];
+  }>();
+  for (const field of fields) {
+    const separator = field.path.lastIndexOf(".");
+    const presentation = field.kind === "storyboard_scene_field" && separator > 0
+      ? storyboardFieldPresentation.get(field.path.slice(separator + 1))
+      : undefined;
+    if (!presentation) {
+      groups.set(`field:${field.path}`, { entries: [{ field }] });
+      continue;
+    }
+
+    const sceneId = field.path.slice(0, separator);
+    const key = `scene:${sceneId}`;
+    const group = groups.get(key) ?? {
+      title: /^Scene \d+\b/.exec(field.label)?.[0] ?? sceneId,
+      entries: []
+    };
+    group.entries.push({ field, presentation });
+    groups.set(key, group);
+  }
+  return groups;
+}
+
 function ArtifactTab({
   apiClient,
   projectId,
@@ -1200,31 +1248,42 @@ function ArtifactTab({
   const [importIssues, setImportIssues] = useState<readonly ValidationIssueView[]>([]);
   const [importStatus, setImportStatus] = useState<string | undefined>();
 
+  const isScript = stageId === "script";
+  const isStoryboard = stageId === "storyboard";
+  const isResearchBrief = stageId === "research_brief";
+  const firstScriptField = isScript
+    ? artifact?.editableFields.findIndex((field) => field.linkedNarration === undefined) ?? -1
+    : -1;
+  const scriptGuidance = isScript ? (
+    <p id="vc-script-edit-guidance">Edit spoken wording in Storyboard to save the script and scene narration together.</p>
+  ) : null;
+  const utilities = (
+    <div className="vc-artifact-utilities">
+      <ArtifactImportControls
+        importPayload={importPayload}
+        importIssues={importIssues}
+        importStatus={importStatus}
+        onPayloadChange={handleImportPayloadChange}
+        onImport={() => void runImport()}
+        disabled={actionDisabled}
+      />
+      <StageNoteControls
+        stageNote={stageNote}
+        onStageNoteChange={setStageNote}
+        onSave={() => void runStageNoteSave()}
+        disabled={actionDisabled}
+      />
+    </div>
+  );
+
   if (artifact === undefined) {
-    return (
-      <div>
-        <ArtifactImportControls
-          importPayload={importPayload}
-          importIssues={importIssues}
-          importStatus={importStatus}
-          onPayloadChange={handleImportPayloadChange}
-          onImport={() => void runImport()}
-          disabled={actionDisabled}
-        />
-        <StageNoteControls
-          stageNote={stageNote}
-          onStageNoteChange={setStageNote}
-          onSave={() => void runStageNoteSave()}
-          disabled={actionDisabled}
-        />
-      </div>
-    );
+    return utilities;
   }
 
   return (
-    <div>
-      <p>{artifact.readiness}</p>
-      {stageId === "storyboard" ? <SceneImageIntentPanel key={projectId} apiClient={apiClient} projectId={projectId} stageData={stageData}
+    <div className={isResearchBrief ? "vc-research-editors" : undefined}>
+      {firstScriptField === -1 ? <p className="vc-artifact-readiness" data-readiness={artifact.readiness}>{artifact.readiness}</p> : null}
+      {isStoryboard ? <SceneImageIntentPanel key={projectId} apiClient={apiClient} projectId={projectId} stageData={stageData}
         initialSceneId={initialImageSceneId} disabled={actionDisabled} onRefresh={async () => {
           const refreshed = await onActionComplete();
           const images = isRecord(refreshed) && isRecord(refreshed.sceneVisuals) ? refreshed.sceneVisuals : undefined;
@@ -1259,41 +1318,18 @@ function ArtifactTab({
           )}
         </section>
       ))}
-      {stageId === "script" ? <p>Edit spoken wording in Storyboard to save the script and scene narration together.</p> : null}
-      {artifact.editableFields.map((field) => {
-        if (field.linkedNarration !== undefined) {
-          return <LinkedNarrationEditor key={JSON.stringify([projectId, field.path, field.value, field.linkedNarration.sections])}
-            field={field} link={field.linkedNarration} disabled={actionDisabled} onSave={(body) => void saveArtifactEdit(body)} />;
-        }
-        const currentValue = fieldValues[field.path] ?? field.value;
-        return (
-          <div key={field.path}>
-            <label htmlFor={`field-${field.path}`}>{field.label}</label>
-            <textarea
-              id={`field-${field.path}`}
-              value={currentValue}
-              onChange={(event) => setFieldValues({ ...fieldValues, [field.path]: event.currentTarget.value })}
-            />
-            <button type="button" disabled={actionDisabled} onClick={() => void runFieldSave(field, currentValue)}>
-              Save {field.label}
-            </button>
-          </div>
-        );
-      })}
-      <ArtifactImportControls
-        importPayload={importPayload}
-        importIssues={importIssues}
-        importStatus={importStatus}
-        onPayloadChange={handleImportPayloadChange}
-        onImport={() => void runImport()}
-        disabled={actionDisabled}
-      />
-      <StageNoteControls
-        stageNote={stageNote}
-        onStageNoteChange={setStageNote}
-        onSave={() => void runStageNoteSave()}
-        disabled={actionDisabled}
-      />
+      {firstScriptField === -1 ? scriptGuidance : null}
+      {isStoryboard ? [...groupStoryboardFields(artifact.editableFields)].map(([key, group]) => group.title === undefined
+        ? renderField(group.entries[0].field)
+        : (
+          <section className="vc-artifact-editor vc-storyboard-scene" key={key} aria-label={group.title}>
+            <header className="vc-artifact-editor__header"><h3>{group.title}</h3></header>
+            <div className="vc-storyboard-scene__fields">
+              {group.entries.map(({ field, presentation }) => renderField(field, false, presentation))}
+            </div>
+          </section>
+        )) : artifact.editableFields.map((field, index) => renderField(field, index === firstScriptField))}
+      {utilities}
       <ApprovalControls
         approval={readApprovalSummaries(stageData).find((candidate) => candidate.stage === stageId)}
         handoffs={readHandoffSummaries(stageData)}
@@ -1305,6 +1341,45 @@ function ArtifactTab({
       />
     </div>
   );
+
+  function renderField(field: EditableFieldView, firstScript = false, scene?: StoryboardFieldPresentation): ReactElement {
+    const sceneClass = scene?.supporting ? "vc-storyboard-scene__field vc-storyboard-scene__field--support" : "vc-storyboard-scene__field";
+    if (field.linkedNarration !== undefined) {
+      return (
+        <LinkedNarrationEditor key={JSON.stringify([projectId, field.path, field.value, field.linkedNarration.sections])}
+          field={field} link={field.linkedNarration} disabled={actionDisabled} onSave={(body) => void saveArtifactEdit(body)}
+          className={scene ? sceneClass : undefined} displayLabel={scene?.label} />
+      );
+    }
+
+    const paperPanel = isScript || isResearchBrief;
+    const value = fieldValues[field.path] ?? field.value;
+    const label = <label htmlFor={`field-${field.path}`}>{scene?.label ?? field.label}</label>;
+    return (
+      <div key={field.path} className={scene ? sceneClass : paperPanel ? "vc-artifact-editor" : undefined}>
+        {paperPanel ? (
+          <div className="vc-artifact-editor__header">
+            {label}
+            {firstScript ? <span className="vc-artifact-readiness" data-readiness={artifact?.readiness}>{artifact?.readiness}</span> : null}
+          </div>
+        ) : label}
+        <textarea
+          id={`field-${field.path}`}
+          aria-label={scene ? field.label : undefined}
+          aria-describedby={isScript ? "vc-script-edit-guidance" : undefined}
+          value={value}
+          onChange={(event) => setFieldValues({ ...fieldValues, [field.path]: event.currentTarget.value })}
+        />
+        <div className={paperPanel ? "vc-artifact-editor__footer" : scene ? "vc-storyboard-scene__actions" : undefined}>
+          {firstScript ? scriptGuidance : null}
+          <button type="button" disabled={actionDisabled} aria-label={scene ? `Save ${field.label}` : undefined}
+            onClick={() => void runFieldSave(field, value)}>
+            {scene?.saveLabel ?? `Save ${field.label}`}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   async function runFlagResolution(flagId: string): Promise<void> {
     const notes = (resolutionNotes[flagId] ?? "").trim();

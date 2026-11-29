@@ -32,7 +32,7 @@ describe("responsive workspace shell", () => {
   });
 
   it("publishes wide and narrow grid contracts with contained children", () => {
-    expect(stylesheet).toContain("grid-template-areas: \"workflow\" \"stage\" \"health\" \"diagnostics\";");
+    expect(stylesheet).toContain("grid-template-areas: \"header\" \"workflow\" \"stage\" \"health\" \"diagnostics\";");
     expect(stylesheet).toContain("@media (min-width: 1024px)");
     expect(stylesheet).toContain('"workflow stage health"');
     expect(stylesheet).toContain('"workflow diagnostics health"');

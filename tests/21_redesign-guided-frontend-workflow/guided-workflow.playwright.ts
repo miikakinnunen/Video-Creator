@@ -29,7 +29,10 @@ for (const viewport of [
     await projectCard.getByRole("button", { name: "Resume Script" }).click();
     const script = page.getByRole("region", { name: "3 Script" });
     await expect(script).toBeVisible();
+    await expect(script.getByRole("textbox", { name: "Hook" })).toHaveValue("A focused opening.");
+    await expect(script.locator(".vc-artifact-editor")).not.toHaveCSS("box-shadow", "none");
     await expect(script.getByRole("button", { name: "Import artifacts" })).toBeVisible();
+    await expect(script.getByRole("button", { name: "Save stage note" })).toBeVisible();
     await expect(script.getByRole("region", { name: "Recommended next action" }).getByRole("link", { name: "Approve Script" })).toBeVisible();
     await expect(page.getByRole("complementary", { name: "Project health" })).toContainText("Selected stageScript");
     await expect(page.getByRole("complementary", { name: "Project health" })).toContainText("Last valid stageScript");
@@ -70,11 +73,11 @@ for (const viewport of [
       const catalogueBounds = await page.getByRole("article", { name: "guided-proof-video output" }).boundingBox();
       return (selectedBounds?.y ?? Number.POSITIVE_INFINITY) < (catalogueBounds?.y ?? Number.NEGATIVE_INFINITY);
     }).toBe(true);
-    await expect(download).toHaveCSS("background-color", "rgb(59, 130, 246)");
+    await expect(download).toHaveCSS("background-color", "rgb(36, 90, 56)");
 
     if (viewport.name === "narrow") {
       const informationOrder = await page.locator(".vc-workspace-shell").evaluate((shell) =>
-        [...shell.children].map((child) => child.className)
+        [...shell.children].filter((child) => child.tagName !== "HEADER").map((child) => child.className)
       );
       expect(informationOrder.slice(0, 3)).toEqual([
         "vc-workspace-shell__workflow",
@@ -129,10 +132,6 @@ async function installGuidedWorkflowFixture(page: Page): Promise<void> {
       });
       return;
     }
-    if (path === `/api/projects/${projectId}/render`) {
-      await json(route, renderStage());
-      return;
-    }
     if (path === `/api/projects/${projectId}/production-workflow`) {
       await json(route, productionWorkflow());
       return;
@@ -141,7 +140,7 @@ async function installGuidedWorkflowFixture(page: Page): Promise<void> {
       await json(route, dashboard());
       return;
     }
-    if (path === "/api/projects") {
+    if (path === "/api/projects/discovery") {
       await json(route, { projects: [project()], invalidProjects: [] });
       return;
     }
@@ -212,6 +211,7 @@ function renderStage() {
 function productionWorkflow() {
   return {
     projectId,
+    render: renderStage(),
     packageRequest: { state: "empty", message: "No package request." },
     packageHandoffs: { state: "empty", message: "No package handoffs." },
     packageHandoff: { state: "empty", message: "No package handoff." },

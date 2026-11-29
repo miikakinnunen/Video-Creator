@@ -6,9 +6,11 @@ interface LinkedNarrationEditorProps {
   readonly link: NonNullable<ShellEditableFieldDto["linkedNarration"]>;
   readonly disabled: boolean;
   readonly onSave: (body: LinkedNarrationEditRequestBody) => void;
+  readonly className?: string;
+  readonly displayLabel?: string;
 }
 
-export function LinkedNarrationEditor({ field, link, disabled, onSave }: LinkedNarrationEditorProps) {
+export function LinkedNarrationEditor({ field, link, disabled, onSave, className, displayLabel }: LinkedNarrationEditorProps) {
   const [narration, setNarration] = useState(field.value);
   const [scriptDrafts, setScriptDrafts] = useState<Record<string, string>>({});
   const original = field.value.trim();
@@ -25,11 +27,11 @@ export function LinkedNarrationEditor({ field, link, disabled, onSave }: LinkedN
   const id = `field-${field.path}`;
 
   return (
-    <div>
-      <label htmlFor={id}>{field.label}</label>
-      <textarea id={id} value={narration} disabled={disabled} onChange={(event) => setNarration(event.currentTarget.value)} />
+    <div className={className}>
+      <label htmlFor={id}>{displayLabel ?? field.label}</label>
+      <textarea id={id} aria-label={displayLabel ? field.label : undefined} value={narration} disabled={disabled} onChange={(event) => setNarration(event.currentTarget.value)} />
       {changed ? (
-        <fieldset disabled={disabled}>
+        <fieldset className="vc-linked-script-preview" disabled={disabled}>
           <legend>Linked script preview</legend>
           <p>{match ? "Review the script wording before saving." : "Update the linked script text to match the scene narration before saving."}</p>
           {sections.map((section) => {

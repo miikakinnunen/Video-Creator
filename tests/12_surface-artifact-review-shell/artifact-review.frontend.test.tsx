@@ -6,7 +6,7 @@ import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-per
  * This suite owns shell behavior at the injected API-client boundary; it does
  * not inspect React component internals or backend persistence details.
  */
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { findProjectResumeButton, findWorkflowTab, getWorkflowTab } from "../21_redesign-guided-frontend-workflow/helpers/project-browser.js";
 import { describe, expect, it, vi } from "vitest";
 
@@ -46,6 +46,8 @@ const activeArtifactReviewState = {
       artifactHash: "storyboard-hash-4",
       readiness: "ready",
       editableFields: [
+        { path: "opening.platform.visualDescription", kind: "storyboard_scene_field", value: "Wide shot of the platform", label: "Scene 1 VisualDescription" },
+        { path: "opening.platform.notes", kind: "storyboard_scene_field", value: "Hold on the platform", label: "Scene 1 Notes" },
         {
           path: "scene-7.onScreenText",
           kind: "storyboard_scene_field",
@@ -122,6 +124,23 @@ describe("active artifact review tabs", () => {
     await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
 
     fireEvent.click(getWorkflowTab("Storyboard"));
+    const opening = within(await screen.findByRole("region", { name: "Scene 1" }));
+    const laterScene = within(screen.getByRole("region", { name: "Scene 7" }));
+    expect(opening.getByLabelText("Scene 1 VisualDescription")).toBeTruthy();
+    expect(opening.queryByLabelText("Scene 7 Narration")).toBeNull();
+    expect(laterScene.getByLabelText("Scene 7 Narration")).toBeTruthy();
+
+    await editVisibleField("Scene 1 Notes", "Hold for two beats");
+    await waitFor(() =>
+      expect(editArtifact).toHaveBeenLastCalledWith("project-1", {
+        stageId: "storyboard",
+        path: "opening.platform.notes",
+        kind: "storyboard_scene_field",
+        value: "Hold for two beats"
+      })
+    );
+    await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
+
     await editVisibleField("Scene 7 On Screen Text", "Updated on-screen claim");
     await waitFor(() =>
       expect(editArtifact).toHaveBeenLastCalledWith("project-1", {

@@ -88,7 +88,7 @@ export function SceneImageMediaPanel({
 
   return (
     <div className="vc-scene-image-media">
-      <p>
+      <p className="vc-scene-image-media__readiness" data-readiness={scene.readiness}>
         <strong>Visual readiness:</strong> {scene.readiness}. Rights warnings
         are separate from editorial approval and file readiness.
       </p>
