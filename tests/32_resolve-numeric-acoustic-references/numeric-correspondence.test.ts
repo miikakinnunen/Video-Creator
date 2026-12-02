@@ -9,6 +9,89 @@ import { parseNumericSpeech, NUMERIC_SPEECH_POLICY } from "../../src/shared/nume
 import { resolveTimelineAcousticReferenceGroups } from "../../src/timeline/timeline-acoustic-reference-groups.js";
 
 describe("current complete-expression caption correspondence", () => {
+  it("finds exact context beyond an equivalent year for a bounded name correction", () => {
+    const text = "In nineteen sixty-eight, Gabriele Veneziano found a formula that captured the pattern.",
+      timing = measuredTiming("In 1968, Gabriel Veniziano found a formula that captured the pattern.");
+    const request = { timing, approvedSegments: approvedSegments(text), numericSpeech: {} };
+    const result = reconcileScriptSpeechTiming(request);
+    expect(result.status, JSON.stringify(result)).toBe("resolved");
+    if (result.status !== "resolved") return;
+    expect(result.timing.segments).toEqual(timing.segments);
+    expect(result.timing.reconciliation).toMatchObject({
+      policy: { numericAnchorContext: "verified-expression-v1" },
+      replacements: [{ approvedText: "Gabriele Veneziano", observedText: "Gabriel Veniziano",
+        startSeconds: 1, endSeconds: 1.8, sourceWordIds: ["w2", "w3"],
+        beforeAnchors: [{ wordId: "w0" }], afterAnchors: [{ wordId: "w4" }, { wordId: "w5" }, { wordId: "w6" }] }]
+    });
+    const persisted = JSON.parse(JSON.stringify(result.timing));
+    expect(resolveReconciledSpeechTiming({ ...request, timing: persisted })).toEqual(result);
+    delete persisted.reconciliation.policy.numericAnchorContext;
+    expect(resolveReconciledSpeechTiming({ ...request, timing: persisted })).toMatchObject({ status: "blocked" });
+  });
+
+  it.each([
+    ["a different year", "In nineteen sixty-eight, Gabriele Veneziano found a formula that captured the pattern.",
+      "In 1969, Gabriel Veniziano found a formula that captured the pattern."],
+    ["a repeated placement", "In nineteen sixty-eight, Gabriele Veneziano found a formula that captured the pattern. In nineteen sixty-eight, Albert Einstein found a formula that captured the pattern.",
+      "In 1968, Gabriel Veniziano found a formula that captured the pattern. In 1968, Albert Einstein found a formula that captured the pattern."],
+    ["no exact word before the name", "Nineteen sixty-eight, Gabriele Veneziano found a formula that captured the pattern.",
+      "1968, Gabriel Veniziano found a formula that captured the pattern."],
+  ])("blocks %s even with numeric context enabled", (_case, approved, observed) => {
+    expect(reconcileScriptSpeechTiming({ timing: measuredTiming(observed), approvedSegments: approvedSegments(approved), numericSpeech: {} }))
+      .toMatchObject({ status: "blocked" });
+  });
+
+  it("still validates a numeric caption saved before the context rule", () => {
+    const text = "We recorded twelve stars today.",
+      request = { timing: measuredTiming("We recorded 12 stars today."), approvedSegments: approvedSegments(text), numericSpeech: {} };
+    const generated = reconcileScriptSpeechTiming(request);
+    expect(generated.status, JSON.stringify(generated)).toBe("resolved");
+    if (generated.status !== "resolved") return;
+    const persisted = JSON.parse(JSON.stringify(generated.timing));
+    delete persisted.reconciliation.policy.numericAnchorContext;
+    delete persisted.reconciliation.policy.nearbyConflictSupport;
+    expect(resolveReconciledSpeechTiming({ ...request, timing: persisted })).toMatchObject({ status: "resolved", timing: persisted });
+  });
+
+  const nearbyApproved = "In nineteen ninety-six, Andrew Strominger and Cumrun Vafa calculated the entropy of black holes.";
+  const nearbyObserved = "In 1996, Andrew Strowminger and Cameron Waffa calculated the entropy of black holes.";
+
+  it("repairs two nearby names using four exact words outside the span", () => {
+    const raw = measuredTiming(nearbyObserved);
+    const [segment] = raw.segments, [phrase] = segment.phrases;
+    const words = [...phrase.words!];
+    words.splice(8, 2, { ...words[8], text: "the entropy", endSeconds: words[9].endSeconds });
+    const timing = { ...raw, segments: [{ ...segment, phrases: [{ ...phrase, words }] }] };
+    const request = { timing, approvedSegments: approvedSegments(nearbyApproved), numericSpeech: {} };
+    const result = reconcileScriptSpeechTiming(request);
+    expect(result.status, JSON.stringify(result)).toBe("resolved");
+    if (result.status !== "resolved") return;
+    expect(result.timing.segments).toEqual(timing.segments);
+    expect(result.timing.reconciliation).toMatchObject({
+      policy: { nearbyConflictSupport: "exact-connector-v1" },
+      replacements: [{ approvedText: "Strominger and Cumrun Vafa", observedText: "Strowminger and Cameron Waffa",
+        sourceWordIds: ["w3", "w4", "w5", "w6"], startSeconds: 1.5, endSeconds: 3.3,
+        beforeAnchors: [{ wordId: "w0" }, { wordId: "w2" }], afterAnchors: [{ wordId: "w7" }, { wordId: "w10" }] }]
+    });
+    const persisted = JSON.parse(JSON.stringify(result.timing));
+    expect(resolveReconciledSpeechTiming({ ...request, timing: persisted })).toEqual(result);
+    delete persisted.reconciliation.policy.nearbyConflictSupport;
+    expect(resolveReconciledSpeechTiming({ ...request, timing: persisted }).status).toBe("blocked");
+  });
+
+  it.each([
+    { reason: "a changed year", observed: nearbyObserved.replace("1996", "1997") },
+    { reason: "a negation", observed: nearbyObserved.replace("Cameron", "never") },
+    { reason: "an unsupported connector", observed: nearbyObserved.replace(" and ", " via "), approved: nearbyApproved.replace(" and ", " via ") },
+    { reason: "a misheard connector outside the token limit", observed: nearbyObserved.replace(" and ", " instead of ") },
+    { reason: "a measured sentence break", observed: nearbyObserved.replace("Strowminger", "Strowminger.") },
+    { reason: "support over three seconds", observed: nearbyObserved, step: 1 },
+    { reason: "repeated placement", observed: `${nearbyObserved} ${nearbyObserved}`, approved: `${nearbyApproved} ${nearbyApproved}` }
+  ])("rejects nearby conflict repair with $reason", ({ observed, approved = nearbyApproved, step }) => {
+    expect(reconcileScriptSpeechTiming({ timing: measuredTiming(observed, .3, step),
+      approvedSegments: approvedSegments(approved), numericSpeech: {} }).status).toBe("blocked");
+  });
+
   it.each(numericCorrespondenceMatrix)("preserves approved display and complete original support: $id", row => {
     const timing = measuredTiming(row.observed.text), before = structuredClone(timing);
     const request = { timing, approvedSegments: approvedSegments(row.approved.text), numericSpeech: {} };

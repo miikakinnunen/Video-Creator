@@ -519,6 +519,8 @@ export interface ShellNarrationIssueDto extends NumericSpeechIssueDetails {
 /** Narration/subtitle warning DTO surfaced without blocking readiness by itself. */
 export interface ShellNarrationWarningDto {
   readonly replacement?: CaptionReplacementDetail;
+  /** Opaque binding for the original audio behind a current caption warning. */
+  readonly audioPreviewId?: string;
   /** Machine-readable warning category. */
   readonly code: string;
   /** Human-readable warning detail. */

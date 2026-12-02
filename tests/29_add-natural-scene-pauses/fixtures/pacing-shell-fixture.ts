@@ -168,15 +168,17 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
       pendingRequests.add(pending);
       try {
         const response = await pending;
+        const contentType = String(response.headers["content-type"] ?? "application/json");
+        const isAudio = contentType.startsWith("audio/wav");
         requests.push({
           method: init?.method ?? "GET",
           url,
           status: response.statusCode,
-          payload: response.json(),
+          payload: isAudio ? undefined : response.json(),
         });
-        return new Response(response.body, {
+        return new Response(isAudio ? new Uint8Array(response.rawPayload) : response.body, {
           status: response.statusCode,
-          headers: { "content-type": "application/json" },
+          headers: { "content-type": contentType },
         });
       } finally { pendingRequests.delete(pending); }
     },

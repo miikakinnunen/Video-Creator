@@ -23,7 +23,8 @@ describe("inspectable automatic caption replacements", () => {
       await f.client.generateSubtitleTiming(f.projectId, { alignmentMode: "reuse-current" });
       const calls = [f.audioCalls, f.alignmentCalls];
       await f.restart();
-      const client = { ...f.client, readNarrationPreview: async (projectId: string) => {
+      const readAudio = vi.fn(f.client.readCaptionWarningAudio);
+      const client = { ...f.client, readCaptionWarningAudio: readAudio, readNarrationPreview: async (projectId: string) => {
         const r = await f.client.readNarrationPreview(projectId);
         return path === "blocked" ? { ...r, status: "blocked" as const, issues: [] } : r;
       } };
@@ -43,6 +44,24 @@ describe("inspectable automatic caption replacements", () => {
       expect(within(details!).getByText("Approved: bright and")).toBeTruthy();
       expect(within(details!).getByText(/Source support:/)).toBeTruthy();
       expect(within(details!).getByText(/Original word IDs:/)).toBeTruthy();
+      let previewId: string | undefined;
+      if (path === "ready") {
+        const createObjectURL = vi.fn(() => "blob:caption-excerpt"), revokeObjectURL = vi.fn();
+        vi.stubGlobal("URL", class extends URL { static createObjectURL = createObjectURL; static revokeObjectURL = revokeObjectURL; });
+        expect(readAudio).not.toHaveBeenCalled();
+        fireEvent.click(await within(details!).findByRole("button", { name: "Listen to original audio" }));
+        await within(details!).findByLabelText("Original narration excerpt");
+        previewId = readAudio.mock.calls[0][1];
+        const clip = Buffer.from(await (await readAudio.mock.results[0].value).arrayBuffer());
+        expect(clip.toString("ascii", 0, 4)).toBe("RIFF");
+        const source = await readFile(join(f.root, folder, raw.segments[0].audioArtifactRef));
+        const rate = source.readUInt32LE(24), stride = source.readUInt16LE(32);
+        const firstFrame = Math.max(0, Math.floor(words[3].startSeconds * rate) - rate);
+        const lastFrame = Math.min((source.length - 44) / stride, Math.ceil(words[3].endSeconds * rate) + rate);
+        expect(clip.subarray(44)).toEqual(source.subarray(44 + firstFrame * stride, 44 + lastFrame * stride));
+        fireEvent.click(within(details!).getByText(/Intended caption corrected/));
+        await waitFor(() => expect(revokeObjectURL).toHaveBeenCalledWith("blob:caption-excerpt"));
+      }
       const refresh = screen.getByRole("button", { name: "Refresh captions from existing alignment" });
       await waitFor(() => expect(refresh.hasAttribute("disabled")).toBe(false));
       fireEvent.click(refresh);
@@ -64,7 +83,11 @@ describe("inspectable automatic caption replacements", () => {
       expect(await reloaded.findByText("Next action: Review caption failure")).toBeTruthy();
       expect(reloaded.getByText("Observed: not")).toBeTruthy();
       expect([f.audioCalls, f.alignmentCalls]).toEqual(calls);
-    } finally { view?.unmount(); await f.cleanup(); }
+      if (previewId) {
+        await f.client.regenerateNarrationSegment(f.projectId, raw.segments[0].segmentId);
+        await expect(f.client.readCaptionWarningAudio(f.projectId, previewId)).rejects.toMatchObject({ statusCode: 409 });
+      }
+    } finally { view?.unmount(); vi.unstubAllGlobals(); await f.cleanup(); }
   }, 30_000);
 });
 

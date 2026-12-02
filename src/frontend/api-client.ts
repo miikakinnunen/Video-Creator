@@ -173,6 +173,7 @@ export interface ShellApiClient extends BoundaryReviewClient {
   requestRegeneration(projectId: string, body: RequestRegenerationBody): Promise<ShellActionResponse>;
   /** Reads route-backed narration segment preview rows. */
   readNarrationPreview(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ShellNarrationPreviewDto>;
+  readCaptionWarningAudio(projectId: string, previewId: string, options?: { readonly signal?: AbortSignal }): Promise<Blob>;
   /** Generates narration for every approved script segment. */
   generateNarration(projectId: string): Promise<ShellGenerateNarrationResponseDto>;
   /** Regenerates one approved script segment. */
@@ -376,6 +377,13 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
     },
     readNarrationPreview: (projectId, options) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/preview`, { signal: options?.signal }),
+    readCaptionWarningAudio: async (projectId, previewId, options) => {
+      const route = `/api/projects/${encodeURIComponent(projectId)}/narration/caption-warning-audio/${encodeURIComponent(previewId)}`;
+      const response = await fetchImpl(`${baseUrl}${route}`, { signal: options?.signal });
+      if (!response.ok) throw new ShellApiError(route, response.status, await response.json().catch(() => undefined));
+      if (!response.headers.get("content-type")?.startsWith("audio/wav")) throw new Error("Expected a narration WAV clip.");
+      return response.blob();
+    },
     generateNarration: (projectId) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/generate`, { method: "POST" }),
     regenerateNarrationSegment: (projectId, segmentId) =>

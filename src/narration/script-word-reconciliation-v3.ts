@@ -16,6 +16,8 @@ import { isSpeechNumericToken, pacingLexicalTokens } from "../shared/speech-lexi
 export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, options: {
   readonly bundleMissingArticles?: boolean;
   readonly bundleMeasuredSubstitutions?: boolean;
+  readonly lookPastNumericEquivalences?: boolean;
+  readonly combineNearbyConflicts?: boolean;
   readonly numericPolicy?: typeof NUMERIC_SPEECH_POLICY;
   readonly numericInterpretations?: Readonly<Record<string, readonly NumericInterpretation[]>>;
 } = {}): ReconcileScriptSpeechTimingResult {
@@ -50,6 +52,8 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
     let match = matchAnchoredCaptionCorrespondence({
       approvedText: approved.text, segment, bundleMissingArticles: options.bundleMissingArticles,
       bundleMeasuredSubstitutions: options.bundleMeasuredSubstitutions,
+      lookPastNumericEquivalences: options.lookPastNumericEquivalences,
+      combineNearbyConflicts: options.combineNearbyConflicts,
       numericPolicy: options.numericPolicy, numericInterpretations: options.numericInterpretations?.[segment.segmentId]
     });
     const legacySegment = legacy.status === "resolved" ? legacy.segments.find(s => s.segmentId === segment.segmentId) : undefined;
@@ -205,6 +209,8 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
     policy: {
       ...(options.bundleMissingArticles === false ? {} : { missingArticleSupport: "following-measured-word-v1" }),
       ...(usedBundledSubstitution ? { bundledSubstitutionSupport: "whole-measured-word-v1" } : {}),
+      ...(options.lookPastNumericEquivalences ? { numericAnchorContext: "verified-expression-v1" } : {}),
+      ...(options.combineNearbyConflicts ? { nearbyConflictSupport: "exact-connector-v1" } : {}),
       maxConflictTokens: 4, maxSupportSeconds: 3, minimumOriginalAnchors: 4, anchorWindowTokens: 8
     }, corrections, replacements, effectiveSegments };
   const segments = raw.segments.map(segment => ({ ...segment, phrases: segment.phrases.map(phrase => {

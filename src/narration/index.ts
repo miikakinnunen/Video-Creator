@@ -227,6 +227,10 @@ export interface AnchoredCaptionSpanPolicy {
   readonly missingArticleSupport?: "following-measured-word-v1";
   /** Records a substitution supported by a whole two-word measurement. */
   readonly bundledSubstitutionSupport?: "whole-measured-word-v1";
+  /** Allows exact anchors beyond a verified numeric expression. */
+  readonly numericAnchorContext?: "verified-expression-v1";
+  /** Joins two short conflicts separated by an exact measured connector. */
+  readonly nearbyConflictSupport?: "exact-connector-v1";
   readonly maxConflictTokens: 4;
   readonly maxSupportSeconds: 3;
   readonly minimumOriginalAnchors: 4;

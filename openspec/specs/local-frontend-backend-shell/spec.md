@@ -369,6 +369,11 @@ The system SHALL expose and render one narration-stage read model containing seg
 - **WHEN** the stage model contains metadata-only legacy narration
 - **THEN** the frontend identifies it as non-renderable and presents the production regeneration action instead of showing the stage complete
 
+#### Scenario: Listen to a caption correction
+- **WHEN** an operator selects **Listen to original audio** on a current caption correction with verified source support
+- **THEN** the shell plays a bounded excerpt from that original registered recording around the measured interval
+- **AND** opening or playing the excerpt records no approval, and a stale warning cannot load audio from a different narration version
+
 #### Scenario: Formatting failure has distinct recovery guidance
 - **WHEN** current verified audio has a durable caption formatting blocker
 - **THEN** the stage recommends reviewing the caption failure rather than treating missing formatted cues as proof of missing speech alignment, and exposes affected segment/cue, meaningful timing measurements and remediation

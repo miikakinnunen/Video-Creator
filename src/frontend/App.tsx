@@ -18,6 +18,7 @@ import { PackageEvidencePanel, type PackageEvidenceFreshness } from "./package-e
 import { assessmentRecord, isAssessmentStatus, trackAssessment, defaultAssessmentTrackingOptions, type AssessmentObservation, type AssessmentTrackingOptions } from "./assessment-tracker.js";
 import { ShellApiError } from "./api-client.js";
 import type { ShellApiClient } from "./api-client.js";
+import { CaptionWarningPlayer } from "./caption-warning-player.js";
 import { loadStoryboardImageResources } from "./scene-image-state.js";
 import { SceneImageIntentPanel } from "./scene-image-intent-panel.js";
 import { LinkedNarrationEditor } from "./linked-narration-editor.js";
@@ -1760,7 +1761,7 @@ function NarrationTab(props: StageContentProps): ReactElement {
     actionDisabled: actionDisabled || reviewNeedsGeneration
   }, (
     <section aria-label="Narration preview">
-      <NarrationStageSummary stage={stage} outcome={outcome} blockedAction={blockedAction} issues={issues} warnings={warnings} nextAction={nextAction} />
+      <NarrationStageSummary apiClient={apiClient} projectId={projectId} stage={stage} outcome={outcome} blockedAction={blockedAction} issues={issues} warnings={warnings} nextAction={nextAction} />
       {savedOmission && !reviewFeedback && <p>Generate the production timeline to apply the saved listening confirmation.</p>}
       {reviewFeedback && <section aria-label="Boundary review result" className="vc-boundary-review__panel">
         <p role="status">Review {reviewFeedback.result.status} for {reviewFeedback.transition.outgoing.sceneId} → {reviewFeedback.transition.incoming.sceneId} (revision {reviewFeedback.result.revision}).</p>
@@ -1960,6 +1961,8 @@ function NarrationActions({ disabled, nextAction, hasProductionAudio, onGenerate
 }
 
 function NarrationStageSummary({
+  apiClient,
+  projectId,
   stage,
   outcome,
   blockedAction,
@@ -1967,6 +1970,8 @@ function NarrationStageSummary({
   warnings,
   nextAction
 }: {
+  readonly apiClient: ShellApiClient;
+  readonly projectId: string;
   readonly stage?: ShellNarrationStageDto;
   readonly outcome?: ShellNarrationActionOutcomeDto;
   readonly blockedAction?: string;
@@ -1975,7 +1980,7 @@ function NarrationStageSummary({
   readonly nextAction?: ShellNarrationStageDto["recommendedNextAction"];
 }): ReactElement | null {
   const captionBlocked = issues.some((issue) => ["caption-timing-unsatisfied", "caption-correspondence-unresolved", "caption-storage-failed"].includes(issue.code));
-  const diagnostics = <NarrationDiagnostics issues={issues} warnings={warnings} captionBlocked={captionBlocked} />;
+  const diagnostics = <NarrationDiagnostics apiClient={apiClient} projectId={projectId} issues={issues} warnings={warnings} captionBlocked={captionBlocked} />;
   if (stage === undefined) return diagnostics;
   const success = outcome ?? (stage.lastSuccess === undefined
     ? undefined
@@ -2019,7 +2024,7 @@ function narrationDiagnosticKey(value: ShellNarrationIssueDto | ShellNarrationWa
     return JSON.stringify([value.boundaryDiagnostic.diagnosticId, value.code, value.spanId]);
   }
   // The same wire diagnostic can arrive from independent reads with fields in a different order.
-  return JSON.stringify(value, (_key, field: unknown) => isRecord(field) && !Array.isArray(field)
+  return JSON.stringify(value, (key, field: unknown) => key === "audioPreviewId" ? undefined : isRecord(field) && !Array.isArray(field)
     ? Object.fromEntries(Object.entries(field).sort(([a], [b]) => a.localeCompare(b))) : field);
 }
 
@@ -2033,7 +2038,9 @@ function uniqueNarrationDiagnostics<T extends ShellNarrationIssueDto | ShellNarr
   });
 }
 
-function NarrationDiagnostics({ issues, warnings, captionBlocked }: {
+function NarrationDiagnostics({ apiClient, projectId, issues, warnings, captionBlocked }: {
+  readonly apiClient: ShellApiClient;
+  readonly projectId: string;
   readonly issues: readonly ShellNarrationIssueDto[];
   readonly warnings: readonly ShellNarrationWarningDto[];
   readonly captionBlocked: boolean;
@@ -2047,7 +2054,7 @@ function NarrationDiagnostics({ issues, warnings, captionBlocked }: {
     {captionWarnings.length > 0 && <section aria-label="Caption listening warnings">
       <h2>Caption listening warnings</h2>
       {captionWarnings.map(warning => (
-        <NarrationReplacementDetails key={narrationDiagnosticKey(warning)} warning={warning} historical={captionBlocked} />
+        <NarrationReplacementDetails key={narrationDiagnosticKey(warning)} apiClient={apiClient} projectId={projectId} warning={warning} historical={captionBlocked} />
       ))}
     </section>}
     {warnings.filter(warning => warning.replacement === undefined).map(warning => (
@@ -2097,15 +2104,20 @@ function NarrationBoundaryOutcomes({ outcomes }: { readonly outcomes: readonly S
 }
 
 /** Source support describes a whole correction; it does not measure its internal words. */
-function NarrationReplacementDetails({ warning, historical }: { readonly warning: ShellNarrationWarningDto; readonly historical: boolean }): ReactElement {
+function NarrationReplacementDetails({ apiClient, projectId, warning, historical }: {
+  readonly apiClient: ShellApiClient; readonly projectId: string; readonly warning: ShellNarrationWarningDto; readonly historical: boolean;
+}): ReactElement {
   const replacement = warning.replacement!;
-  return <details>
+  const [expanded, setExpanded] = useState(false);
+  return <details onToggle={event => setExpanded(event.currentTarget.open)}>
     <summary>{warning.message}</summary>
     {historical ? <p>Earlier caption correction; current subtitle generation is blocked.</p> : null}
     <p>Segment: {warning.segmentId}</p>
     <p>Observed: {replacement.observedText || "(no recognized words)"}</p>
     <p>Approved: {replacement.approvedText || "(removed from captions)"}</p>
     <p>Source support: {replacement.startSeconds}–{replacement.endSeconds} seconds.</p>
+    {expanded && !historical && warning.audioPreviewId && <CaptionWarningPlayer key={`${projectId}:${warning.audioPreviewId}`}
+      apiClient={apiClient} projectId={projectId} previewId={warning.audioPreviewId} />}
     <p>Original word IDs: {replacement.sourceWordIds.join(", ") || "none; supported by the original anchor gap"}</p>
     <p>Listen to this interval before accepting the spoken audio. Caption correction preserves the audio.</p>
   </details>;

@@ -29,6 +29,8 @@ export function matchAnchoredCaptionCorrespondence(input: {
   /** False only when validating an absent-marker historical policy. */
   readonly bundleMissingArticles?: boolean;
   readonly bundleMeasuredSubstitutions?: boolean;
+  readonly lookPastNumericEquivalences?: boolean;
+  readonly combineNearbyConflicts?: boolean;
   readonly numericPolicy?: typeof NUMERIC_SPEECH_POLICY;
   readonly numericInterpretations?: readonly NumericInterpretation[];
 }): AnchoredCorrespondenceResult {
@@ -147,9 +149,11 @@ export function matchAnchoredCaptionCorrespondence(input: {
   const isProtected = (text: string) => isSpeechNumericToken(text) || ["no", "not", "never", "without", "cannot", "neither", "nor"].includes(text) || text.endsWith("n't");
   const rawTokens = observed.map(o => o.text);
   let usedBundledSubstitution = false;
+  let combinedConflict: AnchoredCorrespondenceGroup | undefined;
   for (let i = 0; i < groups.length; i++) {
     let g = groups[i];
     if (g.kind !== "replacement") continue;
+    const combined = g === combinedConflict;
     let articleBundled = false;
     // An omitted article with touching anchors can share the following real
     // word's whole support. Absorb it before anchor selection so it cannot also
@@ -207,17 +211,19 @@ export function matchAnchoredCaptionCorrespondence(input: {
     const expected = approved.slice(x, y), actual = rawTokens.slice(u, v);
     // Preserve the existing reviewed equivalence policy without extending its
     // lexical families. Full text supplies currency/decimal context.
-    const reviewed = !substitutionBundled && expected.length && actual.length ? matchPacingLexicalUnits({
+    const reviewed = !combined && !substitutionBundled && expected.length && actual.length ? matchPacingLexicalUnits({
       approvedText: approvedText.slice(x ? approvedMatches[x - 1].index! + approvedMatches[x - 1][0].length : 0,
         approvedMatches[y]?.index ?? approvedText.length).trim(),
       measuredTexts: observed.slice(u, v).map(o => o.word.text), protectedEdges: new Set(), numericPolicy: input.numericPolicy,
     }) : undefined;
     if (reviewed?.status === "matched") { groups[i] = { ...g, kind: "reviewed-equivalence" }; continue; }
     if (expected.length > 4 || actual.length > 4) return reject("Original conflict exceeds the four-token bound.");
-    if ([...expected, ...actual].some(isProtected) || (substitutionBundled &&
+    if ([...expected, ...actual].some(isProtected) || ((substitutionBundled || combined) &&
       (leftAt.slice(x, y).some(Boolean) || rightAt.slice(u, v).some(Boolean))))
       return reject("Original conflict changes protected numeric or negation meaning.");
     if ([...edges].some(edge => edge > x && edge < y)) return reject("Conflict crosses an approved sentence boundary.");
+    if (combined && observed.slice(u, v - 1).some((token, offset) => token.word !== observed[u + offset + 1].word
+      && /[.!?]["'’”)]*$/u.test(token.word.text))) return reject("Combined conflict crosses a measured sentence boundary.");
     const start = observed[u]?.word.startSeconds ?? observed[u - 1]?.word.endSeconds;
     const end = v > u ? observed[v - 1]?.word.endSeconds : observed[u]?.word.startSeconds;
     const supportStart = v > u ? start : observed[u - 1]?.word.endSeconds;
@@ -225,29 +231,84 @@ export function matchAnchoredCaptionCorrespondence(input: {
       return reject("Original conflict requires positive measured support of at most three seconds.");
     const sentenceStart = Math.max(...[...edges].filter(e => e <= x));
     const sentenceEnd = Math.min(...[...edges].filter(e => e >= y));
+    const interior = x !== sentenceStart && y !== sentenceEnd;
     const anchors: CaptionSpanAnchor[] = [];
+    const anchorsBeyondMatch = new Set<CaptionSpanAnchor>();
     for (const direction of [-1, 1]) {
+      let passedMatch = false;
       for (let distance = 1; distance <= 8; distance++) {
         const h = groups[i + direction * distance];
-        if (!h || h.kind !== "original" || h.approvedStart < sentenceStart || h.approvedEnd > sentenceEnd) break;
+        if (!h || h.approvedStart < sentenceStart || h.approvedEnd > sentenceEnd) break;
+        if (input.lookPastNumericEquivalences && interior && h.kind === "reviewed-equivalence") {
+          // A complete numeric match keeps the context connected without supplying an anchor.
+          const left = leftAt[h.approvedStart], right = rightAt[h.observedStart];
+          if (left?.status !== "parsed" || right?.status !== "parsed" || left.tokenRange.end !== h.approvedEnd
+            || right.tokenRange.end !== h.observedEnd) break;
+          const meaning = counterpartMeaning(approvedText, segment.segmentId, left, right, input.numericInterpretations);
+          if (meaning === undefined || meaning !== counterpartMeaning(rawText, "raw", right, left, rawInterpretations)) break;
+          passedMatch = true;
+          continue;
+        }
+        if (h.kind !== "original") break;
+        if (passedMatch && (direction < 0 ? x - h.approvedStart > 8 || u - h.observedStart > 8
+          : h.approvedEnd - y > 8 || h.observedEnd - v > 8)) break;
         const original = observed[h.observedStart];
         // A lexical piece of a bundled measured word is not an independent anchor.
-        if (lexicalTokens(original.word.text).length !== 1) {
+        const wordLength = lexicalTokens(original.word.text).length;
+        if (wordLength !== 1) {
+          // Traverse a grouped measurement only when every token matched exactly.
+          if (combined && distance + wordLength - 1 <= 8 && Array.from({ length: wordLength }, (_, offset) =>
+            groups[i + direction * (distance + offset)]).every(part => part?.kind === "original"
+              && part.approvedStart >= sentenceStart && part.approvedEnd <= sentenceEnd
+              && observed[part.observedStart].word === original.word)) {
+            distance += wordLength - 1;
+            passedMatch = true;
+            continue;
+          }
           if (!articleBundled) break;
           continue;
         }
-        anchors.push({ wordId: original.word.wordId, phraseId: original.phrase.phraseId,
-          approvedTokenIndex: h.approvedStart, observedTokenIndex: h.observedStart });
+        const anchor = { wordId: original.word.wordId, phraseId: original.phrase.phraseId,
+          approvedTokenIndex: h.approvedStart, observedTokenIndex: h.observedStart };
+        anchors.push(anchor);
+        if (passedMatch) anchorsBeyondMatch.add(anchor);
       }
     }
     anchors.sort((l, r) => {
       const distance = (h: CaptionSpanAnchor) => h.approvedTokenIndex < x ? x - h.approvedTokenIndex : h.approvedTokenIndex - y + 1;
       return distance(l) - distance(r) || l.approvedTokenIndex - r.approvedTokenIndex;
     });
+    if (anchorsBeyondMatch.size && anchors.length > 4) {
+      // Skipping a verified match can put all four nearest anchors on one side.
+      const beforeConflict = (anchor: CaptionSpanAnchor) => anchor.approvedTokenIndex < x;
+      const firstSide = beforeConflict(anchors[0]);
+      if (anchors.slice(0, 4).every(anchor => beforeConflict(anchor) === firstSide)) {
+        const oppositeSide = anchors.findIndex(anchor => beforeConflict(anchor) !== firstSide);
+        if (oppositeSide >= 4 && anchorsBeyondMatch.has(anchors[oppositeSide])) {
+          anchors.splice(3, 0, ...anchors.splice(oppositeSide, 1));
+        }
+      }
+    }
     let selected = anchors.slice(0, 4).sort((l, r) => l.approvedTokenIndex - r.approvedTokenIndex);
-    if (selected.length < 4 || (x !== sentenceStart && y !== sentenceEnd
-      && (!selected.some(h => h.approvedTokenIndex < x) || !selected.some(h => h.approvedTokenIndex >= y))))
+    if (selected.length < 4 || (interior
+      && (!selected.some(h => h.approvedTokenIndex < x) || !selected.some(h => h.approvedTokenIndex >= y)))) {
+      // Retry the same checks on the combined span, using only its outer context.
+      const connector = groups[i + 1], followingConflict = groups[i + 2];
+      if (input.combineNearbyConflicts && interior && !combined && !articleBundled && !substitutionBundled && v > u && y > x
+        && connector?.kind === "original" && ["and", "or", "to", "with"].includes(approved[connector.approvedStart])
+        && lexicalTokens(observed[connector.observedStart].word.text).length === 1
+        && followingConflict?.kind === "replacement" && followingConflict.approvedEnd > followingConflict.approvedStart
+        && followingConflict.observedEnd > followingConflict.observedStart
+        && followingConflict.approvedEnd < sentenceEnd && followingConflict.approvedEnd - x <= 4 && followingConflict.observedEnd - u <= 4
+        && observed[u - 1]?.word !== observed[u].word
+        && observed[followingConflict.observedEnd - 1].word !== observed[followingConflict.observedEnd]?.word) {
+        combinedConflict = { ...g, approvedEnd: followingConflict.approvedEnd, observedEnd: followingConflict.observedEnd };
+        groups.splice(i, 3, combinedConflict);
+        i--;
+        continue;
+      }
       return reject("Insufficient exact original context within this approved sentence.");
+    }
     const occurrences = (tokens: readonly string[], side: "approved" | "observed") => {
       const base = side === "approved" ? x : u;
       return tokens.reduce((count, _, at) => count + (selected.every(h => {

@@ -12,11 +12,11 @@ import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { containedProjectFile } from "../filesystem/contained-project-files.js";
+import { containedProjectFile, readContainedProjectFile } from "../filesystem/contained-project-files.js";
 import { numericNarrationAuthorityIssues, type NumericSpeechCurrentReader } from "./numeric-speech-current.js";
 import { composeNumericSpeechPlan } from "./numeric-speech-plan.js";
 import { NUMERIC_SPEECH_POLICY } from "../shared/numeric-speech.js";
-import { activateNarration, recoverNarrationActivation, readCommittedNarrationDocument, type NarrationActivation } from "./narration-activation.js";
+import { activateNarration, inspectNarrationWithoutRecovery, recoverNarrationActivation, readCommittedNarrationDocument, type NarrationActivation } from "./narration-activation.js";
 import { writeProjectDocument } from "../filesystem/project-document-write.js";
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
 import { createFfprobeMediaInspector, createFfprobeMediaProbe, type NarrationMediaInspector } from "./media-inspector.js";
@@ -28,7 +28,8 @@ import type { WorkspaceService } from "../workspace/workspace-service.js";
 import type { ShellNarrationStageDto } from "../shared/shell-contracts.js";
 import { composeNarrationStage } from "./narration-stage.js";
 import { formatCaptionCues, type CaptionFormatterOptions } from "./caption-formatter.js";
-import { hashSpeechTiming } from "./speech-timing.js";
+import { hashSpeechTiming, validateSpeechTiming } from "./speech-timing.js";
+import { captionWarningPreviewId, readCaptionWarningClip, type CaptionWarningAudioResult } from "./caption-warning-audio.js";
 import { markSourceCaptionPublication, publicationIssue, readSourceCaptionPublicationIssues, writeSourceCaptionMember } from "./source-caption-publication.js";
 import { productionCaptionReadability } from "../shared/caption-readability.js";
 import { createMockTtsProvider, type TtsProviderAdapter, type TtsProviderSegmentResult } from "./mock-tts-provider.js";
@@ -331,6 +332,7 @@ export interface NarrationSubtitleService {
    * @returns Preview rows or structured recovery issues.
    */
   readPreview(input: NarrationProjectInput): Promise<ReadNarrationPreviewResult>;
+  readCaptionWarningAudio(input: NarrationProjectInput & { previewId: string; signal?: AbortSignal }): Promise<CaptionWarningAudioResult>;
   /** Reads the unified current narration workflow model. */
   readStage(input: NarrationProjectInput): Promise<ShellNarrationStageDto>;
   /**
@@ -378,6 +380,9 @@ export function createNarrationSubtitleService(
     },
     async readPreview(input) {
       return readPreview(dependencies, input);
+    },
+    readCaptionWarningAudio(input) {
+      return inspectNarrationWithoutRecovery(() => readCaptionWarningAudio(dependencies, input));
     },
     async readStage(input) {
       return readStage(dependencies, input);
@@ -467,8 +472,55 @@ async function readStage(
     lastExportedAt: exports.map(({ generatedAt }) => generatedAt).sort().at(-1),
     issues: [...readiness.issues, ...pacingIssues],
     ...(pacing ? { pacing } : {}),
-    warnings: readiness.warnings
+    warnings: readiness.warnings.map(warning => {
+      const previewId = state && captionWarningPreviewId(state, warning);
+      return previewId ? { ...warning, audioPreviewId: previewId } : warning;
+    })
   });
+}
+
+async function readCaptionWarningAudio(
+  dependencies: NarrationSubtitleServiceDependencies,
+  input: NarrationProjectInput & { previewId: string; signal?: AbortSignal }
+): Promise<CaptionWarningAudioResult> {
+  const stale = { status: "stale" as const, message: "This caption warning is out of date. Reload Narration & Subtitles before listening." };
+  const unavailable = { status: "unavailable" as const, message: "The original narration clip is unavailable. Check that the recorded WAV is present, then try again." };
+  try {
+    const project = await dependencies.workspace.loadProject?.(input);
+    if (project?.status !== "loaded") return unavailable;
+    const { projectPath, manifest } = project.snapshot;
+    const state = await readActiveState(projectPath, input.projectId);
+    if (!state || state.captionFormattingIssues?.length) return stale;
+    const warning = state.warnings.find(row => captionWarningPreviewId(state, row) === input.previewId);
+    const range = warning?.replacement;
+    if (!warning || !range) return stale;
+    const segment = state.segments.find(row => row.segmentId === warning.segmentId);
+    if (segment?.media?.kind !== "verified-audio") return unavailable;
+    const registered = manifest.artifacts[`narration-audio-${segment.segmentId}`];
+    if (registered?.type !== "narration-audio" || registered.stageId !== narrationStageId || registered.path !== segment.media.artifactRef) return unavailable;
+
+    const timingBytes = await readContainedProjectFile(projectPath, narrationSpeechTimingPath);
+    const timing = validateSpeechTiming(timingBytes && JSON.parse(timingBytes.toString("utf8")));
+    if (!timing.valid || timing.timing.projectId !== input.projectId) return stale;
+    const measured = timing.timing.segments.find(row => row.segmentId === segment.segmentId);
+    const proof = timing.timing.reconciliation;
+    const sameRange = (row: typeof range & { segmentId: string }) => row.segmentId === segment.segmentId
+      && row.startSeconds === range.startSeconds && row.endSeconds === range.endSeconds
+      && row.approvedText === range.approvedText && row.observedText === range.observedText
+      && JSON.stringify(row.sourceWordIds) === JSON.stringify(range.sourceWordIds);
+    const recorded = range.replacementSpanId
+      ? proof && "replacements" in proof && proof.replacements.some(row => row.spanId === range.replacementSpanId && sameRange(row))
+      : proof?.corrections.some(row => sameRange({ ...row, sourceWordIds: [row.wordId] }));
+    if (!recorded || measured?.audioArtifactRef !== registered.path) return stale;
+
+    const bytes = await readCaptionWarningClip({ projectPath, artifactRef: registered.path, audioHash: measured.inputAudioHash, range, signal: input.signal });
+    const latest = await readActiveState(projectPath, input.projectId);
+    const latestTiming = await readContainedProjectFile(projectPath, narrationSpeechTimingPath);
+    input.signal?.throwIfAborted();
+    return bytes && latest && !latest.captionFormattingIssues?.length
+      && latest.warnings.some(row => captionWarningPreviewId(latest, row) === input.previewId) && timingBytes && latestTiming?.equals(timingBytes)
+      ? { status: "ready", bytes } : stale;
+  } catch { return unavailable; }
 }
 
 /**

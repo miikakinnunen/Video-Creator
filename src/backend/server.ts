@@ -613,6 +613,19 @@ export function createLocalShellServer(
       : { ...preview, stage: await dependencies.narration.readStage(input) };
   });
 
+  server.get<{ Params: { projectId: string; previewId: string } }>("/api/projects/:projectId/narration/caption-warning-audio/:previewId", async (request, reply) => {
+    reply.header("cache-control", "no-store");
+    if (!/^sha256:[a-f0-9]{64}$/.test(request.params.previewId) || Object.keys(request.query as object).length)
+      return reply.code(400).send({ message: "Choose a current caption warning to listen to its original audio." });
+    const cancellation = requestCancellation(request, reply);
+    try {
+      const result = await dependencies.narration?.readCaptionWarningAudio?.({ ...request.params, signal: cancellation.signal });
+      if (!result) return reply.code(501).send({ message: "Caption warning playback is unavailable." });
+      if (result.status !== "ready") return reply.code(result.status === "stale" ? 409 : 404).send({ message: result.message });
+      return reply.type("audio/wav").send(result.bytes);
+    } finally { cancellation.dispose(); }
+  });
+
   server.post<{ Params: { projectId: string } }>("/api/projects/:projectId/narration/generate", async (request, reply) => {
     if (dependencies.narration?.generateNarration === undefined) {
       return reply.code(501).send({ kind: "not-found", message: "narration generation route is not available.", choices: [] });

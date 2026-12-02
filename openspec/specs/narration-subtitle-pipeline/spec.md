@@ -423,6 +423,16 @@ The system SHALL automatically replace a bounded unmatched recognition passage w
 - **WHEN** two adjacent mistaken recognition words have a qualifying uniquely anchored approved passage
 - **THEN** generation repairs them as one span without using either corrected word as independent context
 
+#### Scenario: An equivalent year separates a conflict from exact context
+- **WHEN** an interior caption conflict is next to a complete, verified numeric equivalent such as `1968` and “nineteen sixty-eight”
+- **THEN** current numeric reconciliation may look past the equivalent within the same sentence and search window to find exact original anchors, while the expression itself contributes zero anchors
+- **AND** the existing exact-anchor count, sidedness, uniqueness and timing checks still apply, and saved reconciliation without this policy replays its original matching rules
+
+#### Scenario: An exact connector separates two short interior conflicts
+- **WHEN** an interior substitution lacks exact outer context and is separated from the following substitution by a single independently measured exact `and`, `or`, `to` or `with`
+- **THEN** current reconciliation may evaluate both substitutions and the connector as one indivisible span, subject to the existing token, timing, protected meaning and uniquely placed outer-anchor limits
+- **AND** a fully exact grouped measurement in the surrounding context may be traversed within the same sentence and search window, contributing zero anchors. Saved reconciliation without the combined-conflict policy uses its original rules.
+
 #### Scenario: Recognition omitted an intended word
 - **WHEN** a bounded script-only passage has unique qualifying anchors and positive measured support between them
 - **THEN** generation records that support as an indivisible replacement span without assigning invented individual word measurements
