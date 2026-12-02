@@ -6,8 +6,10 @@ import { sceneSpeechEdgeReference, sceneSpeechEdgeBindingHash, hashSceneSpeechEd
 import { prepareOriginalSpeechEvidence } from "../../src/timeline/original-speech-evidence.js";
 import { createSceneSpeechEdgeProvider } from "../../src/timeline/scene-speech-edge-provider.js";
 import { spanTimelineFixture } from "../31_reconcile-anchored-caption-spans/span-timeline-fixtures.js";
+import { measuredTiming } from "../31_reconcile-anchored-caption-spans/fixtures.js";
 import { matchSceneSpeechBoundaries } from "../../src/timeline/scene-speech-boundaries.js";
 import { reconcileScriptSpeechTiming, resolveReconciledSpeechTiming } from "../../src/narration/script-word-reconciliation.js";
+import { reconcileScriptSpeechTimingV3 } from "../../src/narration/script-word-reconciliation-v3.js";
 import { matchPacingLexicalUnits } from "../../src/shared/speech-lexical-equivalence.js";
 import { createHash } from "node:crypto";
 import { hashText } from "../../src/schemas/manifest-serialization.js";
@@ -64,8 +66,13 @@ describe("complete model reference encoding", () => {
     ["Schrödinger", "ce6560f509dc33fca5a46c55ec835802b860e2f71e1363d8aa723bd58b8976d1"],
     ["Schro\u0308dinger", "606d17effb613cdd5b12ade6f750473e91e4b614b41147db06f0b2b4725f5b33"],
   ])("preserves the captured historical 2/3 output for %s", (name, hash) => {
-    const f = spanTimelineFixture(`We carefully watched exactly ${name}.`, `We carefully watched exactly ${name}.`);
-    expect(createHash("sha256").update(JSON.stringify(f.resolved.timing)).digest("hex")).toBe(hash);
+    const text = `We carefully watched exactly ${name}. We remember someone who cannot repay it in that moment.`;
+    const approvedSegments = [{ segmentId: "s", text }];
+    const historical = reconcileScriptSpeechTimingV3({ timing: measuredTiming(text), approvedSegments }, { bundleMeasuredSubstitutions: true });
+    if (historical.status !== "resolved") throw new Error(JSON.stringify(historical));
+    const saved = JSON.stringify(historical.timing);
+    expect(createHash("sha256").update(saved).digest("hex")).toBe(hash);
+    expect(resolveReconciledSpeechTiming({ timing: JSON.parse(saved), approvedSegments })).toEqual(historical);
   });
 
   it.each(["q\u0301ara", "Schrödinger", "Schro\u0308dinger", "D’Árcy"])("encodes %s without splitting a marked lexical unit", text => {

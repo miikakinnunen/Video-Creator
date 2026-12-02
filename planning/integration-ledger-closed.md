@@ -1261,3 +1261,16 @@ Historical verification before Task 6.4:
 - Numeric task 4.2 runtime operation proof: Real default command/HTTP/client numeric recovery now reaches revisioned service state and actual readiness. Mounted pronunciation controls remain 4.3/4.7 and independent browser acceptance Phase 3. [Proof](../openspec/changes/archive/2026-11-02-resolve-numeric-acoustic-references/evidence/phase-2.md#task-42). Broader checks remain recorded in that evidence; no whole-change closure.
 - Numeric task 4.1: actual-expression diagnostics, persisted cached-refresh recovery and typed stage/workflow/default-startup timing HTTP/client/restart/render-preflight are verified; pronunciation operations/mounted controls remain 4.2–4.7 and independent browser/package acceptance Phase 3. Saved wording does not establish safe cuts. [Proof](../openspec/changes/archive/2026-11-02-resolve-numeric-acoustic-references/evidence/phase-2.md#task-41).
 - Remaining: production acceptance through actual source and rendering in 6.2–6.4. Setup acceptance in 6.1 is tracked by PIL-47.
+
+<a id="pil-65"></a>
+
+## PIL-65: Generated results reach production import and guarded previews
+
+Status: Closed
+Introduced by: `import-generated-storyboard-images`
+Needed by: `import-generated-storyboard-images`
+Change record: [ICL-1](../openspec/changes/import-generated-storyboard-images/integration-ledger.md#icl-1)
+Required closure:
+- Wire default startup and the local editorial routes to validated generated results, immutable staged bytes, current editorial authority, preview isolation and recoverable publication.
+Verification:
+- [Default-startup HTTP proof](../openspec/changes/import-generated-storyboard-images/evidence/phase-1.md#task-14) verified contained byte import and previews, tamper and foreign preview rejection, and typed decoder and storage failures. [Publication proof](../openspec/changes/import-generated-storyboard-images/evidence/phase-1.md#task-13) verified repeat, concurrent edit and restart recovery.

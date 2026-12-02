@@ -16,6 +16,7 @@ import {
   hashApprovalStageArtifact
 } from "../artifacts/research-script-storyboard-artifact-service.js";
 import { validateArtifactSet } from "../artifacts/artifact-set.js";
+import { createGeneratedResultService } from "../artifacts/generated-result-service.js";
 import type { ScriptSectionKind } from "../artifacts/index.js";
 import {
   createNarrationSubtitleService,
@@ -58,7 +59,7 @@ import {
 import { hashSourceCollectionContent } from "../sources/source-collection.js";
 import { createWorkspaceService } from "../workspace/workspace-service.js";
 import { createProductionVisualRuntime, inspectProductionVisualFile } from "../visual-materialization/production-visual-runtime.js";
-import type { StaticSceneImageDecoderOptions } from "../visual-materialization/static-scene-image-decoder.js";
+import { createStaticSceneImageDecoder, type StaticSceneImageDecoderOptions } from "../visual-materialization/static-scene-image-decoder.js";
 import { createProductionRenderRuntime, type ProductionRenderRuntimeOverrides } from "../render/production-render-runtime.js";
 import type { StoryboardRendererService } from "../render/storyboard-renderer-service.js";
 import type { RenderPackageService } from "../render-package/index.js";
@@ -549,6 +550,10 @@ export function createLocalShellServerDependencies(
     narration,
     numericSpeech,
     sceneImages: visualRuntime.sceneImages,
+    generatedResults: createGeneratedResultService({
+      artifacts, decoder: createStaticSceneImageDecoder(options.sceneImageOptions),
+      resolveProject: input => visualRuntime.projectLocator.resolve(input)
+    }),
     timeline,
     boundaryReviews: timeline,
     ...(handoffs === undefined ? {} : { handoffs }),

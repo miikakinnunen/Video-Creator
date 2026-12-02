@@ -171,3 +171,44 @@ Legacy schema-1 and schema-2 storyboards are retained for review but cannot sati
 4. Change the top-level and nested artifact metadata schema versions to `3`, then import the corrected bundle through the normal artifact path.
 5. Review and approve the new Storyboard version. An approval bound to a previous schema or storyboard hash is not current for timeline or visual-materialization readiness.
 
+
+## Generated storyboard image handoff v1
+
+The external `video-script-with-images` skill publishes these files relative to the selected project root.
+
+| File | Project-relative path |
+| --- | --- |
+| Schema-3 editorial JSON | `artifacts/research-script-storyboard/generated-artifact-set.json` |
+| Manifest v1 | `artifacts/research-script-storyboard/generated-scene-images.json` |
+| Static image | `artifacts/research-script-storyboard/generated-scene-images/<run-id>/<image-file>` |
+
+Write the editorial JSON and image files first. Use a new run directory for changed image bytes. Compute SHA-256 over the exact finished files, write the manifest to a temporary sibling, and atomically rename it to the fixed manifest path as the final publication step.
+
+The manifest below uses illustrative digests. Replace them with the lowercase hexadecimal digests of the saved files.
+
+```json
+{
+  "schemaVersion": 1,
+  "projectId": "project-id",
+  "artifactSetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "images": [
+    {
+      "sceneId": "scene-4",
+      "requirementId": "visual-scene-4",
+      "path": "artifacts/research-script-storyboard/generated-scene-images/run-1/scene-4.png",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "fit": "cover",
+      "provenance": {
+        "kind": "ai-generated",
+        "prompt": "Editorial illustration of a nearly empty train platform at dusk, with room for an on-screen date."
+      }
+    }
+  ]
+}
+```
+
+All shown fields are required. The optional `provenance.tool` and `provenance.model` are strings when known. Use the exact project, scene and requirement IDs. Each entry must identify a unique `supplied-image` scene requirement and use `contain` (Fit) or `cover` (Fill). Image paths must stay beneath the generated image directory and use regular files without symbolic links. Publish `"images": []` for an intentional editorial-only result.
+
+The manifest limit is 1 MiB, the editorial JSON limit is 16 MiB, and the batch limit is 32 images and 128 MiB of encoded image bytes. Each image also follows the static PNG, JPEG or WebP limits used by scene image intake, including the default 20 MiB encoded limit. If a batch exceeds a limit, reduce the number or size of the images and republish the editorial JSON, images and manifest together. If the file identities disagree, finish or rerun generation before retrying. Older editorial bundles can still use **Import artifact JSON**.
+
+Generated import uses the existing local image decoder and a writable project workspace. If publication is interrupted, preserve the producer files and app-owned `artifacts/research-script-storyboard/imported-generated-results/` directory, restore storage access, and retry the import. For decoder installation or a stopped process that left a lock, follow the existing scene image setup and recovery instructions. [Decoder setup](render-package.md#setup-and-limits) · [Storage and lock recovery](render-package.md#storage-recovery-and-retention)

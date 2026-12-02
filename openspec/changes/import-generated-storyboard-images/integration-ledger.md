@@ -6,7 +6,7 @@
 
 #### ICL-1: Generated results reach production import and guarded previews
 
-Status: Open
+Status: Closed
 Project row: PIL-65
 Source: [Design decisions 1–2](design.md#1-publish-one-project-local-result-with-a-versioned-companion-manifest)
 Needed by: `import-generated-storyboard-images`
@@ -14,7 +14,7 @@ Required closure:
 - Wire default startup and typed HTTP import/result/preview operations to contained local files, editorial validation, the production static decoder, and durable version-bound candidates.
 - Recover incomplete import publication and explain missing or inconsistent handoff, decoder and storage failures through the normal entry point.
 Verification:
-- Planned, unexecuted. Tasks 1.2–1.4 exercise good/empty/invalid imports, restart, concurrent edits, idempotency, exact preview bytes and stale or foreign previews through default startup.
+- [Default-startup HTTP](evidence/phase-1.md#task-14) verified fixed-path import, guarded previews, and typed storage and decoder recovery. [Service proof](evidence/phase-1.md#task-13) verified duplicate import, concurrent editorial changes and restart recovery.
 
 <a id="icl-2"></a>
 
@@ -34,7 +34,7 @@ Verification:
 
 #### ICL-3: The external video-script-with-images skill produces the documented generated-result contract
 
-Status: Open
+Status: In progress
 Project row: PIL-67
 Source: [Design decision 5](design.md#5-coordinate-the-companion-skill-outside-this-repository)
 Needed by: `import-generated-storyboard-images`
@@ -42,7 +42,7 @@ Required closure:
 - Publish a reproducible manifest example and first-use guidance for `video-script-with-images` and its image-generation capability. Missing capability must allow editorial-only completion with actionable setup guidance.
 - Accept a real output from the separately maintained `video-script-with-images` skill. The operator chooses which images to generate before the skill writes project-local results.
 Verification:
-- Planned, unexecuted. Tasks 1.1 and 3.1/3.3 check real skill output against production import, operator selection and skipped/unavailable generation.
+- The [Task 1.1 contract check](evidence/phase-1.md#task-11) matched the producer reference. Real skill output, selection and unavailable generation remain Tasks 3.1 and 3.3.
 
 <a id="icl-4"></a>
 

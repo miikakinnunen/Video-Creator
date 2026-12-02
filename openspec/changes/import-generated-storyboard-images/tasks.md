@@ -22,10 +22,10 @@ Why not an even split:
 
 ## 1. Generated-result contract and import
 
-- [ ] 1.1 Define the v1 project-local file contract, bounded manifest and batch limits, and valid, empty, stale and invalid handoff fixtures. Check the exact skill-facing example and producer write order against the `video-script-with-images` handoff reference linked by design decision 5.
-- [ ] 1.2 Implement validation of editorial content, project and byte identities, contained image files and scene/requirement mappings. Reuse production image decoding and prove invalid or incomplete results leave current state intact.
-- [ ] 1.3 Stage immutable candidate bytes and publish a recoverable receipt bound to the exact imported editorial version. Verify duplicate imports, concurrent edits, interrupted publication and restart recovery.
-- [ ] 1.4 Wire the default backend's import, result state and guarded preview routes through the production services. Exercise real project-local reads, typed recovery, tampered-byte rejection and cross-project preview isolation through HTTP.
+- [x] 1.1 Define the v1 project-local file contract, bounded manifest and batch limits, and valid, empty, stale and invalid handoff fixtures. Check the exact skill-facing example and producer write order against the `video-script-with-images` handoff reference linked by design decision 5.
+- [x] 1.2 Implement validation of editorial content, project and byte identities, contained image files and scene/requirement mappings. Reuse production image decoding and prove invalid or incomplete results leave current state intact.
+- [x] 1.3 Stage immutable candidate bytes and publish a recoverable receipt bound to the exact imported editorial version. Verify duplicate imports, concurrent edits, interrupted publication and restart recovery.
+- [x] 1.4 Wire the default backend's import, result state and guarded preview routes through the production services. Exercise real project-local reads, typed recovery, tampered-byte rejection and cross-project preview isolation through HTTP.
 
 ## 2. Storyboard review and approved attachment
 

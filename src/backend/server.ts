@@ -10,6 +10,8 @@ import type { BoundaryReviewOperations } from "../shared/boundary-review-contrac
  */
 import cors from "@fastify/cors";
 import { registerSceneImageRoutes } from "./scene-image-routes.js";
+import { registerGeneratedResultRoutes } from "./generated-result-routes.js";
+import type { GeneratedResultService } from "../artifacts/generated-result-service.js";
 import Fastify, { type FastifyInstance, type FastifyRequest, type FastifyReply } from "fastify";
 
 import {
@@ -95,6 +97,7 @@ export interface LocalShellServerDependencies {
   readonly assets?: Partial<AssetRightsRegistryService>;
   /** Image mutations own recovery; absent in deliberately focused shells. */
   readonly sceneImages?: ProductionSceneImageService;
+  readonly generatedResults?: GeneratedResultService;
   /** Artifact service boundary for route-backed artifact import/edit operations. */
   readonly artifacts?: Partial<ResearchScriptStoryboardArtifactService>;
   /** Approval service boundary for approval and regeneration operations. */
@@ -142,6 +145,7 @@ export function createLocalShellServer(
   server.addHook("preClose", async () => { await Promise.all([dependencies.shutdown?.(), dependencies.productionWorkflow?.shutdownReads?.()]); });
   void server.register(cors, { origin: true, exposedHeaders: ["x-numeric-preview", "x-boundary-preview"] });
   registerSceneImageRoutes(server, dependencies.sceneImages);
+  registerGeneratedResultRoutes(server, dependencies.generatedResults);
   registerNumericSpeechRoutes(server, dependencies.numericSpeech);
   registerBoundaryReviewRoutes(server, dependencies.boundaryReviews);
   server.addHook("onReady", async () => {

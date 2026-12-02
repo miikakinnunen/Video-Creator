@@ -11,6 +11,8 @@ import type { ProjectManifest } from "../schemas/manifest.js";
 import { hashText } from "../schemas/manifest-serialization.js";
 import type { SourceRecord, SourceReadinessResult } from "../sources/index.js";
 import type { WorkspaceService } from "../workspace/workspace-service.js";
+import { writeProjectFileAtomically } from "../filesystem/atomic-project-file.js";
+import { createProjectVisualMutationCoordinator } from "../visual-materialization/project-visual-mutation-coordinator.js";
 import { hashArtifactSet, serializeArtifactSet, validateArtifactSet } from "./artifact-set.js";
 import type {
   ArtifactApprovalChange,
@@ -71,6 +73,13 @@ export interface ArtifactProjectInput {
 export interface ImportArtifactSetInput extends ArtifactProjectInput {
   /** Candidate complete artifact set to validate and persist as active. */
   readonly artifactSet: ResearchScriptStoryboardArtifactSet;
+  /** Internal coordinated producer publication. Both hooks run under the editorial publication queue. */
+  readonly publication?: {
+    readonly projectPath: string;
+    readonly expectedVersion: Pick<ArtifactSetVersion, "version" | "hash"> | null;
+    readonly prepare: (input: { readonly version: ArtifactSetVersion; readonly serialized: string }) => Promise<void>;
+    readonly commit: () => Promise<void>;
+  };
 }
 
 /** Input accepted when importing artifact data from a handoff task. */
@@ -431,7 +440,7 @@ export function createResearchScriptStoryboardArtifactService(
 const artifactRootDirectory = "artifacts/research-script-storyboard";
 
 /** Project-relative active artifact bundle path used by import, load, edit, and readiness operations. */
-const artifactActivePath = `${artifactRootDirectory}/active.json`;
+export const artifactActivePath = `${artifactRootDirectory}/active.json`;
 
 /** Project-relative directory that stores previous valid artifact bundle versions. */
 const artifactVersionsDirectory = `${artifactRootDirectory}/versions`;
@@ -510,7 +519,7 @@ async function importArtifactSet(
     };
   }
 
-  const workspace = await ensureArtifactWorkspace(dependencies, input);
+  const workspace = await ensureArtifactWorkspace(dependencies, input, input.publication === undefined);
   if (workspace.status !== "ready") {
     return workspace;
   }
@@ -529,8 +538,12 @@ async function importArtifactSet(
     };
   }
 
-  const publication = (pendingPublications.get(workspace.projectPath) ?? Promise.resolve())
-    .then(() => publishArtifactSet(dependencies, workspace, input, sourceState, expectedVersion));
+  const publication = (pendingPublications.get(workspace.projectPath) ?? Promise.resolve()).then(async () => {
+    const lease = await editorialPublicationMutations.run({ projectPath: workspace.projectPath },
+      () => publishArtifactSet(dependencies, workspace, input, sourceState, expectedVersion));
+    if (lease.status === "completed") return lease.value;
+    return artifactEditConflict(lease.message);
+  });
   const settled = publication.then(() => {}, () => {});
   pendingPublications.set(workspace.projectPath, settled);
   try {
@@ -542,6 +555,7 @@ async function importArtifactSet(
 
 // Serialize the final identity check and version write after dependency reads finish.
 const pendingPublications = new Map<string, Promise<void>>();
+const editorialPublicationMutations = createProjectVisualMutationCoordinator();
 
 async function publishArtifactSet(
   dependencies: ResearchScriptStoryboardArtifactDependencies,
@@ -550,8 +564,13 @@ async function publishArtifactSet(
   sourceState: Extract<ReadArtifactSourceCollectionResult, { status: "read" }>,
   expectedVersion: Pick<ArtifactSetVersion, "version" | "hash"> | undefined
 ): Promise<ImportArtifactSetResult> {
-  const previousValidVersion = (await readActiveVersion(workspace)) ?? readActiveVersionFromCandidate(input.artifactSet);
+  const coordinated = input.publication;
   const previousActiveArtifactSet = await readActiveArtifactSetForApprovalChanges(workspace);
+  const previousActiveVersion = previousActiveArtifactSet?.version;
+  if (coordinated !== undefined && (workspace.projectPath !== coordinated.projectPath ||
+      (coordinated.expectedVersion === null ? previousActiveArtifactSet !== undefined
+        : !matchesExpectedVersion(previousActiveArtifactSet, coordinated.expectedVersion)))) return artifactEditConflict();
+  const previousValidVersion = previousActiveVersion ?? (coordinated === undefined ? readActiveVersionFromCandidate(input.artifactSet) : undefined);
   if (expectedVersion !== undefined && !matchesExpectedVersion(previousActiveArtifactSet, expectedVersion)) {
     return artifactEditConflict();
   }
@@ -560,7 +579,7 @@ async function publishArtifactSet(
     ...(previousValidVersion === undefined ? {} : { previousValidVersion })
   });
   if (!validation.valid) {
-    await recordFailedAttempt(dependencies, workspace, input.artifactSet, validation.issues, validation.previousValidVersion);
+    if (coordinated === undefined) await recordFailedAttempt(dependencies, workspace, input.artifactSet, validation.issues, validation.previousValidVersion);
     return {
       status: "invalid",
       issues: validation.issues,
@@ -582,26 +601,37 @@ async function publishArtifactSet(
     artifactRef: artifactActivePath,
     active: true
   };
+  const history = coordinated === undefined ? validation.artifactSet.versionHistory : previousActiveArtifactSet?.versionHistory ?? [];
   const versionHistory = [
-    ...validation.artifactSet.versionHistory.map((entry) => ({
+    ...history.map((entry) => ({
       ...entry,
       active: false
     })),
     version
   ];
-  const activeArtifactSet: ResearchScriptStoryboardArtifactSet = {
+  const nextArtifactSet: ResearchScriptStoryboardArtifactSet = {
     ...sourceBoundArtifactSet,
     version,
     versionHistory,
     updatedAt: timestamp
   };
 
-  await writeFile(join(workspace.projectPath, workspace.activePath), serializeArtifactSet(activeArtifactSet), "utf8");
-  await writeFile(
-    join(workspace.projectPath, workspace.versionsDirectory, `v${versionNumber}.json`),
-    serializeArtifactSet(activeArtifactSet),
-    "utf8"
-  );
+  const reuse = coordinated !== undefined && previousActiveVersion?.hash === version.hash &&
+    matchesExpectedVersion(previousActiveArtifactSet, previousActiveVersion);
+  const activeArtifactSet = reuse ? previousActiveArtifactSet! : nextArtifactSet;
+  const activeVersion = reuse ? previousActiveVersion : version;
+  const versionPath = `${workspace.versionsDirectory}/v${activeVersion.version}.json`;
+  if (coordinated === undefined) {
+    const serialized = serializeArtifactSet(activeArtifactSet);
+    await writeFile(join(workspace.projectPath, workspace.activePath), serialized, "utf8");
+    await writeFile(join(workspace.projectPath, versionPath), serialized, "utf8");
+  } else {
+    const serialized = reuse ? await readFile(join(workspace.projectPath, workspace.activePath), "utf8") : serializeArtifactSet(activeArtifactSet);
+    await coordinated.prepare({ version: activeVersion, serialized });
+    if (!reuse) await writeProjectFileAtomically(workspace.projectPath, workspace.activePath, serialized);
+    // Rewrite the same version on retry to repair interruption between the two writes.
+    await writeProjectFileAtomically(workspace.projectPath, versionPath, serialized);
+  }
 
   const registered = await runWorkspaceDependency("workspace.registerArtifact", () =>
     dependencies.workspace.registerArtifact!({
@@ -621,6 +651,7 @@ async function publishArtifactSet(
       projectId: input.projectId
     };
   }
+  await coordinated?.commit();
 
   return {
     status: "imported",
@@ -784,8 +815,8 @@ function matchesExpectedVersion(artifactSet: ResearchScriptStoryboardArtifactSet
   return sourceCollectionHash !== undefined && hashArtifactSet(unbound) === expected.hash;
 }
 
-function artifactEditConflict(): Extract<EditArtifactResult, { status: "invalid" }> {
-  return { status: "invalid", issues: [{ code: "artifact-edit-conflict", field: "expectedVersion", message: "The bundle changed since this edit was loaded. Refresh the storyboard and review the edit again." }] };
+function artifactEditConflict(message = "The bundle changed since this edit was loaded. Refresh the storyboard and review the edit again."): Extract<EditArtifactResult, { status: "invalid" }> {
+  return { status: "invalid", issues: [{ code: "artifact-edit-conflict", field: "expectedVersion", message }] };
 }
 
 async function lookupClaimSources(
@@ -1078,19 +1109,6 @@ function isArtifactSetVersion(value: unknown): value is ArtifactSetVersion {
     typeof candidate.artifactRef === "string" &&
     typeof candidate.active === "boolean"
   );
-}
-
-async function readActiveVersion(workspace: ArtifactWorkspace): Promise<ArtifactSetVersion | undefined> {
-  try {
-    const activeContent = await readFile(join(workspace.projectPath, workspace.activePath), "utf8");
-    const parsed = JSON.parse(activeContent) as Partial<ResearchScriptStoryboardArtifactSet>;
-    return parsed.version;
-  } catch (error) {
-    if (error instanceof SyntaxError || (isNodeError(error) && error.code === "ENOENT")) {
-      return undefined;
-    }
-    throw error;
-  }
 }
 
 async function readActiveArtifactSetForApprovalChanges(
