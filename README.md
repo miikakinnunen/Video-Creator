@@ -10,9 +10,12 @@ The app handles approvals, narration, rendering and quality review. You invoke a
 
 2. **Collect and approve sources.** In **Sources**, search for relevant articles or add URLs manually. Capture their content, inspect the evidence, resolve issues and approve the source set.
 
-3. **Generate and import the content.** In your agent session, use the installed `video-script` skill with the project folder. Give it your audience, desired length, tone and angle. It produces one JSON bundle containing the research brief, script, storyboard and source-claims map. Paste that bundle into **Import artifact JSON** in an editorial tab, then select **Import artifacts**.
+3. **Generate and import the content.** Give the agent your project folder, audience, desired length, tone and angle. Choose the import path for your agent's output.
 
-4. **Review the editorial stages and scene images.** Review and approve **Research Brief**, **Script** and **Storyboard**. Follow the instructions below for [review flags](#resolving-review-flags) and [uploading your own screenshots](#uploading-your-own-screenshots).
+   - **With proposed scene images**, invoke `video-script-with-images` and choose which scene briefs to generate. After the agent publishes the project-local files, select **Import generated results** in an editorial tab. This also accepts a result with an empty image list. [Generated results setup and recovery](docs/editorial-artifacts.md#using-generated-results)
+   - **With pasted JSON**, invoke `video-script`. Paste its research brief, script, storyboard and source-claims bundle into **Import artifact JSON** in an editorial tab, then select **Import artifacts**.
+
+4. **Review the editorial stages and scene images.** Review and approve **Research Brief**, **Script** and **Storyboard**. For a generated result, preview the proposals in **Storyboard → Scene images**, clear the inclusion checkbox for any image you want to skip, and confirm the selection through storyboard review. [Resolve review flags](#resolving-review-flags) · [Upload your own screenshots](#uploading-your-own-screenshots)
 
 5. **Generate narration and subtitles.** In **Narration & Subtitles**, use the production `kokoro-local` provider and run these controls in order:
 
@@ -62,7 +65,7 @@ Upload final-video screenshots in **Storyboard → Scene images**, before reques
 The supported narration baseline is Linux x86_64 with English speech. You need Node.js 22+, npm, uv, FFmpeg/FFprobe, and Chrome/Chromium or the HyperFrames-managed browser. Allow at least 1 GiB free on the project filesystem for rendering.
 
 ```bash
-npm install
+npm ci
 ```
 
 Before producing a video, complete the [narration setup](docs/narration-runtime.md#clean-machine-setup), including model downloads, and the [render runtime setup](docs/render-package.md#local-render-runtime-setup). Verify narration with:
@@ -85,7 +88,7 @@ Start both servers from the repository root:
 
 Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Use `./stop.sh` to stop both servers. Logs are in `.dev-server/`.
 
-You also need an agent environment with the `video-script` skill for editorial generation. Render-package authoring uses Codex with the repository’s [video-render-package skill](.codex/skills/video-render-package/SKILL.md) and its documented skill dependencies.
+You also need an agent environment with `video-script` for pasted editorial bundles or `video-script-with-images` for generated results. The image-enabled skill can use an optional image tool that saves a local PNG, JPEG or WebP. Render-package authoring uses Codex with the repository’s [video-render-package skill](.codex/skills/video-render-package/SKILL.md) and its documented skill dependencies.
 
 ## Further reading
 

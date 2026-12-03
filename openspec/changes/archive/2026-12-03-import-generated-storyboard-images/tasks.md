@@ -37,8 +37,8 @@ Why not an even split:
 
 ## 3. Render proof and rollout documentation
 
-- [ ] 3.1 Run `video-script-with-images` against the handoff contract. Verify the scene proposal and opt-in flow and import its real written output through the normal app. Verify empty output and unavailable-generation recovery.
-- [ ] 3.2 Use an imported generated result in the current package authoring, import, approval and render flow. Verify exact frozen member bytes and visible images at the intended canonical scene times from decoded video, alongside an ordinary composition graphic.
-- [ ] 3.3 Document fresh setup, generated vs pasted import entry points, and scene-specific recovery. Run scoped regressions, build and strict OpenSpec validation. Audit and close app, skill compatibility and render obligations with retained proof.
+- [x] 3.1 Run `video-script-with-images` against the handoff contract. Verify the scene proposal and opt-in flow and import its real written output through the normal app. Verify empty output and unavailable-generation recovery.
+- [x] 3.2 Use an imported generated result in the current package authoring, import, approval and render flow. Verify exact frozen member bytes and visible images at the intended canonical scene times from decoded video, alongside an ordinary composition graphic.
+- [x] 3.3 Document fresh setup, generated vs pasted import entry points, and scene-specific recovery. Run scoped regressions, build and strict OpenSpec validation. Audit and close app, skill compatibility and render obligations with retained proof.
 
 [Integration closure ledger](integration-ledger.md)

@@ -1269,11 +1269,11 @@ Historical verification before Task 6.4:
 Status: Closed
 Introduced by: `import-generated-storyboard-images`
 Needed by: `import-generated-storyboard-images`
-Change record: [ICL-1](../openspec/changes/import-generated-storyboard-images/integration-ledger.md#icl-1)
+Change record: [ICL-1](../openspec/changes/archive/2026-12-03-import-generated-storyboard-images/integration-ledger.md#icl-1)
 Required closure:
 - Wire default startup and the local editorial routes to validated generated results, immutable staged bytes, current editorial authority, preview isolation and recoverable publication.
 Verification:
-- [Default-startup HTTP proof](../openspec/changes/import-generated-storyboard-images/evidence/phase-1.md#task-14) verified contained byte import and previews, tamper and foreign preview rejection, and typed decoder and storage failures. [Publication proof](../openspec/changes/import-generated-storyboard-images/evidence/phase-1.md#task-13) verified repeat, concurrent edit and restart recovery.
+- [Default-startup HTTP proof](../openspec/changes/archive/2026-12-03-import-generated-storyboard-images/evidence/phase-1.md#task-14) verified contained byte import and previews, tamper and foreign preview rejection, and typed decoder and storage failures. [Publication proof](../openspec/changes/archive/2026-12-03-import-generated-storyboard-images/evidence/phase-1.md#task-13) verified repeat, concurrent edit and restart recovery.
 
 <a id="pil-66"></a>
 
@@ -1282,8 +1282,34 @@ Verification:
 Status: Closed
 Introduced by: `import-generated-storyboard-images`
 Needed by: `import-generated-storyboard-images`
-Change record: [ICL-2](../openspec/changes/import-generated-storyboard-images/integration-ledger.md#icl-2)
+Change record: [ICL-2](../openspec/changes/archive/2026-12-03-import-generated-storyboard-images/integration-ledger.md#icl-2)
 Required closure:
 - Expose reviewed candidates through the app and use current storyboard approval and production image intake to attach confirmed candidates, with manual preservation, reconciliation and retry.
 Verification:
-- [Default-startup desktop and narrow browser proof](../openspec/changes/import-generated-storyboard-images/evidence/phase-2.md#task-25) verified review, approval, automatic attachment, skip and retry under saved approval. [Guarded activation proof](../openspec/changes/import-generated-storyboard-images/evidence/phase-2.md#task-23) verified manual preservation, explicit reconciliation, supersession and restart.
+- [Default-startup desktop and narrow browser proof](../openspec/changes/archive/2026-12-03-import-generated-storyboard-images/evidence/phase-2.md#task-25) verified review, approval, automatic attachment, skip and retry under saved approval. [Guarded activation proof](../openspec/changes/archive/2026-12-03-import-generated-storyboard-images/evidence/phase-2.md#task-23) verified manual preservation, explicit reconciliation, supersession and restart.
+
+<a id="pil-67"></a>
+
+## PIL-67: The external video-script-with-images skill produces the documented generated-result contract
+
+Status: Closed
+Introduced by: `import-generated-storyboard-images`
+Needed by: `import-generated-storyboard-images`
+Change record: [ICL-3](../openspec/changes/archive/2026-12-03-import-generated-storyboard-images/integration-ledger.md#icl-3)
+Required closure:
+- Publish the handoff contract and generation prerequisite/fallback, and demonstrate that opt-in scene images reach the app from real `video-script-with-images` output.
+Verification:
+- Browser import verified the explicitly opted-in companion image and both editorial-only branches. The rollout guide describes generator setup and fallback. [Runtime proof](../openspec/changes/archive/2026-12-03-import-generated-storyboard-images/evidence/phase-3.md#task-31) · [Setup and recovery verification](../openspec/changes/archive/2026-12-03-import-generated-storyboard-images/evidence/phase-3.md#task-33)
+
+<a id="pil-68"></a>
+
+## PIL-68: Imported images reach the existing package and rendered video
+
+Status: Closed
+Introduced by: `import-generated-storyboard-images`
+Needed by: `import-generated-storyboard-images`
+Change record: [ICL-4](../openspec/changes/archive/2026-12-03-import-generated-storyboard-images/integration-ledger.md#icl-4)
+Required closure:
+- Verify that activated generated images use the existing package and renderer with exact asset bytes, framing and canonical timing. Verify unresolved images keep scene-specific recovery.
+Verification:
+- The default package lifecycle verified scene-specific recovery, exact frozen image bytes, separate approval and decoded video at canonical scene times. [Runtime proof](../openspec/changes/archive/2026-12-03-import-generated-storyboard-images/evidence/phase-3.md#task-32) · [Setup and recovery verification](../openspec/changes/archive/2026-12-03-import-generated-storyboard-images/evidence/phase-3.md#task-33)

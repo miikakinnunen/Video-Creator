@@ -1,0 +1,67 @@
+{
+  "taskId": "local-shell-d35434ae-b677-499c-a02e-40de7f7baf84",
+  "sealed": {
+    "status": "created",
+    "output": "render-package/manifest.json",
+    "packageId": "persisted-first-run",
+    "packageVersion": 1,
+    "packageHash": "sha256:d63c24290fa7c93cba91258c4a49845fcd1fedf14070964bad116950ccddea67",
+    "memberCount": 19
+  },
+  "use": {
+    "sceneId": "scene-4",
+    "requirementId": "visual-scene-4",
+    "assetId": "f451b397-20c3-4082-b720-7c1c6e49caf1",
+    "contentHash": "sha256:f361e8757a381c324726f16385624819a3aebd1837ff29fa9c7d9682475663cf",
+    "path": "render-package/media/f451b397-20c3-4082-b720-7c1c6e49caf1.png",
+    "fit": "contain"
+  },
+  "frozen": {
+    "path": "render-package/media/f451b397-20c3-4082-b720-7c1c6e49caf1.png",
+    "role": "frozen-media",
+    "mediaType": "image/png",
+    "byteSize": 2493166,
+    "contentHash": "sha256:f361e8757a381c324726f16385624819a3aebd1837ff29fa9c7d9682475663cf"
+  },
+  "times": [
+    {
+      "sceneId": "scene-1",
+      "start": 0,
+      "end": 8.290000000000001,
+      "midpoint": 4.1450000000000005
+    },
+    {
+      "sceneId": "scene-2",
+      "start": 8.290000000000001,
+      "end": 16.67,
+      "midpoint": 12.48
+    },
+    {
+      "sceneId": "scene-3",
+      "start": 16.67,
+      "end": 25.05,
+      "midpoint": 20.86
+    },
+    {
+      "sceneId": "scene-4",
+      "start": 25.05,
+      "end": 33.43000000000001,
+      "midpoint": 29.240000000000002
+    },
+    {
+      "sceneId": "scene-5",
+      "start": 33.43000000000001,
+      "end": 47.52,
+      "midpoint": 40.47500000000001
+    }
+  ],
+  "approval": {
+    "approvalId": "local-shell-b5f94e0f-2b68-41d4-be00-0674be05d7c6",
+    "stage": "render_package",
+    "artifactId": "render-package-manifest",
+    "artifactVersion": 1,
+    "artifactHash": "sha256:d63c24290fa7c93cba91258c4a49845fcd1fedf14070964bad116950ccddea67",
+    "approver": "operator",
+    "approvedAt": "2026-12-03T07:57:33.996Z"
+  }
+}

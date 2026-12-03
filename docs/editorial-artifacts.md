@@ -171,6 +171,17 @@ Legacy schema-1 and schema-2 storyboards are retained for review but cannot sati
 4. Change the top-level and nested artifact metadata schema versions to `3`, then import the corrected bundle through the normal artifact path.
 5. Review and approve the new Storyboard version. An approval bound to a previous schema or storyboard hash is not current for timeline or visual-materialization readiness.
 
+## Using generated results
+
+On a fresh checkout, run `npm ci` to install the local static image decoder along with the app, and use a writable `VIDEO_CREATOR_WORKSPACE_ROOT`. Make the entire separately maintained `video-script-with-images` skill directory available in the agent environment, including `references/scene-image-handoff.md`. Give the agent the selected project folder after capturing sources. [Setup and launch](../README.md#setup-and-launch)
+
+The skill presents image briefs by scene and generates only the briefs you explicitly select. If image generation is unavailable, enable an image tool in that agent environment that can save local PNG, JPEG or WebP output, or continue with the editorial-only result. The app reads finished local files and needs no image provider or credentials. A deliberate skip-all or a run with no successful images publishes an empty manifest and uses the same **Import generated results** action. Use **Import artifact JSON** for the pasted bundle from `video-script`.
+
+1. Select **Import generated results** in an editorial tab. The app reads the two fixed handoff files and their declared image files inside the current project.
+2. In **Storyboard → Scene images**, preview each candidate and its **Fit** or **Fill** framing. Clear any image you want to skip. Use **Approve Storyboard and apply selected images** for a fresh approval, or **Confirm selected images** when the current storyboard is already approved.
+3. If prompted, use **Review visual assignments** and confirm the reconciliation. This resumes eligible confirmed attachments while preserving existing assignments. Generated assets retain a separate rights review.
+
+If publication is missing or inconsistent, finish or rerun the companion skill and select **Import generated results** again. If a staged preview or attachment is unavailable, reimport the complete result and use **Retry confirmed images** for a confirmed result with saved approval. Review and explicitly confirm a changed result. A skipped or unavailable image can also be attached manually in **Storyboard → Scene images**. If **Render** blocks on an unresolved image, use **Resolve [scene ID] visual on Storyboard** to open the affected scene. Once its assignment is ready, request the render package with the current inputs. [Manual image intake and render recovery](render-package.md#scene-image-intake-and-package-consumption)
 
 ## Generated storyboard image handoff v1
 

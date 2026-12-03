@@ -74,8 +74,8 @@ local integration closure ledgers to relevant records here.
 | PIL-64 | Closed | Render inspection deadlines and local tools need actionable setup and cleanup | `render-readiness-timeout` | archive |
 | PIL-65 | Closed | Generated results reach production import and guarded previews | `import-generated-storyboard-images` | archive |
 | PIL-66 | Closed | Confirmed generated images use current approval and scene-image intake | `import-generated-storyboard-images` | archive |
-| PIL-67 | In progress | The external video-script-with-images skill produces the documented generated-result contract | `import-generated-storyboard-images` | active |
-| PIL-68 | Open | Imported images reach the existing package and rendered video | `import-generated-storyboard-images` | active |
+| PIL-67 | Closed | The external video-script-with-images skill produces the documented generated-result contract | `import-generated-storyboard-images` | archive |
+| PIL-68 | Closed | Imported images reach the existing package and rendered video | `import-generated-storyboard-images` | archive |
 
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
@@ -197,25 +197,3 @@ PIL-61 is Closed; [current closure and proof](integration-ledger-closed.md#pil-6
 <a id="pil-62"></a>
 
 PIL-62 is Closed; its full current record and proof are in the [project archive](integration-ledger-closed.md#pil-62).
-
-## PIL-67: The external video-script-with-images skill produces the documented generated-result contract
-
-Status: In progress
-Introduced by: `import-generated-storyboard-images`
-Needed by: `import-generated-storyboard-images`
-Change record: [ICL-3](../openspec/changes/import-generated-storyboard-images/integration-ledger.md#icl-3)
-Required closure:
-- Publish the handoff contract and generation prerequisite/fallback, and demonstrate that opt-in scene images reach the app from real `video-script-with-images` output.
-Verification:
-- The [Task 1.1 contract check](../openspec/changes/import-generated-storyboard-images/evidence/phase-1.md#task-11) matched the producer reference. Real and empty generated outputs, selection and missing capability remain Tasks 3.1 and 3.3.
-
-## PIL-68: Imported images reach the existing package and rendered video
-
-Status: Open
-Introduced by: `import-generated-storyboard-images`
-Needed by: `import-generated-storyboard-images`
-Change record: [ICL-4](../openspec/changes/import-generated-storyboard-images/integration-ledger.md#icl-4)
-Required closure:
-- Verify that activated generated images use the existing package and renderer with exact asset bytes, framing and canonical timing. Verify unresolved images keep scene-specific recovery.
-Verification:
-- Planned, unexecuted. Tasks 3.2–3.3 compare frozen package members and inspect decoded final video frames at canonical scene times.

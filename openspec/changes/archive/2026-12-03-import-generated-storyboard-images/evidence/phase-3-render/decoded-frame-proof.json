@@ -1,0 +1,54 @@
+{
+  "duration": 47.552,
+  "times": [
+    {
+      "sceneId": "scene-1",
+      "start": 0,
+      "end": 8.290000000000001,
+      "midpoint": 4.1450000000000005
+    },
+    {
+      "sceneId": "scene-2",
+      "start": 8.290000000000001,
+      "end": 16.67,
+      "midpoint": 12.48
+    },
+    {
+      "sceneId": "scene-3",
+      "start": 16.67,
+      "end": 25.05,
+      "midpoint": 20.86
+    },
+    {
+      "sceneId": "scene-4",
+      "start": 25.05,
+      "end": 33.43000000000001,
+      "midpoint": 29.240000000000002
+    },
+    {
+      "sceneId": "scene-5",
+      "start": 33.43000000000001,
+      "end": 47.52,
+      "midpoint": 40.47500000000001
+    }
+  ],
+  "meanAbsoluteRgbError": {
+    "graphic": 61.797509983556495,
+    "before-image": 65.52031947380785,
+    "start-image": 3.2985670660089266,
+    "mid-image": 3.2985670660089266,
+    "end-image": 3.3460183227625087,
+    "after-image": 64.07011980267794
+  },
+  "fitPixel": [
+    21,
+    40,
+    54
+  ],
+  "graphicPixel": [
+    13,
+    51,
+    84
+  ],
+  "output": "artifacts/render/outputs/local-shell-d797a766-2e6f-4b3d-81ce-281c94b601c1.mp4"
+}

@@ -1,6 +1,6 @@
 # Integration Closure Ledger
 
-> Maintained by apply runs. See the [project integration ledger](../../../planning/integration-ledger.md).
+> Maintained by apply runs. See the [project integration ledger](../../../../planning/integration-ledger.md).
 
 <a id="icl-1"></a>
 
@@ -34,7 +34,7 @@ Verification:
 
 #### ICL-3: The external video-script-with-images skill produces the documented generated-result contract
 
-Status: In progress
+Status: Closed
 Project row: PIL-67
 Source: [Design decision 5](design.md#5-coordinate-the-companion-skill-outside-this-repository)
 Needed by: `import-generated-storyboard-images`
@@ -42,13 +42,13 @@ Required closure:
 - Publish a reproducible manifest example and first-use guidance for `video-script-with-images` and its image-generation capability. Missing capability must allow editorial-only completion with actionable setup guidance.
 - Accept a real output from the separately maintained `video-script-with-images` skill. The operator chooses which images to generate before the skill writes project-local results.
 Verification:
-- The [Task 1.1 contract check](evidence/phase-1.md#task-11) matched the producer reference. Real skill output, selection and unavailable generation remain Tasks 3.1 and 3.3.
+- Browser import verified the explicitly opted-in companion image and both editorial-only branches. The rollout guide describes generator setup and fallback. [Runtime proof](evidence/phase-3.md#task-31) · [Setup and recovery verification](evidence/phase-3.md#task-33)
 
 <a id="icl-4"></a>
 
 #### ICL-4: Imported images reach the existing package and rendered video
 
-Status: Open
+Status: Closed
 Project row: PIL-68
 Source: [Design decision 4](design.md#4-use-the-existing-render-handoff)
 Needed by: `import-generated-storyboard-images`
@@ -56,7 +56,7 @@ Required closure:
 - Confirm image activation produces current ordinary assignments consumed by package preparation and authoring, preserving exact bytes, fit, canonical timing and separate package approval.
 - Confirm unresolved image cases retain scene-specific recovery through the existing Render entry point.
 Verification:
-- Planned, unexecuted. Tasks 3.2–3.3 exercise the real package and renderer and inspect declared image members and decoded scene frames.
+- The default package lifecycle verified scene-specific recovery, exact frozen image bytes, separate approval and decoded video at canonical scene times. [Runtime proof](evidence/phase-3.md#task-32) · [Setup and recovery verification](evidence/phase-3.md#task-33)
 
 ## Proposal audit
 
@@ -71,6 +71,6 @@ No unshipped OpenSpec change blocks this one. The app builds on these shipped pu
 | Visual materialization preparation, candidate intake, preview, presentation, reconciliation, declaration/failure recording and readiness | Tasks 1.2, 1.4 and 2.2–2.5 use intake, preview, reconciliation and readiness. Task 3.2 exercises normal preparation and scoped graphics authoring. | Manual Fit/Fill and replacement, and existing scriptable graphics/materialization operations retain their entry points. |
 | Package handoff request, selection, import, approval, validation, execution and recovery | Task 3.2 uses the current package lifecycle and canonical timeline. Task 3.3 checks existing recovery guidance. | Generic editorial agent task management remains with PIL-6, separate from fixed-location result import. |
 
-Shipped implementation evidence is recorded in the [scene image verification notes](../archive/2026-10-20-add-scene-image-intake/final-verification-notes.md#public-and-runtime-surface-sweep) and the [project archive](../../../planning/integration-ledger-closed.md). PIL-13, PIL-23 and PIL-32–35 retain their existing closure. PIL-6, PIL-36 and PIL-37 retain their existing owners for general editorial agent handoff, video intake and source-evidence screenshot bytes. No shipped operation loses its public path or needs a new deferral.
+Shipped implementation evidence is recorded in the [scene image verification notes](../2026-10-20-add-scene-image-intake/final-verification-notes.md#public-and-runtime-surface-sweep) and the [project archive](../../../../planning/integration-ledger-closed.md). PIL-13, PIL-23 and PIL-32–35 retain their existing closure. PIL-6, PIL-36 and PIL-37 retain their existing owners for general editorial agent handoff, video intake and source-evidence screenshot bytes. No shipped operation loses its public path or needs a new deferral.
 
-The app requires no new provider, credential, port, environment variable or executable. Tasks 1.4 and 3.3 cover actionable missing/invalid decoder, storage and handoff inputs and fresh setup documentation. Task 2.1 uses Open Design as a development prerequisite with existing [verification and design provenance](../../../docs/render-package.md#verification-and-design-provenance). Task 3.1 checks the external skill's image capability at first use and its documented editorial-only fallback. Task 3.2 uses the existing local browser, FFmpeg and render toolchain.
+The app requires no new provider, credential, port, environment variable or executable. Tasks 1.4 and 3.3 cover actionable missing/invalid decoder, storage and handoff inputs and fresh setup documentation. Task 2.1 uses Open Design as a development prerequisite with existing [verification and design provenance](../../../../docs/render-package.md#verification-and-design-provenance). Task 3.1 checks the external skill's image capability at first use and its documented editorial-only fallback. Task 3.2 uses the existing local browser, FFmpeg and render toolchain.
