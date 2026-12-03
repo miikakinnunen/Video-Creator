@@ -8,9 +8,11 @@ import { imageFixturePath } from "../../27_scene-image-intake/fixtures/image-con
 export async function publishGeneratedHandoff(
   root: string,
   projectId: string,
-  variant: "valid" | "empty" | "stale" | "invalid" = "valid"
+  variant: "valid" | "empty" | "stale" | "invalid" = "valid",
+  sourceCollectionHash?: string
 ) {
-  const artifactSet = createArtifactSetFixture({ projectId, version: undefined, versionHistory: [] });
+  const artifactSet = createArtifactSetFixture({ projectId, version: undefined, versionHistory: [],
+    ...(sourceCollectionHash === undefined ? {} : { sourceCollectionHash }) });
   const original = artifactSet.storyboard.scenes[0];
   const sections = artifactSet.script.sections.filter(section => section.text.length > 0);
   const scenes = sections.map((section, index) => {

@@ -29,11 +29,11 @@ Why not an even split:
 
 ## 2. Storyboard review and approved attachment
 
-- [ ] 2.1 Update the retained Open Design storyboard flow for generated import, scene previews, inclusion, approval, and recovery. Retain critique and desktop/narrow browser preview evidence before React translation.
-- [ ] 2.2 Bind the operator's confirmed candidate selection to the current result and storyboard approval. Exercise fresh approval, explicit confirmation on an already-approved version, and recovery if approval succeeds before confirmation is saved.
-- [ ] 2.3 Apply candidates through guarded production image intake. Resume after explicit reconciliation, preserve existing/manual assignments and presentation, and verify partial failure, retries, superseded authorization and restart.
-- [ ] 2.4 Connect typed client/UI state to editorial import, storyboard preview and confirmation, reconciliation, and retry. Refresh authoritative scene and workflow state, retaining manual controls and rejecting stale responses.
-- [ ] 2.5 Verify import through preview, approval and automatic attachment from default startup at desktop and narrow widths, including skip, an actionable failed attachment, and recovery without reapproving unchanged editorial content.
+- [x] 2.1 Update the retained Open Design storyboard flow for generated import, scene previews, inclusion, approval, and recovery. Retain critique and desktop/narrow browser preview evidence before React translation.
+- [x] 2.2 Bind the operator's confirmed candidate selection to the current result and storyboard approval. Exercise fresh approval, explicit confirmation on an already-approved version, and recovery if approval succeeds before confirmation is saved.
+- [x] 2.3 Apply candidates through guarded production image intake. Resume after explicit reconciliation, preserve existing/manual assignments and presentation, and verify partial failure, retries, superseded authorization and restart.
+- [x] 2.4 Connect typed client/UI state to editorial import, storyboard preview and confirmation, reconciliation, and retry. Refresh authoritative scene and workflow state, retaining manual controls and rejecting stale responses.
+- [x] 2.5 Verify import through preview, approval and automatic attachment from default startup at desktop and narrow widths, including skip, an actionable failed attachment, and recovery without reapproving unchanged editorial content.
 
 ## 3. Render proof and rollout documentation
 

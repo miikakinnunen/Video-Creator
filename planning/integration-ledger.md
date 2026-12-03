@@ -73,7 +73,7 @@ local integration closure ledgers to relevant records here.
 | PIL-63 | Closed | Saved package actions must reach explicit readiness outcomes in the shell | `render-readiness-timeout` | archive |
 | PIL-64 | Closed | Render inspection deadlines and local tools need actionable setup and cleanup | `render-readiness-timeout` | archive |
 | PIL-65 | Closed | Generated results reach production import and guarded previews | `import-generated-storyboard-images` | archive |
-| PIL-66 | Open | Confirmed generated images use current approval and scene-image intake | `import-generated-storyboard-images` | active |
+| PIL-66 | Closed | Confirmed generated images use current approval and scene-image intake | `import-generated-storyboard-images` | archive |
 | PIL-67 | In progress | The external video-script-with-images skill produces the documented generated-result contract | `import-generated-storyboard-images` | active |
 | PIL-68 | Open | Imported images reach the existing package and rendered video | `import-generated-storyboard-images` | active |
 
@@ -197,17 +197,6 @@ PIL-61 is Closed; [current closure and proof](integration-ledger-closed.md#pil-6
 <a id="pil-62"></a>
 
 PIL-62 is Closed; its full current record and proof are in the [project archive](integration-ledger-closed.md#pil-62).
-
-## PIL-66: Confirmed generated images use current approval and scene-image intake
-
-Status: Open
-Introduced by: `import-generated-storyboard-images`
-Needed by: `import-generated-storyboard-images`
-Change record: [ICL-2](../openspec/changes/import-generated-storyboard-images/integration-ledger.md#icl-2)
-Required closure:
-- Expose reviewed candidates through the app and use current storyboard approval and production image intake to attach confirmed candidates, with manual preservation, reconciliation and retry.
-Verification:
-- Planned, unexecuted. Tasks 2.1–2.5 check Open Design provenance, actual browser workflow, guarded concurrent state and interrupted attachment recovery.
 
 ## PIL-67: The external video-script-with-images skill produces the documented generated-result contract
 

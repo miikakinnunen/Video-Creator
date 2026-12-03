@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Video Creator — Generated storyboard images</title>
+  <link rel="stylesheet" href="video-creator.css">
+  <link rel="stylesheet" href="scene-image-intake.css">
+  <link rel="stylesheet" href="generated-storyboard-images.css">
+</head>
+<body class="intake-app">
+  <header class="topbar" data-od-id="intake-header">
+    <a class="brand" href="video-creator-prototype.html#projects"><span class="brand-mark" aria-hidden="true">VC</span><span><strong>Video Creator</strong><small>Production desk</small></span></a>
+    <nav class="view-nav" aria-label="Workspace views"><a href="video-creator-prototype.html#projects">Projects</a><a href="generated-storyboard-images.html" aria-current="page">Storyboard</a><a href="video-creator-prototype.html#review">Review &amp; Publish</a></nav>
+    <span class="simulation-label">Synthetic simulation · no real generation or backend writes</span>
+  </header>
+  <div class="workspace-shell intake-shell">
+    <nav class="workflow-nav" aria-label="Production sequence" data-od-id="intake-workflow">
+      <a class="back-link" href="video-creator-prototype.html#projects">Back to projects</a>
+      <p class="eyebrow light">Weekly AI briefing</p><h2>Production sequence</h2>
+      <details id="workflow-menu"><summary>Choose stage · Storyboard</summary><ol class="workflow-list" id="intake-workflow-list"></ol></details>
+      <p class="rail-footnote">One scene, one requirement.<br>Intent and assignment are separate decisions.</p>
+    </nav>
+    <main class="stage-column" id="intake-main" data-od-id="intake-main">
+      <header class="stage-header"><div class="stage-context"><span class="stage-number">Stage 4 of 7</span><span id="stage-state" class="stage-status">Approved</span></div><h1 id="stage-heading" tabindex="-1">Storyboard</h1><p class="stage-purpose">Give each scene the right image.<br>Keep the evidence, timing and approval trail intact.</p></header>
+      <section id="generated-editorial" aria-label="Editorial workflow" data-od-id="generated-editorial"></section>
+      <nav class="generated-subnav" aria-label="Storyboard review"><button type="button" data-generated-action="open-images">Scene images <span id="generated-pending-count"></span></button><button type="button" data-generated-action="open-manual">Manual image controls</button></nav>
+      <section id="generated-results" aria-label="Generated scene images" data-od-id="generated-results"></section>
+      <section id="continuation" class="recommended-action" aria-label="Recommended continuation" data-od-id="intake-continuation"></section>
+      <div id="notice" class="operator-notice" hidden role="alert" data-od-id="intake-notice"></div>
+      <section aria-label="Scene selection" class="scene-selection" data-od-id="scene-selection"><label for="scene-select">Selected scene</label><select id="scene-select"></select><span id="scene-time" class="mono"></span></section>
+      <section id="scene-workspace" data-od-id="scene-workspace"></section>
+      <section class="package-impact" data-od-id="package-impact"><p class="section-kicker">Downstream handoff</p><h2>A new image needs a fresh package.</h2><p id="package-state"></p><p><strong>Complete when:</strong> the full Storyboard has current editorial approval, every required scene image is assigned and verified, and the latest visual ledger is reviewed. Rights warnings remain separate.</p><ol class="handoff-sequence"><li>Fresh request</li><li>External authoring</li><li>Import</li><li>Review &amp; approval</li><li>Render</li></ol><p>No external authoring starts here. <a href="video-creator-prototype.html#review">Prior outputs remain available in Review &amp; Publish.</a></p><button class="secondary-button" data-action="render-check">Inspect Render media blockers</button><div id="render-blockers" hidden></div></section>
+      <details class="diagnostics" data-od-id="intake-diagnostics"><summary>Technical details &amp; simulation boundaries</summary><div class="diagnostic-body"><p>Internal stage: <code>storyboard</code>. Existing route owners retain mutation authority. Scenario flags stand in for authoritative responses; this prototype never calls an application mutation.</p><p>Explicit saves use browser-only simulated records. Unsaved editor and picker drafts exist only in memory. Original image bytes are stored without a crop or re-encode; browser storage is not production storage.</p><pre id="guard-detail"></pre></div></details>
+      <details class="scenario-lab" data-od-id="scenario-controls"><summary>Prototype scenarios</summary><p>Resets simulated records to the selected fixture. Never changes real projects.</p><label for="scenario-select">Scenario</label><select id="scenario-select"><option value="current">Current · approved supplied image</option><option value="generated">Generated graphic</option><option value="intent-editor">Image intent · unsaved editor</option><option value="saved-unapproved">Image intent · saved, not reapproved</option><option value="stale">Stale visual ledger · review required</option><option value="review">Visual reconciliation open</option><option value="missing-history">Missing exact history</option><option value="pending">Upload pending · exact action ownership</option><option value="conflict">Attachment conflict</option><option value="decoder">Image decoder unavailable</option><option value="storage">Storage unavailable · save fails</option><option value="partial">Partial read · old evidence preserved</option><option value="missing">Assigned image missing</option><option value="tampered">Assigned image changed / tampered</option><option value="blocked">Storyboard approval blocked</option><option value="denied">Approved · canAttach denied</option></select><div class="button-row"><button class="secondary-button" data-action="fixture">Apply scenario</button><button class="secondary-button" data-action="switch-project">Switch simulated project</button><button class="secondary-button" data-action="late-response">Deliver late previous response</button></div><p id="lab-result"></p></details>
+    </main>
+    <aside class="health-panel" aria-label="Project health" data-od-id="intake-health"><p class="eyebrow">Project health</p><h2 id="project-name">Weekly AI briefing</h2><dl id="health" class="health-list"></dl><p class="health-note">Editorial approval, image readiness and rights are independent. Providing attribution is not a legal clearance decision.</p><details><summary>Sources screenshot boundary</summary><p>The Sources screenshot action records metadata only. It does not attach an image to the final video. Final-video images belong to a Storyboard scene and requirement.</p><a href="video-creator-prototype.html#workspace">Open original Sources workflow</a></details></aside>
+  </div>
+  <div id="intake-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+  <script src="generated-storyboard-images-intake.js"></script>
+  <script src="generated-storyboard-images.js"></script>
+</body>
+</html>

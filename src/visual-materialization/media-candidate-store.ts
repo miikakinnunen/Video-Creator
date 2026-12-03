@@ -12,9 +12,12 @@ import type { VisualMaterializationRecoveryAction } from "./index.js";
 import { createStaticSceneImageDecoder, type SceneImageRejectionReason, type StaticSceneImageDecoder, type StaticSceneImageDecoderOptions } from "./static-scene-image-decoder.js";
 import { containedProjectFile } from "../filesystem/contained-project-files.js";
 
-export type LocalVisualMediaCandidate =
+type LocalVisualMediaFile =
   | { readonly kind: "project-file"; readonly path: string }
   | { readonly kind: "supplied-file"; readonly path: string };
+
+export type LocalVisualMediaCandidate = LocalVisualMediaFile
+  | { readonly kind: "staged-image-bytes"; readonly bytes: Buffer };
 
 export type VisualMediaCandidateRejectionReason =
   | "missing"
@@ -92,26 +95,12 @@ function createCandidateStore(options: LocalVisualMediaCandidateStoreOptions, de
   return {
     async prepare(input) {
       if (decoder?.configurationIssue !== undefined) return rejected(decoder.configurationIssue.reason, decoder.configurationIssue.message);
-      const containment = await containedCandidatePath(input, options.allowedTemporaryRoots, decoder !== undefined);
-      if (containment.status === "rejected") return containment;
-
-      let bytes: Buffer;
-      try {
-        const details = await stat(containment.path);
-        if (!details.isFile()) return rejected("missing", "Media candidate is missing or not a readable file.");
-        if (decoder !== undefined && details.size > decoder.limits.maxEncodedBytes) return rejected("encoded-limit", `Choose an image no larger than ${decoder.limits.maxEncodedBytes} encoded bytes.`);
-        if (decoder === undefined) bytes = await readFile(containment.path);
-        else {
-          const bounded = await readBoundedImage(containment.path, decoder.limits.maxEncodedBytes);
-          if (bounded === undefined) return rejected("encoded-limit", `Choose an image no larger than ${decoder.limits.maxEncodedBytes} encoded bytes.`);
-          bytes = bounded;
-        }
-      } catch (error) {
-        if (isNodeError(error) && error.code === "ENOENT") {
-          return rejected("missing", "Media candidate is missing or not a readable file.");
-        }
-        return rejected("inspection-failed", "Media candidate could not be inspected.");
-      }
+      const candidate = input.candidate;
+      if (candidate.kind === "staged-image-bytes" && decoder === undefined) return rejected("unsupported", "Use the static scene image intake for staged image bytes.");
+      const loaded = candidate.kind === "staged-image-bytes" ? { status: "ready" as const, bytes: candidate.bytes }
+        : await readCandidateFile({ projectPath: input.projectPath, candidate }, options.allowedTemporaryRoots, decoder);
+      if (loaded.status === "rejected") return loaded;
+      const { bytes } = loaded;
 
       const inspection = decoder === undefined ? undefined : await decoder.inspect(bytes);
       if (inspection?.status === "rejected") return rejected(inspection.reason, inspection.message);
@@ -220,8 +209,30 @@ function createCandidateStore(options: LocalVisualMediaCandidateStoreOptions, de
   };
 }
 
+async function readCandidateFile(
+  input: { readonly projectPath: string; readonly candidate: LocalVisualMediaFile },
+  allowedTemporaryRoots: readonly string[],
+  decoder?: StaticSceneImageDecoder
+): Promise<{ readonly status: "ready"; readonly bytes: Buffer } | Extract<PrepareVisualMediaCandidateResult, { status: "rejected" }>> {
+  const containment = await containedCandidatePath(input, allowedTemporaryRoots, decoder !== undefined);
+  if (containment.status === "rejected") return containment;
+  try {
+    const details = await stat(containment.path);
+    if (!details.isFile()) return rejected("missing", "Media candidate is missing or not a readable file.");
+    if (decoder === undefined) return { status: "ready", bytes: await readFile(containment.path) };
+    const { maxEncodedBytes } = decoder.limits;
+    const bytes = details.size <= maxEncodedBytes ? await readBoundedImage(containment.path, maxEncodedBytes) : undefined;
+    return bytes === undefined
+      ? rejected("encoded-limit", `Choose an image no larger than ${maxEncodedBytes} encoded bytes.`)
+      : { status: "ready", bytes };
+  } catch (error) {
+    if (isNodeError(error) && error.code === "ENOENT") return rejected("missing", "Media candidate is missing or not a readable file.");
+    return rejected("inspection-failed", "Media candidate could not be inspected.");
+  }
+}
+
 async function containedCandidatePath(
-  input: { readonly projectPath: string; readonly candidate: LocalVisualMediaCandidate },
+  input: { readonly projectPath: string; readonly candidate: LocalVisualMediaFile },
   allowedTemporaryRoots: readonly string[],
   rejectLinks = false
 ): Promise<{ readonly status: "ready"; readonly path: string } | { readonly status: "rejected"; readonly issue: VisualMediaCandidateIssue }> {

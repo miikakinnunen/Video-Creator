@@ -1,0 +1,26 @@
+.generated-subnav { display:flex; flex-wrap:wrap; gap:12px; border-bottom:1px solid var(--border-strong); margin:24px 0; padding-bottom:12px; }
+.generated-subnav button { min-height:44px; padding:8px 12px; background:transparent; color:var(--fg); border:1px solid var(--border-strong); border-radius:6px; cursor:pointer; }
+.generated-panel { border:1px solid var(--border); padding:24px; margin-bottom:24px; background:color-mix(in srgb,var(--surface) 30%,var(--bg)); }
+.generated-panel h2 { font-size:1.6rem; }
+.generated-panel p { margin:8px 0 16px; }
+.generated-meta { font-size:.8rem; color:var(--muted); }
+.generated-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin-top:24px; }
+.generated-card { min-width:0; border-top:1px solid var(--border-strong); padding-top:16px; }
+.generated-card h3 { font-family:var(--font-body); font-size:1rem; }
+.generated-card img { object-position:center; }
+.generated-card .image-frame { margin:12px 0; }
+.generated-check { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; font-size:.9rem; }
+.generated-check input { width:20px; height:20px; min-height:auto; flex-shrink:0; accent-color:var(--fg); }
+.generated-state { display:block; font-size:.85rem; font-weight:600; padding:8px 0; }
+.generated-card .support-copy { font-size:.85rem; }
+.generated-tools { margin-top:28px; border-top:1px solid var(--border); padding-top:16px; }
+.generated-tools summary { display:flex; align-items:center; cursor:pointer; font-weight:600; }
+.generated-tools label { display:block; margin:12px 0 6px; }
+.generated-tools select { width:100%; }
+#generated-json { width:100%; font:inherit; min-height:120px; background:transparent; color:var(--fg); border:1px solid var(--border-strong); padding:12px; }
+.generated-feedback { border:1px solid var(--muted); padding:16px; margin:16px 0; }
+.generated-confirmation { margin:20px 0; padding:20px; background:var(--surface); border:1px solid var(--border-strong); }
+.generated-panel .button-row { gap:12px; }
+.intake-app #continuation .primary-button { background:transparent; color:var(--fg); border-color:var(--border-strong); }
+.generated-card[data-state="failed"] .generated-state { color:var(--muted); }
+@media(max-width:640px) { .generated-grid { grid-template-columns:1fr; } .generated-panel { padding:18px; } .generated-panel .primary-button { font-size:.84rem; padding-inline:10px; } }

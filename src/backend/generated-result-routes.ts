@@ -1,7 +1,10 @@
 /** Adapts the fixed-location generated result operations to the local HTTP shell. */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { GeneratedResultService, GeneratedResultSnapshot } from "../artifacts/generated-result-service.js";
+import type { GeneratedImageConfirmationService } from "../artifacts/generated-image-confirmation-service.js";
+import type { GeneratedImageAttachmentService } from "../visual-materialization/generated-image-attachment-service.js";
 import { generatedResultPreviewUrl, type GeneratedResultDto, type GeneratedResultHttpFailure, type ImportGeneratedResultResponseDto,
+  isGeneratedIdentity, type GeneratedConfirmationFailure, type ReadGeneratedConfirmationResponseDto,
   type ReadGeneratedResultResponseDto } from "../shared/generated-result-contracts.js";
 
 type Params = { projectId: string };
@@ -13,7 +16,12 @@ const badRequest: GeneratedResultHttpFailure = { status: "invalid", issues: [{
   code: "invalid-request", message: "Generated results use the fixed project-local handoff. Send the project and preview identities without any file paths."
 }] };
 
-export function registerGeneratedResultRoutes(server: FastifyInstance, service?: GeneratedResultService): void {
+export const generatedConfirmationUnavailable: GeneratedConfirmationFailure = { status: "unavailable", issues: [{
+  code: "generated-confirmation-unavailable", message: "Start the complete local backend to confirm storyboard images."
+}] };
+
+export function registerGeneratedResultRoutes(server: FastifyInstance, service?: GeneratedResultService,
+  confirmations?: GeneratedImageConfirmationService, attachments?: GeneratedImageAttachmentService): void {
   server.post<{ Params: Params }>(route, async (request, reply): Promise<ImportGeneratedResultResponseDto> => {
     if (service === undefined) { reply.code(501); return absent; }
     if (!acceptsOnlyIdentity(request)) { reply.code(400); return badRequest; }
@@ -41,6 +49,28 @@ export function registerGeneratedResultRoutes(server: FastifyInstance, service?:
       if (result.status !== "ready") return reply.code(statusCode(result)).send(result);
       return sendPreview(reply, result.mediaType, result.bytes);
     });
+  server.get<{ Params: Params & { resultId: string } }>(`${route}/:resultId/confirmation`,
+    async (request, reply): Promise<ReadGeneratedConfirmationResponseDto> => {
+      if (confirmations === undefined) { reply.code(501); return generatedConfirmationUnavailable; }
+      if (!acceptsOnlyIdentity(request) || !isGeneratedIdentity(request.params.resultId)) {
+        reply.code(400);
+        return { status: "invalid", issues: [{ code: "invalid-generated-selection", message: "Refresh the storyboard and use a current generated result identity." }] };
+      }
+      reply.header("cache-control", "private, no-store");
+      const state = await confirmations.read(request.params);
+      if (state.status === "conflict") reply.code(409);
+      else if (state.status === "unavailable") reply.code(503);
+      return state;
+    });
+  server.post<{ Params: Params & { resultId: string } }>(`${route}/:resultId/retry`, async (request, reply) => {
+    if (attachments === undefined) return reply.code(501).send(generatedConfirmationUnavailable);
+    if (!acceptsOnlyIdentity(request) || !isGeneratedIdentity(request.params.resultId)) return reply.code(400).send(badRequest);
+    reply.header("cache-control", "private, no-store");
+    const result = await attachments.apply(request.params);
+    if (result.status === "conflict") reply.code(409);
+    else if (result.status === "unavailable") reply.code(503);
+    return result;
+  });
 }
 
 function acceptsOnlyIdentity(request: FastifyRequest): boolean {

@@ -9,6 +9,9 @@ export const generatedResultPaths = {
   images: `${editorialDirectory}/generated-scene-images`
 } as const;
 
+/** App-owned receipt directory, separate from the producer handoff. */
+export const generatedResultReceiptDirectory = `${editorialDirectory}/imported-generated-results`;
+
 /** Encoded file sizes in bytes. Individual images also use the static decoder limits. */
 export const generatedResultLimits = {
   manifestBytes: 1024 * 1024,

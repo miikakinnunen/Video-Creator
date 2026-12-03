@@ -11,6 +11,7 @@ import { containedProjectFile } from "../filesystem/contained-project-files.js";
 import { isAttachSceneImageMetadata, isChangeSceneImagePresentationBody, isReconcileSceneImagesBody } from "../shared/scene-image-contracts.js";
 import type { ProductionSceneImageService } from "../visual-materialization/production-scene-images.js";
 import type { ResolveVisualMediaCandidateResult } from "../visual-materialization/visual-media-candidate-intake-service.js";
+import type { GeneratedImageAttachmentService } from "../visual-materialization/generated-image-attachment-service.js";
 import type { VisualMaterializationMutationResult } from "../visual-materialization/visual-materialization-service.js";
 
 type Params = { projectId: string };
@@ -18,7 +19,7 @@ const metadataLimit = 16 * 1024;
 const invalid = (message = "Send one static PNG, JPEG or WebP file and valid scene metadata with current saved-state identities.") => ({ status: "invalid", issues: [{ code: "image-upload-invalid", message, recovery: "Refresh, review the scene and retry." }] });
 const unavailable = () => ({ status: "unavailable", issues: [{ code: "image-intake-unavailable", message: "Configure the production scene image services and restart the backend; other project resources remain available." }] });
 
-export function registerSceneImageRoutes(server: FastifyInstance, service?: ProductionSceneImageService): void {
+export function registerSceneImageRoutes(server: FastifyInstance, service?: ProductionSceneImageService, attachments?: GeneratedImageAttachmentService): void {
   void server.register(async routes => {
     await routes.register(multipart, { limits: { files: 1, fields: 1, parts: 2, fieldNameSize: 64, fieldSize: metadataLimit, headerPairs: 32 } });
     routes.setErrorHandler((error, _request, reply) => {
@@ -84,7 +85,13 @@ export function registerSceneImageRoutes(server: FastifyInstance, service?: Prod
     routes.post<{ Params: Params; Body: unknown }>("/api/projects/:projectId/visuals/reconciliation", async (request, reply) => {
       if (service === undefined) return reply.code(501).send(unavailable());
       if (!isReconcileSceneImagesBody(request.body)) return reply.code(400).send(invalid());
-      return mutationResponse(reply, await service.reconcile({ projectId: request.params.projectId, ...request.body }));
+      const result = await service.reconcile({ projectId: request.params.projectId, ...request.body });
+      if (attachments === undefined || result.status !== "saved") return mutationResponse(reply, result);
+      const generatedAttachment = await attachments.resumeAfterReconciliation({
+        projectId: request.params.projectId, approvalId: request.body.expected.storyboard.approvalId
+      });
+      const response = mutationResponse(reply, result);
+      return generatedAttachment === undefined ? response : { ...response, generatedAttachment };
     });
   });
 }

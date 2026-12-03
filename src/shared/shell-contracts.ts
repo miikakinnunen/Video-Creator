@@ -9,6 +9,7 @@ import type { BoundaryDiagnostic, BoundaryPauseOmissionReason, BoundaryWordOwner
 import type { AgentHandoffTaskStatusValue } from "../agent-handoff/index.js";
 import type { CreateAgentHandoffTaskInput } from "../agent-handoff/agent-skill-handoff-service.js";
 import type { ApprovalReadStatus, ApprovalStage, UnlockTarget } from "../approvals/index.js";
+import type { GeneratedSelection } from "./generated-result-contracts.js";
 import type { ArtifactKind, ArtifactReadinessStatus, EditableFieldKind, ReviewFlag, ScriptSection, SuppliedImageVisualRequirement } from "../artifacts/index.js";
 import type { ApprovalStatus, AssetIntendedUsage, AssetType, RightsStatus } from "../assets/index.js";
 import type {
@@ -427,6 +428,8 @@ export interface ShellApprovalSummaryDto {
   readonly stage: ApprovalStage;
   /** Current approval freshness state. */
   readonly status: ApprovalReadStatus;
+  /** Current storyboard approval used for explicitly confirming a new image result. */
+  readonly approvalId?: string;
   /** Whether approval can be submitted for the current artifact state. */
   readonly canApprove: boolean;
   /** Whether regeneration can be requested for this stage. */
@@ -1026,6 +1029,8 @@ export interface ApproveStageRequestBody {
   readonly approver: string;
   /** Optional approval note retained for auditability. */
   readonly notes?: string;
+  /** Explicit image review, accepted only for storyboard approval. */
+  readonly generatedSelection?: GeneratedSelection;
 }
 
 /** Request body for asking an agent handoff to regenerate a stage. */

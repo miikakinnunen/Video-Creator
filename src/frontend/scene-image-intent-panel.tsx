@@ -1,6 +1,7 @@
 /** Guided editorial image intent; upload activation and presentation belong to scene media controls. */
 import { useEffect, useRef, useState } from "react";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
+import type { GeneratedAttachmentResponseDto } from "../shared/generated-result-contracts.js";
 import { isSceneVisualStateResponse } from "../shared/scene-image-contracts.js";
 import type { SceneVisualStateResponseDto } from "../shared/scene-image-contracts.js";
 import type { ShellStageId } from "../shared/index.js";
@@ -16,12 +17,15 @@ export interface SceneImageIntentPanelProps {
   readonly initialSceneId?: string;
   readonly onRefresh: () => Promise<unknown>;
   readonly onNavigate: (stageId: ShellStageId) => void;
+  readonly generatedReview?: ReactNode;
+  readonly onGeneratedAttachment?: (attachment: GeneratedAttachmentResponseDto) => void;
 }
 type BundleIdentity = { readonly version: number; readonly hash: string };
 type Draft = { readonly brief: string; readonly reviewedBrief?: string; readonly expected: BundleIdentity };
 
 /** Local drafts survive save rejection, never become durable until an explicit guarded save. */
-export function SceneImageIntentPanel({ apiClient, projectId, stageData, disabled, initialSceneId, onRefresh, onNavigate }: SceneImageIntentPanelProps): ReactElement | null {
+export function SceneImageIntentPanel({ apiClient, projectId, stageData, disabled, initialSceneId, onRefresh, onNavigate,
+  generatedReview, onGeneratedAttachment }: SceneImageIntentPanelProps): ReactElement | null {
   const [selected, setSelected] = useState<string | undefined>(initialSceneId);
   const [draft, setDraft] = useState<Draft>();
   const [saving, setSaving] = useState(false);
@@ -38,11 +42,12 @@ export function SceneImageIntentPanel({ apiClient, projectId, stageData, disable
   const visuals = incoming ?? (lastVisuals.current?.projectId === projectId ? lastVisuals.current.value : undefined);
   if (resource === undefined) return null;
   if (visuals === undefined) {
-    return <section className="vc-scene-image-intent" aria-label="Scene image intent"><h3>Scene images</h3>
+    return <section className="vc-scene-image-intent" aria-label="Scene image intent"><h3>Scene images</h3>{generatedReview}
       <p className="vc-scene-image-intent__body">{typeof resource.message === "string" ? resource.message : "Scene images are unavailable. Refresh Storyboard to retry; editorial evidence remains available."}</p></section>;
   }
   const scene = visuals.scenes.find(item => item.sceneId === selected) ?? visuals.scenes[0];
   if (!scene) return <section className="vc-scene-image-intent" aria-label="Scene image intent"><h3>Scene images</h3>
+    {generatedReview}
     <p className="vc-scene-image-intent__body">Review the Storyboard to establish scene visual intent.</p></section>;
   const currentScene = scene;
   const expected = bundleIdentity(data.artifactSetVersion);
@@ -53,6 +58,7 @@ export function SceneImageIntentPanel({ apiClient, projectId, stageData, disable
   return <section id={`scene-image-${scene.sceneId}`} tabIndex={-1} className="vc-scene-image-intent" aria-label="Scene image intent">
     <h3>Scene images</h3>
     <div className="vc-scene-image-intent__body">
+      {generatedReview}
       <p>These images are final-video visuals. Source evidence is managed separately on Sources.</p>
       {!incoming ? <p role="alert">{typeof resource.message === "string" ? resource.message : "Image state unavailable. Refresh before continuing."} Previous saved evidence is retained.</p> : null}
       <label>Scene for image intent<select value={scene.sceneId} onChange={event => {
@@ -84,7 +90,8 @@ export function SceneImageIntentPanel({ apiClient, projectId, stageData, disable
         <div className="vc-scene-image-intent__actions">{(["research_brief", "script", "storyboard"] as const).map((stage, index) => <button type="button" key={stage} onClick={() => onNavigate(stage)}>Review {(["Research Brief", "Script", "Storyboard"] as const)[index]}</button>)}</div>
       </div> : null}
       <SceneImageReconciliationPanel key={projectId} apiClient={apiClient} projectId={projectId} visuals={visuals}
-        disabled={disabled || saving || mediaBusy || draft !== undefined || !incoming} onRefresh={onRefresh} onBusyChange={setReviewBusy} />
+        disabled={disabled || saving || mediaBusy || draft !== undefined || !incoming} onRefresh={onRefresh} onBusyChange={setReviewBusy}
+        onGeneratedAttachment={onGeneratedAttachment} />
       {scene.kind !== "supplied-image" ? <p>Save image intent and complete editorial review before choosing an image for this scene.</p> : null}
       <SceneImageMediaPanel key={`${projectId}/${scene.sceneId}`} apiClient={apiClient} projectId={projectId} scene={scene} visuals={visuals}
         disabled={disabled || saving || reviewBusy || draft !== undefined || !incoming} onRefresh={onRefresh} onBusyChange={setMediaBusy} />

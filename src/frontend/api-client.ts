@@ -57,6 +57,9 @@ import { isAttachSceneImageMetadata, isChangeSceneImagePresentationBody, isRecon
   isSceneVisualStateResponse, isSceneImageReviewResponse, isSceneImageMutationResponse,
   type AttachSceneImageMetadata, type ChangeSceneImagePresentationBody, type ReconcileSceneImagesBody,
   type SceneVisualStateResponseDto, type SceneImageReviewResponseDto, type SceneImageMutationResponseDto } from "../shared/scene-image-contracts.js";
+import { generatedResultUrl, generatedResultConfirmationUrl, generatedResultRetryUrl, isGeneratedAttachmentResponse, isGeneratedConfirmation,
+  isGeneratedIssues, isGeneratedResultDto, isGeneratedSelection, type ApproveGeneratedStoryboardResponseDto,
+  type GeneratedAttachmentResponseDto, type GeneratedResultDto, type GeneratedSelection, type SavedGeneratedConfirmation } from "../shared/generated-result-contracts.js";
 
 /** Transport function injected for tests or supplied by the browser runtime. */
 export type ShellFetch = (input: string, init?: RequestInit) => Promise<Response>;
@@ -120,6 +123,12 @@ export interface ShellApiClient extends BoundaryReviewClient {
   changeSceneImagePresentation?(projectId: string, body: ChangeSceneImagePresentationBody, options?: { readonly signal?: AbortSignal }): Promise<SceneImageMutationResponseDto>;
   reviewSceneImages?(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<SceneImageReviewResponseDto>;
   reconcileSceneImages?(projectId: string, body: ReconcileSceneImagesBody, options?: { readonly signal?: AbortSignal }): Promise<SceneImageMutationResponseDto>;
+  importGeneratedResult?(projectId: string): Promise<GeneratedResultDto>;
+  readGeneratedResult?(projectId: string): Promise<GeneratedResultDto | undefined>;
+  readGeneratedConfirmation?(projectId: string, resultId: string): Promise<SavedGeneratedConfirmation["confirmation"] | undefined>;
+  approveGeneratedStoryboard?(projectId: string, body: ApproveStageRequestBody & { readonly generatedSelection: GeneratedSelection }):
+    Promise<Extract<ApproveGeneratedStoryboardResponseDto, { status: "approved" }>>;
+  retryGeneratedImages?(projectId: string, resultId: string): Promise<GeneratedAttachmentResponseDto>;
   /** Optional for compatibility with older shell integrations. */
   resolveReviewFlag?(projectId: string, flagId: string, body: ResolveReviewFlagRequestBody): Promise<ResolveReviewFlagResponseDto>;
   /** Lists valid and invalid projects for the first-screen browser. */
@@ -279,7 +288,53 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
     async reconcileSceneImages(projectId, body, options) {
       if (!isReconcileSceneImagesBody(body)) throw new Error("Invalid image review. Refresh and review assignments again.");
       const payload: unknown = await request(fetchImpl, baseUrl, `${imageRoute(projectId)}/reconciliation`, { method: "POST", body, signal: options?.signal });
-      if (!isSceneImageMutationResponse(payload)) throw invalidImageResponse();
+      if (!isSceneImageMutationResponse(payload) ||
+          payload.generatedAttachment !== undefined && !isGeneratedAttachmentResponse(payload.generatedAttachment, projectId)) throw invalidImageResponse();
+      return payload;
+    },
+    async importGeneratedResult(projectId) {
+      const payload: unknown = await request(fetchImpl, baseUrl, generatedResultUrl(projectId), { method: "POST" });
+      if (!record(payload) || payload.status !== "imported" || !isGeneratedResultDto(payload.result, projectId)) throw invalidGeneratedResponse();
+      return payload.result;
+    },
+    async readGeneratedResult(projectId) {
+      const payload: unknown = await request(fetchImpl, baseUrl, generatedResultUrl(projectId));
+      if (record(payload) && payload.status === "empty") return undefined;
+      if (!record(payload) || payload.status !== "ready" || !isGeneratedResultDto(payload.result, projectId)) throw invalidGeneratedResponse();
+      return payload.result;
+    },
+    async readGeneratedConfirmation(projectId, resultId) {
+      const payload: unknown = await request(fetchImpl, baseUrl, generatedResultConfirmationUrl(projectId, resultId));
+      if (record(payload) && payload.status === "unconfirmed") return undefined;
+      if (!record(payload) || payload.status !== "confirmed" || !isGeneratedConfirmation(payload.confirmation) ||
+          payload.confirmation.projectId !== projectId || payload.confirmation.resultId !== resultId) throw invalidGeneratedResponse();
+      return payload.confirmation;
+    },
+    async approveGeneratedStoryboard(projectId, body) {
+      if (body.stage !== "storyboard" || !isGeneratedSelection(body.generatedSelection)) throw invalidGeneratedResponse();
+      const route = `/api/projects/${encodeURIComponent(projectId)}/approvals`;
+      const payload: unknown = await request(fetchImpl, baseUrl, route, { method: "POST", body });
+      if (!record(payload) || payload.status !== "approved") throw new ShellApiError(route, 200, payload);
+      const { resultId, candidateIds, approvalId } = body.generatedSelection;
+      const { approval, generatedConfirmation, generatedAttachment } = payload;
+      if (!record(approval) || approval.stage !== "storyboard" || approval.artifactVersion !== body.artifactVersion ||
+          approval.artifactHash !== body.artifactHash || typeof approval.approvalId !== "string" ||
+          (approvalId !== undefined && approval.approvalId !== approvalId) ||
+          typeof approval.artifactId !== "string" || typeof approval.approver !== "string" || typeof approval.approvedAt !== "string" ||
+          !record(generatedConfirmation)) throw invalidGeneratedResponse();
+      if (generatedConfirmation.status === "confirmed") {
+        const { confirmation } = generatedConfirmation;
+        if (!isGeneratedConfirmation(confirmation) || confirmation.projectId !== projectId || confirmation.resultId !== resultId ||
+            confirmation.approval.approvalId !== approval.approvalId || confirmation.approval.artifactHash !== body.artifactHash ||
+            JSON.stringify(confirmation.candidateIds) !== JSON.stringify(candidateIds)) throw invalidGeneratedResponse();
+      } else if (!["invalid", "conflict", "unavailable"].includes(String(generatedConfirmation.status)) ||
+          !isGeneratedIssues(generatedConfirmation.issues)) throw invalidGeneratedResponse();
+      if (generatedAttachment !== undefined && !isGeneratedAttachmentResponse(generatedAttachment, projectId, resultId)) throw invalidGeneratedResponse();
+      return payload as unknown as Extract<ApproveGeneratedStoryboardResponseDto, { status: "approved" }>;
+    },
+    async retryGeneratedImages(projectId, resultId) {
+      const payload: unknown = await request(fetchImpl, baseUrl, generatedResultRetryUrl(projectId, resultId), { method: "POST" });
+      if (!isGeneratedAttachmentResponse(payload, projectId, resultId)) throw invalidGeneratedResponse();
       return payload;
     },
     resolveReviewFlag: (projectId, flagId, body) => request(fetchImpl, baseUrl,
@@ -482,6 +537,8 @@ async function request<T>(fetchImpl: ShellFetch, baseUrl: string, route: string,
 
 function imageRoute(projectId: string): string { return `/api/projects/${encodeURIComponent(projectId)}/visuals`; }
 function invalidImageResponse(): Error { return new Error("Invalid scene image response. Refresh and review current scene assignments before retrying."); }
+function invalidGeneratedResponse(): Error { return new Error("Invalid generated result response. Refresh Storyboard and review the current result."); }
+function record(value: unknown): value is Record<string, unknown> { return value !== null && typeof value === "object" && !Array.isArray(value); }
 
 function numericRoute(projectId: string) { return `/api/projects/${encodeURIComponent(projectId)}/narration/numeric-speech`; }
 

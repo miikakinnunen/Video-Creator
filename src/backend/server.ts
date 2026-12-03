@@ -10,8 +10,10 @@ import type { BoundaryReviewOperations } from "../shared/boundary-review-contrac
  */
 import cors from "@fastify/cors";
 import { registerSceneImageRoutes } from "./scene-image-routes.js";
-import { registerGeneratedResultRoutes } from "./generated-result-routes.js";
+import { generatedConfirmationUnavailable, registerGeneratedResultRoutes } from "./generated-result-routes.js";
 import type { GeneratedResultService } from "../artifacts/generated-result-service.js";
+import type { GeneratedImageConfirmationService } from "../artifacts/generated-image-confirmation-service.js";
+import type { GeneratedImageAttachmentService } from "../visual-materialization/generated-image-attachment-service.js";
 import Fastify, { type FastifyInstance, type FastifyRequest, type FastifyReply } from "fastify";
 
 import {
@@ -98,6 +100,8 @@ export interface LocalShellServerDependencies {
   /** Image mutations own recovery; absent in deliberately focused shells. */
   readonly sceneImages?: ProductionSceneImageService;
   readonly generatedResults?: GeneratedResultService;
+  readonly generatedImageConfirmations?: GeneratedImageConfirmationService;
+  readonly generatedImageAttachments?: GeneratedImageAttachmentService;
   /** Artifact service boundary for route-backed artifact import/edit operations. */
   readonly artifacts?: Partial<ResearchScriptStoryboardArtifactService>;
   /** Approval service boundary for approval and regeneration operations. */
@@ -144,8 +148,8 @@ export function createLocalShellServer(
   const server = Fastify({ logger: options.logger ?? false });
   server.addHook("preClose", async () => { await Promise.all([dependencies.shutdown?.(), dependencies.productionWorkflow?.shutdownReads?.()]); });
   void server.register(cors, { origin: true, exposedHeaders: ["x-numeric-preview", "x-boundary-preview"] });
-  registerSceneImageRoutes(server, dependencies.sceneImages);
-  registerGeneratedResultRoutes(server, dependencies.generatedResults);
+  registerSceneImageRoutes(server, dependencies.sceneImages, dependencies.generatedImageAttachments);
+  registerGeneratedResultRoutes(server, dependencies.generatedResults, dependencies.generatedImageConfirmations, dependencies.generatedImageAttachments);
   registerNumericSpeechRoutes(server, dependencies.numericSpeech);
   registerBoundaryReviewRoutes(server, dependencies.boundaryReviews);
   server.addHook("onReady", async () => {
@@ -576,14 +580,26 @@ export function createLocalShellServer(
         return reply.code(501).send({ kind: "not-found", message: "approval routes are not available.", choices: [] });
       }
 
-      return dependencies.approvals.approve({
+      const input = {
         projectId: request.params.projectId,
         stage: request.body.stage,
         artifactVersion: request.body.artifactVersion,
         artifactHash: request.body.artifactHash,
         approver: request.body.approver,
         notes: request.body.notes
-      });
+      };
+      if (request.body.generatedSelection === undefined) return dependencies.approvals.approve(input);
+      if (dependencies.generatedImageConfirmations === undefined) return reply.code(501).send(generatedConfirmationUnavailable);
+      const result = await dependencies.generatedImageConfirmations.approve({ ...input, generatedSelection: request.body.generatedSelection });
+      if (result.status === "conflict") reply.code(409);
+      else if (result.status === "invalid") reply.code(400);
+      else if (result.status === "unavailable") reply.code(503);
+      if (result.status === "approved" && result.generatedConfirmation.status === "confirmed" && dependencies.generatedImageAttachments !== undefined) {
+        const expected = result.generatedConfirmation.confirmation;
+        const generatedAttachment = await dependencies.generatedImageAttachments.apply({ projectId: input.projectId, resultId: expected.resultId, expected });
+        return { ...result, generatedAttachment };
+      }
+      return result;
     }
   );
 

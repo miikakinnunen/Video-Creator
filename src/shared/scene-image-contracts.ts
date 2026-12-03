@@ -6,6 +6,7 @@ import type { ApprovalStatus, AssetAttribution, AssetSourceReference, AssetWarni
 import type { VisualRequirementKind } from "../artifacts/index.js";
 import type { ImagePresentation } from "../visual-materialization/index.js";
 import type { SceneImageLimits } from "../visual-materialization/static-scene-image-decoder.js";
+import type { GeneratedAttachmentResponseDto } from "./generated-result-contracts.js";
 
 export interface SceneImageIssueDto { readonly code: string; readonly message: string; readonly recovery?: string }
 export interface SceneVisualStateDto {
@@ -70,6 +71,7 @@ export interface SceneImageMutationResponseDto {
   readonly asset?: { readonly assetId: string; readonly contentHash: string; readonly byteSize: number; readonly mediaType: string };
   readonly materialization: { readonly version: number; readonly hash: string };
   readonly refreshRequired: true;
+  readonly generatedAttachment?: GeneratedAttachmentResponseDto;
 }
 
 /** Validate remote state before it can enable controls or supply saved-state guards. */

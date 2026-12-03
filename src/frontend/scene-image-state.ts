@@ -1,20 +1,51 @@
 /** Owns image resource reads and selection ownership; durable changes belong to the backend. */
 import type { SceneVisualStateResponseDto } from "../shared/scene-image-contracts.js";
-import type { ShellApiClient } from "./api-client.js";
+import { isGeneratedIssues, type GeneratedConfirmation, type GeneratedResultDto } from "../shared/generated-result-contracts.js";
+import { ShellApiError, type ShellApiClient } from "./api-client.js";
 
 export type SceneImageResource<T> = { readonly state: "available"; readonly value: T } | { readonly state: "unavailable"; readonly message: string };
+export interface GeneratedStoryboardReview {
+  readonly result: GeneratedResultDto;
+  readonly confirmation?: GeneratedConfirmation;
+  readonly confirmationIssue?: string;
+}
 
 /** Editorial and visual reads are independent: a failed sibling cannot erase available evidence. */
 export async function loadStoryboardImageResources(client: ShellApiClient, projectId: string): Promise<Record<string, unknown>> {
-  const [editorial, visuals] = await Promise.allSettled([
+  const [editorial, visuals, generated] = await Promise.allSettled([
     client.readActiveArtifacts(projectId),
-    client.readSceneVisuals?.(projectId) ?? Promise.reject(new Error("Scene image service unavailable. Restart with the current backend/client."))
+    client.readSceneVisuals?.(projectId) ?? Promise.reject(new Error("Scene image service unavailable. Restart with the current backend/client.")),
+    loadGeneratedReview(client, projectId)
   ]);
   return {
     ...(editorial.status === "fulfilled" && record(editorial.value) ? editorial.value : {}),
     editorialResource: resource(editorial),
-    sceneVisuals: resource(visuals)
+    sceneVisuals: resource(visuals),
+    generatedReview: generated.status === "fulfilled" ? resource(generated) : { state: "unavailable", message: generatedOperationMessage(generated.reason) }
   };
+}
+
+async function loadGeneratedReview(client: ShellApiClient, projectId: string): Promise<GeneratedStoryboardReview | undefined> {
+  const result = await client.readGeneratedResult?.(projectId);
+  if (result === undefined) return undefined;
+  try {
+    const confirmation = await client.readGeneratedConfirmation?.(projectId, result.resultId);
+    if (confirmation !== undefined && (confirmation.artifactVersion.hash !== result.artifactVersion.hash ||
+        confirmation.artifactVersion.version !== result.artifactVersion.version ||
+        confirmation.candidateIds.some(id => !result.candidates.some(candidate => candidate.candidateId === id)))) {
+      return { result, confirmationIssue: "Generated image confirmation changed. Refresh Storyboard and review the current result." };
+    }
+    return { result, confirmation };
+  } catch (error) {
+    return { result, confirmationIssue: generatedOperationMessage(error) };
+  }
+}
+
+export function generatedOperationMessage(error: unknown): string {
+  if (error instanceof ShellApiError && record(error.payload) && isGeneratedIssues(error.payload.issues)) {
+    return error.payload.issues.map(issue => issue.message).join(" ");
+  }
+  return error instanceof Error ? error.message : "Refresh the storyboard and retry the generated image action.";
 }
 
 export interface SceneImageState {

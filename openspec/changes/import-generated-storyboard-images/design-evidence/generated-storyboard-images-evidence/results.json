@@ -1,0 +1,266 @@
+{
+  "runAt": "2026-12-03T06:59:08.348Z",
+  "results": [
+    {
+      "name": "1440: fixed handoff has no path/file entry",
+      "pass": true
+    },
+    {
+      "name": "1440: import leaves generated scenes unattached",
+      "pass": true
+    },
+    {
+      "name": "1440: included default and manual protected",
+      "pass": true
+    },
+    {
+      "name": "1440: accessible opt out",
+      "pass": true
+    },
+    {
+      "name": "1440: keyboard reinclude",
+      "pass": true
+    },
+    {
+      "name": "1440: existing approval confirmation automatically applies",
+      "pass": true
+    },
+    {
+      "name": "1440: confirmed images attached with named approval",
+      "pass": true
+    },
+    {
+      "name": "1440: manual assignment and framing intact",
+      "pass": true
+    },
+    {
+      "name": "1440: approval review shows selected count",
+      "pass": true
+    },
+    {
+      "name": "1440: fresh approval is one save and auto applies",
+      "pass": true
+    },
+    {
+      "name": "1440: reviewed new approval authorizes included image",
+      "pass": true
+    },
+    {
+      "name": "1440: stale ledger preserves saved approval and waits",
+      "pass": true
+    },
+    {
+      "name": "1440: explicit reconciliation auto resumes images",
+      "pass": true
+    },
+    {
+      "name": "1440: zero selected approval enabled",
+      "pass": true
+    },
+    {
+      "name": "1440: zero selected saves approval without images",
+      "pass": true
+    },
+    {
+      "name": "1440: partial success scene-specific",
+      "pass": true
+    },
+    {
+      "name": "1440: retry names failed scene nearby",
+      "pass": true
+    },
+    {
+      "name": "1440: retry only remaining confirmed scene",
+      "pass": true
+    },
+    {
+      "name": "1440: stale result refreshed without attaching",
+      "pass": true
+    },
+    {
+      "name": "1440: empty actionable feedback",
+      "pass": true
+    },
+    {
+      "name": "1440: invalid actionable feedback",
+      "pass": true
+    },
+    {
+      "name": "1440: missing actionable feedback",
+      "pass": true
+    },
+    {
+      "name": "1440: editable manual Fill preview",
+      "pass": true
+    },
+    {
+      "name": "1440: explicit manual framing saved",
+      "pass": true
+    },
+    {
+      "name": "1440: keyboard Fit preview",
+      "pass": true
+    },
+    {
+      "name": "1440: cancel framing preserves saved Fill",
+      "pass": true
+    },
+    {
+      "name": "1440: horizontal containment",
+      "pass": true
+    },
+    {
+      "name": "1440: visible keyboard focus",
+      "pass": true
+    },
+    {
+      "name": "1440: semantic heading order",
+      "pass": true
+    },
+    {
+      "name": "1440: skipped result never attached",
+      "pass": true
+    },
+    {
+      "name": "1440: invalid pasted JSON actionable",
+      "pass": true
+    },
+    {
+      "name": "1440: pasted JSON remains separate editorial import",
+      "pass": true
+    },
+    {
+      "name": "390: fixed handoff has no path/file entry",
+      "pass": true
+    },
+    {
+      "name": "390: import leaves generated scenes unattached",
+      "pass": true
+    },
+    {
+      "name": "390: included default and manual protected",
+      "pass": true
+    },
+    {
+      "name": "390: accessible opt out",
+      "pass": true
+    },
+    {
+      "name": "390: keyboard reinclude",
+      "pass": true
+    },
+    {
+      "name": "390: existing approval confirmation automatically applies",
+      "pass": true
+    },
+    {
+      "name": "390: confirmed images attached with named approval",
+      "pass": true
+    },
+    {
+      "name": "390: manual assignment and framing intact",
+      "pass": true
+    },
+    {
+      "name": "390: approval review shows selected count",
+      "pass": true
+    },
+    {
+      "name": "390: fresh approval is one save and auto applies",
+      "pass": true
+    },
+    {
+      "name": "390: reviewed new approval authorizes included image",
+      "pass": true
+    },
+    {
+      "name": "390: stale ledger preserves saved approval and waits",
+      "pass": true
+    },
+    {
+      "name": "390: explicit reconciliation auto resumes images",
+      "pass": true
+    },
+    {
+      "name": "390: zero selected approval enabled",
+      "pass": true
+    },
+    {
+      "name": "390: zero selected saves approval without images",
+      "pass": true
+    },
+    {
+      "name": "390: partial success scene-specific",
+      "pass": true
+    },
+    {
+      "name": "390: retry names failed scene nearby",
+      "pass": true
+    },
+    {
+      "name": "390: retry only remaining confirmed scene",
+      "pass": true
+    },
+    {
+      "name": "390: stale result refreshed without attaching",
+      "pass": true
+    },
+    {
+      "name": "390: empty actionable feedback",
+      "pass": true
+    },
+    {
+      "name": "390: invalid actionable feedback",
+      "pass": true
+    },
+    {
+      "name": "390: missing actionable feedback",
+      "pass": true
+    },
+    {
+      "name": "390: editable manual Fill preview",
+      "pass": true
+    },
+    {
+      "name": "390: explicit manual framing saved",
+      "pass": true
+    },
+    {
+      "name": "390: keyboard Fit preview",
+      "pass": true
+    },
+    {
+      "name": "390: cancel framing preserves saved Fill",
+      "pass": true
+    },
+    {
+      "name": "390: horizontal containment",
+      "pass": true
+    },
+    {
+      "name": "390: visible keyboard focus",
+      "pass": true
+    },
+    {
+      "name": "390: semantic heading order",
+      "pass": true
+    },
+    {
+      "name": "390: skipped result never attached",
+      "pass": true
+    },
+    {
+      "name": "390: invalid pasted JSON actionable",
+      "pass": true
+    },
+    {
+      "name": "390: pasted JSON remains separate editorial import",
+      "pass": true
+    },
+    {
+      "name": "Browser errors",
+      "pass": true,
+      "details": ""
+    }
+  ]
+}

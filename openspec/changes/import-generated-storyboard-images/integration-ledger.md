@@ -20,7 +20,7 @@ Verification:
 
 #### ICL-2: Confirmed generated images use current approval and scene-image intake
 
-Status: Open
+Status: Closed
 Project row: PIL-66
 Source: [Design decision 3](design.md#3-capture-confirmation-in-the-storyboard-approval-flow)
 Needed by: `import-generated-storyboard-images`
@@ -28,7 +28,7 @@ Required closure:
 - Extend the accepted Open Design storyboard flow and carry confirmed candidate identities through the app to guarded production activation.
 - Preserve manual uploads, reconciliation and newer assignments. Surface saved approval, pending/failed images and retry outcomes independently and refresh workflow evidence.
 Verification:
-- Planned, unexecuted. Tasks 2.1–2.5 retain design evidence, verify default-startup desktop/narrow browser flows, and exercise confirmation freshness, restart, reconciliation and partial retry with manual preservation.
+- [Default-startup desktop and narrow browser proof](evidence/phase-2.md#task-25) verified review, approval, automatic attachment, skip and retry under saved approval. [Guarded activation proof](evidence/phase-2.md#task-23) verified manual preservation, explicit reconciliation, supersession and restart.
 
 <a id="icl-3"></a>
 

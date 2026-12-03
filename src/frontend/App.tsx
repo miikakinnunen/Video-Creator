@@ -21,6 +21,7 @@ import type { ShellApiClient } from "./api-client.js";
 import { CaptionWarningPlayer } from "./caption-warning-player.js";
 import { loadStoryboardImageResources } from "./scene-image-state.js";
 import { SceneImageIntentPanel } from "./scene-image-intent-panel.js";
+import { GeneratedStoryboardReviewPanel, useGeneratedStoryboardReview } from "./generated-storyboard-review.js";
 import { LinkedNarrationEditor } from "./linked-narration-editor.js";
 import { isSceneVisualStateResponse } from "../shared/scene-image-contracts.js";
 import {
@@ -766,6 +767,9 @@ function stagePrimaryAction(props: StageContentProps): ReactElement | undefined 
     if (artifact?.readiness === "ready" && approval?.canApprove === true) {
       return <a className="vc-primary-action" href={`#approve-${props.stageId}`}>Approve {formatStageLabel(props.stageId)}</a>;
     }
+    if (artifact === undefined && props.apiClient.importGeneratedResult !== undefined) {
+      return <a className="vc-primary-action" href="#import-generated-results">Import generated results</a>;
+    }
     return <a className="vc-primary-action" href="#artifact-import-json">Import artifacts</a>;
   }
   if (props.stageId === "narration_subtitles") {
@@ -1248,6 +1252,11 @@ function ArtifactTab({
   const [resolutionPending, setResolutionPending] = useState(false);
   const [importIssues, setImportIssues] = useState<readonly ValidationIssueView[]>([]);
   const [importStatus, setImportStatus] = useState<string | undefined>();
+  const approval = readApprovalSummaries(stageData).find(candidate => candidate.stage === stageId);
+  const generated = useGeneratedStoryboardReview({
+    apiClient, projectId, stageId, stageData, approvalId: approval?.approvalId, disabled: actionDisabled,
+    onRefresh: () => onActionComplete()
+  });
 
   const isScript = stageId === "script";
   const isStoryboard = stageId === "storyboard";
@@ -1266,7 +1275,9 @@ function ArtifactTab({
         importStatus={importStatus}
         onPayloadChange={handleImportPayloadChange}
         onImport={() => void runImport()}
-        disabled={actionDisabled}
+        onGeneratedImport={generated.importResult}
+        generatedImportMessage={generated.importMessage}
+        disabled={actionDisabled || generated.busy}
       />
       <StageNoteControls
         stageNote={stageNote}
@@ -1278,14 +1289,18 @@ function ArtifactTab({
   );
 
   if (artifact === undefined) {
-    return utilities;
+    return <div>{utilities}</div>;
   }
 
   return (
     <div className={isResearchBrief ? "vc-research-editors" : undefined}>
+      {utilities}
       {firstScriptField === -1 ? <p className="vc-artifact-readiness" data-readiness={artifact.readiness}>{artifact.readiness}</p> : null}
       {isStoryboard ? <SceneImageIntentPanel key={projectId} apiClient={apiClient} projectId={projectId} stageData={stageData}
-        initialSceneId={initialImageSceneId} disabled={actionDisabled} onRefresh={async () => {
+        initialSceneId={initialImageSceneId} disabled={actionDisabled || generated.busy}
+        generatedReview={<GeneratedStoryboardReviewPanel key={generated.result?.resultId} review={generated} approvalId={approval?.approvalId}
+          disabled={actionDisabled} onConfirm={() => void runApproval()} />}
+        onGeneratedAttachment={generated.recordAttachment} onRefresh={async () => {
           const refreshed = await onActionComplete();
           const images = isRecord(refreshed) && isRecord(refreshed.sceneVisuals) ? refreshed.sceneVisuals : undefined;
           if (images?.state !== "available" || !isSceneVisualStateResponse(images.value, projectId)) {
@@ -1330,15 +1345,15 @@ function ArtifactTab({
             </div>
           </section>
         )) : artifact.editableFields.map((field, index) => renderField(field, index === firstScriptField))}
-      {utilities}
       <ApprovalControls
-        approval={readApprovalSummaries(stageData).find((candidate) => candidate.stage === stageId)}
+        approval={approval}
         handoffs={readHandoffSummaries(stageData)}
         artifact={artifact}
         stageId={stageId}
         onApprove={() => void runApproval()}
         onRegenerate={() => void runRegeneration()}
-        disabled={actionDisabled}
+        disabled={actionDisabled || generated.busy}
+        approveLabel={generated.canApproveSelection && generated.selected.length > 0 ? "Approve Storyboard and apply selected images" : undefined}
       />
     </div>
   );
@@ -1456,14 +1471,17 @@ function ArtifactTab({
   }
 
   async function runApproval(): Promise<void> {
+    const body = {
+      stage: stageId, artifactVersion: artifact?.artifactVersion ?? 1, artifactHash: artifact?.artifactHash ?? "unknown",
+      approver: "local-operator"
+    };
+    if (isStoryboard && generated.canApproveSelection) {
+      await generated.approveSelection(body);
+      return;
+    }
     onActionStart();
     try {
-      const result = await apiClient.approveStage(projectId, {
-        stage: stageId,
-        artifactVersion: artifact?.artifactVersion ?? 1,
-        artifactHash: artifact?.artifactHash ?? "unknown",
-        approver: "local-operator"
-      });
+      const result = await apiClient.approveStage(projectId, body);
       await onActionComplete(isRecord(result) && result.status === "approved" ? "approval" : undefined);
     } catch (error) {
       handleStageActionError(error, onActionError, onRecovery);
@@ -1487,6 +1505,8 @@ interface ArtifactImportControlsProps {
   readonly importStatus?: string;
   readonly onPayloadChange: (value: string) => void;
   readonly onImport: () => void;
+  readonly onGeneratedImport?: () => Promise<void>;
+  readonly generatedImportMessage?: string;
   readonly disabled: boolean;
 }
 
@@ -1496,10 +1516,16 @@ function ArtifactImportControls({
   importStatus,
   onPayloadChange,
   onImport,
+  onGeneratedImport,
+  generatedImportMessage,
   disabled
 }: ArtifactImportControlsProps): ReactElement {
   return (
     <section aria-label="Artifact import">
+      {onGeneratedImport === undefined ? null : <div className="vc-generated-result-import">
+        <button id="import-generated-results" type="button" disabled={disabled} onClick={() => void onGeneratedImport()}>Import generated results</button>
+        {generatedImportMessage === undefined ? null : <p role="status">{generatedImportMessage}</p>}
+      </div>}
       <label htmlFor="artifact-import-json">Import artifact JSON</label>
       <textarea id="artifact-import-json" value={importPayload} onChange={(event) => onPayloadChange(event.currentTarget.value)} />
       <button id="import-artifacts" type="button" disabled={disabled} onClick={onImport}>
@@ -1540,15 +1566,16 @@ interface ApprovalControlsProps {
   readonly onApprove: () => void;
   readonly onRegenerate: () => void;
   readonly disabled: boolean;
+  readonly approveLabel?: string;
 }
 
-function ApprovalControls({ approval, handoffs, artifact, stageId, onApprove, onRegenerate, disabled }: ApprovalControlsProps): ReactElement {
+function ApprovalControls({ approval, handoffs, artifact, stageId, onApprove, onRegenerate, disabled, approveLabel }: ApprovalControlsProps): ReactElement {
   const stageLabel = formatStageLabel(stageId);
   return (
     <section aria-label="Approval controls">
       {handoffs.map((handoff) => (handoff.nextAction === undefined ? null : <p key={handoff.taskId ?? handoff.status}>{handoff.nextAction}</p>))}
       <button id={`approve-${stageId}`} type="button" disabled={disabled || approval?.canApprove !== true || artifact.readiness !== "ready"} onClick={onApprove}>
-        Approve {stageLabel}
+        {approveLabel ?? `Approve ${stageLabel}`}
       </button>
       <button type="button" disabled={disabled || approval?.canRequestRegeneration !== true} onClick={onRegenerate}>
         Request regenerate {stageLabel}
@@ -1584,6 +1611,7 @@ interface ValidationIssueView {
 
 interface ApprovalSummaryView {
   readonly stage: ReviewableArtifactStageId;
+  readonly approvalId?: string;
   readonly canApprove: boolean;
   readonly canRequestRegeneration: boolean;
 }
@@ -1680,6 +1708,7 @@ function isApprovalSummaryView(value: unknown): value is ApprovalSummaryView {
   return (
     isRecord(value) &&
     isReviewableStageId(value.stage) &&
+    (value.approvalId === undefined || typeof value.approvalId === "string") &&
     typeof value.canApprove === "boolean" &&
     typeof value.canRequestRegeneration === "boolean"
   );

@@ -17,6 +17,8 @@ import {
 } from "../artifacts/research-script-storyboard-artifact-service.js";
 import { validateArtifactSet } from "../artifacts/artifact-set.js";
 import { createGeneratedResultService } from "../artifacts/generated-result-service.js";
+import { createGeneratedImageConfirmationService } from "../artifacts/generated-image-confirmation-service.js";
+import { createGeneratedImageAttachmentService } from "../visual-materialization/generated-image-attachment-service.js";
 import type { ScriptSectionKind } from "../artifacts/index.js";
 import {
   createNarrationSubtitleService,
@@ -539,6 +541,14 @@ export function createLocalShellServerDependencies(
             ...(qualityRuntime === undefined ? {} : { quality: qualityRuntime.service, qualityEvidence: qualityRuntime.repository })
           })
         : undefined);
+  const generatedResults = createGeneratedResultService({
+    artifacts, decoder: createStaticSceneImageDecoder(options.sceneImageOptions),
+    resolveProject: visualRuntime.projectLocator.resolve
+  });
+  const generatedImageConfirmations = createGeneratedImageConfirmationService({
+    results: generatedResults, approvals, resolveProject: visualRuntime.projectLocator.resolve,
+    mutations: visualRuntime.mutations
+  });
   return {
     workspace,
     ...(renderRuntime === undefined ? {} : { shutdown: () => renderRuntime.shutdown() }),
@@ -550,9 +560,11 @@ export function createLocalShellServerDependencies(
     narration,
     numericSpeech,
     sceneImages: visualRuntime.sceneImages,
-    generatedResults: createGeneratedResultService({
-      artifacts, decoder: createStaticSceneImageDecoder(options.sceneImageOptions),
-      resolveProject: input => visualRuntime.projectLocator.resolve(input)
+    generatedResults,
+    generatedImageConfirmations,
+    generatedImageAttachments: createGeneratedImageAttachmentService({
+      results: generatedResults, confirmations: generatedImageConfirmations, images: visualRuntime.sceneImages,
+      resolveProject: visualRuntime.projectLocator.resolve, mutations: visualRuntime.mutations
     }),
     timeline,
     boundaryReviews: timeline,

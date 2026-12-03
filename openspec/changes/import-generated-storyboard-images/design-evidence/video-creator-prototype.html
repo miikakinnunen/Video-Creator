@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive Video Creator production workflow prototype">
+  <title>Video Creator — Production workspace</title>
+  <link rel="stylesheet" href="video-creator.css">
+</head>
+<body>
+  <div class="app" id="app" data-od-id="video-creator-app">
+    <header class="topbar" data-od-id="application-header">
+      <a class="brand" href="#projects" aria-label="Video Creator project browser" data-route="projects" data-od-id="brand-home-link">
+        <span class="brand-mark" aria-hidden="true">VC</span>
+        <span><strong>Video Creator</strong><small>Production desk</small></span>
+      </a>
+
+      <nav class="view-nav" aria-label="Representative views" data-od-id="representative-view-navigation">
+        <a href="#projects" data-route="projects" data-od-id="view-projects-link">Projects</a>
+        <a href="#workspace" data-route="workspace" data-od-id="view-workspace-link">Script workspace</a>
+        <a href="#review" data-route="review" data-od-id="view-review-link">Review &amp; Publish</a>
+      </nav>
+
+      <div class="preview-tools" aria-label="Preview controls" data-od-id="preview-controls">
+        <span class="prototype-label">Sample project data</span>
+        <button class="text-button" id="viewport-toggle" type="button" aria-pressed="false" data-od-id="narrow-preview-toggle">
+          Preview narrow
+        </button>
+      </div>
+    </header>
+
+    <div id="status-announcer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <main id="main-content" tabindex="-1">
+      <section class="route-view" id="view-projects" data-view="projects" aria-labelledby="projects-heading" data-od-id="project-browser-view">
+        <div class="page-wrap">
+          <header class="page-heading split-heading" data-od-id="project-browser-heading">
+            <div>
+              <p class="eyebrow">Your production desk</p>
+              <h1 id="projects-heading" tabindex="-1">Projects</h1>
+              <p class="lede">Resume the one next valid step. The pipeline keeps dependencies and recovery close at hand.</p>
+            </div>
+            <button class="primary-button" type="button" id="new-project-button" data-od-id="create-project-button">Create project</button>
+          </header>
+
+          <div class="control-row" data-od-id="project-state-controls">
+            <label for="project-scenario">Project browser scenario</label>
+            <select id="project-scenario" data-od-id="project-scenario-select">
+              <option value="mixed">Mixed production states</option>
+              <option value="loading">Loading with preserved evidence</option>
+              <option value="empty">Empty workspace</option>
+              <option value="recovery">Recovery and partial data</option>
+              <option value="completed">Completed projects</option>
+            </select>
+          </div>
+
+          <div class="project-browser-layout">
+            <section class="project-list-panel" aria-labelledby="recent-projects-heading" data-od-id="project-list-region">
+              <div class="section-heading">
+                <div>
+                  <p class="section-kicker" id="project-count-label">4 active · 1 complete</p>
+                  <h2 id="recent-projects-heading">Recent productions</h2>
+                </div>
+                <span class="updated-note" id="project-update-label">Updated locally</span>
+              </div>
+              <div id="project-list" class="project-list" aria-live="polite" aria-busy="false"></div>
+            </section>
+
+            <aside class="browser-aside" aria-labelledby="browser-guide-heading" data-od-id="project-browser-guidance">
+              <p class="eyebrow">Operator guide</p>
+              <h2 id="browser-guide-heading">Start with evidence.</h2>
+              <p>Every project begins at Sources. Video Creator only offers operations the current project can safely run.</p>
+              <dl class="compact-facts">
+                <div><dt>Storage</dt><dd>Local workspace</dd></div>
+                <div><dt>Pipeline</dt><dd>7 ordered stages</dd></div>
+                <div><dt>Recovery</dt><dd>Last valid evidence retained</dd></div>
+              </dl>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="route-view" id="view-workspace" data-view="workspace" aria-labelledby="workspace-heading" data-od-id="script-workspace-view" hidden>
+        <div class="workspace-shell">
+          <nav class="workflow-nav" aria-labelledby="workflow-title" data-od-id="seven-stage-workflow-navigation">
+            <div class="workflow-heading">
+              <a href="#projects" data-route="projects" class="back-link" data-od-id="back-to-projects-link">Back to projects</a>
+              <p class="eyebrow">Weekly AI briefing</p>
+              <h2 id="workflow-title">Production sequence</h2>
+            </div>
+            <ol id="workflow-list" class="workflow-list"></ol>
+          </nav>
+
+          <div class="stage-column" data-od-id="selected-stage-content">
+            <button class="workflow-disclosure" type="button" id="workflow-disclosure" aria-expanded="false" aria-controls="workflow-list" data-od-id="mobile-workflow-toggle">
+              Show all seven stages
+            </button>
+            <div id="stage-content"></div>
+          </div>
+
+          <aside class="health-panel" aria-labelledby="health-heading" data-od-id="project-health-panel">
+            <p class="eyebrow">Project health</p>
+            <h2 id="health-heading">Ready through Script</h2>
+            <dl class="health-list">
+              <div><dt>Last valid stage</dt><dd>Script</dd></div>
+              <div><dt>Selection</dt><dd id="health-selection">script</dd></div>
+              <div><dt>Attention</dt><dd>1 citation</dd></div>
+              <div><dt>Stale evidence</dt><dd>Storyboard</dd></div>
+            </dl>
+            <p class="health-note"><strong>Readable evidence preserved.</strong> A storyboard image subread failed; the script and remaining frames are still available.</p>
+          </aside>
+          <div class="workspace-diagnostics" id="workspace-diagnostics" data-od-id="workspace-diagnostics-region"></div>
+        </div>
+      </section>
+
+      <section class="route-view" id="view-review" data-view="review" aria-labelledby="review-heading" data-stage-id="outputs" data-od-id="review-publish-view" hidden>
+        <div class="review-shell">
+          <nav class="review-rail" aria-label="Review and Publish context" data-od-id="review-context-navigation">
+            <a href="#workspace" data-route="workspace" class="back-link light" data-od-id="back-to-workspace-link">Back to workflow</a>
+            <p class="eyebrow light">Stage 7 of 7</p>
+            <h2>Review &amp;<br>Publish</h2>
+            <p>Consume the deliverable, verify its evidence, then publish or archive the decision.</p>
+            <div class="rail-fact"><span>Internal stage</span><code>outputs</code></div>
+            <div class="rail-fact"><span>Selected package</span><code>render-2025-05-17-a</code></div>
+          </nav>
+
+          <div class="review-main">
+            <header class="page-heading split-heading" data-od-id="review-heading-region">
+              <div>
+                <p class="eyebrow">Weekly AI briefing · Deliverable desk</p>
+                <h1 id="review-heading" tabindex="-1">A publishable cut, with one check left.</h1>
+                <p class="lede" id="review-lede">The selected video and captions are intact. Confirm the citation correction before marking this candidate approved.</p>
+              </div>
+              <button class="primary-button" id="review-primary-action" type="button" data-od-id="review-primary-action">Approve candidate</button>
+            </header>
+
+            <div class="control-row" data-od-id="review-state-controls">
+              <label for="review-scenario">Review scenario</label>
+              <select id="review-scenario" data-od-id="review-scenario-select">
+                <option value="attention">Needs attention</option>
+                <option value="blocked">Blocked</option>
+                <option value="normal">Ready for review</option>
+                <option value="completed">Approved and complete</option>
+              </select>
+            </div>
+
+            <div id="review-status" class="operator-notice" data-od-id="review-status-notice"></div>
+
+            <section class="deliverable-layout" aria-labelledby="selected-deliverable-heading" data-od-id="selected-deliverable-region">
+              <div>
+                <div class="section-heading compact">
+                  <div>
+                    <p class="section-kicker">Review candidate</p>
+                    <h2 id="selected-deliverable-heading">Weekly AI briefing — final cut</h2>
+                  </div>
+                  <span class="status-label" id="candidate-status">Needs attention</span>
+                </div>
+                <figure class="video-evidence" data-od-id="selected-video-evidence" aria-label="Selected video evidence, weekly AI briefing final cut">
+                  <div class="video-stage" role="img" aria-label="Video frame showing a newsroom-style title card: Open models move to the edge">
+                    <span class="video-time">06:18 / 08:42</span>
+                    <div class="frame-copy"><small>SECTION 4</small><strong>Open models move to the edge</strong></div>
+                    <div class="caption-line">“The practical shift is happening inside smaller, local systems.”</div>
+                  </div>
+                  <figcaption>
+                    <span>MP4 · 1920×1080 · H.264</span>
+                    <span>Selected from URL package parameter</span>
+                  </figcaption>
+                </figure>
+              </div>
+
+              <aside class="evidence-aside" aria-label="Selected evidence details" data-od-id="caption-and-path-evidence">
+                <section>
+                  <p class="section-kicker">Caption evidence</p>
+                  <h3>English · 126 cues</h3>
+                  <p>Timing check passed. Cue 94 contains the corrected organization name.</p>
+                </section>
+                <section>
+                  <p class="section-kicker">Project-relative files</p>
+                  <code class="path-value" id="video-path">outputs/render-2025-05-17-a/final.mp4</code>
+                  <div class="button-row">
+                    <button class="secondary-button" type="button" data-copy-target="video-path" data-od-id="copy-video-path-button">Copy path</button>
+                    <button class="secondary-button" type="button" id="download-video" data-od-id="download-video-button">Download video</button>
+                  </div>
+                </section>
+              </aside>
+            </section>
+
+            <section class="evidence-grid" aria-label="Deliverable assessments" data-od-id="deliverable-assessment-grid">
+              <article class="evidence-card" data-od-id="technical-render-card">
+                <p class="section-kicker">Technical render</p><h3 id="technical-render-status">Passed</h3><p id="technical-render-copy">Video, audio, and caption streams are readable. Package manifest matches the selected render.</p>
+              </article>
+              <article class="evidence-card" data-od-id="review-candidate-card">
+                <p class="section-kicker">Review candidate</p><h3 id="review-candidate-status">Needs attention</h3><p id="review-candidate-copy">Citation correction is present in captions; the spoken line still needs operator confirmation.</p>
+              </article>
+              <article class="evidence-card" data-od-id="publish-candidate-card">
+                <p class="section-kicker">Publish candidate</p><h3 id="publish-candidate-status">Not yet approved</h3><p id="publish-candidate-copy">Approval becomes available after the remaining review check is resolved.</p>
+              </article>
+              <article class="evidence-card" data-od-id="stale-assessment-card">
+                <p class="section-kicker">Stale assessment</p><h3 id="stale-assessment-status">Current</h3><p id="stale-assessment-copy">The selected package was rendered after the latest script and subtitle changes.</p>
+              </article>
+            </section>
+
+            <section class="decision-history" aria-labelledby="decision-history-heading" data-od-id="decision-history-region">
+              <div class="section-heading compact"><div><p class="section-kicker">Audit trail</p><h2 id="decision-history-heading">Decision history</h2></div></div>
+              <ol>
+                <li><time datetime="2025-05-17T16:42">Today, 16:42</time><div><strong>Candidate reopened</strong><p>Citation correction requested after subtitle review.</p></div></li>
+                <li><time datetime="2025-05-17T16:18">Today, 16:18</time><div><strong>Technical review passed</strong><p>Video, audio, captions, and package manifest verified.</p></div></li>
+                <li><time datetime="2025-05-17T15:56">Today, 15:56</time><div><strong>Render selected</strong><p><code>render-2025-05-17-a</code> opened from the route package parameter.</p></div></li>
+              </ol>
+            </section>
+
+            <details class="diagnostics" data-od-id="review-diagnostics">
+              <summary>Technical details</summary>
+              <dl><div><dt>Route</dt><dd><code>/projects/weekly-ai/outputs?package=render-2025-05-17-a</code></dd></div><div><dt>Internal stage</dt><dd><code>outputs</code></dd></div><div><dt>Manifest</dt><dd><code>outputs/render-2025-05-17-a/manifest.json</code></dd></div></dl>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="create-project-dialog" aria-labelledby="create-project-heading" data-od-id="create-project-dialog">
+      <form method="dialog" id="create-project-form">
+        <div class="dialog-heading">
+          <p class="eyebrow">New local production</p>
+          <h2 id="create-project-heading">Create a project</h2>
+          <p>Give the production a working title. You’ll begin by collecting Sources.</p>
+        </div>
+        <label class="field"><span>Project title</span><input id="new-project-title" name="title" required value="May policy briefing" autocomplete="off" data-od-id="new-project-title-input"></label>
+        <label class="field"><span>Local folder name</span><input name="folder" value="may-policy-briefing" autocomplete="off" data-od-id="new-project-folder-input"></label>
+        <p class="field-note">Later stages remain unavailable until their prerequisites are satisfied.</p>
+        <div class="dialog-actions">
+          <button class="secondary-button" value="cancel" type="submit" data-od-id="cancel-create-project-button">Cancel</button>
+          <button class="primary-button" value="create" type="submit" data-od-id="confirm-create-project-button">Create and add sources</button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+  <script src="video-creator.js"></script>
+</body>
+</html>

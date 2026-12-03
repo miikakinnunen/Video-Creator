@@ -1,47 +1,41 @@
-<!-- PHASE-HANDOFF:1 -->
-# ↳ Phase 1 Handoff — Section 1 complete
+<!-- PHASE-HANDOFF:2 -->
+# Phase 2 handoff
 
 | Field | Verified value |
 |---|---|
 | Change and branch | `import-generated-storyboard-images` |
 | Schema | `spec-driven` |
-| Progress | 4/12 overall and 4/4 in Phase 1 |
-| Gate | 3,784 tests passed, eight opt-in tests skipped, build passed. [Commands and proof](evidence/phase-1.md#phase-gate) |
+| Progress | 9/12 overall and 5/5 in Phase 2 |
+| Gate | 3,792 tests passed, eight opt-in tests skipped, and build passed. [Commands and proof](evidence/phase-2.md#phase-gate) |
 | Build check | `npm run build` |
 | Test directory | `tests/36_import-generated-storyboard-images/` |
 
 ## Decisions carried forward
 
-- The schema-3 editorial result and schema-1 image manifest stay at the fixed project-relative producer paths. The manifest is published last and binds exact SHA-256 digests. The generated-result service stages exact inspected static-image bytes and binds them to the published editorial version and active file digest. [Producer contract](../../../src/artifacts/generated-result-contract.ts)
-- Identical generated imports are idempotent. A different manifest over the same editorial content can retain the current editorial version and replace the result ID. Approval confirmation must identify both current editorial authority and the explicit result and candidate selection. [Result service](../../../src/artifacts/generated-result-service.ts) · [Publication proof](evidence/phase-1.md#task-13)
-
-## Patterns and approved contracts
-
-- Use the typed project-scoped `generated-results` routes and returned `previewUrl` per candidate. An `empty` read means there is no generated result. A ready result can have an empty candidate array. Preview serves verified frozen bytes and carries the inspected MIME. [Shared DTOs](../../../src/shared/generated-result-contracts.ts) · [Default HTTP proof](evidence/phase-1.md#task-14)
-- Keep generated attachment under current storyboard approval and the existing production scene image guards. Recheck the result and frozen bytes during attachment. The producer's source path has no authority after staging. [Approved Phase 1 interfaces](evidence/phase-1.md#interface-approval) · [Full contract and status sweep](evidence/phase-1.md#public-and-runtime-surface)
-
-Phase 1 follows the approved design. [Design decisions](design.md)
+- The producer publishes the fixed schema-3 editorial set and schema-1 image manifest, with the manifest committed last and bound to exact bytes. The app seals inspected bytes, reuses identical imports, and can accept a new result on the current editorial version. [Producer contract](../../../docs/editorial-artifacts.md#generated-storyboard-image-handoff-v1) · [Publication contract](evidence/phase-1.md#public-and-runtime-surface)
+- Storyboard review authorizes an exact result, candidate selection, editorial bundle identity and approval identity. An already-approved storyboard requires explicit confirmation of a new result. The app attaches eligible candidates automatically after approval or explicit visual reconciliation. Skip and retry preserve current allocations and manual framing. [Review and attachment contract](evidence/phase-2.md#public-and-runtime-surface)
+- Attached candidates produce ordinary registered scene image assignments with inspected byte identity, Fit/Fill and independent asset rights review. Phase 3 should consume those assignments through current package preparation and authoring. [Production attachment proof](evidence/phase-2.md#task-23) · [Browser proof](evidence/phase-2.md#task-25)
 
 ## Next phase
 
-Section 2 covers storyboard review and approved attachment. Task 2.1 updates the retained Open Design storyboard flow for generated import, scene previews, inclusion, approval and recovery, with critique and desktop and narrow browser evidence before React translation. [Task plan](tasks.md)
+Section 3 covers companion output, package/render proof and documentation. Task 3.1 runs `video-script-with-images` against the handoff contract, verifies opt-in scene proposal and imports actual output through the normal app. It also checks empty output and generation-unavailable recovery.
 
-Focused check for the next phase is `npm test -- tests/36_import-generated-storyboard-images --maxWorkers=2`. It covers validation, publication, restart, and the default backend's import, state and preview routes.
+Run `npm test -- tests/36_import-generated-storyboard-images --maxWorkers=2` for focused verification of the guarded import, current confirmation, partial attachment, reconciliation, restart and typed browser review boundaries.
 
 ## Required context
 
-- [Proposal](proposal.md), [task plan](tasks.md) and [design decisions 2 and 3](design.md#2-accept-and-freeze-pending-candidates-before-exposing-them) describe the imported snapshot, confirmation and activation boundaries. The [producer instructions](../../../docs/editorial-artifacts.md#generated-storyboard-image-handoff-v1) specify exact paths and recovery.
+- [Proposal](proposal.md), [task plan](tasks.md) and [design decisions 4 and 5](design.md#4-use-the-existing-render-handoff) define package consumption and the external producer workflow. The [producer instructions](../../../docs/editorial-artifacts.md#generated-storyboard-image-handoff-v1) define exact paths, publication order and recovery.
 - Read the complete [generated editorial media import spec](specs/generated-editorial-media-import/spec.md) and [local frontend/backend shell spec](specs/local-frontend-backend-shell/spec.md).
-- [Public and runtime surface](evidence/phase-1.md#public-and-runtime-surface) gives the full discriminants, exact fields, route names, and storage identities. The [integration audit](evidence/phase-1.md#integration-and-dependency-audit) gives remaining owners.
+- [Phase 1 public contract](evidence/phase-1.md#public-and-runtime-surface) and [Phase 2 public contract](evidence/phase-2.md#public-and-runtime-surface) give exact producer, approval, activation and route identities and response discriminants. The [Phase 2 audit](evidence/phase-2.md#integration-and-dependency-audit) gives the remaining integration owners.
 
 ## Supporting evidence
 
-- [Validation](evidence/phase-1.md#task-12), [publication](evidence/phase-1.md#task-13), and [default-startup HTTP](evidence/phase-1.md#task-14) prove the contracts Phase 2 consumes.
-- [Historical test repair](evidence/phase-1.md#historical-reference-test-repair) and [passing gate](evidence/phase-1.md#phase-gate) establish the verified baseline for resumption.
+- [Task 1.1 fixture and companion contract](evidence/phase-1.md#task-11) and [default HTTP import proof](evidence/phase-1.md#task-14) support the real-output integration.
+- [Desktop and narrow browser proof](evidence/phase-2.md#task-25) verifies actual app approval, automatic attachment, skip, recovery and preserved authority. The [phase gate](evidence/phase-2.md#phase-gate) records the current baseline.
 
-## Integration closure status
+## Integration closure
 
-Project index totals are 62 Closed, 3 Deferred, 2 Open and 1 In progress. Local totals are 1 Closed, 2 Open and 1 In progress. ICL-1 / PIL-65 is Closed for production import and guarded preview. ICL-2 / PIL-66 belongs to Phase 2. ICL-3 / PIL-67 carries the producer contract into Tasks 3.1 and 3.3. ICL-4 / PIL-68 belongs to Phase 3 package and decoded-video proof. Existing PIL-6, PIL-36 and PIL-37 retain their recorded agent handoff, video intake and source screenshot owners. [Local ledger](integration-ledger.md) · [Project index](../../../planning/integration-ledger.md) · [PIL-65 closure](../../../planning/integration-ledger-closed.md#pil-65)
+The project index has 63 Closed, 3 Deferred, 1 Open and 1 In progress. The change has 2 Closed, 1 Open and 1 In progress. ICL-1 / PIL-65 and ICL-2 / PIL-66 are closed for generated import, guarded previews, current approval and production attachment. ICL-3 / PIL-67 belongs to Tasks 3.1 and 3.3 for actual companion skill output and fallback. ICL-4 / PIL-68 belongs to Tasks 3.2 and 3.3 for package, render and rollout proof. PIL-6, PIL-36 and PIL-37 retain their recorded owners. [Local ledger](integration-ledger.md) · [Project index](../../../planning/integration-ledger.md) · [PIL-66 closure](../../../planning/integration-ledger-closed.md#pil-66)
 
 Resume in a fresh context with `/opsx:apply import-generated-storyboard-images`.
-<!-- END-PHASE-HANDOFF:1 -->
+<!-- END-PHASE-HANDOFF:2 -->

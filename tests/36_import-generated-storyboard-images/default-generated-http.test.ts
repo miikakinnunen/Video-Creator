@@ -4,7 +4,9 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createLocalShellServer } from "../../src/backend/server.js";
 import { createLocalShellServerDependencies, type LocalShellServerDependencyOptions } from "../../src/backend/start.js";
 import { createTempWorkspace } from "../01_project-workspace-manifest/helpers/temp-workspace.js";
-import { publishGeneratedHandoff } from "./fixtures/generated-handoff.js";
+import { multipartImage } from "../27_scene-image-intake/fixtures/multipart-image.js";
+import type { SceneVisualStateResponseDto, SceneImageReviewResponseDto } from "../../src/shared/scene-image-contracts.js";
+import { publishGeneratedHandoff, publishManifest } from "./fixtures/generated-handoff.js";
 
 const route = (projectId: string) => `/api/projects/${projectId}/artifacts/generated-results`;
 const receiptRoot = "artifacts/research-script-storyboard/imported-generated-results";
@@ -40,6 +42,193 @@ describe("generated result HTTP through the default backend graph", () => {
     }
     return { runtime, project, options, app: server, url: route(projectId) };
   }
+
+  async function setupApproval() {
+    const state = await setup();
+    const { app, project, runtime, url } = state;
+    const { projectId, projectPath } = project;
+    const approvalUrl = `/api/projects/${projectId}/approvals`;
+    const sourceApproval = await app.inject({ method: "POST", url: `/api/projects/${projectId}/sources/approve-readiness`,
+      payload: { approver: "operator" } });
+    const sourceHash = sourceApproval.json().result.approval.collectionHash;
+    const { manifest } = await publishGeneratedHandoff(projectPath, projectId, "valid", sourceHash);
+    const imported = await app.inject({ method: "POST", url });
+    expect(imported.json()).toMatchObject({ status: "imported" });
+    const { result } = imported.json() as { result: import("../../src/shared/generated-result-contracts.js").GeneratedResultDto };
+    async function metadata(stage: "research_brief" | "script" | "storyboard") {
+      const current = await runtime.artifacts!.readApprovalMetadata!({ projectId, stage });
+      if (current.status !== "available") throw new Error(JSON.stringify(current));
+      const { artifactVersion, artifactHash } = current.metadata;
+      return { stage, artifactVersion, artifactHash, approver: "operator" };
+    }
+    for (const stage of ["research_brief", "script"] as const) {
+      const approved = await app.inject({ method: "POST", url: approvalUrl, payload: await metadata(stage) });
+      expect(approved.json()).toMatchObject({ status: "approved" });
+    }
+    const storyboard = await metadata("storyboard");
+    const approve = (generatedSelection?: { resultId: string; candidateIds: string[]; approvalId?: string }) =>
+      app.inject({ method: "POST", url: approvalUrl, payload: { ...storyboard, generatedSelection } });
+    const confirmation = (resultId = result.resultId, current: typeof app = app) =>
+      current.inject({ method: "GET", url: `${url}/${resultId}/confirmation` });
+    return { ...state, manifest, result, approve, confirmation, approvalUrl, storyboard };
+  }
+
+  it("binds the reviewed selection to fresh storyboard approval and rejects mismatched candidates before approval", async () => {
+    const { app, url, result, approve, confirmation, runtime, project, approvalUrl, storyboard } = await setupApproval();
+    expect((await confirmation()).json()).toEqual({ status: "unconfirmed" });
+    const candidateIds = [result.candidates[0].candidateId];
+    for (const ids of [[...candidateIds, ...candidateIds], ["f".repeat(64)]]) {
+      expect((await approve({ resultId: result.resultId, candidateIds: ids })).statusCode).toBe(400);
+    }
+    expect(await runtime.approvals!.readApproval!({ projectId: project.projectId, stage: "storyboard" }))
+      .toMatchObject({ status: "missing" });
+    const address = await app.listen({ host: "127.0.0.1", port: 0 });
+    const response = await fetch(address + approvalUrl, { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ ...storyboard, generatedSelection: { resultId: result.resultId, candidateIds } }) });
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body).toMatchObject({ status: "approved" });
+    const { approval } = body;
+    const saved = { projectId: project.projectId, resultId: result.resultId, candidateIds, artifactVersion: result.artifactVersion,
+      approval: { approvalId: approval.approvalId, artifactVersion: approval.artifactVersion, artifactHash: approval.artifactHash } };
+    expect(body).toMatchObject({ generatedConfirmation: { status: "confirmed", confirmation: saved } });
+    const read = await fetch(`${address}${url}/${result.resultId}/confirmation`);
+    expect(read.status).toBe(200);
+    expect(await read.json()).toEqual({ status: "confirmed", confirmation: saved });
+  });
+
+  it("requires explicit confirmation of a new result on the same approval and rejects an obsolete result", async () => {
+    const { app, project, url, manifest, result, approve, confirmation } = await setupApproval();
+    const first = await approve();
+    expect(first.json()).toMatchObject({ status: "approved" });
+    const approvalId = first.json().approval.approvalId;
+    await publishManifest(project.projectPath, { ...manifest, images: manifest.images.map(image => ({ ...image, fit: "contain" })) });
+    const next = (await app.inject({ method: "POST", url })).json().result;
+    expect(next.artifactVersion).toEqual(result.artifactVersion);
+    expect(next.resultId).not.toBe(result.resultId);
+    expect((await confirmation(next.resultId)).json()).toEqual({ status: "unconfirmed" });
+    expect((await approve({ resultId: result.resultId, candidateIds: [], approvalId })).statusCode).toBe(409);
+    expect((await approve({ resultId: next.resultId, candidateIds: [] })).statusCode).toBe(409);
+    const confirmed = await approve({ resultId: next.resultId, candidateIds: [], approvalId });
+    expect(confirmed.json()).toMatchObject({ status: "approved", approval: { approvalId },
+      generatedConfirmation: { status: "confirmed", confirmation: { resultId: next.resultId, candidateIds: [] } } });
+    const replaced = await approve();
+    expect(replaced.json().approval.approvalId).not.toBe(approvalId);
+    expect((await confirmation(next.resultId)).statusCode).toBe(409);
+  });
+
+  it("keeps editorial approval when confirmation storage fails and recovers after restarting without reapproval", async () => {
+    const state = await setupApproval();
+    const { result, project, approve, confirmation, options } = state;
+    const destination = join(project.projectPath, receiptRoot, "confirmation.json");
+    await mkdir(destination);
+    const candidateIds = [result.candidates[1].candidateId];
+    const response = await approve({ resultId: result.resultId, candidateIds });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({ status: "approved", generatedConfirmation: { status: "unavailable",
+      issues: [{ code: "confirmation-storage-unavailable", message: expect.stringMatching(/confirm again/i) }] } });
+    const approvalId = response.json().approval.approvalId;
+    await rmdir(destination);
+    await state.app.close();
+    server = createLocalShellServer(createLocalShellServerDependencies(options));
+    expect((await confirmation(result.resultId, server)).json()).toEqual({ status: "unconfirmed" });
+    const approvalBody = response.json().approval;
+    const recovered = await server.inject({ method: "POST", url: `/api/projects/${project.projectId}/approvals`, payload: {
+      stage: "storyboard", artifactVersion: approvalBody.artifactVersion, artifactHash: approvalBody.artifactHash, approver: "operator",
+      generatedSelection: { resultId: result.resultId, candidateIds, approvalId }
+    } });
+    expect(recovered.json()).toMatchObject({ status: "approved", approval: { approvalId },
+      generatedConfirmation: { status: "confirmed", confirmation: { candidateIds } } });
+    await server.close();
+    server = createLocalShellServer(createLocalShellServerDependencies(options));
+    expect((await confirmation(result.resultId, server)).json()).toMatchObject({ status: "confirmed",
+      confirmation: { candidateIds, approval: { approvalId } } });
+  });
+
+  it("applies verified siblings automatically, retries a failed image after restart, and rejects superseded approval", async () => {
+    const state = await setupApproval();
+    const { app, url, project, result, manifest, approve, options } = state;
+    const [first, second] = result.candidates;
+    const secondFile = join(project.projectPath, receiptRoot, result.resultId, `${second.candidateId}.image`);
+    const retryUrl = `${url}/${result.resultId}/retry`;
+    const visuals = `/api/projects/${project.projectId}/visuals`;
+    const bytes = await readFile(join(project.projectPath, manifest.images[1].path));
+    await writeFile(secondFile, Buffer.alloc(bytes.length));
+    const response = await approve({ resultId: result.resultId, candidateIds: [first.candidateId, second.candidateId] });
+    expect(response.json()).toMatchObject({ status: "approved", generatedAttachment: { status: "partial", outcomes: [
+      { sceneId: first.sceneId, status: "attached" },
+      { sceneId: second.sceneId, status: "failed", issues: [{ code: "preview-unavailable", message: expect.any(String) }] }
+    ] } });
+    const current = (await app.inject({ method: "GET", url: visuals })).json<SceneVisualStateResponseDto>();
+    const saved = current.scenes.find(scene => scene.sceneId === first.sceneId)?.assignment;
+    expect(saved).toMatchObject({ contentHash: `sha256:${first.contentSha256}`, presentation: { fit: first.fit },
+      rightsStatus: "unknown", approvalStatus: "needs-review", attribution: { text: expect.stringMatching(/AI-generated/) } });
+    expect(current.scenes.find(scene => scene.sceneId === second.sceneId)?.assignment).toBeUndefined();
+    const registry = JSON.parse(await readFile(join(project.projectPath, "assets/asset-registry.json"), "utf8"));
+    expect(registry.assets[saved!.assetId]).toMatchObject({ type: "generated-visual", rightsNotes: expect.stringContaining(first.candidateId) });
+    await writeFile(join(project.projectPath, manifest.images[1].path), Buffer.alloc(bytes.length));
+    await writeFile(secondFile, bytes);
+    await app.close();
+    server = createLocalShellServer(createLocalShellServerDependencies(options));
+    const retried = await server.inject({ method: "POST", url: retryUrl });
+    expect(retried.statusCode).toBe(200);
+    expect(retried.json()).toMatchObject({ status: "complete", outcomes: [{ sceneId: first.sceneId, status: "preserved" },
+      { sceneId: second.sceneId, status: "attached" }] });
+    const after = (await server.inject({ method: "GET", url: visuals })).json<SceneVisualStateResponseDto>();
+    expect(after.scenes.find(scene => scene.sceneId === first.sceneId)?.assignment).toEqual(saved);
+    const secondSaved = after.scenes.find(scene => scene.sceneId === second.sceneId)?.assignment!;
+    expect((await server.inject({ method: "GET", url: secondSaved.previewUrl! })).rawPayload).toEqual(bytes);
+    const oldLedger = await readFile(join(project.projectPath, "artifacts/visual-materialization/active.json"));
+    expect((await server.inject({ method: "POST", url: state.approvalUrl, payload: state.storyboard })).json())
+      .toMatchObject({ status: "approved" });
+    expect((await server.inject({ method: "POST", url: retryUrl })).statusCode).toBe(409);
+    expect(await readFile(join(project.projectPath, "artifacts/visual-materialization/active.json"))).toEqual(oldLedger);
+    await writeFile(join(project.projectPath, manifest.images[1].path), bytes);
+    await publishManifest(project.projectPath, { ...manifest, images: manifest.images.map(image => ({ ...image, fit: "contain" })) });
+    const stillUnconfirmed = (await server.inject({ method: "POST", url })).json().result;
+    expect(stillUnconfirmed.resultId).not.toBe(result.resultId);
+    expect((await server.inject({ method: "POST", url: `${url}/${stillUnconfirmed.resultId}/retry` })).statusCode).toBe(409);
+    expect((await server.inject({ method: "POST", url: retryUrl })).statusCode).toBe(409);
+    expect(await readFile(join(project.projectPath, "artifacts/visual-materialization/active.json"))).toEqual(oldLedger);
+  });
+
+  it("waits for explicit reconciliation, then preserves carried-forward manual framing and resumes only eligible images", async () => {
+    const { app, url, project, result, manifest, approve } = await setupApproval();
+    const visuals = `/api/projects/${project.projectId}/visuals`;
+    const readVisuals = async () => (await app.inject({ method: "GET", url: visuals })).json<SceneVisualStateResponseDto>();
+    const [first, second] = result.candidates;
+    expect((await approve()).json()).toMatchObject({ status: "approved" });
+    const scene = (await readVisuals()).scenes.find(item => item.sceneId === first.sceneId)!;
+    const manual = await app.inject({ method: "POST", url: `${visuals}/images`, ...multipartImage({
+      sceneId: first.sceneId, requirementId: first.requirementId, expected: scene.expected,
+      presentation: { fit: "contain" }, asset: { type: "uploaded-asset", rightsStatus: "user-provided" }
+    }, await readFile(join(project.projectPath, manifest.images[0].path))) });
+    expect(manual.json()).toMatchObject({ status: "materialized" });
+    const currentApproval = (await approve()).json().approval;
+    const selection = { resultId: result.resultId, candidateIds: [first.candidateId, second.candidateId], approvalId: currentApproval.approvalId };
+    const confirmed = await approve(selection);
+    expect(confirmed.json()).toMatchObject({ status: "approved", generatedAttachment: { status: "pending-reconciliation" } });
+    const retryUrl = `${url}/${result.resultId}/retry`;
+    expect((await app.inject({ method: "POST", url: retryUrl })).json()).toMatchObject({ status: "pending-reconciliation" });
+    expect((await readVisuals()).scenes.find(item => item.sceneId === second.sceneId)?.assignment).toBeUndefined();
+
+    const reconciliation = `${visuals}/reconciliation`;
+    const review = (await app.inject({ method: "GET", url: reconciliation })).json<SceneImageReviewResponseDto>();
+    if (review.status !== "review") throw new Error(JSON.stringify(review));
+    const resultOfReview = await app.inject({ method: "POST", url: reconciliation, payload: {
+      expected: review.expected, mode: "carry-forward", reviewed: [{ sceneId: first.sceneId, requirementId: first.requirementId }]
+    } });
+    expect(resultOfReview.json()).toMatchObject({ status: "saved", generatedAttachment: { status: "complete", outcomes: [
+      { sceneId: first.sceneId, status: "preserved" }, { sceneId: second.sceneId, status: "attached" }
+    ] } });
+    const after = await readVisuals();
+    expect(after.scenes.find(item => item.sceneId === first.sceneId)?.assignment).toMatchObject({
+      assetId: manual.json().asset.assetId, presentation: { fit: "contain" }, rightsStatus: "user-provided"
+    });
+    expect(after.scenes.find(item => item.sceneId === second.sceneId)?.assignment).toMatchObject({
+      contentHash: `sha256:${second.contentSha256}`, presentation: { fit: second.fit }
+    });
+  });
 
   it("reads actual project files and serves frozen PNG bytes over HTTP while rejecting foreign, raw and altered previews", async () => {
     const { app, runtime, project, url } = await setup();

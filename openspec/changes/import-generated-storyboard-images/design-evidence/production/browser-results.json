@@ -1,0 +1,60 @@
+[
+  {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "import": 200,
+    "candidatePreviews": 3,
+    "readyBeforeApproval": 0,
+    "approval": 200,
+    "automaticAttachment": "partial",
+    "autoAttached": [
+      "scene-2"
+    ],
+    "failure": "scene-1: preview-unavailable",
+    "reimport": 200,
+    "retry": 200,
+    "readyAfterRetry": [
+      "scene-1",
+      "scene-2"
+    ],
+    "skipped": [
+      "scene-3"
+    ],
+    "exactBytes": true,
+    "approvalUnchanged": true,
+    "storyboardApprovalMutations": 1,
+    "horizontalOverflow": false,
+    "browserErrors": []
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "import": 200,
+    "candidatePreviews": 3,
+    "readyBeforeApproval": 0,
+    "approval": 200,
+    "automaticAttachment": "partial",
+    "autoAttached": [
+      "scene-2"
+    ],
+    "failure": "scene-1: preview-unavailable",
+    "reimport": 200,
+    "retry": 200,
+    "readyAfterRetry": [
+      "scene-1",
+      "scene-2"
+    ],
+    "skipped": [
+      "scene-3"
+    ],
+    "exactBytes": true,
+    "approvalUnchanged": true,
+    "storyboardApprovalMutations": 1,
+    "horizontalOverflow": false,
+    "browserErrors": []
+  }
+]

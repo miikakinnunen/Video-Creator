@@ -5,7 +5,7 @@ import { writeProjectFileAtomically } from "../filesystem/atomic-project-file.js
 import { ProjectFileTooLarge, readBoundedProjectFile } from "../filesystem/read-bounded-project-file.js";
 import { artifactActivePath, type ArtifactProjectInput, type ResearchScriptStoryboardArtifactService } from "./research-script-storyboard-artifact-service.js";
 import { inspectGeneratedResult, sha256Hex, type GeneratedResultIssue, type InspectedGeneratedImage } from "./generated-result-validation.js";
-import { generatedResultLimits, type GeneratedImageProvenance, type GeneratedSceneImageEntry } from "./generated-result-contract.js";
+import { generatedResultLimits, generatedResultReceiptDirectory as receiptRoot, type GeneratedImageProvenance, type GeneratedSceneImageEntry } from "./generated-result-contract.js";
 import type { StaticSceneImageDecoder } from "../visual-materialization/static-scene-image-decoder.js";
 
 export interface GeneratedCandidate {
@@ -49,7 +49,6 @@ export interface GeneratedResultDependencies {
   readonly decoder: StaticSceneImageDecoder;
 }
 
-const receiptRoot = "artifacts/research-script-storyboard/imported-generated-results";
 const currentPath = `${receiptRoot}/current.json`;
 const pendingPath = `${receiptRoot}/pending.json`;
 const receiptLimit = 2 * generatedResultLimits.manifestBytes;

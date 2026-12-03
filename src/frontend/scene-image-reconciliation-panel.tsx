@@ -1,6 +1,7 @@
 /** Presents a server-reviewed complete assignment set; never infers carry-forward eligibility. */
 import { useEffect, useRef, useState } from "react";
 import type { ReactElement } from "react";
+import type { GeneratedAttachmentResponseDto } from "../shared/generated-result-contracts.js";
 import type {
   SceneImageReviewResponseDto,
   SceneVisualStateResponseDto,
@@ -13,6 +14,7 @@ interface Props {
   readonly disabled: boolean;
   readonly onRefresh: () => Promise<unknown>;
   readonly onBusyChange: (busy: boolean) => void;
+  readonly onGeneratedAttachment?: (attachment: GeneratedAttachmentResponseDto) => void;
 }
 type Review = Extract<SceneImageReviewResponseDto, { status: "review" }>;
 export function SceneImageReconciliationPanel({
@@ -22,6 +24,7 @@ export function SceneImageReconciliationPanel({
   disabled,
   onRefresh,
   onBusyChange,
+  onGeneratedAttachment,
 }: Props): ReactElement | null {
   const [review, setReview] = useState<{
     value: Review;
@@ -193,7 +196,7 @@ export function SceneImageReconciliationPanel({
     setMessage(undefined);
     let accepted = false;
     try {
-      await apiClient.reconcileSceneImages!(projectId, {
+      const saved = await apiClient.reconcileSceneImages!(projectId, {
         expected: review.value.expected,
         mode,
         reviewed:
@@ -211,6 +214,7 @@ export function SceneImageReconciliationPanel({
       });
       if (owner !== epoch.current) return;
       accepted = true;
+      if (saved.generatedAttachment !== undefined) onGeneratedAttachment?.(saved.generatedAttachment);
       setReview(undefined);
       await onRefresh();
       if (owner === epoch.current)
