@@ -95,3 +95,5 @@ The [whole-change final gate](evidence/phase-3.md#whole-change-final-gate) passe
 2,977 tests, build, strict validation and scoped integration closure. All seven
 local records are Closed. The [completion notice](handoff.md) retires the old
 resume instructions; a later all-done audit still requires its own final gate.
+
+[Follow-up on explicit decades and hyphenated numbers in captions](caption-number-follow-up.md)

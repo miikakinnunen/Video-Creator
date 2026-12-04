@@ -2,7 +2,7 @@
  * text/source mapping and semantic custom validation, not provider/audio writes,
  * approval verification, decision storage or historical pronunciation evidence. */
 import { NUMERIC_SPEECH_POLICY, NUMERIC_SPOKEN_LIMIT, parseNumericSpeech,
-  type NumericExpression, type NumericInterpretation, type NumericMeaning, type NumericRange, type NumericReading } from "../shared/numeric-speech.js";
+  type NumericExpression, type NumericInterpretation, type NumericMeaning, type NumericRange, type NumericReading, type NumericParseCompatibility } from "../shared/numeric-speech.js";
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
 import { hashText } from "../schemas/manifest-serialization.js";
 import type { NarrationScriptApprovalMetadata } from "./index.js";
@@ -91,9 +91,9 @@ export type NumericSpeechPlanResult =
 
 /** Only mapped numeric ranges expand. Unchanged source slices are appended
  * verbatim; an unresolved expression returns no partial plan or provider action. */
-export function composeNumericSpeechPlan(input: NumericSpeechPlanInput): NumericSpeechPlanResult {
+export function composeNumericSpeechPlan(input: NumericSpeechPlanInput, options: NumericParseCompatibility = {}): NumericSpeechPlanResult {
   const issues: NumericSpeechPlanIssue[] = [], sourceMap: NumericSpeechSourceMap[] = [];
-  const expressions = parseNumericSpeech(input.displayText, { policy: NUMERIC_SPEECH_POLICY, sourceId: input.segmentId }).expressions;
+  const expressions = parseNumericSpeech(input.displayText, { policy: NUMERIC_SPEECH_POLICY, sourceId: input.segmentId, ...options }).expressions;
   const issue = (code: NumericPlanIssueCode, message: string, expression?: NumericExpression) => issues.push({ code, message, segmentId: input.segmentId,
     ...(expression ? { expressionId: expression.expressionId, range: expression.range, expression: expression.text } : {}) });
   if (!Number.isInteger(input.documentRevision) || input.documentRevision < 0) issue("numeric-choice-stale", "Numeric document revision must be a nonnegative integer.");

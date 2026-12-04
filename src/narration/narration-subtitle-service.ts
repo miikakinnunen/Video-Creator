@@ -12,6 +12,7 @@ import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import { containedProjectFile, readContainedProjectFile } from "../filesystem/contained-project-files.js";
 import { numericNarrationAuthorityIssues, type NumericSpeechCurrentReader } from "./numeric-speech-current.js";
 import { composeNumericSpeechPlan } from "./numeric-speech-plan.js";
@@ -19,6 +20,8 @@ import { NUMERIC_SPEECH_POLICY } from "../shared/numeric-speech.js";
 import { activateNarration, inspectNarrationWithoutRecovery, recoverNarrationActivation, readCommittedNarrationDocument, type NarrationActivation } from "./narration-activation.js";
 import { writeProjectDocument } from "../filesystem/project-document-write.js";
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
+import { createProjectVisualMutationCoordinator } from "../visual-materialization/project-visual-mutation-coordinator.js";
+import { readCaptionWordingAcceptances, saveCaptionWordingAcceptance } from "./caption-wording-acceptance.js";
 import { createFfprobeMediaInspector, createFfprobeMediaProbe, type NarrationMediaInspector } from "./media-inspector.js";
 
 import type { ApprovalRecord } from "../approvals/index.js";
@@ -29,7 +32,7 @@ import type { ShellNarrationStageDto } from "../shared/shell-contracts.js";
 import { composeNarrationStage } from "./narration-stage.js";
 import { formatCaptionCues, type CaptionFormatterOptions } from "./caption-formatter.js";
 import { hashSpeechTiming, validateSpeechTiming } from "./speech-timing.js";
-import { captionWarningPreviewId, readCaptionWarningClip, type CaptionWarningAudioResult } from "./caption-warning-audio.js";
+import { captionWarningPreviewId, readCaptionConflictPreviews, readCaptionWarningClip, type CaptionWarningAudioResult } from "./caption-warning-audio.js";
 import { markSourceCaptionPublication, publicationIssue, readSourceCaptionPublicationIssues, writeSourceCaptionMember } from "./source-caption-publication.js";
 import { productionCaptionReadability } from "../shared/caption-readability.js";
 import { createMockTtsProvider, type TtsProviderAdapter, type TtsProviderSegmentResult } from "./mock-tts-provider.js";
@@ -333,6 +336,8 @@ export interface NarrationSubtitleService {
    */
   readPreview(input: NarrationProjectInput): Promise<ReadNarrationPreviewResult>;
   readCaptionWarningAudio(input: NarrationProjectInput & { previewId: string; signal?: AbortSignal }): Promise<CaptionWarningAudioResult>;
+  acceptCaptionWording(input: NarrationProjectInput & { previewId: string }): Promise<
+    { readonly status: "accepted" } | { readonly status: "stale" | "unavailable"; readonly message: string }>;
   /** Reads the unified current narration workflow model. */
   readStage(input: NarrationProjectInput): Promise<ShellNarrationStageDto>;
   /**
@@ -384,6 +389,9 @@ export function createNarrationSubtitleService(
     readCaptionWarningAudio(input) {
       return inspectNarrationWithoutRecovery(() => readCaptionWarningAudio(dependencies, input));
     },
+    acceptCaptionWording(input) {
+      return acceptCaptionWording(dependencies, input);
+    },
     async readStage(input) {
       return readStage(dependencies, input);
     },
@@ -417,6 +425,10 @@ async function readStage(
   ]);
   const workspace = await ensureNarrationWorkspace(dependencies, input, false);
   const state = workspace.status === "ready" ? await readActiveState(workspace.projectPath, input.projectId) : undefined;
+  const conflictPreviews = workspace.status === "ready" && state && readiness.issues.some(issue => issue.conflict)
+    ? await readCaptionConflictPreviews(workspace.projectPath, state) : [];
+  const savedWording = workspace.status === "ready" && conflictPreviews.some(preview => preview.wordingReviewKind)
+    ? await readCaptionWordingAcceptances(workspace.projectPath).catch(() => undefined) : undefined;
   const segments = preview.status === "ready"
     ? preview.segments.map((segment) => ({
         ...segment,
@@ -470,7 +482,14 @@ async function readStage(
     timing: { status: (state?.cues.length ?? 0) > 0 ? "current" : "missing", cueCount: state?.cues.length ?? 0 },
     artifacts,
     lastExportedAt: exports.map(({ generatedAt }) => generatedAt).sort().at(-1),
-    issues: [...readiness.issues, ...pacingIssues],
+    issues: [...readiness.issues.map(issue => {
+      const preview = conflictPreviews.find(row => row.segmentId === issue.segmentId && isDeepStrictEqual(row.conflict, issue.conflict));
+      return preview ? { ...issue, audioPreviewId: preview.previewId,
+        ...(preview.wordingReviewKind && savedWording ? {
+          wordingReview: savedWording.some(row => row.acceptanceId === preview.previewId) ? "accepted" as const : "available" as const,
+          wordingReviewKind: preview.wordingReviewKind
+        } : {}) } : issue;
+    }), ...pacingIssues],
     ...(pacing ? { pacing } : {}),
     warnings: readiness.warnings.map(warning => {
       const previewId = state && captionWarningPreviewId(state, warning);
@@ -479,18 +498,73 @@ async function readStage(
   });
 }
 
+async function currentCaptionConflict(dependencies: NarrationSubtitleServiceDependencies,
+  input: NarrationProjectInput & { previewId: string }, projectPath: string) {
+  const approval = await dependencies.approvalReader.readScriptApproval(input);
+  const active = await readActiveState(projectPath, input.projectId);
+  if (!active || approval.status !== "current" || approval.approval.approvalId !== active.scriptApproval.approvalId ||
+      approval.approval.artifactVersion !== active.scriptApproval.artifactVersion ||
+      approval.approval.artifactHash !== active.scriptApproval.artifactHash) return;
+  const preview = (await readCaptionConflictPreviews(projectPath, active)).find(row => row.previewId === input.previewId);
+  if (preview) return { preview, scriptApprovalId: active.scriptApproval.approvalId,
+    segment: active.segments.find(row => row.segmentId === preview.segmentId) };
+}
+
+const captionWordingMutations = createProjectVisualMutationCoordinator();
+async function acceptCaptionWording(dependencies: NarrationSubtitleServiceDependencies,
+  input: NarrationProjectInput & { previewId: string }): ReturnType<NarrationSubtitleService["acceptCaptionWording"]> {
+  const stale = { status: "stale" as const, message: "This caption mismatch can no longer be accepted. Refresh Narration & Subtitles." };
+  try {
+    const project = await dependencies.workspace.loadProject?.(input);
+    if (project?.status !== "loaded") return stale;
+    const { projectPath } = project.snapshot;
+    const result = await captionWordingMutations.run({ projectPath }, async () => {
+      const current = await currentCaptionConflict(dependencies, input, projectPath);
+      if (!current?.preview.wordingReviewKind) return stale;
+      const audio = await inspectNarrationWithoutRecovery(() => readCaptionWarningAudio(dependencies, input));
+      if (audio.status !== "ready") return { status: audio.status, message: audio.message };
+      const latest = await currentCaptionConflict(dependencies, input, projectPath);
+      if (!latest?.preview.wordingReviewKind) return stale;
+      const { preview, scriptApprovalId } = latest;
+      await saveCaptionWordingAcceptance(projectPath, {
+        acceptanceId: preview.previewId, projectId: input.projectId, scriptApprovalId,
+        rawTimingHash: preview.rawTimingHash, segmentId: preview.segmentId,
+        conflict: preview.conflict, acceptedAt: dependencies.now()
+      });
+      return { status: "accepted" as const };
+    });
+    return result.status === "completed" ? result.value : { status: "unavailable", message: result.message };
+  } catch {
+    return { status: "unavailable", message: "Could not save this caption review. Check project storage and try again." };
+  }
+}
+
 async function readCaptionWarningAudio(
   dependencies: NarrationSubtitleServiceDependencies,
   input: NarrationProjectInput & { previewId: string; signal?: AbortSignal }
 ): Promise<CaptionWarningAudioResult> {
-  const stale = { status: "stale" as const, message: "This caption warning is out of date. Reload Narration & Subtitles before listening." };
+  const stale = { status: "stale" as const, message: "This caption diagnostic is out of date. Reload Narration & Subtitles before listening." };
   const unavailable = { status: "unavailable" as const, message: "The original narration clip is unavailable. Check that the recorded WAV is present, then try again." };
   try {
     const project = await dependencies.workspace.loadProject?.(input);
     if (project?.status !== "loaded") return unavailable;
     const { projectPath, manifest } = project.snapshot;
     const state = await readActiveState(projectPath, input.projectId);
-    if (!state || state.captionFormattingIssues?.length) return stale;
+    if (!state) return stale;
+    if (state.captionFormattingIssues?.length) {
+      const currentPreview = () => currentCaptionConflict(dependencies, input, projectPath);
+      const current = await currentPreview();
+      if (!current) return stale;
+      const { preview, segment } = current;
+      const registered = manifest.artifacts[`narration-audio-${preview.segmentId}`];
+      if (segment?.media?.kind !== "verified-audio" || registered?.type !== "narration-audio" ||
+          registered.stageId !== narrationStageId || registered.path !== segment.media.artifactRef) return unavailable;
+      const bytes = await readCaptionWarningClip({ projectPath, artifactRef: registered.path, audioHash: preview.audioHash,
+        range: preview.range, signal: input.signal });
+      const latest = bytes && await currentPreview();
+      input.signal?.throwIfAborted();
+      return bytes && latest ? { status: "ready", bytes } : stale;
+    }
     const warning = state.warnings.find(row => captionWarningPreviewId(state, row) === input.previewId);
     const range = warning?.replacement;
     if (!warning || !range) return stale;

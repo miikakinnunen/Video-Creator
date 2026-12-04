@@ -4,7 +4,7 @@ import { projectMeasuredNumericText, parseMeasuredNumericText } from "../shared/
  * Only algorithm 4 supplies numericPolicy; legacy replay retains omitted-policy
  * behavior. Does not publish artifacts or infer internal word measurements.
  */
-import { NUMERIC_SPEECH_POLICY, parseNumericSpeech, type NumericInterpretation } from "../shared/numeric-speech.js";
+import { hyphenatedNumberSuffixEnd, NUMERIC_SPEECH_POLICY, isSpeechDecadeToken, parseNumericSpeech, type NumericInterpretation } from "../shared/numeric-speech.js";
 import type { ScriptSpeechTimingInput, ReconcileScriptSpeechTimingResult } from "./script-word-reconciliation.js";
 import type { AnchoredCaptionReplacement, AnchoredSpeechTimingReconciliation, ApprovedCaptionRange, CaptionCorrespondenceConflict, EffectiveCaptionSegment, EffectiveCaptionUnit, SpeechTimingCorrection, SpeechTimingWord } from "./index.js";
 import { matchAnchoredCaptionCorrespondence } from "./anchored-caption-correspondence.js";
@@ -45,6 +45,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
   for (const segment of raw.segments) {
     const approved = approvedSegments.find(s => s.segmentId === segment.segmentId);
     if (!approved) return blocked(segment.segmentId, "Approved section is missing.");
+    const wordingAcceptances = input.wordingAcceptances?.filter(row => row.segmentId === segment.segmentId) ?? [];
     const tokens = options.numericPolicy ? speechLexicalSpans(approved.text).map(t => ({ 0: approved.text.slice(t.start, t.end), index: t.start }))
       : [...approved.text.matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)];
     const observed = segment.phrases.flatMap(phrase => (phrase.words ?? []).flatMap(word =>
@@ -54,11 +55,13 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
       bundleMeasuredSubstitutions: options.bundleMeasuredSubstitutions,
       lookPastNumericEquivalences: options.lookPastNumericEquivalences,
       combineNearbyConflicts: options.combineNearbyConflicts,
-      numericPolicy: options.numericPolicy, numericInterpretations: options.numericInterpretations?.[segment.segmentId]
+      numericPolicy: options.numericPolicy, numericInterpretations: options.numericInterpretations?.[segment.segmentId],
+      wordingAcceptances
     });
     const legacySegment = legacy.status === "resolved" ? legacy.segments.find(s => s.segmentId === segment.segmentId) : undefined;
     const legacyCorrections = legacy.status === "resolved" ? legacy.timing.reconciliation?.corrections.filter(c => c.segmentId === segment.segmentId) ?? [] : [];
-    if (match.status === "blocked" && legacySegment && legacyCorrections.every(c => c.endSeconds - c.startSeconds <= 3))
+    if (match.status === "blocked" && !wordingAcceptances.length && !match.protectedNumericPhrase && legacySegment && legacyCorrections.every(c => c.endSeconds - c.startSeconds <= 3
+      && (!options.numericPolicy || ![c.approvedText, c.observedText].some(text => lexicalTokens(text).some(isSpeechDecadeToken)))))
       match = matchAnchoredCaptionCorrespondence({ approvedText: approved.text, segment: legacySegment, bundleMissingArticles: options.bundleMissingArticles, numericPolicy: options.numericPolicy, numericInterpretations: options.numericInterpretations?.[segment.segmentId] });
     if (match.status === "blocked") {
       const original = observed[match.observedIndex];
@@ -123,6 +126,18 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
     const groups: typeof match.groups[number][] = [];
     for (const group of match.groups) {
       const previous = groups.at(-1);
+      const hyphenatedNumber = previous && numericExpressions.find(expression => {
+        const suffixEnd = hyphenatedNumberSuffixEnd(approved.text, expression.range);
+        const nextTokenStart = tokens[group.approvedStart]?.index;
+        return suffixEnd !== undefined && nextTokenStart !== undefined &&
+          previous.approvedStart <= expression.tokenRange.start && expression.tokenRange.end <= group.approvedStart &&
+          expression.range.end < nextTokenStart && nextTokenStart < suffixEnd;
+      });
+      if (previous && hyphenatedNumber && group.kind !== "replacement" &&
+        (previous.kind !== "replacement" || previous.wordingAcceptance)) {
+        groups[groups.length - 1] = { ...previous, approvedEnd: group.approvedEnd, observedEnd: group.observedEnd };
+        continue;
+      }
       if (previous && previous.observedEnd > previous.observedStart && group.observedEnd > group.observedStart
         && observed[previous.observedEnd - 1].word === observed[group.observedStart].word) {
         if (previous.kind === "replacement" || group.kind === "replacement")
@@ -153,8 +168,9 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
       if (group.kind === "replacement") {
         const spanId = `span-${segment.segmentId}-${index + 1}`;
         const beforeAnchors = group.beforeAnchors, afterAnchors = group.afterAnchors;
-        const position = !beforeAnchors.length ? "sentence-start" : !afterAnchors.length ? "sentence-end" : "interior";
-        const sentenceEnvelope = position === "interior" ? undefined : (() => {
+        const position = group.wordingAcceptance?.position ??
+          (!beforeAnchors.length ? "sentence-start" : !afterAnchors.length ? "sentence-end" : "interior");
+        const sentenceEnvelope = group.wordingAcceptance || position === "interior" ? undefined : (() => {
           const edges = [0, ...tokens.flatMap((t, i) => /[.!?]/u.test(approved.text.slice(t.index! + t[0].length, tokens[i + 1]?.index ?? approved.text.length)) ? [i + 1] : []), tokens.length];
           const sentenceStart = Math.max(...edges.filter(e => e <= group.approvedStart));
           const sentenceEnd = Math.min(...edges.filter(e => e >= group.approvedEnd));
@@ -165,7 +181,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
         })();
         // Existing isolated substitutions retain their individual measured-word
         // representation. Bundles/omissions/removals have explicit span proof.
-        if (group.approvedEnd - group.approvedStart === 1 && source.length === 1 && lexicalTokens(words[0].text).length === 1) {
+        if (!group.wordingAcceptance && group.approvedEnd - group.approvedStart === 1 && source.length === 1 && lexicalTokens(words[0].text).length === 1) {
           const existing = legacyCorrections.find(c => c.wordId === words[0].wordId);
           corrections.push(existing ?? { segmentId: segment.segmentId, phraseId: source[0].phrase.phraseId, wordId: words[0].wordId,
             observedText: words[0].text, approvedText, startSeconds, endSeconds, basis: position,
@@ -175,11 +191,14 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
           replacements.push({ spanId, segmentId: segment.segmentId, approvedRange, approvedText,
             observedText: words.map(w => w.text).join(" "), sourceWordIds, sourcePhraseIds,
             startSeconds, endSeconds, beforeAnchors, afterAnchors, position,
+            ...(group.wordingAcceptance ? { wordingAcceptanceId: group.wordingAcceptance.id } : {}),
+            ...(group.wordingAcceptance?.equivalentNumber ? { equivalentNumberConfirmed: true as const } : {}),
             supportBasis: words.length ? "measured-words" : "anchor-gap", ...(sentenceEnvelope ? { sentenceEnvelope } : {}) });
           if (approvedText) units.push({ ...common, kind: "replacement-span", spanId });
         }
       } else {
-        const numeric = source.some(o => isSpeechNumericToken(o.text)) || lexicalTokens(approvedText).some(isSpeechNumericToken);
+        const numeric = [...source.map(o => o.text), ...lexicalTokens(approvedText)].some(text =>
+          isSpeechNumericToken(text) || (options.numericPolicy !== undefined && isSpeechDecadeToken(text)));
         if (!(options.numericPolicy && numeric && group.kind === "reviewed-equivalence") && words.length === 1 && source.length > 1 && legacy.status === "blocked"
           && lexicalTokens(words[0].text).join(" ") !== lexicalTokens(approvedText).join(" "))
           return blocked(segment.segmentId, `A spelling replacement requires individual measured words: observed “${words[0].text}”, approved “${approvedText}”.`);

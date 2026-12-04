@@ -1,0 +1,7 @@
+# Keep staged images available after editorial revisions
+
+Resolving an advisory or blocker and editing Research Brief or Script text can advance the active bundle version. The imported candidates carry forward when the original staged snapshot can be verified and the rest of the bundle still matches, including each scene's visual requirement. Linked scene narration, review-flag resolutions and version metadata are allowed differences.
+
+The same preview serves the frozen staged bytes. Storyboard review shows the candidates against the current version and lets the operator exclude individual images. A prior confirmation cannot authorize attachments for the new version. Attachment still needs current approval and explicit inclusion, and ordinary reconciliation preserves eligible saved assignments. A changed image brief or missing import snapshot requires recovery through a current generated import or manual attachment.
+
+The [generated media import spec](../../../specs/generated-editorial-media-import/spec.md) defines the carry-forward and attachment rules. The [local shell spec](../../../specs/local-frontend-backend-shell/spec.md) describes the review flow. The [default HTTP regression](../../../../tests/36_import-generated-storyboard-images/default-generated-http.test.ts) covers flag resolution, Research Brief and linked narration edits, candidate exclusion, stale confirmation and a changed image brief.

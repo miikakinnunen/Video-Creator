@@ -1,7 +1,7 @@
 /** Shared current-reader contract and source-audio freshness checks. Persistence
  * readers own source/revision validation; this module does not save decisions,
  * generate audio or reinterpret legacy synthesis provenance. */
-import { NUMERIC_SPEECH_POLICY } from "../shared/numeric-speech.js";
+import { legacyNumericParseOptions, NUMERIC_SPEECH_POLICY } from "../shared/numeric-speech.js";
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
 import { composeNumericSpeechPlan, type NumericSpeechPlan, type NumericSpeechPlanChoice } from "./numeric-speech-plan.js";
 import type { NarrationProviderMetadata, NarrationSegmentState, NarrationStateFile, NarrationValidationIssue } from "./index.js";
@@ -50,9 +50,14 @@ export function validateNumericAudioSpeechPlan(value: unknown, state: Pick<Narra
       ...(m.selectionReason === "custom" ? { customText: m.spokenText } : { readingId: m.readingId }),
       ...(m.interpretation ? { interpretation: m.interpretation } : {}),
     }));
-    const replay = composeNumericSpeechPlan({ segmentId: segment.segmentId, displayText: segment.text,
-      scriptApproval: state.scriptApproval, documentRevision: saved.plan.documentRevision, choices });
-    return replay.status === "resolved" && same(saved.plan, replay.plan);
+    const input = { segmentId: segment.segmentId, displayText: segment.text,
+      scriptApproval: state.scriptApproval, documentRevision: saved.plan.documentRevision, choices };
+    const replay = composeNumericSpeechPlan(input);
+    if (replay.status === "resolved" && same(saved.plan, replay.plan)) return true;
+    return legacyNumericParseOptions.some(options => {
+      const legacy = composeNumericSpeechPlan(input, options);
+      return legacy.status === "resolved" && same(saved.plan, legacy.plan);
+    });
   } catch { return false; }
 }
 
@@ -75,12 +80,18 @@ export function numericNarrationAuthorityIssues(state: NarrationStateFile, snaps
     }
     if (!saved && !choices?.length) continue; // Missing legacy intent is not fabricated audio provenance.
     if (!saved) { stale(segment.segmentId, "A new-synthesis pronunciation choice has no corresponding audio-bound plan."); continue; }
-    const expected = composeNumericSpeechPlan({ segmentId: segment.segmentId, displayText: segment.text,
+    const input = { segmentId: segment.segmentId, displayText: segment.text,
       scriptApproval: state.scriptApproval, documentRevision: snapshot?.documentRevision ?? saved.plan.documentRevision,
       choices: choices ?? saved.plan.sourceMap.filter(m => m.choice).map(m => ({ choiceId: m.choice!.choiceId,
         revision: m.choice!.revision, expressionId: m.expressionId,
-        ...(m.selectionReason === "custom" ? { customText: m.spokenText } : { readingId: m.readingId }), interpretation: m.interpretation })) });
-    if (expected.status !== "resolved" || !same(intent(expected.plan), intent(saved.plan))) stale(segment.segmentId, "New-synthesis pronunciation intent changed after this audio was generated.");
+        ...(m.selectionReason === "custom" ? { customText: m.spokenText } : { readingId: m.readingId }), interpretation: m.interpretation })) };
+    const expected = composeNumericSpeechPlan(input);
+    if (expected.status === "resolved" && same(intent(expected.plan), intent(saved.plan))) continue;
+    // Historical plans remain valid if the original request still replays with the current choices.
+    if (!legacyNumericParseOptions.some(options => {
+      const legacy = composeNumericSpeechPlan(input, options);
+      return legacy.status === "resolved" && same(intent(legacy.plan), intent(saved.plan));
+    })) stale(segment.segmentId, "New-synthesis pronunciation intent changed after this audio was generated.");
   }
   return issues;
 }

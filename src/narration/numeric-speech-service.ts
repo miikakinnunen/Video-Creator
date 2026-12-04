@@ -1,12 +1,12 @@
 import { traceInspection } from "../diagnostics/read-inspection.js";
 /** Revisioned pronunciation intent and historical-audio decisions. Default
  * startup and playable preview adapters are separate integration owners. */
-import type { NumericExpression, NumericInterpretation, NumericMeaning } from "../shared/numeric-speech.js";
+import type { NumericExpression, NumericInterpretation, NumericMeaning, NumericParseCompatibility } from "../shared/numeric-speech.js";
 import type { NarrationScriptApprovalMetadata, NarrationValidationIssue } from "./index.js";
 import type { AcousticReferenceInput } from "../timeline/numeric-acoustic-references.js";
 import type { NumericSpeechCurrentReader } from "./numeric-speech-current.js";
 import type { NumericSpeechPlanResult } from "./numeric-speech-plan.js";
-import { NUMERIC_SPEECH_POLICY, parseNumericSpeech } from "../shared/numeric-speech.js";
+import { legacyNumericParseOptions, NUMERIC_SPEECH_POLICY, parseNumericSpeech } from "../shared/numeric-speech.js";
 import { composeNumericSpeechPlan, validateNumericReading, type NumericSpeechPlanChoice } from "./numeric-speech-plan.js";
 import { numericAcousticGroupBinding, prepareAcousticReferenceResolver, resolveAcousticReferenceGroups, type NumericAcousticAuthority } from "../timeline/numeric-acoustic-references.js";
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
@@ -143,8 +143,8 @@ function currentSets(history: readonly NumericPronunciationDecision[]) {
   }
   return [...states.values()];
 }
-function expressionAt(segment: Segment, expressionId: string): NumericExpression | undefined {
-  return parseNumericSpeech(segment.text, { policy: NUMERIC_SPEECH_POLICY, sourceId: segment.segmentId }).expressions.find(e => e.expressionId === expressionId);
+function expressionAt(segment: Segment, expressionId: string, options: NumericParseCompatibility = {}): NumericExpression | undefined {
+  return parseNumericSpeech(segment.text, { policy: NUMERIC_SPEECH_POLICY, sourceId: segment.segmentId, ...options }).expressions.find(e => e.expressionId === expressionId);
 }
 function isCurrent(source: NumericSpeechSource, d: NumericPronunciationDecision): boolean {
   const segment = source.segments.find(s => s.segmentId === d.segmentId), expression = segment && expressionAt(segment, d.expression.expressionId);
@@ -201,18 +201,29 @@ function validDocument(doc: NumericSpeechDocument, projectId: string): boolean {
       const { hash: eventHash, ...event } = d;
       if (eventHash !== digest(event) || d.previousHash !== (previous.at(-1)?.hash ?? digest({ projectId, policy: NUMERIC_SPEECH_POLICY }))) return false;
       const segment: Segment = { segmentId: d.segmentId, text: d.source.text, audio: d.source.audio };
-      const expression = expressionAt(segment, d.expression.expressionId);
+      const current = expressionAt(segment, d.expression.expressionId);
+      const options = same(current, d.expression) ? undefined : legacyNumericParseOptions.find(option =>
+        same(expressionAt(segment, d.expression.expressionId, option), d.expression));
+      const expression = options ? expressionAt(segment, d.expression.expressionId, options) : current;
       if (!expression || !same(expression, d.expression) || d.binding !== binding(projectId, d.source.scriptApproval, segment, expression, d.mode)) return false;
       if (d.action === "set") {
         if (Number(d.readingId !== undefined) + Number(d.customText !== undefined) !== 1 || !text(d.spokenText)) return false;
-        const composed = selection(segment, expression, { ...d, projectId, expressionId: d.expression.expressionId, expectedRevision: previous.length, binding: d.binding });
+        const composed = selection(segment, expression,
+          { ...d, projectId, expressionId: d.expression.expressionId, expectedRevision: previous.length, binding: d.binding }, options);
         if (composed.status !== "valid" || composed.spokenText !== d.spokenText || !same(composed.meaning, d.meaning) || !same(composed.interpretation, d.interpretation)) return false;
         if (d.mode === "existing-audio") {
           if (d.listeningConfirmed !== true || !segment.audio) return false;
-          const evidenceKey = canonicalIdentity(segment.audio);
-          let prepared = recordedEvidence.get(evidenceKey);
-          if (!prepared) { prepared = prepareAcousticReferenceResolver(segment.audio); recordedEvidence.set(evidenceKey, prepared); }
-          if (!validExistingChoice(segment, expression, d, prepared)) return false;
+          const audio = segment.audio;
+          const verifies = (replayOptions: NumericParseCompatibility = {}) => {
+            const evidenceKey = canonicalIdentity({ audio, ...replayOptions });
+            let prepared = recordedEvidence.get(evidenceKey);
+            if (!prepared) {
+              prepared = prepareAcousticReferenceResolver(audio, replayOptions);
+              recordedEvidence.set(evidenceKey, prepared);
+            }
+            return validExistingChoice(segment, expression, d, prepared);
+          };
+          if (!verifies(options) && !legacyNumericParseOptions.some(verifies)) return false;
         }
       } else if (d.action === "revoke") {
         const target = currentSets(previous).find(s => key(s.decision) === key(d));
@@ -228,8 +239,9 @@ function validDocument(doc: NumericSpeechDocument, projectId: string): boolean {
         const segment = { segmentId, text: p.displayText };
         const choices = currentSets(doc.history).filter(s => !s.revoked && s.decision.mode === "new-synthesis" && s.decision.segmentId === segmentId
           && s.decision.binding === binding(projectId, p.scriptApproval, segment, s.decision.expression, "new-synthesis")).map(s => asChoice(s.decision));
-        if (p.segmentId !== segmentId || !same(composeNumericSpeechPlan({ segmentId, displayText: p.displayText, scriptApproval: p.scriptApproval,
-          documentRevision: p.documentRevision, choices }), result)) return false;
+        const input = { segmentId, displayText: p.displayText, scriptApproval: p.scriptApproval, documentRevision: p.documentRevision, choices };
+        if (p.segmentId !== segmentId || (!same(composeNumericSpeechPlan(input), result)
+          && !legacyNumericParseOptions.some(option => same(composeNumericSpeechPlan(input, option), result)))) return false;
       } else if (result.status !== "blocked" || !Array.isArray(result.issues)) return false;
     }
     return true;
@@ -265,11 +277,12 @@ function validSource(source: NumericSpeechSource, projectId: string): boolean {
     && Array.isArray(source.segments) && source.segments.every(s => text(s.segmentId) && typeof s.text === "string"
       && (!s.audio || s.audio.segmentId === s.segmentId && s.audio.approvedText === s.text)) && new Set(source.segments.map(s => s.segmentId)).size === source.segments.length;
 }
-function selection(segment: Segment, expression: NumericExpression, input: NumericPronunciationSetInput) {
+function selection(segment: Segment, expression: NumericExpression, input: NumericPronunciationSetInput,
+  options: NumericParseCompatibility = {}) {
   if (expression.status === "unsupported") return { status: "blocked" as const, code: expression.code, message: expression.reason };
   const result = composeNumericSpeechPlan({ segmentId: segment.segmentId, displayText: segment.text,
     scriptApproval: {} as NarrationScriptApprovalMetadata, documentRevision: 0, choices: [{ choiceId: "selection", revision: 1,
-      expressionId: expression.expressionId, readingId: input.readingId, customText: input.customText, interpretation: input.interpretation }] });
+      expressionId: expression.expressionId, readingId: input.readingId, customText: input.customText, interpretation: input.interpretation }] }, options);
   if (result.status === "resolved") {
     const mapping = result.plan.sourceMap.find(m => m.expressionId === expression.expressionId)!;
     return { status: "valid" as const, spokenText: mapping.spokenText, meaning: mapping.meaning, interpretation: mapping.interpretation };
@@ -279,7 +292,7 @@ function selection(segment: Segment, expression: NumericExpression, input: Numer
   if (own) return { status: "blocked" as const, code: own.code, message: own.message };
   if (input.customText !== undefined) return validateNumericReading(expression, input.customText, input.interpretation);
   const interpreted = parseNumericSpeech(segment.text, { policy: NUMERIC_SPEECH_POLICY, sourceId: segment.segmentId,
-    interpretations: input.interpretation ? [{ ...input.interpretation, range: expression.range }] : [] }).expressions.find(e => e.expressionId === expression.expressionId);
+    interpretations: input.interpretation ? [{ ...input.interpretation, range: expression.range }] : [], ...options }).expressions.find(e => e.expressionId === expression.expressionId);
   const reading = interpreted?.status === "parsed" ? interpreted.readings.find(r => r.readingId === input.readingId) : undefined;
   return reading ? validateNumericReading(expression, reading.spokenText, input.interpretation ?? reading.interpretation)
     : { status: "blocked" as const, code: "numeric-choice-stale" as const, message: "Selected reading is not current." };

@@ -183,6 +183,7 @@ export interface ShellApiClient extends BoundaryReviewClient {
   /** Reads route-backed narration segment preview rows. */
   readNarrationPreview(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ShellNarrationPreviewDto>;
   readCaptionWarningAudio(projectId: string, previewId: string, options?: { readonly signal?: AbortSignal }): Promise<Blob>;
+  acceptCaptionWording?(projectId: string, previewId: string, options?: { readonly signal?: AbortSignal }): Promise<{ readonly status: "accepted" }>;
   /** Generates narration for every approved script segment. */
   generateNarration(projectId: string): Promise<ShellGenerateNarrationResponseDto>;
   /** Regenerates one approved script segment. */
@@ -439,6 +440,9 @@ export function createShellApiClient(options: ShellApiClientOptions = {}): Shell
       if (!response.headers.get("content-type")?.startsWith("audio/wav")) throw new Error("Expected a narration WAV clip.");
       return response.blob();
     },
+    acceptCaptionWording: (projectId, previewId, options) => request(fetchImpl, baseUrl,
+      `/api/projects/${encodeURIComponent(projectId)}/narration/caption-wording/${encodeURIComponent(previewId)}/accept`,
+      { method: "POST", body: { listened: true }, signal: options?.signal }),
     generateNarration: (projectId) =>
       request(fetchImpl, baseUrl, `/api/projects/${encodeURIComponent(projectId)}/narration/generate`, { method: "POST" }),
     regenerateNarrationSegment: (projectId, segmentId) =>

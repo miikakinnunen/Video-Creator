@@ -443,7 +443,7 @@ const artifactRootDirectory = "artifacts/research-script-storyboard";
 export const artifactActivePath = `${artifactRootDirectory}/active.json`;
 
 /** Project-relative directory that stores previous valid artifact bundle versions. */
-const artifactVersionsDirectory = `${artifactRootDirectory}/versions`;
+export const artifactVersionsDirectory = `${artifactRootDirectory}/versions`;
 
 /** Project-relative directory that stores rejected import and edit attempt diagnostics. */
 const artifactFailedAttemptsDirectory = `${artifactRootDirectory}/failed-attempts`;

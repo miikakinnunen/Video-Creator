@@ -17,6 +17,8 @@ existing recording says.
 | Cardinals and quantities | `12 years old` → twelve years old; `10000` → ten thousand; `1250000` → one million two hundred fifty thousand | Absolute integer value through 999999999999, including supported signs and correctly grouped thousands. Quantity/unit context such as `1989 items` stays cardinal. |
 | Ordinals | `21st century` → twenty first century; `100th` → one hundredth | Same integer bound; suffix must match the number. Signed ordinals and invalid suffixes such as `12st` are unsupported. |
 | Years | `in 1989` → in nineteen eighty nine; `1905` with year interpretation → nineteen oh five | Special year readings cover unsigned four-digit 1000–2099. Year context selects year wording; unmarked `1989` defaults to one thousand nine hundred eighty nine with selectable year/digit alternatives. `2005` in year mode defaults to two thousand five and offers twenty oh five. |
+| Explicit decades | `1960s` → nineteen sixties; `mid-1980s` → mid nineteen eighties | Preserve the complete decade and any early, mid or late qualifier. Century-less shorthand such as “the sixties” has no inferred century. Century-opening notation such as `1900s` can name a whole century and stays outside this rule. |
+| Hyphenated numbers | `11-dimensional` → eleven-dimensional; `20-minute` → twenty-minute | The number and the lexical suffix must both match. Captions keep the approved compound and its original measured support. |
 | Signed decimals | `-12.50` → minus twelve point five zero; `+1.2` → plus one point two | Integer bound above; one through six fractional digits. Every fractional digit and explicit sign is preserved. No rounding. |
 | Percentages | `12.5%` → twelve point five percent | Integer/decimal limits above; percent is part of the meaning, so bare twelve point five is not an equivalent reading. |
 | Money | `USD 12.50` → twelve dollars and fifty cents; `GBP 1.01` → one pound and one penny; `EUR 12.5` → twelve point five euros | USD/EUR/GBP accept at most two fractional digits; JPY has no fractional amounts. A one-digit fraction uses point wording; two-digit fractions offer minor-unit and point alternatives. `£` and `€` establish GBP/EUR. Bare `$` and `¥` require explicit USD/JPY confirmation. Other currencies/symbol interpretations are unsupported. |
@@ -115,6 +117,12 @@ If the recording actually says a different value/sign/unit/date, pronunciation
 review cannot repair it. Use normal script/alignment/content correction and
 explicit segment regeneration as appropriate. A saved reading can still fail
 independent acoustic confidence or PCM checks; follow that actual cut blocker.
+
+A caption blocker can offer **Confirm equivalent number** when the saved
+measurements show that the two forms have the same complete numeric meaning
+and surrounding wording. Listen to the excerpt, confirm, then use **Refresh
+captions from existing alignment**. This confirmation is tied to the approved
+script and original alignment. It leaves the recording and editorial approvals intact.
 
 ## Drafts, history, revocation and policy changes
 

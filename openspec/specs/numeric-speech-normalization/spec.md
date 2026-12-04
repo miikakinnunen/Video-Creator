@@ -9,6 +9,18 @@ Resolve numeric display text into source-bound English speech plans and pronunci
 ### Requirement: Numeric speech has one shared contextual authority
 The system SHALL parse complete numeric expressions under one explicit versioned English policy shared by synthesis planning, lexical correspondence and acoustic reference resolution. It SHALL retain exact original ranges, expression kind, exact value/sign/scale/unit/date/sequence identity, ordered bounded readings and selection provenance. It SHALL support signed cardinal integers through absolute 999999999999, valid ordinals, four-digit year readings 1000–2099, decimals with up to six fractional digits, percentages, USD/EUR/GBP/JPY money with valid minor-unit precision, valid ISO/calendar dates and explicit digit sequences. It SHALL cap numeric notation at 64 UTF-16 code units, complete English spoken expressions/candidate/custom readings at 512 UTF-16 code units on either correspondence side, and candidate readings at eight. It SHALL reject oversized complete expressions without splitting or accepting a prefix. Original notation SHALL remain visible in script/captions; unsupported notation and ambiguous semantics SHALL be explicit recovery rather than stripped punctuation, guessed locale or changed numeric meaning.
 
+#### Scenario: An explicit decade matches its complete spoken form
+- **WHEN** an explicit decade such as `1960s` or `mid-1980s` is compared with “nineteen sixties” or “mid nineteen eighties”
+- **THEN** the system compares the complete decade start year and any early, mid or late qualifier without inferring a century from shorthand or treating century-opening notation such as `1900s` as a specific decade
+
+#### Scenario: A hyphenated number matches without losing its suffix
+- **WHEN** a supported numeric prefix and lexical suffix occur in a compound such as `11-dimensional` or `20-minute`
+- **THEN** equivalent spoken and digit forms match while the suffix must agree, the approved compound stays intact in captions and ordinal readings such as “twenty-second” retain ordinal meaning
+
+#### Scenario: Reuse recorded evidence from before compound numeric parsing
+- **WHEN** existing recorded audio has a verified older plan or pronunciation decision created before explicit decades or hyphenated numbers were parsed
+- **THEN** historical records retain their original semantics and current reconciliation uses original measured evidence to establish any newly parsed expression missing from the older plan
+
 #### Scenario: Spoken expansion preserves bounded large-number correspondence
 - **WHEN** `999999999999` corresponds to its complete 124-character English reading
 - **THEN** both correspondence directions accept that semantic expression, while notation over 64 UTF-16 code units and spoken expressions over 512 UTF-16 code units remain unsupported as complete ranges

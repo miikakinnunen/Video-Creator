@@ -15,6 +15,7 @@ import { readProjectSourceCollection } from "../sources/source-discovery-capture
 import { hashSourceCollectionContent } from "../sources/source-collection.js";
 import { createApprovalWorkflowReader } from "../approvals/approval-workflow-service.js";
 import { createProductionSpeechTimingReader } from "../narration/production-speech-timing-service.js";
+import { readCaptionWordingAcceptances } from "../narration/caption-wording-acceptance.js";
 import { validateNarrationState } from "../narration/narration-state.js";
 import { narrationActivePath, narrationSpeechTimingPath } from "../narration/narration-subtitle-service.js";
 import type { SpeechTimingFile } from "../narration/index.js";
@@ -87,7 +88,10 @@ async function runUnlocked(input: RenderPackageVisualCommandInput): Promise<Rend
       numericSpeechReader,
       narrationReader: { async readCurrent() { const value = validateNarrationState(await readJson(join(projectPath, narrationActivePath))); return value.valid ? value.state : undefined; } },
       audioHasher: { async hash(input) { const file = await inspectProductionVisualFile({ projectPath, path: input.audioArtifactRef }); if (file.status !== "verified") throw new Error(`Restore current contained narration audio: ${input.audioArtifactRef}.`); return file.contentHash; } },
-      timingStore: { async readCurrent() { return await readJson(join(projectPath, narrationSpeechTimingPath)) as SpeechTimingFile | undefined; } }
+      timingStore: {
+        async readCurrent() { return await readJson(join(projectPath, narrationSpeechTimingPath)) as SpeechTimingFile | undefined; },
+        readWordingAcceptances: () => readCaptionWordingAcceptances(projectPath)
+      }
     });
     const timeline = createProductionTimelineRuntime({ workspace, artifacts, approvals, productionTiming, numericSpeechReader, now, createId: randomUUID });
     const visual = createProductionVisualRuntime({ workspace, artifacts, approvals, now, createId: randomUUID,

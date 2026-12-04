@@ -488,6 +488,10 @@ export interface ShellPlaceholderDto {
 
 /** Narration/subtitle issue DTO safe for backend, frontend, and CLI display. */
 export interface ShellNarrationIssueDto extends NumericSpeechIssueDetails {
+  /** Opaque binding for the original audio behind a current caption conflict. */
+  readonly audioPreviewId?: string;
+  readonly wordingReview?: "available" | "accepted";
+  readonly wordingReviewKind?: "wording" | "equivalent-number";
   /** The timing reader verified the cache for this migration. The action revalidates it on use. */
   readonly alignmentRecovery?: "reuse-current";
   readonly boundaryId?: string;

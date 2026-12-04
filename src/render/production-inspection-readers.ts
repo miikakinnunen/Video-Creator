@@ -11,6 +11,7 @@ import { readProjectSourceCollection } from "../sources/source-discovery-capture
 import { hashSourceCollectionContent } from "../sources/source-collection.js";
 import { createNumericSpeechRuntime } from "../narration/numeric-speech-runtime.js";
 import { createProductionSpeechTimingReader } from "../narration/production-speech-timing-service.js";
+import { readCaptionWordingAcceptances } from "../narration/caption-wording-acceptance.js";
 import { readCommittedNarrationDocument } from "../narration/narration-activation.js";
 import { validateNarrationState } from "../narration/narration-state.js";
 import { narrationSpeechTimingPath } from "../narration/narration-subtitle-service.js";
@@ -64,7 +65,13 @@ export function createProductionInspectionReaders(configuration: ProductionInspe
       if (!root) throw new Error("Narration project was not found");
       return (await readSourceAudioIdentity(root, input.audioArtifactRef)).inputAudioHash;
     } },
-    timingStore: { readCurrent: input => readJson(input.projectId, narrationSpeechTimingPath) as Promise<SpeechTimingFile | undefined> },
+    timingStore: {
+      readCurrent: input => readJson(input.projectId, narrationSpeechTimingPath) as Promise<SpeechTimingFile | undefined>,
+      async readWordingAcceptances(input) {
+        const projectPath = await locate(input.projectId);
+        return projectPath ? readCaptionWordingAcceptances(projectPath) : [];
+      }
+    },
     rawStore: {
       readRaw: input => readJson(input.projectId, "artifacts/narration/speech-alignment-raw.json") as Promise<SpeechTimingFile | undefined>,
       readFailure: input => readJson(input.projectId, "artifacts/narration/speech-caption-failure.json")

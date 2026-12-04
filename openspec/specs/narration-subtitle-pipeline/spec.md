@@ -461,6 +461,22 @@ The system SHALL automatically replace a bounded unmatched recognition passage w
 - **WHEN** current raw alignment is explicitly refreshed into algorithm-3 spans and the backend restarts
 - **THEN** source JSON/SRT/VTT retain identical approved text and timing, raw recognition/audio remain unchanged, cached refresh invokes no models, and changed downstream identities request normal regeneration
 
+### Requirement: Operators can confirm bounded caption mismatches against original audio
+The system SHALL offer listening review for eligible caption blockers with current measured support. A nonnumeric wording decision SHALL require a bounded mismatch with insufficient exact context for automatic correction. Numeric confirmation SHALL require exactly one complete supported number on each side with identical meaning and surrounding lexical wording. Changed numbers, signs, units, decade qualifiers and negation SHALL remain blocked. Review SHALL preserve sentence and section containment, safe measured support and bounded replacement size.
+
+#### Scenario: Apply a listening decision during cached caption refresh
+- **WHEN** the operator listens to the original excerpt, explicitly confirms the mismatch and refreshes captions from existing alignment
+- **THEN** the system uses the approved wording over the verified original support and preserves the registered recording, raw recognition and editorial approvals without invoking synthesis or recognition
+- **AND** the decision remains usable across restart only for the same project, approved script, segment, raw timing and measured conflict
+
+#### Scenario: Preserve an exact neighbor that shares a measured word
+- **WHEN** a listening-confirmed mismatch shares a measured word with adjacent exact text, such as a recognized “a super” interval in the approved “a superstring” passage
+- **THEN** the replacement includes that adjacent text when the complete span satisfies the existing bounds and uses the shared support once, with no fabricated internal measurements
+
+#### Scenario: Keep caption decisions separate from anchor and cut evidence
+- **WHEN** a listening-confirmed caption span is used for refreshed captions or production timing
+- **THEN** the span retains its original measured word and phrase identities and supplies no independent automatic anchor evidence or scene cut
+
 ### Requirement: Missing indefinite articles may share following-word support
 For policy `following-measured-word-v1`, the system SHALL bundle a single missing
 approved `a` or `an` with the following exact individually measured nonprotected

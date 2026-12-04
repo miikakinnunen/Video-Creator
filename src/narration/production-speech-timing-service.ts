@@ -11,6 +11,7 @@ import { reconcileScriptSpeechTiming, resolveReconciledSpeechTiming, type Script
 import { hashSpeechTiming, validateReusableRawSpeechTiming, validateSpeechTiming } from "./speech-timing.js";
 import { hashText } from "../schemas/manifest-serialization.js";
 import { numericNarrationAuthorityIssues, type NumericSpeechCurrentReader } from "./numeric-speech-current.js";
+import { currentCaptionWordingAcceptances, type CaptionWordingAcceptance } from "./caption-wording-acceptance.js";
 
 /** Project identity accepted by production timing operations. */
 export interface ProductionSpeechTimingInput {
@@ -40,6 +41,7 @@ export interface ProductionTimingAudioResolver {
 
 /** Persistence boundary for the active production speech-timing document. */
 export interface ProductionSpeechTimingStore {
+  readWordingAcceptances?(input: ProductionSpeechTimingInput): Promise<readonly CaptionWordingAcceptance[]>;
   /** Read the active timing document, if one exists. */
   readCurrent(input: ProductionSpeechTimingInput): Promise<SpeechTimingFile | undefined>;
   /** Atomically replace the active timing document. */
@@ -147,20 +149,25 @@ export function createProductionSpeechTimingService(dependencies: ProductionSpee
         await dependencies.audioHasher.hash({ projectId: input.projectId, audioArtifactRef: s.media.artifactRef })])));
       const numeric = await readNumericContext(dependencies, input, narration!, hashes, timing);
       if (numeric.status === "blocked") return numeric;
+      const readWording = async () => currentCaptionWordingAcceptances(
+        await dependencies.timingStore.readWordingAcceptances?.(input) ?? [], narration!, timing);
+      const wordingAcceptances = await readWording();
+      const wordingIdentity = JSON.stringify(wordingAcceptances);
       const numericIdentity = JSON.stringify(numeric.numericSpeech);
       const numericCurrent = async () => {
         const live = await dependencies.narrationReader.readCurrent(input);
         if (!live) return false;
         const next = await readNumericContext(dependencies, input, live, hashes, timing);
-        return next.status === "ready" && JSON.stringify(next.numericSpeech) === numericIdentity;
+        return next.status === "ready" && JSON.stringify(next.numericSpeech) === numericIdentity
+          && JSON.stringify(await readWording()) === wordingIdentity;
       };
       if (!await current() || !await numericCurrent()) return bindingBlocked();
       if (cacheRaw) await dependencies.timingStore.writeRaw?.(timing);
-      const result = reconcileScriptSpeechTiming({ timing, approvedSegments: approved, numericSpeech: numeric.numericSpeech });
+      const result = reconcileScriptSpeechTiming({ timing, approvedSegments: approved, numericSpeech: numeric.numericSpeech, wordingAcceptances });
       if (result.status === "blocked") {
         const failure = reconciliationBlocked(result.issues);
         await dependencies.timingStore.writeFailure?.(input, { schemaVersion: 1, projectId: input.projectId,
-          rawTimingHash: rawTimingHash(timing), approvedTextHash: approvedHash(approved), createdAt: dependencies.now(), issues: failure.issues });
+          rawTimingHash: rawTimingHash(timing), approvedTextHash: hashApprovedSpeechText(approved), createdAt: dependencies.now(), issues: failure.issues });
         return failure;
       }
       if (!await current() || !await numericCurrent()) return bindingBlocked();
@@ -232,7 +239,7 @@ export function createProductionSpeechTimingReader(dependencies: {
   readonly numericSpeechReader?: NumericSpeechCurrentReader;
   readonly narrationReader: ProductionTimingNarrationReader;
   readonly audioHasher: ProductionTimingAudioHasher;
-  readonly timingStore: Pick<ProductionSpeechTimingStore, "readCurrent">;
+  readonly timingStore: Pick<ProductionSpeechTimingStore, "readCurrent" | "readWordingAcceptances">;
   readonly rawStore?: Pick<ProductionSpeechTimingStore, "readRaw" | "readFailure">;
 }): Pick<ProductionSpeechTimingService, "readiness"> {
   return { readiness: (input) => readProductionSpeechTiming(dependencies, input) };
@@ -257,6 +264,14 @@ async function readProductionSpeechTiming(dependencies: Parameters<typeof create
       const numeric = await traceInspection("speech-timing.readNumericContext", async () => readNumericContext(dependencies, input, narration!, currentAudioHashes, latest ?? timing));
       if (numeric.status === "blocked") return timing ? { status: "stale", timing, issues: numeric.issues } : numeric;
       const numericSpeech = numeric.numericSpeech;
+      let savedWording: readonly CaptionWordingAcceptance[];
+      try {
+        savedWording = await dependencies.timingStore.readWordingAcceptances?.(input) ?? [];
+      } catch {
+        return { status: "blocked", issues: [{ code: "caption-storage-failed",
+          message: "Saved caption wording reviews could not be read. Restore the review file before refreshing source captions." }] };
+      }
+      const wordingFor = (measured: SpeechTimingFile) => currentCaptionWordingAcceptances(savedWording, narration!, measured);
       const hasRetrospectiveAuthority = Object.values(numericSpeech?.authorities ?? {}).some(a => a.length)
         || Object.values(numericSpeech?.candidateEvidence ?? {}).some(a => a.length);
       if (timing && (hasRetrospectiveAuthority || Object.keys(numericSpeech?.audioPlans ?? {}).length > 0) && timing.reconciliation?.schemaVersion !== 3) {
@@ -273,7 +288,7 @@ async function readProductionSpeechTiming(dependencies: Parameters<typeof create
       }
       if (latest && matchesNarration(latest, input.projectId, eligible.segments)
         && validateReusableRawSpeechTiming(latest, { currentAudioHashes }).valid) {
-        const resolved = reconcileScriptSpeechTiming({ timing: latest, approvedSegments: eligible.segments, numericSpeech });
+        const resolved = reconcileScriptSpeechTiming({ timing: latest, approvedSegments: eligible.segments, numericSpeech, wordingAcceptances: wordingFor(latest) });
         if (resolved.status === "blocked") return reconciliationBlocked(resolved.issues);
         if (timing && rawTimingHash(timing) !== rawTimingHash(latest)) return { status: "stale", timing,
           issues: [{ code: "missing-timing", message: "New source alignment has no current caption successor; refresh source captions from existing alignment." }] };
@@ -282,7 +297,7 @@ async function readProductionSpeechTiming(dependencies: Parameters<typeof create
       const validation = validateSpeechTiming(timing, { currentAudioHashes });
       if (!validation.valid) return { status: "stale", timing, issues: validation.issues };
       if (timing.reconciliation !== undefined) {
-        const result = resolveReconciledSpeechTiming({ timing, approvedSegments: eligible.segments, numericSpeech });
+        const result = resolveReconciledSpeechTiming({ timing, approvedSegments: eligible.segments, numericSpeech, wordingAcceptances: wordingFor(timing) });
         if (result.status === "blocked") return { status: "stale", timing, issues: reconciliationBlocked(result.issues).issues };
         return { status: "ready", timing, effectiveSegments: result.segments, effectiveCaptionSegments: result.effectiveSegments, issues: [] };
       }
@@ -321,7 +336,9 @@ function reconciliationBlocked(issues: Extract<ReturnType<typeof reconcileScript
 }
 
 const sourceIdentity = (segments: readonly VerifiedSegment[]) => JSON.stringify(segments.map(s => ({ segmentId: s.segmentId, text: s.text, media: s.media, speechPlan: s.speechPlan, providerMetadata: s.providerMetadata })));
-const approvedHash = (segments: readonly { segmentId: string; text: string }[]) => hashText(JSON.stringify(segments.map(s => ({ segmentId: s.segmentId, text: s.text }))));
+export function hashApprovedSpeechText(segments: readonly { segmentId: string; text: string }[]): string {
+  return hashText(JSON.stringify(segments.map(({ segmentId, text }) => ({ segmentId, text }))));
+}
 const rawTimingHash = (timing: SpeechTimingFile) => { const { reconciliation: _proof, ...raw } = timing; return hashSpeechTiming(raw); };
 function storageBlocked(): Extract<GenerateProductionSpeechTimingResult, { status: "blocked" }> {
   return { status: "blocked", issues: [{ code: "caption-storage-failed", message: "Source timing publication failed. Restore read/write access to artifacts/narration and retry cached refresh; prior successful timing and raw alignment are retained when available." }] };

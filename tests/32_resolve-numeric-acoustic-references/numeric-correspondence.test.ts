@@ -7,8 +7,123 @@ import { createProductionSpeechTimingService } from "../../src/narration/product
 import { composeNumericSpeechPlan } from "../../src/narration/numeric-speech-plan.js";
 import { parseNumericSpeech, NUMERIC_SPEECH_POLICY } from "../../src/shared/numeric-speech.js";
 import { resolveTimelineAcousticReferenceGroups } from "../../src/timeline/timeline-acoustic-reference-groups.js";
+import { captionWordingReviewKind } from "../../src/narration/caption-wording-acceptance.js";
 
 describe("current complete-expression caption correspondence", () => {
+  it.each([
+    ["It was an eleven-dimensional model.", "It was an 11-dimensional model.", "eleven-dimensional"],
+    ["It was a twenty-minute session.", "It was a 20-minute session.", "twenty-minute"],
+    ["It was a twenty five-minute session.", "It was a 25-minute session.", "twenty five-minute"],
+    ["It was a one-second signal.", "It was a 1 -second signal.", "one-second"],
+    ["It was a three-year-old project.", "It was a 3-year-old project.", "three-year-old"]
+  ])("matches the number and preserves the whole adjective in %s", (text, observed, compound) => {
+    const raw = measuredTiming(observed);
+    const request = { timing: raw, approvedSegments: approvedSegments(text), numericSpeech: {} };
+    const result = reconcileScriptSpeechTiming(request);
+    expect(result.status, JSON.stringify(result)).toBe("resolved");
+    if (result.status !== "resolved") return;
+    expect(result.effectiveSegments?.[0].units).toContainEqual(expect.objectContaining({ text: compound }));
+    expect(result.timing.segments).toEqual(raw.segments);
+    expect(resolveReconciledSpeechTiming({ ...request, timing: result.timing })).toEqual(result);
+  });
+
+  it("applies a confirmed equivalent number to the measured span and retains the original recognition", () => {
+    const text = "A framework with eleven dimensions was proposed.";
+    const timing = measuredTiming("A framework with 11- dimensions was proposed.");
+    const request = { timing, approvedSegments: approvedSegments(text), numericSpeech: {} };
+    const failure = reconcileScriptSpeechTiming(request);
+    expect(failure.status).toBe("blocked");
+    if (failure.status !== "blocked") return;
+    const issue = failure.issues[0];
+    expect(captionWordingReviewKind(issue.conflict!)).toBe("equivalent-number");
+    const wordingAcceptances = [{
+      acceptanceId: "sha256:" + "a".repeat(64), projectId: timing.projectId, rawTimingHash: "fixture",
+      scriptApprovalId: "script-approval", segmentId: issue.segmentId!, acceptedAt: "2026-12-04T08:00:00Z",
+      conflict: issue.conflict!
+    }];
+    const confirmed = reconcileScriptSpeechTiming({ ...request, wordingAcceptances });
+    expect(confirmed.status, JSON.stringify(confirmed)).toBe("resolved");
+    if (confirmed.status !== "resolved") return;
+    expect(confirmed.timing.reconciliation).toMatchObject({ replacements: [{
+      approvedText: "eleven", observedText: "11-", equivalentNumberConfirmed: true, wordingAcceptanceId: wordingAcceptances[0].acceptanceId,
+    }] });
+    expect(confirmed.timing.segments).toEqual(timing.segments);
+    expect(resolveReconciledSpeechTiming({ ...request, timing: confirmed.timing }).status).toBe("blocked");
+    expect(resolveReconciledSpeechTiming({ ...request, timing: confirmed.timing, wordingAcceptances })).toEqual(confirmed);
+  });
+
+  it.each(["12-dimensional", "11-directional", "11%", "not 11-dimensional"])(
+    "keeps a changed value, suffix, unit, or negation blocked and unavailable for numeric confirmation: %s", observed => {
+      const result = reconcileScriptSpeechTiming({ timing: measuredTiming(`It was a model that was ${observed}.`),
+        approvedSegments: approvedSegments("It was a model that was eleven-dimensional."), numericSpeech: {} });
+      expect(result.status).toBe("blocked");
+      if (result.status === "blocked" && result.issues[0].conflict)
+        expect(captionWordingReviewKind(result.issues[0].conflict)).not.toBe("equivalent-number");
+    });
+
+  it("does not correct a changed hyphenated unit even with exact anchors on both sides", () => {
+    const approved = "The research team carefully planned a twenty five-minute session before they resumed the tests.";
+    const observed = "The research team carefully planned a 25-second session before they resumed the tests.";
+    for (const representation of [observed, observed.replace("25-second", "25 -second")]) {
+      const result = reconcileScriptSpeechTiming({ timing: measuredTiming(representation), approvedSegments: approvedSegments(approved), numericSpeech: {} });
+      expect(result).toMatchObject({ status: "blocked", issues: [{ conflict: { approvedText: expect.stringContaining("minute") } }] });
+    }
+  });
+
+  it.each([
+    ["In the late nineteen sixties, physicists studied collisions.", "In the late 1960s, physicists studied collisions.", "1960", "late"],
+    ["By the mid nineteen eighties, the theory had changed.", "By the mid-1980s, the theory had changed.", "1980", "mid"],
+    ["In the 1990s, researchers found dualities.", "In the nineteen nineties, researchers found dualities.", "1990", undefined],
+    ["In the twenty twenties, researchers studied gravity.", "In the 2020s, researchers studied gravity.", "2020", undefined]
+  ])("matches a complete decade in %s", (text, observed, startYear, qualifier) => {
+    const parsed = parseNumericSpeech(text, { policy: NUMERIC_SPEECH_POLICY, sourceId: "s" });
+    expect(parsed.expressions).toEqual([expect.objectContaining({ status: "parsed", meaning: {
+      kind: "decade", startYear, ...(qualifier ? { qualifier } : {})
+    } })]);
+    const timing = measuredTiming(observed);
+    const result = reconcileScriptSpeechTiming({ timing, approvedSegments: approvedSegments(text), numericSpeech: {} });
+    expect(result.status, JSON.stringify(result)).toBe("resolved");
+    if (result.status !== "resolved") return;
+    expect(result.effectiveSegments![0].units.map(unit => unit.text).join(" ")).toBe(text);
+    expect(result.timing.segments).toEqual(timing.segments);
+  });
+
+  it.each(["late 1970s", "early 1960s", "late 1960", "late sixties"])("rejects a conflicting or incomplete decade: %s", observed => {
+    expect(reconcileScriptSpeechTiming({
+      timing: measuredTiming(`In the ${observed}, physicists studied collisions.`),
+      approvedSegments: approvedSegments("In the late nineteen sixties, physicists studied collisions."),
+      numericSpeech: {}
+    })).toMatchObject({ status: "blocked" });
+  });
+
+  it.each([["1960s", "1970s"], ["sixties", "seventies"], ["late 1960s", "early 1960s"]])("does not correct a different decade as a spelling variant: %s", (left, right) => {
+    expect(reconcileScriptSpeechTiming({
+      timing: measuredTiming(`The researchers worked through the ${right} and followed the evidence.`),
+      approvedSegments: approvedSegments(`The researchers worked through the ${left} and followed the evidence.`),
+      numericSpeech: {}
+    })).toMatchObject({ status: "blocked" });
+  });
+
+  it("reuses alignment for audio generated before decades were parsed as a whole", async () => {
+    const text = "In the late nineteen sixties, physicists studied collisions.";
+    const f = rawCacheFixture(text, "In the late 1960s, physicists studied collisions.");
+    const hash = `sha256:${"a".repeat(64)}`;
+    Object.assign(f.raw.segments[0], { inputAudioHash: hash });
+    const legacy = composeNumericSpeechPlan({ segmentId: "s", displayText: text,
+      scriptApproval: f.state.scriptApproval, documentRevision: 0 }, { legacyDecades: true });
+    expect(legacy.status).toBe("resolved");
+    if (legacy.status !== "resolved") return;
+    expect(legacy.plan.sourceMap.map(mapping => mapping.spokenText)).toEqual(["nineteen"]);
+    const providerMetadata = { schemaVersion: 1 as const, id: "kokoro-local", model: "pinned", voice: "af_heart" };
+    Object.assign(f.state.segments[0], { providerId: "kokoro-local", providerMetadata,
+      speechPlan: { schemaVersion: 1, plan: legacy.plan, providerRequestText: legacy.plan.spokenText, inputAudioHash: hash, providerMetadata } });
+    const service = createProductionSpeechTimingService({ ...f.dependencies, audioHasher: { hash: async () => hash } });
+    const first = await service.generate({ projectId: f.state.projectId });
+    expect(first.status, JSON.stringify(first)).toBe("generated");
+    const refreshed = await service.generate({ projectId: f.state.projectId, alignmentMode: "reuse-current" });
+    expect(refreshed.status, JSON.stringify(refreshed)).toBe("generated");
+  });
+
   it("finds exact context beyond an equivalent year for a bounded name correction", () => {
     const text = "In nineteen sixty-eight, Gabriele Veneziano found a formula that captured the pattern.",
       timing = measuredTiming("In 1968, Gabriel Veniziano found a formula that captured the pattern.");

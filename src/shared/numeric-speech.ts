@@ -12,6 +12,7 @@ export type NumericMeaning =
   | { readonly kind: "decimal" | "percentage"; readonly integer: string; readonly fraction: string; readonly sign: NumericSign }
   | { readonly kind: "money"; readonly integer: string; readonly fraction: string; readonly sign: NumericSign; readonly currency: NumericCurrency }
   | { readonly kind: "date"; readonly year: string; readonly month: string; readonly day: string }
+  | { readonly kind: "decade"; readonly startYear: string; readonly qualifier?: "early" | "mid" | "late" }
   | { readonly kind: "digits"; readonly digits: string };
 export interface NumericRange { readonly start: number; readonly end: number }
 /** Interpretation belongs to an exact occurrence, never to every equal value. */
@@ -21,7 +22,15 @@ export interface NumericInterpretation {
   readonly dateOrder?: "month-day" | "day-month";
   readonly numberMode?: "cardinal" | "year" | "digits";
 }
-export interface NumericParseOptions {
+export interface NumericParseCompatibility {
+  readonly legacyDecades?: true;
+  readonly legacyHyphenatedNumbers?: true;
+}
+export const legacyNumericParseOptions = [
+  { legacyHyphenatedNumbers: true },
+  { legacyHyphenatedNumbers: true, legacyDecades: true }
+] as const;
+export interface NumericParseOptions extends NumericParseCompatibility {
   readonly policy: typeof NUMERIC_SPEECH_POLICY;
   readonly sourceId: string;
   readonly interpretations?: readonly NumericInterpretation[];
@@ -31,7 +40,7 @@ export interface NumericReading {
   readonly spokenText: string;
   /** Explicit interpretation of an alternative, never evidence of past speech. */
   readonly interpretation?: Omit<NumericInterpretation, "range">;
-  readonly selectionReason: "cardinal-default" | "year-context" | "digit-sequence" | "explicit-interpretation" | "ordinal" | "decimal-precision" | "percentage" | "currency" | "calendar-date";
+  readonly selectionReason: "cardinal-default" | "year-context" | "decade" | "digit-sequence" | "explicit-interpretation" | "ordinal" | "decimal-precision" | "percentage" | "currency" | "calendar-date";
 }
 interface ExpressionSource {
   readonly expressionId: string;
@@ -55,6 +64,10 @@ const choice = (reason: string, interpretationChoices: readonly Omit<NumericInte
 const parsed = (meaning: NumericMeaning): SemanticResult => ({ status: "parsed", meaning });
 const small = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
 const tens = "zero ten twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+const decadeWords = ["", "tens", ...tens.slice(2).map(word => word.slice(0, -1) + "ies")];
+const decadeNotation = /^([1-9]\d[1-9]0)['’]?s$/iu;
+export const isSpeechDecadeToken = (text: string): boolean =>
+  /^\d{4}['’]?s$/iu.test(text) || decadeWords.indexOf(text.toLowerCase()) > 0;
 const ordinals = "zeroth first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth".split(" ");
 const tensOrdinals = "zeroth tenth twentieth thirtieth fortieth fiftieth sixtieth seventieth eightieth ninetieth".split(" ");
 const scales: Record<string, bigint> = { billion: 1000000000n, million: 1000000n, thousand: 1000n };
@@ -245,6 +258,58 @@ function semantics(text: string, interpretation: NumericInterpretation | undefin
   return /\d/.test(text) ? notation(text, interpretation, yearCue) : speech(text, interpretation, yearCue);
 }
 interface Piece { text: string; start: number; end: number }
+const adjectiveSuffix = /^[-‑][\p{L}][\p{L}\p{M}]*(?:[-‑][\p{L}][\p{L}\p{M}]*)*$/u;
+const secondsSuffix = /^[-‑]second$/iu;
+
+/** Split only a complete numeric prefix from a lexical hyphen suffix. */
+function hyphenatedNumberPieces(piece: Piece): Piece[] {
+  for (const hyphen of [...piece.text.matchAll(/[-‑]/gu)].reverse()) {
+    const index = hyphen.index!;
+    const prefix = piece.text.slice(0, index), suffix = piece.text.slice(index);
+    if (!prefix || !adjectiveSuffix.test(suffix) || !numericPiece(prefix)) continue;
+    // “Twenty-second” is an ordinal. “One-second” and “25-second” have a unit.
+    if (numericPiece(suffix) && (!secondsSuffix.test(suffix) || semantics(piece.text, undefined, false).status === "parsed")) continue;
+    const number = semantics(prefix, undefined, false);
+    if (number.status !== "parsed" || !["cardinal", "decimal", "ordinal"].includes(number.meaning.kind)) continue;
+    return [{ text: prefix, start: piece.start, end: piece.start + index }, { text: suffix, start: piece.start + index, end: piece.end }];
+  }
+  return [piece];
+}
+
+export function hyphenatedNumberSuffixEnd(text: string, range: NumericRange): number | undefined {
+  const suffix = /^\s*[-‑][\p{L}][\p{L}\p{M}]*(?:[-‑][\p{L}][\p{L}\p{M}]*)*/u.exec(text.slice(range.end));
+  return suffix && (!numericPiece(suffix[0]) || secondsSuffix.test(suffix[0].trim())) ? range.end + suffix[0].length : undefined;
+}
+function parseDecade(text: string): Extract<NumericMeaning, { kind: "decade" }> | undefined {
+  const prefix = /^(early|mid|late)[\s-]+/i.exec(text);
+  const qualifier = prefix?.[1].toLowerCase() as "early" | "mid" | "late" | undefined;
+  const core = text.slice(prefix?.[0].length ?? 0).toLowerCase();
+  const notation = decadeNotation.exec(core);
+  if (notation) return { kind: "decade", startYear: notation[1], ...(qualifier ? { qualifier } : {}) };
+  const words = core.split(/[\s-]+/u);
+  const decade = decadeWords.indexOf(words.at(-1)!);
+  if (words.length < 2 || decade < 1) return;
+  const head = belowHundred(words.slice(0, -1));
+  const year = head !== undefined && head >= 10n ? String(head * 100n + BigInt(decade * 10))
+    : spokenInteger([...words.slice(0, -1), tens[decade]]);
+  if (year && /^[1-9]\d[1-9]0$/u.test(year)) return { kind: "decade", startYear: year, ...(qualifier ? { qualifier } : {}) };
+}
+
+function findDecade(pieces: readonly Piece[], start: number, text: string) {
+  const first = pieces[start].text;
+  const canStart = numericPiece(first) || /^(?:early|mid|late)$/i.test(first);
+  if (!canStart && !first.includes("-")) return;
+  const single = parseDecade(first);
+  if (single) return { end: start + 1, meaning: single };
+  if (!canStart) return;
+  for (let end = start + 1; end < Math.min(pieces.length, start + 7); end++) {
+    if (end > start && !/^[\s-]+$/u.test(text.slice(pieces[end - 1].end, pieces[end].start))) break;
+    const meaning = parseDecade(text.slice(pieces[start].start, pieces[end].end));
+    if (meaning) return { end: end + 1, meaning };
+    if (end > start && !numericPiece(pieces[end].text)) break;
+  }
+}
+
 function numericPiece(text: string): boolean {
   const numericParts = text.toLowerCase().split(/[-/+%‰$€£¥−]/u).filter(Boolean);
   return text.length > 0 && (/\p{N}/u.test(text) || /^(USD|EUR|GBP|JPY|[$€£¥+−-])$/i.test(text)
@@ -254,18 +319,24 @@ function numericPiece(text: string): boolean {
  * deterministic and keep source UTF-16 offsets; interpretation never edits text.
  * Bounded readings establish synthesis intent, never historical speech evidence. */
 export function parseNumericSpeech(text: string, options: NumericParseOptions): { policy: typeof NUMERIC_SPEECH_POLICY; expressions: readonly NumericExpression[] } {
-  const pieces: Piece[] = [...text.matchAll(/\S+/gu)].map(m => {
+  const pieces: Piece[] = [...text.matchAll(/\S+/gu)].flatMap(m => {
     const leading = m[0].match(/^["“(\[]*/u)![0].length;
     const value = m[0].slice(leading).replace(/["”\])!?;:]+$/u, "").replace(/[.,]$/u, "");
-    return { text: value, start: m.index! + leading, end: m.index! + leading + value.length };
+    const piece = { text: value, start: m.index! + leading, end: m.index! + leading + value.length };
+    return options.legacyHyphenatedNumbers ? [piece] : hyphenatedNumberPieces(piece);
   });
+  const decades = options.legacyDecades ? [] : pieces.map((_, i) => findDecade(pieces, i, text));
+  const isSeparatedSecondsSuffix = (index: number) => !options.legacyHyphenatedNumbers && index > 0 &&
+    secondsSuffix.test(pieces[index].text) && numericPiece(pieces[index - 1].text) &&
+    /^[\s]*$/u.test(text.slice(pieces[index - 1].end, pieces[index].start));
   const expressions: NumericExpression[] = [];
   for (let i = 0; i < pieces.length; i++) {
     const first = pieces[i], isMonth = months.includes(first.text.toLowerCase());
-    if ((!numericPiece(first.text) || first.text.toLowerCase() === "and") && !isMonth) continue;
+    const decade = decades[i];
+    if (!decade && (!numericPiece(first.text) || first.text.toLowerCase() === "and" || isSeparatedSecondsSuffix(i)) && !isMonth) continue;
     if (isMonth && !numericPiece(pieces[i + 1]?.text ?? "")) continue;
-    let end = i + 1;
-    while (end < pieces.length && numericPiece(pieces[end].text)) {
+    let end = decade?.end ?? i + 1;
+    while (!decade && end < pieces.length && !decades[end] && !isSeparatedSecondsSuffix(end) && numericPiece(pieces[end].text)) {
       const separator = text.slice(pieces[end - 1].end, pieces[end].start);
       if (!(isMonth ? /^[\s,-]+$/ : /^[\s-]+$/).test(separator)) break;
       end++;
@@ -276,14 +347,16 @@ export function parseNumericSpeech(text: string, options: NumericParseOptions): 
     const interpretations = options.interpretations?.filter(it => it.range.start === range.start && it.range.end === range.end) ?? [];
     const limit = /\d/.test(original) ? NUMERIC_NOTATION_LIMIT : NUMERIC_SPOKEN_LIMIT;
     const before = text.slice(0, range.start), after = text.slice(range.end);
-    const quantityContext = /,\d/.test(original) || /^\s+(?:items|people|units|years\s+old|dollars|euros|pounds|yen)\b/i.test(after);
+    const quantityContext = /,\d/.test(original) || /^\s+(?:items|people|units|years\s+old|dollars|euros|pounds|yen)\b/i.test(after)
+      || (!options.legacyHyphenatedNumbers && hyphenatedNumberSuffixEnd(text, range) !== undefined);
     const yearCue = !quantityContext && /\b(?:in|year|since|during|born\s+in)\s+$/i.test(before);
     const result = original.length > limit ? unsupported(`Complete expression exceeds ${limit} UTF-16 code units.`)
       : options.policy !== NUMERIC_SPEECH_POLICY ? unsupported("Unsupported numeric policy version.")
       : interpretations.length > 1 ? unsupported("Conflicting interpretations target the same original range.")
       : quantityContext && interpretations[0]?.numberMode && interpretations[0].numberMode !== "cardinal"
         ? unsupported("Quantity/unit context cannot be reinterpreted as a year or digit sequence.")
-      : semantics(original, interpretations[0], yearCue);
+      : decade ? interpretations.length ? unsupported("A decade cannot be reinterpreted as a different number family.") : parsed(decade.meaning)
+        : semantics(original, interpretations[0], yearCue);
     const source = { expressionId: `numeric-expression-v1:${hashText(JSON.stringify([options.policy, options.sourceId, text, range.start, range.end])).slice(7)}`, text: original,
       range, tokenRange: { start: tokenCount(before), end: tokenCount(text.slice(0, range.end)) } };
     if (result.status === "parsed") {
@@ -293,6 +366,23 @@ export function parseNumericSpeech(text: string, options: NumericParseOptions): 
     i = end - 1;
   }
   return { policy: NUMERIC_SPEECH_POLICY, expressions };
+}
+
+/** A review can confirm presentation, never a new value, unit, or negation. */
+export const captionNumberReviewText = (text: string): string => text.trim().replace(/[-‑]$/u, "");
+export function equivalentCaptionNumber(approved: string, observed: string): boolean {
+  const describe = (text: string) => {
+    const body = captionNumberReviewText(text);
+    const [expression, extra] = parseNumericSpeech(body, { policy: NUMERIC_SPEECH_POLICY, sourceId: "caption-review" }).expressions;
+    if (expression?.status !== "parsed" || extra) return;
+    return {
+      meaning: expression.meaning,
+      before: speechLexicalSpans(body.slice(0, expression.range.start)).map(span => span.text),
+      after: speechLexicalSpans(body.slice(expression.range.end)).map(span => span.text)
+    };
+  };
+  const left = describe(approved), right = describe(observed);
+  return !!left && !!right && JSON.stringify(left) === JSON.stringify(right);
 }
 
 /** A spoken year can disambiguate notation for existing-audio correspondence.
@@ -341,6 +431,11 @@ function readingsFor(meaning: NumericMeaning, quantityContext: boolean, explicit
       selectionReason: explicit ? "explicit-interpretation" : selectionReason, ...(interpretation ? { interpretation } : {}) });
   };
   if (meaning.kind === "digits") { add(digitWords(meaning.digits), "digit-sequence", { numberMode: "digits" }); return readings; }
+  if (meaning.kind === "decade") {
+    const start = BigInt(meaning.startYear);
+    add([meaning.qualifier, cardinalWords(start / 100n), decadeWords[Number(start % 100n / 10n)]].filter(Boolean).join(" "), "decade");
+    return readings;
+  }
   if (meaning.kind === "date") {
     const month = months[Number(meaning.month) - 1];
     const head = month[0].toUpperCase() + month.slice(1) + " " + ordinalWords(BigInt(meaning.day)) + " ";

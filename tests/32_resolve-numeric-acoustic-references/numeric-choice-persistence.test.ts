@@ -87,6 +87,26 @@ describe("source-bound revisioned pronunciation persistence", () => {
     expect(f.preview).not.toHaveBeenCalled();
   });
 
+  it("reopens a historical plan containing a decade without dropping an unrelated saved reading", async () => {
+    const text = "We recorded 1989 after the nineteen sixties.";
+    const f = await fixture(text);
+    expect((await f.service().setNumericPronunciation(await f.request())).status).toBe("saved");
+    const document = JSON.parse(await readFile(f.path, "utf8"));
+    const decision = document.history[0];
+    document.plans.s = composeNumericSpeechPlan({
+      segmentId: "s", displayText: text, scriptApproval: f.source.scriptApproval, documentRevision: document.revision,
+      choices: [{ choiceId: decision.decisionId, revision: decision.revision, expressionId: decision.expression.expressionId,
+        customText: decision.customText, interpretation: decision.interpretation }]
+    }, { legacyDecades: true });
+    const { hash: _hash, ...base } = document;
+    await writeFile(f.path, JSON.stringify({ ...base, hash: hashText(canonicalIdentity(base)) }));
+    const read = await f.state();
+    expect(read).toMatchObject({ decisions: [{ status: "saved" }], expressions: [
+      { expression: { text: "1989" } },
+      { expression: { text: "nineteen sixties", meaning: { kind: "decade", startYear: "1960" } } }
+    ] });
+  });
+
   it("keeps repeated values separate and revokes one choice while preserving immutable history", async () => {
     const f = await fixture();
     await f.service().setNumericPronunciation(await f.request());

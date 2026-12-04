@@ -3,10 +3,12 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createLocalShellServer } from "../../src/backend/server.js";
 import { createLocalShellServerDependencies, type LocalShellServerDependencyOptions } from "../../src/backend/start.js";
+import { generatedResultPaths } from "../../src/artifacts/generated-result-contract.js";
 import { createTempWorkspace } from "../01_project-workspace-manifest/helpers/temp-workspace.js";
+import { createReviewFlagFixture } from "../06_research-script-storyboard-artifacts/fixtures/artifact-fixtures.js";
 import { multipartImage } from "../27_scene-image-intake/fixtures/multipart-image.js";
 import type { SceneVisualStateResponseDto, SceneImageReviewResponseDto } from "../../src/shared/scene-image-contracts.js";
-import { publishGeneratedHandoff, publishManifest } from "./fixtures/generated-handoff.js";
+import { publishGeneratedHandoff, publishManifest, sha256 } from "./fixtures/generated-handoff.js";
 
 const route = (projectId: string) => `/api/projects/${projectId}/artifacts/generated-results`;
 const receiptRoot = "artifacts/research-script-storyboard/imported-generated-results";
@@ -115,6 +117,105 @@ describe("generated result HTTP through the default backend graph", () => {
     const replaced = await approve();
     expect(replaced.json().approval.approvalId).not.toBe(approvalId);
     expect((await confirmation(next.resultId)).statusCode).toBe(409);
+  });
+
+  it("keeps staged images through flag resolutions and text edits for review against the current storyboard", async () => {
+    const { app, project, runtime, url } = await setup();
+    const { projectPath, projectId } = project;
+    const projectUrl = `/api/projects/${projectId}`;
+    const sourceApproval = await app.inject({ method: "POST", url: `${projectUrl}/sources/approve-readiness`,
+      payload: { approver: "operator" } });
+    const sourceHash = sourceApproval.json().result.approval.collectionHash;
+    const { editorial, manifest } = await publishGeneratedHandoff(projectPath, projectId, "valid", sourceHash);
+    const reviewFlags = [
+      createReviewFlagFixture({ flagId: "script-blocker" }),
+      createReviewFlagFixture({ flagId: "research-advisory", artifactKind: "research_brief", path: "thesis", blocking: false }),
+      createReviewFlagFixture({ flagId: "later-advisory", blocking: false })
+    ];
+    const editorialBytes = Buffer.from(JSON.stringify({ ...editorial, reviewFlags }));
+    await writeFile(join(projectPath, generatedResultPaths.editorial), editorialBytes);
+    await publishManifest(projectPath, { ...manifest, artifactSetSha256: sha256(editorialBytes) });
+    const imported = (await app.inject({ method: "POST", url })).json();
+    expect(imported.status).toBe("imported");
+    const { result } = imported;
+    const [candidate, excluded] = result.candidates;
+    const confirmationUrl = `${url}/${result.resultId}/confirmation`;
+
+    async function resolveFlag(flagId: string) {
+      const response = await app.inject({ method: "POST", url: `${projectUrl}/artifacts/review-flags/${flagId}/resolve`,
+        payload: { notes: "Reviewed." } });
+      expect(response.json()).toMatchObject({ status: "resolved" });
+      return response.json().artifactVersion;
+    }
+
+    for (const flagId of ["script-blocker", "research-advisory"]) {
+      const artifactVersion = await resolveFlag(flagId);
+      expect((await app.inject({ method: "GET", url })).json()).toMatchObject({ status: "ready", result: {
+        resultId: result.resultId, candidates: result.candidates, artifactVersion: { version: artifactVersion }
+      } });
+      const preview = await app.inject({ method: "GET", url: candidate.previewUrl });
+      expect(preview.rawPayload).toEqual(await readFile(join(projectPath, manifest.images[0].path)));
+    }
+
+    const editUrl = `${projectUrl}/artifacts/edit`;
+    const researchEdit = await app.inject({ method: "POST", url: editUrl, payload: {
+      stageId: "research_brief", kind: "research_summary", path: editorial.researchBrief.summaries[0].summaryId,
+      value: "The council approved funding to improve bus frequency."
+    } });
+    expect(researchEdit.json()).toMatchObject({ status: "edited" });
+    const afterResearch = (await app.inject({ method: "GET", url })).json();
+    expect(afterResearch).toMatchObject({ status: "ready", result: { candidates: result.candidates,
+      artifactVersion: { version: researchEdit.json().artifactSet.version.version } } });
+
+    const narration = "The council voted to fund more frequent buses.";
+    const scriptEdit = await app.inject({ method: "POST", url: editUrl, payload: {
+      stageId: "storyboard", kind: "linked_scene_narration", path: candidate.sceneId,
+      expectedVersion: afterResearch.result.artifactVersion,
+      value: { narration, sections: [{ kind: editorial.storyboard.scenes[0].scriptSectionIds[0], text: narration }] }
+    } });
+    expect(scriptEdit.json()).toMatchObject({ status: "edited" });
+    const afterScript = (await app.inject({ method: "GET", url })).json();
+    expect(afterScript).toMatchObject({ status: "ready", result: { candidates: result.candidates,
+      artifactVersion: { version: scriptEdit.json().artifactSet.version.version } } });
+    expect((await app.inject({ method: "GET", url: candidate.previewUrl })).rawPayload)
+      .toEqual(await readFile(join(projectPath, manifest.images[0].path)));
+
+    for (const stage of ["research_brief", "script", "storyboard"] as const) {
+      const current = await runtime.artifacts!.readApprovalMetadata!({ projectId, stage });
+      if (current.status !== "available") throw new Error(JSON.stringify(current));
+      const { artifactVersion, artifactHash } = current.metadata;
+      const payload = { stage, artifactVersion, artifactHash, approver: "operator" };
+      const generatedSelection = { resultId: result.resultId, candidateIds: [candidate.candidateId] };
+      if (stage === "storyboard") {
+        const obsolete = await app.inject({ method: "POST", url: `${projectUrl}/approvals`, payload: {
+          ...payload, artifactVersion: result.artifactVersion.version, generatedSelection
+        } });
+        expect(obsolete.statusCode).toBe(409);
+      }
+      const approved = await app.inject({ method: "POST", url: `${projectUrl}/approvals`,
+        payload: stage === "storyboard" ? { ...payload, generatedSelection } : payload });
+      expect(approved.json()).toMatchObject({ status: "approved" });
+      if (stage === "storyboard") expect(approved.json()).toMatchObject({
+        generatedConfirmation: { status: "confirmed" }, generatedAttachment: {
+          status: "complete", outcomes: [{ sceneId: candidate.sceneId, status: "attached" }]
+        }
+      });
+    }
+    const visuals = (await app.inject({ method: "GET", url: `${projectUrl}/visuals` })).json<SceneVisualStateResponseDto>();
+    expect(visuals.scenes.find(scene => scene.sceneId === excluded.sceneId)?.assignment).toBeUndefined();
+    expect((await app.inject({ method: "GET", url: confirmationUrl })).json()).toMatchObject({ status: "confirmed" });
+    const version = await resolveFlag("later-advisory");
+    const carried = (await app.inject({ method: "GET", url })).json();
+    expect(carried).toMatchObject({ status: "ready", result: { artifactVersion: { version } } });
+    expect((await app.inject({ method: "GET", url: confirmationUrl })).json()).toEqual({ status: "unconfirmed" });
+
+    const edit = await runtime.artifacts!.editArtifact!({ projectId, expectedVersion: carried.result.artifactVersion,
+      edit: { field: "storyboard_scene_visual_requirement", artifactKind: "storyboard", path: candidate.sceneId,
+        value: { kind: "supplied-image", requirementId: candidate.requirementId, brief: "A different image brief." } } });
+    expect(edit.status).toBe("edited");
+    expect((await app.inject({ method: "GET", url })).json()).toMatchObject({
+      status: "conflict", issues: [{ code: "editorial-changed" }]
+    });
   });
 
   it("keeps editorial approval when confirmation storage fails and recovers after restarting without reapproval", async () => {

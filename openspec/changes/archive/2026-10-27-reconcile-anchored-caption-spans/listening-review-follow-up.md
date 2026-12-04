@@ -1,0 +1,7 @@
+# Listening review for blocking caption mismatches
+
+A blocker with current measured audio can offer **Listen to original audio** directly in Narration. If a bounded nonnumeric mismatch is eligible for review, the operator can play the excerpt through to the end and choose **Accept approved wording**. The saved decision is applied explicitly with **Refresh captions from existing alignment**. The workflow buttons appear above the diagnostics and optional pronunciation checks so they stay easy to reach during repeated reviews.
+
+The decision is tied to the approved script and original measured conflict. Refresh and restart preserve that binding, the original recording and recognition, and editorial approvals. For a shared recognition interval such as “a super,” the effective caption can include the adjacent exact word in the replacement span and use the measured interval once. A reviewed span does not create internal timestamps or independently authorize an acoustic cut.
+
+The [caption pipeline spec](../../../specs/narration-subtitle-pipeline/spec.md) defines eligibility and replay. The [local shell spec](../../../specs/local-frontend-backend-shell/spec.md) defines playback and controls. The [operator regression](../../../../tests/31_reconcile-anchored-caption-spans/span-operator.test.tsx) covers playback, acceptance and cached refresh after restart. See the [numeric follow-up](../2026-11-02-resolve-numeric-acoustic-references/caption-number-follow-up.md) for verified numeric equivalents.

@@ -84,6 +84,8 @@ export function createGeneratedImageConfirmationService(dependencies: Dependenci
           return storageUnavailable();
         }
         if (parsed.resultId !== input.resultId) return { status: "unconfirmed" };
+        // Staged images can carry forward. Selection still needs review for the new version.
+        if (parsed.artifactVersion.version < current.result.artifactVersion.version) return { status: "unconfirmed" };
         if (parsed.artifactVersion.hash !== current.result.artifactVersion.hash ||
             parsed.artifactVersion.version !== current.result.artifactVersion.version ||
             !selectionMatches(current.result, parsed.candidateIds)) return reviewChanged();

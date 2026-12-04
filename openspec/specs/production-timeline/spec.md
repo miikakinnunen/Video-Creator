@@ -349,6 +349,11 @@ The system SHALL consume the common normalization policy and validated complete-
 - **WHEN** a segment repeats a number or one expression maps to multiple spoken/measured words or a replacement span
 - **THEN** references bind exact ranges/IDs and preserve indivisible measured support rather than splitting a group or matching the first equal text value
 
+#### Scenario: Revalidate numbers confirmed during caption review
+- **WHEN** a current caption replacement carries a listening confirmation for an equivalent numeric representation
+- **THEN** acoustic reference resolution independently verifies the same complete number and surrounding wording against the original measured text, retaining the original group support
+- **AND** normal independent acoustic and PCM checks still govern scene cuts
+
 #### Scenario: Unsupported lexical material remains audible
 - **WHEN** caption reconciliation removes recognized speech from presentation
 - **THEN** its original material/support remains represented in acoustic verification and cannot disappear to justify a cut

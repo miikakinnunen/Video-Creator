@@ -1,9 +1,12 @@
 /** Publishes generated receipts and reads frozen candidates under current editorial authority. */
 import { rename } from "node:fs/promises";
+import { isDeepStrictEqual } from "node:util";
 import { containedProjectFile } from "../filesystem/contained-project-files.js";
 import { writeProjectFileAtomically } from "../filesystem/atomic-project-file.js";
 import { ProjectFileTooLarge, readBoundedProjectFile } from "../filesystem/read-bounded-project-file.js";
-import { artifactActivePath, type ArtifactProjectInput, type ResearchScriptStoryboardArtifactService } from "./research-script-storyboard-artifact-service.js";
+import { hashArtifactSet, validateArtifactSet } from "./artifact-set.js";
+import type { ResearchScriptStoryboardArtifactSet } from "./index.js";
+import { artifactActivePath, artifactVersionsDirectory, type ArtifactProjectInput, type ResearchScriptStoryboardArtifactService } from "./research-script-storyboard-artifact-service.js";
 import { inspectGeneratedResult, sha256Hex, type GeneratedResultIssue, type InspectedGeneratedImage } from "./generated-result-validation.js";
 import { generatedResultLimits, generatedResultReceiptDirectory as receiptRoot, type GeneratedImageProvenance, type GeneratedSceneImageEntry } from "./generated-result-contract.js";
 import type { StaticSceneImageDecoder } from "../visual-materialization/static-scene-image-decoder.js";
@@ -75,6 +78,9 @@ export function createGeneratedResultService({ artifacts, decoder, resolveProjec
       return incomplete();
     }
     if (receipt !== undefined) {
+      if (active !== undefined && await stagedImagesMatch(projectPath, receipt, active)) {
+        return { status: "ready", result: { ...snapshot(receipt), artifactVersion: active.version } };
+      }
       return failure("conflict", "editorial-changed", "The editorial bundle has changed. Import current generated results or continue with manual image attachment.");
     }
     return { status: "empty" };
@@ -188,7 +194,37 @@ async function activeIdentity(projectPath: string) {
   if (bytes === undefined) return undefined;
   const value: unknown = JSON.parse(bytes.toString("utf8"));
   if (!record(value) || !versionIdentity(value.version)) throw new Error("Repair or replace the active editorial bundle.");
-  return { sha256: sha256Hex(bytes), version: { version: value.version.version, hash: value.version.hash } };
+  return { sha256: sha256Hex(bytes), version: { version: value.version.version, hash: value.version.hash }, value };
+}
+
+/** Check the current storyboard against the exact version that staged the images. */
+async function stagedImagesMatch(
+  projectPath: string,
+  receipt: Receipt,
+  active: NonNullable<Awaited<ReturnType<typeof activeIdentity>>>
+): Promise<boolean> {
+  if (receipt.candidates.length === 0 || active.version.version <= receipt.artifactVersion.version) return false;
+  const baseline = await readBoundedProjectFile(projectPath,
+    `${artifactVersionsDirectory}/v${receipt.artifactVersion.version}.json`, activeReadLimit);
+  if (baseline === undefined || sha256Hex(baseline) !== receipt.activeFileSha256) return false;
+
+  const imported = validateArtifactSet(JSON.parse(baseline.toString("utf8")));
+  const current = validateArtifactSet(active.value);
+  if (!imported.valid || !current.valid || imported.artifactSet.projectId !== receipt.projectId ||
+      hashArtifactSet(current.artifactSet) !== active.version.hash) return false;
+
+  return isDeepStrictEqual(imageReviewContent(imported.artifactSet), imageReviewContent(current.artifactSet));
+}
+
+function imageReviewContent({
+  version, versionHistory, updatedAt, researchBrief, script, storyboard, reviewFlags, ...content
+}: ResearchScriptStoryboardArtifactSet) {
+  return {
+    ...content,
+    // Linked script edits also update the narration on their storyboard scenes.
+    storyboard: { ...storyboard, scenes: storyboard.scenes.map(({ narration, ...scene }) => scene) },
+    reviewFlags: reviewFlags.map(({ resolution, ...flag }) => flag)
+  };
 }
 
 async function readReceipt(projectPath: string, path: string, projectId: string): Promise<Receipt | undefined> {

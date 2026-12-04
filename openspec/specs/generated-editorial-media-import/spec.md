@@ -24,7 +24,7 @@ The system SHALL accept a supported versioned project-local image manifest bound
 
 ### Requirement: Pending previews are bound to an imported editorial version
 
-The system SHALL stage inspected candidate bytes durably and bind the result to the active editorial version and hash returned by import. Pending preview SHALL serve verified inspected bytes for opaque identities in the active result and preserve existing image preview presentation semantics.
+The system SHALL stage inspected candidate bytes durably and retain their binding to the exact editorial version and hash returned by import. Pending preview SHALL serve verified inspected bytes for opaque identities in the active result and preserve existing image preview presentation semantics. A later editorial version MAY review the same candidates only when the staged receipt's original snapshot can be verified and the active bundle matches it apart from version metadata, Research Brief and Script text, linked scene narration and review-flag resolutions.
 
 #### Scenario: Recover a repeated or interrupted import
 - **WHEN** the same result is imported twice or persistence is interrupted before publication completes
@@ -33,6 +33,15 @@ The system SHALL stage inspected candidate bytes durably and bind the result to 
 #### Scenario: Generator rewrites its output
 - **WHEN** the skill changes its output files after the app successfully stages a result
 - **THEN** candidate preview and subsequent attachment continue to use the exact staged bytes until a different result is explicitly imported
+
+#### Scenario: Carry candidates forward after editorial review or text edits
+- **WHEN** an operator resolves an advisory or blocker, or edits the Research Brief or Script, including linked scene narration, and the remaining bundle content matches the verified import snapshot
+- **THEN** the same candidates and previews remain available for review against the current editorial version
+- **AND** the operator can exclude individual candidates during review and must confirm any selection against current storyboard approval before attachment
+
+#### Scenario: Require recovery when the visual review context changes
+- **WHEN** a scene image brief, visual requirement or other compared bundle content changes, or the original imported snapshot cannot be verified
+- **THEN** the earlier result cannot carry forward and the system offers current-result import or manual scene image attachment
 
 #### Scenario: Reject stale or foreign preview
 - **WHEN** a preview request refers to a different project, a stale result, an arbitrary file path, or missing or altered staged bytes

@@ -1,9 +1,13 @@
 import { constants, type Stats } from "node:fs";
 import { open, stat } from "node:fs/promises";
-import { containedProjectFile } from "../filesystem/contained-project-files.js";
+import { isDeepStrictEqual } from "node:util";
+import { containedProjectFile, readContainedProjectFile } from "../filesystem/contained-project-files.js";
 import { hashPcmFile, inspectPcmWave, pcmWaveHeader, readPcmBytes } from "../filesystem/pcm-wave.js";
 import { hashText } from "../schemas/manifest-serialization.js";
-import type { CaptionReplacementDetail, NarrationStateFile, NarrationWarning } from "./index.js";
+import type { CaptionCorrespondenceConflict, NarrationStateFile, NarrationWarning, SpeechTimingSegment } from "./index.js";
+import { hashApprovedSpeechText, type ProductionSpeechTimingFailure } from "./production-speech-timing-service.js";
+import { hashSpeechTiming, validateReusableRawSpeechTiming } from "./speech-timing.js";
+import { captionWordingReviewKind } from "./caption-wording-acceptance.js";
 
 export type CaptionWarningAudioResult =
   | { readonly status: "ready"; readonly bytes: Buffer }
@@ -14,13 +18,74 @@ export function captionWarningPreviewId(state: NarrationStateFile, warning: Narr
   return hashText(JSON.stringify([state.projectId, state.version.version, state.version.hash, warning.segmentId, warning.replacement]));
 }
 
+type ClipRange = { readonly startSeconds: number; readonly endSeconds: number };
+
+interface CaptionConflictPreview {
+  readonly previewId: string;
+  readonly segmentId: string;
+  readonly conflict: CaptionCorrespondenceConflict;
+  readonly range: ClipRange;
+  readonly audioHash: string;
+  readonly rawTimingHash: string;
+  readonly wordingReviewKind?: ReturnType<typeof captionWordingReviewKind>;
+}
+
+/** Match the saved blocker to its original alignment and the current narration version. */
+export async function readCaptionConflictPreviews(projectPath: string, state: NarrationStateFile): Promise<CaptionConflictPreview[]> {
+  const { projectId, version, captionFormattingIssues } = state;
+  if (!version || !captionFormattingIssues?.some(issue => issue.conflict)) return [];
+  try {
+    const [failureBytes, rawBytes] = await Promise.all([
+      readContainedProjectFile(projectPath, "artifacts/narration/speech-caption-failure.json"),
+      readContainedProjectFile(projectPath, "artifacts/narration/speech-alignment-raw.json")
+    ]);
+    if (!failureBytes || !rawBytes) return [];
+    const failure: ProductionSpeechTimingFailure | null = JSON.parse(failureBytes.toString("utf8"));
+    const raw = validateReusableRawSpeechTiming(JSON.parse(rawBytes.toString("utf8")));
+    if (failure?.schemaVersion !== 1 || failure.projectId !== projectId || !Array.isArray(failure.issues) ||
+        failure.approvedTextHash !== hashApprovedSpeechText(state.segments) || !raw.valid ||
+        raw.timing.projectId !== projectId || raw.timing.reconciliation !== undefined ||
+        failure.rawTimingHash !== hashSpeechTiming(raw.timing)) return [];
+
+    return failure.issues.flatMap(({ segmentId, conflict, code }) => {
+      if (!segmentId || !conflict || !captionFormattingIssues.some(issue =>
+        issue.segmentId === segmentId && issue.code === code && isDeepStrictEqual(issue.conflict, conflict))) return [];
+      const segment = state.segments.find(row => row.segmentId === segmentId);
+      const measured = raw.timing.segments.find(row => row.segmentId === segmentId);
+      if (segment?.media?.kind !== "verified-audio" || !measured ||
+          measured.audioArtifactRef !== segment.media.artifactRef || measured.durationSeconds !== segment.media.durationSeconds) return [];
+      const range = measuredConflictRange(measured, conflict);
+      if (!range) return [];
+      const previewId = hashText(JSON.stringify([projectId, version.version, version.hash, failure.rawTimingHash, segmentId, conflict]));
+      const kind = captionWordingReviewKind(conflict);
+      return [{ previewId, segmentId, conflict, range, audioHash: measured.inputAudioHash,
+        rawTimingHash: failure.rawTimingHash, wordingReviewKind: code === "caption-correspondence-unresolved" ||
+          (code === "numeric-semantic-conflict" && kind === "equivalent-number") ? kind : undefined }];
+    });
+  } catch {
+    return [];
+  }
+}
+
+function measuredConflictRange(segment: SpeechTimingSegment, conflict: CaptionCorrespondenceConflict): ClipRange | undefined {
+  const { startSeconds, endSeconds, sourceWordIds } = conflict;
+  if (startSeconds === undefined || endSeconds === undefined || startSeconds < 0 ||
+      endSeconds <= startSeconds || endSeconds > segment.durationSeconds) return;
+  const words = segment.phrases.flatMap(phrase => phrase.words ?? []);
+  const measured = words.filter(word => sourceWordIds.includes(word.wordId));
+  const supported = sourceWordIds.length
+    ? measured.length === sourceWordIds.length && measured[0].startSeconds === startSeconds && measured.at(-1)?.endSeconds === endSeconds
+    : words.some((word, index) => word.endSeconds === startSeconds && words[index + 1]?.startSeconds === endSeconds);
+  if (supported) return { startSeconds, endSeconds };
+}
+
 const sourceLimit = 256 * 1024 * 1024;
 const clipLimit = 4 * 1024 * 1024;
 const sourceIdentity = (details: Stats) => [details.dev, details.ino, details.size, details.mtimeMs, details.ctimeMs].join(":");
 
 /** Read the measured interval and up to one second of context on each side. */
 export async function readCaptionWarningClip(input: {
-  projectPath: string; artifactRef: string; audioHash: string; range: CaptionReplacementDetail; signal?: AbortSignal;
+  projectPath: string; artifactRef: string; audioHash: string; range: ClipRange; signal?: AbortSignal;
 }): Promise<Buffer | undefined> {
   const { projectPath, artifactRef, audioHash, range, signal } = input;
   signal?.throwIfAborted();

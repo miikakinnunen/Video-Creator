@@ -42,3 +42,5 @@ Why not an even split:
 - [x] 3.3 Document fresh setup, generated vs pasted import entry points, and scene-specific recovery. Run scoped regressions, build and strict OpenSpec validation. Audit and close app, skill compatibility and render obligations with retained proof.
 
 [Integration closure ledger](integration-ledger.md)
+
+[Follow-up on staged images after editorial revisions](editorial-revision-follow-up.md)

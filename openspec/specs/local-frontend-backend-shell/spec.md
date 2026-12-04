@@ -374,6 +374,22 @@ The system SHALL expose and render one narration-stage read model containing seg
 - **THEN** the shell plays a bounded excerpt from that original registered recording around the measured interval
 - **AND** opening or playing the excerpt records no approval, and a stale warning cannot load audio from a different narration version
 
+#### Scenario: Listen to a blocking caption mismatch
+- **WHEN** a current caption blocker identifies a measured interval in the original registered narration
+- **THEN** the shell offers **Listen to original audio** on that blocker and preserves the playback control when duplicate reports of the blocker are merged
+- **AND** playback leaves the blocker and all review state intact, and stale preview IDs cannot load audio from a different narration version
+
+#### Scenario: Accept the approved wording of a measured caption mismatch
+- **WHEN** a bounded nonnumeric wording mismatch has current measured word support and lacks enough exact context for automatic correction
+- **THEN** the shell enables **Accept approved wording** after the operator plays the complete excerpt
+- **AND** that decision applies only to the same approved script and original alignment when captions are refreshed, without changing audio or raw recognition
+- **AND** changed numeric meaning and negation remain ineligible, and accepted words do not supply automatic anchor or cut evidence
+
+#### Scenario: Confirm an equivalent numeric representation
+- **WHEN** an eligible measured caption blocker differs in presentation and the app verifies identical numeric meaning and surrounding lexical wording
+- **THEN** the shell enables **Confirm equivalent number** after the operator plays the complete excerpt
+- **AND** refresh can use that source-bound decision without regenerating audio or repeating editorial approvals
+
 #### Scenario: Formatting failure has distinct recovery guidance
 - **WHEN** current verified audio has a durable caption formatting blocker
 - **THEN** the stage recommends reviewing the caption failure rather than treating missing formatted cues as proof of missing speech alignment, and exposes affected segment/cue, meaningful timing measurements and remediation
@@ -405,6 +421,10 @@ The system SHALL expose and render one narration-stage read model containing seg
 
 ### Requirement: Narration actions surface outcomes and invalidation
 The system SHALL return an action outcome plus the refreshed narration-stage model for every successful narration mutation and SHALL display what changed and what must happen next. It SHALL offer an explicit secondary refresh of source captions from current cached alignment without requesting TTS or speech-recognition inference, and SHALL retain ordinary timing generation as a separate action.
+
+#### Scenario: Reach workflow actions before reviewing pronunciation
+- **WHEN** the operator opens Narration
+- **THEN** narration generation, subtitle timing, cached caption refresh, subtitle export, timeline generation and readiness controls are grouped above the diagnostics and optional pronunciation checks, subject to their ordinary prerequisites
 
 #### Scenario: Show timing success and export invalidation
 - **WHEN** production timing is regenerated successfully
@@ -1145,6 +1165,10 @@ The default local shell SHALL expose a typed project-local generated-result impo
 #### Scenario: Review the proposed image
 - **WHEN** a current result contains a candidate image for a scene
 - **THEN** the operator can preview the image and its framing, see its generated origin and include or exclude it before confirming in storyboard review
+
+#### Scenario: Review a carried-forward image on the current storyboard
+- **WHEN** a result remains eligible after an editorial edit or review-flag resolution
+- **THEN** the shell presents the staged image for the current editorial version and requires current confirmation before using it to fill an unresolved assignment
 
 #### Scenario: Show approval and attachment separately
 - **WHEN** approval succeeds but candidates await reconciliation, are still being processed or need retry

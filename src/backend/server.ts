@@ -636,15 +636,24 @@ export function createLocalShellServer(
   server.get<{ Params: { projectId: string; previewId: string } }>("/api/projects/:projectId/narration/caption-warning-audio/:previewId", async (request, reply) => {
     reply.header("cache-control", "no-store");
     if (!/^sha256:[a-f0-9]{64}$/.test(request.params.previewId) || Object.keys(request.query as object).length)
-      return reply.code(400).send({ message: "Choose a current caption warning to listen to its original audio." });
+      return reply.code(400).send({ message: "Choose a current caption diagnostic to listen to its original audio." });
     const cancellation = requestCancellation(request, reply);
     try {
       const result = await dependencies.narration?.readCaptionWarningAudio?.({ ...request.params, signal: cancellation.signal });
-      if (!result) return reply.code(501).send({ message: "Caption warning playback is unavailable." });
+      if (!result) return reply.code(501).send({ message: "Caption playback is unavailable." });
       if (result.status !== "ready") return reply.code(result.status === "stale" ? 409 : 404).send({ message: result.message });
       return reply.type("audio/wav").send(result.bytes);
     } finally { cancellation.dispose(); }
   });
+
+  server.post<{ Params: { projectId: string; previewId: string }; Body: { listened: true } }>(
+    "/api/projects/:projectId/narration/caption-wording/:previewId/accept", async (request, reply) => {
+      if (!/^sha256:[a-f0-9]{64}$/.test(request.params.previewId) || request.body?.listened !== true || Object.keys(request.body).length !== 1)
+        return reply.code(400).send({ message: "Listen to the complete current excerpt before accepting the approved wording." });
+      const result = await dependencies.narration?.acceptCaptionWording?.(request.params);
+      if (!result) return reply.code(501).send({ message: "Caption wording review is unavailable." });
+      return result.status === "accepted" ? result : reply.code(result.status === "stale" ? 409 : 503).send(result);
+    });
 
   server.post<{ Params: { projectId: string } }>("/api/projects/:projectId/narration/generate", async (request, reply) => {
     if (dependencies.narration?.generateNarration === undefined) {

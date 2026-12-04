@@ -1790,6 +1790,19 @@ function NarrationTab(props: StageContentProps): ReactElement {
     actionDisabled: actionDisabled || reviewNeedsGeneration
   }, (
     <section aria-label="Narration preview">
+      <NarrationActions
+        disabled={actionDisabled || checkingReview}
+        nextAction={nextAction}
+        hasProductionAudio={stage !== undefined && stage.segments.length > 0 && stage.segments.every((segment) => segment.audioValidity === "verified")}
+        onGenerate={() => void runNarrationAction(() => apiClient.generateNarration(projectId))}
+        onTiming={() => void runNarrationAction(() => reuseTiming
+          ? apiClient.generateSubtitleTiming(projectId, { alignmentMode: "reuse-current" })
+          : apiClient.generateSubtitleTiming(projectId))}
+        onCaptionRefresh={() => void runNarrationAction(() => apiClient.generateSubtitleTiming(projectId, { alignmentMode: "reuse-current" }), "Caption refresh")}
+        onExport={() => void runNarrationAction(() => apiClient.exportSubtitles(projectId))}
+        onTimeline={() => void runNarrationAction(() => apiClient.generateProductionTimeline(projectId), "Production timeline generation")}
+        onReadiness={() => void refreshReadiness()}
+      />
       <NarrationStageSummary apiClient={apiClient} projectId={projectId} stage={stage} outcome={outcome} blockedAction={blockedAction} issues={issues} warnings={warnings} nextAction={nextAction} />
       {savedOmission && !reviewFeedback && <p>Generate the production timeline to apply the saved listening confirmation.</p>}
       {reviewFeedback && <section aria-label="Boundary review result" className="vc-boundary-review__panel">
@@ -1825,19 +1838,6 @@ function NarrationTab(props: StageContentProps): ReactElement {
       <NumericSpeechPanel key={projectId} apiClient={apiClient} projectId={projectId} disabled={actionDisabled}
         sourceVersion={stageData} issues={stage?.issues ?? (preview.status === "blocked" ? preview.issues : undefined)}
         onChanged={onActionComplete} />
-      <NarrationActions
-        disabled={actionDisabled || checkingReview}
-        nextAction={nextAction}
-        hasProductionAudio={stage !== undefined && stage.segments.length > 0 && stage.segments.every((segment) => segment.audioValidity === "verified")}
-        onGenerate={() => void runNarrationAction(() => apiClient.generateNarration(projectId))}
-        onTiming={() => void runNarrationAction(() => reuseTiming
-          ? apiClient.generateSubtitleTiming(projectId, { alignmentMode: "reuse-current" })
-          : apiClient.generateSubtitleTiming(projectId))}
-        onCaptionRefresh={() => void runNarrationAction(() => apiClient.generateSubtitleTiming(projectId, { alignmentMode: "reuse-current" }), "Caption refresh")}
-        onExport={() => void runNarrationAction(() => apiClient.exportSubtitles(projectId))}
-        onTimeline={() => void runNarrationAction(() => apiClient.generateProductionTimeline(projectId), "Production timeline generation")}
-        onReadiness={() => void refreshReadiness()}
-      />
       {segments.map((segment) => (
         <article key={segment.segmentId} aria-label={`${segment.segmentId} narration`}>
           <h2>{segment.segmentId}</h2>
@@ -2053,18 +2053,18 @@ function narrationDiagnosticKey(value: ShellNarrationIssueDto | ShellNarrationWa
     return JSON.stringify([value.boundaryDiagnostic.diagnosticId, value.code, value.spanId]);
   }
   // The same wire diagnostic can arrive from independent reads with fields in a different order.
-  return JSON.stringify(value, (key, field: unknown) => key === "audioPreviewId" ? undefined : isRecord(field) && !Array.isArray(field)
+  return JSON.stringify(value, (key, field: unknown) => key === "audioPreviewId" || key === "wordingReview" || key === "wordingReviewKind" ? undefined : isRecord(field) && !Array.isArray(field)
     ? Object.fromEntries(Object.entries(field).sort(([a], [b]) => a.localeCompare(b))) : field);
 }
 
 function uniqueNarrationDiagnostics<T extends ShellNarrationIssueDto | ShellNarrationWarningDto>(values: readonly T[]): T[] {
-  const seen = new Set<string>();
-  return values.filter(value => {
+  const diagnostics = new Map<string, T>();
+  for (const value of values) {
     const key = narrationDiagnosticKey(value);
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+    const previous = diagnostics.get(key);
+    if (!previous || !previous.audioPreviewId && value.audioPreviewId) diagnostics.set(key, value);
+  }
+  return [...diagnostics.values()];
 }
 
 function NarrationDiagnostics({ apiClient, projectId, issues, warnings, captionBlocked }: {
@@ -2078,7 +2078,7 @@ function NarrationDiagnostics({ apiClient, projectId, issues, warnings, captionB
   return <>
     {issues.length > 0 && <section aria-label="Narration blockers">
       <h2>Narration blockers</h2>
-      {issues.map(issue => <NarrationIssueDetails key={narrationDiagnosticKey(issue)} issue={issue} />)}
+      {issues.map(issue => <NarrationIssueDetails key={narrationDiagnosticKey(issue)} issue={issue} apiClient={apiClient} projectId={projectId} />)}
     </section>}
     {captionWarnings.length > 0 && <section aria-label="Caption listening warnings">
       <h2>Caption listening warnings</h2>
@@ -2153,7 +2153,11 @@ function NarrationReplacementDetails({ apiClient, projectId, warning, historical
 }
 
 /** Keeps optional candidate measurements distinct from source audio duration. */
-function NarrationIssueDetails({ issue }: { readonly issue: ShellNarrationIssueDto }): ReactElement {
+function NarrationIssueDetails({ issue, apiClient, projectId }: {
+  readonly issue: ShellNarrationIssueDto;
+  readonly apiClient: ShellApiClient;
+  readonly projectId: string;
+}): ReactElement {
   const diagnostic = issue.boundaryDiagnostic;
   const range = diagnostic?.sourceRange;
   return (
@@ -2181,6 +2185,9 @@ function NarrationIssueDetails({ issue }: { readonly issue: ShellNarrationIssueD
           : <p>Source support: {issue.conflict.startSeconds}–{issue.conflict.endSeconds} seconds.</p>}
         <p>Original word IDs: {issue.conflict.sourceWordIds.join(", ") || "none"}</p>
         <p>Original anchors: {[...issue.conflict.beforeAnchors, ...issue.conflict.afterAnchors].map(a => a.wordId).join(", ") || "none"}</p>
+        {issue.audioPreviewId && <CaptionWarningPlayer key={`${projectId}:${issue.audioPreviewId}`}
+          apiClient={apiClient} projectId={projectId} previewId={issue.audioPreviewId} wordingReview={issue.wordingReview}
+          wordingReviewKind={issue.wordingReviewKind} />}
         <p>Retry subtitle timing if recognition is wrong. If the speech is wrong, regenerate only the affected narration segment, then generate timing again.</p>
       </>}
       {issue.remediation === undefined ? null : <p>{issue.remediation}</p>}

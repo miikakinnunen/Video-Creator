@@ -63,11 +63,14 @@ export function prepareTimelineAcousticReferenceInputs(inputs: MeasuredAcousticR
     try {
       const effective = effectiveCaptionSupport(inputs, source.segmentId);
       if (effective) {
+        const numericReviews = new Set(proof?.schemaVersion === 2 || proof?.schemaVersion === 3
+          ? proof.replacements.filter(row => row.segmentId === source.segmentId && row.equivalentNumberConfirmed && row.wordingAcceptanceId).map(row => row.spanId)
+          : []);
         supports = effective.units.map(u => ({ groupId: u.unitId, displayText: u.text,
           approvedRange: { start: u.approvedRange.characterStart, end: u.approvedRange.characterEnd },
           sourceWordIds: u.sourceWordIds, sourcePhraseIds: u.sourcePhraseIds, startSeconds: u.startSeconds, endSeconds: u.endSeconds,
+          ...(u.kind === "replacement-span" && numericReviews.has(u.spanId) ? { equivalentNumberConfirmed: true as const } : {}),
           ...(!u.sourceWordIds.length ? { supportKind: "approved-gap" as const } : {}) }));
-        const proof = inputs.speechTiming.reconciliation;
         if (proof?.schemaVersion === 2 || proof?.schemaVersion === 3) for (const r of proof.replacements.filter(r => r.segmentId === source.segmentId && !r.approvedText))
           supports.push({ groupId: r.spanId, displayText: r.observedText,
             approvedRange: { start: r.approvedRange.characterStart, end: r.approvedRange.characterEnd },

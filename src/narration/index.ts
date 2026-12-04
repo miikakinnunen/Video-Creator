@@ -283,6 +283,8 @@ export interface EffectiveCaptionSegment {
  * an original measured sentence envelope in addition to one-sided anchors.
  */
 export interface AnchoredCaptionReplacement {
+  readonly wordingAcceptanceId?: string;
+  readonly equivalentNumberConfirmed?: true;
   readonly spanId: string;
   readonly segmentId: string;
   readonly approvedRange: ApprovedCaptionRange;

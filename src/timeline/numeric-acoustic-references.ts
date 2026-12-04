@@ -2,7 +2,7 @@
  * Source readers own reconciliation proof; this boundary independently preserves
  * original ownership and validates numeric authority. No I/O, defaults or cuts. */
 import { validateNumericAudioSpeechPlan, type NumericAudioSpeechPlan } from "../narration/numeric-speech-current.js";
-import { NUMERIC_SPEECH_POLICY, parseNumericSpeech, resolveNumericSpeechCounterpart, type NumericExpression, type NumericInterpretation, type NumericMeaning, type NumericRange } from "../shared/numeric-speech.js";
+import { captionNumberReviewText, equivalentCaptionNumber, hyphenatedNumberSuffixEnd, NUMERIC_SPEECH_POLICY, parseNumericSpeech, resolveNumericSpeechCounterpart, type NumericExpression, type NumericInterpretation, type NumericMeaning, type NumericParseCompatibility, type NumericRange } from "../shared/numeric-speech.js";
 import { pacingLexicalTokens } from "../shared/speech-lexical-equivalence.js";
 import { speechLexicalSpans } from "../shared/speech-lexical-spans.js";
 import { projectMeasuredNumericText } from "../shared/measured-numeric-text.js";
@@ -26,6 +26,7 @@ export interface AcousticReferenceGroupInput {
   readonly startSeconds: number; readonly endSeconds: number;
   /** Approved gaps carry existing positive anchor-gap proof, never word timing. */
   readonly supportKind?: "measured" | "approved-gap" | "removed";
+  readonly equivalentNumberConfirmed?: true;
 }
 interface BoundPronunciation {
   readonly schemaVersion: 1;
@@ -129,19 +130,21 @@ export function resolveAcousticReferenceGroups(input: AcousticReferenceInput): A
 /** Owns only operation-local pure evidence work. Callers must independently
  * validate current sources/documents; every resolve evaluates its own authority
  * set and preserves expression-local diagnostics, including historical choices. */
-export function prepareAcousticReferenceResolver(input: AcousticReferenceInput) {
+export function prepareAcousticReferenceResolver(input: AcousticReferenceInput, options: NumericParseCompatibility = {}) {
   // Selection acceptance belongs to each resolve, including expression-local
   // historical choices. Only original support and captured plan/candidate input
   // participate in this preparation; no resolved/blocked result is retained.
   const { authorities, ...support } = input;
-  const prepared = reuseInspectionPreparation(referencePreparation, input.segmentId, support, prepareReferenceSupport);
+  const prepared = reuseInspectionPreparation(referencePreparation, input.segmentId, { ...support, ...options }, prepareReferenceSupport);
   const initialAuthorities = structuredClone(authorities);
   return { bindingFor: prepared.bindingFor, resolve(currentAuthorities = initialAuthorities): AcousticReferenceResult {
     return structuredClone(prepared.resolve(currentAuthorities));
   } };
 }
 
-function prepareReferenceSupport(input: Omit<AcousticReferenceInput, "authorities">) {
+function prepareReferenceSupport(input: Omit<AcousticReferenceInput, "authorities"> & NumericParseCompatibility) {
+  const parseOptions = { policy: NUMERIC_SPEECH_POLICY, sourceId: input.segmentId,
+    legacyDecades: input.legacyDecades, legacyHyphenatedNumbers: input.legacyHyphenatedNumbers };
   const rawIds = input.sourceWords.map(w => w.wordId);
   const wordIndex = new Map<string, number>();
   const wordsByPhrase = new Map<string, AcousticReferenceSourceWord[]>();
@@ -155,7 +158,7 @@ function prepareReferenceSupport(input: Omit<AcousticReferenceInput, "authoritie
   const sourceBinding = { segmentId: input.segmentId, approvedText: input.approvedText, inputAudioHash: input.inputAudioHash,
     rawTimingHash: input.rawTimingHash, durationSeconds: input.durationSeconds, sourceWords: input.sourceWords, groups: input.groups,
     ...(input.measuredPhrases ? { measuredPhrases: input.measuredPhrases } : {}) };
-  const approved = parseNumericSpeech(input.approvedText, { policy: NUMERIC_SPEECH_POLICY, sourceId: input.segmentId }).expressions;
+  const approved = parseNumericSpeech(input.approvedText, parseOptions).expressions;
   const lexical = speechLexicalSpans(input.approvedText);
   const phraseProofs = new Map<string, NonNullable<AcousticReferenceInput["measuredPhrases"]>[number]>();
   for (const proof of input.measuredPhrases ?? []) if (!phraseProofs.has(proof.phraseId)) phraseProofs.set(proof.phraseId, proof);
@@ -212,7 +215,12 @@ function prepareReferenceSupport(input: Omit<AcousticReferenceInput, "authoritie
       for (const id of group.sourceWordIds) seen.add(id);
       if (indices.length) lastWord = indices.at(-1)!;
       if (!removal) approvedEnd = group.approvedRange.end;
-      const observed = parseNumericSpeech(observedText, { policy: NUMERIC_SPEECH_POLICY, sourceId: input.segmentId + ":raw" }).expressions;
+      if (group.equivalentNumberConfirmed && !equivalentCaptionNumber(groupText, observedText)) {
+        issue("numeric-semantic-conflict", "The confirmed number or its surrounding wording no longer matches the original measurement.");
+        continue;
+      }
+      const observed = parseNumericSpeech(group.equivalentNumberConfirmed ? captionNumberReviewText(observedText) : observedText,
+        { ...parseOptions, sourceId: input.segmentId + ":raw" }).expressions;
       const expressions = removal ? observed : approved.filter(e => e.range.start >= group.approvedRange.start && e.range.end <= group.approvedRange.end);
       if (!removal && approved.some(e => e.range.start < group.approvedRange.end && e.range.end > group.approvedRange.start && !expressions.includes(e))) {
         issue("numeric-choice-stale", "A reference group splits a complete numeric expression."); continue;
@@ -232,10 +240,14 @@ function prepareReferenceSupport(input: Omit<AcousticReferenceInput, "authoritie
             issue("numeric-choice-stale", "Audio-bound speech plan is invalid for current source.", original); continue;
           }
           const mapping = saved.plan.sourceMap.find(m => m.expressionId === original.expressionId);
-          if (!mapping || mapping.displayRange.start !== original.range.start || mapping.displayRange.end !== original.range.end) {
+          // A verified older plan can lack a whole-decade entry. In that case the
+          // original text and measurements must establish correspondence below.
+          const newExpression = !mapping && original.status === "parsed" && (original.meaning.kind === "decade" ||
+            hyphenatedNumberSuffixEnd(input.approvedText, original.range) !== undefined);
+          if (!newExpression && (!mapping || mapping.displayRange.start !== original.range.start || mapping.displayRange.end !== original.range.end)) {
             issue("numeric-choice-stale", "Speech plan lacks complete current expression ownership.", original); continue;
           }
-          authorities.push({ schemaVersion: 1, policy: NUMERIC_SPEECH_POLICY, kind: "speech-plan", expressionId: original.expressionId,
+          if (mapping) authorities.push({ schemaVersion: 1, policy: NUMERIC_SPEECH_POLICY, kind: "speech-plan", expressionId: original.expressionId,
             bindingHash, authorityId: saved.plan.planHash, spokenText: mapping.spokenText, interpretation: mapping.interpretation });
         }
         if (authorities.some(a => a.schemaVersion !== 1 || a.policy !== NUMERIC_SPEECH_POLICY || !a.authorityId || a.bindingHash !== bindingHash
@@ -248,11 +260,11 @@ function prepareReferenceSupport(input: Omit<AcousticReferenceInput, "authoritie
         // A uniquely established year counterpart supplies interpretation, while
         // an unmarked digit-only default supplies no historical evidence.
         if (!mode && raw) {
-          expression = resolveNumericSpeechCounterpart(input.approvedText, original, raw, { policy: NUMERIC_SPEECH_POLICY, sourceId: input.segmentId });
+          expression = resolveNumericSpeechCounterpart(input.approvedText, original, raw, parseOptions);
           if (expression.status === "parsed" && expression.meaning.kind === "year") mode = { numberMode: "year" };
         }
         if (mode) {
-          const reparsed = parseNumericSpeech(input.approvedText, { policy: NUMERIC_SPEECH_POLICY, sourceId: input.segmentId,
+          const reparsed = parseNumericSpeech(input.approvedText, { ...parseOptions,
             interpretations: [{ range: original.range, ...mode }] }).expressions.find(e => e.expressionId === original.expressionId);
           if (reparsed) expression = reparsed;
         }

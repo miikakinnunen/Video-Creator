@@ -7,10 +7,12 @@ import { reconcileScriptSpeechTimingV2 } from "./script-word-reconciliation-v2.j
 import { reconcileScriptSpeechTimingV3 } from "./script-word-reconciliation-v3.js";
 import { hashSpeechTiming } from "./speech-timing.js";
 import { reconcileScriptSpeechTimingV4 } from "./script-word-reconciliation-v4.js";
+import type { CaptionWordingAcceptance } from "./caption-wording-acceptance.js";
 
 export interface ScriptSpeechTimingInput {
   readonly timing: SpeechTimingFile;
   readonly approvedSegments: readonly { readonly segmentId: string; readonly text: string }[];
+  readonly wordingAcceptances?: readonly CaptionWordingAcceptance[];
   /** Explicit current-policy generation/reader inputs, supplied by source-bound
    * provenance readers. Legacy reads ignore them and preserve recorded semantics. */
   readonly numericSpeech?: {

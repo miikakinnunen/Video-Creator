@@ -35,6 +35,7 @@ import {
 } from "../narration/media-inspector.js";
 import { createNodeNarrationProcessExecutor } from "../narration/narration-process.js";
 import { createProductionSpeechTimingService } from "../narration/production-speech-timing-service.js";
+import { readCaptionWordingAcceptances } from "../narration/caption-wording-acceptance.js";
 import { createSpeechAlignmentProcessAdapter, type SpeechTimingAdapter } from "../narration/speech-alignment-adapter.js";
 import { hashSpeechTiming, serializeSpeechTiming } from "../narration/speech-timing.js";
 import type { FormattedCaptionCue, NarrationStateFile, SpeechTimingFile } from "../narration/index.js";
@@ -336,6 +337,10 @@ export function createLocalShellServerDependencies(
     executor: processExecutor
   });
   const timingStore = {
+    async readWordingAcceptances(input: { readonly projectId: string }) {
+      const projectPath = await locateProject(input.projectId);
+      return projectPath ? readCaptionWordingAcceptances(projectPath) : [];
+    },
     async readFailure(input: { readonly projectId: string }) {
       const projectPath = await locateProject(input.projectId);
       return projectPath === undefined ? undefined : (await readJsonOptional<import("../narration/production-speech-timing-service.js").ProductionSpeechTimingFailure | null>(join(projectPath, "artifacts/narration/speech-caption-failure.json"))) ?? undefined;
