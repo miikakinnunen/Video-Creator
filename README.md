@@ -2,10 +2,23 @@
 
 Video Creator is a local browser app that turns a topic and captured sources into a narrated, captioned MP4. It handles source capture, approvals, narration, rendering, and quality review. An external agent drafts the research brief, script, and storyboard, can generate AI illustrations for selected scenes, and later authors the render composition. Projects live in local folders so you can resume them.
 
+<details>
+    <summary><strong>🟦 View project screenshots — click to expand</strong></summary>
+    <img src="./media/preview-images/01-sources.png" width="300" alt="Sources tab with discovery, capture, and source readiness" />
+    <img src="./media/preview-images/02-research-brief.png" width="300" alt="Research Brief tab with editable evidence summaries" />
+    <img src="./media/preview-images/03-script.png" width="300" alt="Script tab with a resolved claim review flag" />
+    <img src="./media/preview-images/03b-script-editor.png" width="300" alt="Close-up of the script hook editor" />
+    <img src="./media/preview-images/04-storyboard.png" width="300" alt="Storyboard tab with scene image controls" />
+    <img src="./media/preview-images/04b-storyboard-scene.png" width="300" alt="Close-up of a scene with visual description, narration, and on-screen text" />
+    <img src="./media/preview-images/05-narration-subtitles.png" width="300" alt="Narration and Subtitles tab with timing controls and caption warnings" />
+    <img src="./media/preview-images/06-render.png" width="300" alt="Render tab with a package handoff and readiness controls" />
+    <img src="./media/preview-images/07-review-and-publish.png" width="300" alt="Review and Publish tab with a rendered video and download controls" />
+</details>
+
 ## Setup and launch
 
 1. Install Node.js 22+ and npm, then run `npm ci` from the repository root.
-2. Copy `.env.example` to `.env` if you do not already have one. Set `VIDEO_CREATOR_WORKSPACE_ROOT` to a writable folder for your projects. Add `BRAVE_SEARCH_API_KEY` for automatic source discovery, or add source URLs manually in the app.
+2. Copy `.env.example` to `.env` if you do not already have one. Set `preview-images_WORKSPACE_ROOT` to a writable folder for your projects. Add `BRAVE_SEARCH_API_KEY` for automatic source discovery, or add source URLs manually in the app.
 3. Run `./start.sh` and open [http://127.0.0.1:5173](http://127.0.0.1:5173). Use `./stop.sh` to stop both servers. Logs are in `.dev-server/`.
 
 ### Before your first render
