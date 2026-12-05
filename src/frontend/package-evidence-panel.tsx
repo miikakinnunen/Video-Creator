@@ -16,16 +16,16 @@ export function PackageEvidencePanel({ evidence, freshness, warnings, attributio
   const approval = object(evidence.approval?.approval) ?? evidence.approval;
   const packageId = string(manifest?.packageId) ?? string(identity?.packageId);
   return (
-    <section aria-label="Package evidence">
-      <h3>Package evidence</h3>
-      {packageId === undefined ? null : <p>{packageId}</p>}
-      {identity === undefined ? null : <p>Package version: {String(identity.packageVersion)} · {string(identity.packageHash)}</p>}
+    <section aria-label="Package evidence" className="vc-work-inset">
+      <h4>Package evidence</h4>
+      {packageId === undefined ? null : <p className="vc-work-reference">{packageId}</p>}
+      {identity === undefined ? null : <p className="vc-work-reference">Package version: {String(identity.packageVersion)} · {string(identity.packageHash)}</p>}
       {evidence.preview === undefined ? null : <>
         <p>{label("package preview", freshness.preview)}</p>
         {settings === undefined ? null : <p>{String(settings.width)} × {String(settings.height)} · {String(settings.fps)} fps · {String(settings.durationMs)} ms</p>}
         {Array.isArray(manifest?.previews) ? manifest.previews.map((value, index) => {
           const preview = object(value);
-          return typeof preview?.path === "string" ? <p key={`${preview.previewId ?? index}-${preview.path}`}>{preview.path}</p> : null;
+          return typeof preview?.path === "string" ? <p className="vc-work-reference" key={`${preview.previewId ?? index}-${preview.path}`}>{preview.path}</p> : null;
         }) : null}
       </>}
       {evidence.readiness === undefined ? null : <>

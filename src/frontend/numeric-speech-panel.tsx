@@ -116,8 +116,8 @@ export function NumericSpeechPanel({ apiClient, projectId, disabled, sourceVersi
   const locked = disabled || busy || loading || needsReload;
   const generalIssues = issues.flatMap(issue => isNumericSpeechIssueCode(issue.code) && issue.expressionId === undefined && issue.range === undefined
     ? [{ ...issue, code: issue.code }] : []);
-  return <section id="numeric-pronunciation" tabIndex={-1} aria-label="Numeric pronunciation" className="vc-numeric-speech">
-    <h2>Numeric pronunciation</h2>
+  return <section id="numeric-pronunciation" tabIndex={-1} aria-label="Numeric pronunciation" className="vc-work-panel vc-numeric-speech">
+    <h3>Numeric pronunciation</h3>
     <p>Review spoken words while script and caption display stay intact. Pronunciation does not establish a safe cut or make a production package ready.</p>
     <p>Resolved readings are optional overrides. Entries marked Action required need pronunciation review. Follow the stage guidance for timing and other prerequisites.</p>
     <button type="button" disabled={busy || disabled || loading} onClick={() => void load()}>Reload pronunciation state</button>

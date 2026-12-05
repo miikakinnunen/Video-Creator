@@ -26,6 +26,7 @@ import { LinkedNarrationEditor } from "./linked-narration-editor.js";
 import { isSceneVisualStateResponse } from "../shared/scene-image-contracts.js";
 import {
   ActionableFeedback,
+  ActionGroup,
   InspectorRegion,
   ProjectCard,
   DiscoveryProjectCard,
@@ -854,81 +855,87 @@ function SourcesTab({
   const [sourceOperationIssues, setSourceOperationIssues] = useState<readonly SourceIssueView[]>([]);
   const sourceControlsDisabled = actionDisabled || sourceOperationPending;
   const inlineIssues = [...workflow.issues, ...sourceOperationIssues];
-  const workflowControls = (
-    <div>
-      {sourceOperationPending ? <p role="status">Updating sources</p> : null}
-      <label htmlFor="source-discovery-query">Discovery query override</label>
-      <input
-        id="source-discovery-query"
-        value={discoveryQuery}
-        onChange={(event) => setDiscoveryQuery(event.currentTarget.value)}
-        disabled={sourceControlsDisabled}
-      />
-      <button
-        type="button"
-        disabled={sourceControlsDisabled}
-        onClick={() =>
-          void runSourceAction(() => {
-            const query = discoveryQuery.trim();
-            return apiClient.discoverSources(projectId, query.length === 0 ? {} : { query });
-          })
-        }
-      >
-        Discover sources
-      </button>
-      <label htmlFor="manual-source-url">Manual source URL</label>
-      <input
-        id="manual-source-url"
-        value={manualSourceUrl}
-        onChange={(event) => setManualSourceUrl(event.currentTarget.value)}
-        disabled={sourceControlsDisabled}
-      />
-      <button
-        type="button"
-        disabled={sourceControlsDisabled || manualSourceUrl.trim().length === 0}
-        onClick={() => void runSourceAction(() => apiClient.addManualSourceUrl(projectId, { url: manualSourceUrl.trim() }))}
-      >
-        Add source URL
-      </button>
-      <button
-        type="button"
-        disabled={sourceControlsDisabled}
-        onClick={() => void runSourceAction(() => apiClient.captureSources(projectId, {}))}
-      >
-        Capture pending sources
-      </button>
-      <button
-        type="button"
-        disabled={sourceControlsDisabled || workflow.readiness?.activeSourceIds.length === 0}
-        onClick={() => void runSourceAction(() => apiClient.approveSourceReadiness(projectId, { approver: "local-operator" }))}
-      >
-        Approve sources
-      </button>
-    </div>
-  );
-  if (sources.length === 0) {
-    return (
-      <div>
-        {workflowControls}
-        <SourceInlineIssues issues={inlineIssues} />
-        {workflow.readiness === undefined ? null : <p>{formatSourceReadiness(workflow.readiness)}</p>}
-        {workflow.approval === undefined ? null : <p>{formatSourceApproval(workflow.approval)}</p>}
-        {stageLoadFailed || inlineIssues.length > 0 ? null : <p>No source issues</p>}
-      </div>
-    );
-  }
-
   return (
-    <div>
-      {workflowControls}
+    <div className="vc-stage-workspace">
+      <section className="vc-work-panel" aria-label="Source collection controls">
+        <h3>Collect sources</h3>
+        {sourceOperationPending ? <p role="status">Updating sources</p> : null}
+        <div className="vc-field-action">
+          <label htmlFor="source-discovery-query">Discovery query override</label>
+          <input
+            id="source-discovery-query"
+            value={discoveryQuery}
+            onChange={(event) => setDiscoveryQuery(event.currentTarget.value)}
+            disabled={sourceControlsDisabled}
+          />
+          <button
+            className="vc-primary-action"
+            type="button"
+            disabled={sourceControlsDisabled}
+            onClick={() =>
+              void runSourceAction(() => {
+                const query = discoveryQuery.trim();
+                return apiClient.discoverSources(projectId, query.length === 0 ? {} : { query });
+              })
+            }
+          >
+            Discover sources
+          </button>
+        </div>
+        <div className="vc-field-action">
+          <label htmlFor="manual-source-url">Manual source URL</label>
+          <input
+            id="manual-source-url"
+            inputMode="url"
+            value={manualSourceUrl}
+            onChange={(event) => setManualSourceUrl(event.currentTarget.value)}
+            disabled={sourceControlsDisabled}
+          />
+          <button
+            type="button"
+            disabled={sourceControlsDisabled || manualSourceUrl.trim().length === 0}
+            onClick={() => void runSourceAction(() => apiClient.addManualSourceUrl(projectId, { url: manualSourceUrl.trim() }))}
+          >
+            Add source URL
+          </button>
+        </div>
+        <ActionGroup label="Source capture and approval">
+          <button
+            type="button"
+            disabled={sourceControlsDisabled}
+            onClick={() => void runSourceAction(() => apiClient.captureSources(projectId, {}))}
+          >
+            Capture pending sources
+          </button>
+          <button
+            type="button"
+            disabled={sourceControlsDisabled || workflow.readiness?.activeSourceIds.length === 0}
+            onClick={() => void runSourceAction(() => apiClient.approveSourceReadiness(projectId, { approver: "local-operator" }))}
+          >
+            Approve sources
+          </button>
+        </ActionGroup>
+      </section>
       <SourceInlineIssues issues={inlineIssues} />
-      {workflow.readiness === undefined ? null : <p>{formatSourceReadiness(workflow.readiness)}</p>}
-      {workflow.approval === undefined ? null : <p>{formatSourceApproval(workflow.approval)}</p>}
+      {workflow.readiness === undefined && workflow.approval === undefined ? null : (
+        <section className="vc-work-panel" aria-label="Source collection status">
+          <h3>Source readiness</h3>
+          {workflow.readiness === undefined ? null : <p>{formatSourceReadiness(workflow.readiness)}</p>}
+          {workflow.approval === undefined ? null : <p>{formatSourceApproval(workflow.approval)}</p>}
+        </section>
+      )}
+      {sources.length === 0 && !stageLoadFailed && inlineIssues.length === 0 ? <p className="vc-work-note">No source issues</p> : null}
       {sources.map((source) => (
-        <article key={source.sourceId}>
-          <h2>{source.title ?? source.url}</h2>
-          <p>{source.url}</p>
-          {source.status === undefined ? null : <p>{source.status}</p>}
+        <article key={source.sourceId} className="vc-work-panel">
+          <header className="vc-work-panel__heading">
+            <h3>{source.title ?? source.url}</h3>
+            {source.status === undefined ? null : (
+              <span className="vc-work-tag" data-tone={source.status === "ready" ? "ready" : source.issues.length > 0 ? "warning" : undefined}>
+                {source.status}
+              </span>
+            )}
+          </header>
+          <p className="vc-work-reference">{source.url}</p>
           {source.origin === undefined ? null : <SourceOriginSummary origin={source.origin} />}
           {source.publisher === undefined ? null : <p>Publisher: {source.publisher}</p>}
           {source.resolvedUrl === undefined ? null : <p>Resolved URL: {source.resolvedUrl}</p>}
@@ -952,7 +959,7 @@ function SourcesTab({
             </button>
           ) : null}
           {source.issues.map((issue) => (
-            <section key={`${source.sourceId}-${issue.code}-${issue.recordedAt}`} aria-label={`${source.sourceId} issue`}>
+            <section className="vc-work-inset vc-work-inset--warning" key={`${source.sourceId}-${issue.code}-${issue.recordedAt}`} aria-label={`${source.sourceId} issue`}>
               <p>{issue.message}</p>
               {source.status !== "removed" && issue.actions.includes("retry") ? (
                 <button
@@ -964,7 +971,7 @@ function SourcesTab({
                 </button>
               ) : null}
               {source.status !== "removed" && issue.actions.includes("paste-text") ? (
-                <div>
+                <div className="vc-work-fields">
                   <label htmlFor={`paste-text-${source.sourceId}`}>Pasted source text</label>
                   <textarea
                     id={`paste-text-${source.sourceId}`}
@@ -981,7 +988,7 @@ function SourcesTab({
                 </div>
               ) : null}
               {source.status !== "removed" && issue.actions.includes("attach-screenshot") ? (
-                <div>
+                <div className="vc-work-fields">
                   <p>This records source screenshot metadata only. It does not upload image bytes or attach final-video scene visuals. Attach final-video images on Storyboard.</p>
                   <label htmlFor={`screenshot-filename-${source.sourceId}`}>Screenshot filename</label>
                   <input
@@ -1059,7 +1066,7 @@ function SourceInlineIssues({ issues }: { readonly issues: readonly SourceIssueV
   }
 
   return (
-    <section aria-label="Source workflow issues">
+    <section aria-label="Source workflow issues" className="vc-work-panel vc-work-inset--warning">
       {issues.map((issue) => (
         <p key={`${issue.code}-${issue.message}-${issue.recordedAt}`}>{issue.message}</p>
       ))}
@@ -1789,7 +1796,7 @@ function NarrationTab(props: StageContentProps): ReactElement {
     stageData: stage ? { status: "ready", segments: stage.segments, warnings: stage.warnings, stage } : stageData,
     actionDisabled: actionDisabled || reviewNeedsGeneration
   }, (
-    <section aria-label="Narration preview">
+    <section aria-label="Narration preview" className="vc-stage-workspace">
       <NarrationActions
         disabled={actionDisabled || checkingReview}
         nextAction={nextAction}
@@ -1805,7 +1812,7 @@ function NarrationTab(props: StageContentProps): ReactElement {
       />
       <NarrationStageSummary apiClient={apiClient} projectId={projectId} stage={stage} outcome={outcome} blockedAction={blockedAction} issues={issues} warnings={warnings} nextAction={nextAction} />
       {savedOmission && !reviewFeedback && <p>Generate the production timeline to apply the saved listening confirmation.</p>}
-      {reviewFeedback && <section aria-label="Boundary review result" className="vc-boundary-review__panel">
+      {reviewFeedback && <section aria-label="Boundary review result" className="vc-work-panel vc-boundary-review__panel">
         <p role="status">Review {reviewFeedback.result.status} for {reviewFeedback.transition.outgoing.sceneId} → {reviewFeedback.transition.incoming.sceneId} (revision {reviewFeedback.result.revision}).</p>
         {reviewSourceChanged ? <p>Narration source changed. This review belongs to the earlier source.</p> : reviewNeedsGeneration && <>
           <p>Generate the production timeline to apply this change.</p>
@@ -1826,8 +1833,8 @@ function NarrationTab(props: StageContentProps): ReactElement {
         </details>
       </section>}
       {transitionReviews?.length ? (
-        <section aria-label="Optional transition review">
-          <h2>Optional transition review</h2>
+        <section aria-label="Optional transition review" className="vc-work-panel">
+          <h3>Optional transition review</h3>
           {transitionReviews.map(transition => (
             <BoundaryReviewTransition key={`${projectId}:${transition.boundaryId}:${transition.bindingHash}`} apiClient={apiClient}
               projectId={projectId} transition={transition} disabled={actionDisabled}
@@ -1839,10 +1846,12 @@ function NarrationTab(props: StageContentProps): ReactElement {
         sourceVersion={stageData} issues={stage?.issues ?? (preview.status === "blocked" ? preview.issues : undefined)}
         onChanged={onActionComplete} />
       {segments.map((segment) => (
-        <article key={segment.segmentId} aria-label={`${segment.segmentId} narration`}>
-          <h2>{segment.segmentId}</h2>
-          <p>{segment.textPreview}</p>
-          <p>{segment.status}</p>
+        <article key={segment.segmentId} aria-label={`${segment.segmentId} narration`} className="vc-work-panel">
+          <header className="vc-work-panel__heading">
+            <h3>{segment.segmentId}</h3>
+            <span className="vc-work-tag" data-tone={segment.audioValidity === "verified" ? "ready" : undefined}>{segment.status}</span>
+          </header>
+          <p className="vc-narration-excerpt">{segment.textPreview}</p>
           {segment.providerId === undefined ? null : <p>{segment.providerId}</p>}
           {segment.durationSeconds === undefined ? null : <p>Measured duration: {segment.durationSeconds} seconds</p>}
           <button
@@ -1965,27 +1974,32 @@ interface NarrationActionsProps {
 
 function NarrationActions({ disabled, nextAction, hasProductionAudio, onGenerate, onTiming, onCaptionRefresh, onExport, onTimeline, onReadiness }: NarrationActionsProps): ReactElement {
   return (
-    <div>
-      <button id="generate-narration" type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "generate-audio")} onClick={onGenerate}>
-        Generate narration
-      </button>
-      <button id="generate-subtitle-timing" type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "generate-timing" && !(nextAction === "review-caption-failure" && hasProductionAudio))} onClick={onTiming}>
-        {nextAction === "review-caption-failure" ? "Retry subtitle timing" : "Generate subtitle timing"}
-      </button>
-      <button id="refresh-source-captions" className="vc-secondary-action" type="button" disabled={disabled || !hasProductionAudio} aria-describedby="caption-refresh-prerequisite" onClick={onCaptionRefresh}>
-        Refresh captions from existing alignment
-      </button>
-      <p id="caption-refresh-prerequisite">Reuse the existing alignment without generating audio or running speech recognition. If alignment is missing or stale, generate subtitle timing first.</p>
-      <button id="export-subtitles" type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "export-subtitles")} onClick={onExport}>
-        Export subtitles
-      </button>
-      <button id="generate-production-timeline" type="button" disabled={disabled || (nextAction !== "generate-timeline" && nextAction !== "review-pacing-failure")} onClick={onTimeline}>
-        {nextAction === "review-pacing-failure" ? "Retry production timeline" : "Generate production timeline"}
-      </button>
-      <button type="button" disabled={disabled} onClick={onReadiness}>
-        Refresh readiness
-      </button>
-    </div>
+    <section className="vc-work-panel" aria-label="Narration and subtitle actions">
+      <h3>Narration and subtitle actions</h3>
+      <ActionGroup label="Generation and export">
+        <button id="generate-narration" className={nextAction === undefined || nextAction === "generate-audio" ? "vc-primary-action" : undefined} type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "generate-audio")} onClick={onGenerate}>
+          Generate narration
+        </button>
+        <button id="generate-subtitle-timing" className={nextAction === "generate-timing" ? "vc-primary-action" : undefined} type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "generate-timing" && !(nextAction === "review-caption-failure" && hasProductionAudio))} onClick={onTiming}>
+          {nextAction === "review-caption-failure" ? "Retry subtitle timing" : "Generate subtitle timing"}
+        </button>
+        <button id="export-subtitles" className={nextAction === "export-subtitles" ? "vc-primary-action" : undefined} type="button" disabled={disabled || (nextAction !== undefined && nextAction !== "export-subtitles")} onClick={onExport}>
+          Export subtitles
+        </button>
+        <button id="generate-production-timeline" className={nextAction === "generate-timeline" ? "vc-primary-action" : undefined} type="button" disabled={disabled || (nextAction !== "generate-timeline" && nextAction !== "review-pacing-failure")} onClick={onTimeline}>
+          {nextAction === "review-pacing-failure" ? "Retry production timeline" : "Generate production timeline"}
+        </button>
+      </ActionGroup>
+      <div className="vc-work-inset">
+        <ActionGroup label="Caption and readiness refresh">
+          <button id="refresh-source-captions" type="button" disabled={disabled || !hasProductionAudio} aria-describedby="caption-refresh-prerequisite" onClick={onCaptionRefresh}>
+            Refresh captions from existing alignment
+          </button>
+          <button type="button" disabled={disabled} onClick={onReadiness}>Refresh readiness</button>
+        </ActionGroup>
+        <p id="caption-refresh-prerequisite" className="vc-work-note">Reuse the existing alignment without generating audio or running speech recognition. If alignment is missing or stale, generate subtitle timing first.</p>
+      </div>
+    </section>
   );
 }
 
@@ -2019,7 +2033,8 @@ function NarrationStageSummary({
   const recoveryBlocked = captionBlocked || pacingBlocked || blockedAction !== undefined;
   const successSegmentId = outcome?.changedSegmentIds[0] ?? stage.lastSuccess?.segmentId;
   return (
-    <section aria-label="Narration workflow status" id={stage.recommendedNextAction === "review-caption-failure" ? "caption-failure-review" : undefined}>
+    <section className="vc-work-panel" aria-label="Narration workflow status" id={stage.recommendedNextAction === "review-caption-failure" ? "caption-failure-review" : undefined}>
+      <h3>Narration workflow status</h3>
       <p>Next action: {formatNarrationNextAction(nextAction ?? stage.recommendedNextAction)}</p>
       {blockedAction === undefined ? null : <p>{blockedAction} is blocked.</p>}
       {stage.pacing ? <p>Scene pause: {stage.pacing.policy.scenePauseSeconds} seconds; visual lead-in: {stage.pacing.policy.sceneVisualLeadInSeconds} seconds.</p> : null}
@@ -2076,12 +2091,12 @@ function NarrationDiagnostics({ apiClient, projectId, issues, warnings, captionB
 }): ReactElement {
   const captionWarnings = warnings.filter(warning => warning.replacement !== undefined);
   return <>
-    {issues.length > 0 && <section aria-label="Narration blockers">
-      <h2>Narration blockers</h2>
+    {issues.length > 0 && <section aria-label="Narration blockers" className="vc-work-inset vc-work-inset--warning">
+      <h3>Narration blockers</h3>
       {issues.map(issue => <NarrationIssueDetails key={narrationDiagnosticKey(issue)} issue={issue} apiClient={apiClient} projectId={projectId} />)}
     </section>}
-    {captionWarnings.length > 0 && <section aria-label="Caption listening warnings">
-      <h2>Caption listening warnings</h2>
+    {captionWarnings.length > 0 && <section aria-label="Caption listening warnings" className="vc-work-inset vc-work-inset--warning">
+      <h3>Caption listening warnings</h3>
       {captionWarnings.map(warning => (
         <NarrationReplacementDetails key={narrationDiagnosticKey(warning)} apiClient={apiClient} projectId={projectId} warning={warning} historical={captionBlocked} />
       ))}
@@ -2239,7 +2254,8 @@ function NarrationReadiness({ readiness }: NarrationReadinessProps): ReactElemen
   }
 
   return (
-    <section aria-label="Burned-in subtitle readiness">
+    <section aria-label="Burned-in subtitle readiness" className="vc-work-panel">
+      <h3>Burned-in subtitle readiness</h3>
       <p>{readiness.status}</p>
     </section>
   );
@@ -2355,9 +2371,9 @@ function RenderTab({
   });
 
   return (
-    <section aria-label="Render controls">
+    <section aria-label="Render controls" className="vc-stage-workspace">
       {projectId === representativeSampleProjectId ? (
-        <section aria-label="Representative sample profile">
+        <section aria-label="Representative sample profile" className="vc-work-panel">
           <h2>Representative sample production proof</h2>
           <p>
             This pinned project has a 24.8-second scope and uses the normal production workflow to prove three visual
@@ -2387,6 +2403,44 @@ function RenderTab({
         onActionError={onActionError}
         onNavigate={onNavigate}
       />
+      <section aria-label="Render video" className="vc-work-panel">
+        <h3>Render video</h3>
+        <p className="vc-work-note">{data.preflight.status === "unavailable" ? data.preflight.message : data.preflight.status}</p>
+        {blockingIssues.map((issue) => (
+          <p key={`blocking-${issue.code}-${issue.message}`} className="vc-work-inset vc-work-inset--warning">{issue.message}</p>
+        ))}
+        {warnings.map((issue) => (
+          <p key={`warning-${issue.code}-${issue.message}`} className="vc-work-inset vc-work-inset--warning">{issue.message}</p>
+        ))}
+        {renderPresentation === undefined ? null : (
+          <section aria-label="Render status" className="vc-work-inset">
+            <p>Status: {renderPresentation.label}</p>
+            {renderPresentation.attemptId === undefined ? null : <p>Attempt: {renderPresentation.attemptId}</p>}
+            {renderPresentation.currentStage === undefined ? null : <p>Current stage: {renderPresentation.currentStage}</p>}
+            {renderPresentation.completedAt === undefined ? null : <p>Completed at: {renderPresentation.completedAt}</p>}
+            {renderPresentation.outputRef === undefined ? null : <p className="vc-work-reference">Output: {renderPresentation.outputRef}</p>}
+            {renderPresentation.diagnosticLastStage === undefined ? null : (
+              <p>Final step completed: {renderPresentation.diagnosticLastStage}</p>
+            )}
+            {renderPresentation.recoveryMessage === undefined ? null : <p>{renderPresentation.recoveryMessage}</p>}
+            {data.status?.blockingIssues.map((issue) => (
+              <p key={`status-${issue.code}-${issue.message}`}>{issue.message}</p>
+            ))}
+          </section>
+        )}
+        {data.resourceMessages.map((message) => <p key={message}>{message}</p>)}
+        {packageAuthorityBlocked ? <p>Package changes need a fresh readiness check after the pending action settles. Refresh Render to check again.</p> : null}
+        <button id="start-render" className="vc-primary-action" type="button" disabled={!canStart} onClick={() => void runRenderAction()}>
+          Start render
+        </button>
+        {data.logs === undefined ? null : (
+          <InspectorRegion summary="Raw diagnostics">
+            {data.logs.entries.map((entry, index) => (
+              <p key={`${data.status?.attempt?.attemptId ?? "render-log"}-${index}`}>{entry.message}</p>
+            ))}
+          </InspectorRegion>
+        )}
+      </section>
       <ProductionQualityWorkflow
         apiClient={apiClient}
         projectId={projectId}
@@ -2404,47 +2458,12 @@ function RenderTab({
         onAssessmentRelease={onAssessmentRelease}
         onAssessmentRefresh={onAssessmentRefresh}
       />
-      {data.preflight.status === "unavailable" ? <p>{data.preflight.message}</p> : <p>{data.preflight.status}</p>}
-      {blockingIssues.map((issue) => (
-        <p key={`blocking-${issue.code}-${issue.message}`}>{issue.message}</p>
-      ))}
-      {warnings.map((issue) => (
-        <p key={`warning-${issue.code}-${issue.message}`}>{issue.message}</p>
-      ))}
-      {renderPresentation === undefined ? null : (
-        <section aria-label="Render status">
-          <p>Status: {renderPresentation.label}</p>
-          {renderPresentation.attemptId === undefined ? null : <p>Attempt: {renderPresentation.attemptId}</p>}
-          {renderPresentation.currentStage === undefined ? null : <p>Current stage: {renderPresentation.currentStage}</p>}
-          {renderPresentation.completedAt === undefined ? null : <p>Completed at: {renderPresentation.completedAt}</p>}
-          {renderPresentation.outputRef === undefined ? null : <p>Output: {renderPresentation.outputRef}</p>}
-          {renderPresentation.diagnosticLastStage === undefined ? null : (
-            <p>Final step completed: {renderPresentation.diagnosticLastStage}</p>
-          )}
-          {renderPresentation.recoveryMessage === undefined ? null : <p>{renderPresentation.recoveryMessage}</p>}
-          {data.status?.blockingIssues.map((issue) => (
-            <p key={`status-${issue.code}-${issue.message}`}>{issue.message}</p>
-          ))}
-        </section>
-      )}
-      {data.resourceMessages.map((message) => <p key={message}>{message}</p>)}
-      {data.logs === undefined ? null : (
-        <InspectorRegion summary="Raw diagnostics">
-          {data.logs.entries.map((entry, index) => (
-            <p key={`${data.status?.attempt?.attemptId ?? "render-log"}-${index}`}>{entry.message}</p>
-          ))}
-        </InspectorRegion>
-      )}
       {data.outputs.length === 0 ? null : (
-        <section aria-label="Previous successful technical renders">
-          <h2>Successful technical renders</h2>
-          {data.outputs.map((output) => <p key={output.artifactId}>{output.artifactRef}</p>)}
+        <section aria-label="Previous successful technical renders" className="vc-work-panel">
+          <h3>Successful technical renders</h3>
+          {data.outputs.map((output) => <p className="vc-work-reference" key={output.artifactId}>{output.artifactRef}</p>)}
         </section>
       )}
-      {packageAuthorityBlocked ? <p>Package changes need a fresh readiness check after the pending action settles. Refresh Render to check again.</p> : null}
-      <button id="start-render" type="button" disabled={!canStart} onClick={() => void runRenderAction()}>
-        Start render
-      </button>
     </section>
   );
 
@@ -2583,12 +2602,12 @@ function ProductionPackageWorkflow({
   }, [displayedIdentity]);
 
   if (workflow === undefined) {
-    return <section aria-label="Render package workflow"><p>Production package workflow is unavailable.</p></section>;
+    return <section aria-label="Render package workflow" className="vc-work-panel"><p>Production package workflow is unavailable.</p></section>;
   }
 
   return (
-    <section aria-label="Render package workflow" className="workflow-panel">
-      <h2>Render package</h2>
+    <section aria-label="Render package workflow" className="vc-work-panel">
+      <h3>Render package</h3>
       {packageAction !== undefined || !inspectionUnavailable ? null : <section aria-label="Render readiness check">
         <p>Readiness check unavailable.</p>
         <button type="button" disabled={disabled} onClick={() => void onReadinessRetry()}>Retry readiness check</button>
@@ -2625,7 +2644,7 @@ function ProductionPackageWorkflow({
       <p className="workflow-step-summary">Current package step: {packagePresentation.currentStep}</p>
       {primaryAction === undefined ? null : <p className="workflow-next-action">Primary next action: {primaryAction.label}</p>}
       {collection === undefined ? null : (
-        <div>
+        <div className="vc-work-fields">
           <label htmlFor="render-package-handoff">Render package handoff</label>
           <select
             id="render-package-handoff"
@@ -2646,10 +2665,10 @@ function ProductionPackageWorkflow({
         </div>
       )}
       {preparedRequest === undefined ? null : (
-        <section aria-label="Prepared render package request">
-          <h3>Backend-prepared request</h3>
-          {preparedRequest.expectedInputs.map((input) => <p key={input.inputId}>{input.path}</p>)}
-          {preparedRequest.expectedOutputs.map((output) => <p key={output.outputId}>{output.path}</p>)}
+        <section aria-label="Prepared render package request" className="vc-work-inset">
+          <h4>Backend-prepared request</h4>
+          {preparedRequest.expectedInputs.map((input) => <p className="vc-work-reference" key={input.inputId}>{input.path}</p>)}
+          {preparedRequest.expectedOutputs.map((output) => <p className="vc-work-reference" key={output.outputId}>{output.path}</p>)}
         </section>
       )}
       {preparation === undefined ? null : (
@@ -2678,36 +2697,43 @@ function ProductionPackageWorkflow({
           {packageIssueSubject(issue) === undefined ? null : <p>{packageIssueSubject(issue)}</p>}
         </div>
       ))}
-      <button
-        type="button"
-        disabled={isPackageActionDisabled(actionsById, "request", controlsDisabled)}
-        onClick={() => void createRequest()}
-      >
-        {actionsById.get("request")?.label}
-      </button>
-      <button
-        type="button"
-        disabled={isPackageActionDisabled(actionsById, "status", controlsDisabled)}
-        onClick={() => void refreshTaskStatus()}
-      >
-        {actionsById.get("status")?.label}
-      </button>
-      <button
-        type="button"
-        disabled={isPackageActionDisabled(actionsById, "instructions", controlsDisabled)}
-        onClick={() => void loadInstructions("instructions")}
-      >
-        {actionsById.get("instructions")?.label}
-      </button>
-      <button
-        type="button"
-        disabled={isPackageActionDisabled(actionsById, "import", controlsDisabled)}
-        onClick={() => void importPackage()}
-      >
-        {actionsById.get("import")?.label}
-      </button>
+      <ActionGroup label="Render package actions">
+        <button
+          className={primaryAction?.id === "request" ? "vc-primary-action" : undefined}
+          type="button"
+          disabled={isPackageActionDisabled(actionsById, "request", controlsDisabled)}
+          onClick={() => void createRequest()}
+        >
+          {actionsById.get("request")?.label}
+        </button>
+        <button
+          className={primaryAction?.id === "status" ? "vc-primary-action" : undefined}
+          type="button"
+          disabled={isPackageActionDisabled(actionsById, "status", controlsDisabled)}
+          onClick={() => void refreshTaskStatus()}
+        >
+          {actionsById.get("status")?.label}
+        </button>
+        <button
+          className={primaryAction?.id === "instructions" ? "vc-primary-action" : undefined}
+          type="button"
+          disabled={isPackageActionDisabled(actionsById, "instructions", controlsDisabled)}
+          onClick={() => void loadInstructions("instructions")}
+        >
+          {actionsById.get("instructions")?.label}
+        </button>
+        <button
+          className={primaryAction?.id === "import" ? "vc-primary-action" : undefined}
+          type="button"
+          disabled={isPackageActionDisabled(actionsById, "import", controlsDisabled)}
+          onClick={() => void importPackage()}
+        >
+          {actionsById.get("import")?.label}
+        </button>
+      </ActionGroup>
       <PackageEvidencePanel evidence={evidence} freshness={{ preview: evidenceFreshness(preview !== undefined), readiness: evidenceFreshness(readiness !== undefined), approval: evidenceFreshness(workflow.packageApproval.state === "available") }} warnings={warningMessages} attributions={attributionIds} />
       <button
+        className={primaryAction?.id === "approve" ? "vc-primary-action" : undefined}
         type="button"
         disabled={isPackageActionDisabled(actionsById, "approve", controlsDisabled)}
         onClick={() => void approvePackage()}
@@ -3153,7 +3179,12 @@ function ProductionQualityWorkflow({
   }, []);
 
   if (workflow === undefined || output === undefined) {
-    return <section aria-label="Production quality workflow"><p>No exact technical output is available for quality assessment.</p></section>;
+    return (
+      <section aria-label="Production quality workflow" className="vc-work-panel">
+        <h3>Quality and publish review</h3>
+        <p>No exact technical output is available for quality assessment.</p>
+      </section>
+    );
   }
 
   const outputHash = readString(output, "outputHash");
@@ -3187,8 +3218,8 @@ function ProductionQualityWorkflow({
   const requestChangesPrerequisites = reviewPrerequisites("request-changes");
 
   return (
-    <section aria-label="Production quality workflow">
-      <h2 id="quality-review" tabIndex={-1}>Quality and publish review</h2>
+    <section aria-label="Production quality workflow" className="vc-work-panel">
+      <h3 id="quality-review" tabIndex={-1}>Quality and publish review</h3>
       <p>{historicalEvidence && report !== undefined ? "Prior evidence — " : ""}{classificationLabel}</p>
       {qualityResourceMessages(workflow).map((message) => <p key={message}>{message}</p>)}
       {assessmentPending || observation !== undefined ? <p role="status">{assessmentStatus}</p> : null}
@@ -3197,6 +3228,7 @@ function ProductionQualityWorkflow({
         <InspectorRegion summary="Assessment read diagnostics"><pre>{observation.diagnostic}</pre></InspectorRegion>
       )}
       <button
+        className="vc-primary-action"
         type="button"
         disabled={disabled || assessmentPending || resumable || outputHash === undefined}
         onClick={() => void startAssessment()}
@@ -3276,10 +3308,10 @@ function ProductionQualityWorkflow({
           )}
         </section>
       )}
-      <fieldset disabled={disabled || mutationPending || report === undefined}>
+      <fieldset className="vc-work-fields vc-work-inset" disabled={disabled || mutationPending || report === undefined}>
         <legend>Human publish checklist</legend>
         {(Object.keys(qualityChecklistLabels) as QualityChecklistKey[]).map((key) => (
-          <label key={key}>
+          <label key={key} className="vc-work-choice">
             <input
               type="checkbox"
               checked={checklist[key]}
@@ -3308,32 +3340,36 @@ function ProductionQualityWorkflow({
           );
         })}
       </fieldset>
-      <label htmlFor="quality-rejection-reason">Rejection reason</label>
-      <textarea
-        id="quality-rejection-reason"
-        value={decisionReasons.rejected}
-        disabled={disabled || mutationPending || report === undefined}
-        onChange={(event) => {
-          const reason = event.currentTarget.value;
-          setDecisionReasons((current) => ({ ...current, rejected: reason }));
-        }}
-      />
-      <label htmlFor="quality-requested-changes">Requested changes</label>
-      <textarea
-        id="quality-requested-changes"
-        value={decisionReasons["request-changes"]}
-        disabled={disabled || mutationPending || report === undefined}
-        onChange={(event) => {
-          const reason = event.currentTarget.value;
-          setDecisionReasons((current) => ({ ...current, "request-changes": reason }));
-        }}
-      />
+      <div className="vc-work-fields">
+        <label htmlFor="quality-rejection-reason">Rejection reason</label>
+        <textarea
+          id="quality-rejection-reason"
+          value={decisionReasons.rejected}
+          disabled={disabled || mutationPending || report === undefined}
+          onChange={(event) => {
+            const reason = event.currentTarget.value;
+            setDecisionReasons((current) => ({ ...current, rejected: reason }));
+          }}
+        />
+        <label htmlFor="quality-requested-changes">Requested changes</label>
+        <textarea
+          id="quality-requested-changes"
+          value={decisionReasons["request-changes"]}
+          disabled={disabled || mutationPending || report === undefined}
+          onChange={(event) => {
+            const reason = event.currentTarget.value;
+            setDecisionReasons((current) => ({ ...current, "request-changes": reason }));
+          }}
+        />
+      </div>
       <ReviewPrerequisiteSummary title="Acceptance prerequisites" prerequisites={acceptancePrerequisites} />
       <ReviewPrerequisiteSummary title="Rejection prerequisites" prerequisites={rejectionPrerequisites} />
       <ReviewPrerequisiteSummary title="Request changes prerequisites" prerequisites={requestChangesPrerequisites} />
-      <button type="button" disabled={!canSubmitReview("accepted")} onClick={() => void submitDecision("accepted")}>Accept publish candidate</button>
-      <button type="button" disabled={!canSubmitReview("rejected")} onClick={() => void submitDecision("rejected")}>Reject publish candidate</button>
-      <button type="button" disabled={!canSubmitReview("request-changes")} onClick={() => void submitDecision("request-changes")}>Request publish changes</button>
+      <ActionGroup label="Publish review decisions">
+        <button className="vc-primary-action" type="button" disabled={!canSubmitReview("accepted")} onClick={() => void submitDecision("accepted")}>Accept publish candidate</button>
+        <button type="button" disabled={!canSubmitReview("rejected")} onClick={() => void submitDecision("rejected")}>Reject publish candidate</button>
+        <button type="button" disabled={!canSubmitReview("request-changes")} onClick={() => void submitDecision("request-changes")}>Request publish changes</button>
+      </ActionGroup>
       {displayedDecisions.length === 0 ? null : (
         <section aria-label="Publish review history">
           <h3>Publish review history</h3>
@@ -3839,45 +3875,51 @@ function OutputsTab({
   const selectedVtt = selectedOutput?.subtitleArtifactRefs.find((artifactRef) => artifactRef.toLowerCase().endsWith(".vtt"));
   if (discovery.status === "unavailable") {
     return (
-      <section aria-label="Render outputs">
-        <p>{discovery.message}</p>
+      <section aria-label="Render outputs" className="vc-stage-workspace">
+        <p className="vc-work-inset vc-work-inset--warning">{discovery.message}</p>
       </section>
     );
   }
 
   return (
-    <section aria-label="Render outputs" className="outputs-workflow">
-      <p>{discovery.status}</p>
-      {quality === undefined || !quality.technicalRenderAvailable || quality.state === "accepted" ? null : <section aria-label="Outstanding publication gate">
-        <h2>Quality review required</h2><p>{quality.summary}</p>
+    <section aria-label="Render outputs" className="vc-stage-workspace">
+      {discovery.status === "no-outputs-yet" ? <p className="vc-work-panel">No outputs yet</p> : null}
+      {quality === undefined || !quality.technicalRenderAvailable || quality.state === "accepted" ? null : <section aria-label="Outstanding publication gate" className="vc-work-panel vc-work-inset--warning">
+        <h3>Quality review required</h3><p>{quality.summary}</p>
         <button type="button" onClick={() => onNavigate("render", target)}>{navigationLabel}</button>
       </section>}
       {selectedOutput === undefined ? null : (
-        <section id="selected-deliverable" aria-label="Selected deliverable" className="selected-deliverable">
-          <h2>Selected deliverable</h2>
-          <p>Selected classification: {formatOutputClassification(selectedOutput)}</p>
-          <p>Selected path: {selectedOutput.artifactRef}</p>
+        <section id="selected-deliverable" aria-label="Selected deliverable" className="vc-work-panel selected-deliverable">
+          <header className="vc-work-panel__heading">
+            <h3>Selected deliverable</h3>
+            <p className="vc-work-tag" data-tone={selectedOutput.qualityAssessment?.currency === "stale" ? "warning" : undefined}>
+              Selected classification: {formatOutputClassification(selectedOutput)}
+            </p>
+          </header>
           {selectedIdentity === undefined ? (
             <p>This historical output does not have a complete delivery identity.</p>
           ) : (
-            <>
-              <video
-                aria-label="Selected output video"
-                controls
-                playsInline
-                preload="metadata"
-                src={apiClient.buildOutputMediaUrl(selectedIdentity)}
-              >
-                {selectedVtt === undefined ? null : (
-                  <track
-                    default
-                    kind="captions"
-                    label="Captions"
-                    srcLang="en"
-                    src={apiClient.buildOutputCaptionUrl({ ...selectedIdentity, captionKind: "captions-vtt" })}
-                  />
-                )}
-              </video>
+            <video
+              aria-label="Selected output video"
+              controls
+              playsInline
+              preload="metadata"
+              src={apiClient.buildOutputMediaUrl(selectedIdentity)}
+            >
+              {selectedVtt === undefined ? null : (
+                <track
+                  default
+                  kind="captions"
+                  label="Captions"
+                  srcLang="en"
+                  src={apiClient.buildOutputCaptionUrl({ ...selectedIdentity, captionKind: "captions-vtt" })}
+                />
+              )}
+            </video>
+          )}
+          <p className="vc-work-reference">Selected path: {selectedOutput.artifactRef}</p>
+          <ActionGroup label="Deliverable actions">
+            {selectedIdentity === undefined ? null : (
               <a
                 className="vc-primary-action"
                 href={apiClient.buildOutputDownloadUrl({ ...selectedIdentity, artifactKind: "video" })}
@@ -3885,52 +3927,60 @@ function OutputsTab({
               >
                 Download video
               </a>
-            </>
-          )}
-          <button type="button" className="vc-secondary-action" onClick={() => void copySelectedPath(selectedOutput)}>
-            Copy project-relative path
-          </button>
+            )}
+            <button type="button" onClick={() => void copySelectedPath(selectedOutput)}>
+              Copy project-relative path
+            </button>
+          </ActionGroup>
           {copyFeedback?.artifactId === selectedOutput.artifactId ? <p role="status">{copyFeedback.message}</p> : null}
         </section>
       )}
-      {discovery.outputs.length === 0 ? null : <h2>Successful technical renders</h2>}
-      {discovery.outputs.map((output) => (
-        <article key={output.artifactId} aria-label={`${output.artifactId} output`} className="output-card">
-          <button
-            type="button"
-            aria-label={`Select ${output.artifactId}`}
-            aria-pressed={selectedOutput?.artifactId === output.artifactId}
-            onClick={() => setSelectedArtifactId(output.artifactId)}
-          >
-            View output
-          </button>
-          <div role="group" aria-label="Output metadata" className="output-metadata">
-            <p>Classification: {formatOutputClassification(output)}</p>
-            {output.attemptId === undefined ? null : <p>Attempt: {output.attemptId}</p>}
-            <p>Storyboard version: {output.sourceStoryboardVersion}</p>
-            <p>Rendered at: {output.renderedAt}</p>
-            {output.inspection?.measuredDurationSeconds === undefined ? null : (
-              <p>Duration: {formatDuration(output.inspection.measuredDurationSeconds)}</p>
-            )}
-            {output.sizeBytes === undefined ? null : <p>Size: {formatFileSize(output.sizeBytes)}</p>}
-            <p>Path: <span>{output.artifactRef}</span></p>
-            {output.subtitleArtifactRefs.map((subtitleRef) => (
-              <p key={subtitleRef}>Caption: <span>{subtitleRef}</span></p>
-            ))}
-            {output.qualityAssessment?.reportId === undefined ? null : (
-              <p>Quality report: {output.qualityAssessment.reportId}</p>
-            )}
-            {output.qualityAssessment?.decisionId === undefined ? null : (
-              <p>Publish decision: {output.qualityAssessment.decisionId}</p>
-            )}
-            {output.qualityAssessment?.staleReasons?.map((reason) => (
-              <p key={reason}>Stale reason: {reason}</p>
-            ))}
-          </div>
-        </article>
-      ))}
+      {discovery.outputs.length === 0 ? null : <>
+        <h3>Successful technical renders</h3>
+        <div className="vc-output-list">
+          {discovery.outputs.map((output) => (
+            <article key={output.artifactId} aria-label={`${output.artifactId} output`} className="vc-work-panel output-card" data-selected={selectedOutput?.artifactId === output.artifactId}>
+              <header className="vc-work-panel__heading">
+                <h4>{output.artifactId}</h4>
+                <button
+                  type="button"
+                  aria-label={`Select ${output.artifactId}`}
+                  aria-pressed={selectedOutput?.artifactId === output.artifactId}
+                  onClick={() => setSelectedArtifactId(output.artifactId)}
+                >
+                  {selectedOutput?.artifactId === output.artifactId ? "Selected output" : "View output"}
+                </button>
+              </header>
+              <div role="group" aria-label="Output metadata" className="output-metadata">
+                <p>Classification: {formatOutputClassification(output)}</p>
+                {output.attemptId === undefined ? null : <p>Attempt: {output.attemptId}</p>}
+                <p>Storyboard version: {output.sourceStoryboardVersion}</p>
+                <p>Rendered at: {output.renderedAt}</p>
+                {output.inspection?.measuredDurationSeconds === undefined ? null : (
+                  <p>Duration: {formatDuration(output.inspection.measuredDurationSeconds)}</p>
+                )}
+                {output.sizeBytes === undefined ? null : <p>Size: {formatFileSize(output.sizeBytes)}</p>}
+                <p className="vc-work-reference">Path: <span>{output.artifactRef}</span></p>
+                {output.subtitleArtifactRefs.map((subtitleRef) => (
+                  <p className="vc-work-reference" key={subtitleRef}>Caption: <span>{subtitleRef}</span></p>
+                ))}
+                {output.qualityAssessment?.reportId === undefined ? null : (
+                  <p>Quality report: {output.qualityAssessment.reportId}</p>
+                )}
+                {output.qualityAssessment?.decisionId === undefined ? null : (
+                  <p>Publish decision: {output.qualityAssessment.decisionId}</p>
+                )}
+                {output.qualityAssessment?.staleReasons?.map((reason) => (
+                  <p key={reason}>Stale reason: {reason}</p>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </>}
       {discovery.latestAttempt === undefined ? null : (
-        <section aria-label="Render attempt history" className="diagnostic-summary">
+        <section aria-label="Render attempt history" className="vc-work-panel">
+          <h3>Render attempt history</h3>
           <p>Attempt: <span>{discovery.latestAttempt.attemptId}</span></p>
           <p>Status: {formatMetadataValue(discovery.latestAttempt.status)}</p>
           <InspectorRegion summary="Raw attempt diagnostics">

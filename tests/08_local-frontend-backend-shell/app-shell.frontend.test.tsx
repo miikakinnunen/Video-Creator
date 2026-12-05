@@ -1565,7 +1565,7 @@ describe("App", () => {
 
     fireEvent.click(await findProjectResumeButton("Project One"));
 
-    expect(await screen.findByText("no-outputs-yet")).toBeTruthy();
+    expect(await screen.findByText("No outputs yet")).toBeTruthy();
   });
 
   it("renders partial typed render state with recovery, previous success, and expandable diagnostics", async () => {

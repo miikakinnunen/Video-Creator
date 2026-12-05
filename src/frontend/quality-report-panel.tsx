@@ -30,9 +30,9 @@ export function QualityReportPanel({ report, scope, eligible, apiClient, onNavig
   useEffect(() => () => { controller.current?.abort(); }, []);
   const ready = eligible && result?.status === "ready" ? result : undefined;
   const canRead = eligible && scope !== undefined && typeof apiClient.readProductionCorrectionGuidance === "function";
-  return <section aria-label="Quality report evidence">
+  return <section aria-label="Quality report evidence" className="vc-work-inset">
     <p role="status">{model.summary}</p>
-    <p>Report {model.reportId} · Assessment {model.assessmentId} · {model.createdAt}</p>
+    <p className="vc-work-reference">Report {model.reportId} · Assessment {model.assessmentId} · {model.createdAt}</p>
     <p>Recorded policy: {model.policyId}</p>
     <div className="vc-quality-table"><table aria-label="Quality checks">
       <thead><tr><th>Check</th><th>Status</th><th>Measured</th><th>Threshold</th></tr></thead>
@@ -54,8 +54,8 @@ export function QualityReportPanel({ report, scope, eligible, apiClient, onNavig
     </details>)}
     {report.attribution.map(item => <p key={item.attributionId}>{item.sourceLabel}</p>)}
     <details><summary>Raw quality diagnostics</summary><pre>{JSON.stringify(model.diagnostics, null, 2)}</pre></details>
-    <section tabIndex={-1} id="quality-correction" aria-label="Finding recovery">
-      <h3>Correct quality findings</h3>
+    <section tabIndex={-1} id="quality-correction" aria-label="Finding recovery" className="vc-work-inset">
+      <h4>Correct quality findings</h4>
       <button type="button" disabled={!canRead || pending} onClick={() => void prepare()}>{pending ? "Reading correction guidance" : "Prepare correction guidance"}</button>
       {!eligible ? <p>Refresh current exact quality evidence before preparing guidance; prior evidence remains readable.</p>
         : scope === undefined ? <p>Select the render-package task that imported this assessed package before preparing correction guidance.</p>

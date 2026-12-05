@@ -71,6 +71,9 @@ describe("inspectable automatic caption replacements", () => {
       await writeFile(rawPath, JSON.stringify(raw));
       fireEvent.click(refresh);
       await summary.findByText("Next action: Review caption failure");
+      await waitFor(() => {
+        expect(screen.getByRole("button", { name: "Refresh Narration & Subtitles" })).toHaveProperty("disabled", false);
+      });
       expect(await summary.findByText("Observed: not")).toBeTruthy();
       expect(within(summary.getByText("Observed: not").closest("div")!).getByText("Approved: bright and")).toBeTruthy();
       expect(summary.getByText(/Original anchors:/)).toBeTruthy();

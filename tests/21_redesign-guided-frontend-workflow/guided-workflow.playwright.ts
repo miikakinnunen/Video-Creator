@@ -13,7 +13,7 @@ for (const viewport of [
   { name: "desktop", width: 1440, height: 900 },
   { name: "narrow", width: 390, height: 844 }
 ] as const) {
-  test(`keeps the guided project, Script, and Review & Publish workflow usable at ${viewport.name} width`, async ({ page }) => {
+  test(`keeps the guided workflow usable at ${viewport.name} width`, async ({ page }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await installGuidedWorkflowFixture(page);
     await page.goto("/");
@@ -56,6 +56,37 @@ for (const viewport of [
     await expect(scriptTab).toHaveAttribute("aria-selected", "true");
     await expectNoDocumentOverflow(page);
 
+    const sourcesTab = page.getByRole("tab", { name: /1 Sources/ });
+    await sourcesTab.click();
+    const sourceControls = page.getByRole("region", { name: "Source collection controls" });
+    const sourceUrl = sourceControls.getByRole("textbox", { name: "Manual source URL" });
+    const addSource = sourceControls.getByRole("button", { name: "Add source URL" });
+    await expect(sourceUrl).toHaveCSS("border-top-style", "solid");
+    await expect(addSource).toBeDisabled();
+    await sourceControls.getByRole("textbox", { name: "Discovery query override" }).focus();
+    await page.keyboard.press("Tab");
+    const discover = sourceControls.getByRole("button", { name: "Discover sources" });
+    await expect(discover).toBeFocused();
+    await expect(discover).toHaveCSS("outline-style", "solid");
+    await sourceUrl.fill("https://example.test/another-source");
+    await expect(addSource).toBeEnabled();
+    await expect(page.getByRole("textbox", { name: "Pasted source text" })).toBeVisible();
+    await expectWorkspaceContained(page);
+
+    await page.getByRole("tab", { name: /5 Narration & Subtitles/ }).click();
+    const narration = page.getByRole("region", { name: "Narration and subtitle actions" });
+    await expect(narration.getByRole("button", { name: "Refresh captions from existing alignment" })).toBeDisabled();
+    await expect(page.getByRole("region", { name: "Narration blockers" })).toContainText("Approve the script");
+    await expectWorkspaceContained(page);
+
+    await page.getByRole("tab", { name: /6 Render/ }).click();
+    const handoff = page.getByRole("combobox", { name: "Render package handoff" });
+    await expect(handoff).toHaveCSS("border-top-style", "solid");
+    await expect(page.getByRole("region", { name: "Render video", exact: true })
+      .getByRole("button", { name: "Start render" })).toBeDisabled();
+    await expect(page.getByRole("region", { name: "Production quality workflow" })).toBeVisible();
+    await expectWorkspaceContained(page);
+
     const outputsTab = page.getByRole("tab", { name: "7 Review & Publish Upcoming" });
     await outputsTab.focus();
     await page.keyboard.press("Enter");
@@ -66,7 +97,8 @@ for (const viewport of [
     const download = selected.getByRole("link", { name: "Download video" });
     await expect(download).toBeVisible();
     await expect(video).toBeVisible();
-    await expectNoDocumentOverflow(page);
+    await expect(page.getByRole("button", { name: "Select guided-proof-video" })).toHaveAttribute("aria-pressed", "true");
+    await expectWorkspaceContained(page);
     await expectMediaContained(video, viewport.width);
     await expect.poll(async () => {
       const selectedBounds = await selected.boundingBox();
@@ -94,6 +126,15 @@ async function expectNoDocumentOverflow(page: Page): Promise<void> {
     scrollWidth: document.documentElement.scrollWidth
   }));
   expect(dimensions.scrollWidth).toBe(dimensions.clientWidth);
+}
+
+async function expectWorkspaceContained(page: Page): Promise<void> {
+  await expectNoDocumentOverflow(page);
+  const width = await page.locator(".vc-stage-workspace").evaluate((workspace) => ({
+    client: workspace.clientWidth,
+    scroll: workspace.scrollWidth
+  }));
+  expect(width.scroll).toBe(width.client);
 }
 
 async function expectMediaContained(video: ReturnType<Page["getByLabel"]>, viewportWidth: number): Promise<void> {
@@ -134,6 +175,27 @@ async function installGuidedWorkflowFixture(page: Page): Promise<void> {
     }
     if (path === `/api/projects/${projectId}/production-workflow`) {
       await json(route, productionWorkflow());
+      return;
+    }
+    if (path === `/api/projects/${projectId}/sources/issues`) {
+      await json(route, {
+        sources: [{
+          sourceId: "source-proof",
+          title: "Source evidence",
+          url: `https://example.test/${"long-source-path".repeat(12)}`,
+          issues: [{
+            code: "http-error",
+            message: "The source could not be captured.",
+            actions: ["paste-text"],
+            recordedAt: "2026-07-22T18:00:00.000Z"
+          }]
+        }],
+        issues: []
+      });
+      return;
+    }
+    if (path === `/api/projects/${projectId}/narration/preview`) {
+      await json(route, { status: "blocked", issues: [{ code: "missing-script-approval", message: "Approve the script." }] });
       return;
     }
     if (path === `/api/projects/${projectId}`) {
@@ -213,7 +275,14 @@ function productionWorkflow() {
     projectId,
     render: renderStage(),
     packageRequest: { state: "empty", message: "No package request." },
-    packageHandoffs: { state: "empty", message: "No package handoffs." },
+    packageHandoffs: {
+      state: "available",
+      value: {
+        tasks: [{ taskId: `render-${"long-handoff-id".repeat(12)}`, taskStatus: "pending" }],
+        issues: [],
+        selection: { state: "none" }
+      }
+    },
     packageHandoff: { state: "empty", message: "No package handoff." },
     packagePreview: { state: "empty", message: "No package preview." },
     packageReadiness: { state: "empty", message: "No package readiness." },

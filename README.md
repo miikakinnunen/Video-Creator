@@ -1,8 +1,18 @@
 # Video Creator
 
-Video Creator turns a topic and captured sources into a narrated, captioned explainer video. You work through a local browser app, review the content and visuals, and download the finished MP4 and subtitles. Projects are stored in local folders so you can stop and resume later.
+Video Creator is a local browser app that turns a topic and captured sources into a narrated, captioned MP4. It handles source capture, approvals, narration, rendering, and quality review. An external agent drafts the research brief, script, and storyboard, can generate AI illustrations for selected scenes, and later authors the render composition. Projects live in local folders so you can resume them.
 
-The app handles approvals, narration, rendering and quality review. You invoke an external agent for two creative steps: generating the editorial content and authoring the visual composition.
+## Setup and launch
+
+1. Install Node.js 22+ and npm, then run `npm ci` from the repository root.
+2. Copy `.env.example` to `.env` if you do not already have one. Set `VIDEO_CREATOR_WORKSPACE_ROOT` to a writable folder for your projects. Add `BRAVE_SEARCH_API_KEY` for automatic source discovery, or add source URLs manually in the app.
+3. Run `./start.sh` and open [http://127.0.0.1:5173](http://127.0.0.1:5173). Use `./stop.sh` to stop both servers. Logs are in `.dev-server/`.
+
+### Before your first render
+
+- **Narration.** The supported baseline is Linux x86_64 with English speech. Install uv and FFmpeg/FFprobe, follow the model download instructions, and run `npm run verify:narration-runtime`. [Narration setup](docs/narration-runtime.md#clean-machine-setup)
+- **Rendering.** Check that FFmpeg/FFprobe and Chrome, Chromium, or the HyperFrames-managed browser are available. Keep at least 1 GiB free on the project filesystem. [Render runtime setup](docs/render-package.md#local-render-runtime-setup)
+- **Agent skills.** Start Codex from the repository so it can access the [editorial and scene-image skill](.codex/skills/video-script-with-images/) and the [render-package skill](.codex/skills/video-render-package/). For AI scene illustrations, give the agent an image-generation tool that can save local PNG, JPEG, or WebP files. The render-package skill lists its HyperFrames skill dependencies.
 
 ## Project workflow
 
@@ -10,32 +20,27 @@ The app handles approvals, narration, rendering and quality review. You invoke a
 
 2. **Collect and approve sources.** In **Sources**, search for relevant articles or add URLs manually. Capture their content, inspect the evidence, resolve issues and approve the source set.
 
-3. **Generate and import the content.** Give the agent your project folder, audience, desired length, tone and angle. Choose the import path for your agent's output.
+3. **Draft the content and generate scene images.** Give Codex the project folder, audience, length, tone, and angle, then invoke [`video-script-with-images`](.codex/skills/video-script-with-images/SKILL.md). The skill drafts the research brief, script, and storyboard, then proposes AI illustrations scene by scene. Choose which briefs to generate, revise them, or skip images. The agent generates the illustrations you approve and saves them with the editorial bundle in the project folder.
 
-   - **With proposed scene images**, invoke `video-script-with-images` and choose which scene briefs to generate. After the agent publishes the project-local files, select **Import generated results** in an editorial tab. This also accepts a result with an empty image list. [Generated results setup and recovery](docs/editorial-artifacts.md#using-generated-results)
-   - **With pasted JSON**, invoke `video-script`. Paste its research brief, script, storyboard and source-claims bundle into **Import artifact JSON** in an editorial tab, then select **Import artifacts**.
+   In an editorial tab, select **Import generated results** to load the bundle and stage any images for review. Use the same button if you skipped image generation or your agent has no image tool. If you already have an editorial JSON bundle from `video-script`, paste it into **Import artifact JSON** and select **Import artifacts**. [Generated results setup and recovery](docs/editorial-artifacts.md#using-generated-results)
 
-4. **Review the editorial stages and scene images.** Review and approve **Research Brief**, **Script** and **Storyboard**. For a generated result, preview the proposals in **Storyboard → Scene images**, clear the inclusion checkbox for any image you want to skip, and confirm the selection through storyboard review. [Resolve review flags](#resolving-review-flags) · [Upload your own screenshots](#uploading-your-own-screenshots)
+4. **Review and approve the editorial stages.** Approve **Research Brief** and **Script**, then open **Storyboard → Scene images** to preview generated images and choose which ones to use. Select **Approve Storyboard and apply selected images**, or **Confirm selected images** if the current storyboard is already approved. If you have no staged images to apply, approve the storyboard as usual. [Resolve review flags](#resolving-review-flags) · [Upload your own screenshots](#uploading-your-own-screenshots)
 
-5. **Generate narration and subtitles.** In **Narration & Subtitles**, use the production `kokoro-local` provider and run these controls in order:
+5. **Generate audio, captions, and the timeline.** In **Narration & Subtitles**, use the `kokoro-local` provider and run the controls in order.
 
    **Generate narration → Generate subtitle timing → Export subtitles → Generate production timeline**
 
-   Resolve any timing or readiness issues before continuing. Scene changes use verified speech boundaries and default to 1.0 second of total silence, with the incoming scene visible 0.4 seconds before speech. [Pause-only tuning](docs/narration-runtime.md#natural-scene-pauses-and-pause-only-tuning) reuses source narration and alignment; then prepare and approve a successor render package.
+   **Export subtitles** saves the caption files to the project for the production timeline. Resolve timing or readiness issues before continuing. [Narration and timing recovery](docs/narration-runtime.md#caption-synchronization-and-blocked-recovery)
 
-6. **Have the agent build the visuals.** In **Render**, select **Request render package**. Give the displayed project-local request path to Codex and invoke the repository’s `video-render-package` skill. It builds the composition using the approved content, images and timing. This is an external step; the app does not launch the agent.
-
-   Example instruction to Codex:
+6. **Have Codex author the render package.** In **Render**, select **Request render package** and give the displayed request path to Codex. The [`video-render-package` skill](.codex/skills/video-render-package/SKILL.md) builds the composition from the approved content, visuals, and timing.
 
    > Use the video-render-package skill with this request: `path/to/request.json`.
 
-7. **Import, approve and render.** Return to **Render**, select the matching task, refresh its status and choose **Import render package**. Inspect the previews and warnings, select **Approve current render package**, then **Start render**. The backend renders the approved composition locally; progress and logs appear in the app.
+7. **Import, approve, and render.** Return to **Render**, select the matching task, refresh its status, and choose **Import render package**. Inspect the previews and warnings, select **Approve current render package**, then **Start render**. The app renders the approved composition locally and shows progress and logs.
 
    Import and approval success appear immediately while readiness checks run. If a check fails or is busy, use **Retry readiness check**; this only rereads evidence. Start render stays disabled until current package/approval checks pass. See [readiness budgets and recovery](docs/render-package.md#readiness-checks-and-read-only-retry).
 
-8. **Review and download.** In **Render**, select **Assess technical render** and inspect the findings and representative frames. For failures, use **Prepare correction guidance** or the indicated upstream recovery, then repeat authoring/import/approval/render/assessment as needed. Once checks pass, review and accept the representative-frame baseline, complete the human checklist, address every warning and select **Accept publish candidate**. Open **Review & Publish** to play and download the video and subtitle files.
-
-A successful render is a technical output; acceptance records your decision that it is ready to publish. Uploading to YouTube or another platform happens separately.
+8. **Review the output.** Open **Review & Publish** to play or download the MP4 as soon as the render finishes. To mark it ready to publish, run **Assess technical render** in **Render**. Use **Prepare correction guidance** for failed checks, then import and approve the corrected package, render, and reassess. Once checks pass, review and accept the representative frame baseline, complete the checklist, record how you addressed each warning, and select **Accept publish candidate**. Uploading to a publishing platform happens separately. [Quality review and correction guidance](docs/production-workflow-quality.md)
 
 If you change approved content, images or framing, follow the app’s stale-input guidance. Regenerate affected steps and create a fresh package request when needed. Previous versions and successful outputs remain available.
 
@@ -60,41 +65,12 @@ Upload final-video screenshots in **Storyboard → Scene images**, before reques
 
 “Current approved storyboard inputs are unavailable” means the app cannot use current approval evidence; review approvals and refresh. Image attachment stays blocked until that evidence is current. Later image or framing changes require a fresh package request and the authoring/import/approval/render cycle.
 
-## Setup and launch
-
-The supported narration baseline is Linux x86_64 with English speech. You need Node.js 22+, npm, uv, FFmpeg/FFprobe, and Chrome/Chromium or the HyperFrames-managed browser. Allow at least 1 GiB free on the project filesystem for rendering.
-
-```bash
-npm ci
-```
-
-Before producing a video, complete the [narration setup](docs/narration-runtime.md#clean-machine-setup), including model downloads, and the [render runtime setup](docs/render-package.md#local-render-runtime-setup). Verify narration with:
-
-```bash
-npm run verify:narration-runtime
-```
-
-Scene transitions that need independent speech-edge measurements use a separate [pinned acoustic model and first-use checks](docs/narration-runtime.md#independent-acoustic-scene-edges). In Narration, an eligible uncertain transition offers [optional listening review](docs/narration-runtime.md#reviewing-or-omitting-a-scene-pause). When current source and timing are valid, an unresolved pause can be omitted while keeping the original audio and moving on to package preparation.
-
-Render and workflow inspection have a 60-second budget; each tool-discovery command gets at most five seconds. These limits apply to readiness checks, not video rendering. The preserved representative workload completes readiness in about 15 seconds on a warm local copy, retaining both full validation passes. For first-use tool/storage checks and diagnosis, follow the [render setup and diagnostics guide](docs/render-package.md#readiness-diagnostics).
-
-Create a local `.env` using `.env.example` as a template. Set `VIDEO_CREATOR_WORKSPACE_ROOT` to the folder where you want projects saved. Add `BRAVE_SEARCH_API_KEY` for automatic source search; you can add URLs manually without it.
-
-Start both servers from the repository root:
-
-```bash
-./start.sh
-```
-
-Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Use `./stop.sh` to stop both servers. Logs are in `.dev-server/`.
-
-You also need an agent environment with `video-script` for pasted editorial bundles or `video-script-with-images` for generated results. The image-enabled skill can use an optional image tool that saves a local PNG, JPEG or WebP. Render-package authoring uses Codex with the repository’s [video-render-package skill](.codex/skills/video-render-package/SKILL.md) and its documented skill dependencies.
-
 ## Further reading
 
 - [Editorial JSON import and validation](docs/editorial-artifacts.md)
 - [Numeric readings, pronunciation review and revocation](docs/numeric-speech.md)
 - [Narration runtime and recovery](docs/narration-runtime.md)
+- [Acoustic model setup](docs/narration-runtime.md#independent-acoustic-scene-edges) and [listening review for scene pauses](docs/narration-runtime.md#reviewing-or-omitting-a-scene-pause)
 - [Scene images, render packages and recovery](docs/render-package.md)
 - [Quality review, correction guidance and baselines](docs/production-workflow-quality.md)
 
