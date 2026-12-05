@@ -11,3 +11,5 @@ __pycache__/
 *.pyc
 /.dev-server/
 /.playwright-mcp/
+apply-suggestions.md
+ledger-validator-idea.md

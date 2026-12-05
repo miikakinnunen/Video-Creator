@@ -4,7 +4,7 @@ For the user workflow, see the [README](../README.md#project-workflow). This ref
 
 The handoff layer has task kinds for `research-brief`, `script`, `storyboard`, `source-claims-map`, and `render-package`. Editorial import still expects one complete JSON bundle containing the first four logical artifacts together. Render-package handoff is specialized: its manifest owns the complete multi-file package inventory. The local shell does not yet provide a fully automated in-app "run Codex/Claude now" flow.
 
-The installed `video-script` skill supplies editorial generation instructions. After storyboard approval and narration/caption/timeline reconciliation, explicit Render-tab request creation prepares missing registry/ledger records without inventing visual fulfillment. The external `video-render-package` skill can author scoped pending original graphics; other missing media requires its existing workflow. Requests declare complete inputs/outputs, bounded authorization and recovery guidance. Codex invocation remains external.
+The installed `video-script-with-images` skill supplies editorial generation instructions. After storyboard approval and narration/caption/timeline reconciliation, explicit Render-tab request creation prepares missing registry/ledger records without inventing visual fulfillment. The external `video-render-package` skill can author scoped pending original graphics; other missing media requires its existing workflow. Requests declare complete inputs/outputs, bounded authorization and recovery guidance. Codex invocation remains external.
 
 The imported bundle is persisted as:
 

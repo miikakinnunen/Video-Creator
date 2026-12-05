@@ -1,9 +1,0 @@
-{
-  "createdAt": "2026-07-19T14:36:27.260Z",
-  "schemaVersion": 1,
-  "status": "pending",
-  "targetSkill": "codex",
-  "taskId": "local-shell-1",
-  "taskKind": "render-package",
-  "updatedAt": "2026-07-19T14:36:27.260Z"
-}
