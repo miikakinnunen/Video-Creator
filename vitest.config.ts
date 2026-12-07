@@ -17,7 +17,7 @@ export default defineConfig({
           testTimeout: defaultTestTimeout,
           environment: "node",
           include: ["tests/**/*.test.ts", "tests/**/*.test.tsx"],
-          exclude: ["tests/08_local-frontend-backend-shell/**/*.frontend.test.{ts,tsx}"],
+          exclude: ["tests/08_local-frontend-backend-shell/**/*.frontend.test.{ts,tsx}", "tests/local-project-samples/**"],
           globals: true,
           restoreMocks: true
         }

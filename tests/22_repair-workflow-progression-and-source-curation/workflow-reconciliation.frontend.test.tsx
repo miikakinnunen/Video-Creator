@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { App } from "../../src/frontend/App.js";
 import type { ShellApiClient } from "../../src/frontend/api-client.js";
@@ -65,9 +65,10 @@ it("refreshes flag readiness and exact approval identity without moving explicit
   const { client, mocks } = setup("storyboard", "research_brief");
   await open(client);
   fireEvent.click(getWorkflowTab("Script"));
-  await screen.findByText("Review wording");
-  fireEvent.change(screen.getByLabelText("Resolution notes for concern"), { target: { value: "Checked" } });
-  fireEvent.click(screen.getByRole("button", { name: "Resolve review flag" }));
+  const flag = within(await screen.findByRole("region", { name: "Review flag concern" }));
+  expect(flag.getByText("Review wording")).toBeTruthy();
+  fireEvent.change(flag.getByRole("textbox", { name: "Resolution notes" }), { target: { value: "Checked" } });
+  fireEvent.click(flag.getByRole("button", { name: "Resolve review flag" }));
   await screen.findAllByText("script evidence revision 1");
   expect(getWorkflowTab("Script").getAttribute("aria-selected")).toBe("true");
   fireEvent.click(screen.getByRole("button", { name: "Approve Script" }));

@@ -19,7 +19,7 @@ export function registerNumericSpeechRoutes(server: FastifyInstance, service?: N
     });
     routes.post<{ Params: { projectId: string }; Body: SetNumericPronunciationRequestBody }>(path, async (request, reply) => {
       const body = request.body;
-      const result = !object(body) || Object.keys(body).some(k => !["expectedRevision", "expressionId", "binding", "mode", "readingId", "customText", "interpretation", "listeningConfirmed", "actor"].includes(k))
+      const result = !object(body) || Object.keys(body).some(k => !["expectedRevision", "expressionId", "binding", "mode", "readingId", "customText", "interpretation", "reviewedWording", "listeningConfirmed", "actor"].includes(k))
         ? blocked("invalid-request", "Supply only the numeric pronunciation choice fields; project ownership comes from the route.")
         : service ? await service.setNumericPronunciation({ ...body, projectId: request.params.projectId }) : unavailable();
       return reply.code(code(result)).send(result);

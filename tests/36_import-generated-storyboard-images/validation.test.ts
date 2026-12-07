@@ -55,6 +55,8 @@ describe("inspect the project-local generated handoff", () => {
     ["missing image", "invalid-file"],
     ["unsafe path", "invalid-file"],
     ["remote path", "invalid-file"],
+    ["unsafe archival source URL", "invalid-manifest"],
+    ["missing archival credit", "invalid-manifest"],
     ["symlinked image", "invalid-file"],
     ["altered bytes", "identity-mismatch"],
     ["oversized manifest", "size-limit"],
@@ -83,6 +85,11 @@ describe("inspect the project-local generated handoff", () => {
     if (variant === "missing image") await unlink(imageFile);
     if (variant === "unsafe path") await replaceImage({ ...image, path: `${generatedResultPaths.images}/../active.json` });
     if (variant === "remote path") await replaceImage({ ...image, path: "https://example.com/image.png" });
+    if (variant === "unsafe archival source URL" || variant === "missing archival credit") {
+      await replaceImage({ ...image, provenance: { kind: "archival", rightsStatus: "unclear",
+        sourceUrl: variant === "unsafe archival source URL" ? "file:///archive/photo.png" : "https://example.com/photo",
+        credit: variant === "missing archival credit" ? "" : "City archive" } });
+    }
     if (variant === "symlinked image") {
       await unlink(imageFile);
       await symlink(join(projectPath, active), imageFile);

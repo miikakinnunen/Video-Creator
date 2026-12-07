@@ -55,6 +55,14 @@ export type NumericExpression = ExpressionSource & (
   | { readonly status: "choice-required"; readonly code: "numeric-pronunciation-required"; readonly reason: string;
       readonly interpretationChoices: readonly Omit<NumericInterpretation, "range">[] }
 );
+export type ReviewedWording = { readonly kind: "as-written" } | { readonly kind: "spoken"; readonly text: string };
+export function isReviewedWording(value: unknown): value is ReviewedWording {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const choice = value as Record<string, unknown>;
+  if (choice.kind === "as-written") return Object.keys(choice).length === 1;
+  return choice.kind === "spoken" && Object.keys(choice).length === 2 && typeof choice.text === "string"
+    && choice.text.length <= NUMERIC_SPOKEN_LIMIT && choice.text.trim().length > 0;
+}
 type SemanticResult =
   | { status: "parsed"; meaning: NumericMeaning }
   | { status: "unsupported"; code: "numeric-expression-unsupported"; reason: string }
@@ -256,6 +264,61 @@ function semantics(text: string, interpretation: NumericInterpretation | undefin
     return unsupported("Invalid complete calendar date.");
   }
   return /\d/.test(text) ? notation(text, interpretation, yearCue) : speech(text, interpretation, yearCue);
+}
+
+type ReviewedPhraseMeaning =
+  | { readonly kind: "lexical"; readonly word: string }
+  | { readonly kind: "month-day"; readonly month: string; readonly day: string }
+  | { readonly kind: "conjunction"; readonly operands: readonly NumericMeaning[] };
+
+function reviewedPhraseMeaning(text: string): ReviewedPhraseMeaning | undefined {
+  if (text.length > NUMERIC_SPOKEN_LIMIT || !/^[a-z]+(?:[ \t-]+[a-z]+)*$/i.test(text)) return;
+  const words = text.toLowerCase().split(/[ \t-]+/);
+  if (words.length === 1) {
+    // A stranded decimal separator has no numeric operands. Its only safe
+    // review is lexical identity with the original word.
+    const example = speech(`one ${words[0]} one`, undefined, false);
+    if (example.status === "parsed" && example.meaning.kind === "decimal") return { kind: "lexical", word: words[0] };
+    return;
+  }
+  const month = months.indexOf(words[0]) + 1;
+  if (month) {
+    const day = speech(words.slice(1).join(" "), undefined, false);
+    if (day.status === "parsed" && day.meaning.kind === "ordinal") {
+      // Check the month/day pair in a leap year without introducing a year
+      // into an approved phrase that specifies none.
+      const date = calendar("2000", String(month), day.meaning.integer);
+      if (date.status === "parsed" && date.meaning.kind === "date") return { kind: "month-day", month: date.meaning.month, day: date.meaning.day };
+    }
+    return;
+  }
+  const parts = words.join(" ").split(" and ");
+  if (parts.length < 2) return;
+  const operands: NumericMeaning[] = [];
+  for (const [index, part] of parts.entries()) {
+    const operand = speech(part, undefined, false);
+    if (operand.status !== "parsed") return;
+    // A parse across an apparent conjunction makes this split ambiguous.
+    if (index && speech(`${parts[index - 1]} and ${part}`, undefined, false).status === "parsed") return;
+    operands.push(operand.meaning);
+  }
+  return { kind: "conjunction", operands };
+}
+
+/** Validate an explicit review of a complete rejected occurrence. Keep
+ * the submitted spelling for synthesis after checking all constituents. */
+export function validateReviewedWording(expression: NumericExpression, choice: ReviewedWording):
+  | { readonly status: "valid"; readonly spokenText: string }
+  | { readonly status: "blocked"; readonly code: "numeric-expression-unsupported" | "numeric-pronunciation-required" | "numeric-semantic-conflict"; readonly message: string } {
+  if (expression.status === "choice-required") return { status: "blocked", code: expression.code, message: expression.reason };
+  const meaning = expression.status === "unsupported" ? reviewedPhraseMeaning(expression.text) : undefined;
+  if (!meaning) return { status: "blocked", code: "numeric-expression-unsupported",
+    message: "This range has no safe whole-phrase review. Use a supported reading or correct the approved text." };
+  if (choice.kind === "as-written") return { status: "valid", spokenText: expression.text };
+  const proposed = reviewedPhraseMeaning(choice.text);
+  if (JSON.stringify(proposed) !== JSON.stringify(meaning)) return { status: "blocked", code: "numeric-semantic-conflict",
+    message: "Use equivalent English wording that preserves the complete phrase, including the values, their order, qualifiers, signs, units, dates and negation." };
+  return { status: "valid", spokenText: choice.text };
 }
 interface Piece { text: string; start: number; end: number }
 const adjectiveSuffix = /^[-‑][\p{L}][\p{L}\p{M}]*(?:[-‑][\p{L}][\p{L}\p{M}]*)*$/u;

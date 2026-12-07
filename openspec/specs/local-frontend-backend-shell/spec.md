@@ -1164,7 +1164,8 @@ The default local shell SHALL expose a typed project-local generated-result impo
 
 #### Scenario: Review the proposed image
 - **WHEN** a current result contains a candidate image for a scene
-- **THEN** the operator can preview the image and its framing, see its generated origin and include or exclude it before confirming in storyboard review
+- **THEN** the operator can preview the image and its framing, see whether it is AI-generated or archival, and include or exclude it before confirming in storyboard review
+- **AND** an archival candidate displays its linked credit, rights status and any supplied rights notes before confirmation
 
 #### Scenario: Review a carried-forward image on the current storyboard
 - **WHEN** a result remains eligible after an editorial edit or review-flag resolution

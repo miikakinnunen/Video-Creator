@@ -32,8 +32,10 @@ export function composeNarrationStage(input: ComposeNarrationStageInput): ShellN
     input.segments.length > 0 && input.segments.every(segment => segment.audioValidity === "verified")
     && !hasIssue("missing-audio", "missing-narration", "non-renderable-audio");
   const needsScriptRecovery = hasIssue("stale-script-approval", "missing-script-approval", "invalid-script-approval", "superseded-script-approval");
-  const hasCaptionFailure = hasIssue("caption-timing-unsatisfied", "caption-correspondence-unresolved", "caption-storage-failed");
-  const needsCurrentTiming = hasIssue("missing-timing", "missing-speech-timing", "stale-speech-timing");
+  const hasReviewedMismatch = sourceIssues.some(issue => issue.expectedSpokenText !== undefined);
+  const hasCaptionFailure = hasReviewedMismatch || hasIssue("caption-timing-unsatisfied", "caption-correspondence-unresolved", "caption-storage-failed");
+  const needsReviewedRegeneration = sourceIssues.some(issue => issue.synthesisRecovery === "regenerate-segment");
+  const needsCurrentTiming = needsReviewedRegeneration || hasIssue("missing-timing", "missing-speech-timing", "stale-speech-timing");
   const timing = needsCurrentTiming && input.timing.status === "current"
     ? { ...input.timing, status: input.timing.cueCount > 0 ? "stale" as const : "missing" as const }
     : input.timing;
@@ -46,10 +48,12 @@ export function composeNarrationStage(input: ComposeNarrationStageInput): ShellN
   const currentKinds = new Set(artifacts.filter(artifact => artifact.current).map(artifact => artifact.kind));
   const hasExports = currentKinds.has("rich-captions") && currentKinds.has("subtitle-srt") && currentKinds.has("subtitle-vtt");
   const hasTimeline = currentKinds.has("production-timeline");
-  const hasNumericFailure = sourceIssues.some(issue => isNumericSpeechIssueCode(issue.code));
+  const hasNumericFailure = sourceIssues.some(issue => isNumericSpeechIssueCode(issue.code)
+    && issue.synthesisRecovery === undefined && issue.expectedSpokenText === undefined);
   let recommendedNextAction: ShellNarrationStageDto["recommendedNextAction"];
   if (needsScriptRecovery) recommendedNextAction = "generate-audio";
   else if (hasNumericFailure) recommendedNextAction = "review-numeric-speech";
+  else if (needsReviewedRegeneration) recommendedNextAction = "generate-audio";
   else if (!hasProductionAudio) recommendedNextAction = "generate-audio";
   else if (hasCaptionFailure) recommendedNextAction = "review-caption-failure";
   else if (!hasTiming) recommendedNextAction = "generate-timing";

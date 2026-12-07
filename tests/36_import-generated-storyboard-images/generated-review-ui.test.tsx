@@ -59,6 +59,22 @@ it("rejects a response carrying a preview URL for another project", async () => 
   expect(client.approved).not.toHaveBeenCalled();
 });
 
+it("shows archival credits and unresolved rights before confirming an imported image", async () => {
+  const [ai, archival] = result.candidates;
+  const client = setup({ ...result, candidates: [ai, { ...archival, provenance: {
+    kind: "archival", sourceUrl: "https://example.com/archive/photo", credit: "City photo archive",
+    rightsStatus: "unclear", rightsNotes: "Review permission for publication."
+  } }] });
+  render(<App apiClient={client.api} />);
+  fireEvent.click(await findProjectResumeButton("Transit preview"));
+  fireEvent.click(await screen.findByRole("button", { name: "Import generated results" }));
+  const review = await screen.findByRole("region", { name: "Generated scene images" });
+  expect(within(review).getByRole("link", { name: "City photo archive" }).getAttribute("href")).toBe("https://example.com/archive/photo");
+  expect(within(review).getByText("Rights status · unclear")).toBeTruthy();
+  expect(within(review).getByText("Review permission for publication.")).toBeTruthy();
+  expect(within(review).getAllByText("AI-generated image")).toHaveLength(1);
+});
+
 it("discards a delayed retry response when a different result becomes current", async () => {
   let resolveRetry!: (response: Response) => void;
   const delayedRetry = new Promise<Response>(resolve => { resolveRetry = resolve; });

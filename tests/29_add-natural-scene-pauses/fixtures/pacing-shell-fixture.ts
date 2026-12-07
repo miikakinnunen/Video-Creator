@@ -10,13 +10,14 @@ import { createShellApiClient } from "../../../src/frontend/api-client.js";
 import { createArtifactSetFixture } from "../../06_research-script-storyboard-artifacts/fixtures/artifact-fixtures.js";
 
 /** Production startup, routes and persistence; only external search/audio/alignment are injected. */
-export async function pacingShellFixture(config: { substituteWord?: boolean | "sentence-start"; roundedDuration?: boolean; speechEdgeModelDirectory?: string; numeric?: boolean; numericAtEnd?: boolean; reviewableBoundary?: boolean; reviewableSegmentIds?: readonly string[]; generatedGraphics?: boolean } = {}) {
+export async function pacingShellFixture(config: { substituteWord?: boolean | "sentence-start"; roundedDuration?: boolean; speechEdgeModelDirectory?: string; numeric?: boolean; numericAtEnd?: boolean; reviewableBoundary?: boolean; reviewableSegmentIds?: readonly string[]; generatedGraphics?: boolean; scriptText?: Readonly<Record<string, string>> } = {}) {
   const { createLocalShellServerDependencies } =
     await import("../../../src/backend/start.js");
   const root = await mkdtemp(join(tmpdir(), "caption-mounted-shell-"));
   let sequence = 0;
 
   let audioCalls = 0;
+  let audioFactoryCalls = 0;
   const fixture = createPacingFixture({ sampleRate: 24000 });
   const numericText = (text: string, spoken = false) => config.numeric
     ? config.numericAtEnd ? text.replace("pattern", spoken ? "twelve" : "12")
@@ -41,6 +42,7 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
       }),
     narrationProviderFactory: {
       async create(providerId) {
+        audioFactoryCalls++;
         return {
           providerId,
           async generateSegment(input) {
@@ -218,7 +220,7 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
       ...base.script,
       sections: base.script.sections.map((section) => ({
         ...section,
-        text: numericText(fixture.inputs.narration.segments[0].text),
+        text: config.scriptText?.[section.kind] ?? numericText(fixture.inputs.narration.segments[0].text),
         claimIds: ["claim-1"],
         absenceReason: undefined,
       })),
@@ -228,8 +230,12 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
       script,
       storyboard: {
         ...base.storyboard,
-        scenes: script.sections.flatMap((section, i) =>
-          fixture.phrases.map((phrase, j) => ({
+        scenes: script.sections.flatMap((section, i) => {
+          const replacement = config.scriptText?.[section.kind];
+          const split = replacement?.indexOf(" ") ?? -1;
+          const lines = replacement !== undefined && split > 0
+            ? [replacement.slice(0, split), replacement.slice(split + 1)] : fixture.phrases.map(phrase => numericText(phrase.text));
+          return lines.map((narration, j) => ({
             ...base.storyboard.scenes[0],
             sceneId: `scene-${i * 2 + j + 1}`,
             order: i * 2 + j + 1,
@@ -240,9 +246,9 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
               requirementId: `visual-${i * 2 + j + 1}`,
             },
             scriptSectionIds: [section.kind],
-            narration: numericText(phrase.text),
-          })),
-        ),
+            narration,
+          }));
+        }),
       },
     };
     const imported = (await client.importArtifacts(projectId, {
@@ -285,6 +291,9 @@ export async function pacingShellFixture(config: { substituteWord?: boolean | "s
       },
       get audioCalls() {
         return audioCalls;
+      },
+      get audioFactoryCalls() {
+        return audioFactoryCalls;
       },
       get alignmentCalls() {
         return alignmentCalls;

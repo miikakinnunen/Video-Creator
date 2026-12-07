@@ -25,7 +25,7 @@ Video Creator is a local browser app that turns a topic and captured sources int
 
 - **Narration.** The supported baseline is Linux x86_64 with English speech. Install uv and FFmpeg/FFprobe, follow the model download instructions, and run `npm run verify:narration-runtime`. [Narration setup](docs/narration-runtime.md#clean-machine-setup)
 - **Rendering.** Check that FFmpeg/FFprobe and Chrome, Chromium, or the HyperFrames-managed browser are available. Keep at least 1 GiB free on the project filesystem. [Render runtime setup](docs/render-package.md#local-render-runtime-setup)
-- **Agent skills.** Start Codex from the repository so it can access the [editorial and scene-image skill](.codex/skills/video-script-with-images/) and the [render-package skill](.codex/skills/video-render-package/). For AI scene illustrations, give the agent an image-generation tool that can save local PNG, JPEG, or WebP files. The render-package skill lists its HyperFrames skill dependencies.
+- **Agent skills.** Start Codex from the repository so it can access the [editorial and scene-image skill](.codex/skills/video-script-with-images-v2/) and the [render-package skill](.codex/skills/video-render-package/). For AI scene illustrations, give the agent an image-generation tool that can save local PNG, JPEG, or WebP files. The render-package skill lists its HyperFrames skill dependencies.
 
 ## Project workflow
 
@@ -33,9 +33,9 @@ Video Creator is a local browser app that turns a topic and captured sources int
 
 2. **Collect and approve sources.** In **Sources**, search for relevant articles or add URLs manually. Capture their content, inspect the evidence, resolve issues and approve the source set.
 
-3. **Draft the content and generate scene images.** Give Codex the project folder, audience, length, tone, and angle, then invoke [`video-script-with-images`](.codex/skills/video-script-with-images/SKILL.md). The skill drafts the research brief, script, and storyboard, then proposes AI illustrations scene by scene. Choose which briefs to generate, revise them, or skip images. The agent generates the illustrations you approve and saves them with the editorial bundle in the project folder.
+3. **Draft the content and choose scene images.** Give Codex the project folder, audience, length, tone, and angle, then invoke [`video-script-with-images-v2`](.codex/skills/video-script-with-images-v2/SKILL.md). The skill drafts the research brief, script, and storyboard, then proposes suitable archival images and AI illustrations in one review. Approve specific candidates, revise briefs, or skip images. The agent saves the selected images with the editorial bundle in the project folder.
 
-   In an editorial tab, select **Import generated results** to load the bundle and stage any images for review. Use the same button if you skipped image generation or your agent has no image tool. If you already have an editorial JSON bundle from `video-script`, paste it into **Import artifact JSON** and select **Import artifacts**. [Generated results setup and recovery](docs/editorial-artifacts.md#using-generated-results)
+   In an editorial tab, select **Import generated results** to load the bundle and stage any images for review. Use the same button for an editorial-only result. If you already have an editorial JSON bundle from `video-script`, paste it into **Import artifact JSON** and select **Import artifacts**. [Generated results setup and recovery](docs/editorial-artifacts.md#using-generated-results)
 
 4. **Review and approve the editorial stages.** Approve **Research Brief** and **Script**, then open **Storyboard → Scene images** to preview generated images and choose which ones to use. Select **Approve Storyboard and apply selected images**, or **Confirm selected images** if the current storyboard is already approved. If you have no staged images to apply, approve the storyboard as usual. [Resolve review flags](#resolving-review-flags) · [Upload your own screenshots](#uploading-your-own-screenshots)
 

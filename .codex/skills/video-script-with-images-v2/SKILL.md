@@ -1,8 +1,8 @@
 ---
-name: video-script-with-images
-description: Draft Video Creator editorial artifacts from captured sources and generate only user-approved scene illustrations. Use for a project-local storyboard and image handoff with scene-by-scene image selection.
+name: video-script-with-images-v2
+description: Draft Video Creator editorial artifacts from captured sources and propose archival images or AI illustrations for suitable storyboard scenes. Use for a project-local storyboard and image handoff with operator review before publishing selected images.
 metadata:
-  version: 0.1
+  version: 0.2
 ---
 
 If the current conversation already contains this complete `SKILL.md` in an
@@ -15,7 +15,7 @@ lacks a resolvable source path, read `SKILL.md` from disk normally.
 
 # Video Creator Artifact Set and Scene Images
 
-Create one complete importable `artifactSet` JSON bundle for a Video Creator project after sources have been captured. Propose scene illustrations after drafting the storyboard, generate only the images the operator selects, and publish the selected results with a project-local image manifest.
+Create one complete importable `artifactSet` JSON bundle for a Video Creator project after sources have been captured. After drafting the storyboard, propose archival images or AI illustrations where they serve the scene. Publish the approved images with a project-local image manifest.
 
 The output is not four active files. The app imports one combined JSON object containing:
 
@@ -115,11 +115,15 @@ Visual style: source-grounded explainer with timeline cards, on-screen labels, a
 
 ## Scene Image Review
 
-After drafting the sourced script and its timed storyboard, identify the scenes where an AI-generated illustration would help. Keep stable scene and requirement IDs. Read [Scene image handoff](references/scene-image-handoff.md) to prepare the proposals and publish the project-local result, including an empty manifest when no images are generated.
+After drafting the sourced script and timed storyboard, identify scenes where a static image adds something the audience can use. Prefer an original image when viewers need to inspect actual material, such as a historical photograph, a document, an instrument reading, or a product image. Use AI illustrations for concepts, hypothetical scenes, and clearly labeled reconstructions. Keep diagrams, source-page captures, and other visual requirements where they best explain the material. Read [Scene image handoff](references/scene-image-handoff.md) to source, review, and publish candidates.
 
-In one review, show each proposed scene's ID and a short summary of what it says, what the image would depict, and why that depiction fits. Let the operator approve all listed proposals, select specific scene IDs, revise briefs, or skip all. An invocation of this skill alone gives no permission to generate. Wait for explicit approval of the listed scene and its current brief before any image-generation call. Ask for confirmation of a revised brief if the operator did not explicitly approve it as part of the revision. In noninteractive runs without prior explicit selection of reviewed briefs, skip image generation and complete the editorial result.
+Present archival and AI candidates in one review, with the scene ID, what the scene says, the proposed image, and why it fits. Show an archival preview or a direct link to inspect the exact candidate, plus its source, credit, and rights status. Show the creative brief for an AI illustration. Let the operator approve all, select specific candidates, revise a brief, or skip all. If a scene has alternatives, label each option so the operator can select the exact candidate.
 
-Generate only approved images. Use an available image-generation tool that can deliver a real static local file. If no suitable tool is available or an image fails, report it and finish the editorial result using an appropriate existing visual requirement or a manual `supplied-image` requirement if the operator wants to provide a file. The result can include the successful images from a partially failed run.
+Search and fetch archival previews as needed for review. Wait for explicit approval of the current candidate before publishing any scene image and of the current brief before any image-generation call. Ask for confirmation of a revised brief or a replacement archival candidate unless the operator approved it as part of the revision. In noninteractive runs, publish only candidates explicitly selected in a prior review. When no candidates are selected or available, complete the editorial result and publish an empty manifest.
+
+An independently located image may be credited as a visual using its archive URL. To use it as evidence for a new script claim, capture it in the project's source collection first and use a real source ID under the existing evidence rules. Keep visual discovery focused on the scene that needs it.
+
+Keep stable scene and requirement IDs. If a selected image cannot be obtained or generated as a usable local file, report which one failed and use the storyboard's fallback visual. Publish the successful selections from a partially failed run.
 
 ## Quality Bar
 
@@ -329,7 +333,7 @@ Storyboard quality rules:
 - Keep scene durations matched to narration length at natural spoken pace — see Narration & Script Craft above.
 - Make `narration` use the linked approved script text, not an independently reworded version. Across scenes with the same contiguous links, concatenated narration must match the concatenated linked script text after Unicode, case, punctuation, and whitespace normalization.
 - Give every scene one stable `visualRequirement.requirementId`; never infer its kind or readiness from `visualDescription` keywords.
-- Use exactly one structured requirement kind per scene. Use `supplied-image` with a stable `requirementId` and non-empty `brief` for a generated static image or an explicitly planned manual image. For other scenes use `generated-graphic` with optional source refs, `source-capture` with non-empty source refs, `approved-asset` with an `assetId`, `footage-placeholder` with no false fulfillment identity, or `typography-only` with the exact `text` to compose. `generated-graphic` describes a visual to be composed during render-package authoring.
+- Use exactly one structured requirement kind per scene. Use `supplied-image` with a stable `requirementId` and non-empty `brief` for an approved archival or AI-generated static image, or an explicitly planned manual image. For other scenes use `generated-graphic` with optional source refs, `source-capture` with non-empty source refs, `approved-asset` with an `assetId`, `footage-placeholder` with no false fulfillment identity, or `typography-only` with the exact `text` to compose. `generated-graphic` describes a visual to be composed during render-package authoring.
 - Suggest visual treatments that can be made locally: source screenshots, title cards, timelines, maps, charts, UI-style overlays, generated graphics, and clearly marked footage/media placeholders.
 - Never suggest a screenshot/visual sourced from a page's ad/affiliate module — only from the actual article content.
 
@@ -439,8 +443,8 @@ Before finalizing, check:
 
 ## Output Location and Import
 
-For a project-local handoff, write the artifact set and image manifest to the fixed paths in [Scene image handoff](references/scene-image-handoff.md). Report the generated scene IDs, any failed attempts, and the paths the operator needs.
+For a project-local handoff, write the artifact set and image manifest to the fixed paths in [Scene image handoff](references/scene-image-handoff.md). Report the selected scene IDs published with images, any failed attempts, and the paths the operator needs.
 
-Use **Import generated results** when that action is available in the app. Preview the proposed images in Storyboard review and confirm the included images with the storyboard approval flow. On versions with only pasted JSON import, import the artifact set through the existing editorial UI, complete current approvals, then attach the generated files manually under **Storyboard → Scene images**.
+Use **Import generated results** on versions that support the handoff’s provenance kinds. Preview the staged images in Storyboard review and confirm the included images with the storyboard approval flow. If the installed version only supports pasted JSON or cannot import archival provenance, import the artifact set through the editorial UI, complete current approvals, and attach the images manually under **Storyboard → Scene images** with their credits.
 
-If the user requests JSON in chat only, return only the schema-3 object. Skip generation and file publication because the image handoff requires a project-local destination.
+If the user requests JSON in chat only, return only the schema-3 object. Skip image generation and project-local publication because the image handoff requires a project folder.

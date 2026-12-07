@@ -4,6 +4,8 @@ import type { GeneratedImageConfirmationService } from "../artifacts/generated-i
 import type { GeneratedAttachmentOutcome, GeneratedAttachmentResponseDto, GeneratedConfirmation } from "../shared/generated-result-contracts.js";
 import type { ProductionSceneImageService } from "./production-scene-images.js";
 import type { ProjectVisualMutationCoordinator } from "./project-visual-mutation-coordinator.js";
+import type { ResolveVisualMediaAssetMetadata } from "./visual-media-candidate-intake-service.js";
+import type { ImportedImageProvenance } from "../artifacts/generated-result-contract.js";
 import { canonicalIdentity, createSceneImageExpectedIdentity } from "./scene-image-authority.js";
 
 type ProjectResult = { readonly projectId: string; readonly resultId: string };
@@ -68,13 +70,10 @@ export function createGeneratedImageAttachmentService(dependencies: Dependencies
             continue;
           }
           try {
-            const origin = [candidate.provenance.tool, candidate.provenance.model].filter(Boolean).join(" / ").slice(0, 400);
             const applied = await images.resolveImageCandidate({
               projectId: request.projectId, sceneId: target.sceneId, requirementId: target.requirementId,
               expected, presentation: { fit: candidate.fit }, candidate: { kind: "staged-image-bytes", bytes: preview.bytes },
-              asset: { type: "generated-visual", rightsStatus: "unknown", approvalStatus: "needs-review",
-                attribution: { text: origin ? `AI-generated with ${origin}` : "AI-generated image" },
-                rightsNotes: `Review usage rights for generated result ${request.resultId}, candidate ${candidate.candidateId}.` }
+              asset: importedAssetMetadata(candidate.provenance, request.resultId, candidate.candidateId)
             });
             if ("asset" in applied) outcomes.push({ ...target, status: "attached" });
             else outcomes.push({ ...target, status: "failed", issues: "issues" in applied ? applied.issues : [applied.issue] });
@@ -100,6 +99,18 @@ export function createGeneratedImageAttachmentService(dependencies: Dependencies
         ? apply({ ...request, expected: approved.confirmation }) : undefined;
     }
   };
+}
+
+function importedAssetMetadata(provenance: ImportedImageProvenance, resultId: string, candidateId: string): ResolveVisualMediaAssetMetadata {
+  if (provenance.kind === "archival") {
+    return { type: "uploaded-asset", approvalStatus: "needs-review", rightsStatus: provenance.rightsStatus,
+      sourceReference: { url: provenance.sourceUrl }, attribution: { text: provenance.credit, url: provenance.sourceUrl },
+      ...(provenance.rightsNotes === undefined ? {} : { rightsNotes: provenance.rightsNotes }) };
+  }
+  const origin = [provenance.tool, provenance.model].filter(Boolean).join(" / ").slice(0, 400);
+  return { type: "generated-visual", rightsStatus: "unknown", approvalStatus: "needs-review",
+    attribution: { text: origin ? `AI-generated with ${origin}` : "AI-generated image" },
+    rightsNotes: `Review usage rights for generated result ${resultId}, candidate ${candidateId}.` };
 }
 
 function conflict(request: ProjectResult, outcomes: readonly GeneratedAttachmentOutcome[]): GeneratedAttachmentResponseDto {

@@ -6,6 +6,8 @@ export interface NumericSpeechIssueDetails {
   readonly groupId?: string;
   readonly range?: { readonly start: number; readonly end: number };
   readonly bindingHash?: string;
+  readonly expectedSpokenText?: string;
+  readonly synthesisRecovery?: "regenerate-segment";
   readonly sourceWordIds?: readonly string[];
   readonly sourcePhraseIds?: readonly string[];
   readonly startSeconds?: number;
@@ -24,7 +26,8 @@ export function isNumericSpeechIssueCode(code: unknown): code is NumericSpeechIs
 
 /** Diagnostics are inspectable data, never trusted pronunciation authority. */
 export function validNumericSpeechIssueDetails(issue: Record<string, unknown>): boolean {
-  if (["expression", "groupId", "bindingHash"].some(k => issue[k] !== undefined && typeof issue[k] !== "string")) return false;
+  if (["expression", "groupId", "bindingHash", "expectedSpokenText"].some(k => issue[k] !== undefined && typeof issue[k] !== "string")) return false;
+  if (issue.synthesisRecovery !== undefined && issue.synthesisRecovery !== "regenerate-segment") return false;
   if (issue.expressionId !== undefined && (typeof issue.expressionId !== "string" || !/^numeric-expression-v1:[a-f0-9]{64}$/.test(issue.expressionId))) return false;
   if (["sourceWordIds", "sourcePhraseIds"].some(k => issue[k] !== undefined && (!Array.isArray(issue[k])
     || !(issue[k] as unknown[]).every(id => typeof id === "string" && id.length > 0)))) return false;

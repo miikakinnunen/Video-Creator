@@ -153,9 +153,14 @@ export function GeneratedStoryboardReviewPanel({ review, approvalId, disabled, o
         item.sceneId === candidate.sceneId && item.requirementId === candidate.requirementId);
       const scene = sceneFor(candidate);
       const include = selected.includes(candidate.candidateId);
+      const provenance = candidate.provenance;
       return <article className="vc-generated-scene-images__candidate" key={candidate.candidateId}>
         <h5>{candidate.sceneId}</h5>
-        <p>AI-generated image</p>
+        {provenance.kind === "archival" ? <>
+          <p>Archival image · <a href={provenance.sourceUrl} target="_blank" rel="noreferrer">{provenance.credit}</a></p>
+          <p>Rights status · {provenance.rightsStatus}</p>
+          {provenance.rightsNotes ? <p>{provenance.rightsNotes}</p> : null}
+        </> : <p>AI-generated image</p>}
         <figure>
           <div className="vc-scene-image-media__frame">
             <img src={candidate.previewUrl} alt={`Generated preview for ${candidate.sceneId}`} loading="lazy"

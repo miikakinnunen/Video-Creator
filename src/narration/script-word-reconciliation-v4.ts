@@ -6,6 +6,44 @@ import { NUMERIC_SPEECH_POLICY, parseNumericSpeech } from "../shared/numeric-spe
 import type { ScriptSpeechTimingInput, ReconcileScriptSpeechTimingResult } from "./script-word-reconciliation.js";
 import { reconcileScriptSpeechTimingV3 } from "./script-word-reconciliation-v3.js";
 import { resolveNumericReferenceAuthority } from "../timeline/numeric-reference-authority.js";
+import type { NumericReferenceIssue } from "../timeline/numeric-acoustic-references.js";
+
+function reviewedExpectation(input: ScriptSpeechTimingInput, segmentId: string, expressionId: string) {
+  const spoken = input.numericSpeech?.audioPlans?.[segmentId];
+  const measured = input.timing.segments.find(segment => segment.segmentId === segmentId);
+  const source = input.approvedSegments.find(segment => segment.segmentId === segmentId);
+  if (!spoken || !source || !measured || spoken.inputAudioHash !== measured.inputAudioHash
+    || spoken.plan.segmentId !== segmentId || spoken.plan.displayText !== source.text) return;
+  const mapping = spoken.plan.sourceMap.find(row => row.expressionId === expressionId && row.selectionReason === "reviewed");
+  if (mapping) return { mapping, measured, source };
+}
+
+/** Use original words and times for a diagnostic excerpt. The reviewed
+ * request is expectation only, even when original evidence supports playback. */
+function describeReviewedMismatch(input: ScriptSpeechTimingInput, issue: NumericReferenceIssue) {
+  if (issue.code !== "numeric-semantic-conflict" || !issue.expressionId || !issue.range) return {};
+  const reviewed = reviewedExpectation(input, issue.segmentId, issue.expressionId);
+  if (!reviewed || reviewed.mapping.displayRange.start !== issue.range.start || reviewed.mapping.displayRange.end !== issue.range.end) return {};
+  const diagnostic = { expectedSpokenText: reviewed.mapping.spokenText };
+  const expression = parseNumericSpeech(reviewed.source.text, { policy: NUMERIC_SPEECH_POLICY, sourceId: issue.segmentId })
+    .expressions.find(row => row.expressionId === issue.expressionId);
+  const selectedIds = new Set(issue.sourceWordIds);
+  const words = reviewed.measured.phrases.flatMap(phrase => (phrase.words ?? []).filter(word => selectedIds.has(word.wordId))
+    .map(word => ({ word, phraseId: phrase.phraseId })));
+  if (!expression || !words.length || words.length !== issue.sourceWordIds.length
+    || words.some(({ word }, i) => word.wordId !== issue.sourceWordIds[i])
+    || JSON.stringify([...new Set(words.map(row => row.phraseId))]) !== JSON.stringify(issue.sourcePhraseIds)
+    || words[0].word.startSeconds !== issue.startSeconds || words.at(-1)?.word.endSeconds !== issue.endSeconds
+    || issue.endSeconds <= issue.startSeconds) return diagnostic;
+  return { ...diagnostic, conflict: {
+    approvedRange: { characterStart: expression.range.start, characterEnd: expression.range.end,
+      tokenStart: expression.tokenRange.start, tokenEnd: expression.tokenRange.end },
+    approvedText: expression.text, observedText: words.map(row => row.word.text).join(" "),
+    startSeconds: issue.startSeconds, endSeconds: issue.endSeconds,
+    sourceWordIds: issue.sourceWordIds, sourcePhraseIds: issue.sourcePhraseIds,
+    beforeAnchors: [], afterAnchors: [], reason: issue.message,
+  } };
+}
 
 export function reconcileScriptSpeechTimingV4(input: ScriptSpeechTimingInput, options: {
   readonly bundleMeasuredSubstitutions: boolean;
@@ -32,9 +70,11 @@ export function reconcileScriptSpeechTimingV4(input: ScriptSpeechTimingInput, op
     // measurement failures retain their original diagnostic and recovery.
     const expression = expressions.length === 1 ? expressions[0] : undefined;
     if (!expression) return issue;
-    const code = expression.status === "unsupported" ? "numeric-expression-unsupported" as const
+    const reviewed = reviewedExpectation(input, source.segmentId, expression.expressionId);
+    const code = reviewed ? "numeric-semantic-conflict" as const : expression.status === "unsupported" ? "numeric-expression-unsupported" as const
       : expression.status === "choice-required" ? "numeric-pronunciation-required" as const : "numeric-semantic-conflict" as const;
     return { ...issue, code, expression: expression.text, expressionId: expression.expressionId, range: expression.range,
+      ...(reviewed ? { expectedSpokenText: reviewed.mapping.spokenText } : {}),
       sourceWordIds: conflict.sourceWordIds, sourcePhraseIds: conflict.sourcePhraseIds,
       ...(conflict.startSeconds === undefined ? {} : { startSeconds: conflict.startSeconds }),
       ...(conflict.endSeconds === undefined ? {} : { endSeconds: conflict.endSeconds }), remediation: numericSpeechRecovery(code) };
@@ -51,7 +91,7 @@ export function reconcileScriptSpeechTimingV4(input: ScriptSpeechTimingInput, op
     numericSpeechCandidateEvidence: input.numericSpeech?.candidateEvidence,
   });
   if (reference.status === "blocked") return { status: "blocked", issues: reference.issues.map(i => ({
-    ...i, remediation: numericSpeechRecovery(i.code) })) };
+    ...i, ...describeReviewedMismatch(input, i), remediation: numericSpeechRecovery(i.code) })) };
   return { ...result, timing: { ...result.timing, reconciliation: { ...proof,
     schemaVersion: 3, algorithmVersion: 4, numericAuthority: reference.authority } } };
 }

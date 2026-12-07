@@ -4,7 +4,7 @@ For the user workflow, see the [README](../README.md#project-workflow). This ref
 
 The handoff layer has task kinds for `research-brief`, `script`, `storyboard`, `source-claims-map`, and `render-package`. Editorial import still expects one complete JSON bundle containing the first four logical artifacts together. Render-package handoff is specialized: its manifest owns the complete multi-file package inventory. The local shell does not yet provide a fully automated in-app "run Codex/Claude now" flow.
 
-The installed `video-script-with-images` skill supplies editorial generation instructions. After storyboard approval and narration/caption/timeline reconciliation, explicit Render-tab request creation prepares missing registry/ledger records without inventing visual fulfillment. The external `video-render-package` skill can author scoped pending original graphics; other missing media requires its existing workflow. Requests declare complete inputs/outputs, bounded authorization and recovery guidance. Codex invocation remains external.
+The workspace `video-script-with-images-v2` skill supplies editorial and scene-image instructions. After storyboard approval and narration/caption/timeline reconciliation, explicit Render-tab request creation prepares missing registry/ledger records without inventing visual fulfillment. The external `video-render-package` skill can author scoped pending original graphics; other missing media requires its existing workflow. Requests declare complete inputs/outputs, bounded authorization and recovery guidance. Codex invocation remains external.
 
 The imported bundle is persisted as:
 
@@ -173,9 +173,9 @@ Legacy schema-1 and schema-2 storyboards are retained for review but cannot sati
 
 ## Using generated results
 
-On a fresh checkout, run `npm ci` to install the local static image decoder along with the app, and use a writable `VIDEO_CREATOR_WORKSPACE_ROOT`. Make the entire separately maintained `video-script-with-images` skill directory available in the agent environment, including `references/scene-image-handoff.md`. Give the agent the selected project folder after capturing sources. [Setup and launch](../README.md#setup-and-launch)
+On a fresh checkout, run `npm ci` to install the local static image decoder along with the app, and use a writable `VIDEO_CREATOR_WORKSPACE_ROOT`. Make the workspace [`video-script-with-images-v2` skill directory](../.codex/skills/video-script-with-images-v2/) available in the agent environment, including `references/scene-image-handoff.md`. Give the agent the selected project folder after capturing sources. [Setup and launch](../README.md#setup-and-launch)
 
-The skill presents image briefs by scene and generates only the briefs you explicitly select. If image generation is unavailable, enable an image tool in that agent environment that can save local PNG, JPEG or WebP output, or continue with the editorial-only result. The app reads finished local files and needs no image provider or credentials. A deliberate skip-all or a run with no successful images publishes an empty manifest and uses the same **Import generated results** action. Use **Import artifact JSON** for the pasted bundle from `video-script`.
+The skill presents sourced images and AI briefs in one review and publishes only the images you select. If image generation is unavailable, the agent can still prepare approved archival images or publish the editorial bundle alone. The app reads finished local PNG, JPEG or WebP files. A deliberate skip-all or a run with no successful images publishes an empty manifest and uses the same **Import generated results** action. Use **Import artifact JSON** for the pasted bundle from `video-script`.
 
 1. Select **Import generated results** in an editorial tab. The app reads the two fixed handoff files and their declared image files inside the current project.
 2. In **Storyboard → Scene images**, preview each candidate and its **Fit** or **Fill** framing. Clear any image you want to skip. Use **Approve Storyboard and apply selected images** for a fresh approval, or **Confirm selected images** when the current storyboard is already approved.
@@ -185,7 +185,7 @@ If publication is missing or inconsistent, finish or rerun the companion skill a
 
 ## Generated storyboard image handoff v1
 
-The external `video-script-with-images` skill publishes these files relative to the selected project root.
+The `video-script-with-images-v2` skill publishes these files relative to the selected project root.
 
 | File | Project-relative path |
 | --- | --- |
@@ -219,6 +219,20 @@ The manifest below uses illustrative digests. Replace them with the lowercase he
 ```
 
 All shown fields are required. The optional `provenance.tool` and `provenance.model` are strings when known. Use the exact project, scene and requirement IDs. Each entry must identify a unique `supplied-image` scene requirement and use `contain` (Fit) or `cover` (Fill). Image paths must stay beneath the generated image directory and use regular files without symbolic links. Publish `"images": []` for an intentional editorial-only result.
+
+For an archival image, place the downloaded static file in the same image directory and use archival provenance. A manifest can include both kinds.
+
+```json
+{
+  "kind": "archival",
+  "sourceUrl": "https://example.com/archive/photograph",
+  "credit": "City photo archive",
+  "rightsStatus": "unclear",
+  "rightsNotes": "Review permission for publication."
+}
+```
+
+The source URL must use HTTP or HTTPS. Use a project asset rights status such as `unknown`, `unclear`, or `licensed`. The storyboard preview displays the supplied credit and rights status. Confirmation attaches the local image and saves the source and credit in the asset registry for rights review. `rightsNotes` is optional.
 
 The manifest limit is 1 MiB, the editorial JSON limit is 16 MiB, and the batch limit is 32 images and 128 MiB of encoded image bytes. Each image also follows the static PNG, JPEG or WebP limits used by scene image intake, including the default 20 MiB encoded limit. If a batch exceeds a limit, reduce the number or size of the images and republish the editorial JSON, images and manifest together. If the file identities disagree, finish or rerun generation before retrying. Older editorial bundles can still use **Import artifact JSON**.
 

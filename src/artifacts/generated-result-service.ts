@@ -8,7 +8,7 @@ import { hashArtifactSet, validateArtifactSet } from "./artifact-set.js";
 import type { ResearchScriptStoryboardArtifactSet } from "./index.js";
 import { artifactActivePath, artifactVersionsDirectory, type ArtifactProjectInput, type ResearchScriptStoryboardArtifactService } from "./research-script-storyboard-artifact-service.js";
 import { inspectGeneratedResult, sha256Hex, type GeneratedResultIssue, type InspectedGeneratedImage } from "./generated-result-validation.js";
-import { generatedResultLimits, generatedResultReceiptDirectory as receiptRoot, type GeneratedImageProvenance, type GeneratedSceneImageEntry } from "./generated-result-contract.js";
+import { generatedResultLimits, generatedResultReceiptDirectory as receiptRoot, isImportedImageProvenance, type GeneratedSceneImageEntry } from "./generated-result-contract.js";
 import type { StaticSceneImageDecoder } from "../visual-materialization/static-scene-image-decoder.js";
 
 export interface GeneratedCandidate {
@@ -17,7 +17,7 @@ export interface GeneratedCandidate {
   readonly requirementId: string;
   readonly contentSha256: string;
   readonly fit: GeneratedSceneImageEntry["fit"];
-  readonly provenance: GeneratedImageProvenance;
+  readonly provenance: GeneratedSceneImageEntry["provenance"];
   readonly mediaType: "image/png" | "image/jpeg" | "image/webp";
   readonly byteSize: number;
   readonly width: number;
@@ -245,9 +245,7 @@ function validCandidate(value: unknown, resultId: string): value is GeneratedCan
     hex(value.contentSha256) && value.candidateId === identity([resultId, value.sceneId, value.requirementId, value.contentSha256]) &&
     (value.fit === "contain" || value.fit === "cover") && previewMediaType(value.mediaType) && positive(value.byteSize) &&
     value.byteSize <= generatedResultLimits.batchBytes && positive(value.width) && positive(value.height) &&
-    record(value.provenance) && value.provenance.kind === "ai-generated" && typeof value.provenance.prompt === "string" &&
-    (value.provenance.tool === undefined || typeof value.provenance.tool === "string") &&
-    (value.provenance.model === undefined || typeof value.provenance.model === "string");
+    isImportedImageProvenance(value.provenance);
 }
 
 function versionIdentity(value: unknown): value is GeneratedResultSnapshot["artifactVersion"] {

@@ -6,7 +6,7 @@ import type { ReadArtifactSourceCollectionResult, ArtifactProjectInput } from ".
 import type { ResearchScriptStoryboardArtifactSet } from "./index.js";
 import type { InspectSceneImageResult, StaticSceneImageDecoder } from "../visual-materialization/static-scene-image-decoder.js";
 import { validateArtifactSet } from "./artifact-set.js";
-import { generatedResultLimits, generatedResultPaths, type GeneratedSceneImageEntry } from "./generated-result-contract.js";
+import { generatedResultLimits, generatedResultPaths, isImportedImageProvenance, type GeneratedSceneImageEntry } from "./generated-result-contract.js";
 
 export interface GeneratedResultIssue {
   readonly code: "missing-handoff" | "invalid-manifest" | "invalid-editorial" | "identity-mismatch" | "invalid-mapping" |
@@ -89,7 +89,12 @@ function matchEntries(values: readonly unknown[], artifactSet: ResearchScriptSto
       throw invalid("invalid-file", `Put the image for scene ${value.sceneId} in the generated image directory and republish its project-relative path.`, value);
     }
     seen.add(value.sceneId);
-    const { sceneId, requirementId, path, sha256, fit, provenance: { kind, prompt, tool, model } } = value;
+    const { sceneId, requirementId, path, sha256, fit, provenance } = value;
+    if (provenance.kind === "archival") {
+      const { kind, sourceUrl, credit, rightsStatus, rightsNotes } = provenance;
+      return { sceneId, requirementId, path, sha256, fit, provenance: { kind, sourceUrl, credit, rightsStatus, rightsNotes } };
+    }
+    const { kind, prompt, tool, model } = provenance;
     return { sceneId, requirementId, path, sha256, fit, provenance: { kind, prompt, tool, model } };
   });
 }
@@ -146,10 +151,7 @@ function parseJson(bytes: Buffer): unknown {
 
 function isEntry(value: unknown): value is GeneratedSceneImageEntry {
   return object(value) && text(value.sceneId) && text(value.requirementId) && text(value.path) && digest(value.sha256) &&
-    (value.fit === "contain" || value.fit === "cover") && object(value.provenance) &&
-    value.provenance.kind === "ai-generated" && text(value.provenance.prompt) &&
-    (value.provenance.tool === undefined || typeof value.provenance.tool === "string") &&
-    (value.provenance.model === undefined || typeof value.provenance.model === "string");
+    (value.fit === "contain" || value.fit === "cover") && isImportedImageProvenance(value.provenance);
 }
 
 function object(value: unknown): value is Record<string, unknown> {

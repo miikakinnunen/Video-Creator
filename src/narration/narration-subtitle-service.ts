@@ -14,7 +14,7 @@ import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { containedProjectFile, readContainedProjectFile } from "../filesystem/contained-project-files.js";
-import { numericNarrationAuthorityIssues, type NumericSpeechCurrentReader } from "./numeric-speech-current.js";
+import { numericNarrationAuthorityIssues, type NumericSpeechCurrentReader, type NumericSpeechCurrentSnapshot } from "./numeric-speech-current.js";
 import { composeNumericSpeechPlan } from "./numeric-speech-plan.js";
 import { NUMERIC_SPEECH_POLICY } from "../shared/numeric-speech.js";
 import { activateNarration, inspectNarrationWithoutRecovery, recoverNarrationActivation, readCommittedNarrationDocument, type NarrationActivation } from "./narration-activation.js";
@@ -429,6 +429,9 @@ async function readStage(
     ? await readCaptionConflictPreviews(workspace.projectPath, state) : [];
   const savedWording = workspace.status === "ready" && conflictPreviews.some(preview => preview.wordingReviewKind)
     ? await readCaptionWordingAcceptances(workspace.projectPath).catch(() => undefined) : undefined;
+  const pendingScript = preview.status === "blocked" && workspace.status === "ready" && !state
+    && (await dependencies.approvalReader.readScriptApproval(input)).status === "current"
+    ? await dependencies.scriptReader.readApprovedScript(input) : undefined;
   const segments = preview.status === "ready"
     ? preview.segments.map((segment) => ({
         ...segment,
@@ -441,7 +444,8 @@ async function readStage(
                 ? "mock" as const
                 : "verified" as const
       }))
-    : [];
+    : pendingScript?.status === "read" ? pendingScript.script.sections.map(scriptSectionToNarrationSegment)
+      .map(segment => ({ ...segmentToPreview(segment), audioValidity: "missing" as const })) : [];
   const exports = state?.exports ?? [];
   const mapped = timelineReadiness?.status === "ready" ? timelineReadiness.timeline?.pacing?.productionCaptions : undefined;
   const pacingIssues = dependencies.pacingPolicy ? timelineReadiness?.issues ?? [] : [];
@@ -628,6 +632,22 @@ async function generateNarration(
     generateNarrationInTransaction(dependencies, input, activation, onlySegmentId));
 }
 
+function prepareSynthesisPlans(segments: readonly NarrationSegmentState[], script: ReadApprovedScriptSuccess,
+  approval: ReadCurrentScriptApprovalResult, snapshot?: NumericSpeechCurrentSnapshot) {
+  if (snapshot && snapshot.policy !== NUMERIC_SPEECH_POLICY) return { status: "blocked" as const, issues: [{ code: "numeric-choice-stale" as const,
+    message: "Numeric speech policy is unsupported. Reload current pronunciation choices before generation." }] };
+  const plans = segments.map(segment => composeNumericSpeechPlan({
+    segmentId: segment.segmentId, displayText: segment.text,
+    scriptApproval: { stage: "script", artifactId: script.metadata.artifactId,
+      artifactVersion: script.metadata.artifactVersion, artifactHash: script.metadata.artifactHash,
+      approvalId: approval.approval.approvalId, approvedAt: approval.approval.approvedAt },
+    documentRevision: snapshot?.documentRevision ?? 0,
+    choices: snapshot?.newSynthesisChoices?.[segment.segmentId]
+  }));
+  const issues = plans.flatMap(result => result.status === "blocked" ? result.issues : []);
+  return issues.length ? { status: "blocked" as const, issues } : { status: "ready" as const, plans };
+}
+
 async function generateNarrationInTransaction(
   dependencies: NarrationSubtitleServiceDependencies,
   input: GenerateNarrationInput,
@@ -679,23 +699,11 @@ async function generateNarrationInTransaction(
 
   const numeric = await dependencies.numericSpeechReader?.readCurrent(input);
   if (numeric?.status === "blocked") return numeric;
-  const snapshot = numeric?.snapshot;
-  if (snapshot && snapshot.policy !== NUMERIC_SPEECH_POLICY) {
-    return { status: "blocked", issues: [{ code: "numeric-choice-stale",
-      message: "Numeric speech policy is unsupported. Reload current pronunciation choices before generation." }] };
-  }
   // Resolve the entire requested set before any provider can write audio. Only
   // new-synthesis intent is consumed here; retrospective choices describe audio.
-  const plans = selectedSegments.map(segment => composeNumericSpeechPlan({
-    segmentId: segment.segmentId, displayText: segment.text,
-    scriptApproval: { stage: "script", artifactId: script.metadata.artifactId,
-      artifactVersion: script.metadata.artifactVersion, artifactHash: script.metadata.artifactHash,
-      approvalId: approval.approval.approvalId, approvedAt: approval.approval.approvedAt },
-    documentRevision: snapshot?.documentRevision ?? 0,
-    choices: snapshot?.newSynthesisChoices?.[segment.segmentId]
-  }));
-  const numericIssues = plans.flatMap(result => result.status === "blocked" ? result.issues : []);
-  if (numericIssues.length) return { status: "blocked", issues: numericIssues };
+  const preflight = prepareSynthesisPlans(selectedSegments, script, approval, numeric?.snapshot);
+  if (preflight.status === "blocked") return preflight;
+  const { plans } = preflight;
   const spokenTextBySegment = new Map(plans.flatMap(result => result.status === "resolved"
     ? [[result.plan.segmentId, result.plan.spokenText] as const] : []));
 
@@ -806,7 +814,7 @@ async function generateNarrationInTransaction(
       } catch (error) { if (!isNodeError(error) || error.code !== "ENOENT") throw error; }
       const plan = plans.find(result => result.status === "resolved" && result.plan.segmentId === segment.segmentId);
       if (plan?.status !== "resolved") throw new Error("Missing preflight speech plan.");
-      speechPlan = { schemaVersion: 1, plan: plan.plan, providerRequestText: spokenTextBySegment.get(segment.segmentId)!,
+      speechPlan = { schemaVersion: plan.plan.schemaVersion, plan: plan.plan, providerRequestText: spokenTextBySegment.get(segment.segmentId)!,
         inputAudioHash, providerMetadata: { ...providerResult.providerMetadata } };
     }
     await writeProjectDocument(await containedProjectFile(workspace.projectPath, audioArtifactRef, true), bytes);
@@ -1176,16 +1184,8 @@ async function readReadiness(
     return blockedReadiness([workspace.issue]);
   }
   const state = await readActiveState(workspace.projectPath, input.projectId);
-  if (state === undefined) {
-    return blockedReadiness([
-      {
-        code: "missing-audio",
-        message: "Narration has not been generated for this project."
-      }
-    ]);
-  }
   const script = await dependencies.scriptReader.readApprovedScript(input);
-  if (script.status === "read" && isStateStaleForScript(state, script.metadata)) {
+  if (state && script.status === "read" && isStateStaleForScript(state, script.metadata)) {
     return {
       status: "stale",
       issues: [
@@ -1202,8 +1202,19 @@ async function readReadiness(
   }
 
   try {
+    const needsInitialAudio = !state || state.segments.some(segment => segment.audioArtifactRef === undefined);
+    const preflightApproval = needsInitialAudio && script.status === "read" ? await dependencies.approvalReader.readScriptApproval(input) : undefined;
+    if (!state && preflightApproval?.status !== "current") return blockedReadiness([{ code: "missing-audio",
+      message: "Narration has not been generated for this project." }]);
     const numeric = await dependencies.numericSpeechReader?.readCurrent(input);
     if (numeric?.status === "blocked") return blockedReadiness(numeric.issues, state);
+    if (script.status === "read" && preflightApproval?.status === "current") {
+      const recorded = new Set(state?.segments.filter(segment => segment.audioArtifactRef !== undefined).map(segment => segment.segmentId));
+      const missing = script.script.sections.map(scriptSectionToNarrationSegment).filter(segment => !recorded.has(segment.segmentId));
+      const preflight = prepareSynthesisPlans(missing, script, preflightApproval, numeric?.snapshot);
+      if (preflight.status === "blocked") return blockedReadiness(preflight.issues, state);
+    }
+    if (!state) return blockedReadiness([{ code: "missing-audio", message: "Narration has not been generated for this project." }]);
     const audioHashes: Record<string, string> = {};
     for (const segment of state.segments.filter(s => s.speechPlan)) {
       try {

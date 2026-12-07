@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { asProjectDiscovery } from "../33_narration-timeline-fix-and-loading-performance/discovery-fixture.js";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { App } from "../../src/frontend/App.js";
 import type { ShellApiClient } from "../../src/frontend/api-client.js";
@@ -16,13 +16,13 @@ it("failed resolution keeps the unresolved concern visible and preserves notes f
   } as unknown as ShellApiClient;
   render(<App apiClient={client} />);
   fireEvent.click(await findProjectResumeButton("Flags"));
-  await screen.findByText("Still needs review");
-  fireEvent.change(screen.getByLabelText("Resolution notes for retry"), { target: { value: "Checked" } });
-  fireEvent.click(screen.getByRole("button", { name: "Resolve review flag" }));
+  const flag = within(await screen.findByRole("region", { name: "Review flag retry" }));
+  fireEvent.change(flag.getByRole("textbox", { name: "Resolution notes" }), { target: { value: "Checked" } });
+  fireEvent.click(flag.getByRole("button", { name: "Resolve review flag" }));
   await screen.findByText("Resolution unavailable; retry.");
-  expect(screen.getByText("Still needs review")).toBeTruthy();
-  expect((screen.getByLabelText("Resolution notes for retry") as HTMLTextAreaElement).value).toBe("Checked");
-  expect((screen.getByRole("button", { name: "Resolve review flag" }) as HTMLButtonElement).disabled).toBe(false);
+  expect(flag.getByText("Still needs review")).toBeTruthy();
+  expect((flag.getByRole("textbox", { name: "Resolution notes" }) as HTMLTextAreaElement).value).toBe("Checked");
+  expect((flag.getByRole("button", { name: "Resolve review flag" }) as HTMLButtonElement).disabled).toBe(false);
 });
 
 it.each(["research_brief", "script", "storyboard"] as const)("resolving one flag on %s preserves the other blocker and disables controls during resolution", async (stageId) => {
@@ -37,14 +37,15 @@ it.each(["research_brief", "script", "storyboard"] as const)("resolving one flag
   } as unknown as ShellApiClient;
   render(<App apiClient={client} />);
   fireEvent.click(await findProjectResumeButton("Flags"));
-  await screen.findByText("Concern 1");
-  fireEvent.change(screen.getByLabelText("Resolution notes for flag-1"), { target: { value: "Checked" } });
-  fireEvent.click(screen.getAllByRole("button", { name: "Resolve review flag" })[0]!);
+  const firstFlag = within(await screen.findByRole("region", { name: "Review flag flag-1" }));
+  const secondFlag = within(screen.getByRole("region", { name: "Review flag flag-2" }));
+  fireEvent.change(firstFlag.getByRole("textbox", { name: /^Resolution notes\b/ }), { target: { value: "Checked" } });
+  fireEvent.click(firstFlag.getByRole("button", { name: "Resolve review flag" }));
   expect(screen.getAllByRole("button", { name: "Resolve review flag" }).every((button) => (button as HTMLButtonElement).disabled)).toBe(true);
   finish();
-  await waitFor(() => expect(screen.queryByLabelText("Resolution notes for flag-1")).toBeNull());
-  expect(screen.getByText("Concern 2")).toBeTruthy();
-  expect(screen.getByLabelText("Resolution notes for flag-2")).toBeTruthy();
+  await waitFor(() => expect(firstFlag.queryByRole("textbox", { name: /^Resolution notes\b/ })).toBeNull());
+  expect(secondFlag.getByText("Concern 2")).toBeTruthy();
+  expect(secondFlag.getByRole("textbox", { name: /^Resolution notes\b/ })).toBeTruthy();
   expect((screen.getByRole("button", { name: /^Approve / }) as HTMLButtonElement).disabled).toBe(true);
 });
 

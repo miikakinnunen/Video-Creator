@@ -9,6 +9,7 @@ import type { ReactElement } from "react";
 
 import { QualityReportPanel } from "./quality-report-panel.js";
 import { NumericSpeechPanel } from "./numeric-speech-panel.js";
+import { isNumericSpeechIssueCode } from "../shared/numeric-speech-issues.js";
 import { BoundaryReviewTransition, type SavedBoundaryReview } from "./boundary-review-panel.js";
 import { representativeSampleProjectId } from "../production-workflow/representative-sample-identity.js";
 import { initialShellAppState, shellAppReducer } from "./app-state.js";
@@ -782,6 +783,10 @@ function stagePrimaryAction(props: StageContentProps): ReactElement | undefined 
       ["missing-script-approval", "invalid-script-approval", "superseded-script-approval"].includes(issue.code))) {
       return <button type="button" className="vc-primary-action" onClick={() => props.onNavigate("script")}>Review Script approval</button>;
     }
+    const affectedSegment = stage?.issues.find(issue => issue.synthesisRecovery === "regenerate-segment")?.segmentId;
+    if (action === "generate-audio" && affectedSegment) {
+      return <a className="vc-primary-action" href={`#narration-segment-${affectedSegment}`}>Regenerate {affectedSegment}</a>;
+    }
     if (action === "review-pacing-failure" && stage?.pacing?.issues.some(issue => issue.code === "missing-storyboard-approval" || issue.code === "stale-storyboard-approval")) {
       return <button type="button" className="vc-primary-action" onClick={() => props.onNavigate("storyboard")}>Review Storyboard approval</button>;
     }
@@ -1318,29 +1323,53 @@ function ArtifactTab({
       {artifact.validationIssues.map((issue) => (
         <p key={`${issue.code}-${issue.message}`}>{issue.message}</p>
       ))}
-      {(artifact.reviewFlags ?? []).map((flag) => (
-        <section key={flag.flagId} aria-label={`Review flag ${flag.flagId}`}>
-          <p>{flag.flagId} · {flag.kind}</p>
-          <p>{flag.message}</p>
-          <p>{flag.blocking ? "Blocking" : "Advisory"} · {flag.resolution.status}</p>
-          {flag.resolution.notes === undefined ? null : <p>{flag.resolution.notes}</p>}
-          {flag.resolution.resolvedAt === undefined ? null : <p>Resolved at: {flag.resolution.resolvedAt}</p>}
-          {flag.kind === "ungrounded_claim" || flag.kind === "unsupported_claim" || flag.artifactKind === "source_claims_map" ? (
-            <p>Update sources, reapprove sources, and regenerate the artifact bundle when source evidence is stale or conflicting. Resolution notes record your review; they do not update source evidence.</p>
-          ) : null}
-          {flag.resolution.status !== "unresolved" ? null : (
-            <div>
-              <label htmlFor={`resolution-${flag.flagId}`}>Resolution notes for {flag.flagId}</label>
-              <textarea id={`resolution-${flag.flagId}`} value={resolutionNotes[flag.flagId] ?? ""}
-                disabled={actionDisabled || resolutionPending}
-                onChange={(event) => setResolutionNotes({ ...resolutionNotes, [flag.flagId]: event.currentTarget.value })} />
-              {apiClient.resolveReviewFlag === undefined ? <p>Review-flag resolution is unavailable; reload with the complete local shell.</p> : null}
-              <button type="button" disabled={actionDisabled || resolutionPending || apiClient.resolveReviewFlag === undefined || (resolutionNotes[flag.flagId] ?? "").trim().length === 0}
-                onClick={() => void runFlagResolution(flag.flagId)}>Resolve review flag</button>
+      {(artifact.reviewFlags ?? []).map((flag) => {
+        const unresolved = flag.resolution.status === "unresolved";
+        const severity = flag.blocking ? "Blocking" : "Advisory";
+        return (
+          <section key={flag.flagId} aria-label={`Review flag ${flag.flagId}`}
+            className={isScript ? "vc-artifact-editor vc-script-review-flag" : undefined}>
+            {isScript ? (
+              <header className="vc-artifact-editor__header">
+                <h3>{flag.kind.charAt(0).toUpperCase() + flag.kind.slice(1).replaceAll("_", " ")}</h3>
+                <span className="vc-artifact-readiness" data-readiness={!unresolved ? "ready" : flag.blocking ? "blocked" : undefined}>
+                  {severity} · {flag.resolution.status.replaceAll("_", " ")}
+                </span>
+              </header>
+            ) : <p>{flag.flagId} · {flag.kind}</p>}
+            <div className={isScript ? "vc-script-review-flag__body" : undefined}>
+              <p>{flag.message}</p>
+              {isScript ? <p className="vc-script-review-flag__meta">{flag.flagId}</p> : (
+                <p>{severity} · {flag.resolution.status}</p>
+              )}
+              {flag.resolution.notes === undefined ? null : <p>{flag.resolution.notes}</p>}
+              {flag.resolution.resolvedAt === undefined ? null : <p className={isScript ? "vc-script-review-flag__meta" : undefined}>
+                Resolved at <time dateTime={flag.resolution.resolvedAt}>{flag.resolution.resolvedAt}</time>
+              </p>}
+              {flag.kind === "ungrounded_claim" || flag.kind === "unsupported_claim" || flag.artifactKind === "source_claims_map" ? (
+                <p className={isScript ? "vc-script-review-flag__meta" : undefined}>
+                  Update sources, reapprove sources, and regenerate the artifact bundle when source evidence is stale or conflicting. Use resolution notes to record your review.
+                </p>
+              ) : null}
+              {unresolved ? (
+                <div className={isScript ? "vc-script-review-flag__notes" : undefined}>
+                  <label htmlFor={`resolution-${flag.flagId}`}>{isScript ? "Resolution notes" : `Resolution notes for ${flag.flagId}`}</label>
+                  <textarea id={`resolution-${flag.flagId}`} value={resolutionNotes[flag.flagId] ?? ""}
+                    disabled={actionDisabled || resolutionPending}
+                    onChange={(event) => setResolutionNotes({ ...resolutionNotes, [flag.flagId]: event.currentTarget.value })} />
+                </div>
+              ) : null}
             </div>
-          )}
-        </section>
-      ))}
+            {unresolved ? (
+              <div className={isScript ? "vc-artifact-editor__footer" : undefined}>
+                {apiClient.resolveReviewFlag === undefined ? <p>Review-flag resolution is unavailable. Reload with the complete local shell.</p> : null}
+                <button type="button" disabled={actionDisabled || resolutionPending || apiClient.resolveReviewFlag === undefined || (resolutionNotes[flag.flagId] ?? "").trim().length === 0}
+                  onClick={() => void runFlagResolution(flag.flagId)}>Resolve review flag</button>
+              </div>
+            ) : null}
+          </section>
+        );
+      })}
       {firstScriptField === -1 ? scriptGuidance : null}
       {isStoryboard ? [...groupStoryboardFields(artifact.editableFields)].map(([key, group]) => group.title === undefined
         ? renderField(group.entries[0].field)
@@ -1765,7 +1794,7 @@ function NarrationTab(props: StageContentProps): ReactElement {
   latestStageData.current = stageData;
   const actionSequence = useRef(0);
   useEffect(() => () => { actionSequence.current++; reviewRefresh.current?.abort(); }, [projectId, apiClient]);
-  const segments = preview.status === "ready" ? preview.segments : [];
+  const segments = stage?.segments ?? (preview.status === "ready" ? preview.segments : []);
   const issues = uniqueNarrationDiagnostics([
     ...actionIssues, ...(stage?.issues ?? []), ...(stage?.pacing?.issues ?? []),
     ...(preview.status === "blocked" ? preview.issues : []),
@@ -1842,7 +1871,7 @@ function NarrationTab(props: StageContentProps): ReactElement {
           ))}
         </section>
       ) : null}
-      <NumericSpeechPanel key={projectId} apiClient={apiClient} projectId={projectId} disabled={actionDisabled}
+      <NumericSpeechPanel key={projectId} apiClient={apiClient} projectId={projectId} disabled={actionDisabled || props.readinessReadPending}
         sourceVersion={stageData} issues={stage?.issues ?? (preview.status === "blocked" ? preview.issues : undefined)}
         onChanged={onActionComplete} />
       {segments.map((segment) => (
@@ -1855,11 +1884,13 @@ function NarrationTab(props: StageContentProps): ReactElement {
           {segment.providerId === undefined ? null : <p>{segment.providerId}</p>}
           {segment.durationSeconds === undefined ? null : <p>Measured duration: {segment.durationSeconds} seconds</p>}
           <button
+            id={`narration-segment-${segment.segmentId}`}
             type="button"
-            disabled={actionDisabled}
+            disabled={actionDisabled || (segment.audioValidity === "missing" && stage?.issues.some(issue => issue.segmentId === segment.segmentId
+              && isNumericSpeechIssueCode(issue.code)) === true)}
             onClick={() => void runNarrationAction(() => apiClient.regenerateNarrationSegment(projectId, segment.segmentId))}
           >
-            Regenerate {segment.segmentId}
+            {segment.audioValidity === "missing" ? "Generate" : "Regenerate"} {segment.segmentId}
           </button>
         </article>
       ))}
@@ -2022,7 +2053,7 @@ function NarrationStageSummary({
   readonly warnings: readonly ShellNarrationWarningDto[];
   readonly nextAction?: ShellNarrationStageDto["recommendedNextAction"];
 }): ReactElement | null {
-  const captionBlocked = issues.some((issue) => ["caption-timing-unsatisfied", "caption-correspondence-unresolved", "caption-storage-failed"].includes(issue.code));
+  const captionBlocked = issues.some((issue) => issue.expectedSpokenText !== undefined || ["caption-timing-unsatisfied", "caption-correspondence-unresolved", "caption-storage-failed"].includes(issue.code));
   const diagnostics = <NarrationDiagnostics apiClient={apiClient} projectId={projectId} issues={issues} warnings={warnings} captionBlocked={captionBlocked} />;
   if (stage === undefined) return diagnostics;
   const success = outcome ?? (stage.lastSuccess === undefined
@@ -2192,6 +2223,7 @@ function NarrationIssueDetails({ issue, apiClient, projectId }: {
       {issue.cueId === undefined ? null : <p>Cue: {issue.cueId}</p>}
       {issue.measuredDurationSeconds === undefined ? null : <p>Available display time: at most {issue.measuredDurationSeconds} seconds.</p>}
       {issue.requiredDurationSeconds === undefined ? null : <p>Required display time: {issue.requiredDurationSeconds} seconds.</p>}
+      {issue.expectedSpokenText === undefined ? null : <p>Expected spoken wording: {issue.expectedSpokenText}</p>}
       {issue.conflict === undefined ? null : <>
         <p>Observed: {issue.conflict.observedText || "(no recognized words)"}</p>
         <p>Approved: {issue.conflict.approvedText || "(no approved words)"}</p>

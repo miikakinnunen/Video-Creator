@@ -8,7 +8,7 @@ import type { NarrationProviderMetadata, NarrationSegmentState, NarrationStateFi
 import type { ProductionTimelineCurrentInputs } from "../timeline/timeline-input-reader.js";
 
 export interface NumericAudioSpeechPlan {
-  readonly schemaVersion: 1;
+  readonly schemaVersion: 1 | 2;
   readonly plan: NumericSpeechPlan;
   /** Exact provider request, bound to independently inspected source audio. */
   readonly providerRequestText: string;
@@ -32,6 +32,14 @@ export interface NumericSpeechCurrentReader {
 }
 const same = (a: unknown, b: unknown) => canonicalIdentity(a) === canonicalIdentity(b);
 
+function replayChoices(plan: NumericSpeechPlan): NumericSpeechPlanChoice[] {
+  return plan.sourceMap.flatMap(m => m.choice ? [{ choiceId: m.choice.choiceId, revision: m.choice.revision, expressionId: m.expressionId,
+    ...(m.selectionReason === "reviewed" ? { reviewedWording: m.reviewedWording }
+      : m.selectionReason === "custom" ? { customText: m.spokenText } : { readingId: m.readingId }),
+    ...(m.interpretation ? { interpretation: m.interpretation } : {}),
+  }] : []);
+}
+
 /** Replays the stored pure plan and independently supplied segment/provider/audio
  * binding. A self-hash alone cannot establish exact request or source ownership. */
 export function validateNumericAudioSpeechPlan(value: unknown, state: Pick<NarrationStateFile, "scriptApproval">,
@@ -39,17 +47,13 @@ export function validateNumericAudioSpeechPlan(value: unknown, state: Pick<Narra
   inputAudioHash?: string): value is NumericAudioSpeechPlan {
   try {
     const saved = value as NumericAudioSpeechPlan;
-    if (!saved || saved.schemaVersion !== 1 || !saved.plan || saved.plan.schemaVersion !== 1
+    if (!saved || (saved.schemaVersion !== 1 && saved.schemaVersion !== 2) || !saved.plan || saved.plan.schemaVersion !== saved.schemaVersion
       || !/^sha256:[a-f0-9]{64}$/.test(saved.inputAudioHash) || saved.providerRequestText !== saved.plan.spokenText
       || saved.plan.segmentId !== segment.segmentId || saved.plan.displayText !== segment.text
       || !same(saved.plan.scriptApproval, state.scriptApproval)
       || !same(saved.providerMetadata, segment.providerMetadata) || saved.providerMetadata?.id !== segment.providerId
       || inputAudioHash !== undefined && saved.inputAudioHash !== inputAudioHash || !Array.isArray(saved.plan.sourceMap)) return false;
-    const choices = saved.plan.sourceMap.filter(m => m.choice).map(m => ({
-      choiceId: m.choice!.choiceId, revision: m.choice!.revision, expressionId: m.expressionId,
-      ...(m.selectionReason === "custom" ? { customText: m.spokenText } : { readingId: m.readingId }),
-      ...(m.interpretation ? { interpretation: m.interpretation } : {}),
-    }));
+    const choices = replayChoices(saved.plan);
     const input = { segmentId: segment.segmentId, displayText: segment.text,
       scriptApproval: state.scriptApproval, documentRevision: saved.plan.documentRevision, choices };
     const replay = composeNumericSpeechPlan(input);
@@ -69,8 +73,9 @@ const intent = (plan: NumericSpeechPlan) => ({ policy: plan.policy, segmentId: p
 export function numericNarrationAuthorityIssues(state: NarrationStateFile, snapshot: NumericSpeechCurrentSnapshot | undefined,
   audioHashes: Readonly<Record<string, string>> = {}): readonly NarrationValidationIssue[] {
   const issues: NarrationValidationIssue[] = [];
-  const stale = (segmentId: string, message: string) => issues.push({ code: "numeric-choice-stale", segmentId,
-    message: `${message} Explicitly regenerate this narration segment, then refresh timing and downstream outputs.` });
+  const stale = (segmentId: string, message: string, canRegenerateReviewed = false) => issues.push({ code: "numeric-choice-stale", segmentId,
+    message: `${message} Explicitly regenerate this narration segment, then refresh timing and downstream outputs.`,
+    ...(canRegenerateReviewed ? { synthesisRecovery: "regenerate-segment" } : {}) });
   if (snapshot && (snapshot.policy !== NUMERIC_SPEECH_POLICY || !Number.isSafeInteger(snapshot.documentRevision) || snapshot.documentRevision < 0))
     return [{ code: "numeric-choice-stale", message: "Numeric policy/revision is unsupported. Review current pronunciation choices before explicit narration generation." }];
   for (const segment of state.segments) {
@@ -79,19 +84,19 @@ export function numericNarrationAuthorityIssues(state: NarrationStateFile, snaps
       stale(segment.segmentId, "Saved numeric speech plan, exact request, provider or verified audio binding is invalid."); continue;
     }
     if (!saved && !choices?.length) continue; // Missing legacy intent is not fabricated audio provenance.
+    if (!saved && segment.audioArtifactRef === undefined) continue; // An unrecorded segment has no audio to invalidate.
     if (!saved) { stale(segment.segmentId, "A new-synthesis pronunciation choice has no corresponding audio-bound plan."); continue; }
     const input = { segmentId: segment.segmentId, displayText: segment.text,
       scriptApproval: state.scriptApproval, documentRevision: snapshot?.documentRevision ?? saved.plan.documentRevision,
-      choices: choices ?? saved.plan.sourceMap.filter(m => m.choice).map(m => ({ choiceId: m.choice!.choiceId,
-        revision: m.choice!.revision, expressionId: m.expressionId,
-        ...(m.selectionReason === "custom" ? { customText: m.spokenText } : { readingId: m.readingId }), interpretation: m.interpretation })) };
+      choices: choices ?? replayChoices(saved.plan) };
     const expected = composeNumericSpeechPlan(input);
     if (expected.status === "resolved" && same(intent(expected.plan), intent(saved.plan))) continue;
     // Historical plans remain valid if the original request still replays with the current choices.
     if (!legacyNumericParseOptions.some(options => {
       const legacy = composeNumericSpeechPlan(input, options);
       return legacy.status === "resolved" && same(intent(legacy.plan), intent(saved.plan));
-    })) stale(segment.segmentId, "New-synthesis pronunciation intent changed after this audio was generated.");
+    })) stale(segment.segmentId, "New-synthesis pronunciation intent changed after this audio was generated.",
+      expected.status === "resolved" && (expected.plan.schemaVersion === 2 || saved.schemaVersion === 2));
   }
   return issues;
 }

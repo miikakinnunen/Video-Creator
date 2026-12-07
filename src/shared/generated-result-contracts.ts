@@ -1,7 +1,7 @@
 import type { GeneratedCandidate, GeneratedResultFailure, GeneratedResultSnapshot } from "../artifacts/generated-result-service.js";
 import type { ApprovalRecord } from "../approvals/index.js";
 import type { ApproveArtifactResult } from "../approvals/approval-workflow-service.js";
-import { generatedResultLimits } from "../artifacts/generated-result-contract.js";
+import { generatedResultLimits, isImportedImageProvenance } from "../artifacts/generated-result-contract.js";
 
 export interface GeneratedCandidateDto extends GeneratedCandidate {
   readonly previewUrl: string;
@@ -138,8 +138,7 @@ export function isGeneratedResultDto(value: unknown, projectId: string): value i
         candidate.previewUrl !== generatedResultPreviewUrl(projectId, resultId, candidate.candidateId) ||
         (candidate.fit !== "contain" && candidate.fit !== "cover") || !positive(candidate.byteSize) || !positive(candidate.width) ||
         !positive(candidate.height) || !["image/png", "image/jpeg", "image/webp"].includes(String(candidate.mediaType)) ||
-        !isRecord(candidate.provenance) || candidate.provenance.kind !== "ai-generated" || typeof candidate.provenance.prompt !== "string" ||
-        [candidate.provenance.tool, candidate.provenance.model].some(text => text !== undefined && typeof text !== "string")) return false;
+        !isImportedImageProvenance(candidate.provenance)) return false;
     ids.add(candidate.candidateId);
     scenes.add(candidate.sceneId);
     return true;

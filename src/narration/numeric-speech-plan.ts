@@ -1,8 +1,9 @@
 /** Pure synthesis planning over an approved source snapshot. Owns exact request
  * text/source mapping and semantic custom validation, not provider/audio writes,
  * approval verification, decision storage or historical pronunciation evidence. */
-import { NUMERIC_SPEECH_POLICY, NUMERIC_SPOKEN_LIMIT, parseNumericSpeech,
-  type NumericExpression, type NumericInterpretation, type NumericMeaning, type NumericRange, type NumericReading, type NumericParseCompatibility } from "../shared/numeric-speech.js";
+import { isReviewedWording, NUMERIC_SPEECH_POLICY, NUMERIC_SPOKEN_LIMIT, parseNumericSpeech, validateReviewedWording,
+  type NumericExpression, type NumericInterpretation, type NumericMeaning, type NumericRange, type NumericReading, type NumericParseCompatibility,
+  type ReviewedWording } from "../shared/numeric-speech.js";
 import { canonicalIdentity } from "../visual-materialization/scene-image-authority.js";
 import { hashText } from "../schemas/manifest-serialization.js";
 import type { NarrationScriptApprovalMetadata } from "./index.js";
@@ -58,6 +59,7 @@ export function validateNumericReading(expression: NumericExpression, customText
 export interface NumericSpeechPlanChoice {
   readonly choiceId: string; readonly revision: number; readonly expressionId: string;
   readonly readingId?: string; readonly customText?: string; readonly interpretation?: Interpretation;
+  readonly reviewedWording?: ReviewedWording;
 }
 export interface NumericSpeechPlanInput {
   readonly segmentId: string; readonly displayText: string;
@@ -65,17 +67,27 @@ export interface NumericSpeechPlanInput {
   readonly documentRevision: number;
   readonly choices?: readonly NumericSpeechPlanChoice[];
 }
-export interface NumericSpeechSourceMap {
+interface NumericSpeechSourceSpan {
   readonly expressionId: string; readonly displayRange: NumericRange; readonly spokenRange: NumericRange;
-  readonly spokenText: string; readonly meaning: NumericMeaning;
+  readonly spokenText: string;
+}
+type NumericSpeechSelection = {
+  readonly meaning: NumericMeaning;
   readonly selectionReason: "default" | "selected" | "custom";
   readonly readingId?: string; readonly interpretation?: Interpretation;
   readonly choice?: { readonly choiceId: string; readonly revision: number };
-}
-/** Plan v1 is synthesis intent only. Audio/provider binding is a separate atomic
+  readonly reviewedWording?: never;
+} | {
+  readonly selectionReason: "reviewed";
+  readonly reviewedWording: ReviewedWording;
+  readonly choice: { readonly choiceId: string; readonly revision: number };
+  readonly readingId?: never; readonly interpretation?: never; readonly meaning?: never;
+};
+export type NumericSpeechSourceMap = NumericSpeechSourceSpan & NumericSpeechSelection;
+/** A plan records synthesis intent. Audio/provider binding is a separate atomic
  * producer obligation and cannot be inferred from this hash or script approval. */
 export interface NumericSpeechPlan {
-  readonly schemaVersion: 1; readonly policy: typeof NUMERIC_SPEECH_POLICY;
+  readonly schemaVersion: 1 | 2; readonly policy: typeof NUMERIC_SPEECH_POLICY;
   readonly segmentId: string; readonly scriptApproval: NarrationScriptApprovalMetadata;
   readonly documentRevision: number; readonly displayText: string; readonly displayTextHash: string;
   readonly spokenText: string; readonly spokenTextHash: string;
@@ -101,13 +113,31 @@ export function composeNumericSpeechPlan(input: NumericSpeechPlanInput, options:
     if (!expressions.some(e => e.expressionId === choice.expressionId)) issue("numeric-choice-stale", "Saved pronunciation targets a different original source expression.");
   }
   let cursor = 0, spokenText = "";
+  const append = (expression: NumericExpression, wording: string, selection: NumericSpeechSelection) => {
+    spokenText += input.displayText.slice(cursor, expression.range.start);
+    const start = spokenText.length;
+    spokenText += wording;
+    sourceMap.push({ expressionId: expression.expressionId, displayRange: expression.range,
+      spokenRange: { start, end: spokenText.length }, spokenText: wording, ...selection });
+    cursor = expression.range.end;
+  };
   for (const expression of expressions) {
     const choices = input.choices?.filter(c => c.expressionId === expression.expressionId) ?? [];
     if (choices.length > 1) { issue("numeric-choice-stale", "Multiple current choices target one exact expression.", expression); continue; }
     const choice = choices[0];
     if (choice && (!choice.choiceId || !Number.isInteger(choice.revision) || choice.revision < 1
-      || (Number(choice.readingId !== undefined) + Number(choice.customText !== undefined) !== 1))) {
-      issue("numeric-choice-stale", "Choose exactly one supported reading or custom text with a valid choice revision.", expression); continue;
+      || (Number(choice.readingId !== undefined) + Number(choice.customText !== undefined) + Number(choice.reviewedWording !== undefined) !== 1))) {
+      issue("numeric-choice-stale", "Choose exactly one supported reading or reviewed wording with a valid choice revision.", expression); continue;
+    }
+    if (choice?.reviewedWording !== undefined) {
+      if (choice.interpretation !== undefined || !isReviewedWording(choice.reviewedWording)) {
+        issue("numeric-choice-stale", "Reviewed wording requires a single supported choice for the complete rejected source range.", expression); continue;
+      }
+      const validation = validateReviewedWording(expression, choice.reviewedWording);
+      if (validation.status === "blocked") { issue(validation.code, validation.message, expression); continue; }
+      append(expression, validation.spokenText, { selectionReason: "reviewed", reviewedWording: { ...choice.reviewedWording },
+        choice: { choiceId: choice.choiceId, revision: choice.revision } });
+      continue;
     }
     if (expression.status === "unsupported") { issue(expression.code, expression.reason, expression); continue; }
     let reading: NumericReading | undefined;
@@ -128,19 +158,15 @@ export function composeNumericSpeechPlan(input: NumericSpeechPlanInput, options:
     if (wording === undefined) { issue("numeric-pronunciation-required", expression.status === "choice-required" ? expression.reason : "Select an eligible reading first.", expression); continue; }
     const validation = validateNumericReading(expression, wording, interpretation);
     if (validation.status !== "valid") { issue(validation.code, validation.message, expression); continue; }
-    spokenText += input.displayText.slice(cursor, expression.range.start);
-    const start = spokenText.length;
-    spokenText += validation.spokenText;
-    sourceMap.push({ expressionId: expression.expressionId, displayRange: expression.range,
-      spokenRange: { start, end: spokenText.length }, spokenText: validation.spokenText, meaning: validation.meaning,
+    append(expression, validation.spokenText, { meaning: validation.meaning,
       selectionReason: choice ? choice.customText !== undefined ? "custom" : "selected" : "default",
       ...(reading ? { readingId: reading.readingId } : {}), ...(validation.interpretation ? { interpretation: validation.interpretation } : {}),
       ...(choice ? { choice: { choiceId: choice.choiceId, revision: choice.revision } } : {}) });
-    cursor = expression.range.end;
   }
   if (issues.length) return { status: "blocked", issues };
   spokenText += input.displayText.slice(cursor);
-  const plan = { schemaVersion: 1 as const, policy: NUMERIC_SPEECH_POLICY, segmentId: input.segmentId,
+  const plan = { schemaVersion: sourceMap.some(span => span.selectionReason === "reviewed") ? 2 as const : 1 as const,
+    policy: NUMERIC_SPEECH_POLICY, segmentId: input.segmentId,
     scriptApproval: { ...input.scriptApproval }, documentRevision: input.documentRevision,
     displayText: input.displayText, displayTextHash: hashText(input.displayText), spokenText, spokenTextHash: hashText(spokenText), sourceMap };
   return { status: "resolved", plan: { ...plan, planHash: hashText(canonicalIdentity(plan)) } };

@@ -1289,6 +1289,7 @@ export type { NumericPronunciationPreviewInput, ReadNumericPronunciationPreviewR
 export { createNumericSpeechRuntime } from "./narration/numeric-speech-runtime.js";
 export { runNumericSpeechCommand } from "./entrypoint/numeric-speech-command.js";
 export type { NumericSpeechCommandInput } from "./entrypoint/numeric-speech-command.js";
+export type { ReviewedWording } from "./shared/numeric-speech.js";
 export * from "./shared/boundary-review-contracts.js";
 export * from "./shared/acoustic-boundary-contracts.js";
 export { createBoundaryReviewService } from "./timeline/boundary-review-service.js";

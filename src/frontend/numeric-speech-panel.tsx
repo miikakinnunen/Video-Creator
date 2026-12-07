@@ -8,16 +8,23 @@ import type { ReadNumericSpeechResult, NumericSpeechBlocked,
 import type { NumericSpeechReadState, NumericPronunciationMode } from "../narration/numeric-speech-service.js";
 import type { ShellNarrationIssueDto } from "../shared/shell-contracts.js";
 import { isNumericSpeechIssueCode } from "../shared/numeric-speech-issues.js";
+import type { ReviewedWording } from "../shared/numeric-speech.js";
 
 type Entry = NumericSpeechReadState["expressions"][number];
 type Decision = NumericSpeechReadState["decisions"][number];
 type Interpretation = NonNullable<SetNumericPronunciationRequestBody["interpretation"]>;
 type Mutation = { action: "set"; body: SetNumericPronunciationRequestBody } | { action: "revoke"; body: RevokeNumericPronunciationRequestBody };
+const spokenWordingLimit = 512;
 interface Props {
   readonly apiClient: ShellApiClient; readonly projectId: string; readonly disabled: boolean;
   readonly sourceVersion: unknown;
   readonly issues?: readonly ShellNarrationIssueDto[];
   readonly onChanged: () => Promise<unknown>;
+}
+interface PronunciationFormProps {
+  entry: Entry; state: NumericSpeechReadState; apiClient: ShellApiClient; projectId: string; disabled: boolean;
+  issues: readonly ShellNarrationIssueDto[];
+  mutate: (input: Mutation) => Promise<boolean>;
 }
 const interpretationLabel = (value: Interpretation) => value.currency ?? (value.dateOrder === "month-day" ? "Month / day / year"
   : value.dateOrder === "day-month" ? "Day / month / year" : value.numberMode ?? "Default");
@@ -92,9 +99,15 @@ export function NumericSpeechPanel({ apiClient, projectId, disabled, sourceVersi
       if (!active.current || sequence !== actionSequence.current || controller.signal.aborted) return false;
       if (result.status === "blocked") { setProblem(result); setNeedsReload(result.reason === "conflict"); return false; }
       setState(result.state);
-      setNotice(result.nextAction === "regenerate-audio"
-        ? `Explicitly regenerate audio for ${result.decision.segmentId}, then refresh timing, exports and timeline.`
-        : "Refresh source captions from cached timing, then export subtitles and regenerate the timeline. Existing audio is preserved; follow any remaining stage prerequisites.");
+      if (result.decision.schemaVersion === 2) {
+        setNotice(Object.values(result.state.plans).some(plan => plan.status === "blocked")
+          ? "Review the remaining pronunciation blockers before generating narration."
+          : "Generate narration, or regenerate the affected segment if it already has audio.");
+      } else {
+        setNotice(result.nextAction === "regenerate-audio"
+          ? `Explicitly regenerate audio for ${result.decision.segmentId}, then refresh timing, exports and timeline.`
+          : "Refresh source captions from cached timing, then export subtitles and regenerate the timeline. Existing audio is preserved; follow any remaining stage prerequisites.");
+      }
       // This mutation committed. Keep further writes disabled until workflow
       // refresh settles, but do not let its new projection abort this success.
       actionController.current = undefined;
@@ -127,8 +140,11 @@ export function NumericSpeechPanel({ apiClient, projectId, disabled, sourceVersi
     {needsReload ? <p>Reload current pronunciation state before saving again. Unsaved wording remains a draft.</p> : null}
     {notice ? <p aria-live="polite">{notice}</p> : null}
     {ready?.expressions.length === 0 ? <p>No current numeric expressions.</p> : null}
-    {ready?.expressions.map(entry => <PronunciationForm key={`${entry.expression.expressionId}:${entry.bindings["new-synthesis"]}:${entry.bindings["existing-audio"] ?? ""}`}
-      entry={entry} state={ready} issues={issues} apiClient={apiClient} projectId={projectId} disabled={locked} mutate={mutate} />)}
+    {ready?.expressions.map(entry => {
+      const Form = entry.reviewedWording ? ReviewedWordingForm : PronunciationForm;
+      return <Form key={`${entry.expression.expressionId}:${entry.bindings["new-synthesis"]}:${entry.bindings["existing-audio"] ?? ""}`}
+        entry={entry} state={ready} issues={issues} apiClient={apiClient} projectId={projectId} disabled={locked} mutate={mutate} />;
+    })}
     {ready && ready.decisions.length > 0 ? <section aria-label="Saved pronunciation decisions">
       <h3>Saved decisions</h3>
       {ready.decisions.map(choice => <SavedDecision key={choice.decision.decisionId} choice={choice} revision={ready.revision} disabled={locked} mutate={mutate} />)}
@@ -137,6 +153,43 @@ export function NumericSpeechPanel({ apiClient, projectId, disabled, sourceVersi
       <ol>{ready.history.map(item => <li key={item.decisionId}>{item.segmentId}: {item.expression.text} · {item.action} · {item.spokenText ?? item.reason} · {item.mode} · {item.actor} · {item.createdAt}</li>)}</ol>
     </details> : null}
   </section>;
+}
+
+function ReviewedWordingForm({ entry, state, issues, disabled, mutate }: PronunciationFormProps): ReactElement {
+  const [draft, setDraft] = useState<ReviewedWording>();
+  const saved = state.decisions.find(choice => choice.status === "saved" && choice.decision.expression.expressionId === entry.expression.expressionId
+    && choice.decision.reviewedWording)?.decision;
+  const wording = draft ?? saved?.reviewedWording ?? { kind: "as-written" };
+  const literal = entry.reviewedWording!.asWritten;
+  const preview = wording.kind === "as-written" ? literal : wording.text;
+  const { start, end } = entry.expression.range;
+  const id = `reviewed-${entry.expression.expressionId}`;
+  const diagnostic = issues.find(issue => isNumericSpeechIssueCode(issue.code) && issue.expressionId === entry.expression.expressionId);
+  const needsReview = !saved || diagnostic !== undefined;
+  async function save() {
+    const succeeded = await mutate({ action: "set", body: { expectedRevision: state.revision, expressionId: entry.expression.expressionId,
+      binding: entry.bindings["new-synthesis"], mode: "new-synthesis", actor: "local-operator", reviewedWording: wording } });
+    if (succeeded) setDraft(undefined);
+  }
+  return <fieldset className={`vc-numeric-expression${needsReview ? " vc-numeric-expression--required" : ""}`}
+    aria-label={`Pronunciation ${entry.segmentId} ${start}–${end}`}>
+    <legend>{entry.segmentId} · {literal}</legend>
+    <p><strong>{!saved ? "Action required: pronunciation review" : draft ? "Draft" : "Pronunciation saved"}</strong></p>
+    <p>{entry.displayText.slice(0, start)}<mark>{entry.displayText.slice(start, end)}</mark>{entry.displayText.slice(end)}</p>
+    {diagnostic ? <p>{diagnostic.message}</p> : null}
+    <label className="vc-reviewed-wording-option"><input type="radio" name={id} disabled={disabled} checked={wording.kind === "as-written"}
+      onChange={() => setDraft({ kind: "as-written" })} />Use wording as written</label>
+    <label className="vc-reviewed-wording-option"><input type="radio" name={id} disabled={disabled} checked={wording.kind === "spoken"}
+      onChange={() => setDraft({ kind: "spoken", text: saved?.reviewedWording?.kind === "spoken" ? saved.reviewedWording.text : literal })} />Set spoken wording</label>
+    {wording.kind === "spoken" ? <>
+      <label htmlFor={`${id}-text`}>Spoken wording</label>
+      <input id={`${id}-text`} value={wording.text} disabled={disabled} maxLength={spokenWordingLimit}
+        onChange={event => setDraft({ kind: "spoken", text: event.target.value })} />
+    </> : null}
+    <p>Spoken preview: <output>{preview}</output></p>
+    <p>To change the phrase’s meaning, edit and reapprove the script before generating narration.</p>
+    <button type="button" disabled={disabled || !preview.trim()} onClick={() => void save()}>Save pronunciation</button>
+  </fieldset>;
 }
 
 function initialDraft(entry: Entry, state: NumericSpeechReadState, mode: NumericPronunciationMode) {
@@ -148,11 +201,7 @@ function initialDraft(entry: Entry, state: NumericSpeechReadState, mode: Numeric
     reading: saved?.customText !== undefined ? "custom" : saved?.readingId ?? (expression?.status === "parsed" ? expression.defaultReadingId : ""),
     custom: saved?.customText ?? "" };
 }
-function PronunciationForm({ entry, state, issues, apiClient, projectId, disabled, mutate }: {
-  entry: Entry; state: NumericSpeechReadState; apiClient: ShellApiClient; projectId: string; disabled: boolean;
-  issues: readonly ShellNarrationIssueDto[];
-  mutate: (input: Mutation) => Promise<boolean>;
-}): ReactElement {
+function PronunciationForm({ entry, state, issues, apiClient, projectId, disabled, mutate }: PronunciationFormProps): ReactElement {
   const [draft, setDraft] = useState(() => initialDraft(entry, state, "new-synthesis"));
   const [dirty, setDirty] = useState(false), [confirmed, setConfirmed] = useState(false), [played, setPlayed] = useState(false);
   const [preview, setPreview] = useState<string>(), [previewLoading, setPreviewLoading] = useState(false);
@@ -255,7 +304,7 @@ function PronunciationForm({ entry, state, issues, apiClient, projectId, disable
       <option value="custom">Enter equivalent spoken words</option>
     </select>
     {draft.reading === "custom" ? <><label htmlFor={`${id}-custom`}>Custom spoken words</label>
-      <input id={`${id}-custom`} value={draft.custom} maxLength={512} onChange={e => edit({ ...draft, custom: e.target.value })} />
+      <input id={`${id}-custom`} value={draft.custom} maxLength={spokenWordingLimit} onChange={e => edit({ ...draft, custom: e.target.value })} />
       <p>Save validates complete numeric meaning. If the recording says a different value or unit, correct the script or recording and regenerate explicitly.</p>
     </> : null}
     <p>Spoken preview: <output>{wording || "Choose spoken words"}</output></p>

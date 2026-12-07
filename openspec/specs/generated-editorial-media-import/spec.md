@@ -2,24 +2,29 @@
 
 ## Purpose
 
-Import project-local editorial results with generated scene images, preview the exact image bytes, and attach reviewed candidates through the existing scene-image workflow.
+Import project-local editorial results with AI-generated and archival scene images, preview the exact image bytes, and attach reviewed candidates through the existing scene-image workflow.
 
 ## Requirements
 
 ### Requirement: Generated editorial results declare exact scene image candidates
 
-The system SHALL accept a supported versioned project-local image manifest bound to exact schema-3 artifact-set bytes and project identity. Every declared image SHALL match a unique current `supplied-image` scene/requirement pair, with a contained local file, byte identity, framing and AI-generation provenance.
+The system SHALL accept a supported versioned project-local image manifest bound to exact schema-3 artifact-set bytes and project identity. Every declared image SHALL match a unique current `supplied-image` scene/requirement pair, with a contained local file, byte identity, framing and provenance. The v1 manifest SHALL support both AI-generated provenance and archival provenance. Archival provenance SHALL include an HTTP or HTTPS source URL, a credit and a rights status.
 
 #### Scenario: Accept mixed visual intent
 - **WHEN** a result has two valid generated images for distinct supplied-image scenes along with scenes that use other visual kinds
 - **THEN** the system imports the editorial set and presents the two matching candidates for review with their declared framing and provenance
+
+#### Scenario: Accept mixed image provenance
+- **WHEN** a v1 manifest declares an AI-generated image and an archival image for distinct supplied-image scenes
+- **THEN** the system stages both local files and preserves each candidate's declared provenance for review
+- **AND** the archival candidate retains its source URL, credit, rights status and any supplied rights notes
 
 #### Scenario: Accept a result with no selected images
 - **WHEN** a manifest binds a valid editorial result and declares an empty image list
 - **THEN** the app imports the editorial result through the same action and continues normal review
 
 #### Scenario: Reject invalid or incomplete generated output
-- **WHEN** the manifest is missing or malformed, a project, artifact hash or mapping mismatches, entries duplicate a target, or a file is missing, unsafe, altered, oversized or fails static-image validation
+- **WHEN** the manifest is missing or malformed, an entry has invalid provenance, a project, artifact hash or mapping mismatches, entries duplicate a target, or a file is missing, unsafe, altered, oversized or fails static-image validation
 - **THEN** the import returns actionable validation identifying the affected result or scene and preserves the previous active editorial and visual state
 
 ### Requirement: Pending previews are bound to an imported editorial version
@@ -51,9 +56,10 @@ The system SHALL stage inspected candidate bytes durably and retain their bindin
 
 The system SHALL activate only explicitly included candidate images bound to the reviewed result and current storyboard approval, using the existing production scene-image intake and its exact authority guards. The system SHALL fill unresolved image requirements and preserve existing assignments and presentation.
 
-#### Scenario: Approve with generated images
+#### Scenario: Approve with imported images
 - **WHEN** the operator confirms the current storyboard and its included image candidates through storyboard approval
-- **THEN** each eligible candidate is automatically registered as a generated asset and assigned with its inspected byte identity and per-scene framing
+- **THEN** each eligible candidate is automatically registered and assigned with its inspected byte identity and per-scene framing
+- **AND** an AI-generated image is registered as a generated visual, while an archival image is registered as an uploaded asset with its source URL, credit and supplied rights metadata pending asset rights review
 
 #### Scenario: Already approved storyboard receives different images
 - **WHEN** a new generated result reuses an already-approved editorial version

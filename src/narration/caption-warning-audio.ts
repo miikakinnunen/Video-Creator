@@ -58,9 +58,11 @@ export async function readCaptionConflictPreviews(projectPath: string, state: Na
       if (!range) return [];
       const previewId = hashText(JSON.stringify([projectId, version.version, version.hash, failure.rawTimingHash, segmentId, conflict]));
       const kind = captionWordingReviewKind(conflict);
+      const reviewed = segment.speechPlan?.plan.sourceMap.some(mapping => mapping.selectionReason === "reviewed"
+        && mapping.displayRange.start < conflict.approvedRange.characterEnd && mapping.displayRange.end > conflict.approvedRange.characterStart);
       return [{ previewId, segmentId, conflict, range, audioHash: measured.inputAudioHash,
-        rawTimingHash: failure.rawTimingHash, wordingReviewKind: code === "caption-correspondence-unresolved" ||
-          (code === "numeric-semantic-conflict" && kind === "equivalent-number") ? kind : undefined }];
+        rawTimingHash: failure.rawTimingHash, wordingReviewKind: !reviewed && (code === "caption-correspondence-unresolved" ||
+          (code === "numeric-semantic-conflict" && kind === "equivalent-number")) ? kind : undefined }];
     });
   } catch {
     return [];

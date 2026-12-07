@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createLocalShellServer } from "../../src/backend/server.js";
 import { createLocalShellServerDependencies, type LocalShellServerDependencyOptions } from "../../src/backend/start.js";
-import { generatedResultPaths } from "../../src/artifacts/generated-result-contract.js";
+import { generatedResultPaths, type ArchivalImageProvenance } from "../../src/artifacts/generated-result-contract.js";
 import { createTempWorkspace } from "../01_project-workspace-manifest/helpers/temp-workspace.js";
 import { createReviewFlagFixture } from "../06_research-script-storyboard-artifacts/fixtures/artifact-fixtures.js";
 import { multipartImage } from "../27_scene-image-intake/fixtures/multipart-image.js";
@@ -45,7 +45,7 @@ describe("generated result HTTP through the default backend graph", () => {
     return { runtime, project, options, app: server, url: route(projectId) };
   }
 
-  async function setupApproval() {
+  async function setupApproval(archival?: ArchivalImageProvenance) {
     const state = await setup();
     const { app, project, runtime, url } = state;
     const { projectId, projectPath } = project;
@@ -53,7 +53,12 @@ describe("generated result HTTP through the default backend graph", () => {
     const sourceApproval = await app.inject({ method: "POST", url: `/api/projects/${projectId}/sources/approve-readiness`,
       payload: { approver: "operator" } });
     const sourceHash = sourceApproval.json().result.approval.collectionHash;
-    const { manifest } = await publishGeneratedHandoff(projectPath, projectId, "valid", sourceHash);
+    const published = await publishGeneratedHandoff(projectPath, projectId, "valid", sourceHash);
+    const manifest = archival === undefined ? published.manifest : {
+      ...published.manifest,
+      images: published.manifest.images.map((image, index) => index === 1 ? { ...image, provenance: archival } : image)
+    };
+    if (archival !== undefined) await publishManifest(projectPath, manifest);
     const imported = await app.inject({ method: "POST", url });
     expect(imported.json()).toMatchObject({ status: "imported" });
     const { result } = imported.json() as { result: import("../../src/shared/generated-result-contracts.js").GeneratedResultDto };
@@ -74,6 +79,31 @@ describe("generated result HTTP through the default backend graph", () => {
       current.inject({ method: "GET", url: `${url}/${resultId}/confirmation` });
     return { ...state, manifest, result, approve, confirmation, approvalUrl, storyboard };
   }
+
+  it("previews and attaches a mixed import with its archival credit and rights review intact", async () => {
+    const provenance: ArchivalImageProvenance = {
+      kind: "archival", sourceUrl: "https://example.com/archive/bus-photo", credit: "City photo archive",
+      rightsStatus: "unclear", rightsNotes: "Review permission for publication."
+    };
+    const { app, url, project, result, approve, manifest } = await setupApproval(provenance);
+    const [ai, archival] = result.candidates;
+    expect(ai.provenance.kind).toBe("ai-generated");
+    expect(archival.provenance).toEqual(provenance);
+    const saved = await app.inject({ method: "GET", url });
+    expect(saved.json()).toMatchObject({ status: "ready", result: { candidates: result.candidates } });
+    const preview = await app.inject({ method: "GET", url: archival.previewUrl });
+    expect(preview.rawPayload).toEqual(await readFile(join(project.projectPath, manifest.images[1].path)));
+    const attached = await approve({ resultId: result.resultId, candidateIds: [ai.candidateId, archival.candidateId] });
+    expect(attached.json()).toMatchObject({ status: "approved", generatedAttachment: {
+      status: "complete", outcomes: [ai, archival].map(candidate => ({ sceneId: candidate.sceneId, status: "attached" }))
+    } });
+    const visuals = (await app.inject({ method: "GET", url: `/api/projects/${project.projectId}/visuals` })).json<SceneVisualStateResponseDto>();
+    expect(visuals.scenes.find(scene => scene.sceneId === ai.sceneId)?.assignment?.attribution?.text).toBe("AI-generated image");
+    expect(visuals.scenes.find(scene => scene.sceneId === archival.sceneId)?.assignment).toMatchObject({
+      rightsStatus: provenance.rightsStatus, rightsNotes: provenance.rightsNotes, approvalStatus: "needs-review",
+      attribution: { text: provenance.credit, url: provenance.sourceUrl }, sourceReference: { url: provenance.sourceUrl }
+    });
+  });
 
   it("binds the reviewed selection to fresh storyboard approval and rejects mismatched candidates before approval", async () => {
     const { app, url, result, approve, confirmation, runtime, project, approvalUrl, storyboard } = await setupApproval();
