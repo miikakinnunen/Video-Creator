@@ -2194,6 +2194,8 @@ function NarrationReplacementDetails({ apiClient, projectId, warning, historical
     {expanded && !historical && warning.audioPreviewId && <CaptionWarningPlayer key={`${projectId}:${warning.audioPreviewId}`}
       apiClient={apiClient} projectId={projectId} previewId={warning.audioPreviewId} />}
     <p>Original word IDs: {replacement.sourceWordIds.join(", ") || "none; supported by the original anchor gap"}</p>
+    {replacement.inferredSentenceBreaks?.map(({ approvedTokenIndex, before, after }) =>
+      <p key={approvedTokenIndex}>Inferred sentence break between original words {before.wordId} and {after.wordId} ({before.endSeconds.toFixed(3)}–{after.startSeconds.toFixed(3)} seconds).</p>)}
     <p>Listen to this interval before accepting the spoken audio. Caption correction preserves the audio.</p>
   </details>;
 }

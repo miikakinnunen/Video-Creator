@@ -995,10 +995,13 @@ async function generateSubtitleTiming(
     const proof = generated.timing.reconciliation;
     const replacements = [
       ...(proof?.corrections ?? []).map(c => ({ segmentId: c.segmentId, observedText: c.observedText,
-        approvedText: c.approvedText, startSeconds: c.startSeconds, endSeconds: c.endSeconds, sourceWordIds: [c.wordId] })),
-      ...(proof?.schemaVersion === 2 ? proof.replacements.map(r => ({ segmentId: r.segmentId,
-        observedText: r.observedText, approvedText: r.approvedText, startSeconds: r.startSeconds,
-        endSeconds: r.endSeconds, sourceWordIds: r.sourceWordIds, replacementSpanId: r.spanId })) : [])
+        approvedText: c.approvedText, startSeconds: c.startSeconds, endSeconds: c.endSeconds, sourceWordIds: [c.wordId],
+        ...(c.inferredSentenceBreaks ? { inferredSentenceBreaks: c.inferredSentenceBreaks } : {}) })),
+      ...(proof && "replacements" in proof ? proof.replacements
+        .filter(r => proof.schemaVersion === 2 || r.inferredSentenceBreaks)
+        .map(r => ({ segmentId: r.segmentId, observedText: r.observedText, approvedText: r.approvedText,
+          startSeconds: r.startSeconds, endSeconds: r.endSeconds, sourceWordIds: r.sourceWordIds, replacementSpanId: r.spanId,
+          ...(r.inferredSentenceBreaks ? { inferredSentenceBreaks: r.inferredSentenceBreaks } : {}) })) : [])
     ];
     const updated = buildStateFromExisting(dependencies, state, { cues, exports: [], captionFormattingIssues: [],
       warnings: [...state.warnings.filter(w => w.code !== "script-word-reconciled"),

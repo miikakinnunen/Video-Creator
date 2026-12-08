@@ -33,8 +33,8 @@ const blocked = (segmentId: string | undefined, detail: string): ReconcileScript
 /** Explicit generation uses current policy; persisted reads dispatch frozen policies. */
 export function reconcileScriptSpeechTiming(input: ScriptSpeechTimingInput): ReconcileScriptSpeechTimingResult {
   return input.numericSpeech ? reconcileScriptSpeechTimingV4(input, {
-    bundleMeasuredSubstitutions: true, lookPastNumericEquivalences: true, combineNearbyConflicts: true
-  }) : reconcileScriptSpeechTimingV3(input, { bundleMeasuredSubstitutions: true, combineNearbyConflicts: true });
+    bundleMeasuredSubstitutions: true, lookPastNumericEquivalences: true, combineNearbyConflicts: true, inferSentenceBreaks: true
+  }) : reconcileScriptSpeechTimingV3(input, { bundleMeasuredSubstitutions: true, combineNearbyConflicts: true, inferSentenceBreaks: true });
 }
 
 /** Validates persisted provenance against raw timing/current approved text before applying it. */
@@ -44,7 +44,8 @@ export function resolveReconciledSpeechTiming(input: ScriptSpeechTimingInput): R
     const result = reconcileScriptSpeechTimingV4(input, {
       bundleMeasuredSubstitutions: envelope.policy?.bundledSubstitutionSupport === "whole-measured-word-v1",
       lookPastNumericEquivalences: envelope.policy?.numericAnchorContext === "verified-expression-v1",
-      combineNearbyConflicts: envelope.policy?.nearbyConflictSupport === "exact-connector-v1"
+      combineNearbyConflicts: envelope.policy?.nearbyConflictSupport === "exact-connector-v1",
+      inferSentenceBreaks: envelope.policy?.sentenceBreakSupport === "original-measured-context-v1"
     });
     if (result.status === "blocked") return result;
     return hashSpeechTiming(input.timing) === hashSpeechTiming(result.timing) ? result
@@ -55,7 +56,8 @@ export function resolveReconciledSpeechTiming(input: ScriptSpeechTimingInput): R
     const result = reconcileScriptSpeechTimingV3(input, {
       bundleMissingArticles: envelope.policy?.missingArticleSupport === "following-measured-word-v1",
       bundleMeasuredSubstitutions: envelope.policy?.bundledSubstitutionSupport === "whole-measured-word-v1",
-      combineNearbyConflicts: envelope.policy?.nearbyConflictSupport === "exact-connector-v1"
+      combineNearbyConflicts: envelope.policy?.nearbyConflictSupport === "exact-connector-v1",
+      inferSentenceBreaks: envelope.policy?.sentenceBreakSupport === "original-measured-context-v1"
     });
     if (result.status === "blocked") return result;
     return hashSpeechTiming(input.timing) === hashSpeechTiming(result.timing) ? result

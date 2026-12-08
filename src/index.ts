@@ -955,6 +955,7 @@ export type {
   AnchoredCaptionSpanPolicy,
   ApprovedCaptionRange,
   CaptionSpanAnchor,
+  CaptionSentenceBreak,
   CaptionCorrespondenceConflict,
   EffectiveCaptionUnitSupport,
   EffectiveMeasuredCaptionUnit,

@@ -79,9 +79,9 @@ local integration closure ledgers to relevant records here.
 | PIL-69 | Closed | Reviewed phrases must reach the default Narration workflow | `resolve-narration-pronunciation-blockers` | archive |
 | PIL-70 | Closed | Reviewed speech must survive timing and subtitle export | `resolve-narration-pronunciation-blockers` | archive |
 | PIL-71 | Closed | Reviewed pronunciation must preserve production evidence and freshness | `resolve-narration-pronunciation-blockers` | archive |
-| PIL-72 | Open | Sentence-break inference reaches current caption generation and refresh | `recover-caption-sentence-boundaries` | active |
+| PIL-72 | Closed | Sentence-break inference reaches current caption generation and refresh | `recover-caption-sentence-boundaries` | archive |
 | PIL-73 | Open | Sentence-break review reaches source-bound confirmation and refresh | `recover-caption-sentence-boundaries` | active |
-| PIL-74 | Open | Caption sentence-break decisions participate in downstream freshness | `recover-caption-sentence-boundaries` | active |
+| PIL-74 | In progress | Caption sentence-break decisions participate in downstream freshness | `recover-caption-sentence-boundaries` | active |
 
 
 <a id="pil-38-preferred-caption-grouping-must-reach-production-exports-and-timeline"></a>
@@ -217,17 +217,7 @@ PIL-70 is Closed; [current closure and proof](integration-ledger-closed.md#pil-7
 PIL-71 is Closed; [current closure and proof](integration-ledger-closed.md#pil-71).
 
 <a id="pil-72"></a>
-## PIL-72: Sentence-break inference reaches current caption generation and refresh
-
-Status: Open
-Introduced by: `recover-caption-sentence-boundaries` proposal
-Needed by: `recover-caption-sentence-boundaries`
-Change record: [ICL-1](../openspec/changes/recover-caption-sentence-boundaries/integration-ledger.md#icl-1)
-Required closure:
-- Wire the same bounded break inference, current proof replay and correction diagnostics through ordinary subtitle timing, cached refresh, preview/reload and subtitle exports. Keep raw recognition, WAV bytes and earlier-policy artifacts intact.
-- Owner: Phase 1 tasks 1.1–2.1.
-Verification:
-- Planned public timing and cached-refresh regressions for the Moon landing comma/name pattern, malformed evidence, unchanged sources, restart and JSON/SRT/VTT export.
+PIL-72 is Closed. [Current closure and proof](integration-ledger-closed.md#pil-72).
 
 <a id="pil-73"></a>
 ## PIL-73: Sentence-break review reaches source-bound confirmation and refresh
@@ -245,7 +235,7 @@ Verification:
 <a id="pil-74"></a>
 ## PIL-74: Caption sentence-break decisions participate in downstream freshness
 
-Status: Open
+Status: In progress
 Introduced by: `recover-caption-sentence-boundaries` proposal
 Needed by: `recover-caption-sentence-boundaries`
 Change record: [ICL-3](../openspec/changes/recover-caption-sentence-boundaries/integration-ledger.md#icl-3)
@@ -253,4 +243,4 @@ Required closure:
 - Carry the current caption identity from automatic inference and listening confirmation through production timeline and render-package freshness, and retain separate acoustic-cut verification and immutable approved history.
 - Owner: Phase 1 task 2.2 and Phase 2 task 4.2.
 Verification:
-- Planned downstream generation and readiness regression for changed caption identities, historical reads and independent acoustic rejection.
+- Automatic caption identity propagation, approved history preservation, and independent acoustic rejection verified. Phase 2 task 4.2 owns listening-confirmation freshness. [Downstream runtime evidence](../openspec/changes/recover-caption-sentence-boundaries/evidence/phase-1.md#task-22)

@@ -1351,3 +1351,15 @@ Required closure:
 - Use current reviewed speech and original measured support in timeline/reference verification. Bind dependent readiness and preserve independent acoustic and package validation.
 Verification:
 - Reviewed reference agreement, independent PCM failure, stale timeline and package upstream rejection are verified. Restart checks confirm stale caption export rejection and preserved history. [Production reference proof](../openspec/changes/resolve-narration-pronunciation-blockers/evidence/phase-2.md#task-32) · [Restart and export proof](../openspec/changes/resolve-narration-pronunciation-blockers/evidence/phase-2.md#task-33).
+
+<a id="pil-72"></a>
+## PIL-72: Sentence-break inference reaches current caption generation and refresh
+
+Status: Closed
+Introduced by: `recover-caption-sentence-boundaries` proposal
+Needed by: `recover-caption-sentence-boundaries`
+Change record: [ICL-1](../openspec/changes/recover-caption-sentence-boundaries/integration-ledger.md#icl-1)
+Required closure:
+- Wire bounded break inference, proof replay and correction diagnostics through ordinary subtitle timing, cached refresh, preview/reload and subtitle exports. Preserve raw recognition, WAV bytes and earlier-policy artifacts.
+Verification:
+- Default timing, provider-free cached refresh, preview/reload and JSON/SRT/VTT expose verified sentence-break evidence while preserving WAV, raw alignment and earlier replay. [Runtime and closure evidence](../openspec/changes/recover-caption-sentence-boundaries/evidence/phase-1.md#task-21)

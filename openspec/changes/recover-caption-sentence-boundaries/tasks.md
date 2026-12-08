@@ -20,15 +20,15 @@ Why not an even split:
 
 ## 1. Matching and proof
 
-- [ ] 1.1 Add a portable regression for the Moon landing comma/name recognition pattern. Cover a sentence-end mismatch, repeated anchors, unsafe or shared measurements and protected numeric or negation differences.
-- [ ] 1.2 Implement unique script-break correspondence inside the existing caption matcher using original timed context. Retain the current punctuation-supported path and return candidate evidence for an otherwise eligible single-break review.
-- [ ] 1.3 Add source-bound policy/proof replay for inferred breaks in both isolated word corrections and replacement spans. Verify tamper rejection and legacy reconciliation reads.
+- [x] 1.1 Add a portable regression for the Moon landing comma/name recognition pattern. Cover a sentence-end mismatch, repeated anchors, unsafe or shared measurements and protected numeric or negation differences.
+- [x] 1.2 Implement unique script-break correspondence inside the existing caption matcher using original timed context. Retain the current punctuation-supported path and return candidate evidence for an otherwise eligible single-break review.
+- [x] 1.3 Add source-bound policy/proof replay for inferred breaks in both isolated word corrections and replacement spans. Verify tamper rejection and legacy reconciliation reads.
 
 ## 2. Automatic recovery through publication
 
-- [ ] 2.1 Exercise default subtitle timing, cached refresh, preview/reload and source JSON, SRT and VTT export. Verify automatic recovery and inspectable provenance, immutable raw files, and zero inference calls during cached refresh.
-- [ ] 2.2 Verify production timeline and render-package freshness consume the current caption identity and preserve historical artifacts. Confirm inferred breaks do not satisfy independent acoustic-cut checks.
-- [ ] 2.3 Run the focused caption and downstream suites and the build. Record the Phase 1 evidence and candidate/provenance handoff.
+- [x] 2.1 Exercise default subtitle timing, cached refresh, preview/reload and source JSON, SRT and VTT export. Verify automatic recovery and inspectable provenance, immutable raw files, and zero inference calls during cached refresh.
+- [x] 2.2 Verify production timeline and render-package freshness consume the current caption identity and preserve historical artifacts. Confirm inferred breaks do not satisfy independent acoustic-cut checks.
+- [x] 2.3 Run the focused caption and downstream suites and the build. Record the Phase 1 evidence and candidate/provenance handoff.
 
 ## 3. Confirm wording and sentence break
 

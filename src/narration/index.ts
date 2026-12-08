@@ -177,6 +177,7 @@ export interface SpeechTimingCorrection {
   readonly basis?: "exact-spelling" | "reviewed-spelling" | "sentence-start" | "interior" | "sentence-end";
   /** Approved lexical token index, required by algorithm 2. */
   readonly approvedTokenIndex?: number;
+  readonly inferredSentenceBreaks?: readonly CaptionSentenceBreak[];
 }
 /** Frozen schema-1 proof interpreted only by its original algorithm. */
 export interface LegacySpeechTimingReconciliation {
@@ -205,6 +206,17 @@ export interface CaptionSpanAnchor {
   readonly observedTokenIndex: number;
 }
 
+/** A script break placed between two original measurements. The character
+ * index points to the sentence punctuation in the approved segment.
+ */
+export interface CaptionSentenceBreak {
+  readonly approvedTokenIndex: number;
+  readonly approvedCharacterIndex: number;
+  readonly before: { readonly wordId: string; readonly phraseId: string; readonly endSeconds: number };
+  readonly after: { readonly wordId: string; readonly phraseId: string; readonly startSeconds: number };
+  readonly anchors: readonly CaptionSpanAnchor[];
+}
+
 /** Original unresolved passage. Candidate context describes raw evidence, not
  * accepted correction authority. Optional times are absent without support.
  */
@@ -219,6 +231,7 @@ export interface CaptionCorrespondenceConflict {
   readonly startSeconds?: number;
   readonly endSeconds?: number;
   readonly reason: string;
+  readonly sentenceBreakCandidate?: CaptionSentenceBreak;
 }
 
 /** Versioned policy identity is part of proof, not operator-tunable settings. */
@@ -231,6 +244,8 @@ export interface AnchoredCaptionSpanPolicy {
   readonly numericAnchorContext?: "verified-expression-v1";
   /** Joins two short conflicts separated by an exact measured connector. */
   readonly nearbyConflictSupport?: "exact-connector-v1";
+  /** Absent in earlier proofs, which retain their original punctuation checks. */
+  readonly sentenceBreakSupport?: "original-measured-context-v1";
   readonly maxConflictTokens: 4;
   readonly maxSupportSeconds: 3;
   readonly minimumOriginalAnchors: 4;
@@ -285,6 +300,7 @@ export interface EffectiveCaptionSegment {
 export interface AnchoredCaptionReplacement {
   readonly wordingAcceptanceId?: string;
   readonly equivalentNumberConfirmed?: true;
+  readonly inferredSentenceBreaks?: readonly CaptionSentenceBreak[];
   readonly spanId: string;
   readonly segmentId: string;
   readonly approvedRange: ApprovedCaptionRange;
@@ -419,6 +435,7 @@ export interface CaptionReplacementDetail {
   readonly endSeconds: number;
   readonly sourceWordIds: readonly string[];
   readonly replacementSpanId?: string;
+  readonly inferredSentenceBreaks?: readonly CaptionSentenceBreak[];
 }
 
 /** Structured warning surfaced without blocking narration/subtitle readiness by itself. */

@@ -12,14 +12,14 @@ Maintained during apply. See the [project ledger](../../../planning/integration-
 <a id="icl-1"></a>
 #### ICL-1: Sentence-break inference reaches current caption generation and refresh
 
-Status: Open
+Status: Closed
 Project row: PIL-72
 Source: [Design](design.md) and [implementation tasks](tasks.md)
 Needed by: Phase 1 tasks 1.1–2.1
 Required closure:
 - Wire the same bounded break inference, current proof replay and correction diagnostics through ordinary subtitle timing, cached refresh, preview/reload and subtitle exports. Keep raw recognition, WAV bytes and earlier-policy artifacts intact.
 Verification:
-- Planned public timing and cached-refresh regressions for the Moon landing comma/name pattern, malformed evidence, unchanged sources, restart and JSON/SRT/VTT export.
+- Default timing, provider-free cached refresh, preview/reload and JSON/SRT/VTT expose verified sentence-break evidence while preserving WAV, raw alignment and earlier replay. [Runtime and closure evidence](evidence/phase-1.md#task-21)
 
 <a id="icl-2"></a>
 #### ICL-2: Sentence-break review reaches source-bound confirmation and refresh
@@ -36,11 +36,11 @@ Verification:
 <a id="icl-3"></a>
 #### ICL-3: Caption sentence-break decisions participate in downstream freshness
 
-Status: Open
+Status: In progress
 Project row: PIL-74
 Source: [Design](design.md) and [implementation tasks](tasks.md)
 Needed by: Phase 1 task 2.2 and Phase 2 task 4.2
 Required closure:
 - Carry the current caption identity from automatic inference and listening confirmation through production timeline and render-package freshness, and retain separate acoustic-cut verification and immutable approved history.
 Verification:
-- Planned downstream generation and readiness regression for changed caption identities, historical reads and independent acoustic rejection.
+- Automatic caption identity propagation, approved history preservation, and independent acoustic rejection verified. Phase 2 task 4.2 owns listening-confirmation freshness. [Downstream runtime evidence](evidence/phase-1.md#task-22)

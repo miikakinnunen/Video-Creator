@@ -6,7 +6,7 @@ import { projectMeasuredNumericText, parseMeasuredNumericText } from "../shared/
  */
 import { hyphenatedNumberSuffixEnd, NUMERIC_SPEECH_POLICY, NUMERIC_SPOKEN_LIMIT, isSpeechDecadeToken, matchesReviewedMeasuredWording, parseNumericSpeech, resolveNumericSpeechCounterpart, type NumericExpression, type NumericInterpretation } from "../shared/numeric-speech.js";
 import type { NumericSpeechSourceMap } from "./numeric-speech-plan.js";
-import type { CaptionSpanAnchor, SpeechTimingSegment } from "./index.js";
+import type { CaptionSentenceBreak, CaptionSpanAnchor, SpeechTimingSegment } from "./index.js";
 import { isSpeechNumericToken, matchPacingLexicalUnits, pacingLexicalTokens } from "../shared/speech-lexical-equivalence.js";
 import { captionWordingReviewKind, insufficientCaptionContext, protectedCaptionMeaning, type CaptionWordingAcceptance } from "./caption-wording-acceptance.js";
 
@@ -18,6 +18,7 @@ export interface AnchoredCorrespondenceGroup {
   readonly kind: "original" | "reviewed-equivalence" | "replacement";
   readonly beforeAnchors: readonly CaptionSpanAnchor[];
   readonly afterAnchors: readonly CaptionSpanAnchor[];
+  readonly inferredSentenceBreaks?: readonly CaptionSentenceBreak[];
   readonly wordingAcceptance?: {
     readonly id: string; readonly position: "interior" | "sentence-start" | "sentence-end";
     readonly equivalentNumber?: true;
@@ -27,7 +28,10 @@ export type AnchoredCorrespondenceResult =
   | { readonly status: "matched"; readonly groups: readonly AnchoredCorrespondenceGroup[]; readonly usedBundledSubstitution?: true }
   | { readonly status: "blocked"; readonly approvedIndex: number; readonly observedIndex: number; readonly reason: string;
       readonly approvedEnd?: number; readonly observedEnd?: number; readonly beforeAnchors?: readonly CaptionSpanAnchor[]; readonly afterAnchors?: readonly CaptionSpanAnchor[];
-      readonly protectedNumericPhrase?: true };
+      readonly protectedNumericPhrase?: true; readonly unverifiedSentenceEnvelope?: true;
+      readonly sentenceBreakCandidate?: CaptionSentenceBreak };
+
+const sentenceEndPunctuation = /[.!?]["'’”)]*$/u;
 
 /** Establish whole-section correspondence before any replacement is applied. */
 export function matchAnchoredCaptionCorrespondence(input: {
@@ -38,6 +42,7 @@ export function matchAnchoredCaptionCorrespondence(input: {
   readonly bundleMeasuredSubstitutions?: boolean;
   readonly lookPastNumericEquivalences?: boolean;
   readonly combineNearbyConflicts?: boolean;
+  readonly inferSentenceBreaks?: boolean;
   readonly numericPolicy?: typeof NUMERIC_SPEECH_POLICY;
   readonly numericInterpretations?: readonly NumericInterpretation[];
   readonly wordingAcceptances?: readonly CaptionWordingAcceptance[];
@@ -207,6 +212,67 @@ export function matchAnchoredCaptionCorrespondence(input: {
   const isProtected = (text: string) => isSpeechNumericToken(text)
     || ["no", "not", "never", "without", "cannot", "neither", "nor"].includes(text) || text.endsWith("n't");
   const rawTokens = observed.map(o => o.text);
+  const pairsByApproved = new Map(input.inferSentenceBreaks ? pairs.map(pair => [pair.a, pair]) : []);
+
+  function assessSentenceBreak(
+    approvedIndex: number, observedIndex: number,
+    conflict: AnchoredCorrespondenceGroup
+  ): { evidence: CaptionSentenceBreak; automatic: boolean } | undefined {
+    const before = observed[observedIndex - 1], after = observed[observedIndex];
+    if (ambiguous || !approvedMatches[approvedIndex - 1] || !approvedMatches[approvedIndex] || !before || !after
+      || before.word.wordId === after.word.wordId || before.word.endSeconds > after.word.startSeconds
+      || [before.word, after.word].some(word => !Number.isFinite(word.startSeconds) || !Number.isFinite(word.endSeconds)
+        || word.startSeconds < 0 || word.endSeconds <= word.startSeconds || word.endSeconds > segment.durationSeconds)) return;
+    const beforeToken = approvedMatches[approvedIndex - 1];
+    const gapStart = beforeToken.index! + beforeToken[0].length;
+    const punctuation = approvedText.slice(gapStart, approvedMatches[approvedIndex].index!).search(/[.!?]/u);
+    if (punctuation < 0) return;
+
+    const left: CaptionSpanAnchor[] = [], right: CaptionSpanAnchor[] = [];
+    for (const direction of [-1, 1]) {
+      const side = direction === -1 ? left : right;
+      for (let distance = 1; distance <= 8; distance++) {
+        const offset = direction === -1 ? -distance : distance - 1;
+        const a = approvedIndex + offset, b = observedIndex + offset;
+        if (distance > 1 && edges.has(direction === -1 ? a + 1 : a)) break;
+        if (a < conflict.approvedStart - 8 || a >= conflict.approvedEnd + 8
+          || b < conflict.observedStart - 8 || b >= conflict.observedEnd + 8) break;
+        const pair = pairsByApproved.get(a), word = observed[b];
+        if (!word) break;
+        // A terminal mark at another join in this context conflicts with the proposed break.
+        if (offset !== -1 && sentenceEndPunctuation.test(word.word.text) && !edges.has(a + 1)) return;
+        if (pair?.b === b && pair.endA === a + 1 && pair.endB === b + 1 && approved[a] === word.text
+          && lexicalTokens(word.word.text).length === 1) {
+          side.push({ wordId: word.word.wordId, phraseId: word.phrase.phraseId,
+            approvedTokenIndex: a, observedTokenIndex: b });
+          if (side.length === 2) break;
+        }
+      }
+    }
+    if (!left.length || !right.length) return;
+    const anchors = [...left.reverse(), ...right];
+    const unique = (tokens: readonly string[], boundary: number, tokenIndex: (anchor: CaptionSpanAnchor) => number) => {
+      let found = false;
+      for (let at = 1; at < tokens.length; at++) {
+        if (!anchors.every(anchor => tokens[at + tokenIndex(anchor) - boundary] === approved[anchor.approvedTokenIndex])) continue;
+        if (found) return false;
+        found = true;
+      }
+      return found;
+    };
+    if (!unique(approved, approvedIndex, anchor => anchor.approvedTokenIndex)
+      || !unique(rawTokens, observedIndex, anchor => anchor.observedTokenIndex)) return;
+    return {
+      evidence: {
+        approvedTokenIndex: approvedIndex, approvedCharacterIndex: gapStart + punctuation,
+        before: { wordId: before.word.wordId, phraseId: before.phrase.phraseId, endSeconds: before.word.endSeconds },
+        after: { wordId: after.word.wordId, phraseId: after.phrase.phraseId, startSeconds: after.word.startSeconds },
+        anchors
+      },
+      automatic: anchors.length === 4 && anchors.every((anchor, index) => anchor.approvedTokenIndex === approvedIndex + index - 2)
+    };
+  }
+
   let usedBundledSubstitution = false;
   let combinedConflict: AnchoredCorrespondenceGroup | undefined;
   for (let i = 0; i < groups.length; i++) {
@@ -351,6 +417,33 @@ export function matchAnchoredCaptionCorrespondence(input: {
     }
     if (protectedDecade) return { ...reject(protectedCaptionMeaning), protectedNumericPhrase: true };
     if (protectedMeaning) return reject(protectedCaptionMeaning);
+
+    const checkSentenceEnvelope = (requiresReview: boolean): {
+      blocked?: Extract<AnchoredCorrespondenceResult, { status: "blocked" }>;
+      inferred?: readonly CaptionSentenceBreak[];
+    } => {
+      if (interior) return {};
+      const first = pairs.find(p => p.a >= sentenceStart), last = pairs.findLast(p => p.a < sentenceEnd);
+      const observedStart = x === sentenceStart ? u : first?.b;
+      const observedEnd = y === sentenceEnd ? v : last?.endB;
+      const firstWord = observedStart === undefined ? undefined : observed[observedStart];
+      const lastWord = observedEnd === undefined ? undefined : observed[observedEnd - 1];
+      const startUnverified = observedStart !== undefined && observedStart > 0
+        && !sentenceEndPunctuation.test(observed[observedStart - 1].word.text);
+      const endUnverified = lastWord && !sentenceEndPunctuation.test(lastWord.word.text);
+      if (firstWord && lastWord && !startUnverified && !endUnverified) return {};
+      const rejection = reject("Sentence-edge conflict lacks a uniquely matched original measured sentence envelope.");
+      if (!input.inferSentenceBreaks || !firstWord || !lastWord
+        || (!(startUnverified && sentenceStart > 0) && !(endUnverified && sentenceEnd < n))) return { blocked: rejection };
+      const breaks = [
+        ...(startUnverified ? [assessSentenceBreak(sentenceStart, observedStart!, g)] : []),
+        ...(endUnverified ? [assessSentenceBreak(sentenceEnd, observedEnd!, g)] : [])
+      ];
+      if (!requiresReview && breaks.every(row => row?.automatic)) return { inferred: breaks.map(row => row!.evidence) };
+      const candidate = breaks.length === 1 && canAcceptLexical && x < y && u < v ? breaks[0]?.evidence : undefined;
+      return { blocked: { ...rejection, unverifiedSentenceEnvelope: true, ...(candidate ? { sentenceBreakCandidate: candidate } : {}) } };
+    };
+
     const anchors: CaptionSpanAnchor[] = [];
     const anchorsBeyondMatch = new Set<CaptionSpanAnchor>();
     for (const direction of [-1, 1]) {
@@ -426,7 +519,8 @@ export function matchAnchoredCaptionCorrespondence(input: {
         i--;
         continue;
       }
-      return reject(insufficientCaptionContext);
+      const envelope = checkSentenceEnvelope(true).blocked;
+      return envelope?.unverifiedSentenceEnvelope ? envelope : reject(insufficientCaptionContext);
     }
     const occurrences = (tokens: readonly string[], side: "approved" | "observed") => {
       const base = side === "approved" ? x : u;
@@ -439,17 +533,10 @@ export function matchAnchoredCaptionCorrespondence(input: {
       selected = anchors.slice(0, count).sort((l, r) => l.approvedTokenIndex - r.approvedTokenIndex);
     if (occurrences(approved, "approved") !== 1 || occurrences(rawTokens, "observed") !== 1)
       return reject("Original contextual anchors repeat in a complete section sequence.");
-    if (x === sentenceStart || y === sentenceEnd) {
-      const first = pairs.find(p => p.a >= sentenceStart), last = pairs.findLast(p => p.a < sentenceEnd);
-      const observedStart = x === sentenceStart ? u : first?.b;
-      const observedEnd = y === sentenceEnd ? v : last?.endB;
-      const firstWord = observedStart === undefined ? undefined : observed[observedStart];
-      const lastWord = observedEnd === undefined ? undefined : observed[observedEnd - 1];
-      if (!firstWord || !lastWord || (observedStart! > 0 && !/[.!?]["'’”)]*$/u.test(observed[observedStart! - 1].word.text))
-        || !/[.!?]["'’”)]*$/u.test(lastWord.word.text))
-        return reject("Sentence-edge conflict lacks a uniquely matched original measured sentence envelope.");
-    }
-    groups[i] = { ...g, beforeAnchors: selected.filter(h => h.approvedTokenIndex < x), afterAnchors: selected.filter(h => h.approvedTokenIndex >= y) };
+    const envelope = checkSentenceEnvelope(false);
+    if (envelope.blocked) return envelope.blocked;
+    groups[i] = { ...g, beforeAnchors: selected.filter(h => h.approvedTokenIndex < x), afterAnchors: selected.filter(h => h.approvedTokenIndex >= y),
+      ...(envelope.inferred ? { inferredSentenceBreaks: envelope.inferred } : {}) };
     if (substitutionBundled) usedBundledSubstitution = true;
   }
   return ambiguous ? { status: "blocked", approvedIndex: ambiguous.a, observedIndex: ambiguous.b,

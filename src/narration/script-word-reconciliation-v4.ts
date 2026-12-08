@@ -50,6 +50,7 @@ export function reconcileScriptSpeechTimingV4(input: ScriptSpeechTimingInput, op
   readonly bundleMeasuredSubstitutions: boolean;
   readonly lookPastNumericEquivalences: boolean;
   readonly combineNearbyConflicts: boolean;
+  readonly inferSentenceBreaks?: boolean;
 }): ReconcileScriptSpeechTimingResult {
   const numericInterpretations = Object.fromEntries(input.approvedSegments.map(segment => {
     const expressions = parseNumericSpeech(segment.text, { policy: NUMERIC_SPEECH_POLICY, sourceId: segment.segmentId }).expressions;

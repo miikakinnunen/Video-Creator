@@ -19,6 +19,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
   readonly bundleMeasuredSubstitutions?: boolean;
   readonly lookPastNumericEquivalences?: boolean;
   readonly combineNearbyConflicts?: boolean;
+  readonly inferSentenceBreaks?: boolean;
   readonly numericPolicy?: typeof NUMERIC_SPEECH_POLICY;
   readonly numericInterpretations?: Readonly<Record<string, readonly NumericInterpretation[]>>;
   readonly reviewedMappings?: Readonly<Record<string, readonly NumericSpeechSourceMap[]>>;
@@ -39,6 +40,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
     return blocked(undefined, "Script and measured section coverage differ.");
   const replacements: AnchoredCaptionReplacement[] = [], corrections: SpeechTimingCorrection[] = [], effectiveSegments: EffectiveCaptionSegment[] = [];
   let usedBundledSubstitution = false;
+  let usedInferredSentenceBreak = false;
   // Retain the existing individually measured spelling and reviewed expression
   // family. Its frozen validator proves original anchors before any corrected
   // text is used here solely to recover that already-validated mapping.
@@ -58,12 +60,14 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
       bundleMeasuredSubstitutions: options.bundleMeasuredSubstitutions,
       lookPastNumericEquivalences: options.lookPastNumericEquivalences,
       combineNearbyConflicts: options.combineNearbyConflicts,
+      inferSentenceBreaks: options.inferSentenceBreaks,
       numericPolicy: options.numericPolicy, numericInterpretations: options.numericInterpretations?.[segment.segmentId],
       wordingAcceptances, reviewedMappings
     });
     const legacySegment = legacy.status === "resolved" ? legacy.segments.find(s => s.segmentId === segment.segmentId) : undefined;
     const legacyCorrections = legacy.status === "resolved" ? legacy.timing.reconciliation?.corrections.filter(c => c.segmentId === segment.segmentId) ?? [] : [];
-    if (match.status === "blocked" && !reviewedMappings.length && !wordingAcceptances.length && !match.protectedNumericPhrase && legacySegment && legacyCorrections.every(c => c.endSeconds - c.startSeconds <= 3
+    if (match.status === "blocked" && !reviewedMappings.length && !wordingAcceptances.length && !match.protectedNumericPhrase
+      && !match.unverifiedSentenceEnvelope && legacySegment && legacyCorrections.every(c => c.endSeconds - c.startSeconds <= 3
       && (!options.numericPolicy || ![c.approvedText, c.observedText].some(text => lexicalTokens(text).some(isSpeechDecadeToken)))))
       match = matchAnchoredCaptionCorrespondence({ approvedText: approved.text, segment: legacySegment, bundleMissingArticles: options.bundleMissingArticles, numericPolicy: options.numericPolicy, numericInterpretations: options.numericInterpretations?.[segment.segmentId] });
     if (match.status === "blocked") {
@@ -78,11 +82,15 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
         approvedText: approved.text.slice(characterStart, characterEnd), observedText: [...new Map(source.map(o => [o.word.wordId, o.word.text])).values()].join(" "),
         sourceWordIds: [...new Set(source.map(o => o.word.wordId))], sourcePhraseIds: [...new Set(source.map(o => o.phrase.phraseId))],
         beforeAnchors: match.beforeAnchors ?? [], afterAnchors: match.afterAnchors ?? [], reason: match.reason,
+        ...(match.sentenceBreakCandidate ? { sentenceBreakCandidate: match.sentenceBreakCandidate } : {}),
         ...(source.length ? { startSeconds: source[0].word.startSeconds, endSeconds: source.at(-1)!.word.endSeconds }
           : Number.isFinite(gapStart) && Number.isFinite(gapEnd) ? { startSeconds: gapStart, endSeconds: gapEnd } : {}) };
       return blocked(segment.segmentId, `${match.reason} Original ${original?.phrase.phraseId ?? "missing phrase"}/${original?.word.wordId ?? "anchor gap"} at ${conflict.startSeconds ?? "unknown"}-${conflict.endSeconds ?? "unknown"}s: observed “${conflict.observedText}”, approved[${match.approvedIndex}] “${conflict.approvedText}”.`, conflict);
     }
     if (match.usedBundledSubstitution) usedBundledSubstitution = true;
+    const inferredBreaks = match.groups.flatMap(group => group.inferredSentenceBreaks ?? []);
+    if (inferredBreaks.length) usedInferredSentenceBreak = true;
+    const inferredBreakWordIds = new Set(inferredBreaks.flatMap(row => [row.before.wordId, row.after.wordId]));
     // Nonlexical measured words supply display text and timing, never anchors.
     // Locate them only in the exact approved gap between correspondence groups.
     const symbols: { word: SpeechTimingWord; phraseId: string; approvedRange: ApprovedCaptionRange }[] = [];
@@ -171,6 +179,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
       if (group.kind === "replacement") {
         const spanId = `span-${segment.segmentId}-${index + 1}`;
         const beforeAnchors = group.beforeAnchors, afterAnchors = group.afterAnchors;
+        const breakProof = group.inferredSentenceBreaks ? { inferredSentenceBreaks: group.inferredSentenceBreaks } : {};
         const position = group.wordingAcceptance?.position ??
           (!beforeAnchors.length ? "sentence-start" : !afterAnchors.length ? "sentence-end" : "interior");
         const sentenceEnvelope = group.wordingAcceptance || position === "interior" ? undefined : (() => {
@@ -186,14 +195,15 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
         // representation. Bundles/omissions/removals have explicit span proof.
         if (!group.wordingAcceptance && group.approvedEnd - group.approvedStart === 1 && source.length === 1 && lexicalTokens(words[0].text).length === 1) {
           const existing = legacyCorrections.find(c => c.wordId === words[0].wordId);
-          corrections.push(existing ?? { segmentId: segment.segmentId, phraseId: source[0].phrase.phraseId, wordId: words[0].wordId,
+          const correction = existing ?? { segmentId: segment.segmentId, phraseId: source[0].phrase.phraseId, wordId: words[0].wordId,
             observedText: words[0].text, approvedText, startSeconds, endSeconds, basis: position,
-            approvedTokenIndex: group.approvedStart, contextWordIds: [...beforeAnchors, ...afterAnchors].map(a => a.wordId) });
+            approvedTokenIndex: group.approvedStart, contextWordIds: [...beforeAnchors, ...afterAnchors].map(a => a.wordId) };
+          corrections.push({ ...correction, ...breakProof });
           units.push({ ...common, kind: "measured-word", basis: "legacy-correction" });
         } else {
           replacements.push({ spanId, segmentId: segment.segmentId, approvedRange, approvedText,
             observedText: words.map(w => w.text).join(" "), sourceWordIds, sourcePhraseIds,
-            startSeconds, endSeconds, beforeAnchors, afterAnchors, position,
+            startSeconds, endSeconds, beforeAnchors, afterAnchors, position, ...breakProof,
             ...(group.wordingAcceptance ? { wordingAcceptanceId: group.wordingAcceptance.id } : {}),
             ...(group.wordingAcceptance?.equivalentNumber ? { equivalentNumberConfirmed: true as const } : {}),
             supportBasis: words.length ? "measured-words" : "anchor-gap", ...(sentenceEnvelope ? { sentenceEnvelope } : {}) });
@@ -207,7 +217,8 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
           return blocked(segment.segmentId, `A spelling replacement requires individual measured words: observed “${words[0].text}”, approved “${approvedText}”.`);
         const reviewedBundle = group.kind === "reviewed-equivalence" && (numeric || source.length !== group.approvedEnd - group.approvedStart);
         const legacyWord = words.length === 1 ? legacySegment?.phrases.flatMap(p => p.words ?? []).find(w => w.wordId === words[0].wordId) : undefined;
-        const text = options.numericPolicy ? approvedText : legacyWord?.text ?? (reviewedBundle ? words.map(w => w.text).join(" ") : approvedText);
+        const text = options.numericPolicy || words.some(word => inferredBreakWordIds.has(word.wordId))
+          ? approvedText : legacyWord?.text ?? (reviewedBundle ? words.map(w => w.text).join(" ") : approvedText);
         const existing = legacyCorrections.find(c => words.length === 1 && c.wordId === words[0].wordId);
         if (existing) corrections.push(existing);
         else if (words.length === 1 && source.length === 1 && group.approvedEnd - group.approvedStart === 1 && !numeric
@@ -233,6 +244,7 @@ export function reconcileScriptSpeechTimingV3(input: ScriptSpeechTimingInput, op
       ...(usedBundledSubstitution ? { bundledSubstitutionSupport: "whole-measured-word-v1" } : {}),
       ...(options.lookPastNumericEquivalences ? { numericAnchorContext: "verified-expression-v1" } : {}),
       ...(options.combineNearbyConflicts ? { nearbyConflictSupport: "exact-connector-v1" } : {}),
+      ...(usedInferredSentenceBreak ? { sentenceBreakSupport: "original-measured-context-v1" } : {}),
       maxConflictTokens: 4, maxSupportSeconds: 3, minimumOriginalAnchors: 4, anchorWindowTokens: 8
     }, corrections, replacements, effectiveSegments };
   const segments = raw.segments.map(segment => ({ ...segment, phrases: segment.phrases.map(phrase => {
