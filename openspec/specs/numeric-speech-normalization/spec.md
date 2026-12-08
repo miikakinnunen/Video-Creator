@@ -50,7 +50,7 @@ The system SHALL parse complete numeric expressions under one explicit versioned
 - **THEN** its reading is zero zero seven and it is not silently equated with the quantity seven
 
 ### Requirement: New narration binds an exact numeric speech plan
-The system SHALL resolve numeric choices before executing requested synthesis and SHALL compose spoken text by replacing only mapped numeric ranges while retaining approved display text and unchanged surrounding words. Required unresolved semantic choices SHALL block the requested synthesis batch before provider execution. Verified narration SHALL persist the exact provider request text/plan hash, policy, approved script binding, reading choices and verified audio/provider identity as immutable provenance. That provenance SHALL record synthesis intent rather than waive subsequent speech validation.
+The system SHALL resolve numeric choices before executing requested synthesis and SHALL compose spoken text using only mapped numeric or source-bound reviewed ranges while retaining approved display text and unchanged surrounding words. Required unresolved semantic choices and rejected ranges without valid recovery SHALL block the requested synthesis batch before provider execution. Verified narration SHALL persist the exact provider request text/plan hash, policy, approved script binding, reading choices, reviewed-range policy and decisions, and verified audio/provider identity as immutable provenance. That provenance SHALL record synthesis intent rather than waive subsequent speech validation.
 
 #### Scenario: Generate narration without depending on recognition spelling
 - **WHEN** a requested segment contains supported `12`, `1989` and `12.5%` with resolved readings
@@ -63,6 +63,14 @@ The system SHALL resolve numeric choices before executing requested synthesis an
 #### Scenario: Partial activation or concurrent source change
 - **WHEN** plan/audio promotion fails or script/choice binding changes before commit
 - **THEN** no mismatched plan/audio becomes current and prior valid history survives restart with actionable recovery
+
+#### Scenario: Recover a false positive without changing the provider text
+- **WHEN** an operator saves **Use wording as written** for the approved verb `point` in “Shadows point in different directions” and explicitly generates narration
+- **THEN** the provider receives the original range unchanged, the verified plan identifies that occurrence and its matching policy, and other unresolved ranges still block the requested batch
+
+#### Scenario: Bind a reviewed spoken rendering to the recording
+- **WHEN** an eligible unsupported phrase receives a validated spoken rendering and the operator explicitly generates audio
+- **THEN** the provider receives the exact saved spoken text for that range with surrounding planned speech intact, and the audio-bound plan retains both the approved display span and its effective spoken span
 
 ### Requirement: Existing audio resolves pronunciation without forced resynthesis
 The system SHALL prefer compatible current listening-confirmed choices, saved audio-bound speech plans or uniquely validated approved/recognized spoken counterparts. Conflicting authorities or numeric meaning SHALL block. Without established speech, it SHALL evaluate at most eight equivalent readings using the pinned independent worker and original bounded audio support under a versioned empirically evaluated lexical-disambiguation policy. A default, highest score or successful forced alignment alone SHALL NOT prove pronunciation. Unsupported automatic families, insufficient evidence and ambiguity SHALL expose pronunciation review; they SHALL NOT force a script rewrite or implicit synthesis/recognition.
@@ -84,7 +92,7 @@ The system SHALL prefer compatible current listening-confirmed choices, saved au
 - **THEN** pronunciation selection cannot manufacture agreement and ordinary content/alignment recovery remains required
 
 ### Requirement: Pronunciation choices are semantic and source bound
-The system SHALL expose read/set/revoke operations with expected revision and exact expression/source binding. Set SHALL distinguish new-synthesis intent from existing-audio listening confirmation and accept only supported readings or custom spoken text validated to the same numeric semantics. Existing-audio confirmation SHALL require an available current bounded preview and explicit listening confirmation. Persisted plans/choices/history SHALL be atomic, revisioned and preserved across restart. Changing or revoking a choice SHALL invalidate dependent authority without silently changing script approval, existing audio, raw recognition or cut decisions.
+The system SHALL expose read/set/revoke operations with expected revision and exact expression/source binding. Set SHALL distinguish new-synthesis intent from existing-audio listening confirmation. The existing numeric-reading actions SHALL accept only supported readings or custom spoken text validated to the same numeric semantics. For new synthesis, set SHALL also support **Use wording as written** and **Set spoken wording** on an eligible rejected range without an available interpretation. An unchanged decision SHALL preserve the full range. Custom wording SHALL be nonempty and bounded and SHALL be validated against exact lexical or independently established complete constituent equivalence. Neither decision SHALL bypass an available required interpretation, change identifiable numeric meaning or accept an unsupported range with unresolved semantics and no safe unchanged comparison. Existing-audio confirmation SHALL require an available current bounded preview and explicit listening confirmation. Persisted plans/choices/history SHALL be atomic, revisioned and preserved across restart. Changing or revoking a choice SHALL invalidate dependent authority without silently changing script approval, existing audio, raw recognition or cut decisions.
 
 #### Scenario: Confirm a recording reading without editing script
 - **WHEN** an operator listens to a current preview of `1989`, chooses or enters a valid year reading and confirms it with the current revision/binding
@@ -139,6 +147,22 @@ Operation-scoped support/index reuse SHALL preserve duplicate detection, origina
 #### Scenario: Completed transaction remains visible across read barriers
 - **WHEN** an activation transaction starts and finishes between a numeric reader's before/after checks in a project with accumulated journals
 - **THEN** the reader detects changed activation identity and rejects a mixed snapshot rather than accepting it because current active files appear unchanged
+
+#### Scenario: Retain the identity of multiple numbers in one rejected range
+- **WHEN** the approved phrase contains `sixteen and seventeen` and the operator chooses **Use wording as written**
+- **THEN** the saved decision retains the full phrase and its ordered identifiable numbers and connector, without equating it to a single value or silently dropping a number
+
+#### Scenario: Save safe spoken wording without a supplied interpretation
+- **WHEN** the rejected phrase `July twenty fourth` is given the equivalent spoken wording `July twenty-fourth`
+- **THEN** the decision saves against the current occurrence, preserves the approved wording and date fields, and leaves generation to an explicit action
+
+#### Scenario: A recovery decision cannot change protected meaning
+- **WHEN** the submitted wording changes an identifiable value, order, qualifier, sign, unit, date identity, digit sequence or negation, or equivalence cannot be established within the supported bounds
+- **THEN** the service rejects the mutation with specific correction guidance and leaves the current decision and reusable artifacts intact
+
+#### Scenario: Decisions apply to one current occurrence
+- **WHEN** the same source text appears twice, the current approval or range changes, or a stale editor attempts to overwrite a newer revision
+- **THEN** a current decision applies only to its bound occurrence and a stale mutation reports actionable reload or review without applying elsewhere
 
 ### Requirement: Pronunciation previews are bounded and contained
 The system SHALL derive browser-playable audio previews from registered current source WAVs and server-owned original expression support, with path containment, hash/binding checks, bounded ranges/response sizes and cancellation. Client paths/timestamps SHALL NOT select audio. Missing or stale support SHALL yield explicit preview-unavailable recovery and SHALL NOT authorize blind existing-audio confirmation.

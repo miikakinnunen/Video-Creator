@@ -1110,7 +1110,7 @@ and SHALL NOT silently fall back to unverified cuts or source regeneration. The 
 - **THEN** the UI acknowledges the exact saved review, requests explicit regeneration and a current successor package as appropriate, and preserves the old output/package bytes without enabling rendering from save success alone
 
 ### Requirement: Numeric speech operations are reachable through the normal application
-The system SHALL construct/inject the shared speech service at default startup and expose read/set/revoke pronunciation operations plus bounded existing-audio preview through public commands and typed HTTP/client contracts. Mutations SHALL require expected revision, exact expression/source binding and validated new-synthesis or existing-audio mode. Missing dependencies and stale requests SHALL return actionable typed results without pretending to save. Preview SHALL accept server-owned expression identity/binding rather than arbitrary paths/times.
+The system SHALL construct/inject the shared speech service at default startup and expose read/set/revoke pronunciation operations plus bounded existing-audio preview through public commands and typed HTTP/client contracts. Mutations SHALL require expected revision, exact expression/source binding and validated new-synthesis or existing-audio mode. Normal startup, existing public commands and typed HTTP/client operations SHALL support both rejected-phrase decision variants and return updated availability and recovery. Missing dependencies and stale requests SHALL return actionable typed results without pretending to save. Preview SHALL accept server-owned expression identity/binding rather than arbitrary paths/times.
 
 #### Scenario: End-to-end pronunciation operation
 - **WHEN** an operator reads, saves or revokes a reading through the Narration UI or a scriptable caller
@@ -1120,8 +1120,16 @@ The system SHALL construct/inject the shared speech service at default startup a
 - **WHEN** preview input targets unknown expression ownership, stale binding, changed audio or out-of-bounds support
 - **THEN** normal HTTP returns bounded typed recovery without exposing arbitrary project files or allowing blind confirmation
 
+#### Scenario: Saved review updates the next action before any audio exists
+- **WHEN** an operator saves the last current eligible pronunciation decision through the Narration panel with no active audio
+- **THEN** the stage refresh shows **Generate narration** and saving invokes neither synthesis nor recognition
+
+#### Scenario: Another occurrence remains unresolved
+- **WHEN** an operator saves a decision but another requested occurrence still blocks generation
+- **THEN** the stage points to the remaining pronunciation review
+
 ### Requirement: Narration provides numeric spoken previews and pronunciation recovery
-The system SHALL display numeric source text alongside selected spoken wording and selection reason, allow supported alternatives/validated custom text, distinguish draft/saved/stale/revoked decisions and provide save/revoke actions with correct next-step guidance. New-synthesis unresolved semantics SHALL be reachable before audio generation. Existing-audio choices SHALL require contained preview/listening confirmation. Supported numeric recovery SHALL preserve script/caption display and existing recordings; semantic errors/unsupported content SHALL retain ordinary edit/regenerate recovery. Keyboard, narrow layout and stale project/action guards SHALL cover these controls.
+The system SHALL display numeric source text alongside selected spoken wording and selection reason, allow supported alternatives/validated custom text, distinguish draft/saved/stale/revoked decisions and provide save/revoke actions with correct next-step guidance. New-synthesis unresolved semantics SHALL be reachable before audio generation. Existing-audio choices SHALL require contained preview/listening confirmation. Supported numeric recovery SHALL preserve script/caption display and existing recordings; eligible rejected ranges SHALL expose **Use wording as written** and **Set spoken wording**, even with zero available interpretations. The UI SHALL show the original phrase in context, the exact text to be spoken, saved or stale state, and the next explicit action. Semantic errors and ineligible unsupported content SHALL retain ordinary edit/regenerate recovery. Keyboard, narrow layout and stale project/action guards SHALL cover these controls.
 
 #### Scenario: New narration previews a year and percentage
 - **WHEN** the operator prepares `in 1989` and `12.5%` for synthesis
@@ -1142,6 +1150,15 @@ The system SHALL display numeric source text alongside selected spoken wording a
 #### Scenario: Source speech has a different numeric value
 - **WHEN** the operator attempts to enter a different number or unit to match erroneous speech
 - **THEN** the server and UI reject the override and direct ordinary script/alignment/audio correction rather than labeling it pronunciation recovery
+
+#### Scenario: Resolve an eligible highlighted phrase directly
+- **WHEN** a current rejected occurrence has no selectable interpretation
+- **THEN** the Narration panel offers both actions without requiring an interpretation selection, previews the intended provider text, supports save and revoke, and keeps script and caption display wording visible
+
+#### Scenario: Report a measured mismatch after recovery
+- **WHEN** recognition later conflicts with the expected spoken wording or lacks reliable measured support
+- **THEN** the workflow identifies the affected phrase, shows approved, expected and available observed text, and offers the current bounded original audio when supported
+- **AND** it reports the specific recognition or timing failure and directs timing, audio or editorial recovery as appropriate
 
 ### Requirement: Typed manifest discovery is reachable from initial browser loading
 The default backend SHALL expose `GET /api/projects/discovery` backed by workspace manifest discovery, returning a distinct typed discovery DTO with project identity, title/update metadata, pending workflow state and guided discovery issues. The typed API client and initial frontend load SHALL use it. Existing `GET /api/projects` SHALL retain its authoritative summary contract. Discovery SHALL NOT invoke narration, timeline, render or other domain readiness/projection services.
